@@ -209,6 +209,7 @@ const UpgradePlanModal = ({
                 {...method}
                 paymentMethod={selectedPaymentOption}
                 setPaymentMethod={setSelectedPaymentOption}
+                showDate={false}
               />
             ))}
           </div>

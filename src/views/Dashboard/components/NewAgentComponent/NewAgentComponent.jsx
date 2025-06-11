@@ -30,6 +30,7 @@ import {
   createAgent,
   deleteAgent,
   deleteChatAgent,
+  fetchByChat,
   getAgentById,
   getChatAgents,
   getImagesAgents,
@@ -46,9 +47,11 @@ import VolumeSlider from "../VolumeSlider/VolumeSlider";
 import Formulario from "./Formulario";
 import Title from "./Ttitle";
 import Tab from "./Tab";
-import SliderRangeControl from "./SliderRangeControl/SliderRangeControl";
+import SliderRangeControl, { SliderRangeControlWithoutButtons } from "./SliderRangeControl/SliderRangeControl";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
+import NavigationPopups from "../NavigationPopups/NavigationPopups";
+import KnowledgeAndSkills from "./KnowledgeAndSkills/KnowledgeAndSkills";
 
 const fileTypes = ["PDF", "PNG", "JPEG", "SVG", "XLS"];
 
@@ -101,8 +104,9 @@ const [showTestAgent,setShowTestAgent] = useState(false)
       : {
           Capabilities: [],
           pinned: false,
-          tone: 3,
-          answer: 3,
+          tone: 50,
+          answer: 50,
+          workspaces:[]
         }
   );
   const { agents, fatherNewAgent, idFatherNewAgent } = useSelector(
@@ -180,11 +184,14 @@ const [showTestAgent,setShowTestAgent] = useState(false)
 
   const [searchStatus, setSearchStatus] = useState(null);
 
-  // useEffect(() => {
+  useEffect(() => {
+if(localAgent._id ) {
+  dispatch(fetchByChat({ chatId: localAgent._id }));
+  console.log('obteniendo el chat')
+}
+}, [ dispatch,localAgent._id]);
 
-  //   dispatch(fetchByChat({ chatId: userData._id }));
-  // }, [ dispatch]);
-
+  console.log('localAgent',localAgent)
   const [tempCapabilities, setTempCapabilities] = useState({
     webSearch: false,
     dallEImageGeneration: false,
@@ -318,7 +325,9 @@ const [showTestAgent,setShowTestAgent] = useState(false)
     file,
     newChat
   ) => {
-
+console.log('text',text)
+console.log('agentInfo',agentInfo)
+console.log('agentName',agentName)
     // if(true){
     //   const texto = new SpeechSynthesisUtterance("Hola, este es un ejemplo de texto a voz desde el navegador.");
     //   texto.lang = "es-ES"; // Español
@@ -384,7 +393,7 @@ const [showTestAgent,setShowTestAgent] = useState(false)
       } else {
         // action agent
         const frontendTime = Date.now();
-        await fetch(`${apiUrl}/api/chat/${selectedChat}/messages`, {
+        await fetch(`${apiUrl}/api/chat/${localAgent._id}/messages`, {
           method: "POST",
           body: JSON.stringify({
             text: text, // Manteniendo la variable text
@@ -394,6 +403,9 @@ const [showTestAgent,setShowTestAgent] = useState(false)
             description: agentInfo.description,
             file: file,
             language: user?.language,
+            typeChat:'agentConfiguration'
+            
+            
           }),
           headers: {
             "Content-Type": "application/octet-stream",
@@ -464,13 +476,10 @@ const [showTestAgent,setShowTestAgent] = useState(false)
                       const chunk = JSON.parse(line);
                       // const text = chunk.data.text;
                       const { text, type } = chunk.data;
-                      setTokenInput(chunk?.data?.input.token)
-                      setTokenOutput(chunk?.data?.output.token)
-                      setShowInfoMessage(true)
+
                       console.log('esta es la informacion del chunk',chunk)
                       const backendTime = chunk?.finishedAt;
                       const diff = frontendTime - backendTime;
-                      setTimeToFinishResponse(backendTime)
                       // Verificar si es un
                       if (type === "graph") {
                         const mermaidCode = `pie
@@ -685,6 +694,7 @@ const [showTestAgent,setShowTestAgent] = useState(false)
         const res = await dispatch(
           getChatAgents({ agentName: localAgent.name })
         );
+        console.log('esta es la busqueda de chat por agente',res)
         setMessages(res.payload.messages || []);
       };
       search();
@@ -692,14 +702,17 @@ const [showTestAgent,setShowTestAgent] = useState(false)
     // [userData]
     [localAgent]
   );
-
-  useEffect(() => {
-    if (currentChat.messages.length > 0) {
-      setMessages(currentChat.messages);
-    } else {
-      setMessages([]);
-    }
-  }, [currentChat]);
+// console.log('estos son los mensajes: ')
+//   useEffect(() => {
+//     console.log('chat actual',currentChat)
+//     if (currentChat.messages.length > 0) {
+//       setMessages(currentChat.messages);
+//       console.log('si hay mensajes')
+//     } else {
+//       console.log('no hay mensajes')
+//       setMessages([]);
+//     }
+//   }, [currentChat]);
 
   const handleDelete = async () => {
     await dispatch(
@@ -903,6 +916,23 @@ const [showTestAgent,setShowTestAgent] = useState(false)
     });
   };
 
+  const [seeResponses,setSeeResponses] = useState(false)
+  const handleAddScheduledResponse = () => {
+    const newEntry = {
+      id: Date.now(),
+      title: "",
+      whenuseraskabout: "",
+      responses: [""],
+      frequency: ''
+    };
+    setLocalAgent((prev) => ({
+      ...prev,
+      scheduledResponses: [...(prev.scheduledResponses || []), newEntry],
+    }));
+    setSeeResponses(true)
+
+  };
+
   return (
  <>
     <ModalBlackBgTemplate close={handleExit}>
@@ -923,10 +953,16 @@ const [showTestAgent,setShowTestAgent] = useState(false)
       </HeaderCard>
 
       <div className={styles.NewAgentContainer}>
-        {/* Columna izquierda */}
-        <div className={styles.ProfileImageContainer}>
+    
+        {/* <div className={styles.ProfileImageContainer}>
           <Button
-            action={() => {setShowTestAgent(true)}}
+            action={() => {
+              if(localAgent._id) {
+                setShowTestAgent(true)
+              }else{
+                console.log('no se puede probar agente')
+              }
+            }}
             type="white"
             headerStyle={{ width: "100%" }}
           >
@@ -955,19 +991,28 @@ const [showTestAgent,setShowTestAgent] = useState(false)
             {t("newScheduledResponse")}
           </Button>
 
-          {/* <ParametersLabel
-            parameters={contactData.parameters}
-            setContactDataInputs={setContactData}
-            editingIndices={editingIndices}
-            setEditingIndices={setEditingIndices}
-            showCreateParameter={showCreateParameter}
-            setShowCreateParameter={setShowCreateParameter}
-          /> */}
-        </div>
+       
+        </div> */}
+        <div className={styles.leftSide}>
 
-        {/* Columna derecha */}
-        <div className={styles.infoAgentSection}>
-          {/* Imagen del agente */}
+
+<NavigationPopups
+                type={"agent"}
+                setParameters={setLocalAgent}
+                parameters={localAgent.scheduledResponses}
+                data={localAgent}
+                // newContact={newContactProp}
+                // handleDelete={handleDelete}
+                text={t("agent")}
+                // showCreateParameter={showCreateParameter}
+                // setShowCreateParameter={setShowCreateParameter}
+                setShowTestAgent={setShowTestAgent}
+                handleAddScheduledResponse={handleAddScheduledResponse}
+                />
+                </div>
+    
+        <div className={styles.infoAgentSection}  id="scrollContainer">
+        
           <div className={styles.tabsSection}>
             <ProfileModalTemplate
               image={localAgent.image}
@@ -1102,7 +1147,7 @@ const [showTestAgent,setShowTestAgent] = useState(false)
           </div>
 
           {/* Información General */}
-          <Title value="Información General" />
+          <Title value={t('generalInformation')} id={'generalInformation'} />
           <div className={styles.newAgentSection}>
             <InputWithTitle
               value={localAgent.name}
@@ -1121,7 +1166,7 @@ const [showTestAgent,setShowTestAgent] = useState(false)
                 userSelect: "none",
               }}
               inputHeight="31px"
-              title="Name"
+              title={t('name')}
             />
 
             <InputWithTitle
@@ -1139,7 +1184,7 @@ const [showTestAgent,setShowTestAgent] = useState(false)
                 userSelect: "none",
               }}
               inputHeight="31px"
-              title="Description"
+              title={t('description')}
             />
 
             <InputWithTitle
@@ -1155,7 +1200,7 @@ const [showTestAgent,setShowTestAgent] = useState(false)
                 userSelect: "none",
               }}
               inputHeight="31px"
-              title="# Subir documentación"
+              title={`# ${t('uploadDocumentation')}`}
             />
 
             <p className={styles.subTitle}>AI Model</p>
@@ -1219,7 +1264,7 @@ const [showTestAgent,setShowTestAgent] = useState(false)
           </div>
 
           {/* Instrucciones */}
-          <Title value="Instrucciones" />
+          <Title value={t('instructions')} id={'instructions'} />
           <div className={styles.newAgentSection}>
             <div className={styles.listAgents}>
               {localAgent?.instructions?.map((agentType, index) => (
@@ -1254,10 +1299,11 @@ const [showTestAgent,setShowTestAgent] = useState(false)
           </div>
 
           {/* Temperatura */}
-          <Title value={t("filters")} />
+          <Title value={t("temperature")} id={'temperature'}/>
           <div className={styles.newAgentSection}>
-            <SliderRangeControl
+            <SliderRangeControlWithoutButtons
               subtitle={t("tone")}
+              desc={t('toneDesc')}
               fieldName="tone"
               value={localAgent.tone}
               onChange={handleChange}
@@ -1266,8 +1312,9 @@ const [showTestAgent,setShowTestAgent] = useState(false)
               LeftIcon={MoreCasualGreenIcon}
               RightIcon={MoreFormalGreenIcon}
             />
-            <SliderRangeControl
+            <SliderRangeControlWithoutButtons
               subtitle={t("answer")}
+              desc={t('answerDesc')}
               fieldName="answer"
               value={localAgent.answer}
               onChange={handleChange}
@@ -1276,8 +1323,9 @@ const [showTestAgent,setShowTestAgent] = useState(false)
               LeftIcon={MoreCasualGreenIcon}
               RightIcon={MoreFormalGreenIcon}
             />
-            <SliderRangeControl
+            <SliderRangeControlWithoutButtons
               subtitle={t("ageOfInterlocutor")}
+              desc={t('ageOfInterlocutorDesc')}
               fieldName="ageOfInterlocutor"
               value={localAgent.ageOfInterlocutor}
               onChange={handleChange}
@@ -1286,8 +1334,9 @@ const [showTestAgent,setShowTestAgent] = useState(false)
               LeftIcon={MoreCasualGreenIcon}
               RightIcon={MoreFormalGreenIcon}
             />
-            <SliderRangeControl
+            <SliderRangeControlWithoutButtons
               subtitle={t("availability")}
+              desc={t('availabilityDesc')}
               fieldName="availability"
               value={localAgent.availability}
               onChange={handleChange}
@@ -1296,8 +1345,9 @@ const [showTestAgent,setShowTestAgent] = useState(false)
               LeftIcon={MoreCasualGreenIcon}
               RightIcon={MoreFormalGreenIcon}
             />
-            <SliderRangeControl
+            <SliderRangeControlWithoutButtons
               subtitle={t("useOfEmojis")}
+              desc={t('useOfEmojisDesc')}
               fieldName="useOfEmojis"
               value={localAgent.useOfEmojis}
               onChange={handleChange}
@@ -1306,8 +1356,9 @@ const [showTestAgent,setShowTestAgent] = useState(false)
               LeftIcon={MoreCasualGreenIcon}
               RightIcon={MoreFormalGreenIcon}
             />
-            <SliderRangeControl
+            <SliderRangeControlWithoutButtons
               subtitle={t("inclusiveLanguage")}
+              desc={t('inclusiveLanguageDesc')}
               fieldName="inclusiveLanguage"
               value={localAgent.inclusiveLanguage}
               onChange={handleChange}
@@ -1316,8 +1367,9 @@ const [showTestAgent,setShowTestAgent] = useState(false)
               LeftIcon={MoreCasualGreenIcon}
               RightIcon={MoreFormalGreenIcon}
             />
-            <SliderRangeControl
+            <SliderRangeControlWithoutButtons
               subtitle={t("formality")}
+              desc={t('formalityDesc')}
               fieldName="formality"
               value={localAgent.formality}
               onChange={handleChange}
@@ -1326,8 +1378,9 @@ const [showTestAgent,setShowTestAgent] = useState(false)
               LeftIcon={MoreCasualGreenIcon}
               RightIcon={MoreFormalGreenIcon}
             />
-            <SliderRangeControl
+            <SliderRangeControlWithoutButtons
               subtitle={t("presicion")}
+              desc={t('presicionDesc')}
               fieldName="presicion"
               value={localAgent.presicion}
               onChange={handleChange}
@@ -1336,8 +1389,9 @@ const [showTestAgent,setShowTestAgent] = useState(false)
               LeftIcon={MoreCasualGreenIcon}
               RightIcon={MoreFormalGreenIcon}
             />
-            <SliderRangeControl
+            <SliderRangeControlWithoutButtons
               subtitle={t("coherence")}
+              desc={t('coherenceDesc')}
               fieldName="coherence"
               value={localAgent.coherence}
               onChange={handleChange}
@@ -1346,8 +1400,9 @@ const [showTestAgent,setShowTestAgent] = useState(false)
               LeftIcon={MoreCasualGreenIcon}
               RightIcon={MoreFormalGreenIcon}
             />
-            <SliderRangeControl
+            <SliderRangeControlWithoutButtons
               subtitle={t("emotionalLanguage")}
+              desc={t('emotionalLanguageDesc')}
               fieldName="emotionalLanguage"
               value={localAgent.emotionalLanguage}
               onChange={handleChange}
@@ -1419,146 +1474,13 @@ const [showTestAgent,setShowTestAgent] = useState(false)
           <ScheduledResponses
             setUserData={setLocalAgent}
             userData={localAgent}
+            setSeeResponses={setSeeResponses}
+            seeResponses={seeResponses}
+            handleAddScheduledResponse={handleAddScheduledResponse}
           />
 
-          <Title value={t("knowledgeAndSkills")} />
-          <div className={styles.newAgentSection}>
-            <div className={styles.workspaceHeader}>
-              <h2>Workspaces</h2>
-              <div className={styles.addContainer}>
-                <img src={ImageEmpty} alt="" />
-                <Button type="white" headerStyle={{ borderRadius: "999px" }}>
-                  {t("add")}
-                </Button>
-              </div>
-            </div>
-            <div className={styles.workspacesSearch}>
-              <SearchGray />
-              <input type="text" placeholder={"Workspace 1"} />
-              <ArrowDown />
-            </div>
-
-            <div className={styles.agentWorkspaceSection}>
-              <div>
-                <img src={ImageEmpty} alt="" />
-                <div>
-                  <p>Workspace 1</p>
-                  <div className={styles.quantityContactsAssets}>
-                    <span>99 accesos</span>
-                    <span>99 contactos</span>
-                    <span>99 activos</span>
-                  </div>
-                </div>
-              </div>
-              <DeleteButton />
-            </div>
-
-            <div className={styles.agentWorkspaceSection}>
-              <p>{t("documents")}</p>
-              <OptionsSwitchComponent
-                border={"none"}
-                marginLeft={"auto"}
-                isChecked={true}
-                blackBg={true}
-                // setIsChecked={(value) =>
-                //   handleConfigurationChange("enableNotifications", value)
-                // }
-              />
-            </div>
-            <div className={styles.agentWorkspaceSection}>
-              <p>{t("contacts")}</p>
-
-              <OptionsSwitchComponent
-                border={"none"}
-                marginLeft={"auto"}
-                isChecked={true}
-                blackBg={true}
-                // setIsChecked={(value) =>
-                //   handleConfigurationChange("enableNotifications", value)
-                // }
-              />
-            </div>
-            <div className={styles.agentWorkspaceSection}>
-              <p>{t("assets")}</p>
-              <OptionsSwitchComponent
-                border={"none"}
-                marginLeft={"auto"}
-                isChecked={true}
-                blackBg={true}
-                // setIsChecked={(value) =>
-                //   handleConfigurationChange("enableNotifications", value)
-                // }
-              />
-            </div>
-            <div className={`${styles.agentWorkspaceSection} ${styles.workspaceColumn}`}>
-              <div>
-                <p>{t("automates")}</p>
-                <div className={styles.workspacesSearch}>
-                  <SearchGray />
-                  <input type="text" placeholder={"Workspace 1"} />
-                  <ArrowDown />
-                </div>
-              </div>
-              <Button type="white">{t("add")}</Button>
-            </div>
-            <div className={`${styles.agentWorkspaceSection} ${styles.workspaceColumn}`}>
-              <div>
-                <p>{t("automationName")}</p>
-                <span>{t("uploadYour")}</span>
-              </div>
-              <DeleteButton />
-            </div>
-
-            <div className={styles.agentWorkspaceSection}>
-              <p>{t("webSearch")}</p>
-              <OptionsSwitchComponent
-                border={"none"}
-                marginLeft={"auto"}
-                isChecked={true}
-                blackBg={true}
-                // setIsChecked={(value) =>
-                //   handleConfigurationChange("enableNotifications", value)
-                // }
-              />
-            </div>
-            <div className={styles.agentWorkspaceSection}>
-              <p>{t("canvas")}</p>
-              <OptionsSwitchComponent
-                border={"none"}
-                marginLeft={"auto"}
-                isChecked={true}
-                blackBg={true}
-                // setIsChecked={(value) =>
-                //   handleConfigurationChange("enableNotifications", value)
-                // }
-              />
-            </div>
-            <div className={styles.agentWorkspaceSection}>
-              <p>{t("imageGeneration")}</p>
-              <OptionsSwitchComponent
-                border={"none"}
-                marginLeft={"auto"}
-                isChecked={true}
-                blackBg={true}
-                // setIsChecked={(value) =>
-                //   handleConfigurationChange("enableNotifications", value)
-                // }
-              />
-            </div>
-            <div className={styles.agentWorkspaceSection}>
-              <p>{t("codeInterpreter")}</p>
-              <OptionsSwitchComponent
-                border={"none"}
-                marginLeft={"auto"}
-                isChecked={true}
-                blackBg={true}
-                // setIsChecked={(value) =>
-                //   handleConfigurationChange("enableNotifications", value)
-                // }
-              />
-            </div>
-         
-          </div>
+          <Title value={t("knowledgeAndSkills")} id={'knowledgeAndSkills'}/>
+    <KnowledgeAndSkills setLocalAgent={setLocalAgent} localAgent={localAgent}/>
           {/* Capacidades */}
           {/* <Title value="Capacidades" />
           <div className={styles.newAgentSection}>

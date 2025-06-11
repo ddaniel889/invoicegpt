@@ -66,7 +66,7 @@ const StripeCardForm = ({ setMessage, message, onClose }) => {
         exp_year: paymentMethod.card?.exp_year,
         country: paymentMethod.card?.country,
         funding: paymentMethod.card?.funding,
-        type: "creditCard",
+        type: "visa",
         createdAt: Date.now(),
         ...(isFirstPaymentMethod && { default: true }), // ← solo si es el primero
       };
@@ -100,16 +100,16 @@ const StripeCardForm = ({ setMessage, message, onClose }) => {
     //       ...(user.payMethod || []),
     //       {
     //         id: Date.now(),
-    //         brand: "testBrand22",
-    //         last4: "1234",
-    //         exp_month: "testExpMonthg",
-    //         exp_year: "testExpYear",
-    //         country: "testCountry",
-    //         funding: "testFunding",
+    //         brand: "aythen",
+    //         last4: String(Math.floor(1000 + Math.random() * 9000)),
+    //         exp_month: "06",
+    //         exp_year: "25",
+    //         country: "vene",
+    //         funding: "5236",
     //         // cardNumber: cardNumber,
     //         // expirationDate: expirationDate,
     //         // securityCode: securityCode,
-    //         type: "creditCard",
+    //         type: "visa",
     //         createdAt: Date.now(),
     //         ...(isFirstPaymentMethod && { default: true }), // ← solo si es el primero
     //       },
@@ -117,9 +117,7 @@ const StripeCardForm = ({ setMessage, message, onClose }) => {
     //     billingDetails: billingDetails,
     //   };
     //   dispatch(updateAccount({ data: userDataToSave }));
-    //   if (isFirstPaymentMethod) {
-    //     await dispatch(defaultPaymentIntent({ paymentMethodId: paymentMethod.id }));
-    //   }
+
     // }
   };
   

@@ -12,39 +12,42 @@ import klarnaIcon from "../../assets/klarnaIcon.svg";
 export const paymentMethods = [
   {
     icons: [visaIcon, mastercardIcon, americanIcon],
-    name: "creditCard",
+    type: "creditCard",
     disabledInput:false
   },
   {
-    icons: [paypalIcon],
-    name: "paypal",
-    disabledInput:true
-  },
-  {
-    icons: [gPayIcon],
-    name: "gPay",
-    disabledInput:true
-  },
-  {
-    icons: [applePayIcon],
-    name: "applePay",
-    disabledInput:true
-  },
-  {
     icons: [stripeIcon],
-    name: "stripe",
+    type: "stripe",
+    disabledInput:true
+  },
+  {
+    icons: [paypalIcon],
+    type: "paypal",
     disabledInput:true
   },
   {
     icons: [metamaskIcon],
-    name: "metamask",
+    type: "metamask",
+    disabledInput:true
+  },
+  {
+    icons: [gPayIcon],
+    type: "gPay",
     disabledInput:true
   },
   {
     icons: [coinbaseIcon],
-    name: "crypto",
+    type: "crypto",
     disabledInput:true
   },
+  {
+    icons: [applePayIcon],
+    type: "applePay",
+    disabledInput:true
+  },
+
+
+
 ];
 
 export const currentPaymentMethods = [

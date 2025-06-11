@@ -8,7 +8,7 @@ import arrowDown from "../../../assets/arrowDownBold.svg";
 import ResponsesGrab from "./ResponsesGrab/ResponsesGrab";
 import Title from "../Ttitle";
 import { useDebounce } from "../../../../../utils/useDebounce";
-const ScheduledResponses = ({ userData, setUserData }) => {
+const ScheduledResponses = ({ userData, setUserData,seeResponses,setSeeResponses,handleAddScheduledResponse }) => {
   const [t] = useTranslation("ChatView");
   const [maxCharacters, setMaxCharacters] = useState(10000); // Puedes cambiar esto a voluntad
   const [currentTotal, setCurrentTotal] = useState(0);
@@ -30,25 +30,11 @@ const ScheduledResponses = ({ userData, setUserData }) => {
     setCurrentTotal(total);
   }, [debouncedScheduledResponses]);
 
-  const handleAddScheduledResponse = () => {
-    const newEntry = {
-      id: Date.now(),
-      title: "",
-      whenuseraskabout: "",
-      responses: [""],
-      frequency: t("30Min")
-    };
-    setUserData((prev) => ({
-      ...prev,
-      scheduledResponses: [...(prev.scheduledResponses || []), newEntry],
-    }));
-    setSeeResponses(true)
 
-  };
 
 
   const progressPercent = Math.min((currentTotal / maxCharacters) * 100, 100);
-  const [seeResponses, setSeeResponses] = useState(false);
+  // const [seeResponses, setSeeResponses] = useState(false);
 
   const handleDragEndParameters = (event) => {
     const { active, over } = event;
