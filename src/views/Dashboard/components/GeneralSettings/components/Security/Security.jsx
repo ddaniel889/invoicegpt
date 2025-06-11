@@ -62,8 +62,8 @@ const Security = () => {
     }));
   };
   const handleForgotPassword = async () => {
-    if (false) {
-    // if (newUser.email.length > 1) {
+    // if (false) {
+    if (newUser.email.length > 1) {
       setIsLoading(true);
       try {
         const response = dispatch(

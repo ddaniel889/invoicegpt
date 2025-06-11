@@ -604,3 +604,20 @@ overflow-x: auto;
       outline: none;
     }
   }
+
+  .deleteButtonContainer{
+padding-left: 5px;
+display: none;
+}
+
+.categoryButton{
+
+}
+
+
+.categoryButton:hover{
+  .deleteButtonContainer{
+display: block;
+}
+
+}

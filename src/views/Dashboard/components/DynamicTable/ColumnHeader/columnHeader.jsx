@@ -6,8 +6,8 @@ import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { ReactComponent as GrabIcon } from "../../../assets/grabIcon.svg";
 import { useEffect, useRef , useState} from "react";
-import { useDispatch } from "react-redux";
-import { setFirstTimeContacts,setFirstTimeAssets, setFirstTimeDocs } from "../../../../../slices/userSlices";
+import { useDispatch, useSelector } from "react-redux";
+import { setFirstTimeContacts,setFirstTimeAssets, setFirstTimeDocs} from "../../../../../slices/userSlices";
 
 const ColumnHeader = ({ column, 
   index, 
@@ -21,14 +21,17 @@ const ColumnHeader = ({ column,
    orderedColumns,
    setColumnWidths,
    columnWidths,
-  setOrderedTable }) => {
+  setOrderedTable,
+recient }) => {
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: column.key });
     const [wait, setWait] = useState(false)
     const dispatch = useDispatch()
+      const {  tableView, firstTimeContact, firstTimeAssets } = useSelector((state) => state.user);
      const [t] = useTranslation('Contacts')
 
     //  console.log('esto es columnWidths',columnWidths)
+    // console.log('esto es column',column)
 
      const sortKey =
                 column.key === "id" || column.key === "state"
@@ -51,7 +54,6 @@ const ColumnHeader = ({ column,
         }
         // col.key != column.key
       })
-      
       setOrderedTable && setOrderedTable(newOrderedColumns)
       hasLogged.current = true;
       setWait(true)
@@ -105,8 +107,10 @@ const ColumnHeader = ({ column,
       // {...listeners}
       style={{
         ...style,    
-         width: columnWidths[column.key] || "auto",
+         width: columnWidths[column.key] || "100px",
     position: "relative", // Necesario para ubicar el resizer
+    background:fatherOrder == "contacts" ? (recient(column.createdAt) && firstTimeContact ? "#e4fff9" : "transparent" ) : 
+    fatherOrder == "assets" ? (recient(column.createdAt) && firstTimeAssets ? "#e4fff9" : "transparent") : ""
     }}
       //  onClick={() => {onClick(column.key)
       //               label !== t('articles') &&
@@ -119,8 +123,8 @@ const ColumnHeader = ({ column,
       <div className={styles.columnTitle}>
               <span>
           {(fatherOrder === "contacts" || fatherOrder === "assets" || fatherOrder === "docs") &&
-          <button {...attributes} {...listeners}>
-            <GrabIcon className={styles.icon} {...attributes} {...listeners} />
+          <button style={{padding:"0px"}} {...attributes} {...listeners}>
+            <GrabIcon width={8} height={12} className={styles.icon} {...attributes} {...listeners} />
           </button>}
           {label}{" "}           
         </span>

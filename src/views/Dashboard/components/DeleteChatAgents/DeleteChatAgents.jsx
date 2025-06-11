@@ -23,6 +23,8 @@ const DeleteChatAgents = ({
   selectedOption,
   setChats,
   chats,
+  deleteCategory,
+  handleDeleteCategory
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
@@ -32,6 +34,8 @@ const DeleteChatAgents = ({
   const { chatList, searchTerm: searchTermState } = useSelector(
     (state) => state.chat
   );
+
+  console.log('esto es deletechatagents')
   const verifyPassword = async () => {
     if (btoa(deleteChatsPassword) === user?.password) {
       setPasswordError(false);
@@ -113,6 +117,12 @@ const DeleteChatAgents = ({
       else if (type == "allUserInformation"){
 
       }
+      else if (type == "newContact"){
+        handleDeleteCategory(deleteCategory)
+      }
+       else if (type == "newAsset"){
+        handleDeleteCategory(deleteCategory)
+      }
       else {
         dispatch(getAgents({}));
         await dispatch(deleteAllChatsAgent({ type: "all" }));
@@ -161,6 +171,14 @@ const DeleteChatAgents = ({
       title: t("deleteAllInfoTitle"),
       description:t('deleteUserDataDescription')
     },
+     newContact: {
+      title: t("deleteCategoryTile"),
+      description:t('deleteCategoryDescription')
+    },
+    newAsset: {
+      title: t("deleteCategoryTile"),
+      description:t('deleteCategoryDescription')
+    },
 
   };
 console.log('type',type)
@@ -170,6 +188,7 @@ console.log('type',type)
   return (
     <ModalBlackBgTemplate
       close={close}
+      father={type}
       customStyle={{
         minHeight: "10vh",
         width: "50vw",

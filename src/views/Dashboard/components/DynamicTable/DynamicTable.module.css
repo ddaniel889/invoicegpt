@@ -219,7 +219,8 @@
   text-align: start;
   table-layout: fixed; /* <-- Importante */
   border-collapse: collapse; /* Asegura que las celdas se vean uniformes */
-  width: 100%;
+  /* width: 100%; */
+  width: fit-content;
     /* width: max-content;  */
   /* min-width: 800px; */
 
@@ -246,7 +247,7 @@
   }
   th {
     text-align: start;
-    padding: 4px 10px;
+    padding: 4px 10px 4px 0px;
     color: var(--_3-color);
     font-weight: 500;
     width: 150px;
@@ -315,7 +316,7 @@
     }
   }
   thead th {
-    width: fit-content; /* Ajusta el ancho del td al contenido */
+    /* width: fit-content; */
     white-space: nowrap; /* Evita el salto de línea del texto */
     text-transform: capitalize;
   }
@@ -702,8 +703,11 @@ input[type="checkbox"] {
       flex: 1;
       padding: 0;
       .icon {
+        
         height: 20px;
         width: 20px;
+        /* min-width: 20px;
+        min-height: 20px; */
       }
     }
     .accountNumber {
@@ -936,6 +940,8 @@ input[type="checkbox"] {
   -moz-transform: rotate(180deg);
   -ms-transform: rotate(180deg);
   -o-transform: rotate(180deg);
+  min-width: 12px;
+  min-height: 12px;
 }
 .chevronIconDesc {
   opacity: 0;
@@ -945,6 +951,8 @@ input[type="checkbox"] {
   -moz-transform: rotate(0deg);
   -ms-transform: rotate(0deg);
   -o-transform: rotate(0deg);
+  min-width: 13px;
+        min-height: 13px;
 }
 
 .thPointer:hover .chevronIcon {
@@ -991,6 +999,7 @@ cursor: pointer;
           outline: none;
           border: none;
           cursor: pointer;
+          /* margin-left: -10px; */
         }
       }
     }

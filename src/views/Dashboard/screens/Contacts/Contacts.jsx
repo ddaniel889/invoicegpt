@@ -205,6 +205,25 @@ const Contacts = () => {
       if(!tableView || tableView.length === 0) fnTableView();
     }, []);
 
+
+  const recient = (fecha) => {
+  const fechaObj =
+    fecha instanceof Date
+      ? fecha
+      : typeof fecha === 'number'
+        ? new Date(fecha)
+        : new Date(fecha); // también acepta string ISO
+
+  if (isNaN(fechaObj.getTime())) {
+    // console.warn('Fecha inválida pasada a esReciente:', fecha);
+    return false;
+  }
+
+  const diffMs = Date.now() - fechaObj.getTime();
+  return diffMs >= 0 && diffMs < 5 * 60 * 1000;
+}
+
+
   useEffect(() => {
     // dispatch(getAllContacts({ search: searchTerm, limit, skip: page * limit }));
     dispatch(
@@ -619,7 +638,7 @@ const popupButtonRef = useRef([]);
           </div>
         )}
       </td>
-        {orderedColumns.map(({ key}, index) => {
+        {orderedColumns.map(({ key, createdAt}, index) => {
     const value = key === "paymethod"
       ? row.paymethod?.map((method, i) =>
           <span key={i}>{method.bank} - {method.accountNumber} ({method.currency})</span>
@@ -659,8 +678,7 @@ const popupButtonRef = useRef([]);
           />
         </div>
       : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
-
-    return <td key={key} style={{background: firstTimeContact && index === 0 ? "#e4fff9" : "transparent" }}>{value}</td>;
+    return <td key={key} style={{background: recient(createdAt) && firstTimeContact ? "#e4fff9" : "transparent" }}>{value}</td>;
   })}
       {/* <td>
         <div className={styles.name}>
@@ -864,6 +882,7 @@ const popupButtonRef = useRef([]);
             orderedColumnsInitial={tableView?.contacts}
             setWidthColumn={setWidthColumn}
             fatherWidth={'contactsWidth'}
+            recient={recient}
           />
         )}
       </div>

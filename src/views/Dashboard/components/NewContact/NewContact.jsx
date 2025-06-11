@@ -41,6 +41,7 @@ import NewTag from "../NewTag/NewTag";
 import NavigationPopups from "../NavigationPopups/NavigationPopups";
 import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
 import { createVariable, getVariable } from "../../../../actions/user";
+import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 
 const NewContact = ({
   setShowNewContact,
@@ -145,7 +146,9 @@ useEffect(() => {
   }, [showNewContact]);
 
   const { contact, fatherNewContact,fatherIdNewcontact } = useSelector((state) => state.contacts);
-  const {category} = useSelector(state => state.user)
+  const {category,user} = useSelector(state => state.user)
+  const [deleteCategory, setDeleteCategory] = useState(false)
+
 
   const [contactData, setContactData] = useState({
     contactName: "",
@@ -753,6 +756,14 @@ const handleCategory = () => {
     await dispatch(createVariable({variableData:{title:"category", type:"category", contacts:[...category.contacts, inputValue ]}}))
   }
   await dispatch(getVariable({type:'category'}))
+   setContactData((prev) => ({...prev,type: inputValue,}));
+
+  const scrollToEnd =(el) => {
+  el.scrollLeft = el.scrollWidth; // mueve hasta el extremo derecho
+}
+
+const contenedor = document.getElementById('typeContact');
+scrollToEnd(contenedor);
     }
   }
    }
@@ -761,6 +772,19 @@ const handleCategory = () => {
   fn()
   setInputValue(null)
   setShowInput(false);
+  }
+
+
+  const handleDeleteCategory = (category) => {
+  const fn = async () => {
+   let {payload} = await dispatch(getVariable({type:'category'}))
+    if(payload?.data[0]?.contacts?.length > 0){
+    let newCategory = payload?.data[0]?.contacts?.filter(cat => cat != category)
+    await dispatch(createVariable({variableData:{title:"category", type:"category", contacts:newCategory}}))
+    }
+  await dispatch(getVariable({type:'category'}))
+   }
+  fn()
   }
 
   return (
@@ -917,14 +941,12 @@ const handleCategory = () => {
                       ))}
                     </div>
 
-                    <div className={`${styles.typeContact}`}>
+                    <div id="typeContact" className={`${styles.typeContact}`}>
                       {category ? (
                         category?.contacts?.map((cat, index) => (
                           <React.Fragment key={cat}>
                             <button
-                              className={
-                                contactData.type == cat && styles.selected
-                              }
+                              className={`${styles.categoryButton} ${contactData.type == cat && styles.selected}`}
                               onClick={() => {
                                 setContactData((prev) => ({
                                   ...prev,
@@ -940,6 +962,16 @@ const handleCategory = () => {
                               // disabled={!inputsEditing.name}
                             >
                               {t(cat)}
+                              {cat !== "other" && cat !== "contact" && cat !== "company" && 
+                              cat !== "worker" && cat !== "client" && cat !== "supplier" && 
+                              <div className={styles.deleteButtonContainer} >
+                              <DeleteButton action={(e) => {
+                                e.stopPropagation();
+                                setDeleteCategory(cat)
+                                // handleDeleteCategory(cat)
+                                }}/>
+                              </div>}
+                              
                             </button>
 
                             {index === 0 && showInput && (
@@ -1663,6 +1695,7 @@ const handleCategory = () => {
                               ? "Guardar"
                               : "Editar"}
                           </div> */}
+                          
                                 {editingIndexPayMethod == index && (
                                   <PayMethod
                                     method={currentPayMethod}
@@ -1688,6 +1721,16 @@ const handleCategory = () => {
             </div>
           </div>
         </ModalTemplate>
+
+        {deleteCategory && 
+         <DeleteChatAgents
+          user={user}
+          setDeleteChats={setDeleteCategory}
+          handleDeleteCategory={handleDeleteCategory}
+          deleteCategory={deleteCategory}
+          type={'newContact'}
+           /> }
+
         {showAddTags && (
           <NewTag
             setShowNewTagModal={setShowAddTags}

@@ -1,7 +1,7 @@
 import React from "react";
 import minus from "../../assets/minus.svg";
 import styles from "./DeleteButton.module.css";
-const DeleteButton = ({ action, CustonIcon, type,disabled, customIconStyles }) => {
+const DeleteButton = ({ action, CustonIcon, type,disabled, customIconStyles,customStyleAssetLine }) => {
   return CustonIcon ? (
     <div className={styles.deleteContainer} onClick={action} style={{
       background: type == "black" && "black",
@@ -15,7 +15,7 @@ const DeleteButton = ({ action, CustonIcon, type,disabled, customIconStyles }) =
       alt="Icon"
       className={`${styles.delete} ${disabled && styles.disabled}`}
       style={{
-        background: type == "black" && "black",
+        background: type == "black" && "black",  ...customStyleAssetLine
       }}
       onClick={(e) => action(e)}
     />

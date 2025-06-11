@@ -57,5 +57,7 @@
     "exampleTermsAndMethod": "ej. El pago vence en un plazo de 15 días",
     "corporateLogo": "Logo corporativo" ,
     "signature": "Firma",
-    "expirationDate": "Fecha de Vencimiento"
+    "expirationDate": "Fecha de Vencimiento",
+    "fileTitle": "Título del archivo"
+
 }
