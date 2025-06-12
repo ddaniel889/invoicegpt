@@ -1,10 +1,14 @@
 import styles from "./index.module.css";
 
 const Title = ({
-    value,id
+    value,id,
+    rightSide
 }) => {
     return (
-        <h3 className={styles.title} id={id}>{value}</h3>
+        <div className={styles.titleContainer}>
+            <h3 className={styles.title} id={id}>{value}</h3>
+            {rightSide}
+        </div>
     )
 }
 

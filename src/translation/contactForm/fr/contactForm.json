@@ -19,5 +19,6 @@
   "oneStepCloser": "Vous êtes un pas plus près d'obtenir le meilleur service !",
   "sendMessage": "Message envoyé avec succès.",
   "errorMessage": "Erreur lors de l'envoi du message. Veuillez réessayer.",
-  "helloMyNameIs": "Bonjour, je m'appelle"
+  "helloMyNameIs": "Bonjour, je m'appelle",
+  "contact": "Contact"
 }

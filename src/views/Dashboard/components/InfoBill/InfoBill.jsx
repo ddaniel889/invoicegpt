@@ -184,15 +184,28 @@ const toggleExpanded = (id, index) => {
   };
 
   const handleDeleteAsset = async (id) => {
-    await dispatch(deleteAssets({ clientSelected: id }));
+    try {
+      // Delete from database
+      await dispatch(deleteAssets({ clientSelected: id }));
 
-    const response = await dispatch(
-      getOneDocsById({
-        docId: stateDoc._id,
-      })
-    );
-    if (response.payload) {
-      setStateAsset(response.payload.assets);
+      // If we have a document ID, refresh assets from the server
+      if (stateDoc?._id && !stateDoc?._id.includes('uuidv4')) {
+        const response = await dispatch(
+          getOneDocsById({
+            docId: stateDoc._id,
+          })
+        );
+        if (response.payload) {
+          setStateAsset(response.payload.assets);
+        }
+      } else {
+        // For new bills or if server call fails, just update local state
+        setStateAsset(prevAssets => prevAssets.filter(asset => asset._id !== id));
+      }
+    } catch (error) {
+      console.error('Error deleting asset:', error);
+      // Still update local state even if server call fails
+      setStateAsset(prevAssets => prevAssets.filter(asset => asset._id !== id));
     }
   };
   const handleConfigurationChange = (key, value) => {
@@ -264,19 +277,19 @@ const toggleExpanded = (id, index) => {
       <div className={styles.btnSectionsSelector}>
         <button
           onClick={() => setSelectedSection(0)}
-          className={selectedSection == 0 && styles.sectionSelect}
+          className={selectedSection === 0 ? styles.sectionSelect : ''}
         >
           <DocSectionIcon />
         </button>
         <button
           onClick={() => setSelectedSection(1)}
-          className={selectedSection == 1 && styles.sectionSelect}
+          className={selectedSection === 1 ? styles.sectionSelect : ''}
         >
           <ContactSectionIcon />
         </button>
         <button
           onClick={() => setSelectedSection(2)}
-          className={selectedSection == 2 && styles.sectionSelect}
+          className={selectedSection === 2 ? styles.sectionSelect : ''}
         >
           <AssettSectionIcon />
         </button>

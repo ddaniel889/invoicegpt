@@ -25,6 +25,8 @@ const Landing = () => {
       localStorage.setItem('referralCode', params.referralCode);
     }
 
+    const translationId = localStorage.getItem("translationId");
+    document.title = `${translationId?.replace(translationId?.slice(translationId?.length - 3, translationId?.length),'GPT')?.toUpperCase() || t("facturaGPT")}`;
     reinitI18n();
   }, [params.id, params.referralCode]); // Ejecutar solo cuando cambien estos valores
 

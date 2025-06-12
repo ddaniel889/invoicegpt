@@ -35,17 +35,17 @@ const AgentNavigation = ({  type,
     const [t] = useTranslation("ChatView");
     const [isParametersVisible, setIsParameterVisible] = useState(true);
     const [activeId, setActiveId] = useState(null);
-  
+
   const location = useLocation()
-  
+
     const [showButtonAdd,setShowButtonAdd] = useState(false)
     const {tableView} = useSelector(state => state.user)
-  
+
     const dispatch = useDispatch()
-  
+
     const addParameterColumn = async(parameter) => {
-      
-     if(location.pathname.split("/").find(path => path == "assets")) { 
+
+     if(location.pathname.split("/").find(path => path == "assets")) {
      if(!(tableView?.assets.find(param => param.key == parameter))){
       await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assets:[{label:parameter, key:parameter },...tableView.assets ]}}))}}
     else if(location.pathname.split("/").find(path => path == "contacts")){
@@ -53,12 +53,12 @@ const AgentNavigation = ({  type,
       await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:[{label:parameter, key:parameter },...tableView.contacts ]}}))}}
       await dispatch(getVariable({type:'tableView'}))
     }
-  
-  
+
+
     const handleClick = (id) => {
       setActiveId(id);
     };
-  
+
     const renderLinks = (items) =>
       items.map(({ id, label }) => (
         <li
@@ -69,15 +69,15 @@ const AgentNavigation = ({  type,
           <a href={`#${id}`}>{label}</a>
         </li>
       ));
-  
-  
+
+
     const agentItems = [
       { id: "generalInformation", label: t('generalInformation') },
       { id: "instructions", label: t('instructions') },
       { id: "temperature", label: t('temperature') },
       { id: "knowledgeAndSkills", label: t('knowledgeAndSkills') },
     ];
-  
+
     const addParameter = () => {
       if (typeof showCreateParameter !== "undefined") {
         setShowCreateParameter(true);
@@ -91,14 +91,14 @@ const AgentNavigation = ({  type,
         }));
       }
     };
-  
+
     const [searchTerm, setSearchTerm] = useState("");
-  
+
     const searchInputRef = useRef(null);
     // Llama a la función y pasa la referencia
     useFocusShortcut(searchInputRef, "/");
-  
-    
+
+
   return (
     <div className={styles.ContactAssetNavigation}>
             <Button
@@ -112,7 +112,7 @@ const AgentNavigation = ({  type,
             type="white"
             headerStyle={{ width: "100%",opacity: !data._id && '0.4',cursor:!data._id&& "not-allowed" }}
           >
-            <PlayIcon width={18} height={18} style={{ color: "#B0B0B0" }} />
+            <PlayIcon width={18} height={18} style={{ color: "var(--B0B0B0-color)" }} />
             Probar agente
           </Button>
     {/* <ul>{renderLinks(type === "contact" ? contactItems : assetItems)}</ul> */}
@@ -183,7 +183,7 @@ const AgentNavigation = ({  type,
           )
           .map((parameter) => (
             <li  onMouseEnter={() =>setShowButtonAdd(true)}
-                  onMouseLeave={() => setShowButtonAdd(false)}>{parameter.title || t("scheduledResponseName")} 
+                  onMouseLeave={() => setShowButtonAdd(false)}>{parameter.title || t("scheduledResponseName")}
                 </li>
           ))}
       </ul>

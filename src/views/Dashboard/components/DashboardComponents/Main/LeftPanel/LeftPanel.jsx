@@ -1,25 +1,8 @@
 import { useState } from "react";
 import style from "./LeftPanel.module.css";
-
-const LeftPanel = () => {
-    const [activeTab, setActiveTab] = useState('Transacciones');
-    const [searchQuery, setSearchQuery] = useState('');
-
-    const tabs = ['Ingresos y Gastos', 'Transacciones', 'Contactos', 'Activos', 'Equipo'];
-
-    return (
-        <div className={style.leftPanel}>
-            <NavigationTabs tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
-            <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
-
-            {activeTab === 'Ingresos y Gastos' && <DocumentsSection />}
-            {activeTab === 'Transacciones' && <DocumentsSection />}
-            {activeTab === 'Contactos' && <ContactsSection />}
-            {activeTab === 'Activos' && <AssetsSection />}
-            {activeTab === 'Equipo' && <div style={{ padding: '20px', color: '#64748b' }}>Contenido del equipo aquí...</div>}
-        </div>
-    );
-};
+import ActionButtons from "../ActionButtons/ActionButtons";
+import { Search } from "lucide-react";
+import { CiMenuKebab } from "react-icons/ci";
 
 // Componente de Pestañas de Navegación
 const NavigationTabs = ({ tabs, activeTab, onTabChange }) => {
@@ -43,6 +26,7 @@ const SearchBar = ({ searchQuery, onSearchChange }) => {
     return (
         <div className={style.searchSection}>
             <div className={style.searchBar}>
+                <Search color="#10A37F" size={20} />
                 <input
                     type="text"
                     className={style.searchInput}
@@ -102,6 +86,9 @@ const DocumentsSection = () => {
 const DocumentItem = ({ document }) => {
     return (
         <div className={style.documentItem}>
+            <button>
+                <CiMenuKebab />
+            </button>
             <input type="checkbox" className={style.checkbox} />
             <div className={style.documentIcon}>📄</div>
             <div className={style.documentInfo}>
@@ -112,17 +99,15 @@ const DocumentItem = ({ document }) => {
                     </span>
                     <span style={{ color: '#cbd5e1', fontSize: '12px' }}>○○○○○○○○</span>
                 </div>
-                <div className={style.documentMeta}>
-                    <span className={style.pendingDot}>● {document.pendingStatus}</span>
-                    {' ↗ '}
-                    <span className={document.isOverdue ? style.overdueText : ''}>
-                        {document.isOverdue ? 'Vencida' : 'Vencimiento'} {document.dueDate}
-                    </span>
-                    <br />
-                    {document.type} {document.category} {document.time}
-                </div>
             </div>
-            <div className={style.documentAmount}>{document.amount}</div>
+            <div className={style.documentMeta}>
+                <span className={style.pendingDot}>● {document.pendingStatus}</span>
+                <span className={document.isOverdue ? style.overdueText : ''}>
+                    {document.isOverdue ? 'Vencida' : 'Vencimiento'} {document.dueDate} {document.amount}
+                </span>
+                <br />
+                {document.type} {document.category} {document.time}
+            </div>
         </div>
     );
 };
@@ -199,5 +184,31 @@ const AssetItem = ({ asset }) => {
     );
 };
 
+const LeftPanel = () => {
+    const [activeTab, setActiveTab] = useState('Transacciones');
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const tabs = ['Ingresos y Gastos', 'Transacciones', 'Contactos', 'Activos', 'Equipo'];
+
+    return (
+        <div style={{
+            display: 'flex',
+            flexDirection: 'column',
+        }}>
+            <div className={style.leftPanel}>
+                <NavigationTabs tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
+                <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+
+                {activeTab === 'Ingresos y Gastos' && <DocumentsSection />}
+                {activeTab === 'Transacciones' && <DocumentsSection />}
+                {activeTab === 'Contactos' && <ContactsSection />}
+                {activeTab === 'Activos' && <AssetsSection />}
+                {activeTab === 'Equipo' && <div style={{ padding: '20px', color: '#64748b' }}>Contenido del equipo aquí...</div>}
+
+            </div>
+            <ActionButtons />
+        </div>
+    );
+};
 
 export default LeftPanel;

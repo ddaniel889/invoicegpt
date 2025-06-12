@@ -615,11 +615,10 @@ input:checked+.slider:before {
 .homeContainer {
   width: 100%;
   overflow-y: scroll;
-  overflow-x: hidden;
-  display: flex;
-  flex-direction: column;
+  /* overflow-x: hidden; */
+  /* display: flex;
+  flex-direction: column; */
   gap: 20px;
-  border-radius: 20px 0px 0px 0px;
   background-color: var(--white-background);
 
 }

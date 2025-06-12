@@ -34,9 +34,9 @@ const PanelTemplateWrapper = (({ children, ...props }) => {
     };
 
     useEffect(() => {
-        console.log(location?.pathname,'Location changed');
+        const translationId = localStorage.getItem("translationId");
         const titlePage = useMatchedBaseRoute(location?.pathname);
-        document.title = `${t("facturaGPT")} - ${t(titlePage)?.toUpperCase()} (${totalNotification > 99 ? "+99" : totalNotification})`;
+        document.title = `${translationId || t("facturaGPT")} - ${t(titlePage)?.toUpperCase()} (${totalNotification > 99 ? "+99" : totalNotification})`;
     }, [totalNotification,location?.pathname]);
 
     return (

@@ -11,8 +11,8 @@ const initialQrConfig = {
   ecLevel: 'M', // Error correction level
   size: 256, // Default size
   quietZone: 10,
-  bgColor: '#ffffff',
-  fgColor: '#000000',
+  bgColor: 'var(--white-background)',
+  fgColor: 'var(--black-color)',
   logoImage: '',
   logoWidth: 60, // Approx 25% of 256
   logoHeight: 60,
@@ -27,9 +27,24 @@ const initialQrConfig = {
 };
 
 const FacturaCustomizer = ({ initialConfig, onSave, onSelect, value }) => {
-  const [qrConfig, setQrConfig] = useState({ ...initialQrConfig, ...initialConfig, value: value || initialQrConfig.value });
+  const [qrConfig, setQrConfig] = useState({ 
+    ...initialQrConfig, 
+    ...initialConfig, 
+    value: value || initialQrConfig.value,
+    id: initialConfig?.id || `qr-${Date.now()}` // Ensure we have an ID for the config
+  });
   const [activeSection, setActiveSection] = useState('QR Code Style'); // Track active settings section
   const qrCodeRef = useRef(null); // Ref for accessing QR code component/SVG
+
+  // Handler for save action
+  const handleSave = useCallback(() => {
+    onSave?.(qrConfig);
+  }, [qrConfig, onSave]);
+
+  // Handler for select action
+  const handleSelect = useCallback(() => {
+    onSelect?.(qrConfig);
+  }, [qrConfig, onSelect]);
 
   // Handler to update any part of the QR configuration
   const handleConfigChange = useCallback((newConfig) => {
@@ -144,7 +159,7 @@ const FacturaCustomizer = ({ initialConfig, onSave, onSelect, value }) => {
 
   return (
     <div className={styles.appContainer}>
-      <Header onSave={() => onSave?.(qrConfig)} onSelect={() => onSelect?.(qrConfig)} />
+      <Header onSave={handleSave} onSelect={handleSelect} />
       <div className={styles.mainContent}>
         <div className={styles.contentArea}>
           <div className={styles.previewColumn}>

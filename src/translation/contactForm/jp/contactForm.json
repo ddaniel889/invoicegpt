@@ -19,5 +19,6 @@
   "oneStepCloser": "最高のサービスまであと一歩です！",
   "sendMessage": "メッセージが正常に送信されました。",
   "errorMessage": "メッセージの送信中にエラーが発生しました。再度お試しください。",
-  "helloMyNameIs": "こんにちは、私の名前は"
+  "helloMyNameIs": "こんにちは、私の名前は",
+  "contact": "お問い合わせ"
 }

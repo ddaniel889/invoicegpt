@@ -2,17 +2,18 @@
     display: flex;
     gap: 12px;
     padding: 20px;
-    background: white;
+    background: var(--white-background);
     border-radius: 12px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px var(--black-005-shadow);
+    border: 1px solid var(--e2e8f0-border);
 }
 
 .actionBtn {
     flex: 1;
     padding: 14px 16px;
-    border: 1px solid #e2e8f0;
-    background: white;
+    border: 1px solid var(--e2e8f0-border);
+    background: var(--white-background);
+
     border-radius: 8px;
     font-size: 14px;
     font-weight: 600;
@@ -22,25 +23,26 @@
     justify-content: center;
     gap: 8px;
     transition: all 0.2s ease;
-    color: #64748b;
+    color: var(--64748b-color);
+
 }
 
 .actionBtn:hover {
-    background: #fafbfc;
-    border-color: #cbd5e1;
+    background: var(--fafbfc-background);
+    border-color: var(--cbd5e1-border);
     transform: translateY(-1px);
 }
 
 .actionBtn.primary {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-    color: white;
-    border-color: #10b981;
-    box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);
+    background: linear-gradient(135deg, var(--10b981-background) 0%, var(--059669-background) 100%);
+    color: var(--white-background);
+    border-color: var(--10b981-background);
+    box-shadow: 0 2px 4px var(--black-12902-shadow);
 }
 
 .actionBtn.primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    box-shadow: 0 4px 12px var(--green-12003-shadow);
 }
 
 @media (max-width: 768px) {

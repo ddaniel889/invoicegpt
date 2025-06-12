@@ -7,14 +7,14 @@
 .permissionSection {
   text-align: center;
   padding: 40px;
-  background: #f5f5f5;
+  background: var(--f5-background);
   border-radius: 10px;
   margin: 20px 0;
 }
 
 .permissionButton {
-  background: #4CAF50;
-  color: white;
+  background: var(--4CAF50-background);
+  color: var(--white-background);
   border: none;
   padding: 12px 24px;
   border-radius: 6px;
@@ -24,7 +24,7 @@
 }
 
 .permissionButton:hover {
-  background: #45a049;
+  background: var(--45a049-background);
 }
 
 .notificationGrid {
@@ -35,8 +35,8 @@
 }
 
 .demoButton {
-  background: white;
-  border: 1px solid #ddd;
+  background: var(--white-background);
+  border: 1px solid var(--dddddd-border);
   border-radius: 8px;
   padding: 20px;
   text-align: left;
@@ -49,7 +49,7 @@
 
 .demoButton:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 12px var(--black-12901-shadow);
 }
 
 .demoButton:disabled {
@@ -71,5 +71,5 @@
 .demoButton p {
   margin: 0;
   font-size: 14px;
-  color: #666;
-} 
+  color: var(--_6-color);
+}
