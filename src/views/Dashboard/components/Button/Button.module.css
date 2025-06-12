@@ -28,6 +28,7 @@
 }
 
 .buttonTemplateGreen {
+  font-size: 12px;
   background-color: var(--_10a37f-background);
   transition: all 100ms;
   -webkit-transition: all 100ms;

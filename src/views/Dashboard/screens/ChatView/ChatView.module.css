@@ -1878,8 +1878,8 @@
 
         &:hover {
           zoom: 1.01;
-          border: 2px dashed var(--_16c098-background);
-          background: var(--cdece445-background);
+          border-color: var(--A8A8A859-background);
+          background: var(--_00000000-border);
         }
 
         .messageDragAgentItemHeader {
@@ -1988,13 +1988,16 @@
           /* display: inline-flex; */
           flex-direction: column;
           align-items: flex-start;
-          justify-content: center;
+          justify-content: flex-start;
           gap: 10px;
           height: 100%;
           margin: 0px;
+          transition: all 300ms;
+          opacity: 0;
 
-          &.showList {
-            display: inline-flex;
+          &.showList, &:hover {
+            display: inline-flex !important;
+            opacity: 1 !important;
           }
 
           li {
@@ -2002,12 +2005,12 @@
             align-items: center;
             /* justify-content: center; */
             gap: 18px;
-            width: 100%;
-            height: 100%;
+            /* width: 100%; */
+            /* height: 100%; */
             border: 2px dashed #f5f5f5;
             padding: 10px 15px 10px 9px;
             background: #fff;
-            margin-left: -15px;
+            /* margin-left: -15px; */
             border-radius: 12px;
 
             .messageDragAgentItemListContent {
