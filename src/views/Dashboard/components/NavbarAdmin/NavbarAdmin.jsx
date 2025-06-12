@@ -753,7 +753,15 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
         <div className={styles.hiddenMobile}>
           <div className={styles.profile}>
-            {!isOpen ? (
+            <a
+              data-tooltip={t("deployOptions")}
+              onClick={() => setIsOpen((prev) => !prev)}
+              className={`${styles.addIcon} ${isOpen ? styles.active : ""}`}
+              style={{ marginBottom: "3px" }}
+            >
+              <AddPlus />
+            </a>
+            {/* {!isOpen ? (
               <a
                 data-tooltip={t("deployOptions")}
                 onClick={() => setIsOpen((prev) => !prev)}
@@ -769,7 +777,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               >
                 <AddPlusWhite />
               </a>
-            )}
+            )} */}
             <a
               // href="/admin/chat"
               onClick={() => {

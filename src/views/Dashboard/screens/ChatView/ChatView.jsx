@@ -1376,7 +1376,6 @@ export const ChatBody = ({
   const [groupedMessages, setGroupedMessages] = useState({});
 
 
-
   useEffect(() => {
     if (newChat) {
       setNewChat(false)
@@ -1433,9 +1432,6 @@ export const ChatBody = ({
 
     const res = await dispatch(searchInWebAction({ chatId }));
   }
-
-
-
 
 
   const [isDragging, setIsDragging] = useState(false);
@@ -1506,15 +1502,74 @@ export const ChatBody = ({
 
   const dynamicTableRef = useRef(null)
 
+  const [loadingStates, setLoadingStates] = useState([]);
+  const [isHovering, setIsHovering] = useState(false);
+  const [renderedItems, setRenderedItems] = useState(0);
 
+  useEffect(() => {
+    if (!isHovering) return;
+
+    // Obtener el número de elementos renderizados
+    const items = document.querySelectorAll(`.${styles.messageDragAgentItemList} li`).length;
+    setRenderedItems(items);
+    setLoadingStates(Array(items).fill(undefined));
+
+    const timeouts = Array(items).fill().map((_, index) => {
+      return setTimeout(() => {
+        setLoadingStates(prev => {
+          const newStates = [...prev];
+          newStates[index] = 'pending';
+          return newStates;
+        });
+
+        setTimeout(() => {
+          setLoadingStates(prev => {
+            const newStates = [...prev];
+            newStates[index] = 'active';
+            return newStates;
+          });
+        }, 1000);
+
+        // Si es el último elemento, mostrar el alert después de 3 segundos
+        if (index === items - 1) {
+          setTimeout(() => {
+            // setShowAlert(true);
+            // alert(1)
+
+            fnSendMessage()
+          }, 3000);
+        }
+
+
+      }, (index + 1) * 1000);
+    });
+
+    return () => timeouts.forEach(timeout => clearTimeout(timeout));
+  }, [isHovering]);
+
+
+  const fnSendMessage = () => {
+    console.log('selectedAgent', selectedAgent)
+
+    setMessages(prev => [...prev, {
+      type: "bot",
+      text: '134',
+      agent: selectedAgent.name,
+      agentId: selectedAgent._id,
+      isAutomate: true
+      // file: filePayload,
+    }])
+
+    setIsDragging(true)
+  }
 
   return (
     <>
       {/* {JSON.stringify(selectedAgent)} */}
       <div
         ref={dragContainerRef}
-        className={`${styles.messageDrag} ${!isDragging && styles.hidden}`}
-        // className={`${styles.messageDrag} ${isDragging && styles.hidden}`}
+        // className={`${styles.messageDrag} ${!isDragging && styles.hidden}`}
+        className={`${styles.messageDrag} ${isDragging && styles.hidden}`}
         onDragEnter={handleDragEnter}
         onDragLeave={handleDragLeave}
         onDragOver={handleDragOver}
@@ -1522,7 +1577,11 @@ export const ChatBody = ({
       >
         <div className={styles.messageDragContainer}>
           {automations.length > 0 && (
-            <div className={`${styles.messageDragAgent} ${automations.length <= 4 ? styles.big : ''}`}>
+            <div
+              className={`${styles.messageDragAgent} ${automations.length <= 4 ? styles.big : ''} ${loadingStates.some(state => state === 'pending') ? styles.loadingMessage : ''} ${loadingStates.every(state => state === 'active') ? styles.loadedAgent : ''}`}
+              onMouseEnter={() => setIsHovering(true)}
+              onMouseLeave={() => setIsHovering(false)}
+            >
               {automations.map((auto, index) => (
                 <div
                   key={index}
@@ -1578,25 +1637,42 @@ export const ChatBody = ({
                   <ul
                     className={`${styles.messageDragAgentItemList} ${isDraggingOverList ? styles.showList : ''}`}
                   >
-                    {[1, 2, 3].map((item, index) => (
-                      <li key={index}>
-                        <div className={styles.messageDragAgentItemListContent}>
-                          <p>
-                            Titulo de la automatización
-                          </p>
-                          <span>
-                            Descripción de la automatización
-                          </span>
-                        </div>
-                        <div className={styles.messageDragAgentItemListTags}>
-                          {[1, 2].map((item, index) => (
-                            <div key={index}>
-                            </div>
-                          ))}
+                    {[1, 2, 3, 4, 5, 6].map((item, index) => (
+                      <li 
+                        key={index}
+                        className={`${styles[loadingStates[index]]}`}
+                        style={{ '--index': index }}
+                      >
+                        <label className={styles.loadingBar}></label>
+                        <div className={styles.messageDragAgentItemListContainer}>
+                          <div className={styles.messageDragAgentItemListNumber}>
+                            {index + 1}
+                          </div>
+                          <div className={styles.messageDragAgentItemListContent}>
+                            <p>
+                              Titulo de la automatización
+                            </p>
+                            <span>
+                              Descripción de la automatización
+                            </span>
+                          </div>
+                          <div className={styles.messageDragAgentItemListTags}>
+                            {[1, 2].map((item, index) => (
+                              <div key={index}>
+                              </div>
+                            ))}
+                          </div>
                         </div>
                       </li>
                     ))}
                   </ul>
+                  <div className={styles.messageDragAgentItemAlert}>
+                    Mensaje de carga, la automatización
+                    <b>auto1</b> se ha procesado con
+                    <b>exito</b> hace
+                    <b>10 segundos</b> y ha dado una respuesta
+                    <b>aquí.</b>
+                  </div>
                 </div>
               ))}
             </div>
@@ -1610,8 +1686,8 @@ export const ChatBody = ({
         </div>
       </div>
       <div
-        className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent} ${isDragging && styles.hidden}`}
-        // className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent} ${!isDragging && styles.hidden}`}
+        // className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent} ${isDragging && styles.hidden}`}
+        className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent} ${!isDragging && styles.hidden}`}
         onDragEnter={handleDragEnter}
         // onDragLeave={handleDragLeave}
         onDragOver={handleDragOver}
@@ -1758,8 +1834,73 @@ export const ChatBody = ({
                                 {renderApi(message.text)}
                               </div>
                             ) : message.isAutomate ? (
-                              <div className={styles.isAutomate}>
-                                <p>{message.text}</p>
+                              <div
+                                className={styles.messageAutomateItem}
+                              >
+                                {/* {JSON.stringify(auto)} */}
+                                <div className={styles.messageAutomateItemHeader}>
+                                  <div className={styles.messageAutomateItemHeaderIcon}>
+                                    <IconOpenAI />
+                                  </div>
+                                  <div className={styles.messageAutomateItemHeaderContent}>
+                                    <b>
+                                      Agente 1
+                                    </b>
+                                    <p>
+                                      Descripción del agente 1
+                                    </p>
+                                  </div>
+                                  <div className={styles.messageAutomateItemHeaderTags}>
+                                    <div>
+                                      <b>
+                                        FacturaGPT
+                                      </b>
+                                      <IconVerify />
+                                    </div>
+                                    <div>
+                                      <IconStar />
+                                      <div className={styles.messageAutomateItemHeaderTagsLabel}>
+                                        <span>
+                                          30
+                                        </span>
+                                        <IconAutomate />
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                </div>
+                                <ul
+                                  className={`${styles.messageAutomateItemList} `}
+                                >
+                                  {[1, 2, 3, 4, 5, 6].map((item, index) => (
+                                    <li
+                                      key={index}
+                                      className={`${styles[loadingStates[index]]}`}
+                                      style={{ '--index': index }}
+                                    >
+                                      <label className={styles.loadingBar}></label>
+                                      <div className={styles.messageAutomateItemListContainer}>
+                                        <div className={styles.messageAutomateItemListNumber}>
+                                          {index + 1}
+                                        </div>
+                                        <div className={styles.messageAutomateItemListContent}>
+                                          <p>
+                                            Titulo de la automatización
+                                          </p>
+                                          <span>
+                                            Descripción de la automatización
+                                          </span>
+                                        </div>
+                                        <div className={styles.messageAutomateItemListTags}>
+                                          {[1, 2].map((item, index) => (
+                                            <div key={index}>
+                                            </div>
+                                          ))}
+                                        </div>
+                                      </div>
+                                    </li>
+                                  ))}
+                                </ul>
                               </div>
                             ) : message.isAction ? (
                               <div className={`${styles.isAction} ${message.text.length >= 4 ? styles.big : ''}`}>
@@ -1811,15 +1952,50 @@ export const ChatBody = ({
                                 }]}
                                 ref={dynamicTableRef}
                                 data={[{
-                                  _id: '1',
-                                  _rev: '1',
+                                  name: 'John Doe',
+                                  email: 'john.doe@example.com',
+                                  phone: '123-456-7890',
+                                }, {
+                                  name: 'John Doe',
+                                  email: 'john.doe@example.com',
+                                  phone: '123-456-7890',
+                                }, {
+                                  name: 'John Doe',
+                                  email: 'john.doe@example.com',
+                                  phone: '123-456-7890',
+                                }, {
                                   name: 'John Doe',
                                   email: 'john.doe@example.com',
                                   phone: '123-456-7890',
                                 }]}
                                 // data={tableData}
-                                renderRow={() => {
-                                  console.log('dynamicTableRef', dynamicTableRef.current)
+                                renderRow={(item) => {
+                                  return (
+                                    <tr>
+                                      <td
+                                        style={{
+                                          position: "static",
+                                        }}
+                                      >
+                                        <div className={styles.inputWrapperHover}>
+                                          <input
+                                            type="checkbox"
+                                            name="accountSelected"
+                                            // onChange={() => toggleAccountSelection()}
+                                            onClick={(e) => {
+                                              e.stopPropagation(); // Detener la propagación del clic al tr
+                                              // selectAccount(index, row);
+                                            }}
+                                          // checked={accountSelected.includes(row._id) ? true : false}
+                                          />
+                                          <div className={styles.inputContainer}></div>
+                                        </div>
+                                      </td>
+                                      <td>{item.name}</td>
+                                      <td>{item.email}</td>
+                                      <td>{item.phone}</td>
+                                    </tr>
+                                  )
                                 }}
                                 selectedIds={[]}
                                 onSelectAll={() => { }}
@@ -2445,14 +2621,6 @@ const ChatView = ({ }) => {
     file,
     newChat
   ) => {
-
-    // if(true){
-    //   const texto = new SpeechSynthesisUtterance("Hola, este es un ejemplo de texto a voz desde el navegador.");
-    //   texto.lang = "es-ES"; // Español
-    //   window.speechSynthesis.speak(texto);
-    // }
-
-
 
     if (agentName == "" || agentName == undefined) {
       setShowCorporativeModal(true);

@@ -193,7 +193,7 @@ console.log('type',type)
         minHeight: "10vh",
         width: "50vw",
         maxHeight: "700px",
-        maxWidth: "600px",
+        maxWidth: "400px",
       }}
     >
       <HeaderCard
@@ -201,9 +201,9 @@ console.log('type',type)
         setState={setDeleteChats}
         titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
       >
-        <Button type="white" action={() => setDeleteChats(false)}>
+        {/* <Button type="white" action={() => setDeleteChats(false)}>
           {t("cancel")}
-        </Button>
+        </Button> */}
         <Button type="discard" action={verifyPassword}>
           {t("delete")} <WhiteLock />
         </Button>
