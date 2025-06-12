@@ -197,7 +197,7 @@ const AccountsDashboard = () => {
   };
 
   useEffect(() => {
-    fn();
+    // fn();
   }, [limit, page, searchTerm, selectedOption]);
 
   // useEffect(() => {

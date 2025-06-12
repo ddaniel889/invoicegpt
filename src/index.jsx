@@ -140,16 +140,17 @@ const Layout = () => {
 
     return (
       <>
-        <Routes location={state?.backgroundLocation || location} >
+        <Routes>
           <Route path="/home/*" element={<PanelTemplateWrapper><Dashboard /></PanelTemplateWrapper>}></Route>
-          <Route path="/contacts*" element={<PanelTemplateWrapper><Contacts /></PanelTemplateWrapper>}></Route>
+          <Route path="/contacts/*" element={<PanelTemplateWrapper><Contacts /></PanelTemplateWrapper>}></Route>
           <Route path="/contacts/:contactId" element={<PanelTemplateWrapper><NewContact /></PanelTemplateWrapper>}></Route>
           <Route path="/assets/*" element={<PanelTemplateWrapper><Assets /></PanelTemplateWrapper>}></Route>
           <Route path="/assets/:assetId" element={<PanelTemplateWrapper><NewAsset /></PanelTemplateWrapper>}></Route>
           <Route path="/notification/*" element={<PanelTemplateWrapper><NotificationsView /></PanelTemplateWrapper>}></Route>
           <Route path="/accounts/*" element={<PanelTemplateWrapper><AccountsDashboard /></PanelTemplateWrapper>} />
           <Route path="/users/*" element={<PanelTemplateWrapper><UsersDashboard /></PanelTemplateWrapper>} />
-          <Route path="/contacts/*" element={<PanelTemplateWrapper><Contacts /></PanelTemplateWrapper>} />
+          <Route path="/userss/*" element={<PanelTemplateWrapper><UsersDashboard /></PanelTemplateWrapper>} />
+          {/* <Route path="/contacts/*" element={<PanelTemplateWrapper><Contacts /></PanelTemplateWrapper>} /> */}
           <Route path="/docs/:id/settings/*" element={<PanelTemplateWrapper><Transactions /></PanelTemplateWrapper>} />
           <Route path="/docs/:id" element={<PanelTemplateWrapper><Transactions /></PanelTemplateWrapper>} />
           <Route path="/docs/:contactId/:docsId/*" element={<PanelTemplateWrapper><NewBIll /></PanelTemplateWrapper>} />
@@ -164,11 +165,11 @@ const Layout = () => {
           <Route path="/panel/:id/settings/account" element={<PanelTemplateWrapper><InvoicePanel /></PanelTemplateWrapper>} />
           <Route path="/panel/:id" element={<PanelTemplateWrapper><InvoicePanel /></PanelTemplateWrapper>} />
           <Route path="/panel" element={<PanelTemplateWrapper><InvoicePanel /></PanelTemplateWrapper>} />
-          <Route path="*" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
           <Route path="/error" element={<PanelTemplateWrapper><ErrorPage /></PanelTemplateWrapper>} />
+          <Route path="*" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
         </Routes>
 
-        {state?.backgroundLocation && (
+        {/* {state?.backgroundLocation && (
           <Routes>
             <Route path="/agent" element={<NewAgentComponent />} />
             <Route path="/contacts/:contactId" element={<NewContact />} />
@@ -176,7 +177,7 @@ const Layout = () => {
             <Route path="/agent/:id" element={<NewAgentComponent />} />
              <Route path="/panel/:id" element={<InvoicePanel />} />
           </Routes>
-        )}
+        )} */}
       </>
     );
   };
@@ -206,11 +207,10 @@ const Layout = () => {
                   <Route path="/otp" element={<DashboardLogin />} />
 
                   <Route path="/share/:id" element={<ContactForm />} />
-
                   <Route path="/view/:id" element={<SharePDF />} />
 
                   <Route path="/admin/*" element={<ComponentPrivate />} />
-
+                  
                   <Route path="*" element={<ComponentPrivate />} />
                 </Routes>
               </BrowserRouter>
