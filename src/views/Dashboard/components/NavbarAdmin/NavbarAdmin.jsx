@@ -770,6 +770,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
         <div className={styles.hiddenMobile}>
           <div className={styles.profile}>
+
             <a
             ref={buttonRef}
               data-tooltip={t("deployOptions")}
@@ -781,6 +782,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             </a>
             {/* {!isOpen ? (
               <a
+              ref={buttonRef}
+
                 data-tooltip={t("deployOptions")}
                 onClick={() => setIsOpen((prev) => !prev)}
                 className={styles.addIcon}

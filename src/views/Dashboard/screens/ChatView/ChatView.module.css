@@ -2312,7 +2312,6 @@
 
 
 
-
 @keyframes backgroundChange {
   0% {
     background: var(--cdece445-background);
@@ -2612,6 +2611,9 @@
   }
 
 }
+
+
+
 .communitiContainer{
   flex: 1;
   position: relative;
@@ -2638,3 +2640,4 @@
     width: 85%;
     cursor: pointer;
 }
+
