@@ -18,8 +18,7 @@ module.exports = {
       // webpackConfig.resolve.fallback = {
       // };
 
-
-       webpackConfig.entry = {
+      webpackConfig.entry = {
         main: path.resolve(__dirname, 'src/index.jsx'),
       };
 
@@ -30,7 +29,15 @@ module.exports = {
   },
   devServer: {
     port: PORT,
-    hot: true,  
+    hot: true,
+    proxy: {
+      '/couchdb': {
+        target: 'http://127.0.0.1:5984',
+        pathRewrite: { '^/couchdb': '' },
+        changeOrigin: true,
+        secure: false
+      }
+    }
   },
   cache: {
     type: 'filesystem',

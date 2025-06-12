@@ -23,6 +23,7 @@ const CorporativeModalText = ({ title, message, setState,action,setAction,father
           // maxHeight: "fit-content",
           minHeight: "fit-content",
           width: "40%",
+          maxWidth: "400px",
           // padding:"2% 0 2% 0"
         }: {
           // maxHeight: "fit-content",

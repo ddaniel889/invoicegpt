@@ -1,8 +1,5 @@
 import React, { useEffect, useState } from "react";
 import styles from "./AutomateCreateOut.module.css";
-import { ReactComponent as GreenBell } from "../../../../assets/GreenBell.svg";
-import { ReactComponent as CampanaBordes } from "../../../../assets/CampanaBordes.svg";
-import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
 import { ReactComponent as GmailEnG } from "../../../../assets/GmailEnG.svg";
 import { ReactComponent as Gmail } from "../../../../assets/gmailCircle.svg";
 import { ReactComponent as MicrosoftLogo } from "../../../../assets/MicrosoftLogo.svg";
@@ -13,11 +10,9 @@ import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComp
 import ConfigDataKey from "../TelamatelFormAutomate/selectInfoToProcces/ConfigDataKey";
 import DataToSync from "../DataToSync/DataToSync";
 import SaveProcessDocument from "../../../SaveProcessDocument/SaveProcessDocument";
-import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import CustomNotify from "../TelamatelFormAutomate/CustomNotify/CustomNotify";
 import CustomAgent from "../TelamatelFormAutomate/CustomAgent/CustomAgent";
 import SelectLocation from "../../../SelectLocation/SelectLocation";
-import GoogleSheetsModalAddConnection from "../ModalsAddConnection/GoogleSheetsModalAddConnection";
 import OutDefaultModalAddConnection from "../ModalsAddConnection/OutDefaultModalAddConnection";
 import {
   cleanTryConnectionAutomate,
@@ -32,7 +27,6 @@ import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
 import FTPModalAddConnection from "../ModalsAddConnection/FTPModalAddConnection";
 import { useTranslation } from "react-i18next";
 import LeyAntifraudeModalAddConnection from "../ModalsAddConnection/LeyAntifraudeModalAddConnection";
-import { getAuth } from "../../../../../../actions/automate";
 import AttachmentNotificationOut from "../AttachmentNotificationOut/AttachmentNotificationOut";
 
 const AutomateCreateOut = ({
@@ -84,6 +78,7 @@ const AutomateCreateOut = ({
     authTelematel,
     testConnectionFilesOut,
   } = useSelector((state) => state.automate);
+  
   const dispatch = useDispatch();
 
   useEffect(() => {

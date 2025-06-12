@@ -8,17 +8,21 @@ import QRCodeGenerator from '../../QRCodeGenerator/QRCodeGenerator';
 import { useParams } from 'react-router-dom';
 import EditableInput from '../../AccountSettings/EditableInput/EditableInput';
 import DateInput from '../../Calendar/Calendar';
+import { saveQRConfig, selectQRConfig } from '../../../../../redux/slices/qrCodeSlice';
+import { saveQRConfigToDb, saveSelectedQRConfigToDoc } from '../../../../../actions/docs';
 
 const DocSection = ({ stateDoc, setStateDoc }) => {
   const [t] = useTranslation("InfoBill");
-  const { user } = useSelector((state) => state.user)
+  const { user } = useSelector((state) => state.user);
   const { id } = useParams();
-  const [test, setTest] = useState(false)
+  const [test, setTest] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null);
+  const dispatch = useDispatch();
+  const { selectedConfig } = useSelector((state) => state.qrCode);
 
   useEffect(() => {
     if (!user) return;
-    if (test) return
+    if (test) return;
     const shouldUpdateCorporative =
       user?.corporativeLogos?.length > 0 && (!stateDoc?.corporativeLogos || stateDoc?.corporativeLogos.length === 0);
 
@@ -26,7 +30,6 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
       user?.signatureImages?.length > 0 && (!stateDoc?.signatureImages || stateDoc?.signatureImages.length === 0);
 
     if (shouldUpdateCorporative || shouldUpdateSignature) {
-
       setStateDoc((prev) => ({
         ...prev,
         corporativeLogos: shouldUpdateCorporative ? user?.corporativeLogos : prev?.corporativeLogos,
@@ -36,7 +39,7 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
   }, [user, stateDoc]);
 
   const handleDeleteLogo = (urlToRemove, type) => {
-    setTest(true)
+    setTest(true);
     setStateDoc((prevData) => {
       if (type === "corporativeLogos") {
         return {
@@ -53,11 +56,10 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
           ),
         };
       }
-      return prevData; // por si el tipo no coincide
+      return prevData;
     });
   };
 
-  const dispatch = useDispatch();
   const corporativeFileInputRef = useRef(null);
   const signatureFileInputRef = useRef(null);
   const profileFileInputRef = useRef(null);
@@ -112,13 +114,48 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
     setStateDoc({ ...stateDoc, [name]: newValue });
   };
 
+  // QR Code handlers
+  const handleSaveQRConfig = async (config) => {
+    // Update Redux state
+    dispatch(saveQRConfig(config));
+    
+    // Save to db_id_qr for future use
+    try {
+      await dispatch(saveQRConfigToDb({ config }));
+    } catch (error) {
+      console.error('Error saving QR config to database:', error);
+    }
+  };
 
+  const handleSelectQRConfig = async (config) => {
+    // Update Redux state
+    dispatch(selectQRConfig(config));
+    
+    // Save to the current document in db_id_docs
+    if (id) {
+      try {
+        await dispatch(saveSelectedQRConfigToDoc({
+          docId: id,
+          config
+        }));
+      } catch (error) {
+        console.error('Error saving selected QR config to document:', error);
+      }
+    }
+  };
 
+  // Generate QR code URL
+  const qrCodeUrl = id ? `https://facturagpt.com/admin/panel/${id}` : null;
 
   return (
     <div>
       <div className={styles.qrContainer}>
-        <QRCodeGenerator url={`https://facturagpt.com/admin/panel/${id}`} />
+        <QRCodeGenerator 
+          url={qrCodeUrl} 
+          onSave={handleSaveQRConfig}
+          onSelect={handleSelectQRConfig}
+          selectedConfig={selectedConfig}
+        />
       </div>
 
       {/* <EditableInput
@@ -142,7 +179,7 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
 
       <DateInput
         value={stateDoc?.expirationDate}
-        onChange={(date)=>{
+        onChange={(date) => {
           setStateDoc((prev) => ({
             ...prev,
             expirationDate: date,
@@ -157,7 +194,6 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
         label={t("termsAndMethodsPayment")}
         placeholder={t("exampleTermsAndMethod")}
         isTextarea={true}
-
         value={stateDoc?.termsAndMethodsPayment}
         name={'termsAndMethodsPayment'}
         onSave={(value) => {
@@ -168,7 +204,6 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
         }}
         limit={500}
         showLimit={true}
-
       />
       <LogoSelector
         text={t("corporateLogo")}

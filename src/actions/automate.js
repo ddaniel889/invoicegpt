@@ -302,6 +302,39 @@ export const deleteAuth = createAsyncThunk(
   }
 );
 
+
+
+export const getAutomatesByIds = createAsyncThunk(
+  "automate/getAutomatesByIds",
+  async ({ ids }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      // const userIdAndInputValue = { userId, inputValue, token };
+
+      const res = await apiBackend.post(
+        "/automate/getAutomatesByIds",
+        { ids },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return res.data;
+    } catch (error) {
+      console.error("Error fetching user automations:", error);
+
+      if (error.response.status === 501) logout();
+
+      throw error;
+    }
+  }
+);
+
 export const getUserAutomatiosByInputSearch = createAsyncThunk(
   "automate/getUserAutomatiosByInputSearch",
   async ({ userId, inputValue }) => {

@@ -27,7 +27,7 @@ import FiltersDropdownContainer from "./components/FiltersDropdownContainer/Filt
 import DynamicTable from "./components/DynamicTable/DynamicTable";
 import Button from "./components/Button/Button";
 
-import PanelTemplate from "./components/PanelTemplate/PanelTemplate";
+// import PanelTemplate from "./components/PanelTemplate/PanelTemplate";
 
 import PaginationTables from "./components/PaginationTables/PaginationTables";
 
@@ -185,7 +185,7 @@ const UsersDashboard = () => {
         limit,
         skip: page * limit,
         sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
- 
+
       })
     );
     // dispatch(getAllUsers());
@@ -234,10 +234,10 @@ const UsersDashboard = () => {
           }
         })
       );
-  
+
       setFilteredAccounts(accountsWithImages);
     };
-  
+
     fetchImages();
     // setFilteredAccounts(accounts);
   }, [accounts, searchQuery, selectedOption]);
@@ -248,7 +248,7 @@ const UsersDashboard = () => {
       setAccountSelected([]);
       setAccountsInfoSelecteds([])
     } else {
-      
+
       // Si no todos los contactes están seleccionados, agregar todos los índices
       const allAccountIndexes = accounts.filter(account => account.role !== "user").map((account) => account._id); // Crear un arreglo con los índices
       setAccountsInfoSelecteds(accounts)
@@ -256,7 +256,7 @@ const UsersDashboard = () => {
     }
   };
 
-  const toggleSelection = (id) => {};
+  const toggleSelection = (id) => { };
 
   const selectAccount = (rowIndex, account) => {
     setAccountSelected((prevItem) => {
@@ -269,7 +269,7 @@ const UsersDashboard = () => {
     setAccountsInfoSelecteds([...accountsInfoSelecteds, account])
   };
 
-  const [showDeleteAccounts,setShowDeleteAccounts] = useState(false)
+  const [showDeleteAccounts, setShowDeleteAccounts] = useState(false)
 
   const handleDeleteAccount = () => {
     accountSelected.forEach(account => {
@@ -278,27 +278,27 @@ const UsersDashboard = () => {
     setAccountSelected([]);
     setAccountsInfoSelecteds([])
   };
-  
-  const handleExportAccount= () => {
+
+  const handleExportAccount = () => {
     if (!accountsInfoSelecteds || !accountsInfoSelecteds.length) return;
 
-   
+
     const formattedData = accountsInfoSelecteds.map(acc => ({
       Nombre: acc.email,
       PIN: acc.PIN,
       role: acc.role,
- 
-      
+
+
     }));
-  
+
     const worksheet = XLSX.utils.json_to_sheet(formattedData);
     const workbook = XLSX.utils.book_new();
-  
+
     XLSX.utils.book_append_sheet(workbook, worksheet, "Cuentas");
     XLSX.writeFile(workbook, "cuentas.xlsx");
   }
 
-  const toggleAccountSelection = async (accountId) => {};
+  const toggleAccountSelection = async (accountId) => { };
 
   // useEffect(() => {
   //   // Función para obtener los datos filtrados y ordenados del backend
@@ -332,7 +332,7 @@ const UsersDashboard = () => {
   const toggleUserActive = (user) => {
     dispatch(
       updateAccount({
-        data:{
+        data: {
           accountId: account.id,
           toUpdate: { active: !account.active },
         }
@@ -504,19 +504,19 @@ const UsersDashboard = () => {
 
   const [account, setAccount] = useState(null);
 
-useEffect(() => {
-  setAccount(account);
-  dispatch(
-    getAllAccounts({
-      search: searchQuery,
-      limit,
-      skip: page * limit,
-      sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+  useEffect(() => {
+    setAccount(account);
+    dispatch(
+      getAllAccounts({
+        search: searchQuery,
+        limit,
+        skip: page * limit,
+        sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
 
-    })
-  );
-  setFilteredAccounts(accounts);
-}, [userData])
+      })
+    );
+    setFilteredAccounts(accounts);
+  }, [userData])
 
 
 
@@ -539,9 +539,9 @@ useEffect(() => {
   const popupButtonRef = useRef([]);
   const PasswordCell = ({ password }) => {
     const [show, setShow] = useState(false);
-  
+
     if (!password) return <td>-</td>;
-  
+
     return (
       <td className={style.PasswordCell}>
         {show ? password : "*".repeat(password.length)}
@@ -549,11 +549,11 @@ useEffect(() => {
           e.stopPropagation()
           setShow(!show)
         }} >
-           {show ? (
-              <EyePassword className={style.eye} />
-            ) : (
-              <EyePasswordSlash className={style.eye} />
-            )}
+          {show ? (
+            <EyePassword className={style.eye} />
+          ) : (
+            <EyePasswordSlash className={style.eye} />
+          )}
         </button>
       </td>
     );
@@ -637,30 +637,30 @@ useEffect(() => {
       </td>
 
       <td>    <div className={styles.name}>
-          <div className={styles.infoProfilesContainer}>
+        <div className={styles.infoProfilesContainer}>
           <div>
-                {row?.profileImage && !imageError ? (
-                  <img
-                    className={styles.profileImage}
-                    src={row.profileImage}
-                    onError={() => setImageError(true)}
-                  />
-                ) : (
-                  <div className={styles.initials}>
-                    {row?.nombre?.split(" ").map((word) => word[0] || "U")}
-                  </div>
-                )}
+            {row?.profileImage && !imageError ? (
+              <img
+                className={styles.profileImage}
+                src={row.profileImage}
+                onError={() => setImageError(true)}
+              />
+            ) : (
+              <div className={styles.initials}>
+                {row?.nombre?.split(" ").map((word) => word[0] || "U")}
               </div>
-            <span onClick={() => setShowAccountSettings(row)}>
-              {row?.email}
-            </span>
+            )}
           </div>
-        </div></td>
+          <span onClick={() => setShowAccountSettings(row)}>
+            {row?.email}
+          </span>
+        </div>
+      </div></td>
 
       <td> {row?.pin || "-"}</td>
       <td>{row?.email || "-"}</td>
       <td>{row?.password || "-"}</td>
-      <PasswordCell password={row?.password}/>
+      <PasswordCell password={row?.password} />
       <td className={style.columnContact}>{row.email || "-"}</td>
       <td>{row?.role || "-"}</td>
       {/* {row.email === userData.email ? (
@@ -697,30 +697,145 @@ useEffect(() => {
     </tr>
   );
   const [fileNameS3, setFileNameS3] = useState(null);
+  // <PanelTemplate
+  //   setSwiped={setSwiped}
+  //   swiped={swiped}
+  //   setSelectedFileS3={setSelectedFileS3}
+  //   customContentTemplate={{
+  //     width: "100vw",
+  //   }}
+  //   setFileNameS3={setFileNameS3}
+  // >
+  //   </PanelTemplate>
   return (
-    <PanelTemplate
-      setSwiped={setSwiped}
-      swiped={swiped}
-      setSelectedFileS3={setSelectedFileS3}
-      customContentTemplate={{
-        width: "100vw",
-      }}
-      setFileNameS3={setFileNameS3}
-    >
+    <>
       <div className={styles.container} onClick={() => setShowSidebar(false)}>
-        {showPaymentModal && amountToPay && (
-          <Payment
-            onClose={() => setShowPaymentModal(false)}
-            amountToPay={amountToPay}
-            clientId={showPaymentModal}
-          />
-        )}
-        {showSetPaymentModal && clientIdForPaymentSetup && (
-          <SetupPayment
-            onClose={() => setShowSetPaymentModal(false)}
-            clientId={clientIdForPaymentSetup}
-          />
-        )}
+  
+
+
+        <div className={styles.tableSection}>
+
+        <div className={styles.tableTopContainer}>
+          <div className={styles.tableHeaderContainer}>
+            <h1 className={styles.tableTitle}>{t("usersAndPermissions")} </h1>
+            {/* <span className={styles.tableSpan}>Todos los usuarios</span> */}
+
+            <div className={styles.filters}>
+              {userData?.role === "superadmin" && (
+                <Button
+                  action={() => {
+                    setAccount(null);
+                    setShowAddAdminModal(true);
+                  }}
+                  headerStyle={{ padding: "11.5px" }}
+                >
+                  <img src={plus} alt="Add admin" />
+                  {/* Nuevo Admin */}
+                </Button>
+              )}
+              <Button
+                // key={index}
+                className={styles.changeTabButton}
+                action={() => navigate("/admin/accounts")}
+              // type={button.type}
+              // headerStyle={button.headerStyle}
+              >
+                {t("goToClients")}
+
+              </Button>
+
+
+              {accountSelected?.length >= 1 && (
+                <>
+                  <Button
+                    type="white"
+                    action={() => setShowDeleteAccounts(true)}
+                    headerStyle={{ padding: "6px 10px" }}
+                  >
+                    {t("delete")}
+                  </Button>
+                  <Button
+                    type="white"
+                    action={handleExportAccount}
+                    headerStyle={{ padding: "6px 10px" }}
+                  >
+                    <DownloadIcon />
+                  </Button></>
+              )}
+              {/* <div className={styles.dropdownContainer}>
+                <div
+                  className={styles.filterSort}
+                  onClick={handleDropdownToggle}
+                  ref={dropdownRef}
+                >
+                  {t("sortBy")} <b>{selectedOption}</b>
+                  <FaChevronDown className={styles.chevronIcon} />
+                </div>
+                {isOpen && (
+                  <div className={styles.dropdownOptions}>
+                    {options.map((option, index) => (
+                      <div
+                        key={index}
+                        className={styles.dropdownOption}
+                        onClick={() => handleOptionClick(option)}
+                      >
+                        {option}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div> */}
+            </div>
+          </div>
+          <div className={style.filterTableTop}>
+            {totalAccounts > 20 && (
+
+              <PaginationTables
+                totalData={totalAccounts}
+                limit={limit}
+                page={page}
+                setPage={setPage}
+                setLimit={setLimit}
+              />
+            )}
+            <SearchIconWithIcon
+              searchTerm={searchQuery}
+              setSearchTerm={setSearchQuery}
+              ref={searchInputRef}
+            >
+              <>
+                <div
+                  style={{ marginLeft: "5px" }}
+                  className={styles.searchIconsWrappers}
+                >
+                  <img src={KIcon} alt="kIcon" />
+                </div>
+                <FiltersDropdownContainer
+                  setSelectedFilters={setSelectedOption}
+                  selectedFilters={selectedOption}
+                  options={options}
+                />
+              </>
+            </SearchIconWithIcon>
+            {/* <img src={magnify} alt="search" />
+                <input
+                  type="text"
+                  placeholder={t('placeholder')}
+                  value={searchQuery}
+                  onChange={handleSearchChange}
+                /> */}
+          </div>
+
+          {/* <div className={styles.filterSearch}>
+                <img src={magnify} alt="search" />
+                <input
+                  type="text"
+                  placeholder="Buscar"
+                  value={searchQuery}
+                  onChange={handleSearchChange}
+                />
+              </div> */}
+        </div>
 
         <div className={styles.statsContainer}>
           {stats.map((stat) => (
@@ -801,127 +916,7 @@ useEffect(() => {
           ))}
         </div>
         <div className={style.contentContainer}>
-          <div className={styles.tableTopContainer}>
-            <div className={styles.tableHeaderContainer}>
-              <h1 className={styles.tableTitle}>{t("usersAndPermissions")} </h1>
-              {/* <span className={styles.tableSpan}>Todos los usuarios</span> */}
 
-              <div className={styles.filters}>
-                {userData?.role === "superadmin" && (
-                  <Button
-                    action={() => {
-                      setAccount(null);
-                      setShowAddAdminModal(true);
-                    }}
-                    headerStyle={{ padding: "11.5px" }}
-                  >
-                    <img src={plus} alt="Add admin" />
-                    {/* Nuevo Admin */}
-                  </Button>
-                )}
-                     <Button
-                    // key={index}
-                    className={styles.changeTabButton}
-                    action={() => navigate("/admin/accounts")}
-                    // type={button.type}
-                    // headerStyle={button.headerStyle}
-                  >
-                                      {t("goToClients")}
-
-                  </Button>
-
-
-                  {accountSelected?.length >= 1 && (
-                <>
-                  <Button
-                    type="white"
-                    action={() => setShowDeleteAccounts(true)}
-                    headerStyle={{ padding: "6px 10px" }}
-                  >
-                    {t("delete")}
-                  </Button>
-                  <Button
-                    type="white"
-                    action={handleExportAccount}
-                    headerStyle={{ padding: "6px 10px" }}
-                  >
-                     <DownloadIcon />
-                  </Button></>
-                )}
-                {/* <div className={styles.dropdownContainer}>
-                <div
-                  className={styles.filterSort}
-                  onClick={handleDropdownToggle}
-                  ref={dropdownRef}
-                >
-                  {t("sortBy")} <b>{selectedOption}</b>
-                  <FaChevronDown className={styles.chevronIcon} />
-                </div>
-                {isOpen && (
-                  <div className={styles.dropdownOptions}>
-                    {options.map((option, index) => (
-                      <div
-                        key={index}
-                        className={styles.dropdownOption}
-                        onClick={() => handleOptionClick(option)}
-                      >
-                        {option}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div> */}
-              </div>
-            </div>
-            <div className={style.filterTableTop}>
-              {totalAccounts >20&& (
-
-                <PaginationTables
-                totalData={totalAccounts}
-                limit={limit}
-                page={page}
-                setPage={setPage}
-                setLimit={setLimit}
-                />
-              )}
-              <SearchIconWithIcon
-                searchTerm={searchQuery}
-                setSearchTerm={setSearchQuery}
-                ref={searchInputRef}
-              >
-                <>
-                  <div
-                    style={{ marginLeft: "5px" }}
-                    className={styles.searchIconsWrappers}
-                  >
-                    <img src={KIcon} alt="kIcon" />
-                  </div>
-                  <FiltersDropdownContainer
-                    setSelectedFilters={setSelectedOption}
-                    selectedFilters={selectedOption}
-                    options={options}
-                  />
-                </>
-              </SearchIconWithIcon>
-              {/* <img src={magnify} alt="search" />
-                <input
-                  type="text"
-                  placeholder={t('placeholder')}
-                  value={searchQuery}
-                  onChange={handleSearchChange}
-                /> */}
-            </div>
-
-            {/* <div className={styles.filterSearch}>
-                <img src={magnify} alt="search" />
-                <input
-                  type="text"
-                  placeholder="Buscar"
-                  value={searchQuery}
-                  onChange={handleSearchChange}
-                />
-              </div> */}
-          </div>
           <div className={style.tableContainer}>
             <DynamicTable
               columns={tableHeaders}
@@ -1011,6 +1006,21 @@ useEffect(() => {
             )} */}
           </div>
         </div>
+        </div>
+
+        {showPaymentModal && amountToPay && (
+          <Payment
+            onClose={() => setShowPaymentModal(false)}
+            amountToPay={amountToPay}
+            clientId={showPaymentModal}
+          />
+        )}
+        {showSetPaymentModal && clientIdForPaymentSetup && (
+          <SetupPayment
+            onClose={() => setShowSetPaymentModal(false)}
+            clientId={clientIdForPaymentSetup}
+          />
+        )}
         {showAccountSettings && (
           <AccountSettings
             showUserSettings={showAccountSettings}
@@ -1020,21 +1030,22 @@ useEffect(() => {
       </div>
 
       {showDeleteAccounts && (
-          <DeleteAccountModal
+        <DeleteAccountModal
           setShowDeleteAccounts={setShowDeleteAccounts}
           accountSelected={accountSelected}
           user={userData}
           setAccountSelected={setAccountSelected}
           setAccountsInfoSelecteds={setAccountsInfoSelecteds}
-          />
-        )}
+        />
+      )}
       {showAddAdminModal && (
         <AddAdminModal
           onClose={() => setShowAddAdminModal(false)}
           account={account}
         />
       )}
-    </PanelTemplate>
+    </>
+
   );
 };
 

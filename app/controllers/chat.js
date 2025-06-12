@@ -91,8 +91,8 @@ const getChatMessagesController = async (req, res) => {
       success: true,
       messages: chat.messages || [],
       chatName: chat.name,
-      autoClear:chat.autoClear,
-      searchInWeb:chat.searchInWeb
+      autoClear: chat.autoClear,
+      searchInWeb: chat.searchInWeb
     });
   } catch (error) {
     console.error("Error en getChatMessagesController:", error);
@@ -218,7 +218,7 @@ const restartLastMessageController = async (req, res) => {
     return res.json({
       success: true,
       message: "Último mensaje eliminado",
-      lastMessage:null,
+      lastMessage: null,
     });
 
   } catch (error) {
@@ -273,7 +273,7 @@ const searchInWebController = async (req, res) => {
     return res.json({
       success: true,
       message: "Último mensaje eliminado",
-      lastMessage:null,
+      lastMessage: null,
     });
 
   } catch (error) {
@@ -311,20 +311,20 @@ const sendMessageController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
   const { chatId } = req.params;
-  console.log('me llega este id: ',chatId)
+  console.log('me llega este id: ', chatId)
   const text = req.body.toString().replace("text=", "");
 
   // Extraer text y agent del JSON en newMessage.text
   const parsedText = JSON.parse(text);
-  const messageText = parsedText.text; 
-  const agentName = parsedText.agent; 
-  const tone = parsedText.tone; 
-  const answer = parsedText.answer; 
-  const description = parsedText.description; 
-  const typeChat = parsedText.typeChat; 
-  const file = parsedText.file; 
-  const language = parsedText.language; 
-  
+  const messageText = parsedText.text;
+  const agentName = parsedText.agent;
+  const tone = parsedText.tone;
+  const answer = parsedText.answer;
+  const description = parsedText.description;
+  const typeChat = parsedText.typeChat;
+  const file = parsedText.file;
+  const language = parsedText.language;
+
   const tokenGPT = user.tokenGPT;
 
   // if (!tokenGPT) {
@@ -334,7 +334,7 @@ const sendMessageController = async (req, res) => {
   //   });
   // }
 
-  const result_meet = await meetGPT(res, messageText, tokenGPT, id, user._id,language,description,tone,answer);
+  const result_meet = await meetGPT(res, messageText, tokenGPT, id, user._id, language, description, tone, answer);
   // return false
 
   const sanitizeDbName = (str) => {
@@ -365,7 +365,7 @@ const sendMessageController = async (req, res) => {
     });
     let chat = result.docs[0];
 
-    if(chat?.autoClear) chat.messages = []
+    if (chat?.autoClear) chat.messages = []
 
     let isNewChat = false;
     if (!result.docs || result.docs.length === 0) {
@@ -377,7 +377,7 @@ const sendMessageController = async (req, res) => {
         messages: [],
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-        
+
       };
     }
 
@@ -432,6 +432,76 @@ const sendMessageController = async (req, res) => {
 };
 
 
+const updateChatsAgentsController = async (req, res) => {
+  const user = req.user;
+  const id = user._id.split("_").pop();
+  const { automationId, userId, agents } = req.body;
+
+  console.log('automationId', automationId)
+  console.log('userId', userId)
+  console.log('agents', agents)
+
+  try {
+    // Conexión a la base de datos específica del usuario
+    const dbAgent = await connectDB(`db_${id}_agents`);
+
+    // 1. Obtener los agentes seleccionados
+    const selectedAgents = await dbAgent.find({
+      selector: {
+        _id: { $in: agents },
+      },
+    });
+
+    // 2. Obtener todos los agentes que tienen este automationId
+    const agentsWithAutomation = await dbAgent.find({
+      selector: {
+        automations: { $elemMatch: { $eq: automationId } }
+      }
+    });
+
+    // 3. Actualizar los agentes seleccionados
+    const updatePromises = selectedAgents.docs.map(async (agent) => {
+      const automations = agent.automations || [];
+      if (!automations.includes(automationId)) {
+        automations.push(automationId);
+      }
+
+      console.log('automations', automations)
+      return dbAgent.insert({
+        ...agent,
+        automations
+      });
+    });
+
+    // 4. Limpiar el automationId de los agentes que no están en la lista actual
+    const cleanupPromises = agentsWithAutomation.docs
+      .filter(agent => !agents.includes(agent._id))
+      .map(async (agent) => {
+        const automations = (agent.automations || []).filter(id => id !== automationId);
+        return dbAgent.insert({
+          ...agent,
+          automations
+        });
+      });
+
+    // 5. Ejecutar todas las actualizaciones
+    await Promise.all([...updatePromises, ...cleanupPromises]);
+
+    // Enviar respuesta exitosa
+    res.status(200).json({
+      success: true,
+      message: "Agentes actualizados exitosamente",
+      agents: selectedAgents.docs
+    });
+  } catch (error) {
+    console.error("Error en updateChatsAgentsController:", error);
+    res.status(500).json({
+      success: false,
+      error: "Error al actualizar los agentes"
+    });
+  }
+};
+
 const createAgentController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
@@ -470,33 +540,34 @@ const createAgentController = async (req, res) => {
     if (agent.type === 'public' || agent.type === 'key') {
       await dbPlubicAgent.insert(newAgent);
     }
-// crear imagen
-if (agent.image && agent.image.startsWith("data:image")) {
-  const matches = agent.image.match(/^data:(.+);base64,(.+)$/);
-  if (matches) {
-    const contentType = matches[1];
-    const base64Data = matches[2];
-    const buffer = Buffer.from(base64Data, "base64");
+    // crear imagen
+    if (agent.image && agent.image.startsWith("data:image")) {
+      const matches = agent.image.match(/^data:(.+);base64,(.+)$/);
+      if (matches) {
+        const contentType = matches[1];
+        const base64Data = matches[2];
+        const buffer = Buffer.from(base64Data, "base64");
 
-    try {
-      await dbAgent.attachment.insert(
-        result.id,
-        "profile.jpg",
-        buffer,
-        contentType,
-        { rev: result.rev }
-      );
-      await dbPlubicAgent.attachment.insert(
-        result.id,
-        "profile.jpg",
-        buffer,
-        contentType,
-        { rev: result.rev }
-      );
-    } catch (err) {
-      console.error("Error al guardar la imagen como adjunto:", err);
+        try {
+          await dbAgent.attachment.insert(
+            result.id,
+            "profile.jpg",
+            buffer,
+            contentType,
+            { rev: result.rev }
+          );
+          await dbPlubicAgent.attachment.insert(
+            result.id,
+            "profile.jpg",
+            buffer,
+            contentType,
+            { rev: result.rev }
+          );
+        } catch (err) {
+          console.error("Error al guardar la imagen como adjunto:", err);
+        }
+      }
     }
-  }}
     // Enviar respuesta exitosa con los datos del nuevo agente
     res.status(201).json({
       success: true,
@@ -569,6 +640,45 @@ const getAgentsController = async (req, res) => {
       success: true,
       message: "Agentes encontrados",
       agents: agentsWithTimestamps,
+    });
+  } catch (error) {
+    console.error("Error en getAgentsController:", error);
+
+    // Enviar respuesta de error si algo salió mal
+    res.status(500).json({
+      success: false,
+      error: "Error al obtener los agentes",
+    });
+  }
+};
+
+
+const getAgentsByIdsController = async (req, res) => {
+  const user = req.user;
+  const id = user._id.split("_").pop();
+
+  const { ids } = req.body;
+
+  // const { searchTerm } = req.params; // Convertir el término de búsqueda a minúsculas para hacer una búsqueda insensible a mayúsculas
+  try {
+    // Conexión a la base de datos específica del usuario
+    const dbAgent = await connectDB(`db_${id}_agents`);
+
+    // console.log('ids', ids)
+    // Buscar los agentes que coincidan con el término de búsqueda (en el nombre del agente)
+    const result = await dbAgent.find({
+      selector: {
+        _id: { $in: ids },
+      }, // Selecciona todos los documentos
+    });
+
+
+    // console.log('result', result)
+
+    res.status(200).json({
+      success: true,
+      message: "Agentes encontrados",
+      agents: result.docs,
     });
   } catch (error) {
     console.error("Error en getAgentsController:", error);
@@ -764,7 +874,7 @@ const updateAgentController = async (req, res) => {
         const contentType = matches[1];
         const base64Data = matches[2];
         const buffer = Buffer.from(base64Data, "base64");
-    
+
         try {
           await dbAgent.attachment.insert(
             result.id,
@@ -783,15 +893,16 @@ const updateAgentController = async (req, res) => {
         } catch (err) {
           console.error("Error al guardar la imagen como adjunto:", err);
         }
-      }}
+      }
+    }
 
 
 
 
-      
+
     // ---- ACTUALIZAR LOS CHATS RELACIONADOS ----
     const dbChat = await connectDB(`db_${id}_chat`);
-    
+
     const chatDocs = await dbChat.find({
       selector: {
         agent: previousAgentName
@@ -907,10 +1018,10 @@ const updateMessagePinLikeController = async (req, res) => {
     }
 
     const chat = result.docs[0];
-    
+
     // Buscar el mensaje específico por timestamp
     const messageIndex = chat.messages.findIndex(msg => msg.timestamp === timestamp);
-    
+
     if (messageIndex === -1) {
       return res.status(404).json({
         success: false,
@@ -1013,13 +1124,13 @@ const deleteAgentController = async (req, res) => {
     const { docs } = await dbChat.find({
       selector: { agent: agentName }
     });
-    
+
     if (docs.length > 0) {
       await Promise.all(
         docs.map(({ _id, _rev }) => dbChat.destroy(_id, _rev))
       );
     }
-    
+
     res.status(200).json({
       success: true,
       message: `Agente y ${docs.length} chats relacionados eliminados exitosamente`,
@@ -1106,10 +1217,10 @@ const deleteMessageController = async (req, res) => {
     }
 
     const chat = result.docs[0];
-    
+
     // Buscar el mensaje específico por timestamp
     const messageIndex = chat.messages.findIndex(msg => msg.timestamp === timestamp);
-    
+
     if (messageIndex === -1) {
       return res.status(404).json({
         success: false,
@@ -1225,8 +1336,10 @@ module.exports = {
   deleteChatController,
   sendMessageController,
   validateTokenGPT,
+  updateChatsAgentsController,
   createAgentController,
   getAgentsController,
+  getAgentsByIdsController,
   getPublicAgentsController,
   updateAgentPinnedController,
   getAgentByIdController,

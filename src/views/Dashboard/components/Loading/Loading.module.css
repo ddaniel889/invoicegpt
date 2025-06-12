@@ -17,16 +17,60 @@
   overflow: hidden;
 }
 
-.loading img {
+.loadingContainer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: zoomIn 2s ease-in-out forwards;
+  font-size: 60px;
+  backdrop-filter: blur(10px);
+  text-transform: capitalize;
+  font-weight: 500;
+
+  img {
+    height: 70px;
+    width: 70px;
+  }
+
+  strong {
+    font-size: 64px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+}
+
+.hiddenMobile {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+@media (max-width: 768px) {
+  .loadingContainer {
+    img {
+      height: 120px;
+      width: 120px;
+    }
+  }
+
+  .hiddenMobile {
+    display: none;
+  }
+}
+
+
+
+/* .loading img {
   width: 300px;
   animation: zoomIn 2s ease-in-out forwards;
-}
+} */
 
 @keyframes zoomIn {
   from {
     transform: scale(1);
   }
+
   to {
-    transform: scale(3);
+    transform: scale(2.4);
   }
 }

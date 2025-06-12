@@ -488,13 +488,21 @@ export const verifyOTP = createAsyncThunk(
 );
 
 export const sendRecoveryCode = createAsyncThunk(
-  "emailManager/send-recovery-code",
+  "user/send-recovery-code",
   async ({ email, language, name }, { rejectWithValue }) => {
     try {
-      const res = await apiBackend.post(`/emailManager/send-recovery-code`, {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(`/user/send-recovery-code`, {
         email,
         language,
         name,
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       });
       return res.data;
     } catch (error) {

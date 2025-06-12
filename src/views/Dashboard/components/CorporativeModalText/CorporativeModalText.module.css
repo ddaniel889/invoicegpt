@@ -10,10 +10,10 @@
     
     align-items: center;
     /* text-align: center;  */
-    width: 75%;
+    width: 90%;
     height: 80%;
     /* max-width: 400px; */
-    margin: 10px auto;
+    margin: 0px auto 10px;
     /* background: #f9f9f9; */
     padding: 15px 10px 10px 10px;
     border-radius: 10px;
@@ -28,7 +28,7 @@
     }
 
     .textContainer{
-      margin: 10% 0 10% 0;
+      margin: 12px 0 24px 0;
       display: flex;
       flex-direction: column;
       justify-content: center;

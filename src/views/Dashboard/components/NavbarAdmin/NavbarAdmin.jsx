@@ -75,13 +75,13 @@ import { reinitI18n } from "../../../../i18";
 import NewWorkspace from "../NewWorkspace/NewWorkspace";
 import InviteToWorkspace from "../NewWorkspace/InviteToWorkspace/InviteToWorkspace";
 import ConfirmationWithPasswordPopup from "../ConfirmationWithPasswordPopup/ConfirmationWithPasswordPopup";
-import {apiUrl} from "../../../../apiBackend";
-import {createVariable, getVariable} from "../../../../actions/user";
+import { apiUrl } from "../../../../apiBackend";
+import { createVariable, getVariable } from "../../../../actions/user";
 
 // import { apiUrl } from "../../../../apiBackend";
 // import axios from "axios";
 
-const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
+const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -100,7 +100,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   });
   const [showMergePlan, setShowMergePlan] = useState(false);
   const [hideAutomate, setHideAutomate] = useState(false);
-  const [variant,setVariant] = useState('')
+  const [variant, setVariant] = useState('')
   const settingsOptions = [
     "general",
     "account",
@@ -119,8 +119,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
   };
 
   useEffect(() => {
-   const translation = localStorage.getItem("translationId");
-   setVariant(translation ? translation : 'Factura')
+    const translation = localStorage.getItem("translationId");
+    setVariant(translation ? translation : 'Factura')
 
     setThemeStyles(document.documentElement?.getAttribute("data-theme"));
     // reinitI18n();
@@ -500,9 +500,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
     try {
       //   create-variable
       dispatch(setTheme(theme));
-      const data = await dispatch(createVariable({ variableData: { type: "theme", title: "theme", description:theme } }));
-      console.log(data,'data');
-    }catch (e) {
+      const data = await dispatch(createVariable({ variableData: { type: "theme", title: "theme", description: theme } }));
+      console.log(data, 'data');
+    } catch (e) {
       console.log("Error setting theme:", e);
     }
   }
@@ -511,7 +511,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
     try {
       const colorPrimary = await dispatch(getVariable({ type: "theme" }));
       dispatch(setTheme(colorPrimary?.payload?.data?.[0]?.description || "light"));
-    }catch (e) {
+    } catch (e) {
       console.log("Error getting theme:", e);
     }
   }
@@ -673,16 +673,16 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
         />
         <div className={styles.navbarAdminIcons}>
           <a className={styles.noTooltip} href={user ? "/admin/chat" : "/"}>
-          <div className={styles.name}>
-  <img
-    onClick={() => navigate("/home")}
-    src={facturaGPT}
-    alt="FacturaGPT"
-    className={styles.logo}
-  />
-  {variant == 'Factura' ? variant :variant?.slice(0, -3) || 'Factura'}
-  <span><strong>Gpt</strong></span>
-</div>
+            <div className={styles.name}>
+              <img
+                onClick={() => navigate("/home")}
+                src={facturaGPT}
+                alt="FacturaGPT"
+                className={styles.logo}
+              />
+              {variant == 'Factura' ? variant : variant?.slice(0, -3) || 'Factura'}
+              <span><strong>Gpt</strong></span>
+            </div>
 
           </a>
           <div
@@ -946,9 +946,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
           titlePopup={t("mergePlan")}
           descPopup={t("mergePlanDesc")}
           acceptBtn={
-          <>
-          {t('mergePlan')}
-          </>}
+            <>
+              {t('mergePlan')}
+            </>}
         />
       )}
 
