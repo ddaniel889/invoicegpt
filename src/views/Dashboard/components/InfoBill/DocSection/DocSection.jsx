@@ -11,14 +11,14 @@ import DateInput from '../../Calendar/Calendar';
 
 const DocSection = ({ stateDoc, setStateDoc }) => {
   const [t] = useTranslation("InfoBill");
-  const { user } = useSelector((state) => state.user)
+  const { user } = useSelector((state) => state.user);
   const { id } = useParams();
-  const [test, setTest] = useState(false)
+  const [test, setTest] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null);
 
   useEffect(() => {
     if (!user) return;
-    if (test) return
+    if (test) return;
     const shouldUpdateCorporative =
       user?.corporativeLogos?.length > 0 && (!stateDoc?.corporativeLogos || stateDoc?.corporativeLogos.length === 0);
 
@@ -26,7 +26,6 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
       user?.signatureImages?.length > 0 && (!stateDoc?.signatureImages || stateDoc?.signatureImages.length === 0);
 
     if (shouldUpdateCorporative || shouldUpdateSignature) {
-
       setStateDoc((prev) => ({
         ...prev,
         corporativeLogos: shouldUpdateCorporative ? user?.corporativeLogos : prev?.corporativeLogos,
@@ -36,7 +35,7 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
   }, [user, stateDoc]);
 
   const handleDeleteLogo = (urlToRemove, type) => {
-    setTest(true)
+    setTest(true);
     setStateDoc((prevData) => {
       if (type === "corporativeLogos") {
         return {
@@ -53,7 +52,7 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
           ),
         };
       }
-      return prevData; // por si el tipo no coincide
+      return prevData;
     });
   };
 
@@ -112,13 +111,13 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
     setStateDoc({ ...stateDoc, [name]: newValue });
   };
 
-
-
+  // Generate QR code URL
+  const qrCodeUrl = id ? `https://facturagpt.com/admin/panel/${id}` : null;
 
   return (
     <div>
       <div className={styles.qrContainer}>
-        <QRCodeGenerator url={`https://facturagpt.com/admin/panel/${id}`} />
+        <QRCodeGenerator url={qrCodeUrl} docId={id} />
       </div>
 
       {/* <EditableInput
@@ -142,7 +141,7 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
 
       <DateInput
         value={stateDoc?.expirationDate}
-        onChange={(date)=>{
+        onChange={(date) => {
           setStateDoc((prev) => ({
             ...prev,
             expirationDate: date,
@@ -157,7 +156,6 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
         label={t("termsAndMethodsPayment")}
         placeholder={t("exampleTermsAndMethod")}
         isTextarea={true}
-
         value={stateDoc?.termsAndMethodsPayment}
         name={'termsAndMethodsPayment'}
         onSave={(value) => {
@@ -168,7 +166,6 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
         }}
         limit={500}
         showLimit={true}
-
       />
       <LogoSelector
         text={t("corporateLogo")}

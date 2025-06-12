@@ -1265,3 +1265,20 @@ overflow-x: auto;
 .FlagsDropdown {
   min-width: 150px;
 }
+
+.deleteButtonContainer{
+padding-left: 5px;
+display: none;
+}
+
+.categoryButton{
+
+}
+
+
+.categoryButton:hover{
+  .deleteButtonContainer{
+display: block;
+}
+
+}

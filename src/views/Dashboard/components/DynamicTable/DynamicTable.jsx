@@ -52,7 +52,8 @@ import { getVariable, updateAccount } from "../../../../actions/user";
   orderedColumnsInitial,
   showThead,
   fatherWidth,
-  setWidthColumn
+  setWidthColumn,
+  recient
 }, forwardedRef) => {
   const [t] = useTranslation('Contacts')
   const [sortConfig, setSortConfig] = useState({
@@ -65,7 +66,6 @@ import { getVariable, updateAccount } from "../../../../actions/user";
   const [columnSave, setColumnSave] = useState(false)
   const [columnWidths, setColumnWidths] = useState(tableView?.[fatherWidth] || {});
   const dispatch = useDispatch()
-
 
     const initialOrder = tableView?.[fatherOrder]?.length
   ? tableView[fatherOrder].map((col) => col.key):
@@ -101,7 +101,11 @@ const handleDragEnd = (event) => {
 
 let orderedColumns = columnOrder.map((key) => {
   const found = columns.find((col) => col.key === key);
-  return found || { key, label: key };
+  let newColumn
+ if(tableView?.[fatherOrder]?.length){
+  newColumn = tableView?.[fatherOrder].find(col => col.key == key)
+   return newColumn || { key, label: key };
+ } else  return found || { key, label: key };
 });
 
 
@@ -255,10 +259,9 @@ useEffect(() => {
                 </div>
               </th>
             )}
-
-            
         {orderedColumns.map((col, index) => (
           <ColumnHeader
+          recient={recient}
           columnWidths={columnWidths}
           setColumnWidths={setColumnWidths}
           setOrderedTable={setOrderedTable}

@@ -27,6 +27,7 @@ const NewTag = ({
   setTags,
   tags,
   setShowAddTags,
+  customStyleAssetLine
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const [selectedColor, setSelectedColor] = useState("");
@@ -230,7 +231,7 @@ const NewTag = ({
                 >
                   {tag.name}
                 </div>
-                <DeleteButton action={() => handleDeleteTag(tag.id)} />
+                <DeleteButton customStyleAssetLine={customStyleAssetLine} action={() => handleDeleteTag(tag.id)} />
               </div>
             ))}
           </div>

@@ -25,6 +25,8 @@ const { v4: uuidv4 } = require("uuid");
 const { connectDB } = require("./utils");
 const jwt = require("jsonwebtoken");
 
+
+const { sendRecoveryCode } = require("../services/email");
 // Configuración de multer para guardar los archivos en "public/pdfs"
 // const storage = multer.diskStorage({
 //   destination: (req, file, cb) => {
@@ -287,6 +289,8 @@ const downloadDB = async (req, res) => {
     });
   }
 };
+
+
 
 
 
@@ -2434,6 +2438,47 @@ const deleteBillingDetailController = async (req, res) => {
   }
 };
 
+
+
+const generateAndSendRecoveryCodeController = async (req, res) => {
+  const user = req.user;
+  const { email = "info@aythen.com1", language = "es", name = "FacturaGPT user" } = req.body;
+
+  const id = user._id.split("_").pop();
+
+  const db = await connectDB(`db_${id}_emailmanager_recovery_codes`);
+
+  try {
+    const recoveryCode = String(Math.floor(100000 + Math.random() * 900000));
+
+    const expirationTime = Date.now() + 5 * 60 * 1000;
+    const recoveryCodeId = uuidv4();
+    const docId = `recovery_${email}_${recoveryCodeId}`;
+
+    const recoveryCodeDocument = {
+      _id: docId,
+      email,
+      recoveryCode,
+      expirationTime,
+      createdAt: new Date().toISOString(),
+    };
+
+    await db.insert(recoveryCodeDocument);
+
+    await sendRecoveryCode(email, recoveryCode, language, name);
+
+    return {
+      success: true,
+      message: "Recovery code generated and sent successfully.",
+    };
+  } catch (error) {
+    console.error("Error generating or sending recovery code:", error);
+    throw new Error("Could not generate or send the recovery code.");
+  }
+};
+
+
+
 module.exports = {
   // getDB: catchedAsync(getDB),
   getDB: catchedAsync(getDB),
@@ -2486,4 +2531,6 @@ module.exports = {
   deleteVariable: catchedAsync(deleteVariable),
 
   deleteBillingDetailController: catchedAsync(deleteBillingDetailController),
+
+  generateAndSendRecoveryCodeController: catchedAsync(generateAndSendRecoveryCodeController),
 };

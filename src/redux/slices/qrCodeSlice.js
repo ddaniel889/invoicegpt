@@ -5,6 +5,7 @@ import { connectDB } from '../../utils/db';
 export const saveQRConfigToDb = createAsyncThunk(
   'qrCode/saveToDb',
   async ({ config, userId }) => {
+    console.log('saveQRConfigToDb', 'config', config, 'userId', userId);
     try {
       const dbQr = await connectDB(`db_${userId}_qr`);
       const result = await dbQr.insert({
@@ -25,6 +26,7 @@ export const saveQRConfigToDb = createAsyncThunk(
 export const saveSelectedQRConfigToDb = createAsyncThunk(
   'qrCode/saveSelectedToDb',
   async ({ config, userId, docId }) => {
+    console.log('saveSelectedQRConfigToDb', 'config', config, 'userId', userId, 'docId', docId);
     try {
       const dbDocs = await connectDB(`db_${userId}_docs`);
       const doc = await dbDocs.get(docId).catch(() => ({ _id: docId }));

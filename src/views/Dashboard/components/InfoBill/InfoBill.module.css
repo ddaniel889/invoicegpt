@@ -710,7 +710,7 @@
   }
 
     .inputContainer {
-    /* padding: 5px; */
+    padding: 5px;
     position:relative;
     box-sizing: border-box;
     border-radius: 6px;

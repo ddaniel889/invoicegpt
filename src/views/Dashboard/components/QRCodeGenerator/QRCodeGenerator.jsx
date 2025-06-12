@@ -2,22 +2,33 @@ import React, { useState } from 'react';
 import ReactQRCode from 'react-qr-code';
 import styles from './QRCodeGenerator.module.css';
 import FacturaCustomizer from '../../../../factura-customizer/FacturaCustomizer';
+import { useDispatch, useSelector } from 'react-redux';
+import { saveQRConfigToDb, saveSelectedQRConfigToDb } from '../../../../redux/slices/qrCodeSlice';
+import { useAuth } from '../../../../hooks/useAuth';
 
-const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {
+const QRCodeGenerator = ({ url, docId }) => {
+  const dispatch = useDispatch();
+  const { user, loading } = useAuth();
   const [isHovered, setIsHovered] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
-  const [localConfig, setLocalConfig] = useState(selectedConfig);
+  const selectedConfig = useSelector(state => state.qrCode.selectedConfig);
 
   // Wrapper functions to handle FacturaCustomizer interactions
   const handleSave = (config) => {
-    setLocalConfig(config);
-    onSave?.(config);
+    if (!user?.id) {
+      console.error('User ID is not available');
+      return;
+    }
+    dispatch(saveQRConfigToDb({ config, userId: user.id }));
     setShowEditor(false);
   };
 
   const handleSelect = (config) => {
-    setLocalConfig(config);
-    onSelect?.(config);
+    if (!user?.id || !docId) {
+      console.error('User ID or Document ID is not available');
+      return;
+    }
+    dispatch(saveSelectedQRConfigToDb({ config, userId: user.id, docId }));
     setShowEditor(false);
   };
 
@@ -36,7 +47,7 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {
           </div>
           <div className={styles.editorContent}>
             <FacturaCustomizer 
-              initialConfig={localConfig || selectedConfig}
+              initialConfig={selectedConfig}
               onSave={handleSave}
               onSelect={handleSelect}
               value={url}
@@ -47,6 +58,16 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {
     );
   };
 
+  // If user data is still loading, show a loading state
+  if (loading) {
+    return <div className={styles.container}>Loading...</div>;
+  }
+
+  // If no URL is provided, show a placeholder
+  if (!url) {
+    return <div className={styles.container}>No URL provided</div>;
+  }
+
   return (
     <div
       className={styles.container}
@@ -54,17 +75,13 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {
       onMouseLeave={() => setIsHovered(false)}
     >
       <div className={styles.qrWrapper}>
-        {localConfig || selectedConfig ? (
+        {selectedConfig ? (
           <ReactQRCode
             value={url}
             size={'100%'}
-            bgColor={
-              localConfig?.bgColor || selectedConfig?.bgColor || '#ffffff'
-            }
-            fgColor={
-              localConfig?.fgColor || selectedConfig?.fgColor || '#000000'
-            }
-            level={localConfig?.ecLevel || selectedConfig?.ecLevel || 'M'}
+            bgColor={selectedConfig.bgColor || '#ffffff'}
+            fgColor={selectedConfig.fgColor || '#000000'}
+            level={selectedConfig.ecLevel || 'M'}
             style={{ width: '100%', height: 'auto' }}
           />
         ) : (
@@ -75,7 +92,7 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {
           />
         )}
 
-        {isHovered && (
+        {isHovered && user?.id && (
           <button
             className={styles.editButton}
             onClick={() => setShowEditor(true)}

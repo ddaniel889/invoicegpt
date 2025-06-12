@@ -3,11 +3,19 @@ import PouchDBFind from 'pouchdb-find';
 
 PouchDB.plugin(PouchDBFind);
 
-const COUCHDB_URL = 'http://admin:1234@127.0.0.1:5984';
+// Use the proxy URL in development, and the direct URL in production
+const COUCHDB_URL = process.env.NODE_ENV === 'development' 
+  ? '/couchdb'  // This will be proxied through our dev server
+  : 'http://127.0.0.1:5984';
 
 export const connectDB = async (tableName) => {
   try {
-    const db = new PouchDB(`${COUCHDB_URL}/${tableName}`);
+    const db = new PouchDB(`${COUCHDB_URL}/${tableName}`, {
+      auth: {
+        username: 'admin',
+        password: '1234'
+      }
+    });
     
     // Test the connection
     await db.info();

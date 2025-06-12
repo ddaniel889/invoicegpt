@@ -457,6 +457,35 @@ const deleteAutomationController = async (req, res) => {
   }
 };
 
+const getAutomatesByIdsController = async (req, res) => {
+  try {
+    const user = req.user;
+    const id = user._id.split("_").pop();
+    const { ids } = req.body;
+
+    const dbAutomations = await connectDB(`db_automations`);
+
+    // console.log('ids', ids)
+    const automations = await dbAutomations.find({
+      selector: { 
+        _id: { $in: ids } 
+      },
+    });
+
+    // console.log('automations', automations)
+
+   
+
+    return res.status(200).send({
+      success: true,
+      automations: automations.docs,
+    });
+  } catch (err) {
+    console.error("Error in getAllUserAutomationsController", err);
+    return res.status(500).send("Error retrieving automations");
+  }
+};
+
 const getAllUserAutomationsByInputSeachController = async (req, res) => {
   try {
     const { userId, inputValue } = req.body;
@@ -1526,6 +1555,7 @@ module.exports = {
 
   updateAutomationController: catchedAsync(updateAutomationController),
   deleteAutomationController: catchedAsync(deleteAutomationController),
+  getAutomatesByIdsController: catchedAsync(getAutomatesByIdsController),
   getAllUserAutomationsByInputSeachController: catchedAsync(
     getAllUserAutomationsByInputSeachController
   ),

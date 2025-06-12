@@ -1,7 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 
 .navbar {
-  background: var(--ffffffb3-background); /* Fondo blanco con transparencia */
+  background: var(--ffffffdb-background); /* Fondo blanco con transparencia */
   backdrop-filter: blur(10px); /* Efecto de desenfoque de fondo */
   color: var(--black-color);
   display: flex;
@@ -440,7 +440,7 @@
     display: none;
     top: calc(100%);
     flex-direction: column;
-    background: var(--ffffffb3-background);
+    background: var(--ffffffdb-background);
     backdrop-filter: blur(10px);
 
     border-radius: 8px;

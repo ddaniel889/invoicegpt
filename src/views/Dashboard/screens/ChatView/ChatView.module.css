@@ -408,9 +408,10 @@
         color: var(--_6-color);
       }
 
-      &:hover{
-        border:1px solid var(--_10a37f-background);
-        svg{
+      &:hover {
+        border: 1px solid var(--_10a37f-background);
+
+        svg {
           fill: var(--_10a37f-background);
           color: var(--_10a37f-background);
         }
@@ -1044,7 +1045,8 @@
           height: 15px;
           width: 15px;
         }
-        .pinnedIconSvg{
+
+        .pinnedIconSvg {
           fill: var(--_10a37f-background);
           color: var(--_10a37f-background);
         }
@@ -1461,6 +1463,7 @@
   -moz-border-radius: 20px;
   -ms-border-radius: 20px;
   -o-border-radius: 20px;
+
   &.hidden {
     display: none;
   }
@@ -1536,13 +1539,13 @@
 
 .fileContainer {
   width: fit-content;
-  background-color: var(--f5-background);
-  padding: 12px;
+  background-color: #fff;
+  padding: 4px;
   box-sizing: border-box;
   display: flex;
-  gap: 10px;
-  margin: 10px 0;
-  border: 1px solid var(--_c1-border);
+  gap: 8px;
+  margin: 4px 0 10px;
+  border: 1px solid #cacaca;
   border-radius: 8px;
   -webkit-border-radius: 8px;
   -moz-border-radius: 8px;
@@ -1559,6 +1562,7 @@
     justify-content: center;
     background-color: var(--_10a37f-background);
     padding: 8px;
+    max-width: 22px;
     border-radius: 8px;
     -webkit-border-radius: 8px;
     -moz-border-radius: 8px;
@@ -1569,6 +1573,7 @@
   svg {
     height: 20px;
     min-width: 20px;
+    fill: #fff;
   }
 
   >div {
@@ -1835,7 +1840,7 @@
     justify-content: center;
     gap: 10px;
     min-width: 600px;
-    max-width: 800px;
+    max-width: 1000px;
     margin: 0 auto;
     padding: 20px;
     height: calc(100% - 90px);
@@ -1870,6 +1875,7 @@
         padding: 10px;
         cursor: pointer;
         transition: all 300ms;
+
         &:hover {
           zoom: 1.01;
           border: 2px dashed var(--_16c098-background);
@@ -1986,6 +1992,10 @@
           gap: 10px;
           height: 100%;
           margin: 0px;
+
+          &.showList {
+            display: inline-flex;
+          }
 
           li {
             display: flex;

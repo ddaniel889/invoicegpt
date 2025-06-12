@@ -100,5 +100,17 @@
     "PerfiosLendingAPIs":"API de préstamos Perfios",
     "CVScraper":"CV Scraper",
     "shipOverseasAPI":"ShipOverseas API",
-    "ProfilesLendingAPIsEvaluateFinancingOffers":"Perfios Lending APIs: Evalúa ofertas de financiación accediendo a los datos bancarios del usuario. Útil para integrar scoring crediticio o verificación financiera."
+    "ProfilesLendingAPIsEvaluateFinancingOffers":"Perfios Lending APIs: Evalúa ofertas de financiación accediendo a los datos bancarios del usuario. Útil para integrar scoring crediticio o verificación financiera.",
+      "Import":"Importación",
+  "ERP":"ERP",
+  "CRM":"CRM",
+  "PublicAdministration":"Administración Pública",
+  "Files":"Archivos",
+  "Communications":"Comunicaciones",
+  "Meetings":"Reuniones",
+  "AI":"IA",
+  "HR":"RRHH",
+  "Logistics":"Logística",
+  "Fintech":"Fintech",
+  "Ecommerce":"E-commerce"
 }
