@@ -26,7 +26,8 @@
 .asideBar {
   /* background-color: #fafafa; */
   background: linear-gradient(to bottom, var(--f5-chatAdmin-background), var(--f1-background));
-  height: calc(100vh - 50px);
+  /* height: calc(100vh - 50px); */
+  height: 0px;
   box-sizing: border-box;
   top: 0;
   z-index: 2;
@@ -37,6 +38,7 @@
   -o-transition: left 0.3s ease;
   position: initial;
   left: 0;
+  flex: 20;
 }
 
 .mobileMenu {
@@ -877,12 +879,16 @@
 
 .chatMenu {
   background: var(--white-background);
+  /* height: 82vh; */
   height: 100%;
   width: 100%;
   /* max-width: 200px; */
   min-width: 200px;
 
   z-index: 1;
+  
+  display: flex;
+  flex-direction: column;
 
   .chatsContainer {
     height: 100%;
@@ -2307,6 +2313,7 @@
 
 
 
+
 @keyframes backgroundChange {
   0% {
     background: var(--cdece445-background);
@@ -2606,3 +2613,33 @@
   }
 
 }
+
+
+
+.communitiContainer{
+  flex: 1;
+  position: relative;
+  width: 100%;
+    background: #f2f2f2;
+  padding-top: 20px;
+}
+.communiti{
+      all: unset;
+      display: flex;
+      align-items: center;
+/*icon:10A37F*/
+    background-color: #ECECF1;
+    color:#222222;
+    position: relative;
+    bottom: 0;
+    margin: 20px 10px 8vh 5px;
+    border-radius: 8px;
+    padding: 8px 16px 8px 8px;
+    flex: 1;
+    font-size: 14px;
+    font-weight: bold;
+    gap: 10px;
+    width: 85%;
+    cursor: pointer;
+}
+
