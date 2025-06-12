@@ -187,14 +187,14 @@ const General = ({
 
       <div className={styles.labelGeneral}>
         <div className={`${styles.row} ${styles.editButton}`}>
-          <Button
+          {/* <Button
             type="button"
             action={() =>
               setEditingLabel((prev) => ({ ...prev, color: !prev.color }))
             }
           >
             {editingLabel.color ? t('save') : t('edit')}
-          </Button>
+          </Button> */}
         </div>
         <div className={styles.row}>
           <p>{t('color')}</p>
@@ -202,10 +202,10 @@ const General = ({
             <div
               className={styles.color}
               onClick={() => {
-                if (editingLabel.color) {
+                // if (editingLabel.color) {
                   dispatch(setTheme('custom'))
                   setShowColorPicker("color1");
-                }
+                // }
               }}
               style={{
                 background: userData?.colorPrimary,
@@ -217,9 +217,9 @@ const General = ({
             <div
               className={styles.color}
               onClick={() => {
-                if (editingLabel.color) {
+                // if (editingLabel.color) {
                  dispatch(setTheme('light'))
-                }
+                // }
               }}
               style={{
                 background: userData?.colorSecundary,

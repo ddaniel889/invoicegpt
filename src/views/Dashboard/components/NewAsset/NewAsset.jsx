@@ -266,17 +266,38 @@ const NewProduct = ({
   const inputRef = useRef(null);
   const [inputValue, setInputValue] = useState("")
   const [inputValueAssetPopup, setInputValueAssetPopup] = useState("")
+  const [inputValueAssetPopup2, setInputValueAssetPopup2] = useState("")
   const [focused, setFocused] = useState(false)
+  const [focused2, setFocused2] = useState(false)
    const contactsRef = useRef(null);
+   const contactsRef2 = useRef(null);
     const [deleteCategory, setDeleteCategory] = useState(false)
 
 
 
-   const handleAssetClick = (asset) => {
+   const handleAssetInsumoClick = (asset) => {
                             setUserData((prev) => ({
                           ...prev,
                           insumo: [
                             ...(Array.isArray(prev.insumo) ? prev.insumo : []),
+                            {
+                              id: asset._id,
+                              img: asset.image,
+                              name: asset.name,
+                              description: asset.description,
+                              unitPrice: asset.baseImport || 0,
+                              sku: 0,
+                              tax: asset.taxQuantity || 0,
+                            },
+                          ],
+                        }));
+
+   }
+   const handleAssetSubstituteClick = (asset) => {
+                            setUserData((prev) => ({
+                          ...prev,
+                          substitute: [
+                            ...(Array.isArray(prev.substitute) ? prev.substitute : []),
                             {
                               id: asset._id,
                               img: asset.image,
@@ -299,6 +320,16 @@ const NewProduct = ({
         !contactsRef.current.contains(event.relatedTarget)
       ) {
         setFocused(false);
+      }
+    }, 100);
+  };
+    const handleBlur2 = (event) => {
+    setTimeout(() => {
+      if (
+        contactsRef2.current &&
+        !contactsRef2.current.contains(event.relatedTarget)
+      ) {
+        setFocused2(false);
       }
     }, 100);
   };
@@ -1798,7 +1829,7 @@ fn()
                         <ContactsPopup
                           ref={contactsRef}
                           // handleContactClick={handleContactClick}
-                          handleAssetClick={handleAssetClick}
+                          handleAssetClick={handleAssetInsumoClick}
                           // setShowNewContact={setShowNewContact}
                           type={"asset"}
                           inputValue={inputValueAssetPopup}
@@ -1851,6 +1882,37 @@ fn()
                   </div>
 
                   <div className={styles.infoLabelIdentification}>
+                    <div
+                      className={styles.inputContainer}
+                      // style={{ background: !editing && "transparent" }}
+                    >
+                      <Lupa />
+                      <input
+                        type="text"
+                        placeholder={t("searchForAssets")}
+                        // disabled={!editing}
+                        onFocus={() => setFocused2(true)}
+                        onBlur={handleBlur2}
+                        onChange={(e) =>
+                          setInputValueAssetPopup2(e.target.value)
+                        }
+                        value={inputValueAssetPopup2}
+                        className={styles.searchContactInput}
+                      />
+                      {focused2 && inputValueAssetPopup2.length > 0 && (
+                        <ContactsPopup
+                          ref={contactsRef2}
+                          // handleContactClick={handleContactClick}
+                          handleAssetClick={handleAssetSubstituteClick}
+                          // setShowNewContact={setShowNewContact}
+                          type={"asset"}
+                          inputValue={inputValueAssetPopup2}
+                          // setNewContact={setNewContact}
+                          // setNewAsset={setNewAsset}
+                          father={"newAsset"}
+                        />
+                      )}
+                    </div>
                     <Button
                       type="white"
                       action={() => {

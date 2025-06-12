@@ -1,0 +1,88 @@
+.card {
+  /* ajusta si cambia el contenido */
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+}
+
+.row1 {
+  display: flex;
+  align-items: center;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  margin-right: 16px;
+  background-color: var(--10b981-background);
+}
+
+.texts {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  font-weight: bold;
+  font-size: 14px;
+  color: #000;
+}
+
+.subtitles {
+  display: flex;
+  font-size: 12px;
+  color: #666;
+  margin-top: 4px;
+}
+
+.subtitles span:first-child {
+  flex: 1;
+}
+
+.rightSubtitle {
+  margin-left: auto;
+}
+
+.description {
+  color: #666;
+  font-size: 0.9rem;
+  margin: 12px 0;
+  /* ocupa espacio, margen igual al alto de la línea si no hay texto */
+  margin-bottom: 24px;
+}
+
+.row3 {
+    position: relative;
+  display: flex;
+  /* justify-content: space-between; */
+  justify-content: end;
+  margin-top: auto;
+}
+
+.circleButton {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: #eee;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.circleButton:hover {
+  background: #ddd;
+}
+
+.inputInButton{
+    border:none;
+    background-color: #ECECF1;
+    width: 65px;
+}
