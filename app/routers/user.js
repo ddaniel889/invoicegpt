@@ -57,6 +57,7 @@ const {
   generateAndSend2FaController,
   validateSecondFactorAuthController,
   logicalDeletedAccount,
+  getTotalContactsAssetsDocuments,
   // upload,
   // deleteAllDB,
   // getDB
@@ -131,4 +132,8 @@ userManagerRouter
   .post("/send-emailUser", upload.single("file"), sendEmailUser)
   .put("/setFactorAuth",authenticateToken,updateSecondFactorAuth)
   .put("/logical-deleted-account",logicalDeletedAccount)
+  
+  .post("/get-total-contactsAssetsDocuments", authenticateToken, getTotalContactsAssetsDocuments)
+
+
 module.exports = userManagerRouter;

@@ -6,6 +6,7 @@ import { ReactComponent as AddGreen } from "../../../../assets/AddGreenOutline.s
 import { ReactComponent as PencilEdit } from "../../../../assets/pencilEdit.svg";
 import { ReactComponent as BlackDeleteButton } from "../../../../assets/BlackDeleteButton.svg";
 import { ReactComponent as DetailGreenIcon } from "../../../../assets/DetailGreenIcon.svg";
+import {ReactComponent as ArrowDown} from "../../../../assets/arrowDownBold.svg";
 import { ReactComponent as GrayClock } from "../../../../assets/GrayClock.svg";
 import { CSS } from "@dnd-kit/utilities";
 
@@ -15,6 +16,7 @@ import DeleteButton from "../../../DeleteButton/DeleteButton";
 import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 const ResponsesGrab = ({ item, setUserData, userData, index }) => {
   const [t] = useTranslation("ChatView");
+  const [showResponses, setShowResponses] = useState(true);
   const [editing, setEditing] = useState(false);
 
   const { attributes, listeners, setNodeRef, transform, transition } =
@@ -96,6 +98,7 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
           <button {...attributes} {...listeners} className={styles.grabIcon}>
             <GrabIcon className={styles.icon} {...attributes} {...listeners} />
           </button>
+          <ArrowDown  onClick={() => setShowResponses((prev) => !prev)}    className={`${showResponses ? styles.rotatedArrow : ""} ${styles.ArrowDown}`}/>
           <input
             type="text"
             placeholder={item.title || `${t("scheduledResponse")} ${index + 1}`}
@@ -114,21 +117,45 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
               }
             }}
           />
+              {/* <Button type="border" action={() => setEditing((prev) => !prev)}>
+          </Button> */}
+            <PencilEdit onClick={() => setEditing((prev) => !prev)} style={{cursor:"pointer"}}/>
         </div>
 
         <div className={styles.optionsResponsesGrab}>
-          {item.selected && (
+        
+          <Button
+            type="border"
+            action={() => {
+              const updated = [...userData.scheduledResponses];
+              const idx = updated.findIndex((el) => el.id === item.id);
+              if (idx !== -1) {
+                updated[idx].selected = !updated[idx].selected;
+                setUserData((prev) => ({
+                  ...prev,
+                  scheduledResponses: updated,
+                }));
+              }
+            }}
+            headerStyle={{padding:"4px"}}
+          > <GrayClock height={'15'} width={'15'}/>
+              {item.selected && (
             <CustomDropdown
               customStylesOptions={{
                 overflow: "scroll",
                 height: "100px",
               }}
-              editable={editing}
-              editing={editing}
+              generalStyleFilterSort={{
+                padding:"4px 0px",
+              }}
+         
+              height="20px"
+              // editable={editing}
+              // editing={editing}
               placeholder={(
                 <>
-                <GrayClock height={'15'} width={'15'}/>
-                {t('frequencyMessag')}</>
+               
+                {t('frequencyMessage')}</>
               )}
               options={[
                 t("30Min"),
@@ -153,22 +180,7 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
               }}
             />
           )}
-          <Button
-            type="border"
-            action={() => {
-              const updated = [...userData.scheduledResponses];
-              const idx = updated.findIndex((el) => el.id === item.id);
-              if (idx !== -1) {
-                updated[idx].selected = !updated[idx].selected;
-                setUserData((prev) => ({
-                  ...prev,
-                  scheduledResponses: updated,
-                }));
-              }
-            }}
-            headerStyle={{padding:"4px"}}
-          >
-            <DetailGreenIcon height={'15'} width={'15'}/>
+            {/* <DetailGreenIcon height={'15'} width={'15'}/> */}
               <label
                 className={styles.toggleSwitch}
                 //   onClick={() => {
@@ -203,15 +215,14 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
                 <span className={styles.slider}></span>
               </label>
           </Button>
-          <Button type="border" action={() => setEditing((prev) => !prev)}>
-            {/* {editing ? t("save") : t("edit")} */}
-            <PencilEdit/>
-          </Button>
+      
           <DeleteButton action={() => handleRemoveScheduledResponse(item.id)} />
         </div>
       </div>
 
-      <div className={styles.responsesBlock}>
+      <div   className={`${styles.responsesBlock} ${
+    showResponses ? styles.expand : styles.collapse
+  }`}>
         <textarea
           type="text"
           placeholder={t("whenUserAsks")}

@@ -22,7 +22,6 @@ import DetailsBillLabel from "../../components/InfoContact/DetailsBillLabel/Deta
 import { updateAccount } from "@src/actions/user";
 import { attachCustomPaymentMethod } from "@src/actions/stripe";
 
-import { useTranslation } from "react-i18next";
 import Button from "../../components/Button/Button";
 import {
   CardCvcElement,
@@ -36,6 +35,7 @@ import {
 
 import { loadStripe } from "@stripe/stripe-js";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const UpgradePlanModal = ({
   user,

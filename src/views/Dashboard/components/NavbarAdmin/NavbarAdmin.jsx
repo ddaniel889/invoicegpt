@@ -552,6 +552,119 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
     }
   }, [user]);
 
+  const [settingMenuIsVisible, setSettingMenuIsVisible] = useState(false);
+  
+  const menuItems = [
+    {
+      icon: <SettingBlackIcon />,
+      text: t("setting"),
+      action: () => {
+        setShowOptions(false);
+        setShowSidebar(true);
+        let basePath = location.pathname;
+        basePath = basePath.replace(/\/settings\/[^\/]+/, "");
+        basePath = basePath.replace(/\/$/, "");
+        const newPath = `${basePath}/settings/general`;
+        navigate(newPath);
+      },
+      shortCut: "Alt + S",
+    },
+    {
+      icon: <DashboardBlackIcon />,
+      text: t("dashboard"),
+      action: () => navigate("/admin/home"),
+      shortCut: "Alt + H",
+
+    },
+    {
+      icon: <GptsBlackIcon />,
+      text: t("orchestrators"),
+      action: () =>
+        navigate(`/admin/agent`, {
+          state: { backgroundLocation: location },
+        }),
+        shortCut: "Alt + O",
+    },
+    {
+      icon: <StarPlus />,
+      text: t("upgradePlan"),
+      action: () => {
+        setShowOptions(false);
+        setShowPlusModal(true);
+      },
+      className: styles.upgradePlan,
+    },
+    theme === "dark"
+      ? {
+          icon: <MdLightMode size={18} />,
+          text: t("lightMode"),
+          action: () => onToggleTheme("light"),
+           shortCut: "Alt + J",
+        }
+      : {
+          icon: <LunaDarkMode size={18} />,
+          text: t("darkMode"),
+          action: () => onToggleTheme("dark"),
+           shortCut: "Alt + J",
+        },
+    {
+      icon: <LogoutBlackIcon style={{ marginLeft: "4px" }} />,
+      text: t("LogOut"),
+      action: handleLogOut,
+    },
+  ];
+  
+
+  useEffect(() => {
+    const handleKeyPress = (e) => {
+      if (e.key === 'Alt') {
+        setSettingMenuIsVisible(true);
+        return;
+      }
+  
+      // Solo manejar atajos si Alt está pulsado
+      if (e.altKey) {
+        switch (e.key.toLowerCase()) {
+          case 's':
+            e.preventDefault();
+            menuItems.find(item => item.shortCut === "Alt + S")?.action();
+            setSettingMenuIsVisible(false);
+            break;
+          case 'h':
+            e.preventDefault();
+            menuItems.find(item => item.shortCut === "Alt + H")?.action();
+            setSettingMenuIsVisible(false);
+            break;
+          case 'o':
+            e.preventDefault();
+            menuItems.find(item => item.shortCut === "Alt + O")?.action();
+            setSettingMenuIsVisible(false);
+            break;
+          case 'j':
+            e.preventDefault();
+            menuItems.find(item => item.shortCut === "Alt + J")?.action();
+            setSettingMenuIsVisible(false);
+            break;
+        }
+      }
+    };
+  
+    const handleKeyUp = (e) => {
+      if (e.key === 'Alt') {
+        setSettingMenuIsVisible(false);
+      }
+    };
+  
+    document.addEventListener('keydown', handleKeyPress);
+    document.addEventListener('keyup', handleKeyUp);
+  
+    return () => {
+      document.removeEventListener('keydown', handleKeyPress);
+      document.removeEventListener('keyup', handleKeyUp);
+    };
+  }, []);
+  
+
   return (
     <>
       <div className={`${styles.navbarAdmin}`}>
@@ -745,68 +858,23 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
           ></div>
         </div>
       </div>
-      {showOptions && (
-        <div className={styles.options}>
-          <ul>
-            <li
-              onClick={() => {
-                setShowOptions(false);
-                setShowSidebar(true);
-                let basePath = location.pathname;
+      {(showOptions || settingMenuIsVisible) && (
+  <div className={styles.options}>
+    <ul>
+      {menuItems.map((item, index) => (
+        <li
+          key={index}
+          onClick={item.action}
+          className={item.className || ""}
+        >
+          {item.icon} {item.text}
+          {item.shortCut && <span className={styles.shortcut}>{item.shortCut}</span>}
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
 
-                // Elimina cualquier segmento "/settings/loquesea"
-                basePath = basePath.replace(/\/settings\/[^\/]+/, "");
-
-                // Quita una posible barra final
-                basePath = basePath.replace(/\/$/, "");
-
-                // Construye la nueva ruta
-                const newPath = `${basePath}/settings/general`;
-
-                navigate(newPath);
-              }}
-            >
-              <SettingBlackIcon /> {t("setting")}
-            </li>
-            <li onClick={() => navigate("/admin/home")}>
-              <DashboardBlackIcon /> {t("dashboard")}
-            </li>
-            <li
-              onClick={() => {
-                // navigate("/admin/chat", { state: { showAgent: true } })
-                navigate(`/admin/agent`, {
-                  state: { backgroundLocation: location },
-                });
-              }}
-            >
-              <GptsBlackIcon /> {t("gpts")}
-            </li>
-            <li
-              className={styles.upgradePlan}
-              onClick={() => {
-                setShowOptions(false);
-                setShowPlusModal(true);
-              }}
-            >
-              <StarPlus /> {t("upgradePlan")}
-            </li>
-            {theme === "dark" ? (
-              <li onClick={() => onToggleTheme("light")}>
-                <MdLightMode size={18} /> {t("lightMode")}
-              </li>
-            ) : (
-              <li onClick={() => onToggleTheme("dark")}>
-                <LunaDarkMode size={18} />
-                {t("darkMode")}
-              </li>
-            )}
-            <li onClick={handleLogOut}>
-              <LogoutBlackIcon style={{ marginLeft: "4px" }}/> 
-              {t("LogOut")}
-            </li>
-          </ul>
-        </div>
-      )}
 
       {showSidebar && (
         <ModalBlackBgTemplate

@@ -8,7 +8,9 @@ import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchCom
 import DeleteButton from "../../DeleteButton/DeleteButton";
 import { useTranslation } from "react-i18next";
 import AutomateDataComponent from "../../Automate/utils/automatesJson";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { getTotalContactsAssetsDocuments } from "../../../../../actions/user";
+
 
 const initialSwitchStates = {
   documents: false,
@@ -23,7 +25,11 @@ const initialSwitchStates2 = {
 };
 
 const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
+  const dispatch = useDispatch()
   const [t] = useTranslation("ChatView");
+  const [totalContacts,setTotalContacts] = useState(0)
+  const [totalDocuments,setTotalDocuments] = useState(0)
+  const [totalAssets,setTotalAssets] = useState(0)
   const data = AutomateDataComponent();
   const [dataFilter, setDataFilter] = useState(data);
   const { userAutomations } = useSelector((state) => state.automate);
@@ -55,7 +61,8 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
     const newWorkspace = {
       id: Date.now(),
       name: `Workspace ${localAgent?.workspaces?.length + 1}`,
-      switches: { ...initialSwitchStates, ...initialSwitchStates2 },
+      // switches: { ...initialSwitchStates, ...initialSwitchStates2 },
+      switches: { ...initialSwitchStates },
       accesses: 0,
       contacts: 0,
       assets: 0,
@@ -82,20 +89,31 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
     return localAgent?.workspaces?.find((ws) => ws.id === selectedWorkspaceId);
   }, [localAgent.workspaces, selectedWorkspaceId]);
 
-  const handleToggleSwitch = (key, value) => {
-    const updatedWorkspaces = localAgent.workspaces.map((ws) =>
-      ws.id === selectedWorkspaceId
-        ? {
-            ...ws,
-            switches: {
-              ...ws.switches,
-              [key]: value,
-            },
-          }
-        : ws
-    );
+  const agentLevelSwitchKeys = Object.keys(initialSwitchStates2);
 
-    setLocalAgent({ ...localAgent, workspaces: updatedWorkspaces });
+  const handleToggleSwitch = (key, value) => {
+    if (agentLevelSwitchKeys.includes(key)) {
+      // 🔧 Actualizar directamente en localAgent
+      setLocalAgent({
+        ...localAgent,
+        [key]: value,
+      });
+    } else {
+      // ✅ Mantener comportamiento actual para workspaces
+      const updatedWorkspaces = localAgent.workspaces.map((ws) =>
+        ws.id === selectedWorkspaceId
+          ? {
+              ...ws,
+              switches: {
+                ...ws.switches,
+                [key]: value,
+              },
+            }
+          : ws
+      );
+
+      setLocalAgent({ ...localAgent, workspaces: updatedWorkspaces });
+    }
   };
 
   const filteredWorkspaces = (localAgent?.workspaces || []).filter((ws) =>
@@ -150,14 +168,47 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
           }
         : ws
     );
-  
+
     setLocalAgent({ ...localAgent, workspaces: updatedWorkspaces });
   };
+
+  useEffect(() => {
+const getTotalContactsAssetsDocumentsFn =async() => {
+  const res =await dispatch(getTotalContactsAssetsDocuments({type:'all'}))
+  if(res){
+    setTotalAssets(res.payload.counts.assets)
+    setTotalContacts(res.payload.counts.contacts)
+    setTotalDocuments(res.payload.counts.docs)
+  }
+    console.log('obteniendo total',res)
+
+}
+getTotalContactsAssetsDocumentsFn()
+  }, [])
   
+
   return (
     <div className={styles.newAgentSection}>
-      <div className={styles.workspaceHeader}>
-        <h2>Workspaces</h2>
+ 
+      {Object.keys(initialSwitchStates2).map((key) => (
+        <div key={key} className={styles.agentWorkspaceSection}>
+          <p>{t(key)}</p>
+          <OptionsSwitchComponent
+            border="none"
+            marginLeft="auto"
+            isChecked={
+              agentLevelSwitchKeys.includes(key)
+                ? localAgent[key]
+                : selectedWorkspace.switches[key]
+            }
+            blackBg={true}
+            setIsChecked={(val) => handleToggleSwitch(key, val)}
+          />
+        </div>
+      ))}
+           <div className={styles.workspaceHeader}>
+        <p>Workspaces</p>
+
         <div className={styles.addContainer}>
           <img src={ImageEmpty} alt="" />
           <Button
@@ -169,7 +220,6 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
           </Button>
         </div>
       </div>
-
       {(localAgent.workspaces || []).length > 0 && (
         <>
           <div className={styles.workspacesSearch}>
@@ -207,12 +257,38 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
               <div className={styles.agentWorkspaceSection}>
                 <div>
                   <img src={ImageEmpty} alt="" />
-                  <div>
-                    <p>{selectedWorkspace.name}</p>
-                    <div className={styles.quantityContactsAssets}>
-                      <span>{selectedWorkspace.accesses} accesos</span>
-                      <span>{selectedWorkspace.contacts} contactos</span>
-                      <span>{selectedWorkspace.assets} activos</span>
+                  <div className={styles.infoWorkspace}>
+                    <div>
+                      <p>{selectedWorkspace.name}</p>
+                      <div className={styles.quantityContactsAssets}>
+                          {selectedWorkspace.switches.contacts && typeof totalContacts !== "undefined" && (
+                            <span>{totalContacts} contactos</span>
+                          )}
+                          {selectedWorkspace.switches.assets && typeof totalAssets !== "undefined" && (
+                            <span>{totalAssets} activos</span>
+                          )}
+                          {selectedWorkspace.switches.documents && typeof totalDocuments !== "undefined" && (
+                            <span>{totalDocuments} accesos</span>
+                          )}
+                      </div>
+
+                    </div>
+                    <div className={styles.optionsSwitchInfoWorkspace}>
+                      {Object.keys(initialSwitchStates).map((key) => (
+                        <div
+                          key={key}
+                          // className={styles.agentWorkspaceSection}
+                        >
+                          <span className={styles.labelOptionsSwitch}>{t(key)}</span>
+                          <OptionsSwitchComponent
+                            border="none"
+                            marginLeft="auto"
+                            isChecked={selectedWorkspace.switches[key]}
+                            blackBg={true}
+                            setIsChecked={(val) => handleToggleSwitch(key, val)}
+                          />
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </div>
@@ -220,7 +296,7 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
               </div>
 
               {/* Opciones */}
-              {Object.keys(initialSwitchStates).map((key) => (
+              {/* {Object.keys(initialSwitchStates).map((key) => (
                 <div key={key} className={styles.agentWorkspaceSection}>
                   <p>{t(key)}</p>
                   <OptionsSwitchComponent
@@ -231,7 +307,7 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
                     setIsChecked={(val) => handleToggleSwitch(key, val)}
                   />
                 </div>
-              ))}
+              ))} */}
 
               <div
                 className={`${styles.agentWorkspaceSection} ${styles.workspaceColumn}`}
@@ -295,47 +371,39 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
               </div>
 
               {(selectedWorkspace.automations || []).map((automation) => {
-  const filteredAutomation = data.find(
-    (a) => a?.type === automation?.type
-  );
+                const filteredAutomation = data.find(
+                  (a) => a?.type === automation?.type
+                );
 
-  return (
-    <div
-      key={automation.id}
-      className={`${styles.agentWorkspaceSection} `}
-    >
-     <div className={styles.automatesContent}>
-     <img src=  {filteredAutomation.image} alt=""  className={styles.automationImage}/>
-      <div>
-        <p>
-          {automation.inputValue ||
-            `${t("withoutNameIn")} ${automation.type}`}
-        </p>
-        <span>{filteredAutomation?.automateName || t("noName")}</span>
-      </div>
-     </div>
-      <DeleteButton
-        action={() =>
-          handleRemoveAutomationFromWorkspace(automation.id)
-        }
-      />
-    </div>
-  );
-})}
-
-
-              {Object.keys(initialSwitchStates2).map((key) => (
-                <div key={key} className={styles.agentWorkspaceSection}>
-                  <p>{t(key)}</p>
-                  <OptionsSwitchComponent
-                    border="none"
-                    marginLeft="auto"
-                    isChecked={selectedWorkspace.switches[key]}
-                    blackBg={true}
-                    setIsChecked={(val) => handleToggleSwitch(key, val)}
-                  />
-                </div>
-              ))}
+                return (
+                  <div
+                    key={automation.id}
+                    className={`${styles.agentWorkspaceSection} `}
+                  >
+                    <div className={styles.automatesContent}>
+                      <img
+                        src={filteredAutomation.image}
+                        alt=""
+                        className={styles.automationImage}
+                      />
+                      <div>
+                        <p>
+                          {automation.inputValue ||
+                            `${t("withoutNameIn")} ${automation.type}`}
+                        </p>
+                        <span>
+                          {filteredAutomation?.automateName || t("noName")}
+                        </span>
+                      </div>
+                    </div>
+                    <DeleteButton
+                      action={() =>
+                        handleRemoveAutomationFromWorkspace(automation.id)
+                      }
+                    />
+                  </div>
+                );
+              })}
             </>
           )}
         </>
