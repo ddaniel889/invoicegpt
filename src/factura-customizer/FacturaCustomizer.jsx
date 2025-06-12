@@ -11,8 +11,8 @@ const initialQrConfig = {
   ecLevel: 'M', // Error correction level
   size: 256, // Default size
   quietZone: 10,
-  bgColor: '#ffffff',
-  fgColor: '#000000',
+  bgColor: 'var(--white-background)',
+  fgColor: 'var(--black-color)',
   logoImage: '',
   logoWidth: 60, // Approx 25% of 256
   logoHeight: 60,

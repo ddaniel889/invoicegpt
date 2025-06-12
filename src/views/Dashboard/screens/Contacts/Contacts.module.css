@@ -170,7 +170,7 @@
 }
 
 .name {
-  color: #333333;
+  /*color: #333333;*/
   color: var(--_3-color);
   font-weight: 600;
   display: flex;
@@ -303,7 +303,7 @@
   }
   a,
   span {
-    color: #073f31;
+    /*color: #073f31;*/
     color: var(--_073f31-color);
   }
 }
@@ -694,7 +694,7 @@ input[type="checkbox"] {
       margin: 0;
       /* color: #2ebc89; */
       color: var(--_2ebc89-color);
-      
+
     }
     input {
       width: fit-content;
@@ -923,7 +923,7 @@ input[type="checkbox"] {
   a {
     /* color: #073f31; */
     color: var(--_073f31-color);
-    
+
   }
   .dotsOptions {
     cursor: pointer;
@@ -960,7 +960,7 @@ input[type="checkbox"] {
   width:25px;
   border-radius: 999px;
   height:25px;
-  
+
   padding: 2px;
   display: flex;
   align-items: center;

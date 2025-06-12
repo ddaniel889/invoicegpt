@@ -19,5 +19,6 @@
   "oneStepCloser": "You are one step closer to getting the best service!",
   "sendMessage": "Message sent successfully.",
   "errorMessage": "Error sending message. Please try again.",
-  "helloMyNameIs": "Hello, my name is"
+  "helloMyNameIs": "Hello, my name is",
+  "contact": "Contact"
 }

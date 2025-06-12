@@ -4,7 +4,7 @@
   position: fixed;
   top: 50%;
   left: 50%;
-  background-color: #f6f6f6;
+  background-color: var(--f6-background);
   transform: translate(-50%, -50%);
   z-index: 5;
   -webkit-transform: translate(-50%, -50%);
@@ -63,7 +63,8 @@
   position: sticky;
   top: 0px;
   z-index: 1;
-  background: #f6f6f6;
+  /*background: #f6f6f6;*/
+  background: var(--f6-background);
 }
 
 .modalTemplateInfo {
@@ -73,7 +74,7 @@
 
   h3 {
     text-transform: capitalize;
-
+    color: var(--black-color);
     @media (width<=768px) {
       font-size: 15px;
     }
@@ -83,7 +84,8 @@
   }
 
   .iconContainer {
-    background-color: #10a37f;
+    /*background-color: #10a37f;*/
+    background-color: var(--_10a37f-background);
     padding: 6px;
     cursor: pointer;
     border-radius: 4px;
@@ -180,7 +182,8 @@
 ;
   align-items: center;
   justify-content: end;
-  color: #dc3545;
+  /*color: #dc3545;*/
+  color: var(--dc3545-background);
   gap: 7px;
   font-family: Inter;
   font-size: 12px;
@@ -197,6 +200,7 @@
     align-items: center;
     gap: 10px;
     border-radius: 200px;
-    background: #ededed;
+    /*background: #ededed;*/
+    background: var(--ed-background);
   }
 }

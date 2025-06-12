@@ -30,7 +30,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 
 const HelpPage = () => {
-  const { t } = useTranslation("helpPage");
+  const { t } = useTranslation(["helpPage", "ChatView"]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState(null);
   const searchInputRef = useRef();
@@ -270,6 +270,14 @@ const HelpPage = () => {
       setSelectedCategory(matched.id);
     }
   }, [categoryId]);
+  React.useEffect(
+    () => {
+      const translationId = localStorage.getItem("translationId");
+      document.title = `${translationId?.replace(translationId
+          ?.slice(translationId?.length - 3, translationId?.length),'GPT')
+          ?.toUpperCase() || t("ChatView:facturaGPT")} - ${t('helpCenter')}`;
+    },[]
+  )
 
   return (
     <div className={styles.HelpPage}>

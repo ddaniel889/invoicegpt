@@ -25,6 +25,7 @@ import BillingSlider from "../../components/BillingSlider/BillingSlider";
 import FooterLanding from "../../components/FooterLanding/FooterLanding";
 const Pricing = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation(["pricingCard","Landing"]);
   const [sliderValue, setSliderValue] = useState(10);
   const [selectedCard, setSelectedCard] = useState(0);
   const [currentPlan, setCurrentPlan] = useState({
@@ -33,7 +34,6 @@ const Pricing = () => {
   });
 
 
-  const { t } = useTranslation("pricingCard");
 
   const plansData = [
     {
@@ -90,7 +90,7 @@ const Pricing = () => {
       buttonType: true,
     },
   ];
-  
+
   const benefits = [
     {
       name: t("documents"),
@@ -317,8 +317,8 @@ const Pricing = () => {
       enterprise: t("enterprise_warehouse_management"),
     },
   ];
-  
-  
+
+
   const cardsData = [
     {
       title: t("title1"),
@@ -399,20 +399,6 @@ const Pricing = () => {
     },
   ];
 
-  useEffect(() => {
-    const index = cardsData.findIndex(
-      (card) => sliderValue >= card.min && sliderValue <= card.max
-    );
-    const card = cardsData[index];
-    if (card) {
-      setCurrentPlan({
-        documents: card.title,
-        price: card.price,
-      });
-      setSelectedCard(index);
-    }
-  }, [sliderValue]);
-
   const getSelectedPlanIndex = () => {
     if (sliderValue <= 9000) return 0;
     if (sliderValue <= 49000) return 1;
@@ -478,6 +464,30 @@ const Pricing = () => {
     </tr>
   );
 
+
+  useEffect(() => {
+    const index = cardsData.findIndex(
+        (card) => sliderValue >= card.min && sliderValue <= card.max
+    );
+    const card = cardsData[index];
+    if (card) {
+      setCurrentPlan({
+        documents: card.title,
+        price: card.price,
+      });
+      setSelectedCard(index);
+    }
+  }, [sliderValue]);
+  React.useEffect(
+    () => {
+      const translationId = localStorage.getItem("translationId");
+      document.title = `${translationId?.replace(translationId
+          ?.slice(translationId?.length - 3, translationId?.length),'GPT')
+          ?.toUpperCase() || t("facturaGPT")} - ${t('Landing:pricing')}`;
+
+    },[]
+  )
+
   return (
     <div className={styles.pricingContainer}>
       <Navbar />
@@ -485,7 +495,7 @@ const Pricing = () => {
         <div className={styles.plansHeader}>
           <h1 className={styles.plansTitle}>
             {t('plansTitle')}
-            
+
           </h1>
           <SubtitleTemplate
             text={
@@ -571,9 +581,9 @@ const Pricing = () => {
             </div>
           </div>
 
-     
+
         </div>
-    
+
         <div className={styles.parent}>
           {cardsData.map((card, index) => (
             <div className={styles.pricingCardContainer}>
@@ -593,7 +603,7 @@ const Pricing = () => {
             </div>
           ))}
         </div>
-    
+
         <BillingSlider
           setSliderValue={setSliderValue}
           sliderValue={sliderValue}
@@ -701,7 +711,7 @@ const Pricing = () => {
       <a href="/freetrial" className={styles.startButton}>
         {t('freeTrial')} <img src={diagonalArrow} />
       </a>
-      
+
       <CookiePopup />
       <FooterLanding/>
 

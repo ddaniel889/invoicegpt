@@ -22,7 +22,7 @@ const ContactForm = () => {
   const { t } = useTranslation("contactForm");
 
   const { id } = useParams()
-  
+
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
@@ -118,6 +118,14 @@ const ContactForm = () => {
     const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
     window.open(url, "_blank");
   };
+
+  React.useEffect(
+    () => {
+      const translationId = localStorage.getItem("translationId");
+      document.title = `${translationId?.replace(translationId?.slice(translationId?.length - 3, translationId?.length),'GPT')?.toUpperCase() || t("facturaGPT")} - ${t('contact')}`;
+
+    },[]
+  )
 
   return (
     <div className={styles.container} >

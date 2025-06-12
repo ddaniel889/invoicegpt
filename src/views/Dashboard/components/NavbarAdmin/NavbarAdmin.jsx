@@ -218,8 +218,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
         setNews(fakeNews);
       }
     };
-
     getNews();
+    const theme = localStorage.getItem("theme");
+    dispatch(setTheme(theme || "light")); // Set default theme if not found
   }, []);
 
   const addFilterPath = (nuevoFiltro) => {
@@ -500,6 +501,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
     try {
       //   create-variable
       dispatch(setTheme(theme));
+      localStorage.setItem('theme', theme);
       const data = await dispatch(createVariable({ variableData: { type: "theme", title: "theme", description:theme } }));
       console.log(data,'data');
     }catch (e) {
@@ -801,7 +803,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => {} }) => {
               </li>
             )}
             <li onClick={handleLogOut}>
-              <LogoutBlackIcon style={{ marginLeft: "4px" }}/> 
+              <LogoutBlackIcon style={{ marginLeft: "4px" }}/>
               {t("LogOut")}
             </li>
           </ul>

@@ -579,7 +579,7 @@ const Assets = () => {
             : key === "averagePrice"
             ? <>{row.averagePrice} {""} {user?.currency || "EUR"}</>
             : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
-          return <td key={key} style={{background: firstTimeAssets && index === 0 ? "#e4fff9" : "white" }}>{value}</td>;
+          return <td key={key} style={{background: firstTimeAssets && index === 0 ? "var(--e4fff9-background)" : "transparent" }}>{value}</td>;
         })}
 
       {/* <td>{row.code}</td>

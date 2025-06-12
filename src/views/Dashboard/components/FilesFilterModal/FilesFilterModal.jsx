@@ -55,9 +55,9 @@ const FilesFilterModal = ({
     const [selectedOption, setSelectedOption] = useState({
       "Orden Alfabético": "A-Z",
       "date": t('1year'),
-  
+
     });
-  
+
   const options = [
     {
       name: "Orden Alfabético",
@@ -75,10 +75,10 @@ const FilesFilterModal = ({
         { display: t('3month'), value: "3month" },
         { display: t('6month'), value: "6month" },
         { display: t('1year'), value: "1year" },
-        
+
       ],
     },
- 
+
   ];
 
   const handleClose = () => {
@@ -174,7 +174,7 @@ const FilesFilterModal = ({
         }}
         className={`${styles.modalContent} ${!isClosing ? styles.scaleDown : ""}`}
       >
-    
+
 
         <HeaderCard title={t('filter')} setState={handleClose}>
           <Button
@@ -225,15 +225,15 @@ const FilesFilterModal = ({
               </div>
             )}
             <InputWithTitle
-              bgColor="#F4F4F4"
-              titleColor="#18181B"
+              bgColor="var(--f4-background)"
+              titleColor="var(--_18181b-color)"
               textStyles={{
                 display: "flex",
                 // align: "center",
 
                 gap: "5px",
                 fontWeight: 500,
-                color: "#3d3c42",
+                color: "var(--_3d3c42-color)",
                 marginLeft: "6px",
                 userSelect: "none",
               }}
@@ -289,7 +289,7 @@ const FilesFilterModal = ({
 
                 gap: "5px",
                 fontWeight: 500,
-                color: "#3d3c42",
+                color: "var(--_3d3c42-color)",
                 marginLeft: "6px",
                 userSelect: "none",
               }}
@@ -345,7 +345,7 @@ const FilesFilterModal = ({
 
                     gap: "5px",
                     fontWeight: 500,
-                    color: "#3d3c42",
+                    color: "var(--_3d3c42-color)",
                     marginLeft: "6px",
                     userSelect: "none",
                   }}
@@ -379,7 +379,7 @@ const FilesFilterModal = ({
                     size={12}
                   />
                 </div>
-              
+
               </div>
             </div>
             <div className={styles.amountContainer}>
@@ -413,7 +413,7 @@ const FilesFilterModal = ({
           <div>
             <h2 className={styles.inputTitle}>{t('searchByTag')}</h2>
             <div
-              style={{ backgroundColor: "#f4f4f4", height: "31px" }}
+              style={{ backgroundColor: "var(--f4-background)", height: "31px" }}
               className={styles.inputContainer}
             >
               <img src={searchGray} alt="searchGray" />

@@ -9,7 +9,7 @@
     box-sizing: border-box;
     display: flex;
     align-items: center;
-    color: #dc3545;
+    color: var(--dc3545-background);
     gap: 7px;
     font-family: Inter;
     font-size: 12px;
@@ -18,14 +18,14 @@
     line-height: 16.9px;
     cursor: pointer;
     /* height: 0px; */
-    
+
     .icon {
       display: flex;
       padding: 5px;
       align-items: center;
       gap: 10px;
       border-radius: 200px;
-      background: #ededed;
+      background: var(--ed-background);
     }
   }
 
@@ -34,6 +34,7 @@
     gap: 10px;
     align-items: center;
     cursor: pointer;
+    color: var(--black-color);
     svg {
       width: 13px;
       height: 13px;
@@ -45,7 +46,7 @@
     justify-content: center;
     width: 18px;
     height: 18px;
-    background: #ececf1;
+    background: var(--ececf1-background);
     cursor: pointer;
     user-select: none;
     border-radius: 3px;
@@ -64,7 +65,7 @@
     ul {
       li {
         text-decoration: none;
-        color: #333333;
+        color: var(--_3-color);
         width: 100%;
         height: 100%;
         display: flex;
@@ -78,7 +79,7 @@
     .active {
       border-left: 4px solid var(--_10a37f-background);
       border-radius: 10px;
-      background-color: #ececf1;
+      background-color: var(--ececf1-background);
       a {
         color: var(--_10a37f-background);
         font-weight: bold;
@@ -93,7 +94,7 @@
 
       a {
         text-decoration: none;
-        color: #333333;
+        color: var(--_3-color);
         width: 100%;
         height: 100%;
         display: flex;

@@ -21,7 +21,7 @@ import {
   updateAccountPassword,
   send2FACode,
   validateSecondFactorAuth,
-  logicalDeletedAccount,  
+  logicalDeletedAccount,
 
 } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
@@ -34,13 +34,19 @@ import FooterLanding from "../../components/FooterLanding/FooterLanding";
 import { TokenInput } from "../../components/TokenInput/TokenInput";
 
 const DashboardLogin = () => {
-  const { t } = useTranslation("dahsboardLogin");
+  const { t } = useTranslation(["dahsboardLogin","ChatView"]);
 
   const { user } = useSelector((state) => state.user);
 
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
+
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [secondFactorAuthToken,setSecondFactorAuthToken] = useState(null)
+  const [secondFactorInputValue,setSecondFactorInputValue] = useState(null)
 
   const [mode, setMode] = useState("signin");
   const [email, setEmail] = useState("");
@@ -88,26 +94,6 @@ const DashboardLogin = () => {
     admin:"/admin/accounts",
     superadmin:"/admin/accounts"
   }
-  useEffect(() => {
-    if (user) {
-      if (user.success) {
-        navigate("/admin/chat");
-      } else {
-        localStorage.clear();
-      }
-    }
-
-    if (location?.pathname === "/login" && mode !== "signin") {
-      setMode("signin");
-    }
-    if (location?.pathname === "/register" && mode !== "signup")
-      setMode("signup");
-    if (location?.pathname === "/recover" && mode !== "forgot-password")
-      setMode("forgot-password");
-    if (location?.pathname === "/otp" && mode !== "otp") {
-      setMode("otp");
-    }
-  }, [location, user]);
 
   const handlePasswordChange = (e) => {
     const newPassword = e.target.value;
@@ -152,15 +138,6 @@ const DashboardLogin = () => {
     validatePassword(newPassword);
   };
 
-  useEffect(() => {
-    let timer;
-    if (mode === "otp" || mode === 'token' && resendTimer > 0) {
-      timer = setInterval(() => {
-        setResendTimer((prev) => prev - 1);
-      }, 1000);
-    }
-    return () => clearInterval(timer);
-  }, [mode, resendTimer]);
 
   const clearStates = () => {
     setNombre("");
@@ -173,17 +150,7 @@ const DashboardLogin = () => {
     setStoredPassword("");
   };
 
-  useEffect(() => {
-    if (mode !== "otp") {
-      setStoredEmail(email);
-      setStoredPassword(password);
-    }
-  }, [email, password, mode]);
-
-  const [secondFactorAuthToken,setSecondFactorAuthToken] = useState(null)
-  const [secondFactorInputValue,setSecondFactorInputValue] = useState(null)
-
-const send2FACodeFn= async() => {
+  const send2FACodeFn= async() => {
   const token = String(Math.floor(100000 + Math.random() * 900000));
   setIsLoading(false)
   console.log('token de 2fa', token)
@@ -214,7 +181,7 @@ const send2FACodeFn= async() => {
         // const response = await dispatch(loginToManager({ email, password }));
         console.log('iniciando sesion:',response)
 
-  
+
       if(response.payload.logicalDeletedAccount){
         setError(t('deletedAccount'));
       }else{
@@ -497,9 +464,6 @@ const send2FACodeFn= async() => {
     }
   };
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
-
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
   };
@@ -719,7 +683,7 @@ const send2FACodeFn= async() => {
           </button>
         )}
         {error && <p className={styles.error}>{error}</p>}
-        
+
       </form>
       <p className={styles.securityNote}>
         <span className={styles.lockIcon}>
@@ -729,6 +693,72 @@ const send2FACodeFn= async() => {
       </p>
     </div>
   );
+
+
+
+
+
+
+  useEffect(() => {
+    if (user) {
+      if (user.success) {
+        navigate("/admin/chat");
+      } else {
+        localStorage.clear();
+      }
+    }
+
+    if (location?.pathname === "/login" && mode !== "signin") {
+      setMode("signin");
+    }
+    if (location?.pathname === "/register" && mode !== "signup")
+      setMode("signup");
+    if (location?.pathname === "/recover" && mode !== "forgot-password")
+      setMode("forgot-password");
+    if (location?.pathname === "/otp" && mode !== "otp") {
+      setMode("otp");
+    }
+  }, [location, user]);
+  useEffect(() => {
+    let timer;
+    if (mode === "otp" || mode === 'token' && resendTimer > 0) {
+      timer = setInterval(() => {
+        setResendTimer((prev) => prev - 1);
+      }, 1000);
+    }
+    return () => clearInterval(timer);
+  }, [mode, resendTimer]);
+  useEffect(() => {
+    if (mode !== "otp") {
+      setStoredEmail(email);
+      setStoredPassword(password);
+    }
+  }, [email, password, mode]);
+  React.useEffect(
+      () => {
+
+        let modeLogin = 'login';
+
+
+        switch (mode) {
+          case 'forgot-password':
+              modeLogin = 'forgot';
+            break;
+          case 'signup':
+            modeLogin = 'register';
+            break;
+          case 'signin':
+          default:
+            modeLogin = 'login';
+            break;
+        }
+
+        const translationId = localStorage.getItem("translationId");
+        document.title = `${translationId?.replace(translationId
+            ?.slice(translationId?.length - 3, translationId?.length),'GPT')
+            ?.toUpperCase() || t("ChatView:facturaGPT")} - ${t(modeLogin)}`;
+      },[mode]
+  )
 
   if (mode === "otp") {
     return (
@@ -857,19 +887,19 @@ const send2FACodeFn= async() => {
           <h1 className={styles.title}>{renderTitle()}</h1>
           <p className={styles.subtitle}>{t("subTitle")}</p>
           {renderForm()}
-          {error && <p className={styles.error}>{error}   
-          
-            {error === t('deletedAccount') && 
+          {error && <p className={styles.error}>{error}
+
+            {error === t('deletedAccount') &&
             <a href="#" onClick={async() => {
              const response = await dispatch(validateSecondFactorAuth({ email, password }));
-              const res = await dispatch(logicalDeletedAccount({id:response?.payload?.id}));  
+              const res = await dispatch(logicalDeletedAccount({id:response?.payload?.id}));
               handleSignin()
           }}>
             {t('restoreAccount')}
           </a>}
 
           </p>}
-        
+
           <p className={styles.footerText}>
             {mode === "signin" ? t("notAccount1") : t("yesAccount1")}{" "}
             {t("notAccount2")}{" "}

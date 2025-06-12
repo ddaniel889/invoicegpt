@@ -36,7 +36,7 @@ const CorporativeModalText = ({ title, message, setState,action,setAction,father
 
         <div className={styles.modalAndHeaderContainer} style={{padding: father == "logout" && "0 0 8px 0"}} >
         <HeaderCard title={title} setState={setState}>
-          
+
         </HeaderCard>
         {father !== 'logout' &&
          <div className={styles.textContainerGeneral}>
@@ -59,7 +59,7 @@ const CorporativeModalText = ({ title, message, setState,action,setAction,father
 <Button headerStyle={{width:"90%"}} action={() => setAction(true)}>{t('confirm')}</Button>
   )}
   {action && (
-<Button headerStyle={{background:"white", color:'#595959',width:"90%",}} action={() => setState(false)}>{t('cancel')}</Button>
+<Button headerStyle={{background:"var(--white-background)", color:'var(--595959-color)',width:"90%",}} action={() => setState(false)}>{t('cancel')}</Button>
   )}
 
 

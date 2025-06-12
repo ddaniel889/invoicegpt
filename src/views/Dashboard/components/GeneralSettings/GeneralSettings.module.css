@@ -1,5 +1,5 @@
 .GeneralSettings {
-  background-color: #f5f5f5;
+  background-color: var(--f5-background);
   height: 100%;
 
   .GeneralSettingsContent {
@@ -51,6 +51,11 @@
           align-items: center;
           gap: 10px;
           min-width: 160px;
+
+          svg {
+            color: var(--_0d-color);
+            fill: var(--_0d-color);
+          }
         }
 
         .disabledOption {
@@ -59,13 +64,13 @@
         }
 
         .getPlusOption{
-          background-color: rgb(234, 251, 248);
+          background-color: var(--ice-balck-background);
         }
       }
 
       .selected {
         border-radius: 6px;
-        background: #ececf1;
+        background: var(--ececf1-background);
       }
     }
 
@@ -73,8 +78,8 @@
       width: 70%;
       height: 100%;
       border-radius: 8px;
-      border: 1px solid #ececf1;
-      background: #fff;
+      border: 1px solid var(--ececf1-border);
+      background: var(--white-color);
       padding: 8px 20px 20px 20px;
       box-sizing: border-box;
       margin-right: 20px;

@@ -336,7 +336,7 @@ console.log('agentName',agentName)
 
 
 
-    
+
     try {
       setIsLoadBot(true);
     console.log('enviando mensaje')
@@ -404,8 +404,8 @@ console.log('agentName',agentName)
             file: file,
             language: user?.language,
             typeChat:'agentConfiguration'
-            
-            
+
+
           }),
           headers: {
             "Content-Type": "application/octet-stream",
@@ -557,7 +557,7 @@ console.log('agentName',agentName)
   };
 
   const handleChat = (action) => {
-  
+
       // handleSendMessage(action.text, userData, action.file);
       handleSendMessage(action.text, localAgent, localAgent.name,action.file);
   };
@@ -953,7 +953,7 @@ console.log('agentName',agentName)
       </HeaderCard>
 
       <div className={styles.NewAgentContainer}>
-    
+
         {/* <div className={styles.ProfileImageContainer}>
           <Button
             action={() => {
@@ -991,7 +991,7 @@ console.log('agentName',agentName)
             {t("newScheduledResponse")}
           </Button>
 
-       
+
         </div> */}
         <div className={styles.leftSide}>
 
@@ -1010,9 +1010,9 @@ console.log('agentName',agentName)
                 handleAddScheduledResponse={handleAddScheduledResponse}
                 />
                 </div>
-    
+
         <div className={styles.infoAgentSection}  id="scrollContainer">
-        
+
           <div className={styles.tabsSection}>
             <ProfileModalTemplate
               image={localAgent.image}
@@ -1480,7 +1480,7 @@ console.log('agentName',agentName)
           />
 
           <Title value={t("knowledgeAndSkills")} id={'knowledgeAndSkills'}/>
-    <KnowledgeAndSkills setLocalAgent={setLocalAgent} localAgent={localAgent}/>
+          <KnowledgeAndSkills setLocalAgent={setLocalAgent} localAgent={localAgent}/>
           {/* Capacidades */}
           {/* <Title value="Capacidades" />
           <div className={styles.newAgentSection}>
@@ -1540,7 +1540,7 @@ console.log('agentName',agentName)
       </div>
     </ModalBlackBgTemplate>
 {showTestAgent && (
-  
+
   <ModalBlackBgTemplate>
         <HeaderCard
         setState={setShowTestAgent}
@@ -1552,7 +1552,7 @@ console.log('agentName',agentName)
         <Button type="white" >
           {t("clearChat")}
         </Button>
-    
+
       </HeaderCard>
 
             <div className={styles.chatSection}>

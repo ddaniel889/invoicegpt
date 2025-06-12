@@ -209,7 +209,7 @@
 
 
 .table {
-    /* width: max-content; 
+    /* width: max-content;
   table-layout: fixed;
   border-collapse: collapse;
   min-width: 100%; */
@@ -980,7 +980,7 @@ cursor: pointer;
     justify-content: space-between;
     align-items: center;
     span {
-      color: black;
+      color: var(--black-color);
       button {
         background-color: transparent;
         outline: none;

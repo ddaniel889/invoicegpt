@@ -1,11 +1,10 @@
 .label{
-  display: flex
-;
-        flex-direction: column;
-        color: #717171;
-        gap: 5px;
-        border-bottom: 1px solid #ebebeb;
-        padding-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  color: var(--_71-color);
+  gap: 5px;
+  border-bottom: 1px solid var(--eb-border);
+  padding-bottom: 10px;
 }
 .detailsBill {
   display: flex;
@@ -32,7 +31,7 @@
   outline: none;
   text-decoration: underline;
   cursor: pointer;
-  color: #222222;
+  color: var(--_2-color);
   font-weight: 500;
   padding: 0;
   font-size: 16px;
@@ -54,7 +53,7 @@
   align-items: start;
   gap: 25px;
   span {
-    color: #717171;
+    color: var(--_71-color);
   }
   .defaultAddress {
     display: flex;
@@ -62,7 +61,7 @@
     justify-content: end;
     align-items: center;
     span {
-      color: #2ebc89;
+      color: var(--_2ebc89-color);
     }
   }
   .infoBillContainer {
@@ -79,7 +78,7 @@
     width: 100%;
     span {
       width: fit-content;
-      color: #717171;
+      color: var(--_71-color);
     }
   }
 }
