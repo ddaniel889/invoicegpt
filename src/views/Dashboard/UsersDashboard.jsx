@@ -179,15 +179,15 @@ const UsersDashboard = () => {
   const [page, setPage] = useState(0);
 
   useEffect(() => {
-    dispatch(
-      getAllAccounts({
-        search: searchQuery,
-        limit,
-        skip: page * limit,
-        sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+    // dispatch(
+    //   getAllAccounts({
+    //     search: searchQuery,
+    //     limit,
+    //     skip: page * limit,
+    //     sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
 
-      })
-    );
+    //   })
+    // );
     // dispatch(getAllUsers());
   }, [limit, page, searchQuery, selectedOption]);
 
@@ -505,17 +505,17 @@ const UsersDashboard = () => {
   const [account, setAccount] = useState(null);
 
   useEffect(() => {
-    setAccount(account);
-    dispatch(
-      getAllAccounts({
-        search: searchQuery,
-        limit,
-        skip: page * limit,
-        sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+    // setAccount(account);
+    // dispatch(
+    //   getAllAccounts({
+    //     search: searchQuery,
+    //     limit,
+    //     skip: page * limit,
+    //     sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
 
-      })
-    );
-    setFilteredAccounts(accounts);
+    //   })
+    // );
+    // setFilteredAccounts(accounts);
   }, [userData])
 
 
