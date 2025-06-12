@@ -21,6 +21,8 @@ import { ReactComponent as SoundOnIcon } from "../../assets/SoundOnIcon.svg";
 import { ReactComponent as SoundOffIcon } from "../../assets/SoundOffIcon.svg";
 import { ReactComponent as Pinned } from "../../assets/PinnedIcon.svg";
 import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
+import { ReactComponent as ExploreCommunitiIcon } from "../../assets/exploreCommunitiIcon.svg";
+import ExploreCommuniti from "./ExploreCommuniti/ExploreCommuniti.jsx"
 import horizontalDots from "../../assets/S3/horizontalDots.svg";
 import * as XLSX from "xlsx";
 import ImageEmpty from "../../assets/ImageEmpty.svg";
@@ -126,6 +128,7 @@ const ChatMenu = ({
   const { chatList, searchTerm: searchTermState } = useSelector(
     (state) => state.chat
   );
+  const [showExplore,setShowExplore] = useState(false)
 
 
 
@@ -886,6 +889,16 @@ const ChatMenu = ({
           </ul>
         )}
       </div>
+      <div className={styles.communitiContainer}>
+        <button onClick={(e) => {
+          e.stopPropagation()
+          setShowExplore(true)}} className={styles.communiti}>
+         <ExploreCommunitiIcon/> {t("exploreCommunity")}
+        </button>
+      </div>
+      {showExplore && (
+  <ExploreCommuniti setShowExplore={setShowExplore} />
+)}
     </div>
   );
 };
