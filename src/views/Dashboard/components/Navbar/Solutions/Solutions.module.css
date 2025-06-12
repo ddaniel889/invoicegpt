@@ -1,7 +1,7 @@
 .solutionsContainer {
   width: 100%;
   display: none;
-  background-color: #ffffff;
+  background-color: var(--white-background);
   align-items: center;
   justify-content: center;
   flex-direction: column;
@@ -45,7 +45,7 @@
         display: inline-block;
         color: #737373;
       }
-  
+
       >p {
         margin: 0;
         color: #666666;
@@ -72,16 +72,16 @@
         }
       }
     }
-    
+
           button{
             background-color: #E7E7E7;
-            color: #71717A;
+            color: var(--_71717a-color);
           }
 
           &:hover{
             button{
               background-color: var(--_10a37f-background);
-              color: #FFFFFF;
+              color: var(--white-background);
             }
           }
 

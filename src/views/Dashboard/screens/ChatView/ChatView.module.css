@@ -277,10 +277,10 @@
     align-items: center;
     justify-content: center;
     gap: 15px;
-    background-color: #ffffff;
+    background-color: var(--white-background);
     padding: 5px 12px;
     border-radius: 12px;
-    box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 10px -4px var(--_0000001a-shadow);
 
     span {
       display: flex;
@@ -361,8 +361,8 @@
 
 
     svg {
-      fill: #222222;
-      color: #222222;
+      fill: var(--_2-color);
+      color: var(--_2-color);
     }
 
     .activeIcon {
@@ -1040,8 +1040,8 @@
 
 
         svg {
-          fill: #222222;
-          color: #222222;
+          fill: var(--_2-color);
+          color: var(--_2-color);
           height: 15px;
           width: 15px;
         }
@@ -1539,7 +1539,7 @@
 
 .fileContainer {
   width: fit-content;
-  background-color: #fff;
+  background-color: var(--white-background);
   padding: 4px;
   box-sizing: border-box;
   display: flex;
@@ -1573,7 +1573,7 @@
   svg {
     height: 20px;
     min-width: 20px;
-    fill: #fff;
+    fill: var(--white-background);
   }
 
   >div {
@@ -2009,7 +2009,7 @@
             /* height: 100%; */
             border: 2px dashed #f5f5f5;
             padding: 10px 15px 10px 9px;
-            background: #fff;
+            background: var(--white-background);
             /* margin-left: -15px; */
             border-radius: 12px;
 

@@ -1,5 +1,5 @@
 .container {
-    background: #fafafa;
+    background: var(--fa-background);
     width: 100%;
     height: 100vh;
     display: inline-flex;
@@ -11,7 +11,7 @@
 
     .button{
         background: var(--_16c098-background);
-        color: #fff;
+        color: var(--white-background);
         border: none;
         font-size: 14px;
         font-weight: 600;
@@ -158,7 +158,7 @@
     height: 30px;
     border-radius: 50%;
     background-color: #e0e0e0;
-    border: 3px solid #fff;
+    border: 3px solid var(--white-background);
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     transition: all 0.3s ease;
 }
@@ -223,9 +223,9 @@
     .step-label {
         font-size: 0.8rem;
     }
-    
+
     .step-indicator {
         width: 25px;
         height: 25px;
     }
-} 
+}

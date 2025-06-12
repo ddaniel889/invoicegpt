@@ -4,30 +4,30 @@
     align-items: center;
     justify-content: center;
   }
-  
+
   .deleteChatsContainer {
     width: 80%;
-    background-color: #fff;
+    background-color: var(--white-background);
     margin: 0 auto;
     padding: 8px;
     display: flex;
     flex-direction: column;
     gap: 10px;
-  
+
     p {
       margin: 0;
       color: #38343d;
     }
-  
+
     .password {
       display: flex;
       align-items: center;
-  
+
       span,
       > div {
         flex: 1;
       }
-  
+
       > div {
         input {
           border: none;
@@ -36,13 +36,13 @@
           font-weight: 400;
           color: #757575;
           min-height: 21px;
-          background-color: #f4f4f4;
+          background-color: var(--f4-background);
           border-radius: 5px;
           box-sizing: border-box;
           width: 100%;
           padding: 12px;
         }
-  
+
         span {
           color: #b40e1b;
           font-size: 13px;
@@ -54,4 +54,3 @@
       }
     }
   }
-  

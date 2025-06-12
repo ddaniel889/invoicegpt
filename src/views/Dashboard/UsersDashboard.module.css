@@ -3,7 +3,7 @@
 .container {
   padding: 24px 48px;
   /* font-family: "Poppins", sans-serif; */
-  background-color: #ffffff;
+  background-color: var(--white-background);
   display: flex;
   justify-content: center;
 }
@@ -70,7 +70,7 @@ opacity:0;
 .tableRow {
   display: flex;
   padding: 12px 16px;
-  color: #292d32;
+  color: var(--_292d32-color);
   font-size: 14px;
   font-weight: 500;
   border-bottom: 1px solid #eeeeee;
@@ -145,11 +145,11 @@ opacity:0;
   top: calc(100% - 2px);
   left: 0;
   width: 100%;
-  background: #fff;
+  background: var(--white-background);
   border: 1px solid #bdbdbd;
   margin-top: 4px;
   border-radius: 4px;
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0px 4px 8px var(--_0000001a-shadow);
   z-index: 1000;
   overflow: hidden;
 }

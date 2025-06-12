@@ -48,7 +48,7 @@
   user-select: none;
   font-size: 14px;
   font-weight: 600;
-  color: #222222;
+  color: var(--_2-color);
   opacity: 0;
 }
 label:hover,
@@ -64,7 +64,7 @@ label:hover,
   user-select: none;
   font-size: 14px;
   font-weight: 600;
-  color: #222222;
+  color: var(--_2-color);
   opacity: 0;
 }
 
@@ -94,7 +94,7 @@ label:hover,
       -ms-border-radius: 50%;
       -o-border-radius: 50%;
       font-size: 20px;
-      color: white;
+      color: var(--white-color);
       display: flex;
       align-items: center;
       justify-content: center;

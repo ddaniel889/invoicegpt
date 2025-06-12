@@ -3,7 +3,7 @@
   align-items: center;
   border-radius: 6px;
   padding: 14px 8px;
-  background-color: #f4f4f4;
+  background-color: var(--f4-background);
   width: 100%;
   cursor: pointer;
   line-height: 1.5;

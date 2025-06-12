@@ -52,7 +52,7 @@
     height: 40%;
     left: 50%;
     bottom: 0px;
-    background-color: #9e9e9e;
+    background-color: var(--9e9e9e-background);
     transform: translate(-50%);
     -webkit-transform: translate(-50%);
     -moz-transform: translate(-50%);

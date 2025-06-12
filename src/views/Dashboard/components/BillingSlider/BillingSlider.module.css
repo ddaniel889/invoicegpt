@@ -52,7 +52,7 @@
   appearance: none;
   width: 30px;
   height: 30px;
-  background: white;
+  background: var(--white-color);
   border-radius: 50%;
   background-size: cover;
   cursor: pointer;
@@ -64,7 +64,7 @@
 .slider::-moz-range-thumb {
   width: 30px;
   height: 30px;
-  background: white;
+  background: var(--white-color);
   border-radius: 50%;
   background-size: cover;
   cursor: pointer;

@@ -135,7 +135,7 @@ textarea:disabled{
     font-size: 14px;
     font-weight: 400;
     color: #757575;
-    background-color: #f4f4f4;
+    background-color: var(--f4-background);
     border-radius: 5px;
     box-sizing: border-box;
     width: 100%;

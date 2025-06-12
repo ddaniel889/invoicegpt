@@ -29,7 +29,7 @@
   }
   .transparentBG {
     background-color: transparent;
-    border: 1px solid #d9d9d9;
+    border: 1px solid var(--d9-background);
   }
   .carouselContainer {
     position: relative;
@@ -47,9 +47,9 @@
     justify-content: space-between;
     gap: 10px;
     width: 100%;
-    border: 1px solid #d9d9d9;
+    border: 1px solid var(--d9-background);
     border-radius: 4px;
-    background-color: #f4f4f4;
+    background-color: var(--f4-background);
   }
   .carouselButton {
     display: flex;
@@ -57,7 +57,7 @@
     justify-content: center;
     gap: 10px;
     height: 30px;
-    border: 0px solid #d9d9d9;
+    border: 0px solid var(--d9-background);
     border-radius: 4px;
     background-color: transparent;
     color: #787878;
@@ -65,7 +65,7 @@
     padding: 0px 10px;
   }
   .chevronIcon {
-    color: #71717A;
+    color: var(--_71717a-color);
     padding: 0px 6px;
   }
   .editableDiv {
@@ -73,14 +73,14 @@
     padding: 6px 10px;
     border: 1px solid #ccc;
     border-radius: 6px;
-    background: #fff;
+    background: var(--white-background);
     outline: none;
     font-size: 14px;
     position: relative;
     width: 100%;
     box-sizing: border-box;
   }
-  
+
   .editableDiv:empty:before {
     content: attr(data-placeholder);
     color: #aaa;
@@ -102,7 +102,7 @@
   }
 
   .variablesContainer{
-    background-color: #fff;
+    background-color: var(--white-background);
     border: 1px solid #E6E6E6;
     border-radius: 8px;
     position: absolute;
@@ -119,13 +119,13 @@
       border: 1px solid #E6E6E6;
       align-items: center;
       p{
-        color: #222222;
+        color: var(--_2-color);
         margin: 0;
         span{
           background-color: #4F5660;
           padding: 4px;
           border-radius: 8px;
-          color: #fff;
+          color: var(--white-background);
           display: inline-block;
         }
       }

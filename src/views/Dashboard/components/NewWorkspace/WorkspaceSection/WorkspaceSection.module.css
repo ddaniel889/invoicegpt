@@ -59,7 +59,7 @@ p{
         font-weight: 400;
         color: #757575;
         min-height: 21px !important;
-        background-color: #f4f4f4;
+        background-color: var(--f4-background);
         border-radius: 5px;
         font-family: "Inter", sans-serif;
         box-sizing: border-box;

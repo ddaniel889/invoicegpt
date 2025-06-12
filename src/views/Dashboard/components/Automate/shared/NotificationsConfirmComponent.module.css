@@ -37,7 +37,7 @@
 .inputLabel {
   font-weight: 400;
   width: 50px;
-  color: #71717a;
+  color: var(--_71717a-color);
   margin-right: 8px;
 }
 

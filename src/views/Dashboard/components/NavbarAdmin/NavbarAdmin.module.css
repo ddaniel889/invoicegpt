@@ -19,10 +19,10 @@
 }
 .shortcut {
   font-size: 12px;
-  background-color: #ececf1;
+  background-color: var(--ececf1-background);
   border-radius: 4px;
   padding: 4px 6px;
-  color: #818181;
+  color: var(--818181-color);
   font-weight: 400;
   margin-left: auto;
   margin-right: 14px;
@@ -60,6 +60,10 @@
     span{
       font-family: "Inter", sans-serif;
       text-transform: uppercase;
+    }
+    svg {
+      color: var(--black-color);
+      fill: var(--black-color);
     }
   }
   a {
@@ -598,8 +602,8 @@
   padding: 5px 0;
   flex: 1;
   margin: 0 1vw;
-  -webkit-mask-image: linear-gradient(to right, transparent, var(--black-color) 20%, var(--black-color) 80%, transparent);
-  mask-image: linear-gradient(to right, transparent, var(--black-color) 20%, var(--black-color) 80%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, var(--27272a-color) 20%, var(--27272a-color) 30%, transparent);
+  mask-image: linear-gradient(to right, transparent, var(--27272a-color) 20%, var(--27272a-color) 30%, transparent);
 
   @media (width<=850px) {
     display: none;

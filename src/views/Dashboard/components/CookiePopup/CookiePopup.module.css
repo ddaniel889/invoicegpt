@@ -15,7 +15,7 @@ body {
   flex-direction: column;
   gap: 15px;
   width: 400px;
-  border: 1px solid #ececf1;
+  border: 1px solid var(--ececf1-border);
 }
 .HelpComponent {
   position: fixed;
@@ -43,7 +43,7 @@ body {
   -o-border-radius: 20px;
   justify-content: space-between;
   gap: 10px;
-  background-color: white;
+  background-color: var(--white-color);
   p {
     /* width: 70%; */
     color: #6e7a89;
@@ -102,7 +102,7 @@ body {
   cursor: pointer;
   font-size: 14px;
   background-color: #10a37f;
-  color: white;
+  color: var(--white-color);
   flex: 1;
   border-radius: 7px;
   -webkit-border-radius: 7px;
@@ -125,7 +125,7 @@ body {
   align-items: center;
   gap: 10px;
   p {
-    color: white;
+    color: var(--white-color);
     margin: 0;
   }
 }

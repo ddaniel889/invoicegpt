@@ -17,7 +17,7 @@
 
 .uploadButton {
   background-color: #000000;
-  color: #ffffff;
+  color: var(--white-background);
   font-size: 12px;
   padding: 6px 12px;
   border-radius: 10px;
@@ -32,5 +32,5 @@
 
 .uploadDescription {
   font-size: 14px;
-  color: #9ca3af;
+  color: var(--9ca3af-color);
 }

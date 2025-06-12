@@ -3,7 +3,7 @@
   flex-direction: column;
   width: 90%;
   margin: 20px auto;
-  background: #f9f9f9;
+  background: var(--f9-background);
   padding: 10px;
   border-radius: 10px;
   .agentInfo {

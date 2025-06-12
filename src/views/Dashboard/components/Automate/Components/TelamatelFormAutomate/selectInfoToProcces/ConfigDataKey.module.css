@@ -169,11 +169,11 @@
   width: 108%;
   display: flex;
   flex-direction: column;
-  background-color: #f4f4f4;
+  background-color: var(--f4-background);
   border-radius: 4px;
   color: #264f88;
   font-size: 14px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 4px var(--_0000001a-shadow);
   z-index: 1;
   overflow: hidden;
 
@@ -185,7 +185,7 @@
     user-select: none;
     justify-content: flex-start;
     &:hover {
-      background-color: #ececf1;
+      background-color: var(--ececf1-background);
     }
   }
 }
@@ -199,7 +199,7 @@
   gap: 10px;
   align-self: stretch;
   border-radius: 5px;
-  background: #f4f4f4;
+  background: var(--f4-background);
   .conditions {
     display: flex;
     width: 100%;
@@ -212,7 +212,7 @@
       gap: 8px;
       border-radius: 30px;
       border: 1px solid #e0e3e6;
-      background: #fff;
+      background: var(--white-background);
       -webkit-border-radius: 30px;
       -moz-border-radius: 30px;
       -ms-border-radius: 30px;
@@ -255,7 +255,7 @@
     line-height: 21px; /* 150% */
     box-sizing: border-box;
     &::placeholder {
-      color: #71717a;
+      color: var(--_71717a-color);
       font-family: Inter;
       font-size: 14px;
       font-style: normal;
@@ -288,7 +288,7 @@
 .labelName input:not([disabled]) {
   /*min-height: 21px !important;
   */
-  background-color: #f4f4f4;
+  background-color: var(--f4-background);
   border-radius: 5px;
   box-sizing: border-box;
   width: 100%;
@@ -330,7 +330,7 @@
   gap: 10px;
   align-self: stretch;
   border-radius: 12px;
-  background: #f9f9f9;
+  background: var(--f9-background);
   > button {
     display: flex;
     /* padding: 7px 48px; */
@@ -346,7 +346,7 @@
     background-color: transparent;
     outline: none;
     border: 1px solid transparent;
-    color: #b4b4b4;
+    color: var(--_b4-color);
     font-family: Inter;
     font-size: 16px;
     font-style: normal;
@@ -360,8 +360,8 @@
     gap: 10px;
     flex: 1 0 0;
     border-radius: 8px;
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    background: #fff;
+    border: 1px solid var(--_0000001a-shadow);
+    background: var(--white-background);
     box-shadow:
       0px 0px 2px 0px rgba(0, 0, 0, 0.03),
       0px 0px 0px 0px rgba(0, 0, 0, 0),
@@ -378,7 +378,7 @@
   gap: 10px;
   border-radius: 8px;
   border: 1px solid #cbcbcb;
-  background: #fff;
+  background: var(--white-background);
   cursor: pointer;
   flex: 1;
   box-sizing: border-box;
@@ -431,9 +431,9 @@
 .filtrosContainer {
   width: 100%;
   max-width: 600px;
-  background-color: white;
+  background-color: var(--white-color);
   border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 3px var(--_0000001a-shadow);
   border-left: 4px solid #10b981;
 }
 
@@ -472,13 +472,13 @@
 }
 
 .description {
-  color: #6b7280;
+  color: var(--6b7280-color);
   font-size: 14px;
   margin: 4px 0 0 0;
 }
 
 .collapseButton {
-  color: #9ca3af;
+  color: var(--9ca3af-color);
   background: none;
   border: none;
   cursor: pointer;
@@ -519,7 +519,7 @@
 .selectInput {
   appearance: none;
   width: 100%;
-  background-color: #f9fafb;
+  background-color: var(--f9fafb-background);
   border: 1px solid #e5e7eb;
   color: #4b5563;
   border-radius: 4px;
@@ -529,7 +529,7 @@
 
 .selectInput:focus {
   outline: none;
-  background-color: white;
+  background-color: var(--white-color);
   border-color: #d1d5db;
 }
 
@@ -539,7 +539,7 @@
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
-  color: #9ca3af;
+  color: var(--9ca3af-color);
 }
 
 /* Estilos para las fechas */
@@ -564,7 +564,7 @@
 
 .checkboxLabel {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--6b7280-color);
   margin-left: 16px;
   background-color: transparent;
   border: none;

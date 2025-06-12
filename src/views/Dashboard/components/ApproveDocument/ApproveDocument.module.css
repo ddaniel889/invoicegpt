@@ -14,7 +14,7 @@
     align-items: center;
     position: relative;
     gap: 10px;
-    color: #009f7a;
+    color: var(--009f7a-color);
     font-family: Inter;
     font-size: 15px;
     font-style: normal;

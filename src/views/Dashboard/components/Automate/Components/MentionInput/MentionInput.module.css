@@ -3,7 +3,7 @@
     width: 100%;
     box-sizing: border-box;
   }
-  
+
   .input {
     min-height: 80px;
     border: 1px solid #ccc;
@@ -15,7 +15,7 @@
     box-sizing: border-box;
     line-height: 27px;
   }
-  
+
   .mention {
     background-color: #d0eaff;
     color: #0077cc;
@@ -23,11 +23,11 @@
     border-radius: 4px;
     font-weight: bold;
   }
-  
+
   .suggestions {
     position: absolute;
     z-index: 999;
-    background: white;
+    background: var(--white-background);
     border: 1px solid #ccc;
     list-style: none;
     padding: 0;
@@ -39,12 +39,12 @@
     overflow-y: auto;
     box-shadow: 0 2px 5px rgba(0,0,0,0.2);
   }
-  
+
   .suggestions li {
     padding: 6px 10px;
     cursor: pointer;
   }
-  
+
   .suggestions li:hover {
     background-color: #f0f0f0;
   }
@@ -57,12 +57,12 @@
     margin: 0 1px;
     display: inline-block;
   }
-  
+
   .operator[data-tooltip]:hover::after {
     content: attr(data-tooltip);
     position: absolute;
     background: black;
-    color: white;
+    color: var(--white-color);
     font-size: 12px;
     padding: 3px 6px;
     border-radius: 4px;
@@ -72,11 +72,11 @@
   }
   .iconInline {
     display: inline-block;
-    
+
     vertical-align: middle;
     margin-right: 0.25em;
   }
-  
+
   .conditionalSuggestions{
     display: flex;
     width: 100%;
@@ -85,7 +85,7 @@
     position: absolute;
     top: -79%;
     box-sizing: border-box;
-    background-color: #fff;
+    background-color: var(--white-background);
     padding: 6px;
     border-radius: 4px;
 

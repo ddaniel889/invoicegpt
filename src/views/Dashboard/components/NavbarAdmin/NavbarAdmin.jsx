@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import styles from "./NavbarAdmin.module.css";
 import star from "../../assets/starPlus.svg";
-import facturaGPT from "../../assets/facturaGPTBlackIcon.svg";
+import { ReactComponent as FacturaGPTSVG } from "../../assets/facturaGPTBlackIcon.svg";
 import { useTranslation } from "react-i18next";
 import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
 import { ReactComponent as AddPlusWhite } from "../../assets/addPlusWhite.svg";
@@ -555,7 +555,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   }, [user]);
 
   const [settingMenuIsVisible, setSettingMenuIsVisible] = useState(false);
-  
+
   const menuItems = [
     {
       icon: <SettingBlackIcon />,
@@ -615,7 +615,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       action: handleLogOut,
     },
   ];
-  
+
 
   useEffect(() => {
     const handleKeyPress = (e) => {
@@ -623,7 +623,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         setSettingMenuIsVisible(true);
         return;
       }
-  
+
       // Solo manejar atajos si Alt está pulsado
       if (e.altKey) {
         switch (e.key.toLowerCase()) {
@@ -650,22 +650,22 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         }
       }
     };
-  
+
     const handleKeyUp = (e) => {
       if (e.key === 'Alt') {
         setSettingMenuIsVisible(false);
       }
     };
-  
+
     document.addEventListener('keydown', handleKeyPress);
     document.addEventListener('keyup', handleKeyUp);
-  
+
     return () => {
       document.removeEventListener('keydown', handleKeyPress);
       document.removeEventListener('keyup', handleKeyUp);
     };
   }, []);
-  
+
 
   return (
     <>
@@ -676,12 +676,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         <div className={styles.navbarAdminIcons}>
           <a className={styles.noTooltip} href={user ? "/admin/chat" : "/"}>
             <div className={styles.name}>
-              <img
-                onClick={() => navigate("/home")}
-                src={facturaGPT}
-                alt="FacturaGPT"
-                className={styles.logo}
-              />
+              {/*<img*/}
+              {/*  onClick={() => navigate("/home")}*/}
+              {/*  src={facturaGPT}*/}
+              {/*  alt="FacturaGPT"*/}
+              {/*  className={styles.logo}*/}
+              {/*/>*/}
+              <FacturaGPTSVG  />
               {variant == 'Factura' ? variant : variant?.slice(0, -3) || 'Factura'}
               <span><strong>Gpt</strong></span>
             </div>

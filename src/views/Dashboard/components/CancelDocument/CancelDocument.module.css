@@ -10,7 +10,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    color: #c5221f;
+    color: var(--c5221f-color);
     font-family: Inter;
     font-size: 15px;
     font-style: normal;

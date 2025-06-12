@@ -14,7 +14,7 @@
     align-items: center;
     justify-content: center;
     background: #16c098;
-    color: white;
+    color: var(--white-color);
     font-size: 20px;
     font-weight: 600;
   }

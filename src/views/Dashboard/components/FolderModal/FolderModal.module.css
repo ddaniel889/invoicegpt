@@ -13,11 +13,11 @@
 }
 
 .modal {
-  background: white;
+  background: var(--white-color);
   border-radius: 12px;
   padding: 24px;
   width: 742px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 6px var(--_0000001a-shadow);
   font-family: "Inter", sans-serif;
 }
 
@@ -160,7 +160,7 @@
 .cancelButton {
   padding: 8px 16px;
   border: 1px solid #ddd;
-  background: white;
+  background: var(--white-color);
   border-radius: 6px;
   cursor: pointer;
 }
@@ -168,12 +168,12 @@
 .primaryButton {
   padding: 8px 16px;
   background: #10b981;
-  color: white;
+  color: var(--white-color);
   border: none;
   border-radius: 6px;
   cursor: pointer;
 }
 
 .primaryButton:hover {
-  background: #059669;
+  background: var(--059669-background);
 }
