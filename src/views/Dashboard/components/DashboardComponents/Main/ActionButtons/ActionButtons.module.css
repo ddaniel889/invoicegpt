@@ -3,14 +3,11 @@
     gap: 12px;
     padding: 20px;
     background: white;
-    border-radius: 12px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-    border: 1px solid #e2e8f0;
 }
 
 .actionBtn {
     flex: 1;
-    padding: 14px 16px;
+    padding: 10px ;
     border: 1px solid #e2e8f0;
     background: white;
     border-radius: 8px;
@@ -22,7 +19,7 @@
     justify-content: center;
     gap: 8px;
     transition: all 0.2s ease;
-    color: #64748b;
+    color: #494E54;
 }
 
 .actionBtn:hover {

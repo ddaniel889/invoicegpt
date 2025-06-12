@@ -1,68 +1,64 @@
 .leftPanel {
     background: white;
-    border-radius: 12px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-    border: 1px solid #e2e8f0;
-    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+    overflow-y: scroll;
+    overflow-x: hidden;
 }
-
 
 .navTabs {
     display: flex;
-    border-bottom: 1px solid #e2e8f0;
-    padding: 0 20px;
-    background: #fafbfc;
+    gap: 10px;
 }
 
-
 .navTab {
-    padding: 16px 20px;
     border: none;
     background: none;
-    color: #64748b;
+    color: #8C90A2;
     cursor: pointer;
     border-bottom: 3px solid transparent;
-    font-size: 14px;
-    font-weight: 500;
+    font-size: 20px;
+    font-weight: bold;
     transition: all 0.2s ease;
 }
 
 .navTab:hover {
-    color: #334155;
+    color: #1e293b;
 }
 
 .navTab.active {
-    color: #1e293b;
-    border-bottom-color: #10b981;
-    background: white;
+    color: black;
 }
 
 .searchSection {
-    padding: 20px;
-    border-bottom: 1px solid #f1f5f9;
+    width: 100%;
+    padding: 0;
+    box-sizing: border-box;
 }
 
 .searchBar {
     position: relative;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
 }
 
 .searchInput {
     width: 100%;
-    padding: 12px 45px 12px 16px;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    font-size: 14px;
-    background: #fafbfc;
+    height: 100%;
+    display: block;
+    padding: 0px 0px 0px 10px;
+    font-size: 12px;
+    border: none;
+    outline: none;
+    background: white;
     transition: all 0.2s ease;
 }
-
-.searchInput:focus {
-    outline: none;
-    border-color: #10b981;
-    background: white;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
-}
-
 
 .searchIcon {
     position: absolute;
@@ -79,23 +75,26 @@
 
 
 .contentSection {
-    padding: 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
 }
 
 .sectionHeader {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 16px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid #f1f5f9;
+    padding: 10px;
+    border-bottom: 1px solid #e2e8f0;
+    background-color: #F5F5F5;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
 }
 
 
 .sectionTitle {
-    font-size: 13px;
-    font-weight: 600;
-    color: #64748b;
+    font-size: 10px;
+    font-weight: 400;
+    color: #666666;
     text-transform: uppercase;
     letter-spacing: 0.025em;
 }
@@ -104,22 +103,25 @@
 .contactItem {
     display: flex;
     align-items: center;
-    padding: 16px 0;
-    border-bottom: 1px solid #f8fafc;
+    padding: 16px 10px;
+    border-bottom: 1px solid #e2e8f0;
     transition: background-color 0.2s ease;
 }
 
 .documentItem:hover,
 .contactItem:hover {
     background-color: #fafbfc;
-    border-radius: 8px;
-    margin: 0 -8px;
-    padding: 16px 8px;
 }
 
 .documentItem:last-child,
 .contactItem:last-child {
     border-bottom: none;
+}
+
+.documentItem button {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
 }
 
 .checkbox {
@@ -157,12 +159,14 @@
 .statusBadge {
     display: inline-block;
     padding: 3px 8px;
-    border-radius: 12px;
-    font-size: 11px;
+    border-radius: 5px;
+    font-size: 9px;
     font-weight: 600;
     margin-right: 8px;
     text-transform: uppercase;
     letter-spacing: 0.025em;
+    background-color: #10A37F;
+    color: white;
 }
 
 .status-approved {
@@ -170,25 +174,27 @@
     color: #16a34a;
 }
 
-.documentMeta, .contactStats {
+.documentMeta,
+.contactStats {
     font-size: 12px;
     color: #64748b;
     margin-top: 4px;
     line-height: 1.4;
-  }
+}
 
-  .pendingDot {
+.pendingDot {
     color: #f59e0b;
     font-weight: bold;
-  }
+}
 
-  .documentAmount, .contactAmount {
+.documentAmount,
+.contactAmount {
     font-weight: 600;
     color: #1e293b;
     font-size: 14px;
-  }
+}
 
-  .contactAvatar {
+.contactAvatar {
     width: 36px;
     height: 36px;
     border-radius: 50%;
@@ -200,9 +206,9 @@
     font-size: 14px;
     color: #64748b;
     border: 2px solid #e2e8f0;
-  }
+}
 
-  .overdueText {
+.overdueText {
     color: #ef4444;
     font-weight: 600;
-  }
+}
