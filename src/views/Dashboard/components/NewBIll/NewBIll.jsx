@@ -91,7 +91,11 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
 
   const { id, contactId, docsId } = useParams();
 
-  const [stateDoc, setStateDoc] = useState({});
+  const [stateDoc, setStateDoc] = useState({
+    _id: uuidv4(), // Initialize with a new ID for new bills
+    type: 'bill',
+    status: 'draft'
+  });
 
   useEffect(() => {
     if (docsId) {
@@ -101,12 +105,15 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
             docId: docsId,
           })
         );
-        setUpdatingDoc(true);
-        setInfoBill(response?.payload?.doc);
+        if (response?.payload?.doc) {
+          setStateDoc(response.payload.doc);
+          setUpdatingDoc(true);
+          setInfoBill(response.payload.doc);
+        }
       };
       fn();
     }
-  }, [docsId]);
+  }, [docsId, dispatch]);
 
   const handleAddNote = () => {
     setHasNote(true);

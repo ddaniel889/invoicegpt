@@ -16,6 +16,7 @@ import i18n from "./i18.js";
 // import { iniAutomate } from "./actions/automate";
 
 import { AppProvider } from "./context/AppContext.js";
+import { AuthProvider, useAuth } from "./hooks/useAuth";
 
 import store from "./utils/store";
 
@@ -56,15 +57,15 @@ import PanelTemplateWrapper from "./views/Dashboard/components/PanelTemplate/Pan
 const Layout = () => {
 
   const ComponentPrivate = () => {
-    const { user } = useSelector((state) => state.user);
-    const { theme, colorCustom } = useSelector(state => state.theme)
-    const navigate = useNavigate()
-    const [init, setInit] = useState(false)
-    const [isLoading, setIsLoading] = useState(true)
+    const { user, loading } = useAuth();
+    const { theme, colorCustom } = useSelector(state => state.theme);
+    const navigate = useNavigate();
+    const [init, setInit] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
     const location = useLocation();
     const state = location.state;
 
-    const dispatch = useDispatch()
+    const dispatch = useDispatch();
 
     function generarColoresDesdeBase(baseHex) {
       const base = tinycolor(baseHex);
@@ -85,19 +86,18 @@ const Layout = () => {
       };
     }
 
-
     useEffect(() => {
-      setInit(true)
+      setInit(true);
 
       const timer = setTimeout(() => {
-        setIsLoading(false)
+        setIsLoading(false);
         if (user && user.success == false) {
-          navigate(`/login`)
+          navigate(`/login`);
         }
-      }, 200)
+      }, 200);
 
-      return () => clearTimeout(timer)
-    }, [user])
+      return () => clearTimeout(timer);
+    }, [user]);
 
     useEffect(() => {
       if (user?.language) {
@@ -105,16 +105,12 @@ const Layout = () => {
       }
     }, [user?.language]);
 
-
     useEffect(() => {
       if (theme === "custom" && colorCustom) {
         // Aplicamos la variable CSS directamente al root
         const colors = generarColoresDesdeBase(colorCustom);
         Object.entries(colors).forEach(([key, value]) => { document.documentElement.style.setProperty(key, value); });
-        // document.documentElement.style.setProperty("--_10a37f-background", colorCustom);
       }
-
-
 
       // Cambiamos el tema como siempre
       document.documentElement.setAttribute("data-theme", theme);
@@ -125,33 +121,22 @@ const Layout = () => {
         document.documentElement.style.setProperty("--_16c09821-background", "#16c09821");
         document.documentElement.style.setProperty("--_16c098-color", "#16c098");
         document.documentElement.style.setProperty("--_16c0982e-background", "#16c0982e");
-        //--_16c098-background
-        //--e6fff9-background
-        //--_16c09821-background
-        //--_16c098-color
-        //--_16c0982e-background;
       }
     }, [theme, colorCustom]);
 
-
-    if (!init || isLoading) {
-      return (
-        <Loading />
-      )
+    // Show loading state while initializing or loading user data
+    if (!init || isLoading || loading) {
+      return <Loading />;
     }
 
+    // If no user is logged in, show landing page
     if (!user) {
       return (
         <Routes>
           <Route path="*" element={<LandingPage />} />
         </Routes>
-      )
+      );
     }
-
-
-    // const PanelTemplate = lazy(() => import("./views/Dashboard/components/PanelTemplate/PanelTemplate.jsx"));
-
- 
 
     return (
       <>
@@ -162,40 +147,23 @@ const Layout = () => {
           <Route path="/assets/*" element={<PanelTemplateWrapper><Assets /></PanelTemplateWrapper>}></Route>
           <Route path="/assets/:assetId" element={<PanelTemplateWrapper><NewAsset /></PanelTemplateWrapper>}></Route>
           <Route path="/notification/*" element={<PanelTemplateWrapper><NotificationsView /></PanelTemplateWrapper>}></Route>
-          {/* <Route path="/un-payment" element={<UnPayment />} /> */}
-          {/* <Route path="/home" element={<Dashboard />} /> */}
-
           <Route path="/accounts/*" element={<PanelTemplateWrapper><AccountsDashboard /></PanelTemplateWrapper>} />
           <Route path="/users/*" element={<PanelTemplateWrapper><UsersDashboard /></PanelTemplateWrapper>} />
           <Route path="/contacts/*" element={<PanelTemplateWrapper><Contacts /></PanelTemplateWrapper>} />
           <Route path="/docs/:id/settings/*" element={<PanelTemplateWrapper><Transactions /></PanelTemplateWrapper>} />
-
           <Route path="/docs/:id" element={<PanelTemplateWrapper><Transactions /></PanelTemplateWrapper>} />
           <Route path="/docs/:contactId/:docsId/*" element={<PanelTemplateWrapper><NewBIll /></PanelTemplateWrapper>} />
-          {/* <Route path="/contacts/:contactId" element={<NewContact />} /> */}
-          {/* <Route path="/assets" element={<Assets />} /> */}
-          {/* <Route path="/assets/:assetId" element={<NewAsset />} /> */}
           <Route path="/chat" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
           <Route path="/chat/:agentId" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
           <Route path="/chat/:agentId/:chatId/*" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
           <Route path="/agent" element={<PanelTemplateWrapper isOpenChat={true}><NewAgentComponent /></PanelTemplateWrapper>} />
           <Route path="/agent/:id" element={<PanelTemplateWrapper isOpenChat={true}><NewAgentComponent /></PanelTemplateWrapper>} />
-          {/* <Route path="/chat" element={<ChatView />} />
-          <Route path="/chat/agent/:id" element={<ChatView />} />
-          <Route path="/chat/:agentId" element={<ChatView />} />
-          <Route path="/chat/:agentId/:chatId" element={<ChatView />} />
-          <Route path="/agent" element={<NewAgentComponent />} />
-          <Route path="/agent/:id" element={<NewAgentComponent />} /> */}
           <Route path="/articlestransactions" element={<PanelTemplateWrapper><ArticlesTransactions /></PanelTemplateWrapper>} />
-          {/* <Route path="/notification" element={<NotificationsView />} /> */}
-
           <Route path="/panel/path/:path/settings/account" element={<PanelTemplateWrapper><InvoicePanel /></PanelTemplateWrapper>} />
           <Route path="/panel/path/:path" element={<PanelTemplateWrapper><InvoicePanel /></PanelTemplateWrapper>} />
           <Route path="/panel/:id/settings/account" element={<PanelTemplateWrapper><InvoicePanel /></PanelTemplateWrapper>} />
           <Route path="/panel/:id" element={<PanelTemplateWrapper><InvoicePanel /></PanelTemplateWrapper>} />
           <Route path="/panel" element={<PanelTemplateWrapper><InvoicePanel /></PanelTemplateWrapper>} />
-
-          {/* <Route path="*" element={<ChatView />} /> */}
           <Route path="*" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
           <Route path="/error" element={<PanelTemplateWrapper><ErrorPage /></PanelTemplateWrapper>} />
         </Routes>
@@ -209,12 +177,9 @@ const Layout = () => {
              <Route path="/panel/:id" element={<InvoicePanel />} />
           </Routes>
         )}
-
       </>
     );
-
-  }
-
+  };
 
   return (
     <>
@@ -222,6 +187,7 @@ const Layout = () => {
         <DndProvider backend={HTML5Backend}>
           <Provider store={store}>
             <AppProvider>
+              <AuthProvider>
               <BrowserRouter>
                 <Routes>
                   <Route path="/home" element={<LandingPage/>} />
@@ -241,7 +207,6 @@ const Layout = () => {
 
                   <Route path="/share/:id" element={<ContactForm />} />
 
-
                   <Route path="/view/:id" element={<SharePDF />} />
 
                   <Route path="/admin/*" element={<ComponentPrivate />} />
@@ -249,6 +214,7 @@ const Layout = () => {
                   <Route path="*" element={<ComponentPrivate />} />
                 </Routes>
               </BrowserRouter>
+              </AuthProvider>
             </AppProvider>
           </Provider>
         </DndProvider>

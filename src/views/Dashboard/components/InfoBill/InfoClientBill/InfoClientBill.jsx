@@ -1,4 +1,4 @@
-import React, { useState, useRef,useEffect } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import styles from "./InfoClientBill.module.css";
 import emptyImage from "../../../assets/ImageEmpty.svg";
 import { ReactComponent as Lupa } from "../../../assets/searchGray.svg";
@@ -7,16 +7,14 @@ import { useDispatch } from "react-redux";
 import { getOneDocsById, updateContactId } from "../../../../../actions/docs";
 import { createAsset } from "../../../../../actions/assets";
 import { useTranslation } from "react-i18next";
-import NewAsset from "../../NewAsset/NewAsset"
+import NewAsset from "../../NewAsset/NewAsset";
 import NewContact from "../../NewContact/NewContact";
 
-
 const InfoClientBill = ({
-
   setShowNewContact,
   textareaPlaceHolder,
-  textHeader ,
-  placeholderInput ,
+  textHeader,
+  placeholderInput,
   showSearch = true,
   type,
   contact,
@@ -27,8 +25,8 @@ const InfoClientBill = ({
   const dispatch = useDispatch();
   const [t] = useTranslation("InfoBill");
 
- const [newAsset, setNewAsset] = useState(false)
-  const [newContact, setNewContact]= useState(false)
+  const [newAsset, setNewAsset] = useState(false);
+  const [newContact, setNewContact] = useState(false);
   const [editing, setEditing] = useState(true);
   const [isFocused, setIsFocused] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -36,43 +34,71 @@ const InfoClientBill = ({
   const [contacts, setContacts] = useState([]);
   const [showContact, setShowContact] = useState(true);
 
-
   const contactsRef = useRef(null);
 
   const handleContactClick = (contact) => {
     setShowContact(true);
     setStateContact(contact);
     setEditing(true);
-    // setSelectedContact(contact);
     setInputValue(contact.contactName);
-    setIsFocused(false); // Cierra el dropdown después de seleccionar
+    setIsFocused(false);
+  };
+
+  const handleSaveContact = async () => {
+    if (!stateDoc?._id || !contact?._id) {
+      console.error('Document ID or Contact ID is missing');
+      return;
+    }
+
+    // Only update contact ID if this is not a new document (doesn't have a UUID)
+    if (!stateDoc._id.includes('uuidv4')) {
+      try {
+        await dispatch(
+          updateContactId({
+            docId: stateDoc._id,
+            contactId: contact._id,
+          })
+        );
+      } catch (error) {
+        console.error('Error updating contact:', error);
+      }
+    }
+    setEditing(false);
   };
 
   const handleAssetClick = async(asset) => {
-  
-    // Cambiar el docId (por ejemplo, asignar un nuevo docId)
-    const modifiedAsset = {
-      ...asset,
-      _rev: undefined,
-      _id: undefined,
-      docId: stateDoc._id, // Aquí asignas el nuevo docId que necesitas
-    };
-  
-  
-    // Ahora despachas el asset con el nuevo docId
-   await dispatch(
-      createAsset({
-        assetData: modifiedAsset,
-      })
-    );
-
-    const response = await dispatch(
-      getOneDocsById({
+    try {
+      // Prepare the asset with the new document ID
+      const modifiedAsset = {
+        ...asset,
+        _rev: undefined,
+        _id: undefined,
         docId: stateDoc._id,
-      })
-    );
-    if (response.payload) {
-      setStateAsset(response.payload.assets)
+      };
+
+      // Create the asset in the database
+      await dispatch(
+        createAsset({
+          assetData: modifiedAsset,
+        })
+      );
+
+      // If this is not a new document (doesn't have a UUID), refresh from server
+      if (stateDoc._id && !stateDoc._id.includes('uuidv4')) {
+        const response = await dispatch(
+          getOneDocsById({
+            docId: stateDoc._id,
+          })
+        );
+        if (response.payload) {
+          setStateAsset(response.payload.assets);
+        }
+      } else {
+        // For new documents, just update the local state
+        setStateAsset(prevAssets => [...prevAssets, modifiedAsset]);
+      }
+    } catch (error) {
+      console.error('Error handling asset click:', error);
     }
   };
   
@@ -116,14 +142,10 @@ const InfoClientBill = ({
                 <div
                   className={styles.button}
                   onClick={() => {
-                    setEditing((prev) => !prev);
                     if (editing) {
-                      dispatch(
-                        updateContactId({
-                          docId: stateDoc._id,
-                          contactId: contact._id,
-                        })
-                      );
+                      handleSaveContact();
+                    } else {
+                      setEditing(true);
                     }
                   }}
                 >
@@ -178,36 +200,6 @@ const InfoClientBill = ({
             className={styles.searchContactInput}
           />
           {isFocused && inputValue.length > 0 && (
-            // <div className={styles.contacts} ref={contactsRef}>
-            //   {contacts.map((contact, index) => (
-            //     <div
-            //       key={index}
-            //       className={styles.contact}
-            //       onMouseDown={() => handleContactClick(contact)}
-            //     >
-            //       <img
-            //         src={contact.imgUrl || emptyImage}
-            //         width={30}
-            //         height={30}
-            //         alt=""
-            //       />
-            //       <div>
-            //         <p>{contact.name}</p>
-            //         <span>
-            //           {contact.email}, {contact.address}
-            //         </span>
-            //       </div>
-            //     </div>
-            //   ))}
-            //   <div
-            //     className={styles.newContactInfoClient}
-            //     onClick={() => {
-            //       setShowNewContact(true);
-            //     }}
-            //   >
-            //     <PlusIconGray /> Nuevo contacto
-            //   </div>
-            // </div>
             <ContactsPopup
               ref={contactsRef}
               handleContactClick={handleContactClick}
