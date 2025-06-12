@@ -15,7 +15,13 @@ padding: 0 20px;
     margin: 0;
     padding: 0;
   }
-
+  .subTitle {
+    color: var(--_18181b-color);
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 5px;
+    margin-top: 0;
+  }
   span{
     font-size: 14px;
     color: var(--_b4-color);
@@ -73,7 +79,7 @@ padding: 0 20px;
 .typeContact button {
   background-color: transparent;
   cursor: pointer;
-  color: var(--black-color);
+  color: var(--_b4-color);
   font-family: Inter;
   font-size: 16px;
   font-style: normal;
@@ -82,10 +88,18 @@ padding: 0 20px;
   border-radius: 8px;
   border: 1px solid transparent !important;
   flex: 1;
-  max-height: 40px;
+  height: 40px;
+  max-height: 50px;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 10px;
+  .typeIcon{
+    color: var(--_b4-color);
+    fill: var(--_b4-color);
+    height: 20px;
+    width: 20px;
+  }
 }
 
 .typeContact .selected {
@@ -96,6 +110,10 @@ padding: 0 20px;
   box-shadow: 0 0 2px 0 var(--_00000008-shadow),
     0 0 0 0 var(--black-color),
     0 0 0 0 var(--black-color);
+    .typeIcon{
+      color: var(--_0d-color);
+      fill: var(--_0d-color);
+    }
 }
 
 .newAgentSection {
@@ -173,12 +191,20 @@ padding: 0 20px;
 }
 
 
+.agentWorkspaceSection,.workspaceHeader{
+  p{
+    font-size: 16px;
+    color: var(--_0d-color);
+    font-weight: 400;
+  }
+}
 .agentWorkspaceSection{
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 20px 0;
   border-bottom: 1px solid #ebebeb;
+
   >div{
     display: flex;
     align-items: center;
@@ -259,13 +285,7 @@ padding: 0 20px;
   gap: 10px;
 }
 
-.subTitle {
-  color: var(--_18181b-color);
-  font-size: 14px;
-  font-weight: 400;
-  margin: 0;
-  padding: 0;
-}
+
 
 .span{
   font-size: 14px;
@@ -342,4 +362,99 @@ padding: 0 20px;
   display: flex;
   align-items: center;
   gap: 10pxver;
+}
+
+
+.infoWorkspace{
+
+  .optionsSwitchInfoWorkspace{
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    >div{
+      display: flex;
+      align-items: center;
+      flex-direction: row-reverse;
+      gap: 10px;
+    }
+  }
+}
+
+.typesPrompts{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  >div{
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 20px;
+    color: var(--_6-color);
+    font-weight: bold;
+    svg{
+      height: 30px;
+      width: 30px;
+      color: var(--_6-color);
+      fill: var(--_6-color);
+
+    }
+    .PromptsIcon{
+      height: 20px;
+      width: 20px;
+
+    }
+  }
+
+  .selectedType{
+    color: var(--_3-color);
+    svg{
+      color: var(--_3-color);
+      fill: var(--_3-color);
+
+    }
+  }
+}
+
+.defaultInstructionsContainer{
+  padding: 6px;
+  box-sizing: border-box;
+  background-color: var(--ececf1-background);
+}
+
+.instructionsContainer{
+  background-color: var(--f4-background);
+  padding: 6px;
+  textarea{
+    background-color: var(--white-background);
+  }
+}
+
+.footerInstructions{
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: end;
+  gap: 10px;
+}
+
+.customLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+.infoCustomLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  input {
+    width: 30%;
+    border: none;
+    outline: none;
+    background-color: #f4f4f4;
+    padding: 12px;
+    box-sizing: border-box;
+    font-family: "Inter", sans-serif;
+  }
 }

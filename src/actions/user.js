@@ -438,6 +438,34 @@ export const logicalDeletedAccount = createAsyncThunk(
     }
   }
 );
+export const getTotalContactsAssetsDocuments = createAsyncThunk(
+  "user/get-total-contactsAssetsDocuments",
+  async ({ type }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        `/user/get-total-contactsAssetsDocuments`,
+        { type },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return res.data;
+    } catch (error) {
+      console.error("Error updating account:", error);
+
+      if (error.response.status === 501) logout();
+
+      throw new Error("Failed to update account");
+    }
+  }
+);
 
 export const verifyOTP = createAsyncThunk(
   "user/verify-otp",

@@ -11,6 +11,7 @@
     border-radius: 12px;
     box-shadow: 0 1px 3px var(--black-005-shadow);
     border: 1px solid var(--e2e8f0-border);
+
 }
 
 .chartHeader {
@@ -28,9 +29,11 @@
 }
 
 .chartSubtitle {
+
     font-size: 13px;
     color: var(--10b981-background);
     font-weight: 500;
+
 }
 
 .chartControls {
@@ -113,7 +116,13 @@
 
 .chatPanel {
     text-align: center;
+    background-color: #F4F4F4;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
+
 
 .chatIcon {
     width: 56px;
@@ -126,12 +135,15 @@
     justify-content: center;
     font-size: 24px;
     border: 3px solid var(--e2e8f0-border);
+
 }
 
 .chatDescription {
     font-size: 14px;
+
     color: var(--64748b-color);
     margin-bottom: 16px;
+
     font-weight: 500;
 }
 
@@ -163,10 +175,12 @@
     justify-content: center;
     gap: 12px;
     padding: 16px;
+
     background: var(--white-background);
     border-radius: 12px;
     box-shadow: 0 1px 3px var(--black-005-shadow);
     border: 1px solid var(--e2e8f0-border);
+
 }
 
 .mediaBtn {
@@ -189,6 +203,7 @@
 }
 
 .mediaBtn.play {
+
     background: linear-gradient(135deg, var(--10b981-background) 0%, var(--059669-background) 100%);
 }
 
@@ -198,6 +213,7 @@
 
 .mediaBtn.stop {
     background: linear-gradient(135deg, var(--ef4444-color) 0%, var(--dc2626-color) 100%);
+
 }
 
 .timeDisplay {

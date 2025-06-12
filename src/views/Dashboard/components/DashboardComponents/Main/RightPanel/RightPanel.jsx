@@ -1,21 +1,15 @@
 import { useState } from 'react';
 import { useNavigate } from "react-router-dom";
 import styles from './RightPanel.module.css';
-
-const RightPanel = () => {
-    return (
-        <div className={styles.rightPanel}>
-            <ChartCard />
-            <PanelsSection />
-            <ChatPanel />
-            <MediaControls />
-        </div>
-    );
-};
+import { Pause, Play, StopCircle } from 'lucide-react';
+import { BsChatDots } from "react-icons/bs";
 
 // Componente de Gráfico
 const ChartCard = () => {
-    const chartData = [60, 80, 40, 90, 70, 85, 55, 75, 95, 65, 85];
+    const [showIncome, setShowIncome] = useState(true);
+
+    const incomeData = [60, 80, 40, 90, 70, 85, 55, 75, 95, 65, 85];
+    const expenseData = [50, 70, 30, 80, 60, 75, 45, 65, 85, 55, 75];
     const labels = ['May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic', 'Ene', 'Feb', 'Mar'];
 
     return (
@@ -23,18 +17,31 @@ const ChartCard = () => {
             <div className={styles.chartHeader}>
                 <div>
                     <h3 className={styles.chartTitle}>Tu Evolución</h3>
-                    <div className={styles.chartSubtitle}>Ingresos/Gastos</div>
+                    <div className={styles.chartSubtitle}>
+                        <button
+                            className={showIncome ? styles.active : ''}
+                            onClick={() => setShowIncome(true)}
+                        >
+                            Ingresos
+                        </button>
+                        /
+                        <button
+                            className={!showIncome ? styles.active : ''}
+                            onClick={() => setShowIncome(false)}
+                        >
+                            Gastos
+                        </button>
+                    </div>
                 </div>
                 <div className={styles.chartControls}>
                     🗓 Año completo ▼ 2025 ▼
                 </div>
             </div>
             <div className={styles.chartValue}>0,00€</div>
-            <BarChart data={chartData} labels={labels} />
+            <BarChart data={showIncome ? incomeData : expenseData} labels={labels} />
         </div>
     );
 };
-
 
 // Componente de Gráfico de Barras
 const BarChart = ({ data, labels }) => {
@@ -58,7 +65,6 @@ const BarChart = ({ data, labels }) => {
     );
 };
 
-
 // Componente de Sección de Paneles
 const PanelsSection = () => {
     return (
@@ -74,12 +80,14 @@ const PanelsSection = () => {
 // Componente de Panel de Chat
 const ChatPanel = () => {
     const navigate = useNavigate();
-      
+
     return (
         <div className={styles.chatPanel}>
-            <div className={styles.chatIcon}>💬</div>
-            <div className={styles.chatDescription}>
-                Más Datos y Analíticas en el Chat
+            <div>
+                <BsChatDots color="#676767" size={32} />
+                <div className={styles.chatDescription}>
+                    Más Datos y Analíticas en el Chat
+                </div>
             </div>
             <button className={styles.chatButton} onClick={() => {
                 navigate("/admin/chat")
@@ -98,15 +106,34 @@ const MediaControls = () => {
     return (
         <div className={styles.mediaControls}>
             <button
-                className={styles.mediaBtn}
+                className={`${styles.mediaBtn} ${styles.play}`}
                 onClick={() => setIsPlaying(!isPlaying)}
                 title="Play"
             >
-                ▶
+                <Play color="white" size={24} />
             </button>
-            <button className={styles.mediaBtn} title="Pause">⏸</button>
-            <button className={styles.mediaBtn} title="Stop">⏹</button>
+            <button
+                className={`${styles.mediaBtn} ${styles.pause}`}
+                title="Pause">
+                <Pause color="white" size={24} />
+            </button>
+            <button
+                className={`${styles.mediaBtn} ${styles.stop}`}
+                title="Stop">
+                <StopCircle color="white" size={24} />
+            </button>
             <span className={styles.timeDisplay}>{currentTime}</span>
+        </div>
+    );
+};
+
+const RightPanel = () => {
+    return (
+        <div className={styles.rightPanel}>
+            <ChartCard />
+            <PanelsSection />
+            <ChatPanel />
+            <MediaControls />
         </div>
     );
 };

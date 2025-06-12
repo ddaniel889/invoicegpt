@@ -1072,33 +1072,26 @@ const DocumentPreview = ({
   const handleSaveQRConfig = (config) => {
     console.log('Saving QR Config:', config);
     dispatch(saveQRConfig(config));
-    // Save to db_id_qr
-    dispatch(saveQRConfigToDb({ config, userId: user?.id }))
-      .unwrap()
-      .then(() => {
-        console.log('QR config saved to database successfully');
-      })
-      .catch((error) => {
-        console.error('Failed to save QR config to database:', error);
-      });
   };
 
-  const handleSelectQRConfig = (config) => {
+  const handleSelectQRConfig = async (config) => {
     console.log('Selecting QR Config:', config);
     dispatch(selectQRConfig(config));
-    // Save selected config to db_id_docs
-    dispatch(saveSelectedQRConfigToDb({ 
-      config, 
-      userId: user?.id,
-      docId: id // This should be the current document ID from your route params
-    }))
-      .unwrap()
-      .then(() => {
-        console.log('Selected QR config saved to database successfully');
-      })
-      .catch((error) => {
-        console.error('Failed to save selected QR config to database:', error);
-      });
+    
+    // Save to doc
+    if (id) {
+      try {
+        await dispatch(updateDoc({
+          docId: id,
+          updates: {
+            qrConfig: config
+          }
+        }));
+        console.log('Selected QR config saved to document successfully');
+      } catch (error) {
+        console.error('Failed to save selected QR config to document:', error);
+      }
+    }
   };
 
   return (

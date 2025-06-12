@@ -220,6 +220,73 @@ export const deleteAssetFromDocs = createAsyncThunk(
   }
 );
 
+// Save QR config to db_id_qr for future use
+export const saveQRConfigToDb = createAsyncThunk(
+  "docs/saveQRConfig",
+  async ({ config }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      // Save to db_id_qr through updateDoc endpoint
+      const res = await apiBackend.put(
+        "/docs/updateDoc",
+        { 
+          docId: `qr-${config.id}`,
+          updates: {
+            type: 'qr_config',
+            ...config,
+            createdAt: new Date().toISOString()
+          }
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      return res.data;
+    } catch (error) {
+      console.error("Error saving QR config:", error);
+      return rejectWithValue(
+        error.response ? error.response.data : error.message
+      );
+    }
+  }
+);
+
+// Save selected QR config to the document
+export const saveSelectedQRConfigToDoc = createAsyncThunk(
+  "docs/saveSelectedQRConfig",
+  async ({ docId, config }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.put(
+        "/docs/updateDoc",
+        { 
+          docId,
+          updates: {
+            qrConfig: config,
+            updatedAt: new Date().toISOString()
+          }
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      return res.data;
+    } catch (error) {
+      console.error("Error saving selected QR config:", error);
+      return rejectWithValue(
+        error.response ? error.response.data : error.message
+      );
+    }
+  }
+);
 
 // -----------------------------------------
 

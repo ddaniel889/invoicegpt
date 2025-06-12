@@ -57,8 +57,12 @@ const {
   generateAndSend2FaController,
   validateSecondFactorAuthController,
   logicalDeletedAccount,
+<<<<<<< yeremi-dev
+  getTotalContactsAssetsDocuments,
+=======
 
   generateAndSendRecoveryCodeController,
+>>>>>>> main
   // upload,
   // deleteAllDB,
   // getDB
@@ -133,6 +137,13 @@ userManagerRouter
   .post("/send-emailUser", upload.single("file"), sendEmailUser)
   .put("/setFactorAuth",authenticateToken,updateSecondFactorAuth)
   .put("/logical-deleted-account",logicalDeletedAccount)
+<<<<<<< yeremi-dev
+  
+  .post("/get-total-contactsAssetsDocuments", authenticateToken, getTotalContactsAssetsDocuments)
+
+
+=======
 
   .post("/send-recovery-code", authenticateToken, generateAndSendRecoveryCodeController)
+>>>>>>> main
 module.exports = userManagerRouter;

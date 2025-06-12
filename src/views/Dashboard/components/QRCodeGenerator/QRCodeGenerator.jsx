@@ -3,33 +3,25 @@ import ReactQRCode from 'react-qr-code';
 import styles from './QRCodeGenerator.module.css';
 import FacturaCustomizer from '../../../../factura-customizer/FacturaCustomizer';
 import { useDispatch, useSelector } from 'react-redux';
-import { saveQRConfigToDb, saveSelectedQRConfigToDb } from '../../../../redux/slices/qrCodeSlice';
+import { saveQRConfig, selectQRConfig } from '../../../../redux/slices/qrCodeSlice';
 import { useAuth } from '../../../../hooks/useAuth';
 
-const QRCodeGenerator = ({ url, docId }) => {
+const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {
   const dispatch = useDispatch();
   const { user, loading } = useAuth();
   const [isHovered, setIsHovered] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
-  const selectedConfig = useSelector(state => state.qrCode.selectedConfig);
 
-  // Wrapper functions to handle FacturaCustomizer interactions
-  const handleSave = (config) => {
-    if (!user?.id) {
-      console.error('User ID is not available');
-      return;
+  const handleSaveConfig = (config) => {
+    if (onSave) {
+      onSave(config);
     }
-    dispatch(saveQRConfigToDb({ config, userId: user.id }));
-    setShowEditor(false);
   };
 
-  const handleSelect = (config) => {
-    if (!user?.id || !docId) {
-      console.error('User ID or Document ID is not available');
-      return;
+  const handleSelectConfig = (config) => {
+    if (onSelect) {
+      onSelect(config);
     }
-    dispatch(saveSelectedQRConfigToDb({ config, userId: user.id, docId }));
-    setShowEditor(false);
   };
 
   // Custom modal component to host FacturaCustomizer
@@ -48,8 +40,8 @@ const QRCodeGenerator = ({ url, docId }) => {
           <div className={styles.editorContent}>
             <FacturaCustomizer 
               initialConfig={selectedConfig}
-              onSave={handleSave}
-              onSelect={handleSelect}
+              onSave={handleSaveConfig}
+              onSelect={handleSelectConfig}
               value={url}
             />
           </div>

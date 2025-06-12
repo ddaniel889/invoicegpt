@@ -3,6 +3,7 @@
   grid-template-columns: repeat(5, 1fr);
   gap: 16px;
   margin-bottom: 24px;
+  padding: 20px 20px 0px 20px;
 }
 
 .statCard {
@@ -11,15 +12,25 @@
   border-radius: 12px;
   box-shadow: 0 1px 3px var(--black-005-shadow);
   border: 1px solid var(--e2e8f0-border);
+
   position: relative;
   overflow: hidden;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.statCard.rounded {
+  border: 1px solid #D9D9D9;
+  border-radius: 12px;
 }
 
 .statCard h3 {
   font-size: 13px;
   color: var(--64748b-color);
+
   margin-bottom: 8px;
-  font-weight: 500;
+  font-weight: bold;
   text-transform: uppercase;
   letter-spacing: 0.025em;
 }
@@ -39,16 +50,22 @@
 }
 
 .statValue {
-  font-size: 24px;
-  font-weight: 700;
+  font-size: 26px;
+  font-weight: bold;
   margin-bottom: 4px;
+
   color: var(--1e293b-color);
+
 }
 
+.statValue.border {
+  border-bottom: 4px solid #D9D9D9;
+}
 
 .statSubtitle {
   font-size: 12px;
   color: var(--94a3b8-color);
+
 }
 
 @media (max-width: 1024px) {

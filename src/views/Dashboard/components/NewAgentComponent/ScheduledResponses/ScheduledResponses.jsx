@@ -74,68 +74,70 @@ const ScheduledResponses = ({ userData, setUserData,seeResponses,setSeeResponses
           + {t("addScheduledResponses")}
         </Button>
       </div>
+{userData?.scheduledResponses?.length >= 1 && (
+    <div className={styles.newAgentSection}>
+    {/* <div className={styles.rowHeaderCapacities}>
+    <Button
+      action={handleAddScheduledResponse}
+      type="white"
+      headerStyle={{ width: "100%" }}
+    >
+      {t("addScheduledResponses")}
+    </Button>
+  </div> */}
 
-      <div className={styles.newAgentSection}>
-        {/* <div className={styles.rowHeaderCapacities}>
-        <Button
-          action={handleAddScheduledResponse}
-          type="white"
-          headerStyle={{ width: "100%" }}
-        >
-          {t("addScheduledResponses")}
-        </Button>
-      </div> */}
-
-        {/* Barra de progreso */}
-        <div className={styles.progressWrapper}>
-          {currentTotal > 0 &&
-            <div className={styles.progressBar}>
-              <div
-                className={styles.progressFill}
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
-          }
+    {/* Barra de progreso */}
+    <div className={styles.progressWrapper}>
+      {currentTotal > 0 &&
+        <div className={styles.progressBar}>
+          <div
+            className={styles.progressFill}
+            style={{ width: `${progressPercent}%` }}
+          />
         </div>
-        <div
-          className={styles.seeParameters}
-          onClick={() => setSeeResponses((prev) => !prev)}
+      }
+    </div>
+    <div
+      className={styles.seeParameters}
+      onClick={() => setSeeResponses((prev) => !prev)}
+    >
+      <p className={styles.responseTitle}>
+        <img
+          src={arrowDown}
+          alt="Icon"
+          className={seeResponses && styles.arrowDown}
+        />
+        {t("scheduledResponses")} {userData?.scheduledResponses?.length >= 1 && `(${userData?.scheduledResponses?.length})`}
+      </p>
+    </div>
+    {userData?.scheduledResponses?.length >= 1 && (
+
+
+      <DndContext
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEndParameters}
+      >
+        <SortableContext
+          items={userData?.scheduledResponses?.map((item) => item.id)}
         >
-          <p className={styles.responseTitle}>
-            <img
-              src={arrowDown}
-              alt="Icon"
-              className={seeResponses && styles.arrowDown}
-            />
-            {t("scheduledResponses")} {userData?.scheduledResponses?.length >= 1 && `(${userData?.scheduledResponses?.length})`}
-          </p>
-        </div>
-        {userData?.scheduledResponses?.length >= 1 && (
-
-
-          <DndContext
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEndParameters}
+          <div
+            className={styles.parametersInfo}
+            style={{
+              height: seeResponses ? "auto" : "0px",
+              padding: seeResponses ? "20px 0" : "0px",
+              borderBottom: !seeResponses && "1px solid transparent",
+            }}
           >
-            <SortableContext
-              items={userData?.scheduledResponses?.map((item) => item.id)}
-            >
-              <div
-                className={styles.parametersInfo}
-                style={{
-                  height: seeResponses ? "auto" : "0px",
-                  padding: seeResponses ? "20px 0" : "0px",
-                  borderBottom: !seeResponses && "1px solid transparent",
-                }}
-              >
-                {(userData?.scheduledResponses || []).map((item, index) => (
-                  <ResponsesGrab item={item} userData={userData} setUserData={setUserData} index={index} />
-                ))}
-              </div>
-            </SortableContext>
-          </DndContext>
-        )}
-      </div>
+            {(userData?.scheduledResponses || []).map((item, index) => (
+              <ResponsesGrab item={item} userData={userData} setUserData={setUserData} index={index} />
+            ))}
+          </div>
+        </SortableContext>
+      </DndContext>
+    )}
+  </div>
+)}
+  
     </>
   );
 };
