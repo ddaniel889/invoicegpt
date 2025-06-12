@@ -19,7 +19,9 @@ import { ReactComponent as SearchGray } from "../../assets/searchGray.svg";
 import { ReactComponent as ArrowDown } from "../../assets/arrowDownBold.svg";
 import { ReactComponent as ConnectedAppsSettingIcon } from "../../assets/ConnectedAppsSettingIcon.svg";
 import { ReactComponent as PlayIcon } from "../../assets/PlayIcon.svg";
-import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg";
+import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
+import { ReactComponent as ClosedEyeIcon } from "../../assets/ClosedEyeIcon.svg";
+import { ReactComponent as WorldIcon } from "../../assets/WorldIcon.svg";
 import ScheduledResponses from "./ScheduledResponses/ScheduledResponses";
 import { ChatBody } from "../../screens/ChatView/ChatView";
 import { useNavigate, useParams } from "react-router-dom";
@@ -52,6 +54,10 @@ import DeleteButton from "../DeleteButton/DeleteButton";
 import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
 import NavigationPopups from "../NavigationPopups/NavigationPopups";
 import KnowledgeAndSkills from "./KnowledgeAndSkills/KnowledgeAndSkills";
+import Instructions from "./Instructions/Instructions";
+import { languageFlags } from "../../../../utils/flags";
+import { getVariable } from "../../../../actions/user";
+import AddDiscount from "../AddDiscount/AddDiscount";
 
 const fileTypes = ["PDF", "PNG", "JPEG", "SVG", "XLS"];
 
@@ -93,6 +99,9 @@ const [showTestAgent,setShowTestAgent] = useState(false)
   const [language, setlanguage] = useState("");
   const [filePayload, setFilePayload] = useState(null);
   const [inputCode, setInputCode] = useState("");
+  const [discountState, setDiscountState] = useState(false);
+  const [isAnimatingModal, setIsAnimatingModal] = useState(false);
+  const [retention, setRetention] = useState(false);
   const { user } = useSelector((state) => state.user);
   const dispatch = useDispatch();
   const [isLoadBot, setIsLoadBot] = useState(false);
@@ -106,7 +115,9 @@ const [showTestAgent,setShowTestAgent] = useState(false)
           pinned: false,
           tone: 50,
           answer: 50,
-          workspaces:[]
+          workspaces:[],
+          type:"private",
+          typePay:"singlePayment"
         }
   );
   const { agents, fatherNewAgent, idFatherNewAgent } = useSelector(
@@ -933,6 +944,17 @@ console.log('agentName',agentName)
 
   };
 
+
+  const variables = useSelector((state) => state.variables.variables);
+  useEffect(() => {
+    dispatch(getVariable({ type: 'category' }));
+  }, []);
+
+
+  const handleDiscountQuantityChange = (newDiscountQuantity) => {
+    setLocalAgent((prev) => ({ ...prev, DiscountQuantity: newDiscountQuantity.quantity }));
+  };
+
   return (
  <>
     <ModalBlackBgTemplate close={handleExit}>
@@ -1027,128 +1049,10 @@ console.log('agentName',agentName)
 
             {/* Tipo de agente */}
             <div className={styles.content}>
-              <div className={`${styles.typeContact}`}>
-                <Tab
-                  className={localAgent.type == "public" && styles.selected}
-                  setLocalAgent={() =>
-                    setLocalAgent((prev) => ({ ...prev, type: "public" }))
-                  }
-                  title={t("public")}
-                />
-
-                <Tab
-                  className={localAgent.type == "private" && styles.selected}
-                  setLocalAgent={() =>
-                    setLocalAgent((prev) => ({ ...prev, type: "private" }))
-                  }
-                  title={t("private")}
-                />
-
-                <Tab
-                  className={localAgent.type == "key" && styles.selected}
-                  setLocalAgent={() =>
-                    setLocalAgent((prev) => ({ ...prev, type: "key" }))
-                  }
-                  title={t("key")}
-                />
-              </div>
+            
 
               {/* Seleccionar tipo de archivo */}
               <div className={styles.newAgentSection}>
-                <CustomDropdown
-                  placeholder={"Categoría"}
-                  options={fileTypes}
-                  selectedOption={selectedTypes}
-                  height="31px"
-                  textStyles={{
-                    display: "flex",
-                    fontWeight: 300,
-                    marginLeft: "6px",
-                    userSelect: "none",
-                  }}
-                  setSelectedOption={(selected) =>
-                    setSelectedTypes((prev) => {
-                      if (prev.includes(selected)) {
-                        return prev.filter((option) => option !== selected);
-                      } else {
-                        return [...prev, selected];
-                      }
-                    })
-                  }
-                />
-
-                <InputWithTitle
-                  bgColor="var(--f4-background)"
-                  titleColor="var(--_18181b-color)"
-                  placeholder={"Clave"}
-                  textStyles={{
-                    display: "flex",
-                    gap: "5px",
-                    fontWeight: 500,
-                    color: "var(--black-color)",
-                    marginLeft: "6px",
-                    userSelect: "none",
-                  }}
-                  inputHeight="31px"
-                  title=""
-                />
-                <div className={`${styles.typeContact}`}>
-                  <Tab
-                    className={localAgent.typePay == "free" && styles.selected}
-                    setLocalAgent={() =>
-                      setLocalAgent((prev) => ({ ...prev, typePay: "free" }))
-                    }
-                    title={t("free")}
-                  />
-
-                  <Tab
-                    className={
-                      localAgent.typePay == "singlePayment" && styles.selected
-                    }
-                    setLocalAgent={() =>
-                      setLocalAgent((prev) => ({
-                        ...prev,
-                        typePay: "singlePayment",
-                      }))
-                    }
-                    title={t("singlePayment")}
-                  />
-
-                  <Tab
-                    className={
-                      localAgent.typePay == "monthlyPayment" && styles.selected
-                    }
-                    setLocalAgent={() =>
-                      setLocalAgent((prev) => ({
-                        ...prev,
-                        typePay: "monthlyPayment",
-                      }))
-                    }
-                    title={t("monthlyPayment")}
-                  />
-                </div>
-                <InputWithTitle
-                  bgColor="var(--f4-background)"
-                  titleColor="var(--_18181b-color)"
-                  placeholder={t("price")}
-                  textStyles={{
-                    display: "flex",
-                    gap: "5px",
-                    fontWeight: 500,
-                    color: "var(--black-color)",
-                    marginLeft: "6px",
-                    userSelect: "none",
-                  }}
-                  inputHeight="31px"
-                  title=""
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Información General */}
-          <Title value={t('generalInformation')} id={'generalInformation'} />
-          <div className={styles.newAgentSection}>
             <InputWithTitle
               value={localAgent.name}
               onChange={(e) =>
@@ -1186,6 +1090,52 @@ console.log('agentName',agentName)
               inputHeight="31px"
               title={t('description')}
             />
+            </div>
+            </div>
+          </div>
+
+          {/* Información General */}
+          <Title value={t('generalInformation')} id={'generalInformation'} />
+          <div className={styles.newAgentSection}>
+          
+{/*           
+            <InputWithTitle
+              value={localAgent.name}
+              onChange={(e) =>
+                handleChange({ name: "name", newValue: e.target.value })
+              }
+              bgColor="var(--f4-background)"
+              titleColor="var(--_18181b-color)"
+              placeholder={"Name your GPT"}
+              textStyles={{
+                display: "flex",
+                gap: "5px",
+                fontWeight: 500,
+                color: "var(--black-color)",
+                marginLeft: "6px",
+                userSelect: "none",
+              }}
+              inputHeight="31px"
+              title={t('name')}
+            />
+
+            <InputWithTitle
+              value={localAgent.description}
+              onSave={handleChange}
+              bgColor="var(--f4-background)"
+              titleColor="var(--_18181b-color)"
+              placeholder={"Add a short description about what this GPT does"}
+              textStyles={{
+                display: "flex",
+                gap: "5px",
+                fontWeight: 500,
+                color: "var(--black-color)",
+                marginLeft: "6px",
+                userSelect: "none",
+              }}
+              inputHeight="31px"
+              title={t('description')}
+            /> */}
 
             <InputWithTitle
               bgColor="var(--f4-background)"
@@ -1261,42 +1211,214 @@ console.log('agentName',agentName)
                 }}
               />
             )}
+              <div className={`${styles.typeContact}`}>
+              <Tab
+                  className={localAgent.type == "private" && styles.selected}
+                  setLocalAgent={() =>
+                    setLocalAgent((prev) => ({ ...prev, type: "private" }))
+                  }
+                  title={<><ClosedEyeIcon className={`${styles.typeIcon} ${localAgent.type == 'private' && styles.selectedTypeicon}`}/> {t("private")}</>}
+                />
+
+                <Tab
+                  className={localAgent.type == "public" && styles.selected}
+                  setLocalAgent={() =>
+                    setLocalAgent((prev) => ({ ...prev, type: "public" }))
+                  }
+                  title={<><WorldIcon className={`${styles.typeIcon} ${localAgent.type == 'public' && styles.selectedTypeicon}`}/> {t("public")}</>}
+                />
+
+{/*                
+                <Tab
+                  className={localAgent.type == "key" && styles.selected}
+                  setLocalAgent={() =>
+                    setLocalAgent((prev) => ({ ...prev, type: "key" }))
+                  }
+                  title={t("key")}
+                /> */}
+              </div>
+              {(localAgent.type === "private" || localAgent.type === "public")  && (
+
+         <>
+
+         {/* type "pricing" */}
+                <CustomDropdown
+                placeholder={"Categoría"}
+                options={(variables?.data ?? []).map((variable) => variable.title)}
+
+                  selectedOption={localAgent?.category}
+                  height="31px"
+                  textStyles={{
+                    display: "flex",
+                    fontWeight: 300,
+                    marginLeft: "6px",
+                    userSelect: "none",
+                  }}
+                  setSelectedOption={(selected) =>
+                    setLocalAgent((prev) => ({
+                      ...prev,
+                      category:selected
+                    }))
+                  }
+                  />
+{localAgent.type === "private" && (
+
+  <InputWithTitle
+  bgColor="var(--f4-background)"
+                  titleColor="var(--_18181b-color)"
+                  placeholder={"Clave"}
+                  textStyles={{
+                    display: "flex",
+                    gap: "5px",
+                    fontWeight: 500,
+                    color: "var(--black-color)",
+                    marginLeft: "6px",
+                    userSelect: "none",
+                  }}
+                  inputHeight="31px"
+                  title=""
+                  />
+                )}
+                  </>
+                )}
+                {localAgent.type == "public" && (
+<>
+<div className={`${styles.typeContact}`}>
+
+                  <Tab
+                    className={localAgent.typePay == "free" && styles.selected}
+                    setLocalAgent={() =>
+                      setLocalAgent((prev) => ({ ...prev, typePay: "free" }))
+                    }
+                    title={t("free")}
+                  />
+
+                  <Tab
+                    className={
+                      localAgent.typePay == "singlePayment" && styles.selected
+                    }
+                    setLocalAgent={() =>
+                      setLocalAgent((prev) => ({
+                        ...prev,
+                        typePay: "singlePayment",
+                      }))
+                    }
+                    title={t("singlePayment")}
+                  />
+
+                  <Tab
+                    className={
+                      localAgent.typePay == "monthlyPayment" && styles.selected
+                    }
+                    setLocalAgent={() =>
+                      setLocalAgent((prev) => ({
+                        ...prev,
+                        typePay: "monthlyPayment",
+                      }))
+                    }
+                    title={t("monthlyPayment")}
+                  />
+                </div>
+                {localAgent.typePay != "free" && (
+                    <div className={styles.customLabel}>
+                    <Button
+                      type="transparent"
+                      action={() => setDiscountState(true)}
+                      headerStyle={{
+                        borderRadius: "3.2px",
+                        border: " 1px solid #CED4DA",
+                        background: "#FAFAFA",
+                        width: "100%",
+                        justifyContent: "start",
+                      }}
+                    >
+                      {t("addPricing")}
+                    </Button>
+                    <div className={styles.infoCustomLabel}>
+                      {!retention ? (
+                        <span>{localAgent?.DiscountQuantity}</span>
+                      ) : (
+                        <input
+                          type="number"
+                          value={localAgent?.DiscountQuantity }
+                          onChange={(e) => {
+                            if (
+                              e.target.value >= 0 &&
+                              e.target.value <= 100
+                            ) {
+                              setLocalAgent({
+                                ...localAgent,
+                                DiscountQuantity: e.target.value,
+                              });
+                            }
+                          }}
+                          min={0}
+                          max={100}
+                          disabled={!retention}
+                        />
+                      )}
+
+                      <div className={styles.btnContainer}>
+                        <Button
+                          type="button"
+                          action={() => setRetention((prev) => !prev)}
+                        >
+                          {/* {retention ? t("save") : t("edit")} */}
+                          <Pencil />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+    
+                  // <InputWithTitle
+                  // bgColor="var(--f4-background)"
+                  // titleColor="var(--_18181b-color)"
+                  // placeholder={t("price")}
+                  // textStyles={{
+                  //   display: "flex",
+                  //   gap: "5px",
+                  //   fontWeight: 500,
+                  //   color: "var(--black-color)",
+                  //   marginLeft: "6px",
+                  //   userSelect: "none",
+                  // }}
+                  // inputHeight="31px"
+                  // title=""
+                  // />
+                ) 
+                }
+                </>
+                )}
+              
+
+
           </div>
 
           {/* Instrucciones */}
-          <Title value={t('instructions')} id={'instructions'} />
-          <div className={styles.newAgentSection}>
-            <div className={styles.listAgents}>
-              {localAgent?.instructions?.map((agentType, index) => (
-                <Button
-                  key={index}
-                  action={() => {}}
-                  type="border"
-                  headerStyle={{
-                    borderRadius: "100px",
-                    // width: "fit-content",
-                    // fontSize: "12px",
-                    // padding: "5px",
-                    // fontWeight: 400,
-                  }}
-                >
-                  {agentType}
-                </Button>
-              ))}
-            </div>
-            <textarea
-              value={tempInstruction}
-              name="description"
-              onChange={(e) => setTempInstruction(e.target.value)} // corregido "targer" a "target"
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault(); // evita salto de línea
-                  handleEnterPress();
-                }
-              }}
-              placeholder={t("addShortDescription")}
-            />
-          </div>
+          <Title value={t('instructions')} id={'instructions'} rightSide={<>
+       <div>
+       <CustomDropdown
+  placeholder={t('detectAutomatically')}
+  options={languageFlags.map(item => item.text)} // ← aquí extraemos solo los `text`
+  selectedOption={localAgent?.language}
+  height="31px"
+  textStyles={{
+    display: "flex",
+    fontWeight: 300,
+    marginLeft: "6px",
+    userSelect: "none",
+  }}
+  setSelectedOption={(selected) =>
+ setLocalAgent((prev) => ({
+  ...prev,
+  language:selected
+ }))
+  }
+/>
+       </div>
+
+            </>}/>
+        <Instructions localAgent={localAgent} setTempInstruction={setTempInstruction} tempInstruction={tempInstruction} handleEnterPress={handleEnterPress} setLocalAgent={setLocalAgent} />
 
           {/* Temperatura */}
           <Title value={t("temperature")} id={'temperature'}/>
@@ -1539,6 +1661,17 @@ console.log('agentName',agentName)
         </div>
       </div>
     </ModalBlackBgTemplate>
+
+    {discountState && (
+        <AddDiscount
+          setShowDiscountModal={setDiscountState}
+          isAnimating={isAnimatingModal}
+          setIsAnimating={setIsAnimatingModal}
+          setDiscountQuantity={handleDiscountQuantityChange}
+          fatherSelectedDiscount={localAgent.DiscountQuantity}
+          typeVariable="pricing"
+        />
+      )}
 {showTestAgent && (
   
   <ModalBlackBgTemplate>

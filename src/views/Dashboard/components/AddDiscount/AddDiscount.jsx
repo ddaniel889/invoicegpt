@@ -17,7 +17,8 @@ const AddDiscount = ({
   setDiscountQuantity,
   // handlePercentageChange,
   fatherSelectedDiscount,
-  setEditingDiscount
+  setEditingDiscount,
+  typeVariable
 }) => {
   const [t] = useTranslation("InfoBill");
   const [selectedRow, setSelectedRow] = useState(null);
@@ -39,14 +40,14 @@ const AddDiscount = ({
     const newDiscount = {
       title: discountName,
       quantity: `${discountRate}`,
-      type: "discount",
+      type: typeVariable || "discount",
     };
   
     // Esperar a que la creación de la variable termine
     await dispatch(createVariable({ variableData: newDiscount }));
   
     // Una vez que createVariable haya terminado, despachar getVariable
-    dispatch(getVariable({ type: "discount" }));
+    dispatch(getVariable({ type:typeVariable|| "discount" }));
        setDiscountName("");
     setDiscountRate("");
   };
@@ -56,7 +57,7 @@ const AddDiscount = ({
   // },[])
   
   useEffect(() => {
-    dispatch(getVariable({ type: "discount" }));
+    dispatch(getVariable({ type:typeVariable|| "discount" }));
   }, [dispatch]);
 
   useEffect(() => {
