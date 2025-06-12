@@ -169,6 +169,7 @@
   "coherenceDesc": "Ajusta el grado de conexión lógica en el discurso: más simple y directo o más hilado y argumentado.",
   "emotionalLanguage": "Lenguaje emocional",
   "emotionalLanguageDesc": "Elige cuánto componente emocional deseas: desde respuestas frías y objetivas hasta muy humanas y cargadas de emoción.",
-  "facturaGPT": "FacturaGPT"
+  "facturaGPT": "FacturaGPT",
+  "exploreCommunity":"Explorar la comunidad"
 }
 

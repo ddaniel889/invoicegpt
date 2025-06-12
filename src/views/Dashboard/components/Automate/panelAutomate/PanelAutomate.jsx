@@ -142,8 +142,6 @@ const PanelAutomate = ({
                      else  return card.role === "output"}} ).length) 
   }, [filterCategory]);
 
-  console.log('esto es categoryinput', categoryInput)
-  console.log('esto es categoryOutput', categoryOutput)
 
   useEffect(() => {
     orderedData();
@@ -595,16 +593,166 @@ const PanelAutomate = ({
                     )}
                   </p>
                   <div className={styles.cardsContainer}>
-                    {dataFilter.length <= 0
-                      ? `${t("thereNoAutomationsAvailableType")} ${filterType}`
-                      : filterCategory  ?  categoryInput > 0 ? 
-                      dataFilter
+                      {filterCategory && filterType == t("output") && categoryOutput == 0 &&  <p>{`${t("thereNoAutomationsAvailableType")} ${filterType}`}</p>}
+                     {filterCategory && filterType == t("input")  && categoryInput == 0 &&  <p>{`${t("thereNoAutomationsAvailableType")} ${filterType}`}</p>}
+                    {filterCategory && filterType == t("output") && categoryOutput > 0 && dataFilter.filter(
+                          (cardFilter) =>
+                            cardFilter.role ===
+                            (filterType === t("input") ? "input" : "output") && cardFilter.category == filterCategory
+                          )
+                         .map((card, index) => {
+                          return (
+                            <React.Fragment key={card.id}>
+                              <CardAutomate
+                                key={card.id}
+                                fromPanel={true}
+                                type={card.type}
+                                name={card.automateName}
+                                image={card.image}
+                                available={card.available}
+                                contactType={card.contactType}
+                                typeContent={typeContent}
+                                isActive={activeCard === card.id}
+                                onCardClick={() => handleCardClick(card.id)}
+                                id={index}
+                                automationData={automateSelected}
+                                searchTerm={searchTerm}
+                                description={card.description}
+                              />
+                            </React.Fragment>
+                          );
+                         })}
+
+                          {filterCategory && filterType == t("input") && categoryInput > 0 && dataFilter.filter(
+                          (cardFilter) =>
+                            cardFilter.role ===
+                            (filterType === t("input") ? "input" : "output") && cardFilter.category == filterCategory
+                          )
+                         .map((card, index) => {
+                          return (
+                            <React.Fragment key={card.id}>
+                              <CardAutomate
+                                key={card.id}
+                                fromPanel={true}
+                                type={card.type}
+                                name={card.automateName}
+                                image={card.image}
+                                available={card.available}
+                                contactType={card.contactType}
+                                typeContent={typeContent}
+                                isActive={activeCard === card.id}
+                                onCardClick={() => handleCardClick(card.id)}
+                                id={index}
+                                automationData={automateSelected}
+                                searchTerm={searchTerm}
+                                description={card.description}
+                              />
+                            </React.Fragment>
+                          );
+                         })}
+
+                         {!filterCategory && dataFilter.length > 0 && dataFilter.filter(
+                          (cardFilter) =>
+                            cardFilter.role ===
+                            (filterType === t("input") ? "input" : "output")
+                          )
+                         .map((card, index) => {
+                          return (
+                            <React.Fragment key={card.id}>
+                              <CardAutomate
+                                key={card.id}
+                                fromPanel={true}
+                                type={card.type}
+                                name={card.automateName}
+                                image={card.image}
+                                available={card.available}
+                                contactType={card.contactType}
+                                typeContent={typeContent}
+                                isActive={activeCard === card.id}
+                                onCardClick={() => handleCardClick(card.id)}
+                                id={index}
+                                automationData={automateSelected}
+                                searchTerm={searchTerm}
+                                description={card.description}
+                              />
+                            </React.Fragment>
+                          );
+                         })}
+
+                         {!filterCategory && dataFilter.length <= 0 && `${t("thereNoAutomationsAvailableType")} ${filterType}`}
+
+                     
+                    {/* {dataFilter.length <= 0
+                       ? `${t("thereNoAutomationsAvailableType")} ${filterType}`
+                       : filterType === "input" ? (
+                        
+                        filterCategory  ? (
+                         categoryInput > 0 ? 
+                        (dataFilter.filter(
+                          (cardFilter) =>
+                            cardFilter.role ===
+                            (filterType === t("input") ? "input" : "output") && cardFilter.category == filterCategory
+                          )
+                         .map((card, index) => {
+                          return (
+                            <React.Fragment key={card.id}>
+                              <CardAutomate
+                                key={card.id}
+                                fromPanel={true}
+                                type={card.type}
+                                name={card.automateName}
+                                image={card.image}
+                                available={card.available}
+                                contactType={card.contactType}
+                                typeContent={typeContent}
+                                isActive={activeCard === card.id}
+                                onCardClick={() => handleCardClick(card.id)}
+                                id={index}
+                                automationData={automateSelected}
+                                searchTerm={searchTerm}
+                                description={card.description}
+                              />
+                            </React.Fragment>
+                          );
+                         })): <p>{`${t("thereNoAutomationsAvailableType")} ${filterType}`}</p> )
+                         : (dataFilter
+                         .filter(
+                          (cardFilter) =>
+                            cardFilter.role ===
+                            (filterType === t("input") ? "input" : "output") 
+                          )
+                         .map((card, index) => {
+                          return (
+                            <React.Fragment key={card.id}>
+                              <CardAutomate
+                                key={card.id}
+                                fromPanel={true}
+                                type={card.type}
+                                name={card.automateName}
+                                image={card.image}
+                                available={card.available}
+                                contactType={card.contactType}
+                                typeContent={typeContent}
+                                isActive={activeCard === card.id}
+                                onCardClick={() => handleCardClick(card.id)}
+                                id={index}
+                                automationData={automateSelected}
+                                searchTerm={searchTerm}
+                                description={card.description}
+                              />
+                            </React.Fragment>
+                          );
+                        }))): filterType === "output" ? (
+                        
+                        filterCategory  ? (
+                         categoryOutput > 0 ? 
+                        dataFilter
                         .filter(
                           (cardFilter) =>
                             cardFilter.role ===
                             (filterType === t("input") ? "input" : "output") && cardFilter.category == filterCategory
-                        )
-                        .map((card, index) => {
+                          )
+                         .map((card, index) => {
                           return (
                             <React.Fragment key={card.id}>
                               <CardAutomate
@@ -625,13 +773,14 @@ const PanelAutomate = ({
                               />
                             </React.Fragment>
                           );
-                        }) : (dataFilter
-                        .filter(
+                         }): <p>{`${t("thereNoAutomationsAvailableType")} ${filterType}`}</p> )
+                         : (dataFilter
+                         .filter(
                           (cardFilter) =>
                             cardFilter.role ===
                             (filterType === t("input") ? "input" : "output") 
-                        )
-                        .map((card, index) => {
+                          )
+                         .map((card, index) => {
                           return (
                             <React.Fragment key={card.id}>
                               <CardAutomate
@@ -652,8 +801,9 @@ const PanelAutomate = ({
                               />
                             </React.Fragment>
                           );
-                        })):""
-                      }
+                        }))):""
+                        
+                      } */}
                   </div>
                 </React.Fragment>
               )}

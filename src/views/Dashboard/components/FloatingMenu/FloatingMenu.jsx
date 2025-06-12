@@ -24,7 +24,9 @@ export default function FloatingMenu({
   setShowNewProduct,
   setShowNewBill,
   customPosition = {},
-  setExistCreateFolder
+  setExistCreateFolder,
+  ref,
+  customStyle
 }) {
   const { t } = useTranslation("navbarAdmin");
   const [activeModal, setActiveModal] = useState(null);
@@ -203,7 +205,7 @@ export default function FloatingMenu({
 
   return (
     <>
-      <div className={styles.fabContainer}>
+      <div style={customStyle} ref={ref} className={styles.fabContainer}>
         {(isOpen || isVisible) && (
           <div className={styles.overlay} onClick={handleClickOutside}>
             <div
