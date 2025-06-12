@@ -37,6 +37,7 @@
   z-index: 1;
   position: sticky;
   top: 0;
+  gap: 6px;
   /* background: linear-gradient(90deg, #11a380 0%, #063d30 100%); */
   /* background: var(--f5-chatAdmin-background); */
   background: var(--f5-background);
@@ -185,6 +186,7 @@
   border-radius: 16px;
   line-height: 12px;
   border: 1px solid var(--_16c098-background);
+  white-space: nowrap;
 
 }
 
@@ -196,6 +198,7 @@
 }
 
 .addIcon {
+  /* position: relative; */
   height: 18px;
   width: 18px;
   display: flex;
@@ -793,3 +796,54 @@
     }
   }
 }
+
+.pWithTooltip{
+
+text-decoration: none;
+    position: relative;
+
+
+    &:last-child {
+      border: none;
+    }
+
+    &::before {
+      content: attr(data-tooltip);
+      position: absolute;
+      top: calc(120% + 4px);
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 5px 10px;
+      background: var(--_000000cc-background);
+      color: var(--white-color);
+      border-radius: 4px;
+      font-size: 12px;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+
+    }
+
+    /* Flecha del tooltip */
+    &::after {
+      content: "";
+      position: absolute;
+      top: calc(100% - 2px);
+      left: 50%;
+      transform: translateX(-50%);
+      border: 5px solid transparent;
+      border-bottom-color: var(--_000000cc-background);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    /* Mostrar tooltip al hover */
+    &:hover::before,
+    &:hover::after {
+      opacity: 1;
+      visibility: visible;
+    }
+}
+

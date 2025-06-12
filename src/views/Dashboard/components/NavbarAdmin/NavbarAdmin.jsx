@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useRef,useLayoutEffect } from "react";
 import styles from "./NavbarAdmin.module.css";
 import star from "../../assets/starPlus.svg";
 import { ReactComponent as FacturaGPTSVG } from "../../assets/facturaGPTBlackIcon.svg";
@@ -111,6 +111,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     "connectedApps",
     "security",
   ];
+
+
+
+
+
+
+
   const checkMergedPlan = () => {
     setUserToInvite((prev) => ({
       ...prev,
@@ -324,6 +331,17 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   // =======================
   const [typeContentAutomate, setTypeContentAutomate] = useState("");
+
+  const buttonRef = useRef(null);
+  const popupRef = useRef(null);
+  const [coords, setCoords] = useState({ top: 0, left: 0, width: 0 });
+
+  useLayoutEffect(() => {
+    if (isOpen && buttonRef.current) {
+      const rect = buttonRef.current.getBoundingClientRect();
+      setCoords({ top: rect.bottom, left: rect.left, width: rect.width, right: rect.right });
+    }
+  }, [isOpen]);
 
   const handleCloseNewClient = () => {
     // setIsAnimating(true);
@@ -754,8 +772,19 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
         <div className={styles.hiddenMobile}>
           <div className={styles.profile}>
-            {!isOpen ? (
+
+            <a
+              data-tooltip={t("deployOptions")}
+              onClick={() => setIsOpen((prev) => !prev)}
+              className={`${styles.addIcon} ${isOpen ? styles.active : ""}`}
+              style={{ marginBottom: "3px" }}
+            >
+              <AddPlus />
+            </a>
+            {/* {!isOpen ? (
               <a
+              ref={buttonRef}
+
                 data-tooltip={t("deployOptions")}
                 onClick={() => setIsOpen((prev) => !prev)}
                 className={styles.addIcon}
@@ -764,13 +793,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 <AddPlus />
               </a>
             ) : (
-              <a
+              <a ref={buttonRef}
                 className={`${styles.addIconGreen} ${styles.addIcon}`}
                 style={{ marginBottom: "3px" }}
               >
                 <AddPlusWhite />
               </a>
-            )}
+            )} */}
             <a
               // href="/admin/chat"
               onClick={() => {
@@ -828,7 +857,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               className={styles.profileContainer}
             >
               <div className={styles.profileText}>
-                <p>{user?.nombre || t("noFound")}</p>
+
+                {user?.nombre.length >=23 && <p className={styles.pWithTooltip} data-tooltip={user?.nombre}>{`${user?.nombre.slice(0,22)}..`}</p> }
+
+                {user?.nombre.length <=22 &&<p>{user?.nombre || t("noFound")}</p>}
                 <span onClick={(e) => handleClickRole(e)}>
                   {user?.role || t("noFound")}
                 </span>
@@ -1093,9 +1125,16 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         </>
       )}
 
-      {/* {isOpen && ( */}
+      {isOpen && (
+
 
       <FloatingMenu
+      customStyle={{ positioin:"absolute",
+              top: "0px",
+              right: `-${coords.right + coords.width }px`,
+              transform: 'translateX(-50%)'
+            }}
+        ref={popupRef}
         isOpen={isOpen}
         setIsOpen={setIsOpen}
         openModalAutomate={openModalAutomate}
@@ -1112,6 +1151,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         setShowLocationModal={setShowLocationModal}
         setExistCreateFolder={setExistCreateFolder}
       />
+          )}
       {/* )} */}
 
       {voiceChat && (

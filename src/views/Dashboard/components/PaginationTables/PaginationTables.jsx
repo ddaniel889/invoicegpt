@@ -12,6 +12,7 @@ const PaginationTables = ({
   setPage,
   setLimit,
   father,
+  customStyleExplore
 }) => {
   const totalPages = Math.ceil(totalData / limit);
 
@@ -58,7 +59,7 @@ const PaginationTables = ({
 
 
   return (
-    <div className={`${styles.paginationContainer} ${styles.pagination}`}  style={father === 'automate' ? {width:"100%", maxWidth:"100%", justifyContent:"space-between"}:{}}>
+    <div className={`${styles.paginationContainer} ${styles.pagination}`}  style={father === 'automate' ? {width:"100%", maxWidth:"100%", justifyContent:"space-between",...customStyleExplore}:{}}>
       {totalData > limit && (
         <div className={styles.paginationContainer}>
           <Button
