@@ -6,7 +6,7 @@
   position: fixed;
   height: 100vh;
   width: 100vw;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--black-05-background);
   top: 0;
   left: 0;
 }
@@ -23,7 +23,7 @@
   position: fixed;
   top: 50%;
   left: 50%;
-  background-color: white;
+  background-color: var(--white-color);
   transform: translate(-50%, -50%);
   -webkit-transform: translate(-50%, -50%);
   -moz-transform: translate(-50%, -50%);
@@ -47,7 +47,7 @@
 .addTaxContent {
   padding: 20px;
   input[type="checkbox"] {
-    accent-color: #10a37f;
+    accent-color: var(--_10a37f-background);
   }
   .taxes {
     display: flex;
@@ -58,11 +58,12 @@
       width: 100%;
     }
     input {
-      background-color: #f5f5f5;
+      background-color: var(--f5-background);
       border: none;
       outline: none;
       padding: 8px 10px;
       box-sizing: border-box;
+      color: var(--black-color);
     }
     .compuesto {
       display: flex;
@@ -81,10 +82,10 @@
     min-width: 10px;
   }
   .selectedRow {
-    background-color: #eeeeef;
+    background-color: var(--eeeeef-background);
   }
   .tableTaxes {
-    border-bottom: 1px solid #e3e3e3;
+    border-bottom: 1px solid var(--e3-border);
     padding-bottom: 30px;
     button {
       background-color: transparent;
@@ -103,8 +104,8 @@
     justify-content: end;
     gap: 10px;
     button {
-      background-color: white;
-      border: 1px solid #e3e3e3;
+      background-color: var(--white-color);
+      border: 1px solid var(--e3-border);
       padding: 10px 13px;
       border-radius: 7px;
       -webkit-border-radius: 7px;
@@ -115,8 +116,8 @@
     }
 
     .btnSelect {
-      background-color: #233f39;
-      color: white;
+      background-color: var(--_233f39-background);
+      color: var(--white-color);
     }
   }
 }

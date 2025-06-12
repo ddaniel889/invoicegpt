@@ -19,6 +19,15 @@ const FreeTrial = () => {
   const { t } = useTranslation("freeTrial");
   const navigate = useNavigate();
 
+  React.useEffect(
+      () => {
+        const translationId = localStorage.getItem("translationId");
+        document.title = `${translationId?.replace(translationId
+            ?.slice(translationId?.length - 3, translationId?.length),'GPT')
+            ?.toUpperCase() || t("facturaGPT")} - ${t('FreeTrial')}`;
+      },[]
+  )
+
   return (
    <>
     <div className={styles.container}>

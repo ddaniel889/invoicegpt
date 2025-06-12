@@ -3,9 +3,9 @@
   display: inline-flex;
   flex-direction: column;
   gap: 6px;
-  padding: 0px 10px;
+  padding: 0 10px;
   background: var(--white-background);
-  border-radius: 20px 0 0 0px;
+  border-radius: 20px 0 0 0;
 }
 
 .notificationCoontainer {
@@ -25,7 +25,7 @@
 .delete {
   font-weight: 600;
   cursor: pointer;
-  color: rgb(253, 71, 71);
+  color: var(--red-notification-color);
   text-decoration: underline;
   background-color: transparent;
   outline: none;

@@ -6,8 +6,12 @@
 
 .chartCard,
 .chatPanel {
-    background: white;
+    background: var(--white-background);
     padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px var(--black-005-shadow);
+    border: 1px solid var(--e2e8f0-border);
+
 }
 
 .chartHeader {
@@ -20,31 +24,21 @@
 .chartTitle {
     font-size: 18px;
     font-weight: 700;
-    color: #1e293b;
+    color: var(--1e293b-color);
     margin-bottom: 4px;
 }
 
 .chartSubtitle {
-    display: flex;
-}
 
-.chartSubtitle button {
-    background: none;
-    border: none;
-    outline: none;
-    cursor: pointer;
-    font-weight: bold;
-    font-size: 16px;
-    color: #BBBBBB;
-}
+    font-size: 13px;
+    color: var(--10b981-background);
+    font-weight: 500;
 
-.chartSubtitle button.active {
-    color: #10A37F;
 }
 
 .chartControls {
     font-size: 12px;
-    color: #64748b;
+    color: var(--64748b-color);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -55,7 +49,7 @@
     font-size: 32px;
     font-weight: 800;
     margin-bottom: 20px;
-    color: #1e293b;
+    color: var(--1e293b-color);
 }
 
 
@@ -70,26 +64,26 @@
 
 .bar {
     flex: 1;
-    background: #10b981;
+    background: var(--10b981-background);
     border-radius: 3px 3px 0 0;
     min-height: 12px;
     transition: all 0.2s ease;
 }
 
 .bar:hover {
-    background: #059669;
+    background: var(--059669-background);
     transform: scaleY(1.05);
 }
 
 .bar:nth-child(2n) {
-    background: #34d399;
+    background: var(--34d399-background);
 }
 
 .chartLabels {
     display: flex;
     justify-content: space-between;
     font-size: 11px;
-    color: #64748b;
+    color: var(--64748b-color);
     font-weight: 500;
 }
 
@@ -99,14 +93,14 @@
     align-items: center;
     margin-bottom: 16px;
     padding-bottom: 8px;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid var(--f1f5f9-border);
 }
 
 
 .newPanelBtn {
     border: none;
     background: none;
-    color: #10b981;
+    color: var(--10b981-background);
     cursor: pointer;
     font-size: 14px;
     font-weight: 600;
@@ -116,7 +110,7 @@
 }
 
 .newPanelBtn:hover {
-    background: #f0fdfa;
+    background: var(--f0fdfa-background);
 }
 
 
@@ -129,24 +123,35 @@
     gap: 10px;
 }
 
-.chatPanel div {
+
+.chatIcon {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, var(--f1f5f9-border) 0%, var(--e2e8f0-border) 100%);
+    border-radius: 50%;
+    margin: 0 auto 16px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    font-size: 24px;
+    border: 3px solid var(--e2e8f0-border);
+
 }
 
 .chatDescription {
     font-size: 14px;
-    color: #676767;
+
+    color: var(--64748b-color);
+    margin-bottom: 16px;
+
     font-weight: 500;
 }
 
 .chatButton {
     width: 100%;
     padding: 14px 20px;
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-    color: white;
+    background: linear-gradient(135deg, var(--10b981-background) 0%, var(--059669-background) 100%);
+    color: var(--white-background);
     border: none;
     border-radius: 8px;
     font-size: 14px;
@@ -161,7 +166,7 @@
 
 .chatButton:hover {
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    box-shadow: 0 4px 12px var(--green-12003-shadow);
 }
 
 .mediaControls {
@@ -170,7 +175,12 @@
     justify-content: center;
     gap: 12px;
     padding: 16px;
-    background: white;
+
+    background: var(--white-background);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px var(--black-005-shadow);
+    border: 1px solid var(--e2e8f0-border);
+
 }
 
 .mediaBtn {
@@ -183,9 +193,9 @@
     align-items: center;
     justify-content: center;
     font-size: 16px;
-    color: white;
+    color: var(--white-background);
     transition: all 0.2s ease;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 4px var(--_0000001a-shadow);
 }
 
 .mediaBtn:hover {
@@ -193,21 +203,23 @@
 }
 
 .mediaBtn.play {
-    background: #00B67A;
+
+    background: linear-gradient(135deg, var(--10b981-background) 0%, var(--059669-background) 100%);
 }
 
 .mediaBtn.pause {
-    background: #072146;
+    background: linear-gradient(135deg, var(--3b82f6-background) 0%, var(--1d4ed8-background) 100%);
 }
 
 .mediaBtn.stop {
-    background: #FF0000;
+    background: linear-gradient(135deg, var(--ef4444-color) 0%, var(--dc2626-color) 100%);
+
 }
 
 .timeDisplay {
     font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
     font-size: 14px;
     font-weight: 600;
-    color: #1e293b;
+    color: var(--1e293b-color);
     padding: 0 8px;
 }

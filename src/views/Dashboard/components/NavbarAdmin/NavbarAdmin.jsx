@@ -218,8 +218,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         setNews(fakeNews);
       }
     };
-
     getNews();
+    const theme = localStorage.getItem("theme");
+    dispatch(setTheme(theme || "light")); // Set default theme if not found
   }, []);
 
   const addFilterPath = (nuevoFiltro) => {
@@ -500,9 +501,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     try {
       //   create-variable
       dispatch(setTheme(theme));
-      const data = await dispatch(createVariable({ variableData: { type: "theme", title: "theme", description: theme } }));
-      console.log(data, 'data');
-    } catch (e) {
+      localStorage.setItem('theme', theme);
+      const data = await dispatch(createVariable({ variableData: { type: "theme", title: "theme", description:theme } }));
+      console.log(data,'data');
+    }catch (e) {
       console.log("Error setting theme:", e);
     }
   }

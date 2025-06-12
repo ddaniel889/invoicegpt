@@ -7,8 +7,12 @@
 }
 
 .statCard {
-  background: white;
-  padding: 5px 10px;
+  background: var(--white-background);
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px var(--black-005-shadow);
+  border: 1px solid var(--e2e8f0-border);
+
   position: relative;
   overflow: hidden;
   display: flex;
@@ -22,10 +26,9 @@
 }
 
 .statCard h3 {
-  padding: 0px;
-  margin: 0px;
-  font-size: 14px;
-  color: black;
+  font-size: 13px;
+  color: var(--64748b-color);
+
   margin-bottom: 8px;
   font-weight: bold;
   text-transform: uppercase;
@@ -33,26 +36,26 @@
 }
 
 .statCard.green .statValue {
-  color: #059669;
+  color: var(--059669-color);
 }
 
 .statCard.green-bg {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  color: white;
+  background: linear-gradient(135deg, var(--10b981-background) 0%, var(--059669-background) 100%);
+  color: var(--white-color);
 }
 
 .statCard.green-bg h3,
 .statCard.green-bg .statSubtitle {
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--white-stastHeader-color);
 }
 
 .statValue {
   font-size: 26px;
   font-weight: bold;
   margin-bottom: 4px;
-  color: black;
-  width: 100%;
-  text-align: right;
+
+  color: var(--1e293b-color);
+
 }
 
 .statValue.border {
@@ -61,8 +64,8 @@
 
 .statSubtitle {
   font-size: 12px;
-  font-weight: 400;
-  color: #8C90A2;
+  color: var(--94a3b8-color);
+
 }
 
 @media (max-width: 1024px) {

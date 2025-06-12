@@ -15,6 +15,7 @@
   /* background-color: red; */
   /* align-items: flex-end; */
   /* background-color: white; */
+  color: var(--black-color);
 }
 .contentTemplate {
   box-sizing: border-box;

@@ -17,22 +17,21 @@
   gap: 10px;
   position: sticky;
   top: -10px;
-  padding-top: 0px;
-  background-color: white;
+  padding-top: 0;
+  background-color: var(--white-color);
   height: 100%;
   z-index: 99;
-  border-bottom: 1px solid #ebebeb;
+  border-bottom: 1px solid var(--eb-border);
   padding-bottom: 10px;
   margin-bottom: 20px;
   p {
-    color: black;
+    color: var(--black-color);
     margin: 0;
     font-weight: 500;
     font-size: 18px;
   }
 
   span {
-    /* color: #71717a; */
     margin: 4px 0;
     font-size: 14px;
   }
@@ -43,7 +42,7 @@
     gap: 0px;
 
     button {
-      color: black;
+      color: var(--black-color);
       text-decoration: underline;
       font-weight: bolder;
       font-size: 12px;
@@ -54,7 +53,7 @@
       padding: 0;
     }
   }
-/* 
+/*
   img {
     height: 99px;
     width: 99px;
@@ -76,7 +75,7 @@
   }
 
   .editProfile {
-    background-color: #828282;
+    background-color: var(--_82-color);
     height: 29px;
     width: 29px;
     cursor: pointer;
@@ -114,7 +113,7 @@
     align-items: center;
     p,span {
       margin: 5px 0;
-      color: #000 !important;
+      color: var(--black-color) !important;
       margin: 0;
       font-weight: 500;
       font-size: 18px;
@@ -128,7 +127,7 @@
     user-select: none;
     font-size: 14px;
     font-weight: 600;
-    color: #222222;
+    color: var(--_2-color);
     opacity: 0;
   }
   .headerLabel {
@@ -149,28 +148,28 @@
   }
 
   p {
-    color: #000;
+    color: var(--black-color);
     font-weight: 500;
     margin: 0;
   }
   .plan {
     padding-right: 30px;
     span {
-      color: #000;
+      color: var(--black-color);
     }
   }
 
   .taxes {
     font-weight: 300;
-    color: #000;
+    color: var(--black-color);
   }
 
   label {
     display: flex;
     flex-direction: column;
-    color: #717171;
+    color: var(--_71-color);
     gap: 5px;
-    border-bottom: 1px solid #ebebeb;
+    border-bottom: 1px solid var(--eb-border);
     padding-bottom: 10px;
     /* margin-bottom: 20px; */
     input,
@@ -194,10 +193,10 @@
 
     select,
     option {
-      color: #757575;
+      color: var(--_75-color);
     }
     .error {
-      color: #b40e1b;
+      color: var(--b40e1b-color);
     }
     input:disabled,
     select:disabled,
@@ -207,13 +206,13 @@
     option[readonly],
     input::placeholder,
     select::placeholder {
-      color: #757575; /* Color rojo para texto deshabilitado */
+      color: var(--_75-color); /* Color rojo para texto deshabilitado */
     }
 
     input,
     select,
     option {
-      color: 757575; /* Color verde para texto habilitado */
+      color: var(--_75-color); /* Color verde para texto habilitado */
     }
   }
 
@@ -237,7 +236,7 @@
     top: 50%;
     /* transform: translateY(-50%); */
     font-size: 14px;
-    color: #000;
+    color: var(--black-color);
     cursor: pointer;
   }
 
@@ -270,7 +269,7 @@
   }
 
   .error {
-    color: red;
+    color: var(--b40e1b-color);
     font-size: 12px;
   }
   input[type="radio"] {
@@ -278,9 +277,9 @@
     appearance: none;
     width: 18px;
     height: 18px;
-    border: 4px solid rgba(228, 228, 228, 0.792);
+    border: 4px solid var(--grayAccountSettings-border);
     border-radius: 50%;
-    background-color: #f9f9f9;
+    background-color: var(--f9-background);
     cursor: pointer;
     transition: all 0.3s ease;
     -webkit-transition: all 0.3s ease;
@@ -290,9 +289,9 @@
     padding: 5px;
   }
   input[type="radio"]:checked {
-    border-color: rgb(193, 21, 21);
-    background-color: white;
-    border: 4px solid rgb(0, 0, 0);
+    border-color: var(--b40e1b-color);
+    background-color: var(--white-color);
+    border: 4px solid var(--black-color);
   }
   .payContainer {
     display: flex;
@@ -309,8 +308,8 @@
     }
 
     .paymentImage {
-      background-color: white;
-      border: 1px solid #e2e2e2;
+      background-color: var(--white-color);
+      border: 1px solid var(--e2-background);
       height: 20px;
       width: 48px;
       object-fit: contain;
@@ -361,9 +360,9 @@
 
   .save {
     width: 100%;
-    background-color: #233f39;
-    padding: 0px 8px;
-    color: white;
+    background-color: var(--_233f39-color);
+    padding: 0 8px;
+    color: var(--white-color);
     text-decoration: none;
     cursor: pointer;
     user-select: none;
@@ -371,7 +370,7 @@
     transition: background-color 0.3s ease;
     border-radius: 8px;
     &:hover {
-      background-color: #196353;
+      background-color: var(--196353-background);
     }
   }
 
@@ -411,7 +410,7 @@
       gap: 5px;
       flex-wrap: wrap;
       align-items: center;
-      color: #27272a;
+      color: var(--27272a-color);
       font-weight: 300;
       span {
         text-transform: capitalize;
@@ -455,14 +454,14 @@
         width: 20px;
         top: -7px;
         right: -7px;
-        background-color: #dc3545;
+        background-color: var(--dc3545-background);
         border-radius: 50%;
         -webkit-border-radius: 50%;
         -moz-border-radius: 50%;
         -ms-border-radius: 50%;
         -o-border-radius: 50%;
         font-size: 20px;
-        color: white;
+        color: var(--white-color);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -475,7 +474,7 @@
   }
 
   .flagContainers {
-    background-color: #f5f5f5;
+    background-color: var(--f5-background);
     border-radius: 4px;
     height: 35px;
     max-height: 35px;
@@ -499,7 +498,7 @@
   user-select: none;
   font-size: 14px;
   font-weight: 600;
-  color: #222222;
+  color: var(--_2-color);
   opacity: 0;
 }
 
@@ -510,21 +509,21 @@
   width: 57px;
   height: 57px;
   border-radius: 50%;
-  background-color: #16c098;
-  color: #fff;
+  background-color: var(--_16c09821-background);
+  color: var(--white-color);
   font-size: 22px;
   font-weight: 600;
 }
 
 .saveButtonContainer {
-  background-color: white;
+  background-color: var(--white-color);
   position: sticky;
   bottom: -1px;
   right: 0;
   display: flex;
   width: 100%;
   height: 100%;
-  padding: 0px;
+  padding: 0;
   box-sizing: border-box;
   margin-bottom: 10px;
 }

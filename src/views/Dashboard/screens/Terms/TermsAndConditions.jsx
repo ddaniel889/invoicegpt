@@ -7,6 +7,14 @@ import FooterLanding from "../../components/FooterLanding/FooterLanding";
 
 const TermsAndConditions = () => {
   const { t } = useTranslation("termsAndCondition");
+  React.useEffect(
+      () => {
+        const translationId = localStorage.getItem("translationId");
+        document.title = `${translationId?.replace(translationId
+            ?.slice(translationId?.length - 3, translationId?.length),'GPT')
+            ?.toUpperCase() || t("facturaGPT")} - ${t('title')}`;
+      },[]
+  )
   return (
    <>
     <div className={styles.main}>

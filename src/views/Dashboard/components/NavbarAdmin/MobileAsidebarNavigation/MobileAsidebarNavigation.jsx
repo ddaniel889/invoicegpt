@@ -23,6 +23,7 @@ import { useTranslation } from "react-i18next";
 import { MdDarkMode, MdLightMode } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
 import { setTheme } from "../../../../../slices/themeSlices.js";
+import {createVariable} from "../../../../../actions/user";
 
 const MobileAsidebarNavigation = ({
   menuOpen,
@@ -48,7 +49,7 @@ const MobileAsidebarNavigation = ({
   const [showSetting, setShowSetting] = useState(false);
   const handleProfileClick = () => {
   setShowSetting((prev) => !prev)
-  
+
   };
   const [showCorporativeModal, setShowCorporativeModal] = useState(false);
   const [corporativeTitle, setCorporativeTitle] = useState("");
@@ -69,6 +70,20 @@ const MobileAsidebarNavigation = ({
     setCorporativeTitle(t("logout"));
     setCorporativeMessage(t("areYouSureLogout"));
   };
+
+
+  const onToggleTheme = async (theme) => {
+    try {
+      //   create-variable
+      dispatch(setTheme(theme));
+      localStorage.setItem('theme', theme);
+      const data = await dispatch(createVariable({ variableData: { type: "theme", title: "theme", description:theme } }));
+      console.log(data,'data');
+    }catch (e) {
+      console.log("Error setting theme:", e);
+    }
+  }
+
   return (
     <>
       <div
@@ -174,7 +189,7 @@ const MobileAsidebarNavigation = ({
               {numNotification !== 0 && <span>{numNotification}</span>}
             </a>
           </li>
-          
+
           <li>
             {" "}
             <div className={styles.fileExplorerGetPlusContainer}>
@@ -232,11 +247,11 @@ const MobileAsidebarNavigation = ({
                       <StarPlus /> {t("upgradePlan")}
                     </li>
                    {theme === 'dark' ? (
-                              <li onClick={() => dispatch(setTheme('light'))}>
+                              <li onClick={() => onToggleTheme('light')}>
                                 <MdLightMode size={18} /> {t("lightMode")}
                               </li>
                             ) : (
-                              <li onClick={() => dispatch(setTheme('dark'))}>
+                              <li onClick={() => onToggleTheme('dark')}>
                                 <MdDarkMode size={18} />
                                 {t("darkMode")}
                               </li>

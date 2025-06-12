@@ -13,7 +13,7 @@
   textarea {
     border: none;
     outline: none;
-    background-color: #f4f4f4;
+    background-color: var(--f4-background);
     padding: 12px;
     box-sizing: border-box;
   }
@@ -21,7 +21,8 @@
   textarea::placeholder,
   select,
   option {
-    color: #71717a;
+    /*color: #71717a;*/
+    color: var(--_71717a-color);
   }
 }
 
@@ -48,8 +49,9 @@ input {
 }
 .addParameter {
   /* width: 100%; */
-  background-color: #fafafa;
-  border: 1px solid #ced4da;
+  /*background-color: #fafafa;*/
+  background-color: var(--fa-background);
+  border: 1px solid var(--ced4da-border);
   border-radius: 6px;
   -webkit-border-radius: 6px;
   -moz-border-radius: 6px;
@@ -61,7 +63,7 @@ input {
   align-items: center;
   box-sizing: border-box;
   cursor: pointer;
-  color: #222222;
+  color: var(--_2222226d-color);
   font-weight: 500;
 }
 .parameterNameValue{
@@ -83,7 +85,7 @@ input {
   justify-content: center;
   width: 18px;
   height: 18px;
-  background: #ececf1;
+  background: var(--ececf1-background);
   cursor: pointer;
   user-select: none;
   border-radius: 3px;
@@ -117,7 +119,7 @@ input {
   display: flex;
   justify-content: end;
   p {
-    color: #92959858;
+    color: var(--_92959858-color);
     margin: 0;
   }
 
@@ -128,7 +130,7 @@ input {
 }
 
 .editPencilContainer{
-  border: 1px solid #CBCBCB;
+  border: 1px solid var(--cb-border);
   height: 30px;
   min-width: 30px;
   display: flex;
@@ -147,8 +149,8 @@ input {
   display: flex;
   gap: 10px;
   align-items: center;
-  background-color: white;
-  border: 1px solid #ECECF1;
+  background-color: var(--white-background);
+  border: 1px solid var(--ececf1-border);
   padding: 8px 16px;
   border-radius: 8px;
   justify-content: space-between;
@@ -176,7 +178,7 @@ input {
 }
 
 .delete {
-  background-color: #dc3545;
+  background-color: var(--dc3545-background);
   height: 20px;
   min-width: 20px;
   max-width: 20px;
@@ -209,5 +211,5 @@ input {
   input {
     width: 49%;
   }
-  accent-color: #10a37f;
+  accent-color: var(--_10a37f-border);
 }
