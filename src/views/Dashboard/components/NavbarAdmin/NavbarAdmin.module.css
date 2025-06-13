@@ -857,3 +857,26 @@ text-decoration: none;
     }
 }
 
+.timeHour {
+  margin-top: 4px;
+  display: block;
+  padding: 1px 4px 2px;
+  transition: color 0.3s ease;
+  background: #000000;
+  position: absolute;
+  top: 0px;
+  right: 0px;
+  border-radius: 4px;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+/* .timeHour.playing {
+  color: #10A37F;
+} */
+
+.timeHour.paused {
+  background: red;
+  /* color: #676767; */
+}
+
