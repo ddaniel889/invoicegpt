@@ -1,15 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react'
 import styles from './DocSection.module.css'
 import LogoSelector from '../../LogoSelector/LogoSelector'
-import { uploadFiles } from '../../../../../actions/scaleway';
+import { uploadFiles } from '@src/actions/scaleway';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import QRCodeGenerator from '../../QRCodeGenerator/QRCodeGenerator';
 import { useParams } from 'react-router-dom';
 import EditableInput from '../../AccountSettings/EditableInput/EditableInput';
 import DateInput from '../../Calendar/Calendar';
-import { saveQRConfig, selectQRConfig } from '../../../../../redux/slices/qrCodeSlice';
-import { saveQRConfigToDb, saveSelectedQRConfigToDoc } from '../../../../../actions/docs';
+import { saveQRConfig, selectQRConfig } from '@src/slices/qrCodeSlice';
+import { saveQRConfigToDb, saveSelectedQRConfigToDoc } from '@src/actions/docs';
 
 const DocSection = ({ stateDoc, setStateDoc }) => {
   const [t] = useTranslation("InfoBill");
@@ -115,40 +115,64 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
   };
 
   // QR Code handlers
-  const handleSaveQRConfig = async (config) => {
-    // Update Redux state
-    dispatch(saveQRConfig(config));
+  // const handleSaveQRConfig = async (config) => {
+  //   dispatch(saveQRConfig(config));
     
+  //   try {
+  //     await dispatch(saveQRConfigToDb({ config }));
+  //   } catch (error) {
+  //     console.error('Error saving QR config to database:', error);
+  //   }
+  // };
+  const [statusMessage, setStatusMessage] = useState('');
+  
+  const handleSaveQRConfig = async (config) => {
+    // Add a name if one doesn't exist
+    const configWithName = {
+      ...config,
+      name: config.name || `Style ${new Date().toLocaleDateString()}`,
+    };
+    
+    // Update Redux state
+    dispatch(saveQRConfig(configWithName));
+
     // Save to db_id_qr for future use
     try {
-      await dispatch(saveQRConfigToDb({ config }));
+      await dispatch(saveQRConfigToDb({ config: configWithName }));
+      setStatusMessage('QR style saved successfully');
+      setTimeout(() => setStatusMessage(''), 3000);
     } catch (error) {
       console.error('Error saving QR config to database:', error);
+      setStatusMessage('Error saving QR style');
+      setTimeout(() => setStatusMessage(''), 3000);
     }
-  };
-
-  const handleSelectQRConfig = async (config) => {
+  };    const handleSelectQRConfig = async (config) => {
     // Update Redux state
     dispatch(selectQRConfig(config));
     
     // Save to the current document in db_id_docs
     if (id) {
+      console.log("DocSection handleSelectQRConfig: document ID:", id);
+      console.log("DocSection handleSelectQRConfig: config:", config);
       try {
         await dispatch(saveSelectedQRConfigToDoc({
           docId: id,
           config
         }));
+        setStatusMessage('QR style applied to document');
+        setTimeout(() => setStatusMessage(''), 3000);
       } catch (error) {
         console.error('Error saving selected QR config to document:', error);
+        setStatusMessage('Error applying QR style to document');
+        setTimeout(() => setStatusMessage(''), 3000);
       }
     }
   };
 
   // Generate QR code URL
   const qrCodeUrl = id ? `https://facturagpt.com/admin/panel/${id}` : null;
-
   return (
-    <div>
+    <div className={styles.DocSection}>
       <div className={styles.qrContainer}>
         <QRCodeGenerator 
           url={qrCodeUrl} 
@@ -156,6 +180,21 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
           onSelect={handleSelectQRConfig}
           selectedConfig={selectedConfig}
         />
+        {statusMessage && (
+          <div 
+            style={{
+              marginTop: '10px',
+              padding: '8px 12px',
+              backgroundColor: statusMessage.includes('Error') ? '#f8d7da' : '#d1e7dd',
+              color: statusMessage.includes('Error') ? '#721c24' : '#155724',
+              borderRadius: '4px',
+              transition: 'all 0.3s ease',
+              textAlign: 'center'
+            }}
+          >
+            {statusMessage}
+          </div>
+        )}
       </div>
 
       {/* <EditableInput
@@ -170,24 +209,21 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
               }}
             /> */}
 
-      <p style={{
-        marginBottom: '10px',
-        fontSize: '18px',
-        fontWeight: '600',
-        color: '#333',
-      }}><span>{t("expirationDate")}</span> </p>
+  <div className={styles.expirationDateContainer}>
+  <p className={styles.expirationDateContent}><span>{t("expirationDate")}</span> </p>
 
-      <DateInput
-        value={stateDoc?.expirationDate}
-        onChange={(date) => {
-          setStateDoc((prev) => ({
-            ...prev,
-            expirationDate: date,
-          }));
-        }}
-        language={'es'}
-      />
+<DateInput
+  value={stateDoc?.expirationDate}
+  onChange={(date) => {
+    setStateDoc((prev) => ({
+      ...prev,
+      expirationDate: date,
+    }));
+  }}
+  language={'es'}
+/>
 
+  </div>
       <br />
 
       <EditableInput
@@ -204,6 +240,7 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
         }}
         limit={500}
         showLimit={true}
+        labelClassName={styles.labelName}
       />
       <LogoSelector
         text={t("corporateLogo")}

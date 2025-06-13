@@ -14,8 +14,10 @@
   @media (width<=1000px) {
     top: 0;
   }
-  &:hover {
-    display: flex;
+  @media (width>=1000px) {
+    &:hover {
+      display: flex;
+    }
   }
 
   .container {

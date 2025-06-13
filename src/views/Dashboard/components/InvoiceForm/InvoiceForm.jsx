@@ -30,7 +30,7 @@ import { ReactComponent as LittleIconStateStripeDue } from "../../assets/littleI
 import { ReactComponent as LittleIconStateStripePaid2 } from "../../assets/littleIconStateStripePaid2.svg";
 import { ReactComponent as LittleIconStateStripeDefaulted2 } from "../../assets/littleIconStateStripeDefaulted2.svg";
 import { ReactComponent as LittleIconStateStripeVoided2 } from "../../assets/littleIconStateStripeVoided2.svg";
-import { ReactComponent as NewChatWithAgent} from "../../assets/newChatWithAgent.svg";
+import { ReactComponent as NewChatWithAgent} from "../../assets/WindMagic.svg";
 import { ReactComponent as EditWithAI} from "../../assets/EditWithAI.svg";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { ReactComponent as StateIcon } from "../../assets/StateIcon.svg";
@@ -283,7 +283,7 @@ export default function InvoiceForm({
     >
       <td>{icons[row.logo]}</td>
       <td style={{color:`${colorsIndex[row.state]}`}}>{optionsName[row.state]}</td>
-      <td>{row.createdAt ? agoDate({dateString: row.createdAt}) : ""}
+      <td>{row.createdAt ? agoDate({dateString: row.createdAt,t}) : ""}
       </td>
     </tr>
   );
@@ -483,7 +483,7 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
               </div>
             </div>
             <div>
-              <span>{agoDate({dateString: selectedDocument?.item?.Key})}</span>
+              <span>{agoDate({dateString: selectedDocument?.item?.Key,t})}</span>
             </div>
             {/* <div className={styles.dropdown}>
               <CurrencyDropdownBtn
@@ -592,7 +592,7 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
               setShowStatesStripes={setShowStatesStripes}
               optionsName={optionsName}/>}
 
-          <Button type="white" headerStyle={{color:"#8E8E93"}}  action={() => setSectionSelected(3)}><NewChatWithAgent/> {t('talkWithAi')}</Button>
+          <Button type="white" headerStyle={{color:"#8E8E93"}}  action={() => setSectionSelected(3)}><NewChatWithAgent className={styles.WindMagic}/> {t('talkWithAi')}</Button>
           {/* <Button type="white" headerStyle={{color:"#8E8E93"}}><EditWithAI/> {t('editWithAi')}</Button> */}
          
         </header>
