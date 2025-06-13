@@ -45,10 +45,6 @@ export const agoDate = ({dateString=1746125310828,t}) => {
   return result;
 };
 
-export const agoDate = ({ dateString = 1746125310828 }) => {
-  return <AgoDateComponent dateString={dateString} />;
-};
-
 // export default AgoDate;
 
 // module.exports = {

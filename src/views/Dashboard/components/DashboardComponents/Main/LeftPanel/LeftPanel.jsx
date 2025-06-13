@@ -4,17 +4,20 @@ import ActionButtons from "../ActionButtons/ActionButtons";
 import { Search } from "lucide-react";
 import { CiMenuKebab } from "react-icons/ci";
 
+import { ReactComponent as IconDots } from '../assets/icon-dots.svg';
+import { ReactComponent as IconImage } from '../assets/icon-avatar.svg';
+
 // Componente de Pestañas de Navegación
 const NavigationTabs = ({ tabs, activeTab, onTabChange }) => {
     return (
         <div className={style.navTabs}>
             {tabs.map((tab) => (
                 <button
-                    key={tab}
-                    className={`${style.navTab} ${activeTab === tab ? style.active : ''}`}
-                    onClick={() => onTabChange(tab)}
+                    key={tab.value}
+                    className={`${style.navTab} ${activeTab === tab.value ? style.active : ''}`}
+                    onClick={() => onTabChange(tab.value)}
                 >
-                    {tab}
+                    {tab.title}
                 </button>
             ))}
         </div>
@@ -34,11 +37,30 @@ const SearchBar = ({ searchQuery, onSearchChange }) => {
                     value={searchQuery}
                     onChange={(e) => onSearchChange(e.target.value)}
                 />
-                <span className={style.searchIcon}>⌘ K</span>
+                <span className={style.searchIcon}>
+                K
+                </span>
             </div>
         </div>
     );
 };
+
+
+const IncomeSection = () => {
+    return (
+        <div className={style.contentSection}>
+            <div className={style.sectionHeader}>
+                <span className={style.sectionTitle}>
+                    Ingresos y Gastos
+
+                    tengo que recuperarlo todo :
+
+                </span>
+            </div>
+        </div>
+    )
+}
+
 
 // Componente de Sección de Documentos
 const DocumentsSection = () => {
@@ -87,7 +109,8 @@ const DocumentItem = ({ document }) => {
     return (
         <div className={style.documentItem}>
             <button>
-                <CiMenuKebab />
+                <IconDots />
+                {/* <CiMenuKebab /> */}
             </button>
             <input type="checkbox" className={style.checkbox} />
             <div className={style.documentIcon}>📄</div>
@@ -136,7 +159,9 @@ const ContactsSection = () => {
 const ContactItem = ({ contact }) => {
     return (
         <div className={style.contactItem}>
-            <div className={style.contactAvatar}>👤</div>
+            <div className={style.contactAvatar}>
+                <IconImage />
+            </div>
             <div className={style.contactInfo}>
                 <div className={style.contactName}>{contact.name}</div>
                 <div className={style.contactStats}>
@@ -172,7 +197,9 @@ const AssetsSection = () => {
 const AssetItem = ({ asset }) => {
     return (
         <div className={style.contactItem}>
-            <div className={style.contactAvatar}>{asset.icon}</div>
+            <div className={style.contactAvatar}>
+                <IconImage />
+            </div>
             <div className={style.contactInfo}>
                 <div className={style.contactName}>{asset.name}</div>
                 <div className={style.contactStats}>
@@ -185,26 +212,62 @@ const AssetItem = ({ asset }) => {
 };
 
 const LeftPanel = () => {
-    const [activeTab, setActiveTab] = useState('Transacciones');
+    const [activeTab, setActiveTab] = useState('transactions');
     const [searchQuery, setSearchQuery] = useState('');
 
-    const tabs = ['Ingresos y Gastos', 'Transacciones', 'Contactos', 'Activos', 'Equipo'];
+    const tabs = [{
+        title: 'Ingresos y Gastos',
+        value: 'income'
+     },{
+        title: 'Transacciones',
+        value: 'transactions'
+     },{
+        title: 'Contactos',
+        value: 'contacts'
+     },{
+        title: 'Activos',
+        value: 'assets'
+     }];
+
+    const getOrderedSections = () => {
+        const sections = [
+            { id: 'income', component: <IncomeSection /> },
+            { id: 'transactions', component: <DocumentsSection /> },
+            { id: 'contacts', component: <ContactsSection /> },
+            { id: 'assets', component: <AssetsSection /> }
+        ];
+
+        // Encontrar el índice de la sección activa
+        const activeIndex = sections.findIndex(section => section.id === activeTab);
+        
+        // Si no se encuentra la sección activa, usar la primera sección
+        if (activeIndex === -1) {
+            return sections.map(section => section.component);
+        }
+        
+        // Reordenar las secciones
+        const reorderedSections = [
+            sections[activeIndex],
+            ...sections.slice(0, activeIndex),
+            ...sections.slice(activeIndex + 1)
+        ];
+
+        return reorderedSections.map(section => section.component);
+    };
 
     return (
         <div style={{
             display: 'flex',
             flexDirection: 'column',
+            gap: '8px'
         }}>
             <div className={style.leftPanel}>
                 <NavigationTabs tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
                 <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
 
-                {activeTab === 'Ingresos y Gastos' && <DocumentsSection />}
-                {activeTab === 'Transacciones' && <DocumentsSection />}
-                {activeTab === 'Contactos' && <ContactsSection />}
-                {activeTab === 'Activos' && <AssetsSection />}
-                {activeTab === 'Equipo' && <div style={{ padding: '20px', color: '#64748b' }}>Contenido del equipo aquí...</div>}
-
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                    {getOrderedSections()}
+                </div>
             </div>
             <ActionButtons />
         </div>

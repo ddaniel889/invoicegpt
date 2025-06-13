@@ -73,7 +73,7 @@ const accessTokenOutlook = async (
         refresh_token: refreshToken,
         grant_type: "refresh_token",
         scope: "Mail.Read Mail.Send User.Read offline_access",
-      }).toString(),
+      }).toString(), 
       {
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
       }
@@ -271,6 +271,7 @@ async function sendEmailWithOutlook({
   emailSubject = "Notificacion personalizada",
 }) {
   try {
+  
     const accessToken = await accessTokenOutlook(userId, automate, true);
 
     // Convertir array de correos a formato requerido por Graph API

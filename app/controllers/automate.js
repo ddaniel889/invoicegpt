@@ -840,15 +840,16 @@ const outlookEmails = async (req, res) => {
 
     // Obtenemos los emails
     const emails = await getEmailsFromOutlook(automate.docs[0]);
+    console.log('emails',emails)
     const dbDocs = await connectDB(`db_${id}_docs`);
     const promises = emails.flatMap((email) =>
-      email.adjuntos.map(async (adjunto) => {
+      email.attachments.map(async (attachment) => {
         const doc = await dbDocs.find({
-          selector: { attachmentId: adjunto.id },
+          selector: { attachmentId: attachment.id },
         });
         
         return {
-          ...adjunto,
+          ...attachment,
           emailId: email.id,
           createdDateTime: email.createdDateTime,
           emailSubject: email?.subject,

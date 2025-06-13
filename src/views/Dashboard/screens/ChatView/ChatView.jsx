@@ -1968,7 +1968,7 @@ export const ChatBody = ({
                       <div>
                         <b>
                           {/* {auto?.createdAt} */}
-                          {auto?.createdAt && agoDate({ dateString: auto.createdAt })}
+                          {auto?.createdAt && agoDate({ dateString: auto.createdAt, t })}
                         </b>
                         <IconVerify />
                       </div>
@@ -2213,7 +2213,7 @@ export const ChatBody = ({
                                     <div>
                                       <b>
                                         {/* FacturaGPT */}
-                                        {agoDate({ dateString: message?.timestamp })}
+                                        {agoDate({ dateString: message?.timestamp, t })}
                                       </b>
                                       <IconVerify />
                                     </div>
