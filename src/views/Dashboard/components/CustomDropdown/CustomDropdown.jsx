@@ -16,6 +16,7 @@ import {
   setSelectedEmailConnection,
 } from "../../../../slices/automateSlices";
 import FlexApi from "twilio/lib/rest/FlexApi";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const CustomDropdown = ({
   editing = true,
@@ -71,6 +72,8 @@ const CustomDropdown = ({
   const dropdownRef = useRef(null);
   const selectorRef = useRef(null);
   const popupRef = useRef(null);
+  const location = useLocation();
+  const navigate = useNavigate()
   const [isOpen, setIsOpen] = useState(false);
   const [markRender, setMarkRender] = useState(false);
   const [selectedAutomations, setSelectedAutomations] = useState([]);
@@ -81,6 +84,50 @@ const CustomDropdown = ({
   const dispatch = useDispatch();
   const userId = useSelector((state) => state.user.user.id);
 
+  const addFilterPath = (nuevoFiltro) => {
+    const searchParams = new URLSearchParams(location.search);
+    searchParams.set('limit', nuevoFiltro); // agrega o actualiza
+
+    navigate({
+      pathname: location.pathname,
+      search: `?${searchParams.toString()}`,
+    }, { replace: true }); // evita recargar o añadir al historial
+  }
+
+   useEffect(() => {
+         if(location.search){
+    let path = location.search.slice(1,)
+    // console.log('esto es path', path)
+      if(path.includes("&")){
+      path =  path.split("&").filter(filter => {
+       let type =  filter.split("=").slice(0,1)
+       if(type == "limit") return true
+       else return false
+      })
+      // console.log('esto es path', path)
+     const [type, limi] = path.join("").split("=")
+//  console.log('esto es type', type)
+//   console.log('esto es limi', limi)
+      if(limi && limi != selectedOption){
+        setTimeout(()=>{
+                  addFilterPath(limi)
+                },150)
+             setSelectedOption(limi)
+      }
+      } else {
+        if(path.split("=")[0] == "limit"){
+          const [type, limi] = path.split("=")
+          if(limi && limi != selectedOption){
+            setTimeout(()=>{
+              addFilterPath(limi)
+            },150)
+          setSelectedOption(limi)
+          }
+      }
+      }
+    }
+    },[location.search])
+
 
   const handleToggle = (e) => {
     if (editable) {
@@ -90,6 +137,11 @@ const CustomDropdown = ({
   };
 
   const handleOptionClick = (option,index) => {
+
+    if(type == "pagination"){
+      console.log('esto es option',option)
+      addFilterPath(option)
+    }
 
    fnUpDateDoc && fnUpDateDoc(index)
 

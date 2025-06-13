@@ -192,5 +192,6 @@
   "solutionRespondsDayToDay": "Cada solución responde a procesos críticos del día a día" ,
   "infrastructureAllowsForScaling": "Nuestra infraestructura permite escalar, adaptarse por sectores y mantener la operativa sin interrupciones." ,
   "technicalSupportDesc3": "Acompañamiento, onboarding, mantenimiento, resolución de incidencias, despliegues personalizados y escalabilidad cloud garantizada.",
-  "product": "Producto"
+  "product": "Producto",
+  "noFound":"No Encontrado"
 }

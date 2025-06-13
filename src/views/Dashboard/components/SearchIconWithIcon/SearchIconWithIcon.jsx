@@ -33,7 +33,7 @@ const SearchIconWithIcon = memo(
       const navigate = useNavigate()
 
 
-      const onClicNewChat = () => {
+      const onClicNewChat = (e) => {       
         //const handleSendMessage = async (text = false, agent, agentId, file) => {
           setNewChat(true)
         handleSendMessage("","", selectedAgent.name,agentId,"",true )
@@ -61,13 +61,17 @@ const SearchIconWithIcon = memo(
 
             {children}
           </div>
-          {selectedAgent ?  <img onClick={onClicNewChat} className={classNameIconRight} src={newChatWithAgent} alt="newChatIcon" />
+          <div className={styles.imageHover}>
+          {selectedAgent ?  <img onClick={(e) => { e.stopPropagation();
+            onClicNewChat(e)}} className={classNameIconRight} src={newChatWithAgent} alt="newChatIcon" />
             : <img
             src={iconRight}
             className={classNameIconRight}
             onClick={onClickIconRight}
-          />
-            }
+            />
+          }
+          <div className={styles.shadowContainer} ></div>
+          </div>
         </div>
       );
     }

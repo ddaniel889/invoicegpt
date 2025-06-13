@@ -269,7 +269,10 @@ const [width, setWidth] = useState(window.innerWidth);
         ) : (
           <div onClick={handleProfileClick} className={styles.profileContainer}>
             <div className={styles.profileText}>
-              <p>{user?.nombre}</p>
+{user?.nombre.length >=23 && <p className={styles.pWithTooltip} data-tooltip={user?.nombre}>{`${user?.nombre.slice(0,22)}..`}</p> }
+
+                {user?.nombre.length <=22 &&<p>{user?.nombre || t("noFound")}</p>}
+              {/* <p>{user?.nombre}</p> */}
               <span>{user?.role}</span>
             </div>
             {user?.profileImage && !imageError ? (

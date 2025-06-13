@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState,useEffect } from "react";
 import styles from "./ContactAssetNavigation.module.css";
 import Button from "../../Button/Button";
 import { useTranslation } from "react-i18next";
@@ -90,6 +90,59 @@ const location = useLocation()
       }));
     }
   };
+
+  useEffect(() => {
+if(location.pathname.split("/").find(path => path == "assets")) {
+  let newParameters = tableView?.assets.filter(contact => contact.label !== t("code") && 
+    contact.label !== t("nameOrDescription") && contact.label !== t("supplier") && contact.label !== t("category") &&
+    contact.key !== "quantity" && contact.label !== t("generated") && contact.label !== t("maxPrice") &&
+    contact.label !== t("minPrice") && contact.label !== t("averagePrice") && contact.label !== t("from")
+   )
+   if(newParameters.length > 0){
+
+ let newParametersFilteres =  newParameters.filter((parameter => {
+      if(!parameters || !(parameters.find(param => { return param.name == parameter.label}))){
+                    return true;
+    }
+    }))
+
+
+    newParametersFilteres.forEach((parameter => {
+      setParameters((prev) => ({
+        ...prev,
+        parameters: [
+          ...prev.parameters,
+          { name:parameter.label, value: "", title: "", id: Date.now() }, // Asegúrate de tener un id único
+        ],
+      }));
+    }))
+   }
+}else if(location.pathname.split("/").find(path => path == "contacts")) {
+   let newParameters = tableView?.contacts.filter(contact => contact.label !== t("name") && 
+    contact.label !== t("mail") && contact.label !== t("phone") && contact.label !== t("physicalAddress") &&
+    contact.label !== t("taxNumber") && contact.label !== t("preferredCurrency") && contact.label !== t("from") &&
+    contact.label !== t("transactions") && contact.label !== t("payMethod")
+   )
+   if(newParameters.length > 0){
+    let newParametersFilteres =  newParameters.filter((parameter => {
+      if(!(parameters.length > 0) || !(parameters.find(param => { return param.name == parameter.label}))){
+                    return true;
+    }
+    }))
+    setTimeout(() => {
+      newParametersFilteres.forEach((parameter => {
+        setParameters((prev) => ({
+          ...prev,
+          parameters: [
+            ...prev.parameters,
+            { name:parameter.label, value: "", title: "", id: Date.now() }, // Asegúrate de tener un id único
+          ],
+        }));
+      }))
+    },300)
+   }
+}
+  },[tableView])
 
   const [searchTerm, setSearchTerm] = useState("");
 

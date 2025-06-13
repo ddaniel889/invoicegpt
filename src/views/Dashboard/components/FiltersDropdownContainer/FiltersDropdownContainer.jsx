@@ -25,7 +25,44 @@ const FiltersDropdownContainer = ({
 
   useEffect(() => {
     if(location.search){
-      if(location.search.split("=")[0] == "?filter"){
+          let path = location.search.slice(1,)
+            if(path.includes("&")){
+            path =  path.split("&").filter(filter => {
+             let type =  filter.split("=").slice(0,1)
+             if(type == "filter") return true
+             else return false
+            })
+           const [type, filter] = path.join("").split("=")
+
+            const searchParams = new URLSearchParams(location.search);
+           const valorOriginal = decodeURIComponent(searchParams.get('filter') || '');
+           let [category, subOption] = valorOriginal.split("_")
+            if(currentOptionSelected !== `${category} ${subOption}` && filter) {
+          setTimeout(()=>{
+            addFilterPath(`${category}_${subOption}`)
+          },50)
+          handleSubOptionClick(category,subOption)
+        }
+
+          //  console.log('esto es valorOriginal',valorOriginal)
+            // if(pag && pag != page){
+            //   setTimeout(()=>{
+            //             addFilterPath(pag)
+            //           },100)
+            //          setPage(Number(pag))
+            // }
+            // } else {
+            //   if(path.split("=")[0] == "page"){
+            //     const [type, pag] = path.split("=")
+            //     if(pag && pag != page){
+            //       setTimeout(()=>{
+            //         addFilterPath(pag)
+            //       },100)
+            //      setPage(Number(pag))
+            //     }
+            // }
+            } else {
+              if(location.search.split("=")[0] == "?filter"){
          const searchParams = new URLSearchParams(location.search);
         const valorOriginal = decodeURIComponent(searchParams.get('filter') || '');
         let [category, subOption] = valorOriginal.split("_")
@@ -36,6 +73,21 @@ const FiltersDropdownContainer = ({
           handleSubOptionClick(category,subOption)
         }
       }
+            }
+
+
+
+      // if(location.search.split("=")[0] == "?filter"){
+      //    const searchParams = new URLSearchParams(location.search);
+      //   const valorOriginal = decodeURIComponent(searchParams.get('filter') || '');
+      //   let [category, subOption] = valorOriginal.split("_")
+      //   if(currentOptionSelected !== `${category} ${subOption}`) {
+      //     setTimeout(()=>{
+      //       addFilterPath(`${category}_${subOption}`)
+      //     },50)
+      //     handleSubOptionClick(category,subOption)
+      //   }
+      // }
     }
   },[location.search])
 
