@@ -33,17 +33,18 @@
 }
 
 .chartSubtitle {
-
-    font-size: 13px;
     color: #727272;
-    font-weight: 500;
     
+    font-size: 16px;
+    font-weight: 600;
+
     button {
+        color: #555454;
         background: none;
         border: none;
         cursor: pointer;
-        font-size: 13px;
-        color: #bbb;
+        font-size: 16px;
+        font-weight: 600;
         /* color: var(--10b981-background); */
         &.active {
             color: var(--059669-background);
@@ -92,7 +93,8 @@
 }
 
 .bar:nth-child(2n) {
-    background: var(--34d399-background);
+    /* background: var(--34d399-background); */
+    background: #D9D9D9;
 }
 
 .chartLabels {
@@ -114,15 +116,21 @@
 
 
 .newPanelBtn {
-    border: none;
+    border: 1px solid #cccccc;
+    /* border: none; */
     background: none;
-    color: var(--10b981-background);
+    color: #000;
     cursor: pointer;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 16px;
+    font-weight: 500;
     padding: 8px 12px;
-    border-radius: 6px;
+    border-radius: 30px;
     transition: all 0.2s ease;
+
+    svg {
+        width: 24px;
+        height: 24px;
+    }
 }
 
 .newPanelBtn:hover {
@@ -166,19 +174,24 @@
 
 .chatButton {
     width: 100%;
-    padding: 14px 20px;
+    padding: 10px 20px;
     background: linear-gradient(135deg, var(--10b981-background) 0%, var(--059669-background) 100%);
     color: var(--white-background);
     border: none;
     border-radius: 8px;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 10px;
+
+    svg {
+        width: 24px;
+        height: 24px;
+    }
 }
 
 .chatButton:hover {
@@ -193,16 +206,12 @@
     gap: 12px;
     padding: 16px;
 
-    background: var(--white-background);
-    border-radius: 12px;
-    box-shadow: 0 1px 3px var(--black-005-shadow);
-    border: 1px solid var(--e2e8f0-border);
 
 }
 
 .mediaBtn {
-    width: 44px;
-    height: 44px;
+    width: 54px;
+    height: 54px;
     border-radius: 50%;
     border: none;
     cursor: pointer;
@@ -213,6 +222,17 @@
     color: var(--white-background);
     transition: all 0.2s ease;
     box-shadow: 0 2px 4px var(--_0000001a-shadow);
+
+    svg {
+        width: 22px;
+        height: 22px;
+    }
+    &.pause {
+        svg {
+            width: 32px;
+            height: 32px;
+        }
+    }
 }
 
 .mediaBtn:hover {
