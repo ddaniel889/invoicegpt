@@ -89,7 +89,7 @@ const SelectAgentModal = ({ setState, setSelectedAgent }) => {
                   <span>{agent.description}</span>
                 </p>
               </div>
-              {agoDate({dateString: agent.lastMessageTimestamp})}
+              {agoDate({dateString: agent.lastMessageTimestamp,t})}
               {/* <AgoDate dateString={agent.lastMessageTimestamp} /> */}
             </div>
           ))}

@@ -1066,7 +1066,7 @@ console.log('agentName',agentName)
                 gap: "5px",
                 fontWeight: 500,
                 color: "var(--black-color)",
-                marginLeft: "6px",
+                
                 userSelect: "none",
               }}
               inputHeight="31px"
@@ -1084,7 +1084,7 @@ console.log('agentName',agentName)
                 gap: "5px",
                 fontWeight: 500,
                 color: "var(--black-color)",
-                marginLeft: "6px",
+                
                 userSelect: "none",
               }}
               inputHeight="31px"
@@ -1112,7 +1112,7 @@ console.log('agentName',agentName)
                 gap: "5px",
                 fontWeight: 500,
                 color: "var(--black-color)",
-                marginLeft: "6px",
+                
                 userSelect: "none",
               }}
               inputHeight="31px"
@@ -1130,7 +1130,7 @@ console.log('agentName',agentName)
                 gap: "5px",
                 fontWeight: 500,
                 color: "var(--black-color)",
-                marginLeft: "6px",
+                
                 userSelect: "none",
               }}
               inputHeight="31px"
@@ -1146,7 +1146,7 @@ console.log('agentName',agentName)
                 gap: "5px",
                 fontWeight: 500,
                 color: "var(--black-color)",
-                marginLeft: "6px",
+                
                 userSelect: "none",
               }}
               inputHeight="31px"
@@ -1192,7 +1192,7 @@ console.log('agentName',agentName)
                 textStyles={{
                   display: "flex",
                   fontWeight: 300,
-                  marginLeft: "6px",
+                  
                   userSelect: "none",
                 }}
                 setSelectedOption={(option) => {
@@ -1251,7 +1251,7 @@ console.log('agentName',agentName)
                   textStyles={{
                     display: "flex",
                     fontWeight: 300,
-                    marginLeft: "6px",
+                    
                     userSelect: "none",
                   }}
                   setSelectedOption={(selected) =>
@@ -1272,7 +1272,7 @@ console.log('agentName',agentName)
                     gap: "5px",
                     fontWeight: 500,
                     color: "var(--black-color)",
-                    marginLeft: "6px",
+                    
                     userSelect: "none",
                   }}
                   inputHeight="31px"
@@ -1379,7 +1379,7 @@ console.log('agentName',agentName)
                   //   gap: "5px",
                   //   fontWeight: 500,
                   //   color: "var(--black-color)",
-                  //   marginLeft: "6px",
+                  //   
                   //   userSelect: "none",
                   // }}
                   // inputHeight="31px"
@@ -1405,7 +1405,7 @@ console.log('agentName',agentName)
   textStyles={{
     display: "flex",
     fontWeight: 300,
-    marginLeft: "6px",
+    
     userSelect: "none",
   }}
   setSelectedOption={(selected) =>

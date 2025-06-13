@@ -55,7 +55,7 @@ const Assets = () => {
   const [selectedIds, setSelectedIds] = useState([]);
 
   const { docByClient, loading } = useSelector((state) => state.docs);
-  const { asset } = useSelector((state) => state.assets);
+  const { asset,assets:assetsSlice,totalAssets:totalAssetsSlice } = useSelector((state) => state.assets);
   const { user,tableView,assetsTableLength,firstTimeAssets} = useSelector((state) => state.user);
   const [newAssetModal, setNewAssetModal] = useState(false);
   const [selectTypeClient, setSelectTypeClient] = useState(0);
@@ -209,8 +209,8 @@ const Assets = () => {
     );
     if (response.payload) {
 
-      setAssets(response.payload.assets);
-      setTotalAssets(response.payload.total);
+      // setAssets(response.payload.assets);
+      // setTotalAssets(response.payload.total);
     }
   };
   useEffect(() => {
@@ -233,7 +233,7 @@ const Assets = () => {
   const [allAssetsInfo, setAllAssetsInfo] = useState([]);
 
   const selectAllClients = () => {
-    if (clientSelected.length === assets.length) {
+    if (clientSelected.length === assetsSlice.length) {
       // Si todos los clientes están seleccionados, limpiar la selección
       setClientSelected([]);
       setSelectedIds(false);
@@ -242,8 +242,8 @@ const Assets = () => {
     } else {
       // Si no todos los clientes están seleccionados, agregar todos los índices
       setSelectedIds(true);
-      const allClientIndexes = assets.map((asset) => asset._id);
-      setAllAssetsInfo(assets);
+      const allClientIndexes = assetsSlice.map((asset) => asset._id);
+      setAllAssetsInfo(assetsSlice);
       setClientSelected(allClientIndexes);
     }
   };
@@ -575,7 +575,7 @@ const Assets = () => {
           </div>
         </div>
             : key === "createdAt"
-            ? row.createdAt ? agoDate({dateString: row.createdAt}) : ""
+            ? row.createdAt ? agoDate({dateString: row.createdAt,t}) : ""
             : key === "category"
             ?  row.category ? (
           <>
@@ -705,15 +705,15 @@ const Assets = () => {
   return (
       <div className={styles.container}>
         <ClientsHeader
-          title={`${t("assetManagement")}${totalAssets ? ` (${totalAssets})` : ''}`}
+          title={`${t("assetManagement")}${totalAssetsSlice ? ` (${totalAssetsSlice})` : ''}`}
           ref={searchInputRef}
           additionalInfo={
             <>
               {" "}
-              {totalAssets > 20 &&(
+              {totalAssetsSlice > 20 &&(
 
                 <PaginationTables
-                totalData={totalAssets}
+                totalData={totalAssetsSlice}
                 limit={limit}
                 page={page}
                 setPage={setPage}
@@ -810,9 +810,9 @@ const Assets = () => {
             state={handleCloseNewClient}
             isAnimating={isAnimating}
             text={t("asset")}
-            data={clientSelected.length >= 1 ? allAssetsInfo : assets}
+            data={clientSelected.length >= 1 ? allAssetsInfo : assetsSlice}
             quantity={
-              clientSelected.length >= 1 ? allAssetsInfo.length : assets.length
+              clientSelected.length >= 1 ? allAssetsInfo.length : assetsSlice.length
             }
             selectedOption={selectedOption}
           />
@@ -826,7 +826,7 @@ const Assets = () => {
             setTags={setTags}
             tags={tags}
             creatingBill={creatingBill}
-            newContactProp={newContactProp}
+            setShowNewAsset={newContactProp}
             setShowNewContact={setShowNewContact}
             showNewContact={showNewContact}
             showAddTags={showAddTags}
@@ -837,7 +837,7 @@ const Assets = () => {
           />
         )}
 
-        {assets?.length == 0 ? (
+        {assetsSlice?.length == 0 ? (
           <SkeletonScreen
             labelText={t("noAssetFound")}
             helperText={t("yourAssetsListedHere")}
@@ -850,7 +850,7 @@ const Assets = () => {
             columns={tableHeaders}
             // data={docByClient?.doc?.totalData?.assetList || assets}
             ref={dynamicTableRef}
-            data={assets}
+            data={assetsSlice}
             renderRow={renderRow}
             selectedIds={clientSelected}
             onSelectAll={selectAllClients}

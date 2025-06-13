@@ -1102,6 +1102,7 @@ fn()
                 text={t("asset")}
                 showCreateParameter={showCreateParameter}
                 setShowCreateParameter={setShowCreateParameter}
+                newContact={setShowNewAsset}
               />
             </div>
 

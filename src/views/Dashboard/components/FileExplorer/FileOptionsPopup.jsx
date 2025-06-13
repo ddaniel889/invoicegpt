@@ -79,10 +79,12 @@ export const FileOptionsPopup = ({
   onShare,
   onDelete,
   parentRef,
+  onEdit
 }) => {
   const { t } = useTranslation("PanelTemplate");
 
   const fileOptions = [
+    { label: t('edit'), onClick: onEdit },
     { label: t('download'), onClick: onDownload },
     { label: t('share'), onClick: onShare },
     { label: t('delete'), onClick: onDelete },

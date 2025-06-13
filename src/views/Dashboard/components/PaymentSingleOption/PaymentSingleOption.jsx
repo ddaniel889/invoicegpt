@@ -100,7 +100,7 @@ const PaymentSingleOption = ({
         </div>
       )}
 
-      {showDate && agoDate(createdAt)}
+      {showDate && agoDate(createdAt,t)}
       {/* {showDate && (
         <AgoDate dateString={createdAt} />
       )} */}

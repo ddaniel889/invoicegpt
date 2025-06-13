@@ -771,7 +771,7 @@ useEffect(() => {
               </div>
               {label.updateDate && editIndex === null && (
                 <div>
-                  {agoDate({dateString: label.updateDate})}
+                  {agoDate({dateString: label.updateDate,t})}
                   {/* <AgoDate dateString={label.updateDate} /> */}
                   {/* {handleDateChange(label.updateDate)} */}
                 </div>
