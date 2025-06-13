@@ -72,6 +72,7 @@ export const updateDoc = createAsyncThunk(
   "docs/updateDoc",
   async ({ docId,updates }, { rejectWithValue }) => {
     try {
+      console.log('updates', updates)
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
@@ -221,33 +222,62 @@ export const deleteAssetFromDocs = createAsyncThunk(
 );
 
 // Save QR config to db_id_qr for future use
-export const saveQRConfigToDb = createAsyncThunk(
-  "docs/saveQRConfig",
-  async ({ config }, { rejectWithValue }) => {
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
+// export const saveQRConfigToDb = createAsyncThunk(
+//   "docs/saveQRConfig",
+//   async ({ config }, { rejectWithValue }) => {
+//     console.log("docId", docId)
+//     try {
+//       const user = localStorage.getItem("user");
+//       const userJson = JSON.parse(user);
+//       const token = userJson.accessToken;
+//       const res = await apiBackend.put(
+//         "/docs/updateDoc",
+//         { 
+//           docId: `qr-${config.id}`,
+//           updates: {
+//             type: 'qr_config',
+//             ...config,
+//             createdAt: new Date().toISOString()
+//           }
+//         },
+//         {
+//           headers: { Authorization: `Bearer ${token}` },
+//         }
+//       );
 
-      // Save to db_id_qr through updateDoc endpoint
+//       return res.data;
+//     } catch (error) {
+//       console.error("Error saving QR config:", error);
+//       return rejectWithValue(
+//         error.response ? error.response.data : error.message
+//       );
+//     }
+//   }
+// );
+
+
+export const saveQRConfigToDb = createAsyncThunk(
+  'docs/saveQRConfig',
+  async ({ config }, { rejectWithValue }) => {
+    console.log('saveQRConfigToDb: config', config);
+    try {
+      const user = JSON.parse(localStorage.getItem('user'));
+      const token = user.accessToken;
+
+      // Uses the new dedicated QR code endpoint
       const res = await apiBackend.put(
-        "/docs/updateDoc",
-        { 
-          docId: `qr-${config.id}`,
-          updates: {
-            type: 'qr_config',
-            ...config,
-            createdAt: new Date().toISOString()
-          }
-        },
+        '/qrCode/saveConfig',
+        { config },
         {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
 
+      console.log('saveQRConfigToDb: request successful', res.data);
       return res.data;
     } catch (error) {
-      console.error("Error saving QR config:", error);
+      console.error('Error saving QR config:', error);
+      console.log('saveQRConfigToDb: request failed');
       return rejectWithValue(
         error.response ? error.response.data : error.message
       );
@@ -259,17 +289,28 @@ export const saveQRConfigToDb = createAsyncThunk(
 export const saveSelectedQRConfigToDoc = createAsyncThunk(
   "docs/saveSelectedQRConfig",
   async ({ docId, config }, { rejectWithValue }) => {
+    console.log('saveSelectedQRConfigToDoc: docId', docId);
+    
+    if (!docId) {
+      return rejectWithValue("Document ID is required");
+    }
+    
+    if (!config) {
+      return rejectWithValue("QR configuration is required");
+    }
+    
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
+      // This continues to use the updateDoc endpoint as it's updating an existing invoice document
       const res = await apiBackend.put(
         "/docs/updateDoc",
         { 
           docId,
           updates: {
-            qrConfig: config,
+            qrConfig: config, // Store the selected QR config in the document
             updatedAt: new Date().toISOString()
           }
         },
@@ -278,9 +319,40 @@ export const saveSelectedQRConfigToDoc = createAsyncThunk(
         }
       );
 
+      console.log('saveSelectedQRConfigToDoc: request successful', res.data);
       return res.data;
     } catch (error) {
       console.error("Error saving selected QR config:", error);
+      console.log('saveSelectedQRConfigToDoc: request failed');
+      return rejectWithValue(
+        error.response ? error.response.data : error.message
+      );
+    }
+  }
+);
+
+// -----------------------------------------
+
+// Fetch all saved QR configurations
+export const fetchQRConfigurations = createAsyncThunk(
+  "docs/fetchQRConfigurations",
+  async (_, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.get(
+        "/qrCode/getAllConfigs",
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      console.log('fetchQRConfigurations: request successful', res.data);
+      return res.data.configurations || [];
+    } catch (error) {
+      console.error("Error fetching QR configurations:", error);
       return rejectWithValue(
         error.response ? error.response.data : error.message
       );

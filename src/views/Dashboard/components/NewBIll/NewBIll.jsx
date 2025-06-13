@@ -63,6 +63,7 @@ import { getUserFiles } from "../../../../actions/scaleway";
 import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
 
 const NewBIll = ({ setShowNewBill, getDocuments }) => {
+  const dispatch = useDispatch();
   const { t } = useTranslation("navbarAdmin");
   const { contact, fatherNewContact } = useSelector((state) => state.contacts);
   const navigate = useNavigate();
@@ -131,8 +132,6 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
   const handleNoteBlur = () => {
     setIsEditingNote(false);
   };
-
-  const dispatch = useDispatch();
 
   const [editingNote, setEditingNote] = useState(false);
   const [editorContentFinal, setEditorContentFinal] = useState("");
