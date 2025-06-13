@@ -37,7 +37,7 @@ import {
   sliceSetNewContact,
 } from "../../../../slices/contactsSlices";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
-import {agoDate} from "../../../../utils/agoDateUtil"
+import {formatAgoDate} from "../../../../utils/agoDateUtil"
 import AmountTransaction from "../../components/AmountTransaction/AmountTransaction";
 import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
 import { setContactsTableLength, setFirstTimeContacts } from "../../../../slices/userSlices";
@@ -644,7 +644,7 @@ const popupButtonRef = useRef([]);
           <span key={i}>{method.bank} - {method.accountNumber} ({method.currency})</span>
         )
       : key === "createdAt"
-      ? row.createdAt ? agoDate({dateString: row.createdAt,t}) : ""
+      ? row.createdAt ? formatAgoDate({dateString: row.createdAt,t}) : ""
       : key === "companyPhoneNumber"
       ? `${row?.companyPhoneNumber?.[0]?.code || ""}${row?.companyPhoneNumber?.[0]?.number || ""}`
       : key === "contactName"
