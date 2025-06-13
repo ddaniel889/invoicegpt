@@ -5,6 +5,7 @@ import Button from "../Button/Button";
 import { useDispatch, useSelector } from "react-redux";
 import { useEffect } from "react";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
+import { useLocation, useNavigate } from "react-router-dom";
 const PaginationTables = ({
   totalData,
   limit,
@@ -14,6 +15,50 @@ const PaginationTables = ({
   father,
   customStyleExplore
 }) => {
+
+  const location = useLocation()
+  const navigate = useNavigate()
+
+   const addFilterPath = (nuevoFiltro) => {
+    const searchParams = new URLSearchParams(location.search);
+    searchParams.set('page', nuevoFiltro); // agrega o actualiza
+
+    navigate({
+      pathname: location.pathname,
+      search: `?${searchParams.toString()}`,
+    }, { replace: true }); // evita recargar o añadir al historial
+  }
+
+  useEffect(() => {
+    if(location.search){
+    let path = location.search.slice(1,)
+      if(path.includes("&")){
+      path =  path.split("&").filter(filter => {
+       let type =  filter.split("=").slice(0,1)
+       if(type == "page") return true
+       else return false
+      })
+     const [type, pag] = path.join("").split("=")
+      if(pag && pag != page){
+        setTimeout(()=>{
+                  addFilterPath(pag)
+                },100)
+               setPage(Number(pag))
+      }
+      } else {
+        if(path.split("=")[0] == "page"){
+          const [type, pag] = path.split("=")
+          if(pag && pag != page){
+            setTimeout(()=>{
+              addFilterPath(pag)
+            },100)
+           setPage(Number(pag))
+          }
+      }
+      }
+    }
+  },[location.search])
+
   const totalPages = Math.ceil(totalData / limit);
 
   const { pageSlice, limitSlice, contactLimitSlice, contactPageSlice } =
@@ -23,10 +68,12 @@ const PaginationTables = ({
     if (limitSlice) {
       setLimit(limitSlice);
       setPage(pageSlice);
+      addFilterPath(pageSlice)
       dispatch(setPaginationSlice({ pageSlice: null, limitSlice: null }));
     } else if (father === "contact" && contactLimitSlice) {
       setLimit(contactLimitSlice);
       setPage(contactPageSlice);
+      addFilterPath(contactPageSlice)
       dispatch(
         setPaginationSlice({ contactPageSlice: null, contactLimitSlice: null })
       );
@@ -65,7 +112,9 @@ const PaginationTables = ({
           <Button
             action={() => {
               setPage((prev) => Math.max(prev - 1, 0));
+              addFilterPath(Math.max(page - 1, 0))
             }}
+            
             headerStyle={{
               width: "22px",
               height: "22px",
@@ -82,6 +131,7 @@ const PaginationTables = ({
               <Button
                 action={() => {
                   setPage(0);
+                  addFilterPath(0)
                 }}
                 headerStyle={{ width: "22px", height: "22px", padding: "0" }}
               >
@@ -100,6 +150,7 @@ const PaginationTables = ({
                 key={pageNum}
                 action={() => {
                   setPage(pageNum);
+                  addFilterPath(pageNum)
                 }}
                 headerStyle={{
                   width: "22px",
@@ -120,7 +171,10 @@ const PaginationTables = ({
                 <span className={styles.paginationEllipsis}>...</span>
               )}
               <Button
-                action={() => setPage(totalPages - 1)}
+                action={() => {
+                  setPage(totalPages - 1)
+                  addFilterPath(totalPages - 1)
+                }}
                 headerStyle={{
                   width: "22px",
                   height: "22px",
@@ -137,6 +191,7 @@ const PaginationTables = ({
           <Button
             action={() => {
               setPage((prev) => Math.min(prev + 1, totalPages - 1));
+              addFilterPath(Math.min(page + 1, totalPages - 1))
             }}
             headerStyle={{
               width: "22px",

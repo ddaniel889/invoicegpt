@@ -19,6 +19,7 @@ import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg
 import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
 import { ReactComponent as IconArrowDown } from "../PopUpNews/asset/icon-arrow-down.svg";
 import { ReactComponent as IconArrowUp } from "../PopUpNews/asset/icon-arrow-up.svg";
+import { ReactComponent as VoiceIcon } from "../../assets/voiceIcon.svg";
 // import ImageLogoExample from "../PopUpNews/asset/example-logo.png";
 
 import FloatingMenu from "../FloatingMenu/FloatingMenu";
@@ -350,11 +351,16 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   
 
   useLayoutEffect(() => {
+    // console.log('esto entra en el layouteffect')
     if (isOpen && buttonRef.current) {
+
       const rect = buttonRef.current.getBoundingClientRect();
+      //  console.log('esto entra en el condicional', rect)
       setCoords({ top: rect.bottom, left: rect.left, width: rect.width, right: rect.right });
     }
   }, [isOpen]);
+// console.log("esto es isOpen", isOpen)
+//   console.log("esto es coords", coords)
 
   const handleCloseNewClient = () => {
     // setIsAnimating(true);
@@ -963,9 +969,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         data-tooltip="Voice Chat"
         style={{ cursor: "pointer" }}
       >
+      {/*<VoiceIcon/>*/}
       <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
     {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
       </a>
+
 
             <a
               data-tooltip={t("contacts")}
@@ -1277,7 +1285,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
 
       <FloatingMenu
-      customStyle={{ positioin:"absolute",
+      customStyle={{ position:"absolute",
               top: "0px",
               right: `-${coords.right + coords.width }px`,
               transform: 'translateX(-50%)'

@@ -170,6 +170,24 @@
   "emotionalLanguage": "Lenguaje emocional",
   "emotionalLanguageDesc": "Elige cuánto componente emocional deseas: desde respuestas frías y objetivas hasta muy humanas y cargadas de emoción.",
   "facturaGPT": "FacturaGPT",
-  "exploreCommunity":"Explorar la comunidad"
+  "exploreCommunity":"Explorar la comunidad",
+    "orderByType":"Ordenar por tipo",
+  "orderByCategory":"Ordenar por categoria",
+  "Import":"Importación",
+  "ERP":"ERP",
+  "CRM":"CRM",
+  "PublicAdministration":"Administración Pública",
+  "Files":"Archivos",
+  "Communications":"Comunicaciones",
+  "Meetings":"Reuniones",
+  "AI":"IA",
+  "HR":"RRHH",
+  "Logistics":"Logística",
+  "Fintech":"Fintech",
+  "Ecommerce":"E-commerce",
+   "alphabeticOrder": "Orden Alfabético",
+  "all":"Todas",
+   "input":"Entrada",
+  "output":"Salida"
 }
 
