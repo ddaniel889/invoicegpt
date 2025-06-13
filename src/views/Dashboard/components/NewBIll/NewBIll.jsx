@@ -63,6 +63,7 @@ import { getUserFiles } from "../../../../actions/scaleway";
 import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
 
 const NewBIll = ({ setShowNewBill, getDocuments }) => {
+  const dispatch = useDispatch();
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
 
