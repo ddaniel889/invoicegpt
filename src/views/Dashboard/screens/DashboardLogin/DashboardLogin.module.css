@@ -86,10 +86,12 @@
     font-size: clamp(30px, 12vw, 60px);
     color: var(--_2-color);
     margin: 0;
+    text-transform: capitalize;
   }
 
-  p span {
+  strong {
     font-weight: bolder;
+    text-transform: uppercase;
   }
 
   @media (width<= 1150px) {

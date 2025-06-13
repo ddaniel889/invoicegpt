@@ -2,6 +2,13 @@ const { connectDB } = require("./utils");
 const { meetGPT, validateToken } = require("../services/gpt-meet");
 const { v4: uuidv4 } = require("uuid");
 // const { updateAccount } = require('../services/user');
+const { getGPTData } = require("../services/automate/gpt");
+// const { sendTextData } = require("../services/gpt-meet");
+const { filterGoogleSheet } = require("../services/automate/api/googlesheet")
+
+const { saveNotificationData, saveAttachmentData } = require("../services/automate/utils");
+
+const tiktoken = require("tiktoken");
 
 const getChatListController = async (req, res) => {
   const user = req.user;
@@ -311,7 +318,152 @@ const sendMessageController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
   const { chatId } = req.params;
-  console.log('me llega este id: ', chatId)
+  // console.log('me llega este id: ', chatId)
+
+  const { isAutomate, automate, file: filed } = JSON.parse(req.body);
+
+  // console.log('isAutomate', isAutomate)
+  if (isAutomate) {
+    const dbChat = await connectDB(`db_${id}_chat`);
+
+    sendTextData(res, 'loaded', 'text')
+
+    // automate[0].data.name = filed.name
+    // automate[0].data.extension = filed.extension
+    // automate[0].data.size = filed.size
+
+    console.log('1345')
+    // console.log('filed', filed)
+    const processedData = await getGPTData({
+      attach: {
+        buffer: Buffer.from(filed.content, 'base64'),
+        mimetype: filed.type,
+        name: filed.name,
+      },
+      token: user.tokenGPT
+    });
+
+    // automate[2].data.parameters = processedData.parameters
+    automate[2].data.type = processedData.type
+
+    if(processedData.error) {
+      sendTextData(res, 'data-error', 'text')
+      return false
+    }
+
+    // console.log('processedData', processedData)
+
+    // const result_meet = await meetGPT(res, messageText, tokenGPT, id, user._id, language, description, tone, answer);
+    sendTextData(res, processedData, 'automate')
+
+
+    const spreadsheetId = "18ObbzTc5g-SzvFjw78PjOtwmZKdayqJcVr7_rwd4z5Q"
+
+    let { sheetName = 'spam', ...sheetData } = processedData;
+    const processedSheetData = Object.entries(sheetData).reduce((acc, [key, value]) => {
+      acc[key] = typeof value === 'object' && value !== null ? JSON.stringify(value) : value;
+      return acc;
+    }, {});
+
+    const result_sheet = await filterGoogleSheet(spreadsheetId, sheetName, [{
+      processedData: processedSheetData
+    }])
+
+
+    sendTextData(res, 'data-processed', 'text')
+
+    console.log('result_sheet', result_sheet)
+
+
+     // const newDoc = await db_doc.insert(updateDoc);
+    
+    /* Complicado */
+    await saveAttachmentData({
+      userId: id,
+      // docId: db._id,
+      // dovRev: db._rev,
+      data: processedData,
+    });
+
+    automate[3].data.contacts = result_sheet?.contacts?.length || 0
+    automate[3].data.actives = result_sheet?.actives?.length || 0
+    automate[3].data.documents = result_sheet?.documents?.length || 0
+
+    await saveNotificationData({
+      userId: id
+    })
+
+    automate[4].data = new Date().toISOString()
+
+
+    console.log('❌ Document skipped - Invalid invoice date or total amount');
+
+
+    // return false
+    const result = await dbChat.find({
+      selector: {
+        _id: chatId,
+      },
+    });
+    let chat = result.docs[0];
+
+    let isNewChat = false;
+    if (!result.docs || result.docs.length === 0) {
+      isNewChat = true;
+      chat = {
+        _id: chatId,
+        name: "Nuevo Chat",
+        agent: agentName,
+        messages: [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+
+      };
+    }
+
+    const botMessage = {
+      type: "bot",
+      userId: "1234",
+      text: 'eee',
+      isAutomate: true,
+      automate: automate,
+      timestamp: new Date().toISOString(),
+    };
+
+    chat.messages.push(botMessage);
+
+    automate[5].data = new Date().toISOString()
+
+    if (isNewChat) {
+      await dbChat.insert({
+        ...chat,
+        messages: chat.messages,
+        typeChat: 'agentConfiguration',
+        updatedAt: new Date().toISOString(),
+      });
+    } else {
+      await dbChat.insert({
+        ...chat,
+        messages: chat.messages,
+        typeChat: 'agentConfiguration',
+        updatedAt: new Date().toISOString(),
+      });
+    }
+
+
+    // console.log('botMessage', botMessage)
+    sendTextData(res, 'data-finished', 'text')
+
+
+
+    return false
+    // return res.json({
+    //   success: true,
+    //   message: "Mensaje enviado correctamente",
+    // });
+  }
+
+
   const text = req.body.toString().replace("text=", "");
 
   // Extraer text y agent del JSON en newMessage.text
@@ -1354,4 +1506,60 @@ module.exports = {
   getAgentImagesController,
   restartLastMessageController,
   searchInWebController
+};
+
+
+
+const sendTextData = async (res, text, type, conf = {}) => {
+  try {
+
+    const { tokenInput = 0, tokenInputCost = 0, tokenOutput = 0, tokenOutputCost = 0 } = conf
+
+    const enc = tiktoken.encoding_for_model('gpt-4o-mini')
+    const outputTokenPricePerThousand = 0.6
+
+    let textChunk = ''
+
+
+    if (type === 'action') {
+      textChunk = JSON.stringify(text)
+    } else if (type === 'graph') {
+      textChunk = text
+    } else if (type === 'automate') {
+      textChunk = JSON.stringify(text)
+    } else {
+      textChunk = text?.replace(/\n/g, '<br/>') || text;
+    }
+
+    // const tokenOutput = enc.encode(textChunk).length;
+    // const tokenOutputCost = (tokenOutput / 1000000) * outputTokenPricePerThousand;
+
+
+    for (let i = 0; i < 2; i++) {
+      res.write(
+        JSON.stringify({
+          type: 'info',
+          timestamp: 'ABC123DEF4567890XYZ'.repeat(1000),
+          data: {
+            id: '1234',
+            type: type,
+            input: {
+              token: 0,
+              price: 0,
+            },
+            output: {
+              token: tokenOutput,
+              price: tokenOutputCost,
+            },
+            text: textChunk,
+            finishedAt: new Date().toISOString(),
+          },
+        }) + '\n'
+      );
+    }
+    // Add a 2 second delay
+    await new Promise(resolve => setTimeout(resolve, 2000));
+  } catch (error) {
+    console.error('Error sending text data:', error);
+  }
 };

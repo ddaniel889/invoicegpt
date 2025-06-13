@@ -283,7 +283,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const [seeHistory, setSeeHistory] = useState(false);
 
-  const { user, showNotification } = useSelector(
+  const { user, showNotification, showAutomation } = useSelector(
     (state) => state.user,
     shallowEqual
   );
@@ -299,7 +299,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [imageError, setImageError] = useState(false);
   const [showCreateFolder, setShowCreateFolder] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
-  const { initials } = useSelector((state) => state.user, shallowEqual);
+  // const { initials } = useSelector((state) => state.user, shallowEqual);
 
   const [typeVariableModal, setTypeVariableModal] = useState("category");
   const [showVariableListModal, setShowVariableListModal] = useState(false);
@@ -336,6 +336,18 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const buttonRef = useRef(null);
   const popupRef = useRef(null);
   const [coords, setCoords] = useState({ top: 0, left: 0, width: 0 });
+
+
+
+  useEffect(() => {
+    console.log('showAutomation', showAutomation)
+    if (showAutomation) {
+      // setShowAutomation(false)
+      openModalAutomate(true)
+    }
+  }, [showAutomation]) 
+
+  
 
   useLayoutEffect(() => {
     if (isOpen && buttonRef.current) {
@@ -901,6 +913,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           <div className={styles.profile}>
 
             <a
+            ref={buttonRef}
               data-tooltip={t("deployOptions")}
               onClick={() => setIsOpen((prev) => !prev)}
               className={`${styles.addIcon} ${isOpen ? styles.active : ""}`}
@@ -993,7 +1006,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             >
               <div className={styles.profileText}>
 
-                {user?.nombre.length >=23 && <p className={styles.pWithTooltip} data-tooltip={user?.nombre}>{`${user?.nombre.slice(0,22)}..`}</p> }
+                {user?.nombre?.length >=23 && <p className={styles.pWithTooltip} data-tooltip={user?.nombre}>{`${user?.nombre.slice(0,22)}..`}</p> }
 
                 {user?.nombre.length <=22 &&<p>{user?.nombre || t("noFound")}</p>}
                 <span onClick={(e) => handleClickRole(e)}>
