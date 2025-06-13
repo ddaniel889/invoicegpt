@@ -6,13 +6,14 @@ import { useDispatch, useSelector } from 'react-redux';
 import { saveQRConfig, selectQRConfig } from '@src/slices/qrCodeSlice';
 import { fetchQRConfigurations } from '@src/actions/docs';
 import { useAuth } from '../../../../hooks/useAuth';
+import ModalBlackBgTemplate from '../../components/ModalBlackBgTemplate/ModalBlackBgTemplate';
 
-const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {
-  const dispatch = useDispatch();
+const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const dispatch = useDispatch();
   const { user, loading } = useAuth();
   const { savedConfigs } = useSelector(state => state.qrCode);
   const [isHovered, setIsHovered] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
 
   // Fetch saved QR configurations on component mount
   useEffect(() => {
@@ -24,38 +25,22 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {
       onSave(config);
     }
   };
-
   const handleSelectConfig = (config) => {
     if (onSelect) {
       onSelect(config);
     }
   };
 
-  // Custom modal component to host FacturaCustomizer
-  const CustomizerModal = ({ isOpen, onClose }) => {
-    if (!isOpen) return null;
-
-    return (
-      <div className={styles.modalOverlay}>
-        <div className={styles.modalContent}>
-          <div className={styles.modalHeader}>
-            <h2>QR Code Customizer</h2>
-            <button className={styles.closeButton} onClick={onClose}>
-              ×
-            </button>
-          </div>
-          <div className={styles.editorContent}>
-            <FacturaCustomizer 
-              initialConfig={selectedConfig}
-              onSave={handleSaveConfig}
-              onSelect={handleSelectConfig}
-              value={url}
-            />
-          </div>
-        </div>
-      </div>
-    );
+  // Handle closing the editor with smooth animation
+  const handleCloseEditor = () => {
+    setIsAnimating(true);
+    setTimeout(() => {
+      setIsAnimating(false);
+      setShowEditor(false);
+    }, 300); // Match the animation duration in CSS
   };
+  
+  // Using reusable ModalBlackBgTemplate component to host FacturaCustomizer
 
   // If user data is still loading, show a loading state
   if (loading) {
@@ -89,12 +74,13 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {
             size={'100%'}
             style={{ width: '100%', height: 'auto' }}
           />
-        )}
-
-        {isHovered && user?.id && (
+        )}        {isHovered && user?.id && (
           <button
             className={styles.editButton}
-            onClick={() => setShowEditor(true)}
+            onClick={() => {
+              setIsAnimating(false);
+              setShowEditor(true);
+            }}
           >
             Edit
           </button>
@@ -126,13 +112,29 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {
               </div>
             ))}
           </div>
-        </div>
+        </div>      )}      {showEditor && (
+        <ModalBlackBgTemplate
+          close={handleCloseEditor}
+          isAnimating={isAnimating}
+          customStyle={{
+            maxWidth: "100vw",
+            width: "100vw", 
+            maxHeight: "90vh",
+            height: "90vh",
+            overflow: "hidden",
+            padding: 0
+          }}
+        >
+          <div className={styles.editorContent}>            <FacturaCustomizer 
+              onClose={handleCloseEditor}
+              initialConfig={selectedConfig}
+              onSave={handleSaveConfig}
+              onSelect={handleSelectConfig}
+              value={url}
+            />
+          </div>
+        </ModalBlackBgTemplate>
       )}
-
-      <CustomizerModal
-        isOpen={showEditor}
-        onClose={() => setShowEditor(false)}
-      />
     </div>
   );
 };
