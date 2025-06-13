@@ -10,39 +10,37 @@ const HeaderCard = ({
   children,
   setState,
   headerStyle = {},
-  buttonHeaderStyle = { padding: "6px 8px", marginRight: "6px" },
+  buttonHeaderStyle = { padding: '6px 8px', marginRight: '6px' },
   titleStyle = {},
   setIsModalAutomate,
   father,
   fatherNewAgent,
   childrenLeft,
-  setHideAutomate
+  setHideAutomate,
 }) => {
-  const navigate = useNavigate()
-  const {contactId,id} = useParams()
+  const navigate = useNavigate();
+  const { contactId, id } = useParams();
 
   const handleClose = (e) => {
-
-   e && e.stopPropagation();
+    e && e.stopPropagation();
     setState && setState(false);
-    if(father === 'newBill' && !setState) navigate(`/admin/docs/${contactId}`)
-      if(father === 'newAgent' && !setState) fatherNewAgent === 'chat'? navigate(`/admin/chat`) : navigate(`/admin/chat/${id}`)
-      setTimeout(() => {
-        setIsModalAutomate && setIsModalAutomate(true);
-        setHideAutomate  && setHideAutomate(false)
-      }, 300);
-  }
-  useCloseOnEsc(handleClose)
+    if (father === 'newBill' && !setState) navigate(`/admin/docs/${contactId}`);
+    if (father === 'newAgent' && !setState)
+      fatherNewAgent === 'chat'
+        ? navigate(`/admin/chat`)
+        : navigate(`/admin/chat/${id}`);
+    setTimeout(() => {
+      setIsModalAutomate && setIsModalAutomate(true);
+      setHideAutomate && setHideAutomate(false);
+    }, 300);
+  };
+  useCloseOnEsc(handleClose);
+
 
   return (
     <header className={styles.newTagHeader} style={headerStyle}>
       <div className={styles.leftSide}>
-        <Button
-          action={(e) => handleClose(e)
-          
-          }
-          headerStyle={buttonHeaderStyle}
-        >
+        <Button action={(e) => handleClose(e)} headerStyle={buttonHeaderStyle}>
           <Arrow />
         </Button>
 

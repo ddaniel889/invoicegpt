@@ -1,9 +1,10 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import styles from './FacturaCustomizer.module.css';
-import Header from './components/Header/Header';
+import HeaderCard from '../views/Dashboard/components/HeaderCard/HeaderCard';
 import Sidebar from './components/Sidebar/Sidebar';
 import QRCodePreview from './components/QRCodePreview/QRCodePreview';
 import SettingsPanel from './components/SettingsPanel/SettingsPanel';
+import Button from '../views/Dashboard/components/Button/Button';
 
 // Default settings based loosely on functional project's initial state
 const initialQrConfig = {
@@ -11,8 +12,8 @@ const initialQrConfig = {
   ecLevel: 'M', // Error correction level
   size: 256, // Default size
   quietZone: 10,
-  bgColor: 'var(--white-background)',
-  fgColor: 'var(--black-color)',
+  bgColor: '#ffffff', // Default background color
+  fgColor: '#000000', // Default foreground color
   logoImage: '',
   logoWidth: 60, // Approx 25% of 256
   logoHeight: 60,
@@ -26,15 +27,21 @@ const initialQrConfig = {
   // Using qr-code-styling library for advanced styling needs
 };
 
-const FacturaCustomizer = ({ initialConfig, onSave, onSelect, value }) => {
+const FacturaCustomizer = ({ initialConfig, onSave, onSelect, value, onClose }) => {
   const [qrConfig, setQrConfig] = useState({ 
     ...initialQrConfig, 
     ...initialConfig, 
     value: value || initialQrConfig.value,
     id: initialConfig?.id || `qr-${Date.now()}` // Ensure we have an ID for the config
-  });
-  const [activeSection, setActiveSection] = useState('QR Code Style'); // Track active settings section
+  });  const [activeSection, setActiveSection] = useState('QR Code Style'); // Track active settings section
   const qrCodeRef = useRef(null); // Ref for accessing QR code component/SVG
+  const settingsPanelRef = useRef(null); // Ref for the settings panel
+  const sectionRefs = useRef({
+    'QR Code Style': React.createRef(),
+    'Logo Settings': React.createRef(),
+    'Color Palette': React.createRef(),
+    'Advanced Style': React.createRef(),
+  });
 
   // Handler for save action
   const handleSave = useCallback(() => {
@@ -133,9 +140,7 @@ const FacturaCustomizer = ({ initialConfig, onSave, onSelect, value }) => {
       console.error('QR Code reference is not available.');
       alert('Failed to initiate download. QR Code reference not found.');
     }
-  }, [qrConfig.bgColor, qrCodeRef]);
-
-  const handleSectionChange = useCallback((section) => {
+  }, [qrConfig.bgColor, qrCodeRef]);  const handleSectionChange = useCallback((section) => {
     setActiveSection(section);
 
     const sectionIdMap = {
@@ -147,19 +152,186 @@ const FacturaCustomizer = ({ initialConfig, onSave, onSelect, value }) => {
 
     // Scroll to the section
     const sectionId = sectionIdMap[section];
-    if (sectionId) {
+    if (sectionId && settingsPanelRef.current) {
       setTimeout(() => {
         const element = document.getElementById(sectionId);
         if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          // Custom smooth scroll implementation
+          const container = settingsPanelRef.current;
+          const elementRect = element.getBoundingClientRect();
+          const containerRect = container.getBoundingClientRect();
+          
+          // Calculate the target scroll position
+          const targetPosition = element.offsetTop - 30; // 30px offset from the top
+          const startPosition = container.scrollTop;
+          const distance = targetPosition - startPosition;
+          
+          // Animate the scroll
+          let startTime = null;
+          const duration = 500; // ms
+          
+          function step(timestamp) {
+            if (!startTime) startTime = timestamp;
+            const elapsed = timestamp - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            
+            // Easing function for smoother animation
+            const easeInOutQuad = progress => 
+              progress < 0.5
+                ? 2 * progress * progress
+                : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+            
+            container.scrollTop = startPosition + distance * easeInOutQuad(progress);
+            
+            if (elapsed < duration) {
+              window.requestAnimationFrame(step);
+            }
+          }
+          
+          window.requestAnimationFrame(step);
         }
       }, 100); // Small delay to ensure the DOM is updated
     }
-  }, []);
+  }, [settingsPanelRef]);
+  // Scroll spy effect - improved implementation for better cross-browser support
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!settingsPanelRef.current) return;
 
+      // Get all section elements by direct IDs to ensure better compatibility
+      const sections = [
+        document.getElementById('qr-code-style'),
+        document.getElementById('logo-settings'),
+        document.getElementById('color-palette'),
+        document.getElementById('advanced-style')
+      ].filter(Boolean); // Filter out any null values
+      
+      if (sections.length === 0) return;
+      
+      // Map of section IDs to section names
+      const sectionNameMap = {
+        'qr-code-style': 'QR Code Style',
+        'logo-settings': 'Logo Settings',
+        'color-palette': 'Color Palette',
+        'advanced-style': 'Advanced Style',
+      };
+
+      // Get scroll container info
+      const container = settingsPanelRef.current;
+      const scrollTop = container.scrollTop;
+      const containerHeight = container.clientHeight;
+      const containerTop = container.getBoundingClientRect().top;
+      
+      // Find the section most visible in the viewport
+      let mostVisibleSection = null;
+      let maxVisibleHeight = -1;
+      
+      sections.forEach(section => {
+        if (!section) return;
+        
+        // Calculate the visible height of this section
+        const rect = section.getBoundingClientRect();
+        const sectionTop = rect.top - containerTop;
+        const sectionHeight = rect.height;
+        
+        // How much of the section is visible in the viewport?
+        const visibleTop = Math.max(0, sectionTop);
+        const visibleBottom = Math.min(sectionTop + sectionHeight, containerHeight);
+        const visibleHeight = Math.max(0, visibleBottom - visibleTop);
+        
+        // Special case: if the section is just offscreen above but still the closest
+        if (sectionTop <= 0 && -sectionTop < containerHeight / 2) {
+          // Give it higher priority if it's right at the top
+          const adjustedVisibility = visibleHeight + (1 - Math.abs(sectionTop / 200));
+          
+          if (adjustedVisibility > maxVisibleHeight) {
+            maxVisibleHeight = adjustedVisibility;
+            mostVisibleSection = section;
+          }
+        } 
+        // Normal visibility calculation
+        else if (visibleHeight > maxVisibleHeight) {
+          maxVisibleHeight = visibleHeight;
+          mostVisibleSection = section;
+        }
+      });
+      
+      // Check if we should update the active section
+      if (mostVisibleSection && sectionNameMap[mostVisibleSection.id] && 
+          sectionNameMap[mostVisibleSection.id] !== activeSection) {
+        setActiveSection(sectionNameMap[mostVisibleSection.id]);
+      }
+    };
+    
+    // Throttle the scroll event for better performance
+    let ticking = false;
+    const throttledHandleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          handleScroll();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+    
+    const settingsPanel = settingsPanelRef.current;
+    if (settingsPanel) {
+      settingsPanel.addEventListener('scroll', throttledHandleScroll, { passive: true });
+      
+      // Initial calculation on mount
+      setTimeout(handleScroll, 200); // Slight delay to ensure elements are rendered
+    }
+    
+    return () => {
+      if (settingsPanel) {
+        settingsPanel.removeEventListener('scroll', throttledHandleScroll);
+      }
+    };
+  }, [activeSection, settingsPanelRef]);
+  
   return (
     <div className={styles.appContainer}>
-      <Header onSave={handleSave} onSelect={handleSelect} />
+      <HeaderCard 
+        title="QR"
+        setState={onClose}
+        headerStyle={{ 
+          padding: '10px 20px', 
+          position: 'sticky', 
+          top: 0, 
+          zIndex: 100,
+          boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+        }}
+      >
+        <div className={styles.actions}>          <Button 
+            type="white"
+            action={onClose}
+            title="Cancel customization"
+            headerStyle={{
+              backgroundColor: 'white', 
+              color: 'black',
+              border: '1px solid #ddd',
+              borderRadius: '8px',
+              padding: '8px 16px'
+            }}
+          >
+            Cancel
+          </Button>          <Button 
+            type="green"
+            action={handleSave}
+            title="Save this QR style for future use"
+          >
+            Save
+          </Button>
+          <Button 
+            type="green"
+            action={handleSelect}
+            title="Apply this QR style to the current document"
+          >
+            Apply Style
+          </Button>
+        </div>
+      </HeaderCard>
       <div className={styles.mainContent}>
         <div className={styles.contentArea}>
           <div className={styles.previewColumn}>
@@ -182,14 +354,14 @@ const FacturaCustomizer = ({ initialConfig, onSave, onSelect, value }) => {
                 </button>
               ))}
             </div>
-          </div>
-          <SettingsPanel
+          </div>          <SettingsPanel
             config={qrConfig}
             activeSection={activeSection}
             onConfigChange={handleConfigChange}
             onValueChange={handleValueChange} // Pass specific handler for text
             onLogoChange={handleLogoChange}
             onDownload={handleDownload}
+            settingsPanelRef={settingsPanelRef}
           />
         </div>
       </div>

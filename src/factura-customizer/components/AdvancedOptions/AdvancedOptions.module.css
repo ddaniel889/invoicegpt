@@ -33,12 +33,14 @@
   text-align: left;
 }
 
-.buttonGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
 
+
+.buttonGrid {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  flex-wrap: wrap;
+}
 .shapeButton {
   padding: 20px 14px;
   border: 1px solid #e5e7eb;
@@ -51,6 +53,7 @@
     background-color 0.2s ease;
   text-align: center;
   white-space: nowrap;
+  width: 250px;
 }
 
 .shapeButton:hover {
@@ -79,7 +82,7 @@
 .gradientAndBackground {
   display: flex;
   width: 100%;
-  gap: 16px;
+  gap: 20px;
   align-items: flex-end;
 }
 

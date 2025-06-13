@@ -14,12 +14,13 @@
   font-size: 1.1rem;
   font-weight: 600;
   color: #10a37f;
+margin-left: 20px;
   margin-top: 0;
-  margin-bottom: 10px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #eee;
-  text-align: left;
-  flex-shrink: 0;
+  padding: 15px;
+  padding-bottom: 0px;
+  width: 100%;
+  display: block;
+  flex: 1;
 }
 
 .content {

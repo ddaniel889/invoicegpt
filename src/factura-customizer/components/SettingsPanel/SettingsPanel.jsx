@@ -13,16 +13,17 @@ const SettingsPanel = ({
   onConfigChange,
   onLogoChange,
   onDownload,
-}) => {
-  return (
-    <div className={styles.settingsPanel}>
-      <Section
-        id='qr-code-style'
-        title='QR Code Style'
-        className={`${styles.qrStyleSection} ${
-          activeSection === 'QR Code Style' ? styles.activeSection : ''
-        }`}
-      >
+  settingsPanelRef,
+}) => {  return (
+    <div className={styles.settingsPanelWrapper}>
+      <div ref={settingsPanelRef} className={styles.settingsPanel}>
+        <Section
+          id='qr-code-style'
+          title='QR Code Style'
+          className={`${styles.qrStyleSection} ${
+            activeSection === 'QR Code Style' ? styles.activeSection : ''
+          }`}
+        >
         <StyleSelector config={config} onConfigChange={onConfigChange} />
       </Section>
 
@@ -58,9 +59,7 @@ const SettingsPanel = ({
         }`}
       >
         <AdvancedOptions config={config} onConfigChange={onConfigChange} />
-      </Section>
-
-      <Section 
+      </Section>      <Section 
         title='Download'
         className={styles.downloadSection}
       >
@@ -68,6 +67,7 @@ const SettingsPanel = ({
           Download QR Code (PNG)
         </Button>
       </Section>
+      </div>
     </div>
   );
 };
