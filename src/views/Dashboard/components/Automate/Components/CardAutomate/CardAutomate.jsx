@@ -45,6 +45,7 @@ const CardAutomate = ({
 }) => {
   const params = useLocation()
   const [t] = useTranslation("Preview");
+  
   const dispatch = useDispatch();
   // const [showDeletePopup, setShowDeletePopup] = useState(false);
   const [variables, setVariables] = useState([]);

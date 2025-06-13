@@ -1,10 +1,14 @@
 .rightPanel {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 0px;
+    position: sticky;
+    top: 0;
+    /* height: 100vh; */
+    /* overflow-y: auto; */
 }
 
-.chartCard,
+/* .chartCard,
 .chatPanel {
     background: var(--white-background);
     padding: 24px;
@@ -12,7 +16,7 @@
     box-shadow: 0 1px 3px var(--black-005-shadow);
     border: 1px solid var(--e2e8f0-border);
 
-}
+} */
 
 .chartHeader {
     display: flex;
@@ -31,8 +35,20 @@
 .chartSubtitle {
 
     font-size: 13px;
-    color: var(--10b981-background);
+    color: #727272;
     font-weight: 500;
+    
+    button {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 13px;
+        color: #bbb;
+        /* color: var(--10b981-background); */
+        &.active {
+            color: var(--059669-background);
+        }
+    }
 
 }
 
@@ -91,9 +107,9 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 16px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--f1f5f9-border);
+    margin: 14px 0px;
+    /* padding-bottom: 8px; */
+    /* border-bottom: 1px solid var(--f1f5f9-border); */
 }
 
 
@@ -120,7 +136,8 @@
     border-radius: 10px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 0px;
+    padding: 12px;
 }
 
 

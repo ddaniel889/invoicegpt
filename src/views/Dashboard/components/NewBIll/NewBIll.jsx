@@ -65,7 +65,6 @@ import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
 const NewBIll = ({ setShowNewBill, getDocuments }) => {
   const dispatch = useDispatch();
   const { t } = useTranslation("navbarAdmin");
-  const dispatch = useDispatch();
 
   const { contact, fatherNewContact } = useSelector((state) => state.contacts);
   const navigate = useNavigate();
