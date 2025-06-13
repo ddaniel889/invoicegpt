@@ -18,6 +18,7 @@ const userSlices = createSlice({
     loginLoading: false,
     error: false,
     showNotification: {},
+    showAutomation: false,
     loading: false,
     totalAccounts: 0,
     totalNotification: 0,
@@ -25,17 +26,17 @@ const userSlices = createSlice({
     totalContacts: 0,
     totalDocs: 0,
     totalValue: 0,
-    profileImage:'',
-    initials:'',
-    selectedDocument :null,
-    tableView:[],
-    contactsTableLength:0,
-    firstTimeContact:false,
-    assetsTableLength:0,
-    firstTimeAssets:false,
-    docsTableLength:0,
-    firstTimeDocs:false,
-    category:{}
+    profileImage: '',
+    initials: '',
+    selectedDocument: null,
+    tableView: [],
+    contactsTableLength: 0,
+    firstTimeContact: false,
+    assetsTableLength: 0,
+    firstTimeAssets: false,
+    docsTableLength: 0,
+    firstTimeDocs: false,
+    category: {}
   },
   reducers: {
     setuser: (state, action) => {
@@ -45,6 +46,9 @@ const userSlices = createSlice({
     },
     setNotification: (state, action) => {
       state.showNotification = action.payload;
+    },
+    setShowAutomation: (state, action) => {
+      state.showAutomation = action.payload;
     },
     setTotalNotification: (state, action) => {
       state.totalNotification = action.payload;
@@ -62,13 +66,13 @@ const userSlices = createSlice({
       state.assetsTableLength = action.payload;
     },
     setFirstTimeContacts: (state, action) => {
-    state.firstTimeContact = action.payload;
+      state.firstTimeContact = action.payload;
     },
     setFirstTimeAssets: (state, action) => {
-    state.firstTimeAssets = action.payload;
+      state.firstTimeAssets = action.payload;
     },
     setFirstTimeDocs: (state, action) => {
-    state.firstTimeAssets = action.payload;
+      state.firstTimeAssets = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -141,22 +145,29 @@ const userSlices = createSlice({
         state.accounts = state.accounts.filter(account => account.id !== action.payload.id)
       })
 
-        .addCase(getVariable.fulfilled, (state, action) => {
+      .addCase(getVariable.fulfilled, (state, action) => {
 
-          if(action.meta.arg.type === 'category')  state.category = {contacts : action.payload.data[0]?.contacts ,assets: action.payload.data[0]?.assets}
+        if (action.meta.arg.type === 'category') state.category = { contacts: action.payload.data[0]?.contacts, assets: action.payload.data[0]?.assets }
 
-         else if(action.meta.arg.type === 'tableView') state.tableView = action.payload.data[0]
+        else if (action.meta.arg.type === 'tableView') state.tableView = action.payload.data[0]
 
         // state.tableView = action.payload.data[0]
       })
   },
 });
 
-export const { setuser, setTotalNotification,
-  setNotification,selectDocument,
-  setContactsTableLength,setFirstTimeContacts,
-  setAssetsTableLength,setFirstTimeAssets,
-setDocsTableLength,setFirstTimeDocs } = userSlices.actions;
+export const { setuser,
+  setTotalNotification,
+  setNotification,
+  setShowAutomation,
+  selectDocument,
+  setContactsTableLength,
+  setFirstTimeContacts,
+  setAssetsTableLength,
+  setFirstTimeAssets,
+  setDocsTableLength,
+  setFirstTimeDocs,
+} = userSlices.actions;
 
 export default userSlices.reducer;
 

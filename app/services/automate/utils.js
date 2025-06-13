@@ -376,8 +376,8 @@ const saveAttachmentData = async ({ userId, docId, dovRev, data }) => {
     // let docId = uuidv4();
 
     let doc = {
-      _id: docId,
-      _rev: dovRev,
+      ...(docId && { _id: docId }),
+      ...(dovRev && { _rev: dovRev }),
       status: 'processed',
       statusAt: new Date().toISOString(),
       name: data.name || "factuaaa.pdf",

@@ -22,18 +22,18 @@
   align-items: center;
   gap: 10px;
   animation: zoomIn 2s ease-in-out forwards;
-  font-size: 60px;
+  font-size: 50px;
   backdrop-filter: blur(10px);
   text-transform: capitalize;
   font-weight: 500;
 
   img {
-    height: 70px;
-    width: 70px;
+    height: 60px;
+    width: 60px;
   }
 
   strong {
-    font-size: 64px;
+    font-size: 50px;
     font-weight: 600;
     text-transform: uppercase;
   }
