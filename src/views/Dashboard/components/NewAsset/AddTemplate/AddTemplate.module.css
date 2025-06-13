@@ -39,7 +39,7 @@
     color: #757575;
     height: 31px;
     min-height: 31px;
-    background-color: #f4f4f4;
+    background-color: var(--f4-background);
     border-radius: 5px;
     padding: 0px 9px;
     box-sizing: border-box;
@@ -63,6 +63,6 @@
     user-select: none;
     font-size: 14px;
     font-weight: 600;
-    color: #222222;
+    color: var(--_2-color);
   }
 }

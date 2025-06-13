@@ -19,7 +19,7 @@
   min-height: 50vh;
 
   h3 {
-    color: #ffffff;
+    color: var(--white-background);
     font-size: clamp(20px, 5vw, 40px);
     width: 80%;
 
@@ -29,7 +29,7 @@
   }
 
   p {
-    color: #ffffff;
+    color: var(--white-background);
     font-size: 20px;
     text-align: center;
     margin: 0;

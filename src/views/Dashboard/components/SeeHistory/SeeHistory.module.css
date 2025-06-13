@@ -11,7 +11,7 @@
   height: 100vh;
   max-height: 75vh;
   overflow-y: scroll;
-  background-color: white;
+  background-color: var(--white-color);
   /* transform: translate(-50%, -50%) scale(1); */
   animation: scaleUp 300ms ease-out forwards;
   padding-bottom: 20px;
@@ -69,7 +69,7 @@
 .contentHistory {
   /* padding: 20px; */
   height: fit-content;
-  background-color: white;
+  background-color: var(--white-color);
   .content {
     margin: 20px 0;
   }
@@ -121,7 +121,7 @@
     -ms-border-radius: 20px;
     -o-border-radius: 20px;
     cursor: pointer;
-    color: #222222;
+    color: var(--_2-color);
     font-weight: bold;
     display: flex;
     align-items: center;
@@ -155,7 +155,7 @@
   animation: scaleDown 300ms ease-in forwards;
   -webkit-animation: scaleDown 300ms ease-in forwards;
 }
-/* 
+/*
 @keyframes scaleUp {
   from {
     transform: translate(-50%, -50%) scale(0);

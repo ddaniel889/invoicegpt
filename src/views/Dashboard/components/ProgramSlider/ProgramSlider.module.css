@@ -16,7 +16,7 @@
 
 .button {
   background-color: #10a37f;
-  color: #fff;
+  color: var(--white-background);
   border: none;
   min-height: 56px;
   min-width: 56px;

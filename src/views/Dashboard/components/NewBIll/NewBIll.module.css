@@ -75,7 +75,7 @@
     position: relative;
     .dropdown {
       flex: 1;
-      background-color: #f4f4f4;
+      background-color: var(--f4-background);
       width: 100%;
       padding: 10px;
       color: #757575;
@@ -150,13 +150,13 @@
     margin-top: 7px;
     height: 24px;
   }
-  
+
   .switch input {
     opacity: 0;
     width: 0;
     height: 0;
   }
-  
+
   .slider {
     position: absolute;
     cursor: pointer;
@@ -168,7 +168,7 @@
     transition: 0.4s;
     border-radius: 24px;
   }
-  
+
   .slider:before {
     position: absolute;
     content: "";
@@ -180,18 +180,18 @@
     transition: 0.4s;
     border-radius: 50%;
   }
-  
+
   input:checked + .slider {
     background-color: var(--_16c098-background);
   }
   input:checked + .bgBlack {
     background-color: #000000;
   }
-  
+
   input:checked + .slider:before {
     transform: translateX(16px);
   }
-  
+
 .quantityContainer{
   display: flex;
   align-items: center;
@@ -223,7 +223,7 @@
   .documentIcon {
     color: var(--ff4d4f-color);
   }
- 
+
 
   .newContactForm {
     width: 90%;
@@ -237,7 +237,7 @@
     }
       @media (width<=768px) {
    height: fit-content;
-    
+
   }
   }
   .payMethodsheader{
@@ -278,7 +278,7 @@
       -moz-border-radius: 8px;
       -ms-border-radius: 8px;
       -o-border-radius: 8px;
-      background-color: #f4f4f4;
+      background-color: var(--f4-background);
       outline: none;
     }
     .expenseQuantity{
@@ -305,7 +305,7 @@
   gap: 20px;
   .datesInvoiceHeader{
     flex: 1;
-    
+
   }
 }
   .sectionContact {
@@ -318,9 +318,9 @@
 
     .infoLabel,
     .infoLabelIdentification {
-      background-color: white;
+      background-color: var(--white-color);
       padding: 10px 20px;
-      border: 1px solid #ececf1;
+      border: 1px solid var(--ececf1-border);
       border-radius: 16px;
       display: flex;
       flex-direction: column;
@@ -335,7 +335,7 @@
         font-weight: 400;
         color: #757575;
         min-height: 80px !important;
-        background-color: #f4f4f4;
+        background-color: var(--f4-background);
         border-radius: 5px;
         font-family: "Inter", sans-serif;
         box-sizing: border-box;
@@ -355,7 +355,7 @@
   position: fixed;
   top: 50%;
   left: 50%;
-  background-color: white;
+  background-color: var(--white-color);
   z-index: 9999;
 }
 .popupNewContaier {
@@ -375,7 +375,7 @@ margin: 0 auto;
 padding: 10px;
 box-sizing: border-box;
   }
-    
+
   }
 }
 .container {
@@ -433,7 +433,7 @@ box-sizing: border-box;
 .newBillContent {
   width: 100%;
   display: flex;
-  background-color: white;
+  background-color: var(--white-color);
   border-radius: 12px;
   -webkit-border-radius: 12px;
   -moz-border-radius: 12px;
@@ -447,7 +447,7 @@ box-sizing: border-box;
   }
 }
 .accent {
-  accent-color: #ffffff;
+  accent-color: var(--white-background);
 }
 .infoContainerWrapper {
   display: flex;
@@ -514,7 +514,7 @@ box-sizing: border-box;
 .infoBillContainer{
   border-bottom: 1px solid #11a38138;
   padding: 10px 0;
- } 
+ }
 
  .infoBillContainer {
   display: flex;
@@ -583,8 +583,8 @@ box-sizing: border-box;
         border-radius: 6px;
         padding: 6px;
         border: none;
-        
-        background-color: #f4f4f4;
+
+        background-color: var(--f4-background);
         outline: none;
         width: 30%;
         max-width: 100px;
@@ -603,7 +603,7 @@ box-sizing: border-box;
     -moz-border-radius: 8px;
     -ms-border-radius: 8px;
     -o-border-radius: 8px;
-    background-color: #f4f4f4;
+    background-color: var(--f4-background);
     outline: none;
   }
 }
@@ -617,6 +617,6 @@ box-sizing: border-box;
   -moz-border-radius: 8px;
   -ms-border-radius: 8px;
   -o-border-radius: 8px;
-  background-color: #f4f4f4;
+  background-color: var(--f4-background);
   outline: none;
 }

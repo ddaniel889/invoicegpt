@@ -15,7 +15,7 @@
 }
 
 .modal {
-  background: white;
+  background: var(--white-color);
   border-radius: 12px;
   width: 90%;
   max-width: 400px;
@@ -44,7 +44,7 @@
   padding: 24px;
   position: sticky;
   top: 0;
-  background-color: white;
+  background-color: var(--white-color);
   z-index: 999;
 }
 
@@ -73,7 +73,7 @@
   width: 100%;
   box-sizing: border-box;
   padding: 0 24px 24px 24px;
-  background-color: white;
+  background-color: var(--white-color);
 }
 
 .filterSection {
@@ -86,7 +86,7 @@
     display: flex;
     align-items: center;
     gap: 15px;
-    color: #71717a;
+    color: var(--_71717a-color);
     font-size: 13px;
     input[type="checkbox"] {
       accent-color: #233f39; /* Color verde */
@@ -147,7 +147,7 @@
   border: 1px solid #eaeaea;
   border-radius: 6px;
   font-size: 14px;
-  background: white;
+  background: var(--white-color);
   outline: none;
   background-color: #f5f5f5;
 }
@@ -194,7 +194,7 @@
 .currencySelect {
   padding: 0px 0px;
   border: none;
-  background: white;
+  background: var(--white-color);
   color: #264f88;
   font-weight: bold;
   border-bottom: 2px solid #264f88;
@@ -210,7 +210,7 @@
 .tag {
   padding: 4px 12px;
   border-radius: 4px;
-  color: white;
+  color: var(--white-color);
   font-size: 12px;
   cursor: pointer;
   width: 100%;
@@ -233,7 +233,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #222222;
+  color: var(--_2-color);
   font-size: 13px;
   label {
     cursor: pointer;
@@ -258,7 +258,7 @@
 
 .networksGrid label {
   cursor: pointer;
-  color: #222222;
+  color: var(--_2-color);
   font-weight: 600;
 }
 

@@ -51,14 +51,14 @@
 
       .selected {
         border-radius: 6px;
-        background: #ececf1;
+        background: var(--ececf1-background);
       }
   }
   .rightWorkspaceSetting {
     width: 70%;
     height: 100%;
     border-radius: 8px;
-    border: 1px solid #ececf1;
+    border: 1px solid var(--ececf1-border);
     background: #fff;
     padding: 8px 20px 20px 20px;
     box-sizing: border-box;

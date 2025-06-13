@@ -11,7 +11,7 @@
   align-items: center;
   justify-content: flex-start;
   height: 31px;
-  background: #f4f4f4;
+  background: var(--f4-background);
   border-radius: 4px;
 
   input {
@@ -37,7 +37,7 @@
   height: 26px;
   padding: 0px 11px;
   color: #5c6c74;
-  background-color: #fff;
+  background-color: var(--white-background);
   width: min-content;
   border-radius: 20px;
   border: 1px solid #e0e3e6;
@@ -69,5 +69,5 @@
 
 .button:hover {
   background-color: #10a37f;
-  color: white;
+  color: var(--white-color);
 }

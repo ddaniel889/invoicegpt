@@ -12,7 +12,7 @@
 }
 
 .modal {
-  background: #fff;
+  background: var(--white-background);
   padding: 30px;
   border-radius: 12px;
   width: 400px;
@@ -83,7 +83,7 @@
 }
 
 .input {
-  background-color: #f9f9f9;
+  background-color: var(--f9-background);
 }
 
 .cardInput input,
@@ -95,7 +95,7 @@
 .submitButton {
   padding: 14px;
   background: #16c098;
-  color: white;
+  color: var(--white-color);
   border: none;
   border-radius: 8px;
   font-size: 16px;
@@ -115,5 +115,5 @@
 }
 
 .selectInput {
-  background-color: #f9f9f9;
+  background-color: var(--f9-background);
 }

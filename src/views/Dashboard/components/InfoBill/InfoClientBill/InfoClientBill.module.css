@@ -22,14 +22,14 @@
       gap: 10px;
       .button {
         text-decoration: underline;
-        color: #222222;
+        color: var(--_2-color);
         font-weight: 500;
         cursor: pointer;
       }
       .icon {
         cursor: pointer;
       }
-     
+
     }
   }
   .info {
@@ -50,10 +50,10 @@
     }
 
     p {
-      color: #09090b;
+      color: var(--_09090b-color);
     }
     span {
-      color: #666666;
+      color: var(--_6-color);
       font-size: 13px;
     }
     .profile {
@@ -71,7 +71,7 @@
         -moz-border-radius: 8px;
         -ms-border-radius: 8px;
         -o-border-radius: 8px;
-        background-color: #f4f4f4;
+        background-color: var(--f4-background);
         outline: none;
       }
       textarea {
@@ -80,7 +80,7 @@
 
       .infoSpan{
         font-size: 13px;
-        color: #8C90A2;
+        color: var(--8C90A2-color);
       }
     }
   }
@@ -89,7 +89,7 @@
     width: 100%;
     resize: none;
     font-family: "Inter", sans-serif;
-    color: #71717a;
+    color: var(--_71717a-color);
     resize: none;
     field-sizing: content;
     min-height: 60px;
@@ -99,9 +99,9 @@
     display: flex;
     width: 100%;
     align-items: center;
-    background-color: #f4f4f4;
+    background-color: var(--f4-background);
     input::placeholder {
-      color: #71717a;
+      color: var(--_71717a-color);
     }
   }
   textarea,
@@ -127,7 +127,7 @@
       -moz-border-radius: 8px;
       -ms-border-radius: 8px;
       -o-border-radius: 8px;
-      background-color: #f4f4f4;
+      background-color: var(--f4-background);
       outline: none;
     }
   }
@@ -142,8 +142,8 @@
   flex-direction: column;
   gap: 10px;
   box-sizing: border-box;
-  background-color: white;
-  border: 1px solid #ececf1;
+  background-color: var(--white-background);
+  border: 1px solid var(--ececf1-border);
   border-radius: 10px;
   -webkit-border-radius: 10px;
   -moz-border-radius: 10px;
@@ -166,15 +166,15 @@
       object-fit: cover;
     }
     p {
-      color: #09090b;
+      color: var(--_09090b-color);
     }
     span {
-      color: #666666;
+      color: var(--_6-color);
       font-size: 13px;
     }
   }
   .newContactInfoClient {
-    background-color: #f5f5f5;
+    background-color: var(--f5-background);
     padding: 10px;
     padding-left: 20px;
     cursor: pointer;

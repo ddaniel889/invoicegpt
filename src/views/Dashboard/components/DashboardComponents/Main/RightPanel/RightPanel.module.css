@@ -116,7 +116,7 @@
 
 .chatPanel {
     text-align: center;
-    background-color: #F4F4F4;
+    background-color: var(--f4-background);
     border-radius: 10px;
     display: flex;
     flex-direction: column;

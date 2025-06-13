@@ -23,7 +23,7 @@
   justify-content: end;
   gap: 10px;
   button {
-    background-color: white;
+    background-color: var(--white-color);
     border: 1px solid #e3e3e3;
     padding: 10px 13px;
     border-radius: 7px;
@@ -36,7 +36,7 @@
 
   .sendToFolderBtn {
     background-color: #233f39;
-    color: white;
+    color: var(--white-color);
   }
 }
 

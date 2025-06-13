@@ -8,8 +8,8 @@
     align-items: center;
     gap: 10px;
     color: #10a37f;
-    border: 1px solid #f4f4f4;
-    background-color: white;
+    border: 1px solid var(--f4-background);
+    background-color: var(--white-color);
     border-radius: 16px;
     -webkit-border-radius: 16px;
     -moz-border-radius: 16px;
@@ -32,7 +32,7 @@
 .saveContact {
   background-color: #10a37f;
   width: 100%;
-  color: white;
+  color: var(--white-color);
   padding: 8px;
   display: flex;
   align-items: center;
@@ -98,7 +98,7 @@
     color: #717171;
   }
   input {
-    background-color: #f4f4f4;
+    background-color: var(--f4-background);
   }
 }
 
@@ -215,7 +215,7 @@
 }
 
 .btnSectionsSelector {
-  background-color: #f9f9f9;
+  background-color: var(--f9-background);
   display: flex;
   padding: 4px;
   border-radius: 12px;
@@ -238,12 +238,12 @@
     font-weight: 600;
     border: 1px solid transparent;
     background-color: transparent;
-    color: #b4b4b4;
+    color: var(--_b4-color);
     padding: 0;
   }
 
   .selected {
-    background-color: #ffffff;
+    background-color: var(--white-background);
     color: #0d0d0d;
     border: 1px solid #0000002b;
   }
@@ -352,7 +352,7 @@ label {
       -ms-border-radius: 4px;
       -o-border-radius: 4px;
     }
-  
+
   }
   .delete {
     background-color: #dc3545;
@@ -380,7 +380,7 @@ label {
   justify-content: center;
   width: 18px;
   height: 18px;
-  background: #ececf1;
+  background: var(--ececf1-background);
   cursor: pointer;
   user-select: none;
   border-radius: 3px;

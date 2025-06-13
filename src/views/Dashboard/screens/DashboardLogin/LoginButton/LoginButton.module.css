@@ -3,7 +3,7 @@
     color: #000;
     font-size: 16px;
     font-weight: 400;
-    border: 1px solid #d9d9d9;
+    border: 1px solid var(--d9-background);
     border-radius: 12px;
     cursor: pointer;
     margin-bottom: 10px;
@@ -15,4 +15,3 @@
     height: 48px;
     /* max-width: 388px; */
   }
-  

@@ -1,7 +1,7 @@
 .dropdownContainer {
   position: relative;
   width: 100%;
-  background-color: #f4f4f4;
+  background-color: var(--f4-background);
   border-radius: 6px;
   display: flex;
   flex-direction: column;
@@ -41,9 +41,9 @@
   top: calc(100% + 2px);
   left: 0;
   right: 0;
-  background-color: #f4f4f4;
+  background-color: var(--f4-background);
   border-radius: 6px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 8px var(--_0000001a-shadow);
   list-style: none;
   padding: 5px 0;
   margin: 0;

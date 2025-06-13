@@ -1,7 +1,7 @@
 .advancedOptions {
-  background-color: #ffffff;
+  background-color: var(--white-background);
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 4px var(--_0000001a-shadow);
 }
 
 .description {
@@ -14,7 +14,7 @@
 
 .smallDescription {
   font-size: 1rem;
-  color: #71717a;
+  color: var(--_71717a-color);
   margin-top: 8px;
   text-align: left;
   line-height: 1.3;
@@ -43,7 +43,7 @@
   padding: 20px 14px;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
-  background-color: #f9fafb;
+  background-color: var(--f9fafb-background);
   color: #333;
   font-size: 0.9rem;
   cursor: pointer;

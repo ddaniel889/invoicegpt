@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  
+
   .btnTemplate {
     display: flex;
     align-items: center;
@@ -49,7 +49,7 @@
   .infoBill {
     background-color: white;
     padding: 10px 20px;
-    border: 1px solid #ececf1;
+    border: 1px solid var(--ececf1-border);
     border-radius: 8px;
     display: flex;
     flex-direction: column;
@@ -68,7 +68,7 @@
       padding: 0 20px;
     }
     .total {
-      color: #222222;
+      color: var(--_2-color);
       padding: 0 20px;
       font-weight: bold;
     }
@@ -79,7 +79,7 @@
       justify-content: space-between;
       height: 40px;
       padding: 10px 20px;
-      color: #ffffff;
+      color: var(--white-background);
       font-weight: bold;
       font-size: 15px;
       p {
@@ -94,7 +94,7 @@
     justify-content: center;
     width: 18px;
     height: 18px;
-    background: #ececf1;
+    background: var(--ececf1-background);
     cursor: pointer;
     user-select: none;
     border-radius: 3px;
@@ -121,29 +121,29 @@
   position: relative;
   border-radius: 8px;
   overflow: hidden;
-    scrollbar-width: none; 
-  -ms-overflow-style: none; 
+    scrollbar-width: none;
+  -ms-overflow-style: none;
    scroll-behavior: smooth;
   embed{
     border-radius: 8px;
       overflow: visible !important;
   overflow-clip-margin: unset !important;
   scrollbar-width: none;           /* Para Firefox */
-  -ms-overflow-style: none;     
+  -ms-overflow-style: none;
     /* overflow: hidden;
-      scrollbar-width: none; 
-  -ms-overflow-style: none; 
+      scrollbar-width: none;
+  -ms-overflow-style: none;
    scroll-behavior: smooth; */
 
   embed::-webkit-scrollbar {
   display: none; /* Chrome, Safari y Opera */
 }
-    
+
   }
 
 
 .seeBillContainer::-webkit-scrollbar {
-  display: none; 
+  display: none;
 }
 
   &:hover{

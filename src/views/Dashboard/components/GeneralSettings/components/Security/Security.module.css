@@ -12,7 +12,7 @@
   justify-content: space-between;
   padding: 5px 0;
   gap: 10px;
-  
+
   @media (width<=768px) {
     flex-direction: column;
   }
@@ -21,7 +21,7 @@
     .inputWrapper {
       display: flex;
       align-items: center;
-      background-color: #f4f4f4;
+      background-color: var(--f4-background);
       box-sizing: border-box;
       padding: 12px;
       border-radius: 6px;

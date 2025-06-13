@@ -1,6 +1,6 @@
 .DeleteTableRowContainer {
   width: 80%;
-  background-color: #fff;
+  background-color: var(--white-background);
   margin: 0 auto;
   padding: 8px;
   display: flex;

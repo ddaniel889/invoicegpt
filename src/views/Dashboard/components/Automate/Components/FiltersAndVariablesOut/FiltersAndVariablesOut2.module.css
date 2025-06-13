@@ -845,6 +845,6 @@
   right: 10px;
   font-size: 12px;
   color: #666;
-  background-color: white;
+  background-color: var(--white-color);
   padding: 2px 4px;
 }

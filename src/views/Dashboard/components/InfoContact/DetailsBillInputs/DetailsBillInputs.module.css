@@ -6,7 +6,7 @@
   input {
     outline: none;
     border: none;
-    background-color: #f4f4f4;
+    background-color: var(--f4-background);
     color: #757575;
     padding: 12px;
     box-sizing: border-box;
@@ -18,7 +18,7 @@
 .row {
   width: 100%;
   font-weight: 500;
-  color: #222222;
+  color: var(--_2-color);
 }
 .containerColumn {
   display: flex;
@@ -29,7 +29,7 @@
     flex: 1;
     box-sizing: border-box;
     font-weight: 500;
-  color: #222222;
+  color: var(--_2-color);
   }
 }
 .defaultAddress {

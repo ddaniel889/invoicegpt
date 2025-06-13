@@ -63,7 +63,7 @@
     font-size: 14px;
     text-align: center;
     cursor: pointer;
-    color: #71717a;
+    color: var(--_71717a-color);
     span{
       font-weight: 400;
     }
@@ -148,7 +148,7 @@
   width: 100%;
   overflow: auto;
   max-height: 200px;
-  
+
   /* Ocultar scroll en navegadores basados en WebKit */
   &::-webkit-scrollbar {
     width: 0px;
@@ -157,7 +157,7 @@
 
   /* Ocultar scroll en Firefox */
   scrollbar-width: none;
-  
+
   th {
     font-size: 13px;
   }
@@ -187,7 +187,7 @@
     }
   }
   span {
-    color: #71717a;
+    color: var(--_71717a-color);
     font-size: 13px;
   }
   p {
