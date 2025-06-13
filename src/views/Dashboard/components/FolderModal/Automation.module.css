@@ -13,10 +13,10 @@
 }
 
 .modal {
-  background: white;
+  background: var(--white-color);
   border-radius: 12px;
   width: 742px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 6px var(--_0000001a-shadow);
   font-family: "Inter", sans-serif;
 }
 
@@ -70,7 +70,7 @@
 }
 
 .addConnection {
-  color: #2563eb;
+  color: var(--2563eb-background);
   text-decoration: none;
   font-size: 14px;
   white-space: nowrap;
@@ -167,7 +167,7 @@
 .cancelButton {
   padding: 8px 16px;
   border: 1px solid #e2e8f0;
-  background: white;
+  background: var(--white-color);
   border-radius: 6px;
   cursor: pointer;
   font-size: 14px;
@@ -176,7 +176,7 @@
 .primaryButton {
   padding: 8px 16px;
   background: #10b981;
-  color: white;
+  color: var(--white-color);
   border: none;
   border-radius: 6px;
   cursor: pointer;
@@ -184,5 +184,5 @@
 }
 
 .primaryButton:hover {
-  background: #059669;
+  background: var(--059669-background);
 }

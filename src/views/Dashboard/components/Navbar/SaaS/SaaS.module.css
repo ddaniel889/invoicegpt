@@ -1,7 +1,7 @@
 .solutionsContainer {
     width: 100%;
     display: none;
-    background-color: #ffffff;
+    background-color: var(--white-background);
     align-items: center;
     justify-content: center;
     flex-direction: column;
@@ -13,11 +13,16 @@
     right: 0px;
     @media (width<=1000px) {
       top: 0;
-    }
-    &:hover {
-      display: flex;
+  
     }
   
+    @media (width>=1000px) {
+
+      &:hover {
+        display: flex;
+      }
+    }
+
     .container {
       height: calc(100vh - 50px);
       overflow: scroll;
@@ -26,7 +31,7 @@
         height: 100vh;
       }
     }
-  
+
     .content {
       margin: 0px auto;
       width: 97vw;
@@ -40,22 +45,22 @@
         display: flex;
         align-items: center;
         gap: 10px;
-  
+
         span {
           display: inline-block;
           color: #737373;
         }
-    
+
         >p {
           margin: 0;
           color: #666666;
           background-color: #2222223c;
           padding: 6px 8px ;
           border-radius: 999px;
-          white-space: nowrap;
         }
       }
     }
+
   
     .solutionCard {
       background-color: #f2f2f2;
@@ -65,7 +70,7 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 2px;
-  
+
       &:hover{
         .infoSolution{
           h3{
@@ -73,29 +78,29 @@
           }
         }
       }
-      
+
             button{
               background-color: #E7E7E7;
-              color: #71717A;
+              color: var(--_71717a-color);
             }
-  
+
             &:hover{
               button{
                 background-color: var(--_10a37f-background);
-                color: #FFFFFF;
+                color: var(--white-background);
               }
             }
-  
+
       .infoSolution {
         display: flex;
         align-items: center;
         gap: 10px;
-  
+
         svg {
           width: 20px;
           height: 20px;
         }
-  
+
         h3 {
           margin: 0;
           color: #09090b;
@@ -104,13 +109,13 @@
           text-transform: capitalize;
         }
       }
-  
+
       p {
         font-size: 13px;
         margin: 0px 0px 4px;
       }
     }
-  
+
     .solutionsList {
       display: grid;
       gap: 10px;
@@ -119,14 +124,14 @@
       /* overflow-y: scroll;
       max-height: 232px; */
     }
-  
+
     @media (min-width: 640px) {
       .solutionsList {
         grid-template-columns: repeat(2, 1fr);
         /* Tablets pequeñas */
       }
     }
-  
+
     @media (min-width: 768px) {
       .solutionsList {
         grid-template-columns: repeat(3,
@@ -137,7 +142,7 @@
         }
       }
     }
-  
+
     @media (min-width: 1024px) {
       .solutionsList {
         grid-template-columns: repeat(4, 1fr);

@@ -280,10 +280,10 @@
     align-items: center;
     justify-content: center;
     gap: 15px;
-    background-color: #ffffff;
+    background-color: var(--white-background);
     padding: 5px 12px;
     border-radius: 12px;
-    box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 10px -4px var(--_0000001a-shadow);
 
     span {
       display: flex;
@@ -364,8 +364,8 @@
 
 
     svg {
-      fill: #222222;
-      color: #222222;
+      fill: var(--_2-color);
+      color: var(--_2-color);
     }
 
     .activeIcon {
@@ -1047,8 +1047,8 @@
 
 
         svg {
-          fill: #222222;
-          color: #222222;
+          fill: var(--_2-color);
+          color: var(--_2-color);
           height: 15px;
           width: 15px;
         }
@@ -1545,7 +1545,7 @@
 
 .fileContainer {
   width: fit-content;
-  background-color: #fff;
+  background-color: var(--white-background);
   padding: 4px;
   box-sizing: border-box;
   display: flex;
@@ -1579,7 +1579,7 @@
   svg {
     height: 20px;
     min-width: 20px;
-    fill: #fff;
+    fill: var(--white-background);
   }
 
   >div {
@@ -2008,7 +2008,7 @@
           /* border-color: var(--A8A8A859-background); */
           /* background: var(--_00000000-border); */
           /* background: red; */
-          background: #fff;
+          background: var(--white-background);
         }
 
         .messageDragAgentItemHeader {
@@ -2141,7 +2141,7 @@
               display: flex;
               align-items: center;
               gap: 8px;
-              border: 2px dashed #f5f5f5;
+              border: 2px dashed var(--f5f5f538-background);
               padding: 5px 12px 6px 8px;
               background: #fff;
               border-radius: 12px;
@@ -2181,7 +2181,7 @@
               font-size: 12px;
               font-weight: 600;
               color: #989898;
-              background: #fafafa;
+              background: var(--f4-background);
 
             }
 
@@ -2205,8 +2205,8 @@
 
               span {
                 font-size: 12px;
-                color: #595959;
-                margin: 0px;
+                color: var(--_3a-color);
+                margin: 0;
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -2344,6 +2344,7 @@
 
 
 
+
 @keyframes backgroundChange {
   0% {
     background: var(--cdece445-background);
@@ -2373,7 +2374,7 @@
 
 @keyframes borderPulse {
   0% {
-    border-color: #f5f5f5;
+    border-color: var(--f5-background);
   }
 
   50% {
@@ -2381,7 +2382,7 @@
   }
 
   100% {
-    border-color: #f5f5f5;
+    border-color: var(--f5-background);
   }
 }
 

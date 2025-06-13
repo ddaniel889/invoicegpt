@@ -11,7 +11,7 @@
     flex: 1;
     display: flex;
     align-items: center;
-    background-color: #f4f4f4;
+    background-color: var(--f4-background);
     box-sizing: border-box;
     padding: 12px;
     border-radius: 6px;
@@ -53,7 +53,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--white-background);
 }
 
 .accounts {
@@ -86,7 +86,7 @@
         color: #717171;
         .state {
           background-color: #ffcf63;
-          color: #fff;
+          color: var(--white-background);
           padding: 4px;
           border-radius: 4px;
           -webkit-border-radius: 4px;
@@ -104,7 +104,7 @@
 
 .restricted {
   color: #6e6e80;
-  background-color: #ececf1;
+  background-color: var(--ececf1-background);
   border-radius: 4px;
   -webkit-border-radius: 4px;
   -moz-border-radius: 4px;
@@ -130,7 +130,7 @@
 }
 .teamInvitation {
   width: 90%;
-  background-color: #fff;
+  background-color: var(--white-background);
   margin: 0 auto;
   padding: 8px;
   display: flex;
@@ -152,7 +152,7 @@
     width: 50%;
     display: flex;
     align-items: center;
-    background-color: #f4f4f4;
+    background-color: var(--f4-background);
     box-sizing: border-box;
     padding: 6px;
     border-radius: 6px;

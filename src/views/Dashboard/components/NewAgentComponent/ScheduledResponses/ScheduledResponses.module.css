@@ -18,7 +18,7 @@
       margin: 5px 0;
     }
     span{
-      color: #71717A;
+      color: var(--_71717a-color);
     }
   }.progressWrapper {
     margin: 16px 0;

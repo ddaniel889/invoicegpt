@@ -17,10 +17,21 @@ const Header = ({ onSave, onSelect }) => {
     <header className={styles.header}>
       <div className={styles.logoArea}>
         <h1 className={styles.title}>QR Code Customizer</h1>
-      </div>
-      <div className={styles.actions}>
-        <Button variant="secondary" onClick={handleSelect}>Select</Button>
-        <Button variant="primary" onClick={handleSave}>Save</Button>
+      </div>      <div className={styles.actions}>
+        <Button 
+          variant="secondary" 
+          onClick={handleSelect}
+          title="Apply this QR style to the current document"
+        >
+          Apply to Document
+        </Button>
+        <Button 
+          variant="primary" 
+          onClick={handleSave}
+          title="Save this QR style for future use"
+        >
+          Save QR Style
+        </Button>
       </div>
     </header>
   );

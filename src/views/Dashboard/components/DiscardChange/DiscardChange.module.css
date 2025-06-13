@@ -2,7 +2,7 @@
   position: fixed;
   top: 50%;
   left: 50%;
-  background-color: white;
+  background-color: var(--white-color);
   transform: translate(-50%, -50%);
   -webkit-transform: translate(-50%, -50%);
   -moz-transform: translate(-50%, -50%);

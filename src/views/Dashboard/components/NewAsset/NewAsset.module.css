@@ -164,7 +164,7 @@ overflow-x: auto;
 }
 
 .newClientContainer {
-  /* background-color: white; */
+  /* background-color: var(--white-color); */
   box-sizing: border-box;
   width: 100%;
   padding: 10px;

@@ -2034,8 +2034,10 @@ export const ChatBody = ({
         </div>
       </div>
       <div
+
         className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent} ${isDragging && styles.hidden}`}
         // className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent} ${!isDragging && styles.hidden}`}
+
         onDragEnter={handleDragEnter}
         // onDragLeave={handleDragLeave}
         onDragOver={handleDragOver}

@@ -3,6 +3,7 @@ import styles from "./LogoSelector.module.css";
 import Button from "../Button/Button";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
+import facturaGPT from "../../assets/FacturaLogoIconGreen.svg";
 
 const LogoSelector = ({
   logos = [],
@@ -39,7 +40,15 @@ const LogoSelector = ({
               name="corporativeLogo"
               className={styles.radioInputLogoSelector}
             />
-            <img src={logo} alt={t('corporateLogo')} />
+        <img
+  src={logo}
+  alt={t('corporateLogo')}
+  onError={(e) => {
+    e.target.onerror = null; // evita bucles infinitos si facturaGPT también falla
+    e.target.src = facturaGPT;
+  }}
+/>
+
             <div className={styles.delete} onClick={() => onDeleteLogo(logo)}>
               -
             </div>

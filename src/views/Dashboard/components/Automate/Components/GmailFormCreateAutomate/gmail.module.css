@@ -76,11 +76,11 @@
   left: 50%;
   transform: translate(-50%, -50%);
   font-size: 16px;
-  color: white;
+  color: var(--white-color);
 }
 
 .text_checkbox {
-  color: #71717a;
+  color: var(--_71717a-color);
 }
 
 .select_attachment {

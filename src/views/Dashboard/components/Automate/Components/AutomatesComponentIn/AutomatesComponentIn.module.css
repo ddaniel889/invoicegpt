@@ -59,13 +59,13 @@
   font-size: 13px;
   outline: none;
   &::placeholder {
-    color: #71717A;
+    color: var(--_71717a-color);
   }
 }
 
 .buttonNameDevice {
   background-color: #10a37f;
-  color: #fff;
+  color: var(--white-background);
   border: none;
   height: 32px;
   width: 100%;

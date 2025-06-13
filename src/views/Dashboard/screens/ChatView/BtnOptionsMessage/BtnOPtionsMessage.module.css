@@ -32,8 +32,8 @@
     svg{
       height: 18px;
       width: 18px;
-      fill: #222222;
-      color: #222222;
+      fill: var(--_2-color);
+      color: var(--_2-color);
       /* fill: red;
       color: red; */
     }

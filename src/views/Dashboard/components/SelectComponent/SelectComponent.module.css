@@ -1,5 +1,5 @@
 .emailSelectContainer {
-  border: 1px solid #d9d9d9;
+  border: 1px solid var(--d9-background);
   border-top-right-radius: 8px;
   border-bottom-right-radius: 8px;
   border-left: none;
@@ -11,7 +11,7 @@
   height: 27px;
   border: none;
   background-color: #ffff;
-  color: #71717a;
+  color: var(--_71717a-color);
   cursor: pointer;
   width: 100%;
 }

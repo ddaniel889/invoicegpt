@@ -25,8 +25,8 @@
     width: 100%;
     box-sizing: border-box;
     overflow-x: auto;
-  
-  
+
+
     button {
       background-color: transparent;
       cursor: pointer;
@@ -54,15 +54,15 @@
       color: #0d0d0d;
       border-radius: 8px;
       border: 1px solid #0000002b !important;
-      background: #fff;
+      background: var(--white-background);
       box-shadow:
         0px 0px 2px 0px rgba(0, 0, 0, 0.03),
         0px 0px 0px 0px rgba(0, 0, 0, 0),
         0px 0px 0px 0px rgba(0, 0, 0, 0);
     }
   }
-  
-  
+
+
   .typeContactDisabled {
     background-color: transparent;
   }
@@ -85,15 +85,15 @@
   .newAgentSection {
     background-color: white;
     border-radius: 8px;
-    border: 1px solid #ececf1;
-  
+    border: 1px solid var(--ececf1-border);
+
     padding: 8px;
     -webkit-border-radius: 8px;
     -moz-border-radius: 8px;
     -ms-border-radius: 8px;
     -o-border-radius: 8px;
   }
-  
+
   .infoAgentSection::-webkit-scrollbar,
   .chatSection::-webkit-scrollbar {
     display: none;
@@ -104,7 +104,7 @@
     width: 100%;
     font-family: "Inter", sans-serif;
     gap: 5px;
-    
+
     input{
       border: none;
       outline: none;
@@ -112,7 +112,7 @@
       font-weight: 400;
       color: #757575;
       min-height: 21px !important;
-      background-color: #f4f4f4;
+      background-color: var(--f4-background);
       border-radius: 5px;
       font-family: "Inter", sans-serif;
       box-sizing: border-box;
@@ -141,7 +141,7 @@
     select::placeholder {
       color: #757575; /* Color rojo para texto deshabilitado */
     }
-  
+
     input,
     select,
     option {
@@ -157,7 +157,7 @@
     }
   }
   .instructionsWrapper {
-    background-color: #f4f4f4;
+    background-color: var(--f4-background);
     box-sizing: border-box;
     textarea {
       border: none;
@@ -196,7 +196,7 @@
   .instructionsWrapperDisabled {
     background-color: transparent;
   }
-  
+
   .rowQuantity {
     display: flex;
     align-items: center;
@@ -240,7 +240,7 @@
       margin: 5px 0;
     }
     span {
-      color: #71717a;
+      color: var(--_71717a-color);
     }
   }
   .capacitiesContainer {
@@ -249,7 +249,7 @@
       gap: 10px;
       align-items: center;
       span {
-        color: #71717a;
+        color: var(--_71717a-color);
       }
     }
   }
@@ -272,11 +272,11 @@
     &:last-child {
       border-bottom: none;
     }
-  
+
     .automateConnectedAppsInfo {
       display: flex;
       flex-direction: column;
-  
+
       gap: 5px;
       > div {
         display: flex;
@@ -295,7 +295,7 @@
       color: #0d0d0d;
     }
     span {
-      color: #b4b4b4;
+      color: var(--_b4-color);
     }
   }
   .padding {
@@ -320,11 +320,11 @@
     &:last-child {
       border-bottom: none;
     }
-  
+
     .automateConnectedAppsInfo {
       display: flex;
       flex-direction: column;
-  
+
       gap: 5px;
       > div {
         display: flex;
@@ -343,11 +343,11 @@
     justify-content: space-between;
     width: 100%;
     height: 30px;
-  
+
     button {
       display: none;
     }
-  
+
     &:hover {
       button {
         display: flex;
@@ -370,7 +370,7 @@
     width: fit-content;
     align-items: center;
   }
-  
+
   .deleteContact,
   .restartContact {
     /* width: 100%; */
@@ -388,7 +388,7 @@
     line-height: 16.9px;
     cursor: pointer;
     margin-top: 20px;
-  
+
     .icon {
       display: flex;
       padding: 5px;
@@ -410,4 +410,3 @@
     padding: 0 30px;
     box-sizing: border-box;
   }
-  

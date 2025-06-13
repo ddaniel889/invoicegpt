@@ -14,7 +14,7 @@
   left: 50%;
   transform: translate(-50%, -50%);
   overflow-y: scroll;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Opcional para un efecto más atractivo */
+  box-shadow: 0 4px 8px var(--_0000001a-shadow); /* Opcional para un efecto más atractivo */
   border-radius: 8px; /* Opcional para esquinas redondeadas */
   z-index: 999;
   gap: 20px;
@@ -189,11 +189,11 @@
   overflow-x: hidden;
   flex: 2;
   width: 100%;
-  background-color: white;
+  background-color: var(--white-color);
   padding: 15px;
   padding-top: 0;
   box-sizing: border-box;
-  border: 1px solid #ececf1;
+  border: 1px solid var(--ececf1-border);
   border-radius: 20px;
   -webkit-border-radius: 20px;
   -moz-border-radius: 20px;
@@ -267,7 +267,7 @@
   position: absolute;
   width: 19px;
   height: 19px;
-  background: #ffffff;
+  background: var(--white-background);
   border-radius: 50%;
   top: 1px;
   left: 1px;
@@ -328,11 +328,11 @@ input:checked + .switchLabel:after {
   top: calc(100% - 2px);
   left: 0;
   width: 100%;
-  background: #fff;
+  background: var(--white-background);
   border: 1px solid #bdbdbd;
   margin-top: 4px;
   border-radius: 4px;
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0px 4px 8px var(--_0000001a-shadow);
   z-index: 1000;
   overflow: hidden;
 }
@@ -447,7 +447,7 @@ label {
   padding: 0px 12px;
   margin-top: 15px;
   background-color: #162d3a;
-  color: #ffffff;
+  color: var(--white-background);
   font-size: 20px;
   height: 52px;
   font-weight: 400;

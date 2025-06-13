@@ -654,7 +654,6 @@ const [popupPosition, setPopupPosition] = useState(null);
     event.preventDefault();
     setDragingOverContainer(true);
   };
-
   const handleDownload = (item) => {
     const location = `https://s3.fr-par.scw.cloud/factura-gpt/${item.Key}`;
     const link = document.createElement("a");
@@ -1032,7 +1031,6 @@ const [popupPosition, setPopupPosition] = useState(null);
                           navigate(
                             "/admin/panel/" + item.ETag.replace(/"/g, "")
                           );
-
                           setSelectedFileS3(item);
                           dispatch(selectDocument({ item }));
                           setFileNameS3(item.Key.split("/").pop());
@@ -1152,6 +1150,12 @@ const [popupPosition, setPopupPosition] = useState(null);
                             deletePDF(item.ETag);
                             handleDelete(item);
                             navigate("/admin/panel");
+                          }}
+                          onEdit={() => {
+                            navigate(`/admin/panel/${item.ETag.replace(/^"|"$/g, "")}`);
+                            setSelectedFileS3(item);
+                            dispatch(selectDocument({ item }));
+                            setFileNameS3(item.Key.split("/").pop());
                           }}
                           onClose={() => setActivePopup(null)}
                           style={{

@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  color: #fff;
+  color: var(--white-background);
   font-size: 18px;
   font-weight: 400;
   background: #10a37f;

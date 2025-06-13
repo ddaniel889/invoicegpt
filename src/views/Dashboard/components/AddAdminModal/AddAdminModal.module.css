@@ -16,7 +16,7 @@
   -o-transition: opacity 300ms ease-in-out;
 }
 .upgradePlanContainer {
-  background: #fff;
+  background: var(--white-background);
   border-radius: 8px;
   width: 360px;
   display: flex;
@@ -28,7 +28,7 @@
   transform: scale(1);
   animation: scaleUp 300ms ease-out forwards;
   .upgradeContainer{
-    
+
     display: flex;
     padding: 20px 24px 0px;
     flex-direction: column;
@@ -90,7 +90,7 @@
   border: none !important;
   outline: none !important;
   /* margin-bottom: 20px; */
-  background-color: #f4f4f4;
+  background-color: var(--f4-background);
   height: 48px;
   box-sizing: border-box;
 }
@@ -113,7 +113,7 @@
   width: 100%;
   max-width: 388px;
   background-color: #162d3a;
-  color: #ffffff;
+  color: var(--white-background);
   font-size: 18px;
   height: 48px;
   font-weight: 400;

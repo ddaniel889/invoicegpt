@@ -181,11 +181,11 @@
   width: 108%;
   display: flex;
   flex-direction: column;
-  background-color: #f4f4f4;
+  background-color: var(--f4-background);
   border-radius: 4px;
   color: #264f88;
   font-size: 14px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 4px var(--_0000001a-shadow);
   z-index: 1;
   overflow: hidden;
 
@@ -198,7 +198,7 @@
     justify-content: flex-start;
 
     &:hover {
-      background-color: #ececf1;
+      background-color: var(--ececf1-background);
     }
   }
 }
@@ -212,7 +212,7 @@
   gap: 23px;
   align-self: stretch;
   border-radius: 5px;
-  background: #f4f4f4;
+  background: var(--f4-background);
 
   .conditions {
     display: flex;
@@ -227,7 +227,7 @@
       gap: 8px;
       border-radius: 30px;
       border: 1px solid #e0e3e6;
-      background: #fff;
+      background: var(--white-background);
       -webkit-border-radius: 30px;
       -moz-border-radius: 30px;
       -ms-border-radius: 30px;
@@ -255,7 +255,7 @@
     box-sizing: border-box;
 
     &::placeholder {
-      color: #71717a;
+      color: var(--_71717a-color);
       font-family: Inter;
       font-size: 14px;
       font-style: normal;
@@ -274,7 +274,7 @@
   align-items: center;
   flex: 1 0 0;
   border-radius: 4px;
-  border: 1px solid #d9d9d9;
+  border: 1px solid var(--d9-background);
   outline: none;
   color: #000000;
   margin: 15px 0;
@@ -303,7 +303,7 @@
   gap: 10px;
   border-radius: 8px;
   border: 1px solid #cbcbcb;
-  background: #fff;
+  background: var(--white-background);
   cursor: pointer;
 }
 
@@ -353,7 +353,7 @@
 }
 
 .variableContainer:hover {
-  background-color: #ececf1;
+  background-color: var(--ececf1-background);
 }
 
 

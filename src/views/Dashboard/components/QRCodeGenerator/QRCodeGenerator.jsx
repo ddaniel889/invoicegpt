@@ -1,16 +1,23 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import ReactQRCode from 'react-qr-code';
 import styles from './QRCodeGenerator.module.css';
 import FacturaCustomizer from '../../../../factura-customizer/FacturaCustomizer';
 import { useDispatch, useSelector } from 'react-redux';
-import { saveQRConfig, selectQRConfig } from '../../../../redux/slices/qrCodeSlice';
+import { saveQRConfig, selectQRConfig } from '@src/slices/qrCodeSlice';
+import { fetchQRConfigurations } from '@src/actions/docs';
 import { useAuth } from '../../../../hooks/useAuth';
 
 const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {
   const dispatch = useDispatch();
   const { user, loading } = useAuth();
+  const { savedConfigs } = useSelector(state => state.qrCode);
   const [isHovered, setIsHovered] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
+
+  // Fetch saved QR configurations on component mount
+  useEffect(() => {
+    dispatch(fetchQRConfigurations());
+  }, [dispatch]);
 
   const handleSaveConfig = (config) => {
     if (onSave) {
@@ -61,7 +68,7 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {
   }
 
   return (
-    <div
+    <div 
       className={styles.container}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -93,6 +100,34 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {
           </button>
         )}
       </div>
+      
+      {/* Display saved QR configurations */}
+      {savedConfigs && savedConfigs.length > 0 && (
+        <div className={styles.savedConfigsContainer}>
+          <h3>Saved QR Styles</h3>
+          <div className={styles.savedConfigsList}>
+            {savedConfigs.map((config) => (
+              <div 
+                key={config.id} 
+                className={`${styles.savedConfigItem} ${selectedConfig?.id === config.id ? styles.selectedConfig : ''}`}
+                onClick={() => handleSelectConfig(config)}
+                style={{ 
+                  backgroundColor: config.bgColor || '#ffffff',
+                  borderColor: config.fgColor || '#000000' 
+                }}
+              >
+                <div 
+                  className={styles.colorPreview} 
+                  style={{ backgroundColor: config.fgColor || '#000000' }}
+                ></div>
+                <span style={{ color: config.fgColor || '#000000' }}>
+                  {config.name || `Style ${config.id.split('-')[1].slice(0, 4)}`}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <CustomizerModal
         isOpen={showEditor}

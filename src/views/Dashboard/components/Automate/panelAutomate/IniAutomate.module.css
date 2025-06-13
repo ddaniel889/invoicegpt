@@ -10,8 +10,8 @@
   -ms-border-radius: 10px;
   -o-border-radius: 10px;
   box-sizing: border-box;
-  background-color: white;
-  border: 1px solid #ececf1;
+  background-color: var(--white-color);
+  border: 1px solid var(--ececf1-border);
   &::-webkit-scrollbar {
     display: none;
   }
@@ -44,7 +44,7 @@
   gap: 10px;
   padding: 0;
   box-sizing: border-box;
-  background-color: white;
+  background-color: var(--white-color);
   list-style: none;
   align-items: center;
   margin: 0;
@@ -58,7 +58,7 @@
     padding: 8px 12px;
     border-radius: 12px;
     border: 1px solid #e4dfdf;
-    background: #fff;
+    background: var(--white-background);
     height: 100%;
     box-sizing: border-box;
     &.disabled {
@@ -94,8 +94,8 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border: 1px solid #ececf1;
-        background: #fff;
+        border: 1px solid var(--ececf1-border);
+        background: var(--white-background);
         @media (width<=350px) {
           margin:  0 auto;
         }
@@ -109,7 +109,7 @@
           width: 24px;
           height: 24px;
           border-radius: 50%;
-          background: #ffffff;
+          background: var(--white-background);
           border: 1px solid #cacaca;
         }
       }
@@ -161,17 +161,17 @@
         max-height: 28px;
         gap: 8px;
         padding: 10px 12px;
-       
+
         &.button_connect {
           background-color: #10a37f;
-          color: #fff;
+          color: var(--white-background);
           border-radius: 20px;
           line-height: 10px;
           border: none;
         }
 
         &.button_added {
-          background-color: #fff;
+          background-color: var(--white-background);
           border: 1px solid #bfbfbf;
           border-radius: 20px;
           line-height: 10px;

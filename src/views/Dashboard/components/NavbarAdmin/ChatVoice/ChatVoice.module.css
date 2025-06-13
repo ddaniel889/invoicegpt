@@ -7,12 +7,12 @@
       z-index: 999999;
     }
   }
-  
+
 .overlay {
     position: fixed;
     inset: 0;
     z-index: 3;
-  
+
     @media (width<=768px) {
       background-color: var(--_00000080-background);
     }
@@ -52,7 +52,7 @@
       -o-border-radius: 0;
     }
   }
-  
+
   .menuOpen {
     opacity: 1;
     transform: scale(1) translateY(0);
@@ -61,17 +61,16 @@
   .listenButton {
     padding: 10px 20px;
     background-color: #007bff;
-    color: white;
+    color: var(--white-color);
     border: none;
     border-radius: 6px;
     cursor: pointer;
   }
-  
+
   .transcriptText {
     font-size: 16px;
     padding: 10px;
-    background-color: #f4f4f4;
+    background-color: var(--f4-background);
     border-radius: 4px;
     white-space: pre-wrap;
   }
-  

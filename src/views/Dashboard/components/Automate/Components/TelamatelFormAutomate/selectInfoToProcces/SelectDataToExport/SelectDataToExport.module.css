@@ -56,7 +56,7 @@
   align-items: center;
   justify-content: center;
   background-color: #f44336;
-  color: white;
+  color: var(--white-color);
 }
 
 .closeIcon {
@@ -129,7 +129,7 @@
 }
 
 .addButton {
-  background-color: white;
+  background-color: var(--white-color);
   border: 1px solid #ccc;
   color: #333;
   flex-grow: 1;
@@ -138,7 +138,7 @@
 
 .applyButton {
   background-color: #00a884;
-  color: white;
+  color: var(--white-color);
   flex-grow: 1;
   margin-left: 0px;
 }
@@ -189,14 +189,14 @@
 }
 
 .deleteButton {
-  color: white;
+  color: var(--white-color);
   background-color: #f44336;
   margin-left: 8px;
 }
 
 .saveButton {
   background-color: #00a884;
-  color: white;
+  color: var(--white-color);
   border: none;
   padding: 8px 16px;
   border-radius: 4px;
@@ -238,6 +238,6 @@
   }
   .transparentBG {
     background-color: transparent;
-    border: 1px solid #d9d9d9;
+    border: 1px solid var(--d9-background);
   }
 }

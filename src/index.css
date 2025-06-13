@@ -71,6 +71,9 @@
     --969595-fill: #969595;
 
     /* BACKGROUNDS */
+    --7c3aed-background: #7c3aed;
+    --111827-background: #111827; /* rgb(17, 24, 39) */
+    --f9fafb-background: #f9fafb; /* rgb(249, 250, 251) */
     --5d81f5-background: #5d81f5; /* Azul claro */
     --3b82f6-background: #3b82f6; /* Azul (Tailwind blue-500) */
     --1d4ed8-background: #1d4ed8; /* Azul más oscuro (Tailwind blue-700) */
@@ -136,6 +139,22 @@
     --f7f7f9-background: #f7f7f9; /* Gris claro para secciones de botones */
     --4a4a4a-background: #4a4a4a; /* Gris oscuro para fondo de componente */
     --blue_black-04-background: rgba(0, 163, 163, 0.04);
+    --9e9e9e-background: #9e9e9e; /* Gris claro para fondo de componente */
+    --2563eb-background: #2563eb; /* Azul oscuro (Tailwind blue-600) */
+    --5f64f8-background: #5f64f8;
+    --5054d9-background: #5054d9;
+    --ff7a59-background: #ff7a59;
+    --ee7a01-background: #ee7a01;
+    --ffa927-background: #ffa927;
+    --27a768-background: #27a768;
+    --3cb077-background: #3cb077;
+    --a14689-background: #a14689;
+    --a24689-background: #a24689;
+    --2ad348-background: #2ad348;
+    --5df978-background: #5df978;
+    --e0f2fe-background: #e0f2fe;
+    --fff6d4-background: #fff6d4;
+    --f5f5f538-background-hover: #f5f5f538;
 
     /* COLORS */
     --202020-color: #202020; /* rgb(32, 32, 32) */
@@ -213,9 +232,16 @@
     --dc2626-color: #dc2626; /* Rojo más oscuro */
     --B0B0B0-color: #B0B0B0; /*rgb(176, 176, 176)*/
     --00a3a3-color: #00a3a3; /* Verde claro */
+    --6b7280-color: #6b7280; /* Gris oscuro (Tailwind gray-600) */
+    --9ca3af-color: #9ca3af; /* Gris claro (Tailwind slate-300) */
+    --818181-color: #818181;
+    --white-unic-color: #FFF;
+    --292929-color: #292929;
+    --8C90A2-color: #8C90A2;
 
 
     /* Border */
+    --e5e7eb-border: #e5e7eb;
     --cecece-border: #cecece; /*rgb(206, 206, 206)*/
     --f8fafc-border: #f8fafc;
     --f1f5f9-border: #f1f5f9;
@@ -258,6 +284,7 @@
     --11a38138-border: #11a38138;
     --cbd5e1-border: #cbd5e1;
     --dddddd-border: #dddddd; /*rgb(221, 221, 221)*/
+    --00000052-border: #00000052;
 
 
 
@@ -360,6 +387,10 @@
 
 
     /* Dark mode backgrounds */
+    --7c3aed-background: #5b21b6; /* Púrpura oscuro (Tailwind purple-800) */
+    --111827-background: #0f172a; /* Más oscuro (Tailwind slate-900) */
+    --9e9e9e-background: #2a2a2a; /* Gris medio-oscuro para fondo de componente en dark mode */
+    --f9fafb-background: #0f172a; /* Azul grisáceo muy oscuro (Tailwind slate-900) */
     --5d81f5-background: #3b50d6; /* Azul oscuro suave */
     --3b82f6-background: #2563eb; /* Azul oscuro (Tailwind blue-600) */
     --1d4ed8-background: #1e40af; /* Azul más oscuro (Tailwind blue-800) */
@@ -426,9 +457,20 @@
     --f7f7f9-background: #2c2c2e; /* Gris oscuro para secciones de botones */
     --4a4a4a-background: #d9d9d9; /* Gris claro para fondo en modo claro */
     --blue_black-04-background: rgba(0, 163, 163, 0.15); /* Fondo más visible en dark mode */
-
-
-
+    --2563eb-background: #1e40af; /* Azul más oscuro (Tailwind blue-800) */
+    --5f64f8-background: #3b3ff8; /* Azul más oscuro */
+    --5054d9-background: #3a3e9f; /* Azul violeta oscuro */
+    --ff7a59-background: #cc6247; /* Naranja rojizo oscuro */
+    --ee7a01-background: #b06300;  /* Naranja oscuro */
+    --ffa927-background: #b37f1a;  /* Amarillo dorado oscuro */
+    --27a768-background: #1e7c52;  /* Verde oscuro */
+    --3cb077-background: #2c8b64;  /* Verde medio oscuro */
+    --a14689-background: #7a3265; /* versión oscura de #a14689 */
+    --a24689-background: #883471; /* versión oscura de #a24689 */
+    --2ad348-background: #1e8a35; /* versión oscura de #2ad348 */
+    --5df978-background: #3b9f55; /* versión oscura de #5df978 */
+    --fff6d4-background: #4b4a3a; /* versión oscura para modo dark */
+    --f5f5f538-background-hover: rgba(255, 255, 255, 0.07);
 
     /* Dark mode colors */
     --202020-color: #e5e7eb; /* gris claro (Tailwind gray-200) */
@@ -499,17 +541,23 @@
     --_00000035-color: rgba(0,0,0,0.5);
     --_22024b-color: #1e1a3a;
     --ff4d4f-color: #d44c4f;
-    --_084437-color: #0a322a;
+    --_084437-color: #4dbf9e;
     --ef4444-color: #f87171; /* rojo claro más suave (Tailwind red-400) */
     --dc2626-color: #f87171; /* rojo claro (Tailwind red-400) */
     --B0B0B0-color: #d4d4d8; /* gris claro suave */
     --00a3a3-color: #33cccc; /* Verde claro más brillante para texto en dark mode */
-
-
+    --6b7280-color: #d1d5db; /* Gris claro (Tailwind gray-300) */
+    --9ca3af-color: #e5e7eb; /* Gris mucho más claro (Tailwind gray-200) */
+    --00000052-border: rgba(0, 0, 0, 0.32); /* borde semi-transparente para modo dark */
+    --818181-color: #c1c1c1;
+    --white-unic-color: #FFF;
+    --292929-color: #d1d5db; /* Gris claro, buena legibilidad sobre fondo oscuro */
+    --8C90A2-color: #cbd5e1; /* Gris claro azulado (equiv. a Tailwind slate-300) */
 
 
 
     /* Dark mode borders */
+    --e5e7eb-border: #374151; /* Tailwind gray-700 */
     --f8fafc-border: #475569; /* slate-600 */
     --f1f5f9-border: #334155; /* slate-700, borde gris oscuro */
     --e2e8f0-border: #4a5568;

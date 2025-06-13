@@ -92,10 +92,12 @@ const SaaS = ({showSaas,setShowSaas,isMobile}) => {
   
           <HeaderCard
           setState={setShowSaas}
+          title={t('SaaS')}
           headerStyle={{
             width: "100%",
-            background: "transparent",
+            // background: "transparent",
             padding: "0",
+               position:"initial"
           }}
           ></HeaderCard>
         )}

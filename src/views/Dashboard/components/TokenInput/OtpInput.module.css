@@ -20,7 +20,7 @@
 .otpInput:focus {
   outline: none;
   border-color: #162d3a;
-  background-color: #ffffff;
+  background-color: var(--white-background);
 }
 
 @media (max-width: 480px) {
