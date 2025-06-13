@@ -14,13 +14,42 @@ const Landing = () => {
   const params = useParams();
   const [idVariant, setIdVariant] = useState('Factura');
   const { t } = useTranslation('Landing');
-
+  const customVariants = [
+    "AutoGpt",
+    "ClinicGpt",
+    "ContaGpt",
+    "DeliverGpt",
+    "DocGpt",
+    "EduGpt",
+    "IndustryGpt",
+    "LegalGpt",
+    "ObraGpt",
+    "RepoGpt",
+    "StateGpt",
+    "TalkGpt",
+    "TicketGpt",
+    "VitaeGpt",
+  ]
   useEffect(() => {
     console.log('test', params.id);
-    if (params.id && params.id !== 'null' && params.id !== null) {
-      localStorage.setItem('translationId', params.id);
-      setIdVariant(params.id);
+  
+    
+    const capitalizedId = params.id
+    ? params.id.charAt(0).toUpperCase() + params.id.slice(1).toLowerCase()
+    : null;
+
+  if (params.id && params.id !== 'null' && params.id !== null) {
+    if (capitalizedId && customVariants.includes(capitalizedId)) {
+      localStorage.setItem('translationId', capitalizedId);
+      setIdVariant(capitalizedId);
+    } else {
+      localStorage.setItem('translationId', 'Factura');
+      setIdVariant('Factura');
     }
+  }
+
+
+
     if (params.referralCode) {
       localStorage.setItem('referralCode', params.referralCode);
     }

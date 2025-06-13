@@ -644,7 +644,7 @@ const popupButtonRef = useRef([]);
           <span key={i}>{method.bank} - {method.accountNumber} ({method.currency})</span>
         )
       : key === "createdAt"
-      ? row.createdAt ? agoDate({dateString: row.createdAt}) : ""
+      ? row.createdAt ? agoDate({dateString: row.createdAt,t}) : ""
       : key === "companyPhoneNumber"
       ? `${row?.companyPhoneNumber?.[0]?.code || ""}${row?.companyPhoneNumber?.[0]?.number || ""}`
       : key === "contactName"

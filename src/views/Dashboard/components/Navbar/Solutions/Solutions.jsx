@@ -213,10 +213,12 @@ const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
 
         <HeaderCard
         setState={setShowSolutions}
+        title={t('solutions')}
         headerStyle={{
           width: "100%",
-          background: "transparent",
+          // background: "transparent",
           padding: "0",
+          position:"initial"
         }}
         ></HeaderCard>
       )}

@@ -335,7 +335,7 @@ const Docs = () => {
           ? <div className={styles.idContainer}><img src={pdf} className={styles.pdfIcon} />
             <p> {row._id}</p></div>
           : key === "createdAt"
-            ? row.createdAt ? agoDate({dateString: row.createdAt}) : ""
+            ? row.createdAt ? agoDate({dateString: row.createdAt,t}) : ""
             : key === "description"
               ? <p
                 style={{

@@ -244,6 +244,7 @@
   a {
     cursor: pointer;
     padding: 5px 8px;
+    position: relative;
    &:hover {
      background: var(--ececf1-background);
      border-radius: 50%;
@@ -257,7 +258,16 @@
       }
     }
   }
-
+.notificationTotal{
+  position: absolute;
+  background-color: var(--_2-color);
+  color: var(--white-background);
+  padding: 2px 9px;
+  border-radius: 6px;
+  top: -5px;
+  right: -5px;
+  font-size: 9px;
+}
   img {
     width: 20px;
     border-radius: 5px;

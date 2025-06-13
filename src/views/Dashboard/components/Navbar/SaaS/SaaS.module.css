@@ -13,9 +13,14 @@
     right: 0px;
     @media (width<=1000px) {
       top: 0;
+  
     }
-    &:hover {
-      display: flex;
+  
+    @media (width>=1000px) {
+
+      &:hover {
+        display: flex;
+      }
     }
   
     .container {
@@ -52,10 +57,10 @@
           background-color: #2222223c;
           padding: 6px 8px ;
           border-radius: 999px;
-          white-space: nowrap;
         }
       }
     }
+  
   
     .solutionCard {
       background-color: #f2f2f2;

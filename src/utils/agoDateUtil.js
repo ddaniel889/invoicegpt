@@ -1,8 +1,6 @@
 import React from "react";
-import { useTranslation } from "react-i18next";
 
-export const agoDate = ({dateString=1746125310828}) => {
-  const { t } = useTranslation('navbarAdmin');
+export const agoDate = ({dateString=1746125310828,t}) => {
 
   const date = new Date(dateString);
   const now = new Date();

@@ -266,7 +266,7 @@ const AgentItem = ({ agent, onSelect, isSelected }) => {
             5
           </div>
           <span>
-            {agoDate({createdAt: agent.createdAt})}
+            {agoDate({createdAt: agent.createdAt,t})}
           </span>
         </div>
       </div>

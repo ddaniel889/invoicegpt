@@ -361,7 +361,7 @@ input[type="checkbox"] {
     input,
     select,
     option {
-      padding: 10px 0;
+      padding: 8px;
       border: none;
       outline: none;
       background-color: var(--f5-background);

@@ -64,6 +64,8 @@ import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
 
 const NewBIll = ({ setShowNewBill, getDocuments }) => {
   const { t } = useTranslation("navbarAdmin");
+  const dispatch = useDispatch();
+
   const { contact, fatherNewContact } = useSelector((state) => state.contacts);
   const navigate = useNavigate();
   const { user } = useSelector((state) => state.user);
@@ -132,7 +134,6 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
     setIsEditingNote(false);
   };
 
-  const dispatch = useDispatch();
 
   const [editingNote, setEditingNote] = useState(false);
   const [editorContentFinal, setEditorContentFinal] = useState("");

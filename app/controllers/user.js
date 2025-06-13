@@ -1893,7 +1893,6 @@ const uploadFileController = async (req, res) => {
   }
 };
 
-
 const getPdfAsBase64Controller = async (req, res) => {
   try {
     const { user } = req;
@@ -1901,9 +1900,25 @@ const getPdfAsBase64Controller = async (req, res) => {
     const { pdfId } = req.params;
 
     const db = await connectDB(`db_${id}_docs`);
-    const doc = await db.get(pdfId, { attachments: true });
 
-    // Obtener el primer adjunto (asumiendo que solo hay uno)
+    let doc;
+    try {
+      doc = await db.get(pdfId, { attachments: true });
+    } catch (err) {
+      if (err.statusCode === 404) {
+        return res.status(404).json({
+          message: "El documento no existe en la base de datos",
+          error: err.reason || "Documento no encontrado"
+        });
+      }
+      // Otros errores inesperados
+      throw err;
+    }
+
+    if (!doc._attachments || Object.keys(doc._attachments).length === 0) {
+      return res.status(404).json({ message: "El documento no tiene adjuntos" });
+    }
+
     const attachmentName = Object.keys(doc._attachments)[0];
     const attachment = doc._attachments[attachmentName];
 
@@ -1913,15 +1928,17 @@ const getPdfAsBase64Controller = async (req, res) => {
 
     const base64 = `data:${attachment.content_type};base64,${attachment.data}`;
 
-    res.status(200).json({
+    return res.status(200).json({
       filename: attachmentName,
       pdfBase64: base64,
     });
+
   } catch (err) {
-    console.error("Error al obtener el PDF user:", err);
-    res
-      .status(500)
-      .json({ message: "Error al obtener el archivo", error: err.message });
+    console.error("Error inesperado al obtener el PDF:", err);
+    return res.status(500).json({
+      message: "Error interno al obtener el archivo",
+      error: err.message || "Error desconocido"
+    });
   }
 };
 

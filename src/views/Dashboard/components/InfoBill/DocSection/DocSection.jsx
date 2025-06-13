@@ -148,7 +148,7 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
   const qrCodeUrl = id ? `https://facturagpt.com/admin/panel/${id}` : null;
 
   return (
-    <div>
+    <div className={styles.DocSection}>
       <div className={styles.qrContainer}>
         <QRCodeGenerator 
           url={qrCodeUrl} 
@@ -170,24 +170,21 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
               }}
             /> */}
 
-      <p style={{
-        marginBottom: '10px',
-        fontSize: '18px',
-        fontWeight: '600',
-        color: '#333',
-      }}><span>{t("expirationDate")}</span> </p>
+  <div className={styles.expirationDateContainer}>
+  <p className={styles.expirationDateContent}><span>{t("expirationDate")}</span> </p>
 
-      <DateInput
-        value={stateDoc?.expirationDate}
-        onChange={(date) => {
-          setStateDoc((prev) => ({
-            ...prev,
-            expirationDate: date,
-          }));
-        }}
-        language={'es'}
-      />
+<DateInput
+  value={stateDoc?.expirationDate}
+  onChange={(date) => {
+    setStateDoc((prev) => ({
+      ...prev,
+      expirationDate: date,
+    }));
+  }}
+  language={'es'}
+/>
 
+  </div>
       <br />
 
       <EditableInput
@@ -204,6 +201,7 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
         }}
         limit={500}
         showLimit={true}
+        labelClassName={styles.labelName}
       />
       <LogoSelector
         text={t("corporateLogo")}
