@@ -1,4 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
+import { saveQRConfigToDb, fetchQRConfigurations } from '@src/actions/docs';
 
 const initialState = {
   savedConfigs: [], // Stores all saved QR configurations in db_id_qr
@@ -36,7 +37,36 @@ const qrCodeSlice = createSlice({
       if (state.selectedConfig?.id === action.payload) {
         state.selectedConfig = null;
       }
-    },
+    }
+  },
+  extraReducers: (builder) => {
+    builder
+      // Handle saveQRConfigToDb
+      .addCase(saveQRConfigToDb.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(saveQRConfigToDb.fulfilled, (state, action) => {
+        state.loading = false;
+        // Nothing to do here as we already updated the state with saveQRConfig action
+      })
+      .addCase(saveQRConfigToDb.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || action.error.message;
+      })
+      // Handle fetchQRConfigurations
+      .addCase(fetchQRConfigurations.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchQRConfigurations.fulfilled, (state, action) => {
+        state.loading = false;
+        state.savedConfigs = action.payload;
+      })
+      .addCase(fetchQRConfigurations.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || action.error.message;
+      });
   }
 });
 
