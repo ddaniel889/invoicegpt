@@ -12,7 +12,7 @@ import applePayIcon from "../../assets/applePayIcon.svg";
 import stripeIcon from "../../assets/stripeIcon.svg";
 import metamaskIcon from "../../assets/metamaskIcon.svg";
 import coinbaseIcon from "../../assets/coinbaseIcon.svg";
-import { agoDate } from "../../../../utils/agoDateUtil";
+import { formatAgoDate } from "../../../../utils/agoDateUtil";
 
 import { useDispatch } from "react-redux";
 // import { defaultPaymentIntent } from "../../../../actions/stripe";
@@ -100,7 +100,7 @@ const PaymentSingleOption = ({
         </div>
       )}
 
-      {showDate && agoDate(createdAt,t)}
+      {showDate && formatAgoDate(createdAt,t)}
       {/* {showDate && (
         <AgoDate dateString={createdAt} />
       )} */}

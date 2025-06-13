@@ -34,7 +34,7 @@ import { setAsset } from "@src/slices/assetsSlices";
 import { createAsset, deleteAssets } from "../../../../actions/assets";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
-import {agoDate} from "../../../../utils/agoDateUtil"
+import {formatAgoDate} from "../../../../utils/agoDateUtil"
 import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
 import { setAssetsTableLength, setFirstTimeAssets } from "../../../../slices/userSlices";
 
@@ -575,7 +575,7 @@ const Assets = () => {
           </div>
         </div>
             : key === "createdAt"
-            ? row.createdAt ? agoDate({dateString: row.createdAt,t}) : ""
+            ? row.createdAt ? formatAgoDate({dateString: row.createdAt,t}) : ""
             : key === "category"
             ?  row.category ? (
           <>

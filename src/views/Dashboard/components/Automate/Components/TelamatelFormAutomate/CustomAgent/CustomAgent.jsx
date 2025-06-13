@@ -20,7 +20,7 @@ import { ReactComponent as IconAttach } from "../../../../../assets/icon-attach.
 import { ReactComponent as IconAgent } from "../../../../../assets/agent.svg";
 import { ReactComponent as IconSearch } from "../../../../../assets/searchGray.svg";
 
-import { agoDate } from "../../../../../../../utils/agoDateUtil";
+import { formatAgoDate } from "../../../../../../../utils/agoDateUtil";
 
 
 const CustomAgent = ({
@@ -266,7 +266,7 @@ const AgentItem = ({ agent, onSelect, isSelected }) => {
             5
           </div>
           <span>
-            {agoDate({createdAt: agent.createdAt,t})}
+            {formatAgoDate({createdAt: agent.createdAt,t})}
           </span>
         </div>
       </div>

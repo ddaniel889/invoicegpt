@@ -54,7 +54,7 @@ import { clearCurrentChat } from "@src/slices/chatSlices";
 import useFocusShortcut from "../../../../utils/useFocusShortcut.js";
 import ChatTags from "./ChatTags/ChatTags.jsx";
 import mermaid from "mermaid";
-import { agoDate } from "../../../../utils/agoDateUtil.js";
+import { formatAgoDate } from "../../../../utils/agoDateUtil.js";
 import AutomateDataComponent from "../../components/Automate/utils/automatesJson.js";
 
 import DynamicTable from "../../components/DynamicTable/DynamicTable.jsx";
@@ -1968,7 +1968,7 @@ export const ChatBody = ({
                       <div>
                         <b>
                           {/* {auto?.createdAt} */}
-                          {auto?.createdAt && agoDate({ dateString: auto.createdAt, t })}
+                          {auto?.createdAt && formatAgoDate({ dateString: auto.createdAt, t })}
                         </b>
                         <IconVerify />
                       </div>
@@ -2213,7 +2213,7 @@ export const ChatBody = ({
                                     <div>
                                       <b>
                                         {/* FacturaGPT */}
-                                        {agoDate({ dateString: message?.timestamp, t })}
+                                        {message?.timestamp && formatAgoDate({ dateString: message?.timestamp, t })}
                                       </b>
                                       <IconVerify />
                                     </div>

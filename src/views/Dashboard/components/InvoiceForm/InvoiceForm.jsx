@@ -1,27 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./InvoiceForm.module.css";
 import imageIcon from "../../assets/imageIcon.svg";
-
-import InfoContact from "../InfoContact/InfoContact";
+import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import InfoBill from "../InfoBill/InfoBill";
 import InfoActivity from "../InfoActivity/InfoActivity";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { FaChevronDown } from "react-icons/fa";
 import { getOneDocsById } from "@src/actions/docs";
-import { ReactComponent as OptionDots } from "../../assets/optionDots.svg";
-import { ReactComponent as ArrowLeftTextBlack } from "../../assets/ArrowLeftTextBlack.svg";
 import { ReactComponent as AddnoteGray } from "../../assets/addNoteGray.svg";
 import AiIcon2 from "../../assets/AIcon.svg";
-import CurrencyDropdownBtn from "../CurrencyDropdownBtn/CurrencyDropdownBtn";
 import VariableModal from "../VariableModal/VariableModal";
 import VariableListModal from "../VariableListModal/VariableListModal";
 import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
+import ActionsPanel from "../ActionsPanel/ActionsPanel";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { getUserFiles, updateNameFileS3 } from "../../../../actions/scaleway";
 import TalkWithAi from "./TalkWithAi/TalkWithAi";
-import { agoDate } from "../../../../utils/agoDateUtil";
+import { formatAgoDate } from "../../../../utils/agoDateUtil";
 import { ReactComponent as LockIcon } from "../../assets/WhiteLock.svg";
 import ApproveDocument from "../ApproveDocument/ApproveDocument";
 import BeforeApprovingPopup from "../BeforeApprovingPopup/BeforeApprovingPopup";
@@ -32,12 +29,10 @@ import { ReactComponent as LittleIconStateStripeDefaulted2 } from "../../assets/
 import { ReactComponent as LittleIconStateStripeVoided2 } from "../../assets/littleIconStateStripeVoided2.svg";
 import { ReactComponent as NewChatWithAgent} from "../../assets/WindMagic.svg";
 import { ReactComponent as EditWithAI} from "../../assets/EditWithAI.svg";
-import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { ReactComponent as StateIcon } from "../../assets/StateIcon.svg";
 import Button from "../Button/Button";
 import { updateDoc } from "../../../../actions/docs";
 import QRCodeGenerator from "../QRCodeGenerator/QRCodeGenerator";
-import ActionsPanel from "../ActionsPanel/ActionsPanel";
 import WantCancelDocument from "../WantCancelDocument/WantCancelDocument";
 import ModalStatesDoc from "../modalStatesDoc/ModalStatesDoc";
 import DynamicTable from "../DynamicTable/DynamicTable";
@@ -75,7 +70,7 @@ export default function InvoiceForm({
   const [t] = useTranslation("InvoiceForm");
   const dispatch = useDispatch();
   const { id, docsId } = useParams();
-  // const [agoDate, setAgoDate] = useState();
+  // const [formatAgoDate, setAgoDate] = useState();
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
   const [beforeApproveDocument, setBeforeApproveDocument] = useState(false);
@@ -283,7 +278,7 @@ export default function InvoiceForm({
     >
       <td>{icons[row.logo]}</td>
       <td style={{color:`${colorsIndex[row.state]}`}}>{optionsName[row.state]}</td>
-      <td>{row.createdAt ? agoDate({dateString: row.createdAt,t}) : ""}
+      <td>{row.createdAt ? formatAgoDate({dateString: row.createdAt,t}) : ""}
       </td>
     </tr>
   );
@@ -483,7 +478,7 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
               </div>
             </div>
             <div>
-              <span>{agoDate({dateString: selectedDocument?.item?.Key,t})}</span>
+              <span>{formatAgoDate({dateString: selectedDocument?.item?.Key,t})}</span>
             </div>
             {/* <div className={styles.dropdown}>
               <CurrencyDropdownBtn

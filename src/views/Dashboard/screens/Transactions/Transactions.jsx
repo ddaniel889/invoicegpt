@@ -26,7 +26,7 @@ import { useTranslation } from "react-i18next";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import { selectDocument, setDocsTableLength, setFirstTimeDocs } from "../../../../slices/userSlices";
 import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
-import {agoDate} from "../../../../utils/agoDateUtil";
+import {formatAgoDate} from "../../../../utils/agoDateUtil";
 
 const Docs = () => {
   const [t] = useTranslation("Transctions");
@@ -335,7 +335,7 @@ const Docs = () => {
           ? <div className={styles.idContainer}><img src={pdf} className={styles.pdfIcon} />
             <p> {row._id}</p></div>
           : key === "createdAt"
-            ? row.createdAt ? agoDate({dateString: row.createdAt,t}) : ""
+            ? row.createdAt ? formatAgoDate({dateString: row.createdAt,t}) : ""
             : key === "description"
               ? <p
                 style={{
