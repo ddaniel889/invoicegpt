@@ -50,7 +50,7 @@
       justify-content: center;
       width: 18px;
       height: 18px;
-      background: #ececf1;
+      background: var(--ececf1-background);
       cursor: pointer;
       user-select: none;
       border-radius: 3px;
@@ -83,7 +83,7 @@
       .active {
         border-left: 4px solid var(--_10a37f-background);
         border-radius: 10px;
-        background-color: #ececf1;
+        background-color: var(--ececf1-background);
         a {
           color: var(--_10a37f-background);
           font-weight: bold;

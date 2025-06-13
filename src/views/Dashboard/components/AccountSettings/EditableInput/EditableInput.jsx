@@ -20,7 +20,8 @@ const EditableInput = ({
   onEnter,
   oneRow=false,
   limit = 10000000000,
-  showLimit
+  showLimit,
+  labelClassName
 }) => {
   const { t } = useTranslation("accountSetting");
   const [sectionSelected, setSectionSelected] = useState(0);
@@ -82,7 +83,7 @@ const EditableInput = ({
     }}>
       <div className={styles.editableInputHeader}>
         <p>
-          {!labelOptions && <span>{label}</span>}{" "}
+          {!labelOptions && <span className={labelClassName}>{label}</span>}{" "}
           {info && <span className={styles.info}>{info}</span>}
         </p>
         {!oneRow && (

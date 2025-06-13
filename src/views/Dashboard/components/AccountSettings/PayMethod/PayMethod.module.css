@@ -32,7 +32,7 @@
     user-select: none;
     font-size: 14px;
     font-weight: 600;
-    color: #222222;
+    color: var(--_2-color);
     opacity: 0;
   }
   .headerLabel {

@@ -17,7 +17,7 @@
   justify-content: center;
   padding: 20px 30px;
   border-radius: 10px;
-  background: #fff;
+  background: var(--white-background);
   max-width: 352px;
 }
 
@@ -27,7 +27,7 @@
   justify-content: center;
   /* padding: 20px 30px; */
   border-radius: 10px;
-  background: #fff;
+  background: var(--white-background);
   min-height: 458px;
   min-width: 352px;
   max-width: 352px;
@@ -36,7 +36,7 @@
   padding: 14px;
   width: 100%;
   background: #16c098;
-  color: white;
+  color: var(--white-color);
   border: none;
   border-radius: 8px;
   font-size: 16px;

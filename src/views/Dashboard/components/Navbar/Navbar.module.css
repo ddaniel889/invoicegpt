@@ -127,7 +127,7 @@
   }
 
   @media (width<=1000px) {
-    height: 40%;
+    /* height: 40%; */
     > div {
       align-items: flex-start;
     }
@@ -175,9 +175,9 @@
     display: none; /* Oculta el elemento en pantallas pequeñas */
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 1000px) {
     &:hover + div {
-      display: flex; /* Se aplica solo cuando la pantalla es mayor a 768px */
+      display: flex;
     }
   }
 }
@@ -373,6 +373,9 @@
     display: flex;
     align-items: center;
     /* cursor: not-allowed; */
+    @media (width<=1000px) {
+      height: fit-content;
+    }
   }
 }
 

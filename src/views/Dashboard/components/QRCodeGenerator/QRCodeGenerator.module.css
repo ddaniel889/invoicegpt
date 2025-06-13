@@ -23,7 +23,7 @@
   left: 50%;
   transform: translate(-50%, -50%);
   padding: 8px 16px;
-  background-color: #ffffff;
+  background-color: var(--white-background);
   border: 1px solid #000000;
   border-radius: 4px;
   cursor: pointer;
@@ -53,7 +53,7 @@
 }
 
 .modalContent {
-  background-color: #ffffff;
+  background-color: var(--white-background);
   border-radius: 8px;
   width: 90vw;
   height: 90vh;
@@ -98,4 +98,48 @@
   overflow: auto;
   padding: 0;
   height: calc(90vh - 70px); /* Subtract header height */
+}
+
+/* Saved QR Configurations */
+.savedConfigsContainer {
+  margin-top: 20px;
+  width: 100%;
+}
+
+.savedConfigsContainer h3 {
+  font-size: 16px;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.savedConfigsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.savedConfigItem {
+  display: flex;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.savedConfigItem:hover {
+  transform: scale(1.05);
+}
+
+.selectedConfig {
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.5);
+}
+
+.colorPreview {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  margin-right: 8px;
 }

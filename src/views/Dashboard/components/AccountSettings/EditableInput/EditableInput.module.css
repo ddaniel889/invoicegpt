@@ -20,7 +20,7 @@
   .info {
     font-size: 11px;
     user-select: none;
-    color: #71717a;
+    color: var(--_71717a-color);
   }
 
   div {
@@ -29,7 +29,7 @@
     user-select: none;
     font-size: 14px;
     font-weight: 600;
-    color: #222222;
+    color: var(--_2-color);
     opacity: 0;
   }
   p,span {
@@ -65,7 +65,7 @@
   user-select: none;
   font-size: 14px;
   font-weight: 600;
-  color: #222222;
+  color: var(--_2-color);
   opacity: 0;
   text-align: end;
 }
@@ -82,7 +82,7 @@
     font-weight: 400;
     color: #757575;
     min-height: 21px !important;
-    background-color: #f4f4f4;
+    background-color: var(--f4-background);
     border-radius: 5px;
     font-family: "Inter", sans-serif;
     box-sizing: border-box;
@@ -98,7 +98,7 @@
   .textarea {
     resize: none;
     width: 100%;
-    min-height: 100px !important;
+    min-height: 130px !important;
   }
   input:disabled,
   select:disabled,

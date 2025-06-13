@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./ActionsPanel.module.css";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { fetchMetadataPDF, fetchPDF, getPdfBase64 } from "../../../../utils/pdfUtils";
 import KIcon from "../../assets/KIcon.svg";
 import sendMail from "../../assets/sendMail.svg";
@@ -11,11 +11,14 @@ import downloadIconUpdated from "../../assets/downloadIconUpdated.svg";
 import doubleIcon from "../../assets/doubleIcon.svg";
 import shareDiagonalIcon from "../../assets/shareDiagonalIcon.svg";
 import { useTranslation } from "react-i18next";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import AutomateDataComponent from "../Automate/utils/automatesJson";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
+import { deleteObject } from "../../../../actions/scaleway";
+import { setUserFiles } from "../../../../slices/scalewaySlices";
+import { selectDocument } from "../../../../slices/userSlices";
 
 const ButtonActionsWithText = ({
   children,
@@ -35,6 +38,8 @@ const ActionsPanel = () => {
   const [showSelectLocation, setShowSelectLocation] = useState(false);
   const [pdfUrl, setPdfUrl] = useState(null);
   const [currentId, setCurrentId] = useState(id?.replace(/^"|"$/g, "")); // Limpia las comillas al inicializar
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
   const [t] = useTranslation("InvoiceForm");
   const [options, setOptions] = useState(0);
   const [showMovetoFolder, setShowMovetoFolder] = useState(false);
@@ -119,6 +124,51 @@ const ActionsPanel = () => {
     }
   };
 
+  const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading } =
+  useSelector((state) => state.scaleway);
+
+  function removeItemLocally(userFiles, item) {
+
+    const isFolder = item.Key.endsWith("/");
+    const sourceKey = item.Key;
+
+    if (!isFolder) {
+      return userFiles.filter((f) => f.Key !== sourceKey);
+    } else {
+      let folderKey = sourceKey;
+      if (!folderKey.endsWith("/")) {
+        folderKey += "/";
+      }
+      return userFiles.filter((f) => !f.Key.startsWith(folderKey));
+    }
+  }
+  
+
+  const handleDelete = (item) => {
+    // Si el id de la URL es igual a item.ETag, navega a /admin/panel
+  
+
+    const oldUserFiles = userFiles;
+    const newUserFiles = removeItemLocally(oldUserFiles, item);
+
+    dispatch(setUserFiles(newUserFiles));
+
+    dispatch(deleteObject({ key: item.Key, isFolder: item.Key.endsWith("/") }))
+      .unwrap()
+      .catch((error) => {
+        console.error("Delete failed, reverting local change:", error);
+        dispatch(setUserFiles(oldUserFiles));
+      });
+
+
+      if (id === item.ETag?.replace(/^"|"$/g, '')) {
+        dispatch(selectDocument(null));
+        // setSelectedFileS3(null);
+        navigate("/admin/panel");
+      }
+      
+
+  };
   const actions = [
     {
       text: t("share"),
@@ -179,6 +229,29 @@ const ActionsPanel = () => {
         };
       },
     },
+    {
+      text: t("delete"),
+      icon: printIcon,
+      type: "small",
+      click: () => {
+        console.log('testing eliminar', id);
+        console.log('userFiles', userFiles);
+      
+        const cleanedId = id.trim(); // por si hay espacios
+      
+        const matchedFile = userFiles.find(file => {
+          const cleanedETag = file.ETag?.replace(/^"|"$/g, ''); // elimina comillas al principio y al final
+          return cleanedETag === cleanedId;
+        });
+      
+        if (matchedFile) {
+          handleDelete(matchedFile); // pasar el objeto encontrado
+        } else {
+          console.warn('No se encontró el archivo con ETag igual a id:', id);
+        }
+      }
+      
+    },
   ];
 
   useEffect(() => {
@@ -237,7 +310,8 @@ const ActionsPanel = () => {
                 key={action.text}
                 classStyle={`${action.text ? styles.btnWithText : action.classOption} ${styles.btnAutomation}`}
                 click={action.click}
-                disabledValue={action.text !== t("addNote") && !pdfUrl}
+                disabledValue={!(action.text === t("addNote") || action.text === t("delete")) && !pdfUrl}
+
                 type={action.type}
               >
                 <img

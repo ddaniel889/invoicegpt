@@ -4,7 +4,7 @@
   padding: 10px 0px;
   overflow-x: scroll;
   white-space: nowrap;
-  background-color: white;
+  background-color: var(--white-color);
   border: 1px solid #ebebeb;
   border-radius: 8px;
   /* scrollbar-width: none; */
@@ -38,7 +38,7 @@
   padding: 0px;
   height: 40px;
   width: 40px;
-  border: 1px solid white;
+  border: 1px solid var(--white-color);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -55,7 +55,7 @@
 
 .optionButton.selected {
   border: 1px solid #13b88e;
-  color: white;
+  color: var(--white-color);
   /* border-color: #3b82f6; */
 }
 

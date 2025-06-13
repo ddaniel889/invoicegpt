@@ -175,7 +175,7 @@
     input,
     select,
     option {
-      padding: 8px 4px;
+      padding: 8px;
       border: none;
       outline: none;
       border-radius: 6px;
@@ -183,6 +183,7 @@
       -moz-border-radius: 6px;
       -ms-border-radius: 6px;
       -o-border-radius: 6px;
+      
     }
 
     input:disabled,

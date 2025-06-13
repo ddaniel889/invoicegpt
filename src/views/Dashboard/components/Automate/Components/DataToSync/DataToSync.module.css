@@ -45,7 +45,7 @@
   margin: 0;
   background-color: #656b74;
   border-radius: 8px;
-  color: white;
+  color: var(--white-color);
   padding: 3px 10px;
   font-size: 9px;
 }
@@ -69,7 +69,7 @@
   color: #656b74;
   padding: 3px 10px;
   font-size: 10px;
-  background-color: white;
+  background-color: var(--white-color);
   height: 25px;
 }
 
@@ -124,7 +124,7 @@
   border-radius: 8px;
   border: none;
   outline: none;
-  background-color: #ffffff;
+  background-color: var(--white-background);
   color: rgb(0, 0, 0);
   font-size: 12px;
   cursor: pointer;
@@ -139,7 +139,7 @@
 
 .methodPOST {
   background-color: #2b00ff;
-  color: white;
+  color: var(--white-color);
   font-size: 12px;
   font-weight: 500;
   border-radius: 8px;
@@ -151,7 +151,7 @@
 
 .methodGET {
   background-color: #10a37f;
-  color: white;
+  color: var(--white-color);
   font-size: 12px;
   font-weight: 500;
   border-radius: 8px;
@@ -163,7 +163,7 @@
 
 .methodPUT {
   background-color: #007ac0;
-  color: white;
+  color: var(--white-color);
   font-size: 12px;
   font-weight: 500;
   border-radius: 8px;
@@ -175,7 +175,7 @@
 
 .methodDELETE {
   background-color: #ff0000;
-  color: white;
+  color: var(--white-color);
   font-size: 12px;
   font-weight: 500;
   border-radius: 8px;
@@ -187,7 +187,7 @@
 
 .methodPATCH {
   background-color: #bd9100;
-  color: white;
+  color: var(--white-color);
   font-size: 12px;
   font-weight: 500;
   border-radius: 8px;
@@ -200,7 +200,7 @@
 .title {
   font-size: 10px;
   border: 1px solid #e0e0e0;
-  background-color: white;
+  background-color: var(--white-color);
   padding: 2px 4px;
   border-radius: 50px;
   display: flex;
@@ -209,7 +209,7 @@
 }
 
 .buttonShowMore {
-  background-color: white;
+  background-color: var(--white-background);
   color: #10a37f;
   font-size: 12px;
   font-weight: 500;
@@ -230,7 +230,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  background-color: white;
+  background-color: var(--white-background);
   border: 1px solid #e0e0e0;
   border-radius: 4px;
   font-size: 14px;
@@ -243,11 +243,11 @@
   width: 200px;
   max-height: 300px;
   /* overflow-y: auto; */
-  background-color: white;
+  background-color: var(--white-background);
   border: 1px solid #e0e0e0;
   border-radius: 4px;
   z-index: 10;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px var(--_0000001a-shadow);
 }
 
 .selectorOption {
@@ -275,7 +275,7 @@
   margin-top: 3px;
   z-index: 1;
   border-radius: 6px;
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0px 4px 8px var(--_0000001a-shadow);
   text-decoration: none;
 
   div {
@@ -309,7 +309,7 @@
   /* top: 50%; */
   /* transform: translateY(-50%); */
   cursor: pointer;
-  background-color: #ffffff;
+  background-color: var(--white-background);
   padding: 2px 4px;
   border-radius: 6px 0px 0px 6px;
   width: 70%;

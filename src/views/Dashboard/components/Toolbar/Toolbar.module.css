@@ -43,7 +43,7 @@
 .formatBtn {
   padding: 5px;
   border: 1px solid #ddd;
-  background: white;
+  background: var(--white-color);
   border-radius: 4px;
   cursor: pointer;
   min-width: 30px;
@@ -60,7 +60,7 @@
 
 .formatBtn.active {
   background-color: #233f39;
-  color: white;
+  color: var(--white-color);
   border-color: #233f39;
 }
 
@@ -79,7 +79,7 @@ select.formatBtn {
   border-radius: 8px;
   outline: none;
   overflow-y: auto;
-  background-color: white;
+  background-color: var(--white-color);
   box-sizing: border-box;
   background-color: transparent;
   max-height: 200px;
@@ -118,14 +118,14 @@ select.formatBtn {
 
 .emojiMenu {
   position: fixed;
-  background: white;
+  background: var(--white-color);
   border: 1px solid #ddd;
   border-radius: 8px;
   padding: 10px;
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 5px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 5px var(--_0000001a-shadow);
   z-index: 1000;
   width: 240px;
 }
@@ -151,10 +151,10 @@ select.formatBtn {
 .colorPicker {
   display: flex;
   align-items: center;
-  background-color: white;
+  background-color: var(--white-color);
   padding: 5px;
   border: 1px solid #ddd;
-  background: white;
+  background: var(--white-color);
   border-radius: 4px;
   cursor: pointer;
   min-width: 30px;
@@ -167,6 +167,6 @@ select.formatBtn {
 .colorOptions {
   position: fixed;
   display: flex;
-  background-color: white;
+  background-color: var(--white-color);
   padding: 5px;
 }

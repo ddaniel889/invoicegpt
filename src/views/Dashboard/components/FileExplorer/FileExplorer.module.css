@@ -37,7 +37,7 @@
   position: initial;
 
   left: 0;
-  /* background-color: white; */
+  /* background-color: var(--white-color); */
 }
 .mobileMenu {
   position: absolute;
@@ -302,7 +302,7 @@
     border: 1px solid var(--ececf1-border);
     background-color: var(--white-background);
     padding: 4px;
-    
+
   }
 }
 
@@ -344,7 +344,7 @@
   display: flex;
   align-items: center;
 }
-.moreButton { 
+.moreButton {
   position: relative;
   display: none;
   border: none;

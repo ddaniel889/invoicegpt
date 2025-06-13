@@ -13,6 +13,7 @@ const docsRouter = require("./docs");
 const chatRouter = require("./chat");
 const notificationRouter = require("./notifications");
 const whatsappTokenRouter = require("./whatsappToken");
+const qrCodeRouter = require("./qrCode");
 // mainRouter.use("/emailManager", routerEmailManager);
 
 const newsRouter = require("./news");
@@ -30,6 +31,7 @@ mainRouter.use("/notifications", notificationRouter);
 mainRouter.use("/chat", chatRouter);
 mainRouter.use("/automate", automateRouter);
 mainRouter.use("/whatsappToken", whatsappTokenRouter);
+mainRouter.use("/qrCode", qrCodeRouter);
 
 
 module.exports = mainRouter;

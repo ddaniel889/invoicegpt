@@ -1,6 +1,6 @@
 .sidebar {
   width: 220px; /* Slightly wider based on QR.png */
-  background-color: #ffffff; /* Sidebar background */
+  background-color: var(--white-background); /* Sidebar background */
   padding: 25px 0; /* Adjusted vertical padding */
   border-right: 1px solid #e8e8e8; /* Match header border */
   flex-shrink: 0;

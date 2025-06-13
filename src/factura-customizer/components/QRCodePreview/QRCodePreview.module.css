@@ -3,7 +3,7 @@
   flex-direction: column;
   align-items: center;
   padding: 20px;
-  background-color: #ffffff; /* Background for the preview area */
+  background-color: var(--white-background); /* Background for the preview area */
   border-radius: 8px;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08); /* Slightly adjusted shadow based on QR.png */
   width: 250px; /* Adjusted width based on new layout */
@@ -15,7 +15,7 @@
 .qrCodeImagePlaceholder {
   width: 220px; /* Adjusted size based on QR.png */
   height: 220px;
-  background-color: #ffffff; /* White background */
+  background-color: var(--white-background); /* White background */
   border: 1px solid #f0f0f0; /* Very light border */
   display: flex;
   justify-content: center;

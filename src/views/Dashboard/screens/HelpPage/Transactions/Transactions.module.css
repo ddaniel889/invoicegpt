@@ -8,7 +8,7 @@
       -moz-border-radius: 12px;
       -ms-border-radius: 12px;
       -o-border-radius: 12px; */
-      
+
     ul {
       margin: 0;
       li{
@@ -48,7 +48,7 @@
       }
     }
   }
-  
+
   .YourAccountConfigIcons {
     display: flex;
     align-items: center;
@@ -80,10 +80,10 @@
     max-height: 25px;
     flex: 1;
     strong{
-        color: #222222;
+        color: var(--_2-color);
       }
     span {
-      color: #222222;
+      color: var(--_2-color);
     }
     .icon {
       cursor: pointer;
@@ -102,11 +102,11 @@
       border: 1px solid #DCDCDC;
       background-color: #f5f5f5;
       cursor: pointer;
-   
+
       .house {
         height: 15px;
         width: 15px;
-        fill: #222222;
+        fill: var(--_2-color);
         opacity: 0.5;
       }
       /* &:hover .house{

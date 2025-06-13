@@ -1,11 +1,11 @@
 const axios = require("axios");
 // const { OpenAIStream, StreamingTextResponse } = require("ai");
 const tiktoken = require("tiktoken");
-const fs = require('fs');
-const path = require('path');
+// const fs = require('fs');
+// const path = require('path');
 
 const { extractCodeBlocks } = require("./automate/utils");
-const { connectDB } = require("../controllers/utils");
+// const { connectDB } = require("../controllers/utils");
 const { updateAccount } = require('./user');
 
 
@@ -753,6 +753,8 @@ const sendTextData = async (res, text, type, conf = {}) => {
       textChunk = JSON.stringify(text)
     } else if (type === 'graph') {
       textChunk = text
+    } else if (type === 'automate') {
+      textChunk = JSON.stringify(text)
     } else {
       textChunk = text?.replace(/\n/g, '<br/>') || text;
     }
@@ -815,113 +817,114 @@ const validateToken = async (token) => {
 
 module.exports = {
   meetGPT,
-  validateToken
+  validateToken,
+  sendTextData
 }
 
 
-const calculateTokens = async (token, text, model, type) => {
-  try {
-    const tokenizer = tiktoken.encoding_for_model(model);
-    const maxWordsPerChunk = 8000;
+// const calculateTokens = async (token, text, model, type) => {
+//   try {
+//     const tokenizer = tiktoken.encoding_for_model(model);
+//     const maxWordsPerChunk = 8000;
 
-    const chunks = splitTextIntoChunksByTokens(text, maxWordsPerChunk);
+//     const chunks = splitTextIntoChunksByTokens(text, maxWordsPerChunk);
 
-    let totalTokens = 0;
-    let totalPrice = 0;
-    const allEmbeddings = [];
+//     let totalTokens = 0;
+//     let totalPrice = 0;
+//     const allEmbeddings = [];
 
-    let n = 0;
-    for (const chunk of chunks) {
-      const tokens = tokenizer.encode(chunk).length;
+//     let n = 0;
+//     for (const chunk of chunks) {
+//       const tokens = tokenizer.encode(chunk).length;
 
-      const response = await axios.post(
-        "https://api.openai.com/v1/embeddings",
-        {
-          model: "text-embedding-3-small",
-          input: chunk,
-        },
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+//       const response = await axios.post(
+//         "https://api.openai.com/v1/embeddings",
+//         {
+//           model: "text-embedding-3-small",
+//           input: chunk,
+//         },
+//         {
+//           headers: {
+//             "Content-Type": "application/json",
+//             Authorization: `Bearer ${token}`,
+//           },
+//         }
+//       );
 
-      const tokensPerThousand = 1_000;
-      let costPerThousandTokens = 0;
+//       const tokensPerThousand = 1_000;
+//       let costPerThousandTokens = 0;
 
-      if (type === "input") {
-        switch (model) {
-          case "gpt-4o":
-            costPerThousandTokens = 0.0025;
-            break;
-          case "gpt-4o-mini":
-            costPerThousandTokens = 0.00015;
-            break;
-          case "o1-preview":
-            costPerThousandTokens = 0.015;
-            break;
-          case "o1-mini":
-            costPerThousandTokens = 0.003;
-            break;
-          case "gpt-3.5-turbo":
-            costPerThousandTokens = 0.003;
-            break;
-          case "gpt-3.5-turbo-16k":
-            costPerThousandTokens = 0.003;
-            break;
-          case "gpt-4":
-            costPerThousandTokens = 0.03;
-            break;
-          default:
-            throw new Error("Unsupported model for input token pricing");
-        }
-      } else if (type === "output") {
-        switch (model) {
-          case "gpt-4o":
-            costPerThousandTokens = 0.01;
-            break;
-          case "gpt-4o-mini":
-            costPerThousandTokens = 0.0006;
-            break;
-          case "o1-preview":
-            costPerThousandTokens = 0.06;
-            break;
-          case "o1-mini":
-            costPerThousandTokens = 0.012;
-            break;
-          case "gpt-3.5-turbo":
-            costPerThousandTokens = 0.006;
-            break;
-          case "gpt-3.5-turbo-16k":
-            costPerThousandTokens = 0.004;
-            break;
-          case "gpt-4":
-            costPerThousandTokens = 0.06;
-            break;
-          default:
-            throw new Error("Unsupported model for output token pricing");
-        }
-      }
+//       if (type === "input") {
+//         switch (model) {
+//           case "gpt-4o":
+//             costPerThousandTokens = 0.0025;
+//             break;
+//           case "gpt-4o-mini":
+//             costPerThousandTokens = 0.00015;
+//             break;
+//           case "o1-preview":
+//             costPerThousandTokens = 0.015;
+//             break;
+//           case "o1-mini":
+//             costPerThousandTokens = 0.003;
+//             break;
+//           case "gpt-3.5-turbo":
+//             costPerThousandTokens = 0.003;
+//             break;
+//           case "gpt-3.5-turbo-16k":
+//             costPerThousandTokens = 0.003;
+//             break;
+//           case "gpt-4":
+//             costPerThousandTokens = 0.03;
+//             break;
+//           default:
+//             throw new Error("Unsupported model for input token pricing");
+//         }
+//       } else if (type === "output") {
+//         switch (model) {
+//           case "gpt-4o":
+//             costPerThousandTokens = 0.01;
+//             break;
+//           case "gpt-4o-mini":
+//             costPerThousandTokens = 0.0006;
+//             break;
+//           case "o1-preview":
+//             costPerThousandTokens = 0.06;
+//             break;
+//           case "o1-mini":
+//             costPerThousandTokens = 0.012;
+//             break;
+//           case "gpt-3.5-turbo":
+//             costPerThousandTokens = 0.006;
+//             break;
+//           case "gpt-3.5-turbo-16k":
+//             costPerThousandTokens = 0.004;
+//             break;
+//           case "gpt-4":
+//             costPerThousandTokens = 0.06;
+//             break;
+//           default:
+//             throw new Error("Unsupported model for output token pricing");
+//         }
+//       }
 
-      const price = (tokens / tokensPerThousand) * costPerThousandTokens;
+//       const price = (tokens / tokensPerThousand) * costPerThousandTokens;
 
-      totalTokens += tokens;
-      totalPrice += price;
+//       totalTokens += tokens;
+//       totalPrice += price;
 
-      allEmbeddings.push(...response.data.data.map((item) => item.embedding));
-    }
+//       allEmbeddings.push(...response.data.data.map((item) => item.embedding));
+//     }
 
-    return {
-      token: totalTokens,
-      price: totalPrice.toFixed(10),
-    };
-  } catch (error) {
-    console.error(
-      "Error obtaining the embedding:",
-      error.response ? error.response.data : error.message
-    );
-    throw error;
-  }
-};
+//     return {
+//       token: totalTokens,
+//       price: totalPrice.toFixed(10),
+//     };
+//   } catch (error) {
+//     console.error(
+//       "Error obtaining the embedding:",
+//       error.response ? error.response.data : error.message
+//     );
+//     throw error;
+//   }
+// };

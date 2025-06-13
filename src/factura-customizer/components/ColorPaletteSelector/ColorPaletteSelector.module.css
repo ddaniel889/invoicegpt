@@ -21,7 +21,7 @@
   cursor: pointer;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
   text-align: center;
-  background-color: #ffffff;
+  background-color: var(--white-background);
   min-height: 100px;
   display: flex;
   flex-direction: column;

@@ -20,7 +20,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  background-color: white;
+  background-color: var(--white-color);
   width: fit-content;
   padding: 10px;
   text-align: center;

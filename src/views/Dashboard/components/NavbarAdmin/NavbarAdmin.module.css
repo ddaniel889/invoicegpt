@@ -19,10 +19,10 @@
 }
 .shortcut {
   font-size: 12px;
-  background-color: #ececf1;
+  background-color: var(--ececf1-background);
   border-radius: 4px;
   padding: 4px 6px;
-  color: #818181;
+  color: var(--818181-color);
   font-weight: 400;
   margin-left: auto;
   margin-right: 14px;
@@ -61,6 +61,10 @@
     span{
       font-family: "Inter", sans-serif;
       text-transform: uppercase;
+    }
+    svg {
+      color: var(--black-color);
+      fill: var(--black-color);
     }
   }
   a {
@@ -217,7 +221,7 @@
 .profile {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
   justify-content: end;
   flex: 1;
 
@@ -244,6 +248,7 @@
   a {
     cursor: pointer;
     padding: 5px 8px;
+    position: relative;
    &:hover {
      background: var(--ececf1-background);
      border-radius: 50%;
@@ -257,7 +262,16 @@
       }
     }
   }
-
+.notificationTotal{
+  position: absolute;
+  background-color: var(--_2-color);
+  color: var(--white-background);
+  padding: 2px 9px;
+  border-radius: 6px;
+  top: -5px;
+  right: -5px;
+  font-size: 9px;
+}
   img {
     width: 20px;
     border-radius: 5px;
@@ -601,8 +615,8 @@
   padding: 5px 0;
   flex: 1;
   margin: 0 1vw;
-  -webkit-mask-image: linear-gradient(to right, transparent, var(--black-color) 20%, var(--black-color) 80%, transparent);
-  mask-image: linear-gradient(to right, transparent, var(--black-color) 20%, var(--black-color) 80%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, var(--27272a-color) 20%, var(--27272a-color) 30%, transparent);
+  mask-image: linear-gradient(to right, transparent, var(--27272a-color) 20%, var(--27272a-color) 30%, transparent);
 
   @media (width<=850px) {
     display: none;

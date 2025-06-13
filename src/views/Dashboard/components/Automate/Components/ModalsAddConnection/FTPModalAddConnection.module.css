@@ -6,7 +6,7 @@
 
 .addButton {
   background-color: #208de6;
-  color: white;
+  color: var(--white-color);
   display: flex;
   justify-content: flex-start;
   gap: 24px;
@@ -20,7 +20,7 @@
 }
 
 .buttonText {
-  border-left: 1px solid white;
+  border-left: 1px solid var(--white-color);
   height: 40px;
   display: flex;
   align-items: center;

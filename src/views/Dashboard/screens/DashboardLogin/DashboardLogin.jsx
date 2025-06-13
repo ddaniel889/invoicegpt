@@ -468,6 +468,18 @@ const DashboardLogin = () => {
     setShowPassword(!showPassword);
   };
 
+
+  const [variant, setVariant] = useState('Factura')
+  const [themeStyles, setThemeStyles] = useState('')
+
+  useEffect(() => {
+      const translation = localStorage.getItem("translationId");
+      setVariant(translation ? translation : 'Factura')
+  
+      // setThemeStyles(document.documentElement?.getAttribute("data-theme"));
+      // reinitI18n();
+    }, []);
+
   const renderLogo = () => (
     <div className={styles.logoContainer}>
       <img
@@ -477,7 +489,10 @@ const DashboardLogin = () => {
         className={styles.logo}
       />
       <p className={styles.logoText}>
-        Factura<span>GPT</span>
+        {variant == 'Factura' ? variant : variant?.slice(0, -3) || 'Factura'}
+        <strong>
+        Gpt
+        </strong>
       </p>
     </div>
   );

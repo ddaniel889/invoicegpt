@@ -187,8 +187,9 @@
       justify-content: center;
       margin-top: 40px;
 
-      img {
-        width: 100px;
+      svg {
+        width: 200px;
+        stroke: var(--_10a37f-background);
       }
     }
   }
@@ -279,10 +280,10 @@
     align-items: center;
     justify-content: center;
     gap: 15px;
-    background-color: #ffffff;
+    background-color: var(--white-background);
     padding: 5px 12px;
     border-radius: 12px;
-    box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 10px -4px var(--_0000001a-shadow);
 
     span {
       display: flex;
@@ -363,8 +364,8 @@
 
 
     svg {
-      fill: #222222;
-      color: #222222;
+      fill: var(--_2-color);
+      color: var(--_2-color);
     }
 
     .activeIcon {
@@ -886,7 +887,7 @@
   min-width: 200px;
 
   z-index: 1;
-  
+
   display: flex;
   flex-direction: column;
 
@@ -1046,8 +1047,8 @@
 
 
         svg {
-          fill: #222222;
-          color: #222222;
+          fill: var(--_2-color);
+          color: var(--_2-color);
           height: 15px;
           width: 15px;
         }
@@ -1544,7 +1545,7 @@
 
 .fileContainer {
   width: fit-content;
-  background-color: #fff;
+  background-color: var(--white-background);
   padding: 4px;
   box-sizing: border-box;
   display: flex;
@@ -1578,7 +1579,7 @@
   svg {
     height: 20px;
     min-width: 20px;
-    fill: #fff;
+    fill: var(--white-background);
   }
 
   >div {
@@ -1861,16 +1862,38 @@
       overflow-y: auto;
       height: 100%;
       padding: 0 2px;
+      position: relative;
+
+      .messageDragAgentItemClose {
+        display: none;
+        position: absolute;
+        top: 10px;
+        right: 20px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #494949;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        transition: all 300ms;
+        padding: 0;
+        margin: 0;
+        outline: none;
+
+        &:hover {
+          color: #000;
+        }
+      }
 
       &.loadedAgent {
         .messageDragAgentItem {
-          border: 2px dashed var(--_16c098-background);
+          border: 2px dashed var(--_16c098-background) !important;
           background: var(--cdece445-background) !important;
         }
 
         .messageDragAgentItemHeader {
           display: grid !important;
-          grid-template-columns: 10px auto;
+          grid-template-columns: 40px auto;
           align-items: flex-start !important;
 
           .messageDragAgentItemHeaderTags {
@@ -1878,19 +1901,19 @@
           }
 
           .messageDragAgentItemHeaderIcon {
-            width: 33px !important;
-            height: 33px !important;
-            min-width: 33px !important;
-
-            svg {
-              width: 20px !important;
-              height: 20px !important;
+      
+            img {
+              width: 34px !important;
+              min-width: 34px !important;
+              height: 34px !important;
+              border: 1px solid var(--f5-background);
+             
             }
           }
 
           .messageDragAgentItemHeaderContent {
             align-items: flex-start !important;
-            padding-left: 30px;
+            /* padding-left: 30px; */
             gap: 5px !important;
 
             b {
@@ -1925,6 +1948,10 @@
         .messageDragAgentItem {
           animation: borderPulse 1s infinite;
         }
+
+        .messageDragAgentItemClose {
+          display: inline-flex;
+        }
       }
 
       &::-webkit-scrollbar {
@@ -1937,7 +1964,7 @@
         opacity: 0;
         /* background: #d4fff5; */
         /* color: var(--_16c098-background); */
-        color: #16c09887;
+        /* color: #16c09887; */
         /* border-radius: 10px; */
         /* padding: 6px 10px; */
         font-size: 13px;
@@ -1948,7 +1975,7 @@
         b {
           font-weight: 800;
           color: var(--_16c098-background);
-          margin: 0px 5px;
+          margin: 0px 2px;
         }
       }
 
@@ -1956,6 +1983,10 @@
         .messageDragAgentItemAlert {
           display: block;
           opacity: 1;
+        }
+
+        .messageDragAgentItemClose {
+          display: none;
         }
       }
 
@@ -1977,7 +2008,7 @@
           /* border-color: var(--A8A8A859-background); */
           /* background: var(--_00000000-border); */
           /* background: red; */
-          background: #fff;
+          background: var(--white-background);
         }
 
         .messageDragAgentItemHeader {
@@ -1991,16 +2022,14 @@
             align-items: center;
             justify-content: center;
             gap: 10px;
-            width: 36px;
-            height: 36px;
-            min-width: 36px;
-            border: 1px solid var(--f5-background);
-            background: var(--white-background);
-            border-radius: 50%;
-
-            svg {
-              width: 26px;
-              height: 26px;
+            /* background: var(--white-background); */
+            
+            img {
+              border-radius: 50%;
+              border: 1px solid var(--f5-background);
+              width: 46px;
+              height: 46px;
+              min-width: 46px;
             }
           }
 
@@ -2009,10 +2038,10 @@
             flex-direction: column;
             align-items: flex-start;
             justify-content: center;
-            gap: 2px;
+            gap: 0px;
 
             b {
-              font-size: 12px;
+              font-size: 14px;
               font-weight: 600;
               color: var(--black-color);
             }
@@ -2036,7 +2065,7 @@
             margin-left: auto;
 
             b {
-              font-size: 12px;
+              font-size: 10px;
               font-weight: 600;
               color: var(--black-color);
             }
@@ -2045,12 +2074,12 @@
               display: inline-flex;
               align-items: center;
               justify-content: flex-end;
-              width: 100%;
               gap: 6px;
 
               svg {
                 width: 14px;
                 height: 14px;
+                min-width: 14px;
               }
 
               .messageDragAgentItemHeaderTagsLabel {
@@ -2112,7 +2141,7 @@
               display: flex;
               align-items: center;
               gap: 8px;
-              border: 2px dashed #f5f5f5;
+              border: 2px dashed var(--f5f5f538-background);
               padding: 5px 12px 6px 8px;
               background: #fff;
               border-radius: 12px;
@@ -2127,11 +2156,9 @@
               top: 0;
               z-index: 0;
               border-right: 2px dashed var(--_16c098-background);
-              animation: loadingBar 3s ease forwards;
-              animation-delay: calc(var(--index) * 1s);
-              opacity: 0;
               animation-fill-mode: forwards;
-
+              /* animation-delay: calc(var(--index) * 1s); */
+              opacity: 0;
             }
 
             &:last-child {
@@ -2154,7 +2181,7 @@
               font-size: 12px;
               font-weight: 600;
               color: #989898;
-              background: #fafafa;
+              background: var(--f4-background);
 
             }
 
@@ -2178,8 +2205,8 @@
 
               span {
                 font-size: 12px;
-                color: #595959;
-                margin: 0px;
+                color: var(--_3a-color);
+                margin: 0;
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -2217,6 +2244,11 @@
             }
 
             &.active {
+
+              .loadingBar {
+                animation: loadingBar 1.2s ease forwards;
+              }
+
               .messageDragAgentItemListContainer {
                 border: 2px dashed var(--_16c098-background);
                 background: #f1faf8 !important;
@@ -2270,9 +2302,9 @@
     }
 
     .messageDragAgentItemHeaderIcon {
-      width: 50px !important;
+      /* width: 50px !important;
       height: 50px !important;
-      min-width: 50px !important;
+      min-width: 50px !important; */
 
       svg {
         width: 30px !important;
@@ -2313,7 +2345,6 @@
 
 
 
-
 @keyframes backgroundChange {
   0% {
     background: var(--cdece445-background);
@@ -2343,7 +2374,7 @@
 
 @keyframes borderPulse {
   0% {
-    border-color: #f5f5f5;
+    border-color: var(--f5-background);
   }
 
   50% {
@@ -2351,7 +2382,7 @@
   }
 
   100% {
-    border-color: #f5f5f5;
+    border-color: var(--f5-background);
   }
 }
 
@@ -2395,13 +2426,14 @@
       width: 36px;
       height: 36px;
       min-width: 36px;
-      border: 1px solid var(--f5-background);
-      background: var(--white-background);
+      /* background: var(--white-background); */
       border-radius: 50%;
 
-      svg {
-        width: 26px;
-        height: 26px;
+      img {
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--f5-background);
+        border-radius: 50%;
       }
     }
 
@@ -2437,7 +2469,7 @@
       margin-left: auto;
 
       b {
-        font-size: 12px;
+        font-size: 10px;
         font-weight: 600;
         color: var(--black-color);
       }
@@ -2522,8 +2554,8 @@
         top: 0;
         z-index: 0;
         border-right: 2px solid var(--_16c098-background);
-        animation: loadingBar 3s ease forwards;
-        animation-delay: calc(var(--index) * 1s);
+        animation: loadingBar 1.8s ease forwards;
+        animation-delay: calc(var(--index) * .8s);
         opacity: 0;
         animation-fill-mode: forwards;
 
@@ -2616,30 +2648,37 @@
 
 
 
-.communitiContainer{
+.communitiContainer {
   flex: 1;
   position: relative;
   width: 100%;
-    background: #f2f2f2;
+  background: #f2f2f2;
   padding-top: 20px;
 }
-.communiti{
-      all: unset;
-      display: flex;
-      align-items: center;
-/*icon:10A37F*/
-    background-color: #ECECF1;
-    color:#222222;
-    position: relative;
-    bottom: 0;
-    margin: 20px 10px 8vh 5px;
-    border-radius: 8px;
-    padding: 8px 16px 8px 8px;
-    flex: 1;
-    font-size: 14px;
-    font-weight: bold;
-    gap: 10px;
-    width: 85%;
-    cursor: pointer;
-}
 
+.communiti {
+  all: unset;
+  display: flex;
+  align-items: center;
+  background-color: #ECECF1;
+  color: var(--16C097-fill);
+  position: relative;
+  bottom: 0;
+  margin: 0px 0px 50px 0px;
+  border-radius: 8px;
+  padding: 8px 8px 8px 8px;
+  flex: 1 1;
+  font-size: 12px;
+  font-weight: bold;
+  gap: 8px;
+  width: 92%;
+  cursor: pointer;
+
+  svg {
+    width: 20px;
+  }
+
+  &:hover {
+    background-color: var(--f5-background);
+  }
+}

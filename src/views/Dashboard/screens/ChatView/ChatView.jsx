@@ -29,7 +29,7 @@ import ImageEmpty from "../../assets/ImageEmpty.svg";
 import React, { useState } from "react";
 import arrowUp from "../../assets/arrowUp.svg";
 import pauseIcon from "../../assets/PauseIcon.svg";
-import facturaGPT from "../../assets/FacturaLogoIconGreen.svg";
+import { ReactComponent as IconFacturaGPT } from "../../assets/FacturaLogoIconGreen.svg";
 import facturaGPTWhite from "../../assets/FacturaGPTW.svg";
 import facturaGPTBlack from "../../assets/facturaGPTBlackIcon.svg";
 import analizeBill from "../../assets/analizeBill.svg";
@@ -49,12 +49,13 @@ import {
   validateTokenGPT,
 } from "@src/actions/chat";
 
+import { setShowAutomation } from "@src/slices/userSlices";
 import { clearCurrentChat } from "@src/slices/chatSlices";
 import useFocusShortcut from "../../../../utils/useFocusShortcut.js";
-import useSwipe from "../../../../utils/useSwipe.jsx";
 import ChatTags from "./ChatTags/ChatTags.jsx";
 import mermaid from "mermaid";
-
+import { agoDate } from "../../../../utils/agoDateUtil.js";
+import AutomateDataComponent from "../../components/Automate/utils/automatesJson.js";
 
 import DynamicTable from "../../components/DynamicTable/DynamicTable.jsx";
 // Inicializar mermaid
@@ -78,7 +79,6 @@ import {
 } from "../../../../actions/chat.js";
 
 import { apiUrl } from "../../../../apiBackend.js";
-import CorporativeModalText from "../../components/CorporativeModalText/CorporativeModalText.jsx";
 import Button from "../../components/Button/Button.jsx";
 import { useTranslation } from "react-i18next";
 import NewBIll from "../../components/NewBIll/NewBIll.jsx";
@@ -101,7 +101,6 @@ import { ReactComponent as IconAutomate } from "../../assets/icon-automate.svg";
 import { ReactComponent as IconVerify } from "../../assets/icon-verify.svg";
 import { ReactComponent as IconStar } from "../../assets/icon-star.svg";
 import { ReactComponent as IconAttach } from "../../assets/icon-attach.svg";
-
 
 const ChatMenu = ({
   chatId,
@@ -128,7 +127,7 @@ const ChatMenu = ({
   const { chatList, searchTerm: searchTermState } = useSelector(
     (state) => state.chat
   );
-  const [showExplore,setShowExplore] = useState(false)
+  const [showExplore, setShowExplore] = useState(false)
 
 
 
@@ -892,13 +891,14 @@ const ChatMenu = ({
       <div className={styles.communitiContainer}>
         <button onClick={(e) => {
           e.stopPropagation()
-          setShowExplore(true)}} className={styles.communiti}>
-         <ExploreCommunitiIcon/> {t("exploreCommunity")}
+          setShowExplore(true)
+        }} className={styles.communiti}>
+          <ExploreCommunitiIcon /> {t("exploreCommunity")}
         </button>
       </div>
       {showExplore && (
-  <ExploreCommuniti setShowExplore={setShowExplore} />
-)}
+        <ExploreCommuniti setShowExplore={setShowExplore} />
+      )}
     </div>
   );
 };
@@ -1023,9 +1023,7 @@ export const ChatBody = ({
 
   useEffect(() => {
     const fn = async () => {
-      // console.log('cargandooooo', selectedAgent?.automations)
       const response = await dispatch(getAutomatesByIds({ ids: selectedAgent?.automations }))
-      console.log('response', response)
 
       if (response.payload.success) {
         setAutomations(response.payload.automations)
@@ -1034,7 +1032,6 @@ export const ChatBody = ({
 
 
     if (selectedAgent?._id && selectedAgent?.automations?.length > 0) {
-      console.log('uppee')
       fn()
     }
   }, [selectedAgent?._id]);
@@ -1117,6 +1114,14 @@ export const ChatBody = ({
   const [showUploadFile, setShowUplaodFile] = useState(false);
   const buttonRefs = useRef({});
 
+
+
+  const automateData = AutomateDataComponent()
+
+
+
+
+
   const openModalAutomate = () => {
     setIsModalAutomate(true);
     setIsOpen(false);
@@ -1157,6 +1162,9 @@ export const ChatBody = ({
       extension: fileExtension,
     };
 
+
+
+
     try {
       if (fileExtension === "xlsx") {
         fileInfo.content = await handleExcelFile(file);
@@ -1189,8 +1197,14 @@ export const ChatBody = ({
   const readFileAsDataURL = (file) => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = reject;
+      reader.onload = () => {
+        const base64 = reader.result;
+        resolve(base64);
+      };
+      reader.onerror = (error) => {
+        console.error('Error reading file:', error);
+        reject(error);
+      };
       reader.readAsDataURL(file);
     });
   };
@@ -1447,8 +1461,8 @@ export const ChatBody = ({
   }
 
 
+  const [isDropping, setIsDropping] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const [isDraggingOverList, setIsDraggingOverList] = useState(false);
   const dragTimeoutRef = useRef(null);
   const dragCounterRef = useRef(0);
 
@@ -1462,9 +1476,9 @@ export const ChatBody = ({
   };
 
   const dragContainerRef = useRef(null);
+  const attachmentAreaRef = useRef(null);
 
   const handleDragLeave = (e) => {
-    // Only trigger if we're leaving the container itself, not its children
     if (dragContainerRef.current && !dragContainerRef.current.contains(e.relatedTarget)) {
       setIsDragging(false);
     }
@@ -1478,29 +1492,71 @@ export const ChatBody = ({
     }
   };
 
-  const handleDrop = async (e) => {
+  const handleDrop = async (e, auto) => {
     e.preventDefault();
     e.stopPropagation();
     if (dragTimeoutRef.current) {
       clearTimeout(dragTimeoutRef.current);
     }
     dragCounterRef.current = 0;
-    setIsDraggingOverList(false);
+
+    // Check if the drop occurred in the automate area
+    const isAutomateArea = e.target.closest(`.${styles.messageDragAgent}`);
+    const isAttachmentArea = attachmentAreaRef.current?.contains(e.target);
 
     try {
       const files = e.dataTransfer.files;
       if (files && files.length > 0) {
-        const event = {
-          target: { files },
-          preventDefault: () => { },
-          stopPropagation: () => { }
-        };
-        await handleFileChange(event);
+        if (isAutomateArea) {
+          const file = files[0];
+          const fileType = file.type;
+          const fileExtension = file.name.split(".").pop().toLowerCase();
+          const fileInfo = {
+            name: file.name,
+            size: (file.size / 1024).toFixed(2) + " KB",
+            type: fileType,
+            extension: fileExtension,
+          };
+
+          // Procesar el archivo según su tipo
+          if (fileExtension === "xlsx") {
+            fileInfo.content = await handleExcelFile(file);
+          } else if (fileType.startsWith("text/") || fileExtension === "json") {
+            fileInfo.content = await readFileAsText(file);
+          } else if (fileExtension === "pdf") {
+            try {
+              const base64 = await readFileAsDataURL(file);
+              // Extraer solo la parte base64 del data URL
+              const base64Content = base64.split(',')[1];
+              fileInfo.content = base64Content;
+            } catch (error) {
+              console.error('Error procesando PDF:', error);
+              fileInfo.error = 'Error procesando el archivo PDF';
+            }
+          } else if (fileType.startsWith("image/")) {
+            const base64 = await readFileAsDataURL(file);
+            const base64Content = base64.split(',')[1];
+            fileInfo.content = base64Content;
+          }
+
+          setFilePayload(fileInfo);
+          setIsDropping({ success: true, ...auto });
+
+
+        } else if (isAttachmentArea) {
+          // Handle normal file upload for attachment area
+          const event = {
+            target: { files },
+            preventDefault: () => { },
+            stopPropagation: () => { }
+          };
+          await handleFileChange(event);
+          setIsDropping(false);
+          setIsDragging(false);
+        }
       }
     } catch (error) {
       console.error('Error handling file drop:', error);
-    } finally {
-      setIsDragging(false);
     }
   };
 
@@ -1516,122 +1572,403 @@ export const ChatBody = ({
   const dynamicTableRef = useRef(null)
 
   const [loadingStates, setLoadingStates] = useState([]);
-  const [isHovering, setIsHovering] = useState(false);
-  const [renderedItems, setRenderedItems] = useState(0);
 
   useEffect(() => {
-    if (!isHovering) return;
+    if (!isDropping.success) return;
 
-    // Obtener el número de elementos renderizados
-    const items = document.querySelectorAll(`.${styles.messageDragAgentItemList} li`).length;
-    setRenderedItems(items);
-    setLoadingStates(Array(items).fill(undefined));
+    setLoadingStates([false, false, false, false, false, false]);
 
-    const timeouts = Array(items).fill().map((_, index) => {
-      return setTimeout(() => {
-        setLoadingStates(prev => {
-          const newStates = [...prev];
-          newStates[index] = 'pending';
-          return newStates;
-        });
+    fnSendMessage(isDropping);
 
-        setTimeout(() => {
-          setLoadingStates(prev => {
-            const newStates = [...prev];
-            newStates[index] = 'active';
-            return newStates;
-          });
-        }, 1000);
-
-        // Si es el último elemento, mostrar el alert después de 3 segundos
-        if (index === items - 1) {
-          setTimeout(() => {
-            // setShowAlert(true);
-            // alert(1)
-
-            fnSendMessage()
-          }, 3000);
-        }
+  }, [isDropping, filePayload]);
 
 
-      }, (index + 1) * 1000);
+  const [processingTime, setProcessingTime] = useState(0)
+
+  const fnSendMessage = async (auto) => {
+    setProcessingTime(0)
+
+    const fileExtension = filePayload?.extension || '';
+    const fileName = filePayload?.name || '';
+    const fileSize = filePayload?.size || '';
+
+    let updatedEvents = [...events]
+
+    updatedEvents[0].data = {
+      size: fileSize,
+      name: fileName,
+      extension: fileExtension,
+    }
+
+
+    updatedEvents[1].data = {
+      id: auto.id,
+      name: auto.inputValue,
+      type: auto.type,
+      timestamp: auto.createdAt
+    }
+
+    updatedEvents[2].data = {
+      parameters: 10,
+      type: null
+    }
+
+
+    const index = automations.findIndex(item => item._id === auto._id)
+    if (index !== -1) {
+      setAutomations(prev => {
+        const newAutomations = [...prev];
+        newAutomations[index].automate = updatedEvents;
+        return newAutomations;
+      })
+    }
+
+
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+
+    const frontendTime = new Date().getTime();
+
+
+    setLoadingStates(prev => {
+      const newStates = [...prev];
+      newStates[0] = 'pending';
+      return newStates;
     });
 
-    return () => timeouts.forEach(timeout => clearTimeout(timeout));
-  }, [isHovering]);
+    const res = await fetch(`${apiUrl}/api/chat/${chatId}/messages`, {
+      method: "POST",
+      body: JSON.stringify({
+        text: 'event',
+        agent: selectedAgent.name,
+        isAutomate: true,
+        automate: updatedEvents,
+        file: filePayload
+      }),
+      headers: {
+        "Content-Type": "application/octet-stream",
+        Authorization: `Bearer ${token}`,
+      },
+
+    }).then((response) => {
+      if (response.ok) {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let accumulatedChunks = "";
+        let accumulatedText = "";
+        let loadStates = [false, false, false, false]
+
+        const processStream = async () => {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            const chunk = decoder.decode(value, { stream: true });
+            accumulatedChunks += chunk;
+
+            let lines = accumulatedChunks.split("\n");
+            accumulatedChunks = lines.pop();
 
 
-  const fnSendMessage = () => {
-    console.log('selectedAgent', selectedAgent)
+            for (const line of lines) {
+              if (line.trim()) {
+                try {
+                  const chunk = JSON.parse(line);
+                  const { text, type, finishedAt, input, output } = chunk.data;
+                  const backendTime = new Date(finishedAt);
+                  const diff = frontendTime - backendTime;
+                  console.log('backendTime', backendTime)
+                  console.log('frontendTime', frontendTime)
+                  console.log('diff', diff)
+                 
+                  if (type === "text") {
+                    if (text === 'data-error') {
+                      setIsDropping(false)
+                      setIsDragging(false)
+                      reader.cancel();
+                      setLoadingStates(prev => Array(6).fill(undefined));
 
-    setMessages(prev => [...prev, {
-      type: "bot",
-      text: '134',
-      agent: selectedAgent.name,
-      agentId: selectedAgent._id,
-      isAutomate: true
-      // file: filePayload,
-    }])
+                      return false
+                    }
 
-    setIsDragging(true)
+                    if (text === 'loaded' && loadStates[0] === false) {
+                      loadStates[0] = true
+
+                      setLoadingStates(prev => {
+                        const newStates = [...prev];
+                        newStates[0] = 'active';
+                        return newStates;
+                      });
+
+                      setLoadingStates(prev => {
+                        const newStates = [...prev];
+                        newStates[1] = 'pending';
+                        return newStates;
+                      });
+
+                      setTimeout(() => {
+                        setLoadingStates(prev => {
+                          const newStates = [...prev];
+                          newStates[1] = 'active';
+                          return newStates;
+                        });
+                      }, 2000);
+                    } else if (text === 'data-processed' && loadStates[1] === false) {
+                      loadStates[1] = true
+
+                      setLoadingStates(prev => {
+                        const newStates = [...prev];
+                        newStates[3] = 'active';
+                        return newStates;
+                      });
+
+                      setLoadingStates(prev => {
+                        const newStates = [...prev];
+                        newStates[4] = 'pending';
+                        return newStates;
+                      });
+
+                      if (loadStates[2] === false) {
+                        setLoadingStates(prev => {
+                          const newStates = [...prev];
+                          newStates[5] = 'pending';
+                          return newStates;
+                        });
+                      }
+
+                      setLoadingStates(prev => {
+                        const newStates = [...prev];
+                        newStates[4] = 'active';
+                        return newStates;
+                      });
+
+                    } else if (text === 'data-finished' && loadStates[2] === false) {
+                      loadStates[2] = true
+
+                      setLoadingStates(prev => {
+                        const newStates = [...prev];
+                        newStates[5] = 'active';
+                        return newStates;
+                      });
+
+
+                      console.log('diff', diff)
+                      setProcessingTime(Math.abs(diff / 1000))
+
+                      setTimeout(() => {
+                        setLoadingStates(prev => {
+                          return Array(prev.length).fill(undefined);
+                        });
+
+                        setIsDropping(false)
+                        setIsDragging(false)
+
+                        setMessages(prev => {
+                          const newMessages = [...prev, {
+                            type: 'bot',
+                            text: 'Hola',
+                            isAutomate: true,
+                            automate: updatedEvents,
+                            timestamp: new Date().toISOString()
+
+                          }];
+
+                          return newMessages;
+                        })
+                      }, 4000);
+                    }
+                  } else if (type === "automate") {
+                    setLoadingStates(prev => {
+                      const newStates = [...prev];
+                      newStates[2] = 'active';
+                      return newStates;
+                    });
+
+                    setLoadingStates(prev => {
+                      const newStates = [...prev];
+                      newStates[3] = 'pending';
+                      return newStates;
+                    });
+                  }
+                } catch (error) {
+                  console.error("Failed to parse JSON:", error);
+                }
+              }
+            }
+          }
+        };
+
+        processStream()
+          .then(() => { })
+          .catch(console.error);
+      }
+    });
+
   }
+
+
+
+  const [events, setEvents] = useState([{
+    title: 'Se esta procesando el archivo',
+    description: '{size} - {name}',
+    type: 'upload',
+    data: {
+      size: null,
+      name: null,
+      extension: null
+    }
+  }, {
+    title: 'Leyendo la automatización de -',
+    description: 'fue creada hace {timestamp} días',
+    type: 'automate',
+    data: {
+      id: null,
+      name: null,
+      type: null,
+      timestamp: null
+    }
+  }, {
+    title: 'Extrayendo información con IA',
+    description: '{parameters} parámetros detectados',
+    type: 'extract',
+    data: {
+      parameters: null,
+      type: null
+    }
+  }, {
+    title: 'Importando información',
+    description: '{contacts} contactos - {actives} activos - {documents} documento',
+    type: 'import',
+    data: {
+      contacts: null,
+      actives: null,
+      documents: null
+    }
+  }, {
+    title: 'Generando reporte',
+    description: '{percentage}% de la información fue procesada',
+    type: 'report',
+    data: null
+  }, {
+    title: 'Completando auatomatización',
+    description: 'Error {error}',
+    type: 'api',
+    data: null
+  }])
+
+
+
+  const renderDescription = (event) => {
+    const { description, data } = event;
+    if (!description) return '';
+
+
+    // Use regex to find all matches of {something} pattern
+    const matches = description.match(/\{([^}]+)\}/g) || [];
+    const parameters = matches.map(match => match.slice(1, -1));
+
+    if (parameters.length === 0) {
+      return description;
+    }
+
+    let result = description;
+
+    // Replace each parameter with its value from data
+    for (const param of parameters) {
+      if (typeof data === 'string' && data !== null) {
+        // If data is a string, use it directly for all replacements
+        result = result.replace(new RegExp(`\\{${param}\\}`, 'g'), data);
+      } else if (data && typeof data === 'object' && data[param] !== undefined) {
+        // If data is an object, use the value from the matching property
+        result = result.replace(new RegExp(`\\{${param}\\}`, 'g'), data[param]);
+      }
+    }
+
+    return result;
+  }
+
+
 
   return (
     <>
       {/* {JSON.stringify(selectedAgent)} */}
       <div
         ref={dragContainerRef}
-        // className={`${styles.messageDrag} ${!isDragging && styles.hidden}`}
-        className={`${styles.messageDrag} ${isDragging && styles.hidden}`}
+        className={`${styles.messageDrag} ${!isDragging && styles.hidden}`}
+        // className={`${styles.messageDrag} ${isDragging && styles.hidden}`}
         onDragEnter={handleDragEnter}
         onDragLeave={handleDragLeave}
         onDragOver={handleDragOver}
-        onDrop={handleDrop}
+
       >
         <div className={styles.messageDragContainer}>
+          {/* {JSON.stringify(loadingStates)} */}
           {automations.length > 0 && (
             <div
-              className={`${styles.messageDragAgent} ${automations.length <= 4 ? styles.big : ''} ${loadingStates.some(state => state === 'pending') ? styles.loadingMessage : ''} ${loadingStates.every(state => state === 'active') ? styles.loadedAgent : ''}`}
-              onMouseEnter={() => setIsHovering(true)}
-              onMouseLeave={() => setIsHovering(false)}
+
+              className={`${styles.messageDragAgent} ${automations.length <= 4 ? styles.big : ''} ${(loadingStates.some(state => state === 'pending') && loadingStates.every(state => state !== 'active')) ? styles.loadingMessage : ((loadingStates.length > 0) && loadingStates.every(state => state === 'active')) ? styles.loadedAgent : ''}`}
+            // onMouseEnter={() => setIsHovering(true)}
+            // onMouseLeave={() => setIsHovering(false)}
             >
+              {/* {JSON.stringify(loadingStates)} */}
               {automations.map((auto, index) => (
                 <div
                   key={index}
                   className={styles.messageDragAgentItem}
-                  onDragEnter={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    if (dragTimeoutRef.current) {
-                      clearTimeout(dragTimeoutRef.current);
-                    }
-                    setIsDraggingOverList(true);
-                  }}
-                  onDragLeave={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    dragTimeoutRef.current = setTimeout(() => {
-                      setIsDraggingOverList(false);
-                    }, 50);
-                  }}
+                  data-automate-type={auto.type}
+                  data-automate-name={auto.name}
+                  onDrop={(e) => handleDrop(e, auto)}
+                // onDragEnter={(e) => {
+                //   e.preventDefault();
+                //   e.stopPropagation();
+                //   if (dragTimeoutRef.current) {
+                //     clearTimeout(dragTimeoutRef.current);
+                //   }
+                // }}
+                // onDragLeave={(e) => {
+                //   e.preventDefault();
+                //   e.stopPropagation();
+                //   dragTimeoutRef.current = setTimeout(() => {
+                //   }, 50);
+                // }}
                 >
                   {/* {JSON.stringify(auto)} */}
-                  <div className={styles.messageDragAgentItemHeader}>
+                  <button
+                    className={styles.messageDragAgentItemClose}
+                    onClick={() => {
+                      setLoadingStates([]);
+                      setIsDropping(false)
+                      setIsDragging(false)
+                    }}
+                  >
+                    Cancelar
+                  </button>
+                  <div
+                    className={styles.messageDragAgentItemHeader}
+                    onClick={() => {
+                      dispatch(setShowAutomation(true))
+                      navigate(`/admin/chat/${selectedAgent._id}/${chatId}?automation=${auto._id}`, '_blank');
+                    }}
+                  >
                     <div className={styles.messageDragAgentItemHeaderIcon}>
-                      <IconOpenAI />
+                      {/* <IconOpenAI /> */}
+                      <img src={automateData?.find(item => item.type === auto.type)?.image} alt="icon" />
                     </div>
                     <div className={styles.messageDragAgentItemHeaderContent}>
                       <b>
-                        Agente 1
+                        {auto.inputValue}
                       </b>
                       <p>
-                        Descripción del agente 1
+                        {auto.type}&nbsp;-&nbsp;
+                        {automateData?.find(item => item.type === auto.type)?.description}
                       </p>
                     </div>
                     <div className={styles.messageDragAgentItemHeaderTags}>
                       <div>
                         <b>
-                          FacturaGPT
+                          {/* {auto?.createdAt} */}
+                          {auto?.createdAt && agoDate({ dateString: auto.createdAt })}
                         </b>
                         <IconVerify />
                       </div>
@@ -1639,7 +1976,7 @@ export const ChatBody = ({
                         <IconStar />
                         <div className={styles.messageDragAgentItemHeaderTagsLabel}>
                           <span>
-                            30
+                            {events?.length || "-"}
                           </span>
                           <IconAutomate />
                         </div>
@@ -1648,10 +1985,10 @@ export const ChatBody = ({
 
                   </div>
                   <ul
-                    className={`${styles.messageDragAgentItemList} ${isDraggingOverList ? styles.showList : ''}`}
+                    className={`${styles.messageDragAgentItemList} ${isDropping ? styles.showList : ''}`}
                   >
-                    {[1, 2, 3, 4, 5, 6].map((item, index) => (
-                      <li 
+                    {auto.automate?.map((event, index) => (
+                      <li
                         key={index}
                         className={`${styles[loadingStates[index]]}`}
                         style={{ '--index': index }}
@@ -1663,10 +2000,11 @@ export const ChatBody = ({
                           </div>
                           <div className={styles.messageDragAgentItemListContent}>
                             <p>
-                              Titulo de la automatización
+                              {event.title}
                             </p>
                             <span>
-                              Descripción de la automatización
+                              {renderDescription(event)}
+                              {/* {event.description} */}
                             </span>
                           </div>
                           <div className={styles.messageDragAgentItemListTags}>
@@ -1680,17 +2018,14 @@ export const ChatBody = ({
                     ))}
                   </ul>
                   <div className={styles.messageDragAgentItemAlert}>
-                    Mensaje de carga, la automatización
-                    <b>auto1</b> se ha procesado con
-                    <b>exito</b> hace
-                    <b>10 segundos</b> y ha dado una respuesta
-                    <b>aquí.</b>
+                    Proceso <b>{auto.inputValue || 'auto1'}</b> terminado
+                    en <b>{processingTime || '2.5'} segundos</b>
                   </div>
                 </div>
               ))}
             </div>
           )}
-          <div className={styles.messageDragAttachment}>
+          <div className={styles.messageDragAttachment} ref={attachmentAreaRef}>
             <IconAttach />
             <p>
               Adjuntar el archivo
@@ -1699,12 +2034,14 @@ export const ChatBody = ({
         </div>
       </div>
       <div
-        // className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent} ${isDragging && styles.hidden}`}
-        className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent} ${!isDragging && styles.hidden}`}
+
+        className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent} ${isDragging && styles.hidden}`}
+        // className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent} ${!isDragging && styles.hidden}`}
+
         onDragEnter={handleDragEnter}
         // onDragLeave={handleDragLeave}
         onDragOver={handleDragOver}
-        onDrop={handleDrop}
+      // onDrop={handleDrop}
       >
         <div
           className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}`}
@@ -1723,7 +2060,8 @@ export const ChatBody = ({
                 ) : (
                   <>
                     <div className={styles.facturaGPTLogo}>
-                      <img src={facturaGPT} alt="Icon" />
+                      {/* <img src={facturaGPT} alt="Icon" /> */}
+                      <IconFacturaGPT />
                     </div>
                     <h2 className={styles.singleLine}>
                       {t("getAnswersAndIncreaseYourProductivity")}
@@ -1849,24 +2187,33 @@ export const ChatBody = ({
                             ) : message.isAutomate ? (
                               <div
                                 className={styles.messageAutomateItem}
+                                onClick={() => {
+                                  dispatch(setShowAutomation(true))
+                                  navigate(`/admin/chat/${selectedAgent._id}/${chatId}?automation=${message?.automate?.find(item => item.type === 'automate')?.data?.id}`, '_blank');
+                                }}
                               >
-                                {/* {JSON.stringify(auto)} */}
                                 <div className={styles.messageAutomateItemHeader}>
                                   <div className={styles.messageAutomateItemHeaderIcon}>
-                                    <IconOpenAI />
+                                    {/* <IconOpenAI /> */}
+                                    {/* {JSON.stringify(message?.automate)} */}
+                                    <img src={automateData?.find(item => item.type === message?.automate?.find(item => item.type === 'automate')?.data?.type)?.image} alt="icon" />
                                   </div>
                                   <div className={styles.messageAutomateItemHeaderContent}>
                                     <b>
-                                      Agente 1
+                                      {/* {JSON.stringify(message?.automate?.find(item => item.type === 'automate'))} */}
+                                      {/* {message?.automate?.find(item => item.type === 'upload')?.data?.name} */}
+                                      {message?.automate?.find(item => item.type === 'automate')?.data?.name || '-'}
                                     </b>
                                     <p>
-                                      Descripción del agente 1
+                                      {/* {message?.automate?.find(item => item.type === 'automate')?.data?.type}&nbsp;-&nbsp; */}
+                                      {automateData?.find(item => item.type === message?.automate?.find(item => item.type === 'automate')?.data?.type)?.description}
                                     </p>
                                   </div>
                                   <div className={styles.messageAutomateItemHeaderTags}>
                                     <div>
                                       <b>
-                                        FacturaGPT
+                                        {/* FacturaGPT */}
+                                        {agoDate({ dateString: message?.timestamp })}
                                       </b>
                                       <IconVerify />
                                     </div>
@@ -1874,7 +2221,7 @@ export const ChatBody = ({
                                       <IconStar />
                                       <div className={styles.messageAutomateItemHeaderTagsLabel}>
                                         <span>
-                                          30
+                                          {message?.automate?.length || '-'}
                                         </span>
                                         <IconAutomate />
                                       </div>
@@ -1885,7 +2232,8 @@ export const ChatBody = ({
                                 <ul
                                   className={`${styles.messageAutomateItemList} `}
                                 >
-                                  {[1, 2, 3, 4, 5, 6].map((item, index) => (
+                                  {/* {JSON.stringify(message?.automate)} */}
+                                  {message?.automate?.map((event, index) => (
                                     <li
                                       key={index}
                                       className={`${styles[loadingStates[index]]}`}
@@ -1898,10 +2246,12 @@ export const ChatBody = ({
                                         </div>
                                         <div className={styles.messageAutomateItemListContent}>
                                           <p>
-                                            Titulo de la automatización
+                                            {event.title}
                                           </p>
                                           <span>
-                                            Descripción de la automatización
+                                            {/* {JSON.stringify(event.data)} */}
+                                            {renderDescription(event)}
+                                            {/* {event.description} */}
                                           </span>
                                         </div>
                                         <div className={styles.messageAutomateItemListTags}>
@@ -2568,7 +2918,7 @@ const ChatView = ({ }) => {
   const { currentChat, loading } = useSelector((state) => state.chat);
   const [chatAgentId, setChatAgentId] = useState(null);
   const [chats, setChats] = useState([]);
-  const { user, totalNotification } = useSelector((state) => state.user, shallowEqual);
+  const { user, totalNotification, showAutomation } = useSelector((state) => state.user, shallowEqual);
   const location = useLocation();
   const [newChat, setNewChat] = useState()
   const [containsArroba, setContainsArroba] = useState(null)
@@ -2790,13 +3140,12 @@ const ChatView = ({ }) => {
                       setTokenInput(chunk?.data?.input.token)
                       setTokenOutput(chunk?.data?.output.token)
                       setShowInfoMessage(true)
-                      console.log('esta es la informacion del chunk', type)
+
                       const backendTime = chunk?.finishedAt;
                       const diff = frontendTime - backendTime;
                       setTimeToFinishResponse(backendTime)
                       // Verificar si es un
                       if (type === "graph") {
-                        console.log('text graph', text)
                         let mermaidCode = '';
 
                         // Define corporate colors using Mermaid's supported colors
@@ -2861,7 +3210,6 @@ const ChatView = ({ }) => {
                             mermaidCode
                           );
 
-                          console.log('svg', svg)
                           insertMessageBot({
                             text: `<div class="${styles.mermaidGraph}">${svg}</div>`,
                             isGraph: true,
@@ -2876,10 +3224,8 @@ const ChatView = ({ }) => {
                           });
                         }
                       } else if (type == "table") {
-                        console.log('text table', text)
                         accumulatedText = ""
                         insertMessageBot({ text, isTable: true });
-                        console.log('accumulatedText', accumulatedText)
                       } else if (type === "automate") {
                         insertMessageBot({ text, isAutomate: true });
                       } else if (type === "api") {
@@ -3271,3 +3617,4 @@ const ChatView = ({ }) => {
 };
 
 export default ChatView;
+

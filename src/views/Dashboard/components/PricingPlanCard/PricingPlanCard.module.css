@@ -23,7 +23,7 @@
   border-bottom: none;
   margin-bottom: -1px;
   background-color: #10a37f;
-  color: #ffffff;
+  color: var(--white-background);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -100,7 +100,7 @@
 .button {
   width: 100%;
   background-color: #22463d;
-  color: #fff;
+  color: var(--white-background);
   border: none;
   border-radius: 40px;
   display: flex;

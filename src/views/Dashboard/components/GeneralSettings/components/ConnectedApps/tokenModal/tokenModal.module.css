@@ -16,7 +16,7 @@
   height: 50%; */
   /* width: 41%;
   margin: -15%  0 0 -30%; */
-  background-color: #fff;
+  background-color: var(--white-background);
   border-radius: 12px;
   padding: 20px;
   display: flex;

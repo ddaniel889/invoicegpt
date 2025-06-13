@@ -200,7 +200,7 @@ const CardAutomate = ({
                 {searchTerm ? findTerm(nameTitle, searchTerm) : nameTitle}{" "}
                 <span className={styles.dateAutomate}>
                   {" "}
-                  {agoDate({dateString: automationData?.updatedAt})}
+                  {agoDate({dateString: automationData?.updatedAt,t})}
                   {/* <AgoDate
                     dateString={
                       automationData?.updatedAt
@@ -217,7 +217,7 @@ const CardAutomate = ({
                 {t("noTitleIn")} {automationData?.type}{" "}
                 <span className={styles.dateAutomate}>
                
-                {agoDate({dateString: automationData?.updatedAt})}
+                {agoDate({dateString: automationData?.updatedAt,t})}
                 {/* <AgoDate
                     dateString={
                       automationData?.updatedAt

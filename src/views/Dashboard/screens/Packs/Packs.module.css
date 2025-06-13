@@ -83,7 +83,7 @@
   align-items: center;
   width: 728px;
   height: 90px;
-  background-color: #ffffff;
+  background-color: var(--white-background);
   border-radius: 10px;
   overflow: hidden;
   border: 1px solid #ccc;
@@ -323,7 +323,7 @@
 
 /* Subtitle text */
 .subtitle {
-  color: #71717a;
+  color: var(--_71717a-color);
   font-size: clamp(
     16px,
     4vw,

@@ -62,7 +62,7 @@
       -moz-border-radius: 8px;
       -ms-border-radius: 8px;
       -o-border-radius: 8px;
-      background-color: #f4f4f4;
+      background-color: var(--f4-background);
       outline: none;
       font-size: 13px;
     }

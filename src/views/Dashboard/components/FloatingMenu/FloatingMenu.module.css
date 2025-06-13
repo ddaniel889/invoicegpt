@@ -98,7 +98,7 @@
 }
 
 .menuItem {
-  padding: 0px;
+  padding: 0;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -111,10 +111,10 @@
   /* width: fit-content; */
   .shortcut {
     font-size: 12px;
-    background-color: #ececf1;
+    background-color: var(--ececf1-background);
     border-radius: 4px;
     padding: 4px 6px;
-    color: #818181;
+    color: var(--818181-color);
     font-weight: 400;
     margin-left: auto;
     margin-right: 14px;

@@ -518,7 +518,7 @@ const PanelAutomate = ({
                     {`(${categoryOutput})`}
                     {" "}
                     {t("outputAutomations")}
-                    {filterCategory && categoryOutput > 0 &&  <p>{filterCategory}</p>}
+                    {/* {filterCategory && categoryOutput > 0 &&  <p>{filterCategory}</p>} */}
                   </p>
                   <div className={styles.cardsContainer}>
                     {dataFilter.filter((card) => card.role === "output")

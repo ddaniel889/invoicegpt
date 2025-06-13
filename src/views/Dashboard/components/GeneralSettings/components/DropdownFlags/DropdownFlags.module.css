@@ -44,7 +44,7 @@
   -moz-border-radius: 4px;
   -ms-border-radius: 4px;
   -o-border-radius: 4px;
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0px 4px 8px var(--_0000001a-shadow);
   scrollbar-width: none; /* Oculta la barra en Firefox */
   -ms-overflow-style: none;
   .dropdownItem {

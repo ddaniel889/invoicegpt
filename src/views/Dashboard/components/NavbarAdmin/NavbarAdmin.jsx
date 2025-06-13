@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo, useRef,useLayoutEffect } from "react";
 import styles from "./NavbarAdmin.module.css";
 import star from "../../assets/starPlus.svg";
-import facturaGPT from "../../assets/facturaGPTBlackIcon.svg";
+import { ReactComponent as FacturaGPTSVG } from "../../assets/facturaGPTBlackIcon.svg";
 import { useTranslation } from "react-i18next";
 import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
 import { ReactComponent as AddPlusWhite } from "../../assets/addPlusWhite.svg";
@@ -78,6 +78,7 @@ import InviteToWorkspace from "../NewWorkspace/InviteToWorkspace/InviteToWorkspa
 import ConfirmationWithPasswordPopup from "../ConfirmationWithPasswordPopup/ConfirmationWithPasswordPopup";
 import { apiUrl } from "../../../../apiBackend";
 import { createVariable, getVariable } from "../../../../actions/user";
+import AudioWaves from "../AudioWaves/AudioWaves";
 
 // import { apiUrl } from "../../../../apiBackend";
 // import axios from "axios";
@@ -116,7 +117,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
 
 
-  
 
 
   const checkMergedPlan = () => {
@@ -284,10 +284,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const [seeHistory, setSeeHistory] = useState(false);
 
-  const { user, showNotification } = useSelector(
+  const { user, showNotification, showAutomation } = useSelector(
     (state) => state.user,
     shallowEqual
   );
+  console.log('useruser',user)
   // const { profileImage } = useSelector(
   //   (state) => state.user.user,
   //   shallowEqual
@@ -299,7 +300,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [imageError, setImageError] = useState(false);
   const [showCreateFolder, setShowCreateFolder] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
-  const { initials } = useSelector((state) => state.user, shallowEqual);
+  // const { initials } = useSelector((state) => state.user, shallowEqual);
 
   const [typeVariableModal, setTypeVariableModal] = useState("category");
   const [showVariableListModal, setShowVariableListModal] = useState(false);
@@ -336,6 +337,18 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const buttonRef = useRef(null);
   const popupRef = useRef(null);
   const [coords, setCoords] = useState({ top: 0, left: 0, width: 0 });
+
+
+
+  useEffect(() => {
+    console.log('showAutomation', showAutomation)
+    if (showAutomation) {
+      // setShowAutomation(false)
+      openModalAutomate(true)
+    }
+  }, [showAutomation]) 
+
+  
 
   useLayoutEffect(() => {
     // console.log('esto entra en el layouteffect')
@@ -505,9 +518,130 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const [selectedAutomateToDelete, setSelectedAutomateToDelete] =
     useState(null);
+   
+    
 
-  const [voiceChat, setVoicechat] = useState(false);
+    const [voiceChat, setVoiceChat] = useState(false);       // grabación activa o no
+    const [finalTranscript, setFinalTranscript] = useState(""); // texto grabado
+    const [countdownNumber, setCountdownNumber] = useState(null); // número para mostrar cuenta regresiva
+  
+    const recognitionRef = useRef(null);
+    const countdownRef = useRef(null);
+  
+    // Inicializar reconocimiento de voz
+    useEffect(() => {
+      if (!("webkitSpeechRecognition" in window) && !("SpeechRecognition" in window)) {
+        alert("Tu navegador no soporta reconocimiento de voz");
+        return;
+      }
+  
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const recognition = new SpeechRecognition();
+      recognition.lang = "es-ES";
+      recognition.interimResults = true; // para mostrar resultados parciales
+      recognition.continuous = true;     // continuar escuchando hasta parar manualmente
+  
+      recognition.onresult = (event) => {
+        let interimTranscript = "";
+        let final = "";
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            final += event.results[i][0].transcript;
+          } else {
+            interimTranscript += event.results[i][0].transcript;
+          }
+        }
+        if (final) setFinalTranscript((prev) => prev + final);
+        // Si quieres mostrar también el texto interim, puedes guardarlo en otro estado
+      };
+  
+      recognition.onerror = (event) => {
+        console.error("Speech recognition error", event.error);
+      };
+  
+      recognitionRef.current = recognition;
+  
+      return () => {
+        recognition.stop();
+      };
+    }, []);
+  
+    // useEffect para navegar o pedir seleccionar agente cuando finalTranscript cambia
+    useEffect(() => {
+      if (!finalTranscript) return; // si está vacío no hacemos nada
+  
+      if (selectedAgent?._id) {
+        console.log('2')
+        navigate(`/admin/chat/${selectedAgent._id}`, {
+          state: {
+            rowId: finalTranscript,
+            selectedAgentState: selectedAgent,
+          },
+        });
+        setFinalTranscript(""); // opcional: limpiar después de navegar
+      } else {
+        setShowSelectAgent(true);
+        console.log('1')
+      }
+    }, [finalTranscript, selectedAgent, navigate, setShowSelectAgent]);
+  
+    // Función para empezar cuenta regresiva
+    const startCountdown = () => {
+      if (countdownRef.current) return; // ya hay una cuenta en curso
+      setCountdownNumber(5);
+  
+      countdownRef.current = setInterval(() => {
+        setCountdownNumber((prev) => {
+          if (prev === 1) {
+            clearInterval(countdownRef.current);
+            countdownRef.current = null;
+            setCountdownNumber(null);
+            // Aquí enviamos el texto (simulamos click para enviar)
+            stopRecordingAndSend();
+            return null;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    };
+  
+    // Cancelar cuenta regresiva
+    const cancelCountdown = () => {
+      if (countdownRef.current) {
+        clearInterval(countdownRef.current);
+        countdownRef.current = null;
+      }
+      setCountdownNumber(null);
+    };
+  
+    // Función que inicia o detiene grabación
+    const handleClick = (e) => {
+      e.preventDefault();
+  
+      cancelCountdown(); // cancelar cuenta regresiva si hay
+  
+      if (!voiceChat) {
+        // Empezar grabación
+        setFinalTranscript(""); // reset transcript al iniciar
+        setVoiceChat(true);
+        recognitionRef.current?.start();
+      } else {
+        // Detener grabación y enviar resultado
+        stopRecordingAndSend();
+      }
+    };
+  
+    // Función para parar grabación y activar el efecto de envío (finalTranscript ya actualizado)
+    const stopRecordingAndSend = () => {
+      if (voiceChat) {
+        recognitionRef.current?.stop();
+        setVoiceChat(false);
+        // NOTA: el resultado ya está guardado en finalTranscript por el evento onresult
+        // El useEffect de finalTranscript se encargará de navegar o pedir seleccionar agente
+      }
+    };
 
+  
   const handleDelete = async () => {
     const res = await dispatch(
       deleteAutomation({
@@ -579,7 +713,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   }, [user]);
 
   const [settingMenuIsVisible, setSettingMenuIsVisible] = useState(false);
-  
+
   const menuItems = [
     {
       icon: <SettingBlackIcon />,
@@ -639,7 +773,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       action: handleLogOut,
     },
   ];
-  
+
 
   useEffect(() => {
     const handleKeyPress = (e) => {
@@ -647,7 +781,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         setSettingMenuIsVisible(true);
         return;
       }
-  
+
       // Solo manejar atajos si Alt está pulsado
       if (e.altKey) {
         switch (e.key.toLowerCase()) {
@@ -674,21 +808,22 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         }
       }
     };
-  
+
     const handleKeyUp = (e) => {
       if (e.key === 'Alt') {
         setSettingMenuIsVisible(false);
       }
     };
-  
+
     document.addEventListener('keydown', handleKeyPress);
     document.addEventListener('keyup', handleKeyUp);
-  
+
     return () => {
       document.removeEventListener('keydown', handleKeyPress);
       document.removeEventListener('keyup', handleKeyUp);
     };
-  }, []); 
+  }, []);
+
 
   return (
     <>
@@ -699,12 +834,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         <div className={styles.navbarAdminIcons}>
           <a className={styles.noTooltip} href={user ? "/admin/chat" : "/"}>
             <div className={styles.name}>
-              <img
-                onClick={() => navigate("/home")}
-                src={facturaGPT}
-                alt="FacturaGPT"
-                className={styles.logo}
-              />
+              {/*<img*/}
+              {/*  onClick={() => navigate("/home")}*/}
+              {/*  src={facturaGPT}*/}
+              {/*  alt="FacturaGPT"*/}
+              {/*  className={styles.logo}*/}
+              {/*/>*/}
+              <FacturaGPTSVG  />
               {variant == 'Factura' ? variant : variant?.slice(0, -3) || 'Factura'}
               <span><strong>Gpt</strong></span>
             </div>
@@ -764,20 +900,26 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           </div>
         </div>
 
-        <div className={styles.hiddenMobile}>
+{user?.payMethod.length == 0 ? (
+
+  <div className={styles.hiddenMobile}>
           {" "}
           <button
             onClick={() => setShowPlusModal(true)}
             className={styles.plus}
-          >
+            >
             {t("buttonGetPlus")} <img src={star} alt="Icon" />
           </button>
         </div>
+          ): (
+            <></>
+          )}
 
         <div className={styles.hiddenMobile}>
           <div className={styles.profile}>
 
-            <a ref={buttonRef}
+            <a
+            ref={buttonRef}
               data-tooltip={t("deployOptions")}
               onClick={() => setIsOpen((prev) => !prev)}
               className={`${styles.addIcon} ${isOpen ? styles.active : ""}`}
@@ -810,20 +952,29 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 setFromPath("chat");
                 // dispatch(setFatherNewAgent('chat'))
               }}
-              className={fromPath.includes("chat") ? styles.active : ""}
+              className={/\/admin\/chat\/[a-z0-9-]+/i.test(location.pathname) ? styles.active : ""}
+
               data-tooltip={t("chat")}
             >
               <ChatIcon />
             </a>
             <a
-              // href="/admin/chat"
-              onClick={() => setVoicechat(true)}
-              className={voiceChat ? styles.active : ""}
-              data-tooltip={t("voiceChat")}
-            >
-              <VoiceIcon/>
-              {/* <PaperMicrophone /> */}
-            </a>
+        href="#!"
+        onClick={handleClick}
+        onMouseLeave={() => {
+          if (voiceChat) startCountdown();
+        }}
+        onMouseEnter={cancelCountdown}
+        className={voiceChat ? "active" : ""}
+        data-tooltip="Voice Chat"
+        style={{ cursor: "pointer" }}
+      >
+      {/*<VoiceIcon/>*/}
+      <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
+    {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
+      </a>
+
+
             <a
               data-tooltip={t("contacts")}
               onClick={() => {
@@ -863,7 +1014,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             >
               <div className={styles.profileText}>
 
-                {user?.nombre.length >=23 && <p className={styles.pWithTooltip} data-tooltip={user?.nombre}>{`${user?.nombre.slice(0,22)}..`}</p> }
+                {user?.nombre?.length >=23 && <p className={styles.pWithTooltip} data-tooltip={user?.nombre}>{`${user?.nombre.slice(0,22)}..`}</p> }
 
                 {user?.nombre.length <=22 &&<p>{user?.nombre || t("noFound")}</p>}
                 <span onClick={(e) => handleClickRole(e)}>
@@ -1159,9 +1310,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           )}
       {/* )} */}
 
-      {voiceChat && (
+      {/* {voiceChat && (
         <ChatVoice setVoicechat={setVoicechat} voiceChat={voiceChat} />
       )}
+       */}
 
       {isModalAutomate && (
         <Automate

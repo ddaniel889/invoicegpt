@@ -1,5 +1,5 @@
 .popUpNewsContainer {
-    background: #ffffff;
+    background: var(--white-background);
     width: 100%;
     height: 100%;
     overflow-y: scroll;
@@ -47,7 +47,7 @@
             display: flex;
             align-items: center;
             justify-content: flex-start;
-            background: #f4f4f4;
+            background: var(--f4-background);
             padding: 10px 0px 10px 10px;
             border-radius: 10px;
             gap: 20px;
@@ -56,7 +56,7 @@
             button {
                 border: none;
                 cursor: pointer;
-                background: #fff;
+                background: var(--white-background);
                 border-radius: 50px;
                 width: 30px;
                 height: 30px;
@@ -115,7 +115,7 @@
                     gap: 2px;
                     flex-direction: column;
                     padding: 4px 10px;
-                    background: #fff;
+                    background: var(--white-background);
                     border-radius: 6px;
 
                     img {
@@ -164,7 +164,7 @@
         flex-direction: column;
         gap: 6px;
         padding: 6px 8px;
-        background: #f4f4f4;
+        background: var(--f4-background);
         border-radius: 10px;
 
         .popUpNewsContainerActions {
@@ -206,7 +206,7 @@
                     cursor: pointer;
                     width: 36px;
                     height: 36px;
-                    background: #ffffff;
+                    background: var(--white-background);
                     border-radius: 10px;
 
                     svg {
@@ -247,7 +247,7 @@
                     width: 100%;
                     height: 50px;
                     gap: 20px;
-                    background: #fff;
+                    background: var(--white-background);
                     padding: 4px 10px;
                     border-radius: 10px;
 
@@ -313,7 +313,7 @@
                 height: 32px;
                 display: inline-flex;
                 align-items: center;
-                background: #ffffff;
+                background: var(--white-background);
                 box-shadow: 0px 0px 10px -4px #c0c0c0;
                 justify-content: center;
                 border-radius: 50%;
@@ -352,7 +352,7 @@
                 border: 1px solid #d4d4d4;
                 padding: 6px 10px;
                 border-radius: 10px;
-                background: #fff;
+                background: var(--white-background);
 
                 span {
                     display: block;
@@ -383,7 +383,7 @@
         display: flex;
         align-items: flex-start;
         justify-content: center;
-        background: #f4f4f4;
+        background: var(--f4-background);
         padding: 8px;
         gap: 8px;
 
@@ -449,7 +449,7 @@
                 height: 30px;
                 display: inline-flex;
                 align-items: center;
-                background: #ffffff;
+                background: var(--white-background);
                 box-shadow: 0px 0px 10px -4px #aaaaaa;
                 justify-content: center;
                 border-radius: 50%;
@@ -543,7 +543,7 @@
     height: 12px;
     fill: rgb(218, 8, 8);
     /* asegúrate que el icono use fill, no color */
-    color: white;
+    color: var(--white-color);
     /* por si acaso */
 }
 
@@ -570,7 +570,7 @@
     z-index: 2;
     display: flex;
     flex-direction: column;
-    color: white;
+    color: var(--white-color);
 
     b {
         font-size: 24px;
@@ -602,8 +602,8 @@
 .magicIconOverlay svg {
     width: 22px;
     height: 24px;
-    fill: white;
-    color: white;
+    fill: var(--white-color);
+    color: var(--white-color);
     opacity: 0.8;
     transition: transform 0.2s ease;
 }
@@ -619,7 +619,7 @@
     flex-direction: column;
     gap: 6px;
     padding: 0px 10px 6px;
-    background: #ffffff;
+    background: var(--white-background);
     border-bottom: 1px solid #e0e0e0;
     /* margin-top: -6px; */
 }
@@ -719,7 +719,7 @@
 
 .filterButton {
     border: 1px solid #dcdcdc;
-    background: #fff;
+    background: var(--white-background);
     border-radius: 20px;
     padding: 4px 12px;
     font-size: 13px;
@@ -744,7 +744,7 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: #f4f4f4;
+    background: var(--f4-background);
     display: flex;
     align-items: center;
     justify-content: center;

@@ -8,7 +8,7 @@
 }
 .deleteChatsContainer {
   width: 80%;
-  background-color: #fff;
+  background-color: var(--white-background);
   margin: 0 auto;
   padding: 8px;
   display: flex;
@@ -33,7 +33,7 @@
         font-weight: 400;
         color: #757575;
         min-height: 21px;
-        background-color: #f4f4f4;
+        background-color: var(--f4-background);
         border-radius: 5px;
         box-sizing: border-box;
         width: 100%;
