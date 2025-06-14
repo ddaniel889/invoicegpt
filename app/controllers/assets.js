@@ -357,6 +357,7 @@ const deleteAllAssets = async (req, res) => {
     // Obtener todos los documentos
     const result = await dbAssets.find({
       selector: {}, // Trae todos los assets
+      limit: 9999999,
     });
 
     if (!result.docs.length) {

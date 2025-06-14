@@ -129,7 +129,11 @@ const PanelTemplate = ({
     localStorage.setItem("lastPath", fromPath);
     if (agentId && chatId && fromPath == 'chat') {
       navigate(`/admin/${fromPath}/${agentId}/${chatId}`);
+      // navigate(`/admin/${fromPath}`);
+    }else if(agentId && fromPath == 'chat') {
+      navigate(`/admin/${fromPath}/${agentId}`);
     } else {
+      console.log('entrando en el else')
       navigate(`/admin/${fromPath}`);
     }
   // }, [fromPath]);

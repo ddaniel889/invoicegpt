@@ -311,12 +311,15 @@ const ChatMenu = ({
   // Agentes públicos
   useEffect(() => {
     const searchPublicAgent = async () => {
-      const response = await dispatch(getPublicAgents({ searchTerm }));
+      if(searchTerm) {
 
-      if (response.payload.success && response.payload.agents.length > 0) {
-        setPublicAgentsFiltered(response.payload.agents);
-      } else {
-        setPublicAgentsFiltered([]);
+        const response = await dispatch(getPublicAgents({ searchTerm:searchTerm || 'test' }));
+        
+        if (response.payload.success && response.payload.agents.length > 0) {
+          setPublicAgentsFiltered(response.payload.agents);
+        } else {
+          setPublicAgentsFiltered([]);
+        }
       }
     };
 
@@ -941,6 +944,7 @@ export const ChatBody = ({
   setTimeToFinishResponse,
   showInfoMessage,
   setShowInfoMessage,
+  agentId
 }) => {
   useEffect(() => {
     if (!inputValue && proptText) {
@@ -955,7 +959,12 @@ export const ChatBody = ({
   const messageContainerRef = useRef(null);
   const textareaRef = useRef(null);
   const [scrollTop, setScrollTop] = useState(0);
-
+  const {
+    agents,
+    loading: loadingAgent,
+    error,
+    selectedAgentSlice,
+  } = useSelector((state) => state.agents);
 
   // const dynamicTableRef = useRef(null);
 
@@ -1887,9 +1896,27 @@ export const ChatBody = ({
 
     return result;
   }
+  const [shouldRenderActions, setShouldRenderActions] = useState(false);
 
-
-
+  useEffect(() => {
+    const selectedChatId = localStorage.getItem('selectedChatId');
+    const noMessages = messages?.length === 0;
+    const shouldShow = !isAgentPopup && !selectedChatId;
+  
+    if (shouldShow) {
+      if (windowWidth >= 768) {
+        console.log('1111')
+        setShouldRenderActions(!inputValue && noMessages);
+      } else {
+        console.log('222')
+        setShouldRenderActions(true);
+      }
+    } else {
+      console.log('333')
+      setShouldRenderActions(false);
+    }
+  }, [isAgentPopup, windowWidth, inputValue, messages]);
+console.log('selectedAgentSlice',selectedAgentSlice)
   return (
     <>
       {/* {JSON.stringify(selectedAgent)} */}
@@ -2051,8 +2078,9 @@ export const ChatBody = ({
             className={`${styles.messageContainer} `}
             ref={messageContainerRef}
           >
-            {messages?.length === 0 && (
-              <div className={`${styles.initialMessage}`}>
+             {/* {!selectedAgent  ? ( */}
+            {!agentId  ? (
+                <div className={`${styles.initialMessage}`}>
                 {isAgentPopup ? (
                   <div>{t("testYourGpt")}</div>
                 ) : inputValue.length >= 1 ? (
@@ -2077,8 +2105,12 @@ export const ChatBody = ({
                   </>
                 )}
               </div>
-            )}
-            {Object.entries(groupedMessages).map(([dayKey, messagesForDay]) => {
+          ): !chatId? (
+            <div className={`${styles.initialMessage}`}>
+           no hay mensajes
+              </div>
+          ) :
+            Object.entries(groupedMessages).map(([dayKey, messagesForDay]) => {
               let dateObj;
               try {
                 dateObj = new Date(messagesForDay[0]?.timestamp);
@@ -2828,42 +2860,39 @@ export const ChatBody = ({
           </div>
 
 
-          {!isAgentPopup && (
-            windowWidth >= 768 ? (
-              !inputValue && messages?.length === 0 ? (
-                <div className={styles.buttonContainer}>
-                  {actions.map((action, index) => (
-                    <button
-                      key={index}
-                      onClick={() =>
-                        handleChat({
-                          text: action.text,
-                          agent: selectedAgent?.name,
-                          id: action?.id,
-                        })
-                      }
-                    >
-                      <img src={action.img} alt="Icon" />
-                      {action.text}
-                      <GrayDiagonalArrow />
-                    </button>
-                  ))}
-                </div>
-              ) : null
-            ) : (
-              <Scroller
-                direction="left"
-                speed="slow"
-                handleChat={handleChat}
-                isArray={true}
-                content={actions}
-                selectedAgent={selectedAgent}
-              />
-            )
-          )}
+          {shouldRenderActions && (
+      windowWidth >= 768 ? (
+        <div className={styles.buttonContainer}>
+          {actions.map((action, index) => (
+            <button
+              key={index}
+              onClick={() =>
+                handleChat({
+                  text: action.text,
+                  agent: selectedAgent?.name,
+                  id: action?.id,
+                })
+              }
+            >
+              <img src={action.img} alt="Icon" />
+              {action.text}
+              <GrayDiagonalArrow />
+            </button>
+          ))}
+        </div>
+      ) : (
+        <Scroller
+          direction="left"
+          speed="slow"
+          handleChat={handleChat}
+          isArray={true}
+          content={actions}
+          selectedAgent={selectedAgent}
+        />
+      )
+    )}
 
-
-          {!inputValue && messages?.length === 0 && !isAgentPopup && (
+          {!inputValue && messages?.length === 0 && !isAgentPopup && shouldRenderActions && (
             <ChatTags handleChat={handleChat} />
           )}
           {!isAgentPopup && (
@@ -3400,17 +3429,22 @@ const ChatView = ({ }) => {
 
   useEffect(() => {
     if (currentChat.messages?.length > 0) {
+
       setMessages(currentChat.messages);
-    } else {
-      setMessages([]);
     }
+    //  else {
+
+    //   setMessages([]);
+    // }
   }, [currentChat]);
 
   useEffect(() => {
     const uuidV4Regex =
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-    dispatch(fetchByChat({ chatId: chatId }));
+      if(chatId){
+        dispatch(fetchByChat({ chatId: chatId }));
+      }
   }, [chatId, dispatch]);
 
   useEffect(() => {
@@ -3553,6 +3587,7 @@ const ChatView = ({ }) => {
         setContainsArroba={setContainsArroba}
         containsArroba={containsArroba}
         handleSelectItem={handleSelectItem}
+        agentId={agentId}
       />
       {showNewAgent && (
         <NewAgentComponent

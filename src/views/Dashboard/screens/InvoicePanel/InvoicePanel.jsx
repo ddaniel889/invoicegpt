@@ -172,11 +172,20 @@ export default function InvoicePanel() {
         })
       );
 
+      console.log('response.payload',response.payload)
       if (response.payload) {
-        setStateDoc(response.payload.doc);
-        setStateAsset(response.payload.assets || []);
-        setStateContact(response.payload.contact);
+        setStateDoc({
+          ...response.payload.doc,
+          assets: response.payload.assets || [],
+          contacts: response.payload.contact || []
+        });
       }
+      
+      // if (response.payload) {
+      //   setStateDoc(response.payload.doc);
+      //   setStateAsset(response.payload.assets || []);
+      //   setStateContact(response.payload.contact);
+      // }
     };
 
     if (id) {

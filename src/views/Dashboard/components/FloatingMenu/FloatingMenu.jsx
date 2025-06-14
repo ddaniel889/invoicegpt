@@ -9,7 +9,7 @@ import { ReactComponent as PlusIcon } from "../../assets/automatizaIconNew.svg";
 import { ReactComponent as PaperClipWhite } from "../../assets/paperClipWhite.svg";
 import { ReactComponent as NewContact } from "../../assets/bookOutline.svg";
 import { ReactComponent as NewActive } from "../../assets/NewAssetWhiteIcon.svg";
-import { useDispatch } from "react-redux";
+import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import { useTranslation } from "react-i18next";
@@ -29,8 +29,13 @@ export default function FloatingMenu({
   customStyle
 }) {
   const { t } = useTranslation("navbarAdmin");
+  const { user, showNotification, showAutomation } = useSelector(
+    (state) => state.user,
+    shallowEqual
+  );
   const [activeModal, setActiveModal] = useState(null);
   const dispach = useDispatch();
+  const navigate =useNavigate()
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -80,8 +85,7 @@ export default function FloatingMenu({
       const imageData = canvasRef.current.toDataURL("image/png");
     }
   };
-
-  const menuItems = [
+  const baseMenuItems = [
     {
       icon: <PlusIcon />,
       text: t('automate'),
@@ -110,7 +114,6 @@ export default function FloatingMenu({
       icon: <NewBill />,
       text: t('newInvoice'),
       action: () => {
-        // navigate("/admin/panel");
         setShowNewBill(true);
         setIsOpen(false);
       },
@@ -120,13 +123,11 @@ export default function FloatingMenu({
       icon: <NewActive />,
       text: t('newAsset'),
       action: () => {
-        // navigate("/admin/panel");
         setShowNewProduct(true);
         setIsOpen(false);
       },
       shortCut: "Ctrl + A"
     },
-
     {
       icon: <NewContact />,
       text: t('newContact'),
@@ -136,6 +137,29 @@ export default function FloatingMenu({
       },
       shortCut: "Ctrl + C",
     },
+  ];
+  
+  // Extiende con ítems extra si el usuario tiene métodos de pago
+  const menuItems = [
+    ...baseMenuItems,
+    ...(user?.payMethod?.length > 0 ? [
+      {
+        icon: <NewContact />,
+        text: t('seeAllTransactions'),
+        action: () => {
+          // tu lógica
+          navigate('/admin/docs/allDocs')
+          setIsOpen(false);
+        },
+      },
+      {
+        icon: <NewContact />,
+        text: t('createTemplate'),
+        action: () => {
+          // tu lógica
+        },
+      }
+    ] : [])
   ];
   if (isMobile) {
     menuItems.splice(2, 0, {
@@ -221,7 +245,8 @@ export default function FloatingMenu({
               {menuItems.map((item, index) => (
                 <button
                   key={index}
-                  className={styles.menuItem}
+                  className={`${styles.menuItem} ${item.text == t('createTemplate') && styles.disabledMenuItem}`}
+                  disabled={item.text == t('createTemplate') }
                   onClick={() => {
                     item.action();
                     setIsVisible(false); // Ocultar menú después de hacer clic

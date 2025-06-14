@@ -76,7 +76,7 @@ const NavigationPopups = ({
   const matched = components.find((item) => item.types.includes(type));
 
   return (
-    <div className={styles.navigationPopupsContainer}>
+    <div className={`${styles.navigationPopupsContainer} ${type == 'bill' && styles.navigationPopupsContainerBill}`}>
       {matched ? matched.Component() : null}
     </div>
   );

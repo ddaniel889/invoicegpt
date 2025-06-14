@@ -112,9 +112,11 @@ const getAllDocsByContactController = async (req, res) => {
       }
     }
 
-    if (contactId) {
-      selector.contactId = contactId;
-    }
+// Solo agregar contactId si no es "allDocs"
+if (contactId && contactId !== "allDocs") {
+  selector.contactId = contactId;
+}
+
     
     if (search) {
       selector._id = {
@@ -287,7 +289,7 @@ const getDocByIdController = async (req, res) => {
           }
         })
 
-
+console.log('dbContact',dbContact)
         // const dbContact = await dbContacts.find({
         //   selector: {
         //     _id: dbDoc.docs[0].contactId

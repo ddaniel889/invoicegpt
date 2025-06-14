@@ -288,7 +288,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     (state) => state.user,
     shallowEqual
   );
-  console.log('useruser',user)
   // const { profileImage } = useSelector(
   //   (state) => state.user.user,
   //   shallowEqual
@@ -524,7 +523,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     const [voiceChat, setVoiceChat] = useState(false);       // grabación activa o no
     const [finalTranscript, setFinalTranscript] = useState(""); // texto grabado
     const [countdownNumber, setCountdownNumber] = useState(null); // número para mostrar cuenta regresiva
-  
+    const [shouldSendTranscript, setShouldSendTranscript] = useState(false);
+    const finalTranscriptRef = useRef("");
+
+
     const recognitionRef = useRef(null);
     const countdownRef = useRef(null);
   
@@ -551,7 +553,15 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             interimTranscript += event.results[i][0].transcript;
           }
         }
-        if (final) setFinalTranscript((prev) => prev + final);
+        console.log('final',final)
+        if (final) {
+          setFinalTranscript((prev) => {
+            const updated = prev + final;
+            finalTranscriptRef.current = updated; // ← sincronizamos el ref
+            return updated;
+          });
+        }
+        
         // Si quieres mostrar también el texto interim, puedes guardarlo en otro estado
       };
   
@@ -559,32 +569,67 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         console.error("Speech recognition error", event.error);
       };
   
+      recognition.onend = () => {
+        console.log("Reconocimiento finalizado. Enviando transcript...");
+        sendTranscriptIfReady(); // ← solo se llama cuando el reconocimiento terminó
+      };
+      
       recognitionRef.current = recognition;
   
       return () => {
         recognition.stop();
+        
       };
     }, []);
   
-    // useEffect para navegar o pedir seleccionar agente cuando finalTranscript cambia
-    useEffect(() => {
-      if (!finalTranscript) return; // si está vacío no hacemos nada
-  
+
+    const sendTranscriptIfReady = () => {
+      const transcript = finalTranscriptRef.current.trim();
+      console.log("esto es lo que llega:", transcript);
+      if (!transcript) {
+        console.log('no llega nada')
+        return
+      }
+    
       if (selectedAgent?._id) {
-        console.log('2')
+        console.log("2");
         navigate(`/admin/chat/${selectedAgent._id}`, {
           state: {
-            rowId: finalTranscript,
+            rowId: transcript,
             selectedAgentState: selectedAgent,
           },
         });
-        setFinalTranscript(""); // opcional: limpiar después de navegar
+        setFinalTranscript("");
+        finalTranscriptRef.current = "";
       } else {
+        console.log("1");
         setShowSelectAgent(true);
-        console.log('1')
       }
-    }, [finalTranscript, selectedAgent, navigate, setShowSelectAgent]);
-  
+    };
+    
+
+    // useEffect para navegar o pedir seleccionar agente cuando finalTranscript cambia
+    // useEffect(() => {
+    //   console.log('finalTranscript',finalTranscript)
+    //   console.log('shouldSendTranscript',shouldSendTranscript)
+    //   if (!finalTranscript || !shouldSendTranscript) return;
+    
+    
+    //   if (selectedAgent?._id) {
+    //     console.log("2");
+    //     navigate(`/admin/chat/${selectedAgent._id}`, {
+    //       state: {
+    //         rowId: finalTranscript,
+    //         selectedAgentState: selectedAgent,
+    //       },
+    //     });
+    //     setFinalTranscript(""); // opcional
+    //   } else {
+    //     console.log("1");
+    //     setShowSelectAgent(true);
+    //   }
+    // }, [finalTranscript, shouldSendTranscript, selectedAgent, navigate, setShowSelectAgent]);
+    
     // Función para empezar cuenta regresiva
     const startCountdown = () => {
       if (countdownRef.current) return; // ya hay una cuenta en curso
@@ -596,10 +641,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             clearInterval(countdownRef.current);
             countdownRef.current = null;
             setCountdownNumber(null);
-            // Aquí enviamos el texto (simulamos click para enviar)
-            stopRecordingAndSend();
+            stopRecordingAndSend(); // ya hace todo internamente
             return null;
           }
+          
+          
           return prev - 1;
         });
       }, 1000);
@@ -631,16 +677,14 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       }
     };
   
-    // Función para parar grabación y activar el efecto de envío (finalTranscript ya actualizado)
     const stopRecordingAndSend = () => {
       if (voiceChat) {
         recognitionRef.current?.stop();
         setVoiceChat(false);
-        // NOTA: el resultado ya está guardado en finalTranscript por el evento onresult
-        // El useEffect de finalTranscript se encargará de navegar o pedir seleccionar agente
+        // sendTranscriptIfReady();
       }
     };
-
+    
   
   const handleDelete = async () => {
     const res = await dispatch(
@@ -952,7 +996,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 setFromPath("chat");
                 // dispatch(setFatherNewAgent('chat'))
               }}
-              className={/\/admin\/chat\/[a-z0-9-]+/i.test(location.pathname) ? styles.active : ""}
+              className={fromPath.includes("chat") ? styles.active : ""}
 
               data-tooltip={t("chat")}
             >

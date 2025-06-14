@@ -192,7 +192,6 @@ const Docs = () => {
   }, []);
 
 
-
   const getDocuments = async () => {
     const response = await dispatch(
       getAllDocsByContact({
