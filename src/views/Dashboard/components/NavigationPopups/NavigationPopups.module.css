@@ -3,8 +3,14 @@
     top: 0px;
     width: 100%;
     max-width: 200px;
+    min-width: 200px;
 
     @media (width<=768px) {
       max-width: 100%;
+      min-width: 100%;
     }
+  }
+
+  .navigationPopupsContainerBill{
+    max-width: 300px;
   }

@@ -72,6 +72,8 @@ label:hover,
   display: flex;
   align-items: center;
   margin-top: 15px;
+  flex-wrap: wrap;
+  gap: 10px;
   .container {
     display: flex;
     align-items: center;

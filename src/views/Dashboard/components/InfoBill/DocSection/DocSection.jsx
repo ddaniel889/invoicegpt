@@ -19,7 +19,7 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
   const [selectedDate, setSelectedDate] = useState(null);
   const dispatch = useDispatch();
   const { selectedConfig } = useSelector((state) => state.qrCode);
-
+console.log('stateDoc',stateDoc)
   useEffect(() => {
     if (!user) return;
     if (test) return;
@@ -230,7 +230,7 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
         label={t("termsAndMethodsPayment")}
         placeholder={t("exampleTermsAndMethod")}
         isTextarea={true}
-        value={stateDoc?.termsAndMethodsPayment}
+        value={stateDoc?.termsAndMethodsPayment || ''}
         name={'termsAndMethodsPayment'}
         onSave={(value) => {
           setStateDoc((prev) => ({

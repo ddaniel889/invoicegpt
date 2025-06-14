@@ -403,7 +403,8 @@ const deleteAllContactsController = async (req, res) => {
 
     // Obtener todos los documentos
     const result = await dbClients.find({
-      selector: {}, // Selecciona todos los documentos
+      selector: {},
+      limit: 9999999, // Aumenta si tienes más de 1000
     });
 
     if (!result.docs.length) {

@@ -220,7 +220,7 @@ export default CustomAgent;
 
 
 const AgentItem = ({ agent, onSelect, isSelected }) => {
-
+  const [t] = useTranslation("AutomatesComponent");
   const navigate = useNavigate();
 
   const openAgentModal = (agent) => {

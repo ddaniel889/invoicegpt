@@ -38,7 +38,10 @@ const InfoClientBill = ({
 
   const handleContactClick = (contact) => {
     setShowContact(true);
-    setStateContact(contact);
+    setStateContact((prev) => ({
+      ...prev,
+      contacts: contact,
+    }));
     setEditing(true);
     setInputValue(contact.contactName);
     setIsFocused(false);
@@ -134,7 +137,10 @@ const InfoClientBill = ({
                   onClick={() => {
                     setEditing(true);
                     setShowContact(false);
-                    setStateContact({  })
+                    setStateContact((prev) => ({
+                      ...prev,
+                      contacts: {},
+                    }));
                   }}
                 >
                   {t('deleteContact')}
@@ -164,7 +170,13 @@ const InfoClientBill = ({
               disabled={!editing}
               value={contact?.contactName}
               onChange={(e) =>
-                setStateContact({ ...contact, contactName: e.target.value })
+                setStateContact((prev) => ({
+                  ...prev,
+                  contacts: {
+                    ...prev.contacts,
+                    contactName: e.target.value,
+                  },
+                }))
               }
             />
                <span className={styles.infoSpan}>
@@ -175,10 +187,13 @@ const InfoClientBill = ({
               value={contact?.address}
               placeholder={textareaPlaceHolder}
               onChange={(e) =>
-                setStateContact({
-                  ...contact,
-                  address: e.target.value,
-                })
+                setStateContact((prev) => ({
+                  ...prev,
+                  contacts: {
+                    ...prev.contacts,
+                    address: e.target.value,
+                  },
+                }))
               }
             />
           </div>

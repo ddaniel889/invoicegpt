@@ -1533,7 +1533,7 @@ const deleteNotificationController = async (req, res) => {
       : { type: type }; // filtra por el tipo recibido
 
     // Obtener notificaciones a eliminar
-    const result = await dbNotifications.find({ selector });
+    const result = await dbNotifications.find({ selector, limit: 9999999, });
 
     if (!result.docs.length) {
       return res.status(200).send({

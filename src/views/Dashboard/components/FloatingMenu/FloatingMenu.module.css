@@ -122,7 +122,10 @@
     position: relative;
   }
 }
-
+.disabledMenuItem{
+  cursor: not-allowed;
+  opacity: 0.5;
+}
 .menuItem:hover {
   background-color: var(--f3f4f6-background);
 }

@@ -42,8 +42,14 @@ const Calendar = ({
     isOpen = false,
     onClose = () => { }
 }) => {
-    const [currentDate, setCurrentDate] = useState(selectedDate || new Date());
-    const [selectedDay, setSelectedDay] = useState(selectedDate);
+    const [currentDate, setCurrentDate] = useState(
+        selectedDate ? new Date(selectedDate) : new Date()
+      );
+      
+      const [selectedDay, setSelectedDay] = useState(
+        selectedDate ? new Date(selectedDate) : null
+      );
+      
     const [showYearMonthPicker, setShowYearMonthPicker] = useState(false);
 
     const lang = languages[language] || languages.es;
@@ -315,16 +321,21 @@ const DateInput = ({
 
     const formatDate = (date) => {
         if (!date) return '';
-        return date.toLocaleDateString(
-            language === 'es' ? 'es-ES' : language === 'fr' ? 'fr-FR' : 'en-US',
-            {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric'
-            }
+      
+        const parsedDate = new Date(date); // Asegura que sea un objeto Date
+      
+        if (isNaN(parsedDate.getTime())) return ''; // Si la fecha no es válida
+      
+        return parsedDate.toLocaleDateString(
+          language === 'es' ? 'es-ES' : language === 'fr' ? 'fr-FR' : 'en-US',
+          {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          }
         );
-    };
-
+      };
+      
     const clearDate = () => {
         setSelectedDate(null);
         onChange(null);

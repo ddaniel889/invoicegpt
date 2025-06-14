@@ -80,7 +80,7 @@
   border-radius: 5px;
   box-sizing: border-box;
   width: 100%;
-  padding: 12px;
+  padding: 8px;
 
   &::placeholder {
     color: var(--_75-color);

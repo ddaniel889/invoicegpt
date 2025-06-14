@@ -93,7 +93,6 @@ const toggleExpanded = (id, index) => {
   }
 };
 
-  console.log('esto es stateAsset',stateAsset)
 
   const toggleEditing = (id) => {
     setParametersEditing((prev) => ({
@@ -124,36 +123,36 @@ const toggleExpanded = (id, index) => {
     };
     setParameters((prev) => [...prev, newParameter]);
   };
-  const handleAddActivo = () => {
-    const newActivo = {
-      quantity: 1.0,
-      baseImport: "0.0€",
-      amount: "0.0 €",
-      id: Date.now(),
-      name: ``,
-      description: ``,
-    };
-    setStateAsset((prev) => {
-      return prev ? [...prev, newActivo]:  [newActivo]});
-  };
 
-  const handleDeleteParameter = (id) => {
-    setParameters((prev) => prev.filter((param) => param.id !== id));
-  };
+
+
   const handleDeleteActivo = (id) => {
-    setStateAsset((prev) => prev.filter((param) => param.id !== id));
+    setStateDoc((prev) => ({
+      ...prev,
+      assets: (prev.assets || []).filter((param) => param.id !== id),
+    }));
   };
+  
 
   const handleDragEnd = (event) => {
     const { active, over } = event;
     if (active.id !== over.id) {
-      setStateAsset((prev) => {
-        const oldIndex = prev.findIndex((item) => item._id === active.id);
-        const newIndex = prev.findIndex((item) => item._id === over.id);
-        return arrayMove(prev, oldIndex, newIndex);
+      setStateDoc((prevState) => {
+        const oldIndex = prevState.assets.findIndex((item) => item._id === active.id);
+        const newIndex = prevState.assets.findIndex((item) => item._id === over.id);
+  
+        if (oldIndex === -1 || newIndex === -1) return prevState;
+  
+        const newAssets = arrayMove(prevState.assets, oldIndex, newIndex);
+  
+        return {
+          ...prevState,
+          assets: newAssets
+        };
       });
     }
   };
+  
   const handleDragEndParameters = (event) => {
     const { active, over } = event;
     if (active.id !== over.id) {
@@ -164,56 +163,72 @@ const toggleExpanded = (id, index) => {
       });
     }
   };
-
   const handleInputChange = (id, field, value, index) => {
-    setUpdate(index)
-    setStateAsset((prev) =>
-      prev.map((article) =>
+    setUpdate(index);
+    setStateDoc((prevState) => {
+      const updatedAssets = prevState.assets.map((article) =>
         article._id === id ? { ...article, [field]: value } : article
-      )
-    );
+      );
+      return {
+        ...prevState,
+        assets: updatedAssets,
+      };
+    });
   };
+  
   const handleInputChangeDiscount = (id, value) => {
-    setStateAsset((prev) =>
-      prev.map((article) =>
+    setStateDoc((prevState) => {
+      const updatedAssets = prevState.assets.map((article) =>
         article._id === id
           ? { ...article, DiscountQuantity: { quantity: value } }
           : article
-      )
-    );
+      );
+      return {
+        ...prevState,
+        assets: updatedAssets,
+      };
+    });
   };
+  
 
   const handleDeleteAsset = async (id) => {
     try {
-      // Delete from database
+      // Eliminar en base de datos
       await dispatch(deleteAssets({ clientSelected: id }));
-
-      // If we have a document ID, refresh assets from the server
-      if (stateDoc?._id && !stateDoc?._id.includes('uuidv4')) {
+  
+      // Si el documento ya existe en la base de datos, recargar desde el servidor
+      if (stateDoc?._id && !stateDoc._id.includes("uuidv4")) {
         const response = await dispatch(
           getOneDocsById({
             docId: stateDoc._id,
           })
         );
+  
         if (response.payload) {
-          setStateAsset(response.payload.assets);
+          setStateDoc((prev) => ({
+            ...prev,
+            ...response.payload.doc,
+            assets: response.payload.assets || [],
+          }));
         }
       } else {
-        // For new bills or if server call fails, just update local state
-        setStateAsset(prevAssets => prevAssets.filter(asset => asset._id !== id));
+        // Si es un nuevo documento o falla el fetch, actualizar solo localmente
+        setStateDoc((prev) => ({
+          ...prev,
+          assets: prev.assets.filter((asset) => asset._id !== id),
+        }));
       }
     } catch (error) {
-      console.error('Error deleting asset:', error);
-      // Still update local state even if server call fails
-      setStateAsset(prevAssets => prevAssets.filter(asset => asset._id !== id));
+      console.error("Error deleting asset:", error);
+      // Incluso si falla, actualizar localmente
+      setStateDoc((prev) => ({
+        ...prev,
+        assets: prev.assets.filter((asset) => asset._id !== id),
+      }));
     }
   };
-  const handleConfigurationChange = (key, value) => {
-    setStateAsset((prev) => ({
-      ...prev,
-      [key]: value,
-    }));
-  };
+  
+
 
   const getFilterOptions = (label) => {
     return label.conditions.length > 0
@@ -261,16 +276,14 @@ const toggleExpanded = (id, index) => {
     }, 100);
   };
 
-   const handleAssetClick = (asset) => {
-        setStateAsset((prev) => ([...prev,asset]));
-    // setShowContact(true);
-    // setStateContact(contact);
-    // setEditing(true);
-    // setSelectedContact(contact);
-    // setInputValue(contact.contactName);
+  const handleAssetClick = (asset) => {
+    setStateDoc((prev) => ({
+      ...prev,
+      assets: [...(prev.assets || []), asset],
+    }));
     setIsFocused(false); // Cierra el dropdown después de seleccionar
   };
-
+  
 
   return (
     <div className={styles.infoBillContainer}>
@@ -303,8 +316,8 @@ const toggleExpanded = (id, index) => {
             urlImg={profileImage}
             placeholderInput={t("placeholderInputContact")}
             setShowNewContact={setShowNewContactPopup}
-            contact={stateContact}
-            setStateContact={setStateContact}
+            contact={stateDoc?.contacts}
+            setStateContact={setStateDoc}
             stateDoc={stateDoc}
             textHeader={t("textHeader")}
             type="contact"
@@ -342,12 +355,12 @@ const toggleExpanded = (id, index) => {
             )}
           </div>
 
-          {stateAsset.length > 0 ? (
+          {stateDoc?.assets.length > 0 ? (
             <DndContext
               collisionDetection={closestCenter}
               onDragEnd={handleDragEnd}
             >
-              <SortableContext items={stateAsset.map((item) => item._id)}>
+              <SortableContext items={stateDoc?.assets.map((item) => item._id)}>
                 <div
                   className={styles.parametersInfo}
                   style={{
@@ -357,11 +370,11 @@ const toggleExpanded = (id, index) => {
                   }}
                 >
                   <div className={styles.articleBill}>
-                    {stateAsset.map((item, index) => (
+                    {stateDoc?.assets.map((item, index) => (
                       <AssetLine
                         update={update}
                         setUpdate={setUpdate}
-                        endItem={stateAsset.length-1}
+                        endItem={stateDoc?.assets.length-1}
                         index={index}
                         indexSelected={indexSelected}
                         expanded={expandedId === item._id}

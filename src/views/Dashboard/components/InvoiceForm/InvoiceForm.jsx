@@ -298,6 +298,18 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
         if(!tableView || tableView.length === 0) fnTableView();
       }, []);
 
+
+
+      const saveDoc = async() => {
+        console.log('guardando statedoc',stateDoc)
+        await dispatch(
+          updateDoc({
+            docId: stateDoc._id,
+            updates: stateDoc,
+          })
+        );
+      }
+
   return (
     <div ref={scrollContainerRef}
       className={`${styles.container} ${showInfoMobileBill && styles.showInfoMobileBill}`}
@@ -523,6 +535,9 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
               </div>
             )}
           </div>
+          <Button action={saveDoc} headerStyle={{width:"100%",height:"40px"}}>
+              {t("saveDoc")}
+            </Button>
           {!showButtonFixed && 
           <div className={styles.rowApprove}>
             <Button action={() => setBeforeApproveDocument(true)} headerStyle={{width:"100%",height:"40px"}}>
