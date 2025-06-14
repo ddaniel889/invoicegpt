@@ -11,5 +11,5 @@
 }
 
 .checkboxContainer input[type="checkbox"] {
-  accent-color: #10a37f;
+  accent-color: var(--_10a37f-background);
 }

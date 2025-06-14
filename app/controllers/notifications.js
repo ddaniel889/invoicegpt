@@ -1,4 +1,5 @@
 const webpush = require('web-push');
+const {connectDB} = require("./utils");
 
 // const VAPID_PUBLIC_KEY = 'TU_CLAVE_PUBLICA_VAPID';
 // const VAPID_PRIVATE_KEY = 'TU_CLAVE_PRIVADA_VAPID';
@@ -27,7 +28,7 @@ webpush.setVapidDetails(
 const sendTestNotification = async (req, res) => {
     try {
       const { subscription, title, body, icon } = req.body;
-  
+
       // const payload = JSON.stringify({
       //   title,
       //   body,
@@ -47,13 +48,13 @@ const sendTestNotification = async (req, res) => {
       //     }
       //   ]
       // });
-      
+
       const payload = JSON.stringify({
         title: 'Test Notification',
         body: 'This is a test notification'
       });
-  
-  
+
+
       await webpush.sendNotification(subscription, payload);
       res.status(200).json({ message: 'Notificación enviada' });
     } catch (error) {
@@ -62,11 +63,40 @@ const sendTestNotification = async (req, res) => {
     }
   };
 
-  const getVapidPublicKey = (req, res) => {
+const getVapidPublicKey = (req, res) => {
     res.send(vapidKeys.publicKey);
   };
-  
-  module.exports = {
-    sendTestNotification,
-    getVapidPublicKey
+
+const updateViewNotification = async (req, res) => {
+    try {
+      const { user } = req;
+      const { notificationId } = req.body;
+      const id = user._id.split("_").pop();
+      const dbNotifications = await connectDB(`db_${id}_notifications`);
+      const docNotifications = await dbNotifications.get(notificationId);
+
+      if(docNotifications?.status === 'viewed') {
+          res.status(200).json({success: true, message: 'Notificación ya ha sido actualizada' });
+          return;
+      }
+      const dataNew = {
+          ...docNotifications,
+          status: 'viewed',
+          viewTime: new Date().toISOString()
+      }
+
+      await dbNotifications.insert(dataNew);
+
+      res.status(200).json({success: true, message: 'Notificación vista' });
+    } catch (error) {
+      // console.error('Error:', error);
+      res.status(500).json({success: false,error: error.message, code: '255'});
+    }
   };
+
+
+module.exports = {
+  sendTestNotification,
+  getVapidPublicKey,
+  updateViewNotification
+};

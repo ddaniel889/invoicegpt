@@ -68,8 +68,8 @@
     }
   }
 .variablesList{
-  border-top: 1px solid #E6E6E6;
-  border-bottom: 1px solid #E6E6E6;
+  border-top: 1px solid var(--_e6-color);
+  border-bottom: 1px solid var(--_e6-color);
   padding: 20px 0;
   max-height: 100px;
   overflow-y: auto;

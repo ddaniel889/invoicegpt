@@ -1654,8 +1654,8 @@ const getResumeAccount = async (req, res) => {
       const totalBytes = await getTotalS3Usage(bucket, prefix);
       const totalGigabytes = totalBytes / (1024 ** 3);
       s3_usage_gb = parseFloat(totalGigabytes.toFixed(2));
-      // s3_usage_gb = totalBytes; 
-      // s3_usage_gb = 18; 
+      // s3_usage_gb = totalBytes;
+      // s3_usage_gb = 18;
 
 
 
@@ -1815,7 +1815,7 @@ const uploadFileController = async (req, res) => {
     }
 
 
-    
+
 
     const docId = uuidv4();
 
@@ -2536,8 +2536,6 @@ const generateAndSendRecoveryCodeController = async (req, res) => {
     throw new Error("Could not generate or send the recovery code.");
   }
 };
-
-
 
 module.exports = {
   // getDB: catchedAsync(getDB),

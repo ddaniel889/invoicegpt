@@ -194,7 +194,7 @@ const MobileAsidebarNavigation = ({
             {" "}
 
             <div className={styles.fileExplorerGetPlusContainer}>
-            {user?.payMethod.length == 0 ? (
+            {user?.payMethod?.length == 0 ? (
               <GetPlusButton
                 action={() => {
                   setMenuOpen(false);
@@ -213,7 +213,7 @@ const MobileAsidebarNavigation = ({
                 <Plusgreen />
               </div>
             </div>
-        
+
 
           </li>
         </ul>

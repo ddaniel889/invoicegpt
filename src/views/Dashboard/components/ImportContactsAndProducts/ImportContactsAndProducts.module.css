@@ -40,7 +40,7 @@
   }
   p {
     margin: 0;
-    color: #10a37f;
+    color: var(--_10a37f-background);
     font-weight: bold;
   }
   header {
@@ -164,7 +164,7 @@
 }
 
 .infoFile {
-  border-left: 10px solid #10a37f;
+  border-left: 10px solid var(--_10a37f-background);
   padding-left: 12px;
   border-radius: 5px 0 0 5px;
   -webkit-border-radius: 5px 0 0 5px;

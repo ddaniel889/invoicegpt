@@ -85,7 +85,7 @@ body {
   color: #808080;
   margin: 0;
   a {
-    color: #10a37f;
+    color: var(--_10a37f-background);
     font-weight: bold;
     text-decoration: none;
   }
@@ -101,7 +101,7 @@ body {
   border: none;
   cursor: pointer;
   font-size: 14px;
-  background-color: #10a37f;
+  background-color: var(--_10a37f-background);
   color: var(--white-color);
   flex: 1;
   border-radius: 7px;

@@ -203,7 +203,7 @@
     margin-right: 8px;
     text-transform: uppercase;
     letter-spacing: 0.025em;
-    background-color: #10A37F;
+    background-color: var(--_10a37f-background);
     color: white;
 }
 

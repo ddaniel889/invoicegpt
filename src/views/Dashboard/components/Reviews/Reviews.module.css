@@ -87,7 +87,7 @@
 .startsFrom {
   font-weight: 700;
   font-size: 36px;
-  color: #10a37f;
+  color: var(--_10a37f-background);
   display: flex;
   gap: 10px;
   margin-top: 25px;
@@ -141,7 +141,7 @@
   color: var(--white-background);
   font-size: 18px;
   font-weight: 400;
-  background: #10a37f;
+  background: var(--_10a37f-background);
   width: 100%;
   min-width: 200px;
   max-width: fit-content;

@@ -7,7 +7,7 @@
   color: var(--white-background);
   font-size: 18px;
   font-weight: 400;
-  background: #10a37f;
+  background: var(--_10a37f-background);
   width: 100%;
   max-width: 200px;
   height: 57px;

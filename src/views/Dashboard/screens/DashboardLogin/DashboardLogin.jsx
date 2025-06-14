@@ -475,7 +475,7 @@ const DashboardLogin = () => {
   useEffect(() => {
       const translation = localStorage.getItem("translationId");
       setVariant(translation ? translation : 'Factura')
-  
+
       // setThemeStyles(document.documentElement?.getAttribute("data-theme"));
       // reinitI18n();
     }, []);
@@ -870,7 +870,7 @@ const DashboardLogin = () => {
             <p className={styles.error}>{error}</p>
             <p className={styles.securityNote}>
               <span className={styles.lockIcon}>
-                <FaLock color="#000000" />
+                <FaLock color="var(--black-color)" />
               </span>{" "}
               {t('yourSafetyMatters')}
             </p>

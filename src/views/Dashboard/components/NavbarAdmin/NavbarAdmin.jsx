@@ -308,9 +308,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   useEffect(() => {
     let path = location.pathname.split("/");
-    if (path.length == 3) {
+    if (path?.length == 3) {
       dispatch(setFatherNewAgent(path[2]));
-    } else if (path.length == 4) {
+    } else if (path?.length == 4) {
       dispatch(setFatherNewAgent(path[2]));
       path[3] !== "undefined" && dispatch(setIdFatherNewAgent(path[3]));
     }
@@ -590,7 +590,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     recognition.onresult = (event) => {
       let interimTranscript = "";
       let final = "";
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
+      for (let i = event.resultIndex; i < event.results?.length; ++i) {
         if (event.results[i].isFinal) {
           final += event.results[i][0].transcript;
         } else {
@@ -968,7 +968,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           </div>
         </div>
 
-        {user?.payMethod.length == 0 ? (
+        {user?.payMethod?.length == 0 ? (
 
           <div className={styles.hiddenMobile}>
             {" "}
@@ -1084,7 +1084,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
                 {user?.nombre?.length >= 23 && <p className={styles.pWithTooltip} data-tooltip={user?.nombre}>{`${user?.nombre.slice(0, 22)}..`}</p>}
 
-                {user?.nombre.length <= 22 && <p>{user?.nombre || t("noFound")}</p>}
+                {user?.nombre?.length <= 22 && <p>{user?.nombre || t("noFound")}</p>}
                 <span onClick={(e) => handleClickRole(e)}>
                   {user?.role || t("noFound")}
                 </span>

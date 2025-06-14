@@ -13,7 +13,7 @@
 .title {
   font-size: 1.1rem;
   font-weight: 600;
-  color: #10a37f;
+  color: var(--_10a37f-background);
 margin-left: 20px;
   margin-top: 0;
   padding: 15px;

@@ -301,7 +301,7 @@
 .pricingStarText {
   font-size: clamp(32px, 5vw, 50px);
   font-weight: 400;
-  color: #10a37f;
+  color: var(--_10a37f-background);
   gap: 25px;
   margin-top: 100px;
   display: flex;
@@ -342,7 +342,7 @@
   color: var(--white-background);
   font-size: 18px;
   font-weight: 400;
-  background: #10a37f;
+  background: var(--_10a37f-background);
   width: 100%;
   max-width: 244px;
   height: 57px;

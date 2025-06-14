@@ -12,9 +12,9 @@
 }
 
 .primary {
-  background-color: #10a37f;
+  background-color: var(--_10a37f-background);
   color: white;
-  border-color: #10a37f;
+  border-color: var(--_10a37f-background);
 }
 
 .primary:hover {
