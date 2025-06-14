@@ -862,7 +862,7 @@ input[type="checkbox"] {
   justify-content: center;
   width: 18px;
   height: 18px;
-  /* background: #ececf1; */
+  /* background: var(--ececf1-background);; */
   background: var(--ececf1-background);
   cursor: pointer;
   user-select: none;

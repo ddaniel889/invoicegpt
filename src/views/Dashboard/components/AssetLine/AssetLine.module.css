@@ -305,7 +305,7 @@
 }
 
         .activeBtn{
-          color: #10A37F;
+          color: var(--_10a37f-background);
           /* fill: #10A37F;  */
           stroke: #10A37F
         }

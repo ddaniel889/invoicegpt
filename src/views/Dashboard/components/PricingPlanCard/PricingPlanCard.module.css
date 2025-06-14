@@ -22,7 +22,7 @@
   padding-bottom: 15px;
   border-bottom: none;
   margin-bottom: -1px;
-  background-color: #10a37f;
+  background-color: var(--_10a37f-background);
   color: var(--white-background);
   display: flex;
   flex-direction: column;

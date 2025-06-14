@@ -5,7 +5,7 @@
 
 .title {
   font-size: clamp(20px, 5vw, 40px) !important; /* Ajuste dinámico con clamp */
-  color: #10a37f;
+  color: var(--_10a37f-background);
   margin-bottom: 20px;
   display: flex;
   align-items: center;
@@ -115,7 +115,7 @@
   }
   p {
     overflow: hidden;
-    color: #10a37f;
+    color: var(--_10a37f-background);
     text-align: center;
     text-overflow: ellipsis;
     font-family: Inter;
@@ -125,14 +125,14 @@
     line-height: 160%; /* 35.2px */
   }
   h3 {
-    color: #10a37f;
+    color: var(--_10a37f-background);
     font-family: Inter;
     font-size: 36px;
     font-style: normal;
     font-weight: 800;
     line-height: 130%; /* 46.8px */
     span {
-      color: #10a37f;
+      color: var(--_10a37f-background);
       font-family: Inter;
       font-size: 22px;
       font-style: normal;

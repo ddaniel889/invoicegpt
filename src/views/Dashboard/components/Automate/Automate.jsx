@@ -58,7 +58,7 @@ const Automate = ({
   const [searchTerm, setSearchTerm] = useState("");
   const [showIniAutomate, setShowIniAutomate] = useState(false);
   const [hovered,setHovered] = useState(false)
-  const [animationDirection, setAnimationDirection] = useState("in"); 
+  const [animationDirection, setAnimationDirection] = useState("in");
   const [visible, setVisible] = useState(true)
   const [animate, setAnimate] = useState(false);
     const [animateState, setAnimateState] = useState(null);
@@ -78,7 +78,7 @@ const Automate = ({
               typeContent(automationData.type, automationData)
             }
 
-          }          
+          }
     },[userAutomations])
 
   const handleDataFilter = (searchTerm) => {
@@ -285,11 +285,11 @@ const Automate = ({
   return (
     <>
       <div className={styles.container} onClick={handleCloseNewClient} ></div>
-      <div 
-      // ref={contentRef} 
+      <div
+      // ref={contentRef}
       style={{opacity: visible ? 1 : 0}}
         // className={`
-        //   ${styles.content} 
+        //   ${styles.content}
         //  ${ isAnimating  ? animationDirection === "in" ? styles.scaleUp : styles.scaleDown: ""}
         //   ${true ? styles.expand : ""} ${styles.scaleUp} ${ animate ? styles.scaleUpActive : ''}
         //   ${userAutomations?.length <= 0 && searchTerm.length === 0 ? styles.iniAutomateContainer : showIniAutomate ? styles.iniAutomateContainer : styles.automateContainer}
@@ -392,7 +392,7 @@ const Automate = ({
                 </div>
               </div>
             </div>
-          
+
 
             {/* <div className={styles.buttonsTypeContainer}>
               <button
@@ -419,14 +419,14 @@ const Automate = ({
                 {!filteredData?.length && (
                   <div className={styles.noAutomations}>
                     <EmptyAutomate width={180} height={180} style={{marginBottom:"5%"}}/>
-                    
+
                     <span style={{fontWeight:"bold"}}>{t("noAutomationsAvailable")}</span>
                     <div className={styles.noAutomationsTextWrapper}>
-                     <span style={{color:"#666666"}}>{t("YourDashboardIsEmpty")}</span>
-                     <span style={{color:"#666666"}}>{t("yourFirstWorkflow")}</span>
+                     <span style={{color:"var(--_6-color)"}}>{t("YourDashboardIsEmpty")}</span>
+                     <span style={{color:"var(--_6-color)"}}>{t("yourFirstWorkflow")}</span>
                     </div>
-                     
-                    <div style={{marginBottom:"5%"}} > 
+
+                    <div style={{marginBottom:"5%"}} >
                 <Button action={() => typeContent("Gmail") }>
                 {" "}
                <Automation height="21px" width="21px" style={{height:"21px", width:"21px"}} /> {t("newAutomate")}
@@ -496,7 +496,7 @@ const Automate = ({
               father={'automate'}
             />
             </div>}
-          
+
           </div>
         )}
 

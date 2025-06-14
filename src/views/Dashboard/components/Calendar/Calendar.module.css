@@ -108,13 +108,13 @@
 
 .yearMonthPicker .monthGrid button:hover {
     background-color: #f5f5f5;
-    border-color: #10a37f;
+    border-color: var(--_10a37f-background);
 }
 
 .yearMonthPicker .monthGrid button.selected {
-    background-color: #10a37f;
+    background-color: var(--_10a37f-background);
     color: white;
-    border-color: #10a37f;
+    border-color: var(--_10a37f-background);
 }
 
 /* Estilos para los días de la semana */
@@ -160,7 +160,7 @@
 }
 
 .calendarGrid button.selected {
-    background-color: #10a37f;
+    background-color: var(--_10a37f-background);
     color: white;
 }
 

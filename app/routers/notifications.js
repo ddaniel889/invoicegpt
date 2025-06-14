@@ -1,8 +1,11 @@
 const express = require('express');
 const router = express.Router();
-const { sendTestNotification, getVapidPublicKey } = require('../controllers/notifications');
+const { sendTestNotification, getVapidPublicKey, updateViewNotification } = require('../controllers/notifications');
+const {authenticateToken} = require("../middlewares/auth/auth");
+const {catchedAsync} = require("../utils/err");
 
 router.get('/vapidPublicKey', getVapidPublicKey);
 router.post('/send-test', sendTestNotification);
+router.put('/view-notification',authenticateToken, catchedAsync(updateViewNotification));
 
-module.exports = router; 
+module.exports = router;

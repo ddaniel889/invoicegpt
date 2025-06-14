@@ -64,10 +64,10 @@
   position: relative;
   display: flex;
   align-items: flex-start;
-  border-right: 1px solid #e6e6e6;
+  border-right: 1px solid var(--_e6-color);
   margin-right: 24px;
   gap: 4px;
-  
+
 
 
   &:last-child {

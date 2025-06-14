@@ -39,7 +39,7 @@
   }
 
   .buttonUpdate {
-    background: #10a37f;
+    background: var(--_10a37f-background);
     color: var(--white-color);
     font-weight: 500;
     font-family: Inter;
@@ -275,7 +275,7 @@
     width: 20px;
     height: 20px;
     border: 2px solid var(--white-color);
-    border-bottom-color: #10a37f;
+    border-bottom-color: var(--_10a37f-background);
     border-radius: 50%;
     display: inline-block;
     box-sizing: border-box;

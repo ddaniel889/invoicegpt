@@ -94,7 +94,7 @@
   align-items: center;
   justify-content: space-between;
   justify-content: space-between;
-  color: #666666;
+  color: var(--_6-color);
   font-size: 12px;
   font-weight: 500;
   div {

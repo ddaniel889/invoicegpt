@@ -13,7 +13,7 @@
     font-weight: 300;
   }
   h3 {
-    color: #10a37f;
+    color: var(--_10a37f-background);
   }
 }
 
@@ -30,7 +30,7 @@
 .iconContainer {
   width: fit-content;
 
-  background-color: #10a37f;
+  background-color: var(--_10a37f-background);
   padding: 20px;
   border-radius: 20px 20px 20px 0;
   -webkit-border-radius: 20px 20px 20px 0;

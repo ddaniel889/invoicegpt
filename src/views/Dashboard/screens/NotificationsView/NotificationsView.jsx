@@ -13,6 +13,7 @@ import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
 import { deleteNotification } from "../../../../actions/user";
 import Button from "../../components/Button/Button";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
+import {updateNotificationDB} from "../../../../utils/notification";
 
 const ButtonsOptions = ({ option, index }) => {
   const { t } = useTranslation("ArticlesTransactions");
@@ -68,8 +69,7 @@ const NotificationsView = () => {
 
   const dispatch = useDispatch();
   const { notifications: notificationsState,totalNotifications } = useSelector((state) => state.notifications)
-  const { totalNotification } = useSelector((state) => state.user);
-  console.log('notificationsState',notificationsState)
+  const { totalNotification, user } = useSelector((state) => state.user);
   // const [unreadEmails, setUnreadEmails] = useState(true);
   const [expandedNotifications, setExpandedNotifications] = useState({});
   const [limit, setLimit] = useState(20);
@@ -81,11 +81,17 @@ const NotificationsView = () => {
     setPage(0);
   }, [limit,searchTerm]);
 
-  const toggleNotification = (id) => {
+  const toggleNotification = async (id, notification) => {
+    console.log('notificationId',notification?._id,'Pedro',user)
     setExpandedNotifications((prev) => ({
       ...prev,
       [id]: !prev[id],
     }));
+    const res= await updateNotificationDB(notification?._id);
+    console.log(
+        res,'res desde view notification'
+    )
+
   };
 
   const [notifications, setNotifications] = useState([]);
@@ -258,7 +264,7 @@ const NotificationsView = () => {
                 <Button
                   // className={styles.delete}
                   headerStyle={{ all: "unset",
-                  background: "#ececf1",
+                  background: "var(--ececf1-background);",
                   color: "#666",
                   padding: "1.5px 4.5px",
                   borderRadius: "4px",fontWeight: 300, cursor: "pointer", fontSize:"12px", marginRight:"4px" }}
@@ -281,8 +287,8 @@ const NotificationsView = () => {
                  <Button
                   // className={styles.delete}
                   headerStyle={{ all: "unset",
-    background: "#ececf1",
-    color: "#666",
+    background: "var(--ececf1-background);",
+    color: "var(--_6-color)",
     padding: "1.5px 4.5px",
     borderRadius: "4px",fontWeight: 300, cursor: "pointer", fontSize:"12px", marginRight:"4px" }}
                   type="white"
@@ -310,7 +316,7 @@ const NotificationsView = () => {
             {notificationsState.map((notification) => (
               <NotificationComponent
                 key={notification.id}
-                handleHeaderClick={() => toggleNotification(notification.id)}
+                handleHeaderClick={() => toggleNotification(notification.id, notification)}
                 isActive={expandedNotifications[notification.id]}
                 data={notification}
                 type="document"

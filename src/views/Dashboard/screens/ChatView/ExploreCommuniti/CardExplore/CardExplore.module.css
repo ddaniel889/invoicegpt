@@ -83,6 +83,6 @@
 
 .inputInButton{
     border:none;
-    background-color: #ECECF1;
+    background-color: var(--ececf1-background);;
     width: 65px;
 }

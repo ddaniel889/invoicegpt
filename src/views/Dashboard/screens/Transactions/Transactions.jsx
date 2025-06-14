@@ -409,7 +409,7 @@ const Docs = () => {
                         </div> </div>
                         : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
 
-        return <td key={key} style={{ background: firstTimeDocs && index === 0 ? "#e4fff9" : "white" }}>{value}</td>;
+        return <td key={key} style={{ background: firstTimeDocs && index === 0 ? "var(--e4fff9-background)" : "var(--white-color)" }}>{value}</td>;
       })}
 
 
@@ -603,7 +603,7 @@ const Docs = () => {
         { display: t('3month'), value: "3month" },
         { display: t('6month'), value: "6month" },
         { display: t('1year'), value: "1year" },
-        
+
       ],
     },
     {

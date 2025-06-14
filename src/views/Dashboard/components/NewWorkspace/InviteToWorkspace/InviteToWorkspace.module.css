@@ -40,7 +40,7 @@
         gap: 5px;
       }
       .accessType {
-        color: #10a37f;
+        color: var(--_10a37f-background);
         font-size: 13px;
       }
       .rol {

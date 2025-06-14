@@ -626,7 +626,7 @@
 }
 
 .story.selected {
-  border: 4px solid #10a37f;
+  border: 4px solid var(--_10a37f-background);
 }
 
 

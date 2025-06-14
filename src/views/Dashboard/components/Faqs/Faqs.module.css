@@ -84,7 +84,7 @@
   max-height: 0;
   overflow: hidden;
   padding: 0 15px;
-  color: #10a37f;
+  color: var(--_10a37f-background);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.6;
