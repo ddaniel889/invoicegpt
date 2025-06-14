@@ -1,31 +1,5 @@
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 25px;
-  background-color: var(--white-background);
-  border-bottom: 1px solid #e8e8e8;
-  flex-shrink: 0;
-}
-
-.logoArea {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.backArrow {
-  font-size: 1.2rem;
-  cursor: pointer;
-  font-weight: bold;
-  line-height: 1;
-  color: white;
-  background-color: #10a37f;
-  border: none;
-  outline: none;
-  border-radius: 5px;
-  padding: 2px 8px;
-}
+/* This file has been deprecated */
+/* The Header component functionality has been moved to FacturaCustomizer.jsx using HeaderCard.jsx */
 
 .title {
   font-size: 1.1rem;

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useRef,useLayoutEffect } from "react";
+import React, { useEffect, useState, useMemo, useRef, useLayoutEffect } from "react";
 import styles from "./NavbarAdmin.module.css";
 import star from "../../assets/starPlus.svg";
 import { ReactComponent as FacturaGPTSVG } from "../../assets/facturaGPTBlackIcon.svg";
@@ -114,10 +114,56 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     "security",
   ];
 
+  const [elapsedTime, setElapsedTime] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
 
+  // Función para formatear el tiempo
+  const formatTime = (seconds) => {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
 
+    if (hours > 0) {
+      return `${hours}h${minutes.toString().padStart(2, '0')}m`;
+    } else if (minutes > 0) {
+      return `${minutes}m${secs.toString().padStart(2, '0')}s`;
+    } else {
+      return `${secs}s`;
+    }
+  };
 
+  // Efecto para actualizar el tiempo
+  useEffect(() => {
+    const updateTimer = () => {
+      const startTime = localStorage.getItem('startTime');
+      const baseTime = parseInt(localStorage.getItem('baseTime') || '0');
+      const isStopped = localStorage.getItem('isStopped') === 'true';
 
+      if (isStopped) {
+        setElapsedTime(0);
+        setIsPlaying(false);
+        return;
+      }
+
+      if (!startTime && baseTime > 0) {
+        setElapsedTime(baseTime);
+        setIsPlaying(false);
+      } else if (startTime) {
+        const now = Date.now();
+        const currentSessionTime = Math.floor((now - parseInt(startTime)) / 1000);
+        setElapsedTime(baseTime + currentSessionTime);
+        setIsPlaying(true);
+      }
+    };
+
+    // Actualizar inmediatamente
+    updateTimer();
+
+    // Configurar intervalo para actualizaciones en tiempo real
+    const intervalId = setInterval(updateTimer, 1000);
+
+    return () => clearInterval(intervalId);
+  }, []);
 
   const checkMergedPlan = () => {
     setUserToInvite((prev) => ({
@@ -288,6 +334,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     (state) => state.user,
     shallowEqual
   );
+
   // const { profileImage } = useSelector(
   //   (state) => state.user.user,
   //   shallowEqual
@@ -345,9 +392,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       // setShowAutomation(false)
       openModalAutomate(true)
     }
-  }, [showAutomation]) 
+  }, [showAutomation])
 
-  
+
 
   useLayoutEffect(() => {
     // console.log('esto entra en el layouteffect')
@@ -517,6 +564,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const [selectedAutomateToDelete, setSelectedAutomateToDelete] =
     useState(null);
+
    
     
 
@@ -649,33 +697,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           return prev - 1;
         });
       }, 1000);
+
     };
-  
-    // Cancelar cuenta regresiva
-    const cancelCountdown = () => {
-      if (countdownRef.current) {
-        clearInterval(countdownRef.current);
-        countdownRef.current = null;
-      }
-      setCountdownNumber(null);
+
+    recognition.onerror = (event) => {
+      console.error("Speech recognition error", event.error);
     };
-  
-    // Función que inicia o detiene grabación
-    const handleClick = (e) => {
-      e.preventDefault();
-  
-      cancelCountdown(); // cancelar cuenta regresiva si hay
-  
-      if (!voiceChat) {
-        // Empezar grabación
-        setFinalTranscript(""); // reset transcript al iniciar
-        setVoiceChat(true);
-        recognitionRef.current?.start();
-      } else {
-        // Detener grabación y enviar resultado
-        stopRecordingAndSend();
-      }
-    };
+
   
     const stopRecordingAndSend = () => {
       if (voiceChat) {
@@ -686,6 +714,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     };
     
   
+
   const handleDelete = async () => {
     const res = await dispatch(
       deleteAutomation({
@@ -704,9 +733,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       //   create-variable
       dispatch(setTheme(theme));
       localStorage.setItem('theme', theme);
-      const data = await dispatch(createVariable({ variableData: { type: "theme", title: "theme", description:theme } }));
-      console.log(data,'data');
-    }catch (e) {
+      const data = await dispatch(createVariable({ variableData: { type: "theme", title: "theme", description: theme } }));
+      console.log(data, 'data');
+    } catch (e) {
       console.log("Error setting theme:", e);
     }
   }
@@ -787,7 +816,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         navigate(`/admin/agent`, {
           state: { backgroundLocation: location },
         }),
-        shortCut: "Alt + O",
+      shortCut: "Alt + O",
     },
     {
       icon: <StarPlus />,
@@ -800,17 +829,17 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     },
     theme === "dark"
       ? {
-          icon: <MdLightMode size={18} />,
-          text: t("lightMode"),
-          action: () => onToggleTheme("light"),
-           shortCut: "Alt + J",
-        }
+        icon: <MdLightMode size={18} />,
+        text: t("lightMode"),
+        action: () => onToggleTheme("light"),
+        shortCut: "Alt + J",
+      }
       : {
-          icon: <LunaDarkMode size={18} />,
-          text: t("darkMode"),
-          action: () => onToggleTheme("dark"),
-           shortCut: "Alt + J",
-        },
+        icon: <LunaDarkMode size={18} />,
+        text: t("darkMode"),
+        action: () => onToggleTheme("dark"),
+        shortCut: "Alt + J",
+      },
     {
       icon: <LogoutBlackIcon style={{ marginLeft: "4px" }} />,
       text: t("LogOut"),
@@ -868,6 +897,28 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     };
   }, []);
 
+  useEffect(() => {
+    const handleKeyPress = (e) => {
+      if (e.key === 'Control') {
+        setIsOpen(true);
+        return;
+      }
+    };
+
+    const handleKeyUp = (e) => {
+      if (e.key === 'Control') {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyPress);
+    document.addEventListener('keyup', handleKeyUp);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyPress);
+      document.removeEventListener('keyup', handleKeyUp);
+    };
+  }, []);
 
   return (
     <>
@@ -884,7 +935,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               {/*  alt="FacturaGPT"*/}
               {/*  className={styles.logo}*/}
               {/*/>*/}
-              <FacturaGPTSVG  />
+              <FacturaGPTSVG />
               {variant == 'Factura' ? variant : variant?.slice(0, -3) || 'Factura'}
               <span><strong>Gpt</strong></span>
             </div>
@@ -944,26 +995,26 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           </div>
         </div>
 
-{user?.payMethod.length == 0 ? (
+        {user?.payMethod.length == 0 ? (
 
-  <div className={styles.hiddenMobile}>
-          {" "}
-          <button
-            onClick={() => setShowPlusModal(true)}
-            className={styles.plus}
+          <div className={styles.hiddenMobile}>
+            {" "}
+            <button
+              onClick={() => setShowPlusModal(true)}
+              className={styles.plus}
             >
-            {t("buttonGetPlus")} <img src={star} alt="Icon" />
-          </button>
-        </div>
-          ): (
-            <></>
-          )}
+              {t("buttonGetPlus")} <img src={star} alt="Icon" />
+            </button>
+          </div>
+        ) : (
+          <></>
+        )}
 
         <div className={styles.hiddenMobile}>
           <div className={styles.profile}>
 
             <a
-            ref={buttonRef}
+              ref={buttonRef}
               data-tooltip={t("deployOptions")}
               onClick={() => setIsOpen((prev) => !prev)}
               className={`${styles.addIcon} ${isOpen ? styles.active : ""}`}
@@ -1003,20 +1054,20 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               <ChatIcon />
             </a>
             <a
-        href="#!"
-        onClick={handleClick}
-        onMouseLeave={() => {
-          if (voiceChat) startCountdown();
-        }}
-        onMouseEnter={cancelCountdown}
-        className={voiceChat ? "active" : ""}
-        data-tooltip="Voice Chat"
-        style={{ cursor: "pointer" }}
-      >
-      {/*<VoiceIcon/>*/}
-      <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
-    {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
-      </a>
+              href="#!"
+              onClick={handleClick}
+              onMouseLeave={() => {
+                if (voiceChat) startCountdown();
+              }}
+              onMouseEnter={cancelCountdown}
+              className={voiceChat ? "active" : ""}
+              data-tooltip="Voice Chat"
+              style={{ cursor: "pointer" }}
+            >
+              <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
+              {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
+            </a>
+
 
 
             <a
@@ -1058,9 +1109,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             >
               <div className={styles.profileText}>
 
-                {user?.nombre?.length >=23 && <p className={styles.pWithTooltip} data-tooltip={user?.nombre}>{`${user?.nombre.slice(0,22)}..`}</p> }
+                {user?.nombre?.length >= 23 && <p className={styles.pWithTooltip} data-tooltip={user?.nombre}>{`${user?.nombre.slice(0, 22)}..`}</p>}
 
-                {user?.nombre.length <=22 &&<p>{user?.nombre || t("noFound")}</p>}
+                {user?.nombre.length <= 22 && <p>{user?.nombre || t("noFound")}</p>}
                 <span onClick={(e) => handleClickRole(e)}>
                   {user?.role || t("noFound")}
                 </span>
@@ -1079,6 +1130,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 ) : (
                   <div className={styles.initials}>
                     {user?.nombre?.split(" ").map((word) => word[0] || "U")}
+
+                    {elapsedTime > 0 && location.pathname !== '/admin/home' && (
+                      <span className={`${styles.timeHour} ${isPlaying ? styles.playing : styles.paused}`}>
+                        {formatTime(elapsedTime)}
+                      </span>
+                    )}
                   </div>
                 )}
               </div>
@@ -1094,21 +1151,21 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         </div>
       </div>
       {(showOptions || settingMenuIsVisible) && (
-  <div className={styles.options}>
-    <ul>
-      {menuItems.map((item, index) => (
-        <li
-          key={index}
-          onClick={item.action}
-          className={item.className || ""}
-        >
-          {item.icon} {item.text}
-          {item.shortCut && <span className={styles.shortcut}>{item.shortCut}</span>}
-        </li>
-      ))}
-    </ul>
-  </div>
-)}
+        <div className={styles.options}>
+          <ul>
+            {menuItems.map((item, index) => (
+              <li
+                key={index}
+                onClick={item.action}
+                className={item.className || ""}
+              >
+                {item.icon} {item.text}
+                {item.shortCut && <span className={styles.shortcut}>{item.shortCut}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
 
       {showSidebar && (
@@ -1328,30 +1385,33 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       {isOpen && (
 
 
-      <FloatingMenu
-      customStyle={{ position:"absolute",
-              top: "0px",
-              right: `-${coords.right + coords.width }px`,
-              transform: 'translateX(-50%)'
-            }}
-        ref={popupRef}
-        isOpen={isOpen}
-        setIsOpen={setIsOpen}
-        openModalAutomate={openModalAutomate}
-        closeModalAutomate={closeModalAutomate}
-        showCreateFolder={showCreateFolder}
-        setShowCreateFolder={setShowCreateFolder}
-        showNewTagModal={showNewTagModal}
-        setShowNewTagModal={setShowNewTagModal}
-        showNewContact={showNewContact}
-        setShowNewContact={setShowNewContact}
-        showNewProduct={showNewProduct}
-        setShowNewProduct={setShowNewProduct}
-        setShowNewBill={setShowNewBill}
-        setShowLocationModal={setShowLocationModal}
-        setExistCreateFolder={setExistCreateFolder}
-      />
-          )}
+
+        <FloatingMenu
+          customStyle={{
+            positioin: "absolute",
+            top: "0px",
+            right: `-${coords.right + coords.width}px`,
+            transform: 'translateX(-50%)'
+          }}
+          ref={popupRef}
+          isOpen={isOpen}
+          setIsOpen={setIsOpen}
+          openModalAutomate={openModalAutomate}
+          closeModalAutomate={closeModalAutomate}
+          showCreateFolder={showCreateFolder}
+          setShowCreateFolder={setShowCreateFolder}
+          showNewTagModal={showNewTagModal}
+          setShowNewTagModal={setShowNewTagModal}
+          showNewContact={showNewContact}
+          setShowNewContact={setShowNewContact}
+          showNewProduct={showNewProduct}
+          setShowNewProduct={setShowNewProduct}
+          setShowNewBill={setShowNewBill}
+          setShowLocationModal={setShowLocationModal}
+          setExistCreateFolder={setExistCreateFolder}
+        />
+      )}
+
       {/* )} */}
 
       {/* {voiceChat && (

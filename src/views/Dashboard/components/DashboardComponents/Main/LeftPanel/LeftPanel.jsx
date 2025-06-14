@@ -1,11 +1,15 @@
 import { useState } from "react";
 import style from "./LeftPanel.module.css";
 import ActionButtons from "../ActionButtons/ActionButtons";
-import { Search } from "lucide-react";
-import { CiMenuKebab } from "react-icons/ci";
+// import { Search } from "lucide-react";
+// import { CiMenuKebab } from "react-icons/ci";
 
+import { ReactComponent as IconSearch } from '../assets/icon-search.svg';
 import { ReactComponent as IconDots } from '../assets/icon-dots.svg';
 import { ReactComponent as IconImage } from '../assets/icon-avatar.svg';
+import { ReactComponent as IconFilter } from '../assets/icon-filter.svg';
+import { ReactComponent as IconDocument } from '../assets/icon-doc.svg';
+import { ReactComponent as IconPending } from '../assets/icon-status-pendent.svg';
 
 // Componente de Pestañas de Navegación
 const NavigationTabs = ({ tabs, activeTab, onTabChange }) => {
@@ -29,7 +33,7 @@ const SearchBar = ({ searchQuery, onSearchChange }) => {
     return (
         <div className={style.searchSection}>
             <div className={style.searchBar}>
-                <Search color="#10A37F" size={20} />
+                <IconSearch />
                 <input
                     type="text"
                     className={style.searchInput}
@@ -38,9 +42,12 @@ const SearchBar = ({ searchQuery, onSearchChange }) => {
                     onChange={(e) => onSearchChange(e.target.value)}
                 />
                 <span className={style.searchIcon}>
-                K
+                    K
                 </span>
             </div>
+            <button className={style.filterButton}>
+                <IconFilter />
+            </button>
         </div>
     );
 };
@@ -113,23 +120,47 @@ const DocumentItem = ({ document }) => {
                 {/* <CiMenuKebab /> */}
             </button>
             <input type="checkbox" className={style.checkbox} />
-            <div className={style.documentIcon}>📄</div>
+            <div className={style.documentIcon}>
+                <IconDocument />
+            </div>
             <div className={style.documentInfo}>
-                <div>
                     <span className={style.documentId}>{document.id}</span>
                     <span className={`${style.statusBadge} status-${document.statusColor}`}>
                         {document.status}
                     </span>
-                    <span style={{ color: '#cbd5e1', fontSize: '12px' }}>○○○○○○○○</span>
-                </div>
+                    <div className={style.statusDots}>
+                        {[1,2,3,4,5].map((item, index) => (
+                            <div key={index} className={style.statusDot} />
+                        ))}
+                    </div>
             </div>
             <div className={style.documentMeta}>
-                <span className={style.pendingDot}>● {document.pendingStatus}</span>
-                <span className={document.isOverdue ? style.overdueText : ''}>
-                    {document.isOverdue ? 'Vencida' : 'Vencimiento'} {document.dueDate} {document.amount}
-                </span>
-                <br />
-                {document.type} {document.category} {document.time}
+                <div className={style.documentMetaTop}>
+                    <span className={style.pendingDot}>
+                        <IconPending />
+                        {document.pendingStatus}
+                    </span>
+                    <span className={document.isOverdue ? style.overdueText : ''}>
+                        {document.isOverdue ? 'Vencida' : 'Vencimiento'}
+                    </span>
+                    <span>
+                        {document.dueDate}
+                    </span>
+                    <span>
+                        {document.amount}
+                    </span>
+                </div>
+                <div className={style.documentMetaBottom}>
+                    <span>
+                        {document.type}
+                    </span>
+                    <span>
+                        {document.category}
+                    </span>
+                    <span>
+                        {document.time}
+                    </span>
+                </div>
             </div>
         </div>
     );
@@ -165,10 +196,10 @@ const ContactItem = ({ contact }) => {
             <div className={style.contactInfo}>
                 <div className={style.contactName}>{contact.name}</div>
                 <div className={style.contactStats}>
-                    # Transacciones {contact.transactions} Total {contact.total} (Últimos 30 días)
+                    # Transacciones <b>{contact.transactions}</b> Total <b>{contact.total}</b> (Últimos 30 días)
                 </div>
             </div>
-            <div className="contactAmount">{contact.amount}</div>
+            <div className={style.contactAmount}>{contact.amount}</div>
         </div>
     );
 };
@@ -218,16 +249,16 @@ const LeftPanel = () => {
     const tabs = [{
         title: 'Ingresos y Gastos',
         value: 'income'
-     },{
+    }, {
         title: 'Transacciones',
         value: 'transactions'
-     },{
+    }, {
         title: 'Contactos',
         value: 'contacts'
-     },{
+    }, {
         title: 'Activos',
         value: 'assets'
-     }];
+    }];
 
     const getOrderedSections = () => {
         const sections = [
@@ -239,12 +270,12 @@ const LeftPanel = () => {
 
         // Encontrar el índice de la sección activa
         const activeIndex = sections.findIndex(section => section.id === activeTab);
-        
+
         // Si no se encuentra la sección activa, usar la primera sección
         if (activeIndex === -1) {
             return sections.map(section => section.component);
         }
-        
+
         // Reordenar las secciones
         const reorderedSections = [
             sections[activeIndex],

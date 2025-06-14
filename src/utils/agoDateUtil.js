@@ -1,7 +1,15 @@
 import React from "react";
 
+const AgoDateComponent = ({ dateString }) => {
+  // A simple component that displays the formatted date
+  const date = new Date(dateString);
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const year = date.getFullYear();
+  return <span>{`${day}/${month}/${year}`}</span>;
+};
 
-export const agoDate = ({dateString=1746125310828,t}) => {
+export const formatAgoDate= ({dateString=1746125310828,t}) => {
 
   const date = new Date(dateString);
   const now = new Date();

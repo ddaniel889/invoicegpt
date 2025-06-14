@@ -4,11 +4,20 @@
   min-height: 100vh;
   width: 100%;
   background-color: var(--f8f8f8-background);
+  position: relative;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
 }
 
 .mainContent {
   display: flex;
   flex-grow: 1;
+  overflow: hidden; /* Prevent overall content from scrolling */
+  padding-top: 10px; /* Add space below the header */
 }
 
 .contentArea {
@@ -19,10 +28,13 @@
   background-color: var(--f8f8f8-background);
   justify-content: center;
   align-items: flex-start;
-  gap: 5px;
+  gap: 20px; /* Increased gap between columns */
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
+  overflow: hidden; /* Hide overflow */
+  position: relative; /* For positioning child elements */
+  height: calc(100vh - 80px); /* Approximate height minus header */
 }
 
 /* Section buttons for QR code settings menu */
@@ -78,17 +90,30 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  position: -webkit-sticky; /* For Safari */
+  position: sticky;
+  top: 0;
+  left: 0;
+  height: fit-content;
+  max-height: calc(100vh - 100px);
+  overflow: visible;
+  flex-shrink: 0; /* Prevent the preview column from shrinking */
+  width: 350px; /* Fixed width for the preview column */
 }
 
 @media (max-width: 1000px) {
   .mainContent {
     flex-direction: column;
+    overflow: auto; /* Allow scrolling on mobile */
+    height: auto; /* Auto height for mobile */
   }
 
   .contentArea {
     flex-direction: column;
     padding: 15px;
     align-items: center;
+    height: auto; /* Auto height for mobile */
+    overflow: visible; /* Show all content on mobile */
   }
 
   .sectionButtons {
@@ -99,7 +124,11 @@
   }
 
   .previewColumn {
+    position: relative; /* Reset position for mobile */
     max-width: 100%;
     margin-bottom: 10px;
+    width: 100%; /* Full width on mobile */
+    height: auto; /* Auto height on mobile */
+    max-height: none; /* No max height restriction on mobile */
   }
 }

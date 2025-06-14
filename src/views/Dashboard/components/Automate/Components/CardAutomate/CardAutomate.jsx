@@ -7,7 +7,7 @@ import { ReactComponent as PencilEdit } from "../../../../assets/pencilEdit.svg"
 import { useDispatch, useSelector } from "react-redux";
 import { setAutomateSelected } from "../../../../../../slices/automateSlices";
 import { useTranslation } from "react-i18next";
-import { agoDate } from "../../../../../../utils/agoDateUtil";
+import { formatAgoDate } from "../../../../../../utils/agoDateUtil";
 import { useLocation, useParams } from "react-router-dom";
 
 const CardAutomate = ({
@@ -201,7 +201,7 @@ const CardAutomate = ({
                 {searchTerm ? findTerm(nameTitle, searchTerm) : nameTitle}{" "}
                 <span className={styles.dateAutomate}>
                   {" "}
-                  {agoDate({dateString: automationData?.updatedAt,t})}
+                  {formatAgoDate({dateString: automationData?.updatedAt,t})}
                   {/* <AgoDate
                     dateString={
                       automationData?.updatedAt
@@ -218,7 +218,7 @@ const CardAutomate = ({
                 {t("noTitleIn")} {automationData?.type}{" "}
                 <span className={styles.dateAutomate}>
                
-                {agoDate({dateString: automationData?.updatedAt,t})}
+                {formatAgoDate({dateString: automationData?.updatedAt,t})}
                 {/* <AgoDate
                     dateString={
                       automationData?.updatedAt
