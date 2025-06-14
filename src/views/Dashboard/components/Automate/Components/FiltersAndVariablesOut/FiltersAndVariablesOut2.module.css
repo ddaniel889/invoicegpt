@@ -637,7 +637,7 @@
 
   >div {
     cursor: pointer;
-    background: #10a37f;
+    background: var(--_10a37f-background);
     width: 30px;
     height: 30px;
     display: inline-flex;

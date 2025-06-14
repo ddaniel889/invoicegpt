@@ -68,6 +68,6 @@
 }
 
 .button:hover {
-  background-color: #10a37f;
+  background-color: var(--_10a37f-background);
   color: var(--white-color);
 }

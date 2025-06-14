@@ -78,7 +78,7 @@
 }
 
 .toolButton:hover {
-  background-color: #e6e6e6;
+  background-color: var(--_e6-color);
 }
 
 .toolButton.active {
@@ -177,5 +177,5 @@
 }
 
 .emojiButton:hover {
-  background-color: #e6e6e6;
+  background-color: var(--_e6-color);
 }

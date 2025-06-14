@@ -9,7 +9,7 @@
 .CircleProgress {
   display: grid;
   gap: 10px;
-  color: #10a37f;
+  color: var(--_10a37f-background);
   justify-content: center;
   width: 100%;
   padding: 0 40px;
@@ -90,7 +90,7 @@
 
   circle {
     fill: none;
-    stroke: #10a37f;
+    stroke: var(--_10a37f-background);
     stroke-width: 10px;
     stroke-dasharray: 472;
     stroke-dashoffset: 165;

@@ -1423,7 +1423,7 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
                 <div className={styles.sectionContact}>
                   <div className={styles.payMethodsheader}>
                     <h3 id="paymentMethods">{t("paymentMethods")}</h3>
-                    <ButtonDiferentContentScreen 
+                    <ButtonDiferentContentScreen
                         threshold={768}
                         smallContent={<AddBlack/>}
                         largeContent={   <><AddBlack/>{t("addPayMethod")}</>}

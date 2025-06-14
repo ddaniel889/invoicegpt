@@ -69,7 +69,7 @@ const [width, setWidth] = useState(window.innerWidth);
     };
 
     window.addEventListener("resize", handleResize);
-    
+
     return () => {
       window.removeEventListener("resize", handleResize);
     };
@@ -84,7 +84,7 @@ const [width, setWidth] = useState(window.innerWidth);
     // Se ejecuta una sola vez al montar el componente
     return localStorage.getItem("translationId") || "Factura";
   });
-  
+
   useEffect(() => {
     const translationId = localStorage.getItem("translationId");
     if (translationId !== idVariant) {
@@ -93,7 +93,7 @@ const [width, setWidth] = useState(window.innerWidth);
       }
     }
   }, [ localStorage.getItem("translationId")]);
-  
+
   return (
     <nav className={styles.navbar}>
       {showSolutions && isMobile ? (
@@ -123,7 +123,7 @@ const [width, setWidth] = useState(window.innerWidth);
   <span><strong>Gpt</strong></span>
 </div>
 
-        
+
       )}
       <button className={styles.hamburger} onClick={toggleMenu}>
         <img src={menuIcon} alt="Menu Icon" />
@@ -209,7 +209,7 @@ const [width, setWidth] = useState(window.innerWidth);
                       onClick={(e) => {
                         e.stopPropagation();
                         if (width >= 768) {
-                          
+
                           setShowLanguageOptions(true); // Ejecuta solo en pantallas grandes
                         } else {
                           setShowlanguageMobile(true); // Ejecuta solo en pantallas móviles
@@ -269,9 +269,9 @@ const [width, setWidth] = useState(window.innerWidth);
         ) : (
           <div onClick={handleProfileClick} className={styles.profileContainer}>
             <div className={styles.profileText}>
-{user?.nombre.length >=23 && <p className={styles.pWithTooltip} data-tooltip={user?.nombre}>{`${user?.nombre.slice(0,22)}..`}</p> }
+{user?.nombre?.length >=23 && <p className={styles.pWithTooltip} data-tooltip={user?.nombre}>{`${user?.nombre.slice(0,22)}..`}</p> }
 
-                {user?.nombre.length <=22 &&<p>{user?.nombre || t("noFound")}</p>}
+                {user?.nombre?.length <=22 &&<p>{user?.nombre || t("noFound")}</p>}
               {/* <p>{user?.nombre}</p> */}
               <span>{user?.role}</span>
             </div>

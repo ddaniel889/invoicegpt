@@ -1901,13 +1901,13 @@
           }
 
           .messageDragAgentItemHeaderIcon {
-      
+
             img {
               width: 34px !important;
               min-width: 34px !important;
               height: 34px !important;
               border: 1px solid var(--f5-background);
-             
+
             }
           }
 
@@ -2023,7 +2023,7 @@
             justify-content: center;
             gap: 10px;
             /* background: var(--white-background); */
-            
+
             img {
               border-radius: 50%;
               border: 1px solid var(--f5-background);
@@ -2660,7 +2660,7 @@
   all: unset;
   display: flex;
   align-items: center;
-  background-color: #ECECF1;
+  background-color: var(--ececf1-background);;
   color: var(--16C097-fill);
   position: relative;
   bottom: 0;

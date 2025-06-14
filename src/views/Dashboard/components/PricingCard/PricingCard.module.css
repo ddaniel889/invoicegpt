@@ -108,7 +108,7 @@
 }
 
 .pricingPageCard {
-  background-color: #10a37f;
+  background-color: var(--_10a37f-background);
   padding: 10px;
   color: var(--white-background);
   .cardHeader {
@@ -125,7 +125,7 @@
 .pricingPageCard.selectedCard {
   background-color: var(--white-color);
   .cardHeader {
-    background-color: #10a37f;
+    background-color: var(--_10a37f-background);
   }
   .cardBody {
     p,

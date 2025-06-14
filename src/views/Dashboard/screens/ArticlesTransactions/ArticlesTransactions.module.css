@@ -53,7 +53,7 @@
   border: 1px solid transparent;
   padding: 4px;
   display: flex;
-  background-color: #10a37f;
+  background-color: var(--_10a37f-background);
   color: var(--white-color);
   align-items: center;
   justify-content: center;

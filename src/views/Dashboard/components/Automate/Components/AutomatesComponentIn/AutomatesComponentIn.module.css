@@ -20,7 +20,7 @@
   position: absolute;
   inset: 0px;
   border-radius: 50%;
-  border: 5px solid #10a37f;
+  border: 5px solid var(--_10a37f-background);
   animation: prixClipFix 2s linear infinite ;
 }
 
@@ -64,7 +64,7 @@
 }
 
 .buttonNameDevice {
-  background-color: #10a37f;
+  background-color: var(--_10a37f-background);
   color: var(--white-background);
   border: none;
   height: 32px;
@@ -76,7 +76,7 @@
   font-weight: 300;
   outline: none;
   &:hover {
-    background-color: #10a37f;
+    background-color: var(--_10a37f-background);
   }
 }
 

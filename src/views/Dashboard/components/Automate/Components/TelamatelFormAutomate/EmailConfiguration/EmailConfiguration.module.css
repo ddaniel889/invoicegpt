@@ -117,7 +117,7 @@
   position: absolute;
   inset: 0px;
   border-radius: 50%;
-  border: 5px solid #10a37f;
+  border: 5px solid var(--_10a37f-background);
   animation: prixClipFix 2s linear infinite;
 }
 
