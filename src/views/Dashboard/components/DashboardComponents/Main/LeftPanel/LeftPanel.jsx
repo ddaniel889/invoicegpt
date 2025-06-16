@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import style from "./LeftPanel.module.css";
 import ActionButtons from "../ActionButtons/ActionButtons";
 // import { Search } from "lucide-react";
+import { useTranslation } from "react-i18next";
 // import { CiMenuKebab } from "react-icons/ci";
 import {  getAllContacts} from "@src/actions/contacts"
 import {    getAllAssets} from "@src/actions/assets"
@@ -63,6 +64,107 @@ const SearchBar = ({ searchQuery, onSearchChange }) => {
 
 
 const IncomeSection = () => {
+    const { t } = useTranslation();
+
+    let incomes = [
+        {
+          title: t('exceptionalExpenses'),
+          amount: "0,00€",
+          percentage: "0%",
+          subCategory: "expense",
+          type: "pay",
+          category: "expense"
+        },
+        {
+          title: t('otherLosses'),
+          amount: "0,00€",
+          percentage: "0%",
+          subCategory: "other_management_losses",
+          type: "pay",
+          category: "expense"
+        },
+        {
+          title: t('socialSecurity'),
+          amount: "0,00€",
+          percentage: "0%",
+          subCategory: "company_social_security",
+          type: "pay",
+          category: "expense"
+        },
+        {
+          title: t('compensations'),
+          amount: "0,00€",
+          percentage: "0%",
+          subCategory: "compensations",
+          type: "pay",
+          category: "expense"
+        },
+        {
+          title: t('salareisAndWages'),
+          amount: "0,00€",
+          percentage: "0%",
+          subCategory: "wages_and_salaries",
+          type: "pay",
+          category: "expense"
+        },
+        {
+          title: t('otherServices'),
+          amount: "0,00€",
+          percentage: "0%",
+          subCategory: "other_services",
+          type: "pay",
+          category: "expense"
+        },
+        {
+          title: t('supplies'),
+          amount: "0,00€",
+          percentage: "0%",
+          subCategory: "utilities",
+          type: "pay",
+          category: "expense"
+        },
+        {
+          title: t('publicRelations'),
+          amount: "0,00€",
+          percentage: "0%",
+          subCategory: "advertising_and_pr",
+          type: "pay",
+          category: "expense"
+        },
+        {
+          title: t('bankingAndSimilarServices'),
+          amount: "0,00€",
+          percentage: "0%",
+          subCategory: "banking_services",
+          type: "pay",
+          category: "expense"
+        },
+        {
+          title: t('productSales'),
+          amount: "0,00€",
+          percentage: "0%",
+          subCategory: "product_sales",
+          type: "pay",
+          category: "expense"
+        },
+        {
+          title: t('incomeFromServices'),
+          amount: "0,00€",
+          percentage: "0%",
+          subCategory: "service_income",
+          type: "pay",
+          category: "expense"
+        },
+        {
+          title: t('bankInterest'),
+          amount: "0,00€",
+          percentage: "0%",
+          subCategory: "bank_interest",
+          type: "pay",
+          category: "expense"
+        },
+      ];
+
     return (
         <div className={style.contentSection}>
             <div className={style.sectionHeader}>
@@ -73,6 +175,9 @@ const IncomeSection = () => {
 
                 </span>
             </div>
+            {incomes.map((income) => (
+                <IncomeItem key={income.id} income={income} />
+            ))}
         </div>
     )
 }
@@ -124,6 +229,33 @@ const DocumentsSection = ({searchQuery}) => {
 };
 
 // Componente de Item de Documento
+const IncomeItem = ({ income }) => {
+    return (
+        <div className={style.documentItem}>
+            <button>
+                <IconDots />
+                {/* <CiMenuKebab /> */}
+            </button>
+            <input type="checkbox" className={style.checkbox} />
+            <div className={style.documentIcon}>
+                <IconDocument />
+            </div>
+            <div className={style.documentInfo}>
+                <span className={style.documentId}>{income.id}</span>
+                <span className={`${style.statusBadge} status-${income.statusColor}`}>
+                    {income.status}
+                </span>
+                <div className={style.statusDots}>
+                    {[1, 2, 3, 4, 5].map((item, index) => (
+                        <div key={index} className={style.statusDot} />
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// Componente de Item de Documento
 const DocumentItem = ({ document }) => {
     return (
         <div className={style.documentItem}>
@@ -136,15 +268,15 @@ const DocumentItem = ({ document }) => {
                 <IconDocument />
             </div>
             <div className={style.documentInfo}>
-                    <span className={style.documentId}>{document.id}</span>
-                    <span className={`${style.statusBadge} status-${document.statusColor}`}>
-                        {document.status}
-                    </span>
-                    <div className={style.statusDots}>
-                        {[1,2,3,4,5].map((item, index) => (
-                            <div key={index} className={style.statusDot} />
-                        ))}
-                    </div>
+                <span className={style.documentId}>{document.id}</span>
+                <span className={`${style.statusBadge} status-${document.statusColor}`}>
+                    {document.status}
+                </span>
+                <div className={style.statusDots}>
+                    {[1, 2, 3, 4, 5].map((item, index) => (
+                        <div key={index} className={style.statusDot} />
+                    ))}
+                </div>
             </div>
             <div className={style.documentMeta}>
                 <div className={style.documentMetaTop}>
