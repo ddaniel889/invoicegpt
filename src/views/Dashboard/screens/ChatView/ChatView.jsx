@@ -2528,6 +2528,30 @@ export const ChatBody = ({
                             </div>
                           </div>
                         ) : null}
+
+
+                        {messagesForDay.at(-1).type === "me" &&
+                          <div className={`${styles.message} ${styles.botMessage}`}>
+                            <div className={styles.message}>
+                              <img
+                                src={facturaGPTBlack}
+                                className={styles.avatarBot}
+                              />
+                              <div className={styles.isApi}>
+                                <div style={{ marginBottom: "0px" }} className={styles.message}>
+                                  <p>
+                                    <div className={styles.dotsContainer}>
+                                      <span className={styles.dot}>.</span>
+                                      <span className={styles.dot}>.</span>
+                                      <span className={styles.dot}>.</span>
+                                    </div>
+                                  </p>
+                                </div>
+
+                              </div>
+                            </div>
+                          </div>
+                        }
                       </>
                     ))}
                     {messagesForDay.at(-1).type === "me" &&
@@ -3081,7 +3105,7 @@ export const ChatBody = ({
             </div>
           )}
         </div>
-      </div>
+      </div >
     </>
   );
 };
@@ -3298,7 +3322,7 @@ const ChatView = ({ }) => {
 
               console.log('text', text)
 
-              
+
 
               setMessages((prevMessages) => {
                 const newMessages = [...prevMessages];
@@ -3324,7 +3348,7 @@ const ChatView = ({ }) => {
                   newMessages[newMessages.length - 1].isAutomate = isAutomate;
                   newMessages[newMessages.length - 1].isAsset = isAsset;
                   newMessages[newMessages.length - 1].isImage = isImage;
-                  newMessages[newMessages.length - 1].isAudio = isAudio;    
+                  newMessages[newMessages.length - 1].isAudio = isAudio;
                   newMessages[newMessages.length - 1].isOnline = isOnline;
                   newMessages[newMessages.length - 1].threadId = threadId;
                 } else {
@@ -3480,14 +3504,14 @@ const ChatView = ({ }) => {
                           return newMessages;
                         });
                         // insertMessageBot({ text, isPause: true });
-                      } else if(type == "image") {
+                      } else if (type == "image") {
                         insertMessage({ text, isImage: true });
-                      } else if(type == "audio") {
+                      } else if (type == "audio") {
                         insertMessage({ text, isAudio: true });
-                      } else if(type == "online") {
+                      } else if (type == "online") {
                         console.log('text', text)
                         insertMessage({ text, isOnline: true });
-                      } else if(type == "asset") {
+                      } else if (type == "asset") {
                         insertMessage({ text, isAsset: true });
                       } else {
 
