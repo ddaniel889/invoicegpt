@@ -15,7 +15,6 @@ import { ReactComponent as IconDocument } from '../assets/icon-doc.svg';
 import { ReactComponent as IconPending } from '../assets/icon-status-pendent.svg';
 import { useSelector,useDispatch } from "react-redux";
 import AmountTransaction from "../../../AmountTransaction/AmountTransaction";
-import { useTranslation } from "react-i18next";
 import { useLocation,useNavigate } from "react-router-dom";
 import { setAsset, setFatherNewAsset } from "../../../../../../slices/assetsSlices";
 import { setTab } from "../../../../../../slices/dashboardSlices";
