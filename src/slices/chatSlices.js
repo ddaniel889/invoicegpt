@@ -3,7 +3,7 @@ import {
   fetchByMenu,
   fetchByChat,
   deleteChat,
-  sendMessage,
+  // sendMessage,
   getPublicAgents
 } from "../actions/chat";
 
@@ -36,26 +36,26 @@ const chatSlice = createSlice({
   extraReducers: (builder) => {
     builder
       // Send message
-      .addCase(sendMessage.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(sendMessage.fulfilled, (state, action) => {
-        state.loading = false;
-        // Si es un chat nuevo, añadirlo al menú
-        if (action.payload.isNewChat) {
-          state.chatList.unshift({
-            id: action.payload.chatId,
-            name: action.payload.message.text,
-            older: 0
-          });
-        }
+      // .addCase(sendMessage.pending, (state) => {
+      //   state.loading = true;
+      //   state.error = null;
+      // })
+      // .addCase(sendMessage.fulfilled, (state, action) => {
+      //   state.loading = false;
+      //   // Si es un chat nuevo, añadirlo al menú
+      //   if (action.payload.isNewChat) {
+      //     state.chatList.unshift({
+      //       id: action.payload.chatId,
+      //       name: action.payload.message.text,
+      //       older: 0
+      //     });
+      //   }
 
-      })
-      .addCase(sendMessage.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
+      // })
+      // .addCase(sendMessage.rejected, (state, action) => {
+      //   state.loading = false;
+      //   state.error = action.payload;
+      // })
       // Fetch chat list
       .addCase(fetchByMenu.pending, (state) => {
         state.loading = true;

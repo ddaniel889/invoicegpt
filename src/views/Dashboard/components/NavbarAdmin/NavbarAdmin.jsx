@@ -702,9 +702,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
     };
 
-    recognition.onerror = (event) => {
-      console.error("Speech recognition error", event.error);
-    };
+    // recognition.onerror = (event) => {
+    //   console.error("Speech recognition error", event.error);
+    // };
 
   
     const stopRecordingAndSend = () => {
@@ -1057,11 +1057,16 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             </a>
             <a
               href="#!"
-              onClick={handleClick}
+              // onClick={handleClick}
+              onClick={() => {
+                alert(1)
+                // setVoiceChat(true);
+                // startCountdown();
+              }}
               onMouseLeave={() => {
                 if (voiceChat) startCountdown();
               }}
-              onMouseEnter={cancelCountdown}
+              // onMouseEnter={cancelCountdown}
               className={voiceChat ? "active" : ""}
               data-tooltip="Voice Chat"
               style={{ cursor: "pointer" }}

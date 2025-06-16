@@ -109,37 +109,37 @@ export const deleteChat = createAsyncThunk(
   }
 );
 
-export const sendMessage = createAsyncThunk(
-  "chat/sendMessage",
-  async ({ chatId, text }, { rejectWithValue }) => {
-    try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
+// export const sendMessage = createAsyncThunk(
+//   "chat/sendMessage",
+//   async ({ agentId, chatId, text }, { rejectWithValue }) => {
+//     try {
+//       const user = localStorage.getItem("user");
+//       const userJson = JSON.parse(user);
+//       const token = userJson.accessToken;
 
-      const res = await apiBackend.post(
-        `/chat/${chatId}/messages`,
-        { text },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
+//       const res = await apiBackend.post(
+//         `/chat/${agentId}/${chatId}/messages`,
+//         { text },
+//         {
+//           headers: { Authorization: `Bearer ${token}` },
+//         }
+//       );
 
-      return {
-        ...res.data,
-        chatId: chatId,
-      };
-    } catch (error) {
-      console.error("Error sending message:", error);
+//       return {
+//         ...res.data,
+//         chatId: chatId,
+//       };
+//     } catch (error) {
+//       console.error("Error sending message:", error);
 
-      if (error.response.status === 501) logout();
+//       if (error.response.status === 501) logout();
 
-      return rejectWithValue(
-        error.response ? error.response.data : error.message
-      );
-    }
-  }
-);
+//       return rejectWithValue(
+//         error.response ? error.response.data : error.message
+//       );
+//     }
+//   }
+// );
 
 export const restartLastMessage = createAsyncThunk(
   "chat/sendMessage",
