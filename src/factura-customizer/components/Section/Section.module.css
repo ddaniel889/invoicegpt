@@ -1,5 +1,5 @@
 .section {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   border-radius: 8px;
   transition: all 0.3s ease;
   width: 100%;
@@ -7,16 +7,16 @@
   display: flex;
   flex-direction: column;
   min-height: fit-content;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .title {
   font-size: 1.1rem;
   font-weight: 600;
   color: var(--_10a37f-background);
-margin-left: 20px;
+  margin-left: 16px;
   margin-top: 0;
-  padding: 15px;
+  padding: 12px;
   padding-bottom: 0px;
   width: 100%;
   display: block;
@@ -24,12 +24,46 @@ margin-left: 20px;
 }
 
 .content {
-  padding: 15px;
+  padding: 16px;
   background-color: white;
   box-shadow: 0 1px 3px var(--_0000001a-shadow);
   border-radius: 8px;
   display: flex;
   flex-direction: column;
   flex: 1;
-  overflow: hidden;
+  overflow: visible;
+  min-height: fit-content;
+}
+
+/* Responsive design for smaller screens */
+@media (max-width: 768px) {
+  .section {
+    margin-bottom: 12px; /* Increased spacing between sections */
+  }
+
+  .title {
+    font-size: 1rem;
+    padding: 10px 12px 0;
+  }
+
+  .content {
+    padding: 12px;
+    min-height: auto; /* Allow natural expansion */
+  }
+}
+
+@media (max-width: 480px) {
+  .section {
+    margin-bottom: 16px; /* Even more spacing on small screens */
+    margin: 0 auto;
+  }
+
+  .title {
+    font-size: 0.9rem;
+    padding: 8px 10px 0;
+  }
+
+  .content {
+    padding: 10px;
+  }
 }
