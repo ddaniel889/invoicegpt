@@ -125,19 +125,32 @@ const PanelTemplate = ({
   });
   const agentId = localStorage.getItem("selectedAgentId");
   const chatId = localStorage.getItem("selectedChatId");
+  // useEffect(() => {
+  //   localStorage.setItem("lastPath", fromPath);
+  //   if (agentId && chatId && fromPath == 'chat') {
+  //     navigate(`/admin/${fromPath}/${agentId}/${chatId}`);
+  //     // navigate(`/admin/${fromPath}`);
+  //   }else if(agentId && fromPath == 'chat') {
+  //     navigate(`/admin/${fromPath}/${agentId}`);
+  //   } else {
+  //     console.log('entrando en el else')
+  //     navigate(`/admin/${fromPath}`);
+  //   }
+  // // }, [fromPath]);
+  // }, [fromPath]);
+
   useEffect(() => {
-    localStorage.setItem("lastPath", fromPath);
-    if (agentId && chatId && fromPath == 'chat') {
+  const path = window.location.pathname;
+  if (path === '/admin' || path === '/admin/') {
+    if (agentId && chatId && fromPath === 'chat') {
       navigate(`/admin/${fromPath}/${agentId}/${chatId}`);
-      // navigate(`/admin/${fromPath}`);
-    }else if(agentId && fromPath == 'chat') {
+    } else if (agentId && fromPath === 'chat') {
       navigate(`/admin/${fromPath}/${agentId}`);
     } else {
-      console.log('entrando en el else')
       navigate(`/admin/${fromPath}`);
     }
-  // }, [fromPath]);
-  }, [fromPath]);
+  }
+}, []); // <--- SIN dependencias
 
 
   // Actualizar el ancho de la ventana cuando se cambie el tamaño de la pantalla

@@ -63,6 +63,7 @@ const Layout = () => {
     const [init, setInit] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const location = useLocation();
+    const backgroundLocation = location.state?.backgroundLocation;
     const state = location.state;
 
     const dispatch = useDispatch();
@@ -140,7 +141,9 @@ const Layout = () => {
 
     return (
       <>
-        <Routes>
+
+       
+        <Routes location={backgroundLocation || location}> 
           <Route path="/home/*" element={<PanelTemplateWrapper><Dashboard /></PanelTemplateWrapper>}></Route>
           <Route path="/contacts/*" element={<PanelTemplateWrapper><Contacts /></PanelTemplateWrapper>}></Route>
           <Route path="/contacts/:contactId" element={<PanelTemplateWrapper><NewContact /></PanelTemplateWrapper>}></Route>
@@ -168,16 +171,16 @@ const Layout = () => {
           <Route path="/error" element={<PanelTemplateWrapper><ErrorPage /></PanelTemplateWrapper>} />
           <Route path="*" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
         </Routes>
-
-        {/* {state?.backgroundLocation && (
-          <Routes>
+    {backgroundLocation && (
+          <Routes >
+            <Route path="/contacts/:contactId" element={<PanelTemplateWrapper><NewContact /></PanelTemplateWrapper>}></Route>
+            <Route path="/assets/:assetId" element={<PanelTemplateWrapper><NewAsset /></PanelTemplateWrapper>}></Route>
             <Route path="/agent" element={<NewAgentComponent />} />
-            <Route path="/contacts/:contactId" element={<NewContact />} />
-            <Route path="/assets/:assetId" element={<NewAsset />} />
+            {/* <Route path="/contacts/:contactId" element={<NewContact />} /> */}
             <Route path="/agent/:id" element={<NewAgentComponent />} />
              <Route path="/panel/:id" element={<InvoicePanel />} />
           </Routes>
-        )} */}
+        )}
       </>
     );
   };
@@ -190,7 +193,7 @@ const Layout = () => {
             <AppProvider>
               <AuthProvider>
               <BrowserRouter>
-                <Routes>
+                <Routes >
                   <Route path="/home" element={<LandingPage/>} />
                   <Route path="/:referralCode" element={<LandingPage />} />
                   <Route path="/go/:id" element={<LandingPage />} />
