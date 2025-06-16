@@ -702,14 +702,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
     };
 
-<<<<<<< qr-editor-updates
-=======
-    // recognition.onerror = (event) => {
-    //   console.error("Speech recognition error", event.error);
-    // };
-
-  
->>>>>>> main
     const stopRecordingAndSend = () => {
       if (voiceChat) {
         recognitionRef.current?.stop();
