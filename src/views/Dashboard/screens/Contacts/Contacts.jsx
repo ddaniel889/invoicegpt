@@ -68,6 +68,8 @@ const Contacts = () => {
   const { allContacts } = useSelector((state) => state.user);
   const { sliceShowNewBill } = useSelector((state) => state.contacts);
 
+  console.log('entra en contacts')
+
   const { contacts, loading, contact, totalContacts } = useSelector((state) => state.contacts);
 
 
@@ -202,6 +204,7 @@ const Contacts = () => {
   
   
         useEffect(() => {
+          console.log('entra en contacts')
       if(!tableView || tableView.length === 0) fnTableView();
     }, []);
 
@@ -638,7 +641,7 @@ const popupButtonRef = useRef([]);
           </div>
         )}
       </td>
-        {orderedColumns.map(({ key, createdAt}, index) => {
+        {orderedColumns.filter(col => !col.hidden).map(({ key, createdAt}, index) => {
     const value = key === "paymethod"
       ? row.paymethod?.map((method, i) =>
           <span key={i}>{method.bank} - {method.accountNumber} ({method.currency})</span>

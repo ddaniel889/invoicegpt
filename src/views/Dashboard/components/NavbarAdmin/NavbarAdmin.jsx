@@ -1131,7 +1131,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                   />
                 ) : (
                   <div className={styles.initials}>
-                    {user?.nombre?.split(" ").map((word) => word[0] || "U")}
+                    {user?.nombre?.split(" ").map((word) => word[0] || "U").slice(0,2)}
 
                     {elapsedTime > 0 && location.pathname !== '/admin/home' && (
                       <span className={`${styles.timeHour} ${isPlaying ? styles.playing : styles.paused}`}>

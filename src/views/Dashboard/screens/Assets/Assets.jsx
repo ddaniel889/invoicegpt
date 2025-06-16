@@ -184,7 +184,7 @@ const Assets = () => {
         : new Date(fecha); // también acepta string ISO
 
   if (isNaN(fechaObj.getTime())) {
-    console.warn('Fecha inválida pasada a esReciente:', fecha);
+    // console.warn('Fecha inválida pasada a esReciente:', fecha);
     return false;
   }
 
@@ -542,7 +542,7 @@ const Assets = () => {
         )}
       </td>
 
-              {orderedColumns.map(({ key,createdAt },index) => {
+              {orderedColumns.filter(col => !col.hidden).map(({ key,createdAt },index) => {
           const value = key === "name"
             ?         <div
           style={{
@@ -597,7 +597,7 @@ const Assets = () => {
             : key === "averagePrice"
             ? <>{row.averagePrice} {""} {user?.currency || "EUR"}</>
             : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
-          return <td key={key} style={{background: firstTimeAssets && index === 0 ? "var(--e4fff9-background)" : "transparent" }}>{value}</td>;
+          return <td key={key} style={{background: recient(createdAt) && firstTimeAssets ? "var(--e4fff9-background)" : "transparent" }}>{value}</td>;
         })}
 
       {/* <td>{row.code}</td>
