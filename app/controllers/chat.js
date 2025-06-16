@@ -8,7 +8,10 @@ const { filterGoogleSheet } = require("../services/automate/api/googlesheet")
 
 const { saveNotificationData, saveAttachmentData } = require("../services/automate/utils");
 
-const tiktoken = require("tiktoken");
+const { sendTextData } = require("../services/processChat.js");
+
+// const tiktoken = require("tiktoken");
+
 
 const getChatListController = async (req, res) => {
   const user = req.user;
@@ -317,23 +320,70 @@ const validateTokenGPT = async (req, res) => {
 const sendMessageController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
-  const { chatId } = req.params;
-  // console.log('me llega este id: ', chatId)
+  const { agentId, chatId } = req.params;
 
-  const { isAutomate, automate, file: filed } = JSON.parse(req.body);
+  const {
+    isAutomate, 
+    automate, 
+    text,
+    file: filed,
+    threadId,
+  } = JSON.parse(req.body);
 
-  // console.log('isAutomate', isAutomate)
+
+  const dbAgent = await connectDB(`db_${id}_agents`);
+
+  let agent = await dbAgent.find({
+    selector: {
+      _id: agentId,
+    },
+  });
+
+  if (agent.docs.length === 0) {
+    return res.status(404).json({
+      success: false,
+      error: "Agent no encontrado",
+    });
+  }
+
+  agent = agent.docs[0];      
+
+  const {
+    name: agentName,
+    tone: agentTone,
+    answer: agentAnswer,
+    description: agentDescription,
+    // typeChat: agentTypeChat,
+    // file: agentFile,
+    language: agentLanguage
+  } = agent;
+
+
+  sendTextData({
+    res,
+    text: text,
+    type: 'me',
+    conf: {
+      userId: id,
+      agentId: agentName,
+      chatId: chatId,
+    }
+  })
+
+
+
   if (isAutomate) {
-    const dbChat = await connectDB(`db_${id}_chat`);
+    await sendTextData({
+      res,
+      text: 'loaded',
+      type: 'automate',
+      // conf: {
+      //   userId: id,
+      //   agentId: agentName,
+      //   chatId: chatId,
+      // }
+    })
 
-    sendTextData(res, 'loaded', 'text')
-
-    // automate[0].data.name = filed.name
-    // automate[0].data.extension = filed.extension
-    // automate[0].data.size = filed.size
-
-    console.log('1345')
-    // console.log('filed', filed)
     const processedData = await getGPTData({
       attach: {
         buffer: Buffer.from(filed.content, 'base64'),
@@ -343,19 +393,29 @@ const sendMessageController = async (req, res) => {
       token: user.tokenGPT
     });
 
-    // automate[2].data.parameters = processedData.parameters
+    console.log('processedData', processedData)
+
     automate[2].data.type = processedData.type
 
-    if(processedData.error) {
-      sendTextData(res, 'data-error', 'text')
+    if (processedData.error) {
+      await sendTextData({
+        res,
+        text: 'data-error',
+        type: 'automate'
+      })
       return false
     }
 
-    // console.log('processedData', processedData)
-
-    // const result_meet = await meetGPT(res, messageText, tokenGPT, id, user._id, language, description, tone, answer);
-    sendTextData(res, processedData, 'automate')
-
+    await sendTextData({
+      res,
+      text: automate,
+      type: 'automate',
+      conf: {
+        userId: id,
+        agentId: agentName,
+        chatId: chatId,
+      }
+    })
 
     const spreadsheetId = "18ObbzTc5g-SzvFjw78PjOtwmZKdayqJcVr7_rwd4z5Q"
 
@@ -370,18 +430,14 @@ const sendMessageController = async (req, res) => {
     }])
 
 
-    sendTextData(res, 'data-processed', 'text')
+    await sendTextData({
+      res,
+      text: 'data-processed',
+      type: 'automate'
+    })
 
-    console.log('result_sheet', result_sheet)
-
-
-     // const newDoc = await db_doc.insert(updateDoc);
-    
-    /* Complicado */
     await saveAttachmentData({
       userId: id,
-      // docId: db._id,
-      // dovRev: db._rev,
       data: processedData,
     });
 
@@ -396,191 +452,35 @@ const sendMessageController = async (req, res) => {
     automate[4].data = new Date().toISOString()
 
 
-    console.log('❌ Document skipped - Invalid invoice date or total amount');
-
-
-    // return false
-    const result = await dbChat.find({
-      selector: {
-        _id: chatId,
-      },
-    });
-    let chat = result.docs[0];
-
-    let isNewChat = false;
-    if (!result.docs || result.docs.length === 0) {
-      isNewChat = true;
-      chat = {
-        _id: chatId,
-        name: "Nuevo Chat",
-        agent: agentName,
-        messages: [],
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-
-      };
-    }
-
-    const botMessage = {
-      type: "bot",
-      userId: "1234",
-      text: 'eee',
-      isAutomate: true,
-      automate: automate,
-      timestamp: new Date().toISOString(),
-    };
-
-    chat.messages.push(botMessage);
-
-    automate[5].data = new Date().toISOString()
-
-    if (isNewChat) {
-      await dbChat.insert({
-        ...chat,
-        messages: chat.messages,
-        typeChat: 'agentConfiguration',
-        updatedAt: new Date().toISOString(),
-      });
-    } else {
-      await dbChat.insert({
-        ...chat,
-        messages: chat.messages,
-        typeChat: 'agentConfiguration',
-        updatedAt: new Date().toISOString(),
-      });
-    }
-
-
     // console.log('botMessage', botMessage)
-    sendTextData(res, 'data-finished', 'text')
-
-
+    await sendTextData({
+      res,
+      text: 'data-finished',
+      type: 'automate'
+    })
 
     return false
-    // return res.json({
-    //   success: true,
-    //   message: "Mensaje enviado correctamente",
-    // });
+
   }
-
-
-  const text = req.body.toString().replace("text=", "");
-
-  // Extraer text y agent del JSON en newMessage.text
-  const parsedText = JSON.parse(text);
-  const messageText = parsedText.text;
-  const agentName = parsedText.agent;
-  const tone = parsedText.tone;
-  const answer = parsedText.answer;
-  const description = parsedText.description;
-  const typeChat = parsedText.typeChat;
-  const file = parsedText.file;
-  const language = parsedText.language;
 
   const tokenGPT = user.tokenGPT;
+ 
+  const result_meet = await meetGPT({
+    id,
+    res,
+    agentId: agentName,
+    chatId: chatId,
+    threadId: threadId,
+    token: tokenGPT,
+    prompt: text,
+    language: agentLanguage,
+    description: agentDescription,
+    tone: agentTone,
+    answer: agentAnswer
+  });
 
-  // if (!tokenGPT) {
-  //   return res.json({
-  //     success: false,
-  //     error: 'Token GPT no encontrado'
-  //   });
-  // }
-
-  const result_meet = await meetGPT(res, messageText, tokenGPT, id, user._id, language, description, tone, answer);
-  // return false
-
-  const sanitizeDbName = (str) => {
-    return (
-      "db_" +
-      str
-        .toLowerCase()
-        .normalize("NFD") // quita tildes
-        .replace(/[\u0300-\u036f]/g, "") // remueve acentos
-        .replace(/[^a-z0-9_$()+/-]+/g, "_") // reemplaza todo lo que no sea permitido
-        .replace(/^([^a-z])+/g, "a_") // si no empieza con letra, le agrega una
-    );
-  };
-
-  try {
-    const dbChat = await connectDB(`db_${id}_chat`);
-    const fileDbName = sanitizeDbName(`${id}_${file?.name}`);
-    const dbFilesChat = await connectDB(fileDbName);
-
-    const resultInsertFiles = await dbFilesChat.insert({
-      file: file,
-    });
-
-    const result = await dbChat.find({
-      selector: {
-        _id: chatId,
-      },
-    });
-    let chat = result.docs[0];
-
-    if (chat?.autoClear) chat.messages = []
-
-    let isNewChat = false;
-    if (!result.docs || result.docs.length === 0) {
-      isNewChat = true;
-      chat = {
-        _id: chatId,
-        name: "Nuevo Chat",
-        agent: agentName,
-        messages: [],
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-
-      };
-    }
-
-    const newMessage = {
-      type: "me",
-      userId: id,
-      text: messageText,
-      agent: agentName,
-      timestamp: new Date().toISOString(),
-      fileName: file?.name,
-      fileType: file?.extension,
-    };
-
-
-    const botMessage = {
-      type: "bot",
-      userId: "1234",
-      text: result_meet?.text,
-      timestamp: new Date().toISOString(),
-    };
-
-    if (!chat.messages) {
-      chat.messages = [];
-    }
-
-    chat.messages.push(newMessage);
-    chat.messages.push(botMessage);
-
-    if (isNewChat) {
-      await dbChat.insert({
-        ...chat,
-        messages: chat.messages,
-        typeChat: typeChat,
-        updatedAt: new Date().toISOString(),
-      });
-    } else {
-      await dbChat.insert({
-        ...chat,
-        messages: chat.messages,
-        typeChat: typeChat,
-        updatedAt: new Date().toISOString(),
-      });
-    }
-
-  } catch (error) {
-    console.error("Error en sendMessageController:", error);
-    // return res.status(500).json({
-    //   success: false,
-    //   error: 'Error al enviar el mensaje'
-    // });
-  }
+  console.log('result_meet', result_meet)
+ 
 };
 
 
@@ -1481,7 +1381,129 @@ const getAgentImagesController = async (req, res) => {
   }
 };
 
+
+
+// const sendTextData = async ({
+//   res,
+//   text,
+//   data,
+//   type,
+//   conf = {}
+// }) => {
+//   console.log('1345')
+//   try {
+//     console.log('text chunks', text)
+//     const {
+//       tokenInput = 0,
+//       tokenInputCost = 0,
+//       tokenOutput = 0,
+//       tokenOutputCost = 0,
+//       userId,
+//       chat
+//     } = conf
+
+
+//     console.log('text chunks', text)
+//     /*
+
+//     */
+//     if (chat) {
+//       const dbChat = await connectDB(`db_${userId}_chat`);
+
+//       if (chat?.autoClear) chat.messages = []
+
+//       // let isNewChat = false;
+//       // if (!result.docs || result.docs.length === 0) {
+//       //   isNewChat = true;
+//       //   chat = {
+//       //     _id: chatId,
+//       //     agent: agentName,
+//       //     name: "Nuevo Chat",
+//       //     messages: [],
+//       //     createdAt: new Date().toISOString(),
+//       //     updatedAt: new Date().toISOString(),
+
+//       //   };
+//       // }
+
+//       const botMessage = {
+//         type: "bot",
+//         userId: "1234",
+//         text: text,
+//         isAutomate: true,
+//         data: data || null,
+//         timestamp: new Date().toISOString(),
+//       };
+
+//       chat.messages.push(botMessage)
+  
+//       await dbChat.insert({
+//         ...chat,
+//         // messages: [botMessage],
+//         // typeChat: "text",
+//         updatedAt: new Date().toISOString(),
+//       })
+//     }
+
+
+//     /*
+
+//     */
+
+
+//     const enc = tiktoken.encoding_for_model('gpt-4o-mini')
+//     const outputTokenPricePerThousand = 0.6
+
+//     let textChunk = ''
+
+
+//     if (type === 'action') {
+//       textChunk = JSON.stringify(text)
+//     } else if (type === 'graph') {
+//       textChunk = text
+//     } else if (type === 'automate') {
+//       textChunk = JSON.stringify(text)
+//     } else {
+//       textChunk = text?.replace(/\n/g, '<br/>') || text;
+//     }
+
+//     // const tokenOutput = enc.encode(textChunk).length;
+//     // const tokenOutputCost = (tokenOutput / 1000000) * outputTokenPricePerThousand;
+
+
+//     for (let i = 0; i < 2; i++) {
+//       res.write(
+//         JSON.stringify({
+//           type: 'info',
+//           timestamp: 'ABC123DEF4567890XYZ'.repeat(1000),
+//           data: {
+//             id: '1234',
+//             type: type,
+//             input: {
+//               token: 0,
+//               price: 0,
+//             },
+//             output: {
+//               token: tokenOutput,
+//               price: tokenOutputCost,
+//             },
+//             text: textChunk,
+//             finishedAt: new Date().toISOString(),
+//           },
+//         }) + '\n'
+//       );
+//     }
+//     // Add a 2 second delay
+//     // await new Promise(resolve => setTimeout(resolve, 2000));
+//   } catch (error) {
+//     console.error('Error sending text data:', error);
+//   }
+// };
+
+
 module.exports = {
+  // sendTextData,
+
   getChatListController,
   getChatMessagesController,
   getChatAgentsController,
@@ -1510,56 +1532,3 @@ module.exports = {
 
 
 
-const sendTextData = async (res, text, type, conf = {}) => {
-  try {
-
-    const { tokenInput = 0, tokenInputCost = 0, tokenOutput = 0, tokenOutputCost = 0 } = conf
-
-    const enc = tiktoken.encoding_for_model('gpt-4o-mini')
-    const outputTokenPricePerThousand = 0.6
-
-    let textChunk = ''
-
-
-    if (type === 'action') {
-      textChunk = JSON.stringify(text)
-    } else if (type === 'graph') {
-      textChunk = text
-    } else if (type === 'automate') {
-      textChunk = JSON.stringify(text)
-    } else {
-      textChunk = text?.replace(/\n/g, '<br/>') || text;
-    }
-
-    // const tokenOutput = enc.encode(textChunk).length;
-    // const tokenOutputCost = (tokenOutput / 1000000) * outputTokenPricePerThousand;
-
-
-    for (let i = 0; i < 2; i++) {
-      res.write(
-        JSON.stringify({
-          type: 'info',
-          timestamp: 'ABC123DEF4567890XYZ'.repeat(1000),
-          data: {
-            id: '1234',
-            type: type,
-            input: {
-              token: 0,
-              price: 0,
-            },
-            output: {
-              token: tokenOutput,
-              price: tokenOutputCost,
-            },
-            text: textChunk,
-            finishedAt: new Date().toISOString(),
-          },
-        }) + '\n'
-      );
-    }
-    // Add a 2 second delay
-    await new Promise(resolve => setTimeout(resolve, 2000));
-  } catch (error) {
-    console.error('Error sending text data:', error);
-  }
-};

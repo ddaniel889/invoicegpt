@@ -702,6 +702,14 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
     };
 
+<<<<<<< qr-editor-updates
+=======
+    // recognition.onerror = (event) => {
+    //   console.error("Speech recognition error", event.error);
+    // };
+
+  
+>>>>>>> main
     const stopRecordingAndSend = () => {
       if (voiceChat) {
         recognitionRef.current?.stop();
@@ -1071,11 +1079,16 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             </a>
             <a
               href="#!"
-              onClick={handleClick}
+              // onClick={handleClick}
+              onClick={() => {
+                alert(1)
+                // setVoiceChat(true);
+                // startCountdown();
+              }}
               onMouseLeave={() => {
                 if (voiceChat) startCountdown();
               }}
-              onMouseEnter={cancelCountdown}
+              // onMouseEnter={cancelCountdown}
               className={voiceChat ? "active" : ""}
               data-tooltip="Voice Chat"
               style={{ cursor: "pointer" }}
@@ -1145,7 +1158,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                   />
                 ) : (
                   <div className={styles.initials}>
-                    {user?.nombre?.split(" ").map((word) => word[0] || "U")}
+                    {user?.nombre?.split(" ").map((word) => word[0] || "U").slice(0,2)}
 
                     {elapsedTime > 0 && location.pathname !== '/admin/home' && (
                       <span className={`${styles.timeHour} ${isPlaying ? styles.playing : styles.paused}`}>
