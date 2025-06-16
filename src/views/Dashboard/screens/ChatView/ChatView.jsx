@@ -944,7 +944,8 @@ export const ChatBody = ({
   setTimeToFinishResponse,
   showInfoMessage,
   setShowInfoMessage,
-  agentId
+  agentId,
+  user
 }) => {
   useEffect(() => {
     if (!inputValue && proptText) {
@@ -958,6 +959,7 @@ export const ChatBody = ({
   const [isFocused, setIsFocused] = useState(false);
   const messageContainerRef = useRef(null);
   const textareaRef = useRef(null);
+  const [imageError, setImageError] = useState(false);
   const [scrollTop, setScrollTop] = useState(0);
   const {
     agents,
@@ -2111,6 +2113,8 @@ console.log('selectedAgentSlice',selectedAgentSlice)
               </div>
           ) :
             Object.entries(groupedMessages).map(([dayKey, messagesForDay]) => {
+              // console.log('esto es mensajeForDay', messagesForDay.at(-1).type)
+              
               let dateObj;
               try {
                 dateObj = new Date(messagesForDay[0]?.timestamp);
@@ -2135,6 +2139,7 @@ console.log('selectedAgentSlice',selectedAgentSlice)
                   {messagesForDay.map((message, index) => (
                     <>
                       {/* Aquí va tu lógica actual de renderizado */}
+                     
                       {message.type == "me" ? (
                         <div className={styles.messageUserContainer}>
                           <div
@@ -2186,7 +2191,19 @@ console.log('selectedAgentSlice',selectedAgentSlice)
                                 </span>
                               </p>
                             </div>
-                            <div className={styles.avatar}>{"A"}</div>
+                            <div className={styles.avatar}>
+                               {user?.profileImage && !imageError ? (
+                                                <img
+                                                  className={styles.profileImage}
+                                                  src={user.profileImage}
+                                                  onError={() => setImageError(true)}
+                                                />
+                                              ) : (
+                                                <div className={styles.initials}>
+                                                  {user?.nombre?.split(" ").map((word) => word[0] || "U").slice(0,2)}
+                                                </div>
+                                              )}
+                              </div>
                           </div>
                           <div className={styles.optionsBtnMessage}>
                             <BtnOPtionsMessage
@@ -2413,6 +2430,28 @@ console.log('selectedAgentSlice',selectedAgentSlice)
                       ) : null}
                     </>
                   ))}
+                  {messagesForDay.at(-1).type === "me" && 
+                  <div className={`${styles.message} ${styles.botMessage}`}>
+                          <div className={styles.message}>
+                            <img
+                              src={facturaGPTBlack}
+                              className={styles.avatarBot}
+                            />
+                             <div className={styles.isApi}>
+                                <div style={{marginBottom:"0px"}} className={styles.message}>
+                                  <p>
+                                  <div className={styles.dotsContainer}>
+      <span className={styles.dot}>.</span>
+      <span className={styles.dot}>.</span>
+      <span className={styles.dot}>.</span>
+    </div>
+                                  </p>
+                                </div>
+                               
+                              </div>
+                              </div>
+                              </div>
+            }
                 </div>
               );
             })}
@@ -3554,6 +3593,7 @@ const ChatView = ({ }) => {
         ></div>
       )}
       <ChatBody
+        user={user}
         isLoadBot={isLoadBot}
         windowWidth={windowWidth}
         handleChat={handleChat}
