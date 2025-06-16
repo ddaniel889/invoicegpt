@@ -243,6 +243,7 @@
 
 .documentMeta,
 .contactStats {
+    display: flex;
     font-size: 12px;
     color: var(--64748b-color);
     margin-top: 4px;

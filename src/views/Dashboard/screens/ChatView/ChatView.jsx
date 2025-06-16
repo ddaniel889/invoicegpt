@@ -2160,9 +2160,11 @@ export const ChatBody = ({
               <div className={`${styles.initialMessage}`}>
                 no hay mensajes
               </div>
+
             ) :
               Object.entries(groupedMessages).map(([dayKey, messagesForDay]) => {
                 // console.log('esto es mensajeForDay', messagesForDay.at(-1).type)
+
 
                 let dateObj;
                 try {
@@ -2212,6 +2214,7 @@ export const ChatBody = ({
                                           <FileIcon />
                                         )}
                                       </div>
+
                                     </div>
                                   )}
                                   <span className={styles.messageText}>
@@ -2262,6 +2265,7 @@ export const ChatBody = ({
                                 setShowReply={setShowReply}
                               />
                             </div>
+
                           </div>
                         ) : message.type == "bot" ? (
                           <div className={`${styles.message} ${styles.botMessage}`}>
@@ -2573,11 +2577,13 @@ export const ChatBody = ({
                             </div>
                           </div>
                         </div>
+
                       </div>
                     }
                   </div>
                 );
               })}
+
 
             {false && (
               <div className={`${styles.message} ${styles.botMessage}`}>
