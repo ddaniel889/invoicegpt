@@ -702,16 +702,38 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
     };
 
+<<<<<<< qr-editor-updates
+=======
     // recognition.onerror = (event) => {
     //   console.error("Speech recognition error", event.error);
     // };
 
   
+>>>>>>> main
     const stopRecordingAndSend = () => {
       if (voiceChat) {
         recognitionRef.current?.stop();
         setVoiceChat(false);
         // sendTranscriptIfReady();
+      }
+    };
+
+    const cancelCountdown = () => {
+      if (countdownRef.current) {
+        clearInterval(countdownRef.current);
+        countdownRef.current = null;
+        setCountdownNumber(null);
+      }
+    };
+
+    const handleClick = () => {
+      if (!voiceChat) {
+        // Start voice chat
+        setVoiceChat(true);
+        recognitionRef.current?.start();
+      } else {
+        // Stop voice chat
+        stopRecordingAndSend();
       }
     };
     

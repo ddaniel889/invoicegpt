@@ -2,26 +2,30 @@
   background-color: var(--white-background);
   border-radius: 8px;
   box-shadow: 0 2px 4px var(--_0000001a-shadow);
+  overflow: visible;
 }
 
 .description {
-  font-size: 0.9rem;
-  color: #333;
+  font-size: 0.8rem;
+  color: #71717A !important; /* faded gray */
   margin-bottom: 20px;
   text-align: left;
   line-height: 1.5;
+  opacity: 0.85;
 }
 
 .smallDescription {
-  font-size: 1rem;
-  color: var(--_71717a-color);
+  font-size: 0.8rem;
+  color: #71717A !important; /* lighter faded gray */
   margin-top: 8px;
   text-align: left;
   line-height: 1.3;
+  opacity: 0.85;
 }
 
 .optionGroup {
   margin-bottom: 20px;
+  overflow: visible;
 }
 
 .label {
@@ -33,14 +37,13 @@
   text-align: left;
 }
 
-
-
 .buttonGrid {
   display: flex;
   flex-direction: row;
   gap: 12px;
   flex-wrap: wrap;
 }
+
 .shapeButton {
   padding: 20px 14px;
   border: 1px solid #e5e7eb;
@@ -53,7 +56,10 @@
     background-color 0.2s ease;
   text-align: center;
   white-space: nowrap;
-  width: 250px;
+  flex: 1;
+  min-width: 120px;
+  max-width: 250px;
+  box-sizing: border-box;
 }
 
 .shapeButton:hover {
@@ -79,6 +85,7 @@
   flex: 1;
 }
 
+/* Legacy gradientAndBackground class for backwards compatibility */
 .gradientAndBackground {
   display: flex;
   width: 100%;
@@ -88,4 +95,104 @@
 
 .gradientAndBackground > .optionGroup {
   flex: 1;
+}
+
+/* Responsive design for smaller screens */
+@media (max-width: 768px) {
+  .description {
+    font-size: 0.8rem;
+    margin-bottom: 16px;
+    line-height: 1.4;
+    color: #71717A;
+    opacity: 0.85;
+  }
+
+  .smallDescription {
+    font-size: 0.9rem;
+    margin-top: 6px;
+    line-height: 1.2;
+    color: #71717A;
+    opacity: 0.85;
+  }
+
+  .optionGroup {
+    margin-bottom: 16px;
+  }
+
+  .label {
+    font-size: 0.8rem;
+    margin-bottom: 6px;
+  }
+
+  .buttonGrid {
+    gap: 8px;
+  }
+
+  .shapeButton {
+    padding: 16px 12px;
+    font-size: 0.8rem;
+    flex: 1;
+    min-width: 100px;
+    max-width: none;
+  }
+
+  .inlineGroup {
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .inlineGroup > .optionGroup {
+    margin-bottom: 12px;
+  }
+
+  .gradientAndBackground {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+}
+
+/* Extra small screens */
+@media (max-width: 480px) {
+  .description {
+    font-size: 0.75rem;
+    margin-bottom: 12px;
+    color: #6b7280;
+    opacity: 0.85;
+  }
+
+  .buttonGrid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+
+  .shapeButton {
+    padding: 12px 10px;
+    font-size: 0.75rem;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .inlineGroup {
+    gap: 8px;
+  }
+
+  .optionGroup {
+    margin-bottom: 12px;
+  }
+
+  .label {
+    font-size: 0.75rem;
+    margin-bottom: 4px;
+  }
+
+  .smallDescription {
+    font-size: 0.8rem;
+    margin-top: 4px;
+    color: #9ca3af;
+    opacity: 0.85;
+  }
 }

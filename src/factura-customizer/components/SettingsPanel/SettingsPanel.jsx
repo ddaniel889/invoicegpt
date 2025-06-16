@@ -59,14 +59,15 @@ const SettingsPanel = ({
         }`}
       >
         <AdvancedOptions config={config} onConfigChange={onConfigChange} />
-      </Section>      <Section 
+      </Section>      
+      {/* <Section 
         title='Download'
         className={styles.downloadSection}
       >
         <Button onClick={onDownload} variant='primary'>
           Download QR Code (PNG)
         </Button>
-      </Section>
+      </Section> */}
       </div>
     </div>
   );

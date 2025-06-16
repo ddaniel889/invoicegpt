@@ -1,7 +1,6 @@
 import React from 'react';
 import styles from './AdvancedOptions.module.css';
 import Dropdown from '../Dropdown/Dropdown';
-import ColorPicker from '../ColorPicker/ColorPicker';
 
 const ecLevelMap = {
   'L - Low (7%)': 'L',
@@ -44,6 +43,27 @@ const AdvancedOptions = ({ config, onConfigChange }) => {
     }
   };
 
+  const handleCornerShapeChange = (shape) => {
+    setSelectedCornerShape(shape);
+    if (onConfigChange) {
+      onConfigChange({ cornerShape: shape });
+    }
+  };
+
+  const handleInnerShapeChange = (shape) => {
+    setSelectedInnerShape(shape);
+    if (onConfigChange) {
+      onConfigChange({ innerShape: shape });
+    }
+  };
+
+  const handleDotShapeChange = (shape) => {
+    setSelectedDotShape(shape);
+    if (onConfigChange) {
+      onConfigChange({ dotShape: shape });
+    }
+  };
+
   const currentEcLevelName = findEcLevelDisplayName(config.ecLevel || 'M');
 
   return (
@@ -62,7 +82,7 @@ const AdvancedOptions = ({ config, onConfigChange }) => {
               className={`${styles.shapeButton} ${
                 selectedDotShape === shape ? styles.selected : ''
               }`}
-              onClick={() => setSelectedDotShape(shape)}
+              onClick={() => handleDotShapeChange(shape)}
             >
               {shape}
             </button>
@@ -70,34 +90,13 @@ const AdvancedOptions = ({ config, onConfigChange }) => {
         </div>
       </div>
 
-      <div className={styles.gradientAndBackground}>
-        <div className={styles.optionGroup}>
-          <label className={styles.label}>Gradient</label>
-          <ColorPicker
-            initialColor={config.gradientColor}
-            onChange={(color) =>
-              onConfigChange({ gradientColor: color.hex || color })
-            }
-          />
-        </div>
-
-        <div className={styles.optionGroup}>
-          <label className={styles.label}>Background</label>
-          <ColorPicker
-            initialColor={config.bgColor || '#333333'}
-            onChange={(color) =>
-              onConfigChange({ bgColor: color.hex || color })
-            }
-          />
-        </div>
-      </div>
       <div className={styles.inlineGroup}>
         <div className={styles.optionGroup} style={{ flex: 1 }}>
           <label className={styles.label}>Corner Squares</label>
           <Dropdown
             options={cornerShapes}
             selectedOption={selectedCornerShape}
-            onSelect={setSelectedCornerShape}
+            onSelect={handleCornerShapeChange}
           />
         </div>
         <div className={styles.optionGroup} style={{ flex: 1 }}>
@@ -105,7 +104,7 @@ const AdvancedOptions = ({ config, onConfigChange }) => {
           <Dropdown
             options={cornerShapes}
             selectedOption={selectedInnerShape}
-            onSelect={setSelectedInnerShape}
+            onSelect={handleInnerShapeChange}
           />
         </div>
       </div>

@@ -1,11 +1,109 @@
 .colorPaletteSelector {
+  background: #fff;
 }
 
-/* .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+/* Tabs Container */
+.tabsContainer {
+  width: 100%;
+  display: flex;
+  gap: 4px;
+  margin-bottom: 24px;
+  padding: 4px;
+  background-color: #f5f5f5;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+.tab {
+  background: transparent;
+  border: none;
+  padding: 12px 16px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: #999999;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  font-weight: 400;
+  white-space: nowrap;
+  flex: 1;
+  width: auto;
+  box-sizing: border-box;
+}
+
+.tab:hover {
+  color: #666666;
+}
+
+.activeTab {
+  background-color: #ffffff;
+  color: #000000;
+  font-weight: 500;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Color Values Display */
+.colorValuesContainer {
+  margin-bottom: 24px;
+  padding: 24px;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+.colorValueRow {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 16px;
+  padding: 0;
+}
+
+.colorValueRow:last-child {
+  margin-bottom: 0;
+}
+
+.colorLabel {
+  font-size: 0.95rem;
+  color: #000000;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+}
+
+.colorValueDisplay {
+  display: flex;
+  align-items: center;
   gap: 12px;
-} */
+  cursor: pointer;
+  padding: 12px 16px;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+  background-color: #f5f5f5;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+}
+
+.colorValueDisplay:hover {
+  background-color: #f8f9fa;
+  border-color: #dee2e6;
+}
+
+.colorDot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+}
+
+.colorHex {
+  font-size: 0.9rem;
+  color: #666666;
+  font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', 'Consolas', monospace;
+  text-transform: uppercase;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
 
 .grid {
   display: flex;
@@ -27,7 +125,9 @@
   flex-direction: column;
   justify-content: space-between;
   width: 100%;
-  max-width: 200px;
+  flex: 1;
+  min-width: 150px;
+  box-sizing: border-box;
 }
 
 .paletteItem:hover {
@@ -66,4 +166,96 @@
   margin: 0 auto;
   border: 2px solid #fff;
   box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+}
+
+/* Responsive design for smaller screens */
+@media (max-width: 768px) {
+  .tabsContainer {
+    gap: 2px;
+    padding: 2px;
+    margin-bottom: 16px;
+  }
+
+  .tab {
+    padding: 8px 12px;
+    font-size: 0.8rem;
+  }
+
+  .colorValuesContainer {
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .colorValueRow {
+    margin-bottom: 12px;
+  }
+
+  .colorLabel {
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+  }
+
+  .colorValueDisplay {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .colorDot {
+    width: 16px;
+    height: 16px;
+  }
+
+  .colorHex {
+    font-size: 0.8rem;
+  }
+
+  .grid {
+    gap: 8px;
+  }
+
+  .paletteItem {
+    padding: 8px;
+    min-height: 80px;
+    flex: 1;
+    min-width: 120px;
+  }
+
+  .previewPlaceholder {
+    width: 20px;
+    height: 20px;
+    margin: 0 auto 6px auto;
+  }
+
+  .colorCircle {
+    width: 18px;
+    height: 18px;
+  }
+
+  .paletteName {
+    font-size: 0.7rem;
+  }
+}
+
+/* Extra small screens */
+@media (max-width: 480px) {
+  .tabsContainer {
+    /* flex-direction: column; */
+    gap: 4px;
+  }
+
+  .tab {
+    padding: 10px 8px;
+    font-size: 0.9rem;
+    
+  }
+
+  .colorValuesContainer {
+    padding: 12px;
+  }
+
+  .paletteItem {
+    min-width: 0;
+    flex: 1;
+    min-width: calc(50% - 4px); /* Two items per row with gap */
+  }
 }

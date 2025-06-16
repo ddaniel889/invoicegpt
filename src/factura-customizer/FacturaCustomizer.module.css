@@ -5,6 +5,8 @@
   width: 100%;
   background-color: var(--f8f8f8-background);
   position: relative;
+  /* Prevent horizontal overflow */
+  overflow-x: hidden;
 }
 
 .actions {
@@ -18,39 +20,47 @@
   flex-grow: 1;
   overflow: hidden; /* Prevent overall content from scrolling */
   padding-top: 10px; /* Add space below the header */
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  /* Prevent horizontal overflow */
+  overflow-x: hidden;
+  box-sizing: border-box;
 }
 
 .contentArea {
   /* flex-grow: 1; */
   display: flex;
   flex-direction: row;
-  padding: 25px 30px;
+  padding: 20px 24px;
   background-color: var(--f8f8f8-background);
   justify-content: center;
   align-items: flex-start;
-  gap: 20px; /* Increased gap between columns */
+  gap: 24px; /* Consistent gap between columns */
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
   overflow: hidden; /* Hide overflow */
   position: relative; /* For positioning child elements */
   height: calc(100vh - 80px); /* Approximate height minus header */
+  box-sizing: border-box;
 }
 
 /* Section buttons for QR code settings menu */
 .sectionButtons {
   display: flex;
   flex-direction: column;
-  width: 100%;
+  width: 95%;
   background-color: var(--f7f7f9-background);
   border-radius: 8px;
   overflow: hidden;
-  margin: 20px 0;
+  margin: 16px 0;
   box-shadow: none;
+  box-sizing: border-box;
 }
 
 .sectionButton {
-  padding: 16px 20px;
+  padding: 12px 16px;
   background-color: transparent;
   border: none;
   font-size: 0.95rem;
@@ -64,6 +74,7 @@
   font-weight: normal;
   border-top-left-radius: 8px;
   border-bottom-left-radius: 8px;
+  box-sizing: border-box;
 }
 
 .sectionButton:not(:last-child) {
@@ -80,7 +91,7 @@
   color: var(--00a3a3-color);
   background-color: var(--ececf1-background);
   border-radius: 15px;
-  padding-left: 16px;
+  padding-left: 12px;
   border-left: 4px solid var(--00a3a3-color);
   border-top-left-radius: 8px;
   border-bottom-left-radius: 8px;
@@ -96,25 +107,34 @@
   left: 0;
   height: fit-content;
   max-height: calc(100vh - 100px);
-  overflow: visible;
+  overflow: hidden;
   flex-shrink: 0; /* Prevent the preview column from shrinking */
   width: 350px; /* Fixed width for the preview column */
+  box-sizing: border-box;
 }
 
 @media (max-width: 1000px) {
   .mainContent {
     flex-direction: column;
-    overflow: auto; /* Allow scrolling on mobile */
+    overflow: hidden; /* Allow scrolling on mobile */
     height: auto; /* Auto height for mobile */
+    /* Remove asymmetric max-width and use consistent padding instead */
+    width: 100%;
+    padding: 0 16px; /* Add consistent horizontal padding */
+    overflow-x: hidden; /* Ensure no horizontal overflow */
   }
 
   .contentArea {
     flex-direction: column;
-    padding: 15px;
+    padding: 16px 0; /* Remove horizontal padding as it's handled by mainContent */
     align-items: center;
     height: auto; /* Auto height for mobile */
     overflow: visible; /* Show all content on mobile */
-  }
+    /* Remove asymmetric max-width and margin, let mainContent handle centering */
+    width: 100%;
+    margin: 0;
+    overflow-x: hidden; /* Ensure no horizontal overflow */
+  } 
 
   .sectionButtons {
     flex-direction: column;
@@ -130,5 +150,16 @@
     width: 100%; /* Full width on mobile */
     height: auto; /* Auto height on mobile */
     max-height: none; /* No max height restriction on mobile */
+  }
+}
+
+/* Additional media query for very small screens */
+@media (max-width: 480px) {
+  .mainContent {
+    padding: 0 12px; /* Reduce padding on very small screens */
+  }
+  
+  .contentArea {
+    padding: 12px 0; /* Reduce padding on very small screens */
   }
 }

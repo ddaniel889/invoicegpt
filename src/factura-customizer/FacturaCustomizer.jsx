@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import styles from './FacturaCustomizer.module.css';
+
 import HeaderCard from '../views/Dashboard/components/HeaderCard/HeaderCard';
 import Sidebar from './components/Sidebar/Sidebar';
 import QRCodePreview from './components/QRCodePreview/QRCodePreview';
@@ -24,6 +25,8 @@ const initialQrConfig = {
   qrStyleName: 'Default', // Name of the selected style for the UI
   eyeRadius: null, // For rounded eyes
   eyeColor: '', // Inner eye color, empty means same as fgColor
+  dotShape: 'square', // Shape of the QR code dots
+  cornerShape: 'square', // Shape of the corner squares
   // Using qr-code-styling library for advanced styling needs
 };
 
@@ -354,7 +357,9 @@ const FacturaCustomizer = ({ initialConfig, onSave, onSelect, value, onClose }) 
                 </button>
               ))}
             </div>
-          </div>          <SettingsPanel
+          </div>        
+          
+           <SettingsPanel
             config={qrConfig}
             activeSection={activeSection}
             onConfigChange={handleConfigChange}
