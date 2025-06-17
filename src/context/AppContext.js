@@ -20,7 +20,7 @@ export const AppProvider = ({ children }) => {
         const response = await dispatch(
             getAllNotifications({
                 search: '',
-                limit: 100,
+                limit: 9999999,
             })
         );
         if (response.payload.success) {

@@ -273,6 +273,35 @@ const updateAsset = async (req, res) => {
     return res.status(500).send("Error on updateContactController");
   }
 };
+const setDocIdInAsset = async (req, res) => {
+  try {
+    const { assetId } = req.params;
+    const { docId } = req.body;
+    const user = req.user;
+
+    const id = user._id.split("_").pop();
+
+    const dbAssets = await connectDB(`db_${id}_assets`);
+
+    // Obtener el documento actual
+    const assetDoc = await dbAssets.get(assetId);
+
+    // Actualizar solo el campo docId
+    const updatedAsset = {
+      ...assetDoc,
+      docId, // se actualiza el campo docId
+      _rev: assetDoc._rev,
+    };
+
+    // Guardar los cambios en la base de datos
+    const response = await dbAssets.insert(updatedAsset);
+
+    return res.status(200).json({ message: 'Asset actualizado con docId', data: response });
+  } catch (err) {
+    console.error("Error en setDocIdInAsset:", err);
+    return res.status(500).send("Error en setDocIdInAsset");
+  }
+};
 
 const createAsset = async (req, res) => {
   try {
@@ -387,6 +416,7 @@ const deleteAllAssets = async (req, res) => {
 module.exports = {
   getAllAssets: catchedAsync(getAllAssets),
   updateAsset: catchedAsync(updateAsset),
+  setDocIdInAsset: catchedAsync(setDocIdInAsset),
   createAsset: catchedAsync(createAsset),
   deleteAsset: catchedAsync(deleteAsset),
   deleteAllAssets: catchedAsync(deleteAllAssets),
