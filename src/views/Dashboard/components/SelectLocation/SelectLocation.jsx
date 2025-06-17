@@ -241,6 +241,8 @@ const SelectLocation = ({
         // const key = location + file.name;
         // const fileId = key?.split('FILE-')[1]?.split('_')[0];
         // if (response && response.payload) {
+        // console.log('esto es file', file)
+        // console.log('esto es location', location)
         await handleFileUpload(file, location);
         await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken }));
         // }
@@ -251,7 +253,8 @@ const SelectLocation = ({
         dispatch(setNotification({
           id: 'is-completed',
           type: 'folder',
-          text: 'notification #1'
+          text: 'notification #1',
+          fileName:file
         }));
       };
 

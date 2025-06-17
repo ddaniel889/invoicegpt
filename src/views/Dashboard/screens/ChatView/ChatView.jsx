@@ -725,10 +725,10 @@ const ChatMenu = ({
                       <li
                         key={agent._id}
                         onClick={() => {
-                          setSelectedAgent(agent);
-                          setImage(agent.image);
-                          localStorage.setItem("selectedAgentId", agent._id);
-                          localStorage.removeItem("selectedChatId");
+                          // setSelectedAgent(agent);
+                          // setImage(agent.image);
+                          // localStorage.setItem("selectedAgentId", agent._id);
+                          // localStorage.removeItem("selectedChatId");
                           navigate(`/admin/chat/${agent._id}`);
                         }}
                       >
@@ -950,7 +950,10 @@ export const ChatBody = ({
   agentId,
   user,
   finishedResponseBot,
-  setIsPaused
+  setIsPaused,
+  setShowMiniProfileModal,
+  showMiniProfileModal,
+  itemsSelected
 }) => {
   useEffect(() => {
     if (!inputValue && proptText) {
@@ -2164,6 +2167,7 @@ export const ChatBody = ({
             Object.entries(messages).map(( messagesForDay) => {
               let dateObj;
               try {
+                //  console.log('esto es messagesForDay', messagesForDay)
                 dateObj = new Date(messagesForDay[0]?.timestamp);
                 if (isNaN(dateObj.getTime())) throw new Error("Invalid date");
               } catch (error) {
@@ -2180,6 +2184,7 @@ export const ChatBody = ({
                   {/* <div className={styles.dateSeparator}>
                     <span>{label}</span>
                   </div> */}
+                 
                   {messagesForDay.map((message, index) => (
                     <>
                       {/* Aquí va tu lógica actual de renderizado */}
@@ -2526,7 +2531,7 @@ export const ChatBody = ({
                         ) : null}
 
 
-                        {messagesForDay.at(-1).type === "me" &&
+                        {/* {messagesForDay.at(-1).type === "me" &&
                           <div className={`${styles.message} ${styles.botMessage}`}>
                             <div className={styles.message}>
                               <img
@@ -2547,10 +2552,10 @@ export const ChatBody = ({
                               </div>
                             </div>
                           </div>
-                        }
+                        } */}
                       </>
                     ))}
-                    {messagesForDay.at(-1).type === "me" &&
+                    {messagesForDay.at(-1).type === "me" ?
                       <div className={`${styles.message} ${styles.botMessage}`}>
                         <div className={styles.message}>
                           <img
@@ -2570,7 +2575,7 @@ export const ChatBody = ({
                           </div>
                         </div>
 
-                      </div>
+                      </div>: messagesForDay.at(-1).type === "bot" ?"" :""
                     }
                   </div>
                 );
@@ -3874,6 +3879,9 @@ const ChatView = ({ }) => {
         agentId={agentId}
         setIsPaused={setIsPaused}
         currentChat={currentChat}
+        showMiniProfileModal={showMiniProfileModal}
+        setShowMiniProfileModal={setShowMiniProfileModal}
+        itemsSelected={itemsSelected}
       />
       {showNewAgent && (
         <NewAgentComponent

@@ -991,6 +991,28 @@ input[type="radio"]:checked {
   display: flex;
   flex-direction: row-reverse;
 }
+
+.optionsTr{
+  /* transition: all 300ms; */
+}
+
+.optionsTr:hover {
+  transform: scale(1.01);
+  transition: all 0.3s ease;
+  box-shadow:
+    inset 0 6px 10px -6px color-mix(in srgb, var(--_10a37f-background) 20%, transparent),
+    inset 0 -6px 10px -6px color-mix(in srgb, var(--_10a37f-background) 20%, transparent);
+}
+
+/* .optionsTr td{
+  transform: scale(1.01);
+  transition: all 0.3s ease;
+  box-shadow:
+  inset 8px 0 20px -8px white,   
+  inset -8px 0 20px -8px white,  
+    inset 0 6px 10px -6px color-mix(in srgb, var(--_10a37f-background) 20%, transparent),
+    inset 0 -6px 10px -6px color-mix(in srgb, var(--_10a37f-background) 20%, transparent);
+} */
 .optionsTr:hover{
   .optionsTd{
     .edit{

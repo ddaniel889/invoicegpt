@@ -156,7 +156,7 @@ const location = useLocation()
         ...prev,
         parameters: [
           ...prev.parameters,
-          { name: "", value: "", title: "", id: Date.now() }, // Asegúrate de tener un id único
+          { name: "", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) }, // Asegúrate de tener un id único
         ],
       }));
     }
@@ -177,17 +177,51 @@ if(location.pathname.split("/").find(path => path == "assets")) {
     }
     }))
 
-
     newParametersFilteres.forEach((parameter => {
       setParameters((prev) => ({
         ...prev,
         parameters: [
           ...prev.parameters,
-          { name:parameter.label, value: "", title: "", id: Date.now(),hidden:parameter?.hidden || false }, // Asegúrate de tener un id único
+          { name:parameter.label, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36),hidden:parameter?.hidden || false }, // Asegúrate de tener un id único
         ],
       }));
     }))
+
+    if(newParametersFilteres.length > 0){
+    let defaultParameters = ["Precio Maximo","Precio Minimo","Precio Medio","Categoria"]
+
+    defaultParameters = defaultParameters.filter(parameter => {
+       if(!(newParametersFilteres.find(param => { return param.label == parameter}))){
+                    return true;
+    }
+    })
+
+    defaultParameters.forEach((parameter => {
+      setParameters((prev) => ({
+        ...prev,
+        parameters: [
+          ...prev.parameters,
+          { name:parameter, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) }, // Asegúrate de tener un id único
+        ],
+      }));
+    }))
+  }
+
+    
+   } else if(newParameters?.length === 0){
+     setParameters((prev) => ({
+        ...prev,
+        parameters: [
+          ...prev.parameters,
+          { name: "Precio Maximo", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+          { name: "Precio Minimo", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+          { name: "Precio Medio", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+          { name: "Categoria", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+          
+        ],
+      }));
    }
+
 }else if(location.pathname.split("/").find(path => path == "contacts")) {
    let newParameters = tableView?.contacts?.filter(contact => contact.label !== t("name") &&
     contact.label !== t("mail") && contact.label !== t("phone") && contact.label !== t("physicalAddress") &&
@@ -200,17 +234,57 @@ if(location.pathname.split("/").find(path => path == "assets")) {
                     return true;
     }
     }))
+
     setTimeout(() => {
       newParametersFilteres.forEach((parameter => {
         setParameters((prev) => ({
           ...prev,
           parameters: [
             ...prev.parameters,
-            { name:parameter.label, value: "", title: "", id: Date.now(), hidden:parameter?.hidden || false }, // Asegúrate de tener un id único
+            { name:parameter.label, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36), hidden:parameter?.hidden || false }, // Asegúrate de tener un id único
           ],
         }));
       }))
     },300)
+
+
+    if(newParametersFilteres.length > 0){
+    let defaultParameters = ["Precio Maximo","Precio Minimo","Precio Medio","Categoria"]
+
+    defaultParameters = defaultParameters.filter(parameter => {
+       if(!(newParametersFilteres.find(param => { return param.label == parameter}))){
+                    return true;
+    }
+    })
+
+    setTimeout(() => {
+    defaultParameters.forEach((parameter => {
+      setParameters((prev) => ({
+        ...prev,
+        parameters: [
+          ...prev.parameters,
+          { name:parameter, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) }, // Asegúrate de tener un id único
+        ],
+      }));
+    }))
+     },350)
+     }
+
+
+   } else if(newParameters?.length === 0){
+    setTimeout(() => {
+     setParameters((prev) => ({
+        ...prev,
+        parameters: [
+          ...prev.parameters,
+          { name: "Dirección", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+          { name: "Teléfono", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+          { name: "Localidad", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+          { name: "País", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+          
+        ],
+      }));
+      },300)
    }
 }
   },[tableView])
@@ -221,7 +295,38 @@ if(location.pathname.split("/").find(path => path == "assets")) {
   // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "/");
 
+//   useEffect(() => {
+//     if(location.pathname.split("/").find(path => path == "contacts")){
+// setParameters((prev) => ({
+//         ...prev,
+//         parameters: [
+//           ...prev.parameters,
+//           { name: "Dirección", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+//           { name: "Teléfono", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+//           { name: "Localidad", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+//           { name: "País", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+      
+      
+//         ],
+//       }));
+//     } else if(location.pathname.split("/").find(path => path == "assets")){
+//       console.log(parameters)
+//       setParameters((prev) => ({
+//         ...prev,
+//         parameters: [
+//           ...prev.parameters,
+//           { name: "Precio Maximo", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+//           { name: "Precio Minimo", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+//           { name: "Precio Medio", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+//           { name: "Categoria", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+          
+//         ],
+//       }));
+//     }
+    
+//   },[])
 
+ 
 
   return (
     <div className={styles.ContactAssetNavigation}>
