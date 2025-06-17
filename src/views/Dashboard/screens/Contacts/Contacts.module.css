@@ -981,7 +981,7 @@ input[type="checkbox"] {
 .optionsTr{
   transition: all 300ms;
 }
-.optionsTr:hover td {
+.optionsTr:hover {
   zoom: 1.05;
   box-shadow:
     inset 0 6px 12px -8px color-mix(in srgb, var(--_10a37f-background) 20%, transparent),

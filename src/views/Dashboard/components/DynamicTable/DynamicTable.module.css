@@ -265,7 +265,7 @@
   td:first-child {
     position: sticky;
     left: 0;
-    background-color: var(--white-background); /* Fondo blanco para que se vea bien sobre el contenido */
+    /* background-color: var(--white-background); */
     z-index: 1; /* Asegura que el primer td esté por encima de los otros td cuando se hace scroll */
     width: 20px;
   }
