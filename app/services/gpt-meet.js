@@ -3,50 +3,64 @@ const axios = require("axios");
 const tiktoken = require("tiktoken");
 // const fs = require('fs');
 // const path = require('path');
+const { v4: uuidv4 } = require('uuid');
 
 const { extractCodeBlocks } = require("./automate/utils");
-// const { connectDB } = require("../controllers/utils");
+const { connectDB } = require("../controllers/utils");
 const { updateAccount } = require('./user');
 
+const { sendTextData } = require('./processChat.js');
+const { fn } = require("jquery");
 
-const chartTemplates = {
-  flow: `
-\`\`\`mermaid
-graph TD
-    A[Inicio] --> B[Proceso]
-    B --> C[Fin]
-\`\`\``,
+// const chartTemplates = {
+//   flow: `
+// \`\`\`mermaid
+// graph TD
+//     A[Inicio] --> B[Proceso]
+//     B --> C[Fin]
+// \`\`\``,
 
-  pie: `
-\`\`\`mermaid
-pie
-    title Distribución
-    "A" : 30
-    "B" : 70
-\`\`\``,
+//   pie: `
+// \`\`\`mermaid
+// pie
+//     title Distribución
+//     "A" : 30
+//     "B" : 70
+// \`\`\``,
 
-  sequence: `
-\`\`\`mermaid
-sequenceDiagram
-    A->>B: Mensaje
-    B-->>A: Respuesta
-\`\`\``,
+//   sequence: `
+// \`\`\`mermaid
+// sequenceDiagram
+//     A->>B: Mensaje
+//     B-->>A: Respuesta
+// \`\`\``,
 
-  bar: `
-\`\`\`mermaid
-bar
-    title Valores
-    "A" : 20
-    "B" : 30
-    "C" : 50
-\`\`\``
-};
+//   bar: `
+// \`\`\`mermaid
+// bar
+//     title Valores
+//     "A" : 20
+//     "B" : 30
+//     "C" : 50
+// \`\`\``
+// };
 
 
-const meetGPT = async (res, prompt, token, userId, id, language, description, tone, answer) => {
+const meetGPT = async ({
+  id,
+  res,
+  prompt,
+  token,
+  language,
+  description,
+  tone,
+  answer,
+  agentId,
+  chatId,
+  threadId
+}) => {
   return new Promise(async (resolve, reject) => {
     try {
-      console.log('prompt', prompt)
       const start = performance.now()
 
       const skProjRegex = /^sk-proj-[A-Za-z0-9-_]{100,}$/;
@@ -57,22 +71,12 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
         }
         await updateAccount(userData);
         const text = `El token ha sido ingresado correctamente. ¡Acceso autorizado! 🎉`
-        // for (let i = 0; i < 2; i++) {
-        //   res.write(
-        //     JSON.stringify({
-        //       type: 'info',
-        //       // timestamp: '',
-        //       timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
-        //       status: 301,
-        //       data: {
-        //         id: '123',
-        //         text: text
-        //       }
-        //     }) + '\n'
-        //   )
-        // }
 
-        sendTextData(res, text, 'text')
+        sendTextData({
+          res,
+          text,
+          type: 'text'
+        })
 
         resolve({
           success: false,
@@ -85,22 +89,12 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
 
       if (!token || token === '' || token === undefined || token === null) {
         let text = `Parece que falta el token necesario para continuar. Asegúrate de ingresarlo correctamente. Si no tienes un token válido, es posible que necesites generar uno nuevo o revisar la configuración de autenticación. Si el problema persiste, revisa la documentación o contacta al soporte técnico para obtener asistencia.`
-        // for (let i = 0; i < 2; i++) {
-        //   res.write(
-        //     JSON.stringify({
-        //       type: 'info',
-        //       // timestamp: '',
-        //       timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
-        //       status: 301,
-        //       data: {
-        //         id: '123',
-        //         text: text,
-        //       },
-        //     }) + '\n'
-        //   )
-        // }
 
-        sendTextData(res, text, 'text')
+        sendTextData({
+          res,
+          text,
+          type: 'text'
+        })
 
         resolve({
           success: false,
@@ -120,70 +114,82 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
       Eres un agente que tiene que devolverme un JSON con el siguiente formato:
 
       {
-        "type": "table" | "assets" | "contacts" | "docs" | "other" | "graph" | "api",
+        "type": "table" | "assets" | "contacts" | "docs" | "other" | "graph" | "api" | "automate" | "action",
       }
 
         TYPE según la consulta del cliente:
       - table: Si el usuario te pide una tabla
-      - assets: Si el usuario pregunta por productos o activos
-      - contacts: Si el usuario pregunta por contactos de clientes, proveedores, etc.
-      - docs: Si el usuario pregunta por documentos
+      - automate: Si el usuario te pide una automatización
+      - action: Si el usuario te pide una acción
       - graph: Si el usuario te pide una gráfica
       - api: Si el usuario te pide una conexión api
       - other: Si no está buscando nada en especifico o no se puede determinar el tipo
-      
+      - audio: Si el usuario te pide un audio o voz
+      - image: Si el usuario te pide una imagen
+      - online: Si el usuario te pide una conexión online o buscar cualquier cosa en internet
+       Especiales:
+      - edit-doc: Si el usuario te pide editar un documento
+      - edit-active: Si el usuario te pide editar un activo
+      - edit-contact: Si el usuario te pide editar un contacto
+      - edit-agent: Si el usuario te pide editar un agente
+      - add-doc: Si el usuario te pide agregar un documento
+      - add-active: Si el usuario te pide agregar un activo
+      - add-contact: Si el usuario te pide agregar un contacto
+      - add-agent: Si el usuario te pide agregar un agente
+      - delete-doc: Si el usuario te pide eliminar un documento
+      - delete-active: Si el usuario te pide eliminar un activo
+      - delete-contact: Si el usuario te pide eliminar un contacto
+      - delete-agent: Si el usuario te pide eliminar un agente
+      - search-doc: Si el usuario te pide buscar un documento
+      - search-active: Si el usuario te pide buscar un activo
+      - search-contact: Si el usuario te pide buscar un contacto
+      - search-agent: Si el usuario te pide buscar un agente
       `
 
 
+      let json_response = null
 
-      const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
-        {
-          model: "gpt-4o-mini",
-          temperature: 0.7,
-          max_tokens: 2096,
-          messages: [{
-            role: 'user',
-            content: [{
-              type: 'text',
-              text: systemPrompt
-            },
-            {
-              type: 'text',
-              text: prompt
-            }]
-          }],
-        }, {
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      if (!threadId) {
+        const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
+          {
+            model: "gpt-4o-mini",
+            temperature: 0.7,
+            max_tokens: 2096,
+            messages: [{
+              role: 'user',
+              content: [{
+                type: 'text',
+                text: systemPrompt
+              },
+              {
+                type: 'text',
+                text: prompt
+              }]
+            }],
+          }, {
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
 
-      const value_response = extractCodeBlocks(pre_response.data.choices[0].message.content)
-      const json_response = JSON.parse(value_response[1])
+        const value_response = extractCodeBlocks(pre_response.data.choices[0].message.content)
+        json_response = JSON.parse(value_response[1])
+      }
+
 
 
       console.log('json_response', json_response)
       // json_response.sql.push(prompt)
 
-      if (json_response.type == 'api') {
-        // for (let i = 0; i < 2; i++) {
-        //   res.write(
-        //     JSON.stringify({
-        //       type: 'info',
-        //       // timestamp: '',
-        //       timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
-        //       data: {
-        //         id: '123',
-        //         type: 'api',
-        //         text: 'google',
-        //       },
-        //     }) + '\n'
-        //   )
-        // }
+      if (json_response?.type == 'api') {
 
-        sendTextData(res, 'google', 'text')
+        sendTextData({
+          res,
+          text: 'google',
+          type: 'text'
+        })
 
         resolve({
           success: true,
@@ -191,35 +197,227 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
         })
 
         return false
-      } else if (json_response.type === 'assets-1') {
+      } else if (json_response?.type === 'online') {
+
+        const systemPrompt = `
+        Eres un agente que tiene que devolverme una respuesta sobre este tema:
+        ${prompt}
+        `
+        // gpt-4o-mini-search-preview 
+        // gpt-4o-search-preview
+
+        const online = await axios.post(`https://api.openai.com/v1/chat/completions`, {
+          model: "gpt-4o-mini-search-preview",
+          // temperature: 0.7,
+          max_tokens: 2096,
+          web_search_options: {
+            search_context_size: "low",
+            user_location: {
+              type: "approximate",
+              approximate: {
+                country: "GB",
+                city: "London",
+                region: "London"
+              }
+            }
+          },
+          messages: [{
+            role: 'user',
+            content: systemPrompt
+          }]
+        }, {
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        // console.log('online', online.data.choices)
+
+        const onlineText = online.data.choices[0].message.content
+        const onlineAnnotations = online.data.choices[0].message.annotations
+
+        console.log('onlineText', onlineText)
+        console.log('onlineAnnotations', onlineAnnotations)
+        sendTextData({
+          res,
+          data: {
+            text: onlineText,
+            annotations: onlineAnnotations
+          },
+          type: 'online',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+
+      } else if (json_response?.type === 'image') {
+
+        const systemPrompt = `
+        Eres un agente que tiene que devolverme una imagen con el siguiente prompt:
+        ${prompt}
+        `
+
+        const image = await axios.post(`https://api.openai.com/v1/images/generations`, {
+          prompt: systemPrompt,
+          n: 1,
+          size: "1024x1024"
+        }, {
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
 
-        // {
-        //   "type": "assets" | "contacts" | "docs" | "other" | "graph" | "api",
-        //   "response": "respuesta del prompt",
-        //   "sql": JSONSQL
+        sendTextData({
+          res,
+          data: image.data.data[0].url,
+          type: 'image',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+
+      } else if (json_response?.type === 'audio') {
+
+
+        const scriptPrompt = `
+        Eres un guionista experto. Basándote en este prompt:
+        "${prompt}"
+        
+        Genera un guion natural y conversacional que capture la esencia del mensaje. 
+        El guion debe ser claro, conciso y sonar natural al ser leído en voz alta.
+        No incluyas acotaciones ni indicaciones de guion, solo el texto a ser narrado.
+        Limita la respuesta a 2-3 oraciones.`
+
+        const scriptResponse = await axios.post("https://api.openai.com/v1/chat/completions", {
+          model: "gpt-4o-mini",
+          temperature: 0.7,
+          max_tokens: 256,
+          messages: [{
+            role: 'user',
+            content: scriptPrompt
+          }]
+        }, {
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          }
+        });
+
+        const script = scriptResponse.data.choices[0].message.content;
+        // const systemPrompt = `
+        // Eres un agente que tiene que devolverme un audio con el siguiente prompt:
+        // ${prompt}
+        // `
+        const audio = await axios.post(`https://api.openai.com/v1/audio/speech`, {
+          input: script,
+          model: "tts-1",
+          voice: "alloy",
+          response_format: "mp3",
+        }, {
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          responseType: 'arraybuffer'
+        });
+
+        // Convertir el arraybuffer a base64
+        const base64Audio = Buffer.from(audio.data).toString('base64');
+        const audioBase64 = `data:audio/mp3;base64,${base64Audio}`;
+
+        console.log('audio base64 length:', audioBase64.length);
+
+        sendTextData({
+          res,
+          data: audioBase64,
+          type: 'audio',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+
+        resolve({
+          success: true,
+          text: 'Mira tu nuevo audio'
+        })
+        return false
+
+      } else if (json_response?.type === 'action' || json_response?.type === 'automate') {
+        console.log('json_response.data automate | action', json_response.data)
+
+
+
+
+        // console.log('systemPrompt', token)
+
+        // const { success, text } = await sendRealTime({
+        //   res,
+        //   token,
+        //   systemPrompt,
+        //   userId: id,
+        //   agentId,
+        //   chatId
+        // })
+
+
+        // console.log('success', res1)
+
+        // if (!success) {
+        //   resolve({
+        //     success: false,
+        //     text: 'Error al procesar la solicitud'
+        //   })
+        //   return false
         // }
 
-        // ** OBJETO JSONSQL Entre 3 y 10 elementos**
-
-        // [{
-        //    icon: '🔍',
-        //    title: "titulo de la pregunta",
-        //    text: "texto de la pregunta",
-        //    sql: {
-        //      selector: "codigo del selector couchdb"
-        //    }
-        // },
-        // ...]
 
 
-      } else if (json_response.type === 'automate') {
-        console.log('json_response.data', json_response.data)
-        
-        let systemPrompt = `
-        Eres un agente y vas a devolverme una lista como 
+
+        // Ejecutar ambas llamadas en paralelo
+        const systemPrompt1 = [{
+          role: 'user',
+          content: `Dame un texto de 20 palabras como respuesta a la siguiente pregunta:`
+        }, {
+          role: 'user',
+          content: prompt
+        }]
+
+        console.log('systemPrompt1', systemPrompt1)
+
+        const realtimeResult = await sendRealTime({
+          res,
+          token,
+          systemPrompt: systemPrompt1,
+          userId: id,
+          agentId,
+          chatId
+        })
+
+        if (!realtimeResult.success) {
+          resolve({
+            success: false,
+            text: 'Error al procesar la solicitud'
+          })
+          return false
+        }
+
+        const systemPrompt2 = `
+        Eres un agente y vas a devolverme una lista como sobre este
+        tema: ${prompt}
+
+        Basándote en esta respuesta previa: "${realtimeResult.text}"
 
         [{
+          icon: "🔍",
           title: "titulo de la pregunta",
           text: "texto de la pregunta",
           sql: {
@@ -227,39 +425,71 @@ const meetGPT = async (res, prompt, token, userId, id, language, description, to
           }
         }, ..]
         `
-        const response = await axios.post("https://api.openai.com/v1/chat/completions",
+
+        sendTextData({
+          res,
+          text: 'e',
+          type: 'pause'
+        })
+
+        const actionResult = await axios.post("https://api.openai.com/v1/chat/completions",
           {
             model: "gpt-4o-mini",
             temperature: 0.7,
             max_tokens: 2096,
             messages: [{
               role: 'user',
-              content: [{ 
+              content: [{
                 type: 'text',
-                text: systemPrompt
+                text: systemPrompt2
               }]
             }],
           }, {
-            headers: {
-              'Content-Type': 'application/json', 
-              Authorization: `Bearer ${token}`,
-            },
-          });
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
-        console.log('response', response.data)
 
-        const value_response = extractCodeBlocks(response.data.choices[0].message.content)
+        console.log('actionResult', actionResult.data)
+
+        if (!actionResult.data.choices[0].message.content) {
+          resolve({
+            success: false,
+            text: 'Error al procesar la solicitud'
+          })
+          return false
+        }
+
+        const value_response = extractCodeBlocks(actionResult.data.choices[0].message.content)
         const json_response_data = JSON.parse(value_response[1])
-        console.log('json_response_data', json_response_data)
 
-        sendTextData(res, json_response_data, 'automate')
-        sendTextData(res, '', 'pause')
+
+
+        console.log('json_response_data', json_response_data)
+        await sendTextData({
+          res,
+          data: json_response_data,
+          type: 'action',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+        // sendTextData({
+        //   res,
+        //   text: '',
+        //   type: 'pause'
+        // })
+
         resolve({
           success: true,
           text: 'Mira tu nueva automatizacion'
         })
         return false
-     }else if (json_response.type === 'graph') {
+      } else if (json_response?.type === 'graph') {
 
         const json_response = await axios.post("https://api.openai.com/v1/chat/completions",
           {
@@ -323,7 +553,7 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         console.log('json_response.data', json_response.data.choices[0].message.content)
 
         // const json_response_data = JSON.parse(json_response.data.choices[0].message.content)
-      
+
         const value_response = extractCodeBlocks(json_response.data.choices[0].message.content)
         const json_response_data = JSON.parse(value_response[1])
         console.log('json_response_data', json_response_data)
@@ -344,26 +574,66 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
 
         // console.log('json_response_data', json_response_data)
 
-        sendTextData(res, json_response_data, 'graph')
-        sendTextData(res, 'ee', 'pause')
+        sendTextData({
+          res,
+          data: json_response_data,
+          type: 'graph',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+        sendTextData({
+          res,
+          text: 'ee',
+          type: 'pause'
+        })
         resolve({
           success: true,
           text: 'Mira tu nueva grafica'
         })
 
         return false
-      } else if (json_response.type === 'table') {
-        
-        console.log('json_response.data', json_response.data)
-        sendTextData(res, 'Mira tu nueva grafica', 'table')
-        sendTextData(res, 'ee', 'pause')
+      } else if (json_response?.type === 'table') {
+        json_response.data = [{
+          name: 'John Doe',
+          email: 'john.doe@example.com',
+          phone: '123-456-7890',
+        }, {
+          name: 'John Doe',
+          email: 'john.doe@example.com',
+          phone: '123-456-7890',
+        }, {
+          name: 'John Doe',
+          email: 'john.doe@example.com',
+          phone: '123-456-7890',
+        }, {
+          name: 'John Doe',
+          email: 'john.doe@example.com',
+          phone: '123-456-7890',
+        }]
+
+
+        await sendTextData({
+          res,
+          data: json_response.data,
+          type: 'table',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+
+        // sendTextData(res, 'ee', 'pause')
         resolve({
           success: true,
-          text: 'Mira tu nueva grafica'
+          text: 'Mira tu nueva tabla'
         })
 
         return false
-      } else if (json_response.type === 'other') {
+      } else if (json_response?.type === 'other') {
 
         let systemPrompt =
           `Eres un agente que tiene las siguientes reglas:
@@ -388,345 +658,219 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
       El type solo puede ser: assets, contacts, docs, other, graph, api`
 
 
-        // const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
-        //   {
-        //     model: "gpt-4o-mini",
-        //     temperature: 0.7,
-        //     max_tokens: 2096,
-        //     messages: [{
-        //       role: 'user',  
-        //       content: [{
-        //         type: 'text',
-        //         text: systemPrompt
-        //       },
-        //       {
-        //         type: 'text',
-        //         text: prompt
-        //       }]
-        //     }],
-        //     stream: true
-        //   }, {
-        //     headers: {
-        //       'Content-Type': 'application/json',
-        //       Authorization: `Bearer ${token}`,
-        //     },
-        //   });
+        systemPrompt = [{
+          role: 'user',
+          content: systemPrompt
+        }, {
+          role: 'user',
+          content: prompt
+        }]
+
+        const { success, text } = await sendRealTime({
+          res,
+          token,
+          systemPrompt,
+          userId: id,
+          agentId,
+          chatId
+        })
+
+        console.log('success', success)
+        console.log('text', text)
+
+        resolve({
+          success: true,
+          text: text
+        })
+
+      }
 
 
-        const response = await axios({
-          method: 'post',
-          url: 'https://api.openai.com/v1/chat/completions',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
+      if (threadId || json_response?.type === 'add-doc' || json_response?.type === 'add-active' || json_response?.type === 'add-contact' || json_response?.type === 'add-agent') {
+        console.log('json_response assets', json_response)
+
+        await assistantAgent({
+          res,
+          token,
+          prompt,
+          userId: id,
+          agentId,
+          chatId,
           data: {
-            model: 'gpt-4o-mini',
-            messages: [{
-              role: 'user',
-              content: systemPrompt
-            }, {
-              role: 'user',
-              content: prompt
-            }],
-            stream: true
-          },
-          responseType: 'stream'
-        });
-        // console.log('response', response)
-
-        let text = ''
-        response.data.on('data', chunk => {
-          const lines = chunk.toString().split('\n').filter(line => line.trim() !== '');
-
-          // console.log('lines', lines)
-          for (const line of lines) {
-            if (line.startsWith('data: ')) {
-              const jsonStr = line.replace('data: ', '');
-              if (jsonStr === '[DONE]') return;
-
-              try {
-                const json = JSON.parse(jsonStr);
-                const content = json.choices?.[0]?.delta?.content;
-                sendTextData(res, content, 'text')
-                text += content
-                if (content) process.stdout.write(content); // Muestra en consola
-              } catch (err) {
-                console.error('Error al parsear JSON:', err.message);
-              }
-            }
+            "nombre": "Nombre de la persona",
+            "email": "email de la persona",
+            "telefono": "telefono de la persona",
+            "empresa": "nombre de la empresa",
+            "cargo": "cargo de la persona",
+            "descripcion": "descripcion de la persona",
+            // "imagen": "imagen de la persona"
           }
-        });
+        })
 
-        response.data.on('end', () => {
-          // console.log('\n[Stream finalizado]');
-          resolve({
-            success: true,
-            text: text
-          })
-        });
+        // await sendTextData({
+        //   res,
+        //   data: {
 
-        response.data.on('error', err => {
-          console.error('Error de stream:', err.message);
-        });
-
-
-
-        // const value_response = extractCodeBlocks(pre_response.data.choices[0].message.content)
-        // const json_response = JSON.parse(value_response[1])
-        // const text = json_response.response
-
-        // const tokenInput = enc.encode(systemPrompt).length
-        // const tokenInputCost = (tokenInput / 1000000) * inputTokenPricePerThousand
-
-        // const tokenOutput = enc.encode(text).length
-        // const tokenOutputCost = (tokenOutput / 1000000) * outputTokenPricePerThousand
-
-        // // Split text into smaller chunks
-        // const chunkSize = 100; // characters per chunk
-        // const textChunks = [];
-
-        // for (let i = 0; i < text.length; i += chunkSize) {
-        //   textChunks.push(text.slice(i, i + chunkSize));
-        // }
-
-        // const finish = performance.now()
-        // const finishedAt = finish - start
-        // Send each chunk with a small delay
-        // for (let i = 0; i < textChunks.length; i++) {
-        //   res.write(
-        //     JSON.stringify({
-        //       type: 'info',
-        //       timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
-        //       finishedAt: finishedAt,
-        //       data: {
-        //         id: '123',
-        //         input: {
-        //           token: tokenInput,
-        //           price: tokenInputCost,
-        //         },
-        //         output: {
-        //           token: tokenOutput,
-        //           price: tokenOutputCost,
-        //         },
-        //         text: textChunks[i],
-        //         isLastChunk: i === textChunks.length - 1
-        //       },
-        //     }) + '\n'
-        //   );
-
-        //   // Add a small delay between chunks
-        //   await new Promise(resolve => setTimeout(resolve, 50));
-        // }
-
-        // sendTextData(res, text, 'text', { tokenInput, tokenInputCost, tokenOutput, tokenOutputCost })
-
-        // resolve({
-        //   success: true,
-        //   text: text
+        //   },
+        //   type: 'assistant',
+        //   conf: {
+        //     userId: id,
+        //     agentId: agentId,
+        //     chatId: chatId
+        //   }
         // })
 
-        // return false
-      } else if (json_response.type !== 'other' && json_response.sql) {
 
-        sendTextData(res, json_response.response, 'text')
-        sendTextData(res, '', 'pause')
-
-        sendTextData(res, json_response.sql, 'action')
-        sendTextData(res, '', 'pause')
-        sendTextData(res, '3552456433456', 'text')
-        // sendTextData(res, 'Buscando información en la base de datos...', 'text')
-        // sendTextData(res, '', 'pause')
-        // sendTextData(res, [{
-        //   icon: '🔍',
-        //   title: 'Buscar productos',
-        //   sql: {
-        //     selector: { text: '435' }
-        //   }
-        // }, {
-        //   icon: '🔍',
-        //   title: 'Buscar contactos',
-        //   sql: {
-        //     selector: { text: '435' }
-        //   }
-        // }], 'action')
-
-        // sendTextData(res, '', 'pause')
-        // sendTextData(res, 'Voy a hacer algo sorprendente...', 'text')
-        // sendTextData(res, 'Jajaja woow, no te lo crees.. todavía no lo he hecho...', 'text')
-        // return false
-        // const sql_knowledge = [];
-        // for (const query of json_response.sql) {
-        //   const prompt = `
-        //   De la siguiente pregunta: 
-        //   ${query}
-
-        //   Creame un selector para la consulta de la base de datos couchdb que tenga parecido a lo que querremos
-        //   devuelveme el selector en JSON
-
-        //   {
-        //     icon: '🔍',
-        //     title: "titulo de la pregunta",
-        //     text: "texto de la pregunta",
-        //     sql: {
-        //       selector: "codigo del selector couchdb"
-        //     }
-        //   }
-        //   `
-
-        //   const know_response = await axios.post("https://api.openai.com/v1/chat/completions",
-        //     {
-        //       model: "gpt-4o-mini",
-        //       temperature: 0.7,
-        //       max_tokens: 2096,
-        //       messages: [{
-        //         role: 'user',
-        //         content: [{
-        //           type: 'text',
-        //           text: prompt
-        //         }],
-        //       }],
-        //     }, {
-        //     headers: {
-        //       'Content-Type': 'application/json',
-        //       Authorization: `Bearer ${token}`,
-        //     },
-        //   });
-
-        //   const know_value = extractCodeBlocks(know_response.data.choices[0].message.content)
-        //   const know_json = JSON.parse(know_value[1])
-
-        //   // const db = await connectDB(`db_${userId}_${json_response.type}`)
-        //   // const result = await db.find({
-        //   //   selector: know_json.sql.selector
-        //   // })
-
-
-        //   if (result.docs.length > 0) {
-        //     // return false
-        //     // sql_knowledge.push(result.docs)
-        //     sql_knowledge.push(result.docs)
-        //   }
-
-        //   // return false
-        // }
-
-
-
-
-        // return false
-        // const db = await connectDB(`db_${userId}_${json_response.type}`)
-        // let selector = json_response.sql.selector
-        // delete selector.type
-        // const result = await db.find({
-        //   selector: {}
-        //   // selector: selector
-        // })
-        // systemPrompt =
-        //   `Actua como un asesor fiscal y contesta la siguiente pregunta:
-        // ${prompt}
-        // `
-        // if (result.docs.length > 0) {
-        //   systemPrompt += `
-        //   Ten en cuenta el siguiente contexto:
-        //   ${JSON.stringify(result.docs)}          `
-        //   // ${result.docs.map(doc => doc.response).join('\n')}
-        // }
-
-        // const conversation = [{
+        // const systemPrompt = [{
         //   role: 'user',
-        //   content: [{
-        //     type: 'text',
-        //     text: systemPrompt
-        //   }],
-        // }];
-
-        // try {
-        //   const tokenInput = enc.encode(systemPrompt).length
-        //   const tokenInputCost = (tokenInput / 1000000) * inputTokenPricePerThousand
-
-        //   for (const [index, userMessage] of conversation.entries()) {
-        //     const response = await axios.post("https://api.openai.com/v1/chat/completions", {
-        //       model: "gpt-4o-mini",
-        //       temperature: 0.7,
-        //       max_tokens: 2096,
-        //       messages: [userMessage],
-        //       stream: true,
-        //     }, {
-        //       headers: {
-        //         'Content-Type': 'application/json',
-        //         Authorization: `Bearer ${token}`,
-        //       },
-        //       responseType: 'stream',
-        //     });
+        //   content: `Dame una respuesta sobre este tema: ${prompt}`
+        // }, {
+        //   role: 'user',
+        //   content: prompt
+        // }]
 
 
-        //     let value = ''
-        //     response.data.on('data', (chunk) => {
-        //       const lines = chunk
-        //         .toString()
-        //         .split('\n')
-        //         .filter((line) => line.trim() !== '')
-        //       for (const line of lines) {
-        //         const message = line.replace(/^data: /, '')
-        //         if (message === '[DONE]') {
-        //           break
-        //         }
-        //         try {
-        //           const parsed = JSON.parse(message)
-        //           if (parsed.choices && parsed.choices.length > 0) {
-        //             let textChunk = parsed.choices[0].delta.content || ''
-        //             textChunk = textChunk.replace(/\n/g, '<br/>');
 
-        //             let tokenOutput = enc.encode(textChunk).length
-        //             const tokenOutputCost =
-        //               (tokenOutput / 1000000) * outputTokenPricePerThousand
+        // await sendRealTime({
+        //   res,
+        //   token,
+        //   systemPrompt,
+        //   userId: id,
+        //   agentId,
+        //   chatId
+        // })
+        resolve({
+          success: true,
+          text: 'Mira tu nueva tabla'
+        })
+        return false
 
-        //             value += textChunk
-        //             res.write(
-        //               JSON.stringify({
-        //                 type: 'info',
-        //                 // timestamp: '',
-        //                 timestamp: 'ABC123DEF4567890XYZ'.repeat(1000),
-        //                 data: {
-        //                   id: '123',
-        //                   input: {
-        //                     token: tokenInput,
-        //                     price: tokenInputCost,
-        //                   },
-        //                   output: {
-        //                     token: tokenOutput,
-        //                     price: tokenOutputCost,
-        //                   },
-        //                   text: textChunk,
-        //                 },
-        //               }) + '\n'
-        //             )
-        //           }
-        //         } catch (error) {
-        //           console.error('Error parsing stream data')
-        //         }
-        //       }
-        //     })
+      } else if (json_response?.type === 'edit-doc' || json_response?.type === 'edit-active' || json_response?.type === 'edit-contact' || json_response?.type === 'edit-agent') {
+        console.log('json_response assets', json_response)
+
+        await sendTextData({
+          res,
+          data: {
+
+          },
+          type: 'assistant',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
 
 
-        //     response.data.on('end', () => {
-        //       resolve({
-        //         success: true,
-        //         text: value
-        //       });
-        //     })
+        const systemPrompt = [{
+          role: 'user',
+          content: `Dame una respuesta sobre este tema: ${prompt}`
+        }, {
+          role: 'user',
+          content: prompt
+        }]
 
-        //   }
 
-        // } catch (e) {
-        //   resolve({
-        //     success: false,
-        //     text: 'hello world a por otra cosa mariposa!'
-        //   });
-        // }
+
+        await sendRealTime({
+          res,
+          token,
+          systemPrompt,
+          userId: id,
+          agentId,
+          chatId
+        })
+        resolve({
+          success: true,
+          text: 'Mira tu nueva tabla'
+        })
+        return false
+
+      } else if (json_response?.type === 'delete-doc' || json_response?.type === 'delete-active' || json_response?.type === 'delete-contact' || json_response?.type === 'delete-agent') {
+        console.log('json_response assets', json_response)
+
+        await sendTextData({
+          res,
+          data: {
+
+          },
+          type: 'assistant',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+
+
+        const systemPrompt = [{
+          role: 'user',
+          content: `Dame una respuesta sobre este tema: ${prompt}`
+        }, {
+          role: 'user',
+          content: prompt
+        }]
+
+
+
+        await sendRealTime({
+          res,
+          token,
+          systemPrompt,
+          userId: id,
+          agentId,
+          chatId
+        })
+        resolve({
+          success: true,
+          text: 'Mira tu nueva tabla'
+        })
+        return false
+
+      } else if (json_response?.type === 'search-doc' || json_response?.type === 'search-active' || json_response?.type === 'search-contact' || json_response?.type === 'search-agent') {
+        console.log('json_response assets', json_response)
+
+        await sendTextData({
+          res,
+          data: {
+
+          },
+          type: 'assistant',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+
+
+        const systemPrompt = [{
+          role: 'user',
+          content: `Dame una respuesta sobre este tema: ${prompt}`
+        }, {
+          role: 'user',
+          content: prompt
+        }]
+
+
+
+        await sendRealTime({
+          res,
+          token,
+          systemPrompt,
+          userId: id,
+          agentId,
+          chatId
+        })
+        resolve({
+          success: true,
+          text: 'Mira tu nueva tabla'
+        })
+        return false
+
       }
     } catch (e) {
+      console.error('Error in meetGPT:', e);
       resolve({
         success: false,
         text: 'Error al procesar la solicitud'
@@ -737,60 +881,170 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
 
 
 
+const sendRealTime = async ({
+  res,
+  token,
+  systemPrompt,
+  userId = null,
+  agentId = null,
+  chatId = null,
+  threadId = null
+}) => {
+  return new Promise(async (resolve, reject) => {
 
-const sendTextData = async (res, text, type, conf = {}) => {
-  try {
+    try {
 
-    const { tokenInput = 0, tokenInputCost = 0, tokenOutput = 0, tokenOutputCost = 0 } = conf
+      const response = await axios({
+        method: 'post',
+        url: 'https://api.openai.com/v1/chat/completions',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        data: {
+          model: 'gpt-4o-mini',
+          messages: systemPrompt,
+          // messages: [{
+          //   role: 'user',
+          //   content: systemPrompt
+          // }, {
+          //   role: 'user',
+          //   content: prompt
+          // }],
+          stream: true
+        },
+        responseType: 'stream'
+      });
 
-    const enc = tiktoken.encoding_for_model('gpt-4o-mini')
-    const outputTokenPricePerThousand = 0.6
+      let text = ''
+      response.data.on('data', chunk => {
+        const lines = chunk.toString().split('\n').filter(line => line.trim() !== '');
 
-    let textChunk = ''
+        // console.log('lines', lines)
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            const jsonStr = line.replace('data: ', '');
+            if (jsonStr === '[DONE]') return;
 
+            try {
+              const json = JSON.parse(jsonStr);
+              const content = json.choices?.[0]?.delta?.content;
+              // console.log('----content', content)
+              sendTextData({
+                res,
+                text: content,
+                type: 'text',
+                conf: {
+                  threadId: threadId
+                }
+              })
+              text += content
+              // if (content) process.stdout.write(content); // Muestra en consola
+            } catch (err) {
+              console.error('Error al parsear JSON:', err.message);
+            }
+          }
+        }
+      });
 
-    if (type === 'action') {
-      textChunk = JSON.stringify(text)
-    } else if (type === 'graph') {
-      textChunk = text
-    } else if (type === 'automate') {
-      textChunk = JSON.stringify(text)
-    } else {
-      textChunk = text?.replace(/\n/g, '<br/>') || text;
+      response.data.on('end', () => {
+        if (userId && agentId && chatId) {
+          console.log('text', threadId, text)
+          sendTextData({
+            res,
+            text: text,
+            type: 'text',
+            conf: {
+              userId: userId,
+              agentId: agentId,
+              chatId: chatId,
+              threadId: threadId
+            }
+          })
+        }
+
+        // resolve({
+        //   success: true,
+        //   text: text
+        // })
+
+        resolve({
+          success: true,
+          text: text
+        })
+      });
+
+      response.data.on('error', err => {
+        console.error('Error de stream:', err.message);
+        reject({
+          success: false,
+          text: 'Error al procesar la solicitud2'
+        })
+      });
+    } catch (error) {
+      console.error('Error in sendRealTime:', error);
+      reject({
+        success: false,
+        text: 'Error al procesar la solicitud1'
+      })
     }
+  })
+}
 
-    // const tokenOutput = enc.encode(textChunk).length;
-    // const tokenOutputCost = (tokenOutput / 1000000) * outputTokenPricePerThousand;
 
 
-    for (let i = 0; i < 1; i++) {
-      res.write(
-        JSON.stringify({
-          type: 'info',
-          timestamp: 'ABC123DEF4567890XYZ'.repeat(1000),
-          data: {
-            id: '1234',
-            type: type,
-            input: {
-              token: 0,
-              price: 0,
-            },
-            output: {
-              token: tokenOutput,
-              price: tokenOutputCost,
-            },
-            text: textChunk,
-          },
-        }) + '\n'
-      );
-    }
-    // Add a 2 second delay
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    res.end(); 
-  } catch (error) {
-    console.error('Error sending text data:', error);
-  }
-};
+// const sendTextData = async (res, text, type, conf = {}) => {
+//   try {
+
+//     const { tokenInput = 0, tokenInputCost = 0, tokenOutput = 0, tokenOutputCost = 0 } = conf
+
+//     const enc = tiktoken.encoding_for_model('gpt-4o-mini')
+//     const outputTokenPricePerThousand = 0.6
+
+//     let textChunk = ''
+
+
+//     if (type === 'action') {
+//       textChunk = JSON.stringify(text)
+//     } else if (type === 'graph') {
+//       textChunk = text
+//     } else if (type === 'automate') {
+//       textChunk = JSON.stringify(text)
+//     } else {
+//       textChunk = text?.replace(/\n/g, '<br/>') || text;
+//     }
+
+//     // const tokenOutput = enc.encode(textChunk).length;
+//     // const tokenOutputCost = (tokenOutput / 1000000) * outputTokenPricePerThousand;
+
+
+//     for (let i = 0; i < 1; i++) {
+//       res.write(
+//         JSON.stringify({
+//           type: 'info',
+//           timestamp: 'ABC123DEF4567890XYZ'.repeat(1000),
+//           data: {
+//             id: '1234',
+//             type: type,
+//             input: {
+//               token: 0,
+//               price: 0,
+//             },
+//             output: {
+//               token: tokenOutput,
+//               price: tokenOutputCost,
+//             },
+//             text: textChunk,
+//           },
+//         }) + '\n'
+//       );
+//     }
+//     // Add a 2 second delay
+//     await new Promise(resolve => setTimeout(resolve, 2000));
+//   } catch (error) {
+//     console.error('Error sending text data:', error);
+//   }
+// };
 
 
 
@@ -815,11 +1069,242 @@ const validateToken = async (token) => {
   }
 }
 
+const assistantAgent = async ({
+  res,
+  prompt,
+  token,
+  userId,
+  agentId,
+  chatId,
+  data,
+}) => {
+
+  const fnAgent = async ({
+    res,
+    token,
+    data,
+    userId,
+    agentId,
+    chatId,
+  }) => {
+    try {
+      const systemPrompt = [{
+        role: 'user',
+        content: `
+      Actúa como un asistente amigable y profesional.
+
+      Tengo esta información pendiente por recolectar:
+      ${JSON.stringify(data)}
+
+      Y esta es la información que ya tengo:
+      ${JSON.stringify({ ...data, info: data.info })}
+
+      Genera una pregunta natural y conversacional para obtener UNO de los datos faltantes.
+      La pregunta debe:
+      - Ser corta y directa (máximo 10 palabras)
+      - Usar un tono amable y profesional
+      - Enfocarse en obtener un solo dato específico
+      - Aprovechar el contexto de la información ya recolectada
+      - No usar lenguaje técnico ni mencionar variables
+
+      Devuelve únicamente la pregunta, sin ningún texto adicional.
+      `
+      }]
+
+
+      await sendRealTime({
+        res,
+        token,
+        systemPrompt,
+        userId,
+        agentId,
+        chatId,
+        threadId
+      })
+    } catch (error) {
+      console.error('Error in fnAgent:', error);
+    }
+  }
+
+  return new Promise(async (resolve, reject) => {
+    try {
+      const dbChat = await connectDB(`db_${userId}_chat`)
+
+      const result = await dbChat.find({
+        selector: {
+          _id: chatId,
+        },
+      });
+
+      if (!result.docs || result.docs.length === 0) {
+        return false
+      }
+
+      let chat = result.docs[0]
+      const lastMessage = chat.messages[chat.messages.length - 1]
+
+      console.log('!lastMessage', lastMessage)
+      // Si no hay threadId, crear uno nuevo y guardar data inicial
+      if (!lastMessage?.threadId) {
+        threadId = uuidv4()
+        chat.data = {
+          info: data
+        }
+
+        // Guardar el chat actualizado
+        await dbChat.insert(chat)
+
+        // Obtener mensajes del thread actual
+        // const messages = chat.messages.filter(message => message.threadId === threadId)
+
+        // console.log('messages', messages)
+        // Enviar respuesta en tiempo real
+        await fnAgent({
+          res,
+          token,
+          data: chat.data,
+          userId,
+          agentId,
+          chatId,
+        })
+
+        resolve({
+          success: true,
+          threadId
+        })
+      } else {
+        // Si hay threadId, obtener mensajes del thread
+        threadId = lastMessage.threadId
+        // const messages = chat.messages.filter(message => message.threadId === threadId)
+
+        // Procesar la respuesta del usuario con la data guardada
+        const systemPrompt = [{
+          role: 'user',
+          content: `
+          Actúa como un asistente experto en procesamiento de datos.
+
+          Tengo esta información guardada:
+          ${JSON.stringify(chat.data.info)}
+
+          El usuario me ha dado esta respuesta:
+          {lastMessage.text}
+
+          Analiza la respuesta y extrae:
+          1. Qué campo/key está respondiendo el usuario
+          2. El valor correspondiente
+
+          Devuelve un JSON con un solo par key-value, donde:
+          - La key debe coincidir con uno de los campos pendientes
+          - El value debe ser el dato extraído de la respuesta
+
+          Ejemplo:
+          {"nombre": "Juan Pérez"}
+          {"email": "juan@email.com"}
+
+          Devuelve ÚNICAMENTE el JSON, sin texto adicional.
+          `
+        }, {
+          role: 'user',
+          content: prompt
+        }]
+
+        const response = await axios.post("https://api.openai.com/v1/chat/completions", {
+          model: "gpt-4o-mini",
+          temperature: 0.7,
+          max_tokens: 2096,
+          messages: systemPrompt
+        }, {
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          }
+        });
+
+        // Extraer y parsear la respuesta JSON
+        const value_response = extractCodeBlocks(response.data.choices[0].message.content)
+        const json_response = JSON.parse(value_response[1])
+
+        console.log('json_response !! repsuesta', json_response)
+        // Actualizar chat.data con la nueva información
+        // chat.data = {
+        //   ...chat.data,
+        //   ...json_response
+        // }
+
+        console.log('chat', chat)
+
+        chat = await dbChat.get(chat._id)
+
+        chat.data = {
+          ...chat.data,
+          ...json_response
+        }
+        // Guardar el chat actualizado
+        await dbChat.insert({
+          ...chat,
+        })
+
+
+        let keys = Object.keys(chat.data.info || {})
+
+        console.log('keys', keys)
+
+
+        let isAllData = true
+        for (const key of keys) {
+          console.log('key', key)
+          if (!chat.data[key]) {
+            isAllData = false
+          }
+        }
+
+        console.log('isAllData', isAllData)
+        if (!isAllData) {
+          // return false
+          await fnAgent({
+            res,
+            token,
+            data: chat.data,
+            userId,
+            agentId,
+            chatId,
+          })
+        }else{
+          await sendTextData({
+            res,
+            text: `Gracias por tu ayuda, ya tengo toda la información que necesito:
+  ${Object.entries(chat.data || {}).filter(([key]) => key !== 'info').map(([key, value]) => `${key}: ${value}`).join('\n')}`,
+            type: 'stream',
+            conf: {
+              userId: userId,
+              agentId: agentId,
+              chatId: chatId,
+            }
+          })
+        }
+
+
+
+        resolve({
+          success: true,
+          data: json_response
+        })
+      }
+
+    } catch (error) {
+      console.error('Error in assistantAgent:', error);
+      reject({
+        success: false,
+        error: 'Error al procesar la solicitud'
+      });
+    }
+  });
+};
 
 module.exports = {
   meetGPT,
   validateToken,
-  sendTextData
+  // assistantAgent
 }
 
 

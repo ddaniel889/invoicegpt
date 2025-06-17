@@ -2,6 +2,7 @@ import React from 'react';
 import styles from './LogoSettings.module.css';
 import LogoSizeSelector from '../LogoSizeSelector/LogoSizeSelector';
 import LogoPositionSelector from '../LogoPositionSelector/LogoPositionSelector';
+import RemoveButton from '../../../components/shared/RemoveButton/RemoveButton';
 import uploadIcon from '../../assets/upload-icon.svg';
 
 const LogoUploadBox = ({ onChange }) => {
@@ -25,6 +26,18 @@ const LogoUploadBox = ({ onChange }) => {
     setDragActive(false);
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       onChange({ target: { files: e.dataTransfer.files } });
+      // Clear the input value to allow re-uploading the same file
+      if (inputRef.current) {
+        inputRef.current.value = '';
+      }
+    }
+  };
+
+  const handleFileChange = (e) => {
+    onChange(e);
+    // Clear the input value to allow re-uploading the same file
+    if (inputRef.current) {
+      inputRef.current.value = '';
     }
   };
 
@@ -48,7 +61,7 @@ const LogoUploadBox = ({ onChange }) => {
         type='file'
         accept='image/png, image/jpeg'
         style={{ display: 'none' }}
-        onChange={onChange}
+        onChange={handleFileChange}
         data-testid='logo-upload-input'
       />
       <div className={styles.uploadIconWrapper}>
@@ -83,30 +96,30 @@ const LogoUploadBox = ({ onChange }) => {
 const LogoSettings = ({ config, onConfigChange, onLogoChange }) => (
   <div className={styles.logoSettingsContainer}>
     <LogoUploadBox onChange={onLogoChange} />
-    {/* {config.logoImage && (
+    {config.logoImage && (
       <div className={styles.logoPreviewContainer}>
         <img
           src={config.logoImage}
           alt='Logo Preview'
           className={styles.logoPreview}
         />
+        <RemoveButton 
+          onClick={() => onConfigChange({ 
+            logoImage: '',
+            logoWidth: 60,
+            logoHeight: 60,
+            logoOpacity: 1,
+            logoPadding: 0,
+            removeQrCodeBehindLogo: true
+          })}
+          title="Remove logo"
+          className={styles.removeLogoButton}
+        />
       </div>
-    )} */}
-    <LogoSizeSelector config={config} onConfigChange={onConfigChange} />
-    <LogoPositionSelector config={config} onConfigChange={onConfigChange} />
-    <div className={styles.checkboxContainer}>
-      <input
-        type='checkbox'
-        id='removeQrBehindLogo'
-        checked={config.removeQrCodeBehindLogo}
-        onChange={(e) =>
-          onConfigChange({ removeQrCodeBehindLogo: e.target.checked })
-        }
-        className={styles.checkboxInput}
-      />
-      <label htmlFor='removeQrBehindLogo' className={styles.checkboxLabel}>
-        Remove QR Code Behind Logo
-      </label>
+    )}
+    <div className={`${styles.logoOptionsContainer} ${config.logoImage ? styles.visible : styles.hidden}`}>
+      <LogoSizeSelector config={config} onConfigChange={onConfigChange} />
+      <LogoPositionSelector config={config} onConfigChange={onConfigChange} />
     </div>
   </div>
 );

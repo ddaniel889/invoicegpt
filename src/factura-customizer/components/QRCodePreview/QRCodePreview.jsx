@@ -14,7 +14,7 @@ const QRCodePreview = ({ config, qrCodeRef }) => {
     bgColor = '#ffffff',
     fgColor = '#000000',
     ecLevel = 'M',
-    logoImage = companyLogo,
+    logoImage,
     logoWidth = 60,
     logoHeight = 60,
     logoOpacity = 1,
@@ -23,6 +23,8 @@ const QRCodePreview = ({ config, qrCodeRef }) => {
     qrStyle = 'squares',
     eyeRadius,
     eyeColor,
+    dotShape = 'square',
+    cornerShape = 'square',
   } = config;
 
   const displayValue =
@@ -39,35 +41,33 @@ const QRCodePreview = ({ config, qrCodeRef }) => {
         data: displayValue,
         dotsOptions: {
           color: fgColor,
-          type: qrStyle === 'dots' ? 'dots' : 'square',
+          type: dotShape || (qrStyle === 'dots' ? 'dots' : 'square'),
         },
         backgroundOptions: {
           color: bgColor,
         },
         cornersSquareOptions: {
           color: eyeColor || fgColor,
-          type: eyeRadius ? 'extra-rounded' : 'square',
+          type: cornerShape || (eyeRadius ? 'extra-rounded' : 'square'),
         },
         cornersDotOptions: {
           color: eyeColor || fgColor,
-          type: eyeRadius ? 'dot' : 'square',
+          type: cornerShape === 'dot' ? 'dot' : (eyeRadius ? 'dot' : 'square'),
         },
         qrOptions: {
           errorCorrectionLevel: ecLevel,
         },
-        ...(logoImage
-          ? {
-              image: logoImage,
-              imageOptions: {
-                crossOrigin: 'anonymous',
-                margin: logoPadding,
-                imageSize: Math.max(0.1, Math.min(logoWidth / size, 0.4)),
-                hideBackgroundDots: removeQrCodeBehindLogo,
-                opacity: logoOpacity,
-                position: 'center',
-              },
-            }
-          : {}),
+        ...(logoImage && logoImage.trim() !== '' ? {
+          image: logoImage,
+          imageOptions: {
+            crossOrigin: 'anonymous',
+            margin: logoPadding,
+            imageSize: Math.max(0.1, Math.min(logoWidth / size, 0.4)),
+            hideBackgroundDots: removeQrCodeBehindLogo,
+            opacity: logoOpacity,
+            position: 'center',
+          },
+        } : {}),
       });
 
       while (qrContainerRef.current.firstChild) {
@@ -76,42 +76,78 @@ const QRCodePreview = ({ config, qrCodeRef }) => {
 
       qrCodeObj.current.append(qrContainerRef.current);
     } else {
-      qrCodeObj.current.update({
-        data: displayValue,
-        width: size,
-        height: size,
-        dotsOptions: {
-          color: fgColor,
-          type: qrStyle === 'dots' ? 'dots' : 'square',
-        },
-        backgroundOptions: {
-          color: bgColor,
-        },
-        cornersSquareOptions: {
-          color: eyeColor || fgColor,
-          type: eyeRadius ? 'extra-rounded' : 'square',
-        },
-        cornersDotOptions: {
-          color: eyeColor || fgColor,
-          type: eyeRadius ? 'dot' : 'square',
-        },
-        qrOptions: {
-          errorCorrectionLevel: ecLevel,
-        },
-        ...(logoImage
-          ? {
-              image: logoImage,
-              imageOptions: {
-                crossOrigin: 'anonymous',
-                margin: logoPadding,
-                imageSize: Math.max(0.1, Math.min(logoWidth / size, 0.4)),
-                hideBackgroundDots: removeQrCodeBehindLogo,
-                opacity: logoOpacity,
-                position: 'center',
-              },
-            }
-          : {}),
-      });
+      // Force a complete re-creation when logo is removed to ensure proper cleanup
+      const hasLogo = logoImage && logoImage.trim() !== '';
+      
+      if (!hasLogo && qrCodeObj.current._options && qrCodeObj.current._options.image) {
+        // If we had a logo before but now we don't, recreate the QR code
+        while (qrContainerRef.current.firstChild) {
+          qrContainerRef.current.removeChild(qrContainerRef.current.firstChild);
+        }
+        
+        qrCodeObj.current = new QRCodeStyling({
+          width: size,
+          height: size,
+          type: 'svg',
+          data: displayValue,
+          dotsOptions: {
+            color: fgColor,
+            type: dotShape || (qrStyle === 'dots' ? 'dots' : 'square'),
+          },
+          backgroundOptions: {
+            color: bgColor,
+          },
+          cornersSquareOptions: {
+            color: eyeColor || fgColor,
+            type: cornerShape || (eyeRadius ? 'extra-rounded' : 'square'),
+          },
+          cornersDotOptions: {
+            color: eyeColor || fgColor,
+            type: cornerShape === 'dot' ? 'dot' : (eyeRadius ? 'dot' : 'square'),
+          },
+          qrOptions: {
+            errorCorrectionLevel: ecLevel,
+          },
+        });
+        
+        qrCodeObj.current.append(qrContainerRef.current);
+      } else {
+        // Normal update
+        qrCodeObj.current.update({
+          data: displayValue,
+          width: size,
+          height: size,
+          dotsOptions: {
+            color: fgColor,
+            type: dotShape || (qrStyle === 'dots' ? 'dots' : 'square'),
+          },
+          backgroundOptions: {
+            color: bgColor,
+          },
+          cornersSquareOptions: {
+            color: eyeColor || fgColor,
+            type: cornerShape || (eyeRadius ? 'extra-rounded' : 'square'),
+          },
+          cornersDotOptions: {
+            color: eyeColor || fgColor,
+            type: cornerShape === 'dot' ? 'dot' : (eyeRadius ? 'dot' : 'square'),
+          },
+          qrOptions: {
+            errorCorrectionLevel: ecLevel,
+          },
+          ...(hasLogo ? {
+            image: logoImage,
+            imageOptions: {
+              crossOrigin: 'anonymous',
+              margin: logoPadding,
+              imageSize: Math.max(0.1, Math.min(logoWidth / size, 0.4)),
+              hideBackgroundDots: removeQrCodeBehindLogo,
+              opacity: logoOpacity,
+              position: 'center',
+            },
+          } : {}),
+        });
+      }
     }
   }, [
     displayValue,
@@ -128,6 +164,8 @@ const QRCodePreview = ({ config, qrCodeRef }) => {
     qrStyle,
     eyeRadius,
     eyeColor,
+    dotShape,
+    cornerShape,
   ]);
 
   return (

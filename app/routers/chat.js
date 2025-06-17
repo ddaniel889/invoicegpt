@@ -38,7 +38,7 @@ chatByClientRouter
   .get("/:chatId/messages", authenticateToken, getChatMessagesController)
   .get(`/:agentName/agentChat/messages/:type`, authenticateToken, getChatAgentsController)
   .delete("/:chatId", authenticateToken, deleteChatController)
-  .post("/:chatId/messages", authenticateToken, sendMessageController)
+  .post("/:agentId/:chatId/messages", authenticateToken, sendMessageController)
   .post("/:chatId/restart-messages", authenticateToken, restartLastMessageController)
   .post("/:chatId/search-in-web", authenticateToken, searchInWebController)
 

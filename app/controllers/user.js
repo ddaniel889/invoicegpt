@@ -555,7 +555,7 @@ const logicalDeletedAccount = async (req, res) => {
     // Alternar el valor del campo logicalDeletedAccount
     const updatedDoc = {
       ...existingDoc,
-      logicalDeletedAccount: !existingDoc.logicalDeletedAccount,
+      logicalDeletedAccount: !existingDoc?.logicalDeletedAccount,
       _rev: existingDoc._rev,
     };
 
@@ -882,9 +882,9 @@ const validateSecondFactorAuthController = async (req, res) => {
     // ✅ Devolver el valor de secondFactorAuth
     return res.status(200).json({
       success: true,
-      secondFactorAuth: account.secondFactorAuth ?? false,
-      logicalDeletedAccount: account.logicalDeletedAccount ?? false,
-      id: account.id ?? false,
+      secondFactorAuth: account?.secondFactorAuth ?? false,
+      logicalDeletedAccount: account?.logicalDeletedAccount ?? false,
+      id: account?.id ?? false,
     });
 
   } catch (err) {
