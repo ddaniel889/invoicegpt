@@ -24,7 +24,6 @@ export const SliderRangeControlWithoutButtons = ({
   max = 5,
 }) => {
   const currentValue = value || min;
-console.log('currentValue',currentValue)
   const handleChange = (newValue) => {
     onChange({ name: fieldName, newValue });
   };

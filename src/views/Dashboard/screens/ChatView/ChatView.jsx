@@ -29,8 +29,8 @@ import horizontalDots from "../../assets/S3/horizontalDots.svg";
 import * as XLSX from "xlsx";
 import ImageEmpty from "../../assets/ImageEmpty.svg";
 import React, { useState } from "react";
-import {ReactComponent as ArrowUp} from "../../assets/arrowUp.svg";
-import {ReactComponent as PauseIcon} from "../../assets/PauseIcon.svg";
+import { ReactComponent as ArrowUp } from "../../assets/arrowUp.svg";
+import { ReactComponent as PauseIcon } from "../../assets/PauseIcon.svg";
 import { ReactComponent as IconFacturaGPT } from "../../assets/FacturaLogoIconGreen.svg";
 import facturaGPTWhite from "../../assets/FacturaGPTW.svg";
 import facturaGPTBlack from "../../assets/facturaGPTBlackIcon.svg";
@@ -1456,27 +1456,27 @@ export const ChatBody = ({
       setNewChat(false)
       setGroupedMessages("")
     } else {
-    //   console.log('messagesmessages',messages)
-    //   // Agrupar los mensajes siempre que cambie el estado de `messages`
-    //   const grouped = messages?.reduce((acc, message) => {
-    //     let date = new Date(message.timestamp);
-    //     if (isNaN(date.getTime())) {
-    //       date = new Date(); // Establecer la fecha a "Hoy" si es inválida
-    //     }
-    //     const dayKey = date.toDateString(); // Agrupa por día (e.g., "Fri Apr 11 2025")
+      //   console.log('messagesmessages',messages)
+      //   // Agrupar los mensajes siempre que cambie el estado de `messages`
+      //   const grouped = messages?.reduce((acc, message) => {
+      //     let date = new Date(message.timestamp);
+      //     if (isNaN(date.getTime())) {
+      //       date = new Date(); // Establecer la fecha a "Hoy" si es inválida
+      //     }
+      //     const dayKey = date.toDateString(); // Agrupa por día (e.g., "Fri Apr 11 2025")
 
-    //     if (!acc[dayKey]) {
-    //       acc[dayKey] = [];
-    //     }
-    //     acc[dayKey].push(message);
-    //     return acc;
-    //   }, {});
-    //   if (messageContainerRef.current) {
-    //     messageContainerRef.current.scrollTop =
-    //       messageContainerRef.current.scrollHeight;
-    //   }
+      //     if (!acc[dayKey]) {
+      //       acc[dayKey] = [];
+      //     }
+      //     acc[dayKey].push(message);
+      //     return acc;
+      //   }, {});
+      //   if (messageContainerRef.current) {
+      //     messageContainerRef.current.scrollTop =
+      //       messageContainerRef.current.scrollHeight;
+      //   }
 
-    //   setGroupedMessages(grouped); // Actualizar el estado de los mensajes agrupados
+      //   setGroupedMessages(grouped); // Actualizar el estado de los mensajes agrupados
     }
   }, [messages]); // Solo se ejecuta cuando cambian los mensajes
 
@@ -2160,93 +2160,93 @@ export const ChatBody = ({
               <div className={`${styles.initialMessage}`}>
                 no hay mensajes
               </div>
-          ) :
-            Object.entries(messages).map(( messagesForDay) => {
-              let dateObj;
-              try {
-                dateObj = new Date(messagesForDay[0]?.timestamp);
-                if (isNaN(dateObj.getTime())) throw new Error("Invalid date");
-              } catch (error) {
-              
-                dateObj = new Date(); // Agrupar como "Hoy" si hay error
-              }
+            ) :
+              Object.entries(messages).map((messagesForDay) => {
+                let dateObj;
+                try {
+                  dateObj = new Date(messagesForDay[0]?.timestamp);
+                  if (isNaN(dateObj.getTime())) throw new Error("Invalid date");
+                } catch (error) {
+
+                  dateObj = new Date(); // Agrupar como "Hoy" si hay error
+                }
 
                 let label = format(dateObj, "MMMM dd, yyyy");
                 if (isToday(dateObj)) label = t("today");
                 else if (isYesterday(dateObj)) label = t("yesterday");
 
-              return (
-                <div  className={styles.dateSeparatorContainer}>
-                  {/* <div className={styles.dateSeparator}>
+                return (
+                  <div className={styles.dateSeparatorContainer}>
+                    {/* <div className={styles.dateSeparator}>
                     <span>{label}</span>
                   </div> */}
-                  {messagesForDay.map((message, index) => (
-                    <>
-                      {/* Aquí va tu lógica actual de renderizado */}
-                     
-                      {message.type == "me" ? (
-                        <div className={styles.messageUserContainer}>
-                          <div
-                            className={`${styles.message} ${styles.userMessage}`}
-                          >
-                            <div>
-                              <p className={styles.userMessageContainer}>
-                                {message?.fileName && (
-                                  <div className={styles.fileContainerMessage}>
-                                    <p>{message?.fileName}</p>
-                                    <div className={styles.iconFileContainer}>
-                                      {/* {message.fileType} */}
-                                      {imageExtensions.includes(
-                                        message?.fileName
-                                          ?.split(".")
-                                          .pop()
-                                          .toLowerCase()
-                                      ) ? (
-                                        <ImageIcon />
-                                      ) : (
-                                        <FileIcon />
-                                      )}
+                    {messagesForDay.map((message, index) => (
+                      <>
+                        {/* Aquí va tu lógica actual de renderizado */}
+
+                        {message.type == "me" ? (
+                          <div className={styles.messageUserContainer}>
+                            <div
+                              className={`${styles.message} ${styles.userMessage}`}
+                            >
+                              <div>
+                                <p className={styles.userMessageContainer}>
+                                  {message?.fileName && (
+                                    <div className={styles.fileContainerMessage}>
+                                      <p>{message?.fileName}</p>
+                                      <div className={styles.iconFileContainer}>
+                                        {/* {message.fileType} */}
+                                        {imageExtensions.includes(
+                                          message?.fileName
+                                            ?.split(".")
+                                            .pop()
+                                            .toLowerCase()
+                                        ) ? (
+                                          <ImageIcon />
+                                        ) : (
+                                          <FileIcon />
+                                        )}
+                                      </div>
                                     </div>
+                                  )}
+                                  <span className={styles.messageText}>
+                                    {message.text}
+                                  </span>
+                                  <span className={styles.date}>
+                                    {(() => {
+                                      try {
+                                        const date = new Date(message.timestamp);
+                                        if (isNaN(date))
+                                          throw new Error("Invalid date");
+                                        return date.toLocaleTimeString("en-US", {
+                                          hour: "2-digit",
+                                          minute: "2-digit",
+                                          hour12: true,
+                                        });
+                                      } catch {
+                                        const now = new Date();
+                                        return now.toLocaleTimeString("en-US", {
+                                          hour: "2-digit",
+                                          minute: "2-digit",
+                                          hour12: true,
+                                        });
+                                      }
+                                    })()}
+                                  </span>
+                                </p>
+                              </div>
+                              <div className={styles.avatar}>
+                                {user?.profileImage && !imageError ? (
+                                  <img
+                                    className={styles.profileImage}
+                                    src={user.profileImage}
+                                    onError={() => setImageError(true)}
+                                  />
+                                ) : (
+                                  <div className={styles.initials}>
+                                    {user?.nombre?.split(" ").map((word) => word[0] || "U").slice(0, 2)}
                                   </div>
                                 )}
-                                <span className={styles.messageText}>
-                                  {message.text}
-                                </span>
-                                <span className={styles.date}>
-                                  {(() => {
-                                    try {
-                                      const date = new Date(message.timestamp);
-                                      if (isNaN(date))
-                                        throw new Error("Invalid date");
-                                      return date.toLocaleTimeString("en-US", {
-                                        hour: "2-digit",
-                                        minute: "2-digit",
-                                        hour12: true,
-                                      });
-                                    } catch {
-                                      const now = new Date();
-                                      return now.toLocaleTimeString("en-US", {
-                                        hour: "2-digit",
-                                        minute: "2-digit",
-                                        hour12: true,
-                                      });
-                                    }
-                                  })()}
-                                </span>
-                              </p>
-                            </div>
-                            <div className={styles.avatar}>
-                               {user?.profileImage && !imageError ? (
-                                                <img
-                                                  className={styles.profileImage}
-                                                  src={user.profileImage}
-                                                  onError={() => setImageError(true)}
-                                                />
-                                              ) : (
-                                                <div className={styles.initials}>
-                                                  {user?.nombre?.split(" ").map((word) => word[0] || "U").slice(0,2)}
-                                                </div>
-                                              )}
                               </div>
                             </div>
                             <div className={styles.optionsBtnMessage}>
@@ -2526,56 +2526,36 @@ export const ChatBody = ({
                         ) : null}
 
 
-                        {messagesForDay.at(-1).type === "me" &&
-                          <div className={`${styles.message} ${styles.botMessage}`}>
-                            <div className={styles.message}>
-                              <img
-                                src={facturaGPTBlack}
-                                className={styles.avatarBot}
-                              />
-                              <div className={styles.isApi}>
-                                <div style={{ marginBottom: "0px" }} className={styles.message}>
-                                  <p>
-                                    <div className={styles.dotsContainer}>
-                                      <span className={styles.dot}>.</span>
-                                      <span className={styles.dot}>.</span>
-                                      <span className={styles.dot}>.</span>
-                                    </div>
-                                  </p>
-                                </div>
 
-                              </div>
-                            </div>
-                          </div>
-                        }
                       </>
                     ))}
-                    {messagesForDay.at(-1).type === "me" &&
-                      <div className={`${styles.message} ${styles.botMessage}`}>
-                        <div className={styles.message}>
-                          <img
-                            src={facturaGPTBlack}
-                            className={styles.avatarBot}
-                          />
-                          <div className={styles.isApi}>
-                            <div style={{ marginBottom: "0px" }} className={styles.message}>
-                              <p>
-                                <div className={styles.dotsContainer}>
-                                  <span className={styles.dot}>.</span>
-                                  <span className={styles.dot}>.</span>
-                                  <span className={styles.dot}>.</span>
-                                </div>
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-
-                      </div>
-                    }
                   </div>
                 );
               })}
 
+            {/* {messagesForDay.at(-1).type === "me" && */}
+            {true &&
+              <div className={`${styles.message} ${styles.botMessage}`}>
+                <div className={styles.message}>
+                  <img
+                    src={facturaGPTBlack}
+                    className={styles.avatarBot}
+                  />
+                  <div className={styles.isApi}>
+                    <div style={{ marginBottom: "0px" }} className={styles.message}>
+                      <p>
+                        <div className={styles.dotsContainer}>
+                          <span className={styles.dot}>.</span>
+                          <span className={styles.dot}>.</span>
+                          <span className={styles.dot}>.</span>
+                        </div>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            }
 
             {false && (
               <div className={`${styles.message} ${styles.botMessage}`}>
@@ -2631,10 +2611,10 @@ export const ChatBody = ({
                 {showInfoMessage && (
                   <>
                     {!isNaN(timeToFinishResponse) && (
-                   <span>
-                   {(timeToFinishResponse / 1000).toFixed(3)} s
-                 </span>
-                 
+                      <span>
+                        {(timeToFinishResponse / 1000).toFixed(3)} s
+                      </span>
+
                     )}
                     <span> <Arrow className={styles.upArrow} />{tokenInput} </span>
                     <span> <Arrow className={styles.downArrow} />{tokenOutput} </span>
@@ -2753,25 +2733,25 @@ export const ChatBody = ({
                   }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
-                     if(!isLoadBot) {
-                      setInputValue("");
-                         
-                      setIsPaused(false);
-                      setTokenInput(inputValue?.length)
-                      // verifyToken(e.target.value);
-                      e.preventDefault(); // Prevents newline
-                      handleChat({
-                        text: inputValue,
-                        agent: selectedAgent?.name,
-                        agentId: selectedAgent?._id,
-                        file: filePayload,
-                      });
-                      setFilePayload(null);
-                      setFileInfo(null);
+                      if (!isLoadBot) {
+                        setInputValue("");
 
-                      // handleFileChange({ target: { files } }); // Simula el input
+                        setIsPaused(false);
+                        setTokenInput(inputValue?.length)
+                        // verifyToken(e.target.value);
+                        e.preventDefault(); // Prevents newline
+                        handleChat({
+                          text: inputValue,
+                          agent: selectedAgent?.name,
+                          agentId: selectedAgent?._id,
+                          file: filePayload,
+                        });
+                        setFilePayload(null);
+                        setFileInfo(null);
 
-                     }
+                        // handleFileChange({ target: { files } }); // Simula el input
+
+                      }
                     }
                   }}
                 />
@@ -2948,7 +2928,7 @@ export const ChatBody = ({
                         data-tooltip={!isLoadBot ? t("sendMessage") : t('pauseChat')}
                         className={`${styles.sendMessageBtn}`}
                         onClick={() => {
-                          if(!isLoadBot) {
+                          if (!isLoadBot) {
                             handleChat({
                               text: inputValue,
                               agent: selectedAgent?.name,
@@ -2957,17 +2937,17 @@ export const ChatBody = ({
                             });
                             setFilePayload(null);
                             setFileInfo(null);
-                          }else{
-                            
+                          } else {
+
                             setIsPaused(prev => !prev);
                           }
                         }}
-                     
+
                       >
                         {!isLoadBot ? (
-                          <ArrowUp className={styles.ArrowUp}/>
+                          <ArrowUp className={styles.ArrowUp} />
                         ) : (
-                         <PauseIcon className={styles.PauseIcon}/>
+                          <PauseIcon className={styles.PauseIcon} />
                         )}
                       </button>
                     )}
@@ -3156,7 +3136,7 @@ const ChatView = ({ }) => {
   const [tokenInput, setTokenInput] = useState(0)
   const [tokenOutput, setTokenOutput] = useState(0)
   const [timeToFinishResponse, setTimeToFinishResponse] = useState(0)
-  const [finishedResponseBot,setFinishedResponseBot] = useState(false)
+  const [finishedResponseBot, setFinishedResponseBot] = useState(false)
   const [showInfoMessage, setShowInfoMessage] = useState(false)
 
   const [showNewContact, setShowNewContact] = useState(false);
@@ -3201,7 +3181,7 @@ const ChatView = ({ }) => {
   useEffect(() => {
     isPausedRef.current = isPaused;
   }, [isPaused]);
-  
+
 
   const waitWhilePaused = async () => {
     while (isPausedRef.current) {
@@ -3209,7 +3189,7 @@ const ChatView = ({ }) => {
       await new Promise(resolve => setTimeout(resolve, 200));
     }
   };
-  
+
 
   const handleSendMessage = async (
     text = false,
@@ -3313,7 +3293,7 @@ const ChatView = ({ }) => {
             Authorization: `Bearer ${token}`,
           },
         }).then((response) => {
-          
+
           if (response.ok) {
             const reader = response.body.getReader();
             const decoder = new TextDecoder();
@@ -3338,6 +3318,7 @@ const ChatView = ({ }) => {
             const insertMessage = ({
               text,
               threadId,
+              docId,
               isGraph,
               isApi,
               isAction,
@@ -3380,6 +3361,7 @@ const ChatView = ({ }) => {
                   newMessages[newMessages.length - 1].isAudio = isAudio;
                   newMessages[newMessages.length - 1].isOnline = isOnline;
                   newMessages[newMessages.length - 1].threadId = threadId;
+                  newMessages[newMessages.length - 1].docId = docId;
                 } else {
                   newMessages.push({
                     // text: content,
@@ -3403,7 +3385,7 @@ const ChatView = ({ }) => {
 
 
             const processStream = async () => {
-             
+
               while (true) {
                 await waitWhilePaused();
 
@@ -3415,7 +3397,7 @@ const ChatView = ({ }) => {
                 }
 
                 const chunk = decoder.decode(value, { stream: true });
-          
+
                 accumulatedChunks += chunk;
 
                 let lines = accumulatedChunks.split("\n");
@@ -3432,18 +3414,18 @@ const ChatView = ({ }) => {
                       // setTokenInput(chunk?.data?.input.token)
                       setTokenOutput(chunk?.data?.output.token)
                       setShowInfoMessage(true)
-            
+
                       // ✅ Calcula tiempo desde que se mandó hasta que empieza a responder
                       const firstBackendResponseTime = Date.now();
                       const timeDiffMs = firstBackendResponseTime - startTime;
-            
+
                       // 🔁 Solo establecer la primera vez
                       setTimeToFinishResponse(timeDiffMs);
                       // if (!timeAlreadySet) {
                       //   setTimeToFinishResponse(timeDiffMs);
                       //   timeAlreadySet = true;
                       // }
-            
+
 
                       // Verificar si es un
                       if (type === "graph") {

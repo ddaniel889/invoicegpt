@@ -115,7 +115,7 @@ const getChatMessagesController = async (req, res) => {
 
 const getChatAgentsController = async (req, res) => {
   const user = req.user;
-  const { agentName,type="agentConfiguration" } = req.params;
+  const { agentName, type = "agentConfiguration" } = req.params;
   const id = user._id.split("_").pop();
   try {
     const dbName = `db_${id}_chat`;
@@ -323,11 +323,13 @@ const sendMessageController = async (req, res) => {
   const { agentId, chatId } = req.params;
 
   const {
-    isAutomate, 
-    automate, 
+    isDoc,
+    isAutomate,
+    automate,
     text,
     file: filed,
     threadId,
+    docId
   } = JSON.parse(req.body);
 
 
@@ -346,7 +348,7 @@ const sendMessageController = async (req, res) => {
     });
   }
 
-  agent = agent.docs[0];      
+  agent = agent.docs[0];
 
   const {
     name: agentName,
@@ -461,40 +463,42 @@ const sendMessageController = async (req, res) => {
 
     return false
 
-  }
-  const contactId = parsedText.contactId;
-  const docId = parsedText.docId;
-console.log('typeChat',typeChat)
-console.log('docId',docId)
-  const tokenGPT = user.tokenGPT;
+  } else if (docId) {
+    // console.log('isDoc',isDoc)
+    // const contactId = parsedText?.contactId;
+    // const docId = parsedText.docId;
+    // console.log('typeChat',typeChat)
+    // console.log('docId',docId)
+    const tokenGPT = user.tokenGPT;
 
-  // if (!tokenGPT) {
-  //   return res.json({
-  //     success: false,
-  //     error: 'Token GPT no encontrado'
-  //   });
-  // }
-  if (typeChat === 'docConfiguration') {
-    console.log('contactId', contactId);
-  
+    // if (!tokenGPT) {
+    //   return res.json({
+    //     success: false,
+    //     error: 'Token GPT no encontrado'
+    //   });
+    // }
+    // console.log('contactId', contactId);
+
     try {
       const dbContacts = await connectDB(`db_${id}_contacts`);
       const dbAssets = await connectDB(`db_${id}_assets`);
       const dbDocs = await connectDB(`db_${id}_docs`);
-  
+
+
+      const contactId = ""
       // Buscar el contacto usando .find en lugar de .get
       const contactResult = await dbContacts.find({
         selector: {
           _id: contactId
         },
       });
-  
+
       const contact = contactResult.docs[0];
       if (!contact) {
         throw new Error('Contacto no encontrado');
       }
       console.log('Contacto encontrado:', contact);
-  
+
       // Buscar el asset
       const assetResult = await dbAssets.find({
         selector: {
@@ -508,7 +512,7 @@ console.log('docId',docId)
       }
       console.log('Asset encontrado:', asset);
 
-            const docResult = await dbAssets.find({
+      const docResult = await dbAssets.find({
         selector: {
           docId: docId
         },
@@ -519,108 +523,125 @@ console.log('docId',docId)
       }
       console.log('Asset encontrado:', doc);
 
-  
+
       // Aquí puedes usar `contact` y `asset` como necesites
+    
+      console.log('usndo cursor contact asset')
+    
     } catch (error) {
       console.error('Error:', error.message);
     }
   }
-  
-  const result_meet = await meetGPT(res, messageText, tokenGPT, id, user._id, language, description, tone, answer);
+
+
+
+  const result_meet = await meetGPT({
+    res,
+    prompt: text,
+    token: user.tokenGPT,
+    id: id,
+    language: agentLanguage,
+    description: agentDescription,
+    tone: agentTone,
+    answer: agentAnswer,
+    agentId: agentName,
+    chatId: chatId,
+    threadId: threadId,
+  });
   // return false
 
-  const sanitizeDbName = (str) => {
-    return (
-      "db_" +
-      str
-        .toLowerCase()
-        .normalize("NFD") // quita tildes
-        .replace(/[\u0300-\u036f]/g, "") // remueve acentos
-        .replace(/[^a-z0-9_$()+/-]+/g, "_") // reemplaza todo lo que no sea permitido
-        .replace(/^([^a-z])+/g, "a_") // si no empieza con letra, le agrega una
-    );
-  };
+  // const sanitizeDbName = (str) => {
+  //   return (
+  //     "db_" +
+  //     str
+  //       .toLowerCase()
+  //       .normalize("NFD") // quita tildes
+  //       .replace(/[\u0300-\u036f]/g, "") // remueve acentos
+  //       .replace(/[^a-z0-9_$()+/-]+/g, "_") // reemplaza todo lo que no sea permitido
+  //       .replace(/^([^a-z])+/g, "a_") // si no empieza con letra, le agrega una
+  //   );
+  // };
 
-  try {
-    const dbChat = await connectDB(`db_${id}_chat`);
-    const fileDbName = sanitizeDbName(`${id}_${file?.name}`);
-    const dbFilesChat = await connectDB(fileDbName);
+  // try {
+  //   const dbChat = await connectDB(`db_${id}_chat`);
+  //   const fileDbName = sanitizeDbName(`${id}_${file?.name}`);
+  //   const dbFilesChat = await connectDB(fileDbName);
 
-    const resultInsertFiles = await dbFilesChat.insert({
-      file: file,
-    });
+  //   const resultInsertFiles = await dbFilesChat.insert({
+  //     file: file,
+  //   });
 
-    const result = await dbChat.find({
-      selector: {
-        _id: chatId,
-      },
-    });
-    let chat = result.docs[0];
+  //   const result = await dbChat.find({
+  //     selector: {
+  //       _id: chatId,
+  //     },
+  //   });
+  //   let chat = result.docs[0];
 
-    if (chat?.autoClear) chat.messages = []
+  //   if (chat?.autoClear) chat.messages = []
 
-    let isNewChat = false;
-    if (!result.docs || result.docs.length === 0) {
-      isNewChat = true;
-      chat = {
-        _id: chatId,
-        name: "Nuevo Chat",
-        agent: agentName,
-        messages: [],
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
+  //   let isNewChat = false;
+  //   if (!result.docs || result.docs.length === 0) {
+  //     isNewChat = true;
+  //     chat = {
+  //       _id: chatId,
+  //       name: "Nuevo Chat",
+  //       agent: agentName,
+  //       messages: [],
+  //       createdAt: new Date().toISOString(),
+  //       updatedAt: new Date().toISOString(),
 
-      };
-    }
+  //     };
+  //   }
 
-    const newMessage = {
-      type: "me",
-      userId: id,
-      text: messageText,
-      agent: agentName,
-      timestamp: new Date().toISOString(),
-      fileName: file?.name,
-      fileType: file?.extension,
-    };
+  //   const newMessage = {
+  //     type: "me",
+  //     userId: id,
+  //     text: messageText,
+  //     agent: agentName,
+  //     timestamp: new Date().toISOString(),
+  //     fileName: file?.name,
+  //     fileType: file?.extension,
+  //   };
 
 
-    const botMessage = {
-      type: "bot",
-      userId: "1234",
-      text: result_meet?.text,
-      timestamp: new Date().toISOString(),
-    };
+  //   const botMessage = {
+  //     type: "bot",
+  //     userId: "1234",
+  //     text: result_meet?.text,
+  //     timestamp: new Date().toISOString(),
+  //   };
 
-    if (!chat.messages) {
-      chat.messages = [];
-    }
+  //   if (!chat.messages) {
+  //     chat.messages = [];
+  //   }
 
-    chat.messages.push(newMessage);
-    chat.messages.push(botMessage);
+  //   chat.messages.push(newMessage);
+  //   chat.messages.push(botMessage);
 
-    if (isNewChat) {
-      await dbChat.insert({
-        ...chat,
-        messages: chat.messages,
-        typeChat: typeChat,
-        updatedAt: new Date().toISOString(),
-      });
-    } else {
-      await dbChat.insert({
-        ...chat,
-        messages: chat.messages,
-        typeChat: typeChat,
-        updatedAt: new Date().toISOString(),
-      });
-    }
+  //   if (isNewChat) {
+  //     await dbChat.insert({
+  //       ...chat,
+  //       messages: chat.messages,
+  //       typeChat: typeChat,
+  //       updatedAt: new Date().toISOString(),
+  //     });
+  //   } else {
+  //     await dbChat.insert({
+  //       ...chat,
+  //       messages: chat.messages,
+  //       typeChat: typeChat,
+  //       updatedAt: new Date().toISOString(),
+  //     });
+  //   }
 
-  } catch (error) {
-    console.error("Error en sendMessageController:", error);
-    // return res.status(500).json({
-    //   success: false,
-    //   error: 'Error al enviar el mensaje'
-    // });
-  }
+  // } catch (error) {
+  //   console.error("Error en sendMessageController:", error);
+  //   // return res.status(500).json({
+  //   //   success: false,
+  //   //   error: 'Error al enviar el mensaje'
+  //   // });
+  // }
 };
 
 
@@ -1576,7 +1597,7 @@ const getAgentImagesController = async (req, res) => {
 //       };
 
 //       chat.messages.push(botMessage)
-  
+
 //       await dbChat.insert({
 //         ...chat,
 //         // messages: [botMessage],

@@ -1078,16 +1078,16 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             </a>
             <a
               href="#!"
-              // onClick={handleClick}
-              onClick={() => {
-                alert(1)
-                // setVoiceChat(true);
-                // startCountdown();
-              }}
+              onClick={handleClick}
+              // onClick={() => {
+              //   // alert(1)
+              //   setVoiceChat(true);
+              //   startCountdown();
+              // }}
               onMouseLeave={() => {
                 if (voiceChat) startCountdown();
               }}
-              // onMouseEnter={cancelCountdown}
+              onMouseEnter={cancelCountdown}
               className={voiceChat ? "active" : ""}
               data-tooltip="Voice Chat"
               style={{ cursor: "pointer" }}
