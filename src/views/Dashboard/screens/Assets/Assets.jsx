@@ -527,6 +527,10 @@ const Assets = () => {
                 },
                  {
                   label: `${t("talkToAI")}`,
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    navigate('/admin/chat')
+                  },
                 },
                  {
                   label: `${t("double")}`,

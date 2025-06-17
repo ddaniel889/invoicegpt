@@ -328,9 +328,12 @@ const sendMessageController = async (req, res) => {
     text,
     file: filed,
     threadId,
+    contactId,
+    docId
   } = JSON.parse(req.body);
 
-
+  // const contactId = parsedText.contactId;
+  // const docId = parsedText.docId;
   const dbAgent = await connectDB(`db_${id}_agents`);
 
   let agent = await dbAgent.find({
@@ -353,7 +356,7 @@ const sendMessageController = async (req, res) => {
     tone: agentTone,
     answer: agentAnswer,
     description: agentDescription,
-    // typeChat: agentTypeChat,
+    typeChat: agentTypeChat,
     // file: agentFile,
     language: agentLanguage
   } = agent;
@@ -462,9 +465,8 @@ const sendMessageController = async (req, res) => {
     return false
 
   }
-  const contactId = parsedText.contactId;
-  const docId = parsedText.docId;
-console.log('typeChat',typeChat)
+
+console.log('typeChat',agentTypeChat)
 console.log('docId',docId)
   const tokenGPT = user.tokenGPT;
 
@@ -474,7 +476,7 @@ console.log('docId',docId)
   //     error: 'Token GPT no encontrado'
   //   });
   // }
-  if (typeChat === 'docConfiguration') {
+  if (agentTypeChat === 'docConfiguration') {
     console.log('contactId', contactId);
   
     try {

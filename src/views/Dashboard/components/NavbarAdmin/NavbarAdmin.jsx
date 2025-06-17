@@ -26,7 +26,7 @@ import FloatingMenu from "../FloatingMenu/FloatingMenu";
 import Automate from "../Automate/Automate";
 import PanelAutomate from "../Automate/panelAutomate/PanelAutomate";
 import { useSelector, useDispatch, shallowEqual } from "react-redux";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useParams } from "react-router-dom";
 import UpgradePlanWrapper from "../../screens/UpgradePlan/UpgradePlan";
 import NewTag from "../NewTag/NewTag";
 import SelectLocation from "../SelectLocation/SelectLocation";
@@ -79,6 +79,7 @@ import ConfirmationWithPasswordPopup from "../ConfirmationWithPasswordPopup/Conf
 import { apiUrl } from "../../../../apiBackend";
 import { createVariable, getVariable } from "../../../../actions/user";
 import AudioWaves from "../AudioWaves/AudioWaves";
+import { getAgentById } from "../../../../actions/chat";
 
 // import { apiUrl } from "../../../../apiBackend";
 // import axios from "axios";
@@ -580,6 +581,20 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     const finalTranscriptRef = useRef("");
     const countdownNumberRef = useRef(5);
 
+    const { agentId, chatId } = useParams();
+    console.log('obtenienod agente:',agentId)
+    useEffect(() => {
+      dispatch(
+        getAgentById({
+          idSelectedAgent: agentId,
+          setUserData: setSelectedAgent,
+          setlanguage:() => {},
+        })
+      );
+  
+  
+    }, [agentId]);
+
 
     const recognitionRef = useRef(null);
     const countdownRef = useRef(null);
@@ -631,12 +646,16 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
       recognitionRef.current = recognition;
 
+      if(selectedAgent?._id) {
+        sendTranscriptIfReady()
+       }
+       
       return () => {
         recognition.stop();
 
       };
-    }, []);
-
+      
+    }, [selectedAgent]);
 
     const sendTranscriptIfReady = () => {
       const transcript = finalTranscriptRef.current.trim();
@@ -1083,16 +1102,17 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             </a>
             <a
               href="#!"
-              // onClick={handleClick}
-              onClick={() => {
-                alert(1)
-                // setVoiceChat(true);
-                // startCountdown();
-              }}
+              onClick={handleClick}
+            
+              // onClick={() => {
+              //   // alert(1)
+              //   // setVoiceChat(true);
+              //   // startCountdown();
+              // }}
               onMouseLeave={() => {
                 if (voiceChat) startCountdown();
               }}
-              // onMouseEnter={cancelCountdown}
+              onMouseEnter={cancelCountdown}
               className={voiceChat ? "active" : ""}
               data-tooltip="Voice Chat"
               style={{ cursor: "pointer" }}
