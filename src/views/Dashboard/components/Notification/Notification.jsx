@@ -4,13 +4,17 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import { ReactComponent as FolderIcon } from "../../assets/S3/folderMail.svg";
 import { ReactComponent as CloseMenu } from "../../assets/closeMenu.svg";
+import { ReactComponent as PdfIcon2 } from "../../assets/pdfIcon2.svg";
 
 import styles from './Notification.module.css'
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
 
 
-const Notification = () => {
+const Notification = ({notification}) => {
     const { t } = useTranslation("navbarAdmin");
+
+    const { showNotification } = useSelector((state) => state.user);
 
     const handleClose = () => {
 
@@ -20,8 +24,9 @@ const Notification = () => {
     return (
         <div className={styles.popUpNotifications}>
 
-            <HeaderCard title={`(1) ${t('unread')}`} setState={handleClose}>
-                <FolderIcon className={styles.folderIcon} />
+            <HeaderCard title={`Subiendo 1 documento`} setState={handleClose} titleStyle={{fontSize:"15px"}}>
+                {/* <HeaderCard title={`(1) ${t('unread')}`} setState={handleClose}> */}
+                {/* <FolderIcon className={styles.folderIcon} /> */}
                 <Button type="white" action={handleClose}>
                     <CloseMenu
                         // className={styles.closeMenu}
@@ -33,10 +38,15 @@ const Notification = () => {
 
          
             <div className={styles.content}>
-              
-                <p>
+                <div className={styles.leftContent}>
+                <PdfIcon2 />
+                <p>{showNotification?.fileName?.name ? showNotification?.fileName?.name : "Cargando documento" }</p>
+                {/* <p>alb_502400173.pdf</p> */}
+                {/* <p>
                    {t('sendInvoices')}
-                </p>
+                </p> */}
+                </div>
+                <div class={styles.spinner}></div>
             </div>
         </div>
     )

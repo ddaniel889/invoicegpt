@@ -351,7 +351,7 @@ const NewProduct = ({
     substitute: [],
   });
 
-     console.log('esto es userData', userData)
+    //  console.log('esto es userData', userData)
 
   const [image, setImage] = useState({});
 
@@ -492,7 +492,7 @@ fn()
                   ? navigate(`/admin/chat/${idFatherNewAsset.agentId}/${idFatherNewAsset.chatId}`)
                   : fatherNewAsset === "agentId"
                     ? navigate(`/admin/chat/${idFatherNewAsset}`)
-                    : navigate(`/admin/assets`);
+                    : setShowNewAsset && setShowNewAsset(false)
       dispatch(setFatherNewAsset(""));
       setIsAnimating(false);
     }, 300);
@@ -523,7 +523,7 @@ fn()
                   ? navigate(`/admin/chat/${idFatherNewAsset.agentId}/${idFatherNewAsset.chatId}`)
                   : fatherNewAsset === "agentId"
                     ? navigate(`/admin/chat/${idFatherNewAsset}`)
-                : navigate(`/admin/assets`);
+                : setShowNewAsset && setShowNewAsset(false)
           dispatch(setFatherNewAsset(""));
           // navigate(`/admin/assets`);
         }, 250);

@@ -125,9 +125,9 @@ const CardAutomate = ({
     <React.Fragment key={id}>
       <div
         onClick={(e) => {
-          // setHideAutomate(true)
           e.preventDefault();
           e.stopPropagation();
+          setHideAutomate(true)
           if (fromPanel) {
             available && typeContent(type, automateSelected);
             if(automationData.id && window.location.search){

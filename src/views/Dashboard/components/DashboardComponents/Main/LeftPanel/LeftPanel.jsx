@@ -13,12 +13,30 @@ import { ReactComponent as IconImage } from '../assets/icon-avatar.svg';
 import { ReactComponent as IconFilter } from '../assets/icon-filter.svg';
 import { ReactComponent as IconDocument } from '../assets/icon-doc.svg';
 import { ReactComponent as IconPending } from '../assets/icon-status-pendent.svg';
+import imageEmpty from "../../../../assets/ImageEmpty.svg";
 import { useSelector,useDispatch } from "react-redux";
 import AmountTransaction from "../../../AmountTransaction/AmountTransaction";
 import { useLocation,useNavigate } from "react-router-dom";
 import { setAsset, setFatherNewAsset } from "../../../../../../slices/assetsSlices";
 import { setTab } from "../../../../../../slices/dashboardSlices";
 import { setContact, setFatherNewContact } from "../../../../../../slices/contactsSlices";
+import { getAgents } from "../../../../../../actions/agents.js";
+import { clearCurrentChat } from "@src/slices/chatSlices";
+import {
+  deleteAgent,
+  getAgentById,
+  getImagesAgents,
+  getPublicAgents,
+  restartLastMessage,
+  searchInWebAction,
+} from "../../../../../../actions/chat.js";
+
+import {
+  fetchByMenu,
+  fetchByChat,
+  deleteChat,
+  validateTokenGPT,
+} from "@src/actions/chat";
 
 // Componente de Pestañas de Navegación
 const NavigationTabs = ({ tabs, activeTab, onTabChange }) => {
@@ -334,7 +352,16 @@ const ContactItem = ({ contact,t,handleSelectCard }) => {
     return (
         <div className={style.contactItem} onClick={() => handleSelectCard(contact, "contact")}>
             <div className={style.contactAvatar}>
-                <IconImage />
+                <img onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = imageEmpty;
+                        }}
+                            src={contact.image || <IconImage />}
+                            alt="Asset"
+                            width="30"
+                            height="30"
+                          />
+                {/* <IconImage /> */}
             </div>
             <div className={style.contactInfo}>
                 <div className={style.contactName}>{contact.contactName}</div>
@@ -378,7 +405,14 @@ const AssetItem = ({ asset ,t,handleSelectCard}) => {
     return (
         <div className={style.contactItem} onClick={() => handleSelectCard(asset, "asset")}>
             <div className={style.contactAvatar}>
-                <IconImage />
+                 <img onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = imageEmpty;
+                        }}
+                            src={asset.image || <IconImage />}
+                            alt="Asset"
+                          />
+                
             </div>
             <div className={style.contactInfo}>
                 <div className={style.contactName}>{asset.name}</div>
@@ -394,12 +428,76 @@ const AssetItem = ({ asset ,t,handleSelectCard}) => {
     );
 };
 
+const ChatSection = ({agents,chats,searchQuery,handleSelectCard}) => {
+
+    let agentsChats = [...agents, ...chats]
+
+ console.log('esto es agentsChats', agentsChats)
+    if(searchQuery){
+        agentsChats = agentsChats.filter(item =>  item.name.toLowerCase().includes(searchQuery.toLowerCase()) )
+    }
+
+    console.log('esto es agentsChats', agentsChats)
+
+    // const chats = [
+    //     { name: 'Servicio', icon: '⚙️', transactions: 0, total: 0, amount: '0,00€ ~ 0,00€ (0%)' },
+    //     { name: 'Artículo', icon: '📦', transactions: 0, total: 0, amount: '0,00€ ~ 0,00€ (0%)' }
+    // ];
+
+    return (
+        <div className={style.contentSection}>
+            <div className={style.sectionHeader}>
+                <span className={style.sectionTitle}>Agentes y Chats</span>
+                <span className={style.sectionTitle}></span>
+            </div>
+            {agentsChats?.length > 0 && agentsChats.slice(0,2).map((agent, index) => (
+                <ChatItem key={index} agent={agent} handleSelectCard={handleSelectCard}  />
+            ))}
+        </div>
+    );
+};
+
+// Componente de Item de Activo
+const ChatItem = ({ agent ,t,handleSelectCard}) => {
+
+    return (
+        <div className={style.contactItem} onClick={() =>  handleSelectCard(agent, agent?.agent ?  "chat" : "agent")}>
+            <div className={style.contactAvatar}>
+                <IconImage />
+            </div>
+            <div className={style.contactInfo}>
+                <div className={style.contactName}>{agent?.name}</div>
+                <div className={style.contactStats}>
+                    {agent?.agent ? <span>{`Chat del agente: ${agent?.agent}`}</span>:
+                    <span>{`Agente`}</span>}
+                     {/* {"# Transacciones "}    <div style={{marginLeft:"5px", marginRight:"5px"}}><AmountTransaction row={agent}/></div> {` Total 0  (hace 1 año) `}  */}
+                    {/* # Transacciones {asset.transactions} Total {asset.total} (Últimos 30 días) */}
+                </div>
+            </div>
+            <div className={style?.contactAmount}>
+                 {/* {agent.baseImport ? agent.baseImport:'0,00€ ~ 0,00€ (0%)'} */}
+                </div>
+        </div>
+    );
+};
+
 const LeftPanel = () => {
     const { user } = useSelector((state) => state.user);
     const { contacts } = useSelector((state) => state.contacts);
     const { assets } = useSelector((state) => state.assets);
     const [activeTab, setActiveTab] = useState('transactions');
     const [searchQuery, setSearchQuery] = useState('');
+      const {
+        agents,
+        loading: loadingAgent,
+        error,
+        selectedAgentSlice,
+      } = useSelector((state) => state.agents);
+      const { chatList, searchTerm: searchTermState } = useSelector(
+          (state) => state.chat
+        );
+
+     
 
     const location = useLocation();
     const navigate = useNavigate()
@@ -418,11 +516,19 @@ const LeftPanel = () => {
               dispatch(setTab(t('contacts')))
               dispatch(setFatherNewContact('home'))
               navigate(`/admin/contacts/${team._id}`,{ state: { backgroundLocation: location } })
+            } else if (type === "agent"){
+                 navigate(`/admin/chat/${team._id}`)
+            } else if(type === "chat"){
+                 navigate(`/admin/chat/${agents.agents.filter(agent => agent.name === team.agent)[0]._id}/${team.id}`)
             }
+
         };
 
 
-
+        useEffect(()=> {
+            dispatch(getAgents())
+            dispatch(fetchByMenu({ query: "" }));
+        },[])
 
       useEffect(() => {
         dispatch(getAllContacts({ userId: user?.id,search:searchQuery  }));
@@ -448,7 +554,8 @@ const LeftPanel = () => {
             { id: 'income', component: <IncomeSection /> },
             { id: 'transactions', component: <DocumentsSection searchQuery={searchQuery} /> },
             { id: 'contacts', component: <ContactsSection contacts={contacts} t={t} handleSelectCard={handleSelectCard} /> },
-            { id: 'assets', component: <AssetsSection assets={assets} t={t} handleSelectCard={handleSelectCard} /> }
+            { id: 'assets', component: <AssetsSection assets={assets} t={t} handleSelectCard={handleSelectCard} /> },
+            { id: 'chat', component: <ChatSection searchQuery={searchQuery} handleSelectCard={handleSelectCard}  agents={agents?.agents || []} chats={chatList || []}/> }
         ];
 
         // Encontrar el índice de la sección activa
