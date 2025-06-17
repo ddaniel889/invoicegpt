@@ -41,6 +41,7 @@ import {formatAgoDate} from "../../../../utils/agoDateUtil"
 import AmountTransaction from "../../components/AmountTransaction/AmountTransaction";
 import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
 import { setContactsTableLength, setFirstTimeContacts } from "../../../../slices/userSlices";
+import NavigationPopups from "../../components/NavigationPopups/NavigationPopups";
 
 
 const Contacts = () => {
@@ -166,7 +167,7 @@ const Contacts = () => {
         { display: t('3month'), value: "3month" },
         { display: t('6month'), value: "6month" },
         { display: t('1year'), value: "1year" },
-        
+
       ],
     },
     {
@@ -178,7 +179,7 @@ const Contacts = () => {
       ],
     },
   ];
-  
+
         const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))}
         // if(tableView?.length == 0 || !tableView ) fnTableView()
 
@@ -199,8 +200,8 @@ const Contacts = () => {
     dispatch(setContactsTableLength(tableView?.contacts?.length))
   }
       },[tableView])
-  
-  
+
+
         useEffect(() => {
       if(!tableView || tableView.length === 0) fnTableView();
     }, []);
@@ -243,7 +244,7 @@ const Contacts = () => {
     // setTotalPages(data.pages);
   }, [loading, user, limit, page, searchTerm, selectedOption]);
 
-  
+
    useEffect(()=>{
       setPage(0)
     },[limit,  searchTerm, selectedOption])
@@ -453,6 +454,7 @@ const Contacts = () => {
   ];
 
   const handleClick = (row) => {
+    console.log('ToggleSelection',row)
     dispatch(setContact(row));
     dispatch(
       setPaginationSlice({ contactLimitSlice: limit, contactPageSlice: page })
@@ -460,7 +462,7 @@ const Contacts = () => {
     // setShowNewContact(true);
     setNewContact(false);
     dispatch(setFatherNewContact("contacts"));
-    navigate(`/admin/contacts/${row._id}`,{ state: { backgroundLocation: location } });
+    // navigate(`/admin/contacts/${row._id}`,{ state: { backgroundLocation: location } });
   };
 
   // const [contactImages, setContactImages] = useState({});
@@ -548,7 +550,7 @@ const popupButtonRef = useRef([]);
               onChange={() => {}}
               onClick={(e) => {
                 e.stopPropagation(); // Detener la propagación del clic al tr
-               
+
               }}
               checked={contactSelected.includes(row._id) ? true : false}
             />
@@ -603,7 +605,7 @@ const popupButtonRef = useRef([]);
                     setSelectedRowIndex(null);
                     setSelectedContact(row?.id);
                     setNewContact(true);
-                    
+
                   },
                 },
                 {
@@ -623,7 +625,7 @@ const popupButtonRef = useRef([]);
                   askAi: true,
                   onClick: (e) => {
                     e.stopPropagation();
-                    navigate("/admin/chat", 
+                    navigate("/admin/chat",
                       {
                       state: {
                         rowId: `Cómo ves el cliente ${row?.contactName}`,
@@ -705,7 +707,7 @@ const popupButtonRef = useRef([]);
       </td>
       <td>{user?.currency}</td>
       <td>
-        
+
         {row.createdAt ? <AgoDate
                     dateString={
                       row.createdAt
@@ -860,31 +862,48 @@ const popupButtonRef = useRef([]);
             selectedOption={selectedOption}
           />
         )}
-        {contacts?.length == 0 || contacts == undefined ? (
-          <SkeletonScreen
-            labelText={t("contactsNotFound")}
-            helperText={t("contactsListedHere")}
-            showInput={true}
-            enableLabelClick={false}
-          />
-        ) : (
-          <DynamicTable
-            columns={tableHeaders}
-            ref={dynamicTableRef}
-            data={contacts || []}
-            // data={tableData}
-            renderRow={renderRow}
-            selectedIds={contactSelected}
-            onSelectAll={selectAllContacts}
-            onSelect={toggleSelection}
-            setOrderedTable={setOrderedTable}
-            fatherOrder={'contacts'}
-            orderedColumnsInitial={tableView?.contacts}
-            setWidthColumn={setWidthColumn}
-            fatherWidth={'contactsWidth'}
-            recient={recient}
-          />
-        )}
+        <div className={[contact ? styles.sectionTableMore : styles.sectionTable]}>
+          {contacts?.length == 0 || contacts == undefined ? (
+              <SkeletonScreen
+                  labelText={t("contactsNotFound")}
+                  helperText={t("contactsListedHere")}
+                  showInput={true}
+                  enableLabelClick={false}
+              />
+          ) : (
+              <DynamicTable
+                  columns={tableHeaders}
+                  ref={dynamicTableRef}
+                  data={contacts || []}
+                  // data={tableData}
+                  renderRow={renderRow}
+                  selectedIds={contactSelected}
+                  onSelectAll={selectAllContacts}
+                  onSelect={toggleSelection}
+                  setOrderedTable={setOrderedTable}
+                  fatherOrder={'contacts'}
+                  orderedColumnsInitial={tableView?.contacts}
+                  setWidthColumn={setWidthColumn}
+                  fatherWidth={'contactsWidth'}
+                  recient={recient}
+              />
+          )}
+          <div className={styles.sectionModal}>
+
+            <NavigationPopups
+                type={"contact"}
+                setParameters={setContactData}
+                parameters={contactData.parameters}
+                newContact={newContactProp}
+                // handleDelete={handleDelete}
+                text={t("contact")}
+                // showCreateParameter={showCreateParameter}
+                // setShowCreateParameter={setShowCreateParameter}
+            />
+
+
+          </div>
+        </div>
       </div>
       {showNewContact && (
         <>
@@ -900,158 +919,158 @@ const popupButtonRef = useRef([]);
       {showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}
     </>
   );
-  return (
-    <PanelTemplate setSwiped={setSwiped} swiped={swiped}
-    setSelectedFileS3={setSelectedFileS3} 
-    setFileNameS3={setFileNameS3}>
-      <div className={styles.container} onClick={() => setShowSidebar(false)}>
-        <ContactsHeader
-          // title={`${t("contactManagement")} (${totalContacts })`}
-          title={`${t("contactManagement")}${totalContacts ? ` (${totalContacts})` : ''}`}
-
-          ref={searchInputRef}
-          additionalInfo={
-            <>
-            {totalContacts > 20 && (
-
-              <PaginationTables
-              totalData={totalContacts}
-              limit={limit}
-              page={page}
-              setPage={setPage}
-              setLimit={setLimit}
-              father={"contact"}
-              />
-            )}
-            </>
-          }
-          // additionalInfoStyles={{
-          //   display: "flex",
-          //   alignItems: "center",
-          //   justifyContent: "space-between",
-          // }}
-          buttons={[
-            {
-              label: (
-                <>
-                  <img src={plusIcon} alt={t("buttonNewContact")} />
-                  {t("buttonNewContact")}
-                </>
-              ),
-              onClick: () => {
-                handleEditAll(true);
-                setShowNewContact(true);
-                setNewContact(true);
-                dispatch(setContact(null));
-              },
-            },
-            // {
-            //   label: <DownloadIcon />,
-            //   headerStyle: { padding: "6px 10px" },
-            //   type: "white",
-            //   onClick: () => {
-            //     setShowImportContacts(true);
-            //   },
-            // },
-            ...(contactSelected.length >= 1
-              ? [
-                  {
-                    label: <>{t("delete")}</>,
-                    headerStyle: { padding: "6px 10px" },
-                    type: "white",
-                    onClick: async () => {
-                      try {
-                        await dispatch(
-                          deleteContacts({ contactsSelected: contactSelected })
-                        ).unwrap(); // Espera a que la acción se complete
-                        // Se ejecuta solo después de que deleteAssets termine correctamente
-                        setContactSelected([]);
-                      } catch (error) {
-                        console.error("Error eliminando assets:", error);
-                      }
-                    },
-                  },
-                  {
-                    label: <DownloadIcon />,
-                    headerStyle: { padding: "6px 10px" },
-                    type: "white",
-                    onClick: () => {
-                      setShowImportContacts(true);
-                    },
-                  },
-                ]
-              : []),
-          ]}
-          searchProps={{
-            ref: searchInputRef,
-            searchTerm: searchTerm,
-            setSearchTerm: setSearchTerm,
-          }}
-          searchChildren={
-            <>
-              <div
-                style={{ marginLeft: "5px" }}
-                className={styles.searchIconsWrappers}
-              >
-                <img src={KIcon} alt="kIcon" />
-              </div>
-
-              <FiltersDropdownContainer
-                setSelectedFilters={setSelectedOption}
-                selectedFilters={selectedOption}
-                options={options}
-              />
-            </>
-          }
-        />
-        {showImportContacts && (
-          <ImportContactsAndProducts
-            text={t("contacts")}
-            state={handleCloseNewContact}
-            isAnimating={isAnimating}
-            quantity={
-              contactSelected.length >= 1
-                ? allAssetsInfo.length
-                : contacts?.length
-            }
-            data={contactSelected.length >= 1 ? allAssetsInfo : contacts || []}
-            selectedOption={selectedOption}
-          />
-        )}
-        {contacts?.length == 0 || contacts == undefined ? (
-          <SkeletonScreen
-            labelText={t("contactsNotFound")}
-            helperText={t("contactsListedHere")}
-            showInput={true}
-            enableLabelClick={false}
-          />
-        ) : (
-          <DynamicTable
-            columns={tableHeaders}
-            ref={dynamicTableRef}
-            data={contacts || []}
-            // data={tableData}
-            renderRow={renderRow}
-            selectedIds={contactSelected}
-            onSelectAll={selectAllContacts}
-            onSelect={toggleSelection}
-          />
-        )}
-      </div>
-      {showNewContact && (
-        <>
-          <NewContact
-            setShowNewContact={setShowNewContact}
-            newContactProp={newContactProp}
-            selectedContact={selectedContact}
-            setShowNewBill={setShowNewBill}
-          />
-        </>
-      )}
-
-      {showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}
-    </PanelTemplate>
-  );
+  // return (
+  //   <PanelTemplate setSwiped={setSwiped} swiped={swiped}
+  //   setSelectedFileS3={setSelectedFileS3}
+  //   setFileNameS3={setFileNameS3}>
+  //     <div className={styles.container} onClick={() => setShowSidebar(false)}>
+  //       <ContactsHeader
+  //         // title={`${t("contactManagement")} (${totalContacts })`}
+  //         title={`${t("contactManagement")}${totalContacts ? ` (${totalContacts})` : ''}`}
+  //
+  //         ref={searchInputRef}
+  //         additionalInfo={
+  //           <>
+  //           {totalContacts > 20 && (
+  //
+  //             <PaginationTables
+  //             totalData={totalContacts}
+  //             limit={limit}
+  //             page={page}
+  //             setPage={setPage}
+  //             setLimit={setLimit}
+  //             father={"contact"}
+  //             />
+  //           )}
+  //           </>
+  //         }
+  //         // additionalInfoStyles={{
+  //         //   display: "flex",
+  //         //   alignItems: "center",
+  //         //   justifyContent: "space-between",
+  //         // }}
+  //         buttons={[
+  //           {
+  //             label: (
+  //               <>
+  //                 <img src={plusIcon} alt={t("buttonNewContact")} />
+  //                 {t("buttonNewContact")}
+  //               </>
+  //             ),
+  //             onClick: () => {
+  //               handleEditAll(true);
+  //               setShowNewContact(true);
+  //               setNewContact(true);
+  //               dispatch(setContact(null));
+  //             },
+  //           },
+  //           // {
+  //           //   label: <DownloadIcon />,
+  //           //   headerStyle: { padding: "6px 10px" },
+  //           //   type: "white",
+  //           //   onClick: () => {
+  //           //     setShowImportContacts(true);
+  //           //   },
+  //           // },
+  //           ...(contactSelected.length >= 1
+  //             ? [
+  //                 {
+  //                   label: <>{t("delete")}</>,
+  //                   headerStyle: { padding: "6px 10px" },
+  //                   type: "white",
+  //                   onClick: async () => {
+  //                     try {
+  //                       await dispatch(
+  //                         deleteContacts({ contactsSelected: contactSelected })
+  //                       ).unwrap(); // Espera a que la acción se complete
+  //                       // Se ejecuta solo después de que deleteAssets termine correctamente
+  //                       setContactSelected([]);
+  //                     } catch (error) {
+  //                       console.error("Error eliminando assets:", error);
+  //                     }
+  //                   },
+  //                 },
+  //                 {
+  //                   label: <DownloadIcon />,
+  //                   headerStyle: { padding: "6px 10px" },
+  //                   type: "white",
+  //                   onClick: () => {
+  //                     setShowImportContacts(true);
+  //                   },
+  //                 },
+  //               ]
+  //             : []),
+  //         ]}
+  //         searchProps={{
+  //           ref: searchInputRef,
+  //           searchTerm: searchTerm,
+  //           setSearchTerm: setSearchTerm,
+  //         }}
+  //         searchChildren={
+  //           <>
+  //             <div
+  //               style={{ marginLeft: "5px" }}
+  //               className={styles.searchIconsWrappers}
+  //             >
+  //               <img src={KIcon} alt="kIcon" />
+  //             </div>
+  //
+  //             <FiltersDropdownContainer
+  //               setSelectedFilters={setSelectedOption}
+  //               selectedFilters={selectedOption}
+  //               options={options}
+  //             />
+  //           </>
+  //         }
+  //       />
+  //       {showImportContacts && (
+  //         <ImportContactsAndProducts
+  //           text={t("contacts")}
+  //           state={handleCloseNewContact}
+  //           isAnimating={isAnimating}
+  //           quantity={
+  //             contactSelected.length >= 1
+  //               ? allAssetsInfo.length
+  //               : contacts?.length
+  //           }
+  //           data={contactSelected.length >= 1 ? allAssetsInfo : contacts || []}
+  //           selectedOption={selectedOption}
+  //         />
+  //       )}
+  //       {contacts?.length == 0 || contacts == undefined ? (
+  //         <SkeletonScreen
+  //           labelText={t("contactsNotFound")}
+  //           helperText={t("contactsListedHere")}
+  //           showInput={true}
+  //           enableLabelClick={false}
+  //         />
+  //       ) : (
+  //         <DynamicTable
+  //           columns={tableHeaders}
+  //           ref={dynamicTableRef}
+  //           data={contacts || []}
+  //           // data={tableData}
+  //           renderRow={renderRow}
+  //           selectedIds={contactSelected}
+  //           onSelectAll={selectAllContacts}
+  //           onSelect={toggleSelection}
+  //         />
+  //       )}
+  //     </div>
+  //     {showNewContact && (
+  //       <>
+  //         <NewContact
+  //           setShowNewContact={setShowNewContact}
+  //           newContactProp={newContactProp}
+  //           selectedContact={selectedContact}
+  //           setShowNewBill={setShowNewBill}
+  //         />
+  //       </>
+  //     )}
+  //
+  //     {showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}
+  //   </PanelTemplate>
+  // );
 };
 
 export default Contacts;

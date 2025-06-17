@@ -48,7 +48,7 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background-color: #16c098;
+  background-color: var(--_16c098-color);
   color: var(--white-background);
   font-size: 22px;
   font-weight: 600;

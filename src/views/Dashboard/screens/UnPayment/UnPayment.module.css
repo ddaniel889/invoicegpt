@@ -157,16 +157,16 @@
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    background-color: #e0e0e0;
+    background-color: var(--e0-border);
     border: 3px solid var(--white-background);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 4px var(--_0000001a-shadow);
     transition: all 0.3s ease;
 }
 
 .step-label {
     margin-top: 20px;
     font-size: 10px;
-    color: #666;
+    color: var(--_6-color);
     transition: all 0.3s ease;
 }
 

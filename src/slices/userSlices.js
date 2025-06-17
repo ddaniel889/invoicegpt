@@ -36,7 +36,8 @@ const userSlices = createSlice({
     firstTimeAssets: false,
     docsTableLength: 0,
     firstTimeDocs: false,
-    category: {}
+    category: {},
+    countNotificationNoViewed: 0
   },
   reducers: {
     setuser: (state, action) => {
@@ -46,6 +47,9 @@ const userSlices = createSlice({
     },
     setNotification: (state, action) => {
       state.showNotification = action.payload;
+    },
+    setNotificationNotViewed: (state, action) => {
+      state.countNotificationNoViewed = action.payload;
     },
     setShowAutomation: (state, action) => {
       state.showAutomation = action.payload;
@@ -167,6 +171,7 @@ export const { setuser,
   setFirstTimeAssets,
   setDocsTableLength,
   setFirstTimeDocs,
+  setNotificationNotViewed
 } = userSlices.actions;
 
 export default userSlices.reducer;

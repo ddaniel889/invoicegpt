@@ -73,7 +73,7 @@ import { getVariable, updateAccount } from "../../../../actions/user";
   ? orderedColumnsInitial.map((col) => col.key)
   : columns?.map((c) => c.key);
 
-  
+
 
 const [columnOrder, setColumnOrder] = useState(initialOrder);
 
@@ -117,7 +117,7 @@ useEffect(() => {
   const docs = tableView?.[fatherOrder];
   if (docs?.length) {
     const newOrder = docs.map((col) => col.key);
-    
+
     // Solo actualizá si el orden cambió
     if (JSON.stringify(newOrder) !== JSON.stringify(columnOrder)) {
       setColumnOrder(newOrder);
@@ -154,7 +154,7 @@ useEffect(() => {
     // Si la clave pertenece a doc.totalData
     return key.split(".").reduce((acc, part) => acc?.[part], item) || "";
   };
-  
+
 //  const [sortConfigCount,setSortConfigCount] = useState(0)
 
   // Función para alternar el orden de clasificación según la columna seleccionada
@@ -234,7 +234,7 @@ useEffect(() => {
             minWidth: '100%',
           }}>
         <div className={styles.scrollWrapper}>
-<DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
   <SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
       <table className={styles.table} style={{minWidth: fatherWidth == "panelWidth" && 0,
             // maxWidth: containerWidth,

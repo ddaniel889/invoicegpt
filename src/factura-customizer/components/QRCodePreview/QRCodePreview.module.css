@@ -16,7 +16,7 @@
   width: 220px; /* Adjusted size based on QR.png */
   height: 220px;
   background-color: var(--white-background); /* White background */
-  border: 1px solid #f0f0f0; /* Very light border */
+  border: 1px solid var(--f0-border); /* Very light border */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -57,7 +57,7 @@
   justify-content: center;
   align-items: center;
   font-size: 0.85rem; /* Adjusted font size */
-  color: #666;
+  color: var(--_6-color);
   position: relative;
   padding-top: 15px; /* Adjust spacing for button */
 }
@@ -71,8 +71,8 @@
   top: -10px; /* Adjusted position */
   right: -10px; /* Adjusted position */
   background-color: #ff4d4f;
-  color: white;
-  border: 2px solid white; /* White border around button */
+  color: var(--white-color);
+  border: 2px solid var(--white-color); /* White border around button */
   border-radius: 50%;
   width: 22px; /* Slightly larger */
   height: 22px;
@@ -80,7 +80,7 @@
   line-height: 18px;
   text-align: center;
   cursor: pointer;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 2px 4px var(--_00000033-shadow);
 }
 
 .removeButton:hover {

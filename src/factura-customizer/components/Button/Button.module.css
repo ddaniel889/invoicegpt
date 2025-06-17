@@ -13,7 +13,7 @@
 
 .primary {
   background-color: var(--_10a37f-background);
-  color: white;
+  color: var(--white-color);
   border-color: var(--_10a37f-background);
 }
 

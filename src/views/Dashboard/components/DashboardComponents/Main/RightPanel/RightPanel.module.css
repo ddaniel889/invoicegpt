@@ -34,7 +34,7 @@
 
 .chartSubtitle {
     color: #727272;
-    
+
     font-size: 16px;
     font-weight: 600;
 
@@ -119,7 +119,7 @@
     border: 1px solid #cccccc;
     /* border: none; */
     background: none;
-    color: #000;
+    color: var(--black-color);
     cursor: pointer;
     font-size: 16px;
     font-weight: 500;

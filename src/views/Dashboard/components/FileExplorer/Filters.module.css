@@ -4,7 +4,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--black-05-background);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -40,7 +40,7 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 24px;
-  border-bottom: 1px solid #e3e3e3;
+  border-bottom: 1px solid var(--e3-border);
   padding: 24px;
   position: sticky;
   top: 0;
@@ -59,7 +59,7 @@
   border: none;
   cursor: pointer;
   padding: 4px;
-  color: #666;
+  color: var(--_6-color);
 }
 
 .closeButton:hover {
@@ -96,7 +96,7 @@
 
 .filterSection label {
   font-size: 14px;
-  color: #666;
+  color: var(--_6-color);
   display: flex;
   align-items: center;
 }
@@ -129,7 +129,7 @@
   font-size: 14px;
   box-sizing: border-box;
   outline: none;
-  background-color: #f5f5f5;
+  background-color: var(--f5-background);
 }
 
 .input::placeholder {
@@ -149,7 +149,7 @@
   font-size: 14px;
   background: var(--white-color);
   outline: none;
-  background-color: #f5f5f5;
+  background-color: var(--f5-background);
 }
 
 .amountContainer {
@@ -170,14 +170,14 @@
   flex: 1;
   box-sizing: border-box;
   min-width: 0;
-  background-color: #f5f5f5;
+  background-color: var(--f5-background);
   input {
     background-color: transparent;
   }
 }
 
 .amountInput span {
-  color: #666;
+  color: var(--_6-color);
   margin-right: 4px;
 }
 

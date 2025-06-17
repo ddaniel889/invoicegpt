@@ -1,5 +1,5 @@
 .bg {
-  background-color: rgba(0, 0, 0, 0.2);
+  background-color: var(--_00000033-shadow);
   height: 100vh;
   width: 100vw;
   position: fixed;
@@ -55,7 +55,7 @@
   }
   .infoSpan {
     font-size: 13px;
-    color: #8c90a2;
+    color: var(--8C90A2-color);
   }
   .sendByMail {
     display: flex;
@@ -78,7 +78,7 @@
       background-color: var(--f4-background);
       width: 100%;
       padding: 10px;
-      color: #757575;
+      color: var(--_75-color);
     }
   }
   .note {
@@ -333,7 +333,7 @@
         outline: none;
         font-size: 14px;
         font-weight: 400;
-        color: #757575;
+        color: var(--_75-color);
         min-height: 80px !important;
         background-color: var(--f4-background);
         border-radius: 5px;
@@ -398,7 +398,7 @@ box-sizing: border-box;
   position: fixed;
   top: 50%;
   left: 50%;
-  background-color: #f5f5f5;
+  background-color: var(--f5-background);
 
   z-index: 9999;
   transform: translate(-50%, -50%);

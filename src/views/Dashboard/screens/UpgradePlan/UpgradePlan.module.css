@@ -7,7 +7,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--black-05-background);
   justify-content: center;
   align-items: center;
   z-index: 999999;
@@ -26,7 +26,7 @@
   max-height: 90vh;
   /* max-width: 1065px; */
   font-family: "Inter", sans-serif;
-  box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 15px var(--_00000033-shadow);
   transform: scale(1);
   animation: scaleUp 300ms ease-out forwards;
   /* max-width: 865px; */
@@ -78,8 +78,8 @@
   justify-content: space-between;
   padding: 0 24px;
   height: 64px;
-  border-bottom: 1px solid #e3e3e3;
-  background: #f5f5f5;
+  border-bottom: 1px solid var(--e3-border);
+  background: var(--f5-background);
 }
 .headerLeft {
   display: flex;
@@ -98,7 +98,7 @@
   height: 31px; */
   cursor: pointer;
   border-radius: 4px;
-  background: #f6f6f6;
+  background: var(--f6-background);
   user-select: none;
   text-decoration: underline;
 }
@@ -118,7 +118,7 @@
   max-height: 100vh;
   flex-wrap: wrap;
   overflow: hidden;
-  background: #f5f5f5;
+  background: var(--f5-background);
   border: 1px solid var(--ececf1-border);
   box-sizing: border-box;
   overflow-y: auto;
@@ -147,7 +147,7 @@
 }
 
 .leftContainer input::placeholder {
-  color: #757575;
+  color: var(--_75-color);
 }
 
 .leftContainer::-webkit-scrollbar {
@@ -160,7 +160,7 @@
   gap: 20px;
 }
 .leftContainer::-webkit-scrollbar-thumb {
-  background-color: #e2e2e2;
+  background-color: var(--e2-background);
   border-radius: 12px;
 }
 .leftContainer::-webkit-scrollbar-track {
@@ -178,7 +178,7 @@
   align-items: center;
   justify-content: flex-start;
   span {
-    color: #27272a;
+    color: var(--27272a-color);
     font-size: 15px;
     font-weight: 400;
   }
@@ -197,7 +197,7 @@
 .rightContainer {
   display: flex;
   flex-direction: column;
-  border-left: 1px solid #e3e3e3;
+  border-left: 1px solid var(--e3-border);
   gap: 12px;
   width: 40%;
   padding: 10px 12px;
@@ -211,7 +211,7 @@
 }
 
 .rightContainer::-webkit-scrollbar-thumb {
-  background-color: #e2e2e2;
+  background-color: var(--e2-background);
   border-radius: 12px;
 }
 .rightContainer::-webkit-scrollbar-track {
@@ -219,7 +219,7 @@
 }
 
 .lightText {
-  color: #595959;
+  color: var(--595959-color);
   line-height: 18px;
   max-width: 362px;
   font-size: 13px;
@@ -263,7 +263,7 @@
   text-align: right;
   font-size: 13px;
   font-weight: 400;
-  color: #595959;
+  color: var(--595959-color);
 }
 
 .greenTag {
@@ -275,14 +275,14 @@
 .greenText {
   font-size: 13px;
   font-weight: 500;
-  color: #16c098;
+  color: var(--_16c098-color);
   user-select: none;
 }
 
 .separator {
   width: 100%;
   height: 1px;
-  background: #e3e3e3;
+  background: var(--e3-border);
   min-height: 1px;
 }
 
@@ -291,7 +291,7 @@
   align-items: center;
   justify-content: space-between;
   border-radius: 6px;
-  background: #f5f5f5;
+  background: var(--f5-background);
   padding: 0px 24px;
   height: 31px;
   min-height: 31px;
@@ -348,14 +348,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #6d6d6d;
+  color: var(--6d6d6d-color);
   font-size: 12px;
   font-weight: 400;
   gap: 4px;
   span {
     cursor: pointer;
     user-select: none;
-    color: #622fae;
+    color: var(--622fae-color);
   }
 }
 .bottomText {
@@ -363,7 +363,7 @@
   margin-top: 5px;
   justify-self: center;
   max-width: 362px;
-  color: #595959;
+  color: var(--595959-color);
   font-size: 12px;
   font-weight: 400;
 }
@@ -396,7 +396,7 @@
   flex-direction: column;
   gap: 12px;
   div {
-    color: #27272a;
+    color: var(--27272a-color);
     font-size: 15px;
     font-weight: 400;
   }
@@ -413,7 +413,7 @@
   gap: 4px;
   span {
     font-size: 13px;
-    color: #8c90a2;
+    color: var(--8C90A2-color);
   }
   > div {
     flex: 1;
@@ -430,13 +430,13 @@
   flex: 1 1 100%; /* Para que puedan expandirse */
   padding: 6px;
   box-sizing: border-box;
-  background-color: #f0f0f0;
+  background-color: var(--f0-border);
 }
 
 .detailsBillContainer{
   p{
     font-size: 13px;
-    color: #8c90a2;
+    color: var(--8C90A2-color);
     font-weight: 300;
   }
 }
@@ -451,6 +451,6 @@
 
 .moreInfoContainer:hover {
   /* -webkit-text-stroke-color: #e0e0e0; */
-stroke: #e0e0e0;
+stroke: var(--e0-border);
   /* background-color: #e0e0e0;  */
 }

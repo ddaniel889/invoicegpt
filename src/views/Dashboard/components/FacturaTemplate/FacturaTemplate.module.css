@@ -127,11 +127,11 @@
   }
 
   tr {
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid var(--e0-border);
   }
 
   td {
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid var(--e0-border);
     font-weight: 500;
     color: #1a1c21;
     text-align: center;
@@ -174,7 +174,7 @@
     gap: 10px;
 
     .total {
-      border-top: 1px solid #e0e0e0;
+      border-top: 1px solid var(--e0-border);
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -183,7 +183,7 @@
         width: 100%;
         box-sizing: border-box;
         background-color: #2ebc89;
-        color: white;
+        color: var(--white-color);
         border-radius: 99px;
         -webkit-border-radius: 99px;
         -moz-border-radius: 99px;

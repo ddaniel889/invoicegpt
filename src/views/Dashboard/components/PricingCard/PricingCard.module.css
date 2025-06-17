@@ -92,7 +92,7 @@
 
 .selectedCard {
   .cardHeader {
-    background-color: #16c098;
+    background-color: var(--_16c098-color);
     color: var(--white-color);
   }
 
@@ -103,7 +103,7 @@
   }
 
   .button {
-    background-color: #16c098;
+    background-color: var(--_16c098-color);
   }
 }
 

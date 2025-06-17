@@ -48,7 +48,7 @@
       -o-border-radius: 5px;
         font-size: 14px;
         font-weight: 400;
-        color: #757575;
+        color: var(--_75-color);
         min-height: 21px !important;
         box-sizing: border-box;
         width: 100%;

@@ -1,6 +1,8 @@
 import apiBackend from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { setNotification as _setNotification } from "../slices/userSlices";
+import {setNotification as _setNotification, setNotificationNotViewed} from "../slices/userSlices";
+import {getNotificationsViewed} from "../utils/notification";
+import {dispatch} from "d3";
 
 export const setNotification = createAsyncThunk(
   "user/setNotification",
@@ -760,25 +762,26 @@ export const getAllNotifications = createAsyncThunk(
       throw error;
     }
   }
-  // async (_, { rejectWithValue }) => {
-  //   try {
-  //     const user = localStorage.getItem("user");
-  //     const userJson = JSON.parse(user);
-  //     const token = userJson.accessToken;
-
-  //     const res = await apiBackend.get(`/user/getAllNotifications`, {
-  //       headers: {
-  //         Authorization: `Bearer ${token}`,
-  //       },
-  //     });
-
-  //     return res.data;
-  //   } catch (error) {
-  //     return rejectWithValue(
-  //       error.response?.data || "Failed to get all notifications"
-  //     );
-  //   }
-  // }
+);
+export const getAllNotificationsNotViewed = createAsyncThunk(
+  "user/getAllNotificationsNotViewed",
+  async (
+    _,
+    { rejectWithValue, dispatch }
+  ) => {
+    try {
+      const res = await getNotificationsViewed ()
+      dispatch(setNotificationNotViewed(res?.data?.docs?.length || 0))
+      return {
+          success: true,
+      };
+    } catch (error) {
+      console.error("Error fetching user automations:", error);
+      return rejectWithValue(
+        error.response?.data || "Failed to get all notifications"
+      );
+    }
+  }
 );
 
 export const deleteNotification = createAsyncThunk(

@@ -565,8 +565,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [selectedAutomateToDelete, setSelectedAutomateToDelete] =
     useState(null);
 
-   
-    
+
+
 
     const [voiceChat, setVoiceChat] = useState(false);       // grabación activa o no
     const [finalTranscript, setFinalTranscript] = useState(""); // texto grabado
@@ -578,60 +578,60 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
     const recognitionRef = useRef(null);
     const countdownRef = useRef(null);
-  
-    // Inicializar reconocimiento de voz
-    useEffect(() => {
-      if (!("webkitSpeechRecognition" in window) && !("SpeechRecognition" in window)) {
-        alert("Tu navegador no soporta reconocimiento de voz");
-        return;
-      }
-  
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const recognition = new SpeechRecognition();
-      recognition.lang = "es-ES";
-      recognition.interimResults = true; // para mostrar resultados parciales
-      recognition.continuous = true;     // continuar escuchando hasta parar manualmente
-  
-      recognition.onresult = (event) => {
-        let interimTranscript = "";
-        let final = "";
-        for (let i = event.resultIndex; i < event.results.length; ++i) {
-          if (event.results[i].isFinal) {
-            final += event.results[i][0].transcript;
-          } else {
-            interimTranscript += event.results[i][0].transcript;
-          }
-        }
-        console.log('final',final)
-        if (final) {
-          setFinalTranscript((prev) => {
-            const updated = prev + final;
-            finalTranscriptRef.current = updated; // ← sincronizamos el ref
-            return updated;
-          });
 
-        }
-        
-        // Si quieres mostrar también el texto interim, puedes guardarlo en otro estado
-      };
-  
-      recognition.onerror = (event) => {
-        console.error("Speech recognition error", event.error);
-      };
-  
-      recognition.onend = () => {
-        console.log("Reconocimiento finalizado. Enviando transcript...");
-        sendTranscriptIfReady(); // ← solo se llama cuando el reconocimiento terminó
-      };
-      
-      recognitionRef.current = recognition;
-  
-      return () => {
-        recognition.stop();
-        
-      };
-    }, []);
-  
+    // Inicializar reconocimiento de voz
+    // useEffect(() => {
+    //   if (!("webkitSpeechRecognition" in window) && !("SpeechRecognition" in window)) {
+    //     alert("Tu navegador no soporta reconocimiento de voz");
+    //     return;
+    //   }
+    //
+    //   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    //   const recognition = new SpeechRecognition();
+    //   recognition.lang = "es-ES";
+    //   recognition.interimResults = true; // para mostrar resultados parciales
+    //   recognition.continuous = true;     // continuar escuchando hasta parar manualmente
+    //
+    //   recognition.onresult = (event) => {
+    //     let interimTranscript = "";
+    //     let final = "";
+    //     for (let i = event.resultIndex; i < event.results.length; ++i) {
+    //       if (event.results[i].isFinal) {
+    //         final += event.results[i][0].transcript;
+    //       } else {
+    //         interimTranscript += event.results[i][0].transcript;
+    //       }
+    //     }
+    //     console.log('final',final)
+    //     if (final) {
+    //       setFinalTranscript((prev) => {
+    //         const updated = prev + final;
+    //         finalTranscriptRef.current = updated; // ← sincronizamos el ref
+    //         return updated;
+    //       });
+    //
+    //     }
+    //
+    //     // Si quieres mostrar también el texto interim, puedes guardarlo en otro estado
+    //   };
+    //
+    //   recognition.onerror = (event) => {
+    //     console.error("Speech recognition error", event.error);
+    //   };
+    //
+    //   recognition.onend = () => {
+    //     console.log("Reconocimiento finalizado. Enviando transcript...");
+    //     sendTranscriptIfReady(); // ← solo se llama cuando el reconocimiento terminó
+    //   };
+    //
+    //   recognitionRef.current = recognition;
+    //
+    //   return () => {
+    //     recognition.stop();
+    //
+    //   };
+    // }, []);
+
 
     const sendTranscriptIfReady = () => {
       const transcript = finalTranscriptRef.current.trim();
@@ -640,7 +640,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         console.log('no llega nada')
         return
       }
-    
+
       if (selectedAgent?._id) {
         console.log("2");
         navigate(`/admin/chat/${selectedAgent._id}`, {
@@ -656,15 +656,15 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         setShowSelectAgent(true);
       }
     };
-    
+
 
     // useEffect para navegar o pedir seleccionar agente cuando finalTranscript cambia
     // useEffect(() => {
     //   console.log('finalTranscript',finalTranscript)
     //   console.log('shouldSendTranscript',shouldSendTranscript)
     //   if (!finalTranscript || !shouldSendTranscript) return;
-    
-    
+
+
     //   if (selectedAgent?._id) {
     //     console.log("2");
     //     navigate(`/admin/chat/${selectedAgent._id}`, {
@@ -679,12 +679,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     //     setShowSelectAgent(true);
     //   }
     // }, [finalTranscript, shouldSendTranscript, selectedAgent, navigate, setShowSelectAgent]);
-    
+
     // Función para empezar cuenta regresiva
     const startCountdown = () => {
       if (countdownRef.current) return; // ya hay una cuenta en curso
       setCountdownNumber(5);
-  
+
       countdownRef.current = setInterval(() => {
         setCountdownNumber((prev) => {
           if (prev === 1) {
@@ -694,19 +694,19 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             stopRecordingAndSend(); // ya hace todo internamente
             return null;
           }
-          
-          
+
+
           return prev - 1;
         });
       }, 1000);
 
     };
 
-    recognition.onerror = (event) => {
-      console.error("Speech recognition error", event.error);
-    };
+    // recognition.onerror = (event) => {
+    //   console.error("Speech recognition error", event.error);
+    // };
 
-  
+
     const stopRecordingAndSend = () => {
       if (voiceChat) {
         recognitionRef.current?.stop();
@@ -714,8 +714,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         // sendTranscriptIfReady();
       }
     };
-    
-  
+
+
 
   const handleDelete = async () => {
     const res = await dispatch(
@@ -1057,11 +1057,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             </a>
             <a
               href="#!"
-              onClick={handleClick}
+              // onClick={handleClick}
               onMouseLeave={() => {
                 if (voiceChat) startCountdown();
               }}
-              onMouseEnter={cancelCountdown}
+              // onMouseEnter={cancelCountdown}
               className={voiceChat ? "active" : ""}
               data-tooltip="Voice Chat"
               style={{ cursor: "pointer" }}

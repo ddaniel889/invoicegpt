@@ -401,6 +401,10 @@
       &:hover {
         background-color: var(--f5-background);
       }
+      svg {
+        color: var(--_0d-color);
+        fill: var(--_0d-color);
+      }
     }
   }
 }
