@@ -108,6 +108,12 @@ let orderedColumns = columnOrder.map((key) => {
  } else  return found || { key, label: key };
 });
 
+  // console.log('esto es orderedColumns', orderedColumns)
+
+  // orderedColumns = orderedColumns.filter(col => !col.hidden)
+
+  // console.log('esto es orderedColumns', orderedColumns)
+
 
   useEffect(() =>{
     setLocalLimit(limit)
@@ -189,6 +195,7 @@ useEffect(() => {
       ? valueA.toString().localeCompare(valueB.toString())
       : valueB.toString().localeCompare(valueA.toString());
   });
+  
   const inputRef = useRef(null);
 
   const handleDivClick = () => {
@@ -259,7 +266,7 @@ useEffect(() => {
                 </div>
               </th>
             )}
-        {orderedColumns.map((col, index) => (
+        {orderedColumns.filter(col => !col.hidden).map((col, index) => (
           <ColumnHeader
           recient={recient}
           columnWidths={columnWidths}

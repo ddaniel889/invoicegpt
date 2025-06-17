@@ -1,5 +1,6 @@
 .logoPositionSelector {
   margin-top: 20px;
+  min-height: auto; /* Allow flexible height */
 }
 
 .label {
@@ -55,7 +56,7 @@
   background-color: var(--f5-background);
 }
 
-.previewPlaceholder {
+.positionItem .previewPlaceholder {
   width: 36px;
   height: 36px;
   background-color: #f0f2f5;
@@ -66,7 +67,8 @@
   align-items: center;
   position: relative;
 }
-.previewPlaceholder::before {
+
+.positionItem .previewPlaceholder::before {
   content: '';
   display: block;
   width: 18px;
@@ -84,4 +86,118 @@
   color: #555;
   display: block;
   line-height: 1.2;
+}
+
+/* Medium screens */
+@media (max-width: 768px) {
+  .logoPositionSelector {
+    margin-top: 16px;
+  }
+
+  .label {
+    font-size: 0.75rem;
+    margin-bottom: 8px;
+  }
+
+  .grid {
+    gap: 8px;
+  }
+
+  .positionItem {
+    padding: 8px 6px;
+    gap: 8px;
+    min-height: 60px; /* Reduced height */
+    min-width: 120px; /* Reduced width for better fit */
+    flex-direction: column; /* Stack content vertically on smaller screens */
+    text-align: center;
+  }
+
+  .positionItem:nth-child(1),
+  .positionItem:nth-child(2) {
+    width: 48%; /* Adjust width for better grid fitting */
+  }
+  
+  .positionItem:nth-child(3),
+  .positionItem:nth-child(4),
+  .positionItem:nth-child(5) {
+    width: 30%;
+  }
+
+  .positionItem:last-child {
+    width: 48%;
+  }
+
+  .positionItem .previewPlaceholder {
+    width: 24px;
+    height: 24px;
+    margin-bottom: 4px;
+  }
+
+  .positionItem .previewPlaceholder::before {
+    width: 12px;
+    height: 12px;
+  }
+
+  .positionName {
+    font-size: 0.7rem;
+    line-height: 1.1;
+  }
+}
+
+/* Small screens */
+@media (max-width: 480px) {
+  .logoPositionSelector {
+    margin-top: 12px;
+  }
+
+  .label {
+    font-size: 0.7rem;
+    margin-bottom: 6px;
+  }
+
+
+  .grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+
+  .positionItem {
+    padding: 6px 4px;
+    gap: 6px;
+    min-height: 50px;
+    flex-direction: row;
+    text-align: left;
+    width: 100%;
+    min-width: 0; /* Allow grid to control width */
+    box-sizing: border-box;
+  }
+
+  /* Remove width for .positionItem nth-child on small screens to let grid work */
+  .positionItem:nth-child(1),
+  .positionItem:nth-child(2),
+  .positionItem:nth-child(3),
+  .positionItem:nth-child(4),
+  .positionItem:nth-child(5),
+  .positionItem:last-child {
+    width: auto !important;
+  }
+
+  .positionItem .previewPlaceholder {
+    width: 20px;
+    height: 20px;
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+
+  .positionItem .previewPlaceholder::before {
+    width: 10px;
+    height: 10px;
+  }
+
+  .positionName {
+    font-size: 0.65rem;
+    line-height: 1.0;
+    flex: 1;
+  }
 }

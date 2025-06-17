@@ -14,11 +14,32 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const 
   const [isHovered, setIsHovered] = useState(false);
   const [showEditor, setShowEditor] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [modalDimensions, setModalDimensions] = useState({
+    width: window.innerWidth > 1024 ? "90vw" : "100vw",
+    height: window.innerWidth > 1024 ? "50vh" : "85vh",
+    maxWidth: "100vw",
+    maxHeight: "90vh"
+  });
 
   // Fetch saved QR configurations on component mount
   useEffect(() => {
     dispatch(fetchQRConfigurations());
   }, [dispatch]);
+
+  // Handle window resize for responsive modal dimensions
+  useEffect(() => {
+    const handleResize = () => {
+      setModalDimensions({
+        width: window.innerWidth > 1024 ? "90vw" : "100vw",
+        height: window.innerWidth > 1024 ? "50vh" : "85vh",
+        maxWidth: "100vw",
+        maxHeight: "90vh"
+      });
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const handleSaveConfig = (config) => {
     if (onSave) {
@@ -117,10 +138,7 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const 
           close={handleCloseEditor}
           isAnimating={isAnimating}
           customStyle={{
-            maxWidth: "100vw",
-            width: "100vw", 
-            maxHeight: "90vh",
-            height: "90vh",
+            ...modalDimensions,
             overflow: "hidden",
             padding: 0
           }}

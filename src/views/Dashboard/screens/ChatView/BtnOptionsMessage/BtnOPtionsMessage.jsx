@@ -14,7 +14,12 @@ import {
 } from "../../../../../actions/chat";
 import { useDispatch } from "react-redux";
 
-const BtnOPtionsMessage = ({ isBotMessage, message, chatId }) => {
+const BtnOPtionsMessage = ({ 
+  isBotMessage, 
+  message, 
+  chatId,
+  setShowReply
+}) => {
   const [t] = useTranslation("ChatView");
   const dispatch = useDispatch();
   const [isLiked, setIsLiked] = useState(message?.liked || false);
@@ -87,6 +92,20 @@ const BtnOPtionsMessage = ({ isBotMessage, message, chatId }) => {
 
     dispatch(fetchByChat({ chatId: chatId }));
   };
+
+  const handleReply = async () => {
+    console.log('handleReply')
+
+    setShowReply(true)
+    // await dispatch(
+    //   update({
+    //     chatId: chatId,
+    //     timestamp: message?.timestamp,
+    //     field: "reply",
+    //   })
+    // )
+  }
+
   return (
     <div className={styles.BtnOPtionsMessage}>
       <button onClick={handleLike}>{isLiked ? <LikeFilledIcon className={styles.pinnedIconSvg}/> : <LikeOutlinesIcon/>}</button>
@@ -110,6 +129,9 @@ const BtnOPtionsMessage = ({ isBotMessage, message, chatId }) => {
           </button>
         </>
       )}
+      <button onClick={handleReply}>
+        Responder
+      </button>
     </div>
   );
 };

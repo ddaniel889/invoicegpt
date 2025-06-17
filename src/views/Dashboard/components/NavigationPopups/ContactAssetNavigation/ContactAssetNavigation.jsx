@@ -10,6 +10,8 @@ import { ReactComponent as RedTrash } from "../../../assets/redTrash.svg";
 
 import { ReactComponent as ArrowDown } from "../../../assets/arrowDownGray.svg";
 import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
+import { ReactComponent as EyePassword } from "../../../assets/eyePassword.svg";
+import { ReactComponent as EyePasswordSlash } from "../../../assets/eyePasswordSlash.svg";
 import ItemNavigation from "../ItemNavigation/ItemNavigation";
 
 import QRCodeGenerator from "../../QRCodeGenerator/QRCodeGenerator";
@@ -37,19 +39,88 @@ const location = useLocation()
 
   const [showButtonAdd,setShowButtonAdd] = useState(false)
   const {tableView} = useSelector(state => state.user)
+  const [showEye, setShowEye] = useState(false)
+  const [showEyes, setShowEyes] = useState(false)
 
   const dispatch = useDispatch()
   const addParameterColumn = async(parameter) => {
     const now = new Date().toISOString();
    if(location.pathname.split("/").find(path => path == "assets")) {
    if(!(tableView?.assets.find(param => param.key == parameter))){
-    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assets:[{label:parameter, key:parameter,createdAt: now },...tableView.assets ]}}))}}
+    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assets:[{label:parameter, key:parameter,createdAt: now,hidden:false },...tableView.assets ]}}))
+   let newParameters = [...parameters]
+          newParameters = newParameters.map(param => {
+            if(param.name === parameter){
+              return {...param, hidden:false}
+            } else return param
+          })
+          setParameters((prev) => ({
+        ...prev,
+        parameters: [...newParameters],
+      }));
+  }}
   else if(location.pathname.split("/").find(path => path == "contacts")){
         if(!(tableView?.contacts.find(param => param.key == parameter))){
-    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:[{label:parameter, key:parameter,createdAt: now },...tableView.contacts ]}}))}}
+    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:[{label:parameter, key:parameter,createdAt: now, hidden:false },...tableView.contacts ]}}))
+   let newParameters = [...parameters]
+          newParameters = newParameters.map(param => {
+            if(param.name === parameter){
+              return {...param, hidden:false}
+            } else return param
+          })
+          setParameters((prev) => ({
+        ...prev,
+        parameters: [...newParameters],
+      }));
+  }}
     await dispatch(getVariable({type:'tableView'}))
   }
 
+
+  const handleHidden = async(boolean, parameter) => {
+    if(location.pathname.split("/").find(path => path == "assets")) {
+     const index = tableView?.assets.findIndex( param => param.key === parameter.name)
+
+     let newAssets = [...tableView.assets]
+        newAssets[index] = {...newAssets[index], hidden:boolean}
+
+       if(index !== -1){
+        await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assets:[...newAssets ]}}))
+         let newParameters = [...parameters]
+          newParameters = newParameters.map(param => {
+            if(param.name === parameter.name){
+              return {...param, hidden:boolean}
+            } else return param
+          })
+          setParameters((prev) => ({
+        ...prev,
+        parameters: [...newParameters],
+      }));
+       }
+    }
+      else if(location.pathname.split("/").find(path => path == "contacts")){
+        const index = tableView?.contacts.findIndex( param => param.key === parameter.name)
+
+        let newContacts = [...tableView.contacts]
+        newContacts[index] = {...newContacts[index], hidden:boolean}
+
+        if(index !== -1){
+          await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:[...newContacts ]}}))
+          let newParameters = [...parameters]
+          newParameters = newParameters.map(param => {
+            if(param.name === parameter.name){
+              return {...param, hidden:boolean}
+            } else return param
+          })
+          setParameters((prev) => ({
+        ...prev,
+        parameters: [...newParameters],
+      }));
+        }
+
+      }
+       await dispatch(getVariable({type:'tableView'}))
+  }
 
   const handleClick = (id) => {
     setActiveId(id);
@@ -93,12 +164,12 @@ const location = useLocation()
 
   useEffect(() => {
 if(location.pathname.split("/").find(path => path == "assets")) {
-  let newParameters = tableView?.assets.filter(contact => contact.label !== t("code") &&
+  let newParameters = tableView?.assets?.filter(contact => contact.label !== t("code") &&
     contact.label !== t("nameOrDescription") && contact.label !== t("supplier") && contact.label !== t("category") &&
     contact.key !== "quantity" && contact.label !== t("generated") && contact.label !== t("maxPrice") &&
     contact.label !== t("minPrice") && contact.label !== t("averagePrice") && contact.label !== t("from")
    )
-   if(newParameters.length > 0){
+   if(newParameters?.length > 0){
 
  let newParametersFilteres =  newParameters.filter((parameter => {
       if(!parameters || !(parameters.find(param => { return param.name == parameter.label}))){
@@ -112,13 +183,13 @@ if(location.pathname.split("/").find(path => path == "assets")) {
         ...prev,
         parameters: [
           ...prev.parameters,
-          { name:parameter.label, value: "", title: "", id: Date.now() }, // Asegúrate de tener un id único
+          { name:parameter.label, value: "", title: "", id: Date.now(),hidden:parameter?.hidden || false }, // Asegúrate de tener un id único
         ],
       }));
     }))
    }
 }else if(location.pathname.split("/").find(path => path == "contacts")) {
-   let newParameters = tableView?.contacts.filter(contact => contact.label !== t("name") &&
+   let newParameters = tableView?.contacts?.filter(contact => contact.label !== t("name") &&
     contact.label !== t("mail") && contact.label !== t("phone") && contact.label !== t("physicalAddress") &&
     contact.label !== t("taxNumber") && contact.label !== t("preferredCurrency") && contact.label !== t("from") &&
     contact.label !== t("transactions") && contact.label !== t("payMethod")
@@ -135,7 +206,7 @@ if(location.pathname.split("/").find(path => path == "assets")) {
           ...prev,
           parameters: [
             ...prev.parameters,
-            { name:parameter.label, value: "", title: "", id: Date.now() }, // Asegúrate de tener un id único
+            { name:parameter.label, value: "", title: "", id: Date.now(), hidden:parameter?.hidden || false }, // Asegúrate de tener un id único
           ],
         }));
       }))
@@ -220,10 +291,28 @@ if(location.pathname.split("/").find(path => path == "assets")) {
             ?.filter((item) =>
               item.name.toLowerCase().includes(searchTerm.toLowerCase())
             )
-            .map((parameter) => (
-              <li  onMouseEnter={() =>setShowButtonAdd(true)}
-                    onMouseLeave={() => setShowButtonAdd(false)}>{parameter.name || t("parameterName")}
-                    {showButtonAdd && <Button action={(e) => addParameterColumn(parameter.name)} headerStyle={{padding: "0px 4px 1px 4px",
+            .map((parameter,index) => (
+              <li key={index}  onMouseEnter={() =>{
+                // console.log("esto es parameter", parameter)
+                setShowEyes(index)
+                setShowButtonAdd(index)}}
+                    onMouseLeave={() => {
+                      setShowEyes(null)
+                      setShowButtonAdd(null)}}>{parameter.name || t("parameterName")}
+                        <span
+
+                             className={`${styles.icon} ${
+                                           showEyes === index ? styles.visible : ""
+                                         }`}
+                             onClick={() => setShowEye(!showEye)}
+                           >
+                             {parameter.hasOwnProperty('hidden') && (parameter?.hidden ? (
+                               <EyePasswordSlash onClick={() => handleHidden(false,parameter)} className={styles.eye} />
+                              ) : (
+                               <EyePassword onClick={() => handleHidden(true, parameter) } className={styles.eye} />
+                             ))}
+                           </span>
+                    {showButtonAdd === index && !(parameter.hasOwnProperty('hidden')) && <Button action={(e) => addParameterColumn(parameter.name)} headerStyle={{padding: "0px 4px 1px 4px",
     marginLeft: "10px",
     fontSize: "16px"}}>+</Button>}</li>
             ))}

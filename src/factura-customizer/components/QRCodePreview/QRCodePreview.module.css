@@ -2,14 +2,15 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 20px;
+  padding: 16px;
   background-color: var(--white-background); /* Background for the preview area */
   border-radius: 8px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08); /* Slightly adjusted shadow based on QR.png */
-  width: 250px; /* Adjusted width based on new layout */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08); 
+  width: 250px; 
   flex-shrink: 0;
-  align-self: flex-start; /* Align to the top of the content area */
-  margin: 0 auto; /* Center preview when in mobile view */
+  align-self: flex-start; 
+  /* margin: 0 auto;  */
+  position: relative; 
 }
 
 .qrCodeImagePlaceholder {
@@ -20,9 +21,9 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-bottom: 25px; /* Adjusted spacing */
+  margin-bottom: 20px; /* Consistent spacing */
   position: relative;
-  padding: 10px; /* Padding inside the border */
+  padding: 8px; /* Consistent padding inside the border */
 }
 
 .qrCodeWrapper {
@@ -85,4 +86,38 @@
 
 .removeButton:hover {
   background-color: #d9363e;
+}
+
+/* Responsive styles for smaller screens */
+@media (max-width: 1000px) {
+  .qrCodePreviewContainer {
+    width: 100%;
+    max-width: 300px; /* Limit maximum width on mobile */
+    margin: 0 auto; /* Center the container */
+    align-self: center;
+  }
+  
+  .qrCodeImagePlaceholder {
+    width: 200px; /* Slightly smaller on mobile */
+    height: 200px;
+  }
+}
+
+@media (max-width: 480px) {
+  .qrCodePreviewContainer {
+    max-width: 280px; /* Further limit on very small screens */
+    padding: 12px; /* Reduce padding */
+  }
+  
+  .qrCodeImagePlaceholder {
+    width: 180px; /* Even smaller on very small screens */
+    height: 180px;
+    margin-bottom: 16px; /* Reduce margin */
+  }
+  
+  .logoPlaceholder {
+    width: 70px; /* Smaller logo placeholders */
+    height: 70px;
+    font-size: 0.8rem; /* Smaller font */
+  }
 }
