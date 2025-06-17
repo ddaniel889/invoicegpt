@@ -515,6 +515,15 @@
     background: var(--_d7-background);
     cursor: not-allowed;
   }
+  .ArrowUp{
+    fill: var(--_6-color);
+    color: var(--_6-color);
+  }
+  .PauseIcon{
+    fill: var(--e6fff9-background);
+    color: var(--e6fff9-background);
+
+  }
 }
 
 @keyframes fadeBorder {

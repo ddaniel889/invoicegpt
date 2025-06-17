@@ -573,7 +573,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     const [countdownNumber, setCountdownNumber] = useState(null); // número para mostrar cuenta regresiva
     const [shouldSendTranscript, setShouldSendTranscript] = useState(false);
     const finalTranscriptRef = useRef("");
-
+    const countdownNumberRef = useRef(5);
 
 
     const recognitionRef = useRef(null);
@@ -636,6 +636,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     const sendTranscriptIfReady = () => {
       const transcript = finalTranscriptRef.current.trim();
       console.log("esto es lo que llega:", transcript);
+      console.log('agente seleccionado:',selectedAgent)
       if (!transcript) {
         console.log('no llega nada')
         return
@@ -702,9 +703,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
     };
 
-    recognition.onerror = (event) => {
-      console.error("Speech recognition error", event.error);
-    };
 
   
     const stopRecordingAndSend = () => {
@@ -714,7 +712,29 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         // sendTranscriptIfReady();
       }
     };
-    
+
+    const cancelCountdown = () => {
+      if (countdownRef.current) {
+        clearInterval(countdownRef.current);
+        countdownRef.current = null;
+      }
+      setCountdownNumber(null);
+    };
+    const handleClick = (e) => {
+      e.preventDefault();
+  
+      cancelCountdown(); // cancelar cuenta regresiva si hay
+  
+      if (!voiceChat) {
+        // Empezar grabación
+        setFinalTranscript(""); // reset transcript al iniciar
+        setVoiceChat(true);
+        recognitionRef.current?.start();
+      } else {
+        // Detener grabación y enviar resultado
+        stopRecordingAndSend();
+      }
+    };
   
 
   const handleDelete = async () => {
@@ -1500,12 +1520,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       {showNewContact && (
         <NewContact
           setShowNewContact={setShowNewContact}
-          showNewContact={showNewContact}
+          newContactProp={showNewContact}
         />
       )}
       {showNewProduct && (
         <NewAsset
-          setShowNewClient={setShowNewProduct}
+        setShowNewAsset={setShowNewProduct}
           showNewProduct={showNewProduct}
           setShowNewContact={setShowNewContact}
           showNewContact={showNewContact}

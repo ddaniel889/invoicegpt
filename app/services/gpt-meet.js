@@ -786,6 +786,7 @@ const sendTextData = async (res, text, type, conf = {}) => {
     }
     // Add a 2 second delay
     await new Promise(resolve => setTimeout(resolve, 2000));
+    res.end(); 
   } catch (error) {
     console.error('Error sending text data:', error);
   }

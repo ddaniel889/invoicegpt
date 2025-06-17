@@ -112,7 +112,7 @@ const getChatMessagesController = async (req, res) => {
 
 const getChatAgentsController = async (req, res) => {
   const user = req.user;
-  const { agentName } = req.params;
+  const { agentName,type="agentConfiguration" } = req.params;
   const id = user._id.split("_").pop();
   try {
     const dbName = `db_${id}_chat`;
@@ -120,7 +120,7 @@ const getChatAgentsController = async (req, res) => {
 
     const result = await db.find({
       selector: {
-        typeChat: "agentConfiguration",
+        typeChat: type,
         agent: agentName,
       },
     });
@@ -476,7 +476,10 @@ const sendMessageController = async (req, res) => {
   const typeChat = parsedText.typeChat;
   const file = parsedText.file;
   const language = parsedText.language;
-
+  const contactId = parsedText.contactId;
+  const docId = parsedText.docId;
+console.log('typeChat',typeChat)
+console.log('docId',docId)
   const tokenGPT = user.tokenGPT;
 
   // if (!tokenGPT) {
@@ -485,7 +488,58 @@ const sendMessageController = async (req, res) => {
   //     error: 'Token GPT no encontrado'
   //   });
   // }
+  if (typeChat === 'docConfiguration') {
+    console.log('contactId', contactId);
+  
+    try {
+      const dbContacts = await connectDB(`db_${id}_contacts`);
+      const dbAssets = await connectDB(`db_${id}_assets`);
+      const dbDocs = await connectDB(`db_${id}_docs`);
+  
+      // Buscar el contacto usando .find en lugar de .get
+      const contactResult = await dbContacts.find({
+        selector: {
+          _id: contactId
+        },
+      });
+  
+      const contact = contactResult.docs[0];
+      if (!contact) {
+        throw new Error('Contacto no encontrado');
+      }
+      console.log('Contacto encontrado:', contact);
+  
+      // Buscar el asset
+      const assetResult = await dbAssets.find({
+        selector: {
+          docId: docId
+        },
+      });
 
+      const asset = assetResult.docs[0];
+      if (!asset) {
+        throw new Error('Asset no encontrado');
+      }
+      console.log('Asset encontrado:', asset);
+
+            const docResult = await dbAssets.find({
+        selector: {
+          docId: docId
+        },
+      });
+      const doc = docResult.docs[0];
+      if (!doc) {
+        throw new Error('Asset no encontrado');
+      }
+      console.log('Asset encontrado:', doc);
+
+  
+      // Aquí puedes usar `contact` y `asset` como necesites
+    } catch (error) {
+      console.error('Error:', error.message);
+    }
+  }
+  
   const result_meet = await meetGPT(res, messageText, tokenGPT, id, user._id, language, description, tone, answer);
   // return false
 
