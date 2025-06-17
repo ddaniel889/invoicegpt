@@ -697,12 +697,13 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
           agentId,
           chatId,
           data: {
-            "nombre": "Nombre de la persona",
-            "email": "email de la persona",
-            "telefono": "telefono de la persona",
-            "empresa": "nombre de la empresa",
-            "cargo": "cargo de la persona",
-            "descripcion": "descripcion de la persona",
+            // "nombre": "Nombre de la persona",
+            // "email": "email de la persona",
+            // "telefono": "telefono de la persona",
+            // "empresa": "nombre de la empresa",
+            // "cargo": "cargo de la persona",
+            // "descripcion": "descripcion de la persona",
+           "coloreyes": "color de ojos"
             // "imagen": "imagen de la persona"
           }
         })

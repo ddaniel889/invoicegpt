@@ -516,11 +516,13 @@
     background: var(--_d7-background);
     cursor: not-allowed;
   }
-  .ArrowUp{
+
+  .ArrowUp {
     fill: var(--_6-color);
     color: var(--_6-color);
   }
-  .PauseIcon{
+
+  .PauseIcon {
     fill: var(--e6fff9-background);
     color: var(--e6fff9-background);
 
@@ -2811,13 +2813,15 @@
 
 .dotsContainer {
   display: flex;
-  gap: 6px;
-  font-size: 2rem;
+  gap: 2px;
+  font-size: 30px;
   font-weight: bold;
   /* color: transparent; */
-  background: linear-gradient(90deg, #667eea, #764ba2); /* violeta degradado */
+  background: linear-gradient(90deg, #667eea, #764ba2);
   -webkit-background-clip: text;
   background-clip: text;
+  margin-bottom: -2px;
+  margin-top: -14px;
 }
 
 .dot {
@@ -2833,10 +2837,13 @@
 }
 
 @keyframes jump {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0);
     opacity: 0.3;
   }
+
   50% {
     transform: translateY(-8px);
     opacity: 1;
