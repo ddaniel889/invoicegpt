@@ -4,7 +4,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--black-05-background);
   z-index: 99999999999;
 }
 
@@ -81,7 +81,6 @@
     }
     .active {
       .svgContainer{
-
         background-color: var(--_073f31-background);
       }
       svg {
@@ -178,6 +177,11 @@
 
       &:hover {
         background-color: var(--f5-background);
+      }
+
+      svg {
+        color: var(--_0d-color);
+        fill: var(--_0d-color);
       }
     }
   }

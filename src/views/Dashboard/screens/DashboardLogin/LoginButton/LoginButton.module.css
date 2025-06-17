@@ -1,6 +1,6 @@
 .buttonGoogle {
     background-color: transparent;
-    color: #000;
+    color: var(--black-color);
     font-size: 16px;
     font-weight: 400;
     border: 1px solid var(--d9-background);

@@ -1,6 +1,6 @@
 import React, { createContext, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import {getAllNotifications, loginToManager} from "../actions/user";
+import {getAllNotifications, getAllNotificationsNotViewed, loginToManager} from "../actions/user";
 import { checkOrCreateUserBucket, getUserFiles } from "../actions/scaleway";
 import { getAllUserAutomations } from "../actions/automate";
 import {setTotalNotification} from "../slices/userSlices";
@@ -16,19 +16,15 @@ export const AppProvider = ({ children }) => {
 
   const getNotificationsFnPending = async () => {
     try {
+        console.log('Ai empiesa notifications')
         // Esto se modificara para que solo se obtengan las notificaciones pendientes (TODO hablarlo con Carlos )
         const response = await dispatch(
-            getAllNotifications({
-                search: '',
-                limit: 9999999,
-            })
+            getAllNotificationsNotViewed()
         );
-        if (response.payload.success) {
-            console.log('desde CTX',response.payload.total)
-            dispatch(setTotalNotification(response.payload.total));
-            // setNotifications(response.payload.notification);
-            // setTotal(response.payload.total);
-        }
+//       getAllNotifications({
+//                 search: '',
+//                 limit: 9999999,
+//             })
     }catch (error) {
       console.error("Error fetching notifications:", error);
     }

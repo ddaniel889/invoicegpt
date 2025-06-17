@@ -35,7 +35,7 @@
   align-items: flex-start;
   justify-content: space-between;
   div {
-    color: #000;
+    color: var(--black-color);
     font-size: 15px;
     font-weight: 600;
   }
@@ -54,8 +54,8 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  color: #757575;
-  background-color: #f5f5f5;
+  color: var(--_75-color);
+  background-color: var(--f5-background);
   border-radius: 3px;
   height: 32px;
   width: 73px;
@@ -65,7 +65,7 @@
   margin-left: auto;
 }
 .cvcInput::placeholder {
-  color: #757575;
+  color: var(--_75-color);
 }
 .cvcInput::-webkit-inner-spin-button,
 .cvcInput::-webkit-outer-spin-button {

@@ -1,7 +1,7 @@
 .tag {
   display: inline-flex;
   align-items: center;
-  background-color: #f0f0f0; /* Lighter grey for less visual weight */
+  background-color: var(--f0-border); /* Lighter grey for less visual weight */
   color: #333333;
   padding: 5px 10px; /* Slightly more padding */
   border-radius: 16px; /* More rounded */

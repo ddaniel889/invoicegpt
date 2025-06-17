@@ -5,7 +5,7 @@
 
 .tag {
   text-align: center;
-  color: white;
+  color: var(--white-color);
   width: fit-content;
   border-radius: 999px;
   display: block;

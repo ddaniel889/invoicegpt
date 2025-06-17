@@ -9,7 +9,7 @@
 }
 
 .input {
-  background-color: #f2f2f2;
+  background-color: var(--f1-background);
   border-radius: 8px;
   height: 30px;
   width: 100%;

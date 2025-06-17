@@ -18,7 +18,7 @@
 
 .selectAttachment {
   width: 100%;
-  background-color: #f5f5f5;
+  background-color: var(--f5-background);
   padding: 12px;
   border-radius: 6px;
   border: none;

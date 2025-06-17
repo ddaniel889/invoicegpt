@@ -13,7 +13,7 @@
   color: #38343d;
   width: 90%;
   margin: 0 auto;
-  border-bottom: 1px solid #e3e3e3;
+  border-bottom: 1px solid var(--e3-border);
   padding: 10px 0;
 }
 
@@ -24,7 +24,7 @@
   gap: 10px;
   button {
     background-color: var(--white-color);
-    border: 1px solid #e3e3e3;
+    border: 1px solid var(--e3-border);
     padding: 10px 13px;
     border-radius: 7px;
     -webkit-border-radius: 7px;
@@ -42,7 +42,7 @@
 
 .iconIntoInput {
   position: relative;
-  background-color: #f5f5f5;
+  background-color: var(--f5-background);
   display: flex;
   justify-content: space-between;
   img {

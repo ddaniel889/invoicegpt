@@ -171,7 +171,7 @@ padding: 0 20px;
   outline: none;
   font-size: 14px;
   font-weight: 400;
-  color: #757575;
+  color: var(--_75-color);
   background-color: var(--f4-background);
   border-radius: 5px;
   font-family: "Inter", sans-serif;
@@ -326,7 +326,7 @@ padding: 0 20px;
   width: 80%;
   margin: 0 auto;
 }.dropdown {
-  background-color: white;
+  background-color: var(--white-color);
   border: 1px solid #ccc;
   border-radius: 8px;
   position: absolute;
@@ -343,7 +343,7 @@ padding: 0 20px;
 }
 
 .dropdownItem:hover {
-  background-color: #f0f0f0;
+  background-color: var(--f0-border);
 }
 .dropdownAutomate{
   .dropdownItem{

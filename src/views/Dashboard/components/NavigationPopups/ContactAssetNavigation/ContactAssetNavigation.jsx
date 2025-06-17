@@ -45,7 +45,7 @@ const location = useLocation()
   const dispatch = useDispatch()
   const addParameterColumn = async(parameter) => {
     const now = new Date().toISOString();
-   if(location.pathname.split("/").find(path => path == "assets")) { 
+   if(location.pathname.split("/").find(path => path == "assets")) {
    if(!(tableView?.assets.find(param => param.key == parameter))){
     await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assets:[{label:parameter, key:parameter,createdAt: now,hidden:false },...tableView.assets ]}}))
    let newParameters = [...parameters]
@@ -78,12 +78,12 @@ const location = useLocation()
 
 
   const handleHidden = async(boolean, parameter) => {
-    if(location.pathname.split("/").find(path => path == "assets")) { 
+    if(location.pathname.split("/").find(path => path == "assets")) {
      const index = tableView?.assets.findIndex( param => param.key === parameter.name)
 
      let newAssets = [...tableView.assets]
         newAssets[index] = {...newAssets[index], hidden:boolean}
-      
+
        if(index !== -1){
         await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assets:[...newAssets ]}}))
          let newParameters = [...parameters]
@@ -100,7 +100,7 @@ const location = useLocation()
     }
       else if(location.pathname.split("/").find(path => path == "contacts")){
         const index = tableView?.contacts.findIndex( param => param.key === parameter.name)
- 
+
         let newContacts = [...tableView.contacts]
         newContacts[index] = {...newContacts[index], hidden:boolean}
 
@@ -164,7 +164,7 @@ const location = useLocation()
 
   useEffect(() => {
 if(location.pathname.split("/").find(path => path == "assets")) {
-  let newParameters = tableView?.assets?.filter(contact => contact.label !== t("code") && 
+  let newParameters = tableView?.assets?.filter(contact => contact.label !== t("code") &&
     contact.label !== t("nameOrDescription") && contact.label !== t("supplier") && contact.label !== t("category") &&
     contact.key !== "quantity" && contact.label !== t("generated") && contact.label !== t("maxPrice") &&
     contact.label !== t("minPrice") && contact.label !== t("averagePrice") && contact.label !== t("from")
@@ -189,7 +189,7 @@ if(location.pathname.split("/").find(path => path == "assets")) {
     }))
    }
 }else if(location.pathname.split("/").find(path => path == "contacts")) {
-   let newParameters = tableView?.contacts?.filter(contact => contact.label !== t("name") && 
+   let newParameters = tableView?.contacts?.filter(contact => contact.label !== t("name") &&
     contact.label !== t("mail") && contact.label !== t("phone") && contact.label !== t("physicalAddress") &&
     contact.label !== t("taxNumber") && contact.label !== t("preferredCurrency") && contact.label !== t("from") &&
     contact.label !== t("transactions") && contact.label !== t("payMethod")
@@ -221,7 +221,7 @@ if(location.pathname.split("/").find(path => path == "assets")) {
   // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "/");
 
-  
+
 
   return (
     <div className={styles.ContactAssetNavigation}>
@@ -292,15 +292,15 @@ if(location.pathname.split("/").find(path => path == "assets")) {
               item.name.toLowerCase().includes(searchTerm.toLowerCase())
             )
             .map((parameter,index) => (
-              <li key={index}  onMouseEnter={() =>{ 
+              <li key={index}  onMouseEnter={() =>{
                 // console.log("esto es parameter", parameter)
                 setShowEyes(index)
                 setShowButtonAdd(index)}}
                     onMouseLeave={() => {
                       setShowEyes(null)
-                      setShowButtonAdd(null)}}>{parameter.name || t("parameterName")} 
+                      setShowButtonAdd(null)}}>{parameter.name || t("parameterName")}
                         <span
-                        
+
                              className={`${styles.icon} ${
                                            showEyes === index ? styles.visible : ""
                                          }`}

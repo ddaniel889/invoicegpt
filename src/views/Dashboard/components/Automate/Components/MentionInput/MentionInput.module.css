@@ -46,10 +46,10 @@
   }
 
   .suggestions li:hover {
-    background-color: #f0f0f0;
+    background-color: var(--f0-border);
   }
   .operator {
-    background-color: #f0f0f0;
+    background-color: var(--f0-border);
     color: #333;
     font-weight: bold;
     border-radius: 4px;

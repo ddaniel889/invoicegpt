@@ -50,14 +50,14 @@
   .emailDisplay {
     text-align: center;
     font-size: 14px;
-    color: #666;
+    color: var(--_6-color);
     margin-bottom: 16px;
   }
 
   .resendContainer {
     text-align: center;
     font-size: 14px;
-    color: #666;
+    color: var(--_6-color);
     margin-bottom: 24px;
 
     .resendButton {
@@ -262,7 +262,7 @@
 .securityNote {
   text-align: center;
   font-size: 12px;
-  color: #666;
+  color: var(--_6-color);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -305,7 +305,7 @@
 
 .buttonGoogle {
   background-color: transparent;
-  color: #000;
+  color: var(--black-color);
   font-size: 16px;
   font-weight: 400;
   border: 1px solid var(--d9-background);

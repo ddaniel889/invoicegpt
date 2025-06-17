@@ -13,7 +13,7 @@
   color: #38343d;
   width: 90%;
   margin: 0 auto;
-  border-bottom: 1px solid #e3e3e3;
+  border-bottom: 1px solid var(--e3-border);
   padding: 10px 0;
 }
 
@@ -23,8 +23,8 @@
   justify-content: end;
   gap: 10px;
   button {
-    background-color: white;
-    border: 1px solid #e3e3e3;
+    background-color: var(--white-color);
+    border: 1px solid var(--e3-border);
     padding: 10px 13px;
     border-radius: 7px;
     -webkit-border-radius: 7px;
@@ -36,6 +36,6 @@
 
   .discardBtn {
     background-color: #b30634;
-    color: white;
+    color: var(--white-color);
   }
 }

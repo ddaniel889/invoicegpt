@@ -94,9 +94,32 @@ const updateViewNotification = async (req, res) => {
     }
   };
 
+const getNotificationsStatusNotViewed = async (req, res) => {
+    try {
+        const { user } = req;
+        const id = user._id.split("_").pop();
+        const dbNotifications = await connectDB(`db_${id}_notifications`);
+        const notifications = await dbNotifications.find({
+            selector: {
+                $or: [
+                    { status: { $ne: 'viewed' } },
+                    { status: { $exists: false } }
+                ]
+            }
+        });
+
+        res.status(200).json({ success: true, notifications });
+
+    }catch (error) {
+        console.error('Error:', error);
+        res.status(500).json({success: false, error: error.message, code: '256'});
+    }
+}
+
 
 module.exports = {
   sendTestNotification,
   getVapidPublicKey,
-  updateViewNotification
+  updateViewNotification,
+    getNotificationsStatusNotViewed
 };

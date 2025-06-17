@@ -56,7 +56,7 @@
   border-radius: 50%;
   background-size: cover;
   cursor: pointer;
-  box-shadow: 0 0 4px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0 4px var(--_00000033-shadow);
   margin-right: 50px;
   box-sizing: border-box;
 }
@@ -89,7 +89,7 @@
 .connector {
   width: 2px;
   height: 17px;
-  background-color: #16c098;
+  background-color: var(--_16c098-color);
   margin-bottom: 5px;
 }
 

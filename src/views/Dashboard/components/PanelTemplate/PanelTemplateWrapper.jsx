@@ -21,8 +21,8 @@ const arrayRoutes = [
 
 const PanelTemplateWrapper = (({ children, ...props }) => {
     const location = useLocation();
-    const { t } = useTranslation("dashboard");
-    const { totalNotification } = useSelector((state) => state.user);
+    const { t } = useTranslation(["dashboard","ChatView"]);
+    const { countNotificationNoViewed } = useSelector((state) => state.user);
 
     const useMatchedBaseRoute = (pathname) => {
 
@@ -36,8 +36,8 @@ const PanelTemplateWrapper = (({ children, ...props }) => {
     useEffect(() => {
         const translationId = localStorage.getItem("translationId");
         const titlePage = useMatchedBaseRoute(location?.pathname);
-        document.title = `${translationId || t("facturaGPT")} - ${t(titlePage)?.toUpperCase()} (${totalNotification > 99 ? "+99" : totalNotification})`;
-    }, [totalNotification,location?.pathname]);
+        document.title = `${translationId || t("ChatView:facturaGPT")} - ${t(titlePage)?.toUpperCase()} (${countNotificationNoViewed > 99 ? "+99" : countNotificationNoViewed})`;
+    }, [countNotificationNoViewed,location?.pathname]);
 
     return (
           <PanelTemplate {...props}>

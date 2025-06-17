@@ -28,6 +28,6 @@ position: absolute;
 
 .email {
   font-size: 14px;
-  color: #666;
+  color: var(--_6-color);
   margin: 0;
 }

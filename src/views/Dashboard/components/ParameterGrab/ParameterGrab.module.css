@@ -82,7 +82,7 @@
       gap: 10px;
       button {
         color: black;
-        background-color: white;
+        background-color: var(--white-color);
         border: none;
         outline: none;
         text-decoration: underline;

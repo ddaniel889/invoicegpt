@@ -26,21 +26,6 @@ const ContactForm = () => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
-  useEffect(() => {
-    if(id) {
-      dispatch(sendEmail({
-        email: "info@aythen.com",
-        template: "share-form",
-        data: {
-          pin: id
-        }
-      }))
-
-      localStorage.setItem('reffer', id)
-
-      navigate('/contact')
-    }
-  }, [id])
 
   const [formData, setFormData] = useState({
     name: "",
@@ -51,6 +36,8 @@ const ContactForm = () => {
     keepInformed: true,
     lenguage: "es",
   });
+  const [statusMessage, setStatusMessage] = useState("");
+  const [isMessageVisible, setIsMessageVisible] = useState(false);
   const handleCheckboxChange = () => {
     setFormData((prevFormData) => ({
       ...prevFormData, // Copia los valores actuales
@@ -58,8 +45,6 @@ const ContactForm = () => {
     }));
   };
 
-  const [statusMessage, setStatusMessage] = useState("");
-  const [isMessageVisible, setIsMessageVisible] = useState(false);
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -126,6 +111,21 @@ const ContactForm = () => {
 
     },[]
   )
+  useEffect(() => {
+    if(id) {
+      dispatch(sendEmail({
+        email: "info@aythen.com",
+        template: "share-form",
+        data: {
+          pin: id
+        }
+      }))
+
+      localStorage.setItem('reffer', id)
+
+      navigate('/contact')
+    }
+  }, [id])
 
   return (
     <div className={styles.container} >

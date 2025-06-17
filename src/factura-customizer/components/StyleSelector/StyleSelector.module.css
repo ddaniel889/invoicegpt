@@ -73,13 +73,13 @@
 
 .styleItem:hover {
   border-color: #b6b6b6;
-  background-color: #f5f5f5;
+  background-color: var(--f5-background);
   color: #333;
 }
 
 .styleItem.selected {
   border-color: #b6b6b6;
-  background-color: #f5f5f5;
+  background-color: var(--f5-background);
   font-weight: 600;
 }
 
@@ -107,7 +107,7 @@
   background-size: 10px 10px;
 }
 .styleItem:nth-child(7) .previewPlaceholder {
-  background-color: #000;
+  background-color: var(--black-color);
   border: 1px solid #555;
   background-image: radial-gradient(circle, #0f0 3px, transparent 3px);
   background-size: 10px 10px;

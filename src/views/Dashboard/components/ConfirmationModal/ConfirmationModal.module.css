@@ -6,7 +6,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--black-05-background);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -14,7 +14,7 @@
 }
 
 .modal {
-  background: white;
+  background: var(--white-color);
   border-radius: 12px;
   padding: 16px;
   width: 100%;
@@ -44,18 +44,18 @@
   border: none;
   cursor: pointer;
   padding: 4px;
-  color: #666;
+  color: var(--_6-color);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .closeButton:hover {
-  color: #000;
+  color: var(--black-color);
 }
 
 .message {
-  color: #666;
+  color: var(--_6-color);
   font-size: 0.875rem;
   margin: 0;
   margin-bottom: 24px;
@@ -92,7 +92,7 @@
 .confirmButton {
   background: var(--dc2626-color);
   border: 1px solid var(--dc2626-color);
-  color: white;
+  color: var(--white-color);
 }
 
 .confirmButton:hover {

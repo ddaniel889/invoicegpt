@@ -51,7 +51,7 @@
   margin-left: auto;
   width: fit-content;
   font-size: 11px;
-  color: #757575;
+  color: var(--_75-color);
 }
 .editableInput {
   display: flex;
@@ -80,7 +80,7 @@
     outline: none;
     font-size: 14px;
     font-weight: 400;
-    color: #757575;
+    color: var(--_75-color);
     min-height: 21px !important;
     background-color: var(--f4-background);
     border-radius: 5px;
@@ -108,7 +108,7 @@
   option[readonly],
   input::placeholder,
   select::placeholder {
-    color: #757575; /* Color rojo para texto deshabilitado */
+    color: var(--_75-color); /* Color rojo para texto deshabilitado */
   }
   input::placeholder,
   select::placeholder,
@@ -118,13 +118,13 @@
   option::placeholder,
   input::placeholder,
   select::placeholder {
-    color: #757575; /* Color rojo para texto deshabilitado */
+    color: var(--_75-color); /* Color rojo para texto deshabilitado */
   }
 
   input,
   select,
   option {
-    color: #757575; /* Color verde para texto habilitado */
+    color: var(--_75-color); /* Color verde para texto habilitado */
   }
   input[readonly],
   textarea[readonly] {
@@ -203,7 +203,7 @@
     color: #999999;
   }
   .selected {
-    background-color: white;
+    background-color: var(--white-color);
     box-shadow: 0px 3px 8px rgb(172, 172, 172);
     color: black;
   }

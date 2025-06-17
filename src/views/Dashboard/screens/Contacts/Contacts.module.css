@@ -1026,3 +1026,25 @@ input[type="checkbox"] {
   /* color: #333; */
   color: var(--_3-color);
 }
+
+
+.sectionTableMore {
+  /*background: red;*/
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  box-sizing: border-box;
+}
+.sectionTable {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  /*align-items: center;*/
+  box-sizing: border-box;
+}
+.sectionModal {
+  width: 100%;
+}

@@ -13,9 +13,9 @@
     right: 0px;
     @media (width<=1000px) {
       top: 0;
-  
+
     }
-  
+
     @media (width>=1000px) {
 
       &:hover {
@@ -65,9 +65,9 @@
       }
     }
 
-  
+
     .solutionCard {
-      background-color: #f2f2f2;
+      background-color: var(--f1-background);
       padding: 10px;
       border-radius: 8px;
       display: inline-flex;

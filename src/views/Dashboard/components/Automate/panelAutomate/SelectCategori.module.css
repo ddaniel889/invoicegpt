@@ -7,7 +7,7 @@
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--black-05-background);
   left: 0;
   top: 0;
 }
@@ -18,7 +18,7 @@
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  background-color: #f5f5f5;
+  background-color: var(--f5-background);
   padding: 0px 20px 10px 20px;
   border-radius: 6px;
   /* height: 185px; */
@@ -36,11 +36,11 @@
 
 .modalCategoryInput input {
   /* width: 100%; */
-  border: 0px solid #e3e3e3;
+  border: 0px solid var(--e3-border);
   border-radius: 4px;
   height: 35px;
   padding: 0px 20px;
   outline: none;
-  background: #f5f5f5;
+  background: var(--f5-background);
   max-width: 330px;
 }

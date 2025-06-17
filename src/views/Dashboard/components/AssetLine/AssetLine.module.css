@@ -106,7 +106,7 @@
         textarea::placeholder,
         input::placeholder {
           font-family: "Inter", sans-serif;
-          color: #757575;
+          color: var(--_75-color);
         }
       }
       .rightInfo {

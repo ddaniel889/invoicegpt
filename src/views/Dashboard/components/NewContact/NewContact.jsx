@@ -62,9 +62,9 @@ const NewContact = ({
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { contactId } = useParams();
-const [showInput, setShowInput] = useState(false);
-const inputRef = useRef(null);
-const [inputValue, setInputValue] = useState("")
+  const [showInput, setShowInput] = useState(false);
+  const inputRef = useRef(null);
+  const [inputValue, setInputValue] = useState("")
 
 
 useEffect(() => {
@@ -528,7 +528,7 @@ useEffect(() => {
 
   const handleChangePhoneNumbers = (id, field, value) => {
     const updatedNumbers = [...contactData.companyPhoneNumber];
-  
+
     if (field === "default") {
       if (value === true) {
         // Solo un número puede tener default: true
@@ -544,11 +544,11 @@ useEffect(() => {
       const target = updatedNumbers.find((phone) => phone.id === id);
       if (target) target[field] = value;
     }
-  
+
     handleContactData("companyPhoneNumber", updatedNumbers);
   };
-  
-  
+
+
 
   const addPhoneNumber = (e) => {
     e.stopPropagation()
@@ -639,15 +639,15 @@ useEffect(() => {
       handleContactData("companyPhoneNumber", orderedPhones);
     }
   }, [inputsEditing.phone]);
- 
-  
+
+
     const [widthScreen, setWidthScreen] = useState(window.innerWidth);
 
   useEffect(() => {
     const handleResize = () => setWidthScreen(window.innerWidth);
-    
+
     window.addEventListener("resize", handleResize);
-    
+
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
@@ -660,11 +660,11 @@ useEffect(() => {
       inputTitleFile.current.focus();
     }
   }, [editingFileTitle]);
-  
+
 
   const handleBtnsActions = (type) => {
     if (!contactData) return;
-  
+
     const { companyPhoneNumber, webSite, companyEmail } = contactData;
 
     switch (type) {
@@ -677,14 +677,14 @@ useEffect(() => {
             setCopyclipboard(false)
           }, 5000);
         break;
-  
+
       case 'callPhoneNumber':
         if (companyPhoneNumber?.length > 0) {
           const { code, number } = companyPhoneNumber[0];
           window.location.href = `tel:${code}${number}`;
         }
         break;
-  
+
       case 'website':
         if (webSite) {
           const formattedWebsite = webSite.startsWith('http://') || webSite.startsWith('https://')
@@ -693,13 +693,13 @@ useEffect(() => {
           window.open(formattedWebsite, '_blank');
         }
         break;
-  
+
       case 'email':
         if (companyEmail) {
           window.location.href = `mailto:${companyEmail}`;
         }
         break;
-        
+
         case "inputFileTitle":
           setEditingFileTitle((prev) => !prev)
         break;
@@ -710,7 +710,7 @@ useEffect(() => {
   };
 
 
-  
+
 
       const [localCategory, setLocalCategory] = useState(false)
 
@@ -768,7 +768,7 @@ scrollToEnd(contenedor);
   }
    }
 
-   
+
   fn()
   setInputValue(null)
   setShowInput(false);
@@ -962,8 +962,8 @@ scrollToEnd(contenedor);
                               // disabled={!inputsEditing.name}
                             >
                               {t(cat)}
-                              {cat !== "other" && cat !== "contact" && cat !== "company" && 
-                              cat !== "worker" && cat !== "client" && cat !== "supplier" && 
+                              {cat !== "other" && cat !== "contact" && cat !== "company" &&
+                              cat !== "worker" && cat !== "client" && cat !== "supplier" &&
                               <div className={styles.deleteButtonContainer} >
                               <DeleteButton action={(e) => {
                                 e.stopPropagation();
@@ -971,7 +971,7 @@ scrollToEnd(contenedor);
                                 // handleDeleteCategory(cat)
                                 }}/>
                               </div>}
-                              
+
                             </button>
 
                             {index === 0 && showInput && (
@@ -1251,7 +1251,7 @@ scrollToEnd(contenedor);
                           {t("addNumberPhone")}
                           </>
 
-                        )}  
+                        )}
                         </Button> */}
                           <Button
                             className={styles.button}
@@ -1695,7 +1695,7 @@ scrollToEnd(contenedor);
                               ? "Guardar"
                               : "Editar"}
                           </div> */}
-                          
+
                                 {editingIndexPayMethod == index && (
                                   <PayMethod
                                     method={currentPayMethod}
@@ -1722,7 +1722,7 @@ scrollToEnd(contenedor);
           </div>
         </ModalTemplate>
 
-        {deleteCategory && 
+        {deleteCategory &&
          <DeleteChatAgents
           user={user}
           setDeleteChats={setDeleteCategory}
