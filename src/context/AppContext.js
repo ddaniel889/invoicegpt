@@ -21,6 +21,10 @@ export const AppProvider = ({ children }) => {
         const response = await dispatch(
             getAllNotificationsNotViewed()
         );
+//       getAllNotifications({
+//                 search: '',
+//                 limit: 9999999,
+//             })
     }catch (error) {
       console.error("Error fetching notifications:", error);
     }

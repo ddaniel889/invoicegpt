@@ -90,6 +90,36 @@ export const getAllAssets = createAsyncThunk(
       }
     }
   );
+  
+
+ export const setDocIdInAsset = createAsyncThunk(
+    "assets/setDocIdInAsset",
+    async ({ id, docId }) => {
+      try {
+        const user = localStorage.getItem("user");
+        const userJson = JSON.parse(user);
+        const token = userJson.accessToken;
+
+        const res = await apiBackend.put(
+          `/assets/setDocIdInAsset/${id}`,
+          { docId },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+        return res.data;
+      } catch (error) {
+        console.error("Error updating client:", error);
+
+        if (error.response.status === 501) logout();
+        throw error;
+      }
+    }
+  );
+
+
   export const createAsset = createAsyncThunk(
     "assets/createAsset",
     async ({ assetData }) => {

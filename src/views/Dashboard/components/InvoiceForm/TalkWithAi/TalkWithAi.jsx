@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ChatBody } from "../../../screens/ChatView/ChatView";
 import CorporativeModalText from "../../CorporativeModalText/CorporativeModalText";
 import { useDispatch, useSelector } from "react-redux";
@@ -14,13 +14,14 @@ const TalkWithAi = ({ stateDoc }) => {
   const [tempInstruction, setTempInstruction] = useState("");
   const [language, setlanguage] = useState("");
   const [filePayload, setFilePayload] = useState(null);
-
+  const [tokenInput, setTokenInput] = useState(0)
   const { user } = useSelector((state) => state.user);
   const dispatch = useDispatch();
   const [isLoadBot, setIsLoadBot] = useState(false);
   const { id } = useParams();
-  console.log('stateDoc',stateDoc)
+  const [finishedResponseBot,setFinishedResponseBot] = useState(false)
   const [localAgentId, setLocalAgentId] = useState(stateDoc._id);
+  const [autoClear, setAutoClear] = useState(false)
   const [localAgent, setLocalAgent] = useState(
    {
           Capabilities: [],
@@ -35,7 +36,8 @@ const TalkWithAi = ({ stateDoc }) => {
   const { agents, fatherNewAgent, idFatherNewAgent } = useSelector(
     (state) => state.agents
   );
- 
+
+
   useEffect(() => {
     stateDoc._id ? setLocalAgentId(stateDoc._id) : setLocalAgentId(id);
     if (!agents.length > 0) {
@@ -86,7 +88,7 @@ if(stateDoc._id ) {
 }
 }, [ dispatch,stateDoc._id]);
 
-  console.log('localAgent',localAgent)
+  // console.log('localAgent',localAgent)
 
   // useEffect(() => {
   //   if (userData.Capabilities && userData.Capabilities.length > 0) {
@@ -103,10 +105,30 @@ if(stateDoc._id ) {
 
 
 
+  const [tokenOutput, setTokenOutput] = useState(0)
+  const [timeToFinishResponse, setTimeToFinishResponse] = useState(0)
+  const [showInfoMessage, setShowInfoMessage] = useState(false)
+  const [messages, setMessages] = useState([]);
+  
+  const [isPaused, setIsPaused] = useState(false);
+
+  const isPausedRef = useRef(false);
+
+  useEffect(() => {
+    isPausedRef.current = isPaused;
+  }, [isPaused]);
+  
+
+  const waitWhilePaused = async () => {
+    while (isPausedRef.current) {
+      console.log('pausando desde la funcion')
+      await new Promise(resolve => setTimeout(resolve, 200));
+    }
+  };
 
 
 
-
+console.log('mensajes',messages)
   const handleSendMessage = async (
     text = false,
     agentInfo,
@@ -115,9 +137,9 @@ if(stateDoc._id ) {
     file,
     newChat
   ) => {
-console.log('text',text)
-console.log('agentInfo',agentInfo)
-console.log('agentName',agentName)
+// console.log('text',text)
+// console.log('agentInfo',agentInfo)
+// console.log('agentName',agentName)
     // if(true){
     //   const texto = new SpeechSynthesisUtterance("Hola, este es un ejemplo de texto a voz desde el navegador.");
     //   texto.lang = "es-ES"; // Español
@@ -181,6 +203,7 @@ console.log('agentName',agentName)
         setIsLoadBot(false);
         setMessages("");
       } else {
+        const startTime = Date.now();
         // action agent
         const frontendTime = Date.now();
         await fetch(`${apiUrl}/api/chat/${stateDoc._id}/messages`, {
@@ -191,10 +214,11 @@ console.log('agentName',agentName)
             tone: agentInfo.tone,
             answer: agentInfo.answer,
             description: agentInfo.description,
+            contactId: agentInfo.contactId,
+            docId: agentInfo._id,
             file: file,
             language: user?.language,
-            typeChat:'agentConfiguration'
-
+            typeChat:'docConfiguration'
 
           }),
           headers: {
@@ -202,7 +226,7 @@ console.log('agentName',agentName)
             Authorization: `Bearer ${token}`,
           },
         }).then((response) => {
-          setIsLoadBot(false);
+          
           if (response.ok) {
             const reader = response.body.getReader();
             const decoder = new TextDecoder();
@@ -214,6 +238,8 @@ console.log('agentName',agentName)
               isGraph = false,
               isApi = false,
               isAction = false,
+              isTable = false,
+              isAutomate = false,
             }) => {
               // if (newChat) setMessages("");
               // else {
@@ -234,6 +260,8 @@ console.log('agentName',agentName)
                   newMessages[newMessages.length - 1].isGraph = isGraph;
                   newMessages[newMessages.length - 1].isApi = isApi;
                   newMessages[newMessages.length - 1].isAction = isAction;
+                  newMessages[newMessages.length - 1].isTable = isTable;
+                  newMessages[newMessages.length - 1].isAutomate = isAutomate;
                 } else {
                   newMessages.push({
                     // text: content,
@@ -242,6 +270,8 @@ console.log('agentName',agentName)
                     isGraph: isGraph,
                     isApi: isApi,
                     isAction: isAction,
+                    isTable: isTable,
+                    isAutomate: isAutomate,
                   });
                 }
                 return newMessages;
@@ -250,11 +280,19 @@ console.log('agentName',agentName)
             };
 
             const processStream = async () => {
+             
               while (true) {
+                await waitWhilePaused();
+
                 const { done, value } = await reader.read();
-                if (done) break;
+                if (done) {
+                  setFinishedResponseBot(true)
+                  setIsLoadBot(false);
+                  break;
+                }
 
                 const chunk = decoder.decode(value, { stream: true });
+          
                 accumulatedChunks += chunk;
 
                 let lines = accumulatedChunks.split("\n");
@@ -266,20 +304,77 @@ console.log('agentName',agentName)
                       const chunk = JSON.parse(line);
                       // const text = chunk.data.text;
                       const { text, type } = chunk.data;
+                      // setTokenInput(chunk?.data?.input.token)
+                      setTokenOutput(chunk?.data?.output.token)
+                      setShowInfoMessage(true)
+            
+                      // ✅ Calcula tiempo desde que se mandó hasta que empieza a responder
+                      const firstBackendResponseTime = Date.now();
+                      const timeDiffMs = firstBackendResponseTime - startTime;
+            
+                      // 🔁 Solo establecer la primera vez
+                      setTimeToFinishResponse(timeDiffMs);
+                      // if (!timeAlreadySet) {
+                      //   setTimeToFinishResponse(timeDiffMs);
+                      //   timeAlreadySet = true;
+                      // }
+            
 
-                      console.log('esta es la informacion del chunk',chunk)
-                      const backendTime = chunk?.finishedAt;
-                      const diff = frontendTime - backendTime;
                       // Verificar si es un
                       if (type === "graph") {
-                        const mermaidCode = `pie
-                      title ${text.title || "Distribución"}
-                  ${text.slices
-                            .map(
-                              (slice) =>
-                                `    "${slice.name || slice.label}" : ${slice.value || slice.count}`
-                            )
-                            .join("\n")}`;
+                        let mermaidCode = '';
+
+                        // Define corporate colors using Mermaid's supported colors
+                        const corporateColors = {
+                          primary: 'green',      // Main brand color
+                          secondary: 'teal',     // Secondary brand color
+                          accent: 'darkgreen',   // Accent color
+                          light: 'lightgreen',   // Light variant
+                          dark: 'darkgreen',     // Dark variant
+                          neutral: 'grey'        // Neutral color
+                        };
+
+                        switch (text.style) {
+                          case 'pie':
+                            mermaidCode = `pie
+                            title "${text.data.title || "Distribución"}"
+                            ${text.data.slices
+                                .map(slice => `"${slice.label}" : ${slice.value}`)
+                                .join("\n")}`;
+                            break;
+
+                          case 'bar':
+                            mermaidCode = `xychart-beta
+                            title "${text.data.title || "Valores"}"
+                            x-axis [${text.data.bars.map(bar => `"${bar.label}"`).join(", ")}]
+                            y-axis "Valores" 0 --> ${Math.max(...text.data.bars.map(bar => bar.value))}
+                            bar [${text.data.bars.map(bar => bar.value).join(", ")}]`;
+                            break;
+
+                          case 'flow':
+                            mermaidCode = `flowchart TD
+                            ${text.data.nodes
+                                .map(node => `${node.id}["${node.label}"]`)
+                                .join("\n")}
+                            ${text.data.edges
+                                .map(edge => `${edge.from} --> ${edge.to}`)
+                                .join("\n")}`;
+                            break;
+
+                          case 'sequence':
+                            mermaidCode = `sequenceDiagram
+                            participant A as "${text.data.participants[0]}"
+                            participant B as "${text.data.participants[1]}"
+                            ${text.data.messages
+                                .map(msg => `${msg.from}->>+${msg.to}: ${msg.text}`)
+                                .join("\n")}`;
+                            break;
+
+                          default:
+                            mermaidCode = `pie
+                            title "Sin datos"
+                            "Sin datos" : 100`;
+                        }
 
                         // Crear un ID único para el div del gráfico
                         const graphId = `mermaid-${Date.now()}`;
@@ -290,6 +385,7 @@ console.log('agentName',agentName)
                             graphId,
                             mermaidCode
                           );
+
                           insertMessageBot({
                             text: `<div class="${styles.mermaidGraph}">${svg}</div>`,
                             isGraph: true,
@@ -303,6 +399,11 @@ console.log('agentName',agentName)
                             text: `Error en el gráfico`,
                           });
                         }
+                      } else if (type == "table") {
+                        accumulatedText = ""
+                        insertMessageBot({ text, isTable: true });
+                      } else if (type === "automate") {
+                        insertMessageBot({ text, isAutomate: true });
                       } else if (type === "api") {
                         insertMessageBot({ text, isApi: true });
                       } else if (type == "voice") {
@@ -346,6 +447,7 @@ console.log('agentName',agentName)
     }
   };
 
+
   const handleChat = (action) => {
 
       // handleSendMessage(action.text, userData, action.file);
@@ -354,7 +456,6 @@ console.log('agentName',agentName)
 
   const navigate = useNavigate();
 
-  const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState("");
 
   const [isTokenValid, setIsTokenValid] = useState(false);
@@ -363,7 +464,6 @@ console.log('agentName',agentName)
   const [showCorporativeModal, setShowCorporativeModal] = useState(false);
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
- 
 
   // useEffect(
   //   () => {
@@ -410,10 +510,11 @@ console.log('agentName',agentName)
     () => {
       const search = async () => {
         const res = await dispatch(
-          getChatAgents({ agentName: stateDoc.documentTitle })
+          getChatAgents({ agentName: stateDoc.documentTitle ,type:'docConfiguration'})
         );
         console.log('esta es la busqueda de chat por agente',res)
         setMessages(res.payload.messages || []);
+        setAutoClear(res.payload.autoClear)
       };
       search();
     },
@@ -722,13 +823,22 @@ console.log('agentName',agentName)
                   inputValue={inputValue}
                   setInputValue={setInputValue}
                   isTokenValid={isTokenValid}
-                  isAgentPopup={true}
+                  // isAgentPopup={true}
                   // userData={userData}
                   userData={localAgent}
                   isAgentModal={true}
                   setShowInfoMessage={() =>{}}
                   parseText={parseText}
                   filePayload={filePayload} setFilePayload={setFilePayload}
+                  setIsPaused={setIsPaused}
+                  setTokenInput={setTokenInput}
+                  tokenInput={tokenInput}
+                  tokenOutput={tokenOutput}
+                  timeToFinishResponse={timeToFinishResponse}
+                  showInfoMessage={showInfoMessage}
+                  isAgentPopup={false}
+                  agentId={stateDoc._id}
+                  chatId={id}
                 />
       {showCorporativeModal && (
         <CorporativeModalText

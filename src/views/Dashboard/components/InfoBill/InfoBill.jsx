@@ -23,7 +23,7 @@ import SearchSVG from "../Automate/svgs/SearchSVG";
 
 import { ReactComponent as GreenFileDesk } from "../../assets/GreenFileDesk.svg";
 import ParameterGrab from "../ParameterGrab/ParameterGrab";
-import { deleteAssets } from "../../../../actions/assets";
+import { deleteAssets, setDocIdInAsset } from "../../../../actions/assets";
 import { useDispatch, useSelector } from "react-redux";
 import { getOneDocsById } from "../../../../actions/docs";
 import { useTranslation } from "react-i18next";
@@ -127,10 +127,7 @@ const toggleExpanded = (id, index) => {
 
 
   const handleDeleteActivo = (id) => {
-    setStateDoc((prev) => ({
-      ...prev,
-      assets: (prev.assets || []).filter((param) => param.id !== id),
-    }));
+    setStateAsset((prev.assets || []).filter((param) => param.id !== id));
   };
   
 
@@ -146,8 +143,7 @@ const toggleExpanded = (id, index) => {
         const newAssets = arrayMove(prevState.assets, oldIndex, newIndex);
   
         return {
-          ...prevState,
-          assets: newAssets
+           newAssets
         };
       });
     }
@@ -165,27 +161,23 @@ const toggleExpanded = (id, index) => {
   };
   const handleInputChange = (id, field, value, index) => {
     setUpdate(index);
-    setStateDoc((prevState) => {
-      const updatedAssets = prevState.assets.map((article) =>
+    setStateAsset((prevAssets) =>
+      prevAssets.map((article) =>
         article._id === id ? { ...article, [field]: value } : article
-      );
-      return {
-        ...prevState,
-        assets: updatedAssets,
-      };
-    });
+      )
+    );
   };
   
+  
   const handleInputChangeDiscount = (id, value) => {
-    setStateDoc((prevState) => {
+    setStateAsset((prevState) => {
       const updatedAssets = prevState.assets.map((article) =>
         article._id === id
           ? { ...article, DiscountQuantity: { quantity: value } }
           : article
       );
       return {
-        ...prevState,
-        assets: updatedAssets,
+     updatedAssets,
       };
     });
   };
@@ -208,23 +200,19 @@ const toggleExpanded = (id, index) => {
           setStateDoc((prev) => ({
             ...prev,
             ...response.payload.doc,
-            assets: response.payload.assets || [],
           }));
+          setStateAsset(response.payload.assets || [],)
         }
       } else {
         // Si es un nuevo documento o falla el fetch, actualizar solo localmente
-        setStateDoc((prev) => ({
-          ...prev,
-          assets: prev.assets.filter((asset) => asset._id !== id),
-        }));
+        setStateAsset(prev.assets.filter((asset) => asset._id !== id))
+    
       }
     } catch (error) {
       console.error("Error deleting asset:", error);
       // Incluso si falla, actualizar localmente
-      setStateDoc((prev) => ({
-        ...prev,
-        assets: prev.assets.filter((asset) => asset._id !== id),
-      }));
+      setStateAsset( prev.assets.filter((asset) => asset._id !== id))
+   
     }
   };
   
@@ -276,12 +264,12 @@ const toggleExpanded = (id, index) => {
     }, 100);
   };
 
-  const handleAssetClick = (asset) => {
-    setStateDoc((prev) => ({
-      ...prev,
-      assets: [...(prev.assets || []), asset],
-    }));
-    setIsFocused(false); // Cierra el dropdown después de seleccionar
+  const handleAssetClick = async (asset) => {
+    
+ setStateAsset((prev) => ([...(prev || []), asset]))
+ const res =await dispatch(setDocIdInAsset({id:asset._id, docId:stateDoc._id}))
+ console.log('res')
+    setIsFocused(false);
   };
   
 
@@ -316,8 +304,8 @@ const toggleExpanded = (id, index) => {
             urlImg={profileImage}
             placeholderInput={t("placeholderInputContact")}
             setShowNewContact={setShowNewContactPopup}
-            contact={stateDoc?.contacts}
-            setStateContact={setStateDoc}
+            contact={stateContact}
+            setStateContact={setStateContact}
             stateDoc={stateDoc}
             textHeader={t("textHeader")}
             type="contact"
@@ -341,7 +329,7 @@ const toggleExpanded = (id, index) => {
               value={inputValue}
               className={styles.searchContactInput}
             />
-            {isFocused && inputValue.length > 0 && (
+            {isFocused && inputValue?.length > 0 && (
               <ContactsPopup
                 ref={contactsRef}
                 // handleContactClick={handleContactClick}
@@ -355,12 +343,12 @@ const toggleExpanded = (id, index) => {
             )}
           </div>
 
-          {stateDoc?.assets.length > 0 ? (
+          {stateAsset?.length > 0 ? (
             <DndContext
               collisionDetection={closestCenter}
               onDragEnd={handleDragEnd}
             >
-              <SortableContext items={stateDoc?.assets.map((item) => item._id)}>
+              <SortableContext items={stateAsset.map((item) => item._id)}>
                 <div
                   className={styles.parametersInfo}
                   style={{
@@ -370,11 +358,11 @@ const toggleExpanded = (id, index) => {
                   }}
                 >
                   <div className={styles.articleBill}>
-                    {stateDoc?.assets.map((item, index) => (
+                    {stateAsset.map((item, index) => (
                       <AssetLine
                         update={update}
                         setUpdate={setUpdate}
-                        endItem={stateDoc?.assets.length-1}
+                        endItem={stateAsset.length-1}
                         index={index}
                         indexSelected={indexSelected}
                         expanded={expandedId === item._id}

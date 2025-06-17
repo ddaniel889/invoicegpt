@@ -598,14 +598,12 @@
   }
 }
 
-@media screen and (max-width: 768px) {
+@media screen and (width <= 950px) {
   .hiddenMobile {
     display: none;
   }
 
-  .showMobile {
-    display: flex;
-  }
+
 }
 
 .popUpNewsCarousel {

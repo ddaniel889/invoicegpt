@@ -8,7 +8,8 @@ const {
   createAsset,
   deleteAsset,
   getAsset,
-  deleteAllAssets
+  deleteAllAssets,
+  setDocIdInAsset
 } = require("../controllers/assets");
 
 // const { get } = require("jquery");
@@ -18,6 +19,7 @@ assetsRouter
   .post("/getAllAssets", authenticateToken, getAllAssets)
   .post("/getAsset", authenticateToken, getAsset)
   .put("/updateAsset/:assetId", authenticateToken, updateAsset)
+  .put("/setDocIdInAsset/:assetId", authenticateToken, setDocIdInAsset)
   .post("/createAsset", authenticateToken, createAsset)
   .delete("/deleteAsset", authenticateToken, deleteAsset)
   .delete("/deleteAllAssets", authenticateToken, deleteAllAssets);

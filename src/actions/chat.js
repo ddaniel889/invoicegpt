@@ -58,14 +58,14 @@ export const fetchByChat = createAsyncThunk(
 );
 export const getChatAgents = createAsyncThunk(
   "chat/getChatAgents",
-  async ({ agentName }, { rejectWithValue }) => {
+  async ({ agentName,type }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const res = await apiBackend.get(
-        `/chat/${agentName}/agentChat/messages`,
+        `/chat/${agentName}/agentChat/messages/${type}`,
         {
           headers: { Authorization: `Bearer ${token}` },
         }
