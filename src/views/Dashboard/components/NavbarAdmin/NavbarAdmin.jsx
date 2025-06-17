@@ -537,7 +537,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     setCorporativeTitle(t("logout"));
     setCorporativeMessage(t("areYouSureLogout"));
   };
+
+
   useEffect(() => {
+
+  console.log('esto es showNotification',showNotification)
+
     if (showNotification.id) {
       setTimeout(function () {
         dispatch(setNotification({}));
@@ -1563,6 +1568,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         />
       )}
       {showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}
+      {/* {true && <Notification  notification={showNotification} />} */}
       {showNotification.id && <Notification />}
     </>
   );

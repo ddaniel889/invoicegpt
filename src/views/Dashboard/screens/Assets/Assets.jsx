@@ -826,7 +826,7 @@ const Assets = () => {
             setTags={setTags}
             tags={tags}
             creatingBill={creatingBill}
-            setShowNewAsset={newContactProp}
+            setShowNewAsset={setShowNewClient}
             setShowNewContact={setShowNewContact}
             showNewContact={showNewContact}
             showAddTags={showAddTags}

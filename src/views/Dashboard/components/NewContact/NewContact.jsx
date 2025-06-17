@@ -376,7 +376,7 @@ useEffect(() => {
             ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
             : fatherNewContact === "agentId"
             ? navigate(`/admin/chat/${fatherIdNewcontact}`)
-            : navigate("/admin/contacts");
+            :  setShowNewContact && setShowNewContact(false);
       dispatch(setFatherNewContact(""));
       setShowImportContacts(false);
       setIsAnimating(false);
