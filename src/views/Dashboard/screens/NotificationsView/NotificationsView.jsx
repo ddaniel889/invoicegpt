@@ -69,7 +69,7 @@ const NotificationsView = () => {
 
   const dispatch = useDispatch();
   const { notifications: notificationsState,totalNotifications } = useSelector((state) => state.notifications)
-  const { totalNotification, user } = useSelector((state) => state.user);
+  const { totalNotification, user, countNotificationNoViewed } = useSelector((state) => state.user);
   // const [unreadEmails, setUnreadEmails] = useState(true);
   const [expandedNotifications, setExpandedNotifications] = useState({});
   const [limit, setLimit] = useState(20);
@@ -82,15 +82,12 @@ const NotificationsView = () => {
   }, [limit,searchTerm]);
 
   const toggleNotification = async (id, notification) => {
-    console.log('notificationId',notification?._id,'Pedro',user)
     setExpandedNotifications((prev) => ({
       ...prev,
       [id]: !prev[id],
     }));
-    const res= await updateNotificationDB(notification?._id);
-    console.log(
-        res,'res desde view notification'
-    )
+    await updateNotificationDB(notification?._id);
+
 
   };
 
@@ -194,8 +191,8 @@ const NotificationsView = () => {
 
 
   useEffect(() => {
-    document.title = `${t("facturaGPT")} - ${t("notifiation")?.toUpperCase()} (${totalNotification > 99 ? "+99" : totalNotification})`;
-  }, [totalNotification]);
+    document.title = `${t("facturaGPT")} - ${t("notifiation")?.toUpperCase()} (${countNotificationNoViewed > 99 ? "+99" : countNotificationNoViewed})`;
+  }, [countNotificationNoViewed]);
 
   return (
 

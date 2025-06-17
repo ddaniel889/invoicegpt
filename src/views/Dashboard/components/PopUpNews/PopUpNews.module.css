@@ -4,7 +4,7 @@
     height: 100%;
     overflow-y: scroll;
     overflow-x: hidden;
-    box-shadow: 0 0 20px -10px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 20px -10px var(--black-005-shadow);
     border-radius: 10px;
     padding: 10px;
     z-index: 3;
@@ -90,7 +90,7 @@
                 span:last-child {
                     font-size: 12px;
                     font-weight: 500;
-                    color: #16c098;
+                    color: var(--_16c098-color);
                     width: 116px;
                 }
             }
@@ -183,7 +183,7 @@
                 background: #16c09824;
                 border-radius: 10px;
                 border: none;
-                color: #16c098;
+                color: var(--_16c098-color);
                 font-weight: 600;
                 font-size: 12px;
                 width: 180px;
@@ -477,7 +477,7 @@
         p {
             font-size: 12px;
             font-weight: 400;
-            color: #6d6d6d;
+            color: var(--6d6d6d-color);
             margin: 10px 0px;
         }
     }
@@ -589,7 +589,7 @@
     bottom: 8px;
     right: 14px;
     z-index: 3;
-    background: #16c098;
+    background: var(--_16c098-color);
     border-radius: 50%;
     width: 26px;
     height: 26px;
@@ -620,7 +620,7 @@
     gap: 6px;
     padding: 0px 10px 6px;
     background: var(--white-background);
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid var(--e0-border);
     /* margin-top: -6px; */
 }
 
@@ -688,7 +688,7 @@
 .stockPrice {
     font-weight: bold;
     font-size: 11px;
-    color: #000;
+    color: var(--black-color);
 }
 
 .stockVariation {
@@ -703,7 +703,7 @@
 }
 
 .positive {
-    color: #16c098;
+    color: var(--_16c098-color);
 }
 
 .negative {
@@ -732,7 +732,7 @@
     gap: 6px;
     background: #16c09824;
     border: none;
-    color: #16c098;
+    color: var(--_16c098-color);
     font-weight: 600;
     font-size: 13px;
     padding: 4px 12px;

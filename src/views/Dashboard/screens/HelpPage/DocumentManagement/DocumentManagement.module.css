@@ -96,7 +96,7 @@
       -ms-border-radius: 99px;
       -o-border-radius: 99px;
       border: 1px solid #DCDCDC;
-      background-color: #f5f5f5;
+      background-color: var(--f5-background);
       cursor: pointer;
 
       .house {

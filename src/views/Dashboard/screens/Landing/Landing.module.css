@@ -5,7 +5,7 @@
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: #e2e2e2;
+  background-color: var(--e2-background);
   border-radius: 12px;
 }
 
@@ -54,7 +54,7 @@ section {
 
 .qrTestSection p {
   font-size: 1.2rem;
-  color: #666;
+  color: var(--_6-color);
   margin-bottom: 40px;
 }
 

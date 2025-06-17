@@ -63,7 +63,7 @@
   }
 
   .solutionCard {
-    background-color: #f2f2f2;
+    background-color: var(--f1-background);
     padding: 10px;
     border-radius: 8px;
     display: inline-flex;

@@ -95,7 +95,7 @@
         -o-transition: background-color 0.2s ease-in-out;
 
         &:hover {
-          background-color: #f5f5f5;
+          background-color: var(--f5-background);
         }
         svg {
           width: 20px;

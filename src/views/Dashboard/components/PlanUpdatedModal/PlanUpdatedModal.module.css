@@ -12,7 +12,7 @@
   transition: opacity 300ms ease-in-out;
 }
 .modalContent {
-  background-color: #f5f5f5;
+  background-color: var(--f5-background);
   border-radius: 8px;
   box-shadow: 0 2px 10px var(--_0000001a-shadow);
   width: 742px;
@@ -57,7 +57,7 @@
   justify-content: space-between;
   padding: 0 24px;
   height: 64px;
-  border-bottom: 1px solid #e3e3e3;
+  border-bottom: 1px solid var(--e3-border);
 }
 .headerLeft {
   display: flex;
@@ -76,7 +76,7 @@
   height: 31px;
   cursor: pointer;
   border-radius: 4px;
-  background: #f6f6f6;
+  background: var(--f6-background);
   user-select: none;
 }
 
@@ -92,7 +92,7 @@
   margin-bottom: 13px;
 }
 .upgradePlanText {
-  color: #595959;
+  color: var(--595959-color);
   font-size: 16px;
   font-weight: 400;
   line-height: 22px;
@@ -105,7 +105,7 @@
   width: 85%;
   margin: 0 auto;
   flex-direction: column;
-  background-color: white;
+  background-color: var(--white-color);
   border-radius: 8px;
   -webkit-border-radius: 8px;
   -moz-border-radius: 8px;
@@ -121,7 +121,7 @@
   justify-content: flex-end;
   padding: 0 24px;
   height: 64px;
-  border-top: 1px solid #e3e3e3;
+  border-top: 1px solid var(--e3-border);
   gap: 16px;
 }
 

@@ -47,7 +47,7 @@
     }
   }
   .infoBill {
-    background-color: white;
+    background-color: var(--white-color);
     padding: 10px 10px;
     border: 1px solid var(--ececf1-border);
     border-radius: 8px;
@@ -59,7 +59,7 @@
   }
   .payInfo {
     gap: 10px;
-    color: #757575;
+    color: var(--_75-color);
 
     padding: 10px 10px;
     overflow: hidden;
@@ -161,7 +161,7 @@
     padding: 10px 0;
     display: none;
     background-color: gray;
-    color: white;
+    color: var(--white-color);
     align-items: center;
     justify-content: center;
     cursor: pointer;

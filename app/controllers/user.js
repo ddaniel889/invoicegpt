@@ -1493,17 +1493,43 @@ const getAllNotificationsController = async (req, res) => {
     const total = await dbNotifications.find({
       selector: {},
       fields: ["_id"],
-      limit: 10000,
+      limit: 9999999,
     });
-
-    let localSkip = skip;
-    let localTotal = total.docs.length;
-
-    if (search || sortDate || sortType) {
-      localSkip = 1;
-      localTotal = totalNotificationsFiltered.length;
+    
+    let localSkip = parseInt(skip); // Asegura que sea número
+    let localTotal;
+    let totalForPagination;
+    
+    if (!search && !sortDate && !sortType) {
+      // Total sin filtros
+      const total = await dbNotifications.find({
+        selector: {},
+        fields: ["_id"],
+        limit: 9999999,
+      });
+      localTotal = total?.docs?.length || 0;
+      totalForPagination = total?.docs?.length || 0;
+    } else {
+      // Total con filtros
+      const totalFiltered = await dbNotifications.find({
+        selector,
+        fields: ["_id"],
+        limit: 9999999,
+      });
+    
+      if (search) {
+        // Combina con el filtrado por texto dentro de notifications
+        const mergedFiltered = mergeArraysById(totalFiltered.docs, filtered);
+        localTotal = mergedFiltered.length;
+        totalForPagination = mergedFiltered.length;
+      } else {
+        localTotal = totalFiltered?.docs?.length || 0;
+        totalForPagination = totalFiltered?.docs?.length || 0;
+      }
+    
+      localSkip = 1; // Resetear skip si hay filtros
     }
-
+    
     return res.status(200).send({
       success: true,
       notification: notifications,

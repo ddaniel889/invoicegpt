@@ -4,7 +4,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--black-05-background);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -22,7 +22,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 8px 20px var(--_00000033-shadow);
   animation: fadeInUp 0.3s ease-out;
 }
 
@@ -63,7 +63,7 @@
 .label span {
   display: contents;
   font-weight: normal;
-  color: #666;
+  color: var(--_6-color);
 }
 
 .bold {

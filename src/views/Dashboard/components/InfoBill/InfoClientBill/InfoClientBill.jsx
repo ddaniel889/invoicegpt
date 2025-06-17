@@ -38,10 +38,7 @@ const InfoClientBill = ({
 
   const handleContactClick = (contact) => {
     setShowContact(true);
-    setStateContact((prev) => ({
-      ...prev,
-      contacts: contact,
-    }));
+    setStateContact(contact);
     setEditing(true);
     setInputValue(contact.contactName);
     setIsFocused(false);
@@ -71,6 +68,7 @@ const InfoClientBill = ({
 
   const handleAssetClick = async(asset) => {
     try {
+      console.log('seleccionando asset:',asset)
       // Prepare the asset with the new document ID
       const modifiedAsset = {
         ...asset,
@@ -137,10 +135,7 @@ const InfoClientBill = ({
                   onClick={() => {
                     setEditing(true);
                     setShowContact(false);
-                    setStateContact((prev) => ({
-                      ...prev,
-                      contacts: {},
-                    }));
+                    setStateContact({});
                   }}
                 >
                   {t('deleteContact')}
@@ -172,10 +167,8 @@ const InfoClientBill = ({
               onChange={(e) =>
                 setStateContact((prev) => ({
                   ...prev,
-                  contacts: {
-                    ...prev.contacts,
                     contactName: e.target.value,
-                  },
+                 
                 }))
               }
             />
@@ -189,10 +182,8 @@ const InfoClientBill = ({
               onChange={(e) =>
                 setStateContact((prev) => ({
                   ...prev,
-                  contacts: {
-                    ...prev.contacts,
                     address: e.target.value,
-                  },
+               
                 }))
               }
             />

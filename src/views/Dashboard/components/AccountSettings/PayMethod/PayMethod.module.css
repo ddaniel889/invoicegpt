@@ -53,20 +53,20 @@
   }
 
   p {
-    color: #000;
+    color: var(--black-color);
     font-weight: 500;
     margin: 0;
   }
   .plan {
     padding-right: 30px;
     span {
-      color: #000;
+      color: var(--black-color);
     }
   }
 
   .taxes {
     font-weight: 300;
-    color: #000;
+    color: var(--black-color);
   }
 
   label {
@@ -97,7 +97,7 @@
 
     select,
     option {
-      color: #757575;
+      color: var(--_75-color);
     }
     .error {
       color: #b40e1b;
@@ -110,7 +110,7 @@
     option[readonly],
     input::placeholder,
     select::placeholder {
-      color: #757575; /* Color rojo para texto deshabilitado */
+      color: var(--_75-color); /* Color rojo para texto deshabilitado */
     }
 
     input,
@@ -140,7 +140,7 @@
     top: 50%;
     /* transform: translateY(-50%); */
     font-size: 14px;
-    color: #000;
+    color: var(--black-color);
     cursor: pointer;
   }
 
@@ -175,7 +175,7 @@
     }
 
     .paymentImage {
-      background-color: white;
+      background-color: var(--white-color);
       border: 1px solid #e2e2e2;
       height: 20px;
       width: 48px;
@@ -220,7 +220,7 @@
     width: 100%;
     background-color: #233f39;
     padding: 0px 8px;
-    color: white;
+    color: var(--white-color);
     text-decoration: none;
     cursor: pointer;
     user-select: none;

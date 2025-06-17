@@ -154,7 +154,7 @@
     -ms-transition: background 0.3s ease;
     -o-transition: background 0.3s ease;
 
-    color: #16c098;
+    color: var(--_16c098-color);
   }
 }
 

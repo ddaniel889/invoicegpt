@@ -46,7 +46,7 @@
   background: transparent;
   border-radius: 4px;
   height: 54px;
-  padding: 0;
+  padding: 0 5px;
   @media (width<=900px) {
     display: flex;
     justify-content: center;
@@ -74,7 +74,7 @@
     justify-content: center;
     width: 34px;
     height: 34px;
-    background: #f5f5f5;
+    background: var(--f5-background);
     border-radius: 100px;
   }
 }

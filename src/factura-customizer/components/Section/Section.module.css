@@ -24,8 +24,8 @@
 }
 
 .content {
-  padding: 16px;
-  background-color: white;
+  padding: 15px;
+  background-color: var(--white-color);
   box-shadow: 0 1px 3px var(--_0000001a-shadow);
   border-radius: 8px;
   display: flex;

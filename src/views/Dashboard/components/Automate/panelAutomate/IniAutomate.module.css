@@ -2,7 +2,7 @@
   /* height: calc(100vh - 300px); */
   width: 100%;
   overflow-y: scroll;
-  background: #f5f5f5;
+  background: var(--f5-background);
   padding: 22px;
   border-radius: 10px;
   -webkit-border-radius: 10px;
@@ -125,7 +125,7 @@
         b {
           font-size: 16px;
           font-weight: 600;
-          color: #000;
+          color: var(--black-color);
         }
 
         p {

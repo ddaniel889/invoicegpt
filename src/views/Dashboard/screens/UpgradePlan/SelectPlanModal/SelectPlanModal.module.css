@@ -96,6 +96,6 @@
   height: 31px;
   cursor: pointer;
   border-radius: 4px;
-  background: #f6f6f6;
+  background: var(--f6-background);
   user-select: none;
 }

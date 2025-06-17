@@ -3,7 +3,7 @@
     gap: 4px;
     span {
       font-size: 13px;
-      color: #8c90a2;
+      color: var(--8C90A2-color);
     }
     > div {
       flex: 1;
@@ -15,33 +15,33 @@
     margin: 10px 0;
     flex-direction: column;
   }
-  
+
   .stripeContainerFlex > div > div {
     flex: 1 1 100%; /* Para que puedan expandirse */
     padding: 6px;
     box-sizing: border-box;
-    background-color: #f0f0f0;
+    background-color: var(--f0-border);
   }
-  
+
   .detailsBillContainer{
     p{
       font-size: 13px;
-      color: #8c90a2;
+      color: var(--8C90A2-color);
       font-weight: 300;
     }
   }
-  
+
   .moreInfoContainer{
     background-color: var(--f5-background);
     transition: background-color 0.3s ease;
     border-radius: 999px;
     cursor: pointer;
   }
-  
-  
+
+
   .moreInfoContainer:hover {
     /* -webkit-text-stroke-color: #e0e0e0; */
-  stroke: #e0e0e0;
+  stroke: var(--e0-border);
     /* background-color: #e0e0e0;  */
   }
 

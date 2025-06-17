@@ -15,7 +15,7 @@
     line-height: normal;
   }
   input {
-    background-color: #f5f5f5;
+    background-color: var(--f5-background);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -148,7 +148,7 @@
   }
 
   .btnNewVariable{
-    background-color: #F5F5F5;
+    background-color: var(--f5-background);
     width: 100%;
     border: none;
     outline: none;

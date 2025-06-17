@@ -7,12 +7,12 @@
     outline: none;
     border: none;
     background-color: var(--f4-background);
-    color: #757575;
+    color: var(--_75-color);
     padding: 12px;
     box-sizing: border-box;
   }
   input::placeholder {
-    color: #757575;
+    color: var(--_75-color);
   }
 }
 .row {

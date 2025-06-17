@@ -8,7 +8,7 @@
   align-items: center;
   justify-content: center;
   gap: 22px;
-  background-color: #f2f2f2;
+  background-color: var(--f1-background);
   width: 100%;
   border-radius: 6px;
   height: 30px;
@@ -34,14 +34,14 @@
   display: flex;
   justify-content: flex-start;
   align-items: center;
-  background: #f2f2f2;
+  background: var(--f1-background);
   border-radius: 6px;
   border: none;
   gap: 6px;
   cursor: pointer;
   user-select: none;
   height: 33px;
-  color: #000;
+  color: var(--black-color);
   span {
     height: 33px;
     border-left: 1px solid var(--white-background);

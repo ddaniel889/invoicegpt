@@ -17,8 +17,8 @@
   padding: 20px;
   width: 320px;
   text-align: center;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-  color: #000;
+  box-shadow: 0 4px 15px var(--_00000033-shadow);
+  color: var(--black-color);
 }
 
 .iconContainer {
@@ -30,7 +30,7 @@
 .icon {
   width: 60px;
   height: 60px;
-  background-color: #16c098;
+  background-color: var(--_16c098-color);
   border-radius: 50%;
   display: flex;
   justify-content: center;
@@ -56,7 +56,7 @@
 }
 
 .dashboardButton {
-  background-color: #16c098;
+  background-color: var(--_16c098-color);
   color: var(--white-background);
   border: none;
   border-radius: 6px;

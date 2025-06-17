@@ -136,7 +136,7 @@
 
 .paletteItem.selected {
   border-color: #b6b6b6;
-  background-color: #f5f5f5;
+  background-color: var(--f5-background);
 }
 
 .previewPlaceholder {
@@ -165,7 +165,7 @@
   border-radius: 50%;
   margin: 0 auto;
   border: 2px solid #fff;
-  box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0 5px var(--_00000033-shadow);
 }
 
 /* Responsive design for smaller screens */

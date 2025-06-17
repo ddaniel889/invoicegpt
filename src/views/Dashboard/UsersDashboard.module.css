@@ -112,7 +112,7 @@ opacity:0;
 
 .filterSort {
   font-weight: 300;
-  color: #000;
+  color: var(--black-color);
   padding: 0px 16px;
   flex: 0.1;
   height: 30px;

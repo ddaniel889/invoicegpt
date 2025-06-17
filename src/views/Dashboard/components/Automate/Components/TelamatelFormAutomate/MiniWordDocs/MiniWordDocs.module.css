@@ -14,7 +14,7 @@
   display: flex;
   padding: 4px 0px;
   background-color: transparent;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--dddddd-border);
   gap: 2px;
   padding-left: 2px;
   overflow-x: scroll;
@@ -46,7 +46,7 @@
   display: flex;
   /* gap: 3px; */
   align-items: center;
-  border-right: 0px solid #ddd;
+  border-right: 0px solid var(--dddddd-border);
   padding-right: 0px;
   position: relative;
   margin: 0px;
@@ -70,7 +70,7 @@
   align-items: center;
   justify-content: center;
   background-color: var(--f4-background);
-  border: 0px solid #ddd;
+  border: 0px solid var(--dddddd-border);
   border-radius: 4px;
   cursor: pointer;
   font-weight: bold;
@@ -91,7 +91,7 @@
 .sizeSelect {
   height: 25px;
   width: 34px;
-  border: 0px solid #ddd;
+  border: 0px solid var(--dddddd-border);
   border-radius: 4px;
   padding: 0 3px;
   font-size: 12px;
@@ -105,7 +105,7 @@
 }
 
 .sizeSelect:focus {
-  outline: 1px solid #ddd;
+  outline: 1px solid var(--dddddd-border);
 }
 
 .colorPicker {
@@ -144,7 +144,7 @@
   flex-wrap: wrap;
   gap: 3px;
   background-color: var(--white-color);
-  border: 1px solid #ddd;
+  border: 1px solid var(--dddddd-border);
   border-radius: 4px;
   padding: 5px;
   width: 150px;
@@ -159,7 +159,7 @@
   align-items: center;
   justify-content: center;
   background-color: var(--white-color);
-  border: 1px solid #ddd;
+  border: 1px solid var(--dddddd-border);
   border-radius: 4px;
   cursor: pointer;
   font-size: 14px;
@@ -173,7 +173,7 @@
 }
 
 .fontSelect:focus {
-  outline: 1px solid #ddd;
+  outline: 1px solid var(--dddddd-border);
 }
 
 .emojiButton:hover {

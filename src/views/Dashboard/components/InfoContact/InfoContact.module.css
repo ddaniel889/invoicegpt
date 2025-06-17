@@ -139,7 +139,7 @@
 .editButton,
 .addButton {
   font-size: 12px;
-  color: #16c098;
+  color: var(--_16c098-color);
   background: none;
   border: none;
   cursor: pointer;
@@ -262,7 +262,7 @@ label {
     padding: 10px;
     border: none;
     outline: none;
-    background-color: #f5f5f5;
+    background-color: var(--f5-background);
     border-radius: 4px;
     -webkit-border-radius: 4px;
     -moz-border-radius: 4px;
@@ -272,7 +272,7 @@ label {
 
   select,
   option {
-    color: #757575;
+    color: var(--_75-color);
   }
 }
 
@@ -345,7 +345,7 @@ label {
       padding: 10px;
       border: none;
       outline: none;
-      background-color: #f5f5f5;
+      background-color: var(--f5-background);
       border-radius: 4px;
       -webkit-border-radius: 4px;
       -moz-border-radius: 4px;

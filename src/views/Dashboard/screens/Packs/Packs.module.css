@@ -73,7 +73,7 @@
     line-height: 30px;
   }
   span {
-    color: #16c098;
+    color: var(--_16c098-color);
     font-weight: 700;
   }
 }
@@ -97,11 +97,11 @@
   padding: 0 17px;
   font-size: 32px;
   font-weight: 400;
-  color: #757575;
+  color: var(--_75-color);
 }
 
 .button {
-  background-color: #16c098;
+  background-color: var(--_16c098-color);
   border: none;
   width: 90px;
   height: 100%;

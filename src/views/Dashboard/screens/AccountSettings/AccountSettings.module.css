@@ -4,7 +4,7 @@
   display: flex;
   padding: 12px 14px;
   font-family: "Inter", sans-serif;
-  background-color: #f6f6f6;
+  background-color: var(--f6-background);
   height: 80vh;
   width: 80%;
   max-width: 800px;
@@ -47,7 +47,7 @@
     height: 20px;
     padding: 4px;
     cursor: pointer;
-    background-color: #16c098;
+    background-color: var(--_16c098-color);
     border-radius: 5px;
     -webkit-border-radius: 5px;
     -moz-border-radius: 5px;
@@ -150,7 +150,7 @@
 .editButton,
 .addButton {
   font-size: 12px;
-  color: #16c098;
+  color: var(--_16c098-color);
   background: none;
   border: none;
   cursor: pointer;
@@ -226,7 +226,7 @@
     margin: 0px;
     font-size: 20px;
     font-weight: 700;
-    color: #000;
+    color: var(--black-color);
   }
   span {
     color: #717171;
@@ -275,7 +275,7 @@
 }
 
 input:checked + .switchLabel {
-  background: #16c098;
+  background: var(--_16c098-color);
 }
 
 input:checked + .switchLabel:after {
@@ -290,13 +290,13 @@ input:checked + .switchLabel:after {
 .faqItem {
   .switchText {
     font-size: 14px;
-    color: #16c098;
+    color: var(--_16c098-color);
   }
 }
 
 .filterSort {
   font-weight: 300;
-  color: #000;
+  color: var(--black-color);
   padding: 0px 16px;
   width: 100%;
   height: 48px;
@@ -361,7 +361,7 @@ input:checked + .switchLabel:after {
 .title {
   font-size: 16px;
   font-weight: 600;
-  color: #000;
+  color: var(--black-color);
   margin-bottom: 16px;
 }
 
@@ -504,6 +504,6 @@ label {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--black-05-background);
   z-index: 99;
 }
