@@ -316,7 +316,7 @@ input[type="checkbox"] {
 
 .bg {
   /* background-color: rgba(0, 0, 0, 0.5); */
-  background-color: var(--_00000080-background);
+  background-color: var(--_FFFFFF80-background) ;
   position: fixed;
   top: 0;
   left: 0;

@@ -2240,8 +2240,7 @@ export const ChatBody = ({
                                         )}
                                       </div>
                                     </div>
-                                  </div>
-                                )}
+                                  )}
                                   <span className={styles.messageText}>
                                     {message.text}
                                   </span>
@@ -2644,10 +2643,10 @@ export const ChatBody = ({
                             </div>
                           </div>
                         ) : null}
-                     
+
                       </>
                     ))}
-                     
+
                   </div>
                 );
               })}
@@ -2681,7 +2680,7 @@ export const ChatBody = ({
                             </div>
                           )}
 
-            
+
 
             {false && (
               <div className={`${styles.message} ${styles.botMessage}`}>
@@ -3999,7 +3998,7 @@ const ChatView = ({ }) => {
         currentChat={currentChat}
         setItemsSelected={setItemsSelected}
         itemsSelected={itemsSelected}
-        
+
       />
       {showNewAgent && (
         <NewAgentComponent
