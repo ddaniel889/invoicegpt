@@ -78,9 +78,20 @@ const getAllQRConfigurations = async (req, res) => {
     const result = await db.find({
       selector: {
         type: 'qr_config'
-      },
-      sort: [{ createdAt: 'desc' }]
+      }
     });
+    
+    console.log('QR Configurations found:', result.docs?.length || 0);
+    console.log('QR Configuration docs:', result.docs);
+    
+    // Sort results in JavaScript to avoid database index issues
+    if (result.docs) {
+      result.docs.sort((a, b) => {
+        const dateA = new Date(a.createdAt || 0);
+        const dateB = new Date(b.createdAt || 0);
+        return dateB - dateA; // Descending order (newest first)
+      });
+    }
     
     return res.status(200).json({
       success: true,
@@ -96,7 +107,58 @@ const getAllQRConfigurations = async (req, res) => {
   }
 };
 
+/**
+ * Delete a saved QR configuration
+ */
+const deleteQRConfiguration = async (req, res) => {
+  try {
+    const { configId } = req.params;
+    const user = req.user;
+    const id = user._id.split("_").pop();
+
+    if (!configId) {
+      return res.status(400).json({
+        success: false,
+        message: "Configuration ID is required",
+      });
+    }
+
+    // Connect to the QR database
+    const db = await connectDB(`db_${id}_qr`);
+    
+    // Get the document to delete
+    let docToDelete;
+    try {
+      docToDelete = await db.get(configId);
+    } catch (error) {
+      if (error.statusCode === 404) {
+        return res.status(404).json({
+          success: false,
+          message: "QR configuration not found",
+        });
+      }
+      throw error;
+    }
+    
+    // Delete the document
+    await db.destroy(docToDelete._id, docToDelete._rev);
+    
+    return res.status(200).json({
+      success: true,
+      message: "QR configuration deleted successfully",
+    });
+  } catch (error) {
+    console.error("Error deleting QR configuration:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to delete QR configuration",
+      error: error.message,
+    });
+  }
+};
+
 module.exports = {
   saveQRConfiguration: catchedAsync(saveQRConfiguration),
   getAllQRConfigurations: catchedAsync(getAllQRConfigurations),
+  deleteQRConfiguration: catchedAsync(deleteQRConfiguration),
 };
