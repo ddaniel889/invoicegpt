@@ -725,10 +725,10 @@ const ChatMenu = ({
                       <li
                         key={agent._id}
                         onClick={() => {
-                          // setSelectedAgent(agent);
-                          // setImage(agent.image);
-                          // localStorage.setItem("selectedAgentId", agent._id);
-                          // localStorage.removeItem("selectedChatId");
+                          setSelectedAgent(agent);
+                          setImage(agent.image);
+                          localStorage.setItem("selectedAgentId", agent._id);
+                          localStorage.removeItem("selectedChatId");
                           navigate(`/admin/chat/${agent._id}`);
                         }}
                       >
@@ -950,10 +950,7 @@ export const ChatBody = ({
   agentId,
   user,
   finishedResponseBot,
-  setIsPaused,
-  setShowMiniProfileModal,
-  showMiniProfileModal,
-  itemsSelected
+  setIsPaused
 }) => {
   useEffect(() => {
     if (!inputValue && proptText) {
@@ -969,6 +966,9 @@ export const ChatBody = ({
   const textareaRef = useRef(null);
   const [imageError, setImageError] = useState(false);
   const [scrollTop, setScrollTop] = useState(0);
+  const [showMiniProfileModal, setShowMiniProfileModal] = useState()
+  const [itemsSelected, setItemsSelected] = useState([])
+
   const {
     agents,
     loading: loadingAgent,
@@ -2163,7 +2163,6 @@ export const ChatBody = ({
               <div className={`${styles.initialMessage}`}>
                 no hay mensajes
               </div>
-
             ) :
               Object.entries(messages).map((messagesForDay) => {
                 let dateObj;
@@ -2175,7 +2174,6 @@ export const ChatBody = ({
                   dateObj = new Date(); // Agrupar como "Hoy" si hay error
                 }
 
-
                 let label = format(dateObj, "MMMM dd, yyyy");
                 if (isToday(dateObj)) label = t("today");
                 else if (isYesterday(dateObj)) label = t("yesterday");
@@ -2185,35 +2183,33 @@ export const ChatBody = ({
                     {/* <div className={styles.dateSeparator}>
                     <span>{label}</span>
                   </div> */}
+                    {messagesForDay.map((message, index) => (
+                      <>
+                        {/* Aquí va tu lógica actual de renderizado */}
 
-                 
-                  {messagesForDay.map((message, index) => (
-                    <>
-                      {/* Aquí va tu lógica actual de renderizado */}
-                     
-                      {message.type == "me" ? (
-                        <div className={styles.messageUserContainer}>
-                          <div
-                            className={`${styles.message} ${styles.userMessage}`}
-                          >
-                            <div>
-                              <p className={styles.userMessageContainer}>
-                                {message?.fileName && (
-                                  <div className={styles.fileContainerMessage}>
-                                    <p>{message?.fileName}</p>
-                                    <div className={styles.iconFileContainer}>
-                                      {/* {message.fileType} */}
-                                      {imageExtensions.includes(
-                                        message?.fileName
-                                          ?.split(".")
-                                          .pop()
-                                          .toLowerCase()
-                                      ) ? (
-                                        <ImageIcon />
-                                      ) : (
-                                        <FileIcon />
-                                      )}
-
+                        {message.type == "me" ? (
+                          <div className={styles.messageUserContainer}>
+                            <div
+                              className={`${styles.message} ${styles.userMessage}`}
+                            >
+                              <div>
+                                <p className={styles.userMessageContainer}>
+                                  {message?.fileName && (
+                                    <div className={styles.fileContainerMessage}>
+                                      <p>{message?.fileName}</p>
+                                      <div className={styles.iconFileContainer}>
+                                        {/* {message.fileType} */}
+                                        {imageExtensions.includes(
+                                          message?.fileName
+                                            ?.split(".")
+                                            .pop()
+                                            .toLowerCase()
+                                        ) ? (
+                                          <ImageIcon />
+                                        ) : (
+                                          <FileIcon />
+                                        )}
+                                      </div>
                                     </div>
                                   )}
                                   <span className={styles.messageText}>
@@ -2534,53 +2530,8 @@ export const ChatBody = ({
 
 
 
-                        {/* {messagesForDay.at(-1).type === "me" &&
-                          <div className={`${styles.message} ${styles.botMessage}`}>
-                            <div className={styles.message}>
-                              <img
-                                src={facturaGPTBlack}
-                                className={styles.avatarBot}
-                              />
-                              <div className={styles.isApi}>
-                                <div style={{ marginBottom: "0px" }} className={styles.message}>
-                                  <p>
-                                    <div className={styles.dotsContainer}>
-                                      <span className={styles.dot}>.</span>
-                                      <span className={styles.dot}>.</span>
-                                      <span className={styles.dot}>.</span>
-                                    </div>
-                                  </p>
-                                </div>
-
-                              </div>
-                            </div>
-                          </div>
-                        } */}
                       </>
                     ))}
-                    {messagesForDay.at(-1).type === "me" ?
-                      <div className={`${styles.message} ${styles.botMessage}`}>
-                        <div className={styles.message}>
-                          <img
-                            src={facturaGPTBlack}
-                            className={styles.avatarBot}
-                          />
-                          <div className={styles.isApi}>
-                            <div style={{ marginBottom: "0px" }} className={styles.message}>
-                              <p>
-                                <div className={styles.dotsContainer}>
-                                  <span className={styles.dot}>.</span>
-                                  <span className={styles.dot}>.</span>
-                                  <span className={styles.dot}>.</span>
-                                </div>
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-
-                      </div>: messagesForDay.at(-1).type === "bot" ?"" :""
-                    }
-
                   </div>
                 );
               })}
@@ -3429,6 +3380,7 @@ const ChatView = ({ }) => {
                     ...(isAudio && { isAudio: isAudio }),
                     ...(isOnline && { isOnline: isOnline }),
                     ...(threadId && { threadId: threadId }),
+                    ...(docId && { docId: docId})
                   });
                 }
                 return newMessages;
@@ -3908,9 +3860,6 @@ const ChatView = ({ }) => {
         agentId={agentId}
         setIsPaused={setIsPaused}
         currentChat={currentChat}
-        showMiniProfileModal={showMiniProfileModal}
-        setShowMiniProfileModal={setShowMiniProfileModal}
-        itemsSelected={itemsSelected}
       />
       {showNewAgent && (
         <NewAgentComponent
