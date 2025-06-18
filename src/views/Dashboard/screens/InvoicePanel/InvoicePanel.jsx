@@ -139,8 +139,16 @@ export default function InvoicePanel() {
     event.preventDefault();
   };
 
-  const handleDrop = (event) => {
+  const [file, setFile] = useState(null);
+
+  const handleDrop = async(event) => {
+    
     event.preventDefault();
+    // const droppedFiles = event.dataTransfer.files;
+    // if (droppedFiles.length > 0) {
+    //   console.log('esto es droppedFiles',droppedFiles[0])
+    //   setFile(droppedFiles[0]); // guardamos el primer archivo
+    // }
     if (event.dataTransfer.files.length > 0) {
       setFileUploaded(true);
       setShowSelectLocation(true);
@@ -253,6 +261,7 @@ export default function InvoicePanel() {
           showInput={true}
           enableLabelClick={true}
           onLabelClick={handleLabelClick}
+          file={file}
         />
       ) : (
         // <div

@@ -20,6 +20,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import GetPlusButton from "../GetPlusButton/GetPlusButton.jsx";
+import { setSearchPath } from "../../../../slices/userSlices.js";
 // import { getUserFiles } from "../../../../actions/scaleway.js";
 
 const PanelTemplate = ({
@@ -53,7 +54,6 @@ const PanelTemplate = ({
   const [numNotification, setNumNotification] = useState(0);
   // const [leftW, setLeftW] = useState()
   // const [leftWidth, setLeftWidth] = useState();
-
 
 // const handleMouseD = (e) => {
 //   const startX = e.clientX;
@@ -141,13 +141,13 @@ const PanelTemplate = ({
   useEffect(() => {
     localStorage.setItem("lastPath", fromPath);
     if (agentId && chatId && fromPath == 'chat') {
-      navigate(`/admin/${fromPath}/${agentId}/${chatId}`);
+      navigate(`/admin/${fromPath}/${agentId}/${chatId}${location?.search}`,{ state: location?.state});
       // navigate(`/admin/${fromPath}`);
     }else if(agentId && fromPath == 'chat') {
-      navigate(`/admin/${fromPath}/${agentId}`);
+      navigate(`/admin/${fromPath}/${agentId}${location?.search}`,{ state: location?.state});
     } else {
       console.log('entrando en el else')
-      navigate(`/admin/${fromPath}`);
+      navigate(`/admin/${fromPath}${location?.search}`,{ state: location?.state});
     }
   // }, [fromPath]);
   }, [fromPath]);

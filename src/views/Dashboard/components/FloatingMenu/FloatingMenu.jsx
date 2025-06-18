@@ -115,6 +115,8 @@ export default function FloatingMenu({
       text: t('newInvoice'),
       action: () => {
         setShowNewBill(true);
+        setShowNewContact(false);
+        setShowNewProduct(false);
         setIsOpen(false);
       },
       shortCut: "Ctrl + D"
@@ -124,6 +126,8 @@ export default function FloatingMenu({
       text: t('newAsset'),
       action: () => {
         setShowNewProduct(true);
+         setShowNewContact(false);
+         setShowNewBill(false);
         setIsOpen(false);
       },
       shortCut: "Ctrl + A"
@@ -133,6 +137,8 @@ export default function FloatingMenu({
       text: t('newContact'),
       action: () => {
         setShowNewContact(true);
+         setShowNewProduct(false);
+         setShowNewBill(false);
         setIsOpen(false);
       },
       shortCut: "Ctrl + C",

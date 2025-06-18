@@ -13,42 +13,64 @@
 .title {
   font-size: 1.1rem;
   font-weight: 600;
-  color: var(--_10a37f-background);
+  color: #222222;
   margin-left: 16px;
   margin-top: 0;
   padding: 12px;
   padding-bottom: 0px;
-  width: 100%;
+  width: calc(100% - 16px);
   display: block;
   flex: 1;
+  box-sizing: border-box;
 }
 
 .content {
   padding: 15px;
-  background-color: var(--white-color);
-  box-shadow: 0 1px 3px var(--_0000001a-shadow);
   border-radius: 8px;
   display: flex;
   flex-direction: column;
   flex: 1;
   overflow: visible;
   min-height: fit-content;
+  box-sizing: border-box;
+  width: 100%;
 }
 
-/* Responsive design for smaller screens */
+/* Enhanced responsive design for smaller screens */
+
+/* Large tablets */
+@media (max-width: 1024px) {
+  .title {
+    margin-left: 8px;
+    width: calc(100% - 8px);
+    padding: 10px;
+    padding-bottom: 0;
+  }
+
+  .content {
+    padding: 12px;
+    overflow: visible;
+  }
+}
+
+/* Medium tablets and below */
 @media (max-width: 768px) {
   .section {
     margin-bottom: 12px; /* Increased spacing between sections */
+    overflow: visible;
   }
 
   .title {
     font-size: 1rem;
     padding: 10px 12px 0;
+    margin-left: 0;
+    width: 100%;
   }
 
   .content {
     padding: 12px;
     min-height: auto; /* Allow natural expansion */
+    overflow: visible;
   }
 }
 
@@ -56,14 +78,18 @@
   .section {
     margin-bottom: 16px; /* Even more spacing on small screens */
     margin: 0 auto;
+    overflow: visible;
   }
 
   .title {
     font-size: 0.9rem;
     padding: 8px 10px 0;
+    margin-left: 0;
+    width: 100%;
   }
 
   .content {
     padding: 10px;
+    overflow: visible;
   }
 }
