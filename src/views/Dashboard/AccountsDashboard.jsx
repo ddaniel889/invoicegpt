@@ -54,6 +54,7 @@ import FiltersDropdownContainer from "./components/FiltersDropdownContainer/Filt
 import DynamicTable from "./components/DynamicTable/DynamicTable";
 import OptionsPopup from "./components/OptionsPopup/OptionsPopup";
 import DeleteAccountModal from "./components/DeleteAccountModal/DeleteAccountModal";
+import DeleteChatAgents from "./components/DeleteChatAgents/DeleteChatAgents";
 
 const AccountsDashboard = () => {
   const { t } = useTranslation("dashboard");
@@ -62,7 +63,7 @@ const AccountsDashboard = () => {
   const navigate = useNavigate();
   const [showAccountSettings, setShowAccountSettings] = useState(false);
 
-  const { accounts, loading, account, totalAccounts, totalValue } = useSelector(
+  const { accounts, loading, account, totalAccounts, totalValue, user } = useSelector(
     (state) => state.user
   );
   const { user: userRedux } = useSelector((state) => state.user);
@@ -80,6 +81,7 @@ const AccountsDashboard = () => {
   const searchInputRef = useRef(null);
   const [localAccounts, setLocalAccounts] = useState([]);
   const [localTotalAccounts, setLocalTotalAccounts] = useState();
+  const [showPopupCharge,setShowPopupCharge] = useState(false)
 
   // useEffect(() => {
   //   const fetchImages = async () => {
@@ -694,7 +696,8 @@ const AccountsDashboard = () => {
                   // action={() => setShowAccountSettings(true)}
                   // type={button.type}
                   className={styles.addClientButton}
-                  action={() => handlePay()}
+                  // action={() => handlePay()}
+                  action={() => setShowPopupCharge(true)}
                   headerStyle={{ padding: "11.5px" }}
                 >
                   Cobrar
@@ -956,6 +959,14 @@ const AccountsDashboard = () => {
           onSelect={toggleSelection}
         />
       </div>
+      {showPopupCharge &&
+               <DeleteChatAgents
+                user={user}
+                setDeleteChats={setShowPopupCharge}
+                handleDeleteCategory={handlePay}
+                deleteCategory={""}
+                type={'accounts'}
+                 /> }
 
       {showDeleteAccounts && (
         <DeleteAccountModal

@@ -31,7 +31,7 @@ const MiniProfileModal = ({ name, email, imageUrl, index,showMiniProfileModal,it
       <img src={imageUrl} alt={name} className={styles.avatar} />
       <div>
         <p className={styles.name}>{name}</p>
-        <p className={styles.email}>{email ? email : "category" in item ? 'Descripción' : "contactName" in item ? 'Email adress, dirección' : ""}</p>
+        <p className={styles.email}>{email ? email : item && "category" in item ? 'Descripción' : item && "contactName" in item ? 'Email adress, dirección' : ""}</p>
       </div>
     </div>
   );

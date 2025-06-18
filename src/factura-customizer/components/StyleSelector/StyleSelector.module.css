@@ -3,6 +3,7 @@
   max-width: 100%;
   margin-left: auto;
   margin-right: auto;
+  margin-bottom: 32px;
   box-sizing: border-box;
 }
 
@@ -19,22 +20,22 @@
   font-size: 0.9rem;
   font-weight: 500;
   color: #333;
-  margin-bottom: 30px;
+  margin-bottom: 24px;
   text-align: left;
 }
 .selectedStyleLabel {
   display: block;
   font-size: 1rem;
-  font-weight: 500;
-  color: #333;
-  margin-bottom: 12px;
+  font-weight: 600;
+  color: #222222;
+  margin-bottom: 8px;
   text-align: left;
 }
 .selectedStyleName {
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: 500;
   color: #666666;
-  margin-bottom: 12px;
+  margin-bottom: 0;
   text-align: left;
 }
 
@@ -62,6 +63,7 @@
   background-color: var(--white-background);
   min-height: 80px;
   min-width: 140px;
+  max-width: 140px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -78,9 +80,13 @@
 }
 
 .styleItem.selected {
-  border-color: #b6b6b6;
-  background-color: var(--f5-background);
+  border-color: transparent;
+  background-color: #EAEAEF;
   font-weight: 600;
+}
+
+.styleItem.selected .styleName {
+  color: #4F5660;
 }
 
 .previewPlaceholder {
@@ -115,7 +121,7 @@
 
 .styleName {
   font-size: 0.8rem;
-  color: #555;
+  color: #364153;
   display: block;
   white-space: nowrap;
   overflow: hidden;
@@ -130,17 +136,55 @@
   border-radius: 4px;
 }
 
-/* Responsive styles */
-@media (max-width: 768px) {
+/* Enhanced responsive styles with better breakpoints */
+
+/* Large tablets - maintain existing layout */
+@media (max-width: 1024px) {
   .grid {
-    gap: 8px;
+    gap: 10px;
   }
 
   .styleItem {
-    min-width: 120px;
+    min-width: 130px;
+    max-width: 130px;
+    min-height: 75px;
+  }
+
+  .previewPlaceholder {
+    width: 50px;
+    height: 50px;
+  }
+
+  .previewImage {
+    width: 45px;
+    height: 45px;
+  }
+}
+
+/* Medium tablets - start transitioning to more compact layout */
+@media (max-width: 768px) {
+  .styleSelector {
+    margin-bottom: 24px;
+  }
+
+  .selectedStyleDisplay {
+    margin-bottom: 16px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* Three column layout for medium tablets */
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .styleItem {
+    min-width: 0;
+    max-width: none;
     min-height: 70px;
     padding: 8px;
-    gap: 8px;
+    gap: 6px;
+    flex: none; /* Remove flex behavior for grid */
   }
 
   .previewPlaceholder {
@@ -149,26 +193,166 @@
     margin: 0 auto 6px auto;
   }
 
+  .previewImage {
+    width: 40px;
+    height: 40px;
+  }
+
   .styleName {
     font-size: 0.75rem;
+    white-space: normal; /* Allow text wrapping on smaller items */
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.2;
   }
 }
 
-@media (max-width: 480px) {
+/* Small tablets and large phones - two column layout as requested */
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr); /* Two column layout for smaller screens */
+    gap: 10px;
+  }
+
   .styleItem {
-    min-width: 0;
-    flex: 1;
-    min-width: calc(50% - 4px); /* Two items per row with gap */
+    min-height: 85px;
+    padding: 10px 8px;
+    gap: 8px;
+  }
+
+  .previewPlaceholder {
+    width: 50px;
+    height: 50px;
+    margin: 0 auto 8px auto;
+  }
+
+  .previewImage {
+    width: 45px;
+    height: 45px;
+  }
+
+  .styleName {
+    font-size: 0.8rem;
+    text-align: center;
+  }
+
+  .selectedStyleLabel {
+    font-size: 0.95rem;
+    margin-bottom: 6px;
+  }
+
+  .selectedStyleName {
+    font-size: 0.8rem;
+  }
+}
+
+/* Mobile phones - maintain two column but more compact */
+@media (max-width: 480px) {
+  .styleSelector {
+    margin-bottom: 20px;
+  }
+
+  .selectedStyleDisplay {
+    margin-bottom: 12px;
+  }
+
+  .grid {
+    gap: 8px;
+  }
+
+  .styleItem {
+    min-height: 75px;
+    padding: 8px 6px;
+    gap: 6px;
   }
 
   .previewPlaceholder {
     width: 40px;
     height: 40px;
+    margin: 0 auto 6px auto;
+  }
+
+  .previewImage {
+    width: 35px;
+    height: 35px;
+  }
+
+  .styleName {
+    font-size: 0.7rem;
+    line-height: 1.1;
+  }
+
+  .selectedStyleLabel {
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+  }
+
+  .selectedStyleName {
+    font-size: 0.75rem;
   }
 }
 
-@media (max-width: 320px) {
+/* Small phones - optimize for very limited space */
+@media (max-width: 375px) {
+  .grid {
+    gap: 6px;
+  }
+
   .styleItem {
-    min-width: 100%;
+    min-height: 70px;
+    padding: 6px 4px;
+    gap: 4px;
+  }
+
+  .previewPlaceholder {
+    width: 35px;
+    height: 35px;
+    margin: 0 auto 4px auto;
+  }
+
+  .previewImage {
+    width: 30px;
+    height: 30px;
+  }
+
+  .styleName {
+    font-size: 0.65rem;
+    line-height: 1.0;
+  }
+}
+
+/* Extra small phones - single column for very constrained space */
+@media (max-width: 320px) {
+  .grid {
+    grid-template-columns: 1fr; /* Single column for very small screens */
+    gap: 8px;
+  }
+
+  .styleItem {
+    min-height: 60px;
+    padding: 8px;
+    gap: 8px;
+    flex-direction: row; /* Horizontal layout for single column */
+    text-align: left;
+    justify-content: flex-start;
+  }
+
+  .previewPlaceholder {
+    width: 40px;
+    height: 40px;
+    margin: 0 12px 0 0;
+    flex-shrink: 0;
+  }
+
+  .previewImage {
+    width: 35px;
+    height: 35px;
+  }
+
+  .styleName {
+    font-size: 0.8rem;
+    margin-top: 0;
+    text-align: left;
+    align-self: center;
   }
 }

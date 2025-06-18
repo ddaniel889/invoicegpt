@@ -123,6 +123,9 @@ const DeleteChatAgents = ({
        else if (type == "newAsset"){
         handleDeleteCategory(deleteCategory)
       }
+      else if (type == "accounts"){
+        handleDeleteCategory()
+      }
       else {
         dispatch(getAgents({}));
         await dispatch(deleteAllChatsAgent({ type: "all" }));
@@ -179,6 +182,10 @@ const DeleteChatAgents = ({
       title: t("deleteCategoryTile"),
       description:t('deleteCategoryDescription')
     },
+     accounts: {
+      title: t("paymentTitle"),
+      description:t('paymentDescription')
+    },
 
   };
 console.log('type',type)
@@ -205,7 +212,7 @@ console.log('type',type)
           {t("cancel")}
         </Button> */}
         <Button type="discard" action={verifyPassword}>
-          {t("delete")} <WhiteLock />
+          {type === "accounts" ? t('charge') : t("delete")} <WhiteLock />
         </Button>
       </HeaderCard>
       <div className={styles.deleteChatContent}>

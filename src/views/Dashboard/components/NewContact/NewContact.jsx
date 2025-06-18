@@ -644,7 +644,9 @@ const NewContact = ({
     const [widthScreen, setWidthScreen] = useState(window.innerWidth);
 
   useEffect(() => {
-    const handleResize = () => setWidthScreen(window.innerWidth);
+    const handleResize = () => {
+      if(window.innerWidth > 768) setWidthScreen(window.innerWidth - 200);
+     else if(window.innerWidth <= 768) setWidthScreen(window.innerWidth)};
 
     window.addEventListener("resize", handleResize);
 
@@ -788,7 +790,7 @@ scrollToEnd(contenedor);
   }
 
   return (
-    <div>
+    <div className={styles.overlay}>
       <div className={styles.bg} onClick={() => handleCloseNewContact()}></div>
       <div className={styles.newContactContainer}>
         <ModalTemplate
@@ -820,7 +822,7 @@ scrollToEnd(contenedor);
                 setShowCreateParameter={setShowCreateParameter}
               />
             </div>
-            <div className={styles.containerNewContactForm}>
+            <div className={styles.containerNewContactForm} style={{width:`${widthScreen}px`}}>
               <form
                 className={styles.newContactForm}
                 id="scrollContainer"

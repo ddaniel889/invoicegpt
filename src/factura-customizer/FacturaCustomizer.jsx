@@ -205,8 +205,8 @@ const FacturaCustomizer = ({ initialConfig, onSave, onSelect, value, onClose }) 
       const sections = [
         document.getElementById('qr-code-style'),
         document.getElementById('logo-settings'),
-        document.getElementById('color-palette'),
-        document.getElementById('advanced-style')
+        // document.getElementById('color-palette'),      // Commented out as requested
+        // document.getElementById('advanced-style')      // Commented out as requested
       ].filter(Boolean); // Filter out any null values
       
       if (sections.length === 0) return;
@@ -215,8 +215,8 @@ const FacturaCustomizer = ({ initialConfig, onSave, onSelect, value, onClose }) 
       const sectionNameMap = {
         'qr-code-style': 'QR Code Style',
         'logo-settings': 'Logo Settings',
-        'color-palette': 'Color Palette',
-        'advanced-style': 'Advanced Style',
+        // 'color-palette': 'Color Palette',              // Commented out as requested
+        // 'advanced-style': 'Advanced Style',            // Commented out as requested
       };
 
       // Get scroll container info
@@ -338,13 +338,14 @@ const FacturaCustomizer = ({ initialConfig, onSave, onSelect, value, onClose }) 
       <div className={styles.mainContent}>
         <div className={styles.contentArea}>
           <div className={styles.previewColumn}>
-            <QRCodePreview config={qrConfig} qrCodeRef={qrCodeRef} />
-            <div className={styles.sectionButtons}>
+            <QRCodePreview config={qrConfig} qrCodeRef={qrCodeRef} onConfigChange={handleConfigChange} />
+            {/* Section buttons commented out as requested */}
+            {/* <div className={styles.sectionButtons}>
               {[
                 'QR Code Style',
                 'Logo Settings',
-                'Color Palette',
-                'Advanced Style',
+                // 'Color Palette',   // Commented out as requested
+                // 'Advanced Style',  // Commented out as requested
               ].map((section) => (
                 <button
                   key={section}
@@ -356,7 +357,7 @@ const FacturaCustomizer = ({ initialConfig, onSave, onSelect, value, onClose }) 
                   {section}
                 </button>
               ))}
-            </div>
+            </div> */}
           </div>        
           
            <SettingsPanel
