@@ -13,6 +13,7 @@ import { ReactComponent as IconImage } from '../assets/icon-avatar.svg';
 import { ReactComponent as IconFilter } from '../assets/icon-filter.svg';
 import { ReactComponent as IconDocument } from '../assets/icon-doc.svg';
 import { ReactComponent as IconPending } from '../assets/icon-status-pendent.svg';
+import { ReactComponent as NoData } from '../../../../assets/noData.svg';
 import imageEmpty from "../../../../assets/ImageEmpty.svg";
 import { useSelector,useDispatch } from "react-redux";
 import AmountTransaction from "../../../AmountTransaction/AmountTransaction";
@@ -80,10 +81,12 @@ const SearchBar = ({ searchQuery, onSearchChange }) => {
 };
 
 
-const IncomeSection = () => {
-    const { t } = useTranslation();
+const IncomeSection = ({searchQuery,t}) => {
+    // const { t } = useTranslation();
 
-    let incomes = [
+    let incomes 
+    if (searchQuery.length === 0){
+        incomes =  [
         {
           title: t('exceptionalExpenses'),
           amount: "0,00€",
@@ -181,6 +184,9 @@ const IncomeSection = () => {
           category: "expense"
         },
       ];
+    } else  incomes = []
+
+   
 
     return (
         <div className={style.contentSection}>
@@ -192,16 +198,20 @@ const IncomeSection = () => {
 
                 </span>
             </div>
-            {incomes.map((income) => (
+            {incomes?.length > 0 ? incomes?.map((income) => (
                 <IncomeItem key={income.id} income={income} />
-            ))}
+            )) : <div className={style.messageDafault}>
+                <NoData/>
+                <p className={style.titleMessage}>{t('noDataInTheSelectedRange')}</p>
+                <p className={style.descriptionMessage} >{t('NoResultsHaveBeenFoundWithTheseSpecifications')}</p>
+              </div>}
         </div>
     )
 }
 
 
 // Componente de Sección de Documentos
-const DocumentsSection = ({searchQuery}) => {
+const DocumentsSection = ({searchQuery,t}) => {
     let documents
     if (searchQuery.length === 0){
        documents = [
@@ -238,9 +248,13 @@ const DocumentsSection = ({searchQuery}) => {
                 <span className={style.sectionTitle}>Documento</span>
                 <span className={style.sectionTitle}>Importe</span>
             </div>
-            {documents?.map((doc) => (
+            {documents?.length > 0 ? documents?.map((doc) => (
                 <DocumentItem key={doc.id} document={doc} />
-            ))}
+            )): <div className={style.messageDafault}>
+                <NoData/>
+                <p className={style.titleMessage}>{t('noDataInTheSelectedRange')}</p>
+                <p className={style.descriptionMessage} >{t('NoResultsHaveBeenFoundWithTheseSpecifications')}</p>
+              </div>}
         </div>
     );
 };
@@ -340,9 +354,13 @@ const ContactsSection = ({contacts,t,handleSelectCard}) => {
                 <span className={style.sectionTitle}>Contacto</span>
                 <span className={style.sectionTitle}>Importe</span>
             </div>
-            {contacts?.slice(0,2).map((contact, index) => (
+            {contacts?.length > 0 ? contacts.slice(0,2).map((contact, index) => (
                 <ContactItem key={index} contact={contact} t={t} handleSelectCard={handleSelectCard} />
-            ))}
+            )): <div className={style.messageDafault}>
+                <NoData/>
+                <p className={style.titleMessage}>{t('noDataInTheSelectedRange')}</p>
+                <p className={style.descriptionMessage} >{t('NoResultsHaveBeenFoundWithTheseSpecifications')}</p>
+              </div>}
         </div>
     );
 };
@@ -392,9 +410,13 @@ const AssetsSection = ({assets, t,handleSelectCard}) => {
                 <span className={style.sectionTitle}>Activos</span>
                 <span className={style.sectionTitle}>Importe</span>
             </div>
-            {assets.slice(0,2).map((asset, index) => (
+            {assets?.length > 0 ? assets?.slice(0,2).map((asset, index) => (
                 <AssetItem key={index} asset={asset} t={t} handleSelectCard={handleSelectCard} />
-            ))}
+            )): <div className={style.messageDafault}>
+                <NoData/>
+                <p className={style.titleMessage}>{t('noDataInTheSelectedRange')}</p>
+                <p className={style.descriptionMessage} >{t('NoResultsHaveBeenFoundWithTheseSpecifications')}</p>
+              </div>}
         </div>
     );
 };
@@ -428,21 +450,12 @@ const AssetItem = ({ asset ,t,handleSelectCard}) => {
     );
 };
 
-const ChatSection = ({agents,chats,searchQuery,handleSelectCard}) => {
+const ChatSection = ({agents,chats,searchQuery,handleSelectCard,t}) => {
 
     let agentsChats = [...agents, ...chats]
-
- console.log('esto es agentsChats', agentsChats)
     if(searchQuery){
         agentsChats = agentsChats.filter(item =>  item.name.toLowerCase().includes(searchQuery.toLowerCase()) )
     }
-
-    console.log('esto es agentsChats', agentsChats)
-
-    // const chats = [
-    //     { name: 'Servicio', icon: '⚙️', transactions: 0, total: 0, amount: '0,00€ ~ 0,00€ (0%)' },
-    //     { name: 'Artículo', icon: '📦', transactions: 0, total: 0, amount: '0,00€ ~ 0,00€ (0%)' }
-    // ];
 
     return (
         <div className={style.contentSection}>
@@ -450,9 +463,13 @@ const ChatSection = ({agents,chats,searchQuery,handleSelectCard}) => {
                 <span className={style.sectionTitle}>Agentes y Chats</span>
                 <span className={style.sectionTitle}></span>
             </div>
-            {agentsChats?.length > 0 && agentsChats.slice(0,2).map((agent, index) => (
+            {agentsChats?.length > 0 ? agentsChats.slice(0,2).map((agent, index) => (
                 <ChatItem key={index} agent={agent} handleSelectCard={handleSelectCard}  />
-            ))}
+            )): <div className={style.messageDafault}>
+                <NoData/>
+                <p className={style.titleMessage}>{t('noDataInTheSelectedRange')}</p>
+                <p className={style.descriptionMessage} >{t('NoResultsHaveBeenFoundWithTheseSpecifications')}</p>
+              </div>}
         </div>
     );
 };
@@ -551,11 +568,11 @@ const LeftPanel = () => {
 
     const getOrderedSections = () => {
         const sections = [
-            { id: 'income', component: <IncomeSection /> },
-            { id: 'transactions', component: <DocumentsSection searchQuery={searchQuery} /> },
+            { id: 'income', component: <IncomeSection searchQuery={searchQuery} t={t} /> },
+            { id: 'transactions', component: <DocumentsSection searchQuery={searchQuery} t={t} /> },
             { id: 'contacts', component: <ContactsSection contacts={contacts} t={t} handleSelectCard={handleSelectCard} /> },
             { id: 'assets', component: <AssetsSection assets={assets} t={t} handleSelectCard={handleSelectCard} /> },
-            { id: 'chat', component: <ChatSection searchQuery={searchQuery} handleSelectCard={handleSelectCard}  agents={agents?.agents || []} chats={chatList || []}/> }
+            { id: 'chat', component: <ChatSection searchQuery={searchQuery} t={t} handleSelectCard={handleSelectCard}  agents={agents?.agents || []} chats={chatList || []}/> }
         ];
 
         // Encontrar el índice de la sección activa
