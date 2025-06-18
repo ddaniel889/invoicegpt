@@ -95,5 +95,7 @@
   "delete": "Eliminar",
   "role": "Rol"  ,
   "alphabeticOrder": "Orden alfabético"  ,
-  "gbPlatform": "GB de la plataforma" 
+  "gbPlatform": "GB de la plataforma",
+  "noDataInTheSelectedRange":"Sin datos en el rango seleccionado",
+  "NoResultsHaveBeenFoundWithTheseSpecifications":"No se han encontrado resultados con estas especificaciones."
 }
