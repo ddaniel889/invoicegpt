@@ -230,7 +230,7 @@ if(location.pathname.split("/").find(path => path == "assets")) {
    )
    if(newParameters?.length > 0){
     let newParametersFilteres =  newParameters.filter((parameter => {
-      if(!(parameters.length > 0) || !(parameters.find(param => { return param.name == parameter.label}))){
+      if(!(parameters?.length > 0) || !(parameters?.find(param => { return param.name == parameter.label}))){
                     return true;
     }
     }))
@@ -240,7 +240,7 @@ if(location.pathname.split("/").find(path => path == "assets")) {
         setParameters((prev) => ({
           ...prev,
           parameters: [
-            ...prev.parameters,
+            ...(prev?.parameters || []),
             { name:parameter.label, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36), hidden:parameter?.hidden || false }, // Asegúrate de tener un id único
           ],
         }));
@@ -276,12 +276,11 @@ if(location.pathname.split("/").find(path => path == "assets")) {
      setParameters((prev) => ({
         ...prev,
         parameters: [
-          ...prev.parameters,
+          ...(prev?.parameters || []),
           { name: "Dirección", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
           { name: "Teléfono", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
           { name: "Localidad", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
           { name: "País", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-          
         ],
       }));
       },300)
