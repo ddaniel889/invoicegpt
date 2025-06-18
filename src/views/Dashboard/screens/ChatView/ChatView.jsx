@@ -2603,11 +2603,9 @@ export const ChatBody = ({
                               ) : message.isViewer ? (
                                 <div className={styles.isActive}>
                                   <div>
-
                                     {message.text?.type}
                                     {message.text?.title}
                                     {message.text?.id}
-
                                     copiar link
                                     {/* <p>{message.text}</p> */}
                                   </div>
