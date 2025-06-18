@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo, useRef, useLayoutEffect } from "react";
 import styles from "./NavbarAdmin.module.css";
-import star from "../../assets/starPlus.svg";
+import {ReactComponent as Star} from "../../assets/starPlus.svg";
 import { ReactComponent as FacturaGPTSVG } from "../../assets/facturaGPTBlackIcon.svg";
 import { useTranslation } from "react-i18next";
 import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
@@ -77,7 +77,7 @@ import NewWorkspace from "../NewWorkspace/NewWorkspace";
 import InviteToWorkspace from "../NewWorkspace/InviteToWorkspace/InviteToWorkspace";
 import ConfirmationWithPasswordPopup from "../ConfirmationWithPasswordPopup/ConfirmationWithPasswordPopup";
 import { apiUrl } from "../../../../apiBackend";
-import { createVariable, getVariable } from "../../../../actions/user";
+import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
 import AudioWaves from "../AudioWaves/AudioWaves";
 import { getAgentById } from "../../../../actions/chat";
 
@@ -114,7 +114,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     "connectedApps",
     "security",
   ];
-
+  const { unseenCount } = useSelector((state) => state.notifications)
   const [elapsedTime, setElapsedTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -1050,7 +1050,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               onClick={() => setShowPlusModal(true)}
               className={styles.plus}
             >
-              {t("buttonGetPlus")} <img src={star} alt="Icon" />
+              {t("buttonGetPlus")} <Star/>
             </button>
           </div>
         ) : (
@@ -1154,6 +1154,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             >
               <DotsNotification />
               {numNotification !== 0 && <span>{numNotification}</span>}
+              {unseenCount > 0 && <span className={styles.notificationTotal}>{unseenCount >= 100 ? '+99' : unseenCount}</span>}
             </a>
 
             <div
@@ -1347,7 +1348,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       {showPlusModal && (
         <UpgradePlanWrapper
           onClose={() => setShowPlusModal(false)}
-          setShowSelectCurrencyPopup={setShowChangeCurrencyPopup}
+          setShowSelectCurrencyPopup={setEditingCurrency}
           setSelectedCurrency={setSelectedCurrency}
           selectedCurrency={selectedCurrency}
           setSeeHistory={setSeeHistory}
@@ -1416,13 +1417,24 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 <div
                   key={subIndex}
                   className={styles.dropdownOption}
-                  onClick={() => {
-                    // setSelectedCurrency(currency.code)
+                  onClick={async () => {
+                    const newCurrency = currency.code;
+                  
+                    // Actualizás el estado visual
                     setUserData((prev) => ({
                       ...prev,
-                      selectedCurrency: currency.code,
+                      selectedCurrency: newCurrency,
+                    }));
+                  
+                    // Y mandás los datos directamente con el nuevo valor
+                    await dispatch(updateAccount({
+                      data: {
+                        ...userData,
+                        selectedCurrency: newCurrency,
+                      },
                     }));
                   }}
+                  
                 >
                   {subOption}
                   {userData.selectedCurrency === currency.code && (

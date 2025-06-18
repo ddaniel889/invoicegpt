@@ -117,9 +117,11 @@ const getNotificationsStatusNotViewed = async (req, res) => {
 }
 
 
+
 module.exports = {
   sendTestNotification,
   getVapidPublicKey,
   updateViewNotification,
-    getNotificationsStatusNotViewed
+    getNotificationsStatusNotViewed,
+
 };

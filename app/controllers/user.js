@@ -1530,6 +1530,15 @@ const getAllNotificationsController = async (req, res) => {
       localSkip = 1; // Resetear skip si hay filtros
     }
     
+    const unseenQuery = await dbNotifications.find({
+      selector: {},
+      limit: 999999, // o el máximo absoluto que CouchDB permita
+    });
+
+    const unseenCount = unseenQuery.docs.reduce((acc, doc) => {
+      return !doc.seen ? acc + 1 : acc;
+    }, 0);
+
     return res.status(200).send({
       success: true,
       notification: notifications,
@@ -1537,6 +1546,7 @@ const getAllNotificationsController = async (req, res) => {
       limit: parseInt(limit),
       skip: parseInt(skip),
       pages: Math.ceil(total.docs.length / limit),
+      unseenCount
     });
   } catch (err) {
     console.error("Error in getAllNotificationsController:", err);
@@ -2563,6 +2573,43 @@ const generateAndSendRecoveryCodeController = async (req, res) => {
   }
 };
 
+
+
+
+const seenNotification = async (req, res) => {
+  try {
+    const { user } = req;
+    const { idNotification } = req.body;
+
+    if (!idNotification) {
+      return res.status(400).json({ success: false, message: "ID requerido" });
+    }
+
+    const id = user._id.split("_").pop();
+    const dbNotifications = await connectDB(`db_${id}_notifications`);
+
+    const notification = await dbNotifications.get(idNotification);
+    if (!notification || !notification._id) {
+      return res.status(404).json({ success: false, message: "No encontrada" });
+    }
+
+    notification.seen = true;
+
+    const result = await dbNotifications.insert(notification); // insert, no put, con nano
+
+    res.status(200).json({
+      success: true,
+      notification: {
+        ...notification,
+        _rev: result.rev,
+      },
+    });
+
+  } catch (error) {
+    console.error("Error:", error);
+    res.status(500).json({ success: false, error: error.message, code: "256" });
+  }
+};
 module.exports = {
   // getDB: catchedAsync(getDB),
   getDB: catchedAsync(getDB),
@@ -2618,4 +2665,5 @@ module.exports = {
   deleteBillingDetailController: catchedAsync(deleteBillingDetailController),
 
   generateAndSendRecoveryCodeController: catchedAsync(generateAndSendRecoveryCodeController),
+  seenNotification: catchedAsync(seenNotification),
 };

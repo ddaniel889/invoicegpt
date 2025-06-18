@@ -10,11 +10,12 @@ import oooops from "../../assets/oooops.svg";
 
 
 
-const DocumentHeader = ({ title, date, time, icon,customStyleImg,customStyleDocumentHeader }) => (
+const DocumentHeader = ({ title, date, time, icon,customStyleImg,customStyleDocumentHeader,seen }) => (
   <div className={styles.documentHeader} style={customStyleDocumentHeader}>
     <div className={styles.headerLeft} >
       <img style={customStyleImg} src={icon} alt="" /> <p  >{title}</p>
     </div>
+    {!seen && <div className={styles.circleUnseen}></div>}
   </div>
 );
 
@@ -98,6 +99,7 @@ const dispatch = useDispatch()
               // date={data.date}
               // time={data.time}
               icon={data.icon}
+              seen={data?.seen}
             />
             <div
               className={`${styles.activityHeader} ${styles.activityHeaderDocument}`}
@@ -148,6 +150,7 @@ const dispatch = useDispatch()
            </div>
         ) : data.title && (
           <>
+          
             {/* <div
               className={styles.activityHeader}
               style={{

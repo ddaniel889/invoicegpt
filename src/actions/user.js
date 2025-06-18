@@ -1060,3 +1060,34 @@ export const updateSecondFactorAuth = createAsyncThunk(
     }
   }
 );
+
+export const seenNotification = createAsyncThunk(
+  "notifications/seenNotification",
+  async ({ idNotification}, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.put(
+        `/user/seen-Notification`,
+        {
+          idNotification
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+
+      return res.data;
+    } catch (error) {
+      console.error("Error setting Factor Auth:", error);
+      return rejectWithValue(
+        error.response?.data || "Failed to set second factor auth"
+      );
+    }
+  }
+);

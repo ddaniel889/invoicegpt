@@ -10,7 +10,7 @@ import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/
 import { useTranslation } from "react-i18next";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
-import { deleteNotification } from "../../../../actions/user";
+import { deleteNotification, seenNotification } from "../../../../actions/user";
 import Button from "../../components/Button/Button";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import {updateNotificationDB} from "../../../../utils/notification";
@@ -68,7 +68,7 @@ const NotificationsView = () => {
   const { t } = useTranslation("ArticlesTransactions");
 
   const dispatch = useDispatch();
-  const { notifications: notificationsState,totalNotifications } = useSelector((state) => state.notifications)
+  const { notifications: notificationsState,totalNotifications,unseenCount } = useSelector((state) => state.notifications)
   const { totalNotification, user, countNotificationNoViewed } = useSelector((state) => state.user);
   // const [unreadEmails, setUnreadEmails] = useState(true);
   const [expandedNotifications, setExpandedNotifications] = useState({});
@@ -76,7 +76,7 @@ const NotificationsView = () => {
   const [page, setPage] = useState(0);
   const [total, setTotal] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
-
+console.log('unseenCount',unseenCount)
   useEffect(() => {
     setPage(0);
   }, [limit,searchTerm]);
@@ -88,6 +88,7 @@ const NotificationsView = () => {
     }));
     await updateNotificationDB(notification?._id);
 
+    dispatch(seenNotification({idNotification:id}))
 
   };
 
@@ -312,9 +313,9 @@ const NotificationsView = () => {
           <div className={styles.notificationCoontainer}>
             {notificationsState.map((notification) => (
               <NotificationComponent
-                key={notification.id}
-                handleHeaderClick={() => toggleNotification(notification.id, notification)}
-                isActive={expandedNotifications[notification.id]}
+                key={notification._id}
+                handleHeaderClick={() => toggleNotification(notification._id, notification)}
+                isActive={expandedNotifications[notification._id]}
                 data={notification}
                 type="document"
                 getAllNotificationsFn={getAllNotificationsFn}

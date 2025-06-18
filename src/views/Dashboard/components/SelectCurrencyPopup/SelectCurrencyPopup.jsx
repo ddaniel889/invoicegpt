@@ -54,7 +54,7 @@ const SelectCurrencyPopup = ({
 
   const handleConfirmSelection = () => {
     const updateCurrencyInTotalAmount = {
-      ...configuration.totalAmount,
+      ...configuration?.totalAmount,
       currency: selectedCode,
     };
     if (selectedCode) {

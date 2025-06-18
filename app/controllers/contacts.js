@@ -229,6 +229,23 @@ const getAllContactsController = async (req, res) => {
       localSkip = 1
       localTotal = totalClients?.docs?.length || 0
     }
+// Obtener conexión a la base de documentos
+const dbDocs = await connectDB(`db_${extractedId}_docs`);
+
+// Asociar cantidad de documentos a cada contacto
+for (const contact of contacts) {
+  try {
+    const docsResult = await dbDocs.find({
+      selector: { contactId: contact._id },
+      fields: ["_id"],
+      limit: 999999,
+    });
+    contact.totalDocs = docsResult.docs.length;
+  } catch (err) {
+    console.error(`Error obteniendo docs para contacto ${contact._id}`, err);
+    contact.totalDocs = 0; // En caso de error, se deja en 0
+  }
+}
 
 
     return res.status(200).send({

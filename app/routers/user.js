@@ -60,6 +60,7 @@ const {
 
   getTotalContactsAssetsDocuments,
   generateAndSendRecoveryCodeController,
+  seenNotification,
 
   // upload,
   // deleteAllDB,
@@ -138,5 +139,5 @@ userManagerRouter
 
   .post("/get-total-contactsAssetsDocuments", authenticateToken, getTotalContactsAssetsDocuments)
   .post("/send-recovery-code", authenticateToken, generateAndSendRecoveryCodeController)
-
+  .put('/seen-Notification',authenticateToken, seenNotification);
 module.exports = userManagerRouter;
