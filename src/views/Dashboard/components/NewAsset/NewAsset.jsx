@@ -1543,8 +1543,8 @@ fn()
                               action={() => setLocationState(true)}
                               headerStyle={{
                                 borderRadius: "3.2px",
-                                border: " 1px solid #CED4DA",
-                                background: "#FAFAFA",
+                                border: " 1px solid var(--ced4da-border)",
+                                background: "var(--fa-background)",
                                 width: "100%",
                                 justifyContent: "start",
                               }}
@@ -1672,8 +1672,8 @@ fn()
                             action={() => setTaxState(true)}
                             headerStyle={{
                               borderRadius: "3.2px",
-                              border: " 1px solid #CED4DA",
-                              background: "#FAFAFA",
+                              border: " 1px solid var(--ced4da-border)",
+                              background: "var(--fa-background)",
                               width: "100%",
                               justifyContent: "start",
                             }}
@@ -1723,8 +1723,8 @@ fn()
                             action={() => setDiscountState(true)}
                             headerStyle={{
                               borderRadius: "3.2px",
-                              border: " 1px solid #CED4DA",
-                              background: "#FAFAFA",
+                              border: " 1px solid var(--ced4da-border)",
+                              background: "var(--fa-background)",
                               width: "100%",
                               justifyContent: "start",
                             }}
@@ -2196,8 +2196,8 @@ fn()
           billingDetails={billingDetails}
         />
       )}
-      
-        {deleteCategory && 
+
+        {deleteCategory &&
          <DeleteChatAgents
           user={user}
           setDeleteChats={setDeleteCategory}

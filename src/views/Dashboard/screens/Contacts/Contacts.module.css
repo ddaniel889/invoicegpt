@@ -3,6 +3,7 @@
   /* min-height: 100vh; */
   /* width: calc(100% - 250px); */
   width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1033,8 +1034,7 @@ input[type="checkbox"] {
   width: 100%;
   height: 100%;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 25px;
+  grid-template-columns: 3fr 1fr;
   box-sizing: border-box;
 }
 .sectionTable {
@@ -1047,4 +1047,33 @@ input[type="checkbox"] {
 }
 .sectionModal {
   width: 100%;
+  display: flex;
+  overflow-y: auto;
+  height: 100%;
 }
+.containerNewClientFormScroll {
+  height: 88vh;
+  overflow-y: auto;
+}
+.containerMain {
+  width: 100%;
+  height: 100%;
+}
+
+
+/* Styles para viewContact */
+.containerView {
+  overflow-y: auto;
+  padding: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  align-items: center;
+}
+
+.containerInput {
+  label {
+    font-size: 1.2rem;
+  }
+}
+

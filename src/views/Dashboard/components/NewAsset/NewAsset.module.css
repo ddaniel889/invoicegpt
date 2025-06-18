@@ -493,6 +493,9 @@ overflow-x: auto;
   flex-direction: column;
   gap: 10px;
   width: 100%;
+  p {
+    color: var(--black-color);
+  }
 }
 .infoCustomLabel {
   display: flex;

@@ -42,7 +42,11 @@ import AmountTransaction from "../../components/AmountTransaction/AmountTransact
 import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
 import { setContactsTableLength, setFirstTimeContacts } from "../../../../slices/userSlices";
 import NavigationPopups from "../../components/NavigationPopups/NavigationPopups";
+<<<<<<< yeremi-dev
 import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
+=======
+import ViewContactLeft from "../../../../components/contacts/viewContactLeft";
+>>>>>>> main
 
 
 const Contacts = () => {
@@ -772,146 +776,115 @@ const popupButtonRef = useRef([]);
   const [fileNameS3, setFileNameS3] = useState(null);
   return (
     <>
-      <div className={styles.container} onClick={() => setShowSidebar(false)}>
-        <ContactsHeader
-          // title={`${t("contactManagement")} (${totalContacts })`}
-          title={`${t("contactManagement")}${totalContacts ? ` (${totalContacts})` : ''}`}
-
-          ref={searchInputRef}
-          additionalInfo={
-            <>
-            {totalContacts > 20 && (
-
-              <PaginationTables
-              totalData={totalContacts}
-              limit={limit}
-              page={page}
-              setPage={setPage}
-              setLimit={setLimit}
-              father={"contact"}
-              />
-            )}
-            </>
-          }
-          // additionalInfoStyles={{
-          //   display: "flex",
-          //   alignItems: "center",
-          //   justifyContent: "space-between",
-          // }}
-          buttons={[
-            {
-              label: (
+      <div className={ [contact ? styles.sectionTableMore : styles.containerMain]  }  onClick={() => setShowSidebar(false)}>
+        <div className={styles.container}>
+          <ContactsHeader
+              title={`${t("contactManagement")}${totalContacts ? ` (${totalContacts})` : ''}`}
+              ref={searchInputRef}
+              additionalInfo={
                 <>
-                  <img src={plusIcon} alt={t("buttonNewContact")} />
-                  {t("buttonNewContact")}
-                </>
-              ),
-              onClick: () => {
-                handleEditAll(true);
-                setShowNewContact(true);
-                setNewContact(true);
-                dispatch(setContact(null));
-              },
-            },
-            // {
-            //   label: <DownloadIcon />,
-            //   headerStyle: { padding: "6px 10px" },
-            //   type: "white",
-            //   onClick: () => {
-            //     setShowImportContacts(true);
-            //   },
-            // },
-            ...(contactSelected.length >= 1
-              ? [
-                  {
-                    label: <>{t("delete")}</>,
-                    headerStyle: { padding: "6px 10px" },
-                    type: "white",
-                    onClick: async () => {
-                      try {
-                        await dispatch(
-                          deleteContacts({ contactsSelected: contactSelected })
-                        ).unwrap(); // Espera a que la acción se complete
-                        // Se ejecuta solo después de que deleteAssets termine correctamente
-                        setContactSelected([]);
-                      } catch (error) {
-                        console.error("Error eliminando assets:", error);
-                      }
-                    },
-                  },
-                  {
-                    label: <DownloadIcon />,
-                    headerStyle: { padding: "6px 10px" },
-                    type: "white",
-                    onClick: () => {
-                      setShowImportContacts(true);
-                    },
-                  },
-                ]
-              : []),
-          ]}
-          searchProps={{
-            ref: searchInputRef,
-            searchTerm: searchTerm,
-            setSearchTerm: setSearchTerm,
-          }}
-          searchChildren={
-            <>
-              <div
-                style={{ marginLeft: "5px" }}
-                className={styles.searchIconsWrappers}
-              >
-                <img src={KIcon} alt="kIcon" />
-              </div>
+                  {totalContacts > 20 && (
 
-              <FiltersDropdownContainer
-                setSelectedFilters={setSelectedOption}
-                selectedFilters={selectedOption}
-                options={options}
-              />
-            </>
-          }
-        />
-        {showImportContacts && (
-          <ImportContactsAndProducts
-            text={t("contacts")}
-            state={handleCloseNewContact}
-            isAnimating={isAnimating}
-            quantity={
-              contactSelected.length >= 1
-                ? allAssetsInfo.length
-                : contacts?.length
-            }
-            data={contactSelected.length >= 1 ? allAssetsInfo : contacts || []}
-            selectedOption={selectedOption}
+                      <PaginationTables
+                          totalData={totalContacts}
+                          limit={limit}
+                          page={page}
+                          setPage={setPage}
+                          setLimit={setLimit}
+                          father={"contact"}
+                      />
+                  )}
+                </>
+              }
+              buttons={[
+                {
+                  label: (
+                      <>
+                        <img src={plusIcon} alt={t("buttonNewContact")} />
+                        {t("buttonNewContact")}
+                      </>
+                  ),
+                  onClick: () => {
+                    handleEditAll(true);
+                    setShowNewContact(true);
+                    setNewContact(true);
+                    dispatch(setContact(null));
+                  },
+                },
+                // {
+                //   label: <DownloadIcon />,
+                //   headerStyle: { padding: "6px 10px" },
+                //   type: "white",
+                //   onClick: () => {
+                //     setShowImportContacts(true);
+                //   },
+                // },
+                ...(contactSelected.length >= 1
+                    ? [
+                      {
+                        label: <>{t("delete")}</>,
+                        headerStyle: { padding: "6px 10px" },
+                        type: "white",
+                        onClick: async () => {
+                          try {
+                            await dispatch(
+                                deleteContacts({ contactsSelected: contactSelected })
+                            ).unwrap(); // Espera a que la acción se complete
+                            // Se ejecuta solo después de que deleteAssets termine correctamente
+                            setContactSelected([]);
+                          } catch (error) {
+                            console.error("Error eliminando assets:", error);
+                          }
+                        },
+                      },
+                      {
+                        label: <DownloadIcon />,
+                        headerStyle: { padding: "6px 10px" },
+                        type: "white",
+                        onClick: () => {
+                          setShowImportContacts(true);
+                        },
+                      },
+                    ]
+                    : []),
+              ]}
+              searchProps={{
+                ref: searchInputRef,
+                searchTerm: searchTerm,
+                setSearchTerm: setSearchTerm,
+              }}
+              searchChildren={
+                <>
+                  <div
+                      style={{ marginLeft: "5px" }}
+                      className={styles.searchIconsWrappers}
+                  >
+                    <img src={KIcon} alt="kIcon" />
+                  </div>
+
+                  <FiltersDropdownContainer
+                      setSelectedFilters={setSelectedOption}
+                      selectedFilters={selectedOption}
+                      options={options}
+                  />
+                </>
+              }
           />
-        )}
-        <div className={[contact ? styles.sectionTableMore : styles.sectionTable]}>
-          {contacts?.length == 0 || contacts == undefined ? (
-              <SkeletonScreen
-                  labelText={t("contactsNotFound")}
-                  helperText={t("contactsListedHere")}
-                  showInput={true}
-                  enableLabelClick={false}
-              />
-          ) : (
-              <DynamicTable
-                  columns={tableHeaders}
-                  ref={dynamicTableRef}
-                  data={contacts || []}
-                  // data={tableData}
-                  renderRow={renderRow}
-                  selectedIds={contactSelected}
-                  onSelectAll={selectAllContacts}
-                  onSelect={toggleSelection}
-                  setOrderedTable={setOrderedTable}
-                  fatherOrder={'contacts'}
-                  orderedColumnsInitial={tableView?.contacts}
-                  setWidthColumn={setWidthColumn}
-                  fatherWidth={'contactsWidth'}
-                  recient={recient}
+          {showImportContacts && (
+              <ImportContactsAndProducts
+                  text={t("contacts")}
+                  state={handleCloseNewContact}
+                  isAnimating={isAnimating}
+                  quantity={
+                    contactSelected.length >= 1
+                        ? allAssetsInfo.length
+                        : contacts?.length
+                  }
+                  data={contactSelected.length >= 1 ? allAssetsInfo : contacts || []}
+                  selectedOption={selectedOption}
               />
           )}
+<<<<<<< yeremi-dev
           <div className={styles.sectionModal}>
 
             {/* <NavigationPopups
@@ -925,9 +898,47 @@ const popupButtonRef = useRef([]);
                 // setShowCreateParameter={setShowCreateParameter}
             /> */}
 
+=======
+          <div className={styles.sectionTable}>
+            {contacts?.length == 0 || contacts == undefined ? (
+                <SkeletonScreen
+                    labelText={t("contactsNotFound")}
+                    helperText={t("contactsListedHere")}
+                    showInput={true}
+                    enableLabelClick={false}
+                />
+            ) : (
+                <DynamicTable
+                    columns={tableHeaders}
+                    ref={dynamicTableRef}
+                    data={contacts || []}
+                    // data={tableData}
+                    renderRow={renderRow}
+                    selectedIds={contactSelected}
+                    onSelectAll={selectAllContacts}
+                    onSelect={toggleSelection}
+                    setOrderedTable={setOrderedTable}
+                    fatherOrder={'contacts'}
+                    orderedColumnsInitial={tableView?.contacts}
+                    setWidthColumn={setWidthColumn}
+                    fatherWidth={'contactsWidth'}
+                    recient={recient}
+                />
+            )}
+>>>>>>> main
 
           </div>
         </div>
+        {
+          contact ? (
+              <ViewContactLeft
+                  contactData={contactData}
+                  setContactData={setContactData}
+                  setShowNewContact={setShowNewContact}
+                  newContactProp={newContactProp}
+              />
+          ) : null
+        }
       </div>
       {showNewContact && (
         <>
