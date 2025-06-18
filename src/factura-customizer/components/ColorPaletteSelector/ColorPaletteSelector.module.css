@@ -135,7 +135,7 @@
 }
 
 .paletteItem.selected {
-  border-color: #b6b6b6;
+  border-color: transparent;
   background-color: var(--f5-background);
 }
 
@@ -168,7 +168,84 @@
   box-shadow: 0 0 5px var(--_00000033-shadow);
 }
 
-/* Responsive design for smaller screens */
+/* Enhanced responsive design with comprehensive breakpoints */
+
+/* Large tablets - minimal adjustments */
+@media (max-width: 1200px) {
+  .colorValuesContainer {
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .paletteItem {
+    min-width: 140px;
+    min-height: 90px;
+  }
+}
+
+/* Medium tablets */
+@media (max-width: 1024px) {
+  .tabsContainer {
+    margin-bottom: 20px;
+    padding: 3px;
+  }
+
+  .tab {
+    padding: 10px 14px;
+    font-size: 0.85rem;
+  }
+
+  .colorValuesContainer {
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+
+  .colorLabel {
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+  }
+
+  .colorValueDisplay {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .colorDot {
+    width: 18px;
+    height: 18px;
+  }
+
+  .colorHex {
+    font-size: 0.85rem;
+  }
+
+  .grid {
+    gap: 10px;
+  }
+
+  .paletteItem {
+    min-width: 130px;
+    min-height: 85px;
+    padding: 8px;
+  }
+
+  .previewPlaceholder {
+    width: 28px;
+    height: 28px;
+    margin: 0 auto 6px auto;
+  }
+
+  .colorCircle {
+    width: 23px;
+    height: 23px;
+  }
+
+  .paletteName {
+    font-size: 0.75rem;
+  }
+}
+
+/* Small tablets and large phones */
 @media (max-width: 768px) {
   .tabsContainer {
     gap: 2px;
@@ -236,17 +313,17 @@
   }
 }
 
-/* Extra small screens */
-@media (max-width: 480px) {
+/* Medium mobile phones */
+@media (max-width: 600px) {
   .tabsContainer {
-    /* flex-direction: column; */
+    flex-direction: column;
     gap: 4px;
   }
 
   .tab {
-    padding: 10px 8px;
-    font-size: 0.9rem;
-    
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    text-align: center;
   }
 
   .colorValuesContainer {
@@ -257,5 +334,143 @@
     min-width: 0;
     flex: 1;
     min-width: calc(50% - 4px); /* Two items per row with gap */
+  }
+}
+
+/* Mobile phones */
+@media (max-width: 480px) {
+  .tabsContainer {
+    gap: 4px;
+  }
+
+  .tab {
+    padding: 10px 8px;
+    font-size: 0.9rem;
+  }
+
+  .colorValuesContainer {
+    padding: 12px;
+  }
+
+  .colorValueDisplay {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .colorDot {
+    width: 14px;
+    height: 14px;
+  }
+
+  .colorHex {
+    font-size: 0.75rem;
+  }
+
+  .paletteItem {
+    min-width: calc(50% - 4px);
+    min-height: 70px;
+    padding: 6px;
+  }
+
+  .previewPlaceholder {
+    width: 18px;
+    height: 18px;
+    margin: 0 auto 4px auto;
+  }
+
+  .colorCircle {
+    width: 16px;
+    height: 16px;
+  }
+
+  .paletteName {
+    font-size: 0.65rem;
+  }
+}
+
+/* Small phones */
+@media (max-width: 375px) {
+  .tab {
+    padding: 8px 6px;
+    font-size: 0.8rem;
+  }
+
+  .colorValuesContainer {
+    padding: 10px;
+  }
+
+  .colorLabel {
+    font-size: 0.8rem;
+    margin-bottom: 4px;
+  }
+
+  .colorValueDisplay {
+    padding: 4px 8px;
+    gap: 4px;
+  }
+
+  .colorDot {
+    width: 12px;
+    height: 12px;
+  }
+
+  .colorHex {
+    font-size: 0.7rem;
+  }
+
+  .paletteItem {
+    min-height: 60px;
+    padding: 4px;
+  }
+
+  .previewPlaceholder {
+    width: 16px;
+    height: 16px;
+    margin: 0 auto 2px auto;
+  }
+
+  .colorCircle {
+    width: 14px;
+    height: 14px;
+  }
+
+  .paletteName {
+    font-size: 0.6rem;
+  }
+}
+
+/* Extra small phones */
+@media (max-width: 320px) {
+  .tabsContainer {
+    gap: 2px;
+  }
+
+  .tab {
+    padding: 6px 4px;
+    font-size: 0.75rem;
+  }
+
+  .colorValuesContainer {
+    padding: 8px;
+  }
+
+  .paletteItem {
+    min-width: calc(100% - 4px); /* Single column for very small screens */
+    min-height: 50px;
+    padding: 3px;
+  }
+
+  .previewPlaceholder {
+    width: 14px;
+    height: 14px;
+  }
+
+  .colorCircle {
+    width: 12px;
+    height: 12px;
+  }
+
+  .paletteName {
+    font-size: 0.55rem;
   }
 }

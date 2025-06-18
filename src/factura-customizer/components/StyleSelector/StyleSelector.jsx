@@ -10,6 +10,7 @@ import {
   neonQr,
   techwaveQr,
   vintageQr,
+  abstractQr,
 } from '../../assets';
 
 const styleImages = {
@@ -22,6 +23,9 @@ const styleImages = {
   Neon: neonQr,
   Vintage: vintageQr,
   'Modern Minimal': modernQr,
+  // 'Blurred Edge': defaultQr, // commented out
+  // 'Pixel Burst': defaultQr, // commented out
+  Abstract: abstractQr,
 };
 
 const stylesData = [
@@ -124,31 +128,31 @@ const stylesData = [
     dotShape: 'square',
     cornerShape: 'dot',
   },
-  {
-    name: 'Blurred Edge',
-    preview: defaultQr,
-    qrStyle: 'extra-rounded',
-    fgColor: '#667EEA',
-    bgColor: '#F7FAFC',
-    eyeRadius: [25, 25, 25, 25],
-    eyeColor: '#764BA2',
-    dotShape: 'extra-rounded',
-    cornerShape: 'extra-rounded',
-  },
-  {
-    name: 'Pixel Burst',
-    preview: defaultQr,
-    qrStyle: 'square',
-    fgColor: '#FF6B6B',
-    bgColor: '#4ECDC4',
-    eyeRadius: [0, 0, 0, 0],
-    eyeColor: '#FF8E53',
-    dotShape: 'square',
-    cornerShape: 'square',
-  },
+  // {
+  //   name: 'Blurred Edge',
+  //   preview: defaultQr,
+  //   qrStyle: 'extra-rounded',
+  //   fgColor: '#667EEA',
+  //   bgColor: '#F7FAFC',
+  //   eyeRadius: [25, 25, 25, 25],
+  //   eyeColor: '#764BA2',
+  //   dotShape: 'extra-rounded',
+  //   cornerShape: 'extra-rounded',
+  // },
+  // {
+  //   name: 'Pixel Burst',
+  //   preview: defaultQr,
+  //   qrStyle: 'square',
+  //   fgColor: '#FF6B6B',
+  //   bgColor: '#4ECDC4',
+  //   eyeRadius: [0, 0, 0, 0],
+  //   eyeColor: '#FF8E53',
+  //   dotShape: 'square',
+  //   cornerShape: 'square',
+  // },
   {
     name: 'Abstract',
-    preview: defaultQr,
+    preview: abstractQr,
     qrStyle: 'dots',
     fgColor: '#9C27B0',
     bgColor: '#E1F5FE',
@@ -181,8 +185,9 @@ const StyleSelector = ({ config, onConfigChange }) => {
   return (
     <div className={styles.styleSelector}>
       <div className={styles.selectedStyleDisplay}>
-        <p className={styles.selectedStyleLabel}>Selected Style:</p>
-        <p className={styles.selectedStyleName}>{selectedStyleName}</p>
+        <span className={styles.selectedStyleLabel}>
+          Selected Style: <span className={styles.selectedStyleName}>{selectedStyleName}</span>
+        </span>
       </div>
       <div className={styles.grid}>
         {stylesData.map((style) => (

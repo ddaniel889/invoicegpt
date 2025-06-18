@@ -3,7 +3,7 @@
   flex-direction: column;
   min-height: 100vh;
   width: 100%;
-  background-color: var(--f8f8f8-background);
+  background-color: #F6F6F6;
   position: relative;
   /* Prevent horizontal overflow */
   overflow-x: hidden;
@@ -29,20 +29,19 @@
 }
 
 .contentArea {
-  /* flex-grow: 1; */
   display: flex;
   flex-direction: row;
   padding: 20px 24px;
-  background-color: var(--f8f8f8-background);
-  justify-content: center;
+  background-color: #F6F6F6;
+  justify-content: flex-start;
   align-items: flex-start;
-  gap: 24px; /* Consistent gap between columns */
+  gap: 24px;
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
-  overflow: hidden; /* Hide overflow */
-  position: relative; /* For positioning child elements */
-  height: calc(100vh - 80px); /* Approximate height minus header */
+  overflow: visible;
+  position: relative;
+  height: calc(100vh - 80px);
   box-sizing: border-box;
 }
 
@@ -101,65 +100,177 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  position: -webkit-sticky; /* For Safari */
-  position: sticky;
-  top: 0;
-  left: 0;
+  justify-content: flex-start;
+  position: relative;
   height: fit-content;
-  max-height: calc(100vh - 100px);
-  overflow: hidden;
-  flex-shrink: 0; /* Prevent the preview column from shrinking */
-  width: 350px; /* Fixed width for the preview column */
+  max-height: calc(100vh - 120px);
+  overflow: visible;
+  flex-shrink: 0;
+  width: 350px;
+  min-width: 350px;
   box-sizing: border-box;
+  margin: 0;
 }
 
-@media (max-width: 1000px) {
+/* Enhanced responsive breakpoints */
+
+/* Large tablets and small laptops */
+@media (max-width: 1200px) {
+  .mainContent {
+    max-width: 100%;
+    padding: 0 20px;
+  }
+
+  .contentArea {
+    padding: 20px 16px;
+    gap: 20px;
+  }
+
+  .previewColumn {
+    width: 320px;
+    min-width: 320px;
+  }
+}
+
+/* Medium tablets */
+@media (max-width: 1024px) {
+  .mainContent {
+    padding: 0 16px;
+  }
+
+  .contentArea {
+    padding: 16px 12px;
+    gap: 16px;
+  }
+
+  .previewColumn {
+    width: 300px;
+    min-width: 300px;
+  }
+}
+
+/* Small tablets and large phones */
+@media (max-width: 768px) {
   .mainContent {
     flex-direction: column;
-    overflow: hidden; /* Allow scrolling on mobile */
-    height: auto; /* Auto height for mobile */
-    /* Remove asymmetric max-width and use consistent padding instead */
+    overflow-y: auto;
+    height: auto;
     width: 100%;
-    padding: 0 16px; /* Add consistent horizontal padding */
-    overflow-x: hidden; /* Ensure no horizontal overflow */
+    padding: 0 16px;
+    overflow-x: visible;
   }
 
   .contentArea {
     flex-direction: column;
-    padding: 16px 0; /* Remove horizontal padding as it's handled by mainContent */
-    align-items: center;
-    height: auto; /* Auto height for mobile */
-    overflow: visible; /* Show all content on mobile */
-    /* Remove asymmetric max-width and margin, let mainContent handle centering */
+    padding: 16px 0;
+    align-items: stretch;
+    height: auto;
+    overflow: visible;
     width: 100%;
     margin: 0;
-    overflow-x: hidden; /* Ensure no horizontal overflow */
-  } 
+    gap: 20px;
+    min-width: 0;
+  }
 
   .sectionButtons {
     flex-direction: column;
     width: 100%;
+    max-width: 100%;
     margin-top: 10px;
     background-color: var(--f7f7f9-background);
+    order: 2;
   }
 
   .previewColumn {
-    position: relative; /* Reset position for mobile */
+    position: relative;
+    width: 100%;
+    min-width: 0;
     max-width: 100%;
-    margin-bottom: 10px;
-    width: 100%; /* Full width on mobile */
-    height: auto; /* Auto height on mobile */
-    max-height: none; /* No max height restriction on mobile */
+    height: auto;
+    max-height: none;
+    align-self: stretch;
+    margin: 0;
+    overflow: visible;
+    order: 1;
+    display: flex;
+    justify-content: center;
   }
 }
 
-/* Additional media query for very small screens */
+/* Mobile phones */
 @media (max-width: 480px) {
   .mainContent {
-    padding: 0 12px; /* Reduce padding on very small screens */
+    padding: 0 12px;
+    overflow-x: visible;
   }
   
   .contentArea {
-    padding: 12px 0; /* Reduce padding on very small screens */
+    padding: 12px 0;
+    gap: 16px;
+    overflow: visible;
+    min-width: 0;
+  }
+
+  .sectionButtons {
+    margin-top: 8px;
+    width: 100%;
+  }
+
+  .sectionButton {
+    padding: 10px 14px;
+    font-size: 0.9rem;
+  }
+
+  .previewColumn {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+/* Small phones */
+@media (max-width: 375px) {
+  .mainContent {
+    padding: 0 8px;
+    overflow-x: visible;
+  }
+
+  .contentArea {
+    padding: 8px 0;
+    gap: 12px;
+    overflow: visible;
+  }
+
+  .sectionButton {
+    padding: 8px 12px;
+    font-size: 0.85rem;
+  }
+
+  .previewColumn {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+/* Extra small phones */
+@media (max-width: 320px) {
+  .mainContent {
+    padding: 0 6px;
+    overflow-x: visible;
+  }
+
+  .contentArea {
+    padding: 6px 0;
+    gap: 10px;
+    overflow: visible;
+  }
+
+  .sectionButton {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+  }
+
+  .previewColumn {
+    width: 100%;
+    margin: 0;
   }
 }

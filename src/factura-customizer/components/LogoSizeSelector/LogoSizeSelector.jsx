@@ -2,18 +2,18 @@ import React from 'react';
 import styles from './LogoSizeSelector.module.css';
 
 const sizeMap = {
-  Tiny: { width: 32, height: 32 },
-  Small: { width: 56, height: 56 },
-  Medium: { width: 80, height: 80 },
-  Large: { width: 104, height: 104 },
-  'Extra Large': { width: 128, height: 128 },
-  Maximum: { width: 152, height: 152 },
+  XS: { width: 32, height: 32 },
+  S: { width: 56, height: 56 },
+  M: { width: 80, height: 80 },
+  L: { width: 104, height: 104 },
+  XL: { width: 128, height: 128 },
+  XXL: { width: 152, height: 152 },
 };
 
 const sizes = Object.keys(sizeMap);
 
 const findClosestSizeName = (currentWidth) => {
-  let closest = 'Medium';
+  let closest = 'M';
   let minDiff = Infinity;
   for (const [name, { width }] of Object.entries(sizeMap)) {
     const diff = Math.abs(width - currentWidth);
@@ -41,19 +41,18 @@ const LogoSizeSelector = ({ config, onConfigChange }) => {
   return (
     <div className={styles.logoSizeSelector}>
       <label className={styles.label}>Logo Size</label>
-      <div className={styles.grid}>
+      <div className={styles.sizeOptions}>
         {sizes.map((size) => (
-          <div
+          <button
             key={size}
-            className={`${styles.sizeItem} ${
+            className={`${styles.sizeButton} ${
               selectedSize === size ? styles.selected : ''
             }`}
             onClick={() => handleSelect(size)}
-            title={size}
+            type="button"
           >
-            <div className={styles.previewPlaceholder}></div>
-            <span className={styles.sizeName}>{size}</span>
-          </div>
+            {size}
+          </button>
         ))}
       </div>
     </div>
