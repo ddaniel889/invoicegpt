@@ -81,27 +81,27 @@ const AccountsDashboard = () => {
   const [localAccounts, setLocalAccounts] = useState([]);
   const [localTotalAccounts, setLocalTotalAccounts] = useState();
 
-  useEffect(() => {
-    const fetchImages = async () => {
-      if (!accounts?.length) return;
-      const accountsWithImages = await Promise.all(
-        accounts.map(async (account) => {
-          try {
-            const res = await dispatch(getImageAccunt({ id: account._id }));
-            const profileImage = res.payload?.profileImage ?? null;
-            return { ...account, profileImage };
-          } catch (err) {
-            console.error(`Error cargando imagen para ${account._id}`, err);
-            return { ...account, profileImage: null };
-          }
-        })
-      );
+  // useEffect(() => {
+  //   const fetchImages = async () => {
+  //     if (!accounts?.length) return;
+  //     const accountsWithImages = await Promise.all(
+  //       accounts.map(async (account) => {
+  //         try {
+  //           const res = await dispatch(getImageAccunt({ id: account._id }));
+  //           const profileImage = res.payload?.profileImage ?? null;
+  //           return { ...account, profileImage };
+  //         } catch (err) {
+  //           console.error(`Error cargando imagen para ${account._id}`, err);
+  //           return { ...account, profileImage: null };
+  //         }
+  //       })
+  //     );
 
-      setLocalAccounts(accountsWithImages);
-    };
+  //     setLocalAccounts(accountsWithImages);
+  //   };
 
-    fetchImages();
-  }, [accounts]);
+  //   // fetchImages();
+  // }, [accounts]);
 
   useEffect(() => {
     setLocalTotalAccounts(totalAccounts);
@@ -168,6 +168,8 @@ const AccountsDashboard = () => {
   ];
 
   const fn = async () => {
+    console.log('fn')
+    // return false
     const response = await dispatch(
       getAllAccounts({
         search: searchTerm,
@@ -188,7 +190,6 @@ const AccountsDashboard = () => {
     // "monthly": "Mayor a menos",
     // "total": "Mayor a menos",
     if (response.payload) {
-
       setLocalAccounts(response.payload.accounts);
       setLocalTotalAccounts(response.payload.total);
       setFilteredAccounts(response.payload.accounts);
@@ -197,8 +198,10 @@ const AccountsDashboard = () => {
   };
 
   useEffect(() => {
-    // fn();
+    console.log('1345')
+    fn();
   }, [limit, page, searchTerm, selectedOption]);
+  // }, []);
 
   // useEffect(() => {
   //   dispatch(getAllAccounts({
@@ -310,10 +313,10 @@ const AccountsDashboard = () => {
       let valuePerformance = 0;
 
 
-        const respStatsPolling = await dispatch(getStatsPolling())
+      const respStatsPolling = await dispatch(getStatsPolling())
 
 
-      if(respStatsPolling.payload && respStatsPolling.payload.success){
+      if (respStatsPolling.payload && respStatsPolling.payload.success) {
         valueProcessed = respStatsPolling.payload.metrics.activeProcesses;
         valueTasks = respStatsPolling.payload.metrics.totalTasks;
         valuePerformance = respStatsPolling.payload.metrics.averageLoad;
@@ -343,7 +346,8 @@ const AccountsDashboard = () => {
     if (localAccounts?.length) {
       renderStats();
     }
-  }, [localAccounts]);
+    // }, [localAccounts]);
+  }, []);
 
   const handleSearchChange = (event) => {
     setSearchQuery(event.target.value);
@@ -645,126 +649,126 @@ const AccountsDashboard = () => {
   //   ))
   const [fileNameS3, setFileNameS3] = useState(null);
   return (
-      <div className={styles.container}>
-        {showPaymentModal && amountToPay && (
-          <Payment
-            onClose={() => setShowPaymentModal(false)}
-            amountToPay={amountToPay}
-            clientId={showPaymentModal}
-          />
-        )}
-        {showSetPaymentModal && clientIdForPaymentSetup && (
-          <SetupPayment
-            onClose={() => setShowSetPaymentModal(false)}
-            clientId={clientIdForPaymentSetup}
-          />
-        )}
+    <div className={styles.container}>
+      {showPaymentModal && amountToPay && (
+        <Payment
+          onClose={() => setShowPaymentModal(false)}
+          amountToPay={amountToPay}
+          clientId={showPaymentModal}
+        />
+      )}
+      {showSetPaymentModal && clientIdForPaymentSetup && (
+        <SetupPayment
+          onClose={() => setShowSetPaymentModal(false)}
+          clientId={clientIdForPaymentSetup}
+        />
+      )}
 
 
-       
-        <div className={styles.tableSection}>
-          <div className={styles.tableTopContainer}>
-            <div
-              className={styles.tableHeaderContainer}
-              style={{ alignItems: "normal" }}
-            >
-              <h1 className={styles.tableTitle}>{t("trackingAndStatuses")} </h1>
-              {/* <span className={styles.tableSpan}>Asocidos y sus cuentas</span> */}
-              <div className={styles.buttonContainerTableTop}>
 
-                {userRedux?.role !== "user" && (
-                  <Button
-                    // key={index}
-                    className={styles.changeTabButton}
-                    action={() => navigate("/admin/users")}
+      <div className={styles.tableSection}>
+        <div className={styles.tableTopContainer}>
+          <div
+            className={styles.tableHeaderContainer}
+            style={{ alignItems: "normal" }}
+          >
+            <h1 className={styles.tableTitle}>{t("trackingAndStatuses")} </h1>
+            {/* <span className={styles.tableSpan}>Asocidos y sus cuentas</span> */}
+            <div className={styles.buttonContainerTableTop}>
+
+              {userRedux?.role !== "user" && (
+                <Button
+                  // key={index}
+                  className={styles.changeTabButton}
+                  action={() => navigate("/admin/users")}
+                // type={button.type}
+                // headerStyle={button.headerStyle}
+                >
+                  {t("goToUsers")}
+                </Button>
+              )}
+
+              {userRedux?.role === "superadmin" && (
+                <Button
+                  // key={index}
+                  // action={() => setShowAccountSettings(true)}
                   // type={button.type}
-                  // headerStyle={button.headerStyle}
-                  >
-                    {t("goToUsers")}
-                  </Button>
-                )}
+                  className={styles.addClientButton}
+                  action={() => handlePay()}
+                  headerStyle={{ padding: "11.5px" }}
+                >
+                  Cobrar
+                </Button>
+              )}
 
-                {userRedux?.role === "superadmin" && (
+              {accountSelected?.length >= 1 && (
+                <>
                   <Button
-                    // key={index}
-                    // action={() => setShowAccountSettings(true)}
-                    // type={button.type}
-                    className={styles.addClientButton}
-                    action={() => handlePay()}
-                    headerStyle={{ padding: "11.5px" }}
+                    type="white"
+                    action={() => setShowDeleteAccounts(true)}
+                    headerStyle={{ padding: "6px 10px" }}
                   >
-                    Cobrar
+                    {t("delete")}
                   </Button>
-                )}
-
-                {accountSelected?.length >= 1 && (
-                  <>
-                    <Button
-                      type="white"
-                      action={() => setShowDeleteAccounts(true)}
-                      headerStyle={{ padding: "6px 10px" }}
-                    >
-                      {t("delete")}
-                    </Button>
-                    <Button
-                      type="white"
-                      action={handleExportAccount}
-                      headerStyle={{ padding: "6px 10px" }}
-                    >
-                      <DownloadIcon />
-                    </Button></>
-                )}
-                {/* <button
+                  <Button
+                    type="white"
+                    action={handleExportAccount}
+                    headerStyle={{ padding: "6px 10px" }}
+                  >
+                    <DownloadIcon />
+                  </Button></>
+              )}
+              {/* <button
                 onClick={() => setShowAccountSettings(true)}
                 className={styles.addClientButton}
               > */}
-                {/* <img src={plus} alt="Add client" /> */}
-                {/* Alta nueva cuenta */}
-                {/* </button> */}
-              </div>
+              {/* <img src={plus} alt="Add client" /> */}
+              {/* Alta nueva cuenta */}
+              {/* </button> */}
             </div>
-            <div></div>
-            <div className={styles.filtersTableTop}>
-              {localTotalAccounts > 20 && (
+          </div>
+          <div></div>
+          <div className={styles.filtersTableTop}>
+            {localTotalAccounts > 20 && (
 
-                <PaginationTables
-                  totalData={localTotalAccounts}
-                  limit={limit}
-                  page={page}
-                  setPage={setPage}
-                  setLimit={setLimit}
-                />
-              )}
+              <PaginationTables
+                totalData={localTotalAccounts}
+                limit={limit}
+                page={page}
+                setPage={setPage}
+                setLimit={setLimit}
+              />
+            )}
 
-              <div>
-                <SearchIconWithIcon
-                  searchTerm={searchTerm}
-                  setSearchTerm={setSearchTerm}
-                  ref={searchInputRef}
-                >
-                  <>
-                    <div
-                      style={{ marginLeft: "5px" }}
-                      className={styles.searchIconsWrappers}
-                    >
-                      <img src={KIcon} alt="kIcon" />
-                    </div>
-                    <FiltersDropdownContainer
-                      setSelectedFilters={setSelectedOption}
-                      selectedFilters={selectedOption}
-                      options={options}
-                    />
-                  </>
-                </SearchIconWithIcon>
-                {/* <img src={magnify} alt="search" />
+            <div>
+              <SearchIconWithIcon
+                searchTerm={searchTerm}
+                setSearchTerm={setSearchTerm}
+                ref={searchInputRef}
+              >
+                <>
+                  <div
+                    style={{ marginLeft: "5px" }}
+                    className={styles.searchIconsWrappers}
+                  >
+                    <img src={KIcon} alt="kIcon" />
+                  </div>
+                  <FiltersDropdownContainer
+                    setSelectedFilters={setSelectedOption}
+                    selectedFilters={selectedOption}
+                    options={options}
+                  />
+                </>
+              </SearchIconWithIcon>
+              {/* <img src={magnify} alt="search" />
                 <input
                   type="text"
                   placeholder={t('placeholder')}
                   value={searchQuery}
                   onChange={handleSearchChange}
                 /> */}
-              </div>
-              {/* <div className={styles.dropdownContainer}>
+            </div>
+            {/* <div className={styles.dropdownContainer}>
                 <div
                   className={styles.filterSort}
                   onClick={handleDropdownToggle}
@@ -788,10 +792,10 @@ const AccountsDashboard = () => {
                   </div>
                 )}
               </div> */}
-            </div>
           </div>
+        </div>
 
-          <div
+        <div
           className={styles.statsContainer}
           onClick={() => setShowSidebar(false)}
         >
@@ -872,7 +876,7 @@ const AccountsDashboard = () => {
             </div>
           ))}
         </div>
-          {/* <div className={styles.tableContainer}>
+        {/* <div className={styles.tableContainer}>
             <div className={styles.tableHeader}>
               <span className={styles.columnName}>{t("tableCol1")}</span>
               <span className={styles.columnTokens}>{t("tableCol4")}</span>
@@ -941,45 +945,45 @@ const AccountsDashboard = () => {
               <div className={styles.noResultsMessage}>{t("notResults")}</div>
             )}
           </div> */}
-          <DynamicTable
-            columns={tableHeaders}
-            ref={dynamicTableRef}
-            data={filteredAccounts || []}
-            // data={tableData}
-            renderRow={renderRow}
-            selectedIds={accountSelected}
-            onSelectAll={selectAllAccounts}
-            onSelect={toggleSelection}
-          />
-        </div>
-
-        {showDeleteAccounts && (
-          <DeleteAccountModal
-            setShowDeleteAccounts={setShowDeleteAccounts}
-            accountSelected={accountSelected}
-            user={userRedux}
-            setAccountSelected={setAccountSelected}
-            setAccountsInfoSelecteds={setAccountsInfoSelecteds}
-          />
-        )}
-        {showAccountSettings && (
-          <AccountSettings
-            showAccountSettings={showAccountSettings}
-            setShowAccountSettings={setShowAccountSettings}
-          />
-        )}
+        <DynamicTable
+          columns={tableHeaders}
+          ref={dynamicTableRef}
+          data={filteredAccounts || []}
+          // data={tableData}
+          renderRow={renderRow}
+          selectedIds={accountSelected}
+          onSelectAll={selectAllAccounts}
+          onSelect={toggleSelection}
+        />
       </div>
+
+      {showDeleteAccounts && (
+        <DeleteAccountModal
+          setShowDeleteAccounts={setShowDeleteAccounts}
+          accountSelected={accountSelected}
+          user={userRedux}
+          setAccountSelected={setAccountSelected}
+          setAccountsInfoSelecteds={setAccountsInfoSelecteds}
+        />
+      )}
+      {showAccountSettings && (
+        <AccountSettings
+          showAccountSettings={showAccountSettings}
+          setShowAccountSettings={setShowAccountSettings}
+        />
+      )}
+    </div>
   );
-    // <PanelTemplate
-    //   setSwiped={setSwiped}
-    //   swiped={swiped}
-    //   setSelectedFileS3={setSelectedFileS3}
-    //   customContentTemplate={{
-    //     width: "100vw",
-    //   }}
-    //   setFileNameS3={setFileNameS3}
-    // >
-    // </PanelTemplate>
+  // <PanelTemplate
+  //   setSwiped={setSwiped}
+  //   swiped={swiped}
+  //   setSelectedFileS3={setSelectedFileS3}
+  //   customContentTemplate={{
+  //     width: "100vw",
+  //   }}
+  //   setFileNameS3={setFileNameS3}
+  // >
+  // </PanelTemplate>
 };
 
 export default AccountsDashboard;

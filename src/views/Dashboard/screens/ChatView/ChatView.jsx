@@ -1331,7 +1331,12 @@ export const ChatBody = ({
     fn();
   }, []);
 
-  const [muted, setMuted] = useState(true)
+  // const [muted, setMuted] = useState(true)
+  const [muted, setMuted] = useState(() => {
+    const stored = localStorage.getItem("mutedSound");
+    return stored === null ? true : stored === "true";
+  });
+
   const [lastMessageText, setLastMessageText] = useState('')
   const [lastMessageTime, setLastMessageTime] = useState(0)
 
@@ -1366,17 +1371,27 @@ export const ChatBody = ({
 
 
 
+  // const handleToggleSound = () => {
+  //   const current = localStorage.getItem("mutedSound");
+
+  //   console.log('current sound', current)
+  //   // Convertir el valor actual a booleano (puede ser null, "true" o "false")
+  //   const isMuted = current === "true";
+  //   console.log('isMuted', isMuted)
+  //   const newValue = !isMuted;
+  //   setMuted(newValue)
+  //   // Invertir el valor
+
+  //   // Guardarlo como string
+  //   localStorage.setItem("mutedSound", newValue.toString());
+  // };
+
   const handleToggleSound = () => {
-    const current = localStorage.getItem("mutedSound");
-
-    // Convertir el valor actual a booleano (puede ser null, "true" o "false")
-    const isMuted = current === "true";
-    setMuted(isMuted)
-    // Invertir el valor
-    const newValue = !isMuted;
-
-    // Guardarlo como string
-    localStorage.setItem("mutedSound", newValue.toString());
+    setMuted(prevMuted => {
+      const newMuted = !prevMuted;
+      localStorage.setItem("mutedSound", newMuted.toString());
+      return newMuted;
+    });
   };
 
 
@@ -1970,6 +1985,16 @@ export const ChatBody = ({
 
   const [showReply, setShowReply] = useState(false);
 
+  const [showVoiceRecorder, setShowVoiceRecorder] = useState(false);
+  const [voiceMessage, setVoiceMessage] = useState(null); // { audioBlob, samples }
+
+  // Al enviar mensaje de voz
+  const handleSendVoice = ({ audioBlob, samples }) => {
+    setVoiceMessage({ audioBlob, samples });
+    setShowVoiceRecorder(false);
+    // Aquí podrías llamar a handleChat o similar para enviar el mensaje de voz
+    // handleChat({ type: 'voice', audioBlob, samples, agent: selectedAgent?.name, agentId: selectedAgent?._id });
+  };
 
   return (
     <>
@@ -2210,7 +2235,6 @@ export const ChatBody = ({
                                           <FileIcon />
                                         )}
                                       </div>
-                                    </div>
                                     </div>
                                   )}
                                   <span className={styles.messageText}>
@@ -2915,7 +2939,10 @@ export const ChatBody = ({
                       {!muted ? <SoundOnIcon /> : <SoundOffIcon />}
                     </button>
 
-
+                    {/* Botón para mostrar el grabador de voz */}
+                    <button onClick={() => setShowVoiceRecorder((v) => !v)} title="Grabar mensaje de voz">
+                      🎤 Voz Wave
+                    </button>
 
                   </div>
                   <div>
@@ -3098,6 +3125,15 @@ export const ChatBody = ({
           )}
         </div>
       </div >
+      {showVoiceRecorder && (
+        <VoiceRecorderWave
+          onSend={handleSendVoice}
+          onCancel={() => setShowVoiceRecorder(false)}
+        />
+      )}
+      {voiceMessage && (
+        <VoiceMessageBubble audioBlob={voiceMessage.audioBlob} samples={voiceMessage.samples} />
+      )}
     </>
   );
 };
@@ -4020,5 +4056,364 @@ const HighlightedText = ({ text, annotations }) => {
         </div>
       )}
     </p>
+  );
+};
+
+// VoiceRecorderWave: Componente de grabación y visualización de onda tipo WhatsApp
+const VoiceRecorderWave = ({ onSend, onCancel }) => {
+  const [recording, setRecording] = useState(false);
+  const [audioUrl, setAudioUrl] = useState(null);
+  const [audioBlob, setAudioBlob] = useState(null);
+  const [samples, setSamples] = useState([]); // Array de amplitudes cada 0.25s
+  const [mediaRecorder, setMediaRecorder] = useState(null);
+  const [audioChunks, setAudioChunks] = useState([]);
+  const [playing, setPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const audioRef = useRef(null);
+  const analyserRef = useRef(null);
+  const dataArrayRef = useRef([]);
+  const animationRef = useRef(null);
+  const [visualSamples, setVisualSamples] = useState([]); // Para visualización en tiempo real
+  const [recordingTime, setRecordingTime] = useState(0);
+
+  // Iniciar grabación
+  const startRecording = async () => {
+    setSamples([]);
+    setVisualSamples([]);
+    setAudioUrl(null);
+    setAudioBlob(null);
+    setAudioChunks([]);
+    setCurrentTime(0);
+    setDuration(0);
+    setPlaying(false);
+    setRecordingTime(0);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mediaRecorder = new window.MediaRecorder(stream);
+      setMediaRecorder(mediaRecorder);
+      let localChunks = [];
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) localChunks.push(e.data);
+      };
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(localChunks, { type: "audio/webm" });
+        setAudioBlob(blob);
+        setAudioUrl(URL.createObjectURL(blob));
+        setDuration(null); // Se actualizará al cargar el audio
+      };
+      // Web Audio API para analizar amplitud
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const source = audioCtx.createMediaStreamSource(stream);
+      const analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 2048;
+      source.connect(analyser);
+      analyserRef.current = analyser;
+      dataArrayRef.current = new Uint8Array(analyser.frequencyBinCount);
+      let lastSampleTime = 0;
+      let tempSamples = [];
+      let tempMax = 0;
+      let startTimestamp = Date.now();
+      // Animación para capturar amplitud cada 0.25s
+      const capture = () => {
+        analyser.getByteTimeDomainData(dataArrayRef.current);
+        // Calcular amplitud máxima en la ventana
+        const max = Math.max(...dataArrayRef.current.map(v => Math.abs(v - 128)));
+        // Escalar la amplitud para que sea más visible (tipo WhatsApp)
+        const scaled = Math.min(1, max / 64); // 0-1, 64 es un valor empírico para "exagerar"
+        tempMax = Math.max(tempMax, scaled);
+        const now = Date.now();
+        if (now - lastSampleTime >= 250) { // 0.25s
+          tempSamples.push(tempMax);
+          setVisualSamples([...tempSamples]);
+          tempMax = 0;
+          lastSampleTime = now;
+        }
+        if (mediaRecorder.state === "recording") {
+          setRecordingTime(((now - startTimestamp) / 1000));
+          animationRef.current = requestAnimationFrame(capture);
+        } else {
+          setSamples([...tempSamples]);
+        }
+      };
+      mediaRecorder.onstart = () => {
+        setRecording(true);
+        animationRef.current = requestAnimationFrame(capture);
+      };
+      mediaRecorder.onstop = () => {
+        setRecording(false);
+        cancelAnimationFrame(animationRef.current);
+        setSamples([...tempSamples]);
+        setVisualSamples([...tempSamples]);
+        stream.getTracks().forEach((track) => track.stop());
+        const blob = new Blob(localChunks, { type: "audio/webm" });
+        setAudioBlob(blob);
+        setAudioUrl(URL.createObjectURL(blob));
+      };
+      mediaRecorder.start();
+    } catch (err) {
+      alert("No se pudo acceder al micrófono");
+      setRecording(false);
+    }
+  };
+
+  // Detener grabación
+  const stopRecording = () => {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      mediaRecorder.stop();
+    }
+  };
+
+  // Borrar grabación
+  const handleCancel = () => {
+    setAudioUrl(null);
+    setAudioBlob(null);
+    setSamples([]);
+    setVisualSamples([]);
+    setAudioChunks([]);
+    setRecording(false);
+    setPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
+    if (onCancel) onCancel();
+  };
+
+  // Reproducir audio
+  const handlePlay = () => {
+    if (!audioUrl) return;
+    setPlaying(true);
+    audioRef.current.currentTime = 0;
+    audioRef.current.play();
+  };
+  const handlePause = () => {
+    setPlaying(false);
+    audioRef.current.pause();
+  };
+  useEffect(() => {
+    if (!audioRef.current) return;
+    const audio = audioRef.current;
+    const onEnded = () => {
+      setPlaying(false);
+      setCurrentTime(0);
+    };
+    const onTimeUpdate = () => {
+      setCurrentTime(audio.currentTime);
+    };
+    const onLoadedMetadata = () => {
+      setDuration(audio.duration);
+    };
+    audio.addEventListener("ended", onEnded);
+    audio.addEventListener("timeupdate", onTimeUpdate);
+    audio.addEventListener("loadedmetadata", onLoadedMetadata);
+    return () => {
+      audio.removeEventListener("ended", onEnded);
+      audio.removeEventListener("timeupdate", onTimeUpdate);
+      audio.removeEventListener("loadedmetadata", onLoadedMetadata);
+    };
+  }, [audioUrl]);
+
+  // Visualización de barras
+  const bars = audioUrl ? samples : visualSamples;
+  const currentBar = duration && playing
+    ? Math.floor((currentTime / duration) * bars.length)
+    : 0;
+
+  // Formatear segundos a mm:ss
+  const formatTime = (s) => {
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
+    return `${m.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+  };
+
+  return (
+    <div style={{
+      background: "#fff",
+      border: "1px solid #eee",
+      borderRadius: 12,
+      padding: 16,
+      marginTop: 8,
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      boxShadow: "0 2px 8px #0001",
+      zIndex: 10,
+    }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, width: "100%" }}>
+        {/* Play/Pause */}
+        {audioUrl && (
+          playing ? (
+            <button onClick={handlePause} title="Pausar">⏸️</button>
+          ) : (
+            <button onClick={handlePlay} title="Reproducir">▶️</button>
+          )
+        )}
+        {/* Stop/Grabar */}
+        {!audioUrl && !recording && (
+          <button onClick={startRecording} title="Grabar">🎤</button>
+        )}
+        {recording && (
+          <button onClick={stopRecording} title="Detener">⏹️</button>
+        )}
+        {/* Borrar */}
+        {(audioUrl || recording) && (
+          <button onClick={handleCancel} title="Borrar">🗑️</button>
+        )}
+        {/* Enviar */}
+        {audioUrl && (
+          <button
+            onClick={() => onSend && onSend({ audioBlob, samples })}
+            title="Enviar"
+            style={{ background: "#4caf50", color: "white", borderRadius: 6, padding: "4px 12px" }}
+          >
+            Enviar
+          </button>
+        )}
+        {/* Duración */}
+        {audioUrl && (
+          <span style={{ fontSize: 12, color: "#888" }}>
+            {duration ? formatTime(duration) : ""}
+          </span>
+        )}
+        <audio ref={audioRef} src={audioUrl || undefined} style={{ display: "none" }} />
+      </div>
+      {/* Barras de onda */}
+      <div style={{ display: "flex", alignItems: "flex-end", height: 40, marginTop: 12, width: "100%", gap: 2 }}>
+        {bars.map((amp, i) => (
+          <div
+            key={i}
+            style={{
+              width: 6,
+              height: Math.max(amp * 40, 4),
+              background: audioUrl && i <= currentBar ? "#4caf50" : "#bbb",
+              borderRadius: 2,
+              transition: "background 0.1s, height 0.1s",
+            }}
+          />
+        ))}
+      </div>
+      {/* Mostrar segundos grabados o duración total */}
+      <div style={{ marginTop: 8, fontSize: 13, color: '#555' }}>
+        {recording && !audioUrl && (
+          <span>Grabando: {formatTime(recordingTime)}</span>
+        )}
+        {!recording && audioUrl && (
+          <span>Duración: {formatTime(duration)}</span>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// Componente para mostrar el mensaje de voz en el chat
+const VoiceMessageBubble = ({ audioBlob, samples }) => {
+  const [playing, setPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [hoverBar, setHoverBar] = useState(null);
+  const audioUrl = useRef(audioBlob ? URL.createObjectURL(audioBlob) : null);
+  const audioRef = useRef(null);
+
+  useEffect(() => {
+    if (!audioRef.current) return;
+    const audio = audioRef.current;
+    const onEnded = () => {
+      setPlaying(false);
+      setCurrentTime(0);
+    };
+    const onTimeUpdate = () => {
+      setCurrentTime(audio.currentTime);
+    };
+    const onLoadedMetadata = () => {
+      setDuration(audio.duration);
+    };
+    audio.addEventListener("ended", onEnded);
+    audio.addEventListener("timeupdate", onTimeUpdate);
+    audio.addEventListener("loadedmetadata", onLoadedMetadata);
+    return () => {
+      audio.removeEventListener("ended", onEnded);
+      audio.removeEventListener("timeupdate", onTimeUpdate);
+      audio.removeEventListener("loadedmetadata", onLoadedMetadata);
+    };
+  }, [audioBlob]);
+
+  // Forzar re-render en cada frame de reproducción para animar la onda
+  useEffect(() => {
+    let raf;
+    if (playing) {
+      const update = () => {
+        setCurrentTime(audioRef.current.currentTime);
+        raf = requestAnimationFrame(update);
+      };
+      raf = requestAnimationFrame(update);
+    }
+    return () => raf && cancelAnimationFrame(raf);
+  }, [playing]);
+
+  const handlePlay = () => {
+    setPlaying(true);
+    audioRef.current.currentTime = 0;
+    audioRef.current.play();
+  };
+  const handlePause = () => {
+    setPlaying(false);
+    audioRef.current.pause();
+  };
+
+  // Formatear segundos a mm:ss
+  const formatTime = (s) => {
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
+    return `${m.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+  };
+
+  // Barra activa
+  const currentBar = duration && playing ? Math.floor((currentTime / duration) * samples.length) : Math.floor((currentTime / (duration || 1)) * samples.length);
+
+  // Click en barra
+  const handleBarClick = (i) => {
+    if (!audioRef.current || !duration) return;
+    const newTime = (i / samples.length) * duration;
+    audioRef.current.currentTime = newTime;
+    setCurrentTime(newTime);
+    if (!playing) {
+      setPlaying(true);
+      audioRef.current.play();
+    }
+  };
+
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "12px 0" }}>
+      {playing ? (
+        <button onClick={handlePause} title="Pausar">⏸️</button>
+      ) : (
+        <button onClick={handlePlay} title="Reproducir">▶️</button>
+      )}
+      <div style={{ display: "flex", alignItems: "flex-end", height: 32, gap: 2, cursor: 'pointer', userSelect: 'none' }}>
+        {samples.map((amp, i) => {
+          let color = "#bbb";
+          if (i < currentBar) color = "#4caf50";
+          if (hoverBar === i) color = "#81c784";
+          return (
+            <div
+              key={i}
+              style={{
+                width: 4,
+                height: Math.max(amp * 32, 4),
+                background: color,
+                borderRadius: 2,
+                transition: "background 0.1s, height 0.1s",
+              }}
+              onClick={() => handleBarClick(i)}
+              onMouseEnter={() => setHoverBar(i)}
+              onMouseLeave={() => setHoverBar(null)}
+            />
+          );
+        })}
+      </div>
+      <span style={{ fontSize: 12, color: "#888", minWidth: 70, textAlign: 'right' }}>
+        {formatTime(currentTime)} / {formatTime(duration)}
+      </span>
+      <audio ref={audioRef} src={audioUrl.current || undefined} style={{ display: "none" }} />
+    </div>
   );
 };
