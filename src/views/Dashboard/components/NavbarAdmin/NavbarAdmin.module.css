@@ -12,7 +12,7 @@
   z-index: 2;
 }
 
-@media (width >=768px) {
+@media (width >=950px) {
   .MenuMobileIcon {
     display: none;
   }
@@ -165,7 +165,7 @@
   flex: 1;
 }
 
-@media (width <=768px) {
+@media (width <=950px) {
   .navbarAdminIcons {
     justify-content: space-between;
   }
@@ -228,7 +228,7 @@
   .number {
     position: relative;
 
-    span {
+    /* span {
       position: absolute;
       top: -7px;
       right: -19px;
@@ -242,7 +242,7 @@
       -o-border-radius: 7px;
       font-size: 12px;
       font-weight: bold;
-    }
+    } */
   }
 
   a {
@@ -263,16 +263,7 @@
       }
     }
   }
-.notificationTotal{
-  position: absolute;
-  background-color: var(--_2-color);
-  color: var(--white-background);
-  padding: 2px 9px;
-  border-radius: 6px;
-  top: -5px;
-  right: -5px;
-  font-size: 9px;
-}
+
   img {
     width: 20px;
     border-radius: 5px;
@@ -347,7 +338,7 @@
   -o-transform: translate(-50%, -50%);
   /* animation: scaleUp 300ms ease-out forwards;
   -webkit-animation: scaleUp 300ms ease-out forwards; */
-  @media (width<=768px) {
+  @media (width<=950px) {
   height: 100vh;
   }
 }
@@ -621,7 +612,7 @@
   -webkit-mask-image: linear-gradient(to right, transparent, var(--27272a-color) 20%, var(--27272a-color) 30%, transparent);
   mask-image: linear-gradient(to right, transparent, var(--27272a-color) 20%, var(--27272a-color) 30%, transparent);
 
-  @media (width<=850px) {
+  @media (width<=950px) {
     display: none;
   }
 
@@ -765,7 +756,7 @@
   top: 0;
   left: 0;
   background-color: var(--_00000033-background);
-  z-index: 4;
+  z-index: 5;
 }
 .newCurrencyPopup {
   position: fixed;
@@ -773,7 +764,7 @@
   padding: 10px;
   top: 50%;
   left: 50%;
-  z-index: 5;
+  z-index: 6;
   transform: translate(-50%, -50%);
   -webkit-transform: translate(-50%, -50%);
   -moz-transform: translate(-50%, -50%);
@@ -883,3 +874,13 @@ text-decoration: none;
   /* color: #676767; */
 }
 
+.notificationTotal{
+  position: absolute;
+  background-color: var(--_2-color);
+  color: var(--white-background);
+  padding: 2px 9px;
+  border-radius: 6px;
+  top: -5px;
+  right: -5px;
+  font-size: 9px;
+}

@@ -37,6 +37,7 @@ import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 import {formatAgoDate} from "../../../../utils/agoDateUtil"
 import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
 import { setAssetsTableLength, setFirstTimeAssets } from "../../../../slices/userSlices";
+import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
 
 const Assets = () => {
   const { t } = useTranslation("Assets");
@@ -383,6 +384,25 @@ const Assets = () => {
     );
 
   };
+  const [showSelectAgent,setShowSelectAgent] = useState(false)
+const [selectedAgent,setSelectedAgent] = useState(false)
+const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
+  const talkToAi=() => {
+    setShowSelectAgent(true)
+  }
+
+  useEffect(() => {
+  if (selectedAgent?._id) {
+      console.log("2");
+      navigate(`/admin/chat/${selectedAgent._id}`, {
+        state: {
+          rowId: 'necesito que me des mas informacion acerda de este asset: '+talkToAIAssetInfo._id,
+          selectedAgentState: selectedAgent,
+        },
+      });
+    }
+  }, [selectedAgent._id])
+  
 
   const tableHeaders = [
     { label: t("code"), key: "code" },
@@ -527,6 +547,12 @@ const Assets = () => {
                 },
                  {
                   label: `${t("talkToAI")}`,
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    talkToAi()
+                    setSelectedRowIndex(null);
+                    setTalkToAIAssetInfo(row)
+                  },
                 },
                  {
                   label: `${t("double")}`,
@@ -862,7 +888,12 @@ const Assets = () => {
             fatherWidth={'assetsWidth'}
           />
         )}
-
+    {showSelectAgent && (
+        <SelectAgentModal
+          setState={setShowSelectAgent}
+          setSelectedAgent={setSelectedAgent}
+        />
+      )}
         {showNewContact && (
           <NewContact
             setShowNewContact={setShowNewContact}

@@ -17,7 +17,7 @@ import { ReactComponent as ClientIcon } from "../../assets/clientsIcon.svg";
 // import PanelAutomate from "../../components/Automate/panelAutomate/PanelAutomate.jsx";
 import { useDispatch, useSelector } from "react-redux";
 // import Chat from "../../components/Chat/Chat.jsx";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import GetPlusButton from "../GetPlusButton/GetPlusButton.jsx";
 // import { getUserFiles } from "../../../../actions/scaleway.js";
@@ -40,6 +40,7 @@ const PanelTemplate = ({
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [fileNameS3, setFileNameS3] = useState(null);
 
+  const location = useLocation();
   const { t } = useTranslation("PanelTemplate");
   const navigate = useNavigate();
   const dispatch = useDispatch()
@@ -117,6 +118,18 @@ const PanelTemplate = ({
       ? currentPath
       : savedPath || "chat";
   });
+ 
+  useEffect(() => {
+    const savedPath = localStorage.getItem("lastPath");
+    const currentPath = location.pathname.split("/admin/")[1];
+    
+    const newPath = currentPath && currentPath !== savedPath
+      ? currentPath
+      : savedPath || "chat";
+  
+    setFromPath(newPath);
+  }, [location.pathname]);
+  
 
   const [pagePath, setPagePath] = useState(() => {
     const path = window.location.pathname.split("/")[2];

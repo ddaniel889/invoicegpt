@@ -35,7 +35,7 @@ export default function CarouselSelector({
 
   // cambiar por un array de objetos
   const operatorOptions = [
-    { icon: IgualA, description: t('equalTo'), title: "=" },
+    { icon: IgualA, description: "Igual a", title: "=" },
     { icon: DistintoDe, description: t('differentFrom'), title: "!=" },
     { icon: MayorA, description: t('greaterThan'), title: ">" },
     { icon: MenorA, description: t('lessThan'), title: "<" },
@@ -129,7 +129,7 @@ export default function CarouselSelector({
             className={`${styles.optionButton} ${selected.includes(Option.title) ? styles.selected : ""}`}
             onClick={(e) => {
               setShowCarousel(false);
-              handleSelect(e, Option.title);
+              handleSelect(e, Option);
             }}
           >
             {<Option.icon />}

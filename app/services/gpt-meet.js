@@ -968,7 +968,7 @@ const sendRealTime = async ({
         //   success: true,
         //   text: text
         // })
-
+        res.end();
         resolve({
           success: true,
           text: text

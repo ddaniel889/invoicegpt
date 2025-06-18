@@ -2215,6 +2215,7 @@ export const ChatBody = ({
                                       )}
 
                                     </div>
+                                    </div>
                                   )}
                                   <span className={styles.messageText}>
                                     {message.text}
@@ -2785,7 +2786,7 @@ export const ChatBody = ({
                   }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
-                      if (!isLoadBot) {
+                      // if (!isLoadBot) {
                         setInputValue("");
 
                         setIsPaused(false);
@@ -2803,7 +2804,7 @@ export const ChatBody = ({
 
                         // handleFileChange({ target: { files } }); // Simula el input
 
-                      }
+                      // }
                     }
                   }}
                 />
@@ -3445,6 +3446,7 @@ const ChatView = ({ }) => {
                 if (done) {
                   setFinishedResponseBot(true)
                   setIsLoadBot(false);
+                  console.log('ya se finalizo')
                   break;
                 }
 

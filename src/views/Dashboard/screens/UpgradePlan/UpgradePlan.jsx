@@ -58,6 +58,7 @@ const UpgradePlanModal = ({
   setSavePaymentInfo,
   setSecurityCode,
   setExpirationDate,
+  setShowSelectCurrencyPopup
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
@@ -1030,6 +1031,7 @@ const UpgradePlan = ({
             savePaymentInfo={savePaymentInfo}
             setSavePaymentInfo={setSavePaymentInfo}
             setSecurityCode={setSecurityCode}
+            setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
           />
         </Elements>
       ) : (

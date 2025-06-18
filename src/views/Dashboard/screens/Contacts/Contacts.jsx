@@ -42,7 +42,11 @@ import AmountTransaction from "../../components/AmountTransaction/AmountTransact
 import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
 import { setContactsTableLength, setFirstTimeContacts } from "../../../../slices/userSlices";
 import NavigationPopups from "../../components/NavigationPopups/NavigationPopups";
+<<<<<<< yeremi-dev
+import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
+=======
 import ViewContactLeft from "../../../../components/contacts/viewContactLeft";
+>>>>>>> main
 
 
 const Contacts = () => {
@@ -70,10 +74,8 @@ const Contacts = () => {
   const { allContacts } = useSelector((state) => state.user);
   const { sliceShowNewBill } = useSelector((state) => state.contacts);
 
-  console.log('entra en contacts')
 
   const { contacts, loading, contact, totalContacts } = useSelector((state) => state.contacts);
-
 
   const [contactData, setContactData] = useState({
     contactName: "",
@@ -536,6 +538,26 @@ const popupButtonRef = useRef([]);
       inputRef.current.click();
     }
   };
+
+
+  const [showSelectAgent,setShowSelectAgent] = useState(false)
+  const [selectedAgent,setSelectedAgent] = useState(false)
+  const [talkToAIContactInfo,setTalkToAIContactInfo] = useState(null)
+    const talkToAi=() => {
+      setShowSelectAgent(true)
+    }
+  
+    useEffect(() => {
+    if (selectedAgent?._id) {
+        console.log("2");
+        navigate(`/admin/chat/${selectedAgent._id}`, {
+          state: {
+            rowId: 'necesito que me des mas informacion acerda de este contact: '+talkToAIContactInfo._id,
+            selectedAgentState: selectedAgent,
+          },
+        });
+      }
+    }, [selectedAgent._id])
   const renderRow = (row, index, onSelect ,orderedColumns) => (
     <tr
       key={index}
@@ -629,12 +651,14 @@ const popupButtonRef = useRef([]);
                   askAi: true,
                   onClick: (e) => {
                     e.stopPropagation();
-                    navigate("/admin/chat",
-                      {
-                      state: {
-                        rowId: `Cómo ves el cliente ${row?.contactName}`,
-                      }, // Aquí pasas la variable rowId en el estado
-                    });
+                    talkToAi()
+                    setTalkToAIContactInfo(row)
+                    // navigate("/admin/chat",
+                    //   {
+                    //   state: {
+                    //     rowId: `Cómo ves el cliente ${row?.contactName}`,
+                    //   }, // Aquí pasas la variable rowId en el estado
+                    // });
                     // handleDeleteContact(e, row?._id);
                     setSelectedRowIndex(null);
                   },
@@ -860,6 +884,21 @@ const popupButtonRef = useRef([]);
                   selectedOption={selectedOption}
               />
           )}
+<<<<<<< yeremi-dev
+          <div className={styles.sectionModal}>
+
+            {/* <NavigationPopups
+                type={"contact"}
+                setParameters={setContactData}
+                parameters={contactData.parameters}
+                newContact={newContactProp}
+                // handleDelete={handleDelete}
+                text={t("contact")}
+                // showCreateParameter={showCreateParameter}
+                // setShowCreateParameter={setShowCreateParameter}
+            /> */}
+
+=======
           <div className={styles.sectionTable}>
             {contacts?.length == 0 || contacts == undefined ? (
                 <SkeletonScreen
@@ -886,6 +925,7 @@ const popupButtonRef = useRef([]);
                     recient={recient}
                 />
             )}
+>>>>>>> main
 
           </div>
         </div>
@@ -910,7 +950,12 @@ const popupButtonRef = useRef([]);
           />
         </>
       )}
-
+  {showSelectAgent && (
+        <SelectAgentModal
+          setState={setShowSelectAgent}
+          setSelectedAgent={setSelectedAgent}
+        />
+      )}
       {showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}
     </>
   );
