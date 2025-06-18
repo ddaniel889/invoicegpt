@@ -15,6 +15,7 @@
   .buttonEdit{
     opacity: 0;
     cursor: pointer;
+    margin-left: 1rem;
   }
 
   p {
@@ -77,6 +78,7 @@
     align-items: center;
     width: 35%;
     gap: 10px;
+    color: var(--black-color);
     @media (width<=768px) {
       width: 100%;
     }
@@ -87,12 +89,12 @@
   }
   .newFormatInputTextarea{
     width: 100% !important;
-
-
+    color: var(--black-color);
   }
   textarea {
     field-sizing: content;
     min-height: 100px;
+    color: var(--black-color);
     /* max-height: 200px; */
   }
   input::placeholder,

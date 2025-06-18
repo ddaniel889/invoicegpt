@@ -255,6 +255,7 @@
     }
     svg{
       fill: var(--black-color);
+      color: var(--black-color);
     }
     &.active {
       svg {
