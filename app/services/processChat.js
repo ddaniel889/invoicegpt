@@ -71,6 +71,7 @@ const sendTextData = async ({
           ...((type == "active" ) ? { isActive: true   } : {}),
           ...((type == "image" ) ? { isImage: true   } : {}),
           ...((type == "audio" ) ? { isAudio: true   } : {}),
+          ...((type == "viewer" ) ? { isViewer: true   } : {}),
           timestamp: new Date().toISOString(),
         };
   
@@ -89,7 +90,7 @@ const sendTextData = async ({
         return false
       } else if (type === 'automate') {
         textChunk = text
-      } else if (type === 'action' || type === 'table' || type === 'graph' || type === 'image' || type === 'audio' || type === 'online') {
+      } else if (type === 'action' || type === 'table' || type === 'graph' || type === 'image' || type === 'audio' || type === 'online' || type === 'viewer') {
         textChunk = data 
       } else {
         textChunk = text?.replace(/\n/g, '<br/>') || text;
@@ -99,6 +100,7 @@ const sendTextData = async ({
 
       if (
         // type == "text" ||
+        type == "viewer" ||
         type == "stream" ||
         type == "table" || 
         type == "graph" || 

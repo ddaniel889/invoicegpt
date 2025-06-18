@@ -2502,9 +2502,7 @@ export const ChatBody = ({
                                       <div>{item.icon}</div>
                                       <span>{item.title}</span>
                                       <p>{item.text}</p>
-                                      {/* <code>
-                                    {JSON.stringify(item.sql)}
-                                  </code> */}
+
                                     </div>
                                   ))}
                                 </div>
@@ -2602,11 +2600,16 @@ export const ChatBody = ({
                                   text={message.text?.text}
                                   annotations={message.text?.annotations}
                                 />
-                              ) : message.isAsset ? (
+                              ) : message.isViewer ? (
                                 <div className={styles.isActive}>
                                   <div>
+
+                                    {message.text?.type}
+                                    {message.text?.title}
+                                    {message.text?.id}
+
                                     copiar link
-                                    <p>{message.text}</p>
+                                    {/* <p>{message.text}</p> */}
                                   </div>
                                   <div>QR</div>
                                   <div>
@@ -2859,22 +2862,22 @@ export const ChatBody = ({
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
                       // if (!isLoadBot) {
-                        setInputValue("");
+                      setInputValue("");
 
-                        setIsPaused(false);
-                        setTokenInput(inputValue?.length)
-                        // verifyToken(e.target.value);
-                        e.preventDefault(); // Prevents newline
-                        handleChat({
-                          text: inputValue,
-                          agent: selectedAgent?.name,
-                          agentId: selectedAgent?._id,
-                          file: filePayload,
-                        });
-                        setFilePayload(null);
-                        setFileInfo(null);
+                      setIsPaused(false);
+                      setTokenInput(inputValue?.length)
+                      // verifyToken(e.target.value);
+                      e.preventDefault(); // Prevents newline
+                      handleChat({
+                        text: inputValue,
+                        agent: selectedAgent?.name,
+                        agentId: selectedAgent?._id,
+                        file: filePayload,
+                      });
+                      setFilePayload(null);
+                      setFileInfo(null);
 
-                        // handleFileChange({ target: { files } }); // Simula el input
+                      // handleFileChange({ target: { files } }); // Simula el input
 
                       // }
                     }
@@ -3465,16 +3468,12 @@ const ChatView = ({ }) => {
               isImage,
               isAudio,
               isOnline,
+              isViewer,
             }) => {
-
-              console.log('text', text)
-
-
-
               setMessages((prevMessages) => {
                 const newMessages = [...prevMessages];
 
-                if (isAction && isTable && isAutomate && isAsset && isImage && isAudio && isOnline && isGraph && isApi) {
+                if (isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer) {
                   // accumulatedText = JSON.parse(text);
                   accumulatedText = text;
                 } else {
@@ -3497,6 +3496,7 @@ const ChatView = ({ }) => {
                   newMessages[newMessages.length - 1].isImage = isImage;
                   newMessages[newMessages.length - 1].isAudio = isAudio;
                   newMessages[newMessages.length - 1].isOnline = isOnline;
+                  newMessages[newMessages.length - 1].isViewer = isViewer;
                   newMessages[newMessages.length - 1].threadId = threadId;
                   newMessages[newMessages.length - 1].docId = docId;
                 } else {
@@ -3513,8 +3513,9 @@ const ChatView = ({ }) => {
                     ...(isImage && { isImage: isImage }),
                     ...(isAudio && { isAudio: isAudio }),
                     ...(isOnline && { isOnline: isOnline }),
+                    ...(isViewer && { isViewer: isViewer }),
                     ...(threadId && { threadId: threadId }),
-                    ...(docId && { docId: docId})
+                    ...(docId && { docId: docId })
                   });
                 }
                 return newMessages;
@@ -3646,23 +3647,23 @@ const ChatView = ({ }) => {
                           });
                         }
                       } else if (type == "table") {
-                        accumulatedText = ""
+                        // accumulatedText = ""
                         insertMessage({ text, isTable: true });
                       } else if (type === "automate") {
                         insertMessage({ text, isAutomate: true });
                       } else if (type === "api") {
                         insertMessage({ text, isApi: true });
                       } else if (type == "voice") {
-                        accumulatedText = ""
+                        // accumulatedText = ""
                         insertMessage({ text, isVoice: true });
                         const texto = new SpeechSynthesisUtterance(text);
                         texto.lang = "es-ES";
                         window.speechSynthesis.speak(texto);
                       } else if (type == "action") {
-                        accumulatedText = ""
+                        // accumulatedText = ""
                         insertMessage({ text, isAction: true });
                       } else if (type == "pause") {
-                        accumulatedText = ""
+                        // accumulatedText = ""
                         setMessages((prevMessages) => {
                           const newMessages = [...prevMessages];
                           newMessages.push({ text: "parar el mensaje", type: "pause" });
@@ -3674,10 +3675,13 @@ const ChatView = ({ }) => {
                       } else if (type == "audio") {
                         insertMessage({ text, isAudio: true });
                       } else if (type == "online") {
-                        console.log('text', text)
+                        // accumulatedText = ""
+                        console.log('text online', text)
                         insertMessage({ text, isOnline: true });
                       } else if (type == "asset") {
                         insertMessage({ text, isAsset: true });
+                      } else if (type == "viewer") {
+                        insertMessage({ text, isViewer: true });
                       } else {
 
                         // Mensaje normal de texto
@@ -4087,28 +4091,16 @@ const HighlightedText = ({ text, annotations }) => {
   // Sort annotations by start_index
   const sortedAnnotations = [...annotations].sort((a, b) => a.start_index - b.start_index);
 
-  // const result = [];
+  let result = [];
+  let lastIndex = 0;
 
-  const [result, setResult] = useState([])
-  useEffect(() => {
-    console.log('sortedAnnotations', sortedAnnotations)
-    fn()
-  }, [annotations])
-
-  const fn = () => {
-    let arr = []
-    let currentIndex = 0;
-
-
-    sortedAnnotations.forEach((annotation, i) => {
-      console.log('annotation', annotation)
-      // Add text before highlight
-      if (annotation.url_citation.start_index > currentIndex) {
-        arr.push(text.substring(currentIndex, annotation.url_citation.start_index));
-      }
-
-      // Add highlighted text
-      arr.push(
+  sortedAnnotations.forEach((annotation, i) => {
+    const start = annotation.url_citation.start_index;
+    const end = annotation.url_citation.end_index;
+    // Fragmento a subrayar: desde lastIndex hasta start
+    if (start > lastIndex) {
+      const fragment = text.substring(lastIndex, start);
+      result.push(
         <span
           key={`highlight-${i}`}
           className={styles.highlightedCitation}
@@ -4116,25 +4108,18 @@ const HighlightedText = ({ text, annotations }) => {
           onMouseLeave={() => setHoveredAnnotation(null)}
           onClick={() => handleClick(annotation)}
         >
-          {text.substring(annotation.url_citation.start_index, annotation.url_citation.end_index)}
+          {fragment}
         </span>
       );
-
-      // console.log('annotation', annotation.start_index, annotation.end_index, text.substring(annotation.start_index, annotation.end_index))
-
-      // console.log('currentIndex', currentIndex, 'annotation.end_index', annotation.end_index)
-      currentIndex = annotation.url_citation.end_index;
-    });
-
-    // Add remaining text
-    if (currentIndex < text.length) {
-      arr.push(text.substring(currentIndex));
     }
+    // Saltar el texto de la referencia (no mostrarlo)
+    lastIndex = end;
+  });
 
-    setResult(arr)
+  // Agregar el texto restante después del último annotation (si hay)
+  if (lastIndex < text.length) {
+    result.push(text.substring(lastIndex));
   }
-
-  // console.log('result', result)
 
   return (
     <p className={styles.highlightedTextContainer}>
@@ -4176,6 +4161,7 @@ const VoiceRecorderWave = ({ onSend, onCancel }) => {
   const animationRef = useRef(null);
   const [visualSamples, setVisualSamples] = useState([]); // Para visualización en tiempo real
   const [recordingTime, setRecordingTime] = useState(0);
+  const [hoverBar, setHoverBar] = useState(null); // <-- Nuevo estado para hover
 
   // Iniciar grabación
   const startRecording = async () => {
@@ -4200,7 +4186,8 @@ const VoiceRecorderWave = ({ onSend, onCancel }) => {
         const blob = new Blob(localChunks, { type: "audio/webm" });
         setAudioBlob(blob);
         setAudioUrl(URL.createObjectURL(blob));
-        setDuration(null); // Se actualizará al cargar el audio
+        console.log('blob.duration33', blob.duration)
+        setDuration(blob.duration); // Se actualizará al cargar el audio
       };
       // Web Audio API para analizar amplitud
       const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -4282,12 +4269,16 @@ const VoiceRecorderWave = ({ onSend, onCancel }) => {
   const handlePlay = () => {
     if (!audioUrl) return;
     setPlaying(true);
-    audioRef.current.currentTime = 0;
-    audioRef.current.play();
+    if (audioRef.current) {
+      audioRef.current.currentTime = 0;
+      audioRef.current.play();
+    }
   };
   const handlePause = () => {
     setPlaying(false);
-    audioRef.current.pause();
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
   };
   useEffect(() => {
     if (!audioRef.current) return;
@@ -4300,7 +4291,20 @@ const VoiceRecorderWave = ({ onSend, onCancel }) => {
       setCurrentTime(audio.currentTime);
     };
     const onLoadedMetadata = () => {
-      setDuration(audio.duration);
+      // Fix para blobs: si la duración es Infinity o 0, forzar seek para obtener la duración real
+      if (!isFinite(audio.duration) || audio.duration === 0) {
+        const fixDuration = () => {
+          if (isFinite(audio.duration) && audio.duration > 0) {
+            setDuration(audio.duration);
+            audio.removeEventListener('timeupdate', fixDuration);
+            audio.currentTime = 0; // Opcional: volver al inicio
+          }
+        };
+        audio.addEventListener('timeupdate', fixDuration);
+        audio.currentTime = 1e101;
+      } else {
+        setDuration(audio.duration);
+      }
     };
     audio.addEventListener("ended", onEnded);
     audio.addEventListener("timeupdate", onTimeUpdate);
@@ -4314,12 +4318,46 @@ const VoiceRecorderWave = ({ onSend, onCancel }) => {
 
   // Visualización de barras
   const bars = audioUrl ? samples : visualSamples;
-  const currentBar = duration && playing
-    ? Math.floor((currentTime / duration) * bars.length)
-    : 0;
+  // Barra activa: calcula el índice de barra según currentTime y duración
+  let currentBar = 0;
+  if (audioUrl && duration > 0 && bars.length > 0) {
+    currentBar = Math.floor((currentTime / duration) * bars.length);
+    if (currentBar < 0) currentBar = 0;
+    if (currentBar > bars.length - 1) currentBar = bars.length - 1;
+  }
+
+  // Fuerza re-render en cada frame de reproducción para animar la onda
+  React.useEffect(() => {
+    let raf;
+    if (playing) {
+      const update = () => {
+        setCurrentTime(audioRef.current.currentTime);
+        raf = requestAnimationFrame(update);
+      };
+      raf = requestAnimationFrame(update);
+    }
+    return () => raf && cancelAnimationFrame(raf);
+  }, [playing]);
+
+  // Click en barra (scrubbing)
+  const handleBarClick = (i) => {
+    console.log('handleBarClick', i, duration)
+    if (!audioRef.current || !duration || !audioUrl) return;
+    const newTime = (i / bars.length) * duration;
+    audioRef.current.currentTime = newTime;
+    setCurrentTime(newTime);
+    // Si está en pausa, fuerza un re-render para actualizar la onda
+    if (!playing) {
+      setTimeout(() => setCurrentTime(audioRef.current.currentTime), 10);
+    } else {
+      setPlaying(true);
+      audioRef.current.play();
+    }
+  };
 
   // Formatear segundos a mm:ss
   const formatTime = (s) => {
+    if (!isFinite(s) || isNaN(s) || s < 0) return "00:00";
     const m = Math.floor(s / 60);
     const sec = Math.floor(s % 60);
     return `${m.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
@@ -4371,25 +4409,34 @@ const VoiceRecorderWave = ({ onSend, onCancel }) => {
         {/* Duración */}
         {audioUrl && (
           <span style={{ fontSize: 12, color: "#888" }}>
-            {duration ? formatTime(duration) : ""}
+            {formatTime(duration)}
           </span>
         )}
         <audio ref={audioRef} src={audioUrl || undefined} style={{ display: "none" }} />
       </div>
       {/* Barras de onda */}
-      <div style={{ display: "flex", alignItems: "flex-end", height: 40, marginTop: 12, width: "100%", gap: 2 }}>
-        {bars.map((amp, i) => (
-          <div
-            key={i}
-            style={{
-              width: 6,
-              height: Math.max(amp * 40, 4),
-              background: audioUrl && i <= currentBar ? "#4caf50" : "#bbb",
-              borderRadius: 2,
-              transition: "background 0.1s, height 0.1s",
-            }}
-          />
-        ))}
+      <div style={{ display: "flex", alignItems: "flex-end", height: 40, marginTop: 12, width: "100%", gap: 2, cursor: audioUrl ? 'pointer' : 'default', userSelect: 'none' }}>
+        {bars.map((amp, i) => {
+          let color = "#bbb";
+          // Marcar de verde desde el inicio hasta la barra actual (incluida)
+          if (audioUrl && duration > 0 && i <= currentBar) color = "#4caf50";
+          if (hoverBar === i) color = "#81c784";
+          return (
+            <div
+              key={i}
+              style={{
+                width: 6,
+                height: Math.max(amp * 40, 4),
+                background: color,
+                borderRadius: 2,
+                transition: "background 0.1s, height 0.1s",
+              }}
+              onClick={() => handleBarClick(i)}
+              onMouseEnter={() => setHoverBar(i)}
+              onMouseLeave={() => setHoverBar(null)}
+            />
+          );
+        })}
       </div>
       {/* Mostrar segundos grabados o duración total */}
       <div style={{ marginTop: 8, fontSize: 13, color: '#555' }}>
@@ -4397,7 +4444,12 @@ const VoiceRecorderWave = ({ onSend, onCancel }) => {
           <span>Grabando: {formatTime(recordingTime)}</span>
         )}
         {!recording && audioUrl && (
-          <span>Duración: {formatTime(duration)}</span>
+          <span>Duración: {formatTime(isFinite(duration) && !isNaN(duration) && duration > 0 ? duration : (audioRef.current && !isNaN(audioRef.current.duration) && isFinite(audioRef.current.duration) && audioRef.current.duration > 0 ? audioRef.current.duration : 0))}</span>
+        )}
+        {audioUrl && (
+          <span style={{ marginLeft: 8 }}>
+            {formatTime(currentTime)} / {formatTime(isFinite(duration) && !isNaN(duration) && duration > 0 ? duration : (audioRef.current && !isNaN(audioRef.current.duration) && isFinite(audioRef.current.duration) && audioRef.current.duration > 0 ? audioRef.current.duration : 0))}
+          </span>
         )}
       </div>
     </div>
@@ -4406,6 +4458,15 @@ const VoiceRecorderWave = ({ onSend, onCancel }) => {
 
 // Componente para mostrar el mensaje de voz en el chat
 const VoiceMessageBubble = ({ audioBlob, samples }) => {
+  // Si no hay audioBlob o samples válidos, muestra un mensaje de error
+  if (!audioBlob || !samples || !Array.isArray(samples) || samples.length === 0) {
+    return (
+      <div style={{ padding: 16, color: '#888', fontStyle: 'italic', background: '#f8f8f8', borderRadius: 8, margin: '12px 0' }}>
+        No hay audio para reproducir o los datos de la onda no están disponibles.
+      </div>
+    );
+  }
+
   const [playing, setPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -4424,7 +4485,20 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
       setCurrentTime(audio.currentTime);
     };
     const onLoadedMetadata = () => {
-      setDuration(audio.duration);
+      // Fix para blobs: si la duración es Infinity o 0, forzar seek para obtener la duración real
+      if (!isFinite(audio.duration) || audio.duration === 0) {
+        const fixDuration = () => {
+          if (isFinite(audio.duration) && audio.duration > 0) {
+            setDuration(audio.duration);
+            audio.removeEventListener('timeupdate', fixDuration);
+            audio.currentTime = 0; // Opcional: volver al inicio
+          }
+        };
+        audio.addEventListener('timeupdate', fixDuration);
+        audio.currentTime = 1e101;
+      } else {
+        setDuration(audio.duration);
+      }
     };
     audio.addEventListener("ended", onEnded);
     audio.addEventListener("timeupdate", onTimeUpdate);
@@ -4467,15 +4541,23 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
   };
 
   // Barra activa
-  const currentBar = duration && playing ? Math.floor((currentTime / duration) * samples.length) : Math.floor((currentTime / (duration || 1)) * samples.length);
+  let currentBar = 0;
+  if (duration > 0 && samples.length > 0) {
+    currentBar = Math.floor((currentTime / duration) * samples.length);
+    if (currentBar < 0) currentBar = 0;
+    if (currentBar > samples.length - 1) currentBar = samples.length - 1;
+  }
 
-  // Click en barra
+  // Click en barra (scrubbing)
   const handleBarClick = (i) => {
-    if (!audioRef.current || !duration) return;
+    console.log('handleBarClick', i, duration)
+    if (!audioRef.current || !duration || !samples.length) return;
     const newTime = (i / samples.length) * duration;
     audioRef.current.currentTime = newTime;
     setCurrentTime(newTime);
     if (!playing) {
+      setTimeout(() => setCurrentTime(audioRef.current.currentTime), 10);
+    } else {
       setPlaying(true);
       audioRef.current.play();
     }
@@ -4484,14 +4566,14 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "12px 0" }}>
       {playing ? (
-        <button onClick={handlePause} title="Pausar">⏸️</button>
+        <button onClick={handlePause} title="Pausar" style={{ background: 'none', border: 'none', outline: 'none', cursor: 'pointer' }}>⏸️</button>
       ) : (
-        <button onClick={handlePlay} title="Reproducir">▶️</button>
+        <button onClick={handlePlay} title="Reproducir" style={{ background: 'none', border: 'none', outline: 'none', cursor: 'pointer' }}>▶️</button>
       )}
       <div style={{ display: "flex", alignItems: "flex-end", height: 32, gap: 2, cursor: 'pointer', userSelect: 'none' }}>
         {samples.map((amp, i) => {
           let color = "#bbb";
-          if (i < currentBar) color = "#4caf50";
+          if (i <= currentBar) color = "#4caf50";
           if (hoverBar === i) color = "#81c784";
           return (
             <div

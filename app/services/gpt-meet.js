@@ -114,7 +114,7 @@ const meetGPT = async ({
       Eres un agente que tiene que devolverme un JSON con el siguiente formato:
 
       {
-        "type": "table" | "assets" | "contacts" | "docs" | "other" | "graph" | "api" | "automate" | "action",
+        "type": "table" | "asset" | "contact" | "doc" | "other" | "graph" | "api" | "automate" | "action",
       }
 
         TYPE según la consulta del cliente:
@@ -141,7 +141,7 @@ const meetGPT = async ({
       - delete-contact: Si el usuario te pide eliminar un contacto
       - delete-agent: Si el usuario te pide eliminar un agente
       - search-doc: Si el usuario te pide buscar un documento
-      - search-active: Si el usuario te pide buscar un activo
+      - search-active: Si el usuario te pide buscar un activo, producto o servicio
       - search-contact: Si el usuario te pide buscar un contacto
       - search-agent: Si el usuario te pide buscar un agente
       `
@@ -747,7 +747,7 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         return false
 
       } else if (json_response?.type === 'edit-doc' || json_response?.type === 'edit-active' || json_response?.type === 'edit-contact' || json_response?.type === 'edit-agent') {
-        console.log('json_response assets', json_response)
+        console.log('json_response --assets', json_response)
 
         await sendTextData({
           res,
@@ -829,14 +829,16 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         return false
 
       } else if (json_response?.type === 'search-doc' || json_response?.type === 'search-active' || json_response?.type === 'search-contact' || json_response?.type === 'search-agent') {
-        console.log('json_response assets', json_response)
+        console.log('search json_response assets', json_response)
 
         await sendTextData({
           res,
           data: {
-
+            id: '123',
+            type: 'doc',
+            title: 'Hola'
           },
-          type: 'assistant',
+          type: 'viewer',
           conf: {
             userId: id,
             agentId: agentId,
@@ -845,24 +847,14 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         })
 
 
-        const systemPrompt = [{
-          role: 'user',
-          content: `Dame una respuesta sobre este tema: ${prompt}`
-        }, {
-          role: 'user',
-          content: prompt
-        }]
-
-
-
-        await sendRealTime({
-          res,
-          token,
-          systemPrompt,
-          userId: id,
-          agentId,
-          chatId
-        })
+        // await sendRealTime({
+        //   res,
+        //   token,
+        //   systemPrompt,
+        //   userId: id,
+        //   agentId,
+        //   chatId
+        // })
         resolve({
           success: true,
           text: 'Mira tu nueva tabla'

@@ -12,8 +12,8 @@ import SetupPayment from "./StripeComponents/SetupPayment";
 import { getNextPaymentDate } from "../../utils/constants";
 import { useTranslation } from "react-i18next";
 import Button from "../../components/Button/Button";
-import EditableInput from "../AccountSettings/../../components/AccountSettings/EditableInput/EditableInput";
-import PayMethod from "../AccountSettings/../../components/AccountSettings/PayMethod/PayMethod";
+import EditableInput from "../../components/AccountSettings/EditableInput/EditableInput";
+import PayMethod from "../../components/AccountSettings/PayMethod/PayMethod";
 
 const stripePromise = loadStripe(
   "pk_test_51RN35zQ4aaP8AJy7HHcwnhM2EqrDNRyPWIohL4cTCQTV7xdeDcKjkYNrcY1yXZeDdcRaUIyupOujuQCgigStxkXZ001iU32eOG"
@@ -21,6 +21,7 @@ const stripePromise = loadStripe(
 import { ReactComponent as IconGmail } from "../../assets/gmailwithoutbg.svg";
 import { updateAccount, deleteAccount } from "@src/actions/user";
 import { getAllUserAutomations } from "@src/actions/automate";
+import DynamicTable from "../../components/DynamicTable/DynamicTable";
 
 const AccountSettings = ({
   // id,
@@ -276,7 +277,26 @@ const AccountSettings = ({
             <div className={styles.leftSection}>
               <div className={styles.c}>
                 <div className={styles.faqItem}>
-                  <div className={styles.switchContainer}>
+                  <DynamicTable
+                      columns={[
+                        {
+                          label: 'Estado',
+                          key: 'label'
+                        }
+                      ]}
+                    data={[{
+                      label: 'Estado',
+                      value: 'Estado'
+                    }]}
+                    renderRow={() => {
+                      return (
+                        <div>
+                          <span>Estado</span>
+                        </div>
+                      )
+                    }}
+                  />
+                  {/* <div className={styles.switchContainer}>
                     <img src={shield} alt="Shield" />
                     <input
                       checked={isPaymentConfigured}
@@ -295,7 +315,7 @@ const AccountSettings = ({
                       </span>
                       <div className={styles.button}>{t("addCard")}</div>
                     </div>
-                  </div>
+                  </div> */}
                   {paymentId && <span>{paymentId}</span>}
                   <p>{t("titleRight1")}</p>
                   <span>{t("subTitle1")}</span>
