@@ -178,69 +178,78 @@ const UsersDashboard = () => {
   const [limit, setLimit] = useState(20);
   const [page, setPage] = useState(0);
 
-  useEffect(() => {
-    // dispatch(
-    //   getAllAccounts({
-    //     search: searchQuery,
-    //     limit,
-    //     skip: page * limit,
-    //     sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+  const fn = async () => {
+    const response = await dispatch(
+      getAllAccounts({
+        search: searchQuery,
+        limit,
+        skip: page * limit,
+        sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+  
+      })
+    );
 
-    //   })
-    // );
+    if(response.payload){
+      setFilteredAccounts(response.payload.accounts)
+    }
+  }
+  useEffect(() => {
+    console.log('selectedOption !!!!!')
     // dispatch(getAllUsers());
+    fn()
+  // }, []);
   }, [limit, page, searchQuery, selectedOption]);
 
-  useEffect(() => {
-    let updatedAccounts = [...accounts];
+  // useEffect(() => {
+  //   let updatedAccounts = [...accounts];
 
-    // if (searchQuery) {
-    //   updatedAccounts = updatedAccounts.filter((account) =>
-    //     account.email?.toLowerCase().includes(searchQuery.toLowerCase())
-    //   );
-    // }
+  //   // if (searchQuery) {
+  //   //   updatedAccounts = updatedAccounts.filter((account) =>
+  //   //     account.email?.toLowerCase().includes(searchQuery.toLowerCase())
+  //   //   );
+  //   // }
 
-    // switch (selectedOption) {
-    //   case "Empresa A-Z":
-    //     updatedAccounts = updatedAccounts.sort((a, b) =>
-    //       (a.email || "").localeCompare(b.email || "")
-    //     );
-    //     break;
-    //   case "Rol":
-    //     updatedAccounts = updatedAccounts.sort((a, b) =>
-    //       (a.role || "").localeCompare(b.role || "")
-    //     );
-    //     break;
-    //   case "Pin":
-    //     updatedAccounts = updatedAccounts.sort((a, b) =>
-    //       (a.pin || "").localeCompare(b.pin || "")
-    //     );
-    //     break;
-    //   default:
-    //     break;
-    // }
+  //   // switch (selectedOption) {
+  //   //   case "Empresa A-Z":
+  //   //     updatedAccounts = updatedAccounts.sort((a, b) =>
+  //   //       (a.email || "").localeCompare(b.email || "")
+  //   //     );
+  //   //     break;
+  //   //   case "Rol":
+  //   //     updatedAccounts = updatedAccounts.sort((a, b) =>
+  //   //       (a.role || "").localeCompare(b.role || "")
+  //   //     );
+  //   //     break;
+  //   //   case "Pin":
+  //   //     updatedAccounts = updatedAccounts.sort((a, b) =>
+  //   //       (a.pin || "").localeCompare(b.pin || "")
+  //   //     );
+  //   //     break;
+  //   //   default:
+  //   //     break;
+  //   // }
 
-    const fetchImages = async () => {
-      if (!accounts?.length) return;
-      const accountsWithImages = await Promise.all(
-        accounts.map(async (account) => {
-          try {
-            const res = await dispatch(getImageAccunt({ id: account._id }));
-            const profileImage = res.payload?.profileImage ?? null;
-            return { ...account, profileImage };
-          } catch (err) {
-            console.error(`Error cargando imagen para ${account._id}`, err);
-            return { ...account, profileImage: null };
-          }
-        })
-      );
+  //   const fetchImages = async () => {
+  //     if (!accounts?.length) return;
+  //     const accountsWithImages = await Promise.all(
+  //       accounts.map(async (account) => {
+  //         try {
+  //           const res = await dispatch(getImageAccunt({ id: account._id }));
+  //           const profileImage = res.payload?.profileImage ?? null;
+  //           return { ...account, profileImage };
+  //         } catch (err) {
+  //           console.error(`Error cargando imagen para ${account._id}`, err);
+  //           return { ...account, profileImage: null };
+  //         }
+  //       })
+  //     );
 
-      setFilteredAccounts(accountsWithImages);
-    };
+  //     setFilteredAccounts(accountsWithImages);
+  //   };
 
-    fetchImages();
-    // setFilteredAccounts(accounts);
-  }, [accounts, searchQuery, selectedOption]);
+  //   fetchImages();
+  //   // setFilteredAccounts(accounts);
+  // }, [accounts, searchQuery, selectedOption]);
 
   const selectAllAccounts = () => {
     if (accountSelected.length === accounts.filter(account => account.role !== "user").length) {
@@ -505,17 +514,17 @@ const UsersDashboard = () => {
   const [account, setAccount] = useState(null);
 
   useEffect(() => {
-    // setAccount(account);
-    // dispatch(
-    //   getAllAccounts({
-    //     search: searchQuery,
-    //     limit,
-    //     skip: page * limit,
-    //     sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+    setAccount(account);
+    dispatch(
+      getAllAccounts({
+        search: searchQuery,
+        limit,
+        skip: page * limit,
+        sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
 
-    //   })
-    // );
-    // setFilteredAccounts(accounts);
+      })
+    );
+    setFilteredAccounts(accounts);
   }, [userData])
 
 
@@ -525,7 +534,6 @@ const UsersDashboard = () => {
     setShowAddAdminModal(true);
   };
 
-  const [selectedFileS3, setSelectedFileS3] = useState(null);
   const searchInputRef = useRef(null);
   const tableHeaders = [
     { label: t("companyName"), key: "companyName" },

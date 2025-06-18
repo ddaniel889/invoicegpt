@@ -1018,18 +1018,18 @@ const getAllAccountsController = async (req, res) => {
         accounts: filteredAccounts,
         total: totalDocs.length,
         value: totalTokenValue,
-        totalContacts: filteredAccounts.reduce(
-          (sum, acc) => sum + acc.contacts.length,
-          0
-        ),
-        totalAssets: filteredAccounts.reduce(
-          (sum, acc) => sum + acc.assets.length,
-          0
-        ),
-        totalDocs: filteredAccounts.reduce(
-          (sum, acc) => sum + acc.docs.length,
-          0
-        ),
+        // totalContacts: filteredAccounts.reduce(
+        //   (sum, acc) => sum + acc.contacts.length,
+        //   0
+        // ),
+        // totalAssets: filteredAccounts.reduce(
+        //   (sum, acc) => sum + acc.assets.length,
+        //   0
+        // ),
+        // totalDocs: filteredAccounts.reduce(
+        //   (sum, acc) => sum + acc.docs.length,
+        //   0
+        // ),
         limit: parseInt(limit),
         skip: parseInt(skip),
         pages: Math.ceil(totalDocs.length / limit),

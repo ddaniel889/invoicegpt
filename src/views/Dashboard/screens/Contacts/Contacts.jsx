@@ -37,16 +37,13 @@ import {
   sliceSetNewContact,
 } from "../../../../slices/contactsSlices";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
-import {formatAgoDate} from "../../../../utils/agoDateUtil"
+import { formatAgoDate } from "../../../../utils/agoDateUtil"
 import AmountTransaction from "../../components/AmountTransaction/AmountTransaction";
 import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
 import { setContactsTableLength, setFirstTimeContacts } from "../../../../slices/userSlices";
 import NavigationPopups from "../../components/NavigationPopups/NavigationPopups";
-<<<<<<< yeremi-dev
 import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
-=======
 import ViewContactLeft from "../../../../components/contacts/viewContactLeft";
->>>>>>> main
 
 
 const Contacts = () => {
@@ -69,7 +66,7 @@ const Contacts = () => {
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { user, tableView,contactsTableLength, firstTimeContact } = useSelector((state) => state.user);
+  const { user, tableView, contactsTableLength, firstTimeContact } = useSelector((state) => state.user);
   // const { allContacts, allUsers } = useSelector((state) => state.user);
   const { allContacts } = useSelector((state) => state.user);
   const { sliceShowNewBill } = useSelector((state) => state.contacts);
@@ -185,50 +182,50 @@ const Contacts = () => {
     },
   ];
 
-        const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))}
-        // if(tableView?.length == 0 || !tableView ) fnTableView()
+  const fnTableView = async () => { await dispatch(getVariable({ type: 'tableView' })) }
+  // if(tableView?.length == 0 || !tableView ) fnTableView()
 
   const setOrderedTable = async (orderedColumns) => {
-     await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:orderedColumns}}))
-     fnTableView()
+    await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", contacts: orderedColumns } }))
+    fnTableView()
   }
   const setWidthColumn = async (columnWidths) => {
-     await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contactsWidth:columnWidths}}))
-     fnTableView()
+    await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", contactsWidth: columnWidths } }))
+    fnTableView()
   }
 
-     useEffect(() => {
-  if(tableView?.contacts?.length > 0 && tableView?.contacts?.length != contactsTableLength){
-    if(contactsTableLength !== 0){
-      if( tableView?.contacts?.length > contactsTableLength)dispatch(setFirstTimeContacts(true))
-    }   else  dispatch(setFirstTimeContacts(false))
-    dispatch(setContactsTableLength(tableView?.contacts?.length))
-  }
-      },[tableView])
+  useEffect(() => {
+    if (tableView?.contacts?.length > 0 && tableView?.contacts?.length != contactsTableLength) {
+      if (contactsTableLength !== 0) {
+        if (tableView?.contacts?.length > contactsTableLength) dispatch(setFirstTimeContacts(true))
+      } else dispatch(setFirstTimeContacts(false))
+      dispatch(setContactsTableLength(tableView?.contacts?.length))
+    }
+  }, [tableView])
 
 
-        useEffect(() => {
-          console.log('entra en contacts')
-      if(!tableView || tableView.length === 0) fnTableView();
-    }, []);
+  useEffect(() => {
+    console.log('entra en contacts')
+    if (!tableView || tableView.length === 0) fnTableView();
+  }, []);
 
 
   const recient = (fecha) => {
-  const fechaObj =
-    fecha instanceof Date
-      ? fecha
-      : typeof fecha === 'number'
-        ? new Date(fecha)
-        : new Date(fecha); // también acepta string ISO
+    const fechaObj =
+      fecha instanceof Date
+        ? fecha
+        : typeof fecha === 'number'
+          ? new Date(fecha)
+          : new Date(fecha); // también acepta string ISO
 
-  if (isNaN(fechaObj.getTime())) {
-    // console.warn('Fecha inválida pasada a esReciente:', fecha);
-    return false;
+    if (isNaN(fechaObj.getTime())) {
+      // console.warn('Fecha inválida pasada a esReciente:', fecha);
+      return false;
+    }
+
+    const diffMs = Date.now() - fechaObj.getTime();
+    return diffMs >= 0 && diffMs < 5 * 60 * 1000;
   }
-
-  const diffMs = Date.now() - fechaObj.getTime();
-  return diffMs >= 0 && diffMs < 5 * 60 * 1000;
-}
 
 
   useEffect(() => {
@@ -242,7 +239,7 @@ const Contacts = () => {
         statusFilter: selectedOption.Estado,
         sortDate: selectedOption.dateFilter,
         sortQuantity: selectedOption.Generado,
-        dateOrder:selectedOption.dateOrder
+        dateOrder: selectedOption.dateOrder
       })
     );
 
@@ -251,9 +248,9 @@ const Contacts = () => {
   }, [loading, user, limit, page, searchTerm, selectedOption]);
 
 
-   useEffect(()=>{
-      setPage(0)
-    },[limit,  searchTerm, selectedOption])
+  useEffect(() => {
+    setPage(0)
+  }, [limit, searchTerm, selectedOption])
 
 
   useEffect(() => {
@@ -460,7 +457,7 @@ const Contacts = () => {
   ];
 
   const handleClick = (row) => {
-    console.log('ToggleSelection',row)
+    console.log('ToggleSelection', row)
     dispatch(setContact(row));
     dispatch(
       setPaginationSlice({ contactLimitSlice: limit, contactPageSlice: page })
@@ -502,7 +499,7 @@ const Contacts = () => {
   useEffect(() => {
     setShowNewBill(sliceShowNewBill);
   }, [sliceShowNewBill]);
-const popupButtonRef = useRef([]);
+  const popupButtonRef = useRef([]);
 
 
   useEffect(() => {
@@ -540,32 +537,32 @@ const popupButtonRef = useRef([]);
   };
 
 
-  const [showSelectAgent,setShowSelectAgent] = useState(false)
-  const [selectedAgent,setSelectedAgent] = useState(false)
-  const [talkToAIContactInfo,setTalkToAIContactInfo] = useState(null)
-    const talkToAi=() => {
-      setShowSelectAgent(true)
-    }
-  
-    useEffect(() => {
+  const [showSelectAgent, setShowSelectAgent] = useState(false)
+  const [selectedAgent, setSelectedAgent] = useState(false)
+  const [talkToAIContactInfo, setTalkToAIContactInfo] = useState(null)
+  const talkToAi = () => {
+    setShowSelectAgent(true)
+  }
+
+  useEffect(() => {
     if (selectedAgent?._id) {
-        console.log("2");
-        navigate(`/admin/chat/${selectedAgent._id}`, {
-          state: {
-            rowId: 'necesito que me des mas informacion acerda de este contact: '+talkToAIContactInfo._id,
-            selectedAgentState: selectedAgent,
-          },
-        });
-      }
-    }, [selectedAgent._id])
-  const renderRow = (row, index, onSelect ,orderedColumns) => (
+      console.log("2");
+      navigate(`/admin/chat/${selectedAgent._id}`, {
+        state: {
+          rowId: 'necesito que me des mas informacion acerda de este contact: ' + talkToAIContactInfo._id,
+          selectedAgentState: selectedAgent,
+        },
+      });
+    }
+  }, [selectedAgent._id])
+  const renderRow = (row, index, onSelect, orderedColumns) => (
     <tr
       key={index}
       className={styles.optionsTr}
       onClick={() => handleClick(row)}
     >
       <td style={{
-        position:selectedRowIndex === index  && 'static'
+        position: selectedRowIndex === index && 'static'
       }}>
         <div className={styles.optionsTd}>
           <div className={styles.inputWrapperHover}>
@@ -573,7 +570,7 @@ const popupButtonRef = useRef([]);
               ref={inputRef}
               type="checkbox"
               name="contactSelected"
-              onChange={() => {}}
+              onChange={() => { }}
               onClick={(e) => {
                 e.stopPropagation(); // Detener la propagación del clic al tr
 
@@ -602,7 +599,7 @@ const popupButtonRef = useRef([]);
           </div>
           <div className={styles.edit}>
             <div
-             ref={(el) => (popupButtonRef.current[index] = el)}
+              ref={(el) => (popupButtonRef.current[index] = el)}
               onClick={(e) => handleActions(e, index, row)}
               className={styles.dotsOptions}
             >
@@ -668,48 +665,48 @@ const popupButtonRef = useRef([]);
           </div>
         )}
       </td>
-        {orderedColumns.filter(col => !col.hidden).map(({ key, createdAt}, index) => {
-    const value = key === "paymethod"
-      ? row.paymethod?.map((method, i) =>
-          <span key={i}>{method.bank} - {method.accountNumber} ({method.currency})</span>
-        )
-      : key === "createdAt"
-      ? row.createdAt ? formatAgoDate({dateString: row.createdAt,t}) : ""
-      : key === "companyPhoneNumber"
-      ? `${row?.companyPhoneNumber?.[0]?.code || ""}${row?.companyPhoneNumber?.[0]?.number || ""}`
-      : key === "contactName"
-      ? <div className={styles.name}>
-          <img src={row.image || emptyImage} alt="" />
-          <div>
-            <span>{row?.contactName}</span>
-            <span>{row?.type}</span>
-          </div>
-        </div>
-              : key === "transactions"
-      ?         <div className={styles.transacciones}>
-          <a
-            onClick={(e) => {
-              e.stopPropagation();
-              dispatch(clearDoc());
-              dispatch(
-                setPaginationSlice({
-                  contactLimitSlice: limit,
-                  contactPageSlice: page,
-                })
-              );
-              handleGetOneContact(row);
-            }}
-            // href="#"
-          >
-            {t("see")}
-          </a>
-          <AmountTransaction
-          row={row}
-          />
-        </div>
-      : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
-    return <td key={key} style={{background: recient(createdAt) && firstTimeContact ? "#e4fff9" : "transparent" }}>{value}</td>;
-  })}
+      {orderedColumns.filter(col => !col.hidden).map(({ key, createdAt }, index) => {
+        const value = key === "paymethod"
+          ? row.paymethod?.map((method, i) =>
+            <span key={i}>{method.bank} - {method.accountNumber} ({method.currency})</span>
+          )
+          : key === "createdAt"
+            ? row.createdAt ? formatAgoDate({ dateString: row.createdAt, t }) : ""
+            : key === "companyPhoneNumber"
+              ? `${row?.companyPhoneNumber?.[0]?.code || ""}${row?.companyPhoneNumber?.[0]?.number || ""}`
+              : key === "contactName"
+                ? <div className={styles.name}>
+                  <img src={row.image || emptyImage} alt="" />
+                  <div>
+                    <span>{row?.contactName}</span>
+                    <span>{row?.type}</span>
+                  </div>
+                </div>
+                : key === "transactions"
+                  ? <div className={styles.transacciones}>
+                    <a
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        dispatch(clearDoc());
+                        dispatch(
+                          setPaginationSlice({
+                            contactLimitSlice: limit,
+                            contactPageSlice: page,
+                          })
+                        );
+                        handleGetOneContact(row);
+                      }}
+                    // href="#"
+                    >
+                      {t("see")}
+                    </a>
+                    <AmountTransaction
+                      row={row}
+                    />
+                  </div>
+                  : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
+        return <td key={key} style={{ background: recient(createdAt) && firstTimeContact ? "#e4fff9" : "transparent" }}>{value}</td>;
+      })}
       {/* <td>
         <div className={styles.name}>
           <img src={row.image || emptyImage} alt="" />
@@ -776,115 +773,114 @@ const popupButtonRef = useRef([]);
   const [fileNameS3, setFileNameS3] = useState(null);
   return (
     <>
-      <div className={ [contact ? styles.sectionTableMore : styles.containerMain]  }  onClick={() => setShowSidebar(false)}>
+      <div className={[contact ? styles.sectionTableMore : styles.containerMain]} onClick={() => setShowSidebar(false)}>
         <div className={styles.container}>
           <ContactsHeader
-              title={`${t("contactManagement")}${totalContacts ? ` (${totalContacts})` : ''}`}
-              ref={searchInputRef}
-              additionalInfo={
-                <>
-                  {totalContacts > 20 && (
+            title={`${t("contactManagement")}${totalContacts ? ` (${totalContacts})` : ''}`}
+            ref={searchInputRef}
+            additionalInfo={
+              <>
+                {totalContacts > 20 && (
 
-                      <PaginationTables
-                          totalData={totalContacts}
-                          limit={limit}
-                          page={page}
-                          setPage={setPage}
-                          setLimit={setLimit}
-                          father={"contact"}
-                      />
-                  )}
-                </>
-              }
-              buttons={[
-                {
-                  label: (
-                      <>
-                        <img src={plusIcon} alt={t("buttonNewContact")} />
-                        {t("buttonNewContact")}
-                      </>
-                  ),
-                  onClick: () => {
-                    handleEditAll(true);
-                    setShowNewContact(true);
-                    setNewContact(true);
-                    dispatch(setContact(null));
-                  },
-                },
-                // {
-                //   label: <DownloadIcon />,
-                //   headerStyle: { padding: "6px 10px" },
-                //   type: "white",
-                //   onClick: () => {
-                //     setShowImportContacts(true);
-                //   },
-                // },
-                ...(contactSelected.length >= 1
-                    ? [
-                      {
-                        label: <>{t("delete")}</>,
-                        headerStyle: { padding: "6px 10px" },
-                        type: "white",
-                        onClick: async () => {
-                          try {
-                            await dispatch(
-                                deleteContacts({ contactsSelected: contactSelected })
-                            ).unwrap(); // Espera a que la acción se complete
-                            // Se ejecuta solo después de que deleteAssets termine correctamente
-                            setContactSelected([]);
-                          } catch (error) {
-                            console.error("Error eliminando assets:", error);
-                          }
-                        },
-                      },
-                      {
-                        label: <DownloadIcon />,
-                        headerStyle: { padding: "6px 10px" },
-                        type: "white",
-                        onClick: () => {
-                          setShowImportContacts(true);
-                        },
-                      },
-                    ]
-                    : []),
-              ]}
-              searchProps={{
-                ref: searchInputRef,
-                searchTerm: searchTerm,
-                setSearchTerm: setSearchTerm,
-              }}
-              searchChildren={
-                <>
-                  <div
-                      style={{ marginLeft: "5px" }}
-                      className={styles.searchIconsWrappers}
-                  >
-                    <img src={KIcon} alt="kIcon" />
-                  </div>
-
-                  <FiltersDropdownContainer
-                      setSelectedFilters={setSelectedOption}
-                      selectedFilters={selectedOption}
-                      options={options}
+                  <PaginationTables
+                    totalData={totalContacts}
+                    limit={limit}
+                    page={page}
+                    setPage={setPage}
+                    setLimit={setLimit}
+                    father={"contact"}
                   />
-                </>
-              }
+                )}
+              </>
+            }
+            buttons={[
+              {
+                label: (
+                  <>
+                    <img src={plusIcon} alt={t("buttonNewContact")} />
+                    {t("buttonNewContact")}
+                  </>
+                ),
+                onClick: () => {
+                  handleEditAll(true);
+                  setShowNewContact(true);
+                  setNewContact(true);
+                  dispatch(setContact(null));
+                },
+              },
+              // {
+              //   label: <DownloadIcon />,
+              //   headerStyle: { padding: "6px 10px" },
+              //   type: "white",
+              //   onClick: () => {
+              //     setShowImportContacts(true);
+              //   },
+              // },
+              ...(contactSelected.length >= 1
+                ? [
+                  {
+                    label: <>{t("delete")}</>,
+                    headerStyle: { padding: "6px 10px" },
+                    type: "white",
+                    onClick: async () => {
+                      try {
+                        await dispatch(
+                          deleteContacts({ contactsSelected: contactSelected })
+                        ).unwrap(); // Espera a que la acción se complete
+                        // Se ejecuta solo después de que deleteAssets termine correctamente
+                        setContactSelected([]);
+                      } catch (error) {
+                        console.error("Error eliminando assets:", error);
+                      }
+                    },
+                  },
+                  {
+                    label: <DownloadIcon />,
+                    headerStyle: { padding: "6px 10px" },
+                    type: "white",
+                    onClick: () => {
+                      setShowImportContacts(true);
+                    },
+                  },
+                ]
+                : []),
+            ]}
+            searchProps={{
+              ref: searchInputRef,
+              searchTerm: searchTerm,
+              setSearchTerm: setSearchTerm,
+            }}
+            searchChildren={
+              <>
+                <div
+                  style={{ marginLeft: "5px" }}
+                  className={styles.searchIconsWrappers}
+                >
+                  <img src={KIcon} alt="kIcon" />
+                </div>
+
+                <FiltersDropdownContainer
+                  setSelectedFilters={setSelectedOption}
+                  selectedFilters={selectedOption}
+                  options={options}
+                />
+              </>
+            }
           />
           {showImportContacts && (
-              <ImportContactsAndProducts
-                  text={t("contacts")}
-                  state={handleCloseNewContact}
-                  isAnimating={isAnimating}
-                  quantity={
-                    contactSelected.length >= 1
-                        ? allAssetsInfo.length
-                        : contacts?.length
-                  }
-                  data={contactSelected.length >= 1 ? allAssetsInfo : contacts || []}
-                  selectedOption={selectedOption}
-              />
+            <ImportContactsAndProducts
+              text={t("contacts")}
+              state={handleCloseNewContact}
+              isAnimating={isAnimating}
+              quantity={
+                contactSelected.length >= 1
+                  ? allAssetsInfo.length
+                  : contacts?.length
+              }
+              data={contactSelected.length >= 1 ? allAssetsInfo : contacts || []}
+              selectedOption={selectedOption}
+            />
           )}
-<<<<<<< yeremi-dev
           <div className={styles.sectionModal}>
 
             {/* <NavigationPopups
@@ -898,65 +894,64 @@ const popupButtonRef = useRef([]);
                 // setShowCreateParameter={setShowCreateParameter}
             /> */}
 
-=======
-          <div className={styles.sectionTable}>
-            {contacts?.length == 0 || contacts == undefined ? (
+            <div className={styles.sectionTable}>
+              {contacts?.length == 0 || contacts == undefined ? (
                 <SkeletonScreen
-                    labelText={t("contactsNotFound")}
-                    helperText={t("contactsListedHere")}
-                    showInput={true}
-                    enableLabelClick={false}
+                  labelText={t("contactsNotFound")}
+                  helperText={t("contactsListedHere")}
+                  showInput={true}
+                  enableLabelClick={false}
                 />
-            ) : (
+              ) : (
                 <DynamicTable
-                    columns={tableHeaders}
-                    ref={dynamicTableRef}
-                    data={contacts || []}
-                    // data={tableData}
-                    renderRow={renderRow}
-                    selectedIds={contactSelected}
-                    onSelectAll={selectAllContacts}
-                    onSelect={toggleSelection}
-                    setOrderedTable={setOrderedTable}
-                    fatherOrder={'contacts'}
-                    orderedColumnsInitial={tableView?.contacts}
-                    setWidthColumn={setWidthColumn}
-                    fatherWidth={'contactsWidth'}
-                    recient={recient}
+                  columns={tableHeaders}
+                  ref={dynamicTableRef}
+                  data={contacts || []}
+                  // data={tableData}
+                  renderRow={renderRow}
+                  selectedIds={contactSelected}
+                  onSelectAll={selectAllContacts}
+                  onSelect={toggleSelection}
+                  setOrderedTable={setOrderedTable}
+                  fatherOrder={'contacts'}
+                  orderedColumnsInitial={tableView?.contacts}
+                  setWidthColumn={setWidthColumn}
+                  fatherWidth={'contactsWidth'}
+                  recient={recient}
                 />
-            )}
->>>>>>> main
+              )}
 
+            </div>
           </div>
-        </div>
-        {
-          contact ? (
+          {
+            contact ? (
               <ViewContactLeft
-                  contactData={contactData}
-                  setContactData={setContactData}
-                  setShowNewContact={setShowNewContact}
-                  newContactProp={newContactProp}
+                contactData={contactData}
+                setContactData={setContactData}
+                setShowNewContact={setShowNewContact}
+                newContactProp={newContactProp}
               />
-          ) : null
-        }
-      </div>
-      {showNewContact && (
-        <>
-          <NewContact
-            setShowNewContact={setShowNewContact}
-            newContactProp={newContactProp}
-            selectedContact={selectedContact}
-            setShowNewBill={setShowNewBill}
+            ) : null
+          }
+        </div>
+        {showNewContact && (
+          <>
+            <NewContact
+              setShowNewContact={setShowNewContact}
+              newContactProp={newContactProp}
+              selectedContact={selectedContact}
+              setShowNewBill={setShowNewBill}
+            />
+          </>
+        )}
+        {showSelectAgent && (
+          <SelectAgentModal
+            setState={setShowSelectAgent}
+            setSelectedAgent={setSelectedAgent}
           />
-        </>
-      )}
-  {showSelectAgent && (
-        <SelectAgentModal
-          setState={setShowSelectAgent}
-          setSelectedAgent={setSelectedAgent}
-        />
-      )}
-      {showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}
+        )}
+        {showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}
+      </div>
     </>
   );
   // return (
@@ -965,7 +960,7 @@ const popupButtonRef = useRef([]);
   //   setFileNameS3={setFileNameS3}>
   //     <div className={styles.container} onClick={() => setShowSidebar(false)}>
   //       <ContactsHeader
-  //         // title={`${t("contactManagement")} (${totalContacts })`}
+  //         // title={`${t("contactManagement")} (${totalContacts})`}
   //         title={`${t("contactManagement")}${totalContacts ? ` (${totalContacts})` : ''}`}
   //
   //         ref={searchInputRef}

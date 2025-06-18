@@ -99,21 +99,20 @@ const userSlices = createSlice({
       // GET ALL USERS
 
       .addCase(getAllAccounts.pending, (state) => {
-        state.loading = true;
+        // state.loading = true;
       })
       .addCase(getAllAccounts.fulfilled, (state, action) => {
-
-        state.loading = false;
+        // state.loading = false;
         state.accounts = action.payload.accounts;
         state.totalAccounts = action.payload.total;
-        state.totalContacts = action.payload.totalContacts;
-        state.totalAssets = action.payload.totalAssets;
-        state.totalDocs = action.payload.totalDocs;
-        state.totalValue = action.payload.value;
+        // state.totalContacts = action.payload.totalContacts;
+        // state.totalAssets = action.payload.totalAssets;
+        // state.totalDocs = action.payload.totalDocs;
+        // state.totalValue = action.payload.value;
       })
       .addCase(getAllAccounts.rejected, (state, action) => {
         state.error = action.payload;
-        state.loading = false;
+        // state.loading = false;
       })
 
 

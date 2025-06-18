@@ -131,7 +131,7 @@ export const getAllAccounts = createAsyncThunk(
       const token = userJson.accessToken;
 
       const res = await apiBackend.post(
-        `/user/getAllAccounts?search=${search}&limit=${limit}&skip=${skip}`,
+        `/user/getAllAccounts?searssch=${search}&limit=${limit}&skip=${skip}`,
         {
           sortAlpha,
           sortDocuments,
@@ -146,6 +146,8 @@ export const getAllAccounts = createAsyncThunk(
           },
         }
       );
+
+      console.log('res busqueda', res)
 
       return res.data;
     } catch (error) {
