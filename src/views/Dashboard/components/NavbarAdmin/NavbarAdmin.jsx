@@ -709,7 +709,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     };
 
 
-  
+
     const stopRecordingAndSend = () => {
       if (voiceChat) {
         recognitionRef.current?.stop();
@@ -729,9 +729,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     };
     const handleClick = (e) => {
       e.preventDefault();
-  
+
       cancelCountdown(); // cancelar cuenta regresiva si hay
-  
+
       if (!voiceChat) {
         // Empezar grabación
         setFinalTranscript(""); // reset transcript al iniciar
@@ -1104,6 +1104,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
 
             <a
+
+                href="/admin/contacts"
               data-tooltip={t("contacts")}
               onClick={() => {
                 setFromPath("contacts");

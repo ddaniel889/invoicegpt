@@ -67,7 +67,7 @@ const NewContact = ({
   const [inputValue, setInputValue] = useState("")
 
 
-useEffect(() => {
+  useEffect(() => {
   if (showInput && inputRef.current) {
     inputRef.current.focus();
   }

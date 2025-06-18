@@ -319,7 +319,7 @@ const Automate = ({
           setState={showIniAutomate ||
             (userAutomations?.length <= 0 && searchTerm.length) === 0 ? handleIniAutomate :handleCloseNewClient}
           titleStyle={{
-            color: "#000",
+            color: "var(--black-color)",
             textAlign: "center",
             fontFamily: "Inter",
             fontSize: "19px",
