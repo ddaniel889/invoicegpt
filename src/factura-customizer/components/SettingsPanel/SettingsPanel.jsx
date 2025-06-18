@@ -2,6 +2,9 @@ import React from 'react';
 import styles from './SettingsPanel.module.css';
 import Section from '../Section/Section';
 import StyleSelector from '../StyleSelector/StyleSelector';
+import DotsShape from '../DotsShape/DotsShape';
+import CornersStyle from '../CornersStyle/CornersStyle';
+import ColorSettings from '../ColorSettings/ColorSettings';
 import LogoSettings from './LogoSettings';
 import ColorPaletteSelector from '../ColorPaletteSelector/ColorPaletteSelector';
 import AdvancedOptions from '../AdvancedOptions/AdvancedOptions';
@@ -25,6 +28,9 @@ const SettingsPanel = ({
           }`}
         >
         <StyleSelector config={config} onConfigChange={onConfigChange} />
+        <DotsShape config={config} onConfigChange={onConfigChange} />
+        <CornersStyle config={config} onConfigChange={onConfigChange} />
+        <ColorSettings config={config} onConfigChange={onConfigChange} />
       </Section>
 
       <Section
@@ -41,7 +47,8 @@ const SettingsPanel = ({
         />
       </Section>
 
-      <Section
+      {/* Color Palette Section - Commented out as requested */}
+      {/* <Section
         id='color-palette'
         title='Color Palette'
         className={`${styles.colorPaletteSection} ${
@@ -49,9 +56,10 @@ const SettingsPanel = ({
         }`}
       >
         <ColorPaletteSelector config={config} onConfigChange={onConfigChange} />
-      </Section>
+      </Section> */}
 
-      <Section
+      {/* Advanced Style Section - Commented out as requested */}
+      {/* <Section
         id='advanced-style'
         title='Advanced Style'
         className={`${styles.advancedSection} ${
@@ -59,7 +67,7 @@ const SettingsPanel = ({
         }`}
       >
         <AdvancedOptions config={config} onConfigChange={onConfigChange} />
-      </Section>      
+      </Section> */}      
       {/* <Section 
         title='Download'
         className={styles.downloadSection}

@@ -69,7 +69,7 @@
 }
 
 .shapeButton.selected {
-  border-color: #b6b6b6;
+  border-color: transparent;
   background-color: var(--f5-background);
   font-weight: 600;
 }
@@ -97,7 +97,47 @@
   flex: 1;
 }
 
-/* Responsive design for smaller screens */
+/* Enhanced responsive design for comprehensive screen coverage */
+
+/* Large tablets */
+@media (max-width: 1200px) {
+  .shapeButton {
+    padding: 18px 12px;
+    min-width: 110px;
+    max-width: 220px;
+  }
+}
+
+/* Medium tablets */
+@media (max-width: 1024px) {
+  .description {
+    font-size: 0.85rem;
+    margin-bottom: 18px;
+  }
+
+  .smallDescription {
+    font-size: 0.85rem;
+    margin-top: 6px;
+  }
+
+  .label {
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+  }
+
+  .shapeButton {
+    padding: 16px 10px;
+    font-size: 0.85rem;
+    min-width: 100px;
+    max-width: 200px;
+  }
+
+  .optionGroup {
+    margin-bottom: 18px;
+  }
+}
+
+/* Small tablets and large phones */
 @media (max-width: 768px) {
   .description {
     font-size: 0.8rem;
