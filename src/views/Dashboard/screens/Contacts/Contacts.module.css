@@ -1064,16 +1064,20 @@ input[type="checkbox"] {
 /* Styles para viewContact */
 .containerView {
   overflow-y: auto;
-  padding: 1.4rem;
+  padding: 1rem;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.5rem;
   align-items: center;
 }
 
 .containerInput {
+  /*background: red;*/
+  padding-left: 10px;
+  padding-right: 10px;
   label {
     font-size: 1.2rem;
   }
 }
+
 
