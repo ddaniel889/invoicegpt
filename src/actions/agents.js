@@ -64,7 +64,7 @@ export const getAgentsByIds = createAsyncThunk(
 )
 export const getAgents = createAsyncThunk(
   "/chat/getAgents",
-  async (_,{ rejectWithValue }) => {
+  async ({ search },{ rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
@@ -73,6 +73,9 @@ export const getAgents = createAsyncThunk(
     try {
       // Realizar solicitud GET para obtener los agentes según searchTerm
       const res = await apiBackend.get(`/chat/get-agents`, {
+        params: {
+          search
+        },
         headers: {
           Authorization: `Bearer ${token}`,
         },

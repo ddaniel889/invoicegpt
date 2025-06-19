@@ -2240,7 +2240,6 @@ export const ChatBody = ({
                                         )}
                                       </div>
                                     </div>
-                                  </div>
                                 )}
                                   <span className={styles.messageText}>
                                     {message.text}
