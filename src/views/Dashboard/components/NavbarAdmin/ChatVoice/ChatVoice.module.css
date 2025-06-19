@@ -14,7 +14,7 @@
     z-index: 3;
 
     @media (width<=768px) {
-      background-color: var(--_00000080-background);
+      background-color: var(--_FFFFFF80-background) ;
     }
   }.menuContainer {
     position: absolute;

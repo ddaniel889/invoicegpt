@@ -9,12 +9,15 @@ import { createVariable, getVariable } from "../../../../actions/user";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import DetailsBillLabel from "../InfoContact/DetailsBillLabel/DetailsBillLabel";
+import DetailsBillLabelCorporative from "../InfoContact/DetailsBillLabel/DetailsBillLabelCorporative/DetailsBillLabelCorporative";
 const AddLocation = ({
   setShowLocationModal,
   isAnimating,
   setIsAnimating,
   setLocation,
-  billingDetails, setBillingDetails
+  billingDetails, 
+  setBillingDetails,
+  showButtonsOptions
 }) => {
   const [t] = useTranslation("InfoBill");
   const [selectedRow, setSelectedRow] = useState(null);
@@ -25,6 +28,7 @@ const AddLocation = ({
   const [province, setProvince] = useState('')
   const [country, setCountry] = useState('')
   const [selectedLocation, setSelectedLocation] = useState(0);
+  const [selectedBill,setSelectedBill]= useState(null)
   const dispatch = useDispatch()
   const variables = useSelector((state) => state.variables.variables);
 
@@ -115,15 +119,7 @@ const AddLocation = ({
           </Button>
           <Button
   action={() => {
-    const defaultBillingDetail = billingDetails.find((detail) => detail.default === true);
-
-    if (defaultBillingDetail) {
-      setLocation((prev) => ({
-        ...prev,
-        name_store: defaultBillingDetail.email, // o cualquier otro campo que necesites
-      }));
-    }
-
+    setLocation(selectedBill)
     handleCloseNewClient();
   }}
 >
@@ -134,11 +130,14 @@ const AddLocation = ({
         <div className={styles.addLocationContent}>
 
 
-        <DetailsBillLabel
+        <DetailsBillLabelCorporative
             user={variables}
             billingDetails={billingDetails}
             setBillingDetails={setBillingDetails}
             handleSave={handleSaveUpgrade}
+            showButtonsOptions={showButtonsOptions}
+            setSelectedBill={setSelectedBill}
+            selectedBill={selectedBill}
             />
             </div>
         {/* <div className={styles.addLocationContent}>

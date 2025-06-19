@@ -76,7 +76,7 @@
   .inputTextareaContainer{
     display: flex;
     align-items: center;
-    width: 35%;
+    /*width: 35%;*/
     gap: 10px;
     color: var(--black-color);
     @media (width<=768px) {

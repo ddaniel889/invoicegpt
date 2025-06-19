@@ -21,7 +21,7 @@
   max-height: 100vh;
   /* max-width: 842px; */
 
-  background-color: var(--f5-background);
+  background-color: var(--_FFFFFF80-background);
   border-radius: 8px;
   -webkit-border-radius: 8px;
   -moz-border-radius: 8px;
@@ -34,7 +34,7 @@
 }
 
 .bgModalBlackBgTemplate {
-  background-color: var(--A8A8A859-background);
+  background-color: var(--_FFFFFF80-background);
   width: 100vw;
   height: 100vh;
   position: fixed;

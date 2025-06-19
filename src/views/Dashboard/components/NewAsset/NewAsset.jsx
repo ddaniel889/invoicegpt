@@ -247,7 +247,6 @@ const NewProduct = ({
 }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
   const [showCreateParameter, setShowCreateParameter] = useState(false)
-
   const { t } = useTranslation("Assets");
   const { assetId } = useParams();
   const navigate = useNavigate();
@@ -257,7 +256,8 @@ const NewProduct = ({
   const {category,user} = useSelector(state => state.user)
   const [billingDetails, setBillingDetails] = useState([]);
   const [assetState, setAssetState] = useState();
-
+  const [typeLocation,setTypeLocation] = useState(null)
+  const [locationParameter,setLocationParameter] = useState(null)
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
@@ -1540,7 +1540,10 @@ fn()
                             <p>{t("storeOrWarehouse")}</p>
                             <Button
                               type="transparent"
-                              action={() => setLocationState(true)}
+                              action={() => {
+                                setTypeLocation('location')
+                                setLocationState(true)
+                              }}
                               headerStyle={{
                                 borderRadius: "3.2px",
                                 border: " 1px solid var(--ced4da-border)",
@@ -1552,24 +1555,31 @@ fn()
                               {t("addLocation")}
                             </Button>
                             <div className={styles.infoCustomLabel}>
-                              {!editingLocation ? (
-                                <span>
-                                  {userData?.name_store || t("nameStore")}
-                                </span>
-                              ) : (
-                                <input
-                                  type="text"
-                                  value={userData?.name_store}
-                                  placeholder={t("nameStore")}
-                                  onChange={(e) => {
-                                    setUserData({
-                                      ...userData,
-                                      name_store: e.target.value,
-                                    });
-                                  }}
-                                  disabled={!editingLocation}
-                                />
-                              )}
+                            {!editingLocation ? (
+                              <span>
+                                {typeof userData?.name_store === "object"
+                                  ? userData?.name_store?.email
+                                  : userData?.name_store || t("nameStore")}
+                              </span>
+                            ) : (
+                              <input
+                                type="text"
+                                value={
+                                  typeof userData?.name_store === "object"
+                                    ? userData.name_store.email
+                                    : userData.name_store
+                                }
+                                placeholder={t("nameStore")}
+                                onChange={(e) => {
+                                  setUserData({
+                                    ...userData,
+                                    name_store: e.target.value, // ← aquí convertimos el objeto a string directamente
+                                  });
+                                }}
+                                disabled={!editingLocation}
+                              />
+                            )}
+
                               <div className={styles.btnContainer}>
                                 <Button
                                   type="button"
@@ -2191,9 +2201,17 @@ fn()
           showLocationModal={locationState}
           isAnimating={isAnimatingModal}
           setIsAnimating={setIsAnimatingModal}
-          setLocation={setUserData}
+          setLocation={(location) => {
+            typeLocation == 'parameter' ?setLocationParameter(location) :
+            setUserData((prev) => ({
+              ...prev,
+              name_store: location,
+            }))
+          }}
           setBillingDetails={setBillingDetails}
           billingDetails={billingDetails}
+          showButtonsOptions={false}
+          setlocationParameters={setLocationParameter}
         />
       )}
 
@@ -2239,6 +2257,10 @@ fn()
         <CreateParameterPopup
           setShowCreateParameter={setShowCreateParameter}
           setState={setUserData}
+          setLocationState={setLocationState}
+          setTypeLocation={setTypeLocation}
+          locationParameter={locationParameter}
+          setLocationParameter={setLocationParameter}
         />
       )}
     </div>
