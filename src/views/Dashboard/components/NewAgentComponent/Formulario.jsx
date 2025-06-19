@@ -1219,7 +1219,7 @@ const Formulario = ({
                         />
                         <span>{t("dalleImageGeneration")}</span>
                       </div>
-                      <div className={styles.row}>
+                      {/* <div className={styles.row}>
                         <input
                           type="checkbox"
                           checked={tempCapabilities.facturaGPTCodeInterpretor}
@@ -1232,7 +1232,7 @@ const Formulario = ({
                           disabled
                         />
                         <span>{t("facturaGptCodeInterpreter")}</span>
-                      </div>
+                      </div> */}
                     </div>
 
                     <Button

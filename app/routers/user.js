@@ -58,7 +58,7 @@ const {
   validateSecondFactorAuthController,
   logicalDeletedAccount,
 
-  getTotalContactsAssetsDocuments,
+  // getTotalContactsAssetsDocuments,
   generateAndSendRecoveryCodeController,
   seenNotification,
 
@@ -137,7 +137,7 @@ userManagerRouter
   .put("/setFactorAuth",authenticateToken,updateSecondFactorAuth)
   .put("/logical-deleted-account",logicalDeletedAccount)
 
-  .post("/get-total-contactsAssetsDocuments", authenticateToken, getTotalContactsAssetsDocuments)
+  // .post("/get-total-contactsAssetsDocuments", authenticateToken, getTotalContactsAssetsDocuments)
   .post("/send-recovery-code", authenticateToken, generateAndSendRecoveryCodeController)
   .put('/seen-Notification',authenticateToken, seenNotification);
 module.exports = userManagerRouter;

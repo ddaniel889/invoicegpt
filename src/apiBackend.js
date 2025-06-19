@@ -9,6 +9,13 @@ const axiosInstance = axios.create({
   maxBodyLength: Infinity,
 });
 
+export const axiosMonitor = axios.create({
+  baseURL: "https://facturagpt.com/monitor",
+  // baseURL: "http://localhost:3006/monitor",
+  maxContentLength: Infinity,
+  maxBodyLength: Infinity,
+});
+
 export default axiosInstance;
 
 

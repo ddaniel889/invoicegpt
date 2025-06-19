@@ -32,7 +32,7 @@ import NewTag from "../NewTag/NewTag";
 import SelectLocation from "../SelectLocation/SelectLocation";
 // import ProfileImage from "./ProfileImage";
 import { ReactComponent as BlackCircleChecked } from "../../assets/blackCircleChecked.svg";
-import { sendEmail, setNotification } from "@src/actions/user";
+import { sendEmail, setNotification, checkWorkBackend } from "@src/actions/user";
 import NewContact from "../NewContact/NewContact";
 import NewAsset from "../NewAsset/NewAsset";
 import NewBIll from "../NewBIll/NewBIll";
@@ -80,6 +80,7 @@ import { apiUrl } from "../../../../apiBackend";
 import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
 import AudioWaves from "../AudioWaves/AudioWaves";
 import { getAgentById } from "../../../../actions/chat";
+import { FaMoneyCheck } from "react-icons/fa";
 
 // import { apiUrl } from "../../../../apiBackend";
 // import axios from "axios";
@@ -331,7 +332,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const [seeHistory, setSeeHistory] = useState(false);
 
-  const { user, showNotification, showAutomation } = useSelector(
+  const { user, showNotification, showAutomation, isWorkBackend } = useSelector(
     (state) => state.user,
     shallowEqual
   );
@@ -967,6 +968,17 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     };
   }, []);
 
+  // const [isWorkBackend, setIsWorkBackend] = useState(false);
+  
+  // const fnCheckWorkBackend = async () => {
+  //   const res = await dispatch(checkWorkBackend())
+  //   console.log('res check work backend', res);
+  // }
+
+  // useEffect(() => {
+  //   // fnCheckWorkBackend();
+  // }, []);
+
   return (
     <>
       <div className={`${styles.navbarAdmin}`}>
@@ -1169,6 +1181,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
                 {user?.nombre?.length <= 22 && <p>{user?.nombre || t("noFound")}</p>}
                 <span onClick={(e) => handleClickRole(e)}>
+                  {(user?.role === "superadmin" && isWorkBackend) && (
+                    <>
+                    👑
+                    </>
+                  )}
+
                   {user?.role || t("noFound")}
                 </span>
               </div>

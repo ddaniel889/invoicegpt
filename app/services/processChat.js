@@ -20,6 +20,8 @@ const sendTextData = async ({
         agentId,
         chatId,
         threadId,
+        replyId,
+        record,
         // autoClear = false
       } = conf
   
@@ -63,6 +65,8 @@ const sendTextData = async ({
           userId: "1234",
           text: data || text,
           ...(threadId ? { threadId: threadId } : null),
+          ...(replyId ? { replyId: replyId } : null),
+          ...(record ? { isRecord: record } : null),
           ...((type == "table" && typeof data == "object") ? { isTable: true   } : {}),
           ...((type == "graph" && typeof data == "object") ? { isGraph: true   } : {}),
           ...((type == "action" && typeof data == "object") ? { isAction: true   } : {}),

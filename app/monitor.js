@@ -36,9 +36,9 @@ const checkApiStatus = async () => {
     );
     // Shut down the server and monitoring
     console.error('Shutting down server due to API error');
-    server.close(() => {
-      process.exit(1);
-    });
+    // server.close(() => {
+    //   process.exit(1);
+    // });
   }
 };
 

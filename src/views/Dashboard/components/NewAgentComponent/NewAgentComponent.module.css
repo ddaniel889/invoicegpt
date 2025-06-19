@@ -3,7 +3,9 @@
   /* overflow: hidden; */
   width: 100%;
   position: relative;
-padding: 0 20px;
+  padding: 0 20px;
+  background: #f5f5f5;
+
   h3 {
     color: var(--_10a37f-background);
   }
@@ -15,6 +17,7 @@ padding: 0 20px;
     margin: 0;
     padding: 0;
   }
+
   .subTitle {
     color: var(--_18181b-color);
     font-size: 14px;
@@ -22,21 +25,25 @@ padding: 0 20px;
     margin-bottom: 5px;
     margin-top: 0;
   }
-  span{
+
+  span {
     font-size: 14px;
     color: var(--_b4-color);
     font-weight: 300;
     padding: 0;
     margin: 0;
   }
-  .leftSide{
+
+  .leftSide {
     height: 100%;
     width: 100%;
     max-width: 300px;
+
     @media (width<=768px) {
       max-width: 80%;
     }
   }
+
   @media (width<=768px) {
     flex-direction: column;
     align-items: center;
@@ -60,7 +67,8 @@ padding: 0 20px;
   gap: 10px;
   padding: 20px;
   overflow-y: auto;
-  height: calc(100vh - 80px); /* Ajustamos altura */
+  height: calc(100vh - 80px);
+  /* Ajustamos altura */
   position: relative;
 }
 
@@ -94,7 +102,8 @@ padding: 0 20px;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  .typeIcon{
+
+  .typeIcon {
     color: var(--_b4-color);
     fill: var(--_b4-color);
     height: 20px;
@@ -110,10 +119,11 @@ padding: 0 20px;
   box-shadow: 0 0 2px 0 var(--_00000008-shadow),
     0 0 0 0 var(--black-color),
     0 0 0 0 var(--black-color);
-    .typeIcon{
-      color: var(--_0d-color);
-      fill: var(--_0d-color);
-    }
+
+  .typeIcon {
+    color: var(--_0d-color);
+    fill: var(--_0d-color);
+  }
 }
 
 .newAgentSection {
@@ -125,7 +135,7 @@ padding: 0 20px;
   gap: 10px;
   padding: 20px;
 
-  textarea{
+  textarea {
     border: none;
     outline: none;
     font-size: 14px;
@@ -143,27 +153,31 @@ padding: 0 20px;
     field-sizing: content;
   }
 }
-.workspaceHeader{
+
+.workspaceHeader {
   display: flex;
   width: 100%;
   align-items: center;
   justify-content: space-between;
 
-  .addContainer{
+  .addContainer {
     display: flex;
     align-items: center;
     gap: 10px;
-    img{
+
+    img {
       height: 40px;
       width: 40px;
       border-radius: 8px;
     }
   }
+
   h2 {
     color: var(--_18181b-color);
   }
 }
-.workspacesSearch{
+
+.workspacesSearch {
   display: flex;
   align-items: center;
   width: fit-content;
@@ -180,53 +194,61 @@ padding: 0 20px;
   min-height: 21px !important;
   padding: 8px 4px;
   position: relative;
-  input{
+
+  input {
     background-color: transparent;
     outline: none;
     border: none;
-    &::placeholder{
+
+    &::placeholder {
       color: var(--_71717a-color);
     }
   }
 }
 
 
-.agentWorkspaceSection,.workspaceHeader{
-  p{
+.agentWorkspaceSection,
+.workspaceHeader {
+  p {
     font-size: 16px;
     color: var(--_0d-color);
     font-weight: 400;
   }
 }
-.agentWorkspaceSection{
+
+.agentWorkspaceSection {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 20px 0;
   border-bottom: 1px solid #ebebeb;
 
-  >div{
+  >div {
     display: flex;
     align-items: center;
     gap: 10px;
-    img{
+
+    img {
       height: 60px;
       width: 60px;
       border-radius: 8px;
     }
-    .quantityContactsAssets{
+
+    .quantityContactsAssets {
       display: flex;
       align-items: center;
       gap: 10px;
     }
   }
 }
-.workspaceColumn{
-  >div{
+
+.workspaceColumn {
+  >div {
     flex-direction: column;
     align-items: start;
   }
 }
+
 .listAgents {
   display: flex;
   flex-direction: row;
@@ -279,7 +301,7 @@ padding: 0 20px;
   line-height: 10px;
 }
 
-.Knowledge{
+.Knowledge {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -287,7 +309,7 @@ padding: 0 20px;
 
 
 
-.span{
+.span {
   font-size: 14px;
   color: var(--_b4-color);
   font-weight: 300;
@@ -321,11 +343,13 @@ padding: 0 20px;
   }
 }
 
-.chatSection{
+.chatSection {
   height: 100%;
   width: 80%;
   margin: 0 auto;
-}.dropdown {
+}
+
+.dropdown {
   background-color: var(--white-color);
   border: 1px solid #ccc;
   border-radius: 8px;
@@ -345,12 +369,14 @@ padding: 0 20px;
 .dropdownItem:hover {
   background-color: var(--f0-border);
 }
-.dropdownAutomate{
-  .dropdownItem{
+
+.dropdownAutomate {
+  .dropdownItem {
     display: flex;
     align-items: center;
     gap: 10px;
-    img{
+
+    img {
       width: 30px;
       height: 30px;
     }
@@ -358,20 +384,21 @@ padding: 0 20px;
 
 }
 
-.automatesContent{
+.automatesContent {
   display: flex;
   align-items: center;
   gap: 10pxver;
 }
 
 
-.infoWorkspace{
+.infoWorkspace {
 
-  .optionsSwitchInfoWorkspace{
+  .optionsSwitchInfoWorkspace {
     display: flex;
     align-items: center;
     gap: 20px;
-    >div{
+
+    >div {
       display: flex;
       align-items: center;
       flex-direction: row-reverse;
@@ -380,11 +407,12 @@ padding: 0 20px;
   }
 }
 
-.typesPrompts{
+.typesPrompts {
   display: flex;
   align-items: center;
   gap: 10px;
-  >div{
+
+  >div {
     padding: 6px;
     display: flex;
     align-items: center;
@@ -392,23 +420,26 @@ padding: 0 20px;
     font-size: 20px;
     color: var(--_6-color);
     font-weight: bold;
-    svg{
+
+    svg {
       height: 30px;
       width: 30px;
       color: var(--_6-color);
       fill: var(--_6-color);
 
     }
-    .PromptsIcon{
+
+    .PromptsIcon {
       height: 20px;
       width: 20px;
 
     }
   }
 
-  .selectedType{
+  .selectedType {
     color: var(--_3-color);
-    svg{
+
+    svg {
       color: var(--_3-color);
       fill: var(--_3-color);
 
@@ -416,21 +447,22 @@ padding: 0 20px;
   }
 }
 
-.defaultInstructionsContainer{
+.defaultInstructionsContainer {
   padding: 6px;
   box-sizing: border-box;
   background-color: var(--ececf1-background);
 }
 
-.instructionsContainer{
+.instructionsContainer {
   background-color: var(--f4-background);
   padding: 6px;
-  textarea{
+
+  textarea {
     background-color: var(--white-background);
   }
 }
 
-.footerInstructions{
+.footerInstructions {
   display: flex;
   align-items: center;
   width: 100%;
@@ -444,10 +476,12 @@ padding: 0 20px;
   gap: 10px;
   width: 100%;
 }
+
 .infoCustomLabel {
   display: flex;
   align-items: center;
   gap: 10px;
+
   input {
     width: 30%;
     border: none;
@@ -458,9 +492,10 @@ padding: 0 20px;
     font-family: "Inter", sans-serif;
   }
 }
-.instructionsContainer{
 
-  .actions{
+.instructionsContainer {
+
+  .actions {
     display: block;
     width: 100%;
     color: var(--_0d-color);

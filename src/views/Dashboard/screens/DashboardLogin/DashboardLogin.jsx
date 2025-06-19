@@ -89,11 +89,11 @@ const DashboardLogin = () => {
     setError("");
     return true;
   };
-  const routeByType={
-    user:"/admin/chat",
-    admin:"/admin/accounts",
-    superadmin:"/admin/accounts"
-  }
+  // const routeByType={
+  //   user:"/admin/chat",
+  //   admin:"/admin/accounts",
+  //   superadmin:"/admin/accounts"
+  // }
 
   const handlePasswordChange = (e) => {
     const newPassword = e.target.value;
@@ -226,7 +226,8 @@ const DashboardLogin = () => {
               navigate("/admin/chat");
             } else if (
               response.payload.role === "superadmin" ||
-              response.payload.role === "admin"
+              response.payload.role === "admin" ||
+              response.payload.role === "reseller"
             ) {
               navigate("/admin/accounts");
             } else {

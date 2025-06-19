@@ -19,6 +19,7 @@ const userSlices = createSlice({
     error: false,
     showNotification: {},
     showAutomation: false,
+    isWorkBackend: false,
     loading: false,
     totalAccounts: 0,
     totalNotification: 0,
@@ -86,6 +87,7 @@ const userSlices = createSlice({
         state.loginLoading = true;
       })
       .addCase(loginToManager.fulfilled, (state, action) => {
+        state.isWorkBackend = true
         state.loginLoading = false;
         if (action.payload) {
           state.user = action.payload;

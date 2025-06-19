@@ -293,6 +293,21 @@ const downloadDB = async (req, res) => {
 
 
 
+// const checkWorkBackend = async (req, res) => {
+//   try {
+//     const response = await axios.get('https://facturagpt.com/api/user/db');
+    
+//     console.log('checkWorkBackend', response);
+//   } catch (err) {
+//     console.error("Error checking work backend:", err);
+//     return res.status(500).send({
+//       success: false,
+//       message: "Error checking work backend.",
+//     });
+//   }
+// };
+
+
 
 
 
@@ -575,49 +590,49 @@ const logicalDeletedAccount = async (req, res) => {
   }
 };
 
-const getTotalContactsAssetsDocuments=async (req,res) => {
-  try {
-    // const { user } = req;
-    const { type } = req.body;
-    const user = req.user;
+// const getTotalContactsAssetsDocuments=async (req,res) => {
+//   try {
+//     // const { user } = req;
+//     const { type } = req.body;
+//     const user = req.user;
 
-    const extractedId = user._id.split("_").pop();
-    // const extractedId = user._id.split("_").pop();
+//     const extractedId = user._id.split("_").pop();
+//     // const extractedId = user._id.split("_").pop();
 
-    const dbNames = {
-      contacts: `db_${extractedId}_contacts`,
-      assets: `db_${extractedId}_assets`,
-      docs: `db_${extractedId}_docs`,
-    };
+//     const dbNames = {
+//       contacts: `db_${extractedId}_contacts`,
+//       assets: `db_${extractedId}_assets`,
+//       docs: `db_${extractedId}_docs`,
+//     };
 
-    const countDocsInDB = async (dbName) => {
-      const db = await connectDB(dbName);
-      const result = await db.find({ selector: {}, fields: ["_id"], limit: 999999 });
-      return result.docs.length;
-    };
+//     const countDocsInDB = async (dbName) => {
+//       const db = await connectDB(dbName);
+//       const result = await db.find({ selector: {}, fields: ["_id"], limit: 999999 });
+//       return result.docs.length;
+//     };
 
-    let response = {};
+//     let response = {};
 
-    if (type === "all") {
-      for (const [key, dbName] of Object.entries(dbNames)) {
-        response[key] = await countDocsInDB(dbName);
-      }
-    } else if (dbNames[type]) {
-      const count = await countDocsInDB(dbNames[type]);
-      response[type] = count;
-    } else {
-      return res.status(400).send({ success: false, message: "Invalid type provided" });
-    }
+//     if (type === "all") {
+//       for (const [key, dbName] of Object.entries(dbNames)) {
+//         response[key] = await countDocsInDB(dbName);
+//       }
+//     } else if (dbNames[type]) {
+//       const count = await countDocsInDB(dbNames[type]);
+//       response[type] = count;
+//     } else {
+//       return res.status(400).send({ success: false, message: "Invalid type provided" });
+//     }
 
-    return res.status(200).send({
-      success: true,
-      counts: response,
-    });
-  } catch (error) {
-    console.error("Error in getCountsController:", error);
-    return res.status(500).send("Internal Server Error");
-  }
-};
+//     return res.status(200).send({
+//       success: true,
+//       counts: response,
+//     });
+//   } catch (error) {
+//     console.error("Error in getCountsController:", error);
+//     return res.status(500).send("Internal Server Error");
+//   }
+// };
 
 const deleteAccountController = async (req, res) => {
   try {
@@ -2614,6 +2629,7 @@ module.exports = {
   // getDB: catchedAsync(getDB),
   getDB: catchedAsync(getDB),
   downloadDB: catchedAsync(downloadDB),
+  // checkWorkBackend: catchedAsync(checkWorkBackend),
 
   getFile: catchedAsync(getFile),
   getEmail: catchedAsync(getEmail),
@@ -2639,7 +2655,7 @@ module.exports = {
   ),
   updateSecondFactorAuth: catchedAsync(setSecondFactorAuthController),
   logicalDeletedAccount: catchedAsync(logicalDeletedAccount),
-  getTotalContactsAssetsDocuments: catchedAsync(getTotalContactsAssetsDocuments),
+  // getTotalContactsAssetsDocuments: catchedAsync(getTotalContactsAssetsDocuments),
   addNotificationController: catchedAsync(addNotificationController),
   getAllNotificationsController: catchedAsync(getAllNotificationsController),
   deleteNotificationController: catchedAsync(deleteNotificationController),
