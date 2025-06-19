@@ -57,34 +57,36 @@ const Instructions = ({
     }
   };
 
+  const [actions,setActions] = useState(null)
+
   const defaultInstructions = [
     {
       title: t("summaryAgent"),
-      actions: [],
+      actions: ['summaryAgentAction1','summaryAgentAction2','summaryAgentAction3','summaryAgentAction4','summaryAgentAction5'],
     },
     {
       title: t("objectDetectionAgent"),
-      actions: [],
+      actions: ['objectDetectionAgentAction1','objectDetectionAgentAction2','objectDetectionAgentAction3','objectDetectionAgentAction4','objectDetectionAgentAction5'],
     },
     {
       title: t("editorialAgent"),
-      actions: [],
+      actions: ['editorialAgentAction1','editorialAgentAction2','editorialAgentAction3','editorialAgentAction4','editorialAgentAction5'],
     },
     {
       title: t("transcriptionAgent"),
-      actions: [],
+      actions: ['transcriptionAgentAction1','transcriptionAgentAction2','transcriptionAgentAction3','transcriptionAgentAction4','transcriptionAgentAction5'],
     },
     {
       title: t("classificationAndLabelingAgent"),
-      actions: [],
+      actions: ['classificationAndLabelingAgentAction1','classificationAndLabelingAgentAction2','classificationAndLabelingAgentAction3','classificationAndLabelingAgentAction4','classificationAndLabelingAgentAction5'],
     },
     {
       title: t("referralAgent"),
-      actions: [],
+      actions: ['referralAgentAction1','referralAgentAction2','referralAgentAction3','referralAgentAction4','referralAgentAction5'],
     },
     {
       title: t("imageGenerationAgent"),
-      actions: [],
+      actions: ['imageGenerationAgentAction1','imageGenerationAgentAction2','imageGenerationAgentAction3','imageGenerationAgentAction4','imageGenerationAgentAction5'],
     },
   ];
 
@@ -92,15 +94,21 @@ const Instructions = ({
     <div className={styles.newAgentSection}>
       <div className={styles.typesPrompts}>
         <div
-          onClick={() => setSelectedType("prompts")}
+          onClick={() => {
+            setActions(null)
+            setSelectedType("prompts")
+          }}
           className={selectedType === "prompts" ? styles.selectedType : ""}
         >
           <PromptsIcon className={styles.PromptsIcon} />
-          {t("prompts")}
+          {t("Prompts")}
         </div>
 
         <div
-          onClick={() => setSelectedType("yourPrompts")}
+          onClick={() => {
+            setActions(null)
+            setSelectedType("yourPrompts")
+          }}
           className={selectedType === "yourPrompts" ? styles.selectedType : ""}
         >
           <YourPromptsIcon />
@@ -108,7 +116,10 @@ const Instructions = ({
         </div>
 
         <div
-          onClick={() => setSelectedType("default")}
+          onClick={() => {
+            setActions(null)
+            setSelectedType("default")
+          }}
           className={selectedType === "default" ? styles.selectedType : ""}
         >
           {t("default")}
@@ -121,7 +132,7 @@ const Instructions = ({
         >
           {defaultInstructions.map((instruction) => (
             <Button
-              action={() => {}}
+              action={() => {setActions(instruction.actions)}}
               type="border"
               headerStyle={{
                 borderRadius: "100px",
@@ -189,11 +200,15 @@ const Instructions = ({
           </Button>
         ))}
       </div> */}
+      {(selectedType === 'prompts' || (selectedType !== 'prompts' && actions))&& (
+
       <div className={styles.instructionsContainer}>
-      <textarea
-  value={tempInstruction}
-  name="description"
-  onChange={(e) => {
+        {selectedType === 'prompts' && (
+
+          <textarea
+          value={tempInstruction}
+          name="description"
+          onChange={(e) => {
     const newValue = e.target.value;
     if (newValue.length <= maxCharacters) {
       setTempInstruction(newValue);
@@ -203,14 +218,21 @@ const Instructions = ({
   className={styles.textareaPrompt}
   placeholder={t("newCustomPrompt")}
 />
-        <p>{t("whatDoesThisGpt")}</p>
+        // <p>{t("whatDoesThisGpt")}</p>
+)}
+{actions && actions.map((action) => (
+  <span className={styles.actions}>{action}</span>
+))}
+{selectedType === 'prompts' && (
 
-        <div className={styles.footerInstructions}>
+  <div className={styles.footerInstructions}>
           <span>{tempInstruction?.length}/{maxCharacters}</span>
           <Button type="green">{t("generatePrompt")}</Button>
           <Button type="white"action={handleSavePrompt}>{t("savePrompt")}</Button>
         </div>
+    )}
       </div>
+      )}
     </div>
   );
 };

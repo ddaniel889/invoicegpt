@@ -41,3 +41,10 @@
     color: #2ebc89 !important;
   }
 }
+
+.iconToggle{
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: end;
+}

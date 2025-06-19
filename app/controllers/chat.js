@@ -351,6 +351,7 @@ const sendMessageController = async (req, res) => {
   agent = agent.docs[0];
 
   const {
+    _id: agentID,
     name: agentName,
     tone: agentTone,
     answer: agentAnswer,
@@ -367,7 +368,7 @@ const sendMessageController = async (req, res) => {
     type: 'me',
     conf: {
       userId: id,
-      agentId: agentName,
+      agentId: agentID,
       chatId: chatId,
     }
   })
@@ -414,7 +415,7 @@ const sendMessageController = async (req, res) => {
       type: 'automate',
       conf: {
         userId: id,
-        agentId: agentName,
+        agentId: agentID,
         chatId: chatId,
       }
     })
@@ -544,7 +545,7 @@ const sendMessageController = async (req, res) => {
     description: agentDescription,
     tone: agentTone,
     answer: agentAnswer,
-    agentId: agentName,
+    agentId: agentID,
     chatId: chatId,
     threadId: threadId,
   });
@@ -743,6 +744,7 @@ const createAgentController = async (req, res) => {
     // Crear el nuevo agente con los datos recibidos
     const newAgent = {
       _id: uuidv4(),
+      createdBy:id,
       ...agent, // ✅ Copiar todo lo que venga del frontend
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -1660,7 +1662,44 @@ const getAgentImagesController = async (req, res) => {
 //     console.error('Error sending text data:', error);
 //   }
 // };
+const duplicateAgent = async (req, res) => {
+  try {
+    const { agent } = req.body;
+    const user = req.user; // Si usas middleware de autenticación
+    const id = user._id.split("_").pop();
+console.log('duplicando este agent', agent)
+    if (!agent || typeof agent !== "object") {
+      return res.status(400).json({ error: "Agente no válido" });
+    }
 
+    const dbName = `db_${id}_agents`;
+    const db = await connectDB(dbName);
+
+    // Preparar nuevo agente
+    const newAgent = {
+      ...agent,
+      _id: uuidv4(),
+      createdAt: new Date().toISOString(),
+      type: "private",                      // ✅ Forzar tipo privado
+      createdBy: id, // ✅ Asignar creador como el usuario actual
+      pinned:true,
+      duplicated:true
+    };
+
+    // Limpiar campos que no deben copiarse
+    delete newAgent._rev; // si se incluye accidentalmente
+    delete newAgent._attachments; // si el agente tenía adjuntos
+    delete newAgent._deleted; // evitar duplicar estado borrado
+
+    // Guardar en la base de datos
+    await db.insert(newAgent);
+
+    return res.status(201).json({ message: "Agente duplicado exitosamente", agent: newAgent });
+  } catch (error) {
+    console.error("Error duplicando agente:", error);
+    return res.status(500).json({ error: "Error al duplicar agente" });
+  }
+};
 
 module.exports = {
   // sendTextData,
@@ -1688,7 +1727,8 @@ module.exports = {
   deleteAllChatsAgentsController,
   getAgentImagesController,
   restartLastMessageController,
-  searchInWebController
+  searchInWebController,
+  duplicateAgent
 };
 
 

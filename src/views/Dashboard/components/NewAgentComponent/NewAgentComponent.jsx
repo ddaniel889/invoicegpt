@@ -1060,7 +1060,7 @@ console.log('agentName',agentName)
               }
               bgColor="var(--f4-background)"
               titleColor="var(--_18181b-color)"
-              placeholder={"Name your GPT"}
+              placeholder={t('nameYourGpt')}
               textStyles={{
                 display: "flex",
                 gap: "5px",
@@ -1078,7 +1078,7 @@ console.log('agentName',agentName)
               onSave={handleChange}
               bgColor="var(--f4-background)"
               titleColor="var(--_18181b-color)"
-              placeholder={"Add a short description about what this GPT does"}
+              placeholder={t('addDescription')}
               textStyles={{
                 display: "flex",
                 gap: "5px",
@@ -1140,7 +1140,7 @@ console.log('agentName',agentName)
             <InputWithTitle
               bgColor="var(--f4-background)"
               titleColor="var(--_18181b-color)"
-              placeholder={"Add #short code"}
+              placeholder={t('addShortCode')}
               textStyles={{
                 display: "flex",
                 gap: "5px",
@@ -1153,7 +1153,7 @@ console.log('agentName',agentName)
               title={`# ${t('uploadDocumentation')}`}
             />
 
-            <p className={styles.subTitle}>AI Model</p>
+            <p className={styles.subTitle}>{t('aiModel')}</p>
 
             <CheckboxWithText
               state={localAgent.aiModelChecked}
@@ -1243,7 +1243,7 @@ console.log('agentName',agentName)
 
          {/* type "pricing" */}
                 <CustomDropdown
-                placeholder={"Categoría"}
+                placeholder={t('category')}
                 options={(variables?.data ?? []).map((variable) => variable.title)}
 
                   selectedOption={localAgent?.category}
@@ -1266,7 +1266,7 @@ console.log('agentName',agentName)
   <InputWithTitle
   bgColor="var(--f4-background)"
                   titleColor="var(--_18181b-color)"
-                  placeholder={"Clave"}
+                  placeholder={t('key')}
                   textStyles={{
                     display: "flex",
                     gap: "5px",

@@ -458,3 +458,12 @@ padding: 0 20px;
     font-family: "Inter", sans-serif;
   }
 }
+.instructionsContainer{
+
+  .actions{
+    display: block;
+    width: 100%;
+    color: var(--_0d-color);
+    font-weight: 400;
+  }
+}

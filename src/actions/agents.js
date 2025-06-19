@@ -69,10 +69,35 @@ export const getAgents = createAsyncThunk(
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
 
-    console.log('req111111')
     try {
       // Realizar solicitud GET para obtener los agentes según searchTerm
       const res = await apiBackend.get(`/chat/get-agents`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      console.log('res', res)
+      return res.data;  // Devolver los datos de la respuesta
+    } catch (error) {
+      console.error("Error fetching agents:", error);
+      return rejectWithValue(
+        error.response?.data || "Failed to fetch agents"
+      );
+    }
+  }
+);
+export const duplicateAgent = createAsyncThunk(
+  "/chat/duplicate-agent",
+  async ({agent},{ rejectWithValue }) => {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+
+    try {
+      // Realizar solicitud GET para obtener los agentes según searchTerm
+      const res = await apiBackend.post(`/chat/duplicate-agent`,
+        { agent }, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

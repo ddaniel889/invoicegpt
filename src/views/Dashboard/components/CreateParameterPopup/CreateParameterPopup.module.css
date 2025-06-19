@@ -13,7 +13,7 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  z-index: 999;
+  z-index: 5;
   -webkit-transform: translate(-50%, -50%);
   -moz-transform: translate(-50%, -50%);
   -ms-transform: translate(-50%, -50%);
@@ -34,7 +34,7 @@
   position: fixed;
   top: 50%;
   left: 50%;
-  z-index: 999;
+  z-index: 5;
   transform: translate(-50%, -50%);
   -webkit-transform: translate(-50%, -50%);
   -moz-transform: translate(-50%, -50%);
@@ -82,17 +82,27 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            border: 1px solid transparent;
             svg{
               height: 20px;
               width: 20px;
             }
-
+            
+          }
+          .selected{
+            
+            border: 1px solid var(--_10a37f-background);
           }
         }
       }
       .unitMeasure {
         display: flex;
         align-items: center;
+        gap: 10px;
+        >div{
+          flex: 1 !important;
+          box-sizing: border-box;
+        }
       }
       input,
       textarea {
