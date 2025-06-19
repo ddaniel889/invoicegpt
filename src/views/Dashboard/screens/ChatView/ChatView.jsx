@@ -1,6 +1,7 @@
 import styles from "./ChatView.module.css";
 import { useRef, useEffect } from "react";
 import { format, isToday, isYesterday } from "date-fns";
+import {  enUS, es, fr, pt, de, it, ja, zhCN } from "date-fns/locale";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import ContactsPopup from "../../components/ContactsPopup/ContactsPopup";
 import MiniProfileModal from "./MiniProfileModal/MiniProfileModal.jsx";
@@ -68,7 +69,7 @@ mermaid.initialize({
 });
 import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
 import NewAgentComponent from "../../components/NewAgentComponent/NewAgentComponent.jsx";
-import { getAgents } from "../../../../actions/agents.js";
+import { duplicateAgent, getAgents } from "../../../../actions/agents.js";
 import { getAutomatesByIds } from "../../../../actions/automate.js";
 
 import {
@@ -121,7 +122,8 @@ const ChatMenu = ({
   setChats,
   chats,
   handleSendMessage,
-  setNewChat
+  setNewChat,
+  user
 }) => {
   const [t] = useTranslation("ChatView");
   const navigate = useNavigate();
@@ -247,8 +249,8 @@ const ChatMenu = ({
     selectedAgentSlice,
   } = useSelector((state) => state.agents);
 
-  const user = localStorage.getItem("user");
-  const userJson = JSON.parse(user);
+  const userToken = localStorage.getItem("user");
+  const userJson = JSON.parse(userToken);
   const token = userJson.accessToken;
   const [privateAgentsFiltered, setPrivateAgentsFiltered] = useState([]);
   const [publicAgentsFiltered, setPublicAgentsFiltered] = useState([]);
@@ -409,7 +411,7 @@ const ChatMenu = ({
 
   const hasMatchingChats = Object.values(sortChat)
     .flat()
-    .filter((chat) => chat?.agent === selectedAgent?.name)
+    .filter((chat) => chat?.agent === selectedAgent?._id)
     .some((chat) =>
       (chat.name || "").toLowerCase().includes(searchTerm.toLowerCase())
     );
@@ -436,8 +438,7 @@ const ChatMenu = ({
     fetchAgentImage();
   }, [agentId, dispatch]);
 
-
-
+  
   return (
     <div
       className={styles.chatMenu}
@@ -544,7 +545,7 @@ const ChatMenu = ({
 
                   const filteredChats = chatArray.filter(
                     (chat) =>
-                      chat.agent === selectedAgent.name &&
+                      chat.agent === selectedAgent._id &&
                       (chat.name || "")
                         .toLowerCase()
                         .includes(searchTerm.toLowerCase())
@@ -679,7 +680,7 @@ const ChatMenu = ({
                             <span>
                               {t("have")}{" "}
                               {
-                                sortChat[0]?.filter((chat) => chat.agent === agent?.name)
+                                sortChat[0]?.filter((chat) => chat.agent == agent?._id)
                                   .length || 0
                               }{" "}
                               {t("conversations")}
@@ -739,7 +740,7 @@ const ChatMenu = ({
                             <span>
                               {t("have")}{" "}
                               {
-                                sortChat[0]?.filter((chat) => chat.agent === agent?.name)
+                                sortChat[0]?.filter((chat) => chat.agent === agent?._id)
                                   .length || 0
                               }{" "}
                               {t("conversations")}
@@ -789,7 +790,9 @@ const ChatMenu = ({
           >
             {!selectedAgent || optionsSelectedAgent ? (
               <>
-                <li
+           {user?.id?.split("_").pop() === selectedOption?.agent?.createdBy && selectedOption?.agent?.type !== "public" && (
+
+             <li
                   onClick={() => {
                     if (selectedAgent) {
                       setIdSelectedAgent(selectedAgent._id);
@@ -805,25 +808,31 @@ const ChatMenu = ({
                     // setShowNewAgent(true);
                     setSelectedOption(null);
                   }}
-                >
+                  >
                   {t("editAgent")}
                 </li>
+                )}
                 <li
-                  onClick={() => {
-                    if (selectedAgent) {
-                      handleTogglePinned(
-                        selectedAgent._id,
-                        selectedAgent.pinned
-                      );
-                      setSelectedAgent((prev) => ({
-                        ...prev,
-                        pinned: !prev.pinned,
-                      }));
-                    } else {
-                      handleTogglePinned(
-                        selectedOption.agent._id,
-                        selectedOption.agent?.pinned
-                      );
+                  onClick={async() => {
+                    // if (selectedAgent) {
+                    //   handleTogglePinned(
+                    //     selectedAgent._id,
+                    //     selectedAgent.pinned
+                    //   );
+                    //   setSelectedAgent((prev) => ({
+                    //     ...prev,
+                    //     pinned: !prev.pinned,
+                    //   }));
+                    // } else {
+                    //   handleTogglePinned(
+                    //     selectedOption.agent._id,
+                    //     selectedOption.agent?.pinned
+                    //   );
+                    // }
+                    if(user?.id?.split("_").pop() !== selectedOption?.agent?.createdBy) {
+                     const res = await dispatch(duplicateAgent({agent:selectedOption?.agent}))
+                     console.log('duplicando agente',res)
+                     if(res)dispatch(getAgents({ token }));
                     }
                     // setSelectedAgent(null);
                     setSelectedOption(null);
@@ -838,6 +847,7 @@ const ChatMenu = ({
                       : `${t("pin")} `}
                   {t("agent")}
                 </li>
+                {user?.id?.split("_").pop() === selectedOption?.agent?.createdBy && selectedOption?.agent?.type !== "public" && (
                 <li
                   onClick={async () => {
                     setSelectedChatAgentToDelete(
@@ -866,6 +876,7 @@ const ChatMenu = ({
                 >
                   {t("deleteAgent")}
                 </li>
+                )}
               </>
             ) : (
               <>
@@ -1468,13 +1479,13 @@ export const ChatBody = ({
   ];
 
   const imageExtensions = ["png", "jpg", "jpeg", "gif", "bmp", "svg", "webp"];
-  const [groupedMessages, setGroupedMessages] = useState({});
+
 
 
   useEffect(() => {
     if (newChat) {
       setNewChat(false)
-      setGroupedMessages("")
+      
     } else {
       //   console.log('messagesmessages',messages)
       //   // Agrupar los mensajes siempre que cambie el estado de `messages`
@@ -1501,13 +1512,13 @@ export const ChatBody = ({
   }, [messages]); // Solo se ejecuta cuando cambian los mensajes
 
 
-  useEffect(() => {
+  // useEffect(() => {
 
-    if (messageContainerRef.current) {
-      messageContainerRef.current.scrollTop =
-        messageContainerRef.current.scrollHeight;
-    }
-  }, [groupedMessages]);
+  //   if (messageContainerRef.current) {
+  //     messageContainerRef.current.scrollTop =
+  //       messageContainerRef.current.scrollHeight;
+  //   }
+  // }, [groupedMessages]);
 
   const restartLastMessageFn = async () => {
     setAutoClear((prev) => !prev)
@@ -1997,7 +2008,37 @@ export const ChatBody = ({
     // Aquí podrías llamar a handleChat o similar para enviar el mensaje de voz
     // handleChat({ type: 'voice', audioBlob, samples, agent: selectedAgent?.name, agentId: selectedAgent?._id });
   };
+  let lastDateLabel = null;
 
+  const currentLang = i18n.language;
+console.log('currentLang',currentLang)
+const locales = {
+  English: enUS,
+  Español: es,
+  Français: fr,
+  Português: pt,
+  Deutsch: de,
+  Italiano: it,
+  日本語: ja,
+  中文: zhCN,
+};
+
+  // Agrupar mensajes por día (fecha "yyyy-MM-dd")
+const groupedMessages = messages.reduce((acc, message) => {
+  let dateKey;
+  try {
+    const dateObj = new Date(message.timestamp);
+    if (isNaN(dateObj.getTime())) throw new Error("Invalid date");
+    dateKey = dateObj.toISOString().slice(0, 10); // "YYYY-MM-DD"
+  } catch {
+    dateKey = new Date().toISOString().slice(0, 10); // hoy si error
+  }
+
+  if (!acc[dateKey]) acc[dateKey] = [];
+  acc[dateKey].push(message);
+  return acc;
+}, {});
+const locale = locales[currentLang] ||  locales['English'] ;
   return (
     <>
       {/* {JSON.stringify(selectedAgent)} */}
@@ -2191,25 +2232,17 @@ export const ChatBody = ({
                 no hay mensajes
               </div>
             ) :
-              Object.entries(messages).map((messagesForDay) => {
-                let dateObj;
-                try {
-                  dateObj = new Date(messagesForDay[0]?.timestamp);
-                  if (isNaN(dateObj.getTime())) throw new Error("Invalid date");
-                } catch (error) {
-
-                  dateObj = new Date(); // Agrupar como "Hoy" si hay error
-                }
-
-                let label = format(dateObj, "MMMM dd, yyyy");
-                if (isToday(dateObj)) label = t("today");
-                else if (isYesterday(dateObj)) label = t("yesterday");
-
+            Object.entries(groupedMessages).map(([dateKey, messagesForDay]) => {
+              const dateObj = new Date(dateKey);
+              let label = format(dateObj, "MMMM dd, yyyy", { locale });
+              if (isToday(dateObj)) label = t("today");
+              else if (isYesterday(dateObj)) label = t("yesterday");
+            console.log('messagesForDay',messagesForDay)
                 return (
                   <div className={styles.dateSeparatorContainer}>
-                    {/* <div className={styles.dateSeparator}>
-                    <span>{label}</span>
-                  </div> */}
+                <div className={styles.dateSeparator}>
+        <span>{label}</span>
+      </div>
                     {messagesForDay.map((message, index) => (
                       <>
                         {/* Aquí va tu lógica actual de renderizado */}
@@ -3946,6 +3979,7 @@ const ChatView = ({ }) => {
         handleSendMessage={handleSendMessage}
         setNewChat={setNewChat}
         newChat={newChat}
+        user={user}
       />
       {!isMobile && (
         <div

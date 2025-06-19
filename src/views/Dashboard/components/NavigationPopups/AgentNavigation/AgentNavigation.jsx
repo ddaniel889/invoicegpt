@@ -157,7 +157,7 @@ const AgentNavigation = ({  type,
       setSearchTerm={setSearchTerm}
       classNameIconRight={styles.searchContainerL}
       onClickIconRight={() => setIsFilterOpen(true)}
-      placeholder={t("searchAutomations")}
+      placeholder={t("searchScheduledResponse")}
       stylesComponent={{ padding: "0" }}
     >
       <>

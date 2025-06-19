@@ -59,7 +59,7 @@ const ScheduledResponses = ({ userData, setUserData,seeResponses,setSeeResponses
         alignItems: "center",
         justifyContent: "space-between",
       }}>
-        <Title value="Respuestas programadas" />
+        <Title value={t("scheduledResponses")} />
 
         <Button
           action={handleAddScheduledResponse}
