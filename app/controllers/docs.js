@@ -289,7 +289,6 @@ const getDocByIdController = async (req, res) => {
           }
         })
 
-console.log('dbContact',dbContact)
         // const dbContact = await dbContacts.find({
         //   selector: {
         //     _id: dbDoc.docs[0].contactId

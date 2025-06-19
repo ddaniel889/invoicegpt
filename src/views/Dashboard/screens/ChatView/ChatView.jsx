@@ -2273,7 +2273,9 @@ const locale = locales[currentLang] ||  locales['English'] ;
                                         )}
                                       </div>
                                     </div>
-                                  )}
+
+                                )}
+
                                   <span className={styles.messageText}>
                                     {message.text}
                                   </span>

@@ -804,14 +804,24 @@ const getAgentsController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
 
-  const { searchTerm } = req.params; // Convertir el término de búsqueda a minúsculas para hacer una búsqueda insensible a mayúsculas
+  const { search } = req.params; // Convertir el término de búsqueda a minúsculas para hacer una búsqueda insensible a mayúsculas
+
   try {
     // Conexión a la base de datos específica del usuario
     const dbAgent = await connectDB(`db_${id}_agents`);
 
+    let selector = {}
+    if (search) {
+      selector = {
+        name: {
+          $regex: `(?i)${search}`,
+        },
+      }
+    }
+
     // Buscar los agentes que coincidan con el término de búsqueda (en el nombre del agente)
     const result = await dbAgent.find({
-      selector: {}, // Selecciona todos los documentos
+      selector, // Selecciona todos los documentos
     });
 
 

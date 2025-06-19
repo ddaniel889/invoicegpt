@@ -17,6 +17,8 @@ export const getAllAssets = createAsyncThunk(
             headers: { Authorization: `Bearer ${token}` },
           }
         );
+
+        console.log('getAllAssets', res.data)
   
   
         return res.data; // Retornar datos de la respuesta del servidor

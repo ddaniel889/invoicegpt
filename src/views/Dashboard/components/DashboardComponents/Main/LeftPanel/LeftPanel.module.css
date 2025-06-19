@@ -70,6 +70,7 @@
 }
 
 .searchInput {
+    outline: none;
     width: 100%;
     padding: 0px 10px;
     border: none;
@@ -328,26 +329,29 @@
 }
 
 
-.messageDafault{
+.messageDafault {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    /* padding: 10px; */
-    /* font-size: 13px; */
-    /* font-weight: 500; */
-    /* color: #828589; */
-    
     color: var(--black-color);
-    .titleMessage{
-        font-size: 18px;
-        font-weight: bold;
-        margin: 10px 0px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 14px 10px;
+
+    svg {
+        margin: -40px 0px;
     }
 
-    .descriptionMessage{
-    /* color: black; */
-    margin: 10px 0px;
-    font-size: 15px;
+    .titleMessage {
+        font-size: 18px;
+        font-weight: bold;
+        margin: 0px 0px;
+    }
+
+    .descriptionMessage {
+        /* color: black; */
+        margin: 10px 0px;
+        font-size: 15px;
     }
 }
