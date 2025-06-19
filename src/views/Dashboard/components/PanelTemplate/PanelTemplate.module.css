@@ -64,7 +64,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: var(--_00000080-background);
+  background-color: var(--_FFFFFF80-background) ;
   z-index: 998;
 }
 

@@ -258,7 +258,7 @@ input[type="checkbox"] {
 }
 
 .bg {
-  background-color: var(--_00000080-background);
+  background-color: var(--_FFFFFF80-background) ;
   position: fixed;
   top: 0;
   left: 0;
@@ -418,7 +418,7 @@ input[type="checkbox"] {
     .view {
       background-color: var(--white-background);
       border: 1px solid var(--cb-border);
-      color: var(--_232222-color); 
+      color: var(--_232222-color);
     }
     .new {
       background-color: var(--_233f39-background);
@@ -671,7 +671,7 @@ textarea[disabled] {
   width:25px;
   border-radius: 999px;
   height:25px;
-  
+
   padding: 2px;
   display: flex;
   align-items: center;

@@ -467,6 +467,17 @@ const Contacts = () => {
     dispatch(setFatherNewContact("contacts"));
     // navigate(`/admin/contacts/${row._id}`,{ state: { backgroundLocation: location } });
   };
+  const handleDoubleClick = (row) => {
+    dispatch(setContact(row));
+    dispatch(
+        setPaginationSlice({ contactLimitSlice: limit, contactPageSlice: page })
+    );
+    // setShowNewContact(true);
+    setNewContact(false);
+    dispatch(setFatherNewContact("contacts"));
+    navigate(`/admin/contacts/${row._id}`,{ state: { backgroundLocation: location } });
+  };
+
 
   // const [contactImages, setContactImages] = useState({});
 
@@ -560,6 +571,7 @@ const Contacts = () => {
       key={index}
       className={styles.optionsTr}
       onClick={() => handleClick(row)}
+      onDoubleClick={() => handleDoubleClick(row)}
     >
       <td style={{
         position: selectedRowIndex === index && 'static'
@@ -923,17 +935,18 @@ const Contacts = () => {
 
             </div>
           </div>
-          {
-            contact ? (
-              <ViewContactLeft
-                contactData={contactData}
-                setContactData={setContactData}
-                setShowNewContact={setShowNewContact}
-                newContactProp={newContactProp}
-              />
-            ) : null
-          }
+
         </div>
+        {
+          contact ? (
+              <ViewContactLeft
+                  contactData={contactData}
+                  setContactData={setContactData}
+                  setShowNewContact={setShowNewContact}
+                  newContactProp={newContactProp}
+              />
+          ) : null
+        }
         {showNewContact && (
           <>
             <NewContact

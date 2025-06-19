@@ -216,7 +216,7 @@
   min-width: 100%; */
 
   /* width: max-content;  */
-  min-width: 100%;  
+  min-width: 100%;
   text-align: start;
   table-layout: fixed; /* <-- Importante */
   border-collapse: collapse; /* Asegura que las celdas se vean uniformes */
@@ -320,7 +320,7 @@
     }
   }
 
-  
+
   thead th {
     /* width: fit-content; */
     white-space: nowrap; /* Evita el salto de línea del texto */
@@ -413,7 +413,7 @@ input[type="checkbox"] {
 }
 
 .bg {
-  background-color: var(--_00000080-background);
+  background-color: var(--_FFFFFF80-background);
   position: fixed;
   top: 0;
   left: 0;
@@ -709,7 +709,7 @@ input[type="checkbox"] {
       flex: 1;
       padding: 0;
       .icon {
-        
+
         height: 20px;
         width: 20px;
         /* min-width: 20px;

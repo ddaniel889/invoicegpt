@@ -2273,8 +2273,7 @@ const locale = locales[currentLang] ||  locales['English'] ;
                                         )}
                                       </div>
                                     </div>
-                                  </div>
-                                )}
+                                  )}
                                   <span className={styles.messageText}>
                                     {message.text}
                                   </span>
@@ -2677,10 +2676,10 @@ const locale = locales[currentLang] ||  locales['English'] ;
                             </div>
                           </div>
                         ) : null}
-                     
+
                       </>
                     ))}
-                     
+
                   </div>
                 );
               })}
@@ -2714,7 +2713,7 @@ const locale = locales[currentLang] ||  locales['English'] ;
                             </div>
                           )}
 
-            
+
 
             {false && (
               <div className={`${styles.message} ${styles.botMessage}`}>
@@ -4033,7 +4032,7 @@ const ChatView = ({ }) => {
         currentChat={currentChat}
         setItemsSelected={setItemsSelected}
         itemsSelected={itemsSelected}
-        
+
       />
       {showNewAgent && (
         <NewAgentComponent
