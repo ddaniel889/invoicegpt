@@ -1125,7 +1125,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
             <a
 
-                href="/admin/contacts"
+                // href="/admin/contacts"
               data-tooltip={t("contacts")}
               onClick={() => {
                 setFromPath("contacts");
@@ -1162,6 +1162,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             <div
               onClick={handleProfileClick}
               className={styles.profileContainer}
+              // style={!menuOpen && {display:"none"}}
             >
               <div className={styles.profileText}>
 

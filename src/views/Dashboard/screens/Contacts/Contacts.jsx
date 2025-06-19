@@ -456,7 +456,12 @@ const Contacts = () => {
     { label: t("transactions"), key: "transactions" },
   ];
 
+  const [showPopupNewContact,setShowPopupNewContact] = useState(false)
+   const timerRef = useRef(null);
+ const longPressTriggeredRef = useRef(false);
+
   const handleClick = (row) => {
+    if(!(longPressTriggeredRef.current)){
     console.log('ToggleSelection', row)
     dispatch(setContact(row));
     dispatch(
@@ -464,8 +469,10 @@ const Contacts = () => {
     );
     // setShowNewContact(true);
     setNewContact(false);
+    setShowPopupNewContact(true)
     dispatch(setFatherNewContact("contacts"));
     // navigate(`/admin/contacts/${row._id}`,{ state: { backgroundLocation: location } });
+  }
   };
   const handleDoubleClick = (row) => {
     dispatch(setContact(row));
@@ -473,6 +480,7 @@ const Contacts = () => {
         setPaginationSlice({ contactLimitSlice: limit, contactPageSlice: page })
     );
     // setShowNewContact(true);
+    setShowPopupNewContact(false)
     setNewContact(false);
     dispatch(setFatherNewContact("contacts"));
     navigate(`/admin/contacts/${row._id}`,{ state: { backgroundLocation: location } });
@@ -566,12 +574,36 @@ const Contacts = () => {
       });
     }
   }, [selectedAgent._id])
+
+
+
+
+
+  const handleMouseDown = (index,row) => {
+     longPressTriggeredRef.current = false;
+    timerRef.current = setTimeout(() => {
+      longPressTriggeredRef.current = true;
+      inputRef.current?.click()
+      selectContact(index, row);
+    }, 600); 
+  };
+
+  const handleMouseUp = () => {
+    clearTimeout(timerRef.current);
+  };
+
+
+
+
+
   const renderRow = (row, index, onSelect, orderedColumns) => (
     <tr
       key={index}
       className={styles.optionsTr}
       onClick={() => handleClick(row)}
       onDoubleClick={() => handleDoubleClick(row)}
+      onMouseDown={() => handleMouseDown(index,row)}
+      onMouseUp={handleMouseUp}
     >
       <td style={{
         position: selectedRowIndex === index && 'static'
@@ -585,7 +617,6 @@ const Contacts = () => {
               onChange={() => { }}
               onClick={(e) => {
                 e.stopPropagation(); // Detener la propagación del clic al tr
-
               }}
               checked={contactSelected.includes(row._id) ? true : false}
             />
@@ -938,13 +969,35 @@ const Contacts = () => {
 
         </div>
         {
-          contact ? (
-              <ViewContactLeft
-                  contactData={contactData}
-                  setContactData={setContactData}
-                  setShowNewContact={setShowNewContact}
-                  newContactProp={newContactProp}
+          showPopupNewContact ? (
+            <div style={{width:"300px", height:"91vh"}}>
+              <NewContact
+                type='popup'
+                customStyleOverlay={{width:"100%", height:"100%"}}
+                customStyleNewContactContainer={{position:"relative", height:"100%"}}
+                customStylePopupNewContaier={{  flexDirection: "column",alignItems: "center"}}
+                customStyleContactinfo={{flexDirection: "column",alignItems: "center"}}
+                customStyleColumnRightContactInfo={{alignItems: "center"}}
+                customStyleModalTemplate={{height:"100%"}}
+                customStyleModalTemplateHeader={{flexDirection:"column-reverse", alignItems:"start"}}
+                customStyleLeftSide={{maxWidth: "80%", display:"none"}}
+                customStyleContentContainer={{padding:"0px", height:"90%"}}
+                customStyleButtonContainer={{width:"100%"}}
+                customStyleButtonHeader={{width: "100%",  margin: "10px"}}
+                customStyleColumnDirection={{flexDirection:"column"}}
+                setShowNewContact={setShowNewContact}
+                newContactProp={newContactProp}
+                selectedContact={selectedContact}
+                setShowNewBill={setShowNewBill}
+                setShowPopupNewContact={setShowPopupNewContact}
               />
+            </div>
+              // <ViewContactLeft
+              //     contactData={contactData}
+              //     setContactData={setContactData}
+              //     setShowNewContact={setShowNewContact}
+              //     newContactProp={newContactProp}
+              // />
           ) : null
         }
         {showNewContact && (

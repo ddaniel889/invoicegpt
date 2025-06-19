@@ -25,7 +25,14 @@ const ModalTemplate = ({
   profileImageCenter,
   setShowNewContact,
   bill,
-  saveDocument
+  saveDocument,
+  type,
+  customStyleModalTemplateHeader,
+  customStyleContentContainer,
+  customStyleButtonContainer,
+  customStyleButtonHeader,
+  customStyleModalTemplate,
+  father
 }) => {
   const [t] = useTranslation("Contacts");
   const navigate = useNavigate();
@@ -50,11 +57,11 @@ const ModalTemplate = ({
 
   return (
     <>
-      <div className={styles.bg} onClick={() => onClick()}></div>
-      <div
-        className={`${styles.modalTemplate}  ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
+      <div className={ type !== "popup" && styles.bg} onClick={() => onClick()}></div>
+      <div style={customStyleModalTemplate}
+        className={`${ type !== "popup" && styles.modalTemplate}  ${ type !== "popup" && isAnimating ? styles.scaleDown : styles.scaleUp}`}
       >
-        <div className={styles.modalTemplateHeader}>
+        <div className={styles.modalTemplateHeader} style={customStyleModalTemplateHeader} >
           <div className={styles.modalTemplateInfo}>
             <Button
               action={() => {
@@ -68,14 +75,15 @@ const ModalTemplate = ({
             {/* <div className={styles.iconContainer} onClick={() => onClick()}>
               <ArrowDown className={styles.icon} />
             </div> */}
+            {type !== "popup" && 
             <h3>
             {newContact ? t('new') : t('update')} {text}
               {/* {typeTextHeader} {text} */}
-            </h3>
+            </h3>}
           </div>
-          <div className={styles.buttonContainer}>
+          <div className={styles.buttonContainer} style={customStyleButtonContainer}>
             {(!newContact && assets) && (
-              <>
+             type !== "popup" &&  <>
                 <Button
                   type={"white"}
                   action={() =>{
@@ -101,28 +109,29 @@ const ModalTemplate = ({
 </Button>
 </>
 ) : (
-
+type !== "popup" && 
   <Button action={() => handleCloseNewClient()} type="white">
               {t('cancel')}
             </Button>
             )}
             {(!newContact && assets) && (
-              <>
+            type !== "popup" &&   <>
             
                 {/* <Button action={() => setShowNewBill(true)}>{t('newInvoice')}</Button> */}
                 <Button action={() =>  dispatch(sliceSetShowNewBill())}>{t('newInvoice')}</Button>
               </>
             )}
          {!bill && (
-             <Button action={(e) => handleActionSave(e)}>
-             {newContact ? t('save') : t('update')}
+         
+             <Button headerStyle={customStyleButtonHeader} action={(e) => handleActionSave(e)}>
+             { father == "asset" ? t('saveAsset') : type === "popup" ? t('saveContact') : newContact ? t('save') : t('update')}
            </Button>
          )}
           </div>
         </div>
         <div>
         </div>
-        <div
+        <div style={customStyleContentContainer}
           className={`${styles.contentContainer} ${reverseMobile && styles.reverseMobile} ${profileImageCenter && styles.profileImageCenter}`}
           >
           {children}
