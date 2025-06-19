@@ -57,7 +57,8 @@ const meetGPT = async ({
   answer,
   agentId,
   chatId,
-  threadId
+  threadId,
+  replyId
 }) => {
   return new Promise(async (resolve, reject) => {
     try {
@@ -114,7 +115,7 @@ const meetGPT = async ({
       Eres un agente que tiene que devolverme un JSON con el siguiente formato:
 
       {
-        "type": "table" | "asset" | "contact" | "doc" | "other" | "graph" | "api" | "automate" | "action",
+        "type": "table" | "automate" | "action" | "graph" | "api" | "other" | "audio" | "image" | "online" | "edit-doc" | "edit-active" | "edit-contact" | "edit-agent" | "add-doc" | "add-active" | "add-contact" | "add-agent" | "delete-doc" | "delete-active" | "delete-contact" | "delete-agent" | "search-doc" | "search-active" | "search-contact" | "search-agent",
       }
 
         TYPE según la consulta del cliente:
@@ -123,33 +124,36 @@ const meetGPT = async ({
       - action: Si el usuario te pide una acción
       - graph: Si el usuario te pide una gráfica
       - api: Si el usuario te pide una conexión api
-      - other: Si no está buscando nada en especifico o no se puede determinar el tipo
       - audio: Si el usuario te pide un audio o voz
       - image: Si el usuario te pide una imagen
       - online: Si el usuario te pide una conexión online o buscar cualquier cosa en internet
+      - other: Si no está buscando nada en especifico o no se puede determinar el tipo
        Especiales:
-      - edit-doc: Si el usuario te pide editar un documento
-      - edit-active: Si el usuario te pide editar un activo
-      - edit-contact: Si el usuario te pide editar un contacto
-      - edit-agent: Si el usuario te pide editar un agente
-      - add-doc: Si el usuario te pide agregar un documento
-      - add-active: Si el usuario te pide agregar un activo
-      - add-contact: Si el usuario te pide agregar un contacto
-      - add-agent: Si el usuario te pide agregar un agente
-      - delete-doc: Si el usuario te pide eliminar un documento
-      - delete-active: Si el usuario te pide eliminar un activo
-      - delete-contact: Si el usuario te pide eliminar un contacto
-      - delete-agent: Si el usuario te pide eliminar un agente
-      - search-doc: Si el usuario te pide buscar un documento
-      - search-active: Si el usuario te pide buscar un activo, producto o servicio
-      - search-contact: Si el usuario te pide buscar un contacto
-      - search-agent: Si el usuario te pide buscar un agente
+      - edit-docs: Si el usuario te pide editar un documento
+      - edit-assets: Si el usuario te pide editar un activo
+      - edit-contacts: Si el usuario te pide editar un contacto
+      - edit-agents: Si el usuario te pide editar un agente
+      - add-docs: Si el usuario te pide agregar un documento
+      - add-assets: Si el usuario te pide agregar un activo
+      - add-contacts: Si el usuario te pide agregar un contacto
+      - add-agents: Si el usuario te pide agregar un agente
+      - delete-docs: Si el usuario te pide eliminar un documento
+      - delete-assets: Si el usuario te pide eliminar un activo
+      - delete-contacts: Si el usuario te pide eliminar un contacto
+      - delete-agents: Si el usuario te pide eliminar un agente
+      - search-docs: Si el usuario te pide un documento o quiere buscarlo
+      - search-assets: Si el usuario te pide un activo, producto, servicio o quiere buscarlo
+      - search-contacts: Si el usuario te pide un contacto o quiere buscarlo
+      - search-agents: Si el usuario te pide un agente o quiere buscarlo
       `
 
 
       let json_response = null
 
-      if (!threadId) {
+      // console.log('threadId', threadId)
+      console.log('replyId', replyId)
+
+      if (!threadId && !replyId) {
         const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
           {
             model: "gpt-4o-mini",
@@ -686,6 +690,51 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
       }
 
 
+      if(replyId){
+        console.log('replyId', replyId)
+
+        // const reply = await connectDB(`db_${id}_chat`)
+        // const result = await reply.find({
+        //   selector: {
+        //     _id: chatId
+        //   },
+        //   limit: 1
+        // })
+        // const chat = result.docs[0]
+        // console.log('chat', chat)
+        // const message = chat.messages.find(message => message.timestamp === replyId)
+        // console.log('message', message)
+
+
+        const systemPrompt = [{
+          role: 'user',
+          content: `Quiero saber más sobre esta pregunta: ${replyId.text}, ademas de eso quiero que me des una respuesta sobre el tema del usuario.	`
+        }, {
+          role: 'user',
+          content: prompt
+        }]
+
+        const response = await sendRealTime({
+          res,
+          token,
+          systemPrompt: systemPrompt,
+          userId: id,
+          agentId,
+          chatId,
+          // threadId: message.threadId
+        })
+
+        console.log('response', response)
+
+        resolve({
+          success: true,
+          text: response.text
+        })
+        return false
+        
+        
+      }
+
       if (threadId || json_response?.type === 'add-doc' || json_response?.type === 'add-active' || json_response?.type === 'add-contact' || json_response?.type === 'add-agent') {
         console.log('json_response assets', json_response)
 
@@ -828,15 +877,31 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         })
         return false
 
-      } else if (json_response?.type === 'search-doc' || json_response?.type === 'search-active' || json_response?.type === 'search-contact' || json_response?.type === 'search-agent') {
+      } else if (json_response?.type === 'search-docs' || json_response?.type === 'search-assets' || json_response?.type === 'search-contacts' || json_response?.type === 'search-agents') {
         console.log('search json_response assets', json_response)
+
+        
+        const type = json_response?.type.split('-')[1]
+
+        const db = await connectDB(`db_${id}_${type}`)
+        const result = await db.find({
+          selector: {
+            _id: json_response?.id
+          },
+          limit: 1
+        })
+
+        let doc = null
+        if(result.docs.length > 0){
+          doc = result.docs[0]
+        }
 
         await sendTextData({
           res,
           data: {
-            id: '123',
-            type: 'doc',
-            title: 'Hola'
+            id: doc?._id,
+            type: type,
+            data: doc
           },
           type: 'viewer',
           conf: {
@@ -847,20 +912,12 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         })
 
 
-        // await sendRealTime({
-        //   res,
-        //   token,
-        //   systemPrompt,
-        //   userId: id,
-        //   agentId,
-        //   chatId
-        // })
         resolve({
           success: true,
           text: 'Mira tu nueva tabla'
         })
-        return false
 
+        return false
       }
     } catch (e) {
       console.error('Error in meetGPT:', e);

@@ -327,7 +327,9 @@ const sendMessageController = async (req, res) => {
     isAutomate,
     automate,
     text,
+    record,
     file: filed,
+    replyId,
     threadId,
     docId
   } = JSON.parse(req.body);
@@ -370,6 +372,9 @@ const sendMessageController = async (req, res) => {
       userId: id,
       agentId: agentID,
       chatId: chatId,
+      ...(threadId && { threadId: threadId }),
+      ...(replyId && { replyId: replyId }),
+      ...(record && { record: record }),
     }
   })
 
@@ -548,6 +553,7 @@ const sendMessageController = async (req, res) => {
     agentId: agentID,
     chatId: chatId,
     threadId: threadId,
+    replyId: replyId,
   });
   // return false
 

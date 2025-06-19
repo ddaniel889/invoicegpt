@@ -1,8 +1,21 @@
-import apiBackend from "@src/apiBackend.js";
+import apiBackend, { axiosMonitor } from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import {setNotification as _setNotification, setNotificationNotViewed} from "../slices/userSlices";
-import {getNotificationsViewed} from "../utils/notification";
-import {dispatch} from "d3";
+import { setNotification as _setNotification, setNotificationNotViewed } from "../slices/userSlices";
+import { getNotificationsViewed } from "../utils/notification";
+
+
+// export const checkWorkBackend = createAsyncThunk(
+//   "user/checkWorkBackend",
+//   async (_ ,{ rejectWithValue }) => {
+//     try {
+//       const res = await apiBackend.get(`/user/checkWorkBackend`);
+//       return res.data;
+//     } catch (error) {
+//       console.error("Error checking work backend:", error);
+//       throw error;
+//     }
+//   }
+// );
 
 export const setNotification = createAsyncThunk(
   "user/setNotification",
@@ -10,7 +23,7 @@ export const setNotification = createAsyncThunk(
     try {
       dispatch(_setNotification(data));
     } catch (error) {
-      console.log(error,'Error setting notification');
+      console.log(error, 'Error setting notification');
       throw error;
     }
   }
@@ -71,6 +84,7 @@ export const loginToManager = createAsyncThunk(
   "user/loginToManager",
   async ({ email, password, accessToken }) => {
     try {
+      console.log('loginToManager', email, password, accessToken);
       const res = await apiBackend.post(
         `/user/loginToManager`,
         { email, password, accessToken },
@@ -80,12 +94,28 @@ export const loginToManager = createAsyncThunk(
           },
         }
       );
+      console.log('res loginToManager', res);
       return res.data;
     } catch (error) {
+      console.log('error loginToManager', error);
+      if (error.response.status === 502) {
+        // logout();
+        try {
+          // console.log('apiii', apiUrl)
+          const res = await axiosMonitor.get(`/`)
+          console.log('res monitor', res);
+          return 'Please log in again in a few minutes';
+        } catch (error) {
+          console.log('error monitor', error);
+        }
+      } else if (error.response.status === 401) {
+        logout();
+        // return error.response.data;
+      }
       console.error("Error during login:", error.response.data);
       // throw new Error(error.response.data.message);
       // throw new Error(error.response.data.message);
-      return error.response.data;
+      return 'Backend is not working, please try again later';
     }
   }
 );
@@ -282,7 +312,7 @@ export const updateAccount = createAsyncThunk(
       const res = await apiBackend.put(
         `/user/updateAccount`,
         {
-            data
+          data
         },
         {
           headers: {
@@ -394,7 +424,7 @@ export const sendOTP = createAsyncThunk(
 );
 export const send2FACode = createAsyncThunk(
   "user/send-code",
-  async ({ nombre, email, language,code }, { rejectWithValue }) => {
+  async ({ nombre, email, language, code }, { rejectWithValue }) => {
     try {
       const res = await apiBackend.post(`/user/send-code`, {
         nombre,
@@ -748,7 +778,7 @@ export const getAllNotifications = createAsyncThunk(
 
       const res = await apiBackend.post(
         `/user/getAllNotifications?search=${search}&limit=${limit}&skip=${skip}`,
-        { sortDate,sortAlpha,sortType },
+        { sortDate, sortAlpha, sortType },
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -772,10 +802,10 @@ export const getAllNotificationsNotViewed = createAsyncThunk(
     { rejectWithValue, dispatch }
   ) => {
     try {
-      const res = await getNotificationsViewed ()
+      const res = await getNotificationsViewed()
       dispatch(setNotificationNotViewed(res?.data?.docs?.length || 0))
       return {
-          success: true,
+        success: true,
       };
     } catch (error) {
       console.error("Error fetching user automations:", error);
@@ -788,7 +818,7 @@ export const getAllNotificationsNotViewed = createAsyncThunk(
 
 export const deleteNotification = createAsyncThunk(
   "user/deleteNotification",
-  async ({ notification,type="pay" }, { rejectWithValue }) => {
+  async ({ notification, type = "pay" }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -818,7 +848,7 @@ export const deleteNotification = createAsyncThunk(
 );
 export const finishTutorial = createAsyncThunk(
   "user/finishTutorial",
-  async ({ data}, { rejectWithValue }) => {
+  async ({ data }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -849,7 +879,7 @@ export const finishTutorial = createAsyncThunk(
 
 export const getResumeAccount = createAsyncThunk(
   "user/getResumeAccount",
-  async ({userId}, { rejectWithValue }) => {
+  async ({ userId }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -1034,7 +1064,7 @@ export const deleteRandom = createAsyncThunk(
 
 export const updateSecondFactorAuth = createAsyncThunk(
   "user/setFactorAuth",
-  async ({ id,secondFactorAuth}, { rejectWithValue }) => {
+  async ({ id, secondFactorAuth }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -1043,7 +1073,7 @@ export const updateSecondFactorAuth = createAsyncThunk(
       const res = await apiBackend.put(
         `/user/setFactorAuth`,
         {
-          id,secondFactorAuth
+          id, secondFactorAuth
         },
         {
           headers: {
@@ -1065,7 +1095,7 @@ export const updateSecondFactorAuth = createAsyncThunk(
 
 export const seenNotification = createAsyncThunk(
   "notifications/seenNotification",
-  async ({ idNotification}, { rejectWithValue }) => {
+  async ({ idNotification }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);

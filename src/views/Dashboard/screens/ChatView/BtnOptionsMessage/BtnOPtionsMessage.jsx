@@ -18,7 +18,7 @@ const BtnOPtionsMessage = ({
   isBotMessage, 
   message, 
   chatId,
-  setShowReply
+  setShowReply = () => {}
 }) => {
   const [t] = useTranslation("ChatView");
   const dispatch = useDispatch();
@@ -93,10 +93,10 @@ const BtnOPtionsMessage = ({
     dispatch(fetchByChat({ chatId: chatId }));
   };
 
-  const handleReply = async () => {
+  const handleReply = async (text) => {
     console.log('handleReply')
 
-    setShowReply(true)
+    setShowReply(text)
     // await dispatch(
     //   update({
     //     chatId: chatId,
@@ -121,17 +121,20 @@ const BtnOPtionsMessage = ({
       )}
       {isBotMessage && (
         <>
-          <button onClick={handleShare}>
+          {/* <button onClick={handleShare}>
             <ShareDiagonalIcon />
-          </button>
+          </button> */}
           <button onClick={handleDelete}>
             <TrashGrayIcon />
           </button>
         </>
       )}
-      <button onClick={handleReply}>
-        Responder
-      </button>
+      {isBotMessage && (
+        <button onClick={() => handleReply(message)}>
+          <ShareDiagonalIcon />
+          {/* Responder */}
+        </button>
+      )}
     </div>
   );
 };

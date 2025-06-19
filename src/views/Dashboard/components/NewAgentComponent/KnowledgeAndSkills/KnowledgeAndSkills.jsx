@@ -19,9 +19,9 @@ const initialSwitchStates = {
 };
 const initialSwitchStates2 = {
   webSearch: false,
-  canvas: false,
+  // canvas: false,
   imageGeneration: false,
-  codeInterpreter: false,
+  // codeInterpreter: false,
 };
 
 const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
@@ -175,10 +175,10 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
   useEffect(() => {
 const getTotalContactsAssetsDocumentsFn =async() => {
   const res =await dispatch(getTotalContactsAssetsDocuments({type:'all'}))
-  if(res){
-    setTotalAssets(res.payload.counts.assets)
-    setTotalContacts(res.payload.counts.contacts)
-    setTotalDocuments(res.payload.counts.docs)
+  if(res && res.payload) {
+    setTotalAssets(res.payload?.counts?.assets)
+    setTotalContacts(res.payload?.counts?.contacts)
+    setTotalDocuments(res.payload?.counts?.docs)
   }
     console.log('obteniendo total',res)
 
