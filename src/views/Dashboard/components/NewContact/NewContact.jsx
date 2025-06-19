@@ -49,7 +49,20 @@ const NewContact = ({
   newContactProp,
   setShowNewBill,
   setNewContact,
-  columnsOrdered
+  columnsOrdered,
+  type,
+  customStyleOverlay,
+  customStyleNewContactContainer,
+  customStylePopupNewContaier,
+  customStyleContactinfo,
+  customStyleColumnRightContactInfo,
+  customStyleModalTemplateHeader,
+  customStyleLeftSide,
+  customStyleContentContainer,
+  customStyleButtonContainer,
+  customStyleButtonHeader,
+  customStyleColumnDirection,
+  customStyleModalTemplate
 }) => {
   const [t] = useTranslation("Contacts");
   const [showCreateParameter, setShowCreateParameter] = useState(false)
@@ -641,7 +654,7 @@ const NewContact = ({
   }, [inputsEditing.phone]);
 
 
-    const [widthScreen, setWidthScreen] = useState(window.innerWidth);
+    const [widthScreen, setWidthScreen] = useState(window.innerWidth - 200);
 
   useEffect(() => {
     const handleResize = () => {
@@ -790,9 +803,9 @@ scrollToEnd(contenedor);
   }
 
   return (
-    <div className={styles.overlay}>
-      <div className={styles.bg} onClick={() => handleCloseNewContact()}></div>
-      <div className={styles.newContactContainer}>
+    <div className={type !== "popup" && styles.overlay} style={customStyleOverlay}>
+      <div className={type !== "popup" && styles.bg} onClick={() => {type !== "popup" && handleCloseNewContact()}}></div>
+      <div className={ type !== "popup" && styles.newContactContainer} style={ customStyleNewContactContainer}>
         <ModalTemplate
           actionSave={handleCreateContact}
           onClick={handleCloseNewContact}
@@ -808,9 +821,15 @@ scrollToEnd(contenedor);
           contact={true}
           // profileImageCenter={true}
           setShowNewContact={setShowNewContact}
+          type={type}
+          customStyleModalTemplateHeader={customStyleModalTemplateHeader}
+          customStyleContentContainer={customStyleContentContainer}
+          customStyleButtonContainer={customStyleButtonContainer}
+          customStyleButtonHeader={customStyleButtonHeader}
+          customStyleModalTemplate={customStyleModalTemplate}
         >
-          <div className={styles.popupNewContaier}>
-            <div className={styles.leftSide}>
+          <div className={styles.popupNewContaier} style={customStylePopupNewContaier}>
+            <div className={styles.leftSide} style={customStyleLeftSide}>
               <NavigationPopups
                 type={"contact"}
                 setParameters={setContactData}
@@ -822,13 +841,13 @@ scrollToEnd(contenedor);
                 setShowCreateParameter={setShowCreateParameter}
               />
             </div>
-            <div className={styles.containerNewContactForm} style={{width:`${widthScreen}px`}}>
+            <div className={styles.containerNewContactForm} style={{width:type !== "popup" && `${widthScreen}px`}}>
               <form
                 className={styles.newContactForm}
                 id="scrollContainer"
                 // onSubmit={handleCreateContact}
               >
-                <div className={styles.contactinfo}>
+                <div className={styles.contactinfo} style={customStyleContactinfo}>
                   <ProfileModalTemplate
                     image={contactData.image}
                     handleContactData={handleContactData}
@@ -840,7 +859,7 @@ scrollToEnd(contenedor);
                     }}
                   />
 
-                  <div className={styles.columnRightContactInfo}>
+                  <div className={styles.columnRightContactInfo} style={customStyleColumnRightContactInfo}>
                     <div className={styles.btnContactInfoContainer}>
                       <div className={styles.fileInfo}>
                         <input
@@ -1220,12 +1239,12 @@ scrollToEnd(contenedor);
                         e.preventDefault();
                       }}
                     >
-                      <div className={styles.headerPhoneNumer}>
+                      <div className={styles.headerPhoneNumer} style={customStyleColumnDirection}>
                         {" "}
                         <p>
                           <strong>{t("phone")}</strong>
                         </p>
-                        <div className={styles.buttonPhoneContainer}>
+                        <div className={styles.buttonPhoneContainer} style={customStyleColumnDirection}>
                           <ButtonDiferentContentScreen
                             threshold={768}
                             smallContent={<AddBlack />}
@@ -1407,11 +1426,11 @@ scrollToEnd(contenedor);
                   <h3 id="billingDetails">{t("billingDetails")}</h3>
                   <div className={styles.infoLabel}>
                     <div>
-                      <div className={styles.detailsBill}>
+                      <div className={styles.detailsBill} style={customStyleColumnDirection}>
                         <p>
                           <strong>{t("address")}</strong>
                         </p>
-                        <div className={styles.optionsDetailsBill}>
+                        <div className={styles.optionsDetailsBill} style={customStyleColumnDirection}>
                           <ButtonDiferentContentScreen
                             threshold={768}
                             smallContent={<AddBlack />}
@@ -1541,9 +1560,9 @@ scrollToEnd(contenedor);
 
                     <div>
                       <div className={styles.payMethodInfoBill}>
-                        <div className={styles.detailsBill}>
+                        <div className={styles.detailsBill} style={customStyleColumnDirection}>
                           <p>{t("payMethod")}</p>
-                          <div className={styles.optionsDetailsBill}>
+                          <div className={styles.optionsDetailsBill} style={customStyleColumnDirection}>
                             <ButtonDiferentContentScreen
                               threshold={768}
                               smallContent={<AddBlack />}
@@ -1718,6 +1737,7 @@ scrollToEnd(contenedor);
                   setEditingIndices={setEditingIndices}
                   showCreateParameter={showCreateParameter}
                   setShowCreateParameter={setShowCreateParameter}
+                  customStyleColumnDirection={customStyleColumnDirection}
                 />
               </form>
             </div>
@@ -1750,7 +1770,7 @@ scrollToEnd(contenedor);
           />
         )}
       </div>
-    </div>
+     </div>
   );
 };
 

@@ -134,6 +134,9 @@
     display: flex;
     align-items: center;
     gap: 10px;
+      @media (width<=950px) {
+    display: none;
+  }
     p {
       font-size: 15px;
       margin: 0;

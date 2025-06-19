@@ -244,6 +244,19 @@ const NewProduct = ({
   // limit,// trae los limites del paginado de assets, y no se puede modificar, con lo que condiciona limite de docs asociados al asset, no le encuentro logica
   fn, // esta funcion llama a get all assets y set la variable assets y todos, sirve cuando se crea un nuevo activo
   setNewAsset,
+  typeContainer,
+  customStyleOverlay,
+  customStyleNewContactContainer,
+  customStylePopupNewContaier,
+  customStyleContactinfo,
+  customStyleColumnRightContactInfo,
+  customStyleModalTemplateHeader,
+  customStyleLeftSide,
+  customStyleContentContainer,
+  customStyleButtonContainer,
+  customStyleButtonHeader,
+  customStyleColumnDirection,
+  customStyleModalTemplate
 }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
   const [showCreateParameter, setShowCreateParameter] = useState(false)
@@ -1074,9 +1087,9 @@ fn()
 
 
   return (
-    <div className={styles.overlay}>
-      <div className={styles.bg} onClick={() => handleCloseNewClient()}></div>
-      <div className={styles.newProductContainer}>
+    <div className={typeContainer !== "popup" && styles.overlay} style={customStyleOverlay}>
+      <div className={typeContainer !== "popup" && styles.bg} onClick={() => {typeContainer !== "popup" && handleCloseNewClient()}}></div>
+      <div className={typeContainer !== "popup" && styles.newProductContainer} style={ customStyleNewContactContainer}>
         <ModalTemplate
           text={t("asset")}
           typeTextHeader={
@@ -1091,9 +1104,16 @@ fn()
           handleDelete={handleDelete}
           assets={true}
           // profileImageCenter={true}
+           type={typeContainer}
+           father={"asset"}
+          customStyleModalTemplateHeader={customStyleModalTemplateHeader}
+          customStyleContentContainer={customStyleContentContainer}
+          customStyleButtonContainer={customStyleButtonContainer}
+          customStyleButtonHeader={customStyleButtonHeader}
+          customStyleModalTemplate={customStyleModalTemplate}
         >
-          <div className={styles.popupNewContaier}>
-            <div className={styles.leftSide}>
+          <div className={styles.popupNewContaier} style={customStylePopupNewContaier}>
+            <div className={styles.leftSide} style={customStyleLeftSide}>
               <NavigationPopups
                 type={"asset"}
                 setParameters={setUserData}
@@ -1110,7 +1130,7 @@ fn()
               className={`${styles.newClientContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
             >
               <form className={styles.formNewProduct} id="scrollContainer">
-                <div className={styles.contactinfo}>
+                <div className={styles.contactinfo} style={customStyleContactinfo}>
                   <ProfileModalTemplate
                     image={userData?.image}
                     handleContactData={handleAssetData}
@@ -1122,7 +1142,7 @@ fn()
                     }}
                   />
 
-                  <div className={styles.columnRightContactInfo}>
+                  <div className={styles.columnRightContactInfo} style={customStyleColumnRightContactInfo}>
                     <div className={styles.btnContactInfoContainer}>
                       <div className={styles.fileInfo}>
                         <input
@@ -2072,6 +2092,7 @@ fn()
                       setEditingIndices={setEditingIndices}
                       showCreateParameter={showCreateParameter}
                       setShowCreateParameter={setShowCreateParameter}
+                      customStyleColumnDirection={customStyleColumnDirection}
                       // addUnit={true}
                       // isCategory={true}
                     />

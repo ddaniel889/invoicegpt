@@ -427,19 +427,62 @@ const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
       inputRef.current.click();
     }
   };
-  const renderRow = (row, index,onSelect,orderedColumns) => (
-    <tr
-      key={index}
-      className={styles.optionsTr}
-      onClick={() => {
-        setCreatingBill(false);
+
+  const [showPopupNewAsset,setShowPopupNewAsset] = useState(false)
+   const longPressTriggeredRef = useRef(false);
+   const timerRef = useRef(null);
+
+  const handleDoubleClick = (row) => {
+    setCreatingBill(false);
         // setShowNewClient(true);
         setNewContact(true);
         dispatch(setAsset(row));
         dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
         dispatch(setFatherNewAsset('assets'))
         navigate(`/admin/assets/${row._id}`,{ state: { backgroundLocation: location } });
-      }}
+  }
+
+  const handleClick = (row) => {
+        if(!(longPressTriggeredRef.current)){
+          setShowPopupNewAsset(true)
+            setCreatingBill(false);
+        // setShowNewClient(true);
+        setNewContact(true);
+        dispatch(setAsset(row));
+        dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
+        dispatch(setFatherNewAsset('assets'))
+        // navigate(`/admin/assets/${row._id}`,{ state: { backgroundLocation: location } });
+
+      }
+
+  }
+
+  const handleMouseDown = (rowId) => {
+     longPressTriggeredRef.current = false;
+    timerRef.current = setTimeout(() => {
+      longPressTriggeredRef.current = true;
+      inputRef.current?.click()
+      selectClient(rowId);
+
+
+    }, 600); 
+  };
+
+  const handleMouseUp = () => {
+    clearTimeout(timerRef.current);
+  };
+
+
+
+
+  const renderRow = (row, index,onSelect,orderedColumns) => (
+    <tr
+      key={index}
+      className={styles.optionsTr}
+      onClick={() => handleClick(row)}
+      onDoubleClick={() => handleDoubleClick(row)}
+      onMouseDown={() => handleMouseDown(row._id)}
+      onMouseUp={handleMouseUp}
      >
       <td style={{
         position:selectedRowIndex === index  && 'static'
@@ -729,7 +772,8 @@ const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
   // setSelectedFileS3={setSelectedFileS3}
   // setFileNameS3={setFileNameS3}>
   return (
-      <div className={styles.container}>
+      <div className={[showPopupNewAsset ? styles.sectionTableMore : styles.mainContainer]} >
+        <div className={ styles.container}>
         <ClientsHeader
           title={`${t("assetManagement")}${totalAssetsSlice ? ` (${totalAssetsSlice})` : ''}`}
           ref={searchInputRef}
@@ -831,39 +875,7 @@ const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
           }
         />
 
-        {showImportAssets && (
-          <ImportContactsAndAssets
-            state={handleCloseNewClient}
-            isAnimating={isAnimating}
-            text={t("asset")}
-            data={clientSelected.length >= 1 ? allAssetsInfo : assetsSlice}
-            quantity={
-              clientSelected.length >= 1 ? allAssetsInfo.length : assetsSlice.length
-            }
-            selectedOption={selectedOption}
-          />
-        )}
-        {newClient && (
-          <NewAsset
-            setShowNewClient={setShowNewClient}
-            setShowAddTags={setShowAddTags}
-            setSelectedTags={setSelectedTags}
-            selectedTags={selectedTags}
-            setTags={setTags}
-            tags={tags}
-            creatingBill={creatingBill}
-            setShowNewAsset={setShowNewClient}
-            setShowNewContact={setShowNewContact}
-            showNewContact={showNewContact}
-            showAddTags={showAddTags}
-            limit={limit}
-            page={page}
-            searchTerm={searchTerm}
-            fn={fn}
-          />
-        )}
-
-        {assetsSlice?.length == 0 ? (
+         {assetsSlice?.length == 0 ? (
           <SkeletonScreen
             labelText={t("noAssetFound")}
             helperText={t("yourAssetsListedHere")}
@@ -888,6 +900,108 @@ const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
             fatherWidth={'assetsWidth'}
           />
         )}
+
+        </div>
+
+        {showImportAssets && (
+          <ImportContactsAndAssets
+            state={handleCloseNewClient}
+            isAnimating={isAnimating}
+            text={t("asset")}
+            data={clientSelected.length >= 1 ? allAssetsInfo : assetsSlice}
+            quantity={
+              clientSelected.length >= 1 ? allAssetsInfo.length : assetsSlice.length
+            }
+            selectedOption={selectedOption}
+          />
+        )}
+
+
+       
+
+
+        {newClient && (
+          <NewAsset
+            setShowNewClient={setShowNewClient}
+            setShowAddTags={setShowAddTags}
+            setSelectedTags={setSelectedTags}
+            selectedTags={selectedTags}
+            setTags={setTags}
+            tags={tags}
+            creatingBill={creatingBill}
+            setShowNewAsset={setShowNewClient}
+            setShowNewContact={setShowNewContact}
+            showNewContact={showNewContact}
+            showAddTags={showAddTags}
+            limit={limit}
+            page={page}
+            searchTerm={searchTerm}
+            fn={fn}
+          />
+        )}
+
+         {showPopupNewAsset && 
+          <div style={{width:"300px", height:"91vh"}}>
+        <NewAsset
+               typeContainer='popup'
+                customStyleOverlay={{width:"100%", height:"100%"}}
+                customStyleNewContactContainer={{position:"relative", height:"100%"}}
+                customStylePopupNewContaier={{  flexDirection: "column",alignItems: "center"}}
+                customStyleContactinfo={{flexDirection: "column",alignItems: "center"}}
+                customStyleColumnRightContactInfo={{alignItems: "center"}}
+                customStyleModalTemplate={{height:"100%"}}
+                customStyleModalTemplateHeader={{flexDirection:"column-reverse", alignItems:"start"}}
+                customStyleLeftSide={{maxWidth: "80%", display:"none"}}
+                customStyleContentContainer={{padding:"0px", height:"90%"}}
+                // customStyleColumnRightContactInfo={{padding:"0px"}}
+                customStyleButtonContainer={{width:"100%"}}
+                customStyleButtonHeader={{width: "100%",  margin: "10px"}}
+                customStyleColumnDirection={{flexDirection:"column"}}
+
+            setShowNewClient={setShowPopupNewAsset}
+            setShowAddTags={setShowAddTags}
+            setSelectedTags={setSelectedTags}
+            selectedTags={selectedTags}
+            setTags={setTags}
+            tags={tags}
+            creatingBill={creatingBill}
+            setShowNewAsset={setShowNewClient}
+            setShowNewContact={setShowNewContact}
+            showNewContact={showNewContact}
+            showAddTags={showAddTags}
+            limit={limit}
+            page={page}
+            searchTerm={searchTerm}
+            fn={fn}
+          />
+          </div>
+          }
+
+        {/* {assetsSlice?.length == 0 ? (
+          <SkeletonScreen
+            labelText={t("noAssetFound")}
+            helperText={t("yourAssetsListedHere")}
+            showInput={true}
+            enableLabelClick={false}
+          />
+        ) : (
+          <DynamicTable
+          recient={recient}
+            columns={tableHeaders}
+            // data={docByClient?.doc?.totalData?.assetList || assets}
+            ref={dynamicTableRef}
+            data={assetsSlice}
+            renderRow={renderRow}
+            selectedIds={clientSelected}
+            onSelectAll={selectAllClients}
+            onSelect={toggleSelection}
+            setOrderedTable={setOrderedTable}
+            fatherOrder={'assets'}
+            orderedColumnsInitial={tableView?.assets}
+            setWidthColumn={setWidthColumn}
+            fatherWidth={'assetsWidth'}
+          />
+        )} */}
     {showSelectAgent && (
         <SelectAgentModal
           setState={setShowSelectAgent}

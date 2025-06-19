@@ -111,7 +111,10 @@ const MobileAsidebarNavigation = ({
                 </div>
               )}
               <div className={styles.profileText}>
-                <p>{user?.nombre || t('noFound')}</p>
+                {/* <p>{user?.nombre || t('noFound')}</p> */}
+
+                {user?.nombre?.length >= 20 && <p className={styles.pWithTooltip} data-tooltip={user?.nombre}>{`${user?.nombre.slice(0, 19)}..`}</p>}
+                {user?.nombre?.length <= 19 && <p>{user?.nombre || t("noFound")}</p>}
                 <span>{user?.role || t('noFound')}</span>
               </div>
             </div>

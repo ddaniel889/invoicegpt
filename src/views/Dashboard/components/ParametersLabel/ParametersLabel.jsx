@@ -30,6 +30,7 @@ export const ParametersLabel = ({
   isCategory = false,
   showCreateParameter,
   setShowCreateParameter,
+  customStyleColumnDirection
 }) => {
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParametersVisible] = useState(true);
@@ -99,7 +100,7 @@ export const ParametersLabel = ({
 
   return (
     <div className={styles.parametersLabel}>
-      <div className={styles.parametersHeaderLabel}>
+      <div className={styles.parametersHeaderLabel} style={customStyleColumnDirection}>
         <h3
           id="parameters"
           className={styles.parametersCounter}
