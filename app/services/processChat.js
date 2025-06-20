@@ -24,6 +24,11 @@ const sendTextData = async ({
         record,
         // autoClear = false
       } = conf
+
+
+      const encoder = tiktoken.encoding_for_model("gpt-4o-mini");
+      const tokenOutput1 = encoder.encode(text);
+      console.log('tokens', tokenOutput1)
   
   
       /*

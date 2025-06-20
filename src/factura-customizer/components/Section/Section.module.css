@@ -8,25 +8,25 @@
   flex-direction: column;
   min-height: fit-content;
   overflow: visible;
+  gap: 10px;
 }
 
 .title {
-  font-size: 1.1rem;
+  font-size: 18px;
   font-weight: 600;
   color: #222222;
-  margin-left: 16px;
-  margin-top: 0;
-  padding: 12px;
+  margin: 0px;
+  /* margin-top: 0; */
+  /* padding: 12px; */
   padding-bottom: 0px;
-  width: calc(100% - 16px);
+  width: 100%;
   display: block;
-  flex: 1;
+  flex: 1 1;
   box-sizing: border-box;
 }
 
 .content {
-  padding: 15px;
-  border-radius: 8px;
+  padding: 0px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -56,7 +56,8 @@
 /* Medium tablets and below */
 @media (max-width: 768px) {
   .section {
-    margin-bottom: 12px; /* Increased spacing between sections */
+    margin-bottom: 12px;
+    /* Increased spacing between sections */
     overflow: visible;
   }
 
@@ -69,14 +70,16 @@
 
   .content {
     padding: 12px;
-    min-height: auto; /* Allow natural expansion */
+    min-height: auto;
+    /* Allow natural expansion */
     overflow: visible;
   }
 }
 
 @media (max-width: 480px) {
   .section {
-    margin-bottom: 16px; /* Even more spacing on small screens */
+    margin-bottom: 16px;
+    /* Even more spacing on small screens */
     margin: 0 auto;
     overflow: visible;
   }

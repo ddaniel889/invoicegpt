@@ -28,13 +28,13 @@ import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import NewContact from "../../components/NewContact/NewContact";
-import {useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import { setAsset } from "@src/slices/assetsSlices";
 import { createAsset, deleteAssets } from "../../../../actions/assets";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
-import {formatAgoDate} from "../../../../utils/agoDateUtil"
+import { formatAgoDate } from "../../../../utils/agoDateUtil"
 import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
 import { setAssetsTableLength, setFirstTimeAssets } from "../../../../slices/userSlices";
 import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
@@ -56,8 +56,8 @@ const Assets = () => {
   const [selectedIds, setSelectedIds] = useState([]);
 
   const { docByClient, loading } = useSelector((state) => state.docs);
-  const { asset,assets:assetsSlice,totalAssets:totalAssetsSlice } = useSelector((state) => state.assets);
-  const { user,tableView,assetsTableLength,firstTimeAssets} = useSelector((state) => state.user);
+  const { asset, assets: assetsSlice, totalAssets: totalAssetsSlice } = useSelector((state) => state.assets);
+  const { user, tableView, assetsTableLength, firstTimeAssets } = useSelector((state) => state.user);
   const [newAssetModal, setNewAssetModal] = useState(false);
   const [selectTypeClient, setSelectTypeClient] = useState(0);
 
@@ -120,7 +120,7 @@ const Assets = () => {
 
       ],
     },
-            {
+    {
       name: "dateFilter",
       label: t("dateFilter"),
       subOptions: [
@@ -148,50 +148,50 @@ const Assets = () => {
 
 
 
-  const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))}
-    //     if(tableView?.length == 0 || !tableView ) fnTableView()
+  const fnTableView = async () => { await dispatch(getVariable({ type: 'tableView' })) }
+  //     if(tableView?.length == 0 || !tableView ) fnTableView()
 
-  const setOrderedTable = async(orderedColumns) => {
+  const setOrderedTable = async (orderedColumns) => {
     //  dispatch(updateAccount({data:{...user,tableView: {...user?.tableView, assets:orderedColumns}}}))
-    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assets:orderedColumns}}))
-     fnTableView()
+    await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", assets: orderedColumns } }))
+    fnTableView()
   }
 
-    const setWidthColumn = async (columnWidths) => {
-       await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assetsWidth:columnWidths}}))
-       fnTableView()
+  const setWidthColumn = async (columnWidths) => {
+    await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", assetsWidth: columnWidths } }))
+    fnTableView()
+  }
+
+  useEffect(() => {
+    if (tableView?.assets?.length > 0 && tableView?.assets?.length != assetsTableLength) {
+      if (assetsTableLength !== 0) {
+        if (tableView?.assets?.length > assetsTableLength) dispatch(setFirstTimeAssets(true))
+      } else dispatch(setFirstTimeAssets(false))
+      dispatch(setAssetsTableLength(tableView?.assets?.length))
     }
-
-    useEffect(() => {
-      if(tableView?.assets?.length > 0 && tableView?.assets?.length != assetsTableLength){
-        if(assetsTableLength !== 0){
-          if( tableView?.assets?.length > assetsTableLength)dispatch(setFirstTimeAssets(true))
-        }   else  dispatch(setFirstTimeAssets(false))
-        dispatch(setAssetsTableLength(tableView?.assets?.length))
-      }
-    },[tableView])
+  }, [tableView])
 
 
-      useEffect(() => {
-    if(!tableView || tableView.length === 0) fnTableView();
+  useEffect(() => {
+    if (!tableView || tableView.length === 0) fnTableView();
   }, []);
 
   const recient = (fecha) => {
-  const fechaObj =
-    fecha instanceof Date
-      ? fecha
-      : typeof fecha === 'number'
-        ? new Date(fecha)
-        : new Date(fecha); // también acepta string ISO
+    const fechaObj =
+      fecha instanceof Date
+        ? fecha
+        : typeof fecha === 'number'
+          ? new Date(fecha)
+          : new Date(fecha); // también acepta string ISO
 
-  if (isNaN(fechaObj.getTime())) {
-    // console.warn('Fecha inválida pasada a esReciente:', fecha);
-    return false;
+    if (isNaN(fechaObj.getTime())) {
+      // console.warn('Fecha inválida pasada a esReciente:', fecha);
+      return false;
+    }
+
+    const diffMs = Date.now() - fechaObj.getTime();
+    return diffMs >= 0 && diffMs < 5 * 60 * 1000;
   }
-
-  const diffMs = Date.now() - fechaObj.getTime();
-  return diffMs >= 0 && diffMs < 5 * 60 * 1000;
-}
 
 
 
@@ -205,7 +205,7 @@ const Assets = () => {
         statusFilter: selectedOption.Estado,
         sortDate: selectedOption.dateFilter,
         sortQuantity: selectedOption.Generado,
-        dateOrder:selectedOption.dateOrder
+        dateOrder: selectedOption.dateOrder
       })
     );
     if (response.payload) {
@@ -218,9 +218,9 @@ const Assets = () => {
     fn();
   }, [user, limit, page, searchTerm, selectedOption]);
 
-     useEffect(()=>{
-      setPage(0)
-    },[limit, searchTerm, selectedOption])
+  useEffect(() => {
+    setPage(0)
+  }, [limit, searchTerm, selectedOption])
 
   const selectClient = (rowIndex) => {
     setClientSelected((prevItem) => {
@@ -264,32 +264,32 @@ const Assets = () => {
   };
 
   const handleDeleteAssets = async (clientSelected) => {
-                      try {
-                        await dispatch(
-                          deleteAssets({ clientSelected })
-                        ).unwrap(); // Espera a que la acción se complete
-                        fn(); // Se ejecuta solo después de que deleteAssets termine correctamente
-                        setClientSelected([]);
-                      } catch (error) {
-                        console.error("Error eliminando assets:", error);
-                      }
+    try {
+      await dispatch(
+        deleteAssets({ clientSelected })
+      ).unwrap(); // Espera a que la acción se complete
+      fn(); // Se ejecuta solo después de que deleteAssets termine correctamente
+      setClientSelected([]);
+    } catch (error) {
+      console.error("Error eliminando assets:", error);
+    }
   }
 
-  const handleDoubleAsset =  async (assetData) => {
-      let newasset = {...assetData}
-                delete newasset._id
-                delete newasset.userId
-                delete newasset._rev
-                delete newasset.createdAt
-                delete newasset.updatedAt
-                      try {
-                        await dispatch(
-                          createAsset({ assetData: newasset })
-                        ).unwrap(); // Espera a que la acción se complete
-                        fn(); // Se ejecuta solo después de que deleteAssets termine correctamente
-                      } catch (error) {
-                        console.error("Error creando assets:", error);
-                      }
+  const handleDoubleAsset = async (assetData) => {
+    let newasset = { ...assetData }
+    delete newasset._id
+    delete newasset.userId
+    delete newasset._rev
+    delete newasset.createdAt
+    delete newasset.updatedAt
+    try {
+      await dispatch(
+        createAsset({ assetData: newasset })
+      ).unwrap(); // Espera a que la acción se complete
+      fn(); // Se ejecuta solo después de que deleteAssets termine correctamente
+    } catch (error) {
+      console.error("Error creando assets:", error);
+    }
   }
 
   const [selectedRowIndex, setSelectedRowIndex] = useState(null);
@@ -384,25 +384,25 @@ const Assets = () => {
     );
 
   };
-  const [showSelectAgent,setShowSelectAgent] = useState(false)
-const [selectedAgent,setSelectedAgent] = useState(false)
-const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
-  const talkToAi=() => {
+  const [showSelectAgent, setShowSelectAgent] = useState(false)
+  const [selectedAgent, setSelectedAgent] = useState(false)
+  const [talkToAIAssetInfo, setTalkToAIAssetInfo] = useState(null)
+  const talkToAi = () => {
     setShowSelectAgent(true)
   }
 
   useEffect(() => {
-  if (selectedAgent?._id) {
+    if (selectedAgent?._id) {
       console.log("2");
       navigate(`/admin/chat/${selectedAgent._id}`, {
         state: {
-          rowId: 'necesito que me des mas informacion acerda de este asset: '+talkToAIAssetInfo._id,
+          rowId: 'necesito que me des mas informacion acerda de este asset: ' + talkToAIAssetInfo._id,
           selectedAgentState: selectedAgent,
         },
       });
     }
   }, [selectedAgent._id])
-  
+
 
   const tableHeaders = [
     { label: t("code"), key: "code" },
@@ -428,44 +428,44 @@ const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
     }
   };
 
-  const [showPopupNewAsset,setShowPopupNewAsset] = useState(false)
-   const longPressTriggeredRef = useRef(false);
-   const timerRef = useRef(null);
+  const [showPopupNewAsset, setShowPopupNewAsset] = useState(false)
+  const longPressTriggeredRef = useRef(false);
+  const timerRef = useRef(null);
 
   const handleDoubleClick = (row) => {
     setCreatingBill(false);
-        // setShowNewClient(true);
-        setNewContact(true);
-        dispatch(setAsset(row));
-        dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
-        dispatch(setFatherNewAsset('assets'))
-        navigate(`/admin/assets/${row._id}`,{ state: { backgroundLocation: location } });
+    // setShowNewClient(true);
+    setNewContact(true);
+    dispatch(setAsset(row));
+    dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
+    dispatch(setFatherNewAsset('assets'))
+    navigate(`/admin/assets/${row._id}`, { state: { backgroundLocation: location } });
   }
 
   const handleClick = (row) => {
-        if(!(longPressTriggeredRef.current)){
-          setShowPopupNewAsset(true)
-            setCreatingBill(false);
-        // setShowNewClient(true);
-        setNewContact(true);
-        dispatch(setAsset(row));
-        dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
-        dispatch(setFatherNewAsset('assets'))
-        // navigate(`/admin/assets/${row._id}`,{ state: { backgroundLocation: location } });
+    if (!(longPressTriggeredRef.current)) {
+      setShowPopupNewAsset(true)
+      setCreatingBill(false);
+      // setShowNewClient(true);
+      setNewContact(true);
+      dispatch(setAsset(row));
+      dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
+      dispatch(setFatherNewAsset('assets'))
+      // navigate(`/admin/assets/${row._id}`,{ state: { backgroundLocation: location } });
 
-      }
+    }
 
   }
 
   const handleMouseDown = (rowId) => {
-     longPressTriggeredRef.current = false;
+    longPressTriggeredRef.current = false;
     timerRef.current = setTimeout(() => {
       longPressTriggeredRef.current = true;
       inputRef.current?.click()
       selectClient(rowId);
 
 
-    }, 600); 
+    }, 600);
   };
 
   const handleMouseUp = () => {
@@ -475,7 +475,7 @@ const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
 
 
 
-  const renderRow = (row, index,onSelect,orderedColumns) => (
+  const renderRow = (row, index, onSelect, orderedColumns) => (
     <tr
       key={index}
       className={styles.optionsTr}
@@ -483,24 +483,24 @@ const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
       onDoubleClick={() => handleDoubleClick(row)}
       onMouseDown={() => handleMouseDown(row._id)}
       onMouseUp={handleMouseUp}
-     >
+    >
       <td style={{
-        position:selectedRowIndex === index  && 'static'
+        position: selectedRowIndex === index && 'static'
       }}>
         <div className={styles.optionsTd}>
           <div className={styles.inputWrapperHover}>
             <input
-            ref={inputRef}
+              ref={inputRef}
               type="checkbox"
               name="clientSelected"
-              onChange={() => {}}
+              onChange={() => { }}
               onClick={(e) => {
                 e.stopPropagation();
 
               }}
               checked={clientSelected.includes(row._id)}
             />
-                <div className={styles.inputContainer} onClick={(e) => {
+            <div className={styles.inputContainer} onClick={(e) => {
               e.stopPropagation();
               toggleClientSelection(row?._id)
               selectClient(row._id);
@@ -523,7 +523,7 @@ const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
 
           <div className={styles.edit}>
             <div
-             ref={(el) => (popupButtonRef.current[index] = el)}
+              ref={(el) => (popupButtonRef.current[index] = el)}
               onClick={(e) => {
                 e.stopPropagation();
                 handleActions(index, row);
@@ -537,15 +537,15 @@ const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
         {selectedRowIndex === index && (
           <div className={styles.optionsPopupContainer}>
             <OptionsPopup
-               style={
-                 {
-                position: "fixed",
-                top:
-                  (popupButtonRef.current[index].getBoundingClientRect().top +
-                    (popupButtonRef.current[index].offsetHeight)),
-                left: popupButtonRef.current[index].getBoundingClientRect().left,
+              style={
+                {
+                  position: "fixed",
+                  top:
+                    (popupButtonRef.current[index].getBoundingClientRect().top +
+                      (popupButtonRef.current[index].offsetHeight)),
+                  left: popupButtonRef.current[index].getBoundingClientRect().left,
+                }
               }
-            }
               close={setSelectedRowIndex}
               options={[
                 // {
@@ -568,7 +568,7 @@ const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
                     setNewContact(false);
                     setSelectedRowIndex(null);
                     dispatch(setFatherNewAsset('assets'))
-        navigate(`/admin/assets/${row._id}`,{ state: { backgroundLocation: location } });
+                    navigate(`/admin/assets/${row._id}`, { state: { backgroundLocation: location } });
                   },
                 },
                 {
@@ -580,15 +580,15 @@ const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
                     setSelectedRowIndex(null);
                   },
                 },
-                   {
+                {
                   label: `${t("share")}`,
-                   onClick: (e) => {
+                  onClick: (e) => {
                     e.stopPropagation();
                     navigator.clipboard.writeText(`${window.location.href}/${row._id}`);
                     setSelectedRowIndex(null);
                   },
                 },
-                 {
+                {
                   label: `${t("talkToAI")}`,
                   onClick: (e) => {
                     e.stopPropagation();
@@ -597,7 +597,7 @@ const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
                     setTalkToAIAssetInfo(row)
                   },
                 },
-                 {
+                {
                   label: `${t("double")}`,
                   onClick: (e) => {
                     e.stopPropagation();
@@ -611,63 +611,63 @@ const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
         )}
       </td>
 
-              {orderedColumns.filter(col => !col.hidden).map(({ key,createdAt },index) => {
-          const value = key === "name"
-            ?         <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "5px",
-          }}
-        >
-          {" "}
-          <img onError={(e) => {
-        e.target.onerror = null;
-        e.target.src = imageEmpty;
-        }}
-            src={row.image || imageEmpty}
-            alt="Asset"
-            width="30"
-            height="30"
-          />
-          <div>
-            {row.name}
-            {false && (
-              <>
-                {row.description?.map((desc, index) => (
-                  <div key={index} className={index == 0 && styles.titleInfoTd}>
-                    {desc}
-                  </div>
-                ))}
-              </>
-            )}
+      {orderedColumns.filter(col => !col.hidden).map(({ key, createdAt }, index) => {
+        const value = key === "name"
+          ? <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "5px",
+            }}
+          >
+            {" "}
+            <img onError={(e) => {
+              e.target.onerror = null;
+              e.target.src = imageEmpty;
+            }}
+              src={row.image || imageEmpty}
+              alt="Asset"
+              width="30"
+              height="30"
+            />
+            <div>
+              {row.name}
+              {false && (
+                <>
+                  {row.description?.map((desc, index) => (
+                    <div key={index} className={index == 0 && styles.titleInfoTd}>
+                      {desc}
+                    </div>
+                  ))}
+                </>
+              )}
+            </div>
           </div>
-        </div>
-            : key === "createdAt"
-            ? row.createdAt ? formatAgoDate({dateString: row.createdAt,t}) : ""
+          : key === "createdAt"
+            ? row.createdAt ? formatAgoDate({ dateString: row.createdAt, t }) : ""
             : key === "category"
-            ?  row.category ? (
-          <>
-            cc
-            {/* {row.category?.map((cat, index) => (
+              ? row.category ? (
+                <>
+                  cc
+                  {/* {row.category?.map((cat, index) => (
 
               <div key={index}>{cat}</div>
             ))} */}
-           </>
-        ) : null
-            : key === "supplier_name"
-            ? <>{row.supplier_name} {row.supplier_supplier_address}</>
-            : key === "generated"
-            ? <>{row.generated} {""} {user?.currency}</>
-            : key === "maxPrice"
-            ? <>{row.maxPrice} {""} {user?.currency || "EUR"}</>
-            : key === "minPrice"
-            ? <>{row.minPrice} {""} {user?.currency || "EUR"}</>
-            : key === "averagePrice"
-            ? <>{row.averagePrice} {""} {user?.currency || "EUR"}</>
-            : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
-          return <td key={key} style={{background: recient(createdAt) && firstTimeAssets ? "var(--e4fff9-background)" : "transparent" }}>{value}</td>;
-        })}
+                </>
+              ) : null
+              : key === "supplier_name"
+                ? <>{row.supplier_name} {row.supplier_supplier_address}</>
+                : key === "generated"
+                  ? <>{row.generated} {""} {user?.currency}</>
+                  : key === "maxPrice"
+                    ? <>{row.maxPrice} {""} {user?.currency || "EUR"}</>
+                    : key === "minPrice"
+                      ? <>{row.minPrice} {""} {user?.currency || "EUR"}</>
+                      : key === "averagePrice"
+                        ? <>{row.averagePrice} {""} {user?.currency || "EUR"}</>
+                        : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
+        return <td key={key} style={{ background: recient(createdAt) && firstTimeAssets ? "var(--e4fff9-background)" : "transparent" }}>{value}</td>;
+      })}
 
       {/* <td>{row.code}</td>
 
@@ -713,11 +713,11 @@ const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
         {row.category ? (
           <>
             cc */}
-            {/* {row.category?.map((cat, index) => (
+      {/* {row.category?.map((cat, index) => (
 
               <div key={index}>{cat}</div>
             ))} */}
-          {/* </>
+      {/* </>
         ) : null}
       </td> */}
 
@@ -772,23 +772,23 @@ const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
   // setSelectedFileS3={setSelectedFileS3}
   // setFileNameS3={setFileNameS3}>
   return (
-      <div className={[showPopupNewAsset ? styles.sectionTableMore : styles.mainContainer]} >
-        <div className={ styles.container}>
+    <div className={[showPopupNewAsset ? styles.sectionTableMore : styles.mainContainer]} >
+      <div className={styles.container}>
         <ClientsHeader
           title={`${t("assetManagement")}${totalAssetsSlice ? ` (${totalAssetsSlice})` : ''}`}
           ref={searchInputRef}
           additionalInfo={
             <>
               {" "}
-              {totalAssetsSlice > 20 &&(
+              {totalAssetsSlice > 20 && (
 
                 <PaginationTables
-                totalData={totalAssetsSlice}
-                limit={limit}
-                page={page}
-                setPage={setPage}
-                setLimit={setLimit}
-                father={'assets'}
+                  totalData={totalAssetsSlice}
+                  limit={limit}
+                  page={page}
+                  setPage={setPage}
+                  setLimit={setLimit}
+                  father={'assets'}
                 />
               )}
             </>
@@ -822,31 +822,31 @@ const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
             },
             ...(clientSelected.length >= 1
               ? [
-                  {
-                    label: <>{t("delete")}</>,
-                    headerStyle: { padding: "6px 10px" },
-                    type: "white",
-                    onClick: async () => {
-                      try {
-                        await dispatch(
-                          deleteAssets({ clientSelected })
-                        ).unwrap(); // Espera a que la acción se complete
-                        fn(); // Se ejecuta solo después de que deleteAssets termine correctamente
-                        setClientSelected([]);
-                      } catch (error) {
-                        console.error("Error eliminando assets:", error);
-                      }
-                    },
+                {
+                  label: <>{t("delete")}</>,
+                  headerStyle: { padding: "6px 10px" },
+                  type: "white",
+                  onClick: async () => {
+                    try {
+                      await dispatch(
+                        deleteAssets({ clientSelected })
+                      ).unwrap(); // Espera a que la acción se complete
+                      fn(); // Se ejecuta solo después de que deleteAssets termine correctamente
+                      setClientSelected([]);
+                    } catch (error) {
+                      console.error("Error eliminando assets:", error);
+                    }
                   },
-                  {
-                    label: <>{t("export")}</>,
-                    headerStyle: { padding: "6px 10px" },
-                    type: "white",
-                    onClick: () => {
-                      setShowImportAssets(true);
-                    },
+                },
+                {
+                  label: <>{t("export")}</>,
+                  headerStyle: { padding: "6px 10px" },
+                  type: "white",
+                  onClick: () => {
+                    setShowImportAssets(true);
                   },
-                ]
+                },
+              ]
               : []),
 
           ]}
@@ -875,7 +875,7 @@ const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
           }
         />
 
-         {assetsSlice?.length == 0 ? (
+        {assetsSlice?.length == 0 ? (
           <SkeletonScreen
             labelText={t("noAssetFound")}
             helperText={t("yourAssetsListedHere")}
@@ -884,7 +884,7 @@ const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
           />
         ) : (
           <DynamicTable
-          recient={recient}
+            recient={recient}
             columns={tableHeaders}
             // data={docByClient?.doc?.totalData?.assetList || assets}
             ref={dynamicTableRef}
@@ -901,62 +901,62 @@ const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
           />
         )}
 
-        </div>
+      </div>
 
-        {showImportAssets && (
-          <ImportContactsAndAssets
-            state={handleCloseNewClient}
-            isAnimating={isAnimating}
-            text={t("asset")}
-            data={clientSelected.length >= 1 ? allAssetsInfo : assetsSlice}
-            quantity={
-              clientSelected.length >= 1 ? allAssetsInfo.length : assetsSlice.length
-            }
-            selectedOption={selectedOption}
-          />
-        )}
-
-
-       
+      {showImportAssets && (
+        <ImportContactsAndAssets
+          state={handleCloseNewClient}
+          isAnimating={isAnimating}
+          text={t("asset")}
+          data={clientSelected.length >= 1 ? allAssetsInfo : assetsSlice}
+          quantity={
+            clientSelected.length >= 1 ? allAssetsInfo.length : assetsSlice.length
+          }
+          selectedOption={selectedOption}
+        />
+      )}
 
 
-        {newClient && (
-          <NewAsset
-            setShowNewClient={setShowNewClient}
-            setShowAddTags={setShowAddTags}
-            setSelectedTags={setSelectedTags}
-            selectedTags={selectedTags}
-            setTags={setTags}
-            tags={tags}
-            creatingBill={creatingBill}
-            setShowNewAsset={setShowNewClient}
-            setShowNewContact={setShowNewContact}
-            showNewContact={showNewContact}
-            showAddTags={showAddTags}
-            limit={limit}
-            page={page}
-            searchTerm={searchTerm}
-            fn={fn}
-          />
-        )}
 
-         {showPopupNewAsset && 
-          <div style={{width:"300px", height:"91vh"}}>
+
+
+      {newClient && (
         <NewAsset
-               typeContainer='popup'
-                customStyleOverlay={{width:"100%", height:"100%"}}
-                customStyleNewContactContainer={{position:"relative", height:"100%"}}
-                customStylePopupNewContaier={{  flexDirection: "column",alignItems: "center"}}
-                customStyleContactinfo={{flexDirection: "column",alignItems: "center"}}
-                customStyleColumnRightContactInfo={{alignItems: "center"}}
-                customStyleModalTemplate={{height:"100%"}}
-                customStyleModalTemplateHeader={{flexDirection:"column-reverse", alignItems:"start"}}
-                customStyleLeftSide={{maxWidth: "80%", display:"none"}}
-                customStyleContentContainer={{padding:"0px", height:"90%"}}
-                // customStyleColumnRightContactInfo={{padding:"0px"}}
-                customStyleButtonContainer={{width:"100%"}}
-                customStyleButtonHeader={{width: "100%",  margin: "10px"}}
-                customStyleColumnDirection={{flexDirection:"column"}}
+          setShowNewClient={setShowNewClient}
+          setShowAddTags={setShowAddTags}
+          setSelectedTags={setSelectedTags}
+          selectedTags={selectedTags}
+          setTags={setTags}
+          tags={tags}
+          creatingBill={creatingBill}
+          setShowNewAsset={setShowNewClient}
+          setShowNewContact={setShowNewContact}
+          showNewContact={showNewContact}
+          showAddTags={showAddTags}
+          limit={limit}
+          page={page}
+          searchTerm={searchTerm}
+          fn={fn}
+        />
+      )}
+
+      {showPopupNewAsset &&
+        <div style={{ width: "300px", height: "91vh" }}>
+          <NewAsset
+            typeContainer='popup'
+            customStyleOverlay={{ width: "100%", height: "100%" }}
+            customStyleNewContactContainer={{ position: "relative", height: "100%" }}
+            customStylePopupNewContaier={{ flexDirection: "column", alignItems: "center" }}
+            customStyleContactinfo={{ flexDirection: "column", alignItems: "center" }}
+            customStyleColumnRightContactInfo={{ alignItems: "center" }}
+            customStyleModalTemplate={{ height: "100%" }}
+            customStyleModalTemplateHeader={{ flexDirection: "column-reverse", alignItems: "start" }}
+            customStyleLeftSide={{ maxWidth: "80%", display: "none" }}
+            customStyleContentContainer={{ padding: "0px", height: "90%" }}
+            // customStyleColumnRightContactInfo={{padding:"0px"}}
+            customStyleButtonContainer={{ width: "100%" }}
+            customStyleButtonHeader={{ width: "100%", margin: "10px" }}
+            customStyleColumnDirection={{ flexDirection: "column" }}
 
             setShowNewClient={setShowPopupNewAsset}
             setShowAddTags={setShowAddTags}
@@ -974,10 +974,10 @@ const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
             searchTerm={searchTerm}
             fn={fn}
           />
-          </div>
-          }
+        </div>
+      }
 
-        {/* {assetsSlice?.length == 0 ? (
+      {/* {assetsSlice?.length == 0 ? (
           <SkeletonScreen
             labelText={t("noAssetFound")}
             helperText={t("yourAssetsListedHere")}
@@ -1002,19 +1002,19 @@ const [talkToAIAssetInfo,setTalkToAIAssetInfo] = useState(null)
             fatherWidth={'assetsWidth'}
           />
         )} */}
-    {showSelectAgent && (
+      {showSelectAgent && (
         <SelectAgentModal
           setState={setShowSelectAgent}
           setSelectedAgent={setSelectedAgent}
         />
       )}
-        {showNewContact && (
-          <NewContact
-            setShowNewContact={setShowNewContact}
-            showNewContact={showNewContact}
-          />
-        )}
-      </div>
+      {showNewContact && (
+        <NewContact
+          setShowNewContact={setShowNewContact}
+          showNewContact={showNewContact}
+        />
+      )}
+    </div>
   );
   // </PanelTemplate>
 };

@@ -40,15 +40,15 @@ const findEcLevelDisplayName = (levelValue) => {
 
 // Static saved styles for preview (later will be from database)
 const staticSavedStyles = [
-  { 
-    id: 1, 
-    name: 'Default', 
+  {
+    id: 1,
+    name: 'Default',
     preview: defaultQr,
     isSelected: false
   },
-  { 
-    id: 2, 
-    name: 'Executive', 
+  {
+    id: 2,
+    name: 'Executive',
     preview: executiveQr,
     isSelected: true
   }
@@ -86,7 +86,7 @@ const QRCodePreview = ({ config, qrCodeRef, onConfigChange }) => {
   React.useEffect(() => {
     const isLightMode = bgColor === '#ffffff' && fgColor === '#000000';
     const isDarkMode = bgColor === '#000000' && fgColor === '#ffffff';
-    
+
     setLightMode(isLightMode);
     setDarkMode(isDarkMode);
   }, [bgColor, fgColor]);
@@ -103,7 +103,7 @@ const QRCodePreview = ({ config, qrCodeRef, onConfigChange }) => {
   const handleLightModeToggle = () => {
     const newLightMode = !lightMode;
     setLightMode(newLightMode);
-    
+
     if (newLightMode && onConfigChange) {
       // Light mode: black QR on white background
       onConfigChange({
@@ -121,7 +121,7 @@ const QRCodePreview = ({ config, qrCodeRef, onConfigChange }) => {
   const handleDarkModeToggle = () => {
     const newDarkMode = !darkMode;
     setDarkMode(newDarkMode);
-    
+
     if (newDarkMode && onConfigChange) {
       // Dark mode: white QR on black background
       onConfigChange({
@@ -191,13 +191,13 @@ const QRCodePreview = ({ config, qrCodeRef, onConfigChange }) => {
     } else {
       // Force a complete re-creation when logo is removed to ensure proper cleanup
       const hasLogo = logoImage && logoImage.trim() !== '';
-      
+
       if (!hasLogo && qrCodeObj.current._options && qrCodeObj.current._options.image) {
         // If we had a logo before but now we don't, recreate the QR code
         while (qrContainerRef.current.firstChild) {
           qrContainerRef.current.removeChild(qrContainerRef.current.firstChild);
         }
-        
+
         qrCodeObj.current = new QRCodeStyling({
           width: size,
           height: size,
@@ -222,7 +222,7 @@ const QRCodePreview = ({ config, qrCodeRef, onConfigChange }) => {
             errorCorrectionLevel: ecLevel,
           },
         });
-        
+
         qrCodeObj.current.append(qrContainerRef.current);
       } else {
         // Normal update
@@ -292,12 +292,12 @@ const QRCodePreview = ({ config, qrCodeRef, onConfigChange }) => {
           <span className={styles.plusIcon}>+</span>
           <span className={styles.newStyleText}>Nuevo estilo</span>
         </div>
-        
+
         <div className={styles.savedStylesGrid}>
           {staticSavedStyles.map((style) => (
             <div key={style.id} className={styles.savedStylePreviewContainer}>
-              <img 
-                src={style.preview} 
+              <img
+                src={style.preview}
                 alt={style.name}
                 className={styles.savedStylePreview}
               />
@@ -313,25 +313,27 @@ const QRCodePreview = ({ config, qrCodeRef, onConfigChange }) => {
 
       {/* Light/Dark Mode Toggle Section */}
       <div className={styles.modeToggleSection}>
-        <div className={styles.modeToggleItem}>
-          <span className={styles.modeLabel}>Light mode</span>
-          <div 
-            className={`${styles.toggleSwitch} ${lightMode ? styles.toggleActive : ''}`}
-            onClick={handleLightModeToggle}
-          >
-            <div className={styles.toggleSlider}></div>
+        {lightMode ? (
+          <div className={styles.modeToggleItem}>
+            <span className={styles.modeLabel}>Light mode</span>
+            <div
+              className={`${styles.toggleSwitch} ${lightMode ? styles.toggleActive : ''}`}
+              onClick={handleLightModeToggle}
+            >
+              <div className={styles.toggleSlider}></div>
+            </div>
           </div>
-        </div>
-        
-        <div className={styles.modeToggleItem}>
-          <span className={styles.modeLabel}>Dark mode</span>
-          <div 
-            className={`${styles.toggleSwitch} ${darkMode ? styles.toggleActive : ''}`}
-            onClick={handleDarkModeToggle}
-          >
-            <div className={styles.toggleSlider}></div>
+        ) : (
+          <div className={styles.modeToggleItem}>
+            <span className={styles.modeLabel}>Dark mode</span>
+            <div
+              className={`${styles.toggleSwitch} ${darkMode ? styles.toggleActive : ''}`}
+              onClick={handleDarkModeToggle}
+            >
+              <div className={styles.toggleSlider}></div>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Error Correction Section */}

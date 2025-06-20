@@ -34,7 +34,7 @@
 }
 
 .bgModalBlackBgTemplate {
-  background-color: var(--_FFFFFF80-background);
+  background-color: var(--_00000020-background);
   width: 100vw;
   height: 100vh;
   position: fixed;

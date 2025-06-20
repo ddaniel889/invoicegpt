@@ -1259,7 +1259,9 @@ const DocumentPreview = ({
                 border: '2px dashed #ccc',
               }}
             >
+              <span style={{ maxWidth: '280px' }}>
               {t('invoiceDoesntContainFile')}
+              </span>
               <input
                 type='file'
                 ref={fileInputRef}

@@ -17,8 +17,10 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const 
   const [modalDimensions, setModalDimensions] = useState({
     width: window.innerWidth > 1024 ? "90vw" : "100vw",
     height: window.innerWidth > 1024 ? "50vh" : "85vh",
-    maxWidth: "100vw",
-    maxHeight: "90vh"
+    maxWidth: "900px",
+    maxHeight: "800px",
+    minHeight: "600px"
+
   });
 
   // Fetch saved QR configurations on component mount
@@ -32,8 +34,8 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const 
       setModalDimensions({
         width: window.innerWidth > 1024 ? "90vw" : "100vw",
         height: window.innerWidth > 1024 ? "50vh" : "85vh",
-        maxWidth: "100vw",
-        maxHeight: "90vh"
+        maxWidth: "900px",
+        maxHeight: "600px"
       });
     };
 

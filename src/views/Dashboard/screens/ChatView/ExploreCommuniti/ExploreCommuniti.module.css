@@ -3,7 +3,7 @@
   top: 0;
   left: 0;
   /* transform: translateX(-50%); */
-  background: var(--_FFFFFF80-background)  ;
+  background: var(--_00000020-background)  ;
   width: 100%;
   height: 100vh;
   display: flex;
@@ -110,7 +110,7 @@
  .cardsContainer {
   display: grid;
   grid-template-columns: repeat(3, 1fr); /* 3 columnas iguales */
-  gap: 24px; /* espacio entre tarjetas */
+  gap: 12px; /* espacio entre tarjetas */
   padding: 16px; /* margen interno opcional */
   background-color: var(f5);
   background: var(--f5-background);
@@ -467,6 +467,8 @@
 .exploreContainer{
   background-color: var(--f5-background);
   width: 1000px;
+  border-radius: 8px;
+  overflow: hidden;
 }
 
 /* .automationIconContainer:hover {
