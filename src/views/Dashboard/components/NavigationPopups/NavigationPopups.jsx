@@ -20,9 +20,20 @@ const NavigationPopups = ({
   docsId,
   setShowCreateParameter,
   showCreateParameter,
-  data,
   setShowTestAgent,
-  handleAddScheduledResponse
+  handleAddScheduledResponse,
+  data,
+  setData,
+  setImage,
+  handleBtnsActions,
+  setShowAddTags,
+  showAddTags,
+  copyClipboard,
+  setSelectedTags,
+  setTypeLocation,
+  setLocationState,
+  beforeApproveDocument,
+  setBeforeApproveDocument
 }) => {
   const components = [
     {
@@ -37,6 +48,16 @@ const NavigationPopups = ({
           text={text}
           setShowCreateParameter={setShowCreateParameter}
           showCreateParameter={showCreateParameter}
+          data={data}
+          setData={setData}
+          setImage={setImage}
+          handleBtnsActions={handleBtnsActions}
+          setShowAddTags={setShowAddTags}
+          showAddTags={showAddTags}
+          copyClipboard={copyClipboard}
+          setSelectedTags={setSelectedTags}
+          setTypeLocation={setTypeLocation}
+          setLocationState={setLocationState}
         />
       ),
     },
@@ -52,6 +73,14 @@ const NavigationPopups = ({
           setShowDiscountModalNavigation={setShowDiscountModalNavigation}
           setShowTaxModalNavigation={setShowTaxModalNavigation}
           docsId={docsId}
+          beforeApproveDocument={beforeApproveDocument}
+          setBeforeApproveDocument={setBeforeApproveDocument}
+          handleBtnsActions={handleBtnsActions}
+          setShowAddTags={setShowAddTags}
+          showAddTags={showAddTags}
+          setSelectedTags={setSelectedTags}
+          
+
         />
       ),
     },
@@ -68,6 +97,7 @@ const NavigationPopups = ({
           data={data}
           setShowTestAgent={setShowTestAgent}
           handleAddScheduledResponse={handleAddScheduledResponse}
+          setImage={setImage}
         />
       ),
     },

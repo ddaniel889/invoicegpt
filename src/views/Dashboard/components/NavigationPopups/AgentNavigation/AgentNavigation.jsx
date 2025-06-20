@@ -17,6 +17,11 @@ import { useLocation, useParams } from "react-router-dom";
 
 import { useDispatch, useSelector } from "react-redux";
 import { createVariable,getVariable } from "../../../../../actions/user";
+import { ReactComponent as ContactIdentification } from "../../../assets/contactIdentificationIcon.svg";
+import { ReactComponent as InstructionsIcon } from "../../../assets/instructionsIcon.svg";
+import { ReactComponent as TemperatureIcon } from "../../../assets/temperatureIcon.svg";
+import { ReactComponent as CapabilitiesIcon } from "../../../assets/CapabilitiesIcon.svg";
+import ProfileModalTemplate from '../../ProfileModalTemplate/ProfileModalTemplate';
 // import { state } from "mermaid/dist/rendering-util/rendering-elements/shapes/state.js";
 
 const AgentNavigation = ({  type,
@@ -29,7 +34,8 @@ const AgentNavigation = ({  type,
     showCreateParameter,
     data,
     setShowTestAgent,
-    handleAddScheduledResponse
+    handleAddScheduledResponse,
+    setImage
 }) => {
 
     const [t] = useTranslation("ChatView");
@@ -72,10 +78,10 @@ const AgentNavigation = ({  type,
 
 
     const agentItems = [
-      { id: "generalInformation", label: t('generalInformation') },
-      { id: "instructions", label: t('instructions') },
-      { id: "temperature", label: t('temperature') },
-      { id: "knowledgeAndSkills", label: t('knowledgeAndSkills') },
+      { id: "generalInformation", label: t('generalInformation'),Icon:ContactIdentification },
+      { id: "instructions", label: t('instructions'),Icon:InstructionsIcon },
+      { id: "temperature", label: t('temperature'),Icon:TemperatureIcon },
+      { id: "knowledgeAndSkills", label: t('knowledgeAndSkills'),Icon:CapabilitiesIcon },
     ];
 
     const addParameter = () => {
@@ -101,6 +107,28 @@ const AgentNavigation = ({  type,
 
   return (
     <div className={styles.ContactAssetNavigation}>
+          <ProfileModalTemplate
+              image={data.image}
+              handleContactData={setImage}
+              id={data._id}
+              sticky={true}
+              customStyle={{
+                width: "150px",
+                height: "150px",
+              }}
+            />
+                  <div className={styles.dataInfo}>
+                  <p>
+                    {data.name || t("agentName")}
+                     
+                  </p>
+
+                  <span>
+                    { data.type || t("contactType") }
+                  </span>
+
+                  </div>
+
             <Button
             action={() => {
               if(data._id) {
@@ -109,11 +137,11 @@ const AgentNavigation = ({  type,
                 console.log('no se puede probar agente')
               }
             }}
-            type="white"
-            headerStyle={{ width: "100%",opacity: !data._id && '0.4',cursor:!data._id&& "not-allowed" }}
+            type="green"
+            headerStyle={{ width: "70%",opacity: !data._id && '0.4',cursor:!data._id&& "not-allowed",borderRadius:"999px",margin:"0 auto" }}
           >
-            <PlayIcon width={18} height={18} style={{ color: "var(--B0B0B0-color)" }} />
-            Probar agente
+            <PlayIcon width={18} height={18} style={{ color: "white" }} />
+            {t('testAgent')}
           </Button>
     {/* <ul>{renderLinks(type === "contact" ? contactItems : assetItems)}</ul> */}
     <ItemNavigation items={agentItems} />
@@ -123,6 +151,7 @@ const AgentNavigation = ({  type,
       headerStyle={{
         borderRadius: "999px",
         width: "fit-content",
+        textWrap:"nowrap"
       }}
     >
      <AddBlack/> {t("addScheduledResponses")}
@@ -138,6 +167,7 @@ const AgentNavigation = ({  type,
         style={{
           transform: isParametersVisible && "rotate(180deg)",
           transition: "all 300ms",
+          
         }}
       />
       {t("scheduledResponse")}{" "}

@@ -167,3 +167,52 @@
     cursor: pointer;
   }
 }
+
+.approved{
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #10A37F;
+}
+.btnContactInfoContainer{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  justify-content: center;
+  overflow-x: scroll;
+  button{
+    border-radius: 999px;
+    svg{
+      color: #0E1318;
+      fill: #0E1318;
+    }
+    .activeBtn{
+      color: var(--_10a37f-border);
+      fill: var(--_10a37f-border);
+    }
+  }
+  svg{
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.tagsContainer{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  .tag{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    span{
+      width: 100%;
+      padding: 10px 20px;
+      border-radius: 10px;
+    }
+  }
+}

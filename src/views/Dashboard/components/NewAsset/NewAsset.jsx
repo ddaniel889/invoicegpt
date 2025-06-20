@@ -357,7 +357,7 @@ const NewProduct = ({
     category: t("selectAnOption"),
     parameters: [],
     tags: [],
-    selectedTags: [],
+    selectedtags: [],
     suppliesData: [],
     alternateData: [],
     insumo: [],
@@ -448,7 +448,7 @@ fn()
     }
 
     asset && asset.tags && setTags([...asset.tags]);
-    asset && asset.selectedTags && setSelectedTags([...asset.selectedTags]);
+    asset && asset.selectedtags && setSelectedTags([...asset.selectedtags]);
   }, [asset]); // Se ejecuta cuando `asset` cambia
 
 
@@ -931,7 +931,7 @@ fn()
   useEffect(() => {
     setUserData((prev) => ({
       ...prev,
-      selectedTags: selectedTags,
+      selectedtags: selectedTags,
       tags: tags,
     }));
   }, [selectedTags, tags]);
@@ -1123,6 +1123,15 @@ fn()
                 showCreateParameter={showCreateParameter}
                 setShowCreateParameter={setShowCreateParameter}
                 newContact={setShowNewAsset}
+                data={userData}
+                setImage={handleAssetData}
+                handleBtnsActions={handleBtnsActions}
+                setShowAddTags={setShowAddTags}
+                showAddTags={showAddTags}
+                copyClipboard={copyClipboard}
+                setSelectedTags={setSelectedTags}
+                setTypeLocation={setTypeLocation}
+                setLocationState={setLocationState}
               />
             </div>
 
@@ -1131,7 +1140,7 @@ fn()
             >
               <form className={styles.formNewProduct} id="scrollContainer">
                 <div className={styles.contactinfo} style={customStyleContactinfo}>
-                  <ProfileModalTemplate
+                  {/* <ProfileModalTemplate
                     image={userData?.image}
                     handleContactData={handleAssetData}
                     id={userData?._id}
@@ -1140,7 +1149,7 @@ fn()
                       width: "150px",
                       height: "150px",
                     }}
-                  />
+                  /> */}
 
                   <div className={styles.columnRightContactInfo} style={customStyleColumnRightContactInfo}>
                     <div className={styles.btnContactInfoContainer}>
@@ -1172,7 +1181,7 @@ fn()
                         <FileIcon />
                       </div>
 
-                      <Button
+                      {/* <Button
                         type="border"
                         action={() => handleBtnsActions("inputFileTitle")}
                       >
@@ -1199,9 +1208,9 @@ fn()
                         <GrayTagIcon
                           className={showAddTags && styles.activeBtn}
                         />
-                      </Button>
+                      </Button> */}
                     </div>
-                    <div className={styles.tagsContainer}>
+                    {/* <div className={styles.tagsContainer}>
                       {userData?.selectedTags?.map((tag) => (
                         <div className={styles.tag}>
                           <span
@@ -1222,7 +1231,7 @@ fn()
                           />
                         </div>
                       ))}
-                    </div>
+                    </div> */}
 
                     <div className={`${styles.typeClient}`}>
                       {category?.assets ? (

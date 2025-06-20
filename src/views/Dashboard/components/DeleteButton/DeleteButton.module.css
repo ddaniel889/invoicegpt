@@ -20,6 +20,7 @@ cursor: initial;
   display: flex;
   justify-content: center;
   align-items: center;
+  cursor: pointer;
   -webkit-border-radius: 50%;
   -moz-border-radius: 50%;
   -ms-border-radius: 50%;

@@ -1,24 +1,53 @@
 import React, { useRef, useState,useEffect } from "react";
 import styles from "./ContactAssetNavigation.module.css";
 import Button from "../../Button/Button";
+import {
+  DndContext,
+  closestCenter,
+  useSensor,
+  useSensors,
+  PointerSensor,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import {CSS} from '@dnd-kit/utilities';
 import { useTranslation } from "react-i18next";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
 import KIcon from "../../../assets/KIcon.svg";
 import lIcon from "../../../assets/lIcon.svg";
 import { ReactComponent as RedTrash } from "../../../assets/redTrash.svg";
-
+import { ReactComponent as Phone } from "../../../assets/phoneIcon.svg";
+import { ReactComponent as GreenMailIcon } from "../../../assets/greenMailIcon.svg";
+import { ReactComponent as GreenWebIcon } from "../../../assets/greenWebIcon.svg";
+import { ReactComponent as GreenPhoneIcon } from "../../../assets/greenPhoneIcon.svg";
+import { ReactComponent as GrayTagIcon } from "../../../assets/tagNewIcon.svg";
+import { ReactComponent as GreenCopyIcon } from "../../../assets/greenCopyIcon.svg";
+import { ReactComponent as LocationParamIcon } from "../../../assets/LocationParamIcon.svg";
+import { ReactComponent as Pencil } from "../../../assets/pencilEdit.svg";
+import { ReactComponent as BlackCheckboxIcon} from "../../../assets/blackCheckboxIcon.svg";
 import { ReactComponent as ArrowDown } from "../../../assets/arrowDownGray.svg";
 import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
 import { ReactComponent as EyePassword } from "../../../assets/eyePassword.svg";
+import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
 import { ReactComponent as EyePasswordSlash } from "../../../assets/eyePasswordSlash.svg";
 import ItemNavigation from "../ItemNavigation/ItemNavigation";
-
+import { ReactComponent as ContactIdentification } from "../../../assets/contactIdentificationIcon.svg";
+import { ReactComponent as BillingDetailIcon } from "../../../assets/billingDetailIcon.svg";
+import { ReactComponent as ParametersIcon } from "../../../assets/parametersIcon.svg";
+import { ReactComponent as ComplementaryAndSubstitute } from "../../../assets/complementaryAndSubstituteIcon.svg";
+import SortableItem from './SortableItem.jsx'
 import QRCodeGenerator from "../../QRCodeGenerator/QRCodeGenerator";
 import { useLocation, useParams } from "react-router-dom";
 
 import { useDispatch, useSelector } from "react-redux";
 import { createVariable,getVariable } from "../../../../../actions/user";
+import ProfileModalTemplate from "../../ProfileModalTemplate/ProfileModalTemplate";
+import DeleteButton from "../../DeleteButton/DeleteButton";
 // import { state } from "mermaid/dist/rendering-util/rendering-elements/shapes/state.js";
 
 const ContactAssetNavigation = ({
@@ -30,6 +59,16 @@ const ContactAssetNavigation = ({
   text,
   setShowCreateParameter,
   showCreateParameter,
+  data,
+  setData,
+  setImage,
+  handleBtnsActions,
+  setShowAddTags,
+  showAddTags,
+  copyClipboard,
+  setSelectedTags,
+  setTypeLocation,
+  setLocationState
 }) => {
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParameterVisible] = useState(true);
@@ -138,14 +177,16 @@ const location = useLocation()
     ));
 
   const contactItems = [
-    { id: "contactIdentification", label: t('contactIdentification') },
-    { id: "billingDetails", label: t('billingDetails') },
+    { id: "contactIdentification", label: t('contactIdentification'),Icon:ContactIdentification },
+    { id: "billingDetails", label: t('billingDetails'),Icon: BillingDetailIcon },
+    { id: "parameters", label: t('parameters'),Icon: ParametersIcon },
   ];
 
   const assetItems = [
-    { id: "assetIdentification", label: t('assetIdentification') },
-    { id: "financialInformation", label: t('financialInformation') },
-    { id: "complementaryAndSubstitute", label: t('complementaryAndSubstitute') },
+    { id: "assetIdentification", label: t('assetIdentification'), Icon:ContactIdentification},
+    { id: "financialInformation", label: t('financialInformation'),Icon:BillingDetailIcon },
+    { id: "complementaryAndSubstitute", label: t('complementaryAndSubstitute'),Icon:ComplementaryAndSubstitute },
+    { id: "parameters", label: t('parameters'),Icon: ParametersIcon },
   ];
 
   const addParameter = () => {
@@ -325,10 +366,182 @@ if(location.pathname.split("/").find(path => path == "assets")) {
     
 //   },[])
 
- 
+
+const sensors = useSensors(useSensor(PointerSensor));
+
+const filteredParameters = parameters?.filter((item) =>
+  item.name.toLowerCase().includes(searchTerm.toLowerCase())
+);
+
+const handleDragEnd = (event) => {
+  const { active, over } = event;
+  if (!over) return;
+
+  if (active.id !== over.id) {
+    // Encontrar los índices reales en el array original
+    const oldIndex = parameters.findIndex((p) => p.id === active.id);
+    const newIndex = parameters.findIndex((p) => p.id === over.id);
+
+    const reordered = arrayMove(parameters, oldIndex, newIndex);
+    setParameters((prev) => ({
+      ...prev,
+      parameters:reordered
+    }));
+  }
+};
+
+
+
 
   return (
     <div className={styles.ContactAssetNavigation}>
+           <ProfileModalTemplate
+                    image={data.image}
+                    handleContactData={setImage}
+                    id={data._id}
+                    sticky={true}
+                    customStyle={{
+                      width: "150px",
+                      height: "150px",
+                    }}
+                  />
+                  <div className={styles.dataInfo}>
+                  <p>
+                    {type === "contact"
+                      ? data.contactName || t("contactName")
+                      : data.name || t("assetName")}
+                  </p>
+
+                  <span>
+                    {type === "contact" ? data.type || t("contactType") : data.type ||t("assetType")}
+                  </span>
+
+                  </div>
+                  {type === 'contact' ? (
+                    <div className={styles.btnContactInfoContainer}>
+                          {/* <Button
+                        type="border"
+                        action={() => handleBtnsActions("inputFileTitle")}
+                      >
+                        <FileIcon
+                          className={editingFileTitle && styles.activeBtn}
+                        />
+                      </Button> */}
+                      <Button
+                        type="border"
+                        action={() => handleBtnsActions("clipboard")}
+                      >
+                        <GreenCopyIcon
+                          className={copyClipboard && styles.activeBtn}
+                        />
+                      </Button>
+                      <Button
+                        type="border"
+                        action={() => {
+                          // handleBtnsActions('clipboard')
+                          setShowAddTags(true);
+                        }}
+                      >
+                        <GrayTagIcon
+                          className={showAddTags && styles.activeBtn}
+                        />
+                      </Button>
+                      {data?.companyPhoneNumber?.length > 0 && (
+                        <Button
+                          type="border"
+                          action={() => handleBtnsActions("callPhoneNumber")}
+                        >
+                          <GreenPhoneIcon />
+                        </Button>
+                      )}
+                      {data?.webSite && (
+                        <Button
+                          type="border"
+                          action={() => handleBtnsActions("website")}
+                        >
+                          <GreenWebIcon />
+                        </Button>
+                      )}
+                      {data?.companyEmail && (
+                        <Button
+                          type="border"
+                          action={() => handleBtnsActions("email")}
+                        >
+                          <GreenMailIcon />
+                        </Button>)}
+                    </div>
+                  ): (
+                    
+                  <div className={styles.btnContactInfoContainer}>
+                    {/* <Button
+                    type="border"
+                    action={() => handleBtnsActions("inputFileTitle")}
+                  >
+                    <FileIcon
+                      className={editingFileTitle && styles.activeBtn}
+                    />
+                  </Button> */}
+
+                  <Button
+                    type="border"
+                    action={() => handleBtnsActions("clipboard")}
+                  >
+                    <GreenCopyIcon
+                      className={copyClipboard && styles.activeBtn}
+                    />
+                  </Button>
+                  <Button
+                    type="border"
+                    action={() => {
+                      // handleBtnsActions('clipboard')
+                      setShowAddTags(true);
+                    }}
+                  >
+                    <GrayTagIcon
+                      className={showAddTags && styles.activeBtn}
+                    />
+                  </Button>
+                  <Button
+                    type="border"
+                    action={() => {
+                      // handleBtnsActions('clipboard')
+                      // setShowAddTags(true);
+                      setTypeLocation('location')
+                      setLocationState(true)
+                    }}
+                  >
+                    <LocationParamIcon
+                      className={showAddTags && styles.activeBtn}
+                    />
+                  </Button>
+                  </div>
+                  )}
+
+<div className={styles.tagsContainer}>
+                      {data?.selectedtags.map((tag) => (
+                        <div className={styles.tag}>
+                          <span
+                            style={{
+                              background: tag.color,
+                            }}
+                          >
+                            {tag.name}
+                          </span>
+                          <DeleteButton
+                            action={() =>
+                              setSelectedTags((prevSelected) =>
+                                prevSelected.filter(
+                                  (tags) => tags.id !== tag.id
+                                )
+                              )
+                            }
+                            type={'black'}
+                            CustonIcon={WhiteXCloseIcon}
+                            customIconStyles={{height:"30px",minWidth:"30px",background:"#6E6E80"}}
+                          />
+                        </div>
+                      ))}
+                    </div>
       {/* <ul>{renderLinks(type === "contact" ? contactItems : assetItems)}</ul> */}
       <ItemNavigation items={type === "contact" ? contactItems : assetItems} />
       <Button
@@ -336,12 +549,33 @@ if(location.pathname.split("/").find(path => path == "assets")) {
         type="white"
         headerStyle={{
           borderRadius: "999px",
-          width: "fit-content",
+          width: "100%",
         }}
       >
-       <AddBlack/> {t("addParameter")}
+       {/* <AddBlack/>  */}
+       {t("newParameter")}
       </Button>
 
+    
+
+      <SearchIconWithIcon
+        ref={searchInputRef}
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        classNameIconRight={styles.searchContainerL}
+        onClickIconRight={() => setIsFilterOpen(true)}
+        placeholder={t("searchAutomations")}
+        stylesComponent={{ padding: "0" }}
+      >
+        <>
+          <div
+            style={{ marginLeft: "5px" }}
+            className={styles.searchIconsWrappers}
+          >
+            <img src={lIcon} alt="kIcon" />
+          </div>
+        </>
+      </SearchIconWithIcon>
       <div
         className={styles.parameters}
         onClick={() => {
@@ -364,25 +598,6 @@ if(location.pathname.split("/").find(path => path == "assets")) {
             })`}
         </span>
       </div>
-
-      <SearchIconWithIcon
-        ref={searchInputRef}
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-        classNameIconRight={styles.searchContainerL}
-        onClickIconRight={() => setIsFilterOpen(true)}
-        placeholder={t("searchAutomations")}
-        stylesComponent={{ padding: "0" }}
-      >
-        <>
-          <div
-            style={{ marginLeft: "5px" }}
-            className={styles.searchIconsWrappers}
-          >
-            <img src={lIcon} alt="kIcon" />
-          </div>
-        </>
-      </SearchIconWithIcon>
       <div
         className={styles.parametersContainer}
         style={{
@@ -390,37 +605,30 @@ if(location.pathname.split("/").find(path => path == "assets")) {
           overflow: "hidden",
         }}
       >
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <SortableContext items={filteredParameters.map(p => p.id)} strategy={verticalListSortingStrategy}>
         <ul>
           {parameters
-            ?.filter((item) =>
-              item.name.toLowerCase().includes(searchTerm.toLowerCase())
-            )
-            .map((parameter,index) => (
-              <li key={index}  onMouseEnter={() =>{
-                // console.log("esto es parameter", parameter)
-                setShowEyes(index)
-                setShowButtonAdd(index)}}
-                    onMouseLeave={() => {
-                      setShowEyes(null)
-                      setShowButtonAdd(null)}}>{parameter.name || t("parameterName")}
-                        <span
-
-                             className={`${styles.icon} ${
-                                           showEyes === index ? styles.visible : ""
-                                         }`}
-                             onClick={() => setShowEye(!showEye)}
-                           >
-                             {parameter.hasOwnProperty('hidden') && (parameter?.hidden ? (
-                               <EyePasswordSlash onClick={() => handleHidden(false,parameter)} className={styles.eye} />
-                              ) : (
-                               <EyePassword onClick={() => handleHidden(true, parameter) } className={styles.eye} />
-                             ))}
-                           </span>
-                    {showButtonAdd === index && !(parameter.hasOwnProperty('hidden')) && <Button action={(e) => addParameterColumn(parameter.name)} headerStyle={{padding: "0px 4px 1px 4px",
-    marginLeft: "10px",
-    fontSize: "16px"}}>+</Button>}</li>
-            ))}
+    .filter((item) =>
+      item.name.toLowerCase().includes(searchTerm.toLowerCase())
+    ).map((parameter, index) => (
+            <SortableItem
+              key={parameter.id}
+              parameter={parameter}
+              index={index}
+              showEyes={showEyes}
+              setShowEyes={setShowEyes}
+              showButtonAdd={showButtonAdd}
+              setShowButtonAdd={setShowButtonAdd}
+              setShowEye={setShowEye}
+              showEye={showEye}
+              handleHidden={handleHidden}
+              addParameterColumn={addParameterColumn}
+            />
+          ))}
         </ul>
+      </SortableContext>
+    </DndContext>
       </div>
 
       {!newContact && (

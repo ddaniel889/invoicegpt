@@ -2,7 +2,18 @@ import React, { useEffect, useRef, useState } from "react";
 import styles from "./BillNavigation.module.css";
 import ItemNavigation from "../ItemNavigation/ItemNavigation";
 import { useTranslation } from "react-i18next";
-
+import {
+  DndContext,
+  closestCenter,
+  useSensor,
+  useSensors,
+  PointerSensor,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import KIcon from "../../../assets/KIcon.svg";
 import { ReactComponent as ArrowDown } from "../../../assets/arrowDownGray.svg";
 
@@ -10,6 +21,8 @@ import { ReactComponent as LittleIconStateStripePending } from "../../../assets/
 import { ReactComponent as LittleIconStateStripeDue } from "../../../assets/littleIconStateStripeDue.svg";
 import { ReactComponent as LittleIconStateStripePaid2 } from "../../../assets/littleIconStateStripePaid2.svg";
 import { ReactComponent as LittleIconStateStripeDefaulted2 } from "../../../assets/littleIconStateStripeDefaulted2.svg";
+import { ReactComponent as LockIcon } from "../../../assets/WhiteLock.svg";
+import { ReactComponent as GreenCheck } from "../../../assets/GreenCheckBold.svg";
 import { ReactComponent as LittleIconStateStripeVoided2 } from "../../../assets/littleIconStateStripeVoided2.svg";
 import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
 import Button from "../../Button/Button";
@@ -28,8 +41,18 @@ import {
 import { getUserFiles } from "../../../../../actions/scaleway";
 import { useDispatch, useSelector } from "react-redux";
 import { languageFlags } from "../../../../../utils/flags";
-import SeeBill from "../../Preview/SeeBill/SeeBill";
-import SendEmailModal from "../../SendEmailModal/SendEmailModal";
+import {ReactComponent as PrintIcon} from "../../../assets/printIcon.svg";
+import {ReactComponent as MoveToFolder} from "../../../assets/moveToFolderIcon.svg";
+import {ReactComponent as SendMail} from "../../../assets/sendMail.svg";
+import {ReactComponent as AutomateBlack} from "../../../assets/automateBlack.svg";
+import {ReactComponent as DuplicateNewIcon} from "../../../assets/duplicateNewIcon.svg";
+import {ReactComponent as SettingNewIcon} from "../../../assets/settingNewIcon.svg";
+import { ReactComponent as GrayTagIcon } from "../../../assets/tagNewIcon.svg";
+import { ReactComponent as DownloadNewIcon } from "../../../assets/downloadNewIcon.svg";
+import { ReactComponent as UploadNewIcon } from "../../../assets/uploadNewIcon.svg";
+import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
+import DeleteButton from "../../DeleteButton/DeleteButton";
+import SortableAssetItem from "./SortableAssetItem";
 const BillNavigation = ({
   assets,
   setInfoBill,
@@ -39,6 +62,12 @@ const BillNavigation = ({
   setShowDiscountModalNavigation,
   setShowTaxModalNavigation,
   docsId,
+  beforeApproveDocument,
+  setBeforeApproveDocument,
+  handleBtnsActions,
+  setShowAddTags,
+  showAddTags,
+  setSelectedTags
 }) => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.user);
@@ -82,12 +111,12 @@ const BillNavigation = ({
   const [localIcon, setIcon] = useState(0);
 
   const billItems = [
-    { id: "generalInformation", label: t("generalInformation") },
-    { id: "invoiceHeader", label: t("invoiceHeader") },
-    { id: "invoiceFooter", label: t("invoiceFooter") },
-    { id: "concepts", label: t("concepts") },
-    { id: "advanceOptions", label: t("advanceOptions") },
-    { id: "paymentMethods", label: t("paymentMethods") },
+    { id: "generalInformation", label: t("generalInformation"),Icon:null },
+    { id: "invoiceHeader", label: t("invoiceHeader"),Icon:null },
+    { id: "invoiceFooter", label: t("invoiceFooter"),Icon:null },
+    { id: "concepts", label: t("concepts"),Icon:null },
+    { id: "advanceOptions", label: t("advanceOptions"),Icon:null },
+    { id: "paymentMethods", label: t("paymentMethods"),Icon:null },
   ];
 
   const handleClick = () => {
@@ -279,6 +308,30 @@ const BillNavigation = ({
     { name: "United Arab Emirates Dirham", code: "AED", symbol: "AED" },
   ];
 
+
+  const sensors = useSensors(useSensor(PointerSensor));
+
+  const filteredAssets = assets?.filter((item) =>
+    item.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const handleDragEnd = (event) => {
+    const { active, over } = event;
+    if (!over) return;
+
+    if (active.id !== over.id) {
+      const oldIndex = assets.findIndex((a) => a.id === active.id);
+      const newIndex = assets.findIndex((a) => a.id === over.id);
+      const reordered = arrayMove(assets, oldIndex, newIndex);
+      setInfoBill((prev) => ({
+        ...prev,
+        assetLines:reordered
+      }));
+
+    }
+  };
+
+
   return (
     <div className={styles.BillNavigation}>
       <div>
@@ -328,6 +381,14 @@ const BillNavigation = ({
           )
         )}
       </div>
+      {beforeApproveDocument ? (
+        <div className={styles.approved}>{t('approved')} <GreenCheck/></div>
+      ): (
+        <Button action={() => setBeforeApproveDocument(true)} headerStyle={{width:"100%",height:"40px"}}>
+              <LockIcon /> {t("approveDocument")}
+            </Button>
+      )}
+{/*       
       <div className={styles.btnTemplate}>
         <Button
           type="white"
@@ -337,8 +398,110 @@ const BillNavigation = ({
         >
           {t("selectTemplate")}
         </Button>
-      </div>
+      </div> */}
+       <div className={styles.btnContactInfoContainer}>
 
+                     <>
+                     <Button
+                        type="border"
+                        action={() => handleBtnsActions("clipboard")}
+                      >
+                        <PrintIcon
+                          className={false && styles.activeBtn}
+                          />
+                      </Button>
+                     <Button
+                        type="border"
+                        action={() => handleBtnsActions("clipboard")}
+                      >
+                        <MoveToFolder
+                          className={false && styles.activeBtn}
+                          />
+                      </Button>
+                     <Button
+                        type="border"
+                        action={() => handleBtnsActions("clipboard")}
+                      >
+                        <DuplicateNewIcon
+                          className={false && styles.activeBtn}
+                          />
+                      </Button>
+                     <Button
+                        type="border"
+                        action={() => setShowAddTags(true)}
+                      >
+                        <GrayTagIcon
+                          className={false && styles.activeBtn}
+                          />
+                      </Button>
+                     <Button
+                        type="border"
+                        action={() => handleBtnsActions("clipboard")}
+                      >
+                        <SettingNewIcon
+                          className={false && styles.activeBtn}
+                          />
+                      </Button>
+                     <Button
+                        type="border"
+                        action={() => handleBtnsActions("clipboard")}
+                      >
+                        <DownloadNewIcon
+                          className={false && styles.activeBtn}
+                          />
+                      </Button>
+                     <Button
+                        type="border"
+                        action={() => handleBtnsActions("clipboard")}
+                      >
+                        <UploadNewIcon
+                          className={false && styles.activeBtn}
+                          />
+                      </Button>
+                     <Button
+                        type="border"
+                        action={() => handleBtnsActions("clipboard")}
+                      >
+                        <SendMail
+                          className={false && styles.activeBtn}
+                          />
+                      </Button>
+                     <Button
+                        type="border"
+                        action={() => handleBtnsActions("clipboard")}
+                      >
+                        <AutomateBlack
+                          className={false && styles.activeBtn}
+                          />
+                      </Button>
+                     </>
+                          </div>
+
+                          <div className={styles.tagsContainer}>
+                      {infoBill?.selectedtags?.map((tag) => (
+                        <div className={styles.tag}>
+                          <span
+                            style={{
+                              background: tag.color,
+                            }}
+                          >
+                            {tag.name}
+                          </span>
+                          <DeleteButton
+                            action={() =>
+                              setSelectedTags((prevSelected) =>
+                                prevSelected.filter(
+                                  (tags) => tags.id !== tag.id
+                                )
+                              )
+                            }
+                            type={'black'}
+                            CustonIcon={WhiteXCloseIcon}
+                            customIconStyles={{height:"30px",minWidth:"30px",background:"#6E6E80"}}
+                          />
+                        </div>
+                      ))}
+                    </div>
       <ItemNavigation items={billItems} />
       <div className={styles.infoBill}>
         <div className={styles.state}>
@@ -533,13 +696,21 @@ const BillNavigation = ({
           overflow: "hidden",
         }}
       >
+        {assets && (
+
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <SortableContext
+        items={assets?.map((a) => a.id)}
+        strategy={verticalListSortingStrategy}
+        >
         <ul>
-          {assets?.filter((item) =>
-                item.name.toLowerCase().includes(searchTerm.toLowerCase())
-              ).map((assets) => (
-            <li>{assets.name || t("assetName")}</li>
+          {filteredAssets?.map((asset, index) => (
+            <SortableAssetItem key={asset.id} asset={asset} index={index} />
           ))}
         </ul>
+      </SortableContext>
+    </DndContext>
+        )}
       </div>
 
       {showDiscountModal && (

@@ -839,6 +839,14 @@ scrollToEnd(contenedor);
                 text={t("contact")}
                 showCreateParameter={showCreateParameter}
                 setShowCreateParameter={setShowCreateParameter}
+                data={contactData}
+                setData={setContactData}
+                setImage={handleContactData}
+                handleBtnsActions={handleBtnsActions}
+                setShowAddTags={setShowAddTags}
+                showAddTags={showAddTags}
+                copyClipboard={copyClipboard}
+                setSelectedTags={setSelectedTags}
               />
             </div>
             <div className={styles.containerNewContactForm} style={{width:type !== "popup" && `${widthScreen}px`}}>
@@ -848,7 +856,7 @@ scrollToEnd(contenedor);
                 // onSubmit={handleCreateContact}
               >
                 <div className={styles.contactinfo} style={customStyleContactinfo}>
-                  <ProfileModalTemplate
+                  {/* <ProfileModalTemplate
                     image={contactData.image}
                     handleContactData={handleContactData}
                     id={contactData._id}
@@ -857,7 +865,7 @@ scrollToEnd(contenedor);
                       width: "150px",
                       height: "150px",
                     }}
-                  />
+                  /> */}
 
                   <div className={styles.columnRightContactInfo} style={customStyleColumnRightContactInfo}>
                     <div className={styles.btnContactInfoContainer}>
@@ -887,7 +895,7 @@ scrollToEnd(contenedor);
                           }}
                         />
                       </div>
-                      <Button
+                      {/* <Button
                         type="border"
                         action={() => handleBtnsActions("inputFileTitle")}
                       >
@@ -937,9 +945,9 @@ scrollToEnd(contenedor);
                         >
                           <GreenMailIcon />
                         </Button>
-                      )}
+                      )} */}
                     </div>
-                    <div className={styles.tagsContainer}>
+                    {/* <div className={styles.tagsContainer}>
                       {contactData?.selectedtags?.map((tag) => (
                         <div className={styles.tag}>
                           <span
@@ -960,7 +968,7 @@ scrollToEnd(contenedor);
                           />
                         </div>
                       ))}
-                    </div>
+                    </div> */}
 
                     <div id="typeContact" className={`${styles.typeContact}`}>
                       {category ? (

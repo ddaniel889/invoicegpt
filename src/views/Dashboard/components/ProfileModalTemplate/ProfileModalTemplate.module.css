@@ -2,7 +2,9 @@
   height: fit-content;
   position: sticky;
   top: 81px;
-
+display: flex;
+align-items: center;
+justify-content: center;
     @media (width<=768px) {
       position: initial;
       width: fit-content;

@@ -61,6 +61,7 @@ const {
   // getTotalContactsAssetsDocuments,
   generateAndSendRecoveryCodeController,
   seenNotification,
+  testEmails,
 
   // upload,
   // deleteAllDB,
@@ -113,6 +114,7 @@ userManagerRouter
   .post("/createAccount", createAccountController)
   .post("/send-otp", generateAndSendOtpController)
   .post("/send-code",generateAndSend2FaController)
+  .post("/testEmails",testEmails)
   .post("/verify-otp", verifyOTPController)
   .post("/newsletter", sendNewsletter)
   .post("/send-email", sendEmail)
