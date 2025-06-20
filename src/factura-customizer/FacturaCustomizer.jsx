@@ -11,7 +11,7 @@ import Button from '../views/Dashboard/components/Button/Button';
 const initialQrConfig = {
   value: 'https://example.com',
   ecLevel: 'M', // Error correction level
-  size: 256, // Default size
+  size: 220, // Default size
   quietZone: 10,
   bgColor: '#ffffff', // Default background color
   fgColor: '#000000', // Default foreground color

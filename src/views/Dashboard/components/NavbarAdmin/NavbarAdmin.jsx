@@ -1055,9 +1055,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         </div>
 
         {user?.payMethod?.length == 0 ? (
-
-          <div className={styles.hiddenMobile}>
-            {" "}
+          <div className={styles.hiddenTablet}>
             <button
               onClick={() => setShowPlusModal(true)}
               className={styles.plus}

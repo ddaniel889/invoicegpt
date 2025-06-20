@@ -17,6 +17,7 @@
     display: none;
   }
 }
+
 .shortcut {
   font-size: 12px;
   background-color: var(--ececf1-background);
@@ -29,6 +30,7 @@
   right: -10px;
   position: relative;
 }
+
 .navbarAdmin {
   display: flex;
   justify-content: space-between;
@@ -46,27 +48,33 @@
   padding: 10px 8px;
   box-sizing: border-box;
   height: 50px;
-  .name{
+
+  .name {
     display: flex;
     align-items: center;
     font-size: 25px;
     text-transform: capitalize;
     font-weight: 400;
     font-family: "Inter", sans-serif;
-    backdrop-filter: blur(10px); /* Efecto de desenfoque de fondo */
+    backdrop-filter: blur(10px);
+    /* Efecto de desenfoque de fondo */
     color: var(--black-color);
-    img{
+
+    img {
       margin-right: 4px;
     }
-    span{
+
+    span {
       font-family: "Inter", sans-serif;
       text-transform: uppercase;
     }
+
     svg {
       color: var(--black-color);
       fill: var(--black-color);
     }
   }
+
   a {
     text-decoration: none;
     position: relative;
@@ -209,6 +217,7 @@
   -moz-border-radius: 4px;
   -ms-border-radius: 4px;
   -o-border-radius: 4px;
+
   svg {
     fill: rgb(53, 55, 64);
   }
@@ -249,14 +258,17 @@
     cursor: pointer;
     padding: 5px 8px;
     position: relative;
-   &:hover {
-     background: var(--ececf1-background);
-     border-radius: 50%;
+
+    &:hover {
+      background: var(--ececf1-background);
+      border-radius: 50%;
     }
-    svg{
+
+    svg {
       fill: var(--black-color);
       color: var(--black-color);
     }
+
     &.active {
       svg {
         fill: var(--_16c098-background);
@@ -332,10 +344,11 @@
   -moz-transform: translate(-50%, -50%);
   -ms-transform: translate(-50%, -50%);
   -o-transform: translate(-50%, -50%);
+
   /* animation: scaleUp 300ms ease-out forwards;
   -webkit-animation: scaleUp 300ms ease-out forwards; */
   @media (width<=950px) {
-  height: 100vh;
+    height: 100vh;
   }
 }
 
@@ -389,9 +402,10 @@
       &:hover {
         background-color: var(--f5-background);
       }
+
       svg {
         color: var(--_0d-color);
-        fill: var(--_0d-color);
+        /* fill: var(--_0d-color); */
       }
     }
   }
@@ -474,7 +488,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: var(--_FFFFFF80-background) ;
+  background-color: var(--_FFFFFF80-background);
   z-index: 998;
 }
 
@@ -586,12 +600,17 @@
   }
 }
 
-@media screen and (width <= 950px) {
+@media screen and (width <=950px) {
   .hiddenMobile {
     display: none;
   }
 
+}
 
+@media screen and (width <=1100px) {
+  .hiddenTablet {
+    display: none;
+  }
 }
 
 .popUpNewsCarousel {
@@ -754,6 +773,7 @@
   background-color: var(--_00000033-background);
   z-index: 5;
 }
+
 .newCurrencyPopup {
   position: fixed;
   background-color: var(--white-background);
@@ -776,6 +796,7 @@
   gap: 10px;
   max-height: 70vh;
   overflow-y: scroll;
+
   .dropdownOption {
     padding: 8px 12px;
     font-size: 12px;
@@ -797,54 +818,54 @@
   }
 }
 
-.pWithTooltip{
+.pWithTooltip {
 
-text-decoration: none;
-    position: relative;
+  text-decoration: none;
+  position: relative;
 
 
-    &:last-child {
-      border: none;
-    }
+  &:last-child {
+    border: none;
+  }
 
-    &::before {
-      content: attr(data-tooltip);
-      position: absolute;
-      top: calc(120% + 4px);
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 5px 10px;
-      background: var(--_000000cc-background);
-      color: var(--white-color);
-      border-radius: 4px;
-      font-size: 12px;
-      white-space: nowrap;
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.3s ease;
+  &::before {
+    content: attr(data-tooltip);
+    position: absolute;
+    top: calc(120% + 4px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 5px 10px;
+    background: var(--_000000cc-background);
+    color: var(--white-color);
+    border-radius: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
 
-    }
+  }
 
-    /* Flecha del tooltip */
-    &::after {
-      content: "";
-      position: absolute;
-      top: calc(100% - 2px);
-      left: 50%;
-      transform: translateX(-50%);
-      border: 5px solid transparent;
-      border-bottom-color: var(--_000000cc-background);
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.3s ease;
-    }
+  /* Flecha del tooltip */
+  &::after {
+    content: "";
+    position: absolute;
+    top: calc(100% - 2px);
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-bottom-color: var(--_000000cc-background);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+  }
 
-    /* Mostrar tooltip al hover */
-    &:hover::before,
-    &:hover::after {
-      opacity: 1;
-      visibility: visible;
-    }
+  /* Mostrar tooltip al hover */
+  &:hover::before,
+  &:hover::after {
+    opacity: 1;
+    visibility: visible;
+  }
 }
 
 .timeHour {
@@ -870,7 +891,7 @@ text-decoration: none;
   /* color: #676767; */
 }
 
-.notificationTotal{
+.notificationTotal {
   position: absolute;
   background-color: var(--_2-color);
   color: var(--white-background);

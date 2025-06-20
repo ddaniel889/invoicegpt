@@ -1,6 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import CarouselSelector from '../FileInput/selectInfoToProcces/CarouselSelector';
 import ReactDOMServer from 'react-dom/server';
+
+// import { ReactComponent as IgualA } from "../../../../assets/IgualA.svg";
+
 import  IgualA from "../../../../assets/IgualA.svg";
 import  DistintoDe from "../../../../assets/DistintoDe.svg";
 import  MayorA from "../../../../assets/MayorA.svg";
