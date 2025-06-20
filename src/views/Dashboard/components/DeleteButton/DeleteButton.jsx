@@ -7,7 +7,7 @@ const DeleteButton = ({ action, CustonIcon, type,disabled, customIconStyles,cust
       background: type == "black" && "black",
       ...customIconStyles
     }}>
-      <CustonIcon alt="Icon" style={{ width: "10px", height: "10px" }} />
+      <CustonIcon alt="Icon" style={{ width: "40%", height: "40%" }} />
     </div>
   ) : (
     <img

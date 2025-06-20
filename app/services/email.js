@@ -193,6 +193,7 @@ async function sendOtpEmail(nombre, email, otp, language = "Español",type="send
     rejectUnauthorized: false, // <-- Esto ignora el error de certificado autofirmado
   },
   });
+  console.log('recibiendo este type',type)
 
   
   const templatePath = path.join(__dirname, `translations/${language||'Español'}`, `${type}.html`);
@@ -222,6 +223,15 @@ async function sendOtpEmail(nombre, email, otp, language = "Español",type="send
         Deutsch: "Zwei-Faktor-Authentifizierung",
         Français: "Authentification en deux étapes",
         Português: "Autenticação em duas etapas",
+      },
+      welcome: {
+        Español: "Bienvenido",
+      },
+      bill: {
+        Español: "Factura",
+      },
+      impago: {
+        Español: "Impago",
       },
       // Puedes agregar más tipos aquí...
     };

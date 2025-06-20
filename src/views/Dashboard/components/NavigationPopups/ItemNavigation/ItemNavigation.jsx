@@ -60,13 +60,13 @@ const ItemNavigation = ({ items }) => {
 
   return (
     <ul className={styles.ItemNavigation}>
-      {items.map(({ id, label }) => (
+      {items.map(({ id, label,Icon }) => (
         <li
           key={id}
           onClick={() => handleClick(id)}
           className={activeId === id ? styles.active : ""}
         >
-          <button type="button">{label}</button>
+          <button type="button"> {Icon && <Icon/>} {label}</button>
         </li>
       ))}
     </ul>

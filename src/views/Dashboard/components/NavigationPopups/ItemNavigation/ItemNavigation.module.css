@@ -33,10 +33,10 @@
   padding-left: 0;
 
   .active {
-    border-left: 4px solid var(--_10a37f-background);
+    /* border-left: 4px solid var(--_10a37f-background); */
     background-color: var(--ececf1-background);
 
-    a {
+    a,button {
       color: var(--_10a37f-background);
       font-weight: bold;
     }
@@ -63,6 +63,9 @@
       align-items: center;
       cursor: pointer;
       text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
   }
 }

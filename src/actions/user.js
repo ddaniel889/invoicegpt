@@ -442,6 +442,26 @@ export const send2FACode = createAsyncThunk(
     }
   }
 );
+export const testEmails = createAsyncThunk(
+  "user/testEmails",
+  async ({ nombre, email, language,type  }, { rejectWithValue }) => {
+    try {
+      const res = await apiBackend.post(`/user/testEmails`, {
+        nombre,
+        email,
+        language,
+        type
+      });
+      return res.data;
+    } catch (error) {
+      console.error(
+        "Error sending 2Fa code:",
+        error.response?.data || error.message
+      );
+      return rejectWithValue(error.response?.data || "Failed to send 2Fa code");
+    }
+  }
+);
 
 
 export const logicalDeletedAccount = createAsyncThunk(

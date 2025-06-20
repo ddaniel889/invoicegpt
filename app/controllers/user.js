@@ -1171,7 +1171,28 @@ const generateAndSend2FaController = async (req, res) => {
     return res.status(500).send("Error generating 2Fa");
   }
 };
+const testEmails = async (req,res) => {
+  try {
+    const { nombre, email, language,type } = req.body;
 
+
+    try {
+      await sendOtpEmail(nombre, email, null, "Español", type);
+
+      return res.status(200).send({
+        success: true,
+        message: "prueba exitosa",
+        
+      });
+    } catch (error) {
+      console.error("error probando correo", error);
+      throw new Error("No se pudo generar o enviar el 2fa.");
+    }
+  } catch (err) {
+    console.error("Error in generateAndSend2FaController:", err);
+    return res.status(500).send("Error generating 2Fa");
+  }
+}
 const verifyOTPController = async (req, res) => {
   try {
     const { email, otp } = req.body;
@@ -2642,6 +2663,7 @@ module.exports = {
 
   generateAndSendOtpController: catchedAsync(generateAndSendOtpController),
   generateAndSend2FaController: catchedAsync(generateAndSend2FaController),
+  testEmails: catchedAsync(testEmails),
   verifyOTPController: catchedAsync(verifyOTPController),
 
   createAccountController: catchedAsync(createAccountController),

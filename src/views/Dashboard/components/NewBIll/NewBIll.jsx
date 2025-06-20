@@ -61,6 +61,11 @@ import AddTax from "../AddTax/AddTax";
 import { addDoc, updateDoc } from "../../../../actions/docs";
 import { getUserFiles } from "../../../../actions/scaleway";
 import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
+import ApproveDocument from "../ApproveDocument/ApproveDocument";
+import BeforeApprovingPopup from "../BeforeApprovingPopup/BeforeApprovingPopup";
+import WantCancelDocument from "../WantCancelDocument/WantCancelDocument";
+import CancelDocument from "../CancelDocument/CancelDocument";
+import NewTag from "../NewTag/NewTag";
 
 const NewBIll = ({ setShowNewBill, getDocuments }) => {
   const dispatch = useDispatch();
@@ -78,7 +83,11 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
   const [typeVariableModal, setTypeVariableModal] = useState("category");
   const [showVariableListModal, setShowVariableListModal] = useState(false);
+  const [beforeApproveDocument,setBeforeApproveDocument] = useState(false)
   const [showSelectLocation, setShowSelectLocation] = useState(false);
+  const [showAddTags, setShowAddTags] = useState(false);
+  const [selectedTags, setSelectedTags] = useState([]);
+  const [tags, setTags] = useState([]);
   const [isEditing, setIsEditing] = useState(false);
   const [selectedLocationNew, setSelectedLocationNew] = useState(
     user?.id + "/"
@@ -580,6 +589,18 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
     });
   };
 
+  const handleBtnsActions = (type) => {};
+
+
+  useEffect(() => {
+    setInfoBill((prev) => ({
+      ...prev,
+      selectedtags: selectedTags,
+      tags: tags,
+    }));
+  }, [selectedTags, tags]);
+
+
   return (
     <div>
       <div
@@ -634,6 +655,12 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
                 setShowDiscountModalNavigation={setShowDiscountModalNavigation}
                 setShowTaxModalNavigation={setShowTaxModalNavigation}
                 docsId={docsId}
+                beforeApproveDocument={beforeApproveDocument}
+                setBeforeApproveDocument={setBeforeApproveDocument}
+                handleBtnsActions={handleBtnsActions}
+                setShowAddTags={setShowAddTags}
+                showAddTags={showAddTags}
+                setSelectedTags={setSelectedTags}
               />
             </div>
             <div className={styles.containerNewContactForm}>
@@ -1860,6 +1887,46 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
             handlePercentageChange={handlePercentageChange}
           />
         )}
+    {showAddTags && (
+          <NewTag
+            setShowNewTagModal={setShowAddTags}
+            setSelectedTags={setSelectedTags}
+            selectedTags={selectedTags}
+            setTags={setTags}
+            tags={tags}
+          />
+        )}
+{/* {beforeApproveDocument && (
+        <BeforeApprovingPopup
+          setBeforeApproveDocument={setBeforeApproveDocument}
+          setApproveDocument={setShowStatesStripes}
+          icons={icons}
+          selectedOption={stateStripe}
+          setSelectedOption={(option) => {
+            setStateStripe(option);
+          }}
+          selectedColor={selectedColor}
+          setSelectedColor={setSelectedColor}
+          setIcon={setIcon}
+          fnUpDateDoc={fnUpDateDoc}
+        />
+      )}
+      
+      {approveDocument && (
+        <ApproveDocument
+          approveDocument={approveDocument}
+          setApproveDocument={setApproveDocument}
+          setWantCancelDocument={setWantCancelDocument}
+        />
+      )}
+         {wantCancelDocument && (
+              <WantCancelDocument
+                setWantCancelDocument={setWantCancelDocument}
+              />
+            )}
+            {cancelDocument && (
+              <CancelDocument setCancelDocument={setCancelDocument} />
+            )} */}
       </div>
     </div>
   );

@@ -1030,13 +1030,14 @@ console.log('agentName',agentName)
                 // setShowCreateParameter={setShowCreateParameter}
                 setShowTestAgent={setShowTestAgent}
                 handleAddScheduledResponse={handleAddScheduledResponse}
+                setImage={handleContactData}
                 />
                 </div>
 
         <div className={styles.infoAgentSection}  id="scrollContainer">
 
           <div className={styles.tabsSection}>
-            <ProfileModalTemplate
+            {/* <ProfileModalTemplate
               image={localAgent.image}
               handleContactData={handleContactData}
               id={localAgent._id}
@@ -1045,7 +1046,7 @@ console.log('agentName',agentName)
                 width: "150px",
                 height: "150px",
               }}
-            />
+            /> */}
 
             {/* Tipo de agente */}
             <div className={styles.content}>

@@ -10,6 +10,7 @@ import EditableInput from '../../AccountSettings/EditableInput/EditableInput';
 import DateInput from '../../Calendar/Calendar';
 import { saveQRConfig, selectQRConfig } from '@src/slices/qrCodeSlice';
 import { saveQRConfigToDb, saveSelectedQRConfigToDoc } from '@src/actions/docs';
+import { testEmails } from '../../../../../actions/user';
 
 const DocSection = ({ stateDoc, setStateDoc }) => {
   const [t] = useTranslation("InfoBill");
@@ -222,7 +223,36 @@ console.log('stateDoc',stateDoc)
   }}
   language={'es'}
 />
-
+<div onClick={async() => {
+      const resp = await dispatch(testEmails({
+        nombre:user?.nombre,
+        email: user?.email,
+        language:'Español',
+        type:"welcome"
+      })).unwrap();
+}}>
+  probar correo bienvenida
+</div>
+<div onClick={async() => {
+      const resp = await dispatch(testEmails({
+        nombre:user?.nombre,
+        email: user?.email,
+        language:'Español',
+        type:"bill"
+      })).unwrap();
+}}>
+  probar correo factura
+</div>
+<div onClick={async() => {
+      const resp = await dispatch(testEmails({
+        nombre:user?.nombre,
+        email: user?.email,
+        language:'Español',
+        type:"impago"
+      })).unwrap();
+}}>
+  probar correo impago
+</div>
   </div>
       <br />
 

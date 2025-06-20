@@ -1,5 +1,5 @@
 import styles from "./ChatView.module.css";
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, forwardRef, useImperativeHandle, useCallback } from "react";
 import { format, isToday, isYesterday } from "date-fns";
 import { enUS, es, fr, pt, de, it, ja, zhCN } from "date-fns/locale";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
@@ -123,6 +123,7 @@ import i18n from "../../../../i18.js";
 import Scroller from "./ChatTags/Scroller.jsx";
 import { setContact, setFatherIdNewContact, setFatherNewContact } from "../../../../slices/contactsSlices.js";
 import { setAsset, setFatherNewAsset, setIdFatherNewAsset } from "../../../../slices/assetsSlices.js";
+import AudioWaves from "../../components/AudioWaves/AudioWaves.jsx";
 
 
 // import { ReactComponent as IconOpenAI } from "../../assets/icon-openai.svg";
@@ -1012,6 +1013,7 @@ export const ChatBody = ({
   const [imageError, setImageError] = useState(false);
   const [scrollTop, setScrollTop] = useState(0);
   const [showMiniProfileModal, setShowMiniProfileModal] = useState()
+  const recorderRef = useRef();
   // const [itemsSelected, setItemsSelected] = useState([])
 
   const {
@@ -2067,7 +2069,8 @@ export const ChatBody = ({
     reader.onerror = (error) => {
       console.error('Error converting audio to base64:', error);
     };
-    
+    console.log('recibiendo audio:',audioBlob)
+    console.log('recibiendo samples:',samples)
     // Leer el Blob como data URL (que incluye base64)
     reader.readAsDataURL(audioBlob);
   };
@@ -2122,7 +2125,194 @@ export const ChatBody = ({
   }
 
 
+  const [voiceChat, setVoiceChat] = useState(false);       // grabación activa o no
+  const [finalTranscript, setFinalTranscript] = useState(""); // texto grabado
+  const [countdownNumber, setCountdownNumber] = useState(null); // número para mostrar cuenta regresiva
+  const [shouldSendTranscript, setShouldSendTranscript] = useState(false);
+  const finalTranscriptRef = useRef("");
+  const countdownNumberRef = useRef(5);
+  const recognitionRefAudio = useRef(null);
+  const countdownRef = useRef(null);
 
+  // Inicializar reconocimiento de voz
+  useEffect(() => {
+    if (!("webkitSpeechRecognition" in window) && !("SpeechRecognition" in window)) {
+      alert("Tu navegador no soporta reconocimiento de voz");
+      return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.lang = "es-ES";
+    recognition.interimResults = true; // para mostrar resultados parciales
+    recognition.continuous = true;     // continuar escuchando hasta parar manualmente
+
+    recognition.onresult = (event) => {
+      let interimTranscript = "";
+      let final = "";
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        if (event.results[i].isFinal) {
+          final += event.results[i][0].transcript;
+        } else {
+          interimTranscript += event.results[i][0].transcript;
+        }
+      }
+      console.log('final',final)
+      if (final) {
+        setFinalTranscript((prev) => {
+          const updated = prev + final;
+          finalTranscriptRef.current = updated; // ← sincronizamos el ref
+          return updated;
+        });
+
+      }
+
+      // Si quieres mostrar también el texto interim, puedes guardarlo en otro estado
+    };
+
+    recognition.onerror = (event) => {
+      console.error("Speech recognition error", event.error);
+    };
+
+    recognition.onend = () => {
+      console.log("Reconocimiento finalizado. Enviando transcript...");
+      sendTranscriptIfReady(); // ← solo se llama cuando el reconocimiento terminó
+    };
+
+    recognitionRefAudio.current = recognition;
+
+    if(selectedAgent?._id) {
+      sendTranscriptIfReady()
+     }
+     
+    return () => {
+      recognition.stop();
+
+    };
+    
+  }, [selectedAgent]);
+
+  const sendTranscriptIfReady = () => {
+    const transcript = finalTranscriptRef.current.trim();
+    console.log("esto es lo que llega:", transcript);
+    console.log('agente seleccionado:',selectedAgent)
+    if (!transcript) {
+      console.log('no llega nada')
+      return
+    }
+
+    if (selectedAgent?._id) {
+      setInputValue("");
+
+      setIsPaused(false);
+      setTokenInput(transcript?.length)
+      // verifyToken(e.target.value);
+      handleChat({
+        text: transcript,
+        agent: selectedAgent?.name,
+        agentId: selectedAgent?._id,
+        file: filePayload,
+      });
+      setFilePayload(null);
+      setFileInfo(null);
+
+    } 
+  };
+
+
+  // useEffect para navegar o pedir seleccionar agente cuando finalTranscript cambia
+  // useEffect(() => {
+  //   console.log('finalTranscript',finalTranscript)
+  //   console.log('shouldSendTranscript',shouldSendTranscript)
+  //   if (!finalTranscript || !shouldSendTranscript) return;
+
+
+  //   if (selectedAgent?._id) {
+  //     console.log("2");
+  //     navigate(`/admin/chat/${selectedAgent._id}`, {
+  //       state: {
+  //         rowId: finalTranscript,
+  //         selectedAgentState: selectedAgent,
+  //       },
+  //     });
+  //     setFinalTranscript(""); // opcional
+  //   } else {
+  //     console.log("1");
+  //     setShowSelectAgent(true);
+  //   }
+  // }, [finalTranscript, shouldSendTranscript, selectedAgent, navigate, setShowSelectAgent]);
+
+  // Función para empezar cuenta regresiva
+  const startCountdown = () => {
+    if (countdownRef.current) return; // ya hay una cuenta en curso
+    setCountdownNumber(5);
+
+    countdownRef.current = setInterval(() => {
+      setCountdownNumber((prev) => {
+        if (prev === 1) {
+          clearInterval(countdownRef.current);
+          countdownRef.current = null;
+          setCountdownNumber(null);
+          stopRecordingAndSend(); // ya hace todo internamente
+          return null;
+        }
+
+
+        return prev - 1;
+      });
+    }, 1000);
+
+  };
+
+
+
+  const stopRecordingAndSend = () => {
+    if (voiceChat) {
+      recognitionRefAudio.current?.stop();
+      setVoiceChat(false);
+      // sendTranscriptIfReady();
+    }
+  };
+
+
+
+  const cancelCountdown = () => {
+    if (countdownRef.current) {
+      clearInterval(countdownRef.current);
+      countdownRef.current = null;
+    }
+    setCountdownNumber(null);
+  };
+  const handleClick = (e) => {
+    e.preventDefault();
+
+    cancelCountdown(); // cancelar cuenta regresiva si hay
+
+    if (!voiceChat) {
+      // Empezar grabación
+      setFinalTranscript(""); // reset transcript al iniciar
+      setVoiceChat(true);
+      recognitionRefAudio.current?.start();
+    } else {
+      // Detener grabación y enviar resultado
+      stopRecordingAndSend();
+    }
+  };
+
+  const [hasStoppedRecording, setHasStoppedRecording] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+const [isRecording, setIsRecording] = useState(false);
+
+useEffect(() => {
+  const interval = setInterval(() => {
+    if (!recorderRef.current) return;
+    setHasStoppedRecording(!recorderRef.current.isRecording());
+    setIsPlaying(recorderRef.current.isPlaying());
+    setIsRecording(recorderRef.current.isRecording());
+  }, 200); // cada 200ms o el intervalo que te parezca bien
+
+  return () => clearInterval(interval);
+}, []);
 
 
   return (
@@ -2134,16 +2324,13 @@ export const ChatBody = ({
         onDragEnter={handleDragEnter}
         onDragLeave={handleDragLeave}
         onDragOver={handleDragOver}
-
       >
-
         <div className={styles.messageDragContainer}>
           {automations.length > 0 && (
             <div
-
-              className={`${styles.messageDragAgent} ${automations.length <= 4 ? styles.big : ''} ${(loadingStates.some(state => state === 'pending') && loadingStates.every(state => state !== 'active')) ? styles.loadingMessage : ((loadingStates.length > 0) && loadingStates.every(state => state === 'active')) ? styles.loadedAgent : ''}`}
-            // onMouseEnter={() => setIsHovering(true)}
-            // onMouseLeave={() => setIsHovering(false)}
+              className={`${styles.messageDragAgent} ${automations.length <= 4 ? styles.big : ""} ${loadingStates.some((state) => state === "pending") && loadingStates.every((state) => state !== "active") ? styles.loadingMessage : loadingStates.length > 0 && loadingStates.every((state) => state === "active") ? styles.loadedAgent : ""}`}
+              // onMouseEnter={() => setIsHovering(true)}
+              // onMouseLeave={() => setIsHovering(false)}
             >
               {automations.map((auto, index) => (
                 <div
@@ -2152,26 +2339,26 @@ export const ChatBody = ({
                   data-automate-type={auto.type}
                   data-automate-name={auto.name}
                   onDrop={(e) => handleDrop(e, auto)}
-                // onDragEnter={(e) => {
-                //   e.preventDefault();
-                //   e.stopPropagation();
-                //   if (dragTimeoutRef.current) {
-                //     clearTimeout(dragTimeoutRef.current);
-                //   }
-                // }}
-                // onDragLeave={(e) => {
-                //   e.preventDefault();
-                //   e.stopPropagation();
-                //   dragTimeoutRef.current = setTimeout(() => {
-                //   }, 50);
-                // }}
+                  // onDragEnter={(e) => {
+                  //   e.preventDefault();
+                  //   e.stopPropagation();
+                  //   if (dragTimeoutRef.current) {
+                  //     clearTimeout(dragTimeoutRef.current);
+                  //   }
+                  // }}
+                  // onDragLeave={(e) => {
+                  //   e.preventDefault();
+                  //   e.stopPropagation();
+                  //   dragTimeoutRef.current = setTimeout(() => {
+                  //   }, 50);
+                  // }}
                 >
                   <button
                     className={styles.messageDragAgentItemClose}
                     onClick={() => {
                       setLoadingStates([]);
-                      setIsDropping(false)
-                      setIsDragging(false)
+                      setIsDropping(false);
+                      setIsDragging(false);
                     }}
                   >
                     Cancelar
@@ -2179,61 +2366,75 @@ export const ChatBody = ({
                   <div
                     className={styles.messageDragAgentItemHeader}
                     onClick={() => {
-                      dispatch(setShowAutomation(true))
-                      navigate(`/admin/chat/${selectedAgent._id}/${chatId}?automation=${auto._id}`, '_blank');
+                      dispatch(setShowAutomation(true));
+                      navigate(
+                        `/admin/chat/${selectedAgent._id}/${chatId}?automation=${auto._id}`,
+                        "_blank"
+                      );
                     }}
                   >
                     <div className={styles.messageDragAgentItemHeaderIcon}>
                       {/* <IconOpenAI /> */}
-                      <img src={automateData?.find(item => item.type === auto.type)?.image} alt="icon" />
+                      <img
+                        src={
+                          automateData?.find((item) => item.type === auto.type)
+                            ?.image
+                        }
+                        alt="icon"
+                      />
                     </div>
                     <div className={styles.messageDragAgentItemHeaderContent}>
-                      <b>
-                        {auto.inputValue}
-                      </b>
+                      <b>{auto.inputValue}</b>
                       <p>
                         {auto.type}&nbsp;-&nbsp;
-                        {automateData?.find(item => item.type === auto.type)?.description}
+                        {
+                          automateData?.find((item) => item.type === auto.type)
+                            ?.description
+                        }
                       </p>
                     </div>
                     <div className={styles.messageDragAgentItemHeaderTags}>
                       <div>
                         <b>
                           {/* {auto?.createdAt} */}
-                          {auto?.createdAt && formatAgoDate({ dateString: auto.createdAt, t })}
+                          {auto?.createdAt &&
+                            formatAgoDate({ dateString: auto.createdAt, t })}
                         </b>
                         <IconVerify />
                       </div>
                       <div>
                         <IconStar />
-                        <div className={styles.messageDragAgentItemHeaderTagsLabel}>
-                          <span>
-                            {events?.length || "-"}
-                          </span>
+                        <div
+                          className={styles.messageDragAgentItemHeaderTagsLabel}
+                        >
+                          <span>{events?.length || "-"}</span>
                           <IconAutomate />
                         </div>
                       </div>
                     </div>
-
                   </div>
                   <ul
-                    className={`${styles.messageDragAgentItemList} ${isDropping ? styles.showList : ''}`}
+                    className={`${styles.messageDragAgentItemList} ${isDropping ? styles.showList : ""}`}
                   >
                     {auto.automate?.map((event, index) => (
                       <li
                         key={index}
                         className={`${styles[loadingStates[index]]}`}
-                        style={{ '--index': index }}
+                        style={{ "--index": index }}
                       >
                         <label className={styles.loadingBar}></label>
-                        <div className={styles.messageDragAgentItemListContainer}>
-                          <div className={styles.messageDragAgentItemListNumber}>
+                        <div
+                          className={styles.messageDragAgentItemListContainer}
+                        >
+                          <div
+                            className={styles.messageDragAgentItemListNumber}
+                          >
                             {index + 1}
                           </div>
-                          <div className={styles.messageDragAgentItemListContent}>
-                            <p>
-                              {event.title}
-                            </p>
+                          <div
+                            className={styles.messageDragAgentItemListContent}
+                          >
+                            <p>{event.title}</p>
                             <span>
                               {renderDescription(event)}
                               {/* {event.description} */}
@@ -2241,8 +2442,7 @@ export const ChatBody = ({
                           </div>
                           <div className={styles.messageDragAgentItemListTags}>
                             {[1, 2].map((item, index) => (
-                              <div key={index}>
-                              </div>
+                              <div key={index}></div>
                             ))}
                           </div>
                         </div>
@@ -2250,8 +2450,8 @@ export const ChatBody = ({
                     ))}
                   </ul>
                   <div className={styles.messageDragAgentItemAlert}>
-                    Proceso <b>{auto.inputValue || 'auto1'}</b> terminado
-                    en <b>{processingTime || '2.5'} segundos</b>
+                    Proceso <b>{auto.inputValue || "auto1"}</b> terminado en{" "}
+                    <b>{processingTime || "2.5"} segundos</b>
                   </div>
                 </div>
               ))}
@@ -2259,21 +2459,18 @@ export const ChatBody = ({
           )}
           <div className={styles.messageDragAttachment} ref={attachmentAreaRef}>
             <IconAttach />
-            <p>
-              Adjuntar el archivo
-            </p>
+            <p>Adjuntar el archivo</p>
           </div>
         </div>
       </div>
       <div
-
         className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent} ${isDragging && styles.hidden}`}
         // className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent} ${!isDragging && styles.hidden}`}
 
         onDragEnter={handleDragEnter}
         // onDragLeave={handleDragLeave}
         onDragOver={handleDragOver}
-      // onDrop={handleDrop}
+        // onDrop={handleDrop}
       >
         <div
           className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}`}
@@ -2300,7 +2497,10 @@ export const ChatBody = ({
                       {t("getAnswersAndIncreaseYourProductivity")}
                     </h2>
                     <h2 className={styles.lineBreak}>{t("getAnswers")}</h2>
-                    <h2 className={styles.lineBreak} style={{ marginTop: "0px" }}>
+                    <h2
+                      className={styles.lineBreak}
+                      style={{ marginTop: "0px" }}
+                    >
                       {t("increaseYourProductivity")}
                     </h2>
                     <div className={styles.messageSettings}>
@@ -2311,487 +2511,492 @@ export const ChatBody = ({
                 )}
               </div>
             ) : !chatId ? (
-              <div className={`${styles.initialMessage}`}>
-                no hay mensajes
-              </div>
-            ) :
-              Object.entries(groupedMessages).map(([dateKey, messagesForDay]) => {
-                const dateObj = new Date(dateKey);
-                let label = format(dateObj, "MMMM dd, yyyy", { locale });
-                if (isToday(dateObj)) label = t("today");
-                else if (isYesterday(dateObj)) label = t("yesterday");
-                return (
-                  <div className={styles.dateSeparatorContainer}>
-                    <div className={styles.dateSeparator}>
-                      <span>{label}</span>
-                    </div>
-                    {messagesForDay.map((message, index) => (
-                      <>
-                        {/* Aquí va tu lógica actual de renderizado */}
+              <div className={`${styles.initialMessage}`}>no hay mensajes</div>
+            ) : (
+              Object.entries(groupedMessages).map(
+                ([dateKey, messagesForDay]) => {
+                  const dateObj = new Date(dateKey);
+                  let label = format(dateObj, "MMMM dd, yyyy", { locale });
+                  if (isToday(dateObj)) label = t("today");
+                  else if (isYesterday(dateObj)) label = t("yesterday");
+                  return (
+                    <div className={styles.dateSeparatorContainer}>
+                      <div className={styles.dateSeparator}>
+                        <span>{label}</span>
+                      </div>
+                      {messagesForDay.map((message, index) => (
+                        <>
+                          {/* Aquí va tu lógica actual de renderizado */}
 
-                        {message.type == "me" ? (
-                          <div className={styles.messageUserContainer}>
-                            <div
-                              className={`${styles.message} ${styles.userMessage}`}
-                            >
-                              <div>
-
-                                <p className={styles.userMessageContainer}>
-                                  {message.replyId && (
-                                    <div
-                                      className={styles.replyContainer}
-                                      onClick={() => checkReplyMessage(message)}
-                                    >
-                                      <div>
-                                        <b>
-                                          Bot &nbsp;
-                                          {selectedAgent?.name}
-                                        </b>
-                                        <p>
-                                          {message?.replyId?.text || "Message not found"}
-                                        </p>
-                                      </div>
-                                    </div>
-                                  )}
-                                  {message.isRecord && (
-                                    <VoiceMessageBubble
-                                      audioBlob={message.isRecord.audioBlob}
-                                      samples={message.isRecord.samples}
-                                    />
-                                  )}
-                                  {message?.fileName && (
-                                    <div
-                                      className={styles.fileContainerMessage}
-                                    >
-                                      <p>{message?.fileName}</p>
-                                      <div className={styles.iconFileContainer}>
-                                        {/* {message.fileType} */}
-                                        {imageExtensions.includes(
-                                          message?.fileName
-                                            ?.split(".")
-                                            .pop()
-                                            .toLowerCase()
-                                        ) ? (
-                                          <ImageIcon />
-                                        ) : (
-                                          <FileIcon />
-                                        )}
-                                      </div>
-                                    </div>
-
-                                  )}
-
-                                  <span className={styles.messageText}>
-                                    {message.text}
-                                  </span>
-                                  <span className={styles.date}>
-                                    {(() => {
-                                      try {
-                                        const date = new Date(
-                                          message.timestamp
-                                        );
-                                        if (isNaN(date))
-                                          throw new Error("Invalid date");
-                                        return date.toLocaleTimeString(
-                                          "en-US",
-                                          {
-                                            hour: "2-digit",
-                                            minute: "2-digit",
-                                            hour12: true,
-                                          }
-                                        );
-                                      } catch {
-                                        const now = new Date();
-                                        return now.toLocaleTimeString("en-US", {
-                                          hour: "2-digit",
-                                          minute: "2-digit",
-                                          hour12: true,
-                                        });
-                                      }
-                                    })()}
-                                  </span>
-                                </p>
-                              </div>
-                              <div className={styles.avatar}>
-                                {user?.profileImage && !imageError ? (
-                                  <img
-                                    className={styles.profileImage}
-                                    src={user.profileImage}
-                                    onError={() => setImageError(true)}
-                                  />
-                                ) : (
-                                  <div className={styles.initials}>
-                                    {user?.nombre
-                                      ?.split(" ")
-                                      .map((word) => word[0] || "U")
-                                      .slice(0, 2)}
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                            <div className={styles.optionsBtnMessage}>
-                              <BtnOPtionsMessage
-                                isBotMessage={false}
-                                message={message}
-                                chatId={chatId}
-                              // setShowReply={setShowReply}
-                              />
-                            </div>
-                          </div>
-                        ) : message.type == "bot" ? (
-                          <div
-                            data-timestamp={message.timestamp}
-                            className={`${styles.message} ${styles.botMessage}`}
-                          >
-                            <div className={styles.message}>
-                              <img
-                                src={facturaGPTBlack}
-                                className={styles.avatarBot}
-                              />
-                              {message.isGraph ? (
-                                <div
-                                  dangerouslySetInnerHTML={{
-                                    __html: message.text,
-                                  }}
-                                />
-                              ) : message.isApi ? (
-                                <div className={styles.isApi}>
-                                  <div className={styles.message}>
-                                    <p>
-                                      {t("followTheSteps")} {message.text}.
-                                    </p>
-                                  </div>
-                                  {renderApi(message.text)}
-                                </div>
-                              ) : message.isAutomate ? (
-                                <div
-                                  className={styles.messageAutomateItem}
-                                  onClick={() => {
-                                    dispatch(setShowAutomation(true));
-                                    navigate(
-                                      `/admin/chat/${selectedAgent._id}/${chatId}?automation=${message?.automate?.find((item) => item.type === "automate")?.data?.id}`,
-                                      "_blank"
-                                    );
-                                  }}
-                                >
-                                  <div
-                                    className={styles.messageAutomateItemHeader}
-                                  >
-                                    <div
-                                      className={
-                                        styles.messageAutomateItemHeaderIcon
-                                      }
-                                    >
-                                      {/* <IconOpenAI /> */}
-                                      <img
-                                        src={
-                                          automateData?.find(
-                                            (item) =>
-                                              item.type ===
-                                              message?.automate?.find(
-                                                (item) =>
-                                                  item.type === "automate"
-                                              )?.data?.type
-                                          )?.image
+                          {message.type == "me" ? (
+                            <div className={styles.messageUserContainer}>
+                              <div
+                                className={`${styles.message} ${styles.userMessage}`}
+                              >
+                                <div>
+                                  <p className={styles.userMessageContainer}>
+                                    {message.replyId && (
+                                      <div
+                                        className={styles.replyContainer}
+                                        onClick={() =>
+                                          checkReplyMessage(message)
                                         }
-                                        alt="icon"
-                                      />
-                                    </div>
-                                    <div
-                                      className={
-                                        styles.messageAutomateItemHeaderContent
-                                      }
-                                    >
-                                      <b>
-                                        {message?.automate?.find(
-                                          (item) => item.type === "automate"
-                                        )?.data?.name || "-"}
-                                      </b>
-                                      <p>
-                                        {/* {message?.automate?.find(item => item.type === 'automate')?.data?.type}&nbsp;-&nbsp; */}
-                                        {
-                                          automateData?.find(
-                                            (item) =>
-                                              item.type ===
-                                              message?.automate?.find(
-                                                (item) =>
-                                                  item.type === "automate"
-                                              )?.data?.type
-                                          )?.description
-                                        }
-                                      </p>
-                                    </div>
-                                    <div
-                                      className={
-                                        styles.messageAutomateItemHeaderTags
-                                      }
-                                    >
-                                      <div>
-                                        <b>
-                                          {/* FacturaGPT */}
-                                          {message?.timestamp &&
-                                            formatAgoDate({
-                                              dateString: message?.timestamp,
-                                              t,
-                                            })}
-                                        </b>
-                                        <IconVerify />
-                                      </div>
-                                      <div>
-                                        <IconStar />
-                                        <div
-                                          className={
-                                            styles.messageAutomateItemHeaderTagsLabel
-                                          }
-                                        >
-                                          <span>
-                                            {message?.automate?.length || "-"}
-                                          </span>
-                                          <IconAutomate />
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <ul
-                                    className={`${styles.messageAutomateItemList} `}
-                                  >
-                                    {message?.automate?.map((event, index) => (
-                                      <li
-                                        key={index}
-                                        className={`${styles[loadingStates[index]]}`}
-                                        style={{ "--index": index }}
                                       >
-                                        <label
-                                          className={styles.loadingBar}
-                                        ></label>
-                                        <div
-                                          className={
-                                            styles.messageAutomateItemListContainer
-                                          }
-                                        >
-                                          <div
-                                            className={
-                                              styles.messageAutomateItemListNumber
-                                            }
-                                          >
-                                            {index + 1}
-                                          </div>
-                                          <div
-                                            className={
-                                              styles.messageAutomateItemListContent
-                                            }
-                                          >
-                                            <p>{event.title}</p>
-                                            <span>
-                                              {renderDescription(event)}
-                                              {/* {event.description} */}
-                                            </span>
-                                          </div>
-                                          <div
-                                            className={
-                                              styles.messageAutomateItemListTags
-                                            }
-                                          >
-                                            {[1, 2].map((item, index) => (
-                                              <div key={index}></div>
-                                            ))}
-                                          </div>
+                                        <div>
+                                          <b>
+                                            Bot &nbsp;
+                                            {selectedAgent?.name}
+                                          </b>
+                                          <p>
+                                            {message?.replyId?.text ||
+                                              "Message not found"}
+                                          </p>
                                         </div>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                </div>
-                              ) : message.isAction ? (
-                                <div
-                                  className={`${styles.isAction} ${message.text.length >= 4 ? styles.big : ""}`}
-                                >
-                                  {message.text.map((item, index) => (
-                                    <div
-                                      key={index}
-                                      onMouseEnter={() => {
-                                        const isMuted =
-                                          localStorage.getItem("mutedSound") ===
-                                          "true";
+                                      </div>
+                                    )}
+                                    {message.isRecord && (
+                                      <VoiceMessageBubble
+                                        audioBlob={message.isRecord.audioBlob}
+                                        samples={message.isRecord.samples}
+                                      />
+                                    )}
+                                    {message?.fileName && (
+                                      <div
+                                        className={styles.fileContainerMessage}
+                                      >
+                                        <p>{message?.fileName}</p>
+                                        <div
+                                          className={styles.iconFileContainer}
+                                        >
+                                          {/* {message.fileType} */}
+                                          {imageExtensions.includes(
+                                            message?.fileName
+                                              ?.split(".")
+                                              .pop()
+                                              .toLowerCase()
+                                          ) ? (
+                                            <ImageIcon />
+                                          ) : (
+                                            <FileIcon />
+                                          )}
+                                        </div>
+                                      </div>
+                                    )}
 
-                                        if (!isMuted) {
-                                          // Detener cualquier síntesis de voz en curso
-                                          window.speechSynthesis.cancel();
-
-                                          // Crear y reproducir el nuevo texto
-                                          const utterance =
-                                            new SpeechSynthesisUtterance(
-                                              item.text
-                                            );
-                                          utterance.lang = "es-ES"; // Configurar el idioma a español
-                                          window.speechSynthesis.speak(
-                                            utterance
+                                    <span className={styles.messageText}>
+                                      {message.text}
+                                    </span>
+                                    <span className={styles.date}>
+                                      {(() => {
+                                        try {
+                                          const date = new Date(
+                                            message.timestamp
+                                          );
+                                          if (isNaN(date))
+                                            throw new Error("Invalid date");
+                                          return date.toLocaleTimeString(
+                                            "en-US",
+                                            {
+                                              hour: "2-digit",
+                                              minute: "2-digit",
+                                              hour12: true,
+                                            }
+                                          );
+                                        } catch {
+                                          const now = new Date();
+                                          return now.toLocaleTimeString(
+                                            "en-US",
+                                            {
+                                              hour: "2-digit",
+                                              minute: "2-digit",
+                                              hour12: true,
+                                            }
                                           );
                                         }
-                                      }}
-                                      onMouseLeave={() => {
-                                        // Detener la síntesis de voz cuando el mouse sale
-                                        window.speechSynthesis.cancel();
-                                      }}
-                                    >
-                                      <div>{item.icon}</div>
-                                      <span>{item.title}</span>
-                                      <p>{item.text}</p>
-
+                                      })()}
+                                    </span>
+                                  </p>
+                                </div>
+                                <div className={styles.avatar}>
+                                  {user?.profileImage && !imageError ? (
+                                    <img
+                                      className={styles.profileImage}
+                                      src={user.profileImage}
+                                      onError={() => setImageError(true)}
+                                    />
+                                  ) : (
+                                    <div className={styles.initials}>
+                                      {user?.nombre
+                                        ?.split(" ")
+                                        .map((word) => word[0] || "U")
+                                        .slice(0, 2)}
                                     </div>
-                                  ))}
+                                  )}
                                 </div>
-                              ) : message.isTable ? (
-                                <DynamicTable
-                                  columns={[
-                                    {
-                                      label: "Nombre",
-                                      key: "name",
-                                    },
-                                    {
-                                      label: "Email",
-                                      key: "email",
-                                    },
-                                    {
-                                      label: "Phone",
-                                      key: "phone",
-                                    },
-                                  ]}
-                                  ref={dynamicTableRef}
-                                  data={[
-                                    {
-                                      name: "John Doe",
-                                      email: "john.doe@example.com",
-                                      phone: "123-456-7890",
-                                    },
-                                    {
-                                      name: "John Doe",
-                                      email: "john.doe@example.com",
-                                      phone: "123-456-7890",
-                                    },
-                                    {
-                                      name: "John Doe",
-                                      email: "john.doe@example.com",
-                                      phone: "123-456-7890",
-                                    },
-                                    {
-                                      name: "John Doe",
-                                      email: "john.doe@example.com",
-                                      phone: "123-456-7890",
-                                    },
-                                  ]}
-                                  // data={tableData}
-                                  renderRow={(item) => {
-                                    return (
-                                      <tr>
-                                        <td
-                                          style={{
-                                            position: "static",
-                                          }}
-                                        >
-                                          <div
-                                            className={styles.inputWrapperHover}
-                                          >
-                                            <input
-                                              type="checkbox"
-                                              name="accountSelected"
-                                              // onChange={() => toggleAccountSelection()}
-                                              onClick={(e) => {
-                                                e.stopPropagation(); // Detener la propagación del clic al tr
-                                                // selectAccount(index, row);
-                                              }}
-                                            // checked={accountSelected.includes(row._id) ? true : false}
-                                            />
-                                            <div
-                                              className={styles.inputContainer}
-                                            ></div>
-                                          </div>
-                                        </td>
-                                        <td>{item.name}</td>
-                                        <td>{item.email}</td>
-                                        <td>{item.phone}</td>
-                                      </tr>
-                                    );
-                                  }}
-                                  selectedIds={[]}
-                                  onSelectAll={() => { }}
-                                  onSelect={() => { }}
+                              </div>
+                              <div className={styles.optionsBtnMessage}>
+                                <BtnOPtionsMessage
+                                  isBotMessage={false}
+                                  message={message}
+                                  chatId={chatId}
+                                  // setShowReply={setShowReply}
                                 />
-                              ) : message.isImage ? (
-                                <div className={styles.isImage}>
-                                  <img src={message.text} alt="image" />
-                                </div>
-                              ) : message.isAudio ? (
-                                <div className={styles.isAudio}>
-                                  <audio
-                                    src={message.text}
-                                    controls
-                                    controlsList="nodownload"
-                                    autoPlay
+                              </div>
+                            </div>
+                          ) : message.type == "bot" ? (
+                            <div
+                              data-timestamp={message.timestamp}
+                              className={`${styles.message} ${styles.botMessage}`}
+                            >
+                              <div className={styles.message}>
+                                <img
+                                  src={facturaGPTBlack}
+                                  className={styles.avatarBot}
+                                />
+                                {message.isGraph ? (
+                                  <div
+                                    dangerouslySetInnerHTML={{
+                                      __html: message.text,
+                                    }}
                                   />
-                                </div>
-                              ) : message.isOnline ? (
-                                <HighlightedText
-                                  text={message.text?.text}
-                                  annotations={message.text?.annotations}
-                                />
-                              ) : message.isViewer ? (
-                                <ViewerContainer message={message} />
-                              ) : (
-                                <p
-                                  dangerouslySetInnerHTML={{
-                                    __html: message.text,
-                                  }}
-                                />
-                              )}
-                            </div>
-                            <div className={styles.optionsBtnMessage}>
-                              <BtnOPtionsMessage
-                                isBotMessage={true}
-                                message={message}
-                                chatId={chatId}
-                                setShowReply={setShowReply}
-                              />
-                            </div>
-                          </div>
-                        ) : null}
+                                ) : message.isApi ? (
+                                  <div className={styles.isApi}>
+                                    <div className={styles.message}>
+                                      <p>
+                                        {t("followTheSteps")} {message.text}.
+                                      </p>
+                                    </div>
+                                    {renderApi(message.text)}
+                                  </div>
+                                ) : message.isAutomate ? (
+                                  <div
+                                    className={styles.messageAutomateItem}
+                                    onClick={() => {
+                                      dispatch(setShowAutomation(true));
+                                      navigate(
+                                        `/admin/chat/${selectedAgent._id}/${chatId}?automation=${message?.automate?.find((item) => item.type === "automate")?.data?.id}`,
+                                        "_blank"
+                                      );
+                                    }}
+                                  >
+                                    <div
+                                      className={
+                                        styles.messageAutomateItemHeader
+                                      }
+                                    >
+                                      <div
+                                        className={
+                                          styles.messageAutomateItemHeaderIcon
+                                        }
+                                      >
+                                        {/* <IconOpenAI /> */}
+                                        <img
+                                          src={
+                                            automateData?.find(
+                                              (item) =>
+                                                item.type ===
+                                                message?.automate?.find(
+                                                  (item) =>
+                                                    item.type === "automate"
+                                                )?.data?.type
+                                            )?.image
+                                          }
+                                          alt="icon"
+                                        />
+                                      </div>
+                                      <div
+                                        className={
+                                          styles.messageAutomateItemHeaderContent
+                                        }
+                                      >
+                                        <b>
+                                          {message?.automate?.find(
+                                            (item) => item.type === "automate"
+                                          )?.data?.name || "-"}
+                                        </b>
+                                        <p>
+                                          {/* {message?.automate?.find(item => item.type === 'automate')?.data?.type}&nbsp;-&nbsp; */}
+                                          {
+                                            automateData?.find(
+                                              (item) =>
+                                                item.type ===
+                                                message?.automate?.find(
+                                                  (item) =>
+                                                    item.type === "automate"
+                                                )?.data?.type
+                                            )?.description
+                                          }
+                                        </p>
+                                      </div>
+                                      <div
+                                        className={
+                                          styles.messageAutomateItemHeaderTags
+                                        }
+                                      >
+                                        <div>
+                                          <b>
+                                            {/* FacturaGPT */}
+                                            {message?.timestamp &&
+                                              formatAgoDate({
+                                                dateString: message?.timestamp,
+                                                t,
+                                              })}
+                                          </b>
+                                          <IconVerify />
+                                        </div>
+                                        <div>
+                                          <IconStar />
+                                          <div
+                                            className={
+                                              styles.messageAutomateItemHeaderTagsLabel
+                                            }
+                                          >
+                                            <span>
+                                              {message?.automate?.length || "-"}
+                                            </span>
+                                            <IconAutomate />
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                    <ul
+                                      className={`${styles.messageAutomateItemList} `}
+                                    >
+                                      {message?.automate?.map(
+                                        (event, index) => (
+                                          <li
+                                            key={index}
+                                            className={`${styles[loadingStates[index]]}`}
+                                            style={{ "--index": index }}
+                                          >
+                                            <label
+                                              className={styles.loadingBar}
+                                            ></label>
+                                            <div
+                                              className={
+                                                styles.messageAutomateItemListContainer
+                                              }
+                                            >
+                                              <div
+                                                className={
+                                                  styles.messageAutomateItemListNumber
+                                                }
+                                              >
+                                                {index + 1}
+                                              </div>
+                                              <div
+                                                className={
+                                                  styles.messageAutomateItemListContent
+                                                }
+                                              >
+                                                <p>{event.title}</p>
+                                                <span>
+                                                  {renderDescription(event)}
+                                                  {/* {event.description} */}
+                                                </span>
+                                              </div>
+                                              <div
+                                                className={
+                                                  styles.messageAutomateItemListTags
+                                                }
+                                              >
+                                                {[1, 2].map((item, index) => (
+                                                  <div key={index}></div>
+                                                ))}
+                                              </div>
+                                            </div>
+                                          </li>
+                                        )
+                                      )}
+                                    </ul>
+                                  </div>
+                                ) : message.isAction ? (
+                                  <div
+                                    className={`${styles.isAction} ${message.text.length >= 4 ? styles.big : ""}`}
+                                  >
+                                    {message.text.map((item, index) => (
+                                      <div
+                                        key={index}
+                                        onMouseEnter={() => {
+                                          const isMuted =
+                                            localStorage.getItem(
+                                              "mutedSound"
+                                            ) === "true";
 
-                      </>
-                    ))}
+                                          if (!isMuted) {
+                                            // Detener cualquier síntesis de voz en curso
+                                            window.speechSynthesis.cancel();
 
-                  </div>
-                );
-              })}
+                                            // Crear y reproducir el nuevo texto
+                                            const utterance =
+                                              new SpeechSynthesisUtterance(
+                                                item.text
+                                              );
+                                            utterance.lang = "es-ES"; // Configurar el idioma a español
+                                            window.speechSynthesis.speak(
+                                              utterance
+                                            );
+                                          }
+                                        }}
+                                        onMouseLeave={() => {
+                                          // Detener la síntesis de voz cuando el mouse sale
+                                          window.speechSynthesis.cancel();
+                                        }}
+                                      >
+                                        <div>{item.icon}</div>
+                                        <span>{item.title}</span>
+                                        <p>{item.text}</p>
+                                      </div>
+                                    ))}
+                                  </div>
+                                ) : message.isTable ? (
+                                  <DynamicTable
+                                    columns={[
+                                      {
+                                        label: "Nombre",
+                                        key: "name",
+                                      },
+                                      {
+                                        label: "Email",
+                                        key: "email",
+                                      },
+                                      {
+                                        label: "Phone",
+                                        key: "phone",
+                                      },
+                                    ]}
+                                    ref={dynamicTableRef}
+                                    data={[
+                                      {
+                                        name: "John Doe",
+                                        email: "john.doe@example.com",
+                                        phone: "123-456-7890",
+                                      },
+                                      {
+                                        name: "John Doe",
+                                        email: "john.doe@example.com",
+                                        phone: "123-456-7890",
+                                      },
+                                      {
+                                        name: "John Doe",
+                                        email: "john.doe@example.com",
+                                        phone: "123-456-7890",
+                                      },
+                                      {
+                                        name: "John Doe",
+                                        email: "john.doe@example.com",
+                                        phone: "123-456-7890",
+                                      },
+                                    ]}
+                                    // data={tableData}
+                                    renderRow={(item) => {
+                                      return (
+                                        <tr>
+                                          <td
+                                            style={{
+                                              position: "static",
+                                            }}
+                                          >
+                                            <div
+                                              className={
+                                                styles.inputWrapperHover
+                                              }
+                                            >
+                                              <input
+                                                type="checkbox"
+                                                name="accountSelected"
+                                                // onChange={() => toggleAccountSelection()}
+                                                onClick={(e) => {
+                                                  e.stopPropagation(); // Detener la propagación del clic al tr
+                                                  // selectAccount(index, row);
+                                                }}
+                                                // checked={accountSelected.includes(row._id) ? true : false}
+                                              />
+                                              <div
+                                                className={
+                                                  styles.inputContainer
+                                                }
+                                              ></div>
+                                            </div>
+                                          </td>
+                                          <td>{item.name}</td>
+                                          <td>{item.email}</td>
+                                          <td>{item.phone}</td>
+                                        </tr>
+                                      );
+                                    }}
+                                    selectedIds={[]}
+                                    onSelectAll={() => {}}
+                                    onSelect={() => {}}
+                                  />
+                                ) : message.isImage ? (
+                                  <div className={styles.isImage}>
+                                    <img src={message.text} alt="image" />
+                                  </div>
+                                ) : message.isAudio ? (
+                                  <div className={styles.isAudio}>
+                                    <audio
+                                      src={message.text}
+                                      controls
+                                      controlsList="nodownload"
+                                      autoPlay
+                                    />
+                                  </div>
+                                ) : message.isOnline ? (
+                                  <HighlightedText
+                                    text={message.text?.text}
+                                    annotations={message.text?.annotations}
+                                  />
+                                ) : message.isViewer ? (
+                                  <ViewerContainer message={message} />
+                                ) : (
+                                  <p
+                                    dangerouslySetInnerHTML={{
+                                      __html: message.text,
+                                    }}
+                                  />
+                                )}
+                              </div>
+                              <div className={styles.optionsBtnMessage}>
+                                <BtnOPtionsMessage
+                                  isBotMessage={true}
+                                  message={message}
+                                  chatId={chatId}
+                                  setShowReply={setShowReply}
+                                />
+                              </div>
+                            </div>
+                          ) : null}
+                        </>
+                      ))}
+                    </div>
+                  );
+                }
+              )
+            )}
             {/* {true && */}
             {/* {console.log('esto es messages',messages)} */}
-            {messages &&
-              messages?.at(-1)?.type === "me" && (
-                <div
-                  className={`${styles.message} ${styles.botMessage}`}
-                >
-                  <div className={styles.message}>
-                    <img
-                      src={facturaGPTBlack}
-                      className={styles.avatarBot}
-                    />
-                    <div className={styles.isApi}>
-                      <div
-                        style={{ marginBottom: "0px" }}
-                        className={styles.message}
-                      >
-                        <p>
-                          <div className={styles.dotsContainer}>
-                            <span className={styles.dot}>.</span>
-                            <span className={styles.dot}>.</span>
-                            <span className={styles.dot}>.</span>
-                          </div>
-                        </p>
-                      </div>
+            {messages && messages?.at(-1)?.type === "me" && (
+              <div className={`${styles.message} ${styles.botMessage}`}>
+                <div className={styles.message}>
+                  <img src={facturaGPTBlack} className={styles.avatarBot} />
+                  <div className={styles.isApi}>
+                    <div
+                      style={{ marginBottom: "0px" }}
+                      className={styles.message}
+                    >
+                      <p>
+                        <div className={styles.dotsContainer}>
+                          <span className={styles.dot}>.</span>
+                          <span className={styles.dot}>.</span>
+                          <span className={styles.dot}>.</span>
+                        </div>
+                      </p>
                     </div>
                   </div>
                 </div>
-              )}
-
-
+              </div>
+            )}
 
             {false && (
               <div className={`${styles.message} ${styles.botMessage}`}>
@@ -2808,34 +3013,35 @@ export const ChatBody = ({
             /> */}
           </div>
 
-          {selectedAgent?.instructions?.length > 0 && messages?.length === 0 && (
-            <div className={styles.buttonContainer}>
-              {selectedAgent.instructions.map((instruction, index) => (
-                <button
-                  key={index}
-                  onClick={() =>
-                    handleChat({
-                      text: instruction,
-                      agent: selectedAgent?.name,
-                    })
-                  }
-                >
-                  {instruction}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {isAgentPopup ? userData?.instructions &&
+          {selectedAgent?.instructions?.length > 0 &&
             messages?.length === 0 && (
               <div className={styles.buttonContainer}>
-                {userData?.instructions.map((instruction, index) => (
-                  <button key={index}>{instruction}</button>
+                {selectedAgent.instructions.map((instruction, index) => (
+                  <button
+                    key={index}
+                    onClick={() =>
+                      handleChat({
+                        text: instruction,
+                        agent: selectedAgent?.name,
+                      })
+                    }
+                  >
+                    {instruction}
+                  </button>
                 ))}
               </div>
-            )
-            : null}
+            )}
 
+          {isAgentPopup
+            ? userData?.instructions &&
+              messages?.length === 0 && (
+                <div className={styles.buttonContainer}>
+                  {userData?.instructions.map((instruction, index) => (
+                    <button key={index}>{instruction}</button>
+                  ))}
+                </div>
+              )
+            : null}
 
           <div
             className={`${styles.chatTextContainer} ${messages?.length >= 1 && styles.chatTextContainerEnd}`}
@@ -2847,13 +3053,18 @@ export const ChatBody = ({
                 {showInfoMessage && (
                   <>
                     {!isNaN(timeToFinishResponse) && (
-                      <span>
-                        {(timeToFinishResponse / 1000).toFixed(3)} s
-                      </span>
-
+                      <span>{(timeToFinishResponse / 1000).toFixed(3)} s</span>
                     )}
-                    <span> <Arrow className={styles.upArrow} />{tokenInput} </span>
-                    <span> <Arrow className={styles.downArrow} />{tokenOutput} </span>
+                    <span>
+                      {" "}
+                      <Arrow className={styles.upArrow} />
+                      {tokenInput}{" "}
+                    </span>
+                    <span>
+                      {" "}
+                      <Arrow className={styles.downArrow} />
+                      {tokenOutput}{" "}
+                    </span>
                   </>
                 )}
                 {/* {timeToFinishResponse > 0 && (
@@ -2885,11 +3096,13 @@ export const ChatBody = ({
               )} */}
               </div>
             </div>
-            <div >
+            <div>
               {showVoiceRecorder && (
                 <VoiceRecorderWave
                   onSend={handleSendVoice}
                   onCancel={() => setShowVoiceRecorder(false)}
+                  ref={recorderRef}
+                  
                 />
               )}
               <div
@@ -2909,29 +3122,40 @@ export const ChatBody = ({
                       return;
                     }
 
-
                     handleFileChange({ target: { files } }); // Simula el input
                   }
                 }}
               >
-                {containsArroba &&
+                {containsArroba && (
                   <ContactsPopup
                     ref={contactsRef}
                     handleSelectItem={handleSelectItem}
-                    type={'chat'}
+                    type={"chat"}
                     inputValue={inputValue.split("@").pop()}
                     customStyle={{
                       top: "initial",
-                      bottom: "100%", width: "55%",
-                      padding: "4px", maxWidth: "270px",
-                      background: "#fafafa", boxShadow: "0 2px 10px #0000001a", gap: "0px"
+                      bottom: "100%",
+                      width: "55%",
+                      padding: "4px",
+                      maxWidth: "270px",
+                      background: "#fafafa",
+                      boxShadow: "0 2px 10px #0000001a",
+                      gap: "0px",
                     }}
                     handleClickFocus={handleClickFocus}
                   />
-                }
-                {inputValue && <div style={{
-                  transform: `translateY(-${scrollTop - 2}px)`,
-                }} className={`${styles.highlight}`} aria-hidden="true">{parseText(inputValue)}</div>}
+                )}
+                {inputValue && (
+                  <div
+                    style={{
+                      transform: `translateY(-${scrollTop - 2}px)`,
+                    }}
+                    className={`${styles.highlight}`}
+                    aria-hidden="true"
+                  >
+                    {parseText(inputValue)}
+                  </div>
+                )}
 
                 {showReply?.text && (
                   <div className={styles.replyContainer}>
@@ -2940,16 +3164,13 @@ export const ChatBody = ({
                         Bot &nbsp;
                         {selectedAgent?.name}
                       </b>
-                      <p>
-                        {showReply?.text || "Message not found"}
-                      </p>
+                      <p>{showReply?.text || "Message not found"}</p>
                     </div>
                     <button onClick={() => setShowReply(false)}>
                       <IconClose />
                     </button>
                   </div>
                 )}
-
 
                 <textarea
                   ref={textareaRef}
@@ -2963,13 +3184,12 @@ export const ChatBody = ({
                   value={inputValue}
                   onFocus={() => setIsFocused(true)}
                   onBlur={(e) => {
-                    setIsFocused(false)
-                    handleBlur(e)
+                    setIsFocused(false);
+                    handleBlur(e);
                   }}
-
                   onChange={(e) => {
-                    setInputValue(e.target.value)
-                    setShowInfoMessage(false)
+                    setInputValue(e.target.value);
+                    setShowInfoMessage(false);
                     // setTokenInput(0)
                     // setTokenOutput(0)
                     // setTimeToFinishResponse(0)
@@ -2980,7 +3200,7 @@ export const ChatBody = ({
                       setInputValue("");
 
                       setIsPaused(false);
-                      setTokenInput(inputValue?.length)
+                      setTokenInput(inputValue?.length);
                       // verifyToken(e.target.value);
                       e.preventDefault(); // Prevents newline
                       handleChat({
@@ -3072,17 +3292,23 @@ export const ChatBody = ({
                       data-tooltip={t("moreOptionsHere")}
                       onClick={() => setIsOpen((prev) => !prev)}
                     >
-                      <AddPlus style={{
-                        height: "14px",
-                        width: "14px"
-                      }} />
+                      <AddPlus
+                        style={{
+                          height: "14px",
+                          width: "14px",
+                        }}
+                      />
                     </button>
                     {inputValue && !isAgentPopup && (
                       <>
-                        <button data-tooltip={t("searchTheWeb")} onClick={searchInWebFn}>
-                          <InternetIconChat className={searchInWeb && styles.activeIcon} />
+                        <button
+                          data-tooltip={t("searchTheWeb")}
+                          onClick={searchInWebFn}
+                        >
+                          <InternetIconChat
+                            className={searchInWeb && styles.activeIcon}
+                          />
                         </button>
-
 
                         {isOpen && (
                           <FloatingMenu
@@ -3113,7 +3339,6 @@ export const ChatBody = ({
                           />
                         )}
 
-
                         {/* <button
                         data-tooltip={t("helpCenter")}
                         onClick={() => navigate("/help")}
@@ -3130,7 +3355,6 @@ export const ChatBody = ({
                       onChange={handleFileChange}
                     />
 
-
                     <button
                       data-tooltip={t("attachFile")}
                       onClick={handleButtonClick}
@@ -3138,40 +3362,157 @@ export const ChatBody = ({
                       <BlackClip />
                     </button>
                     <button
-                      data-tooltip={!isListening ? t("speakByVoice") : t("stopVoice")}
-                      onClick={handleButtonMicrophone}
-                    // style={{ opacity: !isListening ? 1 : 0.6 }}
-
+                      data-tooltip={
+                        !isListening ? t("speakByVoice") : t("stopVoice")
+                      }
+                      // onClick={handleButtonMicrophone}
+                      onClick={handleClick}
+                      onMouseLeave={() => {
+                        if (voiceChat) startCountdown();
+                      }}
+                      onMouseEnter={cancelCountdown}
+                      // style={{ opacity: !isListening ? 1 : 0.6 }}
                     >
-                      <BlackMicrophone className={isListening && styles.activeIcon} />
+                      <AudioWaves
+                        isRecording={voiceChat}
+                        setIsRecording={setVoiceChat}
+                      />
+                      {countdownNumber && (
+                        <span className={styles.notificationTotal}>
+                          {countdownNumber}
+                        </span>
+                      )}
+                      {/* <BlackMicrophone className={isListening && styles.activeIcon} /> */}
                     </button>
                     <button
-                      data-tooltip={muted ? t('muteSound') : t('unMuteSound')}
+                      data-tooltip={muted ? t("muteSound") : t("unMuteSound")}
                       onClick={handleToggleSound}
-                    // style={{ opacity: !isListening ? 1 : 0.6 }}
-
+                      // style={{ opacity: !isListening ? 1 : 0.6 }}
                     >
                       {!muted ? <SoundOnIcon /> : <SoundOffIcon />}
                     </button>
 
                     {/* Botón para mostrar el grabador de voz */}
-                    <button onClick={() => setShowVoiceRecorder((v) => !v)} title="Grabar mensaje de voz">
-                      🎤 Voz Wave
+                    <button
+                      onClick={() => {
+                        
+                        setShowVoiceRecorder((v) => !v)
+                      }}
+                      data-tooltip={t('voiceWave')}
+                    >
+                      <BlackMicrophone />
                     </button>
+                    {/* <button onClick={() => recorderRef.current?.startRecording()}>🎤 Grabar</button> */}
+                  
+
+                    {showVoiceRecorder && (
+      <>
+        {!hasStoppedRecording && (
+          <button onClick={() => {
+            recorderRef.current?.stopRecording()
+          }}  data-tooltip={t('stop')}>⏹️</button>
+        )}
+
+        {hasStoppedRecording && (
+          isPlaying ? (
+            <button onClick={() => {
+              recorderRef.current?.handlePause()
+            }} data-tooltip={t('pause')}>⏸️ </button>
+          ) : (
+            <button onClick={() => {
+              recorderRef.current?.handlePlay()
+            }}data-tooltip={t('play')}>▶️ </button>
+          )
+        )}
+
+        <button onClick={() => {
+          recorderRef.current?.handleCancel()
+        }}data-tooltip={t('delete')}>🗑️ </button>
+
+        {hasStoppedRecording && (
+          <button
+          onClick={async () => {
+            const recorder = recorderRef.current;
+            if (!recorder) return;
+      
+            if (isRecording) {
+              recorder.stopRecording();
+            }
+      
+            await recorder.sendRecording();
+          }}data-tooltip={t('send')}
+          >
+            📤 
+          </button>
+        )}
+      </>
+    )}
+
+
+
+{/* 
+
+                    {showVoiceRecorder && (
+  <button onClick={() => recorderRef.current?.stopRecording()}>
+    ⏹️ Detener
+  </button>
+)}
+
+{showVoiceRecorder ? (
+  showVoiceRecorder ? (
+    <button onClick={() => recorderRef.current?.handlePause()}>
+      ⏸️ Pausar
+    </button>
+  ) : (
+    <button onClick={() => recorderRef.current?.handlePlay()}>
+      ▶️ Reproducir
+    </button>
+  )
+) : null}
+{showVoiceRecorder && (
+  <button onClick={() => recorderRef.current?.handleCancel()}>
+  🗑️ Borrar
+</button>
+)}
+
+{showVoiceRecorder && (
+  <button
+    onClick={async () => {
+      const recorder = recorderRef.current;
+      if (!recorder) return;
+
+      if (isRecording) {
+        recorder.stopRecording();
+      }
+
+      await recorder.sendRecording();
+    }}
+  >
+    📤 Enviar
+  </button>
+)} */}
+
 
                   </div>
                   <div>
-
-
                     {/* {messages?.length >= 1 && ( */}
-                    <div onClick={restartLastMessageFn} className={styles.restartButton} style={{
-
-                      color: autoClear && 'black'
-                    }}>Auto-clear</div>
+                    <div
+                      onClick={restartLastMessageFn}
+                      className={styles.restartButton}
+                      style={{
+                        color: autoClear && "black",
+                      }}
+                    >
+                      Auto-clear
+                    </div>
                     {/* )} */}
-                    {(showReply?.text || inputValue.length >= 1 || (isLoadBot && !finishedResponseBot)) && (
+                    {(showReply?.text ||
+                      inputValue.length >= 1 ||
+                      (isLoadBot && !finishedResponseBot)) && (
                       <button
-                        data-tooltip={!isLoadBot ? t("sendMessage") : t('pauseChat')}
+                        data-tooltip={
+                          !isLoadBot ? t("sendMessage") : t("pauseChat")
+                        }
                         className={`${styles.sendMessageBtn}`}
                         onClick={() => {
                           if (!isLoadBot) {
@@ -3184,11 +3525,9 @@ export const ChatBody = ({
                             setFilePayload(null);
                             setFileInfo(null);
                           } else {
-
-                            setIsPaused(prev => !prev);
+                            setIsPaused((prev) => !prev);
                           }
                         }}
-
                       >
                         {!isLoadBot ? (
                           <ArrowUp className={styles.ArrowUp} />
@@ -3197,7 +3536,6 @@ export const ChatBody = ({
                         )}
                       </button>
                     )}
-
                   </div>
                 </div>
                 {messages?.length === 0 &&
@@ -3256,7 +3594,10 @@ export const ChatBody = ({
                                 </span>
 
                                 <span className={`${styles.textBlack}`}>
-                                  {text.slice(matchIndex, matchIndex + matchLength)}
+                                  {text.slice(
+                                    matchIndex,
+                                    matchIndex + matchLength
+                                  )}
                                 </span>
 
                                 {text.slice(matchIndex + matchLength)}
@@ -3273,9 +3614,8 @@ export const ChatBody = ({
             {!isAgentPopup && renderMessage()}
           </div>
 
-
-          {shouldRenderActions && (
-            windowWidth >= 768 ? (
+          {shouldRenderActions &&
+            (windowWidth >= 768 ? (
               <div className={styles.buttonContainer}>
                 {actions.map((action, index) => (
                   <button
@@ -3303,12 +3643,12 @@ export const ChatBody = ({
                 content={actions}
                 selectedAgent={selectedAgent}
               />
-            )
-          )}
+            ))}
 
-          {!inputValue && messages?.length === 0 && !isAgentPopup && shouldRenderActions && (
-            <ChatTags handleChat={handleChat} />
-          )}
+          {!inputValue &&
+            messages?.length === 0 &&
+            !isAgentPopup &&
+            shouldRenderActions && <ChatTags handleChat={handleChat} />}
           {!isAgentPopup && (
             <div className={styles.footerChat}>
               <div className={styles.languageContainer}>
@@ -3339,9 +3679,7 @@ export const ChatBody = ({
             </div>
           )}
         </div>
-      </div >
-
-
+      </div>
     </>
   );
 };
@@ -4274,7 +4612,7 @@ const HighlightedText = ({ text, annotations }) => {
 };
 
 // VoiceRecorderWave: Componente de grabación y visualización de onda tipo WhatsApp
-const VoiceRecorderWave = ({ onSend, onCancel }) => {
+const VoiceRecorderWave = forwardRef(({ onSend, onCancel }, ref) => {
   const [recording, setRecording] = useState(false);
   const [audioUrl, setAudioUrl] = useState(null);
   const [audioBlob, setAudioBlob] = useState(null);
@@ -4291,7 +4629,10 @@ const VoiceRecorderWave = ({ onSend, onCancel }) => {
   const [visualSamples, setVisualSamples] = useState([]); // Para visualización en tiempo real
   const [recordingTime, setRecordingTime] = useState(0);
   const [hoverBar, setHoverBar] = useState(null); // <-- Nuevo estado para hover
-
+  const recordingRef = useRef(recording);
+  const playingRef = useRef(playing);
+  const audioUrlRef = useRef(audioUrl);
+  
   // Iniciar grabación
   const startRecording = async () => {
     setSamples([]);
@@ -4496,38 +4837,96 @@ const VoiceRecorderWave = ({ onSend, onCancel }) => {
   useEffect(() => {
     startRecording()
   }, [])
+  const audioBlobRef = useRef(null);
+  const samplesRef = useRef([]);
+  
+  const audioBlobReadyRef = useRef(null);
+
+  useEffect(() => {
+    if (audioBlob && audioBlobReadyRef.current) {
+      audioBlobReadyRef.current(audioBlob);
+      audioBlobReadyRef.current = null;
+    }
+  }, [audioBlob]);
+  useEffect(() => {
+    audioBlobRef.current = audioBlob;
+    samplesRef.current = samples;
+  }, [audioBlob,samples]);
+  
+ 
+  useEffect(() => {
+    recordingRef.current = recording;
+  }, [recording]);
+  
+  useEffect(() => {
+    playingRef.current = playing;
+  }, [playing]);
+  
+  useEffect(() => {
+    audioUrlRef.current = audioUrl;
+  }, [audioUrl]);
+    // Exponer métodos con useImperativeHandle
+    useImperativeHandle(ref, () => ({
+      startRecording,
+      stopRecording,
+      handlePlay,
+      handlePause,
+      handleCancel,
+      sendRecording: async () => {
+        console.log("Intentando enviar...");
+      
+        // Si ya existe el blob, enviarlo de inmediato
+        if (audioBlobRef.current) {
+          onSend && onSend({ audioBlob: audioBlobRef.current, samples: samplesRef.current });
+          return;
+        }
+      
+        // Si no, esperar a que se genere
+        await new Promise((resolve) => {
+          audioBlobReadyRef.current = resolve;
+        });
+      
+        console.log("Blob listo, enviando...");
+        onSend && onSend({ audioBlob: audioBlobRef.current, samples: samplesRef.current });
+      },
+      
+      isRecording: () => recordingRef.current,
+      isPlaying: () => playingRef.current,
+      hasAudio: () => !!audioUrlRef.current,
+    }));
   return (
     <div className={styles.chatRecorder}>
       <div className={styles.chatRecorderPlay}>
         {/* Play/Pause */}
-        {audioUrl && (
+        {/* {audioUrl && (
           playing ? (
             <button onClick={handlePause} title="Pausar">⏸️</button>
           ) : (
             <button onClick={handlePlay} title="Reproducir">▶️</button>
           )
         )}
-        {/* Stop/Grabar */}
+        
         {!audioUrl && !recording && (
           <button onClick={startRecording} title="Grabar">🎤</button>
         )}
         {recording && (
           <button onClick={stopRecording} title="Detener">⏹️</button>
         )}
-        {/* Borrar */}
         {(audioUrl || recording) && (
           <button onClick={handleCancel} title="Borrar">🗑️</button>
         )}
-        {/* Enviar */}
         {audioUrl && (
           <button
-            onClick={() => onSend && onSend({ audioBlob, samples })}
+            onClick={() =>{
+              console.log('audioBlobaudioBlobaudioBlobaudioBlob',audioBlob)
+              onSend && onSend({ audioBlob, samples })
+            }}
             title="Enviar"
             className={styles.chatRecorderPlayButton}
           >
             📤
           </button>
-        )}
+        )} */}
         {/* Duración */}
         {/* {audioUrl && (
           <span style={{ fontSize: 12, color: "#888" }}>
@@ -4578,7 +4977,7 @@ const VoiceRecorderWave = ({ onSend, onCancel }) => {
       </div>
     </div>
   );
-};
+});
 
 // Componente para mostrar el mensaje de voz en el chat
 const VoiceMessageBubble = ({ audioBlob, samples }) => {
@@ -4631,10 +5030,7 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
   };
 
   const blob = createBlobFromBase64(audioBlob);
-  console.log('audioBlob type:', typeof audioBlob);
-  console.log('audioBlob length:', audioBlob?.length);
-  console.log('blob created:', blob);
-  console.log('blob size:', blob?.size);
+
   
   // Si no se pudo crear el blob, mostrar error
   if (!blob) {
