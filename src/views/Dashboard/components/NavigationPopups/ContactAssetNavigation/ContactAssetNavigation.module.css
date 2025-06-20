@@ -136,6 +136,7 @@
   gap: 5px;
   width: 100%;
   justify-content: center;
+  pointer-events: auto;
   button{
     border-radius: 999px;
     svg{
@@ -159,6 +160,7 @@
   flex-direction: column;
   gap: 10px;
   align-items: center;
+  pointer-events: auto;
   p{
     color: #000000;
   }
@@ -171,6 +173,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  pointer-events: auto;
 
   .tag{
     display: flex;
@@ -196,4 +199,68 @@
      justify-content: center;
      border-radius: 999px;
      cursor: pointer;
+}
+
+.buttonsForSeeContainer{
+  display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 8px;
+    pointer-events: auto;
+
+  .buttonForSee{
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    background: #EAEAEA;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #6E6E80;
+  
+  }
+}
+
+.displayList{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.lessCategoryContainer{
+  display: flex;
+    align-items: center;
+    margin-left: -10px;
+    padding: 15px 0px;
+}
+.lessCategory{
+display: flex;
+    align-items: center;
+    gap: 5px;
+
+    span{
+      color: #10a37f;
+    }
+}
+.textAndDragContainer{
+   display: flex;
+    align-items: center;
+    padding: 5px 0px;
+}
+.textContainer{
+  display:flex;
+  align-items: center;
+    gap: 10px;
+
+  .text{
+    display: flex;
+    flex-direction: column;
+    .span1{
+      color: var(--black-color);
+    }
+    .span2{
+      color: #8E8E93;
+    }
+  }
 }
