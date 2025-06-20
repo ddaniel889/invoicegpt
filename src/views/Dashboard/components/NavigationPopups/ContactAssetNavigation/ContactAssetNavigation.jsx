@@ -39,6 +39,10 @@ import ItemNavigation from "../ItemNavigation/ItemNavigation";
 import { ReactComponent as ContactIdentification } from "../../../assets/contactIdentificationIcon.svg";
 import { ReactComponent as BillingDetailIcon } from "../../../assets/billingDetailIcon.svg";
 import { ReactComponent as ParametersIcon } from "../../../assets/parametersIcon.svg";
+import { ReactComponent as IconForSee } from "../../../assets/iconForSee.svg";
+import { ReactComponent as PencilForPopup } from "../../../assets/pencilForPopup.svg";
+import {ReactComponent as FilterIcon1InExplore} from "../../../assets/filterIcon1InExplore.svg"
+import k from "../../../assets/k.svg";
 import { ReactComponent as ComplementaryAndSubstitute } from "../../../assets/complementaryAndSubstituteIcon.svg";
 import SortableItem from './SortableItem.jsx'
 import QRCodeGenerator from "../../QRCodeGenerator/QRCodeGenerator";
@@ -68,7 +72,8 @@ const ContactAssetNavigation = ({
   copyClipboard,
   setSelectedTags,
   setTypeLocation,
-  setLocationState
+  setLocationState,
+  typeContainer
 }) => {
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParameterVisible] = useState(true);
@@ -390,12 +395,31 @@ const handleDragEnd = (event) => {
   }
 };
 
+const [arrayText, setArrayText] = useState(
+  [{name:"Sin categoria (1)", id:'cat1'},{name:"Texto", id:"texto1"},{name:"Texto", id:"texto2"},{name:"Texto", id:"texto3"},{name:"Texto", id:"texto4"}]
+)
+
+const handleDragEndText = (event) => {
+  const { active, over } = event;
+  if (!over) return;
+
+  if (active.id !== over.id) {
+    // Encontrar los índices reales en el array original
+    const oldIndex = arrayText.findIndex((p) => p.id === active.id);
+    const newIndex = arrayText.findIndex((p) => p.id === over.id);
+
+    const reordered = arrayMove(arrayText, oldIndex, newIndex);
+    setArrayText(reordered);
+  }
+};
+
 
 
 
   return (
     <div className={styles.ContactAssetNavigation}>
            <ProfileModalTemplate
+                    type={typeContainer}
                     image={data.image}
                     handleContactData={setImage}
                     id={data._id}
@@ -403,6 +427,7 @@ const handleDragEnd = (event) => {
                     customStyle={{
                       width: "150px",
                       height: "150px",
+
                     }}
                   />
                   <div className={styles.dataInfo}>
@@ -469,6 +494,13 @@ const handleDragEnd = (event) => {
                         >
                           <GreenMailIcon />
                         </Button>)}
+                        <Button
+                        headerStyle={{all:"unset",cursor:"pointer"}}
+                          type="border"
+                          action={() => console.log("")}
+                        >
+                          <PencilForPopup />
+                        </Button>
                     </div>
                   ): (
                     
@@ -518,7 +550,7 @@ const handleDragEnd = (event) => {
                   )}
 
 <div className={styles.tagsContainer}>
-                      {data?.selectedtags.map((tag) => (
+                      {data?.selectedtags?.map((tag) => (
                         <div className={styles.tag}>
                           <span
                             style={{
@@ -543,7 +575,23 @@ const handleDragEnd = (event) => {
                       ))}
                     </div>
       {/* <ul>{renderLinks(type === "contact" ? contactItems : assetItems)}</ul> */}
+      <div style={{pointerEvents: "auto"}}>
+
       <ItemNavigation items={type === "contact" ? contactItems : assetItems} />
+      </div>
+
+      {typeContainer === "popup" &&
+      <div className={styles.buttonsForSeeContainer}>
+        <button className={styles.buttonForSee} >
+          
+         <IconForSee/> {t('seeDocuments')} {"(22)"}
+        </button>
+        <button className={styles.buttonForSee}>
+         <IconForSee/> {t('seeTransactions')} {"(22)"}
+        </button>
+      </div>}
+        <div style={{pointerEvents: "auto"}}>
+
       <Button
         action={addParameter}
         type="white"
@@ -553,11 +601,14 @@ const handleDragEnd = (event) => {
         }}
       >
        {/* <AddBlack/>  */}
-       {t("newParameter")}
+       {t("newParameterLinkeram")}
       </Button>
+        </div>
 
     
-
+        <div style={{pointerEvents: "auto"}}>
+          
+       
       <SearchIconWithIcon
         ref={searchInputRef}
         searchTerm={searchTerm}
@@ -567,15 +618,52 @@ const handleDragEnd = (event) => {
         placeholder={t("searchAutomations")}
         stylesComponent={{ padding: "0" }}
       >
+
+
         <>
-          <div
+        <FilterIcon1InExplore/>
+                                <div onClick={() => searchInputRef.current.focus()}
+                                  style={{ marginLeft: "7px" }}
+                                  className={styles.searchIconsWrappers}
+                                >
+                                  <img src={k} alt="kIcon" />
+                                </div>
+          {/* <div
             style={{ marginLeft: "5px" }}
             className={styles.searchIconsWrappers}
           >
             <img src={lIcon} alt="kIcon" />
-          </div>
+          </div> */}
         </>
       </SearchIconWithIcon>
+       </div>
+
+{typeContainer === "popup" &&
+      <div style={{pointerEvents: "auto"}}>
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEndText}>
+      <SortableContext items={arrayText} strategy={verticalListSortingStrategy}>
+         {arrayText.map((parameter, index) => (
+            <SortableItem
+              key={parameter.id}
+              parameter={parameter}
+              index={index}
+              showEyes={showEyes}
+              setShowEyes={setShowEyes}
+              showButtonAdd={showButtonAdd}
+              setShowButtonAdd={setShowButtonAdd}
+              setShowEye={setShowEye}
+              showEye={showEye}
+              handleHidden={handleHidden}
+              addParameterColumn={addParameterColumn}
+              type={typeContainer}
+            />
+          ))}
+          </SortableContext>
+    </DndContext>
+      </div>}
+
+
+      {typeContainer !== "popup" &&
       <div
         className={styles.parameters}
         onClick={() => {
@@ -597,7 +685,9 @@ const handleDragEnd = (event) => {
               ).length
             })`}
         </span>
-      </div>
+      </div>}
+
+            {typeContainer !== "popup"&& 
       <div
         className={styles.parametersContainer}
         style={{
@@ -629,9 +719,9 @@ const handleDragEnd = (event) => {
         </ul>
       </SortableContext>
     </DndContext>
-      </div>
+      </div> }
 
-      {!newContact && (
+      {!newContact && typeContainer !== "popup"&&  (
        <>
         <div className={styles.deleteContact} onClick={handleDelete}>
           <RedTrash className={styles.icon} /> {t("delete")} {text}

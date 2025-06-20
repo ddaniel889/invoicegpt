@@ -226,12 +226,16 @@ const Docs = () => {
     );
   };
 
+    const [showPopupNewTransaction, setShowPopupNewTransaction] = useState(false)
+    const longPressTriggeredRef = useRef(false);
+    const timerRef = useRef(null);
+
   const handleClick = (row) => {
-    // dispatch(setContact(row));
-    setShowNewContact(true);
-    // setNewContact(false);
-    dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
-    navigate(`/admin/docs/${id}/${row._id}`);
+  if (!(longPressTriggeredRef.current)) {
+    setShowPopupNewTransaction(true)
+      // setShowNewContact(true);
+      dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
+    }
   };
   const popupButtonRef = useRef([]);
 
@@ -243,11 +247,57 @@ const Docs = () => {
     }
   };
 
+  const handleDoubleClick = (row) => {
+  // dispatch(setContact(row));
+   setShowPopupNewTransaction(false)
+    setShowNewContact(true);
+    // setNewContact(false);
+    dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
+    navigate(`/admin/docs/${id}/${row._id}`);
+  }
+
+  const handleMouseDown = (row) => {
+    longPressTriggeredRef.current = false;
+    timerRef.current = setTimeout(() => {
+      longPressTriggeredRef.current = true;
+      inputRef.current?.click()
+      toggleTransactionSelection(row._id)
+      selectContact(row._id);
+              setAllTransactionsInfo((prevState) => {
+                const exists = prevState.some(
+                  (asset) => asset._id === row._id
+                );
+
+                if (exists) {
+                  // Si existe, eliminarlo
+                  return prevState.filter((asset) => asset._id !== row._id);
+                } else {
+                  // Si no existe, agregarlo
+                  return [...prevState, row];
+                }
+              });
+              handleDivClick()
+
+
+    }, 600);
+  };
+
+  const handleMouseUp = () => {
+    clearTimeout(timerRef.current);
+  };
+
+
+
+
+
   const renderRow = (row, index, onSelect, orderedColumns) => (
     <tr
       key={index}
       className={styles.optionsTr}
       onClick={() => handleClick(row)}
+      onDoubleClick={() => handleDoubleClick(row)}
+      onMouseDown={() => handleMouseDown(row)}
+      onMouseUp={handleMouseUp}
     >
       <td>
         <div className={styles.optionsTd}>
@@ -782,6 +832,37 @@ const Docs = () => {
         )}
       </div>
       <div>
+
+        { showPopupNewTransaction &&
+
+          <div style={{ width: "300px", height: "91vh" }}>
+            <NewBIll 
+            typeContainer='popup'
+              customStyleOverlay={{ width: "100%", height: "100%" }}
+              customStyleNewContactContainer={{ position: "relative", height: "100%" }}
+              customStylePopupNewContaier={{ flexDirection: "column", alignItems: "center" }}
+              customStyleContactinfo={{ flexDirection: "column", alignItems: "center" }}
+              // customStyleColumnRightContactInfo={{ alignItems: "center" }}
+              customStyleModalTemplate={{ height: "100%" }}
+              customStyleModalTemplateHeader={{ flexDirection: "column-reverse", alignItems: "start" }}
+              customStyleLeftSide={{ maxWidth: "80%", display: "none" }}
+              customStyleContentContainer={{ padding: "0px", height: "90%" }}
+              customStyleColumnRightContactInfo={{padding:"0px"}}
+              customStyleButtonContainer={{ width: "100%" }}
+              customStyleButtonHeader={{ width: "100%", margin: "10px" }}
+              customStyleColumnDirection={{ flexDirection: "column" }}
+      
+      
+            setShowNewBill={setShowPopupNewTransaction} 
+            getDocuments={getDocuments} />
+        </div>
+      
+
+
+        }
+
+
+
         {showImportContacts && (
           <ImportContactsAndProducts
             text={t("transactions")}

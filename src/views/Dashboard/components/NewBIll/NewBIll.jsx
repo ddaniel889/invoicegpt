@@ -67,7 +67,21 @@ import WantCancelDocument from "../WantCancelDocument/WantCancelDocument";
 import CancelDocument from "../CancelDocument/CancelDocument";
 import NewTag from "../NewTag/NewTag";
 
-const NewBIll = ({ setShowNewBill, getDocuments }) => {
+const NewBIll = ({ setShowNewBill,
+   getDocuments,
+   typeContainer,
+  customStyleOverlay,
+  customStyleNewContactContainer,
+  customStylePopupNewContaier,
+  customStyleContactinfo,
+  customStyleColumnRightContactInfo,
+  customStyleModalTemplateHeader,
+  customStyleLeftSide,
+  customStyleContentContainer,
+  customStyleButtonContainer,
+  customStyleButtonHeader,
+  customStyleColumnDirection,
+  customStyleModalTemplate }) => {
   const dispatch = useDispatch();
   const { t } = useTranslation("navbarAdmin");
 
@@ -602,18 +616,19 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
 
 
   return (
-    <div>
+    <div style={customStyleOverlay}>
       <div
-        className={styles.bg}
-        onClick={() => {
+        className={typeContainer !== "popup" && styles.bg}
+        onClick={() => { if(typeContainer !== "popup"){
           if (setShowNewBill) {
             setShowNewBill(false);
           } else {
             navigate(`/admin/docs/${contactId}`);
           }
+        }
         }}
       ></div>
-      <div className={styles.newContactContainer}>
+      <div className={typeContainer !== "popup" && styles.newContactContainer} style={ customStyleNewContactContainer}>
         <ModalTemplate
           actionSave={handleCreateBill}
           onClick={() => {
@@ -635,12 +650,20 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
           bill={true}
           saveDocument={saveDocument}
           // profileImageCenter={true}
+
+          type={typeContainer}
+           father={"transaction"}
+          customStyleModalTemplateHeader={customStyleModalTemplateHeader}
+          customStyleContentContainer={customStyleContentContainer}
+          customStyleButtonContainer={customStyleButtonContainer}
+          customStyleButtonHeader={customStyleButtonHeader}
+          customStyleModalTemplate={customStyleModalTemplate}
         >
           <div
             className={`${styles.loading} ${isLoading ? styles.active : ""}`}
           />
-          <div className={styles.popupNewContaier}>
-            <div className={styles.leftSide}>
+          <div className={styles.popupNewContaier} style={customStylePopupNewContaier}>
+            <div className={styles.leftSide} style={customStyleLeftSide}>
               <NavigationPopups
                 type={"bill"}
                 setParameters={setStateDoc}
@@ -663,7 +686,7 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
                 setSelectedTags={setSelectedTags}
               />
             </div>
-            <div className={styles.containerNewContactForm}>
+            <div className={styles.containerNewContactForm} style={customStyleColumnRightContactInfo}>
               <form
                 className={styles.newContactForm}
                 id="scrollContainer"
@@ -690,7 +713,7 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
                     <div className={styles.type}>
                       <p>{t("type")}</p>
                       <div className={styles.dropdownContainer}>
-                        <div className={styles.dropdownsLeft}>
+                        <div className={styles.dropdownsLeft} style={customStyleColumnDirection}>
                           <div
                             className={styles.dropdown}
                             onClick={() => {
@@ -1122,7 +1145,7 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
                 <div className={styles.sectionContact}>
                   <h3 id="invoiceHeader">{t("invoiceHeader")}</h3>
                   <div className={styles.infoLabelIdentification}>
-                    <div className={styles.datesInvoiceHeaderContainer}>
+                    <div className={styles.datesInvoiceHeaderContainer} style={customStyleColumnDirection}>
                       <div className={styles.datesInvoiceHeader}>
                         <p>{t("date")}</p>
                         <CustomDropdown
@@ -1448,7 +1471,7 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
                 </div>
 
                 <div className={styles.sectionContact}>
-                  <div className={styles.payMethodsheader}>
+                  <div className={styles.payMethodsheader} style={customStyleColumnDirection}>
                     <h3 id="paymentMethods">{t("paymentMethods")}</h3>
                     <ButtonDiferentContentScreen
                         threshold={768}

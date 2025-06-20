@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef,useState } from "react";
 import styles from "./ModalTemplate.module.css";
 import Button from "../Button/Button";
 import { ReactComponent as ArrowDown } from "../../assets/ArrowLeftWhite.svg";
@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { sliceSetShowNewBill } from "../../../../slices/contactsSlices";
+import { ReactComponent as HorizontalDots } from "../../assets/S3/horizontalDots.svg";
 
 const ModalTemplate = ({
   children,
@@ -38,9 +39,26 @@ const ModalTemplate = ({
   const navigate = useNavigate();
   const dispatch = useDispatch()
   const {sliceNewContactProp} = useSelector(state => state.contacts)
+  const [currentScroll, setCurrentScroll] = useState()
 
-  const handleCloseNewClient = () => {
+
+   const scrollRef = useRef();
+  
+  useEffect(() => {
+    const div = scrollRef.current;
+  
+    const handleScroll = () => {
+      // console.log("Scroll en el div:", div.scrollTop);
+      setCurrentScroll(div.scrollTop)
+    };
+  
+    div.addEventListener("scroll", handleScroll);
+    return () => div.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const handleCloseNewClient = (e) => {
     onClick()
+    e.stopPropagation()
     // setTimeout(() => {
     //   assets && navigate(`/admin/assets`)
     //   contact && navigate(`/admin/contacts`)
@@ -61,14 +79,14 @@ const ModalTemplate = ({
       <div style={customStyleModalTemplate}
         className={`${ type !== "popup" && styles.modalTemplate}  ${ type !== "popup" && isAnimating ? styles.scaleDown : styles.scaleUp}`}
       >
-        <div className={styles.modalTemplateHeader} style={customStyleModalTemplateHeader} >
+        <div className={styles.modalTemplateHeader} style={{position: type === "popup" && currentScroll >= 160 ? "sticky" : "static",...customStyleModalTemplateHeader }} >
           <div className={styles.modalTemplateInfo}>
             <Button
-              action={() => {
+              action={(e) => {
               // onClick();
-              handleCloseNewClient()
+              handleCloseNewClient(e)
               }}
-              headerStyle={{ padding: "8px 12px" }}
+              headerStyle={{ padding: type === "popup" ?"4px 6px" : "8px 12px" }}
             >
               <ArrowDown />
             </Button>
@@ -81,7 +99,7 @@ const ModalTemplate = ({
               {/* {typeTextHeader} {text} */}
             </h3>}
           </div>
-          <div className={styles.buttonContainer} style={customStyleButtonContainer}>
+          <div className={styles.buttonContainer} >
             {(!newContact && assets) && (
              type !== "popup" &&  <>
                 <Button
@@ -96,7 +114,7 @@ const ModalTemplate = ({
                 {/* <Button action={() =>  dispatch(sliceSetShowNewBill())}>{t('newInvoice')}</Button> */}
               </>
             )}
-{bill ? (
+{type !== "popup" && bill ? (
 <>
 <Button type="white">
   {t('saveDraft')}
@@ -123,15 +141,26 @@ type !== "popup" &&
             )}
          {!bill && (
          
-             <Button headerStyle={customStyleButtonHeader} action={(e) => handleActionSave(e)}>
-             { father == "asset" ? t('saveAsset') : type === "popup" ? t('saveContact') : newContact ? t('save') : t('update')}
+           type !== "popup" &&  <Button headerStyle={customStyleButtonHeader} action={(e) => handleActionSave(e)}>
+             { newContact ? t('save') : t('update')}
            </Button>
          )}
+         {/* {type === "popup" &&  <Button headerStyle={customStyleButtonHeader} action={(e) => handleActionSave(e)}>
+             {  father == "asset" ? t('saveAsset') :  t('saveContact')}
+           </Button>} */}
+           {/* {type === "popup" && father == "transaction" &&
+<Button action={saveDocument}>
+  {t('saveDocument')}
+</Button>
+           } */}
+           {type === "popup" && <HorizontalDots/>}
+
+
           </div>
         </div>
         <div>
         </div>
-        <div style={customStyleContentContainer}
+        <div ref={scrollRef} style={customStyleContentContainer}
           className={`${styles.contentContainer} ${reverseMobile && styles.reverseMobile} ${profileImageCenter && styles.profileImageCenter}`}
           >
           {children}
