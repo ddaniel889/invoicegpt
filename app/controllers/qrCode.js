@@ -81,8 +81,8 @@ const getAllQRConfigurations = async (req, res) => {
       }
     });
     
-    console.log('QR Configurations found:', result.docs?.length || 0);
-    console.log('QR Configuration docs:', result.docs);
+    // console.log('QR Configurations found:', result.docs?.length || 0);
+    // console.log('QR Configuration docs:', result.docs);
     
     // Sort results in JavaScript to avoid database index issues
     if (result.docs) {
