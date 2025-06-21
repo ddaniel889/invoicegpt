@@ -66,6 +66,7 @@ import BeforeApprovingPopup from "../BeforeApprovingPopup/BeforeApprovingPopup";
 import WantCancelDocument from "../WantCancelDocument/WantCancelDocument";
 import CancelDocument from "../CancelDocument/CancelDocument";
 import NewTag from "../NewTag/NewTag";
+import { handleFileUpload } from "../../../../utils/pdfUtils";
 
 const NewBIll = ({ setShowNewBill,
    getDocuments,
@@ -492,6 +493,7 @@ const NewBIll = ({ setShowNewBill,
     }));
   };
 
+  const fileInputRef = useRef(null);
   const [selectedAssetLine, setSelectedAssetLine] = useState();
   const saveDocument = async () => {
     if (!infoBill.documentTitle || !infoBill.pdfFile) {
@@ -504,41 +506,42 @@ const NewBIll = ({ setShowNewBill,
     setIsLoading(true);
 
     try {
-      let response;
+      // let response;
 
-      if (updatingDoc) {
-        response = await dispatch(
-          updateDoc({
-            docId: infoBill._id,
-            updates: infoBill,
-          })
-        );
-      } else {
-        response = await dispatch(
-          addDoc({ doc: infoBill, files: [infoBill.pdfFile] })
-        );
-        const etag = response?.payload?.etag?.replace(/"/g, "");
+      // if (updatingDoc) {
+      //   response = await dispatch(
+      //     updateDoc({
+      //       docId: infoBill._id,
+      //       updates: infoBill,
+      //     })
+      //   );
+      // } else {
+      //   response = await dispatch(
+      //     addDoc({ doc: infoBill, files: [infoBill.pdfFile] })
+      //   );
+      //   const etag = response?.payload?.etag?.replace(/"/g, "");
 
-        setInfoBill((prev) => ({
-          ...prev,
-          ETag: etag,
-          uploaded: true,
-        }));
-      }
+      //   setInfoBill((prev) => ({
+      //     ...prev,
+      //     ETag: etag,
+      //     uploaded: true,
+      //   }));
+      // }
 
-      // Si no hay archivo en pdfFile, se asume que ya fue subido
-      if (!infoBill.pdfFile) {
-        const userLocalStorage = localStorage.getItem("user");
-        const parsedUser = userLocalStorage
-          ? JSON.parse(userLocalStorage)
-          : null;
+      // // Si no hay archivo en pdfFile, se asume que ya fue subido
+      // if (!infoBill.pdfFile) {
+      //   const userLocalStorage = localStorage.getItem("user");
+      //   const parsedUser = userLocalStorage
+      //     ? JSON.parse(userLocalStorage)
+      //     : null;
 
-        if (parsedUser) {
-          await dispatch(
-            getUserFiles({ userId: user.id, token: parsedUser.accessToken })
-          ).unwrap();
-        }
-      }
+      //   if (parsedUser) {
+      //     await dispatch(
+      //       getUserFiles({ userId: user.id, token: parsedUser.accessToken })
+      //     ).unwrap();
+      //   }
+      // }
+      handleUploadFile(user?.id + "/",infoBill.documentTitle)
     } catch (error) {
       console.error("Error en saveDocument:", error);
       // Opcional: podrías mostrar un modal de error genérico aquí
@@ -551,6 +554,7 @@ const NewBIll = ({ setShowNewBill,
         navigate(`/admin/docs/${contactId}`);
       }
     }
+
   };
 
   const handlePercentageChange = async (value, field, isPercentage = false) => {
@@ -615,6 +619,23 @@ const NewBIll = ({ setShowNewBill,
   }, [selectedTags, tags]);
 
 
+  const handleUploadFile = async(location,nameDoc) => {
+    const userLocalStorage = localStorage.getItem("user");
+    const parsedUser = userLocalStorage
+      ? JSON.parse(userLocalStorage)
+      : null;
+
+    if (infoBill.pdfFile && parsedUser) {
+      await handleFileUpload(infoBill.pdfFile, user?.id + "/", nameDoc);
+      await dispatch(
+        getUserFiles({ userId: user.id, token: parsedUser.accessToken })
+      ).unwrap();
+    }
+
+    
+  };
+  
+
   return (
     <div style={customStyleOverlay}>
       <div
@@ -658,6 +679,7 @@ const NewBIll = ({ setShowNewBill,
           customStyleButtonContainer={customStyleButtonContainer}
           customStyleButtonHeader={customStyleButtonHeader}
           customStyleModalTemplate={customStyleModalTemplate}
+          
         >
           <div
             className={`${styles.loading} ${isLoading ? styles.active : ""}`}
@@ -684,6 +706,7 @@ const NewBIll = ({ setShowNewBill,
                 setShowAddTags={setShowAddTags}
                 showAddTags={showAddTags}
                 setSelectedTags={setSelectedTags}
+                fileInputRef={fileInputRef}
               />
             </div>
             <div className={styles.containerNewContactForm} style={customStyleColumnRightContactInfo}>

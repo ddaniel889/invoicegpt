@@ -3213,4 +3213,22 @@
       font-weight: 600;
     }
   }
+}.stickyDateSeparator,.staticDateLabel {
+  position: sticky;
+  top: 0;
+  background: white;
+  padding: 6px 12px;
+  margin: 0 auto;
+  z-index: 100;
+  border-bottom: 1px solid #eee;
+  width: fit-content;
+  
+}
+.staticDateLabel{
+  position: initial;
+  z-index: 80;
+}
+.invisibleDateSeparator {
+  height: 1px;
+  opacity: 0;
 }

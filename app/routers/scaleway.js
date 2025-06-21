@@ -17,6 +17,7 @@ const {
   updateNameFileController,
   duplicateUserFolderController,
   renameFolderController,
+  duplicateFileController,
 } = require("../controllers/scaleway");
 
 // -------------------------------
@@ -30,6 +31,7 @@ scalewayRouter
   .put("/update-name-file", authenticateToken, updateNameFileController)
   .put("/update-name-folder/:userId", authenticateToken, renameFolderController)
   .post("/delete-object", authenticateToken, deleteObjectController)
-  .post("/duplicate-folder-files/:userId", authenticateToken, duplicateUserFolderController);
+  .post("/duplicate-folder-files/:userId", authenticateToken, duplicateUserFolderController)
+  .post("/duplicate-file", authenticateToken, duplicateFileController);
 
 module.exports = scalewayRouter;

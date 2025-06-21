@@ -65,6 +65,8 @@ export default function InvoiceForm({
   setFileNameS3,
   fileNameS3,
   isNewBill,
+  selectedFile,
+  setSelectedFile
 }) {
   const [sectionSelected, setSectionSelected] = useState(0);
   const [t] = useTranslation("InvoiceForm");
@@ -187,19 +189,19 @@ export default function InvoiceForm({
   };
   const { user, selectedDocument, tableView } = useSelector((state) => state.user);
 
-  useEffect(() => {
-    // if (selectedDocument) {
-      let fullKey = selectedDocument?.item?.Key.split("/").pop(); // Obtiene solo el nombre del archivo
+  // useEffect(() => {
+  //   // if (selectedDocument) {
+  //     let fullKey = selectedDocument?.item?.Key.split("/").pop(); // Obtiene solo el nombre del archivo
 
-      // Si empieza con "FILE-<uuid>_", lo removemos
-      const filePattern = /^FILE-[^_]+_(.+)$/;
+  //     // Si empieza con "FILE-<uuid>_", lo removemos
+  //     const filePattern = /^FILE-[^_]+_(.+)$/;
 
-      const match = fullKey?.match(filePattern);
-      const fileName = match ? match[1] : fullKey;
+  //     const match = fullKey?.match(filePattern);
+  //     const fileName = match ? match[1] : fullKey;
 
-      setFileNameS3(fileName);
-    // }
-  }, [selectedDocument]);
+  //     setFileNameS3(fileName);
+  //   // }
+  // }, [selectedDocument]);
 
   const inputRef = useRef(null);
 
@@ -355,17 +357,17 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
                 type="text"
                 ref={inputRef}
                 disabled={!editingName}
-                placeholder={fileNameS3 || t("titleDocument")}
+                placeholder={selectedFile?.title || t("titleDocument")}
                 className={styles.title}
                 onBlur={async () => {
-                  const fullKey = selectedFileS3?.Key;
+                  const fullKey = selectedFile?.Key;
 
                   if (fullKey) {
                     const lastSlashIndex = fullKey.lastIndexOf("/");
 
                     // basePath incluye todo hasta la última barra (sin el archivo)
                     const basePath = fullKey.substring(0, lastSlashIndex + 1);
-                    const path = selectedDocument?.item?.Key;
+                    const path = selectedFile?.Key;
 
                     let prefix;
 
@@ -386,9 +388,9 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
                       : null;
                     await dispatch(
                       updateNameFileS3({
-                        newName: fileNameS3,
+                        newName: selectedFile?.title,
                         path: prefix,
-                        oldKey: selectedFileS3?.Key,
+                        oldKey: selectedFile?.Key,
                       })
                     );
 
@@ -401,18 +403,24 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
                   }
                   setEditingName(false);
                 }}
-                value={`${fileNameS3}`}
-                onChange={(e) => setFileNameS3(e.target.value)} // actualiza el valor
+                value={`${selectedFile?.title}`}
+                onChange={(e) => {
+                  setSelectedFile((prev) => ({
+                    ...prev,
+                    title:e.target.value
+                  }))
+                  console.log('e.target.value',e.target.value)
+                }} // actualiza el valor
                 onKeyDown={async (e) => {
                   if (e.key === "Enter") {
-                    const fullKey = selectedFileS3?.Key;
+                    const fullKey = selectedFile?.Key;
 
                     if (fullKey) {
                       const lastSlashIndex = fullKey.lastIndexOf("/");
 
                       // basePath incluye todo hasta la última barra (sin el archivo)
                       const basePath = fullKey.substring(0, lastSlashIndex + 1);
-                      const path = selectedDocument?.item?.Key;
+                      const path = selectedFile?.Key;
 
                       let prefix;
 
@@ -431,9 +439,9 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
                         : null;
                       await dispatch(
                         updateNameFileS3({
-                          newName: fileNameS3,
+                          newName: selectedFile.title,
                           path: prefix,
-                          oldKey: selectedFileS3?.Key,
+                          oldKey: selectedFile?.Key,
                         })
                       );
                       await dispatch(
@@ -657,7 +665,7 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
         ) : sectionSelected == 1 ? (
           <InfoActivity />
         ) : sectionSelected == 2 ? (
-        <ActionsPanel/>
+        <ActionsPanel selectedFile={selectedFile}/>
           // <InfoContact
           //   idFile={idFile}
           //   stateContact={stateContact}
