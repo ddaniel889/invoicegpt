@@ -62,7 +62,7 @@ const NewContact = ({
   customStyleButtonContainer,
   customStyleButtonHeader,
   customStyleColumnDirection,
-  customStyleModalTemplate
+  customStyleModalTemplate,
 }) => {
   const [t] = useTranslation("Contacts");
   const [showCreateParameter, setShowCreateParameter] = useState(false)
@@ -78,6 +78,8 @@ const NewContact = ({
   const [showInput, setShowInput] = useState(false);
   const inputRef = useRef(null);
   const [inputValue, setInputValue] = useState("")
+
+
 
 
   useEffect(() => {
@@ -143,7 +145,8 @@ const NewContact = ({
             ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
             : fatherNewContact === "agentId"
             ? navigate(`/admin/chat/${fatherIdNewcontact}`)
-            : setShowNewContact(false);
+            : setShowNewContact ? setShowNewContact(false)
+            : navigate("/admin/contacts")
           dispatch(setFatherNewContact(""));
 
           setIsAnimating(false);
@@ -322,8 +325,10 @@ const NewContact = ({
               navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`);
               } else if (fatherNewContact === "agentId") {
               navigate(`/admin/chat/${fatherIdNewcontact}`);
-            } else {
+            } else if(setShowNewContact){
               setShowNewContact(false);
+            } else{
+              navigate("/admin/contacts");
             }
 
             dispatch(setFatherNewContact(""));
@@ -357,7 +362,8 @@ const NewContact = ({
               ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
               : fatherNewContact === "agentId"
               ? navigate(`/admin/chat/${fatherIdNewcontact}`)
-              : setShowNewContact(false);
+              : setShowNewContact ? setShowNewContact(false)
+              : navigate("/admin/contacts")
             dispatch(setFatherNewContact(""));
 
             dispatch(setContact(null));
@@ -389,7 +395,8 @@ const NewContact = ({
             ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
             : fatherNewContact === "agentId"
             ? navigate(`/admin/chat/${fatherIdNewcontact}`)
-            :  setShowNewContact && setShowNewContact(false);
+            :  setShowNewContact ? setShowNewContact(false)
+            : navigate("/admin/contacts")
       dispatch(setFatherNewContact(""));
       setShowImportContacts(false);
       setIsAnimating(false);
@@ -417,7 +424,8 @@ const NewContact = ({
             ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
             : fatherNewContact === "agentId"
             ? navigate(`/admin/chat/${fatherIdNewcontact}`)
-            : navigate("/admin/contacts");
+            :  setShowNewContact ? setShowNewContact(false)
+            : navigate("/admin/contacts")
           dispatch(setFatherNewContact(""));
           setShowImportContacts(false);
           setIsAnimating(false);
@@ -847,9 +855,11 @@ scrollToEnd(contenedor);
                 showAddTags={showAddTags}
                 copyClipboard={copyClipboard}
                 setSelectedTags={setSelectedTags}
+                typeContainer={type}
               />
             </div>
-            <div className={styles.containerNewContactForm} style={{width:type !== "popup" && `${widthScreen}px`}}>
+            {type !== "popup" && 
+            <div className={styles.containerNewContactForm} style={{width:type !== "popup" && `${widthScreen}px`,pointerEvents: "auto"}}>
               <form
                 className={styles.newContactForm}
                 id="scrollContainer"
@@ -1748,7 +1758,7 @@ scrollToEnd(contenedor);
                   customStyleColumnDirection={customStyleColumnDirection}
                 />
               </form>
-            </div>
+            </div>}
           </div>
         </ModalTemplate>
 

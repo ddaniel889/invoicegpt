@@ -433,6 +433,7 @@ const Assets = () => {
   const timerRef = useRef(null);
 
   const handleDoubleClick = (row) => {
+    setShowPopupNewAsset(false)
     setCreatingBill(false);
     // setShowNewClient(true);
     setNewContact(true);

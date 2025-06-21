@@ -66,8 +66,23 @@ import BeforeApprovingPopup from "../BeforeApprovingPopup/BeforeApprovingPopup";
 import WantCancelDocument from "../WantCancelDocument/WantCancelDocument";
 import CancelDocument from "../CancelDocument/CancelDocument";
 import NewTag from "../NewTag/NewTag";
+import { handleFileUpload } from "../../../../utils/pdfUtils";
 
-const NewBIll = ({ setShowNewBill, getDocuments }) => {
+const NewBIll = ({ setShowNewBill,
+   getDocuments,
+   typeContainer,
+  customStyleOverlay,
+  customStyleNewContactContainer,
+  customStylePopupNewContaier,
+  customStyleContactinfo,
+  customStyleColumnRightContactInfo,
+  customStyleModalTemplateHeader,
+  customStyleLeftSide,
+  customStyleContentContainer,
+  customStyleButtonContainer,
+  customStyleButtonHeader,
+  customStyleColumnDirection,
+  customStyleModalTemplate }) => {
   const dispatch = useDispatch();
   const { t } = useTranslation("navbarAdmin");
 
@@ -478,6 +493,7 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
     }));
   };
 
+  const fileInputRef = useRef(null);
   const [selectedAssetLine, setSelectedAssetLine] = useState();
   const saveDocument = async () => {
     if (!infoBill.documentTitle || !infoBill.pdfFile) {
@@ -490,41 +506,42 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
     setIsLoading(true);
 
     try {
-      let response;
+      // let response;
 
-      if (updatingDoc) {
-        response = await dispatch(
-          updateDoc({
-            docId: infoBill._id,
-            updates: infoBill,
-          })
-        );
-      } else {
-        response = await dispatch(
-          addDoc({ doc: infoBill, files: [infoBill.pdfFile] })
-        );
-        const etag = response?.payload?.etag?.replace(/"/g, "");
+      // if (updatingDoc) {
+      //   response = await dispatch(
+      //     updateDoc({
+      //       docId: infoBill._id,
+      //       updates: infoBill,
+      //     })
+      //   );
+      // } else {
+      //   response = await dispatch(
+      //     addDoc({ doc: infoBill, files: [infoBill.pdfFile] })
+      //   );
+      //   const etag = response?.payload?.etag?.replace(/"/g, "");
 
-        setInfoBill((prev) => ({
-          ...prev,
-          ETag: etag,
-          uploaded: true,
-        }));
-      }
+      //   setInfoBill((prev) => ({
+      //     ...prev,
+      //     ETag: etag,
+      //     uploaded: true,
+      //   }));
+      // }
 
-      // Si no hay archivo en pdfFile, se asume que ya fue subido
-      if (!infoBill.pdfFile) {
-        const userLocalStorage = localStorage.getItem("user");
-        const parsedUser = userLocalStorage
-          ? JSON.parse(userLocalStorage)
-          : null;
+      // // Si no hay archivo en pdfFile, se asume que ya fue subido
+      // if (!infoBill.pdfFile) {
+      //   const userLocalStorage = localStorage.getItem("user");
+      //   const parsedUser = userLocalStorage
+      //     ? JSON.parse(userLocalStorage)
+      //     : null;
 
-        if (parsedUser) {
-          await dispatch(
-            getUserFiles({ userId: user.id, token: parsedUser.accessToken })
-          ).unwrap();
-        }
-      }
+      //   if (parsedUser) {
+      //     await dispatch(
+      //       getUserFiles({ userId: user.id, token: parsedUser.accessToken })
+      //     ).unwrap();
+      //   }
+      // }
+      handleUploadFile(user?.id + "/",infoBill.documentTitle)
     } catch (error) {
       console.error("Error en saveDocument:", error);
       // Opcional: podrías mostrar un modal de error genérico aquí
@@ -537,6 +554,7 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
         navigate(`/admin/docs/${contactId}`);
       }
     }
+
   };
 
   const handlePercentageChange = async (value, field, isPercentage = false) => {
@@ -601,19 +619,37 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
   }, [selectedTags, tags]);
 
 
+  const handleUploadFile = async(location,nameDoc) => {
+    const userLocalStorage = localStorage.getItem("user");
+    const parsedUser = userLocalStorage
+      ? JSON.parse(userLocalStorage)
+      : null;
+
+    if (infoBill.pdfFile && parsedUser) {
+      await handleFileUpload(infoBill.pdfFile, user?.id + "/", nameDoc);
+      await dispatch(
+        getUserFiles({ userId: user.id, token: parsedUser.accessToken })
+      ).unwrap();
+    }
+
+    
+  };
+  
+
   return (
-    <div>
+    <div style={customStyleOverlay}>
       <div
-        className={styles.bg}
-        onClick={() => {
+        className={typeContainer !== "popup" && styles.bg}
+        onClick={() => { if(typeContainer !== "popup"){
           if (setShowNewBill) {
             setShowNewBill(false);
           } else {
             navigate(`/admin/docs/${contactId}`);
           }
+        }
         }}
       ></div>
-      <div className={styles.newContactContainer}>
+      <div className={typeContainer !== "popup" && styles.newContactContainer} style={ customStyleNewContactContainer}>
         <ModalTemplate
           actionSave={handleCreateBill}
           onClick={() => {
@@ -635,12 +671,21 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
           bill={true}
           saveDocument={saveDocument}
           // profileImageCenter={true}
+
+          type={typeContainer}
+           father={"transaction"}
+          customStyleModalTemplateHeader={customStyleModalTemplateHeader}
+          customStyleContentContainer={customStyleContentContainer}
+          customStyleButtonContainer={customStyleButtonContainer}
+          customStyleButtonHeader={customStyleButtonHeader}
+          customStyleModalTemplate={customStyleModalTemplate}
+          
         >
           <div
             className={`${styles.loading} ${isLoading ? styles.active : ""}`}
           />
-          <div className={styles.popupNewContaier}>
-            <div className={styles.leftSide}>
+          <div className={styles.popupNewContaier} style={customStylePopupNewContaier}>
+            <div className={styles.leftSide} style={customStyleLeftSide}>
               <NavigationPopups
                 type={"bill"}
                 setParameters={setStateDoc}
@@ -661,9 +706,10 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
                 setShowAddTags={setShowAddTags}
                 showAddTags={showAddTags}
                 setSelectedTags={setSelectedTags}
+                fileInputRef={fileInputRef}
               />
             </div>
-            <div className={styles.containerNewContactForm}>
+            <div className={styles.containerNewContactForm} style={customStyleColumnRightContactInfo}>
               <form
                 className={styles.newContactForm}
                 id="scrollContainer"
@@ -690,7 +736,7 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
                     <div className={styles.type}>
                       <p>{t("type")}</p>
                       <div className={styles.dropdownContainer}>
-                        <div className={styles.dropdownsLeft}>
+                        <div className={styles.dropdownsLeft} style={customStyleColumnDirection}>
                           <div
                             className={styles.dropdown}
                             onClick={() => {
@@ -1122,7 +1168,7 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
                 <div className={styles.sectionContact}>
                   <h3 id="invoiceHeader">{t("invoiceHeader")}</h3>
                   <div className={styles.infoLabelIdentification}>
-                    <div className={styles.datesInvoiceHeaderContainer}>
+                    <div className={styles.datesInvoiceHeaderContainer} style={customStyleColumnDirection}>
                       <div className={styles.datesInvoiceHeader}>
                         <p>{t("date")}</p>
                         <CustomDropdown
@@ -1448,7 +1494,7 @@ const NewBIll = ({ setShowNewBill, getDocuments }) => {
                 </div>
 
                 <div className={styles.sectionContact}>
-                  <div className={styles.payMethodsheader}>
+                  <div className={styles.payMethodsheader} style={customStyleColumnDirection}>
                     <h3 id="paymentMethods">{t("paymentMethods")}</h3>
                     <ButtonDiferentContentScreen
                         threshold={768}

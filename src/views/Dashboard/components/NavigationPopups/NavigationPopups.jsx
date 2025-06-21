@@ -33,7 +33,9 @@ const NavigationPopups = ({
   setTypeLocation,
   setLocationState,
   beforeApproveDocument,
-  setBeforeApproveDocument
+  setBeforeApproveDocument,
+  typeContainer,
+  fileInputRef
 }) => {
   const components = [
     {
@@ -58,6 +60,7 @@ const NavigationPopups = ({
           setSelectedTags={setSelectedTags}
           setTypeLocation={setTypeLocation}
           setLocationState={setLocationState}
+          typeContainer={typeContainer}
         />
       ),
     },
@@ -79,7 +82,7 @@ const NavigationPopups = ({
           setShowAddTags={setShowAddTags}
           showAddTags={showAddTags}
           setSelectedTags={setSelectedTags}
-          
+          fileInputRef={fileInputRef}
 
         />
       ),

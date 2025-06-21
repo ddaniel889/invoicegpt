@@ -247,6 +247,38 @@ export default function InvoicePanel() {
         : fullFileName
     );
   }, [selectedFileS3]);
+  const { userFiles } = useSelector((state) => state.scaleway);
+  const [selectedFile, setSelectedFile] = useState(null);
+  console.log('userFiles',userFiles)
+  useEffect(() => {
+    if (userFiles && id) {
+      const found = userFiles.find(file => file.Key.includes(id));
+      if (!found) {
+        setSelectedFile(null);
+        return;
+      }
+  
+      let title = found.Key.split("/").pop(); // nombre completo del archivo
+  
+      if (title.includes("FILE-")) {
+        // Separar por guion bajo y tomar la parte después
+        const parts = title.split("_");
+        if (parts.length > 1) {
+          title = parts.slice(1).join("_"); // une todo después del primer guion bajo
+        }
+        // Si solo tiene FILE- y nada más, title queda igual
+      }
+  
+      setSelectedFile((prev) => ({
+        ...found,
+        title,
+      }));
+  
+    }
+  }, [userFiles, id]);
+  
+  
+
 
   return (
     <>
@@ -311,6 +343,8 @@ export default function InvoicePanel() {
               setFileNameS3={setFileNameS3}
               fileNameS3={fileNameS3}
               setSelectedFileS3={setSelectedFileS3}
+              selectedFile={selectedFile}
+              setSelectedFile={setSelectedFile}
             />
           </div>
           {/* <div style={{ width: '50px', height: '50px' }}>

@@ -816,7 +816,7 @@ const Contacts = () => {
   const [fileNameS3, setFileNameS3] = useState(null);
   return (
     <>
-      <div className={[contact ? styles.sectionTableMore : styles.containerMain]} onClick={() => setShowSidebar(false)}>
+      <div className={[showPopupNewContact ? styles.sectionTableMore : styles.containerMain]} onClick={() => setShowSidebar(false)}>
         <div className={styles.container}>
           <ContactsHeader
             title={`${t("contactManagement")}${totalContacts ? ` (${totalContacts})` : ''}`}
@@ -979,13 +979,14 @@ const Contacts = () => {
                 customStyleContactinfo={{flexDirection: "column",alignItems: "center"}}
                 customStyleColumnRightContactInfo={{alignItems: "center"}}
                 customStyleModalTemplate={{height:"100%"}}
-                customStyleModalTemplateHeader={{flexDirection:"column-reverse", alignItems:"start"}}
-                customStyleLeftSide={{maxWidth: "80%", display:"none"}}
-                customStyleContentContainer={{padding:"0px", height:"90%"}}
+                customStyleModalTemplateHeader={{padding: "15px 25px 0px 25px"}}
+                customStyleLeftSide={{maxWidth: "80%", height:"min-content",width: "80%",  padding: "0px 20px"}}
+                customStyleContentContainer={{padding:"0px", height:"99%",marginTop: "-15px",pointerEvents: "none"}}
                 customStyleButtonContainer={{width:"100%"}}
                 customStyleButtonHeader={{width: "100%",  margin: "10px"}}
                 customStyleColumnDirection={{flexDirection:"column"}}
-                setShowNewContact={setShowNewContact}
+
+                setShowNewContact={setShowPopupNewContact}
                 newContactProp={newContactProp}
                 selectedContact={selectedContact}
                 setShowNewBill={setShowNewBill}

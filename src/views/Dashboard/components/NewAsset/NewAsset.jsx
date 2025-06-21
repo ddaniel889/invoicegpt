@@ -505,7 +505,8 @@ fn()
                   ? navigate(`/admin/chat/${idFatherNewAsset.agentId}/${idFatherNewAsset.chatId}`)
                   : fatherNewAsset === "agentId"
                     ? navigate(`/admin/chat/${idFatherNewAsset}`)
-                    : setShowNewAsset && setShowNewAsset(false)
+                    : setShowNewAsset ? setShowNewAsset(false)
+                    : navigate(`/admin/assets`)
       dispatch(setFatherNewAsset(""));
       setIsAnimating(false);
     }, 300);
@@ -536,7 +537,8 @@ fn()
                   ? navigate(`/admin/chat/${idFatherNewAsset.agentId}/${idFatherNewAsset.chatId}`)
                   : fatherNewAsset === "agentId"
                     ? navigate(`/admin/chat/${idFatherNewAsset}`)
-                : setShowNewAsset && setShowNewAsset(false)
+                : setShowNewAsset ? setShowNewAsset(false)
+                : navigate(`/admin/assets`)
           dispatch(setFatherNewAsset(""));
           // navigate(`/admin/assets`);
         }, 250);

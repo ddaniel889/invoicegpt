@@ -466,7 +466,7 @@ const ChatMenu = ({
     fetchAgentImage();
   }, [agentId, dispatch]);
 
-
+  const agent = selectedAgent || selectedOption?.agent;
   return (
     <div
       className={styles.chatMenu}
@@ -818,7 +818,7 @@ const ChatMenu = ({
           >
             {!selectedAgent || optionsSelectedAgent ? (
               <>
-                {user?.id?.split("_").pop() === selectedOption?.agent?.createdBy && selectedOption?.agent?.type !== "public" && (
+                {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && (
 
                   <li
                     onClick={() => {
@@ -842,40 +842,54 @@ const ChatMenu = ({
                 )}
                 <li
                   onClick={async () => {
-                    // if (selectedAgent) {
-                    //   handleTogglePinned(
-                    //     selectedAgent._id,
-                    //     selectedAgent.pinned
-                    //   );
-                    //   setSelectedAgent((prev) => ({
-                    //     ...prev,
-                    //     pinned: !prev.pinned,
-                    //   }));
-                    // } else {
-                    //   handleTogglePinned(
-                    //     selectedOption.agent._id,
-                    //     selectedOption.agent?.pinned
-                    //   );
-                    // }
-                    if (user?.id?.split("_").pop() !== selectedOption?.agent?.createdBy) {
-                      const res = await dispatch(duplicateAgent({ agent: selectedOption?.agent }))
-                      console.log('duplicando agente', res)
-                      if (res) dispatch(getAgents({ token }));
+                    if (selectedAgent) {
+                      if (user?.id?.split("_").pop() !== agent?.createdBy) {
+                        const res = await dispatch(duplicateAgent({ agent: agent }))
+                        console.log('duplicando agente1', res)
+                        if (res) dispatch(getAgents({ token }));
+                      }else{
+
+                        handleTogglePinned(
+                          selectedAgent._id,
+                          selectedAgent.pinned
+                        );
+                        setSelectedAgent((prev) => ({
+                          ...prev,
+                          pinned: !prev.pinned,
+                        }));
+                      }
+                    } else {
+                      if (user?.id?.split("_").pop() !== agent?.createdBy) {
+                        const res = await dispatch(duplicateAgent({ agent: agent }))
+                        console.log('duplicando agente', res)
+                        if (res) dispatch(getAgents({ token }));
+                      }else{
+
+                        handleTogglePinned(
+                          selectedOption.agent._id,
+                          selectedOption.agent?.pinned
+                        );
+                      }
                     }
+                    // if (user?.id?.split("_").pop() !== selectedOption?.agent?.createdBy) {
+                    //   const res = await dispatch(duplicateAgent({ agent: selectedOption?.agent }))
+                    //   console.log('duplicando agente', res)
+                    //   if (res) dispatch(getAgents({ token }));
+                    // }
                     // setSelectedAgent(null);
                     setSelectedOption(null);
                   }}
                 >
-                  {selectedAgent
+                  {/* {selectedAgent
                     ? selectedAgent.pinned
                       ? `${t("unpin")} `
                       : `${t("pin")} `
-                    : selectedOption.agent?.pinned
-                      ? `${t("unpin")} `
+                    : selectedOption.agent?.pinned */}
+                    {agent.pinned ? `${t("unpin")} `
                       : `${t("pin")} `}
                   {t("agent")}
                 </li>
-                {user?.id?.split("_").pop() === selectedOption?.agent?.createdBy && selectedOption?.agent?.type !== "public" && (
+                {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && (
                   <li
                     onClick={async () => {
                       setSelectedChatAgentToDelete(
@@ -1799,6 +1813,7 @@ export const ChatBody = ({
                   const chunk = JSON.parse(line);
                   const { text, type, threadId } = chunk.data;
                   setTokenInput(chunk?.data?.input.token)
+                  
                   setTokenOutput(chunk?.data?.output.token)
                   setShowInfoMessage(true)
 
@@ -2314,6 +2329,49 @@ useEffect(() => {
   return () => clearInterval(interval);
 }, []);
 
+const scrollContainerRef = useRef(null);
+
+const combinedRef = (el) => {
+  messageContainerRef.current = el;
+  scrollContainerRef.current = el;
+};
+
+
+const [activeDateLabel, setActiveDateLabel] = useState(null);
+const observerRefs = useRef({});
+const dateLabelRefs = useRef({});
+
+useEffect(() => {
+  const container = scrollContainerRef.current;
+  if (!container) return;
+
+  const handleScroll = () => {
+    const entries = Object.entries(dateLabelRefs.current);
+    let currentLabel = activeDateLabel;
+
+    for (let i = 0; i < entries.length; i++) {
+      const [label, el] = entries[i];
+      if (!el) continue;
+
+      const rect = el.getBoundingClientRect();
+      const containerTop = container.getBoundingClientRect().top;
+
+      if (rect.top - containerTop <= 0) {
+        currentLabel = label; // El más cercano que ya pasó el sticky
+      }
+    }
+
+    if (currentLabel !== activeDateLabel) {
+      setActiveDateLabel(currentLabel);
+    }
+  };
+
+  container.addEventListener("scroll", handleScroll);
+  handleScroll(); // inicial
+
+  return () => container.removeEventListener("scroll", handleScroll);
+}, [messages]);
+
 
   return (
     <>
@@ -2478,8 +2536,15 @@ useEffect(() => {
           <div
             // style={{ display: 'none' }}
             className={`${styles.messageContainer} `}
-            ref={messageContainerRef}
+            // ref={messageContainerRef}
+            ref={combinedRef}
           >
+            {activeDateLabel && (
+  <div className={styles.stickyDateSeparator}>
+    <span>{activeDateLabel}</span>
+  </div>
+)}
+
             {/* {!selectedAgent  ? ( */}
             {!agentId ? (
               <div className={`${styles.initialMessage}`}>
@@ -2513,17 +2578,53 @@ useEffect(() => {
             ) : !chatId ? (
               <div className={`${styles.initialMessage}`}>no hay mensajes</div>
             ) : (
-              Object.entries(groupedMessages).map(
-                ([dateKey, messagesForDay]) => {
-                  const dateObj = new Date(dateKey);
-                  let label = format(dateObj, "MMMM dd, yyyy", { locale });
-                  if (isToday(dateObj)) label = t("today");
-                  else if (isYesterday(dateObj)) label = t("yesterday");
-                  return (
-                    <div className={styles.dateSeparatorContainer}>
-                      <div className={styles.dateSeparator}>
-                        <span>{label}</span>
-                      </div>
+              Object.entries(messages).map((messagesForDay) => {
+               // Aquí tienes acceso a lastDateLabel que está fuera
+              let dateObj;
+              try {
+                dateObj = new Date(messagesForDay[1].timestamp);
+                if (isNaN(dateObj.getTime())) throw new Error("Invalid date");
+              } catch (error) {
+                dateObj = new Date(); // si error, toma hoy
+              }
+
+              const messageDate = format(dateObj, "yyyy-MM-dd");
+
+              let showLabel = false;
+              if (messageDate !== lastDateLabel) {
+                showLabel = true;
+                lastDateLabel = messageDate; // Actualiza para la próxima iteración
+              }
+
+              let label = format(dateObj, "MMMM dd, yyyy");
+              if (isToday(dateObj)) label = t("today");
+              else if (isYesterday(dateObj)) label = t("yesterday");
+
+                return (
+                  <div className={styles.dateSeparatorContainer}>
+                  {showLabel && (
+      <>
+        {/* Ancla invisible para IntersectionObserver */}
+        <div
+          className={styles.dateSeparatorAnchor}
+          ref={(el) => (observerRefs.current[label] = el)}
+          data-label={label}
+        >
+          <div className={styles.invisibleDateSeparator}>{label}</div>
+        </div>
+
+        {/* Label visible al inicio de un nuevo día */}
+        <div
+      className={styles.staticDateLabel}
+      ref={(el) => {
+        if (el) dateLabelRefs.current[label] = el;
+      }}
+    >
+      {label}
+    </div>
+      </>
+    )}
+
                       {messagesForDay.map((message, index) => (
                         <>
                           {/* Aquí va tu lógica actual de renderizado */}
@@ -4012,10 +4113,13 @@ const ChatView = ({ }) => {
                     const chunk = JSON.parse(line);
                     // const text = chunk.data.text;
                     const { text, type, threadId } = chunk.data;
-
+                    console.log('chunkchunk',chunk)
                     console.log('threadId', type)
                     // setTokenInput(chunk?.data?.input.token)
-                    setTokenOutput(chunk?.data?.output.token)
+                    // setTokenOutput(chunk?.data?.output.token)
+                    setTokenOutput((prev) => Number(prev || 0) + Number(chunk?.data?.output.token));
+
+
                     setShowInfoMessage(true)
 
                     // ✅ Calcula tiempo desde que se mandó hasta que empieza a responder
@@ -4347,15 +4451,16 @@ const ChatView = ({ }) => {
   // Ejecuta handleChat una vez, después de que los estados estén listos
   useEffect(() => {
     if (inputValue && selectedAgent && initialChatTriggered) {
-      handleChat({
-        text: inputValue,
-        agent: selectedAgent.name,
-        agentId: selectedAgent._id,
-        file: filePayload,
-      });
+      console.log('mandando este mensaje via navigate:',location?.state?.rowId)
+      // handleChat({
+      //   text: location?.state?.rowId,
+      //   agent: location?.state?.selectedAgentState.name,
+      //   agentId: location?.state?.selectedAgentState._id,
+      //   file: filePayload,
+      // });
       setInitialChatTriggered(false); // Para evitar múltiples ejecuciones
     }
-  }, [inputValue, selectedAgent, filePayload, initialChatTriggered]);
+  }, [location?.state]);
 
   useEffect(() => {
     // Función para actualizar el ancho de la ventana

@@ -2132,7 +2132,7 @@ const uploadFileController = async (req, res) => {
   try {
     const { user } = req;
     const id = user._id.split("_").pop();
-    const { location } = req.body;
+    const { location,nameDoc } = req.body;
     //
 
     // Verificar si no se ha subido un archivo
@@ -2142,7 +2142,7 @@ const uploadFileController = async (req, res) => {
         .json({ message: "No se ha subido ningún archivo" });
     }
 
-
+console.log('nameDoc',nameDoc)
 
 
     const docId = uuidv4();
@@ -2153,7 +2153,7 @@ const uploadFileController = async (req, res) => {
     const newPath = location == '/Inicio/' ? path : location
     const params = {
       Bucket: bucketName,
-      Key: `${newPath}FILE-${docId}_${file.originalname}`,
+      Key: `${newPath}FILE-${docId}_${nameDoc && nameDoc !== 'undefined'? nameDoc : file.originalname}`,
       Body: file.buffer,
       ContentType: file.mimetype,
     };
@@ -2176,15 +2176,14 @@ const uploadFileController = async (req, res) => {
     const modifiedFilename = `${cleanETag}-${req.file.originalname}`;
 
     const db = await connectDB(`db_${id}_docs`);
-
     const doc = {
       _id: docId,
       type: "pdf",
-      filename: modifiedFilename,
+      filename: nameDoc && nameDoc !== 'undefined' ? nameDoc : modifiedFilename,
       content_type: req.file.mimetype,
       ETag: cleanETag,
     };
-
+    
     const docResponse = await db.insert(doc);
     const revision = docResponse.rev;
 

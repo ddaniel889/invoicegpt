@@ -174,5 +174,7 @@
   "ascendant":"Ascendente",
   "falling":"Descendente",
   "saveContact":"Guardar contacto",
-  "saveAsset":"Guardar Activo"
+  "saveAsset":"Guardar activo",
+  "saveDocument":"Guardar documento",
+  "seeDocuments":"Ver documentos"
 }

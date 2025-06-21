@@ -16,7 +16,7 @@ import AutomateDataComponent from "../Automate/utils/automatesJson";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
-import { deleteObject } from "../../../../actions/scaleway";
+import { deleteObject, duplicateFiles, getUserFiles } from "../../../../actions/scaleway";
 import { setUserFiles } from "../../../../slices/scalewaySlices";
 import { selectDocument } from "../../../../slices/userSlices";
 
@@ -33,7 +33,7 @@ const ButtonActionsWithText = ({
   );
 };
 
-const ActionsPanel = () => {
+const ActionsPanel = ({selectedFile}) => {
   const { id } = useParams();
   const [showSelectLocation, setShowSelectLocation] = useState(false);
   const [pdfUrl, setPdfUrl] = useState(null);
@@ -56,7 +56,6 @@ const ActionsPanel = () => {
   const [loadingPdf, setLoadingPdf] = useState(false);
   const [errorLoadingPdf, setErrorLoadingPdf] = useState(false);
   const fileInputRef = useRef(null);
-
   let documentoPDF;
 
   try {
@@ -180,8 +179,11 @@ const ActionsPanel = () => {
     {
       text: t("duplicate"),
       icon: doubleIcon,
-      click: () => {
+      click: async() => {
         setShowSelectLocation(true);
+        const res = await dispatch(duplicateFiles({sourceKey:selectedFile?.Key}))
+        await dispatch(getUserFiles({ userId: user.id })).unwrap();
+        console.log('res',res)
       },
     },
     {

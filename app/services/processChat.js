@@ -14,7 +14,7 @@ const sendTextData = async ({
       const {
         tokenInput = 0,
         tokenInputCost = 0,
-        tokenOutput = 0,
+        // tokenOutput = 0,
         tokenOutputCost = 0,
         userId,
         agentId,
@@ -28,7 +28,9 @@ const sendTextData = async ({
 
       const encoder = tiktoken.encoding_for_model("gpt-4o-mini");
       const tokenOutput1 = encoder.encode(text);
-      console.log('tokens', tokenOutput1)
+      const tokensOutput = Array.from(tokenOutput1);
+console.log('tokens', tokensOutput); // → [21373]
+
   
   
       /*
@@ -136,7 +138,7 @@ const sendTextData = async ({
                 price: 0,
               },
               output: {
-                token: tokenOutput,
+                token: tokensOutput,
                 price: tokenOutputCost,
               },
               text: textChunk,
