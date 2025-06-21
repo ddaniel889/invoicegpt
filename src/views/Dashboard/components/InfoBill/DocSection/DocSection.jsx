@@ -20,7 +20,6 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
   const [selectedDate, setSelectedDate] = useState(null);
   const dispatch = useDispatch();
   const { selectedConfig } = useSelector((state) => state.qrCode);
-console.log('stateDoc',stateDoc)
   useEffect(() => {
     if (!user) return;
     if (test) return;

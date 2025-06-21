@@ -67,7 +67,8 @@ const BillNavigation = ({
   handleBtnsActions,
   setShowAddTags,
   showAddTags,
-  setSelectedTags
+  setSelectedTags,
+  fileInputRef
 }) => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.user);
@@ -78,7 +79,7 @@ const BillNavigation = ({
   const [pdfType, setPdfType] = useState(null);
   const [loadingPdf, setLoadingPdf] = useState(false);
   const [errorLoadingPdf, setErrorLoadingPdf] = useState(false);
-  const fileInputRef = useRef(null);
+  
   const [stateStripe, setStateStripe] = useState(t("Paid"));
   const [isAnimating, setIsAnimating] = useState(false);
   const [isParametersVisible, setIsParameterVisible] = useState(true);
@@ -332,6 +333,8 @@ const BillNavigation = ({
   };
 
 
+
+
   return (
     <div className={styles.BillNavigation}>
       <div>
@@ -375,7 +378,10 @@ const BillNavigation = ({
                 type="file"
                 ref={fileInputRef}
                 style={{ display: "none" }}
-                onChange={(event) => handleDropFiles(event, currentId)}
+                onChange={(event) => {
+                  handleDropFiles(event, currentId)
+                }
+                }
               />
             </div>
           )

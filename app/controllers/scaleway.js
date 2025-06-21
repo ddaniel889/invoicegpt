@@ -1,5 +1,5 @@
 const { catchedAsync } = require("../utils/err");
-
+const { v4: uuidv4 } = require("uuid");
 const AWS = require("aws-sdk");
 
 const s3 = new AWS.S3({
@@ -670,6 +670,91 @@ const duplicateUserFolderController = async (req, res) => {
 };
 
 
+const duplicateFileController = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const { sourceKey } = req.body;
+
+    if (!sourceKey) {
+      return res.status(400).send("sourceKey is required");
+    }
+
+    const bucketName = "factura-gpt";
+
+    // Extraer carpeta base y nombre del archivo
+    const parts = sourceKey.split("/");
+    const originalFilename = parts.pop(); // nombre del archivo
+    const basePath = parts.join("/");     // carpeta del archivo
+
+    // Separar nombre y extensión (si tiene)
+    const dotIndex = originalFilename.lastIndexOf('.');
+    let baseName = originalFilename;
+    let extension = '';
+
+    if (dotIndex > 0 && dotIndex < originalFilename.length - 1) {
+      baseName = originalFilename.slice(0, dotIndex);
+      extension = originalFilename.slice(dotIndex); // incluye el punto
+    }
+
+    // Detectar y reemplazar UUID en nombres que empiecen con FILE-
+    if (baseName.startsWith("FILE-")) {
+      const afterUuid = baseName.split("_").slice(1).join("_"); // todo después del primer "_"
+      const newUuid = uuidv4();
+      baseName = `FILE-${newUuid}_${afterUuid}`;
+    }
+
+    // Buscar archivos existentes con mismo patrón
+    const listParams = {
+      Bucket: bucketName,
+      Prefix: `${basePath}/${baseName}`,
+    };
+
+    const listResult = await s3.listObjectsV2(listParams).promise();
+
+    let maxCopyNumber = 0;
+    const extensionEscaped = extension.replace('.', '\\.');
+    const copyRegex = new RegExp(`^${baseName} \\((\\d+)\\)${extensionEscaped}$`);
+
+    listResult.Contents.forEach(obj => {
+      const filename = obj.Key.split("/").pop();
+      const match = filename.match(copyRegex);
+      if (match) {
+        const num = parseInt(match[1], 10);
+        if (num > maxCopyNumber) maxCopyNumber = num;
+      }
+    });
+
+    const newCopyNumber = maxCopyNumber + 1;
+    const newFilename = `${baseName} (${newCopyNumber})${extension}`;
+    const destinationKey = `${basePath}/${newFilename}`;
+
+    // Obtener archivo original
+    const fileData = await s3.getObject({
+      Bucket: bucketName,
+      Key: sourceKey,
+    }).promise();
+
+    // Subir copia
+    const uploadResult = await s3.upload({
+      Bucket: bucketName,
+      Key: destinationKey,
+      Body: fileData.Body,
+      ContentType: fileData.ContentType || "application/pdf",
+    }).promise();
+
+    return res.status(200).send({
+      message: "File duplicated successfully",
+      newKey: destinationKey,
+      result: uploadResult,
+    });
+  } catch (err) {
+    console.error("Error duplicating file:", err);
+    return res.status(500).send("Error duplicating file");
+  }
+};
+
+
+
 module.exports = {
   uploadUserFileController: catchedAsync(uploadUserFileController),
   deleteObjectController: catchedAsync(deleteObjectController),
@@ -683,5 +768,6 @@ module.exports = {
   changeLocation: catchedAsync(changeLocation),
   updateNameFileController: catchedAsync(updateNameFileController),
   duplicateUserFolderController: catchedAsync(duplicateUserFolderController),
+  duplicateFileController: catchedAsync(duplicateFileController),
   renameFolderController: catchedAsync(renameFolderController),
 };
