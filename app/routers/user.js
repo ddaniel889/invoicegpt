@@ -7,7 +7,9 @@ const multer = require("multer");
 
 const {
   getDB,
-  downloadDB,
+  downloadBackup,
+  uploadBackup,
+  processBackupImport,
   // getEmailsByQuery,
 
   sendEmail,
@@ -62,6 +64,7 @@ const {
   generateAndSendRecoveryCodeController,
   seenNotification,
   testEmails,
+  
 
   // upload,
   // deleteAllDB,
@@ -82,8 +85,10 @@ userManagerRouter
   // .post("/automate", upload.single("file"), goAutomate)
 
   .get("/db", getDB)
-  .get("/db/backup", downloadDB)
+  .get("/db/backup", downloadBackup)
   .get("/db/:type", getDB)
+  .post("/uploadBackup", uploadBackup)
+  .post("/processBackupImport", processBackupImport)
   // .get("/deleteAllDB", deleteAllDB)
 
   .post("/user/addRandom", createRandomUser)
@@ -141,5 +146,6 @@ userManagerRouter
 
   // .post("/get-total-contactsAssetsDocuments", authenticateToken, getTotalContactsAssetsDocuments)
   .post("/send-recovery-code", authenticateToken, generateAndSendRecoveryCodeController)
-  .put('/seen-Notification',authenticateToken, seenNotification);
+  .put('/seen-Notification',authenticateToken, seenNotification)
+  
 module.exports = userManagerRouter;

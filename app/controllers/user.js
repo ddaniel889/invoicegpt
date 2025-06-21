@@ -54,23 +54,8 @@ const { sendRecoveryCode } = require("../services/email");
 
 const {
   newsletter,
-
-  // createAccount,
-  // deleteAccount,
-  // updateAccount,
-  // getAllAccounts,
-
-  // loginToManagerService,
-  // generateAndSendOtp,
-  // verifyOTP,
-  // updateUserPassword,
-
-  // getAllClientsService,
-  // addNewClientService,
-  // deleteClientService,
 } = require("../services/user");
 
-// const { updateClientService } = require("../services/stripe");
 
 const { catchedAsync } = require("../utils/err");
 const { sendEmail, getTemplate } = require("../services/email");
@@ -139,156 +124,156 @@ const getDB = async (req, res) => {
 };
 
 
-const downloadDB = async (req, res) => {
-  try {
-    const dbAccounts = await connectDB("db_accounts");
-    const dbAutomations = await connectDB("db_automations");
+// const downloadDB = async (req, res) => {
+//   try {
+//     const dbAccounts = await connectDB("db_accounts");
+//     const dbAutomations = await connectDB("db_automations");
 
-    let processedData = {};
+//     let processedData = {};
 
-    const accounts = await dbAccounts.find({
-      selector: {},
-      fields: ['_id', 'plan', 'automations', 'tokenGPT', 'email'],
-      limit: 10000
-    });
+//     const accounts = await dbAccounts.find({
+//       selector: {},
+//       fields: ['_id', 'plan', 'automations', 'tokenGPT', 'email'],
+//       limit: 10000
+//     });
 
-    // Process each database
-    for (const dbAccount of accounts.docs) {
-      if (!dbAccount.automations) continue;
+//     // Process each database
+//     for (const dbAccount of accounts.docs) {
+//       if (!dbAccount.automations) continue;
 
-      const userId = dbAccount._id.split('_').pop();
-      const dbAuth = await connectDB(`db_${userId}_auth`);
+//       const userId = dbAccount._id.split('_').pop();
+//       const dbAuth = await connectDB(`db_${userId}_auth`);
 
-      // Initialize user data if not exists
-      if (!processedData[userId]) {
-        processedData[userId] = {
-          automates: [],
-          auths: []
-        };
-      }
+//       // Initialize user data if not exists
+//       if (!processedData[userId]) {
+//         processedData[userId] = {
+//           automates: [],
+//           auths: []
+//         };
+//       }
 
-      for (let automation of dbAccount.automations) {
-        automation = await dbAutomations.find({
-          selector: {
-            _id: automation
-          }
-        });
-
-
-        if (!automation.docs.length) continue;
-        automation = automation.docs[0];
+//       for (let automation of dbAccount.automations) {
+//         automation = await dbAutomations.find({
+//           selector: {
+//             _id: automation
+//           }
+//         });
 
 
-        if (automation.type === 'Telematel' && automation.selectedEmailConnection) {
+//         if (!automation.docs.length) continue;
+//         automation = automation.docs[0];
 
-          let auth = await dbAuth.find({
-            selector: {
-              type: 'Telematel',
-              host: automation.selectedEmailConnection
-            }
-          });
 
-          if (!auth.docs.length) continue
+//         if (automation.type === 'Telematel' && automation.selectedEmailConnection) {
 
-          auth = auth.docs[0];
+//           let auth = await dbAuth.find({
+//             selector: {
+//               // type: 'Telematel',
+//               // host: automation.selectedEmailConnection
+//             }
+//           });
 
-          // Add automation to automates array
-          processedData[userId].automates.push(automation);
+//           if (!auth.docs.length) continue
 
-          // Add auth if not already exists
-          const authExists = processedData[userId].auths.some(existingAuth =>
-            existingAuth._id === auth._id
-          );
+//           auth = auth.docs[0];
 
-          if (!authExists) {
-            processedData[userId].auths.push(auth);
-          }
-        } else if (automation.type === 'Outlook' && automation.selectedEmailConnection) {
+//           // Add automation to automates array
+//           processedData[userId].automates.push(automation);
 
-          let auth = await dbAuth.find({
-            selector: {
-              type: 'Outlook',
-              _id: automation.selectedEmailConnection.id
-            }
-          });
+//           // Add auth if not already exists
+//           const authExists = processedData[userId].auths.some(existingAuth =>
+//             existingAuth._id === auth._id
+//           );
 
-          if (!auth.docs.length) continue
+//           if (!authExists) {
+//             processedData[userId].auths.push(auth);
+//           }
+//         } else if (automation.type === 'Outlook' && automation.selectedEmailConnection) {
 
-          auth = auth.docs[0];
+//           let auth = await dbAuth.find({
+//             selector: {
+//               type: 'Outlook',
+//               _id: automation.selectedEmailConnection.id
+//             }
+//           });
 
-          // Add automation to automates array
-          processedData[userId].automates.push(automation);
+//           if (!auth.docs.length) continue
 
-          // Add auth if not already exists
-          const authExists = processedData[userId].auths.some(existingAuth =>
-            existingAuth._id === auth._id
-          );
+//           auth = auth.docs[0];
 
-          if (!authExists) {
-            processedData[userId].auths.push(auth);
-          }
-        }
-      }
-    }
+//           // Add automation to automates array
+//           processedData[userId].automates.push(automation);
 
-    // Filter users that have both Telematel and Outlook in both automates and auths
-    const filteredData = Object.entries(processedData).reduce((acc, [userId, data]) => {
-      // Check if user has both Telematel and Outlook automates
-      const hasTelematelAutomate = data.automates.some(auto => auto.type === 'Telematel');
-      const hasOutlookAutomate = data.automates.some(auto => auto.type === 'Outlook');
+//           // Add auth if not already exists
+//           const authExists = processedData[userId].auths.some(existingAuth =>
+//             existingAuth._id === auth._id
+//           );
 
-      // Check if user has both Telematel and Outlook auths
-      const hasTelematelAuth = data.auths.some(auth => auth.type === 'Telematel');
-      const hasOutlookAuth = data.auths.some(auth => auth.type === 'Outlook');
+//           if (!authExists) {
+//             processedData[userId].auths.push(auth);
+//           }
+//         }
+//       }
+//     }
 
-      // Only include user if they have all four required elements
-      if (hasTelematelAutomate && hasOutlookAutomate && hasTelematelAuth && hasOutlookAuth) {
-        acc[userId] = data;
-      }
-      return acc;
-    }, {});
+//     // Filter users that have both Telematel and Outlook in both automates and auths
+//     const filteredData = Object.entries(processedData).reduce((acc, [userId, data]) => {
+//       // Check if user has both Telematel and Outlook automates
+//       const hasTelematelAutomate = data.automates.some(auto => auto.type === 'Telematel');
+//       const hasOutlookAutomate = data.automates.some(auto => auto.type === 'Outlook');
 
-    // Create backup directory if it doesn't exist
-    const backupDir = path.join(__dirname, '../../backup');
-    if (!fs.existsSync(backupDir)) {
-      fs.mkdirSync(backupDir, { recursive: true });
-    }
+//       // Check if user has both Telematel and Outlook auths
+//       const hasTelematelAuth = data.auths.some(auth => auth.type === 'Telematel');
+//       const hasOutlookAuth = data.auths.some(auth => auth.type === 'Outlook');
 
-    // Format date as DDMMYYYY
-    const now = new Date();
-    const dateStr = now.toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    }).replace(/\//g, '');
+//       // Only include user if they have all four required elements
+//       if (hasTelematelAutomate && hasOutlookAutomate && hasTelematelAuth && hasOutlookAuth) {
+//         acc[userId] = data;
+//       }
+//       return acc;
+//     }, {});
 
-    // Store processed data in JSON format
-    const jsonData = JSON.stringify(filteredData, null, 2);
-    // Write to file with date in filename
-    const filePath = path.join(backupDir, `backup-${dateStr}.json`);
-    fs.writeFileSync(filePath, jsonData);
+//     // Create backup directory if it doesn't exist
+//     const backupDir = path.join(__dirname, '../../backup');
+//     if (!fs.existsSync(backupDir)) {
+//       fs.mkdirSync(backupDir, { recursive: true });
+//     }
 
-    return res.status(200).json({
-      success: true,
-      message: 'Data processed and stored successfully',
-      data: filteredData,
-      backupPath: filePath,
-      stats: {
-        totalUsers: Object.keys(processedData).length,
-        filteredUsers: Object.keys(filteredData).length,
-        removedUsers: Object.keys(processedData).length - Object.keys(filteredData).length
-      }
-    });
+//     // Format date as DDMMYYYY
+//     const now = new Date();
+//     const dateStr = now.toLocaleDateString('en-GB', {
+//       day: '2-digit',
+//       month: '2-digit',
+//       year: 'numeric'
+//     }).replace(/\//g, '');
 
-  } catch (err) {
-    console.error('Error processing databases:', err);
-    return res.status(400).json({
-      success: false,
-      message: 'Error processing databases',
-      error: err.message
-    });
-  }
-};
+//     // Store processed data in JSON format
+//     const jsonData = JSON.stringify(filteredData, null, 2);
+//     // Write to file with date in filename
+//     const filePath = path.join(backupDir, `backup-${dateStr}.json`);
+//     fs.writeFileSync(filePath, jsonData);
+
+//     return res.status(200).json({
+//       success: true,
+//       message: 'Data processed and stored successfully',
+//       data: filteredData,
+//       backupPath: filePath,
+//       stats: {
+//         totalUsers: Object.keys(processedData).length,
+//         filteredUsers: Object.keys(filteredData).length,
+//         removedUsers: Object.keys(processedData).length - Object.keys(filteredData).length
+//       }
+//     });
+
+//   } catch (err) {
+//     console.error('Error processing databases:', err);
+//     return res.status(400).json({
+//       success: false,
+//       message: 'Error processing databases',
+//       error: err.message
+//     });
+//   }
+// };
 
 
 
@@ -309,8 +294,279 @@ const downloadDB = async (req, res) => {
 
 
 
+const downloadBackup = async (req, res) => {
+  try {
+    // const response = await axios.get('https://facturagpt.com/api/user/db/backup');
+    // console.log('downloadDB', response);
+
+    console.log('downloadBackup')
+    const dbAccounts = await connectDB("db_accounts");
+    
+
+    const acc = {}
+
+    const accounts = await dbAccounts.find({
+      selector: {},
+      fields: ['_id', 'plan', 'automations', 'tokenGPT', 'email'],
+      limit: 999999
+    });
+
+    for (const account of accounts.docs) {
+      const id = account._id.split('_').pop();
+      acc[id] = account;
+
+      console.log('accounts', accounts)
+
+      const dbAutomations = await connectDB(`db_${id}_automations`);
+      const dbAuths = await connectDB(`db_${id}_auth`);
+
+  
+      const automations = await dbAutomations.find({
+        selector: {},
+        // fields: ['_id', 'type', 'selectedEmailConnection'],
+        limit: 999999
+      });
+  
+      const auths = await dbAuths.find({
+        selector: {},
+        limit: 999999
+      });
+  
+      console.log('automations', automations)
+      console.log('auths', auths)
+
+      acc[id].automations = automations.docs;
+      acc[id].auths = auths.docs;
+    }
 
 
+    // console.log('acc', acc)
+
+    const dateStr = new Date().toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    }).replace(/\//g, '');
+
+    const jsonData = JSON.stringify(acc, null, 2);
+    const filePath = path.join(__dirname, `backup-${dateStr}.json`);
+    const fileUrl = `http://localhost:${process.env.PORT || 3000}/backups/backup-${dateStr}.json`;
+    fs.writeFileSync(filePath, jsonData);
+
+    console.log('filePath', filePath)
+
+    return res.status(200).send({
+      success: true,
+      message: 'Backup created successfully',
+      fileUrl,
+    })
+
+
+
+  } catch (err) {
+    console.error("Error downloading DB:", err);
+    return res.status(500).send("Error downloading DB");
+  }
+}
+
+
+
+const uploadBackup = async (req, res) => {
+  try {
+    const { file } = req.body;
+    
+    if (!file) {
+      return res.status(400).json({
+        success: false,
+        message: "No se ha proporcionado ningún archivo"
+      });
+    }
+
+    let backupData;
+    try {
+      backupData = JSON.parse(file);
+    } catch (parseError) {
+      return res.status(400).json({
+        success: false,
+        message: "El archivo no es un JSON válido"
+      });
+    }
+
+    // Calcular estadísticas del backup
+    const stats = {
+      totalUsers: Object.keys(backupData).length,
+      totalAutomations: 0,
+      totalAuths: 0,
+      usersWithAutomations: 0,
+      usersWithAuths: 0
+    };
+
+    for (const userId in backupData) {
+      const userData = backupData[userId];
+      
+      if (userData.automations && Array.isArray(userData.automations)) {
+        stats.totalAutomations += userData.automations.length;
+        if (userData.automations.length > 0) {
+          stats.usersWithAutomations++;
+        }
+      }
+      
+      if (userData.auths && Array.isArray(userData.auths)) {
+        stats.totalAuths += userData.auths.length;
+        if (userData.auths.length > 0) {
+          stats.usersWithAuths++;
+        }
+      }
+    }
+
+    // Devolver estadísticas para confirmación
+    return res.status(200).json({
+      success: true,
+      message: "Archivo procesado correctamente",
+      stats,
+      backupData
+    });
+
+  } catch (err) {
+    console.error("Error uploading backup:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Error procesando el archivo de backup"
+    });
+  }
+};
+
+
+const processBackupImport = async (req, res) => {
+  try {
+    const { backupData } = req.body;
+    
+    if (!backupData) {
+      return res.status(400).json({
+        success: false,
+        message: "No se han proporcionado datos para importar"
+      });
+    }
+
+    const results = {
+      usersProcessed: 0,
+      usersCreated: 0,
+      usersSkipped: 0,
+      automationsProcessed: 0,
+      automationsCreated: 0,
+      automationsSkipped: 0,
+      authsProcessed: 0,
+      authsCreated: 0,
+      authsSkipped: 0,
+      errors: []
+    };
+
+    const dbAccounts = await connectDB("db_accounts");
+
+    for (const userId in backupData) {
+      const userData = backupData[userId];
+      
+      try {
+        // Procesar cuenta de usuario
+        const existingAccount = await dbAccounts.find({
+          selector: { email: userData.email },
+          limit: 1
+        });
+
+        let accountId;
+        if (existingAccount.docs.length === 0) {
+          // Crear nueva cuenta
+          const accountId = uuidv4();
+          const docId = `account_${userData.email}_${accountId}`;
+          
+          const newAccount = {
+            _id: docId,
+            id: docId,
+            ...userData,
+            bucketCreated: false,
+            secondFactorAuth: false
+          };
+
+          await dbAccounts.insert(newAccount);
+          results.usersCreated++;
+          accountId = docId;
+        } else {
+          // Usuario ya existe, usar su ID
+          accountId = existingAccount.docs[0]._id;
+          results.usersSkipped++;
+        }
+        
+        results.usersProcessed++;
+
+        // Procesar automatizaciones
+        if (userData.automations && Array.isArray(userData.automations)) {
+          const dbAutomations = await connectDB(`db_${userId}_automations`);
+          
+          for (const automation of userData.automations) {
+            try {
+              const existingAutomation = await dbAutomations.find({
+                selector: { _id: automation._id },
+                limit: 1
+              });
+
+              if (existingAutomation.docs.length === 0) {
+                // Crear nueva automatización
+                await dbAutomations.insert(automation);
+                results.automationsCreated++;
+              } else {
+                results.automationsSkipped++;
+              }
+              results.automationsProcessed++;
+            } catch (error) {
+              results.errors.push(`Error procesando automatización ${automation._id}: ${error.message}`);
+            }
+          }
+        }
+
+        // Procesar autenticaciones
+        if (userData.auths && Array.isArray(userData.auths)) {
+          const dbAuths = await connectDB(`db_${userId}_auth`);
+          
+          for (const auth of userData.auths) {
+            try {
+              const existingAuth = await dbAuths.find({
+                selector: { _id: auth._id },
+                limit: 1
+              });
+
+              if (existingAuth.docs.length === 0) {
+                // Crear nueva autenticación
+                await dbAuths.insert(auth);
+                results.authsCreated++;
+              } else {
+                results.authsSkipped++;
+              }
+              results.authsProcessed++;
+            } catch (error) {
+              results.errors.push(`Error procesando autenticación ${auth._id}: ${error.message}`);
+            }
+          }
+        }
+
+      } catch (error) {
+        results.errors.push(`Error procesando usuario ${userId}: ${error.message}`);
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Importación completada",
+      results
+    });
+
+  } catch (err) {
+    console.error("Error processing backup import:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Error durante la importación"
+    });
+  }
+};
 
 
 
@@ -2645,10 +2901,16 @@ const seenNotification = async (req, res) => {
     res.status(500).json({ success: false, error: error.message, code: "256" });
   }
 };
+
+
+
 module.exports = {
   // getDB: catchedAsync(getDB),
+  
   getDB: catchedAsync(getDB),
-  downloadDB: catchedAsync(downloadDB),
+  downloadBackup: catchedAsync(downloadBackup),
+  uploadBackup: catchedAsync(uploadBackup),
+  processBackupImport: catchedAsync(processBackupImport),
   // checkWorkBackend: catchedAsync(checkWorkBackend),
 
   getFile: catchedAsync(getFile),

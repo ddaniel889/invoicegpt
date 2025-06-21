@@ -71,7 +71,7 @@
 
     svg {
       color: var(--black-color);
-      fill: var(--black-color);
+      /* fill: var(--black-color); */
     }
   }
 
