@@ -17,6 +17,53 @@ import { getNotificationsViewed } from "../utils/notification";
 //   }
 // );
 
+
+export const getBackup = createAsyncThunk(
+  "user/getBackup",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await apiBackend.get(`/user/db/backup`);
+      return response.data;
+      
+    } catch (error) {
+      console.error("Error getting backup:", error);
+      throw error;
+    }
+  }
+);
+
+export const uploadBackup = createAsyncThunk(
+  "user/uploadBackup",
+  async (fileContent, { rejectWithValue }) => {
+    try {
+      const response = await apiBackend.post(`/user/uploadBackup`, {
+        file: fileContent
+      });
+      return response.data;
+      
+    } catch (error) {
+      console.error("Error uploading backup:", error);
+      throw error;
+    }
+  }
+);
+
+export const processBackupImport = createAsyncThunk(
+  "user/processBackupImport",
+  async (backupData, { rejectWithValue }) => {
+    try {
+      const response = await apiBackend.post(`/user/processBackupImport`, {
+        backupData
+      });
+      return response.data;
+      
+    } catch (error) {
+      console.error("Error processing backup import:", error);
+      throw error;
+    }
+  }
+);
+
 export const setNotification = createAsyncThunk(
   "user/setNotification",
   async (data, { dispatch }) => {

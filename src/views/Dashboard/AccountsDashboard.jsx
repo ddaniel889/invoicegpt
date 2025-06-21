@@ -30,9 +30,12 @@ import IconPerformance from "./assets/icon-performance.svg";
 import {
   deleteAccount,
   getAllAccounts,
+  getBackup,
   getImageAccunt,
   updateAccount,
   updateAcount,
+  uploadBackup,
+  processBackupImport,
   // createPaymentIntent
 } from "../../actions/user";
 
@@ -169,6 +172,33 @@ const AccountsDashboard = () => {
     // },
   ];
 
+
+
+  
+  const [showPaymentModal, setShowPaymentModal] = useState();
+  const [showSetPaymentModal, setShowSetPaymentModal] = useState();
+  const [clientIdForPaymentSetup, setClientIdForPaymentSetup] = useState();
+  const [amountToPay, setAmountToPay] = useState();
+  const [selectedFileS3, setSelectedFileS3] = useState(null);
+  const [showSidebar, setShowSidebar] = useState(false);
+
+  const [selectedRowIndex, setSelectedRowIndex] = useState(null);
+  const [swiped, setSwiped] = useState(false);
+  const [allAssetsInfo, setAllAssetsInfo] = useState([]);
+  const [accountSelected, setAccountSelected] = useState([]);
+  const [accountsInfoSelecteds, setAccountsInfoSelecteds] = useState([])
+  const dynamicTableRef = useRef(null);
+  const popupButtonRef = useRef([]);
+
+
+  const [showDeleteAccounts, setShowDeleteAccounts] = useState(false)
+  const [showImportModal, setShowImportModal] = useState(false)
+  const [backupStats, setBackupStats] = useState(null)
+  const [backupData, setBackupData] = useState(null)
+  const [importing, setImporting] = useState(false)
+
+
+
   const fn = async () => {
     console.log('fn')
     // return false
@@ -203,7 +233,29 @@ const AccountsDashboard = () => {
     console.log('1345')
     fn();
   }, [limit, page, searchTerm, selectedOption]);
-  // }, []);
+
+  // Atajo de teclado para confirmar importación
+  useEffect(() => {
+    const handleKeyPress = (event) => {
+      if (showImportModal) {
+        if (event.key === 'Y' || event.key === 'y') {
+          event.preventDefault();
+          handleConfirmImport();
+        } else if (event.key === 'C' || event.key === 'c') {
+          event.preventDefault();
+          handleCancelImport();
+        }
+      }
+    };
+
+    if (showImportModal) {
+      document.addEventListener('keydown', handleKeyPress);
+    }
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyPress);
+    };
+  }, [showImportModal, backupData]);
 
   // useEffect(() => {
   //   dispatch(getAllAccounts({
@@ -355,21 +407,6 @@ const AccountsDashboard = () => {
     setSearchQuery(event.target.value);
   };
 
-  const [showPaymentModal, setShowPaymentModal] = useState();
-  const [showSetPaymentModal, setShowSetPaymentModal] = useState();
-  const [clientIdForPaymentSetup, setClientIdForPaymentSetup] = useState();
-  const [amountToPay, setAmountToPay] = useState();
-  const [selectedFileS3, setSelectedFileS3] = useState(null);
-  const [showSidebar, setShowSidebar] = useState(false);
-
-  const [selectedRowIndex, setSelectedRowIndex] = useState(null);
-  const [swiped, setSwiped] = useState(false);
-  const [allAssetsInfo, setAllAssetsInfo] = useState([]);
-  const [accountSelected, setAccountSelected] = useState([]);
-  const [accountsInfoSelecteds, setAccountsInfoSelecteds] = useState([])
-  const dynamicTableRef = useRef(null);
-  const popupButtonRef = useRef([]);
-
 
   useEffect(() => {
     if (userRedux) {
@@ -435,8 +472,6 @@ const AccountsDashboard = () => {
   };
 
   const toggleAccountSelection = async () => { };
-
-  const [showDeleteAccounts, setShowDeleteAccounts] = useState(false)
 
 
   const handleDeleteAccount = () => {
@@ -649,7 +684,77 @@ const AccountsDashboard = () => {
   //       </span>
   //     </div>
   //   ))
-  const [fileNameS3, setFileNameS3] = useState(null);
+  // const [fileNameS3, setFileNameS3] = useState(null);
+
+  // const onImportAccount = async () => {
+  //   alert(1)
+
+  //   const response = await dispatch(getBackup())
+
+  //   console.log('12345677', response)
+  // }
+
+  const onExportAccount = async () => {
+    alert(2)
+
+    const response = await dispatch(getBackup())
+    console.log('response', response)
+  }
+
+
+  
+  const handleFileUpload = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const fileContent = e.target.result;
+        const response = await dispatch(uploadBackup(fileContent));
+        
+        if (response.payload && response.payload.success) {
+          setBackupStats(response.payload.stats);
+          setBackupData(response.payload.backupData);
+          setShowImportModal(true);
+        }
+      } catch (error) {
+        console.error('Error processing file:', error);
+        alert('Error al procesar el archivo');
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const handleConfirmImport = async () => {
+    if (!backupData) return;
+    
+    setImporting(true);
+    try {
+      const response = await dispatch(processBackupImport(backupData));
+      
+      if (response.payload && response.payload.success) {
+        alert('Importación completada exitosamente');
+        setShowImportModal(false);
+        setBackupStats(null);
+        setBackupData(null);
+        // Recargar la lista de cuentas
+        fn();
+      }
+    } catch (error) {
+      console.error('Error importing backup:', error);
+      alert('Error durante la importación');
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const handleCancelImport = () => {
+    setShowImportModal(false);
+    setBackupStats(null);
+    setBackupData(null);
+  };
+
   return (
     <div className={styles.container}>
       {showPaymentModal && amountToPay && (
@@ -702,6 +807,34 @@ const AccountsDashboard = () => {
                 >
                   Cobrar
                 </Button>
+              )}
+
+              { true && (
+                <div>
+                  <input
+                    type="file"
+                    accept=".json"
+                    onChange={handleFileUpload}
+                    style={{ display: 'none' }}
+                    id="backup-file-input"
+                  />
+                  <label htmlFor="backup-file-input" style={{ cursor: 'pointer' }}>
+                    <Button
+                      type="white"
+                      action={() => setShowImportModal(true)}
+                      headerStyle={{ padding: "6px 10px" }}
+                    >
+                      Importar
+                    </Button>
+                  </label>
+                  <Button
+                    type="white"
+                    action={() => onExportAccount()}
+                    headerStyle={{ padding: "6px 10px" }}
+                  >
+                    Exportar
+                  </Button>
+                </div>
               )}
 
               {accountSelected?.length >= 1 && (
@@ -982,6 +1115,47 @@ const AccountsDashboard = () => {
           showAccountSettings={showAccountSettings}
           setShowAccountSettings={setShowAccountSettings}
         />
+      )}
+
+      {/* Modal de confirmación de importación */}
+      {showImportModal && backupStats && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalContent}>
+            <h2>Confirmar Importación</h2>
+            <div className={styles.statsContainer}>
+              <p><strong>Estadísticas del archivo de backup:</strong></p>
+              <ul>
+                <li>Total de usuarios: {backupStats.totalUsers}</li>
+                <li>Usuarios con automatizaciones: {backupStats.usersWithAutomations}</li>
+                <li>Total de automatizaciones: {backupStats.totalAutomations}</li>
+                <li>Usuarios con autenticaciones: {backupStats.usersWithAuths}</li>
+                <li>Total de autenticaciones: {backupStats.totalAuths}</li>
+              </ul>
+            </div>
+            <p><strong>¿Desea continuar con la importación?</strong></p>
+            <p>Los usuarios existentes no serán modificados, solo se crearán los nuevos.</p>
+            <p style={{ fontSize: '12px', color: '#666', fontStyle: 'italic' }}>
+              Atajos de teclado: Presiona Y para confirmar, C para cancelar
+            </p>
+            <div className={styles.modalButtons}>
+              <Button
+                type="white"
+                action={handleCancelImport}
+                disabled={importing}
+                headerStyle={{ padding: "6px 10px" }}
+              >
+                Cancelar (C)
+              </Button>
+              <Button
+                action={handleConfirmImport}
+                disabled={importing}
+                headerStyle={{ padding: "6px 10px" }}
+              >
+                {importing ? 'Importando...' : 'Confirmar (Y)'}
+              </Button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
