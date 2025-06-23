@@ -157,8 +157,6 @@ const Automate = ({
   // }, [hideAutomate])
 
 //   useEffect(() => {
-//     console.log('esto es el use effect de la animación')
-//     console.log('esto es hideAutomate',hideAutomate)
 //   setIsAnimating(true);
 //   setAnimationDirection(hideAutomate ? "out" : "in");
 //   if(!hideAutomate) setVisible(!hideAutomate)

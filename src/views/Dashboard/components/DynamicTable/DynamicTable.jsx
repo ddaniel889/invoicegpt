@@ -108,13 +108,7 @@ let orderedColumns = columnOrder.map((key) => {
  } else  return found || { key, label: key };
 });
 
-  // console.log('esto es orderedColumns', orderedColumns)
-
   // orderedColumns = orderedColumns.filter(col => !col.hidden)
-
-  // console.log('esto es orderedColumns', orderedColumns)
-
-
   useEffect(() =>{
     setLocalLimit(limit)
   },[])

@@ -72,7 +72,6 @@ export const updateDoc = createAsyncThunk(
   "docs/updateDoc",
   async ({ docId,updates }, { rejectWithValue }) => {
     try {
-      console.log('updates', updates)
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
@@ -225,7 +224,6 @@ export const deleteAssetFromDocs = createAsyncThunk(
 // export const saveQRConfigToDb = createAsyncThunk(
 //   "docs/saveQRConfig",
 //   async ({ config }, { rejectWithValue }) => {
-//     console.log("docId", docId)
 //     try {
 //       const user = localStorage.getItem("user");
 //       const userJson = JSON.parse(user);
@@ -259,7 +257,6 @@ export const deleteAssetFromDocs = createAsyncThunk(
 export const saveQRConfigToDb = createAsyncThunk(
   'docs/saveQRConfig',
   async ({ config }, { rejectWithValue }) => {
-    console.log('saveQRConfigToDb: config', config);
     try {
       const user = JSON.parse(localStorage.getItem('user'));
       const token = user.accessToken;
@@ -273,11 +270,9 @@ export const saveQRConfigToDb = createAsyncThunk(
         }
       );
 
-      console.log('saveQRConfigToDb: request successful', res.data);
       return res.data;
     } catch (error) {
       console.error('Error saving QR config:', error);
-      console.log('saveQRConfigToDb: request failed');
       return rejectWithValue(
         error.response ? error.response.data : error.message
       );
@@ -289,7 +284,6 @@ export const saveQRConfigToDb = createAsyncThunk(
 export const saveSelectedQRConfigToDoc = createAsyncThunk(
   "docs/saveSelectedQRConfig",
   async ({ docId, config }, { rejectWithValue }) => {
-    console.log('saveSelectedQRConfigToDoc: docId', docId);
     
     if (!docId) {
       return rejectWithValue("Document ID is required");
@@ -319,11 +313,9 @@ export const saveSelectedQRConfigToDoc = createAsyncThunk(
         }
       );
 
-      console.log('saveSelectedQRConfigToDoc: request successful', res.data);
       return res.data;
     } catch (error) {
       console.error("Error saving selected QR config:", error);
-      console.log('saveSelectedQRConfigToDoc: request failed');
       return rejectWithValue(
         error.response ? error.response.data : error.message
       );
@@ -349,7 +341,6 @@ export const fetchQRConfigurations = createAsyncThunk(
         }
       );
 
-      console.log('fetchQRConfigurations: request successful', res.data);
       return res.data.configurations || [];
     } catch (error) {
       console.error("Error fetching QR configurations:", error);

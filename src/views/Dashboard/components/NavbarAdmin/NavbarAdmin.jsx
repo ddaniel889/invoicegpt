@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
 import { ReactComponent as AddPlusWhite } from "../../assets/addPlusWhite.svg";
 import { ReactComponent as ChatIcon } from "../../assets/chatIcon.svg";
+import { ReactComponent as CalendarIcon } from "../../assets/calendarIcon.svg";
 import { ReactComponent as BoxIcon } from "../../assets/boxIcon.svg";
 import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
 import { ReactComponent as SettingBlackIcon } from "../../assets/SettingBlackIcon.svg";
@@ -389,7 +390,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
 
   useEffect(() => {
-    console.log('showAutomation', showAutomation)
     if (showAutomation) {
       // setShowAutomation(false)
       openModalAutomate(true)
@@ -399,16 +399,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
 
   useLayoutEffect(() => {
-    // console.log('esto entra en el layouteffect')
     if (isOpen && buttonRef.current) {
 
       const rect = buttonRef.current.getBoundingClientRect();
-      //  console.log('esto entra en el condicional', rect)
       setCoords({ top: rect.bottom, left: rect.left, width: rect.width, right: rect.right });
     }
   }, [isOpen]);
-// console.log("esto es isOpen", isOpen)
-//   console.log("esto es coords", coords)
 
   const handleCloseNewClient = () => {
     // setIsAnimating(true);
@@ -543,8 +539,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   useEffect(() => {
 
-  console.log('esto es showNotification',showNotification)
-
     if (showNotification.id) {
       setTimeout(function () {
         dispatch(setNotification({}));
@@ -583,7 +577,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     const countdownNumberRef = useRef(5);
 
     const { agentId, chatId } = useParams();
-    console.log('obtenienod agente:',agentId)
     useEffect(() => {
       dispatch(
         getAgentById({
@@ -623,7 +616,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             interimTranscript += event.results[i][0].transcript;
           }
         }
-        console.log('final',final)
         if (final) {
           setFinalTranscript((prev) => {
             const updated = prev + final;
@@ -641,7 +633,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       };
 
       recognition.onend = () => {
-        console.log("Reconocimiento finalizado. Enviando transcript...");
         sendTranscriptIfReady(); // ← solo se llama cuando el reconocimiento terminó
       };
 
@@ -660,15 +651,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
     const sendTranscriptIfReady = () => {
       const transcript = finalTranscriptRef.current.trim();
-      console.log("esto es lo que llega:", transcript);
-      console.log('agente seleccionado:',selectedAgent)
       if (!transcript) {
-        console.log('no llega nada')
         return
       }
 
       if (selectedAgent?._id) {
-        console.log("2");
         navigate(`/admin/chat/${selectedAgent._id}`, {
           state: {
             rowId: transcript,
@@ -678,7 +665,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         setFinalTranscript("");
         finalTranscriptRef.current = "";
       } else {
-        console.log("1");
         setShowSelectAgent(true);
       }
     };
@@ -686,13 +672,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
     // useEffect para navegar o pedir seleccionar agente cuando finalTranscript cambia
     // useEffect(() => {
-    //   console.log('finalTranscript',finalTranscript)
-    //   console.log('shouldSendTranscript',shouldSendTranscript)
     //   if (!finalTranscript || !shouldSendTranscript) return;
 
 
     //   if (selectedAgent?._id) {
-    //     console.log("2");
     //     navigate(`/admin/chat/${selectedAgent._id}`, {
     //       state: {
     //         rowId: finalTranscript,
@@ -701,7 +684,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     //     });
     //     setFinalTranscript(""); // opcional
     //   } else {
-    //     console.log("1");
     //     setShowSelectAgent(true);
     //   }
     // }, [finalTranscript, shouldSendTranscript, selectedAgent, navigate, setShowSelectAgent]);
@@ -782,7 +764,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       dispatch(setTheme(theme));
       localStorage.setItem('theme', theme);
       const data = await dispatch(createVariable({ variableData: { type: "theme", title: "theme", description: theme } }));
-      console.log(data, 'data');
     } catch (e) {
       console.log("Error setting theme:", e);
     }
@@ -972,7 +953,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   
   // const fnCheckWorkBackend = async () => {
   //   const res = await dispatch(checkWorkBackend())
-  //   console.log('res check work backend', res);
   // }
 
   // useEffect(() => {
@@ -988,12 +968,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         <div className={styles.navbarAdminIcons}>
           <a className={styles.noTooltip} href={user ? "/admin/chat" : "/"}>
             <div className={styles.name}>
-              {/*<img*/}
-              {/*  onClick={() => navigate("/home")}*/}
-              {/*  src={facturaGPT}*/}
-              {/*  alt="FacturaGPT"*/}
-              {/*  className={styles.logo}*/}
-              {/*/>*/}
+         
               <FacturaGPTSVG />
               {variant == 'Factura' ? variant : variant?.slice(0, -3) || 'Factura'}
               <span><strong>Gpt</strong></span>
@@ -1079,30 +1054,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             >
               <AddPlus />
             </a>
-            {/* {!isOpen ? (
-              <a
-              ref={buttonRef}
-
-                data-tooltip={t("deployOptions")}
-                onClick={() => setIsOpen((prev) => !prev)}
-                className={styles.addIcon}
-                style={{ marginBottom: "3px" }}
-              >
-                <AddPlus />
-              </a>
-            ) : (
-              <a ref={buttonRef}
-                className={`${styles.addIconGreen} ${styles.addIcon}`}
-                style={{ marginBottom: "3px" }}
-              >
-                <AddPlusWhite />
-              </a>
-            )} */}
+            
             <a
-              // href="/admin/chat"
               onClick={() => {
                 setFromPath("chat");
-                // dispatch(setFatherNewAgent('chat'))
               }}
               className={fromPath.includes("chat") ? styles.active : ""}
 
@@ -1111,14 +1066,17 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               <ChatIcon />
             </a>
             <a
+              onClick={() => {
+                navigate('/admin/calendar')
+              }}
+              data-tooltip={t("calendar")}
+            >
+             <CalendarIcon />
+            </a>
+            <a
               href="#!"
               onClick={handleClick}
-            
-              // onClick={() => {
-              //   // alert(1)
-              //   // setVoiceChat(true);
-              //   // startCountdown();
-              // }}
+        
               onMouseLeave={() => {
                 if (voiceChat) startCountdown();
               }}

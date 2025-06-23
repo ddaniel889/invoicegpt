@@ -1007,7 +1007,6 @@ const DocumentPreview = ({
     setPdfType(null);
     if (currentId) {
       const cleanId = currentId.replace(/^"|"$/g, ''); // Elimina comillas al inicio y al final
-      console.log('cleanId', cleanId);
       const pdf = await getPdfBase64(cleanId);
       const url = await fetchPDF(cleanId); // Cargar el PDF con el id limpio
       const metadataFiles = await fetchMetadataPDF(cleanId); // Cargar el PDF con el id limpio
@@ -1066,12 +1065,10 @@ const DocumentPreview = ({
   const { selectedConfig } = useSelector((state) => state.qrCode);
 
   const handleSaveQRConfig = (config) => {
-    console.log('Saving QR Config:', config);
     dispatch(saveQRConfig(config));
   };
 
   const handleSelectQRConfig = async (config) => {
-    console.log('Selecting QR Config:', config);
     dispatch(selectQRConfig(config));
     
     // Save to doc
@@ -1083,7 +1080,6 @@ const DocumentPreview = ({
             qrConfig: config
           }
         }));
-        console.log('Selected QR config saved to document successfully');
       } catch (error) {
         console.error('Failed to save selected QR config to document:', error);
       }

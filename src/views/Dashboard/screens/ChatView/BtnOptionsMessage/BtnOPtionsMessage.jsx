@@ -94,8 +94,6 @@ const BtnOPtionsMessage = ({
   };
 
   const handleReply = async (text) => {
-    console.log('handleReply')
-
     setShowReply(text)
     // await dispatch(
     //   update({

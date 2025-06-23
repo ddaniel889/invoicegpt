@@ -35,7 +35,6 @@ const DeleteChatAgents = ({
     (state) => state.chat
   );
 
-  console.log('esto es deletechatagents')
   const verifyPassword = async () => {
     if (btoa(deleteChatsPassword) === user?.password) {
       setPasswordError(false);
@@ -188,7 +187,6 @@ const DeleteChatAgents = ({
     },
 
   };
-console.log('type',type)
   const texts = textsByType[type];
 
 

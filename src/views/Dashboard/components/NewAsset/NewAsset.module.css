@@ -3,7 +3,7 @@
   position: absolute;
 }
 .bg {
-  background-color: var(--_00000033-shadow);
+  background-color: var(--_00000020-background);
   height: 100vh;
   width: 100vw;
   position: fixed;

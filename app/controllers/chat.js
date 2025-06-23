@@ -3,6 +3,7 @@ const { meetGPT, validateToken } = require("../services/gpt-meet");
 const { v4: uuidv4 } = require("uuid");
 // const { updateAccount } = require('../services/user');
 const { getGPTData } = require("../services/automate/gpt");
+const { getGPTDataTelematel } = require("../services/automate/pdf");
 // const { sendTextData } = require("../services/gpt-meet");
 const { filterGoogleSheet } = require("../services/automate/api/googlesheet")
 
@@ -383,7 +384,10 @@ const sendMessageController = async (req, res) => {
   if (isAutomate) {
     await sendTextData({
       res,
-      text: 'loaded',
+      text: {
+        type: 'loaded',
+        // data: automate
+      },
       type: 'automate',
       // conf: {
       //   userId: id,
@@ -392,28 +396,143 @@ const sendMessageController = async (req, res) => {
       // }
     })
 
-    const processedData = await getGPTData({
-      attach: {
-        buffer: Buffer.from(filed.content, 'base64'),
-        mimetype: filed.type,
-        name: filed.name,
-      },
-      token: user.tokenGPT
-    });
+    let time = new Date().getTime();
+    let processedData = null;
+    if(false){
+      processedData = await getGPTData({
+        attach: {
+          buffer: Buffer.from(filed.content, 'base64'),
+          mimetype: filed.type,
+          name: filed.name,
+        },
+        token: user.tokenGPT
+      });
 
-    console.log('processedData', processedData)
+    }else{
+      processedData = await getGPTDataTelematel({
+        attach: {
+          buffer: Buffer.from(filed.content, 'base64'),
+          mimetype: filed.type,
+          name: filed.name,
+        },
+        token: user.tokenGPT
+      });
+    }
 
-    automate[2].data.type = processedData.type
 
+
+ 
     if (processedData.error) {
       await sendTextData({
         res,
-        text: 'data-error',
+        text: {
+          type: 'data-error',
+          // data: processedData.error
+        },
         type: 'automate'
       })
       return false
     }
 
+    
+    let { productList, ...rest } = processedData;
+    /*
+     Detectar si los productos existen y crear una lista de los productos que existem tambien hacerlo con el contacto
+    */
+
+    const dbContacts = await connectDB(`db_${id}_contacts`);
+    const dbActives = await connectDB(`db_${id}_actives`);
+    const dbDocs = await connectDB(`db_${id}_docs`);
+
+    const repeatData = {
+      contacts: [],
+      actives: [],
+      docs: [],
+    }
+
+    const docsResult = await dbDocs.find({
+      selector: {
+        ...(processedData.docId && { docId: processedData.docId }),
+      },
+    });
+
+    if(docsResult.docs.length > 0){ 
+      repeatData.docs.push(docsResult.docs[0])
+    }
+    
+    const contactResult = await dbContacts.find({
+      selector: {
+        ...(processedData.conactName && { conactName: processedData.conactName }),
+        ...(processedData.companyEmail && { companyEmail: processedData.companyEmail }),
+        ...(processedData.companyPhoneNumber && { companyPhoneNumber: processedData.companyPhoneNumber[0] }),
+        ...(processedData.contactCif && { contactCif: processedData.contactCif }),
+      },
+    });
+
+    if(contactResult.docs.length > 0){
+      repeatData.contacts.push(contactResult.docs[0])
+    }
+
+    for(const product of productList){
+      const activeResult = await dbActives.find({
+        selector: {
+          ...(product.name && { name: product.name }),
+          ...(product.code && { code: product.code }),
+        },
+      });
+
+      if(activeResult.docs.length > 0){
+        repeatData.actives.push(activeResult.docs[0])
+      }
+    }
+
+    automate[0].data.time = 200 
+    automate[1].data.time = 500 
+
+    automate[2].data.parameters = Object.keys(processedData).length
+    automate[2].data.type = 'vars'
+    automate[2].data.time = 500 + (new Date().getTime() - time) // 200ms + time processing
+    
+    // automate[3].data.contacts = result_sheet?.contacts?.length || 0
+    // automate[3].data.actives = result_sheet?.actives?.length || 0
+    // automate[3].data.documents = result_sheet?.documents?.length || 0
+    // automate[3].data.actives = processedData?.actives?.length || 0
+    automate[3].data.documents = 1
+    automate[3].data.contacts = 1
+    automate[3].data.actives = processedData?.productList?.length || 0
+    automate[3].data.time = automate[2].data.time + 300
+    
+    automate[3].data.processedData = processedData
+    automate[3].data.repeatData = repeatData
+    
+    automate[4].data.percent = 100
+    automate[4].data.time = automate[3].data.time + 150
+
+
+
+    await sendTextData({
+      res,
+      text: {
+        type: 'data-processed',
+        data: automate
+      },
+      type: 'automate'
+    })
+
+
+
+    // const spreadsheetId = "18ObbzTc5g-SzvFjw78PjOtwmZKdayqJcVr7_rwd4z5Q"
+    // let { sheetName = 'spam', ...sheetData } = processedData;
+    // const processedSheetData = Object.entries(sheetData).reduce((acc, [key, value]) => {
+    //   acc[key] = typeof value === 'object' && value !== null ? JSON.stringify(value) : value;
+    //   return acc;
+    // }, {});
+
+    // const result_sheet = await filterGoogleSheet(spreadsheetId, sheetName, [{
+    //   processedData: processedSheetData
+    // }])
+
+ 
     await sendTextData({
       res,
       text: automate,
@@ -425,56 +544,29 @@ const sendMessageController = async (req, res) => {
       }
     })
 
-    const spreadsheetId = "18ObbzTc5g-SzvFjw78PjOtwmZKdayqJcVr7_rwd4z5Q"
 
-    let { sheetName = 'spam', ...sheetData } = processedData;
-    const processedSheetData = Object.entries(sheetData).reduce((acc, [key, value]) => {
-      acc[key] = typeof value === 'object' && value !== null ? JSON.stringify(value) : value;
-      return acc;
-    }, {});
+    // await saveAttachmentData({
+    //   userId: id,
+    //   data: processedData,
+    // });
 
-    const result_sheet = await filterGoogleSheet(spreadsheetId, sheetName, [{
-      processedData: processedSheetData
-    }])
-
-
-    await sendTextData({
-      res,
-      text: 'data-processed',
-      type: 'automate'
-    })
-
-    await saveAttachmentData({
-      userId: id,
-      data: processedData,
-    });
-
-    automate[3].data.contacts = result_sheet?.contacts?.length || 0
-    automate[3].data.actives = result_sheet?.actives?.length || 0
-    automate[3].data.documents = result_sheet?.documents?.length || 0
+    
 
     await saveNotificationData({
       userId: id
     })
 
-    automate[4].data = new Date().toISOString()
-
-
-    // console.log('botMessage', botMessage)
     await sendTextData({
       res,
-      text: 'data-finished',
+      text: {
+        type: 'data-finished',
+      },
       type: 'automate'
     })
 
     return false
 
   } else if (docId) {
-    // console.log('isDoc',isDoc)
-    // const contactId = parsedText?.contactId;
-    // const docId = parsedText.docId;
-    // console.log('typeChat',typeChat)
-    // console.log('docId',docId)
     const tokenGPT = user.tokenGPT;
 
     // if (!tokenGPT) {
@@ -483,7 +575,6 @@ const sendMessageController = async (req, res) => {
     //     error: 'Token GPT no encontrado'
     //   });
     // }
-    // console.log('contactId', contactId);
 
     try {
       const dbContacts = await connectDB(`db_${id}_contacts`);
@@ -503,7 +594,6 @@ const sendMessageController = async (req, res) => {
       if (!contact) {
         throw new Error('Contacto no encontrado');
       }
-      console.log('Contacto encontrado:', contact);
 
       // Buscar el asset
       const assetResult = await dbAssets.find({
@@ -516,7 +606,6 @@ const sendMessageController = async (req, res) => {
       if (!asset) {
         throw new Error('Asset no encontrado');
       }
-      console.log('Asset encontrado:', asset);
 
       const docResult = await dbAssets.find({
         selector: {
@@ -527,13 +616,8 @@ const sendMessageController = async (req, res) => {
       if (!doc) {
         throw new Error('Asset no encontrado');
       }
-      console.log('Asset encontrado:', doc);
-
 
       // Aquí puedes usar `contact` y `asset` como necesites
-    
-      console.log('usndo cursor contact asset')
-    
     } catch (error) {
       console.error('Error:', error.message);
     }
@@ -657,9 +741,6 @@ const updateChatsAgentsController = async (req, res) => {
   const id = user._id.split("_").pop();
   const { automationId, userId, agents } = req.body;
 
-  console.log('automationId', automationId)
-  console.log('userId', userId)
-  console.log('agents', agents)
 
   try {
     // Conexión a la base de datos específica del usuario
@@ -686,7 +767,6 @@ const updateChatsAgentsController = async (req, res) => {
         automations.push(automationId);
       }
 
-      console.log('automations', automations)
       return dbAgent.insert({
         ...agent,
         automations
@@ -895,16 +975,12 @@ const getAgentsByIdsController = async (req, res) => {
     // Conexión a la base de datos específica del usuario
     const dbAgent = await connectDB(`db_${id}_agents`);
 
-    // console.log('ids', ids)
     // Buscar los agentes que coincidan con el término de búsqueda (en el nombre del agente)
     const result = await dbAgent.find({
       selector: {
         _id: { $in: ids },
       }, // Selecciona todos los documentos
     });
-
-
-    // console.log('result', result)
 
     res.status(200).json({
       success: true,
@@ -1569,9 +1645,7 @@ const getAgentImagesController = async (req, res) => {
 //   type,
 //   conf = {}
 // }) => {
-//   console.log('1345')
 //   try {
-//     console.log('text chunks', text)
 //     const {
 //       tokenInput = 0,
 //       tokenInputCost = 0,
@@ -1582,7 +1656,6 @@ const getAgentImagesController = async (req, res) => {
 //     } = conf
 
 
-//     console.log('text chunks', text)
 //     /*
 
 //     */
@@ -1683,7 +1756,6 @@ const duplicateAgent = async (req, res) => {
     const { agent } = req.body;
     const user = req.user; // Si usas middleware de autenticación
     const id = user._id.split("_").pop();
-console.log('duplicando este agent', agent)
     if (!agent || typeof agent !== "object") {
       return res.status(400).json({ error: "Agente no válido" });
     }

@@ -205,7 +205,6 @@ const Contacts = () => {
 
 
   useEffect(() => {
-    console.log('entra en contacts')
     if (!tableView || tableView.length === 0) fnTableView();
   }, []);
 
@@ -462,7 +461,6 @@ const Contacts = () => {
 
   const handleClick = (row) => {
     if(!(longPressTriggeredRef.current)){
-    console.log('ToggleSelection', row)
     dispatch(setContact(row));
     dispatch(
       setPaginationSlice({ contactLimitSlice: limit, contactPageSlice: page })
@@ -565,7 +563,6 @@ const Contacts = () => {
 
   useEffect(() => {
     if (selectedAgent?._id) {
-      console.log("2");
       navigate(`/admin/chat/${selectedAgent._id}`, {
         state: {
           rowId: 'necesito que me des mas informacion acerda de este contact: ' + talkToAIContactInfo._id,

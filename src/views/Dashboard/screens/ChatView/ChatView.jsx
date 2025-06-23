@@ -52,7 +52,7 @@ import {
   validateTokenGPT,
 } from "@src/actions/chat";
 
-import { setShowAutomation } from "@src/slices/userSlices";
+import { setShowAutomation, } from "@src/slices/userSlices";
 import { clearCurrentChat } from "@src/slices/chatSlices";
 import useFocusShortcut from "../../../../utils/useFocusShortcut.js";
 import ChatTags from "./ChatTags/ChatTags.jsx";
@@ -60,6 +60,7 @@ import mermaid from "mermaid";
 import { formatAgoDate } from "../../../../utils/agoDateUtil.js";
 import AutomateDataComponent from "../../components/Automate/utils/automatesJson.js";
 
+import { ReactComponent as IconVerify } from "./assets/icon-tag.svg";
 
 import { ReactComponent as IconAgent } from "./assets/icon-agent.svg";
 import { ReactComponent as IconAttach } from "./assets/icon-attach.svg";
@@ -96,7 +97,8 @@ mermaid.initialize({
 import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
 import NewAgentComponent from "../../components/NewAgentComponent/NewAgentComponent.jsx";
 import { duplicateAgent, getAgents } from "../../../../actions/agents.js";
-import { getAutomatesByIds } from "../../../../actions/automate.js";
+import { getAutomatesByIds, importData } from "../../../../actions/automate.js";
+
 
 import {
   deleteAgent,
@@ -126,6 +128,7 @@ import { setAsset, setFatherNewAsset, setIdFatherNewAsset } from "../../../../sl
 import AudioWaves from "../../components/AudioWaves/AudioWaves.jsx";
 
 
+import DonutTimer from "./DonutTimer/DonutTimer.jsx";
 // import { ReactComponent as IconOpenAI } from "../../assets/icon-openai.svg";
 // import { ReactComponent as IconAutomate } from "../../assets/icon-automate.svg";
 // import { ReactComponent as IconVerify } from "../../assets/icon-verify.svg";
@@ -845,9 +848,8 @@ const ChatMenu = ({
                     if (selectedAgent) {
                       if (user?.id?.split("_").pop() !== agent?.createdBy) {
                         const res = await dispatch(duplicateAgent({ agent: agent }))
-                        console.log('duplicando agente1', res)
                         if (res) dispatch(getAgents({ token }));
-                      }else{
+                      } else {
 
                         handleTogglePinned(
                           selectedAgent._id,
@@ -861,9 +863,8 @@ const ChatMenu = ({
                     } else {
                       if (user?.id?.split("_").pop() !== agent?.createdBy) {
                         const res = await dispatch(duplicateAgent({ agent: agent }))
-                        console.log('duplicando agente', res)
                         if (res) dispatch(getAgents({ token }));
-                      }else{
+                      } else {
 
                         handleTogglePinned(
                           selectedOption.agent._id,
@@ -873,7 +874,6 @@ const ChatMenu = ({
                     }
                     // if (user?.id?.split("_").pop() !== selectedOption?.agent?.createdBy) {
                     //   const res = await dispatch(duplicateAgent({ agent: selectedOption?.agent }))
-                    //   console.log('duplicando agente', res)
                     //   if (res) dispatch(getAgents({ token }));
                     // }
                     // setSelectedAgent(null);
@@ -885,8 +885,8 @@ const ChatMenu = ({
                       ? `${t("unpin")} `
                       : `${t("pin")} `
                     : selectedOption.agent?.pinned */}
-                    {agent.pinned ? `${t("unpin")} `
-                      : `${t("pin")} `}
+                  {agent.pinned ? `${t("unpin")} `
+                    : `${t("pin")} `}
                   {t("agent")}
                 </li>
                 {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && (
@@ -946,14 +946,14 @@ const ChatMenu = ({
             )}
           </ul>
         )}
-      </div>
-      <div className={styles.communitiContainer}>
-        <button onClick={(e) => {
-          e.stopPropagation()
-          setShowExplore(true)
-        }} className={styles.communiti}>
-          <ExploreCommunitiIcon /> {t("exploreCommunity")}
-        </button>
+        <div className={styles.communitiContainer}>
+          <button onClick={(e) => {
+            e.stopPropagation()
+            setShowExplore(true)
+          }} className={styles.communiti}>
+            <ExploreCommunitiIcon /> {t("exploreCommunity")}
+          </button>
+        </div>
       </div>
       {showExplore && (
         <ExploreCommuniti setShowExplore={setShowExplore} />
@@ -1098,6 +1098,7 @@ export const ChatBody = ({
 
 
 
+  const [selectedAutomate, setSelectedAutomate] = useState(null)
   const [automations, setAutomations] = useState([])
 
   useEffect(() => {
@@ -1435,10 +1436,9 @@ export const ChatBody = ({
   // const handleToggleSound = () => {
   //   const current = localStorage.getItem("mutedSound");
 
-  //   console.log('current sound', current)
   //   // Convertir el valor actual a booleano (puede ser null, "true" o "false")
   //   const isMuted = current === "true";
-  //   console.log('isMuted', isMuted)
+  //   ('isMuted', isMuted)
   //   const newValue = !isMuted;
   //   setMuted(newValue)
   //   // Invertir el valor
@@ -1535,7 +1535,6 @@ export const ChatBody = ({
       setNewChat(false)
 
     } else {
-      //   console.log('messagesmessages',messages)
       //   // Agrupar los mensajes siempre que cambie el estado de `messages`
       //   const grouped = messages?.reduce((acc, message) => {
       //     let date = new Date(message.timestamp);
@@ -1628,6 +1627,8 @@ export const ChatBody = ({
     }
     dragCounterRef.current = 0;
 
+    // messageDragAttachment.current.classList.add(styles.hidden)
+
     // Check if the drop occurred in the automate area
     const isAutomateArea = e.target.closest(`.${styles.messageDragAgent}`);
     const isAttachmentArea = attachmentAreaRef.current?.contains(e.target);
@@ -1712,6 +1713,9 @@ export const ChatBody = ({
 
 
   const [processingTime, setProcessingTime] = useState(0)
+  const [showImportAttachment, setShowImportAttachment] = useState(false)
+  const [endTime, setEndTime] = useState(30)
+
 
   const fnSendMessage = async (auto) => {
     setProcessingTime(0)
@@ -1726,24 +1730,22 @@ export const ChatBody = ({
       size: fileSize,
       name: fileName,
       extension: fileExtension,
+      time: 0
     }
-
 
     updatedEvents[1].data = {
       id: auto.id,
       name: auto.inputValue,
       type: auto.type,
-      timestamp: auto.createdAt
-    }
-
-    updatedEvents[2].data = {
-      parameters: 10,
-      type: null
+      // timestamp: auto.createdAt
+      timestamp: new Date().toISOString(),
+      time: 0
     }
 
 
     const index = automations.findIndex(item => item._id === auto._id)
     if (index !== -1) {
+      setSelectedAutomate(auto._id)
       setAutomations(prev => {
         const newAutomations = [...prev];
         newAutomations[index].automate = updatedEvents;
@@ -1813,7 +1815,7 @@ export const ChatBody = ({
                   const chunk = JSON.parse(line);
                   const { text, type, threadId } = chunk.data;
                   setTokenInput(chunk?.data?.input.token)
-                  
+
                   setTokenOutput(chunk?.data?.output.token)
                   setShowInfoMessage(true)
 
@@ -1822,7 +1824,7 @@ export const ChatBody = ({
                   setTimeToFinishResponse(backendTime)
 
                   if (type === "automate") {
-                    if (text === 'data-error') {
+                    if (text?.type === 'data-error') {
                       setIsDropping(false)
                       setIsDragging(false)
                       reader.cancel();
@@ -1831,17 +1833,12 @@ export const ChatBody = ({
                       return false
                     }
 
-                    if (text === 'loaded' && loadStates[0] === false) {
+                    if (text?.type === 'loaded' && loadStates[0] === false) {
                       loadStates[0] = true
 
                       setLoadingStates(prev => {
                         const newStates = [...prev];
                         newStates[0] = 'active';
-                        return newStates;
-                      });
-
-                      setLoadingStates(prev => {
-                        const newStates = [...prev];
                         newStates[1] = 'pending';
                         return newStates;
                       });
@@ -1850,86 +1847,103 @@ export const ChatBody = ({
                         setLoadingStates(prev => {
                           const newStates = [...prev];
                           newStates[1] = 'active';
+                          newStates[2] = 'pending';
                           return newStates;
                         });
                       }, 2000);
-                    } else if (text === 'data-processed' && loadStates[1] === false) {
+                    } else if (text.type === 'data-processed' && loadStates[1] === false) {
                       loadStates[1] = true
+
+                      updatedEvents = text?.data
+
+                      const index = automations.findIndex(item => item._id === auto._id)
+                      setAutomations(prev => {
+                        const newAutomations = [...prev];
+                        newAutomations[index].automate = updatedEvents;
+                        return newAutomations;
+                      })
+
 
                       setLoadingStates(prev => {
                         const newStates = [...prev];
-                        newStates[3] = 'active';
+                        newStates[2] = 'active';
+                        newStates[3] = 'pending';
                         return newStates;
                       });
 
+
+
+                    } else if (text.type === 'data-finished' && loadStates[2] === false) {
+                      loadStates[2] = true
                       setLoadingStates(prev => {
                         const newStates = [...prev];
+                        newStates[3] = 'active';
                         newStates[4] = 'pending';
                         return newStates;
                       });
 
-                      if (loadStates[2] === false) {
-                        setLoadingStates(prev => {
-                          const newStates = [...prev];
-                          newStates[5] = 'pending';
-                          return newStates;
-                        });
-                      }
-
-                      setLoadingStates(prev => {
-                        const newStates = [...prev];
-                        newStates[4] = 'active';
-                        return newStates;
-                      });
-
-                    } else if (text === 'data-finished' && loadStates[2] === false) {
-                      loadStates[2] = true
-
-                      setLoadingStates(prev => {
-                        const newStates = [...prev];
-                        newStates[5] = 'active';
-                        return newStates;
-                      });
-
-
-                      console.log('diff', diff)
-                      setProcessingTime(Math.abs(diff / 1000))
 
                       setTimeout(() => {
                         setLoadingStates(prev => {
-                          return Array(prev.length).fill(undefined);
+                          const newStates = [...prev];
+                          newStates[4] = 'active';
+                          return newStates;
                         });
+                      }, 2000);
 
-                        setIsDropping(false)
-                        setIsDragging(false)
 
-                        setMessages(prev => {
-                          const newMessages = [...prev, {
-                            type: 'bot',
-                            // text: 'Hola',
-                            isAutomate: true,
-                            text: updatedEvents,
-                            timestamp: new Date().toISOString()
 
-                          }];
+                      const time = Math.abs(frontendTime - new Date().getTime()) / 1000
+                      setProcessingTime(time)
 
-                          return newMessages;
-                        })
-                      }, 4000);
+                      setEndTime(time)
+                      setShowImportAttachment(true)
+
+
+                      const index = automations.findIndex(item => item._id === auto._id)
+
+                      if(index !== -1){
+                        let message = {
+                          type: 'bot',
+                          isAutomate: true,
+                          text: automations[index]?.automate,
+                          timestamp: new Date().toISOString()
+                        }
+  
+                        if (autoClear) {
+                          setMessages([message])
+                        } else {
+                          setMessages(prev => {
+                            return [...prev, message];;
+                          })
+                        }
+                      }
+
+
+                      // setTimeout(() => {
+                      //   setLoadingStates(prev => {
+                      //     return Array(prev.length).fill(undefined);
+                      //   });
+
+                      //   setIsDropping(false)
+                      //   setIsDragging(false)
+
+                      //   setMessages(prev => {
+                      //     const newMessages = [...prev, {
+                      //       type: 'bot',
+                      //       // text: 'Hola',
+                      //       isAutomate: true,
+                      //       text: text?.data,
+                      //       timestamp: new Date().toISOString()
+
+                      //     }];
+
+                      //     return newMessages;
+                      //   })
+                      // }, 4000);
                     }
-                  } else if (type === "automate") {
-                    setLoadingStates(prev => {
-                      const newStates = [...prev];
-                      newStates[2] = 'active';
-                      return newStates;
-                    });
-
-                    setLoadingStates(prev => {
-                      const newStates = [...prev];
-                      newStates[3] = 'pending';
-                      return newStates;
-                    });
                   }
+
                 } catch (error) {
                   console.error("Failed to parse JSON:", error);
                 }
@@ -1949,79 +1963,108 @@ export const ChatBody = ({
 
 
   const [events, setEvents] = useState([{
+    default: 'Escaneando el archivo..',
     title: 'Se esta procesando el archivo',
     description: '{size} - {name}',
     type: 'upload',
     data: {
       size: null,
       name: null,
-      extension: null
+      extension: null,
+      time: 0
     }
   }, {
-    title: 'Leyendo la automatización de -',
-    description: 'fue creada hace {timestamp} días',
+    default: 'Cargando automatización..',
+    title: 'Leyendo la automatización de {name}',
+    description: '{timestamp} fue creada',
     type: 'automate',
     data: {
       id: null,
       name: null,
       type: null,
-      timestamp: null
+      timestamp: null,
+      time: 0
     }
   }, {
-    title: 'Extrayendo información con IA',
+    default: 'Se extraeran los datos del documento',
+    title: 'Extrayendo información de {type}',
     description: '{parameters} parámetros detectados',
     type: 'extract',
     data: {
       parameters: null,
-      type: null
+      type: null,
+      time: 0
     }
   }, {
-    title: 'Importando información',
+    default: 'Se importaran la información recibida',
+    title: 'Se han detectado estos datos',
     description: '{contacts} contactos - {actives} activos - {documents} documento',
     type: 'import',
     data: {
       contacts: null,
       actives: null,
-      documents: null
+      documents: null,
+      repeatData: null,
+      time: 0
     }
   }, {
+    default: 'Esperando a completar la automatización',
     title: 'Generando reporte',
-    description: '{percentage}% de la información fue procesada',
+    description: '{percent}% de la información fue procesada',
     type: 'report',
-    data: null
-  }, {
-    title: 'Completando auatomatización',
-    description: 'Error {error}',
-    type: 'api',
-    data: null
+    data: {
+      percent: null,
+      time: 0
+    }
   }])
 
 
 
-  const renderDescription = (event) => {
-    const { description, data } = event;
-    if (!description) return '';
+  const renderTextAutomate = (event, type = 'description') => {
+    const { description, title, data } = event;
 
+    let text = type === 'description' ? description : title;
+
+    if (!text) return '';
+
+
+    if (type == 'time') {
+      return (data.time / 1000).toFixed(1) + 's'
+    }
 
     // Use regex to find all matches of {something} pattern
-    const matches = description.match(/\{([^}]+)\}/g) || [];
+    const matches = text.match(/\{([^}]+)\}/g) || [];
     const parameters = matches.map(match => match.slice(1, -1));
 
     if (parameters.length === 0) {
-      return description;
+      return text;
     }
 
-    let result = description;
+    let result = text;
+    let isShow = false
 
     // Replace each parameter with its value from data
     for (const param of parameters) {
-      if (typeof data === 'string' && data !== null) {
-        // If data is a string, use it directly for all replacements
+      if (param === 'timestamp' && data[param]) {
+        isShow = true
+        result = result.replace(new RegExp(`\\{${param}\\}`, 'g'), formatAgoDate({ dateString: data[param], t }))
+      } else if (typeof data !== 'object' && data !== null) {
+        isShow = true
         result = result.replace(new RegExp(`\\{${param}\\}`, 'g'), data);
-      } else if (data && typeof data === 'object' && data[param] !== undefined) {
+      } else if (data && typeof data === 'object' && data[param] !== undefined && data[param] !== null) {
+        isShow = true
         // If data is an object, use the value from the matching property
         result = result.replace(new RegExp(`\\{${param}\\}`, 'g'), data[param]);
       }
+    }
+
+
+    if (!isShow) {
+      if (type == 'title') {
+        return event.default || 'not found'
+      }
+
+      return ""
     }
 
     return result;
@@ -2053,23 +2096,18 @@ export const ChatBody = ({
   const handleSendVoice = ({ audioBlob, samples }) => {
     setVoiceMessage({ audioBlob, samples });
     setShowVoiceRecorder(false);
-    
+
     // Convertir Blob a base64 correctamente
     const reader = new FileReader();
     reader.onload = () => {
       // Obtener solo la parte base64 del data URL (remover "data:audio/webm;base64,")
       const base64String = reader.result.split(',')[1];
-      
-      console.log('handleSendVoice - audioBlob type:', typeof audioBlob);
-      console.log('handleSendVoice - audioBlob size:', audioBlob?.size);
-      console.log('handleSendVoice - base64String length:', base64String?.length);
-      console.log('handleSendVoice - base64String preview:', base64String?.substring(0, 50) + '...');
-      
+
       if (!base64String) {
         console.error('Failed to convert audio to base64');
         return;
       }
-     
+
       handleSendMessage({
         text: "",
         record: {
@@ -2080,12 +2118,10 @@ export const ChatBody = ({
         agentId: selectedAgent?._id,
       })
     };
-    
+
     reader.onerror = (error) => {
       console.error('Error converting audio to base64:', error);
     };
-    console.log('recibiendo audio:',audioBlob)
-    console.log('recibiendo samples:',samples)
     // Leer el Blob como data URL (que incluye base64)
     reader.readAsDataURL(audioBlob);
   };
@@ -2127,7 +2163,6 @@ export const ChatBody = ({
 
 
   const checkReplyMessage = (message) => {
-    console.log('message', message)
     const replyMessage = messages.find(msg => msg.timestamp === message.replyId.timestamp)
 
     if (replyMessage) {
@@ -2172,7 +2207,6 @@ export const ChatBody = ({
           interimTranscript += event.results[i][0].transcript;
         }
       }
-      console.log('final',final)
       if (final) {
         setFinalTranscript((prev) => {
           const updated = prev + final;
@@ -2190,29 +2224,25 @@ export const ChatBody = ({
     };
 
     recognition.onend = () => {
-      console.log("Reconocimiento finalizado. Enviando transcript...");
       sendTranscriptIfReady(); // ← solo se llama cuando el reconocimiento terminó
     };
 
     recognitionRefAudio.current = recognition;
 
-    if(selectedAgent?._id) {
+    if (selectedAgent?._id) {
       sendTranscriptIfReady()
-     }
-     
+    }
+
     return () => {
       recognition.stop();
 
     };
-    
+
   }, [selectedAgent]);
 
   const sendTranscriptIfReady = () => {
     const transcript = finalTranscriptRef.current.trim();
-    console.log("esto es lo que llega:", transcript);
-    console.log('agente seleccionado:',selectedAgent)
     if (!transcript) {
-      console.log('no llega nada')
       return
     }
 
@@ -2231,19 +2261,16 @@ export const ChatBody = ({
       setFilePayload(null);
       setFileInfo(null);
 
-    } 
+    }
   };
 
 
   // useEffect para navegar o pedir seleccionar agente cuando finalTranscript cambia
   // useEffect(() => {
-  //   console.log('finalTranscript',finalTranscript)
-  //   console.log('shouldSendTranscript',shouldSendTranscript)
   //   if (!finalTranscript || !shouldSendTranscript) return;
 
 
   //   if (selectedAgent?._id) {
-  //     console.log("2");
   //     navigate(`/admin/chat/${selectedAgent._id}`, {
   //       state: {
   //         rowId: finalTranscript,
@@ -2252,7 +2279,6 @@ export const ChatBody = ({
   //     });
   //     setFinalTranscript(""); // opcional
   //   } else {
-  //     console.log("1");
   //     setShowSelectAgent(true);
   //   }
   // }, [finalTranscript, shouldSendTranscript, selectedAgent, navigate, setShowSelectAgent]);
@@ -2316,61 +2342,104 @@ export const ChatBody = ({
 
   const [hasStoppedRecording, setHasStoppedRecording] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-const [isRecording, setIsRecording] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
 
-useEffect(() => {
-  const interval = setInterval(() => {
-    if (!recorderRef.current) return;
-    setHasStoppedRecording(!recorderRef.current.isRecording());
-    setIsPlaying(recorderRef.current.isPlaying());
-    setIsRecording(recorderRef.current.isRecording());
-  }, 200); // cada 200ms o el intervalo que te parezca bien
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (!recorderRef.current) return;
+      setHasStoppedRecording(!recorderRef.current.isRecording());
+      setIsPlaying(recorderRef.current.isPlaying());
+      setIsRecording(recorderRef.current.isRecording());
+    }, 200); // cada 200ms o el intervalo que te parezca bien
 
-  return () => clearInterval(interval);
-}, []);
+    return () => clearInterval(interval);
+  }, []);
 
-const scrollContainerRef = useRef(null);
+  const scrollContainerRef = useRef(null);
 
-const combinedRef = (el) => {
-  messageContainerRef.current = el;
-  scrollContainerRef.current = el;
-};
-
-
-const [activeDateLabel, setActiveDateLabel] = useState(null);
-const observerRefs = useRef({});
-const dateLabelRefs = useRef({});
-
-useEffect(() => {
-  const container = scrollContainerRef.current;
-  if (!container) return;
-
-  const handleScroll = () => {
-    const entries = Object.entries(dateLabelRefs.current);
-    let currentLabel = activeDateLabel;
-
-    for (let i = 0; i < entries.length; i++) {
-      const [label, el] = entries[i];
-      if (!el) continue;
-
-      const rect = el.getBoundingClientRect();
-      const containerTop = container.getBoundingClientRect().top;
-
-      if (rect.top - containerTop <= 0) {
-        currentLabel = label; // El más cercano que ya pasó el sticky
-      }
-    }
-
-    if (currentLabel !== activeDateLabel) {
-      setActiveDateLabel(currentLabel);
-    }
+  const combinedRef = (el) => {
+    messageContainerRef.current = el;
+    scrollContainerRef.current = el;
   };
 
-  container.addEventListener("scroll", handleScroll);
-  handleScroll(); // inicial
 
-  return () => container.removeEventListener("scroll", handleScroll);
-}, [messages]);
+  const [activeDateLabel, setActiveDateLabel] = useState(null);
+  const observerRefs = useRef({});
+  const dateLabelRefs = useRef({});
+
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const handleScroll = () => {
+      const entries = Object.entries(dateLabelRefs.current);
+      let currentLabel = activeDateLabel;
+
+      for (let i = 0; i < entries.length; i++) {
+        const [label, el] = entries[i];
+        if (!el) continue;
+
+        const rect = el.getBoundingClientRect();
+        const containerTop = container.getBoundingClientRect().top;
+
+        if (rect.top - containerTop <= 0) {
+          currentLabel = label; // El más cercano que ya pasó el sticky
+        }
+      }
+
+      if (currentLabel !== activeDateLabel) {
+        setActiveDateLabel(currentLabel);
+      }
+    };
+
+    container.addEventListener("scroll", handleScroll);
+    handleScroll(); // inicial
+
+    return () => container.removeEventListener("scroll", handleScroll);
+  }, [messages]);
+
+
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'y') {
+      setIsDropping(false);
+      setShowImportAttachment(false);
+    }
+  }
+
+  const handleImportData = async () => {
+    try {
+
+      const automate = automations.find(item => item._id === selectedAutomate)
+
+      const response = await dispatch(importData({
+        data: automate.automate[3].data?.processedData,
+      }))
+
+
+      setIsDragging(false);
+      setIsDropping(false);
+      setShowImportAttachment(false);
+    } catch (error) {
+      console.log('error', error)
+    }
+  }
+
+  useEffect(() => {
+    const handleKeyDown = async (e) => {
+      if (e.key === 'n') {
+        setIsDragging(false);
+        setIsDropping(false);
+        setShowImportAttachment(false);
+      } else if (e.key === 'y') {
+
+        handleImportData()
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isDropping]);
 
 
   return (
@@ -2385,11 +2454,7 @@ useEffect(() => {
       >
         <div className={styles.messageDragContainer}>
           {automations.length > 0 && (
-            <div
-              className={`${styles.messageDragAgent} ${automations.length <= 4 ? styles.big : ""} ${loadingStates.some((state) => state === "pending") && loadingStates.every((state) => state !== "active") ? styles.loadingMessage : loadingStates.length > 0 && loadingStates.every((state) => state === "active") ? styles.loadedAgent : ""}`}
-              // onMouseEnter={() => setIsHovering(true)}
-              // onMouseLeave={() => setIsHovering(false)}
-            >
+            <div className={`${styles.messageDragAgent} ${automations.length <= 4 ? styles.big : ""} ${loadingStates.some((state) => state === "pending") && loadingStates.every((state) => state !== "active") ? styles.loadingMessage : loadingStates.length > 0 && loadingStates.every((state) => state === "active") ? styles.loadedAgent : ""}`} >
               {automations.map((auto, index) => (
                 <div
                   key={index}
@@ -2397,19 +2462,7 @@ useEffect(() => {
                   data-automate-type={auto.type}
                   data-automate-name={auto.name}
                   onDrop={(e) => handleDrop(e, auto)}
-                  // onDragEnter={(e) => {
-                  //   e.preventDefault();
-                  //   e.stopPropagation();
-                  //   if (dragTimeoutRef.current) {
-                  //     clearTimeout(dragTimeoutRef.current);
-                  //   }
-                  // }}
-                  // onDragLeave={(e) => {
-                  //   e.preventDefault();
-                  //   e.stopPropagation();
-                  //   dragTimeoutRef.current = setTimeout(() => {
-                  //   }, 50);
-                  // }}
+
                 >
                   <button
                     className={styles.messageDragAgentItemClose}
@@ -2472,7 +2525,7 @@ useEffect(() => {
                     </div>
                   </div>
                   <ul
-                    className={`${styles.messageDragAgentItemList} ${isDropping ? styles.showList : ""}`}
+                    className={`${styles.messageDragAgentItemList} ${isDropping ? styles.showList : ""} ${showImportAttachment ? styles.isLoading : ""}`}
                   >
                     {auto.automate?.map((event, index) => (
                       <li
@@ -2492,30 +2545,115 @@ useEffect(() => {
                           <div
                             className={styles.messageDragAgentItemListContent}
                           >
-                            <p>{event.title}</p>
+                            {/* <p>{event.title}</p> */}
+                            <p>{renderTextAutomate(event, 'title')}</p>
                             <span>
-                              {renderDescription(event)}
+                              {renderTextAutomate(event)}
                               {/* {event.description} */}
                             </span>
                           </div>
-                          <div className={styles.messageDragAgentItemListTags}>
-                            {[1, 2].map((item, index) => (
-                              <div key={index}></div>
-                            ))}
-                          </div>
+                          {event.data?.time > 0 && (
+                            <div className={styles.messageDragAgentItemListTags}>
+                              {renderTextAutomate(event, 'time')}
+                            </div>
+                          )}
                         </div>
                       </li>
                     ))}
                   </ul>
-                  <div className={styles.messageDragAgentItemAlert}>
+
+                  {/* <div className={styles.messageDragAgentItemAlert}>
                     Proceso <b>{auto.inputValue || "auto1"}</b> terminado en{" "}
                     <b>{processingTime || "2.5"} segundos</b>
-                  </div>
+                  </div> */}
+
+                  {isDropping && (
+                    <DonutTimer
+                      endTime={endTime}
+                      // onComplete={handleTimerComplete}
+                      color="#16c098"
+                    />
+                  )}
+
+                  {isDropping && showImportAttachment && (
+                    <div className={styles.messageDragAgentItemAlert}>
+                      <b>¡Se ha detectado datos ya subidos!</b>
+                      <div className={styles.messageDragAgentItemAlertTags}>
+                        {auto.automate[3].data?.repeatData?.contacts.length > 0 && (
+                          <div className={styles.messageDragAgentItemAlertTag}>
+                            {auto.automate[3].data?.repeatData?.contacts.map((contact, index) => (
+                              <div
+                                key={index}
+                                onClick={() => {
+                                  navigate(`/admin/contacts/${contact?._id}`)
+                                }}
+                              >
+                                <span>{contact?.contactName || '--'}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        {auto.automate[3].data?.repeatData?.actives.length > 0 && (
+                          <div className={styles.messageDragAgentItemAlertTag}>
+                            {auto.automate[3].data?.repeatData?.actives.map((active, index) => (
+                              <div
+                                key={index}
+                                onClick={() => {
+                                  navigate(`/admin/contacts/${active?._id}`)
+                                }}
+                              >
+                                <span>{active?.name || '--'}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        {auto.automate[3].data?.repeatData?.docs.length > 0 && (
+                          <div className={styles.messageDragAgentItemAlertTag}>
+                            {auto.automate[3].data?.repeatData?.docs.map((doc, index) => (
+                              <div
+                                key={index}
+                                onClick={() => {
+                                  navigate(`/admin/assets/${doc?._id}`)
+                                }}
+                              >
+                                <span>{doc?._id || '--'}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                      </div>
+                      <p>
+                        Estás seguro que quieres importar estos datos
+                      </p>
+                      <div className={styles.messageDragAgentItemAlertButtons}>
+                        <button onClick={() => {
+                          setIsDragging(false);
+                          setIsDropping(false);
+                          setShowImportAttachment(false);
+                        }}
+                        >
+                          Cancelar (N)
+                        </button>
+                        <button onClick={handleImportData}
+                          className={styles.importButton}
+                        >
+                          Importar (Y)
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
           )}
-          <div className={styles.messageDragAttachment} ref={attachmentAreaRef}>
+          <div
+            ref={attachmentAreaRef}
+            className={styles.messageDragAttachment}
+            style={{
+              display: isDropping ? 'none' : 'flex'
+            }}
+          >
             <IconAttach />
             <p>Adjuntar el archivo</p>
           </div>
@@ -2528,7 +2666,7 @@ useEffect(() => {
         onDragEnter={handleDragEnter}
         // onDragLeave={handleDragLeave}
         onDragOver={handleDragOver}
-        // onDrop={handleDrop}
+      // onDrop={handleDrop}
       >
         <div
           className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}`}
@@ -2540,10 +2678,10 @@ useEffect(() => {
             ref={combinedRef}
           >
             {activeDateLabel && (
-  <div className={styles.stickyDateSeparator}>
-    <span>{activeDateLabel}</span>
-  </div>
-)}
+              <div className={styles.stickyDateSeparator}>
+                <span>{activeDateLabel}</span>
+              </div>
+            )}
 
             {/* {!selectedAgent  ? ( */}
             {!agentId ? (
@@ -2579,504 +2717,423 @@ useEffect(() => {
               <div className={`${styles.initialMessage}`}>no hay mensajes</div>
             ) : (
               Object.entries(messages).map((messagesForDay) => {
-               // Aquí tienes acceso a lastDateLabel que está fuera
-              let dateObj;
-              try {
-                dateObj = new Date(messagesForDay[1].timestamp);
-                if (isNaN(dateObj.getTime())) throw new Error("Invalid date");
-              } catch (error) {
-                dateObj = new Date(); // si error, toma hoy
-              }
+                // Aquí tienes acceso a lastDateLabel que está fuera
+                let dateObj;
+                try {
+                  dateObj = new Date(messagesForDay[1].timestamp);
+                  if (isNaN(dateObj.getTime())) throw new Error("Invalid date");
+                } catch (error) {
+                  dateObj = new Date(); // si error, toma hoy
+                }
 
-              const messageDate = format(dateObj, "yyyy-MM-dd");
+                const messageDate = format(dateObj, "yyyy-MM-dd");
 
-              let showLabel = false;
-              if (messageDate !== lastDateLabel) {
-                showLabel = true;
-                lastDateLabel = messageDate; // Actualiza para la próxima iteración
-              }
+                let showLabel = false;
+                if (messageDate !== lastDateLabel) {
+                  showLabel = true;
+                  lastDateLabel = messageDate; // Actualiza para la próxima iteración
+                }
 
-              let label = format(dateObj, "MMMM dd, yyyy");
-              if (isToday(dateObj)) label = t("today");
-              else if (isYesterday(dateObj)) label = t("yesterday");
+                let label = format(dateObj, "MMMM dd, yyyy");
+                if (isToday(dateObj)) label = t("today");
+                else if (isYesterday(dateObj)) label = t("yesterday");
 
                 return (
                   <div className={styles.dateSeparatorContainer}>
-                  {showLabel && (
-      <>
-        {/* Ancla invisible para IntersectionObserver */}
-        <div
-          className={styles.dateSeparatorAnchor}
-          ref={(el) => (observerRefs.current[label] = el)}
-          data-label={label}
-        >
-          <div className={styles.invisibleDateSeparator}>{label}</div>
-        </div>
+                    {showLabel && (
+                      <>
+                        {/* Ancla invisible para IntersectionObserver */}
+                        <div
+                          className={styles.dateSeparatorAnchor}
+                          ref={(el) => (observerRefs.current[label] = el)}
+                          data-label={label}
+                        >
+                          <div className={styles.invisibleDateSeparator}>{label}</div>
+                        </div>
 
-        {/* Label visible al inicio de un nuevo día */}
-        <div
-      className={styles.staticDateLabel}
-      ref={(el) => {
-        if (el) dateLabelRefs.current[label] = el;
-      }}
-    >
-      {label}
-    </div>
-      </>
-    )}
+                        {/* Label visible al inicio de un nuevo día */}
+                        <div
+                          className={styles.staticDateLabel}
+                          ref={(el) => {
+                            if (el) dateLabelRefs.current[label] = el;
+                          }}
+                        >
+                          {label}
+                        </div>
+                      </>
+                    )}
 
-                      {messagesForDay.map((message, index) => (
-                        <>
-                          {/* Aquí va tu lógica actual de renderizado */}
+                    {messagesForDay.map((message, index) => (
+                      <>
+                        {/* Aquí va tu lógica actual de renderizado */}
 
-                          {message.type == "me" ? (
-                            <div className={styles.messageUserContainer}>
-                              <div
-                                className={`${styles.message} ${styles.userMessage}`}
-                              >
-                                <div>
-                                  <p className={styles.userMessageContainer}>
-                                    {message.replyId && (
-                                      <div
-                                        className={styles.replyContainer}
-                                        onClick={() =>
-                                          checkReplyMessage(message)
-                                        }
-                                      >
-                                        <div>
-                                          <b>
-                                            Bot &nbsp;
-                                            {selectedAgent?.name}
-                                          </b>
-                                          <p>
-                                            {message?.replyId?.text ||
-                                              "Message not found"}
-                                          </p>
-                                        </div>
-                                      </div>
-                                    )}
-                                    {message.isRecord && (
-                                      <VoiceMessageBubble
-                                        audioBlob={message.isRecord.audioBlob}
-                                        samples={message.isRecord.samples}
-                                      />
-                                    )}
-                                    {message?.fileName && (
-                                      <div
-                                        className={styles.fileContainerMessage}
-                                      >
-                                        <p>{message?.fileName}</p>
-                                        <div
-                                          className={styles.iconFileContainer}
-                                        >
-                                          {/* {message.fileType} */}
-                                          {imageExtensions.includes(
-                                            message?.fileName
-                                              ?.split(".")
-                                              .pop()
-                                              .toLowerCase()
-                                          ) ? (
-                                            <ImageIcon />
-                                          ) : (
-                                            <FileIcon />
-                                          )}
-                                        </div>
-                                      </div>
-                                    )}
-
-                                    <span className={styles.messageText}>
-                                      {message.text}
-                                    </span>
-                                    <span className={styles.date}>
-                                      {(() => {
-                                        try {
-                                          const date = new Date(
-                                            message.timestamp
-                                          );
-                                          if (isNaN(date))
-                                            throw new Error("Invalid date");
-                                          return date.toLocaleTimeString(
-                                            "en-US",
-                                            {
-                                              hour: "2-digit",
-                                              minute: "2-digit",
-                                              hour12: true,
-                                            }
-                                          );
-                                        } catch {
-                                          const now = new Date();
-                                          return now.toLocaleTimeString(
-                                            "en-US",
-                                            {
-                                              hour: "2-digit",
-                                              minute: "2-digit",
-                                              hour12: true,
-                                            }
-                                          );
-                                        }
-                                      })()}
-                                    </span>
-                                  </p>
-                                </div>
-                                <div className={styles.avatar}>
-                                  {user?.profileImage && !imageError ? (
-                                    <img
-                                      className={styles.profileImage}
-                                      src={user.profileImage}
-                                      onError={() => setImageError(true)}
-                                    />
-                                  ) : (
-                                    <div className={styles.initials}>
-                                      {user?.nombre
-                                        ?.split(" ")
-                                        .map((word) => word[0] || "U")
-                                        .slice(0, 2)}
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
-                              <div className={styles.optionsBtnMessage}>
-                                <BtnOPtionsMessage
-                                  isBotMessage={false}
-                                  message={message}
-                                  chatId={chatId}
-                                  // setShowReply={setShowReply}
-                                />
-                              </div>
-                            </div>
-                          ) : message.type == "bot" ? (
+                        {message.type == "me" ? (
+                          <div className={styles.messageUserContainer}>
                             <div
-                              data-timestamp={message.timestamp}
-                              className={`${styles.message} ${styles.botMessage}`}
+                              className={`${styles.message} ${styles.userMessage}`}
                             >
-                              <div className={styles.message}>
-                                <img
-                                  src={facturaGPTBlack}
-                                  className={styles.avatarBot}
-                                />
-                                {message.isGraph ? (
-                                  <div
-                                    dangerouslySetInnerHTML={{
-                                      __html: message.text,
-                                    }}
-                                  />
-                                ) : message.isApi ? (
-                                  <div className={styles.isApi}>
-                                    <div className={styles.message}>
-                                      <p>
-                                        {t("followTheSteps")} {message.text}.
-                                      </p>
-                                    </div>
-                                    {renderApi(message.text)}
-                                  </div>
-                                ) : message.isAutomate ? (
-                                  <div
-                                    className={styles.messageAutomateItem}
-                                    onClick={() => {
-                                      dispatch(setShowAutomation(true));
-                                      navigate(
-                                        `/admin/chat/${selectedAgent._id}/${chatId}?automation=${message?.automate?.find((item) => item.type === "automate")?.data?.id}`,
-                                        "_blank"
-                                      );
-                                    }}
-                                  >
+                              <div>
+                                <p className={styles.userMessageContainer}>
+                                  {message.replyId && (
                                     <div
-                                      className={
-                                        styles.messageAutomateItemHeader
+                                      className={styles.replyContainer}
+                                      onClick={() =>
+                                        checkReplyMessage(message)
                                       }
                                     >
-                                      <div
-                                        className={
-                                          styles.messageAutomateItemHeaderIcon
-                                        }
-                                      >
-                                        {/* <IconOpenAI /> */}
-                                        <img
-                                          src={
-                                            automateData?.find(
-                                              (item) =>
-                                                item.type ===
-                                                message?.automate?.find(
-                                                  (item) =>
-                                                    item.type === "automate"
-                                                )?.data?.type
-                                            )?.image
-                                          }
-                                          alt="icon"
-                                        />
-                                      </div>
-                                      <div
-                                        className={
-                                          styles.messageAutomateItemHeaderContent
-                                        }
-                                      >
+                                      <div>
                                         <b>
-                                          {message?.automate?.find(
-                                            (item) => item.type === "automate"
-                                          )?.data?.name || "-"}
+                                          Bot &nbsp;
+                                          {selectedAgent?.name}
                                         </b>
                                         <p>
-                                          {/* {message?.automate?.find(item => item.type === 'automate')?.data?.type}&nbsp;-&nbsp; */}
-                                          {
-                                            automateData?.find(
-                                              (item) =>
-                                                item.type ===
-                                                message?.automate?.find(
-                                                  (item) =>
-                                                    item.type === "automate"
-                                                )?.data?.type
-                                            )?.description
-                                          }
+                                          {message?.replyId?.text ||
+                                            "Message not found"}
                                         </p>
                                       </div>
+                                    </div>
+                                  )}
+                                  {message.isRecord && (
+                                    <VoiceMessageBubble
+                                      audioBlob={message.isRecord.audioBlob}
+                                      samples={message.isRecord.samples}
+                                    />
+                                  )}
+                                  {message?.fileName && (
+                                    <div
+                                      className={styles.fileContainerMessage}
+                                    >
+                                      <p>{message?.fileName}</p>
                                       <div
-                                        className={
-                                          styles.messageAutomateItemHeaderTags
-                                        }
+                                        className={styles.iconFileContainer}
                                       >
-                                        <div>
-                                          <b>
-                                            {/* FacturaGPT */}
-                                            {message?.timestamp &&
-                                              formatAgoDate({
-                                                dateString: message?.timestamp,
-                                                t,
-                                              })}
-                                          </b>
-                                          <IconVerify />
-                                        </div>
-                                        <div>
-                                          <IconStar />
-                                          <div
-                                            className={
-                                              styles.messageAutomateItemHeaderTagsLabel
-                                            }
-                                          >
-                                            <span>
-                                              {message?.automate?.length || "-"}
-                                            </span>
-                                            <IconAutomate />
-                                          </div>
+                                        {/* {message.fileType} */}
+                                        {imageExtensions.includes(
+                                          message?.fileName
+                                            ?.split(".")
+                                            .pop()
+                                            .toLowerCase()
+                                        ) ? (
+                                          <ImageIcon />
+                                        ) : (
+                                          <FileIcon />
+                                        )}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  <span className={styles.messageText}>
+                                    {message.text}
+                                  </span>
+                                  <span className={styles.date}>
+                                    {(() => {
+                                      try {
+                                        const date = new Date(
+                                          message.timestamp
+                                        );
+                                        if (isNaN(date))
+                                          throw new Error("Invalid date");
+                                        return date.toLocaleTimeString(
+                                          "en-US",
+                                          {
+                                            hour: "2-digit",
+                                            minute: "2-digit",
+                                            hour12: true,
+                                          }
+                                        );
+                                      } catch {
+                                        const now = new Date();
+                                        return now.toLocaleTimeString(
+                                          "en-US",
+                                          {
+                                            hour: "2-digit",
+                                            minute: "2-digit",
+                                            hour12: true,
+                                          }
+                                        );
+                                      }
+                                    })()}
+                                  </span>
+                                </p>
+                              </div>
+                              <div className={styles.avatar}>
+                                {user?.profileImage && !imageError ? (
+                                  <img
+                                    className={styles.profileImage}
+                                    src={user.profileImage}
+                                    onError={() => setImageError(true)}
+                                  />
+                                ) : (
+                                  <div className={styles.initials}>
+                                    {user?.nombre
+                                      ?.split(" ")
+                                      .map((word) => word[0] || "U")
+                                      .slice(0, 2)}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            <div className={styles.optionsBtnMessage}>
+                              <BtnOPtionsMessage
+                                isBotMessage={false}
+                                message={message}
+                                chatId={chatId}
+                              // setShowReply={setShowReply}
+                              />
+                            </div>
+                          </div>
+                        ) : message.type == "bot" ? (
+                          <div
+                            data-timestamp={message.timestamp}
+                            className={`${styles.message} ${styles.botMessage}`}
+                          >
+                            <div className={styles.message}>
+                              <img
+                                src={facturaGPTBlack}
+                                className={styles.avatarBot}
+                              />
+                              {message.isGraph ? (
+                                <div
+                                  dangerouslySetInnerHTML={{
+                                    __html: message.text,
+                                  }}
+                                />
+                              ) : message.isApi ? (
+                                <div className={styles.isApi}>
+                                  <div className={styles.message}>
+                                    <p>
+                                      {t("followTheSteps")} {message.text}.
+                                    </p>
+                                  </div>
+                                  {renderApi(message.text)}
+                                </div>
+                              ) : message.isAutomate ? (
+                                <div
+                                  className={styles.messageAutomateItem}
+                                  onClick={() => {
+                                    dispatch(setShowAutomation(true));
+                                    navigate(
+                                      `/admin/chat/${selectedAgent._id}/${chatId}?automation=${message?.text?.find((item) => item.type === "automate")?.data?.id}`,
+                                      "_blank"
+                                    );
+                                  }}
+                                >
+                                  <div className={styles.messageAutomateItemHeader} >
+                                    <div className={styles.messageAutomateItemHeaderIcon} >
+                                      {/* <IconOpenAI /> */}
+                                      <img src={automateData?.find((item) => item.type === message?.text?.find((item) => item.type === "automate")?.data?.type)?.image} alt="icon" />
+                                    </div>
+                                    <div className={styles.messageAutomateItemHeaderContent} >
+                                      <b>
+                                        {message?.text?.find((item) => item.type === "automate")?.data?.name || "-"}
+                                      </b>
+                                      <p>
+                                        {/* {message?.automate?.find(item => item.type === 'automate')?.data?.type}&nbsp;-&nbsp; */}
+                                        {automateData?.find((item) => item.type === message?.text?.find((item) => item.type === "automate")?.data?.type)?.description}
+                                      </p>
+                                    </div>
+                                    <div className={styles.messageAutomateItemHeaderTags} >
+                                      <div>
+                                        <b>
+                                          {/* FacturaGPT */}
+                                          {message?.timestamp && formatAgoDate({ dateString: message?.timestamp, t, })}
+                                        </b>
+                                        {/* <IconVerify /> */}
+                                        <IconStar />
+                                      </div>
+                                      <div>
+                                        <div className={styles.messageAutomateItemHeaderTagsLabel} >
+                                          <span>
+                                            {message?.text?.length || "-"}
+                                          </span>
+                                          <IconAutomate />
                                         </div>
                                       </div>
                                     </div>
-                                    <ul
-                                      className={`${styles.messageAutomateItemList} `}
-                                    >
-                                      {message?.automate?.map(
-                                        (event, index) => (
-                                          <li
-                                            key={index}
-                                            className={`${styles[loadingStates[index]]}`}
-                                            style={{ "--index": index }}
-                                          >
-                                            <label
-                                              className={styles.loadingBar}
-                                            ></label>
-                                            <div
-                                              className={
-                                                styles.messageAutomateItemListContainer
-                                              }
-                                            >
-                                              <div
-                                                className={
-                                                  styles.messageAutomateItemListNumber
-                                                }
-                                              >
-                                                {index + 1}
-                                              </div>
-                                              <div
-                                                className={
-                                                  styles.messageAutomateItemListContent
-                                                }
-                                              >
-                                                <p>{event.title}</p>
-                                                <span>
-                                                  {renderDescription(event)}
-                                                  {/* {event.description} */}
-                                                </span>
-                                              </div>
-                                              <div
-                                                className={
-                                                  styles.messageAutomateItemListTags
-                                                }
-                                              >
-                                                {[1, 2].map((item, index) => (
-                                                  <div key={index}></div>
-                                                ))}
-                                              </div>
-                                            </div>
-                                          </li>
-                                        )
-                                      )}
-                                    </ul>
                                   </div>
-                                ) : message.isAction ? (
-                                  <div
-                                    className={`${styles.isAction} ${message.text.length >= 4 ? styles.big : ""}`}
+                                  <ul
+                                    className={`${styles.messageAutomateItemList} `}
                                   >
-                                    {message.text.map((item, index) => (
-                                      <div
-                                        key={index}
-                                        onMouseEnter={() => {
-                                          const isMuted =
-                                            localStorage.getItem(
-                                              "mutedSound"
-                                            ) === "true";
-
-                                          if (!isMuted) {
-                                            // Detener cualquier síntesis de voz en curso
-                                            window.speechSynthesis.cancel();
-
-                                            // Crear y reproducir el nuevo texto
-                                            const utterance =
-                                              new SpeechSynthesisUtterance(
-                                                item.text
-                                              );
-                                            utterance.lang = "es-ES"; // Configurar el idioma a español
-                                            window.speechSynthesis.speak(
-                                              utterance
-                                            );
-                                          }
-                                        }}
-                                        onMouseLeave={() => {
-                                          // Detener la síntesis de voz cuando el mouse sale
-                                          window.speechSynthesis.cancel();
-                                        }}
-                                      >
-                                        <div>{item.icon}</div>
-                                        <span>{item.title}</span>
-                                        <p>{item.text}</p>
-                                      </div>
-                                    ))}
-                                  </div>
-                                ) : message.isTable ? (
-                                  <DynamicTable
-                                    columns={[
-                                      {
-                                        label: "Nombre",
-                                        key: "name",
-                                      },
-                                      {
-                                        label: "Email",
-                                        key: "email",
-                                      },
-                                      {
-                                        label: "Phone",
-                                        key: "phone",
-                                      },
-                                    ]}
-                                    ref={dynamicTableRef}
-                                    data={[
-                                      {
-                                        name: "John Doe",
-                                        email: "john.doe@example.com",
-                                        phone: "123-456-7890",
-                                      },
-                                      {
-                                        name: "John Doe",
-                                        email: "john.doe@example.com",
-                                        phone: "123-456-7890",
-                                      },
-                                      {
-                                        name: "John Doe",
-                                        email: "john.doe@example.com",
-                                        phone: "123-456-7890",
-                                      },
-                                      {
-                                        name: "John Doe",
-                                        email: "john.doe@example.com",
-                                        phone: "123-456-7890",
-                                      },
-                                    ]}
-                                    // data={tableData}
-                                    renderRow={(item) => {
-                                      return (
-                                        <tr>
-                                          <td
-                                            style={{
-                                              position: "static",
-                                            }}
-                                          >
-                                            <div
-                                              className={
-                                                styles.inputWrapperHover
-                                              }
-                                            >
-                                              <input
-                                                type="checkbox"
-                                                name="accountSelected"
-                                                // onChange={() => toggleAccountSelection()}
-                                                onClick={(e) => {
-                                                  e.stopPropagation(); // Detener la propagación del clic al tr
-                                                  // selectAccount(index, row);
-                                                }}
-                                                // checked={accountSelected.includes(row._id) ? true : false}
-                                              />
-                                              <div
-                                                className={
-                                                  styles.inputContainer
-                                                }
-                                              ></div>
+                                    {message?.text?.map(
+                                      (event, index) => (
+                                        <li
+                                          key={index}
+                                          className={`${styles[loadingStates[index]]}`}
+                                          style={{ "--index": index }}
+                                        >
+                                          <label className={styles.loadingBar} ></label>
+                                          <div className={styles.messageAutomateItemListContainer} >
+                                            <div className={styles.messageAutomateItemListNumber} >
+                                              {index + 1}
                                             </div>
-                                          </td>
-                                          <td>{item.name}</td>
-                                          <td>{item.email}</td>
-                                          <td>{item.phone}</td>
-                                        </tr>
-                                      );
-                                    }}
-                                    selectedIds={[]}
-                                    onSelectAll={() => {}}
-                                    onSelect={() => {}}
-                                  />
-                                ) : message.isImage ? (
-                                  <div className={styles.isImage}>
-                                    <img src={message.text} alt="image" />
-                                  </div>
-                                ) : message.isAudio ? (
-                                  <div className={styles.isAudio}>
-                                    <audio
-                                      src={message.text}
-                                      controls
-                                      controlsList="nodownload"
-                                      autoPlay
-                                    />
-                                  </div>
-                                ) : message.isOnline ? (
-                                  <HighlightedText
-                                    text={message.text?.text}
-                                    annotations={message.text?.annotations}
-                                  />
-                                ) : message.isViewer ? (
-                                  <ViewerContainer message={message} />
-                                ) : (
-                                  <p
-                                    dangerouslySetInnerHTML={{
-                                      __html: message.text,
-                                    }}
-                                  />
-                                )}
-                              </div>
-                              <div className={styles.optionsBtnMessage}>
-                                <BtnOPtionsMessage
-                                  isBotMessage={true}
-                                  message={message}
-                                  chatId={chatId}
-                                  setShowReply={setShowReply}
+                                            <div className={styles.messageAutomateItemListContent} >
+                                              <p>{renderTextAutomate(event, 'title')}</p>
+                                              <span>
+                                                {renderTextAutomate(event)}
+                                                {/* {event.description} */}
+                                              </span>
+                                            </div>
+                                            {event.data?.time > 0 && (
+                                              <div className={styles.messageAutomateItemListTags} >
+                                                {renderTextAutomate(event, 'time')}
+                                              </div>
+                                            )}
+                                          </div>
+                                        </li>
+                                      )
+                                    )}
+                                  </ul>
+                                </div>
+                              ) : message.isAction ? (
+                                <div className={`${styles.isAction} ${message.text.length >= 4 ? styles.big : ""}`} >
+                                  {message.text.map((item, index) => (
+                                    <div
+                                      key={index}
+                                      onMouseEnter={() => {
+                                        const isMuted =
+                                          localStorage.getItem(
+                                            "mutedSound"
+                                          ) === "true";
+
+                                        if (!isMuted) {
+                                          // Detener cualquier síntesis de voz en curso
+                                          window.speechSynthesis.cancel();
+
+                                          // Crear y reproducir el nuevo texto
+                                          const utterance =
+                                            new SpeechSynthesisUtterance(
+                                              item.text
+                                            );
+                                          utterance.lang = "es-ES"; // Configurar el idioma a español
+                                          window.speechSynthesis.speak(
+                                            utterance
+                                          );
+                                        }
+                                      }}
+                                      onMouseLeave={() => {
+                                        // Detener la síntesis de voz cuando el mouse sale
+                                        window.speechSynthesis.cancel();
+                                      }}
+                                    >
+                                      <div>{item.icon}</div>
+                                      <span>{item.title}</span>
+                                      <p>{item.text}</p>
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : message.isTable ? (
+                                <DynamicTable
+                                  columns={[
+                                    {
+                                      label: "Nombre",
+                                      key: "name",
+                                    },
+                                    {
+                                      label: "Email",
+                                      key: "email",
+                                    },
+                                    {
+                                      label: "Phone",
+                                      key: "phone",
+                                    },
+                                  ]}
+                                  ref={dynamicTableRef}
+                                  data={[
+                                    {
+                                      name: "John Doe",
+                                      email: "john.doe@example.com",
+                                      phone: "123-456-7890",
+                                    },
+                                    {
+                                      name: "John Doe",
+                                      email: "john.doe@example.com",
+                                      phone: "123-456-7890",
+                                    },
+                                    {
+                                      name: "John Doe",
+                                      email: "john.doe@example.com",
+                                      phone: "123-456-7890",
+                                    },
+                                    {
+                                      name: "John Doe",
+                                      email: "john.doe@example.com",
+                                      phone: "123-456-7890",
+                                    },
+                                  ]}
+                                  // data={tableData}
+                                  renderRow={(item) => {
+                                    return (
+                                      <tr>
+                                        <td style={{ position: "static", }} >
+                                          <div className={styles.inputWrapperHover} >
+                                            <input
+                                              type="checkbox"
+                                              name="accountSelected"
+                                              // onChange={() => toggleAccountSelection()}
+                                              onClick={(e) => {
+                                                e.stopPropagation(); // Detener la propagación del clic al tr
+                                                // selectAccount(index, row);
+                                              }}
+                                            // checked={accountSelected.includes(row._id) ? true : false}
+                                            />
+                                            <div className={styles.inputContainer} ></div>
+                                          </div>
+                                        </td>
+                                        <td>{item.name}</td>
+                                        <td>{item.email}</td>
+                                        <td>{item.phone}</td>
+                                      </tr>
+                                    );
+                                  }}
+                                  selectedIds={[]}
+                                  onSelectAll={() => { }}
+                                  onSelect={() => { }}
                                 />
-                              </div>
+                              ) : message.isImage ? (
+                                <div className={styles.isImage}>
+                                  <img src={message.text} alt="image" />
+                                </div>
+                              ) : message.isAudio ? (
+                                <div className={styles.isAudio}>
+                                  <audio
+                                    src={message.text}
+                                    controls
+                                    controlsList="nodownload"
+                                    autoPlay
+                                  />
+                                </div>
+                              ) : message.isOnline ? (
+                                <HighlightedText
+                                  text={message.text?.text}
+                                  annotations={message.text?.annotations}
+                                />
+                              ) : message.isViewer ? (
+                                <ViewerContainer message={message} />
+                              ) : (
+                                <p
+                                  dangerouslySetInnerHTML={{
+                                    __html: message.text,
+                                  }}
+                                />
+                              )}
                             </div>
-                          ) : null}
-                        </>
-                      ))}
-                    </div>
-                  );
-                }
+                            <div className={styles.optionsBtnMessage}>
+                              <BtnOPtionsMessage
+                                isBotMessage={true}
+                                message={message}
+                                chatId={chatId}
+                                setShowReply={setShowReply}
+                              />
+                            </div>
+                          </div>
+                        ) : null}
+                      </>
+                    ))}
+                  </div>
+                );
+              }
               )
             )}
-            {/* {true && */}
-            {/* {console.log('esto es messages',messages)} */}
             {messages && messages?.at(-1)?.type === "me" && (
               <div className={`${styles.message} ${styles.botMessage}`}>
                 <div className={styles.message}>
@@ -3135,13 +3192,13 @@ useEffect(() => {
 
           {isAgentPopup
             ? userData?.instructions &&
-              messages?.length === 0 && (
-                <div className={styles.buttonContainer}>
-                  {userData?.instructions.map((instruction, index) => (
-                    <button key={index}>{instruction}</button>
-                  ))}
-                </div>
-              )
+            messages?.length === 0 && (
+              <div className={styles.buttonContainer}>
+                {userData?.instructions.map((instruction, index) => (
+                  <button key={index}>{instruction}</button>
+                ))}
+              </div>
+            )
             : null}
 
           <div
@@ -3203,7 +3260,7 @@ useEffect(() => {
                   onSend={handleSendVoice}
                   onCancel={() => setShowVoiceRecorder(false)}
                   ref={recorderRef}
-                  
+
                 />
               )}
               <div
@@ -3296,6 +3353,12 @@ useEffect(() => {
                     // setTimeToFinishResponse(0)
                   }}
                   onKeyDown={(e) => {
+                    // Bloquear atajos de teclado comunes
+                    if (e.ctrlKey || e.altKey) {
+                      e.preventDefault();
+                      return;
+                    }
+
                     if (e.key === "Enter" && !e.shiftKey) {
                       // if (!isLoadBot) {
                       setInputValue("");
@@ -3472,7 +3535,7 @@ useEffect(() => {
                         if (voiceChat) startCountdown();
                       }}
                       onMouseEnter={cancelCountdown}
-                      // style={{ opacity: !isListening ? 1 : 0.6 }}
+                    // style={{ opacity: !isListening ? 1 : 0.6 }}
                     >
                       <AudioWaves
                         isRecording={voiceChat}
@@ -3488,7 +3551,7 @@ useEffect(() => {
                     <button
                       data-tooltip={muted ? t("muteSound") : t("unMuteSound")}
                       onClick={handleToggleSound}
-                      // style={{ opacity: !isListening ? 1 : 0.6 }}
+                    // style={{ opacity: !isListening ? 1 : 0.6 }}
                     >
                       {!muted ? <SoundOnIcon /> : <SoundOffIcon />}
                     </button>
@@ -3496,7 +3559,7 @@ useEffect(() => {
                     {/* Botón para mostrar el grabador de voz */}
                     <button
                       onClick={() => {
-                        
+
                         setShowVoiceRecorder((v) => !v)
                       }}
                       data-tooltip={t('voiceWave')}
@@ -3504,54 +3567,54 @@ useEffect(() => {
                       <BlackMicrophone />
                     </button>
                     {/* <button onClick={() => recorderRef.current?.startRecording()}>🎤 Grabar</button> */}
-                  
+
 
                     {showVoiceRecorder && (
-      <>
-        {!hasStoppedRecording && (
-          <button onClick={() => {
-            recorderRef.current?.stopRecording()
-          }}  data-tooltip={t('stop')}>⏹️</button>
-        )}
+                      <>
+                        {!hasStoppedRecording && (
+                          <button onClick={() => {
+                            recorderRef.current?.stopRecording()
+                          }} data-tooltip={t('stop')}>⏹️</button>
+                        )}
 
-        {hasStoppedRecording && (
-          isPlaying ? (
-            <button onClick={() => {
-              recorderRef.current?.handlePause()
-            }} data-tooltip={t('pause')}>⏸️ </button>
-          ) : (
-            <button onClick={() => {
-              recorderRef.current?.handlePlay()
-            }}data-tooltip={t('play')}>▶️ </button>
-          )
-        )}
+                        {hasStoppedRecording && (
+                          isPlaying ? (
+                            <button onClick={() => {
+                              recorderRef.current?.handlePause()
+                            }} data-tooltip={t('pause')}>⏸️ </button>
+                          ) : (
+                            <button onClick={() => {
+                              recorderRef.current?.handlePlay()
+                            }} data-tooltip={t('play')}>▶️ </button>
+                          )
+                        )}
 
-        <button onClick={() => {
-          recorderRef.current?.handleCancel()
-        }}data-tooltip={t('delete')}>🗑️ </button>
+                        <button onClick={() => {
+                          recorderRef.current?.handleCancel()
+                        }} data-tooltip={t('delete')}>🗑️ </button>
 
-        {hasStoppedRecording && (
-          <button
-          onClick={async () => {
-            const recorder = recorderRef.current;
-            if (!recorder) return;
-      
-            if (isRecording) {
-              recorder.stopRecording();
-            }
-      
-            await recorder.sendRecording();
-          }}data-tooltip={t('send')}
-          >
-            📤 
-          </button>
-        )}
-      </>
-    )}
+                        {hasStoppedRecording && (
+                          <button
+                            onClick={async () => {
+                              const recorder = recorderRef.current;
+                              if (!recorder) return;
+
+                              if (isRecording) {
+                                recorder.stopRecording();
+                              }
+
+                              await recorder.sendRecording();
+                            }} data-tooltip={t('send')}
+                          >
+                            📤
+                          </button>
+                        )}
+                      </>
+                    )}
 
 
 
-{/* 
+                    {/* 
 
                     {showVoiceRecorder && (
   <button onClick={() => recorderRef.current?.stopRecording()}>
@@ -3610,33 +3673,33 @@ useEffect(() => {
                     {(showReply?.text ||
                       inputValue.length >= 1 ||
                       (isLoadBot && !finishedResponseBot)) && (
-                      <button
-                        data-tooltip={
-                          !isLoadBot ? t("sendMessage") : t("pauseChat")
-                        }
-                        className={`${styles.sendMessageBtn}`}
-                        onClick={() => {
-                          if (!isLoadBot) {
-                            handleChat({
-                              text: inputValue,
-                              agent: selectedAgent?.name,
-                              agentId: selectedAgent?._id,
-                              file: filePayload,
-                            });
-                            setFilePayload(null);
-                            setFileInfo(null);
-                          } else {
-                            setIsPaused((prev) => !prev);
+                        <button
+                          data-tooltip={
+                            !isLoadBot ? t("sendMessage") : t("pauseChat")
                           }
-                        }}
-                      >
-                        {!isLoadBot ? (
-                          <ArrowUp className={styles.ArrowUp} />
-                        ) : (
-                          <PauseIcon className={styles.PauseIcon} />
-                        )}
-                      </button>
-                    )}
+                          className={`${styles.sendMessageBtn}`}
+                          onClick={() => {
+                            if (!isLoadBot) {
+                              handleChat({
+                                text: inputValue,
+                                agent: selectedAgent?.name,
+                                agentId: selectedAgent?._id,
+                                file: filePayload,
+                              });
+                              setFilePayload(null);
+                              setFileInfo(null);
+                            } else {
+                              setIsPaused((prev) => !prev);
+                            }
+                          }}
+                        >
+                          {!isLoadBot ? (
+                            <ArrowUp className={styles.ArrowUp} />
+                          ) : (
+                            <PauseIcon className={styles.PauseIcon} />
+                          )}
+                        </button>
+                      )}
                   </div>
                 </div>
                 {messages?.length === 0 &&
@@ -3872,7 +3935,6 @@ const ChatView = ({ }) => {
 
   const waitWhilePaused = async () => {
     while (isPausedRef.current) {
-      console.log('pausando desde la funcion')
       await new Promise(resolve => setTimeout(resolve, 200));
     }
   };
@@ -3909,7 +3971,6 @@ const ChatView = ({ }) => {
         setMessages([])
       }
       if (text || showReply?.timestamp || record) {
-        console.log('record', record)
         setMessages((prevMessages) => {
           const newMessages = [
             ...prevMessages,
@@ -3970,10 +4031,8 @@ const ChatView = ({ }) => {
         threadId = lastMessage?.threadId || null
       }
 
-      console.log('threadId1111', showReply)
       const startTime = Date.now();
       let timeAlreadySet = false;
-
 
       await fetch(`${apiUrl}/api/chat/${selectedAgent._id}/${selectedChat}/messages`, {
         method: "POST",
@@ -4040,8 +4099,6 @@ const ChatView = ({ }) => {
                 accumulatedText += text;
               }
 
-              console.log('isImage', isImage)
-
               if (
                 newMessages.length > 0 &&
                 newMessages[newMessages.length - 1].type === "bot"
@@ -4096,7 +4153,6 @@ const ChatView = ({ }) => {
               if (done) {
                 setFinishedResponseBot(true)
                 setIsLoadBot(false);
-                console.log('ya se finalizo')
                 break;
               }
 
@@ -4113,8 +4169,6 @@ const ChatView = ({ }) => {
                     const chunk = JSON.parse(line);
                     // const text = chunk.data.text;
                     const { text, type, threadId } = chunk.data;
-                    console.log('chunkchunk',chunk)
-                    console.log('threadId', type)
                     // setTokenInput(chunk?.data?.input.token)
                     // setTokenOutput(chunk?.data?.output.token)
                     setTokenOutput((prev) => Number(prev || 0) + Number(chunk?.data?.output.token));
@@ -4132,6 +4186,7 @@ const ChatView = ({ }) => {
                     //   setTimeToFinishResponse(timeDiffMs);
                     //   timeAlreadySet = true;
                     // }
+
 
 
                     // Verificar si es un
@@ -4243,7 +4298,6 @@ const ChatView = ({ }) => {
                       insertMessage({ text, isAudio: true });
                     } else if (type == "online") {
                       // accumulatedText = ""
-                      console.log('text online', text)
                       insertMessage({ text, isOnline: true });
                     } else if (type == "asset") {
                       insertMessage({ text, isAsset: true });
@@ -4451,7 +4505,6 @@ const ChatView = ({ }) => {
   // Ejecuta handleChat una vez, después de que los estados estén listos
   useEffect(() => {
     if (inputValue && selectedAgent && initialChatTriggered) {
-      console.log('mandando este mensaje via navigate:',location?.state?.rowId)
       // handleChat({
       //   text: location?.state?.rowId,
       //   agent: location?.state?.selectedAgentState.name,
@@ -4524,6 +4577,7 @@ const ChatView = ({ }) => {
             height: "100%",
             width: "8px",
             cursor: "ew-resize",
+            marginLeft: "-8px"
             // background: "white",
           }}
           onMouseDown={handleMouseDown}
@@ -4737,7 +4791,7 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel }, ref) => {
   const recordingRef = useRef(recording);
   const playingRef = useRef(playing);
   const audioUrlRef = useRef(audioUrl);
-  
+
   // Iniciar grabación
   const startRecording = async () => {
     setSamples([]);
@@ -4761,7 +4815,6 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel }, ref) => {
         const blob = new Blob(localChunks, { type: "audio/webm" });
         setAudioBlob(blob);
         setAudioUrl(URL.createObjectURL(blob));
-        console.log('blob.duration33', blob.duration)
         setDuration(blob.duration); // Se actualizará al cargar el audio
       };
       // Web Audio API para analizar amplitud
@@ -4917,7 +4970,6 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel }, ref) => {
 
   // Click en barra (scrubbing)
   const handleBarClick = (i) => {
-    console.log('handleBarClick', i, duration)
     if (!audioRef.current || !duration || !audioUrl) return;
     const newTime = (i / bars.length) * duration;
     audioRef.current.currentTime = newTime;
@@ -4944,7 +4996,7 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel }, ref) => {
   }, [])
   const audioBlobRef = useRef(null);
   const samplesRef = useRef([]);
-  
+
   const audioBlobReadyRef = useRef(null);
 
   useEffect(() => {
@@ -4956,49 +5008,46 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel }, ref) => {
   useEffect(() => {
     audioBlobRef.current = audioBlob;
     samplesRef.current = samples;
-  }, [audioBlob,samples]);
-  
- 
+  }, [audioBlob, samples]);
+
+
   useEffect(() => {
     recordingRef.current = recording;
   }, [recording]);
-  
+
   useEffect(() => {
     playingRef.current = playing;
   }, [playing]);
-  
+
   useEffect(() => {
     audioUrlRef.current = audioUrl;
   }, [audioUrl]);
-    // Exponer métodos con useImperativeHandle
-    useImperativeHandle(ref, () => ({
-      startRecording,
-      stopRecording,
-      handlePlay,
-      handlePause,
-      handleCancel,
-      sendRecording: async () => {
-        console.log("Intentando enviar...");
-      
-        // Si ya existe el blob, enviarlo de inmediato
-        if (audioBlobRef.current) {
-          onSend && onSend({ audioBlob: audioBlobRef.current, samples: samplesRef.current });
-          return;
-        }
-      
-        // Si no, esperar a que se genere
-        await new Promise((resolve) => {
-          audioBlobReadyRef.current = resolve;
-        });
-      
-        console.log("Blob listo, enviando...");
+  // Exponer métodos con useImperativeHandle
+  useImperativeHandle(ref, () => ({
+    startRecording,
+    stopRecording,
+    handlePlay,
+    handlePause,
+    handleCancel,
+    sendRecording: async () => {
+      // Si ya existe el blob, enviarlo de inmediato
+      if (audioBlobRef.current) {
         onSend && onSend({ audioBlob: audioBlobRef.current, samples: samplesRef.current });
-      },
-      
-      isRecording: () => recordingRef.current,
-      isPlaying: () => playingRef.current,
-      hasAudio: () => !!audioUrlRef.current,
-    }));
+        return;
+      }
+
+      // Si no, esperar a que se genere
+      await new Promise((resolve) => {
+        audioBlobReadyRef.current = resolve;
+      });
+
+      onSend && onSend({ audioBlob: audioBlobRef.current, samples: samplesRef.current });
+    },
+
+    isRecording: () => recordingRef.current,
+    isPlaying: () => playingRef.current,
+    hasAudio: () => !!audioUrlRef.current,
+  }));
   return (
     <div className={styles.chatRecorder}>
       <div className={styles.chatRecorderPlay}>
@@ -5023,7 +5072,6 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel }, ref) => {
         {audioUrl && (
           <button
             onClick={() =>{
-              console.log('audioBlobaudioBlobaudioBlobaudioBlob',audioBlob)
               onSend && onSend({ audioBlob, samples })
             }}
             title="Enviar"
@@ -5099,7 +5147,7 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [hoverBar, setHoverBar] = useState(null);
-  
+
   // Convertir el string base64 de vuelta a Blob
   const createBlobFromBase64 = (base64String) => {
     try {
@@ -5111,7 +5159,7 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
 
       // Limpiar el string de posibles caracteres extra
       const cleanBase64 = base64String.replace(/^data:audio\/[^;]+;base64,/, '');
-      
+
       // Verificar que el string sea válido base64
       if (!/^[A-Za-z0-9+/]*={0,2}$/.test(cleanBase64)) {
         console.error('Invalid base64 format');
@@ -5125,7 +5173,7 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
         byteNumbers[i] = byteCharacters.charCodeAt(i);
       }
       const byteArray = new Uint8Array(byteNumbers);
-      
+
       // Crear el Blob
       return new Blob([byteArray], { type: 'audio/webm' });
     } catch (error) {
@@ -5136,7 +5184,7 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
 
   const blob = createBlobFromBase64(audioBlob);
 
-  
+
   // Si no se pudo crear el blob, mostrar error
   if (!blob) {
     return (
@@ -5145,7 +5193,7 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
       </div>
     );
   }
-  
+
   const audioUrl = useRef(blob ? URL.createObjectURL(blob) : null);
   const audioRef = useRef(null);
 
@@ -5225,7 +5273,6 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
 
   // Click en barra (scrubbing)
   const handleBarClick = (i) => {
-    console.log('handleBarClick', i, duration)
     if (!audioRef.current || !duration || !samples.length) return;
     const newTime = (i / samples.length) * duration;
     audioRef.current.currentTime = newTime;
@@ -5332,7 +5379,6 @@ const ViewerContainer = ({ message }) => {
   }
 
   const onClick = () => {
-    console.log('onClick', data)
     if (type === 'docs') {
       navigate(`/admin/docs/${data._id}`)
     } else if (type === 'assets') {

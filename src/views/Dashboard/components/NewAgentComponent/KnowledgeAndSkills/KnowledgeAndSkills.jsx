@@ -40,7 +40,6 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
   const [searchAutomation, setSearchAutomation] = useState("");
   const [showAutomationDropdown, setShowAutomationDropdown] = useState(false);
 
-  console.log("userAutomations", userAutomations);
 
   const handleDataFilter = (searchTerm) => {
     const filteredData = data.filter((card) =>
@@ -180,7 +179,6 @@ const getTotalContactsAssetsDocumentsFn =async() => {
     setTotalContacts(res.payload?.counts?.contacts)
     setTotalDocuments(res.payload?.counts?.docs)
   }
-    console.log('obteniendo total',res)
 
 }
 getTotalContactsAssetsDocumentsFn()

@@ -36,7 +36,6 @@ const notificationsSlice = createSlice({
         state.error = null;
       })
       .addCase(getAllNotifications.fulfilled, (state, action) => {
-        console.log('desde slice notification',action)
         state.notifications = action.payload.notification;
         state.totalNotifications = action.payload.total;
         state.unseenCount = action.payload.unseenCount;

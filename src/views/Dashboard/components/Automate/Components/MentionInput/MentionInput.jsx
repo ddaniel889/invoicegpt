@@ -284,7 +284,6 @@ const handleOperatorSelect = (operatorObj) => {
 
   range.deleteContents();
   range.insertNode(span);
-  // console.log('Después de insertar span:', element.innerHTML);
   const space = document.createTextNode(' ');
   range.setStartAfter(span);
   range.collapse(true);
@@ -298,7 +297,6 @@ const handleOperatorSelect = (operatorObj) => {
   setOperatorSearch('');
 
   handleInput();
-  console.log('Después de handleInput:', element.innerHTML);
 };
 
 

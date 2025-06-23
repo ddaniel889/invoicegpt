@@ -356,7 +356,6 @@ if(location.pathname.split("/").find(path => path == "assets")) {
 //         ],
 //       }));
 //     } else if(location.pathname.split("/").find(path => path == "assets")){
-//       console.log(parameters)
 //       setParameters((prev) => ({
 //         ...prev,
 //         parameters: [
@@ -707,10 +706,9 @@ const handleDragEndText = (event) => {
         }}
       >
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-      <SortableContext items={filteredParameters.map(p => p.id)} strategy={verticalListSortingStrategy}>
+      <SortableContext items={filteredParameters?.length > 0 ? filteredParameters.map(p => p.id) : []} strategy={verticalListSortingStrategy}>
         <ul>
-          {parameters
-    .filter((item) =>
+          {parameters?.filter((item) =>
       item.name.toLowerCase().includes(searchTerm.toLowerCase())
     ).map((parameter, index) => (
             <SortableItem

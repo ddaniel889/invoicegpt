@@ -133,8 +133,6 @@ const AgentNavigation = ({  type,
             action={() => {
               if(data._id) {
                 setShowTestAgent(true)
-              }else{
-                console.log('no se puede probar agente')
               }
             }}
             type="green"

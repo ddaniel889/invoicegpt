@@ -198,11 +198,9 @@ const [showTestAgent,setShowTestAgent] = useState(false)
   useEffect(() => {
 if(localAgent._id ) {
   dispatch(fetchByChat({ chatId: localAgent._id }));
-  console.log('obteniendo el chat')
 }
 }, [ dispatch,localAgent._id]);
 
-  console.log('localAgent',localAgent)
   const [tempCapabilities, setTempCapabilities] = useState({
     webSearch: false,
     dallEImageGeneration: false,
@@ -336,21 +334,9 @@ if(localAgent._id ) {
     file,
     newChat
   ) => {
-console.log('text',text)
-console.log('agentInfo',agentInfo)
-console.log('agentName',agentName)
-    // if(true){
-    //   const texto = new SpeechSynthesisUtterance("Hola, este es un ejemplo de texto a voz desde el navegador.");
-    //   texto.lang = "es-ES"; // Español
-    //   window.speechSynthesis.speak(texto);
-    // }
-
-
-
 
     try {
       setIsLoadBot(true);
-    console.log('enviando mensaje')
       if (text) {
         setMessages((prevMessages) => {
           const newMessages = [
@@ -488,7 +474,6 @@ console.log('agentName',agentName)
                       // const text = chunk.data.text;
                       const { text, type } = chunk.data;
 
-                      console.log('esta es la informacion del chunk',chunk)
                       const backendTime = chunk?.finishedAt;
                       const diff = frontendTime - backendTime;
                       // Verificar si es un
@@ -705,7 +690,6 @@ console.log('agentName',agentName)
         const res = await dispatch(
           getChatAgents({ agentName: localAgent.name })
         );
-        console.log('esta es la busqueda de chat por agente',res)
         setMessages(res.payload.messages || []);
       };
       search();
@@ -713,14 +697,10 @@ console.log('agentName',agentName)
     // [userData]
     [localAgent]
   );
-// console.log('estos son los mensajes: ')
 //   useEffect(() => {
-//     console.log('chat actual',currentChat)
 //     if (currentChat.messages.length > 0) {
 //       setMessages(currentChat.messages);
-//       console.log('si hay mensajes')
 //     } else {
-//       console.log('no hay mensajes')
 //       setMessages([]);
 //     }
 //   }, [currentChat]);
@@ -981,8 +961,6 @@ console.log('agentName',agentName)
             action={() => {
               if(localAgent._id) {
                 setShowTestAgent(true)
-              }else{
-                console.log('no se puede probar agente')
               }
             }}
             type="white"

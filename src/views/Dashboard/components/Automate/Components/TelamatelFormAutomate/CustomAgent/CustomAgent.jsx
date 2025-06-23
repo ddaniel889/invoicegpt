@@ -71,14 +71,12 @@ const CustomAgent = ({
 
 
   useEffect(() => {
-    // console.log('configuration!', configuration)
-    
     dispatch(getAgents());
   }, []);
   
   
   useEffect(() => {
-    // console.log('configuration', configuration)
+    // ('configuration', configuration)
     if(configuration?._id && configuration?.agents && configuration.agents.length > 0){
       dispatch(getAgentsByIds(configuration.agents));
     }
@@ -86,7 +84,6 @@ const CustomAgent = ({
 
   useEffect(() => {
     if (agents.success) {
-      console.log('agents', agents)
       setFilteredAgents(agents.agents);
       // Initialize selected agents from configuration
       if (configuration?.agents && Array.isArray(configuration.agents)) {
@@ -224,7 +221,6 @@ const AgentItem = ({ agent, onSelect, isSelected }) => {
   const navigate = useNavigate();
 
   const openAgentModal = (agent) => {
-    console.log('agent', agent)
     navigate(`/admin/agent/${agent._id}`)
   }
 
