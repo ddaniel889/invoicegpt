@@ -16,8 +16,6 @@ export const AppProvider = ({ children }) => {
 
   const getNotificationsFnPending = async () => {
     try {
-        console.log('Ai empiesa notifications')
-        // Esto se modificara para que solo se obtengan las notificaciones pendientes (TODO hablarlo con Carlos )
         const response = await dispatch(
             getAllNotificationsNotViewed()
         );

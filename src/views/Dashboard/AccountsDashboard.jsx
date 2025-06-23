@@ -84,7 +84,7 @@ const AccountsDashboard = () => {
   const searchInputRef = useRef(null);
   const [localAccounts, setLocalAccounts] = useState([]);
   const [localTotalAccounts, setLocalTotalAccounts] = useState();
-  const [showPopupCharge,setShowPopupCharge] = useState(false)
+  const [showPopupCharge, setShowPopupCharge] = useState(false)
 
   // useEffect(() => {
   //   const fetchImages = async () => {
@@ -174,7 +174,7 @@ const AccountsDashboard = () => {
 
 
 
-  
+
   const [showPaymentModal, setShowPaymentModal] = useState();
   const [showSetPaymentModal, setShowSetPaymentModal] = useState();
   const [clientIdForPaymentSetup, setClientIdForPaymentSetup] = useState();
@@ -200,8 +200,6 @@ const AccountsDashboard = () => {
 
 
   const fn = async () => {
-    console.log('fn')
-    // return false
     const response = await dispatch(
       getAllAccounts({
         search: searchTerm,
@@ -230,7 +228,6 @@ const AccountsDashboard = () => {
   };
 
   useEffect(() => {
-    console.log('1345')
     fn();
   }, [limit, page, searchTerm, selectedOption]);
 
@@ -691,18 +688,14 @@ const AccountsDashboard = () => {
 
   //   const response = await dispatch(getBackup())
 
-  //   console.log('12345677', response)
   // }
 
   const onExportAccount = async () => {
-    alert(2)
-
     const response = await dispatch(getBackup())
-    console.log('response', response)
   }
 
 
-  
+
   const handleFileUpload = async (event) => {
     const file = event.target.files[0];
     if (!file) return;
@@ -712,7 +705,7 @@ const AccountsDashboard = () => {
       try {
         const fileContent = e.target.result;
         const response = await dispatch(uploadBackup(fileContent));
-        
+
         if (response.payload && response.payload.success) {
           setBackupStats(response.payload.stats);
           setBackupData(response.payload.backupData);
@@ -728,13 +721,14 @@ const AccountsDashboard = () => {
 
   const handleConfirmImport = async () => {
     if (!backupData) return;
-    
+
     setImporting(true);
     try {
+      // const response = {}
       const response = await dispatch(processBackupImport(backupData));
-      
+
       if (response.payload && response.payload.success) {
-        alert('Importación completada exitosamente');
+        // alert('Importación completada exitosamente');
         setShowImportModal(false);
         setBackupStats(null);
         setBackupData(null);
@@ -809,7 +803,7 @@ const AccountsDashboard = () => {
                 </Button>
               )}
 
-              { true && (
+              {true && (
                 <div>
                   <input
                     type="file"
@@ -821,7 +815,13 @@ const AccountsDashboard = () => {
                   <label htmlFor="backup-file-input" style={{ cursor: 'pointer' }}>
                     <Button
                       type="white"
-                      action={() => setShowImportModal(true)}
+                      action={() => {
+                        const fileInput = document.getElementById('backup-file-input');
+                        if (fileInput) {
+                          fileInput.click();
+                        }
+                      }}
+                      // action={() => setShowImportModal(true)}
                       headerStyle={{ padding: "6px 10px" }}
                     >
                       Importar
@@ -1093,13 +1093,13 @@ const AccountsDashboard = () => {
         />
       </div>
       {showPopupCharge &&
-               <DeleteChatAgents
-                user={user}
-                setDeleteChats={setShowPopupCharge}
-                handleDeleteCategory={handlePay}
-                deleteCategory={""}
-                type={'accounts'}
-                 /> }
+        <DeleteChatAgents
+          user={user}
+          setDeleteChats={setShowPopupCharge}
+          handleDeleteCategory={handlePay}
+          deleteCategory={""}
+          type={'accounts'}
+        />}
 
       {showDeleteAccounts && (
         <DeleteAccountModal
@@ -1121,15 +1121,41 @@ const AccountsDashboard = () => {
       {showImportModal && backupStats && (
         <div className={styles.modalOverlay}>
           <div className={styles.modalContent}>
-            <h2>Confirmar Importación</h2>
-            <div className={styles.statsContainer}>
+            <h2 style={{marginBottom: '0px'}}>Confirmar Importación</h2>
+            <div className={styles.statsContainerImport}>
               <p><strong>Estadísticas del archivo de backup:</strong></p>
-              <ul>
-                <li>Total de usuarios: {backupStats.totalUsers}</li>
-                <li>Usuarios con automatizaciones: {backupStats.usersWithAutomations}</li>
-                <li>Total de automatizaciones: {backupStats.totalAutomations}</li>
-                <li>Usuarios con autenticaciones: {backupStats.usersWithAuths}</li>
-                <li>Total de autenticaciones: {backupStats.totalAuths}</li>
+              <ul className={styles.statsContainerImportList}>
+                <li>
+                  <div>
+                    <b> {backupStats.totalUsers} </b>
+                    <span>
+                      {backupStats.usersWithAutomations}
+                    </span>
+                  </div>
+                  User
+                </li>
+                {/* <li>Usuarios con automatizaciones: {backupStats.usersWithAutomations}</li> */}
+                <li>
+                  <div>
+
+                    <b> {backupStats.totalAutomations} </b>
+                    <span>
+                      {'-'}
+                    </span>
+                  </div>
+                  Auto
+                </li>
+                {/* <li>Usuarios con autenticaciones: {backupStats.usersWithAuths}</li> */}
+                <li>
+                  <div>
+
+                    <b> {backupStats.totalAuths} </b>
+                    <span>
+                      {backupStats.usersWithAuths}
+                    </span>
+                  </div>
+                  Auths
+                </li>
               </ul>
             </div>
             <p><strong>¿Desea continuar con la importación?</strong></p>

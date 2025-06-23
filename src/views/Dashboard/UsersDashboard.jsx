@@ -194,7 +194,6 @@ const UsersDashboard = () => {
     }
   }
   useEffect(() => {
-    console.log('selectedOption !!!!!')
     // dispatch(getAllUsers());
     fn()
   // }, []);

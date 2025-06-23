@@ -74,21 +74,16 @@ const ColorPaletteSelector = ({ config, onConfigChange }) => {
   // Color change handlers that convert to hex
   const handleGradientColorChange = (color) => {
     const hexColor = rgbaToHex(color);
-    console.log('Gradient color changed:', color, '-> hex:', hexColor);
-    // Map Gradient to eyeColor (corner squares) for now since QR doesn't support true gradients
     onConfigChange({ eyeColor: hexColor, gradientColor: hexColor });
   };
 
   const handleDotsColorChange = (color) => {
     const hexColor = rgbaToHex(color);
-    console.log('Dots color changed:', color, '-> hex:', hexColor);
-    // Map Dots to fgColor for the QR code
     onConfigChange({ fgColor: hexColor, dotsColor: hexColor });
   };
 
   const handleBgColorChange = (color) => {
     const hexColor = rgbaToHex(color);
-    console.log('Background color changed:', color, '-> hex:', hexColor);
     onConfigChange({ bgColor: hexColor });
   };
 

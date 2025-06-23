@@ -292,7 +292,6 @@ const setOrderedTable= () => {
 const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))}
 
  const setWidthColumn = async (columnWidths) => {
-  console.log('esto es setWidthColumn en panel')
        await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", panelWidth:columnWidths}}))
        fnTableView()
     }
@@ -303,7 +302,6 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
 
 
       const saveDoc = async() => {
-        console.log('guardando statedoc',stateDoc)
         await dispatch(
           updateDoc({
             docId: stateDoc._id,
@@ -409,7 +407,6 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
                     ...prev,
                     title:e.target.value
                   }))
-                  console.log('e.target.value',e.target.value)
                 }} // actualiza el valor
                 onKeyDown={async (e) => {
                   if (e.key === "Enter") {

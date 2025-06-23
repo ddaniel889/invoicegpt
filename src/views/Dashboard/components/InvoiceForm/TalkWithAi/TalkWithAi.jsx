@@ -84,11 +84,9 @@ const TalkWithAi = ({ stateDoc }) => {
   useEffect(() => {
 if(stateDoc._id ) {
   dispatch(fetchByChat({ chatId: stateDoc._id }));
-  console.log('obteniendo el chat')
 }
 }, [ dispatch,stateDoc._id]);
 
-  // console.log('localAgent',localAgent)
 
   // useEffect(() => {
   //   if (userData.Capabilities && userData.Capabilities.length > 0) {
@@ -121,14 +119,12 @@ if(stateDoc._id ) {
 
   const waitWhilePaused = async () => {
     while (isPausedRef.current) {
-      console.log('pausando desde la funcion')
       await new Promise(resolve => setTimeout(resolve, 200));
     }
   };
 
 
 
-console.log('mensajes',messages)
   const handleSendMessage = async (
     text = false,
     agentInfo,
@@ -137,9 +133,6 @@ console.log('mensajes',messages)
     file,
     newChat
   ) => {
-// console.log('text',text)
-// console.log('agentInfo',agentInfo)
-// console.log('agentName',agentName)
     // if(true){
     //   const texto = new SpeechSynthesisUtterance("Hola, este es un ejemplo de texto a voz desde el navegador.");
     //   texto.lang = "es-ES"; // Español
@@ -151,7 +144,6 @@ console.log('mensajes',messages)
 
     try {
       setIsLoadBot(true);
-    console.log('enviando mensaje')
       if (text) {
         setMessages((prevMessages) => {
           const newMessages = [
@@ -512,7 +504,6 @@ console.log('mensajes',messages)
         const res = await dispatch(
           getChatAgents({ agentName: stateDoc.documentTitle ,type:'docConfiguration'})
         );
-        console.log('esta es la busqueda de chat por agente',res)
         setMessages(res.payload.messages || []);
         setAutoClear(res.payload.autoClear)
       };

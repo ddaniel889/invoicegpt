@@ -18,9 +18,6 @@ export const getAllAssets = createAsyncThunk(
           }
         );
 
-        console.log('getAllAssets', res.data)
-  
-  
         return res.data; // Retornar datos de la respuesta del servidor
       } catch (error) {
         console.error("Error deleting docs:", error);

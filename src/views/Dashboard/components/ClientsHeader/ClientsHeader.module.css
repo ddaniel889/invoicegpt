@@ -13,12 +13,14 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 20px;
+    gap: 2px 20px;
+
     @media (width<=933px) {
       flex-direction: column;
       gap: 0px;
       align-items: start;
     }
+
     @media (width<=768px) {
       justify-content: center;
       /* margin: 20px 0; */
@@ -26,17 +28,20 @@
       flex-direction: column;
       align-items: center;
     }
-    .additionalInfo{
+
+    .additionalInfo {
       padding: 10px 0;
       box-sizing: border-box;
       width: 100%;
       flex: 1;
       max-width: fit-content;
-        @media (width<=933px) {
-      padding: 0px 0 10px 0;
-    }
+
+      @media (width<=933px) {
+        padding: 0px 0 10px 0;
+      }
     }
   }
+
   /* >div {
     width: 90%;
   } */
@@ -125,9 +130,11 @@
   height: fit-content;
   gap: 20px;
   flex-wrap: wrap;
+
   @media (width<=768px) {
     justify-content: center;
   }
+
   .button {
     text-decoration: underline;
     cursor: pointer;

@@ -146,7 +146,6 @@ const PanelTemplate = ({
     }else if(agentId && fromPath == 'chat') {
       navigate(`/admin/${fromPath}/${agentId}${location?.search}`,{ state: location?.state});
     } else {
-      console.log('entrando en el else')
       navigate(`/admin/${fromPath}${location?.search}`,{ state: location?.state});
     }
   // }, [fromPath]);
@@ -282,6 +281,8 @@ const PanelTemplate = ({
               height: "100%",
               minWidth: "8px",
               cursor: "ew-resize",
+              marginLeft: "-8px",
+              zIndex: "9",
               // background: "red",
             }}
             onMouseDown={handleMouseDown}
@@ -292,6 +293,7 @@ const PanelTemplate = ({
             onClick={() => {
               // setMenuOpenChat !== undefined && setMenuOpenChat(false);
               setMenuOpen(false);
+              
             }}
           ></div>
           <div

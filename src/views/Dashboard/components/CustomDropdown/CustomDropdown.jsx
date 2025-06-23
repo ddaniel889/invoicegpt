@@ -97,17 +97,13 @@ const CustomDropdown = ({
    useEffect(() => {
          if(location.search){
     let path = location.search.slice(1,)
-    // console.log('esto es path', path)
       if(path.includes("&")){
       path =  path.split("&").filter(filter => {
        let type =  filter.split("=").slice(0,1)
        if(type == "limit") return true
        else return false
       })
-      // console.log('esto es path', path)
      const [type, limi] = path.join("").split("=")
-//  console.log('esto es type', type)
-//   console.log('esto es limi', limi)
       if(limi && limi != selectedOption){
         setTimeout(()=>{
                   addFilterPath(limi)
@@ -139,7 +135,6 @@ const CustomDropdown = ({
   const handleOptionClick = (option,index) => {
 
     if(type == "pagination"){
-      console.log('esto es option',option)
       addFilterPath(option)
     }
 

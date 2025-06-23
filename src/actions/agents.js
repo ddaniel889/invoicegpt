@@ -19,7 +19,6 @@ export const updateChatsAgents = createAsyncThunk(
           },
         });
 
-      console.log('res', res)
 
       return res.data;
     } catch (error) {
@@ -42,7 +41,6 @@ export const getAgentsByIds = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      console.log('ids', ids)
       const res = await apiBackend.post(`/chat/get-agents-by-ids`,
         { ids },
         {
@@ -51,7 +49,6 @@ export const getAgentsByIds = createAsyncThunk(
           },
         });
 
-      console.log('res', res)
 
       return res.data;
     } catch (error) {
@@ -80,7 +77,6 @@ export const getAgents = createAsyncThunk(
         },
       });
 
-      console.log('res', res)
       return res.data;  // Devolver los datos de la respuesta
     } catch (error) {
       console.error("Error fetching agents:", error);
@@ -106,7 +102,6 @@ export const duplicateAgent = createAsyncThunk(
         },
       });
 
-      console.log('res', res)
       return res.data;  // Devolver los datos de la respuesta
     } catch (error) {
       console.error("Error fetching agents:", error);

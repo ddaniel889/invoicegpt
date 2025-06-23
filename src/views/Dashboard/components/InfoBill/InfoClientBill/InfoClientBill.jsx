@@ -68,7 +68,6 @@ const InfoClientBill = ({
 
   const handleAssetClick = async(asset) => {
     try {
-      console.log('seleccionando asset:',asset)
       // Prepare the asset with the new document ID
       const modifiedAsset = {
         ...asset,

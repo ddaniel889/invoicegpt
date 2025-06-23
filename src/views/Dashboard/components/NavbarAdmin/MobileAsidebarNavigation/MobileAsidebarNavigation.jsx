@@ -73,7 +73,6 @@ const MobileAsidebarNavigation = ({
       dispatch(setTheme(theme));
       localStorage.setItem('theme', theme);
       const data = await dispatch(createVariable({ variableData: { type: "theme", title: "theme", description:theme } }));
-      console.log(data,'data');
     }catch (e) {
       console.log("Error setting theme:", e);
     }

@@ -66,7 +66,6 @@ export const getPdfBase64 = async (pdfId) => {
     const token = userJson?.accessToken;
     if (!token) return null;
 
-    console.log('pdfId', pdfId);
     const response = await apiBackend.get(`/user/getPdfBase64/${pdfId}`, {
       headers: {
         Authorization: `Bearer ${token}`,

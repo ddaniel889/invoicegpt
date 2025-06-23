@@ -30,9 +30,6 @@ recient }) => {
       const {  tableView, firstTimeContact, firstTimeAssets } = useSelector((state) => state.user);
      const [t] = useTranslation('Contacts')
 
-    //  console.log('esto es columnWidths',columnWidths)
-    // console.log('esto es column',column)
-
      const sortKey =
                 column.key === "id" || column.key === "state"
                   ? column.key

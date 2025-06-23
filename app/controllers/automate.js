@@ -37,6 +37,35 @@ const {
 
 // const { sendWhatsAppMessage } = require("../services/automate/api/whatsapp");
 
+const { saveNotificationData, saveAttachmentData } = require("../services/automate/utils");
+
+
+const importDataController = async (req, res) => {
+  try {
+    const user = req.user;
+    const id = user._id.split("_").pop();
+
+    const { data } = req.body;
+
+    const resp1 = await saveNotificationData({ userId: id, data })
+    const resp2 = await saveAttachmentData({ userId: id, data })
+
+    return res.status(200).send({
+      success: true,
+      message: "Data imported successfully",
+      resp1,
+      resp2,
+    })
+
+  } catch (error) {
+    console.error("Error in importDataController:", error);
+    return res.status(500).send({
+      success: false,
+      message: "Error importing data",
+    })
+  }
+}
+
 const addAuthController = async (req, res) => {
   try {
     const user = req.user;
@@ -465,16 +494,12 @@ const getAutomatesByIdsController = async (req, res) => {
 
     const dbAutomations = await connectDB(`db_automations`);
 
-    // console.log('ids', ids)
     const automations = await dbAutomations.find({
       selector: { 
         _id: { $in: ids } 
       },
     });
 
-    // console.log('automations', automations)
-
-   
 
     return res.status(200).send({
       success: true,
@@ -840,7 +865,6 @@ const outlookEmails = async (req, res) => {
 
     // Obtenemos los emails
     const emails = await getEmailsFromOutlook(automate.docs[0]);
-    console.log('emails',emails)
     const dbDocs = await connectDB(`db_${id}_docs`);
     const promises = emails.flatMap((email) =>
       email.attachments.map(async (attachment) => {
@@ -1520,31 +1544,22 @@ const telematelFilesController = async (req, res) => {
 /* <=================> End Telematel auth controllers <=================> */
 
 module.exports = {
+  importDataController: catchedAsync(importDataController),
+  
   addAuthController: catchedAsync(addAuthController),
   getAuthController: catchedAsync(getAuthController),
   deleteAuthController: catchedAsync(deleteAuthController),
 
-  tryConnectionAutomateController: catchedAsync(
-    tryConnectionAutomateController
-  ),
-  importConnectionAttachmentController: catchedAsync(
-    importConnectionAttachmentController
-  ),
-
+  tryConnectionAutomateController: catchedAsync( tryConnectionAutomateController ),
+  importConnectionAttachmentController: catchedAsync( importConnectionAttachmentController ),
   deleteAutomationController: catchedAsync(deleteAutomationController),
   createAutomationController: catchedAsync(createAutomationController),
-  getAllUserAutomationsController: catchedAsync(
-    getAllUserAutomationsController
-  ),
-  getAllUserAutomationsControllerWithFilter: catchedAsync(
-    getAllUserAutomationsControllerWithFilter
-  ),
+  getAllUserAutomationsController: catchedAsync( getAllUserAutomationsController ),
+  getAllUserAutomationsControllerWithFilter: catchedAsync( getAllUserAutomationsControllerWithFilter ),
 
   outlookAuthController: catchedAsync(outlookAuthController),
   outlookRedirectController: catchedAsync(outlookRedirectController),
-  outlookIsAuthenticatedController: catchedAsync(
-    outlookIsAuthenticatedController
-  ),
+  outlookIsAuthenticatedController: catchedAsync( outlookIsAuthenticatedController ),
   outlookLogOutController: catchedAsync(outlookLogOutController),
   outlookEmails: catchedAsync(outlookEmails),
 
@@ -1557,27 +1572,21 @@ module.exports = {
   updateAutomationController: catchedAsync(updateAutomationController),
   deleteAutomationController: catchedAsync(deleteAutomationController),
   getAutomatesByIdsController: catchedAsync(getAutomatesByIdsController),
-  getAllUserAutomationsByInputSeachController: catchedAsync(
-    getAllUserAutomationsByInputSeachController
-  ),
+  getAllUserAutomationsByInputSeachController: catchedAsync( getAllUserAutomationsByInputSeachController ),
   filterGptController: catchedAsync(filterGptController),
   filterImageGptController: catchedAsync(filterImageGptController),
 
   /* <=================> Start OneDrive controllers <=================> */
   oneDriveAuthController: catchedAsync(oneDriveAuthController),
   oneDriveRedirectController: catchedAsync(oneDriveRedirectController),
-  oneDriveIsAuthenticatedController: catchedAsync(
-    oneDriveIsAuthenticatedController
-  ),
+  oneDriveIsAuthenticatedController: catchedAsync( oneDriveIsAuthenticatedController ),
   oneDriveLogOutController: catchedAsync(oneDriveLogOutController),
   oneDriveFiles: catchedAsync(oneDriveFiles),
   /* <=================> End OneDrive controllers <=================> */
 
   /* <=================> Start Telmatel controllers <=================> */
   getTelematelTokenController: catchedAsync(getTelematelTokenController),
-  telematelIsAuthenticatedController: catchedAsync(
-    telematelIsAuthenticatedController
-  ),
+  telematelIsAuthenticatedController: catchedAsync( telematelIsAuthenticatedController ),
   telematelFilesController: catchedAsync(telematelFilesController),
   /* <=================> End Telmatel controllers <=================> */
 };

@@ -70,7 +70,7 @@ export const setNotification = createAsyncThunk(
     try {
       dispatch(_setNotification(data));
     } catch (error) {
-      console.log(error, 'Error setting notification');
+      console.error(error, 'Error setting notification');
       throw error;
     }
   }
@@ -131,7 +131,6 @@ export const loginToManager = createAsyncThunk(
   "user/loginToManager",
   async ({ email, password, accessToken }) => {
     try {
-      console.log('loginToManager', email, password, accessToken);
       const res = await apiBackend.post(
         `/user/loginToManager`,
         { email, password, accessToken },
@@ -141,25 +140,25 @@ export const loginToManager = createAsyncThunk(
           },
         }
       );
-      console.log('res loginToManager', res);
       return res.data;
     } catch (error) {
-      console.log('error loginToManager', error);
+      // console.error("Error during login:", error.response.data);
       if (error.response.status === 502) {
         // logout();
         try {
-          // console.log('apiii', apiUrl)
           const res = await axiosMonitor.get(`/`)
-          console.log('res monitor', res);
           return 'Please log in again in a few minutes';
         } catch (error) {
-          console.log('error monitor', error);
+          console.error('error monitor', error);
         }
       } else if (error.response.status === 401) {
         logout();
-        // return error.response.data;
+        return error.response.data;
+      } else if (error.response.status === 402) {
+        return error.response.data;
+      } else if (error.response.status === 403) {
+        return error.response.data;
       }
-      console.error("Error during login:", error.response.data);
       // throw new Error(error.response.data.message);
       // throw new Error(error.response.data.message);
       return 'Backend is not working, please try again later';
@@ -223,8 +222,6 @@ export const getAllAccounts = createAsyncThunk(
           },
         }
       );
-
-      console.log('res busqueda', res)
 
       return res.data;
     } catch (error) {

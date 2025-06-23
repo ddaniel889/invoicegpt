@@ -193,8 +193,6 @@ async function sendOtpEmail(nombre, email, otp, language = "Español",type="send
     rejectUnauthorized: false, // <-- Esto ignora el error de certificado autofirmado
   },
   });
-  console.log('recibiendo este type',type)
-
   
   const templatePath = path.join(__dirname, `translations/${language||'Español'}`, `${type}.html`);
   let htmlTemplate = fs.readFileSync(templatePath, "utf8");

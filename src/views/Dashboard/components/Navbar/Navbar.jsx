@@ -29,10 +29,7 @@ const Navbar = ({variant}) => {
     const idTest = localStorage.getItem("translationId");
 
     if (location.pathname === "/home" && idTest !== 'null' && idTest !== null) {
-
-      console.log('esto no es null',idTest)
       navigate(`/go/${idTest}`);
-      console.log("variant");
     }
   }, []);
 

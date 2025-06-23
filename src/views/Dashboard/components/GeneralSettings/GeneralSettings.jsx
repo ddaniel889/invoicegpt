@@ -56,8 +56,8 @@ const GeneralSettings = ({
   const { user } = useSelector((state) => state.user);
   // const [userData, setUserData] = useState();
   // const [initialUserData, setInitialUserData] = useState(null);
-const [defaultPayMethod,setDefaultPayMethod] = useState(null)
-const [deletePayMethods,setDeletePayMethods] = useState([])
+  const [defaultPayMethod, setDefaultPayMethod] = useState(null)
+  const [deletePayMethods, setDeletePayMethods] = useState([])
 
   const [selectedLanguage, setSelectedLanguage] = useState(
     user?.language || "Español"
@@ -82,10 +82,9 @@ const [deletePayMethods,setDeletePayMethods] = useState([])
 
 
   useEffect(() => {
-    console.log('seleccionando:',currentSetting)
-  setSelectedOption(currentSetting)
+    setSelectedOption(currentSetting)
   }, [currentSetting])
-  
+
   // useEffect(() => {
   //   if (user) {
   //     const newUserData = {
@@ -187,12 +186,12 @@ const [deletePayMethods,setDeletePayMethods] = useState([])
     ),
     team: () => <Team />,
     getPlus: () => <GetPlus />,
-    workspace: () => <Workspace showWorkspace={showWorkspace} setShowWorkspace={setShowWorkspace} setShowInviteToWorkspace={setShowInviteToWorkspace}/>,
-    dataControls: () => <DataControls setDeleteChats={setDeleteChats} setTypeDelete={setTypeDelete} setShowSidebar={setShowSidebar}/>,
+    workspace: () => <Workspace showWorkspace={showWorkspace} setShowWorkspace={setShowWorkspace} setShowInviteToWorkspace={setShowInviteToWorkspace} />,
+    dataControls: () => <DataControls setDeleteChats={setDeleteChats} setTypeDelete={setTypeDelete} setShowSidebar={setShowSidebar} />,
     connectedApps: () => (
-      <ConnectedApps openModalAutomate={openModalAutomate} setShowTokenModal={setShowTokenModal}/>
+      <ConnectedApps openModalAutomate={openModalAutomate} setShowTokenModal={setShowTokenModal} />
     ),
-    security: () => <Security  />,
+    security: () => <Security />,
   };
 
   const renderedOptions = useMemo(
@@ -234,34 +233,34 @@ const [deletePayMethods,setDeletePayMethods] = useState([])
     for (const paymentId of deletePayMethods) {
       await dispatch(deletePaymentIntent({ paymentMethodId: paymentId }));
     }
-  
+
     if (defaultPayMethod) {
       await dispatch(defaultPaymentIntent({ paymentMethodId: defaultPayMethod }));
     }
   };
   return (
     <div className={styles.GeneralSettings}>
-      <HeaderCard  title={t("setting")} setState={(value) => {
+      <HeaderCard title={t("setting")} setState={(value) => {
         setShowSidebar(value)
         const path = location.pathname;
 
         // Elimina el segmento /settings/loquesea
         const cleanedPath = path.replace(/\/settings\/[^\/]+$/, '');
-    
+
         navigate(cleanedPath);
       }}>
         {currentSetting === 'workspace' ? (
-          <Button type="white" headerStyle={{borderRadius:"999px"}} action={() => setShowWorkspace(true)}><WorkspaceIcon/> {t('newWorkspace')}</Button>
-        ) : 
+          <Button type="white" headerStyle={{ borderRadius: "999px" }} action={() => setShowWorkspace(true)}><WorkspaceIcon /> {t('newWorkspace')}</Button>
+        ) :
 
           hasChanges && <Button action={handleSave}>{t("save")}</Button>
-      }
+        }
       </HeaderCard>
       <div className={styles.GeneralSettingsContent}>
         <div className={styles.leftGeneralSetting}>
           <div className={styles.optionsSetting}>
             <ul>{renderedOptions}</ul>
-        
+
           </div>
         </div>
         <div className={styles.rightGeneralSetting}>

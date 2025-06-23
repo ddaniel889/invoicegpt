@@ -132,7 +132,6 @@ const BillNavigation = ({
     const fetchPdf = async () => {
       const idToUse = docsId || infoBill?._id;
 
-      console.log('idToUse', idToUse);
       if (idToUse) {
         setCurrentId(idToUse);
         const pdf = await getPdfBase64(idToUse); // si getPdfBase64 es async-thunk

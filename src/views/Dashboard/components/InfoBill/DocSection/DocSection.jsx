@@ -152,8 +152,6 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
     
     // Save to the current document in db_id_docs
     if (id) {
-      console.log("DocSection handleSelectQRConfig: document ID:", id);
-      console.log("DocSection handleSelectQRConfig: config:", config);
       try {
         await dispatch(saveSelectedQRConfigToDoc({
           docId: id,

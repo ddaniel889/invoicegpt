@@ -48,7 +48,6 @@ const ModalTemplate = ({
     const div = scrollRef.current;
   
     const handleScroll = () => {
-      // console.log("Scroll en el div:", div.scrollTop);
       setCurrentScroll(div.scrollTop)
     };
   

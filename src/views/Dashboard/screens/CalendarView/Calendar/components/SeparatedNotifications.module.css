@@ -1,0 +1,162 @@
+.notificationsContainer {
+	background: linear-gradient(-10deg, var(--overlay), var(--white-color));
+	color: var(--text-color-secondary);
+	box-shadow: 0px 0px 10px -4px var(--_3c3a3a-color);
+	padding: 6px;
+	border-radius: 6px;
+	display: inline-flex;
+	position: fixed;
+	top: 70px;
+	right: 15px;
+	flex-direction: column;
+	width: 300px;
+	z-index: 99999999999;
+	gap: 10px;
+
+	.header {
+		width: 100%;
+		display: inline-flex;
+		align-items: center;
+		justify-content: space-between;
+
+		b {
+			font-size: 14px;
+			font-weight: 600;
+		}
+
+		.buttons {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+
+			button {
+				min-width: 30px;
+				min-height: 30px;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				border: 1px solid var(--border-color);
+				border-radius: 5px;
+				background: var(--white-color);
+				font-size: 12px;
+				font-weight: 600;
+				padding: 2px 10px;
+
+				svg {
+					width: 16px;
+				}
+			}
+		}
+	}
+
+	.notification {
+		background: var(--_16c0982e-background);
+		border-radius: 6px;
+		display: inline-flex;
+		padding: 8px;
+		gap: 10px;
+		font-size: 12px;
+		align-items: center;
+		justify-content: flex-start;
+
+		svg {
+			width: 16px;
+		}
+	}
+
+	.date {
+		display: inline-flex;
+		flex-direction: column;
+		gap: 4px;
+		background: linear-gradient(-10deg, var(--overlay), var(--white-color));
+
+		border-radius: 6px;
+		min-height: 100px;
+
+		label {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			font-size: 12px;
+			padding: 4px 10px;
+			font-weight: 600;
+			svg {
+				min-width: 10px;
+				min-height: 10px;
+				width: 10px;
+				height: 10px;
+			}
+		}
+
+		> div {
+			width: 100%;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 12px;
+			font-weight: 600;
+		}
+	}
+}
+
+.notificationsWrapper {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	width: 100%;
+	padding: 3px;
+	max-height: 300px;
+	overflow-y: scroll;
+	overflow-x: hidden;
+}
+
+.notificationsWrapper {
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+}
+
+.notificationsWrapper::-webkit-scrollbar {
+	display: none;
+}
+
+.notificationContainer {
+	border-radius: 5px;
+	background: var(--border-color);
+	display: flex;
+	width: 100%;
+	padding: 3px 7px;
+	font-size: 12px;
+	border-radius: 4px;
+	justify-content: space-between;
+	flex-direction: row;
+	gap: 5px;
+	align-items: center;
+	justify-content: flex-start;
+}
+
+.dayContainer {
+	display: flex;
+	align-items: center;
+	width: 100%;
+	justify-content: space-between;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--_3c3a3a-color);
+}
+.dayArrow {
+	width: 0;
+	height: 0;
+	border-left: 4px solid transparent;
+	border-right: 4px solid transparent;
+	border-top: 4px solid #666;
+	margin-left: 8px;
+	transition: transform 0.2s ease-in-out;
+}
+
+.buttonsContainer {
+	display: flex;
+	flex-direction: row;
+	gap: 3px;
+	align-items: center;
+	justify-content: center;
+}

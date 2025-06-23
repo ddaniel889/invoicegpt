@@ -67,8 +67,6 @@ const AssetLine = ({
   const location = useLocation();
   const [t] = useTranslation("InfoBill");
 
-  console.log('esto es article', article)
-
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -84,8 +82,6 @@ const [editingFileTitle,setEditingFileTitle] = useState(false)
   const [tags, setTags] = useState(article.tags || []);
   const inputTitleFile = useRef(null)
 
-  console.log('estos son los tags', tags)
-  console.log('estos son los selectedTags', selectedTags)
 
   useEffect(()=> {
    handleInputChange(id,"tags",tags,index)
@@ -111,7 +107,6 @@ useEffect(() => {
         let initialPath = (window.location.href).split("panel").slice(0,1).join("")
         initialPath = `${initialPath}assets/${id}`
         navigator.clipboard.writeText(initialPath)
-        console.log('esto es location', initialPath)
           setCopyclipboard(true)
           setTimeout(() => {
             setCopyclipboard(false)
@@ -129,7 +124,6 @@ useEffect(() => {
   const handleUpdateAsset = () => {
     let action;
        if (article._id) {
-        console.log('entra a actualizar')
          action = dispatch(updateAsset({
            id: article?._id,
            assetData: article,

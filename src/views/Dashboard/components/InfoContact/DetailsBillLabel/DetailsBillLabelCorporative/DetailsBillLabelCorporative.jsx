@@ -98,7 +98,6 @@ const DetailsBillLabelCorporative = ({user, billingDetails, setBillingDetails,ha
     }
   };
 
-console.log('billingDetails',billingDetails)
   return (
     <div className={styles.label}>
       <div>

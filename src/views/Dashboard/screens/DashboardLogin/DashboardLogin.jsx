@@ -153,7 +153,6 @@ const DashboardLogin = () => {
   const send2FACodeFn= async() => {
   const token = String(Math.floor(100000 + Math.random() * 900000));
   setIsLoading(false)
-  console.log('token de 2fa', token)
   setSecondFactorAuthToken(token)
   setMode("token")
   setResendTimer(45);
@@ -179,8 +178,6 @@ const DashboardLogin = () => {
       try {
         const response = await dispatch(validateSecondFactorAuth({ email, password }));
         // const response = await dispatch(loginToManager({ email, password }));
-        console.log('iniciando sesion:',response)
-
 
       if(response.payload.logicalDeletedAccount){
         setError(t('deletedAccount'));
@@ -188,7 +185,6 @@ const DashboardLogin = () => {
 
         if(response?.payload?.secondFactorAuth){
           send2FACodeFn()
-            console.log('esta cuenta tiene el 2fa en true')
         }else{
 
           const response = await dispatch(loginToManager({ email, password }));
@@ -249,8 +245,6 @@ const DashboardLogin = () => {
     }
   };
   const verifySecondFactorToken = async (token) => {
-    console.log('secondFactorAuthToken',secondFactorAuthToken)
-    console.log('secondFactorInputValue',token)
     if(secondFactorAuthToken == token) {
       const response = await dispatch(loginToManager({ email, password }));
 
@@ -296,8 +290,6 @@ const DashboardLogin = () => {
       } else {
         setError(response.payload || "Failed to sign in");
       }
-    }else{
-      console.log('no es el mismo')
     }
   }
 
@@ -339,11 +331,9 @@ const DashboardLogin = () => {
 
 
       const resp = await dispatch(sendOTP({ nombre, email: storedEmail, language, })).unwrap();
-      console.log(resp,resp.payload && resp.payload.success);
       // Esta modificación se realizo porque no se puede registrar, y que payload, no existe, el objeto que retorna dentro del resp
       if(resp && resp.success){
         setMode("otp");
-        console.log("OTP sent successfully");
         navigate("/otp");
         setResendTimer(45);
       }

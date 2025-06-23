@@ -54,7 +54,6 @@ const InviteToWorkspace = ({ setShowInviteToWorkspace,userToInvite,setUserToInvi
                     checked={userToInvite?.mergePlanChecked}
                     onChange={(e) => {
                         if(userToInvite?.mergePlanChecked){
-console.log('test')
                             setUserToInvite((prev) => ({
                                 ...prev,
                                 mergePlanChecked: e.target.checked,

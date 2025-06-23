@@ -364,8 +364,6 @@ const NewProduct = ({
     substitute: [],
   });
 
-    //  console.log('esto es userData', userData)
-
   const [image, setImage] = useState({});
 
   const tableHeaders = [
