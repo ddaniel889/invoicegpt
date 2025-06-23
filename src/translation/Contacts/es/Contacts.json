@@ -176,5 +176,6 @@
   "saveContact":"Guardar contacto",
   "saveAsset":"Guardar activo",
   "saveDocument":"Guardar documento",
-  "seeDocuments":"Ver documentos"
+  "seeDocuments":"Ver documentos",
+  "assetType":"Tipo de activo"
 }

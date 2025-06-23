@@ -73,7 +73,8 @@ const ContactAssetNavigation = ({
   setSelectedTags,
   setTypeLocation,
   setLocationState,
-  typeContainer
+  typeContainer,
+  father
 }) => {
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParameterVisible] = useState(true);
@@ -427,7 +428,7 @@ const handleDragEndText = (event) => {
                     customStyle={{
                       width: "150px",
                       height: "150px",
-
+                      borderRadius: typeContainer === "popup" && father === "asset" && "8px"
                     }}
                   />
                   <div className={styles.dataInfo}>
@@ -546,6 +547,13 @@ const handleDragEndText = (event) => {
                       className={showAddTags && styles.activeBtn}
                     />
                   </Button>
+                  <Button
+                        headerStyle={{all:"unset",cursor:"pointer"}}
+                          type="border"
+                          action={() => console.log("")}
+                        >
+                          <PencilForPopup />
+                        </Button>
                   </div>
                   )}
 
@@ -577,7 +585,10 @@ const handleDragEndText = (event) => {
       {/* <ul>{renderLinks(type === "contact" ? contactItems : assetItems)}</ul> */}
       <div style={{pointerEvents: "auto"}}>
 
-      <ItemNavigation items={type === "contact" ? contactItems : assetItems} />
+      <ItemNavigation items={type === "contact" ? contactItems : assetItems} 
+      typeContainer={typeContainer} 
+      father={father}
+      />
       </div>
 
       {typeContainer === "popup" &&

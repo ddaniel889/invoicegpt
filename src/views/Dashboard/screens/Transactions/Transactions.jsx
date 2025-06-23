@@ -229,12 +229,15 @@ const Docs = () => {
     const [showPopupNewTransaction, setShowPopupNewTransaction] = useState(false)
     const longPressTriggeredRef = useRef(false);
     const timerRef = useRef(null);
+    const [docSelected, setDocSelected] = useState(false)
 
   const handleClick = (row) => {
+    console.log('esto es row', row)
   if (!(longPressTriggeredRef.current)) {
     setShowPopupNewTransaction(true)
       // setShowNewContact(true);
       dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
+      setDocSelected(row)
     }
   };
   const popupButtonRef = useRef([]);
@@ -835,7 +838,7 @@ const Docs = () => {
 
         { showPopupNewTransaction &&
 
-          <div style={{ width: "300px", height: "91vh" }}>
+          <div style={{ width: "350px", height: "91vh" }}>
             <NewBIll 
             typeContainer='popup'
               customStyleOverlay={{ width: "100%", height: "100%" }}
@@ -844,15 +847,16 @@ const Docs = () => {
               customStyleContactinfo={{ flexDirection: "column", alignItems: "center" }}
               // customStyleColumnRightContactInfo={{ alignItems: "center" }}
               customStyleModalTemplate={{ height: "100%" }}
-              customStyleModalTemplateHeader={{ flexDirection: "column-reverse", alignItems: "start" }}
-              customStyleLeftSide={{ maxWidth: "80%", display: "none" }}
+              customStyleModalTemplateHeader={{ padding: "15px 38px 15px 25px" }}
+              customStyleLeftSide={{width: "100%",height: "auto",display: "flex",
+              justifyContent: "center",maxWidth: "86%" }}
               customStyleContentContainer={{ padding: "0px", height: "90%" }}
               customStyleColumnRightContactInfo={{padding:"0px"}}
               customStyleButtonContainer={{ width: "100%" }}
               customStyleButtonHeader={{ width: "100%", margin: "10px" }}
               customStyleColumnDirection={{ flexDirection: "column" }}
       
-      
+            fatherDoc={docSelected}
             setShowNewBill={setShowPopupNewTransaction} 
             getDocuments={getDocuments} />
         </div>

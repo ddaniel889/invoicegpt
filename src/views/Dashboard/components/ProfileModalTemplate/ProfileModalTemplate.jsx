@@ -15,7 +15,8 @@ const ProfileModalTemplate = ({
   customStyle={},
   camStyles={},
   sticky,
-  type
+  type,
+  farher
 }) => {
   const fileInputRef = useRef(null);
   const dispatch = useDispatch();
@@ -92,7 +93,7 @@ const ProfileModalTemplate = ({
   return (
     <div className={styles.profileModalContainer} style={{
       position:sticky &&'initial', width: type === "popup" && " 70%",
-    marginLeft: type === "popup" &&  "40px", pointerEvents: type === "popup" && "auto"
+    marginLeft: type === "popup" && farher !== "doc" && "40px", pointerEvents: type === "popup" && "auto"
     }}>
       <div className={styles.profileModalTemplate} style={customStyle}>
         {initials && !image ? (
