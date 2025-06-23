@@ -256,7 +256,7 @@ const NewProduct = ({
   customStyleButtonContainer,
   customStyleButtonHeader,
   customStyleColumnDirection,
-  customStyleModalTemplate
+  customStyleModalTemplate,
 }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
   const [showCreateParameter, setShowCreateParameter] = useState(false)
@@ -1134,9 +1134,11 @@ fn()
                 setSelectedTags={setSelectedTags}
                 setTypeLocation={setTypeLocation}
                 setLocationState={setLocationState}
+                typeContainer={typeContainer}
+                father={'asset'}
               />
             </div>
-
+           {typeContainer !== "popup" && 
             <div
               className={`${styles.newClientContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
             >
@@ -2210,6 +2212,7 @@ fn()
                 </div>
               </form>
             </div>
+}
             {/* <ProfileModalTemplate
             image={userData?.image}
             handleAssetData={handleAssetData}

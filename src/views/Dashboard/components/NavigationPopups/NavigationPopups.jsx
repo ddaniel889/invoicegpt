@@ -35,7 +35,8 @@ const NavigationPopups = ({
   beforeApproveDocument,
   setBeforeApproveDocument,
   typeContainer,
-  fileInputRef
+  fileInputRef,
+  father,
 }) => {
   const components = [
     {
@@ -61,6 +62,7 @@ const NavigationPopups = ({
           setTypeLocation={setTypeLocation}
           setLocationState={setLocationState}
           typeContainer={typeContainer}
+          father={father}
         />
       ),
     },
@@ -83,6 +85,7 @@ const NavigationPopups = ({
           showAddTags={showAddTags}
           setSelectedTags={setSelectedTags}
           fileInputRef={fileInputRef}
+          typeContainer={typeContainer}
 
         />
       ),
@@ -109,7 +112,7 @@ const NavigationPopups = ({
   const matched = components.find((item) => item.types.includes(type));
 
   return (
-    <div className={`${styles.navigationPopupsContainer} ${type == 'bill' && styles.navigationPopupsContainerBill}`}>
+    <div style={{maxWidth: typeContainer === "popup" && "100%"}} className={`${styles.navigationPopupsContainer} ${type == 'bill' && styles.navigationPopupsContainerBill}`}>
       {matched ? matched.Component() : null}
     </div>
   );

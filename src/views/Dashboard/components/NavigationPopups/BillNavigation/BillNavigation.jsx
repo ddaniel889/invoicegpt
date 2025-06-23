@@ -24,7 +24,17 @@ import { ReactComponent as LittleIconStateStripeDefaulted2 } from "../../../asse
 import { ReactComponent as LockIcon } from "../../../assets/WhiteLock.svg";
 import { ReactComponent as GreenCheck } from "../../../assets/GreenCheckBold.svg";
 import { ReactComponent as LittleIconStateStripeVoided2 } from "../../../assets/littleIconStateStripeVoided2.svg";
+import { ReactComponent as LittlePDFIcon } from "../../../assets/littlePDFIcon.svg";
+import { ReactComponent as LittleWordIcon } from "../../../assets/littleWordIcon.svg";
+import { ReactComponent as LittleImageIcon } from "../../../assets/littleImageIcon.svg";
 import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
+import { ReactComponent as LittleExcelIcon } from "../../../assets/littleExcelIcon.svg";
+import { ReactComponent as LittleIcon5OfNewBill } from "../../../assets/littleIcon5OfNewBill.svg";
+import { ReactComponent as LittleDocIcon } from "../../../assets/littleDocIcon.svg";
+import { ReactComponent as PencilForPopup } from "../../../assets/pencilForPopup.svg";
+import { ReactComponent as StarMagicGrey } from "../../../assets/starMagicGrey.svg";
+import { ReactComponent as PencilWithStarIcon } from "../../../assets/pencilWithStarIcon.svg";
+import { ReactComponent as TalkWithAIIcon } from "../../../assets/talkWithAIIcon.svg";
 import Button from "../../Button/Button";
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
 import EditableRow from "../../Preview/EditableRow/EditableRow";
@@ -68,7 +78,8 @@ const BillNavigation = ({
   setShowAddTags,
   showAddTags,
   setSelectedTags,
-  fileInputRef
+  fileInputRef,
+  typeContainer
 }) => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.user);
@@ -316,6 +327,9 @@ const BillNavigation = ({
     item.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  let titleSectionWithAssets = []
+  if(filteredAssets?.length > 0)  titleSectionWithAssets = [{name:"Título sección (2)", id:"gtde1564dsf1e5wf65s5d3f", type:"section"}, ...filteredAssets]
+
   const handleDragEnd = (event) => {
     const { active, over } = event;
     if (!over) return;
@@ -405,7 +419,56 @@ const BillNavigation = ({
           {t("selectTemplate")}
         </Button>
       </div> */}
-       <div className={styles.btnContactInfoContainer}>
+  {typeContainer === "popup" &&
+      <div style={{display:"flex", alignItems:"center", gap:"5px"}}>
+        <div>
+        <LittlePDFIcon/>
+        <LittleImageIcon/>
+        <LittleExcelIcon/>
+        <LittleWordIcon/>
+        <LittleIcon5OfNewBill/>
+        <LittleDocIcon/>
+        </div>
+        <span>{t('documentTitle')}</span>
+        <Button
+                                headerStyle={{all:"unset",cursor:"pointer"}}
+                                  type="border"
+                                  action={() => console.log("")}
+                                >
+                                  <PencilForPopup />
+                                </Button>
+        </div>
+}
+{typeContainer === "popup" &&
+        <div style={{display:"flex",flexWrap: "wrap"}}>
+          <div style={{width:"180px"}}>
+          <CustomDropdown
+              // editable={true}
+              // editing={true}
+              options={["a","b"]}
+              selectedOption={<span style={{color:"#717171"
+                , display:"flex"
+                , alignItems:"center",
+              gap:"5px"}}>{t('selectCategory2')} <StarMagicGrey/></span>}
+              setSelectedOption={""}
+              customStyles={{ color:"#717171"}}
+              generalStyleFilterSort={{padding:"0"}}
+
+            />
+              </div>
+            <div style={{background:"85px"}}>
+             <CustomDropdown
+              options={["a","b"]}
+              selectedOption={<span style={{color:"#717171"}}>{t('conceptOnly')}</span>}
+              setSelectedOption={""}
+              customStyles={{color:"#717171"}}
+              generalStyleFilterSort={{padding:"0", minWidth:"85px"}}
+              />
+            </div>
+        </div>
+
+            }
+       <div className={styles.btnContactInfoContainer} style={{justifyContent:typeContainer === "popup" ? "start" : "center"}}>
 
                      <>
                      <Button
@@ -480,8 +543,33 @@ const BillNavigation = ({
                           className={false && styles.activeBtn}
                           />
                       </Button>
+                      {typeContainer === "popup" &&
+                      <Button headerStyle={{all:"unset"}}
+                        
+                        action={() => console.log()}
+                      >
+                        <PencilWithStarIcon style={{width:"25px", height:"25px",fill:"none"}}/>
+                      </Button>
+}
                      </>
+                     
+
+                     
                           </div>
+
+            {typeContainer == "popup" &&
+            <div style={{borderRadius:"8px"}}>
+             <CustomDropdown
+              options={["a","b"]}
+              selectedOption={<span style={{color:"#4F5660", display:"flex",
+              alignItems:"center",
+              gap:"5px", fontWeight: "bold"}}><DeleteButton type={"grey"} />{t('draft')}</span>}
+              setSelectedOption={""}
+              customStyles={{color:"#717171"}}
+              generalStyleFilterSort={{background:"#FFFFFF", borderRadius:"8px"}}
+              />
+            </div>}
+                        
 
                           <div className={styles.tagsContainer}>
                       {infoBill?.selectedtags?.map((tag) => (
@@ -508,7 +596,34 @@ const BillNavigation = ({
                         </div>
                       ))}
                     </div>
-      <ItemNavigation items={billItems} />
+
+                    {typeContainer == "popup" &&
+            <div style={{borderRadius:"8px",background: 'linear-gradient(to right,  white, transparent)',
+              display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: "10px 0px"}}>
+             <TalkWithAIIcon/>
+             
+             <div>
+             <span
+  style={{
+    background: 'linear-gradient(to right, #10A37F, black)',
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent',
+    fontWeight: 'bold',
+  }}
+>
+ {t('talkWithAI')}
+</span>
+             </div>
+            </div>}
+
+
+{typeContainer !== "popup" &&
+      <ItemNavigation items={billItems} />}
+
+      {typeContainer !== "popup" &&
       <div className={styles.infoBill}>
         <div className={styles.state}>
           <p>{t("state")}:</p>
@@ -610,7 +725,9 @@ const BillNavigation = ({
           percentValue={infoBill?.taxPercentage}
           action={() => setShowTaxModalNavigation(true)}
         />
-      </div>
+      </div>}
+
+              {typeContainer !== "popup" &&
       <div className={`${styles.infoBill} ${styles.payInfo}`}>
       
         <p>
@@ -645,18 +762,37 @@ const BillNavigation = ({
           <p>{t("totalToPay")}</p>
           <span>0 €</span>
         </div>
-      </div>
+      </div>}
 
       <Button
         type="white"
         headerStyle={{
           borderRadius: "999px",
-          width: "fit-content",
+          width: typeContainer == "popup" ? "auto" :"fit-content",
+          border: typeContainer == "popup" && "none" ,
         }}
         action={addAssetsLine}
       >
-     <AddBlack/>   {t("newAssetsLine")}
+     <AddBlack/>   {typeContainer == "popup" ? t("addAssetLine") :t("newAssetsLine")  }
       </Button>
+
+        {typeContainer === "popup" &&
+        <Button
+        type="white"
+        headerStyle={{
+          borderRadius: "999px",
+          width: typeContainer == "popup" ? "auto" :"fit-content",
+          background:"rgba(255, 255, 255, 0.59)", border:"none"
+
+        }}
+        action={console.log()}
+      >
+     <AddBlack/>  <span style={{color:"#666666"}}>{t("addSectionTitle") }</span> 
+      </Button>
+
+}
+
+
       <div
         className={styles.parameters}
         onClick={() => {
@@ -669,7 +805,7 @@ const BillNavigation = ({
             transition: "all 300ms",
           }}
         />
-        {t("assets")} <span> {assets?.length > 1 &&
+        {typeContainer == "popup" ? t("lines") : t("assets")} <span> {assets?.length > 1 &&
             `(${
               assets?.filter((item) =>
                 item.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -710,9 +846,12 @@ const BillNavigation = ({
         strategy={verticalListSortingStrategy}
         >
         <ul>
-          {filteredAssets?.map((asset, index) => (
-            <SortableAssetItem key={asset.id} asset={asset} index={index} />
-          ))}
+          { typeContainer === "popup" ? titleSectionWithAssets?.map((asset, index) => (
+            <SortableAssetItem key={asset.id} asset={asset} index={index} typeContainer={typeContainer} />
+          )) : filteredAssets?.map((asset, index) => (
+            <SortableAssetItem key={asset.id} asset={asset} index={index} typeContainer={typeContainer} />
+          ))
+          }
         </ul>
       </SortableContext>
     </DndContext>

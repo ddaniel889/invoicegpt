@@ -951,9 +951,9 @@ const Assets = () => {
             customStyleContactinfo={{ flexDirection: "column", alignItems: "center" }}
             customStyleColumnRightContactInfo={{ alignItems: "center" }}
             customStyleModalTemplate={{ height: "100%" }}
-            customStyleModalTemplateHeader={{ flexDirection: "column-reverse", alignItems: "start" }}
-            customStyleLeftSide={{ maxWidth: "80%", display: "none" }}
-            customStyleContentContainer={{ padding: "0px", height: "90%" }}
+            customStyleModalTemplateHeader={{ padding: "15px 25px 0px 25px"}}
+            customStyleLeftSide={{ maxWidth: "80%"}}
+            customStyleContentContainer={{ padding:"0px", height:"99%",marginTop: "-15px",pointerEvents: "none" }}
             // customStyleColumnRightContactInfo={{padding:"0px"}}
             customStyleButtonContainer={{ width: "100%" }}
             customStyleButtonHeader={{ width: "100%", margin: "10px" }}

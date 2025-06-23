@@ -82,7 +82,8 @@ const NewBIll = ({ setShowNewBill,
   customStyleButtonContainer,
   customStyleButtonHeader,
   customStyleColumnDirection,
-  customStyleModalTemplate }) => {
+  customStyleModalTemplate,
+  fatherDoc }) => {
   const dispatch = useDispatch();
   const { t } = useTranslation("navbarAdmin");
 
@@ -107,7 +108,7 @@ const NewBIll = ({ setShowNewBill,
   const [selectedLocationNew, setSelectedLocationNew] = useState(
     user?.id + "/"
   );
-  const [updatingDoc, setUpdatingDoc] = useState(false);
+  const [updatingDoc, setUpdatingDoc] = useState(fatherDoc ? true  : false);
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -117,11 +118,13 @@ const NewBIll = ({ setShowNewBill,
 
   const { id, contactId, docsId } = useParams();
 
-  const [stateDoc, setStateDoc] = useState({
+  const [stateDoc, setStateDoc] = useState(fatherDoc ? {...fatherDoc} : {
     _id: uuidv4(), // Initialize with a new ID for new bills
     type: 'bill',
     status: 'draft'
   });
+
+
 
   useEffect(() => {
     if (docsId) {
@@ -131,6 +134,8 @@ const NewBIll = ({ setShowNewBill,
             docId: docsId,
           })
         );
+
+        console.log('respuesta de getOneDocsById',response)
         if (response?.payload?.doc) {
           setStateDoc(response.payload.doc);
           setUpdatingDoc(true);
@@ -188,12 +193,14 @@ const NewBIll = ({ setShowNewBill,
   const [showNewContactPopup, setShowNewContactPopup] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
   useCloseOnEsc(setShowNewBill, `/admin/docs/${contactId}`);
-  const [infoBill, setInfoBill] = useState({
+  const [infoBill, setInfoBill] = useState(fatherDoc ? {...fatherDoc} : {
     _id: uuidv4(),
     stateStripe: t("Paid"),
     location: user.id,
     contactId: id,
   });
+
+  console.log('esto es infoBill',infoBill )
   // const [initialSubTotal, setInitialSubTotal] = useState(
   //   isNaN(Number(stateDoc?.total)) ? 0 : Number(stateDoc?.total)
   // );
@@ -707,6 +714,7 @@ const NewBIll = ({ setShowNewBill,
                 showAddTags={showAddTags}
                 setSelectedTags={setSelectedTags}
                 fileInputRef={fileInputRef}
+                typeContainer={typeContainer}
               />
             </div>
             <div className={styles.containerNewContactForm} style={customStyleColumnRightContactInfo}>

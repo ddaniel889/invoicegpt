@@ -230,5 +230,15 @@
   "paymentDescription":"Al confirmar el cobro, se registrará el pago correspondiente y no podrás revertir esta acción. Asegúrate de que todos los datos sean correctos antes de continuar.",
   "deleteCategoryDescription":"Si eliminas la categoria, se perderán todos los datos vinculados, como información financiera, proveedor e insumo.",
   "mergePlan": "Fusionar Plan",
-  "mergePlanDesc": "Al fusionar el plan, esta cuenta será la responsable del gasto de los documentos procesados por los usuarios de:"
+  "mergePlanDesc": "Al fusionar el plan, esta cuenta será la responsable del gasto de los documentos procesados por los usuarios de:",
+  "approved":"Aprobado",
+  "selectCategory2":"Seleccionar Categoría",
+  "conceptOnly":"Concepto",
+  "draft":"Borrador",
+  "talkWithAI":"Hablar con IA",
+  "lines":"Líneas",
+  "addSectionTitle":"Añadir Título de sección",
+  "description":"Descripción",
+  "article":"Artículo"
+ 
 }

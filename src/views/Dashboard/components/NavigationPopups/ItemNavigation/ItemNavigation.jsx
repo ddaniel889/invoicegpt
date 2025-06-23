@@ -1,12 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './ItemNavigation.module.css';
 
-const ItemNavigation = ({ items }) => {
+const ItemNavigation = ({ items, typeContainer, father }) => {
   const [activeId, setActiveId] = useState(null);
   const isProgrammaticScroll = useRef(false); // ⬅️ Referencia para evitar interferencias
+  const [checkedItems, setCheckedItems] = useState(false);
 
-  const handleClick = (id) => {
+  const handleClick = (id,index) => {
+
     setActiveId(id);
+   setCheckedItems(index)
     isProgrammaticScroll.current = true;
 
     const container = document.getElementById('scrollContainer');
@@ -60,13 +63,16 @@ const ItemNavigation = ({ items }) => {
 
   return (
     <ul className={styles.ItemNavigation}>
-      {items.map(({ id, label,Icon }) => (
+      {items.map(({ id, label,Icon },index) => (
         <li
           key={id}
-          onClick={() => handleClick(id)}
-          className={activeId === id ? styles.active : ""}
+          onClick={() => handleClick(id,index)}
+          className={activeId === id && father !== "asset" ? styles.active : ""}
         >
           <button type="button"> {Icon && <Icon/>} {label}</button>
+        {typeContainer === "popup" && father === "asset" && 
+           <input type="checkbox" checked={checkedItems === index} style={{opacity: checkedItems === index ? 1 : 0 }}/>
+           }
         </li>
       ))}
     </ul>
