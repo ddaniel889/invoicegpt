@@ -200,13 +200,14 @@ const ChatMenu = ({
   };
 
   const handleDeleteMessage = async (chatId) => {
-    setSelectedChatAgentToDelete(chatId?.chat);
+    console.log('eliminando: chatId',chatId)
+    // setSelectedChatAgentToDelete(chatId?.chat);
 
-    setShowDeleteChatsAgents(true);
-    setSTypeDeleteChatsAgents("chats");
+    // setShowDeleteChatsAgents(true);
+    // setSTypeDeleteChatsAgents("chats");
     // dispatch(deleteChat({ chatId }));
-    // await dispatch(deleteChat({ chatId }));
-    // setSelectedOption(false);
+    await dispatch(deleteChat({ chatId:chatId.id }));
+    setSelectedOption(false);
   };
   const [selectedChat, setSelectedChat] = useState(null);
   const [tempChatNames, setTempChatNames] = useState({});
@@ -922,7 +923,7 @@ const ChatMenu = ({
               </>
             ) : (
               <>
-                <li onClick={() => handleDeleteMessage(selectedOption)}>
+                <li onClick={() => handleDeleteMessage(selectedOption.chat)}>
                   {t("deleteChat")}
                 </li>
                 <li

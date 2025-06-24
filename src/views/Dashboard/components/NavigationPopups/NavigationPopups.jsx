@@ -3,6 +3,7 @@ import styles from "./NavigationPopups.module.css";
 import ContactAssetNavigation from "./ContactAssetNavigation/ContactAssetNavigation";
 import BillNavigation from "./BillNavigation/BillNavigation";
 import AgentNavigation from "./AgentNavigation/AgentNavigation";
+import ParameterNavigation from "./ParameterNavigation/ParameterNavigation";
 
 const NavigationPopups = ({
   type,
@@ -37,6 +38,7 @@ const NavigationPopups = ({
   typeContainer,
   fileInputRef,
   father,
+  setParameterType
 }) => {
   const components = [
     {
@@ -104,6 +106,14 @@ const NavigationPopups = ({
           setShowTestAgent={setShowTestAgent}
           handleAddScheduledResponse={handleAddScheduledResponse}
           setImage={setImage}
+        />
+      ),
+    },
+    {
+      types: ["parameter"],
+      Component: () => (
+        <ParameterNavigation
+        setParameterType={setParameterType}
         />
       ),
     },

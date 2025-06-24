@@ -9,6 +9,10 @@
       max-width: 100%;
       min-width: 100%;
     }
+    >div{
+      height: calc(100vh - 90px);
+      overflow-y: scroll;
+    }
   }
 
   .navigationPopupsContainerBill{
