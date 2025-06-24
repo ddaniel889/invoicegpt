@@ -200,7 +200,6 @@ const NewBIll = ({ setShowNewBill,
     contactId: id,
   });
 
-  console.log('esto es infoBill',infoBill )
   // const [initialSubTotal, setInitialSubTotal] = useState(
   //   isNaN(Number(stateDoc?.total)) ? 0 : Number(stateDoc?.total)
   // );
@@ -503,7 +502,8 @@ const NewBIll = ({ setShowNewBill,
   const fileInputRef = useRef(null);
   const [selectedAssetLine, setSelectedAssetLine] = useState();
   const saveDocument = async () => {
-    if (!infoBill.documentTitle || !infoBill.pdfFile) {
+    // if (!infoBill.documentTitle || !infoBill.pdfFile) {
+    if (!infoBill.documentTitle ) {
       setShowCorporativeModal(true);
       setCorporativeTitle(t("nameAndFileIsRequired"));
       setCorporativeMessage(t("nameFileRequiredCreateTransaction"));
@@ -626,14 +626,16 @@ const NewBIll = ({ setShowNewBill,
   }, [selectedTags, tags]);
 
 
-  const handleUploadFile = async(location,nameDoc) => {
+  const handleUploadFile = async(nameDoc) => {
     const userLocalStorage = localStorage.getItem("user");
     const parsedUser = userLocalStorage
       ? JSON.parse(userLocalStorage)
       : null;
 
-    if (infoBill.pdfFile && parsedUser) {
-      await handleFileUpload(infoBill.pdfFile, user?.id + "/", nameDoc);
+    // if (infoBill.pdfFile && parsedUser) {
+    if ( parsedUser) {
+     const res =  await handleFileUpload(infoBill.pdfFile, user?.id + "/", nameDoc);
+     console.log('res',res)
       await dispatch(
         getUserFiles({ userId: user.id, token: parsedUser.accessToken })
       ).unwrap();
@@ -728,7 +730,28 @@ const NewBIll = ({ setShowNewBill,
                   <div className={styles.infoLabelIdentification}>
                     <div className={styles.documentTitle}>
                       <FileIcon />{" "}
-                      <input
+
+                      <EditableInput
+                          label={t("documentTitle")}
+                          nameInput={"documentTitle"}
+                          placeholderInput={infoBill?.documentTitle || t("documentTitle")}
+                          isEditing={inputsEditing.documentTitle}
+                          value={infoBill?.documentTitle}
+                          onChange={(e) => {
+                            setInfoBill({
+                              ...infoBill,
+                              documentTitle: e.target.value,
+                            });
+                          }}
+                          onClick={() =>
+                            setInputsEditing((prev) => ({
+                              ...prev,
+                              documentTitle: !prev.documentTitle,
+                            }))
+                          }
+                          newFormat={true}
+                        ></EditableInput>
+                      {/* <input
                         type="text"
                         placeholder={t("documentTitle")}
                         value={infoBill?.documentTitle}
@@ -738,7 +761,7 @@ const NewBIll = ({ setShowNewBill,
                             documentTitle: e.target.value,
                           }))
                         }
-                      />
+                      /> */}
                     </div>
 
                     <div className={styles.type}>

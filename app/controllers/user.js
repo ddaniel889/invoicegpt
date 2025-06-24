@@ -2133,16 +2133,14 @@ const uploadFileController = async (req, res) => {
     const { user } = req;
     const id = user._id.split("_").pop();
     const { location,nameDoc } = req.body;
-    //
 
     // Verificar si no se ha subido un archivo
-    if (!req.file) {
-      return res
-        .status(400)
-        .json({ message: "No se ha subido ningún archivo" });
-    }
+    // if (!req.file) {
+    //   return res
+    //     .status(400)
+    //     .json({ message: "No se ha subido ningún archivo" });
+    // }
 
-console.log('nameDoc',nameDoc)
 
 
     const docId = uuidv4();
@@ -2153,9 +2151,9 @@ console.log('nameDoc',nameDoc)
     const newPath = location == '/Inicio/' ? path : location
     const params = {
       Bucket: bucketName,
-      Key: `${newPath}FILE-${docId}_${nameDoc && nameDoc !== 'undefined'? nameDoc : file.originalname}`,
-      Body: file.buffer,
-      ContentType: file.mimetype,
+      Key: `${newPath}FILE-${docId}_${nameDoc && nameDoc !== 'undefined'? nameDoc : file?.originalname }`,
+      Body: file?.buffer ? file?.buffer : 'temporalBody',
+      ContentType: file?.mimetype ? file?.mimetype : 'temporalContenType',
     };
 
     const response = await s3.upload(params).promise();
