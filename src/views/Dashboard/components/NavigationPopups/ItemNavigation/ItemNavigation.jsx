@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './ItemNavigation.module.css';
 
-const ItemNavigation = ({ items, typeContainer, father }) => {
+const ItemNavigation = ({ items, typeContainer, father,setTypeState }) => {
   const [activeId, setActiveId] = useState(null);
   const isProgrammaticScroll = useRef(false); // ⬅️ Referencia para evitar interferencias
   const [checkedItems, setCheckedItems] = useState(false);
 
   const handleClick = (id,index) => {
-
+    setTypeState && setTypeState(id)
     setActiveId(id);
    setCheckedItems(index)
     isProgrammaticScroll.current = true;

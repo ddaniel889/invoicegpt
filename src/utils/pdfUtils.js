@@ -1,7 +1,7 @@
 import apiBackend from "../apiBackend"; // Asegúrate de importar apiBackend correctamente
 
 export const handleFileUpload = async (file, location,nameDoc) => {
-  if (!file) return;
+  // if (!file) return;
 
   const formData = new FormData();
   formData.append("pdf", file);

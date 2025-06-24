@@ -22,7 +22,8 @@
 
 .CreateParameterPopupContent {
   width: 100%;
-  max-width: 600px;
+  height: 100%;
+  /* max-width: 600px; */
   box-sizing: border-box;
   border-radius: 10px;
   -webkit-border-radius: 10px;
@@ -43,7 +44,7 @@
 
   .contentContiner {
     display: flex;
-    flex-direction: column;
+    /* flex-direction: column; */
     gap: 20px;
     background-color: var(--f5-background);
     padding: 20px;
@@ -58,6 +59,8 @@
       flex-direction: column;
       border-radius: 14px;
       -webkit-border-radius: 14px;
+      height: calc(100vh - 140px);
+      overflow-y: scroll;
 
       .textContent {
         margin: 10px 0;
@@ -132,5 +135,226 @@
         max-height: 200px;
       }
     }
+  }
+}
+
+.leftSide{
+  height: 100%;
+  /* width: 100%; */
+  max-width: 300px;
+}
+
+.categoryParameter{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  .rightSideCategoryParameter{
+    .row{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+  }
+}
+
+.numberComponent{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rightSideType{
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+}
+
+.numberComponentColumn{
+  flex-direction: column;
+  p{
+    width: 100%;
+    text-align: start;
+  }
+  >div{
+    width: 100%;
+    textarea{
+      width: 100%;
+    }
+  }
+}
+.amountContainer,.discountContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 30%;
+}
+.dateContainer{
+  /* width: 30%; */
+  display: flex;
+  align-items: center;
+  background-color: var(--f4-background);
+  padding: 0 4px;
+  border-radius: 4px;
+  svg{
+    color: #4F5660;
+    height: 20px;
+    width: 20px;
+  }
+}
+.discountContainer{
+  width: fit-content;
+}
+
+.selectCurrencyBtn{
+ color: var(--_264f88-color); 
+ text-decoration: underline;
+ cursor: pointer;
+ display: flex;
+ align-items: center;
+ gap: 5px;
+ text-wrap: nowrap;
+}
+
+.chevronIcon {
+  margin-top: 1px;
+  margin-left: auto;
+  color: var(--_71717a-color);
+}
+
+.bgCurrency {
+  position: fixed;
+  height: 100vh;
+  width: 100vw;
+  top: 0;
+  left: 0;
+  background-color: var(--_00000033-background);
+  z-index: 5;
+}
+
+.newCurrencyPopup {
+  position: fixed;
+  background-color: var(--white-background);
+  padding: 10px;
+  top: 50%;
+  left: 50%;
+  z-index: 6;
+  transform: translate(-50%, -50%);
+  -webkit-transform: translate(-50%, -50%);
+  -moz-transform: translate(-50%, -50%);
+  -ms-transform: translate(-50%, -50%);
+  -o-transform: translate(-50%, -50%);
+  border-radius: 8px;
+  -webkit-border-radius: 8px;
+  -moz-border-radius: 8px;
+  -ms-border-radius: 8px;
+  -o-border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 70vh;
+  overflow-y: scroll;
+
+  .dropdownOption {
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--_9c9d9f-color);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    -webkit-transition: background-color 0.2s;
+    -moz-transition: background-color 0.2s;
+    -ms-transition: background-color 0.2s;
+    -o-transition: background-color 0.2s;
+
+    &:hover {
+      background-color: var(--ececf1-background);
+    }
+  }
+}
+
+.discountTypeButtons{
+  display: flex;
+  align-items: center;
+   >button{
+    background-color: transparent;
+    outline: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    color: var(--_6-color);
+    border-radius: 4px;
+    span{
+      background-color: var(--white-background);
+      padding: 4px;
+    }
+  }
+  .activeButton{
+    background-color: var(--f4-background);
+  }
+}
+.dateRanges{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.filesContainer{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  >div{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+}
+
+.SortableItemList{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  
+  .GrabIconContainer{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+    input{
+      width: 100%;
+    }
+    svg{
+      height: 20px;
+      min-width: 20px;
+    }
+  }
+}
+
+.categoriesContainer{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.listItemContainer{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.valuesContent{
+  display: flex;
+  align-items: center;
+}
+
+.ColorListItem{
+  display: flex;
+  align-items: center;
+  gap: 5px ;
+  >div{
+    display: flex;
+    align-items: center;
+    gap: 5px;
   }
 }
