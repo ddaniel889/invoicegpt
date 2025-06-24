@@ -146,7 +146,6 @@ export default function InvoicePanel() {
     event.preventDefault();
     // const droppedFiles = event.dataTransfer.files;
     // if (droppedFiles.length > 0) {
-    //   console.log('esto es droppedFiles',droppedFiles[0])
     //   setFile(droppedFiles[0]); // guardamos el primer archivo
     // }
     if (event.dataTransfer.files.length > 0) {
@@ -180,7 +179,6 @@ export default function InvoicePanel() {
         })
       );
 
-      console.log('response.payload',response.payload)
       // if (response.payload) {
       //   setStateDoc({
       //     ...response.payload.doc,
@@ -249,7 +247,6 @@ export default function InvoicePanel() {
   }, [selectedFileS3]);
   const { userFiles } = useSelector((state) => state.scaleway);
   const [selectedFile, setSelectedFile] = useState(null);
-  console.log('userFiles',userFiles)
   useEffect(() => {
     if (userFiles && id) {
       const found = userFiles.find(file => file.Key.includes(id));

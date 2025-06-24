@@ -183,7 +183,6 @@ const ActionsPanel = ({selectedFile}) => {
         setShowSelectLocation(true);
         const res = await dispatch(duplicateFiles({sourceKey:selectedFile?.Key}))
         await dispatch(getUserFiles({ userId: user.id })).unwrap();
-        console.log('res',res)
       },
     },
     {
@@ -236,9 +235,6 @@ const ActionsPanel = ({selectedFile}) => {
       icon: printIcon,
       type: "small",
       click: () => {
-        console.log('testing eliminar', id);
-        console.log('userFiles', userFiles);
-      
         const cleanedId = id.trim(); // por si hay espacios
       
         const matchedFile = userFiles.find(file => {

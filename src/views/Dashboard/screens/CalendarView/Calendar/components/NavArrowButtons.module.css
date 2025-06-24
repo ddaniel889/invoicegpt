@@ -1,0 +1,30 @@
+.buttonsNavs {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+
+	button {
+		display: inline-flex;
+		justify-content: center;
+		align-items: center;
+		width: 32px;
+		height: 32px;
+		border-radius: 4px;
+		border: 1px solid var(--border-color);
+		color: var(--_16c098-background);
+		cursor: pointer;
+
+		svg {
+			min-width: 26px;
+			min-height: 26px;
+			color: var(--_16c0982e-background);
+			fill: transparent;
+			width: 26px;
+		}
+
+		&:hover {
+			background: var(--_16c098-background);
+			color: var(--_10a37f-background);
+		}
+	}
+}

@@ -268,7 +268,6 @@ const toggleExpanded = (id, index) => {
     
  setStateAsset((prev) => ([...(prev || []), asset]))
  const res =await dispatch(setDocIdInAsset({id:asset._id, docId:stateDoc._id}))
- console.log('res')
     setIsFocused(false);
   };
   

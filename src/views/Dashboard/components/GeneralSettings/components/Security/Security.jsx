@@ -51,8 +51,6 @@ const Security = () => {
     }));
   };
 
-  console.log('esto es isLoading',isLoading)
-
   // Función para manejar cambios en los inputs
   const handleChange = (e) => {
     const { name, value } = e.target;

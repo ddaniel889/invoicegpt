@@ -51,8 +51,6 @@ const agentsSlice = createSlice({
         const currentAgents = Array.isArray(state.agents) ? state.agents : [];
         const newAgents = Array.isArray(action.payload) ? action.payload : [];
 
-        console.log('currentAgents', currentAgents)
-        console.log('newAgents', newAgents)
         // // Merge new agents with existing ones, avoiding duplicates
         // const existingIds = new Set(currentAgents.map(agent => agent._id));
         // const uniqueNewAgents = newAgents.filter(agent => !existingIds.has(agent._id));

@@ -76,7 +76,6 @@ const NotificationsView = () => {
   const [page, setPage] = useState(0);
   const [total, setTotal] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
-console.log('unseenCount',unseenCount)
   useEffect(() => {
     setPage(0);
   }, [limit,searchTerm]);
@@ -173,7 +172,6 @@ console.log('unseenCount',unseenCount)
       })
     );
     if (response.payload.success) {
-      console.log('desde view',response)
       setNotifications(response.payload.notification);
       setTotal(response.payload.total);
     }

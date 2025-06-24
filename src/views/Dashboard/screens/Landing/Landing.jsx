@@ -31,8 +31,6 @@ const Landing = () => {
     "VitaeGpt",
   ]
   useEffect(() => {
-    console.log('test', params.id);
-  
     
     const capitalizedId = params.id
     ? params.id.charAt(0).toUpperCase() + params.id.slice(1).toLowerCase()

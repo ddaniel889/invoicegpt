@@ -16,12 +16,8 @@ const PaginationTables = ({
   customStyleExplore
 }) => {
 
-  // console.log('esto es page',page)
-
   const location = useLocation()
   const navigate = useNavigate()
-
-  // console.log('esto es location',location)
 
    const addFilterPath = (nuevoFiltro) => {
     const searchParams = new URLSearchParams(location.search);

@@ -26,13 +26,15 @@ const sendTextData = async ({
       } = conf
 
 
-      const encoder = tiktoken.encoding_for_model("gpt-4o-mini");
-      const tokenOutput1 = encoder.encode(text);
-      const tokensOutput = Array.from(tokenOutput1);
-console.log('tokens', tokensOutput); // → [21373]
 
-  
-  
+      let prompt = ""
+      if(type == "text"){
+        prompt = text
+      }
+
+      const encoder = tiktoken.encoding_for_model("gpt-4o-mini");
+      const tokenOutput1 = encoder.encode(prompt);
+      const tokensOutput = Array.from(tokenOutput1);
       /*
   
       */
@@ -57,7 +59,6 @@ console.log('tokens', tokensOutput); // → [21373]
             }
       
             const newChat = await dbChat.insert(chat);
-            console.log('newChat', newChat)
             chat._rev = newChat._rev
         } else{
           chat = chat.docs[0];
@@ -66,7 +67,6 @@ console.log('tokens', tokensOutput); // → [21373]
       
         if (type == "me" && chat?.autoClear && !threadId) chat.messages = []
 
-        // console.log('threadId', threadId)
         const message = {
           type: type == "me" ? "me" : "bot",
           userId: "1234",
@@ -138,7 +138,7 @@ console.log('tokens', tokensOutput); // → [21373]
                 price: 0,
               },
               output: {
-                token: tokensOutput,
+                token: tokensOutput.length,
                 price: tokenOutputCost,
               },
               text: textChunk,

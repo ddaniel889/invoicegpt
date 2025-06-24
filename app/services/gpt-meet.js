@@ -7,7 +7,7 @@ const { v4: uuidv4 } = require('uuid');
 
 const { extractCodeBlocks } = require("./automate/utils");
 const { connectDB } = require("../controllers/utils");
-const { updateAccount } = require('./user');
+// const { updateAccount } = require('./user');
 
 const { sendTextData } = require('./processChat.js');
 const { fn } = require("jquery");
@@ -70,7 +70,7 @@ const meetGPT = async ({
           id: id,
           tokenGPT: prompt
         }
-        await updateAccount(userData);
+        // await updateAccount(userData);
         const text = `El token ha sido ingresado correctamente. ¡Acceso autorizado! 🎉`
 
         sendTextData({
@@ -150,8 +150,6 @@ const meetGPT = async ({
 
       let json_response = null
 
-      // console.log('threadId', threadId)
-      console.log('replyId', replyId)
 
       if (!threadId && !replyId) {
         const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
@@ -182,10 +180,6 @@ const meetGPT = async ({
         json_response = JSON.parse(value_response[1])
       }
 
-
-
-      console.log('json_response', json_response)
-      // json_response.sql.push(prompt)
 
       if (json_response?.type == 'api') {
 
@@ -236,13 +230,10 @@ const meetGPT = async ({
           },
         });
 
-        // console.log('online', online.data.choices)
 
         const onlineText = online.data.choices[0].message.content
         const onlineAnnotations = online.data.choices[0].message.annotations
 
-        console.log('onlineText', onlineText)
-        console.log('onlineAnnotations', onlineAnnotations)
         sendTextData({
           res,
           data: {
@@ -336,7 +327,6 @@ const meetGPT = async ({
         const base64Audio = Buffer.from(audio.data).toString('base64');
         const audioBase64 = `data:audio/mp3;base64,${base64Audio}`;
 
-        console.log('audio base64 length:', audioBase64.length);
 
         sendTextData({
           res,
@@ -356,12 +346,6 @@ const meetGPT = async ({
         return false
 
       } else if (json_response?.type === 'action' || json_response?.type === 'automate') {
-        console.log('json_response.data automate | action', json_response.data)
-
-
-
-
-        // console.log('systemPrompt', token)
 
         // const { success, text } = await sendRealTime({
         //   res,
@@ -372,8 +356,6 @@ const meetGPT = async ({
         //   chatId
         // })
 
-
-        // console.log('success', res1)
 
         // if (!success) {
         //   resolve({
@@ -394,8 +376,6 @@ const meetGPT = async ({
           role: 'user',
           content: prompt
         }]
-
-        console.log('systemPrompt1', systemPrompt1)
 
         const realtimeResult = await sendRealTime({
           res,
@@ -455,9 +435,6 @@ const meetGPT = async ({
           },
         });
 
-
-        console.log('actionResult', actionResult.data)
-
         if (!actionResult.data.choices[0].message.content) {
           resolve({
             success: false,
@@ -469,9 +446,6 @@ const meetGPT = async ({
         const value_response = extractCodeBlocks(actionResult.data.choices[0].message.content)
         const json_response_data = JSON.parse(value_response[1])
 
-
-
-        console.log('json_response_data', json_response_data)
         await sendTextData({
           res,
           data: json_response_data,
@@ -554,13 +528,10 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         });
 
 
-        console.log('json_response.data', json_response.data.choices[0].message.content)
-
         // const json_response_data = JSON.parse(json_response.data.choices[0].message.content)
 
         const value_response = extractCodeBlocks(json_response.data.choices[0].message.content)
         const json_response_data = JSON.parse(value_response[1])
-        console.log('json_response_data', json_response_data)
         // for (let i = 0; i < 2; i++) {
         //   res.write(
         //     JSON.stringify({
@@ -575,8 +546,6 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         //     }) + '\n'
         //   )
         // }
-
-        // console.log('json_response_data', json_response_data)
 
         sendTextData({
           res,
@@ -679,9 +648,6 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
           chatId
         })
 
-        console.log('success', success)
-        console.log('text', text)
-
         resolve({
           success: true,
           text: text
@@ -691,8 +657,6 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
 
 
       if(replyId){
-        console.log('replyId', replyId)
-
         // const reply = await connectDB(`db_${id}_chat`)
         // const result = await reply.find({
         //   selector: {
@@ -701,9 +665,7 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         //   limit: 1
         // })
         // const chat = result.docs[0]
-        // console.log('chat', chat)
         // const message = chat.messages.find(message => message.timestamp === replyId)
-        // console.log('message', message)
 
 
         const systemPrompt = [{
@@ -724,8 +686,6 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
           // threadId: message.threadId
         })
 
-        console.log('response', response)
-
         resolve({
           success: true,
           text: response.text
@@ -736,8 +696,6 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
       }
 
       if (threadId || json_response?.type === 'add-doc' || json_response?.type === 'add-active' || json_response?.type === 'add-contact' || json_response?.type === 'add-agent') {
-        console.log('json_response assets', json_response)
-
         await assistantAgent({
           res,
           token,
@@ -796,8 +754,6 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         return false
 
       } else if (json_response?.type === 'edit-doc' || json_response?.type === 'edit-active' || json_response?.type === 'edit-contact' || json_response?.type === 'edit-agent') {
-        console.log('json_response --assets', json_response)
-
         await sendTextData({
           res,
           data: {
@@ -837,8 +793,6 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         return false
 
       } else if (json_response?.type === 'delete-doc' || json_response?.type === 'delete-active' || json_response?.type === 'delete-contact' || json_response?.type === 'delete-agent') {
-        console.log('json_response assets', json_response)
-
         await sendTextData({
           res,
           data: {
@@ -878,9 +832,6 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         return false
 
       } else if (json_response?.type === 'search-docs' || json_response?.type === 'search-assets' || json_response?.type === 'search-contacts' || json_response?.type === 'search-agents') {
-        console.log('search json_response assets', json_response)
-
-        
         const type = json_response?.type.split('-')[1]
 
         const db = await connectDB(`db_${id}_${type}`)
@@ -970,7 +921,6 @@ const sendRealTime = async ({
       response.data.on('data', chunk => {
         const lines = chunk.toString().split('\n').filter(line => line.trim() !== '');
 
-        // console.log('lines', lines)
         for (const line of lines) {
           if (line.startsWith('data: ')) {
             const jsonStr = line.replace('data: ', '');
@@ -979,7 +929,6 @@ const sendRealTime = async ({
             try {
               const json = JSON.parse(jsonStr);
               const content = json.choices?.[0]?.delta?.content;
-              // console.log('----content', content)
               sendTextData({
                 res,
                 text: content,
@@ -999,7 +948,6 @@ const sendRealTime = async ({
 
       response.data.on('end', () => {
         if (userId && agentId && chatId) {
-          console.log('text', threadId, text)
           sendTextData({
             res,
             text: text,
@@ -1193,7 +1141,6 @@ const assistantAgent = async ({
       let chat = result.docs[0]
       const lastMessage = chat.messages[chat.messages.length - 1]
 
-      console.log('!lastMessage', lastMessage)
       // Si no hay threadId, crear uno nuevo y guardar data inicial
       if (!lastMessage?.threadId) {
         threadId = uuidv4()
@@ -1207,8 +1154,6 @@ const assistantAgent = async ({
         // Obtener mensajes del thread actual
         // const messages = chat.messages.filter(message => message.threadId === threadId)
 
-        // console.log('messages', messages)
-        // Enviar respuesta en tiempo real
         await fnAgent({
           res,
           token,
@@ -1274,14 +1219,11 @@ const assistantAgent = async ({
         const value_response = extractCodeBlocks(response.data.choices[0].message.content)
         const json_response = JSON.parse(value_response[1])
 
-        console.log('json_response !! repsuesta', json_response)
         // Actualizar chat.data con la nueva información
         // chat.data = {
         //   ...chat.data,
         //   ...json_response
         // }
-
-        console.log('chat', chat)
 
         chat = await dbChat.get(chat._id)
 
@@ -1297,18 +1239,13 @@ const assistantAgent = async ({
 
         let keys = Object.keys(chat.data.info || {})
 
-        console.log('keys', keys)
-
-
         let isAllData = true
         for (const key of keys) {
-          console.log('key', key)
           if (!chat.data[key]) {
             isAllData = false
           }
         }
 
-        console.log('isAllData', isAllData)
         if (!isAllData) {
           // return false
           await fnAgent({

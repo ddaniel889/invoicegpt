@@ -87,7 +87,7 @@
     &::before {
       content: attr(data-tooltip);
       position: absolute;
-      top: calc(120% + 4px);
+      top: calc(120% + 1px);
       left: 50%;
       transform: translateX(-50%);
       padding: 5px 10px;

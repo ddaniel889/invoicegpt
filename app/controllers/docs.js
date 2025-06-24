@@ -605,18 +605,12 @@ const updateContactId = async (req, res) => {
 
 const updateDoc = async (req, res) => {
   try {
-    console.log("updateDoc called with body:", req.body);
     const { docId, updates } = req.body;  // Recibe un objeto con múltiples campos
     const user = req.user;
     const id = user._id.split("_").pop();
     
-    console.log("updateDoc: docId =", docId);
-    console.log("updateDoc: updates =", JSON.stringify(updates));
-    console.log("updateDoc: user id =", id);
-    
     // Validación de los datos necesarios
     if (!docId || !updates || typeof updates !== 'object' || Object.keys(updates).length === 0) {
-      console.log("updateDoc validation failed");
       return res.status(400).json({
         success: false,
         message: "Faltan datos necesarios: docId o updates (objeto con campos a actualizar)",
@@ -628,12 +622,10 @@ const updateDoc = async (req, res) => {
     // Try to get the document, but handle the case where it doesn't exist
     let doc;    try {
       doc = await db.get(docId); // Obtener documento actual
-      console.log(`Successfully retrieved document with ID: ${docId}`);
     } catch (error) {
       // If document doesn't exist, create a new one with the given ID
       if (error.statusCode === 404) {
         doc = { _id: docId };
-        console.log(`Document with ID ${docId} not found, creating a new one`);
       } else {
         // For other errors, provide more details and re-throw
         console.error(`Error getting document with ID ${docId}:`, error);
@@ -656,9 +648,7 @@ const updateDoc = async (req, res) => {
       ...updates,  // Extendemos el documento con los campos que se deben actualizar
     };    // Insertar el documento actualizado
     try {
-      console.log(`Attempting to insert/update document with ID: ${docId}`);
       const response = await db.insert(updatedDoc);
-      console.log(`Document inserted/updated successfully: ${docId}`);
       
       return res.status(200).json({
         success: true,
@@ -676,13 +666,7 @@ const updateDoc = async (req, res) => {
       throw insertError;
     }} catch (error) {
     console.error("Error al actualizar los campos:", error);
-    console.log("Error details:", {
-      message: error.message,
-      stack: error.stack,
-      name: error.name,
-      code: error.code,
-      statusCode: error.statusCode
-    });
+    
     return res.status(500).json({
       success: false,
       message: "No se pudo actualizar los campos",

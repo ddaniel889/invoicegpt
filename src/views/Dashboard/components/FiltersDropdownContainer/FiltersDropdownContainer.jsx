@@ -44,7 +44,6 @@ const FiltersDropdownContainer = ({
           handleSubOptionClick(category,subOption)
         }
 
-          //  console.log('esto es valorOriginal',valorOriginal)
             // if(pag && pag != page){
             //   setTimeout(()=>{
             //             addFilterPath(pag)

@@ -14,9 +14,17 @@ const chatRouter = require("./chat");
 const notificationRouter = require("./notifications");
 const whatsappTokenRouter = require("./whatsappToken");
 const qrCodeRouter = require("./qrCode");
+const calendarRouter = require("./calendar");
+const kanbanRouter = require("./kanban");
+
 // mainRouter.use("/emailManager", routerEmailManager);
 
 const newsRouter = require("./news");
+
+
+mainRouter.use("/calendar", calendarRouter);
+mainRouter.use("/kanban", kanbanRouter);
+
 mainRouter.use("/news", newsRouter); // habilita /api/news
 
 mainRouter.use("/user", routerUser);

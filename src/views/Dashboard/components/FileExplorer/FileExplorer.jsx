@@ -76,6 +76,8 @@ export default function FileExplorer({
   const navigate = useNavigate();
   const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading } =
     useSelector((state) => state.scaleway);
+
+    
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [activePopup, setActivePopup] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -647,7 +649,6 @@ const [popupPosition, setPopupPosition] = useState(null);
       }
     }
   };
-  // console.log('userFiles',userFiles)
 
   const [dragingOverContainer, setDragingOverContainer] = useState(false);
   const handleContainerDragOver = (event) => {

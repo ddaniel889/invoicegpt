@@ -52,14 +52,115 @@ const { sendRecoveryCode } = require("../services/email");
 
 // const upload = multer({ storage });
 
-const {
-  newsletter,
-} = require("../services/user");
+// const {
+//   newsletter,
+// } = require("../services/user");
 
 
 const { catchedAsync } = require("../utils/err");
 const { sendEmail, getTemplate } = require("../services/email");
 const { log } = require("console");
+
+
+
+const newsletter = async ({
+  name,
+  email,
+  message,
+  work,
+  phone,
+  keepInformed,
+  language = "es",
+}) => {
+  let mailToAythenContent, mailFromAythenContent;
+
+  mailToAythenContent = `
+  <div style="font-family: Arial, sans-serif; color: #1F184B; background-color: #f9f9f9; padding: 20px; border: 1px solid #ddd; border-radius: 8px; max-width: 600px; margin: 0 auto;">
+    <h1 style="text-align: center; font-size: 24px;">
+      <img src="cid:logo" style="max-width: 65%; height: auto;" />
+    </h1>
+    <p style="font-size: 16px; line-height: 1.5; color:#1F184B;">Hola, ${name}</p>
+    <p style="font-size: 16px; line-height: 1.5; color:#1F184B;">Has recibido un nuevo mensaje de contacto.\n\nNombre: ${name}\nCorreo: ${email}\n\nMensaje:${message}\n\nTrabaja en:${work}\n\nTelefono:${phone}\n\nMantener Informando:${keepInformed}</p>
+  </div>`;
+  if (language === "es") {
+    mailFromAythenContent = `
+    <div style="font-family: Arial, sans-serif; color: #1F184B; background-color: #f9f9f9; padding: 20px; border: 1px solid #ddd; border-radius: 8px; max-width: 600px; margin: 0 auto;">
+      <h1 style="text-align: center; font-size: 24px;">
+        <img src="cid:logo" style="max-width: 65%; height: auto;" />
+      </h1>
+      <p style="font-size: 16px; line-height: 1.5; color:#1F184B;">Hola, ${name}</p>
+      <p style="font-size: 16px; line-height: 1.5; color:#1F184B;">Gracias por querer estar en contacto con el equipo de FacturaGPT!</p>
+    </div>`;
+  } else {
+    mailFromAythenContent = `
+    <div style="font-family: Arial, sans-serif; color: #1F184B; background-color: #f9f9f9; padding: 20px; border: 1px solid #ddd; border-radius: 8px; max-width: 600px; margin: 0 auto;">
+      <h1 style="text-align: center; font-size: 24px;">
+        <img src="cid:logo" style="max-width: 65%; height: auto;" />
+      </h1>
+      <p style="font-size: 16px; line-height: 1.5; color:#1F184B;">Hello, ${name}</p>
+      <p style="font-size: 16px; line-height: 1.5; color:#1F184B;">Thank you for wanting to be in contact with the FacturaGPT team!</p>
+    </div>`;
+  }
+
+  const mailToAythen = {
+    from: email,
+    to: "info@facturagpt.com",
+    subject: `Nuevo Mensaje de ${name}`,
+    html: mailToAythenContent,
+    attachments: [
+      {
+        filename: "GreenLogo.png",
+        path: path.join(__dirname, "assets/GreenLogo.png"),
+        cid: "logo",
+      },
+    ],
+  };
+
+  const mailFromAythen = {
+    from: "info@facturagpt.com",
+    to: email,
+    subject:
+      language === "es"
+        ? `Confirmación de recepción de mensaje de ${name}`
+        : `Message receipt confirmation from ${name}`,
+    html: mailFromAythenContent,
+    attachments: [
+      {
+        filename: "GreenLogo.png",
+        path: path.join(__dirname, "assets/GreenLogo.png"),
+        cid: "logo",
+      },
+    ],
+  };
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: "info@facturagpt.com",
+      pass: "hosn ljvo ekvh qfdc",
+    },
+  });
+  try {
+    const infoToAythen = await transporter.sendMail(mailToAythen);
+
+    const infoFromAythen = await transporter.sendMail(mailFromAythen);
+
+    return {
+      success: true,
+      message:
+        language === "es"
+          ? "Correos enviados correctamente"
+          : "Emails sent correctly",
+    };
+  } catch (error) {
+    console.error("Error sending mail:", error);
+    throw new Error(
+      language === "es" ? "Error al enviar el correo" : "Error sending mail"
+    );
+  }
+};
+
+
+
 
 const getDB = async (req, res) => {
   try {
@@ -281,8 +382,7 @@ const getDB = async (req, res) => {
 // const checkWorkBackend = async (req, res) => {
 //   try {
 //     const response = await axios.get('https://facturagpt.com/api/user/db');
-    
-//     console.log('checkWorkBackend', response);
+
 //   } catch (err) {
 //     console.error("Error checking work backend:", err);
 //     return res.status(500).send({
@@ -297,63 +397,51 @@ const getDB = async (req, res) => {
 const downloadBackup = async (req, res) => {
   try {
     // const response = await axios.get('https://facturagpt.com/api/user/db/backup');
-    // console.log('downloadDB', response);
-
-    console.log('downloadBackup')
     const dbAccounts = await connectDB("db_accounts");
-    
 
     const acc = {}
 
     const accounts = await dbAccounts.find({
       selector: {},
-      fields: ['_id', 'plan', 'automations', 'tokenGPT', 'email'],
+      // fields: ['_id', 'plan', 'automations', 'tokenGPT', 'email'],
       limit: 999999
     });
 
     for (const account of accounts.docs) {
       const id = account._id.split('_').pop();
-      acc[id] = account;
+      acc[id] = account
 
-      console.log('accounts', accounts)
 
-      const dbAutomations = await connectDB(`db_${id}_automations`);
+      // const dbAutomations = await connectDB(`db_${id}_automations`);
+      const dbAutomations = await connectDB(`db_automations`);
       const dbAuths = await connectDB(`db_${id}_auth`);
 
-  
+
       const automations = await dbAutomations.find({
-        selector: {},
+        selector: {
+          userId: account._id
+        },
         // fields: ['_id', 'type', 'selectedEmailConnection'],
         limit: 999999
       });
-  
+
       const auths = await dbAuths.find({
         selector: {},
         limit: 999999
       });
-  
-      console.log('automations', automations)
-      console.log('auths', auths)
 
       acc[id].automations = automations.docs;
       acc[id].auths = auths.docs;
+      delete acc[id].profileImage;
     }
 
-
-    // console.log('acc', acc)
-
-    const dateStr = new Date().toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    }).replace(/\//g, '');
+    const dateStr = new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-');
 
     const jsonData = JSON.stringify(acc, null, 2);
-    const filePath = path.join(__dirname, `backup-${dateStr}.json`);
+    const filePath = path.join(__dirname, `../../backup/${dateStr}.json`);
     const fileUrl = `http://localhost:${process.env.PORT || 3000}/backups/backup-${dateStr}.json`;
-    fs.writeFileSync(filePath, jsonData);
 
-    console.log('filePath', filePath)
+    fs.writeFileSync(filePath, jsonData);
 
     return res.status(200).send({
       success: true,
@@ -374,7 +462,7 @@ const downloadBackup = async (req, res) => {
 const uploadBackup = async (req, res) => {
   try {
     const { file } = req.body;
-    
+
     if (!file) {
       return res.status(400).json({
         success: false,
@@ -403,14 +491,14 @@ const uploadBackup = async (req, res) => {
 
     for (const userId in backupData) {
       const userData = backupData[userId];
-      
+
       if (userData.automations && Array.isArray(userData.automations)) {
         stats.totalAutomations += userData.automations.length;
         if (userData.automations.length > 0) {
           stats.usersWithAutomations++;
         }
       }
-      
+
       if (userData.auths && Array.isArray(userData.auths)) {
         stats.totalAuths += userData.auths.length;
         if (userData.auths.length > 0) {
@@ -440,7 +528,7 @@ const uploadBackup = async (req, res) => {
 const processBackupImport = async (req, res) => {
   try {
     const { backupData } = req.body;
-    
+
     if (!backupData) {
       return res.status(400).json({
         success: false,
@@ -465,7 +553,7 @@ const processBackupImport = async (req, res) => {
 
     for (const userId in backupData) {
       const userData = backupData[userId];
-      
+
       try {
         // Procesar cuenta de usuario
         const existingAccount = await dbAccounts.find({
@@ -473,35 +561,32 @@ const processBackupImport = async (req, res) => {
           limit: 1
         });
 
-        let accountId;
+        // let accountId;
         if (existingAccount.docs.length === 0) {
-          // Crear nueva cuenta
-          const accountId = uuidv4();
-          const docId = `account_${userData.email}_${accountId}`;
-          
+
           const newAccount = {
-            _id: docId,
-            id: docId,
             ...userData,
             bucketCreated: false,
             secondFactorAuth: false
           };
 
-          await dbAccounts.insert(newAccount);
+          delete newAccount._rev;
+
+          const resp = await dbAccounts.insert(newAccount);
           results.usersCreated++;
-          accountId = docId;
+          // accountId = docId;
         } else {
           // Usuario ya existe, usar su ID
-          accountId = existingAccount.docs[0]._id;
+          // accountId = existingAccount.docs[0]._id;
           results.usersSkipped++;
         }
-        
+
         results.usersProcessed++;
 
         // Procesar automatizaciones
         if (userData.automations && Array.isArray(userData.automations)) {
-          const dbAutomations = await connectDB(`db_${userId}_automations`);
-          
+          const dbAutomations = await connectDB(`db_automations`);
+
           for (const automation of userData.automations) {
             try {
               const existingAutomation = await dbAutomations.find({
@@ -510,6 +595,7 @@ const processBackupImport = async (req, res) => {
               });
 
               if (existingAutomation.docs.length === 0) {
+
                 // Crear nueva automatización
                 await dbAutomations.insert(automation);
                 results.automationsCreated++;
@@ -526,7 +612,7 @@ const processBackupImport = async (req, res) => {
         // Procesar autenticaciones
         if (userData.auths && Array.isArray(userData.auths)) {
           const dbAuths = await connectDB(`db_${userId}_auth`);
-          
+
           for (const auth of userData.auths) {
             try {
               const existingAuth = await dbAuths.find({
@@ -535,7 +621,6 @@ const processBackupImport = async (req, res) => {
               });
 
               if (existingAuth.docs.length === 0) {
-                // Crear nueva autenticación
                 await dbAuths.insert(auth);
                 results.authsCreated++;
               } else {
@@ -1029,8 +1114,7 @@ const loginToManagerController = async (req, res) => {
         });
 
         if (queryResponse.docs.length === 0) {
-          return res.status(401).send("Invalid email or password.");
-          // return { success: false, message: "Invalid email or password." };
+          return res.status(402).send("Invalid email or password.");
         }
 
         account = queryResponse.docs[0];
@@ -1040,8 +1124,7 @@ const loginToManagerController = async (req, res) => {
           account.password !== hashedPassword
           // && account.password !== password
         ) {
-          return res.status(401).send("Invalid email or password.");
-          // return { success: false, message: "Invalid email or password." };
+          return res.status(402).send("Invalid email or password.");
         }
 
         const token = jwt.sign(
@@ -1138,7 +1221,7 @@ const validateSecondFactorAuthController = async (req, res) => {
       const queryResponse = await db.find({ selector: { email } });
 
       if (queryResponse.docs.length === 0) {
-        return res.status(401).json({ success: false, message: "Invalid email or password." });
+        return res.status(402).json({ success: false, message: "Invalid email or password." });
       }
 
       account = queryResponse.docs[0];
@@ -1146,7 +1229,7 @@ const validateSecondFactorAuthController = async (req, res) => {
       const hashedPassword = Buffer.from(password).toString("base64");
 
       if (account.password !== hashedPassword) {
-        return res.status(401).json({ success: false, message: "Invalid email or password." });
+        return res.status(402).json({ success: false, message: "Invalid email or password." });
       }
     }
 
@@ -1355,7 +1438,6 @@ const generateAndSendOtpController = async (req, res) => {
     const { nombre, email, language } = req.body;
 
     try {
-      console.log("existingDb");
       const existingDb = await connectDB("db_otp");
       const existingOtpResponse = await existingDb.find({
         selector: {
@@ -1427,9 +1509,9 @@ const generateAndSend2FaController = async (req, res) => {
     return res.status(500).send("Error generating 2Fa");
   }
 };
-const testEmails = async (req,res) => {
+const testEmails = async (req, res) => {
   try {
-    const { nombre, email, language,type } = req.body;
+    const { nombre, email, language, type } = req.body;
 
 
     try {
@@ -1438,7 +1520,7 @@ const testEmails = async (req,res) => {
       return res.status(200).send({
         success: true,
         message: "prueba exitosa",
-        
+
       });
     } catch (error) {
       console.error("error probando correo", error);
@@ -1787,11 +1869,11 @@ const getAllNotificationsController = async (req, res) => {
       fields: ["_id"],
       limit: 9999999,
     });
-    
+
     let localSkip = parseInt(skip); // Asegura que sea número
     let localTotal;
     let totalForPagination;
-    
+
     if (!search && !sortDate && !sortType) {
       // Total sin filtros
       const total = await dbNotifications.find({
@@ -1808,7 +1890,7 @@ const getAllNotificationsController = async (req, res) => {
         fields: ["_id"],
         limit: 9999999,
       });
-    
+
       if (search) {
         // Combina con el filtrado por texto dentro de notifications
         const mergedFiltered = mergeArraysById(totalFiltered.docs, filtered);
@@ -1818,10 +1900,10 @@ const getAllNotificationsController = async (req, res) => {
         localTotal = totalFiltered?.docs?.length || 0;
         totalForPagination = totalFiltered?.docs?.length || 0;
       }
-    
+
       localSkip = 1; // Resetear skip si hay filtros
     }
-    
+
     const unseenQuery = await dbNotifications.find({
       selector: {},
       limit: 999999, // o el máximo absoluto que CouchDB permita
@@ -1877,10 +1959,8 @@ const deleteNotificationController = async (req, res) => {
       _rev: doc._rev,
       _deleted: true,
     }));
-console.log('notificationsToDelete',notificationsToDelete)
-// Eliminar notificaciones
-const response = await dbNotifications.bulk({ docs: notificationsToDelete });
-console.log('response',response)
+    // Eliminar notificaciones
+    const response = await dbNotifications.bulk({ docs: notificationsToDelete });
 
     return res.status(200).send({
       success: true,
@@ -2132,7 +2212,9 @@ const uploadFileController = async (req, res) => {
   try {
     const { user } = req;
     const id = user._id.split("_").pop();
+
     const { location,nameDoc } = req.body;
+
 
     // Verificar si no se ha subido un archivo
     // if (!req.file) {
@@ -2140,7 +2222,6 @@ const uploadFileController = async (req, res) => {
     //     .status(400)
     //     .json({ message: "No se ha subido ningún archivo" });
     // }
-
 
 
     const docId = uuidv4();
@@ -2151,17 +2232,14 @@ const uploadFileController = async (req, res) => {
     const newPath = location == '/Inicio/' ? path : location
     const params = {
       Bucket: bucketName,
+
       Key: `${newPath}FILE-${docId}_${nameDoc && nameDoc !== 'undefined'? nameDoc : file?.originalname }`,
       Body: file?.buffer ? file?.buffer : 'temporalBody',
       ContentType: file?.mimetype ? file?.mimetype : 'temporalContenType',
+
     };
 
     const response = await s3.upload(params).promise();
-
-    console.log('response', response);
-
-
-
 
     const ETag = response.ETag;
     if (!ETag) {
@@ -2181,7 +2259,7 @@ const uploadFileController = async (req, res) => {
       content_type: req.file.mimetype,
       ETag: cleanETag,
     };
-    
+
     const docResponse = await db.insert(doc);
     const revision = docResponse.rev;
 
@@ -2904,7 +2982,7 @@ const seenNotification = async (req, res) => {
 
 module.exports = {
   // getDB: catchedAsync(getDB),
-  
+
   getDB: catchedAsync(getDB),
   downloadBackup: catchedAsync(downloadBackup),
   uploadBackup: catchedAsync(uploadBackup),

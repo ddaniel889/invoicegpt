@@ -53,10 +53,6 @@ const SeeBill = ({ pdfUrl, file, setSeeBill ,setMailModal}) => {
     const w = embed.clientWidth;
     const scale = (((w / dimensions.width)*20)/100) + (w / dimensions.width);
     const h = dimensions.height * scale;
-    console.log('esto es h',h)
-     console.log('esto es w',w)
-    console.log('esto es dimensions',dimensions)
-    console.log('esto es scale',scale)
     
     const maxH = window.innerHeight * 0.9;
     embed.style.height = `${Math.min(h, maxH)}px`;

@@ -77,6 +77,27 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 // -------------------------------
 
 
+export const importData = createAsyncThunk(
+  "automate/importData",
+  async ({ data }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");  
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+
+      const res = await apiBackend.post("/automate/importData", data, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      return res.data;
+    } catch (error) {
+      console.error("Error in importData action:", error);
+      return rejectWithValue(error.response?.data || "Failed to import data");
+    }
+  }
+)
+
+
 export const getStatsPolling = createAsyncThunk(
   "automate/getStatsPolling",
   async (_, { rejectWithValue }) => {

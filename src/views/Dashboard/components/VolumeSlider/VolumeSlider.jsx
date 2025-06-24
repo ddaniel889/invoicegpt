@@ -6,7 +6,6 @@ export const MinimalistVolumeSlider = ({ value = 50, onChange }) => {
 
   // Evitar loop infinito: solo actualizar si cambió externamente
   useEffect(() => {
-    console.log('test')
     if (value !== internalValue) {
       setInternalValue(value);
     }

@@ -19,7 +19,6 @@ const DetailsBillInputs = ({
   type,
   setType
 }) => {
-  console.log('type',type)
   const [t] = useTranslation("InfoContact");
   return (
     <div className={styles.DetailsBillInputs}>

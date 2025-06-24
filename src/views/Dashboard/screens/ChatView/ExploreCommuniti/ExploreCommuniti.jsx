@@ -82,7 +82,7 @@ const ExploreCommuniti = ({
     <>
       <div className={styles.container} onClick={() => console.log()} >
       <div className={`${styles.exploreContainer} ${styles.iniAutomateContainer}`}>
-        <HeaderCard headerStyle={{padding:"18px"}}
+        <HeaderCard headerStyle={{padding:"4px 8px"}}
           title={"Marketplace de Orquestadores"}
           setState={close}
         >

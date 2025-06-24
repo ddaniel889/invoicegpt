@@ -7,6 +7,8 @@ const upload = multer();
 const { authenticateToken } = require('../middlewares/auth/auth')
 
 const {
+  importDataController,
+
   createAutomationController,
   getAllUserAutomationsController,
   getAllUserAutomationsControllerWithFilter,
@@ -66,9 +68,10 @@ automationsRouter
 
 // .get("/valid", validAutomate)
 .get("/status/polling", authenticateToken, getStatsPolling)
-
 .post("/tryConnectionAutomate", authenticateToken, tryConnectionAutomateController)
 .post("/importConnectionAttachment", authenticateToken, importConnectionAttachmentController)
+
+.post("/importData", authenticateToken, importDataController)
 
 .post("/createAutomation", authenticateToken, createAutomationController)
 .get("/getAllUserAutomations/:userId", authenticateToken, getAllUserAutomationsController)
