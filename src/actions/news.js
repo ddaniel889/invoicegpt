@@ -1,4 +1,4 @@
-// import { setNews } from "../slices/newsSlices";
+
 import apiBackend from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
@@ -16,7 +16,6 @@ export const syncNews = createAsyncThunk(
             }
         });
         return response.data;
-        // dispatch(_setNotification(data));
       } catch (error) {
         throw error;
       }

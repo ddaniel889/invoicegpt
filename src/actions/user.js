@@ -69,16 +69,12 @@ export const sendEmail = createAsyncThunk(
   "user/sendEmail",
   async ({ email, data, template }, { dispatch }) => {
     try {
-      // const user = localStorage.getItem("user");
-      // const userJson = JSON.parse(user);
-      // const token = userJson.accessToken;
 
       const resp = await apiBackend.post(
         `/user/send-email`,
         { email, data, template },
         {
           headers: {
-            // 'Authorization': `Bearer ${token}`
           },
         }
       );
@@ -119,7 +115,6 @@ export const loginToManager = createAsyncThunk(
         { email, password, accessToken },
         {
           headers: {
-            // Authorization: `Bearer ${token}`,
           },
         }
       );
@@ -522,7 +517,6 @@ export const verifyRecoveryCode = createAsyncThunk(
   }
 );
 
-// Acción para enviar el correo
 export const sendEmailNewsletter = createAsyncThunk(
   "user/newsletter",
   async ({ name, email, message }, { rejectWithValue }) => {
@@ -546,20 +540,17 @@ export const sendEmailNewsletter = createAsyncThunk(
 
 export const logout = async (_) => {
   try {
-    // Limpiar el almacenamiento local
     localStorage.removeItem("user");
     localStorage.removeItem("lastPath");
-    localStorage.removeItem("token"); // También deberíamos eliminar el token
+    localStorage.removeItem("token"); 
 
     window.location.href = "/login";
     return { success: true };
   } catch (error) {
     console.error("Error during logout:", error);
-    // return rejectWithValue("Failed to logout");
   }
 };
 
-// ==================================== Notification ===========================================
 
 export const deleteResume = createAsyncThunk(
   "user/deleteResume",
@@ -758,7 +749,7 @@ export const getResumeAccount = createAsyncThunk(
 );
 
 export const createVariable = createAsyncThunk(
-  "variables/createVariable", // Cambia "Variables" a "variables" (minúscula)
+  "variables/createVariable", 
   async ({ variableData }) => {
     try {
       const user = localStorage.getItem("user");

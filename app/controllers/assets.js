@@ -16,12 +16,8 @@ const getAllAssets = async (req, res) => {
 
     const dbAssets = await connectDB(`db_${extractedId}_assets`);
 
-    // Construir el selector
     let selector = {};
 
-    // Filtro de búsqueda por nombre o descripción (búsqueda por prefijo)
-
-    // 🗓️ Filtro por fecha
     let limitDate = null;
     if (sortDate) {
       limitDate = new Date();
@@ -50,12 +46,9 @@ const getAllAssets = async (req, res) => {
       orConditions.push(
         { name: { $regex: `(?i)${search}` } },
         { description: { $regex: `(?i)${search}` } }
-        // { name: { "$regex": search, "$options": "i" } },
-        // { description: { "$regex": search, "$options": "i" } }
       );
     }
 
-    // Importante: Mango no permite múltiples $or en raíz, así que los combinamos con $and
     if (orConditions.length > 0) {
       selector["$and"] = [
         {
@@ -67,7 +60,6 @@ const getAllAssets = async (req, res) => {
       ];
     }
 
-    // Filtro de estado
     if (statusFilter && statusFilter !== "Todos") {
       selector.status = statusFilter;
     }
@@ -111,18 +103,17 @@ const getAllAssets = async (req, res) => {
 
     let filteredAssets = assets.docs;
 
-    // Ordenar alfabéticamente por nombre
     if (sortAlpha) {
       filteredAssets.sort((a, b) => {
         const fieldA = a.name?.toLowerCase() || "";
         const fieldB = b.name?.toLowerCase() || "";
 
         if (sortAlpha === "A-Z") {
-          return fieldA.localeCompare(fieldB); // Ascendente
+          return fieldA.localeCompare(fieldB); 
         } else if (sortAlpha === "Z-A") {
-          return fieldB.localeCompare(fieldA); // Descendente
+          return fieldB.localeCompare(fieldA); 
         }
-        return 0; // Sin orden si no coincide
+        return 0; 
       });
     }
 
@@ -132,40 +123,36 @@ const getAllAssets = async (req, res) => {
         const fieldB = b.createdAt?.toLowerCase() || "";
 
         if (dateOrder === "falling") {
-          return fieldA.localeCompare(fieldB); // Ascendente
+          return fieldA.localeCompare(fieldB); 
         } else if (dateOrder === "ascendant") {
-          return fieldB.localeCompare(fieldA); // Descendente
+          return fieldB.localeCompare(fieldA); 
         }
-        return 0; // Sin orden si no coincide
+        return 0; 
       });
     }
 
-    // Ordenar por cantidad (quantity)
-    // Ordenar por cantidad (quantity)
     if (sortQuantity) {
       filteredAssets.sort((a, b) => {
         const valueA = a.quantity || 0;
         const valueB = b.quantity || 0;
 
         if (sortQuantity === "Menor a Mayor") {
-          return valueA - valueB; // Ascendente
+          return valueA - valueB; 
         } else if (sortQuantity === "Mayor a Menos") {
-          return valueB - valueA; // Descendente
+          return valueB - valueA; 
         }
-        return 0; // Sin orden si no coincide
+        return 0; 
       });
     }
 
 
-    // Obtener el total de registros que cumplen con el filtro
     const total = await dbAssets.find({
       selector: {},
-      fields: ['_id'],  // Solo necesitamos los ids para contar el total
+      fields: ['_id'],  
       limit: 999999
     });
 
 
-    // Aplicar paginación manual después de ordenar
     let localSkip = skip
     let localTotal = total.docs.length
     if (statusFilter === "Todos" || statusFilter === null) {
@@ -205,7 +192,6 @@ const getAsset = async (req, res) => {
 
     const dbAssets = await connectDB(`db_${id}_assets`);
 
-    // Obtener el documento actual
     const asset = await dbAssets.get(assetId);
 
     return res.status(200).json({ message: 'Asset encontrado', data: asset });
@@ -219,7 +205,7 @@ const getAsset = async (req, res) => {
 const updateAsset = async (req, res) => {
   try {
     const { assetId } = req.params;
-    const assetData = req.body; // Datos enviados en la petición
+    const assetData = req.body; 
     const user = req.user;
 
 
@@ -227,17 +213,14 @@ const updateAsset = async (req, res) => {
 
     const dbAssets = await connectDB(`db_${id}_assets`);
 
-    // Obtener el documento actual
     const assetDoc = await dbAssets.get(assetId);
 
-    // Crear el documento actualizado
     const updatedAsset = {
-      ...assetDoc, // Mantiene los datos actuales
+      ...assetDoc, 
       ...assetData.assetData,
       _rev: assetDoc._rev,
     };
 
-    // Guardar los cambios en la base de datos
     const response = await dbAssets.insert(updatedAsset);
 
     return res.status(200).json({ message: 'Contacto actualizado', data: response });
@@ -256,17 +239,14 @@ const setDocIdInAsset = async (req, res) => {
 
     const dbAssets = await connectDB(`db_${id}_assets`);
 
-    // Obtener el documento actual
     const assetDoc = await dbAssets.get(assetId);
 
-    // Actualizar solo el campo docId
     const updatedAsset = {
       ...assetDoc,
-      docId, // se actualiza el campo docId
+      docId, 
       _rev: assetDoc._rev,
     };
 
-    // Guardar los cambios en la base de datos
     const response = await dbAssets.insert(updatedAsset);
 
     return res.status(200).json({ message: 'Asset actualizado con docId', data: response });
@@ -286,20 +266,17 @@ const createAsset = async (req, res) => {
 
     const dbAssets = await connectDB(`db_${id}_assets`);
 
-    // Generar un nuevo ID para el asset, por ejemplo usando un UUID
-    const newAssetId = uuidv4();  // Usando uuid para crear un nuevo ID único
+    const newAssetId = uuidv4();  
 
     const now = new Date().toISOString();
-    // Crear el documento para el nuevo asset
     const newAsset = {
-      _id: newAssetId,  // Nuevo ID generado
-      ...assetData.assetData,  // Datos recibidos en la petición
-      userId: user._id, // Agregar ID de usuario si es necesario
+      _id: newAssetId,  
+      ...assetData.assetData,  
+      userId: user._id, 
       createdAt: now,
       updatedAt: now
     };
 
-    // Guardar el nuevo documento en la base de datos
     const response = await dbAssets.insert(newAsset);
 
     return res.status(201).json({ message: 'Activo creado exitosamente', data: response });
@@ -317,7 +294,6 @@ const deleteAsset = async (req, res) => {
       return res.status(400).json({ message: "clientSelected es requerido" });
     }
 
-    // Si es un string, lo convertimos en un array
     if (typeof clientSelected === "string") {
       clientSelected = [clientSelected];
     }
@@ -330,7 +306,6 @@ const deleteAsset = async (req, res) => {
 
     const dbAssets = await connectDB(`db_${id}_assets`);
 
-    // Obtener los documentos a eliminar
     const assetsToDelete = await Promise.all(
       clientSelected.map(async (assetId) => {
         const assetDoc = await dbAssets.get(assetId);
@@ -338,7 +313,6 @@ const deleteAsset = async (req, res) => {
       })
     );
 
-    // Eliminar todos los documentos en una sola operación
     const response = await dbAssets.bulk({ docs: assetsToDelete });
 
     return res.status(200).json({ message: "Assets eliminados correctamente", data: response });
@@ -356,9 +330,8 @@ const deleteAllAssets = async (req, res) => {
 
     const dbAssets = await connectDB(`db_${id}_assets`);
 
-    // Obtener todos los documentos
     const result = await dbAssets.find({
-      selector: {}, // Trae todos los assets
+      selector: {}, 
       limit: 9999999,
     });
 
@@ -366,14 +339,12 @@ const deleteAllAssets = async (req, res) => {
       return res.status(200).json({ message: "No hay assets para eliminar" });
     }
 
-    // Preparar los documentos para ser eliminados
     const assetsToDelete = result.docs.map((doc) => ({
       _id: doc._id,
       _rev: doc._rev,
       _deleted: true,
     }));
 
-    // Eliminar todos los documentos
     const response = await dbAssets.bulk({ docs: assetsToDelete });
 
     return res.status(200).json({

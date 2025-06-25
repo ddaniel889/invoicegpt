@@ -1,7 +1,5 @@
 import EsPublico from "../../../../assets/WhiteGestionaEsPublicoCircle.svg";
 
-// https://www.facturae.gob.es/formato/Polticasfirma/B)%20Versi%C3%B3n%203.0/PoliticaFirmaFormatoFacturaev3_0.pdf
-
 
 export const json = [
   {

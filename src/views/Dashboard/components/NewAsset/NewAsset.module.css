@@ -613,3 +613,11 @@ display: block;
 }
 
 }
+
+
+
+.newProductContainerPopup{
+  .row{
+    flex-direction: column;
+  }
+}

@@ -1,10 +1,8 @@
 import apiBackend from '@src/apiBackend.js'
 import { createAsyncThunk } from '@reduxjs/toolkit'
 
-// import { setNotification } from '/slices/iamSlice'
 
-// import ModalLimit from '@app/pages/shared/ModalLimit'
-// import { setModal } from '@src/slices/iamSlice'
+
 
 export const fetchsKanban = createAsyncThunk(
 	'kanban/fetchsKanban',
@@ -91,8 +89,7 @@ export const fetchKanban = createAsyncThunk(
 					},
 				}
 			)
-
-			console.log('res fetch kanabn', res)
+			
 			return res.data
 		} catch (error) {
 			console.error('Error fetch kanban:', error)
@@ -127,7 +124,6 @@ export const addKanban = createAsyncThunk(
 		} catch (error) {
 			if (error.status == 502) {
 				alert('modal limit request')
-				// dispatch(setModal(<ModalLimit />))
 				throw 'Limit request'
 			}
 		}

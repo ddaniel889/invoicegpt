@@ -29,11 +29,6 @@ const assetsSlices = createSlice({
     },
     extraReducers: (builder) => {
         builder
-
-
-
-
-            // DELETE PRODUCT FROM DOCUMENT
             .addCase(getAllAssets.fulfilled, (state, action) => {
                 state.assets = action.payload.assets;
                 state.totalAssets = action.payload.total;

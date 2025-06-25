@@ -118,7 +118,6 @@ const syncNews = async (req, res) => {
         const doc = {
           type: user_category,
           _id: `news_${i}_${Date.now()}`,
-          // type: "news",
           title: article.title?.slice(0, 100) || "Sin título",
           description: article.body?.slice(0, 300) || article.summary?.slice(0, 300) || "",
           source: article.source?.title || "newsapi.ai",
@@ -131,7 +130,6 @@ const syncNews = async (req, res) => {
       })
     );
 
-    // Filtrar las noticias insertadas por las categorías del usuario
     const userCategoryNews = inserted.filter(doc => user_category.includes(doc.category));
 
     res.status(200).json({

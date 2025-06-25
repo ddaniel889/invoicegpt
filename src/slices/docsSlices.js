@@ -4,7 +4,6 @@ import {
   deleteDocs,
   getAllDocsByContact,
   getOneDocsById,
-  // getAllProducts
 } from "../actions/docs";
 
 const docsSlices = createSlice({
@@ -27,21 +26,16 @@ const docsSlices = createSlice({
   extraReducers: (builder) => {
     builder
 
-      // ALL TRANSACTIONS BY CLIENT
       .addCase(getAllDocsByContact.pending, (state) => {
-        // state.loading = true;
       })
       .addCase(getAllDocsByContact.fulfilled, (state, action) => {
-        // state.loading = false;
         state.docsByContact =
           action.payload?.docs;
       })
       .addCase(getAllDocsByContact.rejected, (state, action) => {
         state.error = action.payload;
-        // state.loading = false;
       })
 
-      // DELETE DOCUMENT/S
       .addCase(deleteDocs.pending, (state) => {
         state.loading = true;
       })
@@ -53,8 +47,6 @@ const docsSlices = createSlice({
         state.loading = false;
       })
 
-
-      // DELETE PRODUCT FROM DOCUMENT
       .addCase(deleteAssetFromDocs.pending, (state) => {
         state.loading = true;
       })
@@ -66,10 +58,8 @@ const docsSlices = createSlice({
         state.loading = false;
       })
 
-      // GET ONE DOCUMENT BY ID
       .addCase(getOneDocsById.pending, (state) => {})
       .addCase(getOneDocsById.fulfilled, (state, action) => {
-        // state.docByContact = action.payload?.matchingDocuments?.[0];
       })
       .addCase(getOneDocsById.rejected, (state, action) => {
         state.error = action.payload;

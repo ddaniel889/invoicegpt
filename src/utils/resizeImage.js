@@ -11,7 +11,6 @@ export const resizeImage = (file, maxWidth = 500, maxHeight = 500) => {
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");
 
-        // Ajustar dimensiones manteniendo proporción
         let width = img.width;
         let height = img.height;
 

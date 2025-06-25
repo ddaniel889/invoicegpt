@@ -4,11 +4,9 @@ const { getGPTDataTelematel } = require('./pdf');
 const { getGPTData } = require('./gpt')
 const { saveNotificationData, saveAttachmentData } = require("./utils");
 
-// const { telematelFilter } = require("./api/telematel");
 const { filterGoogleSheet } = require('./api/googlesheet')
 
 
-// const { catchedAsync, response } = require("../../utils/err");
 const { processItems } = require('./pdf')
 const { flattenTextNodes } = require('../../controllers/utils')
 
@@ -70,7 +68,6 @@ const COLORS = {
 
 console.log('🚀 Worker iniciado');
 
-// Procesar tareas recibidas
 parentPort.on('message', async (message) => {
   try {
     console.log('📥 Worker recibió mensaje:', message.type);
@@ -85,18 +82,9 @@ parentPort.on('message', async (message) => {
             const { result,tokenGPT, userId, db, auth, pageCost = 0.20 } = task.data;
             
             const db_doc = await connectDB(`db_${userId}_docs`);
-            // Procesar el documento con GPT
 
-            // let fileBuffer = result.;
-            // if (result.contentBytes) {
-            //   fileBuffer = Buffer.from(result.contentBytes, 'base64');
-            // } else if (result.buffer) {
-            //   fileBuffer = result.buffer;
-            // } else {
-            //   throw new Error('No se encontró contenido del archivo');
-            // }
 
-            // Crear objeto de archivo similar a multer
+
             const file = {
               buffer: result.buffer,
               originalname: result.name,
@@ -128,7 +116,6 @@ parentPort.on('message', async (message) => {
             }
 
             if (processedData.documentType !== 'factura' && processedData.documentType !== 'albarán') {
-            // if (processedData.invoiceDate == 'NOT FOUND' || processedData.totalAmount == 'NOT FOUND') {
               await db_doc.insert({
                 _id: db._id,
                 _rev: db._rev,
@@ -198,7 +185,6 @@ parentPort.on('message', async (message) => {
               taskId: task.id,
               metrics: {
                 cost: processedData.pages * pageCost,
-                // processedData: processedData,
                 telematel: telematel.data
               }
             });
@@ -209,7 +195,7 @@ parentPort.on('message', async (message) => {
           const memoryUsage = process.memoryUsage();
           parentPort.postMessage({
             type: 'MEMORY_UPDATE',
-            memoryUsage: memoryUsage.heapUsed / 1024 / 1024 // Convertir a MB
+            memoryUsage: memoryUsage.heapUsed / 1024 / 1024 
           });
         }
         break;

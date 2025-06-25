@@ -41,7 +41,6 @@ const createCalendarController = async (req, res) => {
 
 const getUserCalendarsController = async (req, res) => {
 	try {
-		// const { userId } = req.body
 		const userId = req.user._id.split('_').pop()
 		const resp = await getUserCalendars({ userId })
 

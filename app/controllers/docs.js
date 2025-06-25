@@ -42,12 +42,9 @@ const addDoc = async (req, res) => {
       try {
         const results = await Promise.all(uploadPromises);
 
-        // Guardar URLs en el doc
         docWithDate.uploadedFiles = results.map((r) => r.Location);
 
-        // Tomar el ETag del primer archivo subido (sin comillas)
         const ETag = results[0].ETag.replace(/"/g, "");
-        // Reemplazar el _id con el ETag
         docWithDate._id = ETag;
 
       } catch (err) {
@@ -56,7 +53,6 @@ const addDoc = async (req, res) => {
       }
     }
 
-    // Guardar el doc en CouchDB
     const db = await connectDB(`db_${id}_docs`);
     const response = await db.insert(docWithDate);
 
@@ -64,7 +60,7 @@ const addDoc = async (req, res) => {
       success: true,
       message: "Transacción agregada correctamente",
       data: response,
-      etag: docWithDate._id,  // también lo devuelvo explícito
+      etag: docWithDate._id,  
     });
   } catch (error) {
     console.error("Error al agregar la transacción:", error);
@@ -92,7 +88,6 @@ const getAllDocsByContactController = async (req, res) => {
     let selector = {};
 
 
-// 🗓️ Filtro por fecha
     if (sortDate) {
       const now = new Date();
       let limitDate = new Date();
@@ -112,7 +107,6 @@ const getAllDocsByContactController = async (req, res) => {
       }
     }
 
-// Solo agregar contactId si no es "allDocs"
 if (contactId && contactId !== "allDocs") {
   selector.contactId = contactId;
 }
@@ -186,7 +180,7 @@ if (contactId && contactId !== "allDocs") {
 
     const total = await db.find({
       selector: {contactId :contactId},
-      fields: ['_id']  // Solo necesitamos los ids para contar el total
+      fields: ['_id']  
     });
 
 
@@ -230,7 +224,6 @@ const getDocByIdController = async (req, res) => {
   try {
     const { docId } = req.params;
 
-    // Validación del docId
     if (!docId || typeof docId !== "string") {
       return res
         .status(400)
@@ -245,9 +238,6 @@ const getDocByIdController = async (req, res) => {
       const db_doc = await connectDB(`db_${id}_docs`)
       const db_contact = await connectDB(`db_${id}_contacts`)
       const db_asset = await connectDB(`db_${id}_assets`)
-
-      // let matchingDocuments = [];
-
 
       try {
         const dbDoc = await db_doc.find({
@@ -295,7 +285,6 @@ const getDocByIdController = async (req, res) => {
         if (docError.status !== 404) {
           console.error(
             `Error al obtener el documento ${docId} en la base de datos`,
-            // docError
           );
         }
       }
@@ -304,7 +293,6 @@ const getDocByIdController = async (req, res) => {
 
     } catch (error) {
       console.error("Error al obtener la transacción:", error);
-      // throw new Error("No se pudo obtener la transacción");
       return res.status(500).send({
         success: false
       })
@@ -379,11 +367,6 @@ const deleteAssetFromDocsController = async (req, res) => {
           (product) => product.productRef !== productRef
         );
 
-        // if (updatedProductList.length === doc.totalData.productList.length) {
-
-        //   continue;
-        // }
-
         doc.totalData.productList = updatedProductList;
 
         await db.insert(doc);
@@ -437,14 +420,14 @@ const updateContactId = async (req, res) => {
     }
 
     const db = await connectDB(`db_${id}_docs`);
-    const doc = await db.get(docId); // Obtener documento actual
+    const doc = await db.get(docId); 
 
     const updatedDoc = {
       ...doc,
       contactId,
     };
 
-    const response = await db.insert(updatedDoc); // Actualiza el documento con el nuevo contactId
+    const response = await db.insert(updatedDoc); 
 
     return res.status(200).json({
       success: true,
@@ -467,7 +450,6 @@ const updateDoc = async (req, res) => {
     const user = req.user;
     const id = user._id.split("_").pop();
     
-    // Validación de los datos necesarios
     if (!docId || !updates || typeof updates !== 'object' || Object.keys(updates).length === 0) {
       return res.status(400).json({
         success: false,
@@ -497,7 +479,7 @@ const updateDoc = async (req, res) => {
 
     const updatedDoc = {
       ...doc,
-      ...updates,  // Extendemos el documento con los campos que se deben actualizar
+      ...updates,  
     };    
     try {
       const response = await db.insert(updatedDoc);
@@ -538,8 +520,4 @@ module.exports = {
   updateDoc: catchedAsync(updateDoc),
   
   deleteAssetFromDocsController: catchedAsync(deleteAssetFromDocsController),
-  // getAllProducts: catchedAsync(getAllProducts),
-
-  // automateDocsController: catchedAsync(automateDocsController),
-
 };

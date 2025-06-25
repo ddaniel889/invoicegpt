@@ -1,6 +1,5 @@
 const path = require('path');
 
-// const VERSION = 'v1-1'; 
 const PORT = process.env.PORT || 3005; 
 
 module.exports = {

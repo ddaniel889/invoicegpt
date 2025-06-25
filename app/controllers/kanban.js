@@ -3,7 +3,6 @@ const { connectDB } = require('./utils')
 const { v4: uuidv4 } = require('uuid')
 
 const { kanbanGPT } = require('../services/gpt-kanban.js')
-// const { addBudget } = require('../services/budget')
 
 async function _createIdeaKanban(req, res) {
 	try {
@@ -305,7 +304,6 @@ async function _fetchKanban(req, res) {
 			const resp = await db_ticket.find({ selector: selector })
 
 			if (resp.docs.length == 0) {
-				// updatedTickets.push([])
 			} else {
 				updatedTickets.push({
 					...resp.docs[0],
@@ -372,12 +370,9 @@ async function _fetchsKanban(req, res) {
 		return res.status(500).send({ error: 'Internal Server Error' })
 	}
 }
-
-// --------------------------------------------------------
-
+	
 const _fetchChat = async (req, res) => {
 	try {
-		// const { user } = req
 		const { kanbanId, taskId } = req.params
 
 		const userId = req.user._id.split('_').pop()

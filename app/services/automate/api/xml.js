@@ -9,8 +9,8 @@ const path = require("path");
 const facturaXMLPath = path.join(__dirname, "../../emailXMLS/fac_data.txt");
 const albaranXMLPath = path.join(__dirname, "../../emailXMLS/alb_data.txt");
 
-const facturaXML = fs.readFileSync(facturaXMLPath, "utf-8"); // Leer como texto
-const albaranXML = fs.readFileSync(albaranXMLPath, "utf-8"); // Leer como texto
+const facturaXML = fs.readFileSync(facturaXMLPath, "utf-8"); 
+const albaranXML = fs.readFileSync(albaranXMLPath, "utf-8"); 
 
 const { processItems } = require('../gpt')
 
@@ -35,7 +35,6 @@ const xmlFilter = async ({
   }) => {
     try {
   
-      // XML FILEs
       let xmlFile;
       let xmlData;
   
@@ -69,7 +68,6 @@ const xmlFilter = async ({
   
       xmlFile = {
         buffer: text,
-        // originalname: attachment.filename,
         originalname: attach.originalname,
       };
   
@@ -93,7 +91,6 @@ const xmlFilter = async ({
       }
       
       const params = {
-        // Key: `${path}${file.originalname}`,
         Bucket: bucketName,
         Key: `${xmlPath}FILE-${uuidv4()}_${file_xml}`,
         Body: xmlFile.buffer,

@@ -1,4 +1,3 @@
-// En tu slice de Redux
 import { createSlice } from '@reduxjs/toolkit';
 import { syncNews } from '../actions/news';
 

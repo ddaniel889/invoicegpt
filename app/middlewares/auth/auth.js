@@ -3,7 +3,6 @@ const { ClientError } = require("../../utils/err/errors");
 const useragent = require("useragent");
 
 const { connectDB } = require("../../controllers/utils");
-// const nano = require('nano')('http://admin:1234@127.0.0.1:5984');
 
 const authenticateToken = async (req, res, next) => {
   try {
@@ -16,7 +15,7 @@ const authenticateToken = async (req, res, next) => {
 
 
 
-    const decodedToken = jwt.verify(token, "your-secret-key"); // TODO: Move secret to env vars
+    const decodedToken = jwt.verify(token, "your-secret-key"); 
 
 
     const query = {

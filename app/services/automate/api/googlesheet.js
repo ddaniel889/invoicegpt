@@ -23,13 +23,10 @@ const client = new google.auth.JWT(keys.client_email, null, keys.private_key, [
   
 
 const prepareValuesForGoogleSheet = (data, headers) => {
-    // Crear un array con el mismo número de elementos que headers
     const values = new Array(headers.length).fill('');
     
-    // Mapear los datos a las columnas correspondientes
     for (let i = 0; i < headers.length; i++) {
         const header = headers[i].toLowerCase().trim();
-        // Buscar la clave correspondiente en los datos
         const matchingKey = Object.keys(data).find(key => 
             key.toLowerCase().trim() === header
         );
@@ -45,7 +42,6 @@ const appendDataToGoogleSheet = async (spreadsheetId, sheetName, data) => {
     const sheetsInstance = google.sheets({ version: "v4", auth: client });
 
     try {
-        // Leer los headers existentes
         const readResponse = await sheetsInstance.spreadsheets.values.get({
             spreadsheetId: spreadsheetId,
             range: `${sheetName}!A1:Z1`,
@@ -55,7 +51,6 @@ const appendDataToGoogleSheet = async (spreadsheetId, sheetName, data) => {
         if (readResponse.data.values && readResponse.data.values.length > 0) {
             headers = readResponse.data.values[0];
         } else {
-            // Si no hay headers, crear nuevos basados en las claves de los datos
             headers = Object.keys(data);
             await sheetsInstance.spreadsheets.values.update({
                 spreadsheetId,
@@ -64,11 +59,9 @@ const appendDataToGoogleSheet = async (spreadsheetId, sheetName, data) => {
                 resource: { values: [headers] },
             });
         }
-
-        // Preparar los valores basados en los headers
+        
         const values = prepareValuesForGoogleSheet(data, headers);
 
-        // Añadir los nuevos datos
         const resource = { values: [values] };
         const request = {
             spreadsheetId,

@@ -229,6 +229,7 @@ const NewProduct = ({
   customStyleOverlay,
   customStyleNewContactContainer,
   customStylePopupNewContaier,
+  customStyleFormNewProduct,
   customStyleContactinfo,
   customStyleColumnRightContactInfo,
   customStyleModalTemplateHeader,
@@ -1028,7 +1029,7 @@ fn()
   return (
     <div className={typeContainer !== "popup" && styles.overlay} style={customStyleOverlay}>
       <div className={typeContainer !== "popup" && styles.bg} onClick={() => {typeContainer !== "popup" && handleCloseNewClient()}}></div>
-      <div className={typeContainer !== "popup" && styles.newProductContainer} style={ customStyleNewContactContainer}>
+      <div className={typeContainer !== "popup" ? styles.newProductContainer : styles.newProductContainerPopup} style={ customStyleNewContactContainer}>
         <ModalTemplate
           text={t("asset")}
           typeTextHeader={
@@ -1079,7 +1080,7 @@ fn()
             <div style={{pointerEvents: "auto"}}
               className={`${styles.newClientContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
             >
-              <form className={styles.formNewProduct} id="scrollContainer">
+              <form className={styles.formNewProduct} id="scrollContainer" style={customStyleFormNewProduct}>
                 <div className={styles.contactinfo} style={customStyleContactinfo}>
 
                   <div className={styles.columnRightContactInfo} style={customStyleColumnRightContactInfo}>

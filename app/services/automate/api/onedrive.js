@@ -38,15 +38,12 @@ const getTokenOnedrive = async (automate) => {
 
     accessToken = tokenResponse.data.access_token;
 
-    // Paso 1: Obtener el documento completo
     const docToUpdate = await dbAuth.get(dataFromAuth.docs[0]._id);
 
-    // Paso 2: Actualizar los campos necesarios
     docToUpdate.accessToken = tokenResponse.data.access_token;
     docToUpdate.refreshToken = tokenResponse.data.refresh_token;
     docToUpdate.expiresIn = tokenResponse.data.expires_in * 1000 + Date.now();
 
-    // Paso 3: Guardar el documento modificado (PUT)
     await dbAuth.insert(docToUpdate);
   }
 
@@ -80,19 +77,13 @@ async function getOneDriveFiles(automate) {
       endDate = "",
     } = options;
 
-    // Si todas las propiedades están vacías, no hacer nada
     const noRuta = ruta.length === 0;
     const noNombre = nombre.length === 0;
     const noTipos = tipos.length === 0;
     const noFechas = !startDate || !endDate;
 
-    // if (noRuta && noNombre && noTipos && noFechas) {
-    //   return [];
-    // }
-
     let todosArchivos = [];
 
-    // Función para obtener archivos de una ruta
     const obtenerArchivosDesdeRuta = async (rutaActual) => {
       let url = "https://graph.microsoft.com/v1.0/me/drive/root";
       if (rutaActual) {
@@ -113,7 +104,6 @@ async function getOneDriveFiles(automate) {
     };
 
     if (!noRuta) {
-      // Buscar por cada ruta
       for (const rutaActual of ruta) {
         let archivos = await obtenerArchivosDesdeRuta(rutaActual);
 
@@ -141,11 +131,10 @@ async function getOneDriveFiles(automate) {
           });
         }
 
-
+        
         todosArchivos.push(...archivos);
       }
     } else {
-      // Buscar en la raíz
       let archivos = await obtenerArchivosDesdeRuta();
 
       if (!noNombre) {

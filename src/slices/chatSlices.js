@@ -3,17 +3,16 @@ import {
   fetchByMenu,
   fetchByChat,
   deleteChat,
-  // sendMessage,
   getPublicAgents
 } from "../actions/chat";
 
 const chatSlice = createSlice({
   name: "chat",
   initialState: {
-    chatList: [], // Lista de chats del menú
+    chatList: [], 
     currentChat: {
       id: null,
-      messages: [], // Mensajes del chat actual
+      messages: [], 
     },
     loading: false,
     error: null,
@@ -50,7 +49,6 @@ const chatSlice = createSlice({
         state.error = action.payload;
       })
 
-      // Fetch chat messages
       .addCase(fetchByChat.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -69,7 +67,6 @@ const chatSlice = createSlice({
         state.error = action.payload;
       })
 
-      // Delete chat
       .addCase(deleteChat.pending, (state) => {
         state.loading = true;
         state.error = null;

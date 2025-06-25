@@ -1,7 +1,6 @@
 const AWS = require("aws-sdk");
 const { v4: uuidv4 } = require("uuid");
 
-// Configura el SDK de AWS para Scaleway
 const s3 = new AWS.S3({
   endpoint: "https://s3.fr-par.scw.cloud",
   accessKeyId: "SCW8EPCVF1YTQXK0AC7P",
@@ -9,7 +8,7 @@ const s3 = new AWS.S3({
   s3ForcePathStyle: true,
 });
 
-// Función para subir archivo a Scaleway S3
+  
 const uploadToScalewayS3FromBuffer = async (
   buffer,
   originalName,

@@ -17,8 +17,6 @@ export const fetchByMenu = createAsyncThunk(
         }
       );
 
-
-      // La respuesta incluirá los chats con sus días de antigüedad
       return res.data;
     } catch (error) {
       if (error.response.status === 501) logout();
@@ -188,7 +186,6 @@ export const validateTokenGPT = createAsyncThunk(
 
       return {
         ...res.data,
-        // chatId: chatId
       };
     } catch (error) {
       console.error("Error sending message:", error);
@@ -244,7 +241,7 @@ export const getPublicAgents = createAsyncThunk(
         });
         
 
-      return res.data;  // Devolver los datos de la respuesta
+      return res.data; 
     } catch (error) {
       console.error("Error fetching agents:", error);
       return rejectWithValue(
@@ -288,7 +285,7 @@ export const updateAgent = createAsyncThunk(
 
 
 export const updateLikePinMessage = createAsyncThunk(
-  "/chat/updateLikePinMessage", // Acción única
+  "/chat/updateLikePinMessage", 
   async ({ chatId, timestamp, field }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
@@ -321,7 +318,7 @@ export const updateLikePinMessage = createAsyncThunk(
 
 
 export const deleteMessage = createAsyncThunk(
-  "/chat/deleteMessage", // Acción única
+  "/chat/deleteMessage", 
   async ({ chatId, timestamp }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
@@ -378,7 +375,7 @@ export const getAgentById = createAsyncThunk(
 );
 
 export const deleteAgent = createAsyncThunk(
-  "/chat/deleteAgent", // Acción única
+  "/chat/deleteAgent", 
   async ({ agentId,agentName }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
@@ -399,18 +396,16 @@ export const deleteAgent = createAsyncThunk(
         },
       });
 
-      // Si la actualización es exitosa, retorna la respuesta
       return res.data;
     } catch (error) {
       console.error("Error en la petición PUT:", error.response?.data || error);
-      // Devuelve el error para manejarlo en los reducers
       return rejectWithValue(error.response?.data || "Failed to update agent");
     }
   }
 );
 
 export const deleteChatAgent = createAsyncThunk(
-  "/chat/deleteChatAgent", // Acción única
+  "/chat/deleteChatAgent", 
   async ({ name }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
@@ -433,7 +428,7 @@ export const deleteChatAgent = createAsyncThunk(
 );
 
 export const deleteAllChatsAgent = createAsyncThunk(
-  "/chat/deleteChatAgent", // Acción única
+  "/chat/deleteChatAgent", 
   async ({ type }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
@@ -451,14 +446,13 @@ export const deleteAllChatsAgent = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error en la petición:", error.response?.data || error);
-      // Devuelve el error para manejarlo en los reducers
       return rejectWithValue(error.response?.data || "Failed to update agent");
     }
   }
 );
 
 export const getImagesAgents = createAsyncThunk(
-  "/chat/getImagesAgents", // Acción única
+  "/chat/getImagesAgents", 
   async ({ agentIds }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);

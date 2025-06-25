@@ -1,4 +1,4 @@
-// En tu slice de Redux
+
 import { createSlice } from '@reduxjs/toolkit';
 import { 
   getAgents,
@@ -34,11 +34,11 @@ const agentsSlice = createSlice({
       })
       .addCase(getAgents.fulfilled, (state, action) => {
         state.loading = false;
-        state.agents = action.payload; // Aquí guardas los agentes
+        state.agents = action.payload; 
       })
       .addCase(getAgents.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload; // Aquí guardas el error si ocurre
+        state.error = action.payload; 
       })
 
       .addCase(getAgentsByIds.pending, (state) => {
@@ -47,18 +47,13 @@ const agentsSlice = createSlice({
       })
       .addCase(getAgentsByIds.fulfilled, (state, action) => {
         state.loading = false;
-        // Ensure we have valid arrays to work with
         const currentAgents = Array.isArray(state.agents) ? state.agents : [];
         const newAgents = Array.isArray(action.payload) ? action.payload : [];
 
-        // // Merge new agents with existing ones, avoiding duplicates
-        // const existingIds = new Set(currentAgents.map(agent => agent._id));
-        // const uniqueNewAgents = newAgents.filter(agent => !existingIds.has(agent._id));
-        // state.agents = [...currentAgents, ...uniqueNewAgents];
       })
       .addCase(getAgentsByIds.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload; // Aquí guardas el error si ocurre
+        state.error = action.payload; 
       })
   },
 });

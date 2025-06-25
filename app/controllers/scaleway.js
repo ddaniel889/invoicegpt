@@ -9,7 +9,7 @@ const s3 = new AWS.S3({
   s3ForcePathStyle: true,
 });
 
-// Add these helper functions
+
 const doesFolderExist = async (bucketName, folderKey) => {
   try {
     const params = {
@@ -57,7 +57,7 @@ const getFolderData = async (bucketName, folderKey) => {
   }
 };
 
-// Also add this helper function that's used in other controllers
+
 const copyObject = async (bucketName, sourceKey, destinationKey) => {
   try {
     const params = {
@@ -95,7 +95,7 @@ const checkOrCreateUserBucketController = async (req, res) => {
     const facturasFolder = `${userFolder}facturas/`;
     const recibosFolder = `${userFolder}recibos/`;
 
-    // Función para verificar si una "carpeta" existe
+
     const folderExists = async (folderKey) => {
       try {
         const params = {
@@ -114,7 +114,6 @@ const checkOrCreateUserBucketController = async (req, res) => {
       }
     };
 
-    // Función para crear una "carpeta"
     const createFolder = async (folderKey) => {
       try {
         const params = {
@@ -128,7 +127,7 @@ const checkOrCreateUserBucketController = async (req, res) => {
       }
     };
 
-    // Verificar y crear las carpetas si es necesario
+
     if (!(await folderExists(userFolder))) {
       await createFolder(userFolder);
     }
@@ -193,7 +192,7 @@ const updateNameFileController = async (req, res) => {
 
 
 
-    // Copiar el archivo al nuevo nombre
+
     await s3
       .copyObject({
         Bucket: bucket,
@@ -202,7 +201,7 @@ const updateNameFileController = async (req, res) => {
       })
       .promise();
 
-    // Eliminar el archivo original
+
     await s3
       .deleteObject({
         Bucket: bucket,
@@ -278,7 +277,7 @@ const renameFolderController = async (req, res) => {
     const oldPrefix = `${userId}/${oldFolder}/`;
     const newPrefix = `${userId}/${newFolder}/`;
 
-    // 1. Listar todos los objetos bajo el prefijo viejo (paginado)
+
     let isTruncated = true;
     let continuationToken = null;
     let allObjects = [];
@@ -299,7 +298,7 @@ const renameFolderController = async (req, res) => {
       return res.status(404).json({ message: "No se encontraron archivos en la carpeta original." });
     }
 
-    // 2. Copiar todos los objetos al nuevo prefijo
+
     await Promise.all(
       allObjects.map(async (object) => {
         const oldKey = object.Key;
@@ -314,7 +313,7 @@ const renameFolderController = async (req, res) => {
       })
     );
 
-    // 3. Eliminar objetos en lotes de 1000
+
     const deleteInChunks = async (objects) => {
       const chunkSize = 1000;
       for (let i = 0; i < objects.length; i += chunkSize) {
@@ -487,18 +486,18 @@ const deleteObjectController = async (req, res) => {
 };
 
 const changeLocation = async (req, res) => {
-  // 1. Copiar el objeto a la nueva clave
+
   const { oldKey, newKey } = req.body;
 
   await s3
     .copyObject({
       Bucket: "factura-gpt",
-      CopySource: `${"factura-gpt"}/${oldKey}`, // tiene que ser "bucket/key"
+        CopySource: `${"factura-gpt"}/${oldKey}`, 
       Key: newKey,
     })
     .promise();
 
-  // 2. Eliminar el objeto original
+
   await s3
     .deleteObject({
       Bucket: "factura-gpt",
@@ -524,7 +523,7 @@ const uploadUserFileController = async (req, res) => {
       return res.status(400).send("No file provided");
     }
 
-    // const response = await uploadUserFile(userId, folder, file);
+      
 
     const path = `${userId}/${folder}/`;
 

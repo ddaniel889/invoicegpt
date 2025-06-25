@@ -19,7 +19,7 @@ const variableSlice = createSlice({
       })
       .addCase(getVariable.fulfilled, (state, action) => {
         state.loading = false;
-        state.variables = action.payload; // Guarda las variables en el estado
+        state.variables = action.payload; 
       })
       .addCase(getVariable.rejected, (state, action) => {
         state.loading = false;

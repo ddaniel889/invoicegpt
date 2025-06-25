@@ -34,7 +34,6 @@ const getAttachmentFromEmail = async (emailId, attachmentId, accessToken) => {
 
 const getOneDriveFileData = async (fileId, accessToken) => {
   try {
-    // Obtener detalles del archivo (nombre y tipo MIME)
     const metadataResponse = await fetch(
       `https://graph.microsoft.com/v1.0/me/drive/items/${fileId}`,
       {
@@ -55,7 +54,7 @@ const getOneDriveFileData = async (fileId, accessToken) => {
     const originalName = metadata.name || "archivo_desconocido";
     const mimeType = metadata.file?.mimeType || "application/octet-stream";
 
-    // Obtener el contenido del archivo
+
     const contentResponse = await fetch(
       `https://graph.microsoft.com/v1.0/me/drive/items/${fileId}/content`,
       {

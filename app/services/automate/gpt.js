@@ -1,14 +1,13 @@
 const { default: axios } = require("axios");
 const sharp = require('sharp');
 
-// const { processItems, processImageSections, processProductsSection } = require("./pdf");
 
 const { convertPDFToPNG, mergeResults } = require("./utils");
 
 const calculateCost = ({ inputTokens, outputTokens, imageSize }) => {
   const pricePerToken = {
-    input: 0.00000015,  // $0.150 per 1M input tokens
-    output: 0.0000006   // $0.600 per 1M output tokens
+    input: 0.00000015,  
+    output: 0.0000006   
   };
 
   const textCost = (inputTokens * pricePerToken.input) + (outputTokens * pricePerToken.output);
@@ -37,18 +36,14 @@ const calculateCost = ({ inputTokens, outputTokens, imageSize }) => {
     scaledHeight = Math.floor(initialHeight * secondScaleFactor);
   }
 
-  // Calculate number of 512px tiles needed
   const tilesX = Math.ceil(scaledWidth / 512);
   const tilesY = Math.ceil(scaledHeight / 512);
   const totalTiles = tilesX * tilesY;
 
-  // Each tile costs 170 tokens, plus 85 tokens base cost
   const imageTokens = (totalTiles * 170) + 85;
 
-  // Calculate image cost based on tokens
   const imageCost = imageTokens * pricePerToken.input;
 
-  // Calculate total cost
   const totalCost = textCost + imageCost;
 
   return {
@@ -223,7 +218,7 @@ const getGPTData = async ({
 
     let [sheetName, items] = await documentTypeGPT(imageBuffers[0].toString("base64"), token);
 
-    // return { sheetName, items }
+     return { sheetName, items }
     if (sheetName === "404") {
       return {
         status: 404,
@@ -294,9 +289,7 @@ const getDocumentTypes = () => {
   const filterDocs = require('../../../src/views/Dashboard/components/Automate/Components/FileInput/selectInfoToProcces/filterDocs.json');
   const categories = [];
 
-  // Iterar sobre cada key del documento
   Object.entries(filterDocs).forEach(([docKey, docValue]) => {
-    // Iterar sobre los items de cada documento
     docValue.items.forEach(item => {
       categories.push([item.title, item.value, docKey, item.items]);
     });
@@ -535,7 +528,6 @@ const filterImageGpt = async ({
   try {
     const body = {
       model: "gpt-4o-mini",
-      // model: "gpt-4",
       temperature: 0.7,
       max_tokens: 12096,
       messages: conversation,
@@ -555,12 +547,10 @@ const filterImageGpt = async ({
     const result = response.data.choices[0].message.content;
 
 
-    // Calculate token usage for text (input + output)
     const inputTokens = systemPrompt.split(/\s+/).length;
     const outputTokens = result.split(/\s+/).length;
     const totalTokens = inputTokens + outputTokens;
 
-    // Calculate total cost using the utility function
     const { totalCost } = calculateCost({
       inputTokens,
       outputTokens,
@@ -573,8 +563,6 @@ const filterImageGpt = async ({
     try {
       parsedResponse = JSON.parse(cleanedCode);
     } catch (parseError) {
-      // console.error('JSON parse error:', parseError);
-      // return { error: 'Failed to parse JSON response', totalTokens, totalPrice: finalPrice };
     }
 
     if (parsedResponse.error) {
@@ -598,7 +586,6 @@ const filterImageGpt = async ({
 
 module.exports = {
   calculateCost,
-  // getProductsGPT,
   documentGPT,
   getGPTData,
   
@@ -609,22 +596,18 @@ module.exports = {
 
 
 async function extractCodeBlocks(fullCode) {
-  // Expresión regular para detectar bloques de código con triple comillas invertidas
   const regexTripleQuotes = /```(\w+)[\s\S]+?```/g;
   let matchesTripleQuotes = [...fullCode.matchAll(regexTripleQuotes)];
 
-  // Si encontramos bloques de código con triple comillas invertidas
   if (matchesTripleQuotes.length > 0) {
     const codeBlock = matchesTripleQuotes[0][0];
     const codeType = matchesTripleQuotes[0][1].toLowerCase();
 
-    // Eliminar las triple comillas invertidas del principio y del final
     const cleanedCodeBlock = codeBlock
       .replace(/```(\w+)/, "")
       .replace(/```$/, "")
       .trim();
 
-    // Eliminar líneas que comienzan con "//"
     const cleanedCodeWithoutComments = cleanedCodeBlock
       .split("\n")
       .filter((line) => !line.trim().startsWith("//"))
@@ -632,8 +615,6 @@ async function extractCodeBlocks(fullCode) {
 
     return [codeType, cleanedCodeWithoutComments];
   } else {
-    // Si no se encuentra un bloque de código con triple comillas invertidas
-    // Expresión regular para detectar bloques de código en líneas que comienzan con "//"
     const regexComments = /^\/\/.*$/gm;
     const cleanedCodeWithoutComments = fullCode
       .replace(regexComments, "")

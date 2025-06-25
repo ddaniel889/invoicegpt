@@ -9,7 +9,6 @@ function readImageBase64(filePath) {
       const imageBuffer = fs.readFileSync(fullPath);
       const base64Image = imageBuffer.toString('base64');
   
-      // Determinar el tipo de imagen a partir de la extensión del archivo
       const extension = path.extname(filePath).toLowerCase();
       const mimeTypes = {
         '.svg': 'image/svg+xml',

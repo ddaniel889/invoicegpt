@@ -67,7 +67,7 @@ export const getAgents = createAsyncThunk(
     const token = userJson.accessToken;
 
     try {
-      // Realizar solicitud GET para obtener los agentes según searchTerm
+
       const res = await apiBackend.get(`/chat/get-agents`, {
         params: {
           search
@@ -77,7 +77,7 @@ export const getAgents = createAsyncThunk(
         },
       });
 
-      return res.data;  // Devolver los datos de la respuesta
+      return res.data; 
     } catch (error) {
       console.error("Error fetching agents:", error);
       return rejectWithValue(
@@ -94,7 +94,6 @@ export const duplicateAgent = createAsyncThunk(
     const token = userJson.accessToken;
 
     try {
-      // Realizar solicitud GET para obtener los agentes según searchTerm
       const res = await apiBackend.post(`/chat/duplicate-agent`,
         { agent }, {
         headers: {
@@ -102,7 +101,7 @@ export const duplicateAgent = createAsyncThunk(
         },
       });
 
-      return res.data;  // Devolver los datos de la respuesta
+      return res.data; 
     } catch (error) {
       console.error("Error fetching agents:", error);
       return rejectWithValue(

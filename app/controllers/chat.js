@@ -1,17 +1,13 @@
 const { connectDB } = require("./utils");
 const { meetGPT, validateToken } = require("../services/gpt-meet");
 const { v4: uuidv4 } = require("uuid");
-// const { updateAccount } = require('../services/user');
 const { getGPTData } = require("../services/automate/gpt");
 const { getGPTDataTelematel } = require("../services/automate/pdf");
-// const { sendTextData } = require("../services/gpt-meet");
 const { filterGoogleSheet } = require("../services/automate/api/googlesheet")
 
 const { saveNotificationData, saveAttachmentData } = require("../services/automate/utils");
 
 const { sendTextData } = require("../services/processChat.js");
-
-// const tiktoken = require("tiktoken");
 
 
 const getChatListController = async (req, res) => {
@@ -338,8 +334,6 @@ const sendMessageController = async (req, res) => {
     tone: agentTone,
     answer: agentAnswer,
     description: agentDescription,
-    // typeChat: agentTypeChat,
-    // file: agentFile,
     language: agentLanguage
   } = agent;
 
@@ -365,14 +359,8 @@ const sendMessageController = async (req, res) => {
       res,
       text: {
         type: 'loaded',
-        // data: automate
       },
       type: 'automate',
-      // conf: {
-      //   userId: id,
-      //   agentId: agentName,
-      //   chatId: chatId,
-      // }
     })
 
     let time = new Date().getTime();
@@ -406,7 +394,6 @@ const sendMessageController = async (req, res) => {
         res,
         text: {
           type: 'data-error',
-          // data: processedData.error
         },
         type: 'automate'
       })
@@ -492,18 +479,6 @@ const sendMessageController = async (req, res) => {
     })
 
 
-
-    // const spreadsheetId = "18ObbzTc5g-SzvFjw78PjOtwmZKdayqJcVr7_rwd4z5Q"
-    // let { sheetName = 'spam', ...sheetData } = processedData;
-    // const processedSheetData = Object.entries(sheetData).reduce((acc, [key, value]) => {
-    //   acc[key] = typeof value === 'object' && value !== null ? JSON.stringify(value) : value;
-    //   return acc;
-    // }, {});
-
-    // const result_sheet = await filterGoogleSheet(spreadsheetId, sheetName, [{
-    //   processedData: processedSheetData
-    // }])
-
  
     await sendTextData({
       res,
@@ -536,12 +511,6 @@ const sendMessageController = async (req, res) => {
   } else if (docId) {
     const tokenGPT = user.tokenGPT;
 
-    // if (!tokenGPT) {
-    //   return res.json({
-    //     success: false,
-    //     error: 'Token GPT no encontrado'
-    //   });
-    // }
 
     try {
       const dbContacts = await connectDB(`db_${id}_contacts`);
@@ -550,7 +519,6 @@ const sendMessageController = async (req, res) => {
 
 
       const contactId = ""
-      // Buscar el contacto usando .find en lugar de .get
       const contactResult = await dbContacts.find({
         selector: {
           _id: contactId
@@ -562,7 +530,6 @@ const sendMessageController = async (req, res) => {
         throw new Error('Contacto no encontrado');
       }
 
-      // Buscar el asset
       const assetResult = await dbAssets.find({
         selector: {
           docId: docId
@@ -584,7 +551,6 @@ const sendMessageController = async (req, res) => {
         throw new Error('Asset no encontrado');
       }
 
-      // Aquí puedes usar `contact` y `asset` como necesites
     } catch (error) {
       console.error('Error:', error.message);
     }
@@ -841,7 +807,6 @@ const getPublicAgentsController = async (req, res) => {
   try {
     const dbAgent = await connectDB("db_agents");
 
-    // Si el término de búsqueda está vacío, devolver respuesta vacía
     if (!searchTerm || searchTerm.trim() === "") {
       return res.status(200).json({
         success: true,
@@ -850,16 +815,14 @@ const getPublicAgentsController = async (req, res) => {
       });
     }
 
-    // Buscar los agentes que coincidan con el término de búsqueda (en el nombre del agente)
     const result = await dbAgent.find({
       selector: {
         name: {
-          $regex: `(?i)${searchTerm}`, // Búsqueda insensible a mayúsculas
+          $regex: `(?i)${searchTerm}`,
         },
       },
     });
 
-    // Devolver los agentes encontrados
     res.status(200).json({
       success: true,
       message: "Agentes encontrados",
@@ -868,7 +831,6 @@ const getPublicAgentsController = async (req, res) => {
   } catch (error) {
     console.error("Error en getAgentsController:", error);
 
-    // Enviar respuesta de error si algo salió mal
     res.status(500).json({
       success: false,
       error: "Error al obtener los agentes",
@@ -881,18 +843,15 @@ const getPublicAgentsController = async (req, res) => {
 const getAgentByIdController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
-  const { agentId } = req.params; // Extrae el ID del agente desde los parámetros de la URL
+  const { agentId } = req.params; 
 
   try {
-    // Conexión a la base de datos específica del usuario
     const dbAgent = await connectDB(`db_${id}_agents`);
 
-    // Buscar el agente con el _id especificado
     const result = await dbAgent.find({
-      selector: { _id: agentId }, // Filtra por el _id recibido en params
+      selector: { _id: agentId }, 
     });
 
-    // Si no se encuentra el agente, devolver un mensaje de no encontrado
     if (result.docs.length === 0) {
       return res.status(404).json({
         success: false,
@@ -903,16 +862,14 @@ const getAgentByIdController = async (req, res) => {
     const agent = { ...result.docs[0] };
     delete agent.image;
 
-    // Devolver el agente encontrado
     res.status(200).json({
       success: true,
       message: "Agente encontrado",
-      agent: agent, // Como es por _id, solo debería haber un documento
+      agent: agent, 
     });
   } catch (error) {
     console.error("Error en getAgentByIdController:", error);
 
-    // Enviar respuesta de error si algo salió mal
     res.status(500).json({
       success: false,
       error: "Error al obtener el agente",
@@ -923,14 +880,12 @@ const getAgentByIdController = async (req, res) => {
 const updateAgentPinnedController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
-  const { agentId } = req.params; // ID del agente a actualizar
-  const { pinned } = req.body; // Nuevo valor del campo "pinned"
+  const { agentId } = req.params; 
+  const { pinned } = req.body; 
 
   try {
-    // Conectar a la base de datos del usuario
     const dbAgent = await connectDB(`db_${id}_agents`);
 
-    // Obtener el documento del agente por su ID
     const agent = await dbAgent.get(agentId);
 
     if (!agent) {
@@ -940,19 +895,17 @@ const updateAgentPinnedController = async (req, res) => {
       });
     }
 
-    // Actualizar el campo "pinned"
     const updatedAgent = {
       ...agent,
-      pinned, // Actualiza el valor de "pinned" con el nuevo valor recibido
+      pinned, 
     };
 
-    // Guardar los cambios en la base de datos
     const response = await dbAgent.insert(updatedAgent);
 
     res.status(200).json({
       success: true,
       message: "Agente actualizado correctamente",
-      agent: { ...updatedAgent, _rev: response.rev }, // Se actualiza el _rev después del update
+      agent: { ...updatedAgent, _rev: response.rev }, 
     });
   } catch (error) {
     console.error("Error en updateAgentPinnedController:", error);
@@ -968,7 +921,7 @@ const updateAgentController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
 
-  const { agentId } = req.params; // Extraemos el ID del agente de los parámetros de la URL
+  const { agentId } = req.params; 
   const { agent: updatedFields } = req.body;
   const {
     name,
@@ -986,12 +939,10 @@ const updateAgentController = async (req, res) => {
     workspaces
   } = req.body.agent;
 
-  try {
-    // Conexión a la base de datos específica del usuario
+  try {   
     const dbAgent = await connectDB(`db_${id}_agents`);
     const dbPlubicAgent = await connectDB(`db_agents`);
 
-    // Buscar el agente existente por su _id
     const existingAgent = await dbAgent.get(agentId);
     if (!existingAgent) {
       return res.status(404).json({
@@ -1000,15 +951,13 @@ const updateAgentController = async (req, res) => {
       });
     }
     const previousAgentName = existingAgent.name;
-    // Actualizar los campos del agente, manteniendo los valores existentes si no se envían nuevos datos
     const updatedAgent = {
       ...existingAgent,
-      ...updatedFields, // ✅ Esto permite agregar nuevos campos sin tocar esta función
+      ...updatedFields, 
       updatedAt: new Date().toISOString(),
     };
 
 
-    // Guardar los cambios en la base de datos
     const result = await dbAgent.insert(updatedAgent);
     const resultPublic = await dbPlubicAgent.insert(updatedAgent);
     if (updatedFields.image && updatedFields.image.startsWith("data:image")) {
@@ -1043,7 +992,6 @@ const updateAgentController = async (req, res) => {
 
 
 
-    // ---- ACTUALIZAR LOS CHATS RELACIONADOS ----
     const dbChat = await connectDB(`db_${id}_chat`);
 
     const chatDocs = await dbChat.find({
@@ -1062,11 +1010,7 @@ const updateAgentController = async (req, res) => {
       await dbChat.bulk({ docs: updatedChats });
     }
 
-    // -------------------------------------------
 
-
-
-    // Enviar respuesta exitosa con los datos del agente actualizado
     res.status(200).json({
       success: true,
       message: "Agente actualizado exitosamente",
@@ -1075,7 +1019,6 @@ const updateAgentController = async (req, res) => {
   } catch (error) {
     console.error("Error en updateAgentController:", error);
 
-    // Enviar respuesta de error si algo salió mal
     res.status(500).json({
       success: false,
       error: "Error al actualizar el agente",
@@ -1085,8 +1028,8 @@ const updateAgentController = async (req, res) => {
 
 const updateChatPinnedController = async (req, res) => {
   const user = req.user;
-  const { chatId } = req.params; // ID del chat a actualizar
-  const { pinned } = req.body; // Nuevo valor del campo "pinned"
+  const { chatId } = req.params; 
+  const { pinned } = req.body; 
   try {
     const id = user._id.split("_").pop();
     const dbName = `db_${id}_chat`;
@@ -1107,13 +1050,11 @@ const updateChatPinnedController = async (req, res) => {
 
     const chat = result.docs[0];
 
-    // Actualizar el campo "pinned"
     const updatedChat = {
       ...chat,
-      pinned, // Actualiza el valor de "pinned" con el nuevo valor recibido
+      pinned, 
     };
 
-    // Guardar los cambios en la base de datos
     await db.insert(updatedChat);
 
     res.status(200).json({
@@ -1133,7 +1074,7 @@ const updateChatPinnedController = async (req, res) => {
 const updateMessagePinLikeController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params;
-  const { timestamp, field } = req.body; // Agregamos field para indicar qué campo actualizar
+  const { timestamp, field } = req.body; 
 
   if (!['pinned', 'liked'].includes(field)) {
     return res.status(400).json({
@@ -1162,7 +1103,6 @@ const updateMessagePinLikeController = async (req, res) => {
 
     const chat = result.docs[0];
 
-    // Buscar el mensaje específico por timestamp
     const messageIndex = chat.messages.findIndex(msg => msg.timestamp === timestamp);
 
     if (messageIndex === -1) {
@@ -1192,8 +1132,8 @@ const updateMessagePinLikeController = async (req, res) => {
 
 const updateChatNameController = async (req, res) => {
   const user = req.user;
-  const { chatId } = req.params; // ID del chat a actualizar
-  const { name } = req.body; // Nuevo valor del campo "name"
+  const { chatId } = req.params; 
+  const { name } = req.body; 
 
   try {
     const id = user._id.split("_").pop();
@@ -1215,13 +1155,12 @@ const updateChatNameController = async (req, res) => {
 
     const chat = result.docs[0];
 
-    // Actualizar el campo "name"
     const updatedChat = {
       ...chat,
-      name, // Actualiza el valor de "name" con el nuevo valor recibido
+      name, 
     };
 
-    // Guardar los cambios en la base de datos
+
     await db.insert(updatedChat);
 
     res.status(200).json({
@@ -1248,7 +1187,7 @@ const deleteAgentController = async (req, res) => {
     const dbAgent = await connectDB(`db_${id}_agents`);
     const dbChat = await connectDB(`db_${id}_chat`);
 
-    // Obtener el agente
+
     const agent = await dbAgent.get(agentId);
 
     if (!agent) {
@@ -1258,10 +1197,10 @@ const deleteAgentController = async (req, res) => {
       });
     }
 
-    // Eliminar el agente
+
     await dbAgent.destroy(agent._id, agent._rev);
 
-    // Buscar y eliminar todos los chats relacionados con el agente
+
     const { docs } = await dbChat.find({
       selector: { agent: agentName }
     });
@@ -1293,10 +1232,10 @@ const deleteChatAgentController = async (req, res) => {
 
 
   try {
-    // Conectar a la base de datos de chats del usuario
+
     const dbChat = await connectDB(`db_${id}_chat`);
 
-    // Buscar el documento cuyo campo `name` coincida
+
     const queryResult = await dbChat.find({
       selector: {
         agent: name,
@@ -1313,10 +1252,10 @@ const deleteChatAgentController = async (req, res) => {
         message: "Chat no encontrado con el nombre proporcionado",
       });
     }
-    // Limpiar el campo messages
+
     chat.messages = [];
 
-    // Actualizar el documento
+
     const response = await dbChat.insert(chat);
 
     res.status(200).json({
@@ -1359,7 +1298,7 @@ const deleteMessageController = async (req, res) => {
 
     const chat = result.docs[0];
 
-    // Buscar el mensaje específico por timestamp
+
     const messageIndex = chat.messages.findIndex(msg => msg.timestamp === timestamp);
 
     if (messageIndex === -1) {
@@ -1369,10 +1308,10 @@ const deleteMessageController = async (req, res) => {
       });
     }
 
-    // Eliminar el mensaje del array
+
     chat.messages.splice(messageIndex, 1);
 
-    // Guardar los cambios en la base de datos
+
     await db.insert(chat);
 
     res.status(200).json({
@@ -1441,7 +1380,7 @@ const getAgentImagesController = async (req, res) => {
   const id = user._id.split("_").pop();
   let { agentIds } = req.body;
 
-  // Asegurarse de que agentIds sea un array
+
   if (!Array.isArray(agentIds)) {
     agentIds = [agentIds];
   }
@@ -1449,12 +1388,12 @@ const getAgentImagesController = async (req, res) => {
   try {
     const dbAgent = await connectDB(`db_${id}_agents`);
 
-    // Buscar todos los agentes cuyos _id estén en el array
+
     const result = await dbAgent.find({
       selector: {
         _id: { $in: agentIds },
       },
-      fields: ["_id", "image"], // Retornar solo _id e image
+      fields: ["_id", "image"], 
     });
     res.status(200).json({
       success: true,
@@ -1507,8 +1446,6 @@ const duplicateAgent = async (req, res) => {
 };
 
 module.exports = {
-  // sendTextData,
-
   getChatListController,
   getChatMessagesController,
   getChatAgentsController,

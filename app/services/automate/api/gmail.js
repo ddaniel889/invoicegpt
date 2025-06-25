@@ -303,7 +303,6 @@ const addConnectionByGmail = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        // Configuración IMAP
         const imapConfig = {
             user: email,
             password: password,
@@ -313,7 +312,6 @@ const addConnectionByGmail = async (req, res) => {
             tlsOptions: { rejectUnauthorized: false }
         };
 
-        // Crear una promesa para manejar la conexión IMAP
         const imapConnectionPromise = new Promise((resolve, reject) => {
             const imap = new Imap(imapConfig);
 

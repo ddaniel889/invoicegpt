@@ -12,7 +12,6 @@ const {
   setDocIdInAsset
 } = require("../controllers/assets");
 
-// const { get } = require("jquery");
 const assetsRouter = Router();
 
 assetsRouter

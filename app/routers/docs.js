@@ -9,18 +9,15 @@ const {
   deleteDocsController,
   deleteAssetFromDocsController,
   getDocByIdController,
-  // automateDocsController,
   addDoc,
   updateContactId,
   updateDoc,
 } = require("../controllers/docs");
 
 
-// const { get } = require("jquery");
 const docsByClientRouter = Router();
 
 docsByClientRouter
-  // .get("/active", authenticateToken, automateDocsController)
   .post("/alldocsByContact", authenticateToken, getAllDocsByContactController)
   .post("/deleteDocs", authenticateToken, deleteDocsController)
   .post("/deleteAssetFromDocs", authenticateToken, deleteAssetFromDocsController)

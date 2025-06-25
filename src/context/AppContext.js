@@ -4,7 +4,6 @@ import {getAllNotifications, getAllNotificationsNotViewed, loginToManager} from 
 import { checkOrCreateUserBucket, getUserFiles } from "../actions/scaleway";
 import { getAllUserAutomations } from "../actions/automate";
 import {setTotalNotification} from "../slices/userSlices";
-// import { getAllClients } from "../actions/emailManager";
 
 const AppContext = createContext();
 

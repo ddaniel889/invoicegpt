@@ -35,7 +35,6 @@ const meetGPT = async ({
           id: id,
           tokenGPT: prompt
         }
-        // await updateAccount(userData);
         const text = `El token ha sido ingresado correctamente. ¡Acceso autorizado! 🎉`
 
         sendTextData({
@@ -70,9 +69,8 @@ const meetGPT = async ({
       }
 
 
-      // INI MEET GPT
-      const inputTokenPricePerThousand = 0.15 // $0.15 por 1,000,000 tokens
-      const outputTokenPricePerThousand = 0.6 // $0.60 por 1,000,000 tokens
+      const inputTokenPricePerThousand = 0.15 
+      const outputTokenPricePerThousand = 0.6 
       const enc = tiktoken.encoding_for_model('gpt-4o-mini')
 
 
@@ -169,7 +167,6 @@ const meetGPT = async ({
       
         const online = await axios.post(`https://api.openai.com/v1/chat/completions`, {
           model: "gpt-4o-mini-search-preview",
-          // temperature: 0.7,
           max_tokens: 2096,
           web_search_options: {
             search_context_size: "low",
@@ -269,10 +266,7 @@ const meetGPT = async ({
         });
 
         const script = scriptResponse.data.choices[0].message.content;
-        // const systemPrompt = `
-        // Eres un agente que tiene que devolverme un audio con el siguiente prompt:
-        // ${prompt}
-        // `
+
         const audio = await axios.post(`https://api.openai.com/v1/audio/speech`, {
           input: script,
           model: "tts-1",
@@ -286,7 +280,6 @@ const meetGPT = async ({
           responseType: 'arraybuffer'
         });
 
-        // Convertir el arraybuffer a base64
         const base64Audio = Buffer.from(audio.data).toString('base64');
         const audioBase64 = `data:audio/mp3;base64,${base64Audio}`;
 
@@ -520,7 +513,6 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
           }
         })
 
-        // sendTextData(res, 'ee', 'pause')
         resolve({
           success: true,
           text: 'Mira tu nueva tabla'
@@ -594,7 +586,6 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
           userId: id,
           agentId,
           chatId,
-          // threadId: message.threadId
         })
 
         resolve({
@@ -785,13 +776,7 @@ const sendRealTime = async ({
         data: {
           model: 'gpt-4o-mini',
           messages: systemPrompt,
-          // messages: [{
-          //   role: 'user',
-          //   content: systemPrompt
-          // }, {
-          //   role: 'user',
-          //   content: prompt
-          // }],
+ 
           stream: true
         },
         responseType: 'stream'
@@ -818,7 +803,6 @@ const sendRealTime = async ({
                 }
               })
               text += content
-              // if (content) process.stdout.write(content); // Muestra en consola
             } catch (err) {
               console.error('Error al parsear JSON:', err.message);
             }
@@ -841,10 +825,6 @@ const sendRealTime = async ({
           })
         }
 
-        // resolve({
-        //   success: true,
-        //   text: text
-        // })
         res.end();
         resolve({
           success: true,
@@ -967,11 +947,8 @@ const assistantAgent = async ({
           info: data
         }
 
-        // Guardar el chat actualizado
         await dbChat.insert(chat)
 
-        // Obtener mensajes del thread actual
-        // const messages = chat.messages.filter(message => message.threadId === threadId)
 
         await fnAgent({
           res,
@@ -987,11 +964,8 @@ const assistantAgent = async ({
           threadId
         })
       } else {
-        // Si hay threadId, obtener mensajes del thread
         threadId = lastMessage.threadId
-        // const messages = chat.messages.filter(message => message.threadId === threadId)
 
-        // Procesar la respuesta del usuario con la data guardada
         const systemPrompt = [{
           role: 'user',
           content: `
@@ -1034,7 +1008,6 @@ const assistantAgent = async ({
           }
         });
 
-        // Extraer y parsear la respuesta JSON
         const value_response = extractCodeBlocks(response.data.choices[0].message.content)
         const json_response = JSON.parse(value_response[1])
 
@@ -1045,7 +1018,7 @@ const assistantAgent = async ({
           ...chat.data,
           ...json_response
         }
-        // Guardar el chat actualizado
+
         await dbChat.insert({
           ...chat,
         })
@@ -1061,7 +1034,6 @@ const assistantAgent = async ({
         }
 
         if (!isAllData) {
-          // return false
           await fnAgent({
             res,
             token,
@@ -1105,6 +1077,5 @@ const assistantAgent = async ({
 module.exports = {
   meetGPT,
   validateToken,
-  // assistantAgent
 }
 

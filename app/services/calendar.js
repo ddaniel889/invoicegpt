@@ -1,7 +1,6 @@
 const { v4: uuidv4 } = require('uuid')
 const nano = require('nano')('http://admin:1234@127.0.0.1:5984')
 
-// ================================ FUNCTIONS ================================
 
 const generateInvitationId = () => {
 	const characters = 'abcdefghijklmnopqrstuvwxyz0123456789'
@@ -773,7 +772,7 @@ const checkForCalendarDB = async ({ userId, userEmail }) => {
 						modifiedEvents: false,
 						canceledEvents: false,
 						invitationsAnswers: false,
-						dailySchedule: false, // El usuario recibe diariamente un correo con los eventos del dia si los hubiese.
+						dailySchedule: false, 
 					},
 					previewSettings: {
 						showTitle: true,
@@ -844,17 +843,14 @@ const getCalendarByShareId = async ({ shareId }) => {
 		const dbName = 'db_calendars'
 		const db = nano.db
 
-		// Check if the database exists
 		const dbList = await db.list()
 		if (!dbList.includes(dbName)) {
 			return null
 		}
 
-		// Access the 'db_calendars' database
 		const calendarsDb = nano.use(dbName)
 		const docs = await calendarsDb.list({ include_docs: true })
 
-		// Loop through the documents and search for the calendar with the matching shareId
 		for (const row of docs.rows) {
 			const calendar = row.doc
 			if (calendar.shareId === shareId) {
@@ -862,10 +858,8 @@ const getCalendarByShareId = async ({ shareId }) => {
 			}
 		}
 
-		// If no calendar is found with the given shareId
 		return null
 	} catch (error) {
-		// Log and throw the error if something goes wrong
 		console.error('Error retrieving calendar by shareId:', error)
 		throw error
 	}
@@ -949,11 +943,9 @@ const acceptInvitation = async ({ userId, eventId }) => {
 					let invitationsDoc
 
 					try {
-						// Try to get the existing invitations document
 						invitationsDoc = await calendarsDb.get(invitationsDocId)
 					} catch (error) {
 						if (error.statusCode === 404) {
-							// If not found, create a new invitations document
 							invitationsDoc = {
 								_id: invitationsDocId,
 								userId,
@@ -1021,11 +1013,9 @@ const cancelInvitation = async ({ userId, eventId }) => {
 					let invitationsDoc
 
 					try {
-						// Try to get the existing invitations document
 						invitationsDoc = await calendarsDb.get(invitationsDocId)
 					} catch (error) {
-						if (error.statusCode === 404) {
-							// If not found, create a new invitations document
+						if (error.statusCode === 404) {	
 							invitationsDoc = {
 								_id: invitationsDocId,
 								userId,
@@ -1118,7 +1108,6 @@ const getAcceptedInvitationsEvents = async ({ userId }) => {
 	}
 }
 
-// ===========================================================================
 
 module.exports = {
 	createCalendar: createCalendar,

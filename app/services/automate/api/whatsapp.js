@@ -23,7 +23,6 @@ const sendWhatsAppMessage = async ({
     const dbAuth = await connectDB(`db_${id}_auth`);
 
     
-    // Verificar si el dispositivo está registrado
     let deviceDoc;
     try {
         deviceDoc = await dbAuth.get(docId);
@@ -38,10 +37,8 @@ const sendWhatsAppMessage = async ({
       throw new Error(`El dispositivo no está listo (estado: ${deviceDoc.status}).`);
     }
 
-    // Ruta absoluta a sesiones
     const sessionPath = path.resolve(__dirname, "../../../services/automate/whatsapp_sessions");
 
-    // Crear cliente
     client = new Client({
       authStrategy: new LocalAuth({
         clientId: sessionFolderName,
@@ -72,9 +69,8 @@ const sendWhatsAppMessage = async ({
 
     await client.initialize();
 
-    // Aumentamos tiempo de espera
     let attempts = 0;
-    const maxAttempts = 30; // 15 segundos totales
+    const maxAttempts = 30; 
     while (!ready && !disconnectedReason && attempts < maxAttempts) {
       await new Promise((res) => setTimeout(res, 500));
       attempts++;
@@ -88,7 +84,6 @@ const sendWhatsAppMessage = async ({
       throw new Error("Cliente no llegó a estado 'ready' a tiempo.");
     }
 
-    // Formatear números y enviar mensajes
     const sendMessageToNumber = async (phoneNumber) => {
       const formattedNumber = phoneNumber.includes("@")
         ? phoneNumber

@@ -82,7 +82,6 @@ const userSlices = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // LOGIN
       .addCase(loginToManager.pending, (state) => {
         state.loginLoading = true;
       })
@@ -98,24 +97,17 @@ const userSlices = createSlice({
         state.loginLoading = false;
       })
 
-      // GET ALL USERS
-
       .addCase(getAllAccounts.pending, (state) => {
-        // state.loading = true;
       })
       .addCase(getAllAccounts.fulfilled, (state, action) => {
-
-        // state.loading = false;
         state.accounts = action.payload.accounts;
         state.totalAccounts = action.payload.total;
       })
       .addCase(getAllAccounts.rejected, (state, action) => {
         state.error = action.payload;
-        // state.loading = false;
       })
 
 
-      // USER UPDATE
       .addCase(updateAccount.pending, (state) => {
         state.updatingAccountLoading = true;
       })
@@ -137,7 +129,7 @@ const userSlices = createSlice({
         state.updatingAccountLoading = false;
       })
 
-    
+      
 
       .addCase(deleteAccount.fulfilled, (state, action) => {
         state.accounts = state.accounts.filter(account => account.id !== action.payload.id)
@@ -149,7 +141,6 @@ const userSlices = createSlice({
 
         else if (action.meta.arg.type === 'tableView') state.tableView = action.payload.data[0]
 
-        // state.tableView = action.payload.data[0]
       })
   },
 });

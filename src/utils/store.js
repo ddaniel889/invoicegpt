@@ -1,5 +1,4 @@
 import { configureStore } from '@reduxjs/toolkit';
-// import emailManagerReducer from "../slices/emailManagerSlices";
 import menuAutomateSlices from '../slices/menuAutomateSlices';
 import automateSlices from '../slices/automateSlices';
 import scalewaySlices from '../slices/scalewaySlices';
@@ -21,7 +20,7 @@ import kanbanSlice from '../slices/kanbanSlices';
 
 const store = configureStore({
   reducer: {
-    // emailManager: emailManagerReducer,
+
     menuAutomate: menuAutomateSlices,
     automate: automateSlices,
     scaleway: scalewaySlices,

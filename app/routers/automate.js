@@ -49,24 +49,12 @@ const {
   telematelFilesController,
 } = require("../controllers/automate");
 
-// const { 
-//   // goAutomate,
-//   // validAutomate,
-//   // goFilterAutomate,
-//   // iniAutomate
-//  } = require("../services/automate/index");
+
 
 const { getStatsPolling } = require("../services/automate/core");
 
-// -------------------------------
 automationsRouter
-// .post("/go", authenticateToken, upload.single("file"), goAutomate)
-// .post("/goFilter", authenticateToken, upload.single("file"), goFilterAutomate)
 
-// .post("/ini", authenticateToken, iniAutomate)
-// .get("/refresh", iniAutomate)
-
-// .get("/valid", validAutomate)
 .get("/status/polling", authenticateToken, getStatsPolling)
 .post("/tryConnectionAutomate", authenticateToken, tryConnectionAutomateController)
 .post("/importConnectionAttachment", authenticateToken, importConnectionAttachmentController)

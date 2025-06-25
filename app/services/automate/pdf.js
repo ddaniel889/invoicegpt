@@ -208,7 +208,6 @@ const ini_document = `**INSTRUCCIONES**
       try {
         const body = {
           model: "gpt-4o-mini",
-          // model: "gpt-4",
           temperature: 0.9,
           max_tokens: 12096,
           messages: conversation,
@@ -227,12 +226,10 @@ const ini_document = `**INSTRUCCIONES**
     
         const result = response.data.choices[0].message.content;
     
-        // Calculate token usage for text (input + output)
         const inputTokens = systemPrompt.split(/\s+/).length;
         const outputTokens = result.split(/\s+/).length;
         const totalTokens = inputTokens + outputTokens;
     
-        // Calculate total cost using the utility function
         const { totalCost } = calculateCost({
           inputTokens,
           outputTokens,
@@ -246,8 +243,6 @@ const ini_document = `**INSTRUCCIONES**
         try {
           parsedResponse = JSON.parse(cleanedCode);
         } catch (parseError) {
-          // console.error('JSON parse error:', parseError);
-          // return { error: 'Failed to parse JSON response', totalTokens, totalPrice: finalPrice };
         }
     
         if (parsedResponse?.error) {
@@ -276,25 +271,22 @@ const getGPTDataTelematel = async ({ attach, token }) => {
     let imageBuffers = [];
 
 
-    // return attach.mimetype;
     if (
       attach.mimetype === "application/pdf" ||
       attach.mimeType === "application/pdf"
     ) {
       imageBuffers = await convertPDFToPNG(fileBuffer);
     } else if (attach && (attach.mimeType?.startsWith("image/") || attach.mimetype?.startsWith("image/"))) {
-      // const base64Image = fileBuffer.toString('base64');
       imageBuffers.push(fileBuffer);
     }
 
-    let totalTokens = 0; // Track total tokens consumed
-    let totalPrice = 0; // Track total price in USD
-    let allResults = []; // Store all results
+    let totalTokens = 0; 
+    let totalPrice = 0; 
+    let allResults = []; 
 
     let documentType = null;
     let documentTypeChanged = false;
 
-    // Procesar la primera página de forma especial para obtener el CIF
     if (imageBuffers.length > 0) {
       const firstPageBuffer = imageBuffers[0];
       
@@ -384,11 +376,9 @@ const getGPTDataTelematel = async ({ attach, token }) => {
       allResults.push(firstPageResult);
     }
 
-    // Procesar el resto de páginas en paralelo
     if (imageBuffers.length > 1) {
       const remainingPages = imageBuffers.slice(1);
       const pagePromises = remainingPages.map(async (imageBuffer, index) => {
-        // const imageUrl = `data:image/png;base64,${imageBuffer.toString("base64")}`;
 
         let result = {};
       
@@ -403,7 +393,6 @@ const getGPTDataTelematel = async ({ attach, token }) => {
 
       const remainingResults = await Promise.all(pagePromises);
       
-      // Filtrar resultados nulos (páginas que causaron cambio de tipo de documento)
       const validResults = remainingResults.filter(result => result !== null);
       
       if (validResults.length !== remainingResults.length) {
@@ -415,7 +404,6 @@ const getGPTDataTelematel = async ({ attach, token }) => {
       allResults.push(...validResults);
     }
 
-    // Unir todos los resultados
     const finalResult = allResults.reduce((acc, result) => {
       return mergeResults([acc, result]);
     }, {});
@@ -560,8 +548,7 @@ json
       tokens: totalTokens,
       price: totalCost,
     };
-  } catch (e) {
-    // console.error("Error in documentGPT:", e);
+  } catch (e) {   
     return {
       error: e.message || "An error occurred in documentGPT",
       totalTokens: 0,
@@ -578,10 +565,8 @@ const processItems = (obj, gpt) => {
 
     if (dateParts.length === 3) {
       const [day, month, year] = dateParts;
-      // Convert day and month to integers to remove leading zeros
       const dayInt = parseInt(day, 10);
       const monthInt = parseInt(month, 10);
-      // Ensure day is not more than 2 digits
       if (dayInt > 31) {
         date = new Date(`${year}-${monthInt}-${dayInt.toString().slice(-2)}`);
       }
@@ -626,11 +611,7 @@ const processItems = (obj, gpt) => {
 
     let replacementValue = "";
 
-    // if (updatedGPT == 'cif') {
-    //   return gpt[value].replace(/[\s-]/g,'');
-    // }
     
-    // Handle number values
     if (typeof updatedGPT === "string") {
       let dateResponse = getDateComponent(updatedGPT, opt);
       return dateResponse;
@@ -745,7 +726,6 @@ const processItems = (obj, gpt) => {
         replacementValue = valueGPT.hasOwnProperty(variableName)
           ? valueGPT[variableName]
           : "";
-        // : 'notfound'
 
         if (variableName.includes("::")) {
           replacementValue = replaceRecursive(variableName, valueGPT, gpt);
@@ -887,7 +867,6 @@ const processImageSections = async (
       }
     }
 
-    // console.warn("Client CIF or NIF not found in any image section.");
     return { error: "Client CIF or NIF not found in any image section" };
   } catch (error) {
     console.error("Error in processImageSections:", error);
@@ -909,7 +888,6 @@ const processProductsSection = async (imageBuffer, token) => {
 
     const sectionImage = sharp(imageBuffer);
     const validSection = {
-      // left: 50,
       left: 25,
       top: Math.round(height * 0.2),
       width: Math.round(width - 50),
@@ -926,7 +904,6 @@ const processProductsSection = async (imageBuffer, token) => {
         .png({ quality: 100 })
         .toBuffer();
 
-      // fs.writeFileSync("products_section.png", sectionBuffer);
 
       const sectionImageUrl = `data:image/png;base64,${sectionBuffer.toString("base64")}`;
       const imageSize = `${validSection.width}x${validSection.height}`;
@@ -935,7 +912,7 @@ const processProductsSection = async (imageBuffer, token) => {
       let previousProducts = [];
       let attempts = 0;
       let consecutiveNoNewProducts = 0;
-      const requiredConsecutiveNoNew = 2; // Requerimos 2 intentos consecutivos sin nuevos productos
+      const requiredConsecutiveNoNew = 2; 
 
 
       let totalTokens = 0;
@@ -962,30 +939,24 @@ const processProductsSection = async (imageBuffer, token) => {
           return products;
         }
 
-        // Si es el primer intento, guardamos todos los productos
         if (attempts === 1) {
           allProducts = currentProducts;
           previousProducts = currentProducts;
           continue;
         }
 
-        // Comparamos con los productos anteriores
         const newProducts = currentProducts.filter(newProduct => {
-          // Buscamos si el producto ya existe en los anteriores
-          // Comparamos tanto la referencia como el albarán
           return !previousProducts.some(existingProduct =>
             existingProduct.productRef === newProduct.productRef &&
             existingProduct.productAlbaran === newProduct.productAlbaran
           );
         });
 
-        // Si encontramos productos nuevos, los añadimos y reseteamos el contador
         if (newProducts.length > 0) {
-          // Log de los productos nuevos para debugging
          
           allProducts = [...allProducts, ...newProducts];
           previousProducts = currentProducts;
-          consecutiveNoNewProducts = 0; // Reseteamos el contador porque encontramos productos nuevos
+          consecutiveNoNewProducts = 0; 
         } else {
           consecutiveNoNewProducts++;
         }
@@ -1009,8 +980,7 @@ const processProductsSection = async (imageBuffer, token) => {
 
 
 
-module.exports = {
-  // processDataAndAppend,
+module.exports = {  
   documentGPTTelematel,
   getGPTDataTelematel,
   getProductsGPT,

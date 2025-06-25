@@ -35,29 +35,20 @@ const checkApiStatus = async () => {
         url: 'https://facturagpt.com/api/user/db'
       }
     );
-    // Shut down the server and monitoring
     console.error('Shutting down server due to API error');
-    // server.close(() => {
-    //   process.exit(1);
-    // });
   }
 };
 
-// Schedule the check to run every minute
 const startMonitoring = () => {
-  // Run immediately on startup
   checkApiStatus();
   
-  // Schedule to run every minute
   setInterval(checkApiStatus, 3600000);
 };
 
-// Health check endpoint
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// Backend process monitoring endpoint
 app.get('/monitor', (req, res) => {
   exec('pm2 list | grep backend', (error, stdout, stderr) => {
     if (error) {
@@ -114,7 +105,6 @@ app.get('/monitor', (req, res) => {
       });
     }
 
-    // Si el proceso existe pero no está en ninguno de los estados anteriores
     exec('pm2 restart backend', (restartError) => {
       if (restartError) {
         return res.status(500).json({
@@ -132,8 +122,7 @@ app.get('/monitor', (req, res) => {
     });
   });
 });
-
-// Start server on port 3001
+  
 server.listen(3001, () => {
   startMonitoring();
 });
