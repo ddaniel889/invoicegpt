@@ -1,10 +1,15 @@
 import apiBackend from "../apiBackend"; 
 
-export const handleFileUpload = async (file, location,nameDoc) => {
+
+export const handleFileUpload = async (file, location,nameDoc,id) => {
+
   const formData = new FormData();
   formData.append("pdf", file);
   formData.append("location", location);
   formData.append("nameDoc", nameDoc);
+
+  formData.append("contactId", id);
+
 
   try {
     const user = localStorage.getItem("user");
@@ -14,15 +19,16 @@ export const handleFileUpload = async (file, location,nameDoc) => {
     const token = userJson?.accessToken;
     if (!token) return;
 
-    await apiBackend.post("/user/upload", formData, {
+    const response =  await apiBackend.post("/user/upload", formData, {
       headers: {
         "Content-Type": "multipart/form-data",
         Authorization: `Bearer ${token}`,
       },
     });
-
+    return response;
   } catch (error) {
     console.error("Error al subir archivo:", error);
+    return { error: error.message }; 
   }
 };
 
