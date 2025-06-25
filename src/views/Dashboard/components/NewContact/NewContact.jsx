@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import styles from "./NewContact.module.css";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
 import ModalTemplate from "../ModalTemplate/ModalTemplate";
-
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { ParametersLabel } from "../ParametersLabel/ParametersLabel";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -63,6 +63,8 @@ const NewContact = ({
   customStyleButtonHeader,
   customStyleColumnDirection,
   customStyleModalTemplate,
+  customStyleNavigationPopupsContainer,
+  customStyleSectionContact
 }) => {
   const [t] = useTranslation("Contacts");
   const [showCreateParameter, setShowCreateParameter] = useState(false)
@@ -78,6 +80,29 @@ const NewContact = ({
   const [showInput, setShowInput] = useState(false);
   const inputRef = useRef(null);
   const [inputValue, setInputValue] = useState("")
+
+  const optionsList = [
+    { value: "34", label: "España, (+34)" },
+    { value: "1", label: "Estados Unidos, (+1)" },
+    { value: "52", label: "México, (+52)" },
+    { value: "54", label: "Argentina, (+54)" },
+    { value: "55", label: "Brasil, (+55)" },
+    { value: "44", label: "Reino Unido, (+44)" },
+    { value: "33", label: "Francia, (+33)" },
+    { value: "49", label: "Alemania, (+49)" },
+  ];
+
+  const options = [
+    "España, (+34)",
+    "Estados Unidos, (+1)",
+    "México, (+52)",
+    "Argentina, (+54)",
+    "Brasil, (+55)",
+    "Reino Unido, (+44)",
+    "Francia, (+33)",
+    "Alemania, (+49)",
+  ]
+
 
 
 
@@ -856,15 +881,19 @@ scrollToEnd(contenedor);
                 copyClipboard={copyClipboard}
                 setSelectedTags={setSelectedTags}
                 typeContainer={type}
+                father={'contact'}
+                customStyleNavigationPopupsContainer={customStyleNavigationPopupsContainer}
               />
             </div>
-            {type !== "popup" && 
+            {/* {type !== "popup" &&  */}
             <div className={styles.containerNewContactForm} style={{width:type !== "popup" && `${widthScreen}px`,pointerEvents: "auto"}}>
               <form
                 className={styles.newContactForm}
                 id="scrollContainer"
                 // onSubmit={handleCreateContact}
               >
+
+                {type !== "popup" &&
                 <div className={styles.contactinfo} style={customStyleContactinfo}>
                   {/* <ProfileModalTemplate
                     image={contactData.image}
@@ -877,6 +906,7 @@ scrollToEnd(contenedor);
                     }}
                   /> */}
 
+                    
                   <div className={styles.columnRightContactInfo} style={customStyleColumnRightContactInfo}>
                     <div className={styles.btnContactInfoContainer}>
                       <div className={styles.fileInfo}>
@@ -1134,13 +1164,17 @@ scrollToEnd(contenedor);
                       )}
                     </div>
                   </div>
-                </div>
 
-                <div className={styles.sectionContact}>
+                </div>
+                    }
+
+                <div style={customStyleSectionContact} className={styles.sectionContact}>
                   <h3 id="contactIdentification">
                     {t("contactIdentification")}
                   </h3>
                   <div className={styles.infoLabelIdentification}>
+
+                    {type !== "popup" &&
                     <EditableInput
                       label={t("fullName")}
                       nameInput={"nombre"}
@@ -1160,6 +1194,8 @@ scrollToEnd(contenedor);
                       }
                       newFormat={true}
                     ></EditableInput>
+                    }
+
                     <EditableInput
                       label={t("email")}
                       nameInput={"email"}
@@ -1178,6 +1214,7 @@ scrollToEnd(contenedor);
                         }))
                       }
                       newFormat={true}
+                      containerType={type}
                     />
 
                     {/* <label className={styles.phoneNumber}>
@@ -1250,7 +1287,136 @@ scrollToEnd(contenedor);
                   )}
                 </div>
               </label> */}
-                    <div
+                 {type === 'popup' ? 
+                 <div
+                      className={styles.phoneNumber}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                      }}
+                    >
+                      <div className={styles.headerPhoneNumerPopup}>
+                        {" "}
+                        <div className={styles.headerPhoneNumerPopupLeft}>
+                          <div className={styles.headerPhoneNumerPopupLeftFirstLine}>
+                        <p>
+                          <strong>{t("phone")}</strong>
+                        </p>
+                          </div>
+
+                        <div className={styles.headerPhoneNumerPopupLeftSecondLine}>
+
+                        <div className={styles.unknown}><p>{t("unknow")}</p></div>
+                         <Pencil width={14} height={14} onClick={() =>
+                              setInputsEditing((prev) => ({
+                                ...prev,
+                                phone: !prev.phone,
+                              }))} />
+                        </div>
+                        </div>
+                        <div className={styles.buttonPhoneContainer} >
+                          <ButtonDiferentContentScreen
+                            threshold={768}
+                            smallContent={<AddBlack />}
+                            largeContent={
+                              <>
+                               <p>
+                          {t("addNumberPhone")}
+                        </p>
+                                
+                              </>
+                            }
+                            buttonProps={{
+                              type: "white",
+                              action: (e) => addPhoneNumber(e),
+                              headerStyle: { borderRadius: "999px", padding: "10px, 4px"},
+                            }}
+                          />
+                        </div>
+                      </div>
+                      <div
+                        className={
+                          contactData?.companyPhoneNumber?.length >= 1
+                            ? styles.phoneContainer
+                            : styles.phoneContainerUnknown
+                        }
+                      >
+                        {contactData?.companyPhoneNumber?.length >= 1 ? (
+                          contactData.companyPhoneNumber.map((phone, index) => (
+                            <>
+                              <div key={index} className={styles.phoneRow}>
+
+                                <CustomDropdown
+                                typeContent={type}
+                                generalStyleFilterSort={{padding: "3px 0px 3px 0px",
+                                  margin:"0px",height:"max-content",minWidth: "115px", color:"#717171", gap:"3px"}}   
+                                      editable={inputsEditing.phone}
+                                      setSelectedOption={(option) => {
+                                    handleChangePhoneNumbers(
+                                      phone.id,
+                                      "code",
+                                      option
+                                    );
+                                  }}
+                                      customStyles={styles.FlagsDropdown}
+                                      editing={inputsEditing.phone}
+                                      // hasObject={true}
+                                      options={options}
+                                      selectedOption={contactData?.companyPhoneNumber[index]?.code || t("selectCountry")}
+                                    />
+                                  
+                                <input
+                                  type="number"
+                                  disabled={!inputsEditing.phone}
+                                  placeholder={"000 000 000"}
+                                  className={styles.inputPhonePopup}
+                                  style={{padding:"3px 1px", margin:"0px",}}
+                                  value={phone.number || ""} // Asegura que no sea undefined
+                                  onChange={(e) =>
+                                    handleChangePhoneNumbers(
+                                      phone.id,
+                                      "number",
+                                      e.target.value
+                                    )
+                                  }
+                                  //rgb(79, 86, 96);
+                                />
+                                <DeleteButton type={"grey"}
+                                  action={() => removePhoneNumber(index)}
+                                />
+                              </div>
+                              <div
+                                className={styles.defaultPhoneNumber}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                }}
+                              >
+                                <input
+                                  type="checkbox"
+                                  disabled={!inputsEditing.phone}
+                                  checked={phone.default || false}
+                                  onChange={(e) =>
+                                    handleChangePhoneNumbers(
+                                      phone.id,
+                                      "default",
+                                      e.target.checked
+                                    )
+                                  }
+                                />
+                                <span style={{ fontSize:"12px"}}>
+                               {t("defaultPhoneNumber")}
+                               </span>
+                              </div>
+                            </>
+                          ))
+                        ) : (
+                          ""
+                        )}
+                      </div>
+                    </div>
+                 
+                 : 
+                 <div
                       className={styles.phoneNumber}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -1378,7 +1544,123 @@ scrollToEnd(contenedor);
                           <div className={styles.unknown}>{t("unknow")}</div>
                         )}
                       </div>
-                    </div>
+                    </div>}  
+                  {/* <div
+                      className={styles.phoneNumber}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                      }}
+                    >
+                      <div className={styles.headerPhoneNumer} style={customStyleColumnDirection}>
+                        {" "}
+                        <p>
+                          <strong>{t("phone")}</strong>
+                        </p>
+                        <div className={styles.buttonPhoneContainer} style={customStyleColumnDirection}>
+                          <ButtonDiferentContentScreen
+                            threshold={768}
+                            smallContent={<AddBlack />}
+                            largeContent={
+                              <>
+                                <AddBlack />
+                                {t("addNumberPhone")}
+                              </>
+                            }
+                            buttonProps={{
+                              type: "white",
+                              action: (e) => addPhoneNumber(e),
+                              headerStyle: { borderRadius: "999px" },
+                            }}
+                          />
+
+                          <Button
+                            className={styles.button}
+                            action={() =>
+                              setInputsEditing((prev) => ({
+                                ...prev,
+                                phone: !prev.phone,
+                              }))
+                            }
+                          >
+                            {inputsEditing.phone ? t("save") : t("edit")}
+                          
+                          </Button>
+                        </div>
+                      </div>
+                      <div
+                        className={
+                          contactData?.companyPhoneNumber?.length >= 1
+                            ? styles.phoneContainer
+                            : styles.phoneContainerUnknown
+                        }
+                      >
+                        {contactData?.companyPhoneNumber?.length >= 1 ? (
+                          contactData.companyPhoneNumber.map((phone, index) => (
+                            <>
+                              <div key={index} className={styles.phoneRow}>
+                                <FlagPhoneDropdown
+                                  options={phone.code} 
+                                  setSelectedOptionProp={(option) => {
+                                    handleChangePhoneNumbers(
+                                      phone.id,
+                                      "code",
+                                      option
+                                    );
+                                  }}
+                                  editing={inputsEditing.phone}
+                                />
+                                <a
+                                  href={`tel:${phone.code || ""}${phone.number || ""}`}
+                                  style={{ cursor: "pointer" }}
+                                >
+                                  <Phone />
+                                </a>
+                                <input
+                                  type="number"
+                                  disabled={!inputsEditing.phone}
+                                  placeholder={t("phoneNumber")}
+                                  className={styles.inputEdit}
+                                  value={phone.number || ""} 
+                                  onChange={(e) =>
+                                    handleChangePhoneNumbers(
+                                      phone.id,
+                                      "number",
+                                      e.target.value
+                                    )
+                                  }
+                                />
+                                <DeleteButton
+                                  action={() => removePhoneNumber(index)}
+                                />
+                              </div>
+                              <div
+                                className={styles.defaultPhoneNumber}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                }}
+                              >
+                                <input
+                                  type="checkbox"
+                                  disabled={!inputsEditing.phone}
+                                  checked={phone.default || false}
+                                  onChange={(e) =>
+                                    handleChangePhoneNumbers(
+                                      phone.id,
+                                      "default",
+                                      e.target.checked
+                                    )
+                                  }
+                                />
+                                {t("defaultPhoneNumber")}
+                              </div>
+                            </>
+                          ))
+                        ) : (
+                          <div className={styles.unknown}>{t("unknow")}</div>
+                        )}
+                      </div>
+                    </div> */}
 
                     <EditableInput
                       label={t("corporativeWebsite")}
@@ -1398,6 +1680,7 @@ scrollToEnd(contenedor);
                         }))
                       }
                       newFormat={true}
+                      containerType={type}
                     />
 
                     <EditableInput
@@ -1418,6 +1701,7 @@ scrollToEnd(contenedor);
                         }))
                       }
                       newFormat={true}
+                      containerType={type}
                     />
 
                     <EditableInput
@@ -1436,11 +1720,12 @@ scrollToEnd(contenedor);
                         }))
                       }
                       newFormat={true}
+                      containerType={type}
                     />
                   </div>
                 </div>
 
-                <div className={styles.sectionContact}>
+                <div style={customStyleSectionContact} className={styles.sectionContact}>
                   <h3 id="billingDetails">{t("billingDetails")}</h3>
                   <div className={styles.infoLabel}>
                     <div>
@@ -1758,7 +2043,8 @@ scrollToEnd(contenedor);
                   customStyleColumnDirection={customStyleColumnDirection}
                 />
               </form>
-            </div>}
+            </div>
+            {/* } */}
           </div>
         </ModalTemplate>
 

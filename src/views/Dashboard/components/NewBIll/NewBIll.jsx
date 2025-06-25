@@ -83,6 +83,7 @@ const NewBIll = ({ setShowNewBill,
   customStyleButtonHeader,
   customStyleColumnDirection,
   customStyleModalTemplate,
+  customStyleNavigationPopupsContainer,
   fatherDoc }) => {
   const dispatch = useDispatch();
   const { t } = useTranslation("navbarAdmin");
@@ -717,6 +718,7 @@ const NewBIll = ({ setShowNewBill,
                 setSelectedTags={setSelectedTags}
                 fileInputRef={fileInputRef}
                 typeContainer={typeContainer}
+                customStyleNavigationPopupsContainer={customStyleNavigationPopupsContainer}
               />
             </div>
             <div className={styles.containerNewContactForm} style={customStyleColumnRightContactInfo}>
