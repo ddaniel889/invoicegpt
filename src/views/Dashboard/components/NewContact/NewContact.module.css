@@ -1155,6 +1155,35 @@ overflow-x: auto;
   width: 100%;
   justify-content: space-between;
 }
+
+.headerPhoneNumerPopup{
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: space-between;
+  p{
+    font-size: 12px;
+    margin: 0;
+  }
+}
+
+.headerPhoneNumerPopupLeft {
+  display: flex;
+  flex-direction: column;
+
+  .headerPhoneNumerPopupLeftFirstLine{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: start;
+  }
+
+  .headerPhoneNumerPopupLeftSecondLine{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+}
 .unknown {
   font-size: 14px;
   font-weight: 400;
@@ -1242,4 +1271,14 @@ display: none;
 display: block;
 }
 
+}
+.inputPhonePopup::-webkit-outer-spin-button,
+.inputPhonePopup::-webkit-inner-spin-button {
+-webkit-appearance: none;
+margin: 0;
+}
+.inputPhonePopup {
+  -moz-appearance: textfield;
+  margin: 0;
+  padding: 3px 2px;
 }

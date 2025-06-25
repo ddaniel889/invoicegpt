@@ -586,6 +586,8 @@ const Docs = () => {
 
   return (
     <>
+    <div className={`${styles.mainContainer} ${showPopupNewTransaction ? styles.sectionTableMore : ""}`}>
+
       <div className={styles.container}>
         <ClientsHeader
           ref={searchInputRef}
@@ -730,11 +732,10 @@ const Docs = () => {
           />
         )}
       </div>
-      <div>
+      
+  
 
-        { showPopupNewTransaction &&
-
-          <div style={{ width: "350px", height: "91vh" }}>
+          <div className={`${styles.popupContainer} ${showPopupNewTransaction ? styles.popupContainerVisible : ""}`} style={{ height: "91vh" }}>
             <NewBIll 
             typeContainer='popup'
               customStyleOverlay={{ width: "100%", height: "100%" }}
@@ -750,6 +751,7 @@ const Docs = () => {
               customStyleButtonContainer={{ width: "100%" }}
               customStyleButtonHeader={{ width: "100%", margin: "10px" }}
               customStyleColumnDirection={{ flexDirection: "column" }}
+              customStyleNavigationPopupsContainer={{overflow: "visible", height:"100%"}}
       
             fatherDoc={docSelected}
             setShowNewBill={setShowPopupNewTransaction} 
@@ -758,7 +760,6 @@ const Docs = () => {
       
 
 
-        }
 
 
 
@@ -786,6 +787,8 @@ const Docs = () => {
         )}
         {showNewContact && <NewBIll setShowNewBill={setShowNewContact} getDocuments={getDocuments} />}
       </div>
+
+     
     </>
 
   );

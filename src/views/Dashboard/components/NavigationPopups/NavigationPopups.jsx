@@ -38,7 +38,8 @@ const NavigationPopups = ({
   typeContainer,
   fileInputRef,
   father,
-  setParameterType
+  setParameterType,
+  customStyleNavigationPopupsContainer
 }) => {
   const components = [
     {
@@ -122,7 +123,7 @@ const NavigationPopups = ({
   const matched = components.find((item) => item.types.includes(type));
 
   return (
-    <div style={{maxWidth: typeContainer === "popup" && "100%"}} className={`${styles.navigationPopupsContainer} ${type == 'bill' && styles.navigationPopupsContainerBill}`}>
+    <div style={{maxWidth: typeContainer === "popup" && "100%"}} className={`${styles.navigationPopupsContainer} ${type == 'bill' && styles.navigationPopupsContainerBill}  ${  typeContainer === 'popup' &&( father === "contact" || father === "asset")&& styles.navigationPopupsContainerContactAsset}`}>
       {matched ? matched.Component() : null}
     </div>
   );

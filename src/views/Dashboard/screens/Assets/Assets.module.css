@@ -694,14 +694,26 @@ textarea[disabled] {
   }
 }
 .mainContainer{
-   width: 100%;
+  display: grid;
+  grid-template-columns: 3fr 0px;
+  transition: grid-template-columns 1.9s ease;
+  width: 100%;
   height: 100%;
 }
 
 .sectionTableMore {
-   width: 100%;
-  height: 100%;
-  display: grid;
-  grid-template-columns: 3fr 1fr;
-  box-sizing: border-box;
+grid-template-columns: 3fr 300px;
 }
+
+.popupContainer{
+  overflow: hidden;
+  transform: translateX(100%);
+  opacity: 0;
+  transition: transform 1.9s ease, opacity 1.9s ease;
+}
+
+.popupContainerVisible  {
+  transform: translateX(0);
+  opacity: 1;
+}
+

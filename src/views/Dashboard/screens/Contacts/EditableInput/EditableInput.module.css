@@ -131,3 +131,56 @@
     width: 13px;
   }
 }
+
+.inputPopupContainer{
+  display: flex;
+  gap: 10px;
+  flex-direction:column;
+  width: 100%;
+
+   span{
+    font-size: 12px;
+  }
+
+  input{
+    font-size: 12px;
+  }
+
+    &:hover{
+    .buttonEdit{
+      opacity: 1;
+    }
+  }
+    .buttonEdit{
+    opacity: 0;
+    cursor: pointer;
+    margin-left: 1rem;
+  }
+}
+
+.textPopupContainer{
+   display: flex;
+  gap: 10px;
+  width: 100%;
+  justify-content: start;
+  align-items: center;
+
+  span{
+    font-size: 12px;
+  }
+
+  input{
+    font-size: 12px;
+  }
+
+    &:hover{
+    .buttonEdit{
+      opacity: 1;
+    }
+  }
+    .buttonEdit{
+    opacity: 0;
+    cursor: pointer;
+    margin-left: 1rem;
+  }
+}

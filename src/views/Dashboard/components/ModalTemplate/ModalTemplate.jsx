@@ -65,6 +65,7 @@ const ModalTemplate = ({
     actionSave(e)
 
   };
+  
 
   return (
     <>
@@ -72,7 +73,7 @@ const ModalTemplate = ({
       <div style={customStyleModalTemplate}
         className={`${ type !== "popup" && styles.modalTemplate}  ${ type !== "popup" && isAnimating ? styles.scaleDown : styles.scaleUp}`}
       >
-        <div className={styles.modalTemplateHeader} style={{position: type === "popup" && currentScroll >= 160 ? "sticky" : "static",...customStyleModalTemplateHeader }} >
+        <div className={styles.modalTemplateHeader} style={{...customStyleModalTemplateHeader, position: type === "popup" && currentScroll >= 160 ? "sticky" : "static", }} >
           <div className={styles.modalTemplateInfo}>
             <Button
               action={(e) => {

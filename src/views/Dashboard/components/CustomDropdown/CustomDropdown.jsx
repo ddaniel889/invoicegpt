@@ -365,12 +365,19 @@ const CustomDropdown = ({
         ) : fromHeader && options.length === 0 ? null : (
           editable && (
             <FaChevronDown
+              size={16}
+              width={16}
+              height={16}
               className={styles.chevronIcon}
               color={stateStripe ? selectedColor : generalDropdownHeader ? "black" : "#71717A"}
               style={{
                 transform: isOpen ? "rotate(180deg)" : "",
                 transition: "transform 0.3s ease-in-out",
-                marginLeft: pagination ? "0" : "auto",
+                marginLeft: "0" ,
+                height:typeContent === "popup" &&  "12px",
+                width: typeContent === "popup" && "12px",
+
+
               }}
             />
           )
