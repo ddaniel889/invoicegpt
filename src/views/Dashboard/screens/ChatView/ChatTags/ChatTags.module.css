@@ -109,7 +109,6 @@
   width: var(--slider-width);
   margin: 0 var(--gap);
 }
-/* Estilos generales */
 .slider {
   position: relative;
   width: 100%;
@@ -128,7 +127,6 @@
   margin: 0 var(--gap);
 }
 
-/* Animación de desplazamiento a la izquierda */
 @keyframes scrollLeft {
   0% {
     transform: translateX(0);
@@ -139,8 +137,7 @@
     );
   }
 }
-
-/* Animación de desplazamiento a la derecha */
+  
 @keyframes scrollRight {
   0% {
     transform: translateX(
@@ -155,15 +152,14 @@
 
 .scrollLeft {
   animation: scrollLeft var(--time) linear infinite;
-  animation-play-state: running; /* Asegúrate de que esté en 'running' por defecto */
+  animation-play-state: running; 
 }
 
 .scrollRight {
   animation: scrollRight var(--time) linear infinite;
-  animation-play-state: running; /* Asegúrate de que esté en 'running' por defecto */
+  animation-play-state: running; 
 }
 
-/* Pausar la animación al hacer hover sobre el contenedor */
 .scrollLeft:hover {
   animation-play-state: paused;
 }

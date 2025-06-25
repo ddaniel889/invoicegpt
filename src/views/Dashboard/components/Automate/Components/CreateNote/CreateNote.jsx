@@ -48,15 +48,6 @@ const CreateNote = ({ configuration, handleConfigurationChange }) => {
         <div className={`${styles.tag} ${styles[noteColor]}`}></div>
         <div >
           {t('addNote')}
-          {/* <div
-          div className={styles.text}>
-            {editorContent ? (
-
-              <span dangerouslySetInnerHTML={{ __html: editorContent }}></span>
-            ) : (
-              <span>{t('noteName')}</span>
-            )}
-          </div> */}
         </div>
       </div>
 

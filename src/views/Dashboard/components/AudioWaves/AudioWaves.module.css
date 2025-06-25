@@ -11,7 +11,6 @@
   
 
   
-  /* Animaciones sincronizadas como onda */
   .audioSvg.recording .bar1 {
     animation: wave 1.2s infinite ease-in-out;
     animation-delay: 0s;
@@ -31,13 +30,13 @@
   
   @keyframes wave {
     0%, 100% {
-      transform: scaleY(0.4); /* punto más bajo */
+      transform: scaleY(0.4);
     }
     25% {
       transform: scaleY(0.8);
     }
     50% {
-      transform: scaleY(1.4); /* punto más alto */
+      transform: scaleY(1.4); 
     }
     75% {
       transform: scaleY(0.8);

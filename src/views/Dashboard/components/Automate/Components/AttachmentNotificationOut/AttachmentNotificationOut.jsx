@@ -48,27 +48,7 @@ const AttachmentNotificationOut = ({ attachments, type, automationId }) => {
   const userLocalStorage = localStorage.getItem("user");
   const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
 
-  //   const filterContentType = (contentType) => {
-  //     if (contentType && contentType.includes("/pdf")) return true;
-  //     if (contentType && contentType.includes("/xml")) return true;
-  //     if (contentType && contentType.includes("/json")) return true;
-  //     if (contentType && contentType.includes("/html")) return true;
-  //     if (contentType && contentType.includes("/png")) return true;
-  //     if (contentType && contentType.includes("/jpeg")) return true;
-  //     return false;
-  //   };
 
-  //   const filterMimeTypeOneDrive = (mimeType) => {
-  //     if (mimeType && mimeType.includes("/pdf")) return true;
-  //     if (mimeType && mimeType.includes("/xml")) return true;
-  //     if (mimeType && mimeType.includes("/json")) return true;
-  //     if (mimeType && mimeType.includes("/html")) return true;
-  //     if (mimeType && mimeType.includes("/png")) return true;
-  //     if (mimeType && mimeType.includes("/jpeg")) return true;
-  //     return false;
-  //   };
-
-  // Inicializar el estado local con los attachments recibidos por props
   useEffect(() => {
     const dataFromAttachment = [...attachments];
 
@@ -110,14 +90,7 @@ const AttachmentNotificationOut = ({ attachments, type, automationId }) => {
     return `${t("ago")} ${years} ${t("years")}`;
   };
 
-  // Función para eliminar un adjunto del estado local
-  //   const handleDeleteAttachment = (index) => {
-  //     const updatedAttachments = [...localAttachments];
-  //     updatedAttachments.splice(index, 1);
-  //     setLocalAttachments(updatedAttachments);
-  //   };
 
-  // Determinar qué adjuntos mostrar basados en el estado showAll
   const displayAttachments = showAll
     ? localAttachments
     : localAttachments.slice(0, 2);

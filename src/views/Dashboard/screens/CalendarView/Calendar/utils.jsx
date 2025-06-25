@@ -111,32 +111,6 @@ export const generateNumberOfDaysFromDate = (startDate, numberOfDays) => {
 	return daysOfWeek
 }
 
-// export const generateDayHours = (startHour, endHour, timeIntervals) => {
-
-// 	const hours = []
-// 	const intervals = [15, 30, 60, 120, 240]
-// 	const interval = parseInt(timeIntervals) // intervals[timeIntervals - 1] || 30
-
-// 	let currentHour = startHour
-// 	let currentMinutes = 0
-
-// 	while (
-// 		currentHour < endHour ||
-// 		(currentHour === endHour && currentMinutes === 0)
-// 	) {
-// 		const period = currentHour < 12 ? 'AM' : 'PM'
-// 		const displayHour = currentHour % 12 === 0 ? 12 : currentHour % 12
-// 		hours.push(
-// 			`${displayHour}:${currentMinutes === 0 ? '00' : currentMinutes} ${period}`
-// 		)
-// 		currentMinutes += interval
-// 		if (currentMinutes >= 60) {
-// 			currentHour += Math.floor(currentMinutes / 60)
-// 			currentMinutes = currentMinutes % 60
-// 		}
-// 	}
-// 	return hours
-// }
 
 export const generateDayHours = (startHour, endHour, timeIntervals) => {
 	const hours = []
@@ -144,15 +118,12 @@ export const generateDayHours = (startHour, endHour, timeIntervals) => {
 	let currentHour = startHour
 	let currentMinutes = 0
 
-	// Check if we're generating for a full day
 	const isFullDay = endHour === 'fullDay'
 
-	// Full day means 24 hours from the start hour
 	const totalHours = isFullDay ? 24 : (endHour - startHour + 24) % 24
 
 	let totalMinutes = totalHours * 60
 
-	// Generate intervals for the total duration
 	while (totalMinutes > 0) {
 		const period = currentHour < 12 || currentHour === 24 ? 'AM' : 'PM'
 		const displayHour = currentHour % 12 === 0 ? 12 : currentHour % 12
@@ -173,32 +144,6 @@ export const generateDayHours = (startHour, endHour, timeIntervals) => {
 	return hours
 }
 
-// export const generateDayHours = (startHour, endHour, timeIntervals) => {
-
-// 	const hours = []
-// 	const intervals = [15, 30, 60, 120, 240]
-// 	const interval = parseInt(timeIntervals) // intervals[timeIntervals - 1] || 30
-
-// 	let currentHour = startHour
-// 	let currentMinutes = 0
-// 	let hasReachedEnd = false
-
-// 	while (!hasReachedEnd) {
-// 		const period = currentHour < 12 || currentHour === 24 ? 'AM' : 'PM'
-// 		const displayHour = currentHour % 12 === 0 ? 12 : currentHour % 12
-
-// 		hours.push(
-// 			`${displayHour}:${currentMinutes === 0 ? '00' : currentMinutes} ${period}`
-// 		)
-
-// 		currentMinutes += interval
-// 		if (currentMinutes >= 60) {
-// 			currentHour += Math.floor(currentMinutes / 60)
-// 			currentMinutes = currentMinutes % 60
-// 		}
-// 	}
-// 	return hours
-// }
 
 export const generateMonthDays = () => {
 	const today = new Date()

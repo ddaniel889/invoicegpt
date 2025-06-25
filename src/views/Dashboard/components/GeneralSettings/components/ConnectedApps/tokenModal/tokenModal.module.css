@@ -12,10 +12,6 @@
 }
 
 .modal {
-  /* width: 30%;
-  height: 50%; */
-  /* width: 41%;
-  margin: -15%  0 0 -30%; */
   background-color: var(--white-background);
   border-radius: 12px;
   padding: 20px;
@@ -38,7 +34,6 @@
 }
 
 .title {
-  /* text-align: right; */
   margin: 0;
   font-size: 1.2rem;
   color: #333;
@@ -55,7 +50,6 @@
   display: flex;
   flex-direction: column;
   margin-bottom: 10px;
-  /* font-weight: 500; */
   font-weight: bold;
  color: var(--_3-color);
 }
@@ -80,13 +74,12 @@
   font-family: inherit;
 }
 .input::placeholder {
-  color: #999; /* gris claro */
-  opacity: 1;  /* asegurarse de que se vea bien en todos los navegadores */
+  color: #999; 
+  opacity: 1;  
 }
 
 .buttonGroup {
   display: flex;
-  /* justify-content: space-between; */
   margin-top: auto;
   width: fit-content;
   background-color: var(--f1-background);
@@ -96,12 +89,8 @@
 
 .button {
    all: unset;
-  /* flex: 1; */
-  /* padding: 10px; */
   font-size: 0.9rem;
   cursor: pointer;
-  /* border: 1px solid #999;
-  background-color: #eee; */
   transition: background-color 0.2s;
   padding: 6px 12px;
   border-radius: 4px;
@@ -115,9 +104,7 @@
 }
 
 .left {
-  /* border-radius: 4px 0 0 4px; */
 }
 
 .right {
-  /* border-radius: 0 4px 4px 0; */
 }

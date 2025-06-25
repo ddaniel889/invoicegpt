@@ -22,7 +22,7 @@ const FiltersAndVariablesOut = ({
   const [t] = useTranslation("AutomatesComponent");
 
   const [fileKeywords, setFileKeywords] = useState([]);
-  const [labels, setLabels] = useState([]); // Ahora labels contiene toda la información necesaria
+  const [labels, setLabels] = useState([]);
   const [editIndex, setEditIndex] = useState(null);
   const [editConditionIndex, setEditConditionIndex] = useState(null);
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
@@ -49,10 +49,7 @@ const FiltersAndVariablesOut = ({
     info8: false,
     info9: false,
   });
-  // const [totalAmount, setTotalAmount] = useState({
-  //   min: 0,
-  //   max: 0,
-  // });
+
 
   const dispatch = useDispatch();
   const automate = useSelector((state) => state.automate);
@@ -93,10 +90,8 @@ const FiltersAndVariablesOut = ({
 
   const addFilter = (index, type) => {
     setLabels((prev) => {
-      // Realiza una copia profunda del array y sus objetos
       const newLabels = prev.map((label, idx) => {
         if (idx === index) {
-          // Copia el objeto y modifica la propiedad deseada
           return {
             ...label,
             filters: [
@@ -168,7 +163,6 @@ const FiltersAndVariablesOut = ({
     if (titleDescription.title) {
       const updatedLabels = [...labels];
 
-      // Add the new condition
       updatedLabels[indexLabelToTitleDescription].conditions = [
         ...updatedLabels[indexLabelToTitleDescription].conditions,
         titleDescription,
@@ -318,27 +312,19 @@ const FiltersAndVariablesOut = ({
     setDraggedItem(null);
   };
 
-  /* Start Date */
-
-  /* End Date */
 
   const handleDateChange = (dateString = 1746125310828) => {
     const date = new Date(dateString);
     const now = new Date();
 
-    // Diferencia en segundos
     const diffInSeconds = Math.floor((now - date) / 1000);
 
-    // Diferencia en minutos
     const diffInMinutes = Math.floor(diffInSeconds / 60);
 
-    // Diferencia en horas
     const diffInHours = Math.floor(diffInMinutes / 60);
 
-    // Diferencia en días
     const diffInDays = Math.floor(diffInHours / 24);
 
-    // Diferencia en meses (aproximado)
     const diffInMonths = Math.floor(diffInDays / 30);
 
     if (diffInSeconds < 60) {
@@ -352,7 +338,6 @@ const FiltersAndVariablesOut = ({
     } else if (diffInMonths < 12) {
       return `Hace ${diffInMonths} mes${diffInMonths !== 1 ? "es" : ""}`;
     } else {
-      // Formato dd/mm/yyyy para fechas más antiguas
       const day = String(date.getDate()).padStart(2, "0");
       const month = String(date.getMonth() + 1).padStart(2, "0");
       const year = date.getFullYear();
@@ -484,11 +469,9 @@ const FiltersAndVariablesOut = ({
                               value={condition.title}
                               onChange={(e) => {
                                 setLabels((prevLabels) => {
-                                  // Realiza una copia profunda del array y sus objetos
                                   const updatedLabels = prevLabels.map(
                                     (label, idx) => {
                                       if (idx === index) {
-                                        // Copia el objeto y modifica la propiedad deseada
                                         return {
                                           ...label,
                                           conditions: label.conditions.map(
@@ -497,7 +480,7 @@ const FiltersAndVariablesOut = ({
                                                 return {
                                                   ...condition,
                                                   title: e.target.value,
-                                                }; // Modifica solo el elemento necesario
+                                                }; 
                                               }
                                               return condition;
                                             }
@@ -778,12 +761,7 @@ const FiltersAndVariablesOut = ({
 
       <button
         onClick={() => {
-          // if (editIndex != null) {
-          // handleConfigurationChange("labels", labels);
-          // editLabel(null);
-          // } else {
           createNewFilter();
-          // }
         }}
         className={styles.buttonsTypeConditionAbsolute}
       >

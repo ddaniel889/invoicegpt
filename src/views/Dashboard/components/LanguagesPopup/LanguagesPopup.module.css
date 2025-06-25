@@ -9,7 +9,6 @@
     .containerLanguages {
         display: flex;
         flex-direction: column;
-        /* max-height: 55vh; */
         overflow-y: auto;
         background-color: var(--f5-background);
     }

@@ -9,13 +9,12 @@ const ProgramSlider = ({ programs }) => {
 
   const handleNext = () => {
     setDirection('right');
-    // Si está en la última card, va a la primera
     setCurrentIndex((prevIndex) => (prevIndex + 1) % programs.length);
   };
 
   const handlePrev = () => {
     setDirection('left');
-    // Si está en la primera card, va a la última
+
     setCurrentIndex((prevIndex) =>
       prevIndex === 0 ? programs.length - 1 : prevIndex - 1
     );

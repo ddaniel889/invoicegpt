@@ -1,7 +1,6 @@
 import React, { useContext, useState } from 'react'
 import styles from './CreateCalendarPopUp.module.css'
 import { useSelector } from 'react-redux'
-// import { setModal } from '../../../slices/iamSlice'
 import { useDispatch } from 'react-redux'
 import { createCalendar, getUserCalendars } from '@src/actions/calendar'
 import { setModal } from '@src/slices/calendarSlices'
@@ -69,7 +68,7 @@ const CreateCalendarPopUp = () => {
 					modifiedEvents: false,
 					canceledEvents: false,
 					invitationsAnswers: false,
-					dailySchedule: false, // El usuario recibe diariamente un correo con los eventos del dia si los hubiese.
+					dailySchedule: false, 
 				},
 				previewSettings: {
 					showTitle: true,

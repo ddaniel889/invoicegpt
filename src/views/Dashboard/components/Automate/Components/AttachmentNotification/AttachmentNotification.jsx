@@ -4,14 +4,11 @@ import { ReactComponent as FileIcon } from "../../../../assets/fileIcon.svg";
 import { ReactComponent as PdfIcon } from "../../../../assets/PdfCircle.svg";
 import { ReactComponent as XmlIcon } from "../../../../assets/XmlsCircle.svg";
 import { ReactComponent as ImageIcon } from "../../../../assets/image-icon.svg";
-// import { ReactComponent as PngIcon } from "../../../../assets/pngIcon.png";
 import { ReactComponent as JsonIcon } from "../../../../assets/jsonIcon.svg";
 import { ReactComponent as HtmlIcon } from "../../../../assets/htmlIcon.svg";
 import { ReactComponent as PdfIcon2 } from "../../../../assets/pdfIcon2.svg";
 import { ReactComponent as ImageIcon2 } from "../../../../assets/imageIcon2.svg";
 import { ReactComponent as CodeIcon } from "../../../../assets/S3/codeIcon.svg";
-// import PngIcon from "../../../../assets/pngIcon.png";
-// import fileIcon from "../../../../assets/S3/fileIcon.svg";
 import { useDispatch, useSelector } from "react-redux";
 import { importConnectionAttachment } from "../../../../../../actions/automate";
 import { setTryConnectionAutomate } from "../../../../../../slices/automateSlices";
@@ -20,21 +17,7 @@ import DeleteButton from "../../../DeleteButton/DeleteButton";
 import { getUserFiles } from "../../../../../../actions/scaleway";
 
 const getIcon = (value) => {
-  // if (value === "application/pdf") {
-  //   return <img src={pdfIcon2} alt="pdfIcon" className={styles.iconImages} />;
-  // } else if (value === "text/xml") {
-  //   return <img src={codeIcon} alt="xmlIcon" className={styles.iconImages} />;
-  // } else if (value === "image/png") {
-  //   return <img src={imageIcon2} alt="pngIcon" className={styles.iconImages} />;
-  // } else if (value === "image/jpeg") {
-  //   return <img src={imageIcon2} alt="jpegIcon" className={styles.iconImages} />;
-  // } else if (value === "text/html") {
-  //   return <img src={codeIcon} alt="jpegIcon" className={styles.iconImages} />;
-  // } else if (value === "application/json") {
-  //   return <img src={codeIcon} alt="jsonIcon" className={styles.iconImages} />;
-  // } else {
-  //   return <img src={codeIcon} alt="fileIcon" className={styles.iconImages} />;
-  // }
+
   if (value === "application/pdf") {
     return <PdfIcon2 />;
   } else if (value === "text/xml") {
@@ -87,7 +70,6 @@ const AttachmentNotification = ({ attachments, type, automationId }) => {
     return false;
   };
 
-  // Inicializar el estado local con los attachments recibidos por props
   useEffect(() => {
     const dataFromAttachment = [...attachments];
     if (type === "One Drive") {
@@ -110,7 +92,7 @@ const AttachmentNotification = ({ attachments, type, automationId }) => {
         }
         const dateA = new Date(a.createdDateTime);
         const dateB = new Date(b.createdDateTime);
-        return dateB - dateA; // Para orden descendente (más reciente primero)
+        return dateB - dateA;
       });
       setLocalAttachments(dataFromAttachment);
     }
@@ -151,14 +133,12 @@ const AttachmentNotification = ({ attachments, type, automationId }) => {
     return `${t("ago")} ${years} ${t("years")}`;
   };
 
-  // Función para eliminar un adjunto del estado local
   const handleDeleteAttachment = (index) => {
     const updatedAttachments = [...localAttachments];
     updatedAttachments.splice(index, 1);
     setLocalAttachments(updatedAttachments);
   };
 
-  // Determinar qué adjuntos mostrar basados en el estado showAll
   const displayAttachments = showAll
     ? localAttachments
     : localAttachments.slice(0, 2);

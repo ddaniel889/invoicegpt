@@ -129,7 +129,7 @@
     option[readonly],
     input::placeholder,
     select::placeholder {
-      color: #757575; /* Color rojo para texto deshabilitado */
+      color: #757575; 
     }
     input::placeholder,
     select::placeholder,
@@ -139,13 +139,13 @@
     option::placeholder,
     input::placeholder,
     select::placeholder {
-      color: #757575; /* Color rojo para texto deshabilitado */
+      color: #757575; 
     }
   
     input,
     select,
     option {
-      color: 757575; /* Color verde para texto habilitado */
+      color: 757575; 
     }
     input[readonly],
     input:disabled,
@@ -173,7 +173,6 @@
       width: 100%;
       font-family: "Inter", sans-serif;
       field-sizing: content;
-      /* max-height: 200px; */
       min-height: 21px;
       padding: 8px 0;
     }
@@ -213,7 +212,6 @@
       -ms-border-radius: 4px;
       -o-border-radius: 4px;
       width: 100%;
-      /* max-width: 130px; */
     }
     input {
       outline: none;
@@ -254,7 +252,6 @@
     }
   }
   .automateConnectedApps {
-    /* border-bottom: 1px solid #d9d9e3; */
     display: flex;
     align-items: center;
     gap: 10px;
@@ -373,9 +370,7 @@
   
   .deleteContact,
   .restartContact {
-    /* width: 100%; */
     box-sizing: border-box;
-    /* padding: 0px 30px; */
     display: flex;
     align-items: center;
     justify-content: end;

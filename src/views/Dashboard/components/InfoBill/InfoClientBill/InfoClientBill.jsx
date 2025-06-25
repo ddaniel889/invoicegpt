@@ -50,7 +50,6 @@ const InfoClientBill = ({
       return;
     }
 
-    // Only update contact ID if this is not a new document (doesn't have a UUID)
     if (!stateDoc._id.includes('uuidv4')) {
       try {
         await dispatch(
@@ -68,22 +67,19 @@ const InfoClientBill = ({
 
   const handleAssetClick = async(asset) => {
     try {
-      // Prepare the asset with the new document ID
       const modifiedAsset = {
         ...asset,
         _rev: undefined,
         _id: undefined,
         docId: stateDoc._id,
       };
-
-      // Create the asset in the database
+      
       await dispatch(
         createAsset({
           assetData: modifiedAsset,
         })
       );
 
-      // If this is not a new document (doesn't have a UUID), refresh from server
       if (stateDoc._id && !stateDoc._id.includes('uuidv4')) {
         const response = await dispatch(
           getOneDocsById({
@@ -94,7 +90,6 @@ const InfoClientBill = ({
           setStateAsset(response.payload.assets);
         }
       } else {
-        // For new documents, just update the local state
         setStateAsset(prevAssets => [...prevAssets, modifiedAsset]);
       }
     } catch (error) {
@@ -102,7 +97,6 @@ const InfoClientBill = ({
     }
   };
   
-  // Manejar clics fuera del contenedor de contactos
   const handleBlur = (event) => {
     setTimeout(() => {
       if (

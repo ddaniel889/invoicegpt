@@ -220,38 +220,6 @@ export const deleteAssetFromDocs = createAsyncThunk(
   }
 );
 
-// Save QR config to db_id_qr for future use
-// export const saveQRConfigToDb = createAsyncThunk(
-//   "docs/saveQRConfig",
-//   async ({ config }, { rejectWithValue }) => {
-//     try {
-//       const user = localStorage.getItem("user");
-//       const userJson = JSON.parse(user);
-//       const token = userJson.accessToken;
-//       const res = await apiBackend.put(
-//         "/docs/updateDoc",
-//         { 
-//           docId: `qr-${config.id}`,
-//           updates: {
-//             type: 'qr_config',
-//             ...config,
-//             createdAt: new Date().toISOString()
-//           }
-//         },
-//         {
-//           headers: { Authorization: `Bearer ${token}` },
-//         }
-//       );
-
-//       return res.data;
-//     } catch (error) {
-//       console.error("Error saving QR config:", error);
-//       return rejectWithValue(
-//         error.response ? error.response.data : error.message
-//       );
-//     }
-//   }
-// );
 
 
 export const saveQRConfigToDb = createAsyncThunk(
@@ -350,37 +318,6 @@ export const fetchQRConfigurations = createAsyncThunk(
     }
   }
 );
-
-// -----------------------------------------
-
-// export const getAllProducts = createAsyncThunk(
-//   "docs/getAllProducts",
-//   async (_, { rejectWithValue }) => {
-//     try {
-//       const user = localStorage.getItem("user");
-//       const userJson = JSON.parse(user);
-//       const token = userJson.accessToken;
-
-//       const res = await apiBackend.post(
-//         "/docs/getAllProducts",
-//         { },
-//         {
-//           headers: { Authorization: `Bearer ${token}` },
-//         }
-//       );
-
-//       return res.data.products; // Retornar datos de la respuesta del servidor
-//     } catch (error) {
-//       console.error("Error deleting docs:", error);
-
-//       if (error.response.status === 501) logout()
-
-//       return rejectWithValue(
-//         error.response ? error.response.data : error.message
-//       );
-//     }
-//   }
-// );
 
 
 

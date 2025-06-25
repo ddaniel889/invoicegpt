@@ -186,14 +186,12 @@ const DataToSync = ({
         </span>
       );
 
-    // Usamos una expresión regular para encontrar todas las coincidencias (incluyendo subcadenas)
     const regex = new RegExp(`(${highlight})`, "gi");
     const parts = truncatedText.split(regex);
 
     return (
       <span className={styles.infoContainerSpan}>
         {parts.map((part, i) => {
-          // Comparamos en minúsculas para hacerlo case-insensitive
           if (part.toLowerCase() === highlight.toLowerCase()) {
             return (
               <strong style={{ color: "black" }} key={i}>
@@ -261,11 +259,7 @@ const DataToSync = ({
             </div>
 
             <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-              {/* {showContent.info2 && (
-                <Button>
-                  <div>{t("connection")}</div>
-                </Button>
-              )} */}
+
               <GrayChevron
                 style={{
                   transform: showContent.info2 ? "rotate(180deg)" : "",
@@ -297,16 +291,12 @@ const DataToSync = ({
                         configuration.variablesEnpoints?.length === 0 ||
                         !configuration.variablesEnpoints
                       ) {
-                        // Buscamos el endpoint que coincide con el tipo
                         const findEndPoints = endpoints.find((endpoint) => {
                           return endpoint[0].type === type;
                         });
                         if (moduleSelected === "Selecciona un Module") {
                           setVariablesEnpoints([findEndPoints]);
                         }
-                        // if (!showAllEndPoints && e.target.value === "") {
-                        //   setShowAllEndPoints(false);
-                        // }
                       }
                       setInputSearchEnpoints(e.target.value);
                       handleConfigurationChange(
@@ -341,7 +331,6 @@ const DataToSync = ({
                       <button
                         className={styles.buttonInputSearchEndPoints}
                         onClick={() => {
-                          // setShowSelectorModule((prev) => !prev);
                           setModuleSelected("Selecciona un Module");
                           setInputSearchEnpoints("");
                           if (
@@ -393,7 +382,6 @@ const DataToSync = ({
                                             ?.length === 0 ||
                                           !configuration.variablesEnpoints
                                         ) {
-                                          // Buscamos el endpoint que coincide con el tipo
                                           const findEndPoints = endpoints.find(
                                             (endpoint) => {
                                               return endpoint[0].type === type;
@@ -449,7 +437,6 @@ const DataToSync = ({
                 <div>
           
                   {variablesEnpoints?.map((Endpoint, automateIndex) => {
-                    // Asumimos que cada endpoint exporta un array json con la configuración
                     const endpointData = Endpoint?.length > 0 ? Endpoint : [];
                     const allEndPoints = endpointData?.map(
                       (endpoint, internoIndex) => {
@@ -587,8 +574,6 @@ const DataToSync = ({
                                               style={{ paddingLeft: "3px" }}
                                             />
                                           )}
-
-                                          {/* Name Variable */}
                                           <div
                                             style={{
                                               display: "flex",
@@ -841,7 +826,6 @@ const DataToSync = ({
                                     endpoint.editable > 0 && (
                                       <div className={styles.addVariableButton}>  
                                         <button>
-                                          {/* <IoIosAddCircle /> */}
                                           <span>Agregar variable</span>
                                         </button>
                                       </div>
@@ -861,7 +845,6 @@ const DataToSync = ({
                 <div>
                   {variablesEnpoints?.length > 0 &&
                     variablesEnpoints.map((Endpoint, automateIndex) => {
-                      // Asumimos que cada endpoint exporta un array json con la configuración
                       const endpointData = Endpoint?.length > 0 && Endpoint;
                       const allEndPoints = endpointData?.map(
                         (endpoint, internoIndex) => {
@@ -869,10 +852,6 @@ const DataToSync = ({
                             endpoint?.name || `Automate ${automateIndex + 1}`;
                           const endpointImage = endpoint?.image;
                           const key = `automate${automateIndex}`;
-
-                          // if (!inputSearchEnpoints) {
-                          //   return null;
-                          // }
 
                           if (
                             endpointName
@@ -1016,8 +995,6 @@ const DataToSync = ({
                                                   style={{ paddingLeft: "3px" }}
                                                 />
                                               )}
-
-                                              {/* Name Variable */}
                                               <div
                                                 style={{
                                                   display: "flex",
@@ -1430,16 +1407,12 @@ const DataToSync = ({
                         configuration.variablesEnpoints?.length === 0 ||
                         !configuration.variablesEnpoints
                       ) {
-                        // Buscamos el endpoint que coincide con el tipo
                         const findEndPoints = endpoints.find((endpoint) => {
                           return endpoint[0].type === type;
                         });
                         if (moduleSelected === "Selecciona un Module") {
                           setVariablesEnpoints([findEndPoints]);
                         }
-                        // if (!showAllEndPoints && e.target.value === "") {
-                        //   setShowAllEndPoints(false);
-                        // }
                       }
                       setInputSearchEnpoints(e.target.value);
                       handleConfigurationChange(
@@ -1474,7 +1447,6 @@ const DataToSync = ({
                       <button
                         className={styles.buttonInputSearchEndPoints}
                         onClick={() => {
-                          // setShowSelectorModule((prev) => !prev);
                           setModuleSelected("Selecciona un Module");
                           setInputSearchEnpoints("");
                           if (
@@ -1526,7 +1498,6 @@ const DataToSync = ({
                                             ?.length === 0 ||
                                           !configuration.variablesEnpoints
                                         ) {
-                                          // Buscamos el endpoint que coincide con el tipo
                                           const findEndPoints = endpoints.find(
                                             (endpoint) => {
                                               return endpoint[0].type === type;
@@ -1582,7 +1553,6 @@ const DataToSync = ({
                 <div>
                  
                   {variablesEnpoints?.map((Endpoint, automateIndex) => {
-                    // Asumimos que cada endpoint exporta un array json con la configuración
                     const endpointData = Endpoint?.length > 0 ? Endpoint : [];
                     const allEndPoints = endpointData?.map(
                       (endpoint, internoIndex) => {
@@ -1721,7 +1691,6 @@ const DataToSync = ({
                                             />
                                           )}
 
-                                          {/* Name Variable */}
                                           <div
                                             style={{
                                               display: "flex",
@@ -1983,7 +1952,6 @@ const DataToSync = ({
                 <div>
                   {variablesEnpoints?.length > 0 &&
                     variablesEnpoints.map((Endpoint, automateIndex) => {
-                      // Asumimos que cada endpoint exporta un array json con la configuración
                       const endpointData = Endpoint?.length > 0 && Endpoint;
                       const allEndPoints = endpointData?.map(
                         (endpoint, internoIndex) => {
@@ -1992,9 +1960,6 @@ const DataToSync = ({
                           const endpointImage = endpoint?.image;
                           const key = `automate${automateIndex}`;
 
-                          // if (!inputSearchEnpoints) {
-                          //   return null;
-                          // }
 
                           if (
                             endpointName
@@ -2139,8 +2104,6 @@ const DataToSync = ({
                                                   style={{ paddingLeft: "3px" }}
                                                 />
                                               )}
-
-                                              {/* Name Variable */}
                                               <div
                                                 style={{
                                                   display: "flex",

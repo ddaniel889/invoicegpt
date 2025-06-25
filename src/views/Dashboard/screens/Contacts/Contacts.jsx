@@ -67,7 +67,6 @@ const Contacts = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { user, tableView, contactsTableLength, firstTimeContact } = useSelector((state) => state.user);
-  // const { allContacts, allUsers } = useSelector((state) => state.user);
   const { allContacts } = useSelector((state) => state.user);
   const { sliceShowNewBill } = useSelector((state) => state.contacts);
 
@@ -102,11 +101,11 @@ const Contacts = () => {
   const [page, setPage] = useState((contactPageSlice && contactPageSlice) || 0);
 
   const [selectedOption, setSelectedOption] = useState({
-    "Orden Alfabético": "A-Z", // Subopción predeterminada
-    Estado: "Todos", // Subopción predeterminada
-    "Moneda Preferida": "USD", // Subopción predeterminada (puedes cambiarla si es necesario)
-    "# Transacciones": "Mayor a menos", // Subopción predeterminada
-    "Ingresos/Costes": "Ingresos de mayor a menor", // Subopción predeterminada
+    "Orden Alfabético": "A-Z", 
+    Estado: "Todos", 
+    "Moneda Preferida": "USD", 
+    "# Transacciones": "Mayor a menos", 
+    "Ingresos/Costes": "Ingresos de mayor a menor", 
   });
 
   const options = [
@@ -183,7 +182,6 @@ const Contacts = () => {
   ];
 
   const fnTableView = async () => { await dispatch(getVariable({ type: 'tableView' })) }
-  // if(tableView?.length == 0 || !tableView ) fnTableView()
 
   const setOrderedTable = async (orderedColumns) => {
     await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", contacts: orderedColumns } }))
@@ -215,10 +213,9 @@ const Contacts = () => {
         ? fecha
         : typeof fecha === 'number'
           ? new Date(fecha)
-          : new Date(fecha); // también acepta string ISO
+          : new Date(fecha); 
 
     if (isNaN(fechaObj.getTime())) {
-      // console.warn('Fecha inválida pasada a esReciente:', fecha);
       return false;
     }
 
@@ -228,13 +225,12 @@ const Contacts = () => {
 
 
   useEffect(() => {
-    // dispatch(getAllContacts({ search: searchTerm, limit, skip: page * limit }));
     dispatch(
       getAllContacts({
         search: searchTerm,
         limit,
         skip: page * limit,
-        sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+        sortAlpha: selectedOption["Orden Alfabético"], 
         statusFilter: selectedOption.Estado,
         sortDate: selectedOption.dateFilter,
         sortQuantity: selectedOption.Generado,
@@ -242,8 +238,6 @@ const Contacts = () => {
       })
     );
 
-    // setContacts(data.contacts);
-    // setTotalPages(data.pages);
   }, [loading, user, limit, page, searchTerm, selectedOption]);
 
 
@@ -312,14 +306,12 @@ const Contacts = () => {
   const [allAssetsInfo, setAllAssetsInfo] = useState([]);
   const selectAllContacts = () => {
     if (contactSelected.length === contacts.length) {
-      // Si todos los contactes están seleccionados, limpiar la selección
       setContactSelected([]);
       setSelectedIds(false);
       setAllAssetsInfo([]);
     } else {
-      // Si no todos los contactes están seleccionados, agregar todos los índices
       setSelectedIds(true);
-      const allContactIndexes = contacts.map((contact) => contact._id); // Crear un arreglo con los índices
+      const allContactIndexes = contacts.map((contact) => contact._id); 
       setAllAssetsInfo(contacts);
       setContactSelected(allContactIndexes);
     }
@@ -422,7 +414,7 @@ const Contacts = () => {
       const updatedState = {};
       Object.keys(prevState).forEach((key) => {
         if (Array.isArray(prevState[key])) {
-          updatedState[key] = prevState[key]; // Mantiene los arrays intactos
+          updatedState[key] = prevState[key]; 
         } else {
           updatedState[key] = value;
         }
@@ -434,7 +426,6 @@ const Contacts = () => {
   const searchInputRef = useRef(null);
   const dynamicTableRef = useRef(null);
 
-  // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "k");
 
   const toggleSelection = (id) => {
@@ -465,11 +456,9 @@ const Contacts = () => {
     dispatch(
       setPaginationSlice({ contactLimitSlice: limit, contactPageSlice: page })
     );
-    // setShowNewContact(true);
     setNewContact(false);
     setShowPopupNewContact(true)
     dispatch(setFatherNewContact("contacts"));
-    // navigate(`/admin/contacts/${row._id}`,{ state: { backgroundLocation: location } });
   }
   };
   const handleDoubleClick = (row) => {
@@ -477,7 +466,6 @@ const Contacts = () => {
     dispatch(
         setPaginationSlice({ contactLimitSlice: limit, contactPageSlice: page })
     );
-    // setShowNewContact(true);
     setShowPopupNewContact(false)
     setNewContact(false);
     dispatch(setFatherNewContact("contacts"));
@@ -485,29 +473,6 @@ const Contacts = () => {
   };
 
 
-  // const [contactImages, setContactImages] = useState({});
-
-  // UseEffect para obtener las imágenes de contacto
-  // useEffect(() => {
-  //   const fetchImages = async () => {
-  //     const imageMap = {};
-  //     for (const row of contacts) {
-  //       try {
-  //         const response = await dispatch(
-  //           getContactImage({ contactId: row._id })
-  //         );
-  //         imageMap[row._id] = response.payload.image; // Guardar la imagen en el map
-  //       } catch (err) {
-  //         console.error(`Error al cargar imagen del contacto ${row._id}:`, err);
-  //       }
-  //     }
-  //     setContactImages(imageMap); // Establecer las imágenes
-  //   };
-
-  //   if (contacts.length > 0) {
-  //     fetchImages(); // Solo se ejecuta si hay filas (contactos) para procesar
-  //   }
-  // }, [dispatch]);
 
   useEffect(() => {
     dispatch(sliceSetNewContact(newContactProp));
@@ -523,10 +488,8 @@ const Contacts = () => {
     if (!selectedRowIndex) return;
 
     const onWheel = (e) => {
-      // 1) Cerramos el menú
       setSelectedRowIndex(null);
 
-      // 2) Scroll manual usando el mismo deltaY
       if (dynamicTableRef.current) {
         dynamicTableRef.current.scrollBy({
           top: e.deltaY,
@@ -535,7 +498,6 @@ const Contacts = () => {
       }
     };
 
-    // Captura para atrapar el wheel antes que el navegador
     document.addEventListener('wheel', onWheel, {
       passive: true,
       capture: true,
@@ -613,7 +575,7 @@ const Contacts = () => {
               name="contactSelected"
               onChange={() => { }}
               onClick={(e) => {
-                e.stopPropagation(); // Detener la propagación del clic al tr
+                e.stopPropagation(); 
               }}
               checked={contactSelected.includes(row._id) ? true : false}
             />
@@ -627,10 +589,8 @@ const Contacts = () => {
                 );
 
                 if (exists) {
-                  // Si existe, eliminarlo
                   return prevState.filter((asset) => asset._id !== row._id);
                 } else {
-                  // Si no existe, agregarlo
                   return [...prevState, row];
                 }
               });
@@ -690,13 +650,6 @@ const Contacts = () => {
                     e.stopPropagation();
                     talkToAi()
                     setTalkToAIContactInfo(row)
-                    // navigate("/admin/chat",
-                    //   {
-                    //   state: {
-                    //     rowId: `Cómo ves el cliente ${row?.contactName}`,
-                    //   }, // Aquí pasas la variable rowId en el estado
-                    // });
-                    // handleDeleteContact(e, row?._id);
                     setSelectedRowIndex(null);
                   },
                 },
@@ -736,7 +689,6 @@ const Contacts = () => {
                         );
                         handleGetOneContact(row);
                       }}
-                    // href="#"
                     >
                       {t("see")}
                     </a>
@@ -747,65 +699,9 @@ const Contacts = () => {
                   : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
         return <td key={key} style={{ background: recient(createdAt) && firstTimeContact ? "#e4fff9" : "transparent" }}>{value}</td>;
       })}
-      {/* <td>
-        <div className={styles.name}>
-          <img src={row.image || emptyImage} alt="" />
-          <div>
-            <span>{row?.contactName}</span>
-            <span>{row?.type}</span>
-          </div>
-        </div>
-      </td>
-      <td>{row?.companyEmail || row?.email}</td>
-
-      <td> {row?.companyPhoneNumber[0]?.code}
-        {row?.companyPhoneNumber[0]?.number}</td>
-      <td>{row?.companyAddress}</td>
-      <td>{row?.taxNumber}</td>
-      <td>
-        {row?.paymethod?.length > 0 &&
-          row.paymethod.map((method, index) => (
-            <span key={index}>
-              {method.bank} - {method.accountNumber} ({method.currency})
-            </span>
-          ))}
-      </td>
-      <td>{user?.currency}</td>
-      <td>
-
-        {row.createdAt ? <AgoDate
-                    dateString={
-                      row.createdAt
-                    }
-                  />:""}
-        </td>
-      <td className={styles.actions}>
-        <div className={styles.transacciones}>
-          <a
-            onClick={(e) => {
-              e.stopPropagation();
-              dispatch(clearDoc());
-              dispatch(
-                setPaginationSlice({
-                  contactLimitSlice: limit,
-                  contactPageSlice: page,
-                })
-              );
-              handleGetOneContact(row);
-            }}
-            // href="#"
-          >
-            {t("see")}
-          </a>
-          <AmountTransaction
-          row={row}
-          />
-        </div>
-      </td> */}
+      
     </tr>
   );
-
-  // const [selectedOption, setSelectedOption] = useState({});
 
   const [swiped, setSwiped] = useState(false);
 
@@ -848,14 +744,7 @@ const Contacts = () => {
                   dispatch(setContact(null));
                 },
               },
-              // {
-              //   label: <DownloadIcon />,
-              //   headerStyle: { padding: "6px 10px" },
-              //   type: "white",
-              //   onClick: () => {
-              //     setShowImportContacts(true);
-              //   },
-              // },
+           
               ...(contactSelected.length >= 1
                 ? [
                   {
@@ -866,8 +755,7 @@ const Contacts = () => {
                       try {
                         await dispatch(
                           deleteContacts({ contactsSelected: contactSelected })
-                        ).unwrap(); // Espera a que la acción se complete
-                        // Se ejecuta solo después de que deleteAssets termine correctamente
+                        ).unwrap(); 
                         setContactSelected([]);
                       } catch (error) {
                         console.error("Error eliminando assets:", error);
@@ -923,17 +811,6 @@ const Contacts = () => {
           )}
           <div className={styles.sectionModal}>
 
-            {/* <NavigationPopups
-                type={"contact"}
-                setParameters={setContactData}
-                parameters={contactData.parameters}
-                newContact={newContactProp}
-                // handleDelete={handleDelete}
-                text={t("contact")}
-                // showCreateParameter={showCreateParameter}
-                // setShowCreateParameter={setShowCreateParameter}
-            /> */}
-
             <div className={styles.sectionTable}>
               {contacts?.length == 0 || contacts == undefined ? (
                 <SkeletonScreen
@@ -947,7 +824,6 @@ const Contacts = () => {
                   columns={tableHeaders}
                   ref={dynamicTableRef}
                   data={contacts || []}
-                  // data={tableData}
                   renderRow={renderRow}
                   selectedIds={contactSelected}
                   onSelectAll={selectAllContacts}
@@ -990,12 +866,7 @@ const Contacts = () => {
                 setShowPopupNewContact={setShowPopupNewContact}
               />
             </div>
-              // <ViewContactLeft
-              //     contactData={contactData}
-              //     setContactData={setContactData}
-              //     setShowNewContact={setShowNewContact}
-              //     newContactProp={newContactProp}
-              // />
+
           ) : null
         }
         {showNewContact && (
@@ -1018,158 +889,7 @@ const Contacts = () => {
       </div>
     </>
   );
-  // return (
-  //   <PanelTemplate setSwiped={setSwiped} swiped={swiped}
-  //   setSelectedFileS3={setSelectedFileS3}
-  //   setFileNameS3={setFileNameS3}>
-  //     <div className={styles.container} onClick={() => setShowSidebar(false)}>
-  //       <ContactsHeader
-  //         // title={`${t("contactManagement")} (${totalContacts})`}
-  //         title={`${t("contactManagement")}${totalContacts ? ` (${totalContacts})` : ''}`}
-  //
-  //         ref={searchInputRef}
-  //         additionalInfo={
-  //           <>
-  //           {totalContacts > 20 && (
-  //
-  //             <PaginationTables
-  //             totalData={totalContacts}
-  //             limit={limit}
-  //             page={page}
-  //             setPage={setPage}
-  //             setLimit={setLimit}
-  //             father={"contact"}
-  //             />
-  //           )}
-  //           </>
-  //         }
-  //         // additionalInfoStyles={{
-  //         //   display: "flex",
-  //         //   alignItems: "center",
-  //         //   justifyContent: "space-between",
-  //         // }}
-  //         buttons={[
-  //           {
-  //             label: (
-  //               <>
-  //                 <img src={plusIcon} alt={t("buttonNewContact")} />
-  //                 {t("buttonNewContact")}
-  //               </>
-  //             ),
-  //             onClick: () => {
-  //               handleEditAll(true);
-  //               setShowNewContact(true);
-  //               setNewContact(true);
-  //               dispatch(setContact(null));
-  //             },
-  //           },
-  //           // {
-  //           //   label: <DownloadIcon />,
-  //           //   headerStyle: { padding: "6px 10px" },
-  //           //   type: "white",
-  //           //   onClick: () => {
-  //           //     setShowImportContacts(true);
-  //           //   },
-  //           // },
-  //           ...(contactSelected.length >= 1
-  //             ? [
-  //                 {
-  //                   label: <>{t("delete")}</>,
-  //                   headerStyle: { padding: "6px 10px" },
-  //                   type: "white",
-  //                   onClick: async () => {
-  //                     try {
-  //                       await dispatch(
-  //                         deleteContacts({ contactsSelected: contactSelected })
-  //                       ).unwrap(); // Espera a que la acción se complete
-  //                       // Se ejecuta solo después de que deleteAssets termine correctamente
-  //                       setContactSelected([]);
-  //                     } catch (error) {
-  //                       console.error("Error eliminando assets:", error);
-  //                     }
-  //                   },
-  //                 },
-  //                 {
-  //                   label: <DownloadIcon />,
-  //                   headerStyle: { padding: "6px 10px" },
-  //                   type: "white",
-  //                   onClick: () => {
-  //                     setShowImportContacts(true);
-  //                   },
-  //                 },
-  //               ]
-  //             : []),
-  //         ]}
-  //         searchProps={{
-  //           ref: searchInputRef,
-  //           searchTerm: searchTerm,
-  //           setSearchTerm: setSearchTerm,
-  //         }}
-  //         searchChildren={
-  //           <>
-  //             <div
-  //               style={{ marginLeft: "5px" }}
-  //               className={styles.searchIconsWrappers}
-  //             >
-  //               <img src={KIcon} alt="kIcon" />
-  //             </div>
-  //
-  //             <FiltersDropdownContainer
-  //               setSelectedFilters={setSelectedOption}
-  //               selectedFilters={selectedOption}
-  //               options={options}
-  //             />
-  //           </>
-  //         }
-  //       />
-  //       {showImportContacts && (
-  //         <ImportContactsAndProducts
-  //           text={t("contacts")}
-  //           state={handleCloseNewContact}
-  //           isAnimating={isAnimating}
-  //           quantity={
-  //             contactSelected.length >= 1
-  //               ? allAssetsInfo.length
-  //               : contacts?.length
-  //           }
-  //           data={contactSelected.length >= 1 ? allAssetsInfo : contacts || []}
-  //           selectedOption={selectedOption}
-  //         />
-  //       )}
-  //       {contacts?.length == 0 || contacts == undefined ? (
-  //         <SkeletonScreen
-  //           labelText={t("contactsNotFound")}
-  //           helperText={t("contactsListedHere")}
-  //           showInput={true}
-  //           enableLabelClick={false}
-  //         />
-  //       ) : (
-  //         <DynamicTable
-  //           columns={tableHeaders}
-  //           ref={dynamicTableRef}
-  //           data={contacts || []}
-  //           // data={tableData}
-  //           renderRow={renderRow}
-  //           selectedIds={contactSelected}
-  //           onSelectAll={selectAllContacts}
-  //           onSelect={toggleSelection}
-  //         />
-  //       )}
-  //     </div>
-  //     {showNewContact && (
-  //       <>
-  //         <NewContact
-  //           setShowNewContact={setShowNewContact}
-  //           newContactProp={newContactProp}
-  //           selectedContact={selectedContact}
-  //           setShowNewBill={setShowNewBill}
-  //         />
-  //       </>
-  //     )}
-  //
-  //     {showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}
-  //   </PanelTemplate>
-  // );
+  
 };
 
 export default Contacts;

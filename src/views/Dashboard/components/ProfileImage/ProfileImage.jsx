@@ -44,10 +44,9 @@ const ProfileImage = ({
           canvas.height = height;
           const ctx = canvas.getContext("2d");
           ctx.fillStyle = "white";
-          ctx.fillRect(0, 0, width, height); // Fondo blanco para SVG
+          ctx.fillRect(0, 0, width, height); 
           ctx.drawImage(img, 0, 0, width, height);
 
-          // Convertir a JPG
           const resizedImage = canvas.toDataURL("image/jpeg", 0.9);
           setImage(resizedImage);
         };

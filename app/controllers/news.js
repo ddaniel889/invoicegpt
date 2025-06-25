@@ -19,19 +19,16 @@ const getNews = async (req, res) => {
   let db;
 
   try {
-    // 1. Intentar conectar
     db = await connectDB(dbName);
   } catch (err) {
-    // 2. Si falla (no existe), llamar al endpoint de sincronización
     try {
       const syncRes = await axios.get("http://localhost:3006/api/sync-news");
-      db = await connectDB(dbName); // volver a conectar ahora sí debe existir
+      db = await connectDB(dbName); 
     } catch (error) {
       return res.status(500).json({ error: "No se pudo sincronizar noticias" });
     }
   }
 
-  // 3. Leer todos los documentos con type === "news"
   try {
     const view = await db.list({ include_docs: true });
     const news = view.rows
@@ -68,56 +65,6 @@ const categories = [
   "Leo Messi"
 ];
 
-// const getNewsForCategory = async (category) => {
-//   try {
-
-//     const categoriesResponse = await axios.post('https://api.openai.com/v1/chat/completions', {
-//       model: "gpt-4",
-//       messages: [
-//         {
-//           role: "system",
-//           content: "Eres un experto en análisis de tendencias y categorización de noticias. Tu tarea es identificar las 3 categorías más relevantes y usadas de una lista dada, considerando su impacto actual y relevancia en las noticias."
-//         },
-//         {
-//           role: "user",
-//           content: `De esta lista de categorías: ${categories.join(', ')}, identifica las 3 más relevantes y usadas actualmente. Considera su impacto en las noticias y tendencias actuales. Responde SOLO con las 3 categorías separadas por comas, sin explicaciones adicionales.`
-//         }
-//       ],
-//       temperature: 0.3,
-//       max_tokens: 50
-//     }, {
-//       headers: {
-//         'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
-//         'Content-Type': 'application/json'
-//       }
-//     });
-
-//     const topCategories = categoriesResponse.data.choices[0].message.content
-//       .split(',')
-//       .map(cat => cat.trim())
-//       .filter(cat => cat.length > 0);
-
-
-
-//     const response = await axios.get(`https://newsapi.ai/api/v1/article/getArticles`, {
-//       params: {
-//         lang: 'spa',
-//         sortBy: 'date',
-//         resultType: 'articles',
-//         articlesCount: 5,
-//         page: 1,
-//         apiKey: API_KEY,
-//         keyword: topCategories
-//       }
-//     });
-    
-//     return response.data?.articles?.results || [];
-//   } catch (error) {
-//     console.error(`Error getting news for category ${category}:`, error);
-//     return [];
-//   }
-// };
-
 const syncNews = async (req, res) => {
 
   try {
@@ -129,7 +76,6 @@ const syncNews = async (req, res) => {
       "Finanzas",
     ];
 
-    // Primero buscar noticias existentes que coincidan con las categorías del usuario
     try {
       const existingNews = await db.find({
         selector: {
@@ -138,7 +84,6 @@ const syncNews = async (req, res) => {
       });
 
 
-      // Si ya hay noticias para estas categorías, las retornamos
       if (existingNews.docs.length > 0) {
         return res.status(200).json({
           success: true,
@@ -167,22 +112,6 @@ const syncNews = async (req, res) => {
     
     const allArticles = response.data?.articles?.results
     
-    // Get news for each category
-    // for (const category of categories) {
-    //   // const articles = await getNewsForCategory(category);
-      
-    //   // Add category to each article
-    //   const articlesWithCategory = articles.map(article => ({
-    //     ...article,
-    //     category: category
-    //   }));
-      
-    //   allArticles = [...allArticles, ...articlesWithCategory];
-    // }
-
-    // if (!allArticles.length) {
-    //   return res.status(204).json({ message: "No se encontraron artículos." });
-    // }
 
     const inserted = await Promise.all(
       allArticles.map((article, i) => {
@@ -197,7 +126,6 @@ const syncNews = async (req, res) => {
           url: article.url,
           image: article.image || "",
           language: article.lang || "es",
-          // category: article.category // Add category to the document
         };
         return db.insert(doc);
       })

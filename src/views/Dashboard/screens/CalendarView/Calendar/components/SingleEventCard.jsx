@@ -66,7 +66,7 @@ const SingleEventCard = ({ date, events, last, onEventDropOutside }) => {
 						convertTimeRangeTo24Hour={convertTimeRangeTo24Hour}
 						setShowEventOptionsPopUp={setShowEventOptionsPopUp}
 						showEventOptionsPopUp={showEventOptionsPopUp}
-						onDropOutside={onEventDropOutside} // Pass the function down
+						onDropOutside={onEventDropOutside} 
 					/>
 				))}
 			</div>

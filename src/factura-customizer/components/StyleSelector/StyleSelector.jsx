@@ -23,8 +23,6 @@ const styleImages = {
   Neon: neonQr,
   Vintage: vintageQr,
   'Modern Minimal': modernQr,
-  // 'Blurred Edge': defaultQr, // commented out
-  // 'Pixel Burst': defaultQr, // commented out
   Abstract: abstractQr,
 };
 
@@ -128,28 +126,7 @@ const stylesData = [
     dotShape: 'square',
     cornerShape: 'dot',
   },
-  // {
-  //   name: 'Blurred Edge',
-  //   preview: defaultQr,
-  //   qrStyle: 'extra-rounded',
-  //   fgColor: '#667EEA',
-  //   bgColor: '#F7FAFC',
-  //   eyeRadius: [25, 25, 25, 25],
-  //   eyeColor: '#764BA2',
-  //   dotShape: 'extra-rounded',
-  //   cornerShape: 'extra-rounded',
-  // },
-  // {
-  //   name: 'Pixel Burst',
-  //   preview: defaultQr,
-  //   qrStyle: 'square',
-  //   fgColor: '#FF6B6B',
-  //   bgColor: '#4ECDC4',
-  //   eyeRadius: [0, 0, 0, 0],
-  //   eyeColor: '#FF8E53',
-  //   dotShape: 'square',
-  //   cornerShape: 'square',
-  // },
+  
   {
     name: 'Abstract',
     preview: abstractQr,

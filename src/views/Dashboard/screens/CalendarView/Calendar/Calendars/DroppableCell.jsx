@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react'
 import { useDrop } from 'react-dnd'
 import styles from '../index.module.css'
-// import { setModal } from '../../../slices/iamSlice'
 import EventOptionsPopUp from '../components/EventOptionsPopUp'
 import MonthPopUp from '../components/MonthPopUp'
 import EventCreationPopUp from '../components/EventCreationPopUp'

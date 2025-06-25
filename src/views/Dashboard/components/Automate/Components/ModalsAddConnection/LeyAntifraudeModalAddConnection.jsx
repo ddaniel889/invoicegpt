@@ -17,7 +17,7 @@ const LeyAntifraudeModalAddConnection = ({ close }) => {
   const [email, setEmail] = useState("");
   const [appPassword, setAppPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [errorPopup, setErrorPopup] = useState(""); // New state for error messages
+  const [errorPopup, setErrorPopup] = useState(""); 
   const userId = useSelector((state) => state.user.user.id);
 
   const containerRef = useRef(null);
@@ -64,27 +64,7 @@ const LeyAntifraudeModalAddConnection = ({ close }) => {
               </button>
             </div>
           </HeaderCard>
-          {/* Versión antigua */}
-          {/* <div className={styles.children_content}>
-            <label htmlFor="textarea" className={styles.labelTextarea}>
-              Explica porqué tu empresa está exenta
-            </label>
-            <div className={styles.textareaContainer}>
-              <textarea
-                id="textarea"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Comentario"
-                className={styles.textarea}
-              ></textarea>
-            </div>
-          </div> */}
-          {/* <div className={styles.footer}>
-            <GrayIconLock />
-            <span>{t("facturaGptConnectsSecurely")}</span>
-          </div> */}
-
-          {/* Versión nueva */}
+   
           <div className={styles.children_content}>
             <p style={{ marginTop: "0px" }}>Fecha inicio obligación</p>
             <CustomDropdown
@@ -122,7 +102,6 @@ const LeyAntifraudeModalAddConnection = ({ close }) => {
             <br />
             <br />
             <InputWithTitle
-              // value={}
               onChange={() => {
 
               }}
@@ -143,7 +122,6 @@ const LeyAntifraudeModalAddConnection = ({ close }) => {
             <br />
 
             <InputWithTitle
-              // value={}
               onChange={() => {
 
               }}
@@ -170,7 +148,6 @@ const LeyAntifraudeModalAddConnection = ({ close }) => {
 
 
             <InputWithTitle
-              // value={}
               onChange={() => {
 
               }}
@@ -227,18 +204,6 @@ const LeyAntifraudeModalAddConnection = ({ close }) => {
 
               <p>Error: certificado caducado o contraseña incorrecta. Por favor, revisa los datos e intenta de nuevo.</p>
             </div>
-            {/* <label htmlFor="textarea" className={styles.labelTextarea}>
-              Explica porqué tu empresa está exenta
-            </label>
-            <div className={styles.textareaContainer}>
-              <textarea
-                id="textarea"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Comentario"
-                className={styles.textarea}
-              ></textarea>
-            </div> */}
           </div>
 
           <div

@@ -19,7 +19,6 @@ const AplicateOffsetTime = () => {
         userSelect: "none",
       }}
       setSelectedOption={(selected) =>
-        // handleConfigurationChange("selectedActionFrequency", selected)
         setSelectedOption(selected)
       }
     />

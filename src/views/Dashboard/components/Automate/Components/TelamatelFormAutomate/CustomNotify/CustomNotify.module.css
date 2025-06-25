@@ -3,7 +3,6 @@
   align-items: center;
   gap: 22px;
   padding: 0;
-  /* height: 45px; */
 }
 
 .infoContainer {
@@ -68,8 +67,6 @@
   border-bottom-left-radius: 8px;
   height: 27px;
   width: 30px;
-  /* padding: 2px; */
-  /* box-sizing: border-box; */
 }
 
 .addConnection {

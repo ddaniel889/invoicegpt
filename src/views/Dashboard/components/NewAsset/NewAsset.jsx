@@ -123,18 +123,7 @@ const ButtonLabelCommponentWithButton = ({
     </LabelCommponent>
   );
 };
-// const ButtonLabelCommponentWithoutButton = ({
-//   textHeader,
-//   buttonText,
-//   placeholder,
-//   children,
-// }) => {
-//   return (
-//     <LabelCommponent textHeader={textHeader} buttonText={buttonText}>
-//       {children}
-//     </LabelCommponent>
-//   );
-// };
+
 const LabelCommponent = ({ textHeader, children }) => {
   return (
     <div className={styles.ButtonLabelCommponent}>
@@ -175,11 +164,10 @@ const CheckedInput = ({
   const handleContactClick = (contact) => {
     setSelectedContact(contact);
     setValueState(fieldName, contact?.contactName);
-    // setInputValue(contact.name);
-    setIsFocused(false); // Cierra el dropdown después de seleccionar
+    setIsFocused(false); 
   };
 
-  // Manejar clics fuera del contenedor de contactos
+
   const handleBlur = (event) => {
     setTimeout(() => {
       if (
@@ -205,7 +193,6 @@ const CheckedInput = ({
         <span>{text}</span>
       </div>
 
-      {/* Solo se muestra el input si el checkbox está marcado */}
       {isChecked && (
         <input
           type="text"
@@ -216,7 +203,6 @@ const CheckedInput = ({
           onChange={(e) => setValueState(fieldName, e.target.value)}
         />
       )}
-      {/* Mostrar "hola" si type es "supplier", el input está enfocado y tiene un valor */}
       {type === "supplier" && isFocused && value && (
         <ContactsPopup
           ref={contactsRef}
@@ -231,18 +217,13 @@ const CheckedInput = ({
 };
 
 const NewProduct = ({
-  setShowNewAsset, // no es pasadas por assets
-  showNewProduct, // no es pasado por assets
-  setShowNewClient, // este pasa en una nueva creación
-  // setShowAddTags, // pase de mano a select tag y nav tag
-  // setSelectedTags, // pase de mano a select tag y nav tag
-  // selectedTags, // pase de mano a select tag y nav tag
-  creatingBill, // este pasa en una nueva creación
-  setShowNewContact, // lo usa en checked input y pasa mano con contacts popup
-  showNewContact, // lo usa en checked input
-  // showAddTags, // variable condicional para mostrar newtag
-  // limit,// trae los limites del paginado de assets, y no se puede modificar, con lo que condiciona limite de docs asociados al asset, no le encuentro logica
-  fn, // esta funcion llama a get all assets y set la variable assets y todos, sirve cuando se crea un nuevo activo
+  setShowNewAsset, 
+  showNewProduct, 
+  setShowNewClient, 
+  creatingBill, 
+  setShowNewContact, 
+  showNewContact, 
+  fn, 
   setNewAsset,
   typeContainer,
   customStyleOverlay,
@@ -325,7 +306,7 @@ const NewProduct = ({
 
    }
 
-     // Manejar clics fuera del contenedor de contactos
+   
   const handleBlur = (event) => {
     setTimeout(() => {
       if (
@@ -380,11 +361,6 @@ const NewProduct = ({
   ];
 
 
-  // useEffect(() => {
-  //   userData.selectedTags && userData.selectedTags.length > 0
-  //     ? setUserData({ ...userData, selectedTags: [...selectedTags] })
-  //     : setUserData({ ...userData, selectedTags: [...selectedTags] });
-  // }, [selectedTags]);
 
   useEffect(() => {
     if (!asset && assetId) {
@@ -398,11 +374,7 @@ const NewProduct = ({
       skip: 0,
     })
   );
-  if (responseDoc.payload) {
-    // setStateDoc(responseDoc.payload.doc);
-    // setStateAsset(responseDoc.payload.assets || []);
-    // setStateContact(responseDoc.payload.contact);
-  }
+ 
 
 
 
@@ -447,7 +419,7 @@ fn()
 
     asset && asset.tags && setTags([...asset.tags]);
     asset && asset.selectedtags && setSelectedTags([...asset.selectedtags]);
-  }, [asset]); // Se ejecuta cuando `asset` cambia
+  }, [asset]); 
 
 
   const [editingIndices, setEditingIndices] = useState([]);
@@ -488,7 +460,6 @@ fn()
     setNewAsset && setNewAsset(false);
     setTimeout(() => {
       setShowNewClient && setShowNewClient(false);
-      // setShowNewAsset && setShowNewAsset(false);
       fatherNewAsset === "home"
         ? navigate(`/admin/home`)
         : fatherNewAsset === "assets"
@@ -518,7 +489,6 @@ fn()
         setTimeout(() => {
           setShowNewClient && setShowNewClient(false);
 
-          // setShowNewAsset && setShowNewAsset(false);
 
           setIsAnimating(false);
           fatherNewAsset === "home"
@@ -538,7 +508,6 @@ fn()
                 : setShowNewAsset ? setShowNewAsset(false)
                 : navigate(`/admin/assets`)
           dispatch(setFatherNewAsset(""));
-          // navigate(`/admin/assets`);
         }, 250);
       }
     };
@@ -604,7 +573,7 @@ fn()
 
     try {
       await dispatch(action).unwrap();
-      fn(); // Se ejecuta solo después de que se complete updateAsset o createAsset
+      fn(); 
     } catch (error) {
       console.error("Error en la operación del asset:", error);
     }
@@ -613,21 +582,15 @@ fn()
   };
   const handleDelete = async () => {
     try {
-      await dispatch(deleteAssets({ clientSelected: userData._id })).unwrap(); // Espera a que la acción se complete
-      fn(); // Se ejecuta solo después de que deleteAssets termine correctamente
+      await dispatch(deleteAssets({ clientSelected: userData._id })).unwrap(); 
+      fn(); 
       handleCloseNewClient();
     } catch (error) {
       console.error("Error eliminando assets:", error);
     }
   };
   const [mockDocs, setMockDocs] = useState([
-    // {
-    //   date: "10/01/2025",
-    //   discount: 6.98,
-    //   number: 5045814512,
-    //   total: 40.23,
-    //   _id: "f1ds65f1sd5fsd98f1s6d5f1sgd5s51"
-    // }
+ 
   ]);
 
   useCloseOnEsc(handleCloseNewClient);
@@ -876,20 +839,12 @@ fn()
                   <input
                     type="text"
                     value={row._id}
-                    // onChange={(e) => handleChangeSubstitute(row.id, "name", e.target.value)}
                     placeholder={t("article")}
                   />
-                  {/* <input
-                    type="text"
-                    value={row.description}
-                    onChange={(e) => handleChange(row.id, "description", e.target.value)}
-                    placeholder={t("description")}
-                  /> */}
                 </>
               ) : (
                 <>
                   <p>{row._id || t("article")}</p>
-                  {/* <span>{row.description || t("description")}</span> */}
                 </>
               )}
             </div>
@@ -904,21 +859,7 @@ fn()
         </td>
 
 
-        {/* <td style={{ width: "30px", minWidth: "30px", maxWidth: "30px" }}>
-          <div className={styles.btnInsumoinfo}>
-            <div className={styles.editBtn}>
-              <Button
-                type="button"
-                action={() =>
-                  setSelectedSubtitute((prev) => (prev === row.id ? "" : row.id))
-                }
-              >
-                <Pencil />
-              </Button>
-            </div>
-            <DeleteButton action={() => handleDeleteSubstitute(row.id)} />
-          </div>
-        </td> */}
+     
       </tr>
     );
   };
@@ -942,10 +883,8 @@ fn()
     if (!selectedRowIndex) return;
 
     const onWheel = (e) => {
-      // 1) Cerramos el menú
       setSelectedRowIndex(null);
 
-      // 2) Scroll manual usando el mismo deltaY
       if (dynamicTableRef.current) {
         dynamicTableRef.current.scrollBy({
           top: e.deltaY,
@@ -954,7 +893,6 @@ fn()
       }
     };
 
-    // Captura para atrapar el wheel antes que el navegador
     document.addEventListener("wheel", onWheel, {
       passive: true,
       capture: true,
@@ -1103,7 +1041,6 @@ fn()
           actionSave={handleCreateAsset}
           handleDelete={handleDelete}
           assets={true}
-          // profileImageCenter={true}
            type={typeContainer}
            father={"asset"}
           customStyleModalTemplateHeader={customStyleModalTemplateHeader}
@@ -1142,16 +1079,6 @@ fn()
             >
               <form className={styles.formNewProduct} id="scrollContainer">
                 <div className={styles.contactinfo} style={customStyleContactinfo}>
-                  {/* <ProfileModalTemplate
-                    image={userData?.image}
-                    handleContactData={handleAssetData}
-                    id={userData?._id}
-                    sticky={true}
-                    customStyle={{
-                      width: "150px",
-                      height: "150px",
-                    }}
-                  /> */}
 
                   <div className={styles.columnRightContactInfo} style={customStyleColumnRightContactInfo}>
                     <div className={styles.btnContactInfoContainer}>
@@ -1171,69 +1098,18 @@ fn()
                           }}
                           onKeyDown={(e) => {
                             if (e.key === "Enter") {
-                              e.preventDefault(); // evita un submit accidental si está dentro de un form
+                              e.preventDefault(); 
                               handleBtnsActions("inputFileTitle");
-                              // setContactData((prev) => ({
-                              //   ...prev,
-                              //   fileTitle: e.target.value,
-                              // }));
+                             
                             }
                           }}
                         />
                         <FileIcon />
                       </div>
 
-                      {/* <Button
-                        type="border"
-                        action={() => handleBtnsActions("inputFileTitle")}
-                      >
-                        <FileIcon
-                          className={editingFileTitle && styles.activeBtn}
-                        />
-                      </Button>
-
-                      <Button
-                        type="border"
-                        action={() => handleBtnsActions("clipboard")}
-                      >
-                        <GreenCopyIcon
-                          className={copyClipboard && styles.activeBtn}
-                        />
-                      </Button>
-                      <Button
-                        type="border"
-                        action={() => {
-                          // handleBtnsActions('clipboard')
-                          setShowAddTags(true);
-                        }}
-                      >
-                        <GrayTagIcon
-                          className={showAddTags && styles.activeBtn}
-                        />
-                      </Button> */}
+                     
                     </div>
-                    {/* <div className={styles.tagsContainer}>
-                      {userData?.selectedTags?.map((tag) => (
-                        <div className={styles.tag}>
-                          <span
-                            style={{
-                              background: tag.color,
-                            }}
-                          >
-                            {tag.name}
-                          </span>
-                          <DeleteButton
-                            action={() =>
-                              setSelectedTags((prevSelected) =>
-                                prevSelected.filter(
-                                  (tags) => tags.id !== tag.id
-                                )
-                              )
-                            }
-                          />
-                        </div>
-                      ))}
-                    </div> */}
+   
 
                     <div className={`${styles.typeClient}`}>
                       {category?.assets ? (
@@ -1248,13 +1124,12 @@ fn()
                                 }));
                                 setType(cat);
                                 if (cat === "other") {
-                                  setShowInput(true); // mostrar input cuando se hace click en "other"
+                                  setShowInput(true); 
                                 } else {
-                                  setShowInput(false); // ocultar si se elige otra
+                                  setShowInput(false); 
                                 }
                               }}
                               type="button"
-                              // disabled={!inputsEditing.name}
                             >
                               {t(cat)}
 
@@ -1266,7 +1141,6 @@ fn()
                                       action={(e) => {
                                         e.stopPropagation();
                                         setDeleteCategory(cat)
-                                        // handleDeleteCategory(cat);
                                       }}
                                     />
                                   </div>
@@ -1372,64 +1246,7 @@ fn()
                           }
                           newFormat={true}
                         ></EditableInput>
-                        {/* <div className={styles.categoryConcept}>
-                    <div className={styles.categoryContainer}>
-                      <p>
-                        <strong>{t("category")}</strong>
-                      </p>
-                      <div
-                        className={styles.selectCategory}
-                        onClick={() => setShowVariableModal((prev) => !prev)}
-                      >
-                        { userData?.selectedVariables?.[0]?.title ?userData?.selectedVariables?.[0]?.title :t("selectAnOption")}
-                      </div>
-                    </div>
-
-                    <div className={styles.categoryContainer}>
-                      <p>
-                        <strong>{t("type")}</strong>
-                      </p>
-                      <CustomDropdown
-                        options={
-                          type == t("product")
-                            ? [
-                                t("buys"),
-                                t("sale"),
-                                t("inventory"),
-                                t("production"),
-                                t("domesticConsumption"),
-                              ]
-                            : type == t("service")
-                              ? [
-                                  t("recurringServices"),
-                                  t("uniqueServices"),
-                                  t("workHours"),
-                                  t("projects"),
-                                  t("consulting"),
-                                ]
-                              : [
-                                  t("buys"),
-                                  t("sale"),
-                                  t("inventory"),
-                                  t("production"),
-                                  t("domesticConsumption"),
-                                  t("recurringServices"),
-                                  t("uniqueServices"),
-                                  t("workHours"),
-                                  t("projects"),
-                                  t("consulting"),
-                                ]
-                        }
-                        selectedOption={userData?.category}
-                        setSelectedOption={(selected) =>
-                          setUserData({
-                            ...userData,
-                            concept: selected,
-                          })
-                        }
-                      />
-                    </div>
-                  </div> */}
+                       
                       </div>
                     </div>
                     <div className={styles.label}>
@@ -1479,77 +1296,6 @@ fn()
                       />
                     </div>
 
-                    {/* <div className={styles.label}>
-                      <div className={styles.baseImportContainer}>
-                        <EditableInput
-                          label={t("baseImport")}
-                          nameInput={"baseImport"}
-                          placeholderInput={"0.0"}
-                          isEditing={inputsEditing.baseImport}
-                          rigthText={t("retailPriceWithoutVat")}
-                          value={userData?.baseImport}
-                          type="number"
-                          onChange={(e) => {
-                            setUserData({
-                              ...userData,
-                              baseImport: e.target.value,
-                            });
-                          }}
-                          onClick={() =>
-                            setInputsEditing((prev) => ({
-                              ...prev,
-                              baseImport: !prev.baseImport,
-                            }))
-                          }
-                        />
-                        <div className={styles.customLabel}>
-                          <p>{t("tax")}</p>
-                          <Button
-                            type="transparent"
-                            action={() => setTaxState(true)}
-                            headerStyle={{
-                              borderRadius: "3.2px",
-                              border: " 1px solid #CED4DA",
-                              background: "#FAFAFA",
-                              width: "100%",
-                              justifyContent: "start",
-                            }}
-                          >
-                            {t("addTax")}
-                          </Button>
-                          <div className={styles.infoCustomLabel}>
-                            <input
-                              type="number"
-                              value={userData?.taxQuantity}
-                              onChange={(e) => {
-                                if (
-                                  e.target.value >= 0 &&
-                                  e.target.value <= 100
-                                ) {
-                                  setUserData({
-                                    ...userData,
-                                    taxQuantity: e.target.value,
-                                  });
-                                }
-                              }}
-                              min={0}
-                              max={100}
-                              disabled={!editingTax}
-                            />
-                            %
-                            <div className={styles.btnContainer}>
-                              <Button
-                                type="button"
-                                action={() => setEditingTax((prev) => !prev)}
-                              >
-                                {editingTax ? t("save") : t("edit")}
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                */}
                     <div className={styles.infoContact}>
                       <div className={styles.label}>
                         <div className={styles.row}>
@@ -1604,7 +1350,7 @@ fn()
                                 onChange={(e) => {
                                   setUserData({
                                     ...userData,
-                                    name_store: e.target.value, // ← aquí convertimos el objeto a string directamente
+                                    name_store: e.target.value, 
                                   });
                                 }}
                                 disabled={!editingLocation}
@@ -1618,7 +1364,6 @@ fn()
                                     setEditingLocation((prev) => !prev)
                                   }
                                 >
-                                  {/* {editingLocation ? t("save") : t("edit")} */}
                                   <Pencil />
                                 </Button>
                               </div>
@@ -1750,7 +1495,6 @@ fn()
                                 type="button"
                                 action={() => setEditingTax((prev) => !prev)}
                               >
-                                {/* {editingTax ? t("save") : t("edit")} */}
                                 <Pencil />
                               </Button>
                             </div>
@@ -1801,7 +1545,6 @@ fn()
                                 type="button"
                                 action={() => setRetention((prev) => !prev)}
                               >
-                                {/* {retention ? t("save") : t("edit")} */}
                                 <Pencil />
                               </Button>
                             </div>
@@ -1852,13 +1595,11 @@ fn()
                   <div className={styles.infoLabelIdentification}>
                     <div
                       className={styles.inputContainer}
-                      // style={{ background: !editing && "transparent" }}
                     >
                       <Lupa />
                       <input
                         type="text"
                         placeholder={t("searchForAssets")}
-                        // disabled={!editing}
                         onFocus={() => setFocused(true)}
                         onBlur={handleBlur}
                         onChange={(e) =>
@@ -1870,13 +1611,9 @@ fn()
                       {focused && inputValueAssetPopup.length > 0 && (
                         <ContactsPopup
                           ref={contactsRef}
-                          // handleContactClick={handleContactClick}
                           handleAssetClick={handleAssetInsumoClick}
-                          // setShowNewContact={setShowNewContact}
                           type={"asset"}
                           inputValue={inputValueAssetPopup}
-                          // setNewContact={setNewContact}
-                          // setNewAsset={setNewAsset}
                           father={"newAsset"}
                         />
                       )}
@@ -1907,12 +1644,6 @@ fn()
                     {userData?.insumo?.length == 0 || !userData?.insumo ? (
                       ""
                     ) : (
-                      // <SkeletonScreen
-                      //   labelText={t("noAssetFound")}
-                      //   helperText={t("yourAssetsListedHere")}
-                      //   showInput={true}
-                      //   enableLabelClick={false}
-                      // />
                       <DynamicTable
                         columns={tableHeaders}
                         ref={dynamicTableRef}
@@ -1926,13 +1657,11 @@ fn()
                   <div className={styles.infoLabelIdentification}>
                     <div
                       className={styles.inputContainer}
-                      // style={{ background: !editing && "transparent" }}
                     >
                       <Lupa />
                       <input
                         type="text"
                         placeholder={t("searchForAssets")}
-                        // disabled={!editing}
                         onFocus={() => setFocused2(true)}
                         onBlur={handleBlur2}
                         onChange={(e) =>
@@ -1944,13 +1673,9 @@ fn()
                       {focused2 && inputValueAssetPopup2.length > 0 && (
                         <ContactsPopup
                           ref={contactsRef2}
-                          // handleContactClick={handleContactClick}
                           handleAssetClick={handleAssetSubstituteClick}
-                          // setShowNewContact={setShowNewContact}
                           type={"asset"}
                           inputValue={inputValueAssetPopup2}
-                          // setNewContact={setNewContact}
-                          // setNewAsset={setNewAsset}
                           father={"newAsset"}
                         />
                       )}
@@ -1984,12 +1709,7 @@ fn()
                     !userData?.substitute ? (
                       ""
                     ) : (
-                      // <SkeletonScreen
-                      //   labelText={t("noAssetFound")}
-                      //   helperText={t("yourAssetsListedHere")}
-                      //   showInput={true}
-                      //   enableLabelClick={false}
-                      // />
+                     
                       <DynamicTable
                         columns={tableHeaders}
                         ref={dynamicTableRef}
@@ -2001,99 +1721,7 @@ fn()
                   </div>
                 </div>
                 <div className={styles.infoContact}>
-                  {/* <div className={styles.label}>
-                    {" "}
-                    <div className={styles.row}>
-                      <CheckedInput
-                        title={t("recommendedRetailPrice")}
-                        text={t("checkIfYouwWantAddRecommendedPrice")}
-                        setValueState={handleCheckedInputs}
-                        fieldName="retail_price"
-                        value={userData?.retail_price}
-                        valueChecked={userData?.retail_price_checked}
-                        valueCheckedName={"retail_price_checked"}
-                      />
-                      <CheckedInput
-                        title={t("supplement")}
-                        text={t("checkIfYouWantAddSurchage")}
-                        setValueState={handleCheckedInputs}
-                        fieldName="supplement"
-                        value={userData?.supplement}
-                        valueChecked={userData?.supplement_checked}
-                        valueCheckedName={"supplement_checked"}
-                      />
-                    </div>
-                  </div> */}
-                  {/* <div className={styles.label}>
-                    {" "}
-                    <div className={styles.row}>
-                      <EditableInput
-                        label={t("#Code")}
-                        nameInput={"code"}
-                        placeholderInput={"#"}
-                        isEditing={inputsEditing.code}
-                        value={userData?.code}
-                        onChange={(e) => {
-                          setUserData({
-                            ...userData,
-                            code: e.target.value,
-                          });
-                        }}
-                        onClick={() =>
-                          setInputsEditing((prev) => ({
-                            ...prev,
-                            code: !prev.code,
-                          }))
-                        }
-                      />
-
-                      <div className={styles.customLabel}>
-                        <p>{t("storeOrWarehouse")}</p>
-                        <Button
-                          type="transparent"
-                          action={() => setLocationState(true)}
-                          headerStyle={{
-                            borderRadius: "3.2px",
-                            border: " 1px solid #CED4DA",
-                            background: "#FAFAFA",
-                            width: "100%",
-                            justifyContent: "start",
-                          }}
-                        >
-                          {t("addLocation")}
-                        </Button>
-                        <div className={styles.infoCustomLabel}>
-                          <input
-                            type="text"
-                            value={userData?.name_store}
-                            onChange={(e) => {
-                              setUserData({
-                                ...userData,
-                                name_store: e.target.value,
-                              });
-                            }}
-                            disabled={!editingLocation}
-                          />
-                          <div className={styles.btnContainer}>
-                            <Button
-                              type="button"
-                              action={() => setEditingLocation((prev) => !prev)}
-                            >
-                              {editingLocation ? t("save") : t("edit")}
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                      <ButtonLabelCommponentWithButton
-                      textHeader={t("storeOrWarehouse")}
-                      buttonText={t("addLocation")}
-                      placeholder={"Almacén"}
-                      inputValue={userData.name_store}
-                      setInputValue={handleCheckedInputs}
-                      fieldName="name_store"
-                    />
-                    </div>
-                  </div> */}
+                 
                   <div className={styles.label}>
                     {" "}
                     <ParametersLabel
@@ -2104,84 +1732,9 @@ fn()
                       showCreateParameter={showCreateParameter}
                       setShowCreateParameter={setShowCreateParameter}
                       customStyleColumnDirection={customStyleColumnDirection}
-                      // addUnit={true}
-                      // isCategory={true}
                     />
                   </div>
-                  {/* <div className={styles.label}>
-                    {" "}
-                    <div className={styles.productsCategory}>
-                      <div className={styles.customLabel}>
-                        <p>{t("discount")}</p>
-                        <Button
-                          type="transparent"
-                          action={() => setDiscountState(true)}
-                          headerStyle={{
-                            borderRadius: "3.2px",
-                            border: " 1px solid #CED4DA",
-                            background: "#FAFAFA",
-                            width: "100%",
-                            justifyContent: "start",
-                          }}
-                        >
-                          {t("addDiscount")}
-                        </Button>
-                        <div className={styles.infoCustomLabel}>
-                          <input
-                            type="number"
-                            value={
-                              userData?.DiscountQuantity
-                                ? userData?.DiscountQuantity.quantity
-                                : ""
-                            }
-                            onChange={(e) => {
-                              if (
-                                e.target.value >= 0 &&
-                                e.target.value <= 100
-                              ) {
-                                setUserData({
-                                  ...userData,
-                                  DiscountQuantity: {
-                                    title: "emty",
-                                    type: "discount",
-                                    quantity: e.target.value,
-                                  },
-                                });
-                              }
-                            }}
-                            min={0}
-                            max={100}
-                            disabled={!editingDiscount}
-                          />
-                          %
-                          <div className={styles.btnContainer}>
-                            <Button
-                              type="button"
-                              action={() => setEditingDiscount((prev) => !prev)}
-                            >
-                              {editingDiscount ? t("save") : t("edit")}
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div> */}
-                  {/* <div className={styles.label}>
-                    <SelectTag
-                    setShowNewTagModal={setShowAddTags}
-                    setSelectedTags={setSelectedTags}
-                    selectedTags={selectedTags}
-                    setTags={userData}
-                    tags={
-                      // asset && asset.tags && asset.tags.length > 0? asset.tags :
-                      userData?.tags
-                    }
-                    setShowAddTags={setShowAddTags}
-                  />
-                  </div>
-                  <div
-                    className={`${styles.label} ${styles.docsContainer}`}
-                  ></div> */}
+                
                 </div>
                 <div className={styles.sectionContact}>
                   <h3 id="transactions">
@@ -2211,11 +1764,7 @@ fn()
               </form>
             </div>
 }
-            {/* <ProfileModalTemplate
-            image={userData?.image}
-            handleAssetData={handleAssetData}
-            sticky={true}
-          /> */}
+         
           </div>
         </ModalTemplate>
       </div>

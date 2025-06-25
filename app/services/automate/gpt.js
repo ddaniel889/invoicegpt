@@ -5,71 +5,32 @@ const sharp = require('sharp');
 
 const { convertPDFToPNG, mergeResults } = require("./utils");
 
-// - **CIF del Cliente**: Busca y extrae el CIF del cliente siguiendo estas reglas:
-
-// El CIF puede aparecer precedido de etiquetas como "CIF", "C.I.F.", "CF" (o variantes similares). Estas etiquetas pueden estar en mayúsculas, minúsculas o una combinación de ambas.
-// Formato esperado:
-// Un CIF válido está compuesto de:
-// 1 letra inicial (puede ser A, B, C, etc.).
-// 8 números consecutivos.
-// Pueden estar separados por guiones o espacios (por ejemplo, "A-12345678", "A 12345678").
-// Puede incluir el prefijo "ES" antes del valor (por ejemplo, "ES A12345678").
-// Validaciones:
-// Si el valor encontrado tiene la letra A y los números 58861311, descártalo porque corresponde al vendedor, no al cliente.
-// Si encuentras más de un CIF posible, selecciona el primero que cumpla con las reglas anteriores y que no sea del vendedor.
-// Respuesta en caso de no encontrar un CIF válido:
-// Si no encuentras ningún CIF del cliente, devuelve: {"clientCif": "NOT FOUND"}.
-// NIF del Cliente: Busca y extrae el NIF del cliente siguiendo estas reglas:
-
-// - **CIF de la compañia**:
-// El CIF puede aparecer precedido de etiquetas como "CIF", "C.I.F." o variantes similares.
-// Estas etiquetas pueden estar en mayúsculas, minúsculas o una combinación de ambas.
-
-// Un CIF válido está compuesto de:
-// Para ciudadanos españoles con DNI: 8 números consecutivos + 1 letra de control (por ejemplo, "12345678Z").
-// Para otros casos: 1 letra inicial + 7 números consecutivos + 1 letra de control (por ejemplo, "X1234567L").
-// Los números y letras pueden estar separados por guiones o espacios.
-// Validaciones:
-// Asegúrate de que el valor encontrado cumple estrictamente con el formato descrito.
-// Si encuentras múltiples valores posibles, selecciona el primero que cumpla con las reglas.
-// Respuesta en caso de no encontrar un CIF válido:
-// Si no encuentras ningún Cif, devuelve: {"companyCif": "NOT FOUND"}.
-
-// - "clientCif": CIF del cliente.
 const calculateCost = ({ inputTokens, outputTokens, imageSize }) => {
-  // Token pricing constants
   const pricePerToken = {
     input: 0.00000015,  // $0.150 per 1M input tokens
     output: 0.0000006   // $0.600 per 1M output tokens
   };
 
-  // Calculate text token cost
   const textCost = (inputTokens * pricePerToken.input) + (outputTokens * pricePerToken.output);
 
-  // Image size calculation
   const [widthStr, heightStr] = imageSize.split("x");
   const imageWidth = parseInt(widthStr, 10);
   const imageHeight = parseInt(heightStr, 10);
 
-  // Calculate image tokens for high detail mode
   const maxDimension = Math.max(imageWidth, imageHeight);
   const minDimension = Math.min(imageWidth, imageHeight);
 
   let scaledWidth, scaledHeight;
 
-  // If max dimension is less than 2048, no initial resize needed
   if (maxDimension <= 2048) {
-    // Scale down to 768px on shortest side
     const scaleFactor = 768 / minDimension;
     scaledWidth = Math.floor(imageWidth * scaleFactor);
     scaledHeight = Math.floor(imageHeight * scaleFactor);
   } else {
-    // If max dimension > 2048, initial resize needed
     const scaleFactor = 2048 / maxDimension;
     const initialWidth = Math.floor(imageWidth * scaleFactor);
     const initialHeight = Math.floor(imageHeight * scaleFactor);
 
-    // Scale down to 768px on shortest side
     const minScaledDimension = Math.min(initialWidth, initialHeight);
     const secondScaleFactor = 768 / minScaledDimension;
     scaledWidth = Math.floor(initialWidth * secondScaleFactor);
@@ -114,7 +75,6 @@ const documentGPT = async ({
   items = [],
   imageSize = "1536x2048",
 }) => {
-  //  el prompt dinámicamente basado en los items
   const buildDynamicPrompt = (items) => {
     const fields = items.map(item => {
       return `- "${item.name}": ${item.title}${item.description ? ` - ${item.description}` : ''}`;
@@ -194,12 +154,10 @@ const documentGPT = async ({
 
     const result = response.data.choices[0].message.content;
 
-    // Calculate token usage for text (input + output)
     const inputTokens = systemPrompt.split(/\s+/).length;
     const outputTokens = result.split(/\s+/).length;
     const totalTokens = inputTokens + outputTokens;
 
-    // Calculate total cost using the utility function
     const { totalCost } = calculateCost({
       inputTokens,
       outputTokens,
@@ -252,7 +210,6 @@ const getGPTData = async ({
     ) {
       imageBuffers = await convertPDFToPNG(fileBuffer);
     } else if (attach && (attach.mimetype?.startsWith("image/") || attach.mimeType?.startsWith("image/"))) {
-      // Si es webp, convertirlo a PNG
       if (attach.mimetype === "image/webp" || attach.mimeType === "image/webp") {
         const pngBuffer = await sharp(fileBuffer)
           .png()
@@ -281,8 +238,6 @@ const getGPTData = async ({
     let totalPrice = 0;
     let allResults = [];
 
-    // let documentType = null
-
 
     for (const [index, imageBuffer] of imageBuffers.entries()) {
       const imageUrl = `data:image/png;base64,${imageBuffer.toString("base64")}`;
@@ -306,16 +261,6 @@ const getGPTData = async ({
         continue;
       }
 
-      // const keysToExclude = ["totalPrice", "totalTokens"];
-      // const remainingKeys = Object.keys(attemptResult).filter(
-      //   (key) => !keysToExclude.includes(key)
-      // );
-
-      // if (result.documentType && documentType && result.documentType !== documentType) {
-      //   documentTypeChanged = true
-      // } else if (result.documentType && !documentType) {
-      //   documentType = result.documentType
-      // }
 
       allResults.push(attemptResult);
     }
@@ -362,7 +307,6 @@ const getDocumentTypes = () => {
 
 const documentTypeGPT = async (image, token) => {
   const documentTypes = getDocumentTypes();
-  // const filterDocs = require('../../../src/views/Dashboard/components/Automate/Components/FileInput/selectInfoToProcces/filterDocs.json');
 
   const systemPrompt = `**INSTRUCCIONES**
   Tu tarea es analizar la imagen proporcionada para determinar qué tipo de documento es. 
@@ -410,15 +354,12 @@ const documentTypeGPT = async (image, token) => {
 
     const result = response.data.choices[0].message.content.trim();
 
-    // Verificar si el resultado es uno de los names válidos
     const validNames = documentTypes.map(([, value]) => value);
     if (validNames.includes(result)) {
-      // Encontrar el documento al que pertenece el item
       const foundItem = documentTypes.find(([, value]) => value === result);
 
       if (foundItem) {
         const [, value, , items] = foundItem;
-        // Devolver el título del documento y sus items
         return [value, items];
       }
     }
@@ -701,44 +642,3 @@ async function extractCodeBlocks(fullCode) {
     return ["plaintext", cleanedCodeWithoutComments];
   }
 }
-
-//   async function extractCodeBlocks(fullCode) {
-//     try {
-//       const regexTripleQuotes = /```(\w+)[\s\S]*?```/g;
-//       let matchesTripleQuotes = [...fullCode.matchAll(regexTripleQuotes)];
-
-//       if (matchesTripleQuotes.length > 0) {
-//         const codeBlock = matchesTripleQuotes[0][0];
-//         const codeType = matchesTripleQuotes[0][1].toLowerCase();
-
-//         const cleanedCodeBlock = codeBlock
-//           .replace(/```(\w+)/, "")
-//           .replace(/```$/, "")
-//           .trim();
-
-//         const cleanedCodeWithoutComments = cleanedCodeBlock
-//           .split("\n")
-//           .filter((line) => !line.trim().startsWith("//"))
-//           .join("\n");
-
-//         return [codeType, cleanedCodeWithoutComments];
-//       } else {
-//         const regexComments = /^\/\/.*$/gm;
-//         const cleanedCodeWithoutComments = fullCode
-//           .replace(regexComments, "")
-//           .trim();
-
-//         return ["plaintext", cleanedCodeWithoutComments];
-//       }
-//     } catch (error) {
-//       console.error("Error in extractCodeBlocks:", error);
-//       return [
-//         "error",
-//         { error: error.message || "Error extracting code blocks" },
-//       ];
-//     }
-//   }
-
-
-
-

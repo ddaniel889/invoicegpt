@@ -58,22 +58,7 @@ const Workspace = ({showWorkspace,setShowWorkspace}) => {
         { display: t("lowerToHigher"), value: "Menor a mayor" },
       ],
     },
-    // {
-    //   name: "monthly",
-    //   label: t("monthly"),
-    //   subOptions: [
-    //     { display: t("higherToLower"), value: "Mayor a menor" },
-    //     { display: t("lowerToHigher"), value: "Menor a mayor" },
-    //   ]
-    // },
-    // {
-    //   name: "total",
-    //   label: t("total"),
-    //   subOptions: [
-    //     { display: t("higherToLower"), value: "Mayor a menor" },
-    //     { display: t("lowerToHigher"), value: "Menor a mayor" },
-    //   ]
-    // },
+
   ];
 
   return (

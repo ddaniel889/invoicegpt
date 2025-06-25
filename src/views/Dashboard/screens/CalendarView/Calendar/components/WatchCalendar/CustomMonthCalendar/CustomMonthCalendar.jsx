@@ -100,10 +100,10 @@ const CustomMonthCalendar = ({
 		}
 
 		if (showEventOptionsPopUp) {
-			updatePopupPosition() // Run it once when popup is shown
+			updatePopupPosition() 
 		}
 
-		window.addEventListener('resize', updatePopupPosition) // Listen for resizing
+		window.addEventListener('resize', updatePopupPosition) 
 		return () => {
 			window.removeEventListener('resize', updatePopupPosition)
 		}

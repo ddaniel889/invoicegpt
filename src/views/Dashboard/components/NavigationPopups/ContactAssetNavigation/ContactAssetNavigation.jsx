@@ -52,7 +52,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { createVariable,getVariable } from "../../../../../actions/user";
 import ProfileModalTemplate from "../../ProfileModalTemplate/ProfileModalTemplate";
 import DeleteButton from "../../DeleteButton/DeleteButton";
-// import { state } from "mermaid/dist/rendering-util/rendering-elements/shapes/state.js";
 
 const ContactAssetNavigation = ({
   type,
@@ -203,7 +202,7 @@ const location = useLocation()
         ...prev,
         parameters: [
           ...prev.parameters,
-          { name: "", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) }, // Asegúrate de tener un id único
+          { name: "", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
         ],
       }));
     }
@@ -229,7 +228,7 @@ if(location.pathname.split("/").find(path => path == "assets")) {
         ...prev,
         parameters: [
           ...prev.parameters,
-          { name:parameter.label, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36),hidden:parameter?.hidden || false }, // Asegúrate de tener un id único
+          { name:parameter.label, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36),hidden:parameter?.hidden || false },
         ],
       }));
     }))
@@ -248,7 +247,7 @@ if(location.pathname.split("/").find(path => path == "assets")) {
         ...prev,
         parameters: [
           ...prev.parameters,
-          { name:parameter, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) }, // Asegúrate de tener un id único
+          { name:parameter, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) }, 
         ],
       }));
     }))
@@ -288,7 +287,7 @@ if(location.pathname.split("/").find(path => path == "assets")) {
           ...prev,
           parameters: [
             ...(prev?.parameters || []),
-            { name:parameter.label, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36), hidden:parameter?.hidden || false }, // Asegúrate de tener un id único
+            { name:parameter.label, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36), hidden:parameter?.hidden || false },
           ],
         }));
       }))
@@ -310,7 +309,7 @@ if(location.pathname.split("/").find(path => path == "assets")) {
         ...prev,
         parameters: [
           ...prev.parameters,
-          { name:parameter, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) }, // Asegúrate de tener un id único
+          { name:parameter, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) }, 
         ],
       }));
     }))
@@ -338,39 +337,8 @@ if(location.pathname.split("/").find(path => path == "assets")) {
   const [searchTerm, setSearchTerm] = useState("");
 
   const searchInputRef = useRef(null);
-  // Llama a la función y pasa la referencia
+
   useFocusShortcut(searchInputRef, "/");
-
-//   useEffect(() => {
-//     if(location.pathname.split("/").find(path => path == "contacts")){
-// setParameters((prev) => ({
-//         ...prev,
-//         parameters: [
-//           ...prev.parameters,
-//           { name: "Dirección", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-//           { name: "Teléfono", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-//           { name: "Localidad", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-//           { name: "País", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-      
-      
-//         ],
-//       }));
-//     } else if(location.pathname.split("/").find(path => path == "assets")){
-//       setParameters((prev) => ({
-//         ...prev,
-//         parameters: [
-//           ...prev.parameters,
-//           { name: "Precio Maximo", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-//           { name: "Precio Minimo", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-//           { name: "Precio Medio", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-//           { name: "Categoria", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-          
-//         ],
-//       }));
-//     }
-    
-//   },[])
-
 
 const sensors = useSensors(useSensor(PointerSensor));
 
@@ -383,7 +351,6 @@ const handleDragEnd = (event) => {
   if (!over) return;
 
   if (active.id !== over.id) {
-    // Encontrar los índices reales en el array original
     const oldIndex = parameters.findIndex((p) => p.id === active.id);
     const newIndex = parameters.findIndex((p) => p.id === over.id);
 
@@ -404,7 +371,6 @@ const handleDragEndText = (event) => {
   if (!over) return;
 
   if (active.id !== over.id) {
-    // Encontrar los índices reales en el array original
     const oldIndex = arrayText.findIndex((p) => p.id === active.id);
     const newIndex = arrayText.findIndex((p) => p.id === over.id);
 
@@ -444,14 +410,7 @@ const handleDragEndText = (event) => {
                   </div>
                   {type === 'contact' ? (
                     <div className={styles.btnContactInfoContainer}>
-                          {/* <Button
-                        type="border"
-                        action={() => handleBtnsActions("inputFileTitle")}
-                      >
-                        <FileIcon
-                          className={editingFileTitle && styles.activeBtn}
-                        />
-                      </Button> */}
+                
                       <Button
                         type="border"
                         action={() => handleBtnsActions("clipboard")}
@@ -463,7 +422,6 @@ const handleDragEndText = (event) => {
                       <Button
                         type="border"
                         action={() => {
-                          // handleBtnsActions('clipboard')
                           setShowAddTags(true);
                         }}
                       >
@@ -505,15 +463,7 @@ const handleDragEndText = (event) => {
                   ): (
                     
                   <div className={styles.btnContactInfoContainer}>
-                    {/* <Button
-                    type="border"
-                    action={() => handleBtnsActions("inputFileTitle")}
-                  >
-                    <FileIcon
-                      className={editingFileTitle && styles.activeBtn}
-                    />
-                  </Button> */}
-
+      
                   <Button
                     type="border"
                     action={() => handleBtnsActions("clipboard")}
@@ -525,7 +475,6 @@ const handleDragEndText = (event) => {
                   <Button
                     type="border"
                     action={() => {
-                      // handleBtnsActions('clipboard')
                       setShowAddTags(true);
                     }}
                   >
@@ -536,8 +485,6 @@ const handleDragEndText = (event) => {
                   <Button
                     type="border"
                     action={() => {
-                      // handleBtnsActions('clipboard')
-                      // setShowAddTags(true);
                       setTypeLocation('location')
                       setLocationState(true)
                     }}
@@ -581,7 +528,7 @@ const handleDragEndText = (event) => {
                         </div>
                       ))}
                     </div>
-      {/* <ul>{renderLinks(type === "contact" ? contactItems : assetItems)}</ul> */}
+
       <div style={{pointerEvents: "auto"}}>
 
       <ItemNavigation items={type === "contact" ? contactItems : assetItems} 
@@ -610,7 +557,6 @@ const handleDragEndText = (event) => {
           width: "100%",
         }}
       >
-       {/* <AddBlack/>  */}
        {t("newParameterLinkeram")}
       </Button>
         </div>
@@ -638,12 +584,7 @@ const handleDragEndText = (event) => {
                                 >
                                   <img src={k} alt="kIcon" />
                                 </div>
-          {/* <div
-            style={{ marginLeft: "5px" }}
-            className={styles.searchIconsWrappers}
-          >
-            <img src={lIcon} alt="kIcon" />
-          </div> */}
+     
         </>
       </SearchIconWithIcon>
        </div>

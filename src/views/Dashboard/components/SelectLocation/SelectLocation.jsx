@@ -14,7 +14,6 @@ import { ReactComponent as HouseContainer } from "../../assets/blackHouse.svg";
 import FolderClosed from "../../assets/folderClosed.svg";
 import Button from "../Button/Button";
 
-// import { goAutomate } from "@src/actions/automate";
 import { setNotification } from "@src/actions/user";
 import { getUserFiles } from "../../../../actions/scaleway";
 import useCloseOnEsc from "../../../../utils/useClose";
@@ -84,7 +83,6 @@ const SelectLocation = ({
       return newSet;
     });
   };
-  // Verifica si la ruta está vacía o si es la ruta seleccionada para expandir
   useCloseOnEsc(onClose)
 
   const renderFolders = (folders, path = "", depth = 0) => {
@@ -106,7 +104,6 @@ const SelectLocation = ({
       const isExpanded = expandedPaths.has(currentPath) || currentPath === "";
       const subFolders = folders[folderName].__folders;
       const hasMultipleSubFolders = Object.keys(subFolders).length > 1;
-      // Si currentPath es vacío, siempre aplicar 'expanded'
       const shouldExpand = path === "" || isExpanded;
 
       return (
@@ -167,7 +164,6 @@ const SelectLocation = ({
                 <img src={folderIcon} alt="Folder Icon" />
               ) : (
                 <img src={FolderClosed} alt="Folder Icon" />
-                // <FolderClosed className={styles.closedFolder} />
               )}
 
               <span>
@@ -201,7 +197,6 @@ const SelectLocation = ({
     try {
       setIsLoading(true)
 
-      // Create file input element
       const fileInput = document.createElement("input");
       fileInput.type = "file";
       fileInput.accept = ".pdf,.jpg,.jpeg,.png,.webp";
@@ -217,33 +212,18 @@ const SelectLocation = ({
           text: 'notification #1'
         }));
 
-        // Convert to PNG if needed
         const img = new Image();
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");
 
         const objectUrl = URL.createObjectURL(file);
 
-        // const response = await dispatch(
-        //   goAutomate({
-        //     userId: user?.id || "randomId",
-        //     file: file,
-        //     path: location
-        //   })
-        // );
+   
         const userLocalStorage = localStorage.getItem("user");
         const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
-        // Ejecutar getUserFiles solo si goAutomate fue exitoso
-        // if (response && response.payload) {
-        // dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken }));
-        // }
-        // const key = response?.payload?.data?.Key;
-        // const key = location + file.name;
-        // const fileId = key?.split('FILE-')[1]?.split('_')[0];
-        // if (response && response.payload) {
+       
         await handleFileUpload(file, location);
         await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken }));
-        // }
         img.src = objectUrl;
 
         setIsLoading(false);
@@ -291,7 +271,6 @@ const SelectLocation = ({
             {t('select')}
           </Button>
         </HeaderCard>
-        {/* Content */}
         <div className={styles.contentContainer}>
           <div className={styles.content}>
 

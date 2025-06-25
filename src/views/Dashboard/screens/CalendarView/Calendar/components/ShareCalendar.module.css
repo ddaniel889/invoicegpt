@@ -59,6 +59,7 @@
 	padding: 6px 20px;
 	cursor: pointer;
 	user-select: none;
+	border-radius: 6px;
 	&:hover {
 		background: var(--_16c0982e-background);
 	}

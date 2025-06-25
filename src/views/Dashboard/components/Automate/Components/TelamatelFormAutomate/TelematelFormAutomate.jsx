@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import styles from "./TelematelFormAutomate.module.css";
-// import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
 import { ReactComponent as GreenBell } from "../../../../assets/GreenBell.svg";
 import TitleFormsComponent from "../../shared/TitleFormsComponent";
 import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";

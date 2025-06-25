@@ -39,11 +39,7 @@
   text-align: left;
 }
 
-/* .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 12px;
-} */
+
 
 .grid {
   display: flex;
@@ -136,9 +132,7 @@
   border-radius: 4px;
 }
 
-/* Enhanced responsive styles with better breakpoints */
 
-/* Large tablets - maintain existing layout */
 @media (max-width: 1024px) {
   .grid {
     gap: 10px;
@@ -161,7 +155,6 @@
   }
 }
 
-/* Medium tablets - start transitioning to more compact layout */
 @media (max-width: 768px) {
   .styleSelector {
     margin-bottom: 24px;
@@ -173,7 +166,7 @@
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr); /* Three column layout for medium tablets */
+    grid-template-columns: repeat(3, 1fr); 
     gap: 8px;
     align-items: stretch;
   }
@@ -184,7 +177,7 @@
     min-height: 70px;
     padding: 8px;
     gap: 6px;
-    flex: none; /* Remove flex behavior for grid */
+    flex: none; 
   }
 
   .previewPlaceholder {
@@ -200,17 +193,16 @@
 
   .styleName {
     font-size: 0.75rem;
-    white-space: normal; /* Allow text wrapping on smaller items */
+    white-space: normal; 
     overflow: visible;
     text-overflow: clip;
     line-height: 1.2;
   }
 }
 
-/* Small tablets and large phones - two column layout as requested */
 @media (max-width: 600px) {
   .grid {
-    grid-template-columns: repeat(2, 1fr); /* Two column layout for smaller screens */
+    grid-template-columns: repeat(2, 1fr); 
     gap: 10px;
   }
 
@@ -246,7 +238,6 @@
   }
 }
 
-/* Mobile phones - maintain two column but more compact */
 @media (max-width: 480px) {
   .styleSelector {
     margin-bottom: 20px;
@@ -292,7 +283,6 @@
   }
 }
 
-/* Small phones - optimize for very limited space */
 @media (max-width: 375px) {
   .grid {
     gap: 6px;
@@ -321,10 +311,9 @@
   }
 }
 
-/* Extra small phones - single column for very constrained space */
 @media (max-width: 320px) {
   .grid {
-    grid-template-columns: 1fr; /* Single column for very small screens */
+    grid-template-columns: 1fr; 
     gap: 8px;
   }
 
@@ -332,7 +321,7 @@
     min-height: 60px;
     padding: 8px;
     gap: 8px;
-    flex-direction: row; /* Horizontal layout for single column */
+    flex-direction: row; 
     text-align: left;
     justify-content: flex-start;
   }

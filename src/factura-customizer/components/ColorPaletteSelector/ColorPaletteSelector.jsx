@@ -3,19 +3,17 @@ import styles from './ColorPaletteSelector.module.css';
 import { SHARED_COLOR_PALETTES, colorPaletteUtils } from '../../../components/shared';
 import ColorPicker from '../../../views/Dashboard/components/ColorPicker/ColorPicker';
 
-// Using shared color palettes for consistency across the application
 const palettes = SHARED_COLOR_PALETTES.QR_PALETTES;
 const paletteNames = Object.keys(palettes);
 
-// Utility function to convert RGBA to hex
 const rgbaToHex = (rgba) => {
   if (!rgba || rgba.startsWith('#')) {
-    return rgba; // Already hex or invalid
+    return rgba; 
   }
   
   const rgbaMatch = rgba.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*[\d.]+)?\)/);
   if (!rgbaMatch) {
-    return rgba; // Not RGBA format
+    return rgba; 
   }
   
   const r = parseInt(rgbaMatch[1]);
@@ -31,14 +29,12 @@ const rgbaToHex = (rgba) => {
 };
 
 const ColorPaletteSelector = ({ config, onConfigChange }) => {
-  // State for active tab and color pickers - default to Background as shown in Figma
   const [activeTab, setActiveTab] = React.useState('Background');
   const [showGradientColorPicker, setShowGradientColorPicker] = React.useState(false);
   const [showDotsColorPicker, setShowDotsColorPicker] = React.useState(false);
   const [showBgColorPicker, setShowBgColorPicker] = React.useState(false);
   const [presetColors, setPresetColors] = React.useState(['#000000', '#ffffff', '#ff0000', '#00ff00', '#0000ff']);
 
-  // Use shared utility to find selected palette
   const selectedPaletteName = colorPaletteUtils.findPaletteName(config, 'QR_PALETTES');
 
   const handlePaletteSelect = (paletteName) => {
@@ -52,7 +48,7 @@ const ColorPaletteSelector = ({ config, onConfigChange }) => {
   };
 
   const handleColorPickerClick = (colorType) => {
-    setActiveTab(colorType); // Set the clicked color type as active tab
+    setActiveTab(colorType); 
     switch (colorType) {
       case 'Gradient':
         setShowGradientColorPicker(true);
@@ -67,11 +63,9 @@ const ColorPaletteSelector = ({ config, onConfigChange }) => {
   };
 
   const handleTabClick = (tabName) => {
-    // When tab is clicked, activate it and open the corresponding color picker
     handleColorPickerClick(tabName);
   };
 
-  // Color change handlers that convert to hex
   const handleGradientColorChange = (color) => {
     const hexColor = rgbaToHex(color);
     onConfigChange({ eyeColor: hexColor, gradientColor: hexColor });
@@ -107,7 +101,6 @@ const ColorPaletteSelector = ({ config, onConfigChange }) => {
 
   return (
     <div className={styles.colorPaletteSelector}>
-      {/* Tabs */}
       <div className={styles.tabsContainer}>
         {tabs.map((tab) => (
           <button
@@ -119,8 +112,6 @@ const ColorPaletteSelector = ({ config, onConfigChange }) => {
           </button>
         ))}
       </div>
-
-      {/* Color Values Display */}
       <div className={styles.colorValuesContainer}>
         <div className={styles.colorValueRow}>
           <span className={styles.colorLabel}>Gradient</span>
@@ -164,8 +155,6 @@ const ColorPaletteSelector = ({ config, onConfigChange }) => {
           </div>
         </div>
       </div>
-
-      {/* Existing Palette Grid */}
       <div className={styles.grid}>
         {paletteNames.map((paletteName) => {
           const palette = palettes[paletteName];
@@ -190,8 +179,6 @@ const ColorPaletteSelector = ({ config, onConfigChange }) => {
           );
         })}
       </div>
-
-      {/* Color Picker Modals */}
       {showGradientColorPicker && (
         <ColorPicker
           color={config.gradientColor || '#333333'}

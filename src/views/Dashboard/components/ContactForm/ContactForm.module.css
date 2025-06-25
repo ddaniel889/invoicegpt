@@ -1,12 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
 .container {
-  /* display: flex !important;
-  font-family: "Inter", sans-serif;
-  justify-content: space-between;
-  align-items: center;
-  flex-direction: column;
-  gap: 2rem;
-  width: 100%; */
+ 
   background: linear-gradient(180deg, var(--white-background) 21%, var(--f5-background) 100%);
 }
 .containerInner{
@@ -17,7 +11,7 @@
   flex-direction: column;
   gap: 2rem;
   width: 100%;
-  /* padding-bottom: 50px; */
+ 
   margin-top: 80px;
   background-color: transparent;
 }
@@ -37,26 +31,24 @@
   }
 }
 
-/* Left Section */
 .leftSection {
   width: 100%;
 }
 
 .title {
-  font-size: clamp(35px, 5vw, 55px) !important; /* Ajuste dinámico con clamp */
+  font-size: clamp(35px, 5vw, 55px) !important; 
   font-weight: 400;
   color: #18181b;
   margin-bottom: 0.5rem;
 }
 
 .subtitle {
-  font-size: clamp(12px, 3vw, 22px) !important; /* Ajuste dinámico con clamp */
+  font-size: clamp(12px, 3vw, 22px) !important; 
   font-weight: 400;
   color: #676767;
   margin-bottom: 2rem;
 }
 
-/* Form Inputs */
 .inputGroup {
   margin-bottom: 1rem;
   width: 100%;
@@ -107,7 +99,6 @@ label {
   resize: none;
 }
 
-/* Button */
 .button {
   background-color: #233f39;
   color: var(--white-background);
@@ -142,7 +133,6 @@ label {
 }
 
 .wsBtn {
-  /* background: linear-gradient(45deg, #3ad656, #5bf876); */
   background-color: var(--white-background);
   border: 1px solid #dcdcdc;
   margin-top: 40px;
@@ -173,7 +163,7 @@ label {
   input[type="checkbox"] {
     width: 20px;
     height: 20px;
-    accent-color: #233f39; /* Cambia el color del check */
+    accent-color: #233f39; 
   }
 }
 
@@ -202,7 +192,6 @@ label {
   align-items: center;
 }
 
-/* Right Section */
 .rightSection {
   flex: 1;
   display: flex;
@@ -247,7 +236,6 @@ label {
 
 @media (max-width: 360px) {
   .wsBtn {
-    /* display: block; */
     width: 100%;
   }
 }
@@ -260,7 +248,7 @@ label {
 
 .leftImage,
 .rightImage {
-  width: 50px; /* Adjust size as needed */
+  width: 50px; 
   height: auto;
 }
 .rightImage {
@@ -309,8 +297,6 @@ label {
     margin: 0;
     background-color: var(--white-color);
     color: #38343d;
-    /*padding: 15px;
-    */
     padding: 20px;
     width: 100%;
     text-align: start;
@@ -325,7 +311,7 @@ label {
 }
 
 .error {
-  background-color: #f44336; /* Rojo */
+  background-color: #f44336;
 }
 
 @keyframes fadeInOut {
@@ -352,7 +338,7 @@ label {
   padding: 0 10px;
 }
 .reviewsTitle {
-  font-size: clamp(20px, 5vw, 50px) !important; /* Ajuste dinámico con clamp */
+    font-size: clamp(20px, 5vw, 50px) !important; 
   font-weight: 400;
   color: #18181b;
   text-align: center;
@@ -372,7 +358,7 @@ label {
     12px,
     1.5vw,
     27px
-  ) !important; /* Ajuste dinámico con clamp */
+  ) !important; 
   font-weight: 400;
   max-width: 720px;
   margin-top: 5px;
@@ -395,7 +381,7 @@ label {
   }
 }
 .price {
-  font-size: clamp(30px, 12vw, 86px) !important; /* Ajuste dinámico con clamp */
+    font-size: clamp(30px, 12vw, 86px) !important; 
   color: #18181b;
   font-weight: 700;
   margin-bottom: 20px;

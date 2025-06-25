@@ -31,7 +31,7 @@ const CustomDescriptionInput = ({
 	const adjustTextareaHeight = () => {
 		const textarea = textareaRef.current
 		textarea.style.height = 'auto' 
-		textarea.style.height = `${Math.min(textarea.scrollHeight, 250) - 13.82}px` // Set the height based on content, max 250px
+		textarea.style.height = `${Math.min(textarea.scrollHeight, 250) - 13.82}px`
 	}
 
 	useEffect(() => {

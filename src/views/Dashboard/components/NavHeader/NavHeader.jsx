@@ -7,7 +7,6 @@ import { useTranslation } from "react-i18next";
 import FreeTrialButton from "../FreeTrialButton/FreeTrialButton";
 import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
 
-// import video from "../../assets/video.mp4";
 
 const NavHeader = ({}) => {
   const { t } = useTranslation("Landing");
@@ -52,7 +51,6 @@ const NavHeader = ({}) => {
 
   
   const [idVariant, setIdVariant] = useState(() => {
-    // Se ejecuta una sola vez al montar el componente
     return localStorage.getItem("translationId") || "Factura";
   });
   
@@ -91,7 +89,6 @@ const NavHeader = ({}) => {
         style={{
           display: "flex",
           alignItems: "center",
-          // justifyContent: "center",
           flexDirection: "column",
         }}
       >
@@ -125,7 +122,6 @@ const NavHeader = ({}) => {
                 controls
                 autoPlay
                 className={styles.video}
-                // src={video}
                 src={"./assets/video.mp4"}
               >
                 {t('yourBrowserNotSupportVideo')}

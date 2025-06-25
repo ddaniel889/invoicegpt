@@ -21,7 +21,6 @@
   background-color: var(--f5-background);
   padding: 0px 20px 10px 20px;
   border-radius: 6px;
-  /* height: 185px; */
 }
 
 .modalCategoryInput {
@@ -35,7 +34,6 @@
 }
 
 .modalCategoryInput input {
-  /* width: 100%; */
   border: 0px solid var(--e3-border);
   border-radius: 4px;
   height: 35px;

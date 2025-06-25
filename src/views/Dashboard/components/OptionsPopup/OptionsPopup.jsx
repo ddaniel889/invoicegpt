@@ -9,7 +9,6 @@ const OptionsPopup = ({ options, close, style }) => {
       const overflowBottom = rect.bottom > window.innerHeight;
 
       if (overflowBottom) {
-        // Ajustar el top dinámicamente para que no se salga del viewport
         popupRef.current.style.top = `${parseInt(style.top) - rect.height}px`;
       }
     }

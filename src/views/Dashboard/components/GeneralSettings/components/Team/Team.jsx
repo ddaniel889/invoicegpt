@@ -115,15 +115,8 @@ const Team = () => {
         searchTerm={searchTerm}
         setSearchTerm={setSearchTerm}
         stylesComponent={{ padding: "0" }}
-        // iconRight={
-        //   userFilters &&
-        //   Object.keys(userFilters).length > 0 &&
-        //   hasActiveFilters
-        //     ? filterIconGreen
-        //     : filterIcon
-        // }
+
         classNameIconRight={styles.searchContainerL}
-        // onClickIconRight={() => setIsFilterOpen(true)}
       >
         <img
           src={KIcon}

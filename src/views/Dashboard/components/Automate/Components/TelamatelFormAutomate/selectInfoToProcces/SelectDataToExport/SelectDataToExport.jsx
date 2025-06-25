@@ -5,7 +5,6 @@ import styles from "./SelectDataToExport.module.css";
 import CustomDropdown from "../../../../../CustomDropdown/CustomDropdown";
 
 const SelectDataToExport = () => {
-  // State for filter conditions
   const [conditions, setConditions] = useState([
     { field: "id", operator: "=", value: "true" },
   ]);
@@ -16,36 +15,30 @@ const SelectDataToExport = () => {
   const [operators, setOperators] = useState("");
   const [conditionValue, setConditionValue] = useState("");
 
-  // Available filter fields
   const fields = [
     { value: "id", label: "id" },
     { value: "expiration", label: "expiration" },
     { value: "total", label: "total" },
   ];
 
-  // Add new condition
   const addCondition = () => {
     setConditions([...conditions, { field: "id", operator: "=", value: "" }]);
   };
 
-  // Update existing condition
   const updateCondition = (index, field, value) => {
     const newConditions = [...conditions];
     newConditions[index] = { ...newConditions[index], [field]: value };
     setConditions(newConditions);
   };
 
-  // Remove condition
   const removeCondition = (index) => {
     setConditions(conditions.filter((_, i) => i !== index));
   };
 
-  // Apply filter
   const applyFilter = () => {
     console.log("Applying filter with conditions:", conditions);
   };
 
-  // Save filter
   const saveFilter = () => {
     setIsEditing(false);
   };
@@ -125,7 +118,6 @@ const SelectDataToExport = () => {
           </div>
         </div>
 
-        {/* AddButton & ApplyButton */}
         <div className={styles.actionButtons}>
           <button className={styles.addButton} onClick={addCondition}>
             Añadir condicón

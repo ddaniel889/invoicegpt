@@ -26,7 +26,6 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
 
   const searchInputRef = useRef(null);
 
-  // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "k");
   const totalAutomations = userAutomations.length
   const [limit, setLimit] = useState(20);
@@ -50,11 +49,11 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
 
 
   const [selectedOption, setSelectedOption] = useState({
-    "Orden Alfabético": "A-Z", // Subopción predeterminada
-    Estado: "Todos", // Subopción predeterminada
-    "Moneda Preferida": "USD", // Subopción predeterminada (puedes cambiarla si es necesario)
-    "# Transacciones": "Mayor a menos", // Subopción predeterminada
-    "Ingresos/Costes": "Ingresos de mayor a menor", // Subopción predeterminada
+    "Orden Alfabético": "A-Z", 
+    Estado: "Todos", 
+    "Moneda Preferida": "USD", 
+    "# Transacciones": "Mayor a menos", 
+    "Ingresos/Costes": "Ingresos de mayor a menor", 
   });
 
   const options = [
@@ -107,14 +106,14 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
 
 
   useEffect(() => {
-    // dispatch(getAllContacts({ search: searchTerm, limit, skip: page * limit }));
+
     const fn = async () => {
       let localAutomations = await dispatch(
         getAllUserAutomationsWithFilter({
           search: searchTerm,
           limit,
           skip: page * limit,
-          sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+          sortAlpha: selectedOption["Orden Alfabético"], 
           statusFilter: selectedOption.Estado,
           sortQuantity: selectedOption.Generado,
           userId: userId
@@ -125,16 +124,11 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
     fn()
 
 
-    // setContacts(data.contacts);
-    // setTotalPages(data.pages);
   }, [limit, page, searchTerm, selectedOption]);
 
 
 
   const filteredData = localAutomations.filter((item) => {
-    // if (selectedType === "all") return true;
-    // if (selectedType === "input") return item.inputType;
-    // if (selectedType === "output") return !item.inputType;
     return true;
   });
 
@@ -162,9 +156,8 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
     }
   };
 
-  // Mostrar los primeros y últimos 4 caracteres, el resto como asteriscos
   const enmascararTexto = (txt) => {
-    if (txt.length <= 8) return txt; // si es muy corto, no se enmascara
+    if (txt.length <= 8) return txt; 
     const inicio = txt.slice(0, 4);
     const fin = txt.slice(-4);
     const medio = "•".repeat(10);
@@ -198,7 +191,6 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
         )}
       </div>
       <div style={{ color: "#666666", fontSize: "14px", marginBottom: "5%" }}>
-        {/* <p >{t(`noActiveAutomationsFound`)}</p>{" "} */}
         <div>
           <SearchIconWithIcon
             searchTerm={searchTerm}
@@ -270,13 +262,11 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
                           <LittleCopy />
                         </button>}
 
-                      {/* {copiado && <span style={{ fontSize: "0.8rem", color: "green" }}>¡Copiado!</span>} */}
                       <p style={{ fontFamily: "monospace", margin: 0, fontSize: "18px" }}>
                         {enmascararTexto(card.id)}
                       </p>
 
                     </div>
-                    {/* <p>{card.id}</p>{" "} */}
                   </div>
                 </div>
                 <Button
@@ -291,42 +281,11 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
                 >
                   {t('diconnect')}
                 </Button>
-
-                {/* <div className={styles.option}>
-                  <label className={styles.toggleSwitch}>
-                    <input
-                      type="checkbox"
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          handleDelete(card); // Solo si el toggle queda activado
-                        }
-                      }}
-                    />
-                    <span className={styles.slider}></span>
-                  </label>
-                </div> */}
               </div>
             );
           })}
         </div>
       )}
-      {/* {showTokenModal &&
-              <ModalBlackBgTemplate
-                close={() => setShowTokenModal(false)}
-                customStyle={{
-                  maxWidth: "700px",
-                  width: "100vw",
-                  height: "80vh",
-                  minHeight: "80vh",
-                }}
-              >
-                <div className={`${styles.sidebar}`}>
-      <TokenModal 
-        setShowTokenModal={setShowTokenModal} 
-    />
-    </div>
-    </ModalBlackBgTemplate>
-    } */}
     </div>
   );
 };

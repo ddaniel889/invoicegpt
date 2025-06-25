@@ -16,8 +16,6 @@
   font-weight: 600;
   color: #222222;
   margin: 0px;
-  /* margin-top: 0; */
-  /* padding: 12px; */
   padding-bottom: 0px;
   width: 100%;
   display: block;
@@ -36,9 +34,6 @@
   width: 100%;
 }
 
-/* Enhanced responsive design for smaller screens */
-
-/* Large tablets */
 @media (max-width: 1024px) {
   .title {
     margin-left: 8px;
@@ -53,11 +48,9 @@
   }
 }
 
-/* Medium tablets and below */
 @media (max-width: 768px) {
   .section {
     margin-bottom: 12px;
-    /* Increased spacing between sections */
     overflow: visible;
   }
 
@@ -71,7 +64,6 @@
   .content {
     padding: 12px;
     min-height: auto;
-    /* Allow natural expansion */
     overflow: visible;
   }
 }
@@ -79,7 +71,6 @@
 @media (max-width: 480px) {
   .section {
     margin-bottom: 16px;
-    /* Even more spacing on small screens */
     margin: 0 auto;
     overflow: visible;
   }

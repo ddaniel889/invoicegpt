@@ -27,19 +27,15 @@ import FiltersDropdownContainer from "./components/FiltersDropdownContainer/Filt
 import DynamicTable from "./components/DynamicTable/DynamicTable";
 import Button from "./components/Button/Button";
 
-// import PanelTemplate from "./components/PanelTemplate/PanelTemplate";
 
 import PaginationTables from "./components/PaginationTables/PaginationTables";
 
 import { useNavigate } from "react-router-dom";
 import {
   deleteAccount,
-  // getAllClients,
   getAllAccounts,
   getImageAccunt,
   updateAccount,
-  // goAutomate,
-  // updateAccount,
 } from "../../actions/user";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -67,10 +63,9 @@ const UsersDashboard = () => {
     loading,
     totalAccounts,
   } = useSelector((state) => state.user);
-  // const { user: userData } = useSelector((state) => state.user);
   const { userAutomations } = useSelector((state) => state.automate);
-  const [filteredAccounts, setFilteredAccounts] = useState([]); // Store filtered and sorted clients
-  const [searchQuery, setSearchQuery] = useState(""); // Store search query
+  const [filteredAccounts, setFilteredAccounts] = useState([]); 
+  const [searchQuery, setSearchQuery] = useState(""); 
   const [accountSelected, setAccountSelected] = useState([]);
   const [selectedRowIndex, setSelectedRowIndex] = useState(null);
   const [accountsInfoSelecteds, setAccountsInfoSelecteds] = useState([]);
@@ -92,14 +87,7 @@ const UsersDashboard = () => {
         { display: "Z-A", value: "Z-A" },
       ],
     },
-    // {
-    //   name: "documents",
-    //   label: t("documents"),
-    //   subOptions: [
-    //     { display: t("higherToLower"), value: "Mayor a menor" },
-    //     { display: t("lowerToHigher"), value: "Menor a mayor" },
-    //   ],
-    // },
+
 
   ];
 
@@ -184,7 +172,7 @@ const UsersDashboard = () => {
         search: searchQuery,
         limit,
         skip: page * limit,
-        sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+        sortAlpha: selectedOption["Orden Alfabético"], 
   
       })
     );
@@ -194,71 +182,18 @@ const UsersDashboard = () => {
     }
   }
   useEffect(() => {
-    // dispatch(getAllUsers());
     fn()
-  // }, []);
   }, [limit, page, searchQuery, selectedOption]);
 
-  // useEffect(() => {
-  //   let updatedAccounts = [...accounts];
 
-  //   // if (searchQuery) {
-  //   //   updatedAccounts = updatedAccounts.filter((account) =>
-  //   //     account.email?.toLowerCase().includes(searchQuery.toLowerCase())
-  //   //   );
-  //   // }
-
-  //   // switch (selectedOption) {
-  //   //   case "Empresa A-Z":
-  //   //     updatedAccounts = updatedAccounts.sort((a, b) =>
-  //   //       (a.email || "").localeCompare(b.email || "")
-  //   //     );
-  //   //     break;
-  //   //   case "Rol":
-  //   //     updatedAccounts = updatedAccounts.sort((a, b) =>
-  //   //       (a.role || "").localeCompare(b.role || "")
-  //   //     );
-  //   //     break;
-  //   //   case "Pin":
-  //   //     updatedAccounts = updatedAccounts.sort((a, b) =>
-  //   //       (a.pin || "").localeCompare(b.pin || "")
-  //   //     );
-  //   //     break;
-  //   //   default:
-  //   //     break;
-  //   // }
-
-  //   const fetchImages = async () => {
-  //     if (!accounts?.length) return;
-  //     const accountsWithImages = await Promise.all(
-  //       accounts.map(async (account) => {
-  //         try {
-  //           const res = await dispatch(getImageAccunt({ id: account._id }));
-  //           const profileImage = res.payload?.profileImage ?? null;
-  //           return { ...account, profileImage };
-  //         } catch (err) {
-  //           console.error(`Error cargando imagen para ${account._id}`, err);
-  //           return { ...account, profileImage: null };
-  //         }
-  //       })
-  //     );
-
-  //     setFilteredAccounts(accountsWithImages);
-  //   };
-
-  //   fetchImages();
-  //   // setFilteredAccounts(accounts);
-  // }, [accounts, searchQuery, selectedOption]);
 
   const selectAllAccounts = () => {
     if (accountSelected.length === accounts.filter(account => account.role !== "user").length) {
-      // Si todos los contactes están seleccionados, limpiar la selección
       setAccountSelected([]);
       setAccountsInfoSelecteds([])
     } else {
 
-      // Si no todos los contactes están seleccionados, agregar todos los índices
-      const allAccountIndexes = accounts.filter(account => account.role !== "user").map((account) => account._id); // Crear un arreglo con los índices
+      const allAccountIndexes = accounts.filter(account => account.role !== "user").map((account) => account._id);
       setAccountsInfoSelecteds(accounts)
       setAccountSelected(allAccountIndexes);
     }
@@ -308,27 +243,6 @@ const UsersDashboard = () => {
 
   const toggleAccountSelection = async (accountId) => { };
 
-  // useEffect(() => {
-  //   // Función para obtener los datos filtrados y ordenados del backend
-  //   const fetchFilteredAccounts = async () => {
-  //     try {
-  //       const queryParams = new URLSearchParams({
-  //         search: searchQuery || "",
-  //         sortBy: selectedOption || "",
-  //       });
-
-  //       const response = await fetch(`/api/accounts/filter?${queryParams}`);
-  //       const data = await response.json();
-
-  //       setAllAccounts(data);
-  //     } catch (error) {
-  //       console.error("Error fetching filtered accounts:", error);
-  //     }
-  //   };
-
-  //   // fetchFilteredAccounts();
-  // }, [searchQuery, selectedOption]);
-
   const handleDropdownToggle = () => {
     setIsOpen(!isOpen);
   };
@@ -346,108 +260,8 @@ const UsersDashboard = () => {
         }
       })
     );
-    // if (!user.active) {
-    //   dispatch(
-    //     goAutomate({
-    //       userId: user?.id || "randomId",
-    //       email: user.tokenEmail,
-    //       password: user.tokenPassword,
-    //       query: user.emailQueries,
-    //       tokenGpt: user.tokenGPT,
-    //       logs: user.processedEmails,
-    //       ftpData: {
-    //         host: user.host,
-    //         port: user.port,
-    //         user: user.tokenUser,
-    //         password: user.tokenUserPassword,
-    //       },
-    //     })
-    //   );
-    // }
+    
   };
-
-  // const resetProcessedEmails = (user) => {
-  //   dispatch(
-  //     updateAccount({
-  //       data:{
-  //         accountId: user.id,
-  //         toUpdate: { processedEmails: ["reset"] },
-  //       }
-  //     })
-  //   );
-  // };
-
-  // const checkUserMonthlyPayment = async (user, start, end) => {
-  //   const getMonthlyCosts = ({
-  //     startDate,
-  //     endDate,
-  //     detailedTokenConsumption,
-  //   }) => {
-  //     const pricing = {
-  //       20000: 0.2,
-  //       30000: 0.15,
-  //       50000: 0.12,
-  //       80000: 0.1,
-  //       100000: 0.08,
-  //     };
-
-  //     const start = new Date(startDate).toISOString();
-  //     const end = new Date(endDate).toISOString();
-
-  //     const results = [];
-  //     let totalTokensConsumed = 0;
-  //     let totalTokensPrice = 0;
-
-  //     for (const emailId in detailedTokenConsumption) {
-  //       const record = detailedTokenConsumption[emailId];
-  //       const processedAt = new Date(record.processedAt).toISOString();
-
-  //       if (processedAt >= start && processedAt <= end) {
-  //         results.push({
-  //           emailId,
-  //           processedAt: record.processedAt,
-  //           totalTokens: record.totalTokens,
-  //           totalTokensPrice: record.totalTokensPrice,
-  //           attachments: record.attachments,
-  //         });
-
-  //         totalTokensConsumed += record.totalTokens;
-  //         totalTokensPrice += record.totalTokensPrice;
-  //       }
-  //     }
-
-  //     const emailsProcessedCount = results.length;
-  //     let pricePerRequest = 0;
-
-  //     for (const [threshold, price] of Object.entries(pricing)) {
-  //       if (emailsProcessedCount <= threshold) {
-  //         pricePerRequest = price;
-  //         break;
-  //       }
-  //     }
-
-  //     const finalPrice = (emailsProcessedCount * pricePerRequest).toFixed(2);
-
-  //     return {
-  //       finalPrice,
-  //       totalTokensConsumed,
-  //       totalTokensPrice,
-  //       emailsProcessed: results,
-  //     };
-  //   };
-
-  //   const startDate = start || "2024-11-12T00:00:00.000Z";
-  //   const endDate = end || "2025-01-12T23:59:59.999Z";
-
-  //   const detailedTokenConsumption = user.detailedTokenConsumption || {};
-
-  //   const result = getMonthlyCosts({
-  //     startDate,
-  //     endDate,
-  //     detailedTokenConsumption,
-  //   });
-  //   return result;
-  // };
 
   const [showPaymentModal, setShowPaymentModal] = useState();
   const [showSetPaymentModal, setShowSetPaymentModal] = useState();
@@ -458,24 +272,11 @@ const UsersDashboard = () => {
   const [showSidebar, setShowSidebar] = useState(false);
 
   const [userOptions, setUserOptions] = useState({});
-  const [openRoleDropdown, setOpenRoleDropdown] = useState(null); // Track open dropdown by user ID
+  const [openRoleDropdown, setOpenRoleDropdown] = useState(null); 
   const dropdownRoleRef = useRef(null);
 
   const roleOptions = ["user", "admin", "superadmin"];
 
-  // Fetch all users on mount
-  // useEffect(() => {
-  //   dispatch(getAllAccounts());
-  // }, [dispatch]);
-
-  // Initialize userOptions with user roles
-  // useEffect(() => {
-  //   const initialOptions = {};
-  //   allAccounts.forEach((account) => {
-  //     initialOptions[account.id] = account.role || "user"; // Default to 'user' if role is not defined
-  //   });
-  //   setUserOptions(initialOptions);
-  // }, [allAccounts]);
 
   useEffect(() => {
     const handleOutsideClick = (event) => {
@@ -483,7 +284,7 @@ const UsersDashboard = () => {
         dropdownRoleRef.current &&
         !dropdownRoleRef.current.contains(event.target)
       ) {
-        setOpenRoleDropdown(null); // Close dropdown
+        setOpenRoleDropdown(null);
       }
     };
 
@@ -519,7 +320,7 @@ const UsersDashboard = () => {
         search: searchQuery,
         limit,
         skip: page * limit,
-        sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+        sortAlpha: selectedOption["Orden Alfabético"], 
 
       })
     );
@@ -588,22 +389,13 @@ const UsersDashboard = () => {
               name="accountSelected"
               onChange={() => toggleAccountSelection(row?.id)}
               onClick={(e) => {
-                e.stopPropagation(); // Detener la propagación del clic al tr
+                e.stopPropagation(); 
                 selectAccount(index, row);
               }}
               checked={accountSelected.includes(row._id) ? true : false}
             />
             <div className={styles.inputContainer}></div>
           </div>
-          {/* <div className={styles.edit}>
-            <div
-              ref={(el) => (popupButtonRef.current[index] = el)}
-              onClick={(e) => handleActions(e, index, row)}
-              className={styles.dotsOptions}
-            >
-              <img src={optionDots} />
-            </div>
-          </div> */}
         </div>
         {selectedRowIndex === index && (
           <div className={styles.optionsPopupContainer}>
@@ -670,50 +462,11 @@ const UsersDashboard = () => {
       <PasswordCell password={row?.password} />
       <td className={style.columnContact}>{row.email || "-"}</td>
       <td>{row?.role || "-"}</td>
-      {/* {row.email === userData.email ? (
-        <td style={{ cursor: "default" }} className={style.filterSort}>
-          <b>{row.role}</b>
-        </td>
-      ) : userData.role !== "user" ? (
-        <td
-          className={style.filterSort}
-          onClick={() => handleRoleDropdownToggle(row.id)}
-        >
-          <b>{userOptions[row.id]}</b>
-          <FaChevronDown className={style.chevronIcon} />
-          {openRoleDropdown === row.id && (
-            <div ref={dropdownRoleRef} className={style.dropdownOptions}>
-              {roleOptions.map((option, index) => (
-                <div
-                  key={option}
-                  className={style.dropdownOption}
-                  onClick={() => handleRoleOptionClick(row.id, option)}
-                  style={{
-                    borderBottom: index === roleOptions.length - 1 && "none",
-                  }}
-                >
-                  {option}
-                </div>
-              ))}
-            </div>
-          )}
-        </td>
-      ) : (
-        <td className={style.filterSort}>{row.role}</td>
-      )} */}
+   
     </tr>
   );
   const [fileNameS3, setFileNameS3] = useState(null);
-  // <PanelTemplate
-  //   setSwiped={setSwiped}
-  //   swiped={swiped}
-  //   setSelectedFileS3={setSelectedFileS3}
-  //   customContentTemplate={{
-  //     width: "100vw",
-  //   }}
-  //   setFileNameS3={setFileNameS3}
-  // >
-  //   </PanelTemplate>
+
   return (
     <>
       <div className={styles.container} onClick={() => setShowSidebar(false)}>
@@ -725,8 +478,6 @@ const UsersDashboard = () => {
         <div className={styles.tableTopContainer}>
           <div className={styles.tableHeaderContainer}>
             <h1 className={styles.tableTitle}>{t("usersAndPermissions")} </h1>
-            {/* <span className={styles.tableSpan}>Todos los usuarios</span> */}
-
             <div className={styles.filters}>
               {userData?.role === "superadmin" && (
                 <Button
@@ -737,15 +488,11 @@ const UsersDashboard = () => {
                   headerStyle={{ padding: "11.5px" }}
                 >
                   <img src={plus} alt="Add admin" />
-                  {/* Nuevo Admin */}
                 </Button>
               )}
               <Button
-                // key={index}
                 className={styles.changeTabButton}
                 action={() => navigate("/admin/accounts")}
-              // type={button.type}
-              // headerStyle={button.headerStyle}
               >
                 {t("goToClients")}
 
@@ -769,29 +516,7 @@ const UsersDashboard = () => {
                     <DownloadIcon />
                   </Button></>
               )}
-              {/* <div className={styles.dropdownContainer}>
-                <div
-                  className={styles.filterSort}
-                  onClick={handleDropdownToggle}
-                  ref={dropdownRef}
-                >
-                  {t("sortBy")} <b>{selectedOption}</b>
-                  <FaChevronDown className={styles.chevronIcon} />
-                </div>
-                {isOpen && (
-                  <div className={styles.dropdownOptions}>
-                    {options.map((option, index) => (
-                      <div
-                        key={index}
-                        className={styles.dropdownOption}
-                        onClick={() => handleOptionClick(option)}
-                      >
-                        {option}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div> */}
+              
             </div>
           </div>
           <div className={style.filterTableTop}>
@@ -824,24 +549,8 @@ const UsersDashboard = () => {
                 />
               </>
             </SearchIconWithIcon>
-            {/* <img src={magnify} alt="search" />
-                <input
-                  type="text"
-                  placeholder={t('placeholder')}
-                  value={searchQuery}
-                  onChange={handleSearchChange}
-                /> */}
           </div>
 
-          {/* <div className={styles.filterSearch}>
-                <img src={magnify} alt="search" />
-                <input
-                  type="text"
-                  placeholder="Buscar"
-                  value={searchQuery}
-                  onChange={handleSearchChange}
-                />
-              </div> */}
         </div>
 
         <div className={styles.statsContainer}>
@@ -929,88 +638,13 @@ const UsersDashboard = () => {
               columns={tableHeaders}
               ref={dynamicTableRef}
               data={(filteredAccounts || []).filter(account => account.role !== "user")}
-              // data={tableData}
               renderRow={renderRow}
               selectedIds={accountSelected}
               onSelectAll={selectAllAccounts}
               onSelect={toggleSelection}
             />
-            {/* <div className={styles.tableHeader}>
-              <span style={{ flex: 0.242 }} className={style.columnName}>
-                {t("companyName")}
-              </span>
-              <span className={style.columnPin}>{t("pin")}</span>
-              <span className={style.columnContact}>{t("contact")}</span>
-              <span className={style.columnPassword}>{t("password")}</span>
-              <span className={style.columnEmail}>{t("email")}</span>
-              <span className={style.columnRole}>{t("rol")}</span>
-            </div> */}
-            {/* {filteredAccounts.filter((account) => account.role !== "user")
-              .length > 0 ? (
-              filteredAccounts
-                .filter((account) => account.role !== "user")
-                .map((account) => (
-                  <div
-                    key={account.id}
-                    className={style.tableRow}
-                    onClick={() => handleOpenAccount(account)}
-                  >
-                    <span className={style.columnName}>
-                      {account.email || "-"}
-                    </span>
-                    <span className={style.columnPin}>
-                      {account.pin || "-"}
-                    </span>
-                    <span className={style.columnContact}>
-                      {account.email || "-"}
-                    </span>
-                    <span className={style.columnPassword}>-</span>
-                    <span className={style.columnEmail}>{account.email}</span>
-                    {account.email === userData.email ? (
-                      <span
-                        style={{ cursor: "default" }}
-                        className={style.filterSort}
-                      >
-                        <b>{account.role}</b>
-                      </span>
-                    ) : userData.role !== "user" ? (
-                      <div
-                        className={style.filterSort}
-                        onClick={() => handleRoleDropdownToggle(account.id)}
-                      >
-                        <b>{userOptions[account.id]}</b>
-                        <FaChevronDown className={style.chevronIcon} />
-                        {openRoleDropdown === account.id && (
-                          <div
-                            ref={dropdownRoleRef}
-                            className={style.dropdownOptions}
-                          >
-                            {roleOptions.map((option, index) => (
-                              <div
-                                key={option}
-                                className={style.dropdownOption}
-                                onClick={() =>
-                                  handleRoleOptionClick(account.id, option)
-                                }
-                                style={{
-                                  borderBottom:
-                                    index === roleOptions.length - 1 && "none",
-                                }}
-                              >
-                                {option}
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ) : (
-                      <span className={style.filterSort}>{account.role}</span>
-                    )}
-                  </div>
-                ))
-            ) : (
-              <div className={styles.noResultsMessage}>{t("notResults")}</div>
-            )} */}
+      
+          
           </div>
         </div>
         </div>

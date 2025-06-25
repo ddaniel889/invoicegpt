@@ -58,18 +58,12 @@ const ModalTemplate = ({
   const handleCloseNewClient = (e) => {
     onClick()
     e.stopPropagation()
-    // setTimeout(() => {
-    //   assets && navigate(`/admin/assets`)
-    //   contact && navigate(`/admin/contacts`)
-    // }, 250);
+
   };
 
   const handleActionSave = (e) => {
     actionSave(e)
-    // setTimeout(() => {
-    //   assets && navigate(`/admin/assets`)
-    //   contact && navigate(`/admin/contacts`)
-    // }, 250);
+
   };
 
   return (
@@ -82,20 +76,16 @@ const ModalTemplate = ({
           <div className={styles.modalTemplateInfo}>
             <Button
               action={(e) => {
-              // onClick();
+
               handleCloseNewClient(e)
               }}
               headerStyle={{ padding: type === "popup" ?"4px 6px" : "8px 12px" }}
             >
               <ArrowDown />
             </Button>
-            {/* <div className={styles.iconContainer} onClick={() => onClick()}>
-              <ArrowDown className={styles.icon} />
-            </div> */}
             {type !== "popup" && 
             <h3>
             {newContact ? t('new') : t('update')} {text}
-              {/* {typeTextHeader} {text} */}
             </h3>}
           </div>
           <div className={styles.buttonContainer} >
@@ -109,8 +99,7 @@ const ModalTemplate = ({
                 >
                   {t('seeTransactions')}
                 </Button>
-                {/* <Button action={() => setShowNewBill(true)}>{t('newInvoice')}</Button> */}
-                {/* <Button action={() =>  dispatch(sliceSetShowNewBill())}>{t('newInvoice')}</Button> */}
+
               </>
             )}
 {type !== "popup" && bill ? (
@@ -134,7 +123,6 @@ type !== "popup" &&
             {(!newContact && assets) && (
             type !== "popup" &&   <>
             
-                {/* <Button action={() => setShowNewBill(true)}>{t('newInvoice')}</Button> */}
                 <Button action={() =>  dispatch(sliceSetShowNewBill())}>{t('newInvoice')}</Button>
               </>
             )}
@@ -144,14 +132,7 @@ type !== "popup" &&
              { newContact ? t('save') : t('update')}
            </Button>
          )}
-         {/* {type === "popup" &&  <Button headerStyle={customStyleButtonHeader} action={(e) => handleActionSave(e)}>
-             {  father == "asset" ? t('saveAsset') :  t('saveContact')}
-           </Button>} */}
-           {/* {type === "popup" && father == "transaction" &&
-<Button action={saveDocument}>
-  {t('saveDocument')}
-</Button>
-           } */}
+ 
            {type === "popup" && <HorizontalDots/>}
 
 
@@ -164,12 +145,6 @@ type !== "popup" &&
           >
           {children}
           </div>
-    
-          {/* {!newContact && (
-            <div className={styles.deleteContact} onClick={handleDelete}>
-              <RedTrash className={styles.icon} /> {t('delete')} {text}
-            </div>
-          )} */}
       </div>
     </>
   );

@@ -46,36 +46,6 @@ const SettingsPanel = ({
           onLogoChange={onLogoChange}
         />
       </Section>
-
-      {/* Color Palette Section - Commented out as requested */}
-      {/* <Section
-        id='color-palette'
-        title='Color Palette'
-        className={`${styles.colorPaletteSection} ${
-          activeSection === 'Color Palette' ? styles.activeSection : ''
-        }`}
-      >
-        <ColorPaletteSelector config={config} onConfigChange={onConfigChange} />
-      </Section> */}
-
-      {/* Advanced Style Section - Commented out as requested */}
-      {/* <Section
-        id='advanced-style'
-        title='Advanced Style'
-        className={`${styles.advancedSection} ${
-          activeSection === 'Advanced Style' ? styles.activeSection : ''
-        }`}
-      >
-        <AdvancedOptions config={config} onConfigChange={onConfigChange} />
-      </Section> */}      
-      {/* <Section 
-        title='Download'
-        className={styles.downloadSection}
-      >
-        <Button onClick={onDownload} variant='primary'>
-          Download QR Code (PNG)
-        </Button>
-      </Section> */}
       </div>
     </div>
   );

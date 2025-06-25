@@ -13,7 +13,6 @@ const DetailsBillLabel = ({user, billingDetails, setBillingDetails,handleSave })
   const dispatch = useDispatch()
   const { t } = useTranslation("navbarAdmin");
   const { contact } = useSelector((state) => state.contacts);
-  // Nuevo estado para manejar solo los detalles de facturación
 
   useEffect(() => {
     if (contact?.clientData?.infoBill) {
@@ -97,7 +96,6 @@ const DetailsBillLabel = ({user, billingDetails, setBillingDetails,handleSave })
     <div className={styles.label}>
       <div>
         <div className={styles.detailsBill}>
-          {/* <p>{t("billingDetails")}</p> */}
           <div className={styles.optionsDetailsBill}>
             <Button type="white" headerStyle={{borderRadius:"999px"}} action={handleAddBillingDetail}>
               {t("add")}

@@ -36,7 +36,7 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
     name: "",
     type: "input",
     value: "",
-    value2: "", // solo se usará si el tipo lo requiere
+    value2: "", 
   });
 
   const parameterOptions = [
@@ -47,12 +47,10 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
     { type: "button", icon: <LocationParamIcon />, label: "location" },
   ];
   const handleChange = (eOrObj) => {
-    // Si viene de un input nativo (event.target)
     if (eOrObj?.target) {
       const { name, value } = eOrObj.target;
       setParameterData((prev) => ({ ...prev, [name]: value }));
     } 
-    // Si viene de un dropdown (objeto personalizado con name y newValue)
     else if (eOrObj?.name && eOrObj?.newValue !== undefined) {
       const { name, newValue } = eOrObj;
       setParameterData((prev) => ({ ...prev, [name]: newValue }));
@@ -63,7 +61,7 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
   const handleAddParameter = () => {
     const newParam = {
       ...parameterData,
-      id: Date.now(), // ID único
+      id: Date.now(), 
     };
 
     setState((prev) => ({
@@ -71,7 +69,6 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
       parameters: [...(prev.parameters || []), newParam],
     }));
     setShowCreateParameter(false);
-    // Limpiar el formulario (opcional)
     setParameterData({
       name: "",
       type: parameterType,
@@ -111,23 +108,12 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
       case "textBox":
         return (
           <Textbox parameterData={parameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput}/>
-          // <input
-          //   name="value"
-          //   type="text"
-          //   value={parameterData.value}
-          //   onChange={handleChange}
-          //   placeholder={t("parameterValue")}
-          // />
+
         );
       case "number":
         return (
           <NumberComponent parameterData={parameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput}/>
-          // <textarea
-          //   name="value"
-          //   value={parameterData.value}
-          //   onChange={handleChange}
-          //   placeholder={t("parameterValue")}
-          // />
+ 
         );
       case "unitOfMeasurement":
         return (
@@ -200,21 +186,6 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
                 type={"parameter"}
                 text={t("parameter")}
                 setParameterType={setParameterType}
-                // setParameters={setContactData}
-                // parameters={contactData.parameters}
-                // newContact={newContactProp}
-                // handleDelete={handleDelete}
-                // showCreateParameter={showCreateParameter}
-                // setShowCreateParameter={setShowCreateParameter}
-                // data={contactData}
-                // setData={setContactData}
-                // setImage={handleContactData}
-                // handleBtnsActions={handleBtnsActions}
-                // setShowAddTags={setShowAddTags}
-                // showAddTags={showAddTags}
-                // copyClipboard={copyClipboard}
-                // setSelectedTags={setSelectedTags}
-                // typeContainer={type}
               />
      </div>
           <div className={styles.contentParameter}>
@@ -255,24 +226,7 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
                 </div>
             </div>
 
-            {/* <div className={styles.types}>
-              {parameterOptions.map(({ type, icon, label }) => (
-                <button
-                  key={type}
-                  onClick={() => {
-                    setParameterType(type);
-                    setParameterData((prev) => ({ ...prev, type }));
-                  }}
-                >
-                  <div
-                    className={parameterType === type ? styles.selected : ""}
-                  >
-                    {icon}
-                  </div>
-                  {t(label)}
-                </button>
-              ))}
-            </div> */}
+           
 
             <div>
               {renderParameterInput()}
@@ -298,7 +252,7 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
                   onClick={async () => {
                     const newCurrency = currency.code;
                   
-                    // Actualizás el estado visual
+                    
                     setParameterData((prev) => ({
                       ...prev,
                       code: currency.code,

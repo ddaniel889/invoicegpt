@@ -23,12 +23,10 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const 
 
   });
 
-  // Fetch saved QR configurations on component mount
   useEffect(() => {
     dispatch(fetchQRConfigurations());
   }, [dispatch]);
 
-  // Handle window resize for responsive modal dimensions
   useEffect(() => {
     const handleResize = () => {
       setModalDimensions({
@@ -54,23 +52,19 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const 
     }
   };
 
-  // Handle closing the editor with smooth animation
   const handleCloseEditor = () => {
     setIsAnimating(true);
     setTimeout(() => {
       setIsAnimating(false);
       setShowEditor(false);
-    }, 300); // Match the animation duration in CSS
+    }, 300); 
   };
   
-  // Using reusable ModalBlackBgTemplate component to host FacturaCustomizer
 
-  // If user data is still loading, show a loading state
   if (loading) {
     return <div className={styles.container}>Loading...</div>;
   }
 
-  // If no URL is provided, show a placeholder
   if (!url) {
     return <div className={styles.container}>No URL provided</div>;
   }
@@ -110,7 +104,6 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const 
         )}
       </div>
       
-      {/* Display saved QR configurations */}
       {savedConfigs && savedConfigs.length > 0 && (
         <div className={styles.savedConfigsContainer}>
           <h3>Saved QR Styles</h3>

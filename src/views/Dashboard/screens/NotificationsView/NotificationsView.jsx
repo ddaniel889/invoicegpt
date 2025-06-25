@@ -13,7 +13,7 @@ import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
 import { deleteNotification, seenNotification } from "../../../../actions/user";
 import Button from "../../components/Button/Button";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
-import {updateNotificationDB} from "../../../../utils/notification";
+import { updateNotificationDB } from "../../../../utils/notification";
 
 const ButtonsOptions = ({ option, index }) => {
   const { t } = useTranslation("ArticlesTransactions");
@@ -68,9 +68,9 @@ const NotificationsView = () => {
   const { t } = useTranslation("ArticlesTransactions");
 
   const dispatch = useDispatch();
-  const { notifications: notificationsState,totalNotifications,unseenCount } = useSelector((state) => state.notifications)
+  const { notifications: notificationsState, totalNotifications, unseenCount } = useSelector((state) => state.notifications)
   const { totalNotification, user, countNotificationNoViewed } = useSelector((state) => state.user);
-  // const [unreadEmails, setUnreadEmails] = useState(true);
+
   const [expandedNotifications, setExpandedNotifications] = useState({});
   const [limit, setLimit] = useState(20);
   const [page, setPage] = useState(0);
@@ -78,7 +78,7 @@ const NotificationsView = () => {
   const [searchTerm, setSearchTerm] = useState("");
   useEffect(() => {
     setPage(0);
-  }, [limit,searchTerm]);
+  }, [limit, searchTerm]);
 
   const toggleNotification = async (id, notification) => {
     setExpandedNotifications((prev) => ({
@@ -87,7 +87,7 @@ const NotificationsView = () => {
     }));
     await updateNotificationDB(notification?._id);
 
-    dispatch(seenNotification({idNotification:id}))
+    dispatch(seenNotification({ idNotification: id }))
 
   };
 
@@ -96,8 +96,8 @@ const NotificationsView = () => {
 
   const [selectedOption, setSelectedOption] = useState({
     "Orden Alfabético": "A-Z",
-    "date": t('1month'), // Valor predeterminado para "Orden Alfabético"
-    "type": t('pay'), // Valor predeterminado para "Orden Alfabético"
+    "date": t('1month'),
+    "type": t('pay'),
 
   });
 
@@ -134,25 +134,6 @@ const NotificationsView = () => {
 
   ];
 
-  // useEffect(() => {
-  //   const fn = async () => {
-  //     const response = await dispatch(
-  //       getAllNotifications({
-  //         // search: searchTerm,
-  //         limit,
-  //         skip: page * limit,
-  //         sortDate: selectedOption.fecha,
-  //       })
-  //     );
-  //     // setNotifications(notifications);
-  //     if (response.payload.success) {
-  //       setNotifications(response.payload.notification.docs);
-  //       setTotal(response.payload.total.docs);
-  //     }
-  //   };
-
-  //   fn();
-  // }, []);
   const [swiped, setSwiped] = useState(false);
 
   const searchInputRef = useRef(null);
@@ -177,13 +158,8 @@ const NotificationsView = () => {
     }
   };
   useEffect(() => {
-    // dispatch(getAllContacts({ search: searchTerm, limit, skip: page * limit }));
-
     getAllNotificationsFn();
-
-    // setContacts(data.contacts);
-    // setTotalPages(data.pages);
-  }, [limit, page, selectedOption,searchTerm]);
+  }, [limit, page, selectedOption, searchTerm]);
 
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [fileNameS3, setFileNameS3] = useState(null);
@@ -195,18 +171,15 @@ const NotificationsView = () => {
 
   return (
 
-      <div
-        className={styles.container}
-        // style={{
-        //   display: 'flex',
-        //   flexDirection: 'column'
-        // }}
-      >
-        <ClientsHeader
-          title={`${t("notificationManagement")}${totalNotifications && totalNotifications > 0 ? ` (${totalNotifications})` : ""}`}
-          ref={searchInputRef}
-          additionalInfo={
-            <>
+    <div
+      className={styles.container}
+
+    >
+      <ClientsHeader
+        title={`${t("notificationManagement")}${totalNotifications && totalNotifications > 0 ? ` (${totalNotifications})` : ""}`}
+        ref={searchInputRef}
+        additionalInfo={
+          <>
             {totalNotifications > 20 && (
 
               <PaginationTables
@@ -218,126 +191,88 @@ const NotificationsView = () => {
                 father={'notification'}
               />
             )}
-            </>
-          }
-          buttons={
-            [
-              // {
-              //   label: (
-              //     <>
-              //       <img src={plusIcon} alt="Nuevo cliente" />
-              //       Nuevo Activo
-              //     </>
-              //   ),
-              //   onClick: () => {
-              //     setCreatingBill(false);
-              //     setShowNewClient(true);
-              //     setNewContact(true);
-              //   },
-              // },
-              // {
-              //   label: <DownloadIcon />,
-              //   headerStyle: { padding: "6px 10px" },
-              //   type: "white",
-              //   onClick: () => setShowImportAssets(true),
-              // },
-              // {
-              //   label: <DownloadIcon />,
-              //   headerStyle: { padding: "6px 10px" },
-              //   type: "white",
-              //   onClick: () => console.log("Importar datos"),
-              // },
-            ]}
-          searchProps={{
-              searchTerm:searchTerm,
-              setSearchTerm:setSearchTerm,
-              // iconRight={pencilSquareIcon}
-              // classNameIconRight={styles.searchContainerL}
-              // onClickIconRight={() => setIsFilterOpen(true)}
-            }}
-          searchChildren={
-            <>
-                <Button
-                  // className={styles.delete}
-                  headerStyle={{ all: "unset",
-                  background: "var(--ececf1-background);",
-                  color: "#666",
-                  padding: "1.5px 4.5px",
-                  borderRadius: "4px",fontWeight: 300, cursor: "pointer", fontSize:"12px", marginRight:"4px" }}
-                  type="white"
-                  action={async (e) => {
-                    e.stopPropagation();
+          </>
+        }
+        buttons={
+          [
 
-                    const nonPayNotifications = notificationsState.filter(noti => noti.type !== "pay");
+          ]}
+        searchProps={{
+          searchTerm: searchTerm,
+          setSearchTerm: setSearchTerm,
+        }}
+        searchChildren={
+          <>
+            <Button
+              headerStyle={{
+                all: "unset",
+                background: "var(--ececf1-background);",
+                color: "#666",
+                padding: "1.5px 4.5px",
+                borderRadius: "4px", fontWeight: 300, cursor: "pointer", fontSize: "12px", marginRight: "4px"
+              }}
+              type="white"
+              action={async (e) => {
+                e.stopPropagation();
 
-                    for (const noti of nonPayNotifications) {
-                      await dispatch(deleteNotification({ notification: noti }));
-                    }
+                const nonPayNotifications = notificationsState.filter(noti => noti.type !== "pay");
 
-                    getAllNotificationsFn();
-                  }}
+                for (const noti of nonPayNotifications) {
+                  await dispatch(deleteNotification({ notification: noti }));
+                }
 
-                >
-                  D
-                </Button>
-                 <Button
-                  // className={styles.delete}
-                  headerStyle={{ all: "unset",
-    background: "var(--ececf1-background);",
-    color: "var(--_6-color)",
-    padding: "1.5px 4.5px",
-    borderRadius: "4px",fontWeight: 300, cursor: "pointer", fontSize:"12px", marginRight:"4px" }}
-                  type="white"
-                  action={() => searchInputRef.current.focus()}
+                getAllNotificationsFn();
+              }}
 
-                >
-                  K
-                </Button>
-              {/* <div onClick={() => searchInputRef.current.focus()}
-                style={{ marginLeft: "5px" }}
-                className={styles.searchIconsWrappers}
-              >
-                <img src={KIcon} alt="kIcon" />
-              </div> */}
-              <FiltersDropdownContainer
-                setSelectedFilters={setSelectedOption}
-                selectedFilters={selectedOption}
-                options={options}
-              />
-            </>
-          }
+            >
+              D
+            </Button>
+            <Button
+              headerStyle={{
+                all: "unset",
+                background: "var(--ececf1-background);",
+                color: "var(--_6-color)",
+                padding: "1.5px 4.5px",
+                borderRadius: "4px", fontWeight: 300, cursor: "pointer", fontSize: "12px", marginRight: "4px"
+              }}
+              type="white"
+              action={() => searchInputRef.current.focus()}
+
+            >
+              K
+            </Button>
+            <FiltersDropdownContainer
+              setSelectedFilters={setSelectedOption}
+              selectedFilters={selectedOption}
+              options={options}
+            />
+          </>
+        }
+      />
+      {notificationsState?.length > 0 && (
+        <div className={styles.notificationCoontainer}>
+          {notificationsState.map((notification) => (
+            <NotificationComponent
+              key={notification._id}
+              handleHeaderClick={() => toggleNotification(notification._id, notification)}
+              isActive={expandedNotifications[notification._id]}
+              data={notification}
+              type="document"
+              getAllNotificationsFn={getAllNotificationsFn}
+            />
+          ))}
+        </div>
+      )}
+
+      {notificationsState?.length === 0 && (
+        <SkeletonScreen
+          labelText={t("noNotification")}
+          helperText={t("configureYourNotification")}
+          showInput={true}
+          enableLabelClick={false}
         />
-        {notificationsState?.length > 0 && (
-          <div className={styles.notificationCoontainer}>
-            {notificationsState.map((notification) => (
-              <NotificationComponent
-                key={notification._id}
-                handleHeaderClick={() => toggleNotification(notification._id, notification)}
-                isActive={expandedNotifications[notification._id]}
-                data={notification}
-                type="document"
-                getAllNotificationsFn={getAllNotificationsFn}
-              />
-            ))}
-          </div>
-        )}
-
-        {notificationsState?.length === 0 && (
-          <SkeletonScreen
-            labelText={t("noNotification")}
-            helperText={t("configureYourNotification")}
-            showInput={true}
-            enableLabelClick={false}
-          />
-          // <div className={styles.noNotifications}>
-          //   <span>
-          //     {t('noNotification')}
-          //     <br />
-          //     {t('configureYourNotification')}
-          //   </span>
-          // </div>
-        )}
-      </div>
+      )}
+    </div>
 
   );
 };

@@ -62,7 +62,7 @@
 
       p {
         font-size: 16px;
-        color: #c2c2c2;
+        color: var(--black-color);
         font-weight: 300;
       }
     }

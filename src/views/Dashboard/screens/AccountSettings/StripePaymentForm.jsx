@@ -19,14 +19,14 @@ const StripePaymentForm = ({ onClose, onSubmit, clientSecret }) => {
       return;
     }
 
-    // Confirm card setup
+
     const { setupIntent, error } = await stripe.confirmCardSetup(clientSecret, {
       payment_method: {
         card: elements.getElement(CardNumberElement),
         billing_details: {
-          name: "Test User", // Replace with actual user data
+          name: "Test User", 
           address: {
-            postal_code: "90210", // Replace with actual data
+            postal_code: "90210", 
           },
         },
       },

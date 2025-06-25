@@ -46,12 +46,10 @@
   flex-wrap: wrap;
 }
 .extensionsContainer {
-  /* height: 95vh; */
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  /* gap: 10px; */
   .extensionsTitle {
     margin-bottom: 20px;
   }
@@ -59,11 +57,10 @@
 
 .packsDescription {
   color: #676767;
-  font-size: clamp(18px, 5vw, 22px); /* Ajuste dinámico del tamaño de título */
+  font-size: clamp(18px, 5vw, 22px); 
   font-weight: 300;
   align-items: center;
   justify-content: center;
-  /* max-width: 1006px; */
   width: 90%;
   text-align: center;
   padding: 0 20px;
@@ -143,7 +140,7 @@
     14px,
     1.5vw,
     16px
-  ) !important; /* Ajuste dinámico con clamp */
+  ) !important; 
   font-weight: 400;
   padding: 0 5px;
 }
@@ -157,7 +154,7 @@
 
 .regular08 {
   color: #676767;
-  font-size: clamp(17px, 5vw, 20px) !important; /* Ajuste dinámico con clamp */
+  font-size: clamp(17px, 5vw, 20px) !important; 
   font-weight: 300;
   text-align: center;
   padding: 0 20px;
@@ -213,7 +210,7 @@
       20px,
       5vw,
       40px
-    ) !important; /* Ajuste dinámico con clamp */
+    ) !important; 
   }
 }
 
@@ -223,21 +220,20 @@
     30px,
     12vw,
     70px
-  ); /* Ajuste dinámico con clamp para el tamaño de la bandera */
-  height: auto; /* Mantiene la proporción de la imagen */
+  ); 
+  height: auto; 
 }
 .dashedContainer {
   display: flex;
-  flex-direction: row; /* Por defecto, las cards están en fila */
+  flex-direction: row; 
   flex-wrap: wrap;
   border-radius: 9px;
-  /* height: clamp(180px, 20vw, 223px); Ajuste dinámico de la altura */
   margin-top: 10px;
-  width: 100%; /* Asegura que el contenedor ocupe todo el ancho disponible */
-  max-width: 1194px; /* Límite máximo para evitar que se expanda demasiado */
+  width: 100%; 
+  max-width: 1194px; 
   align-items: center;
   justify-content: center;
-  padding: 10px; /* Añade algo de espacio en los bordes */
+  padding: 10px; 
   margin-top: 30px;
   gap: 20px;
 }
@@ -246,7 +242,6 @@
   border-radius: 16px;
   cursor: pointer;
   user-select: none;
-  /* box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25); */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -274,27 +269,25 @@
 .innerStripe {
   background: #5d62f3;
 }
-/* Wrapper with space around and flex alignment */
+
 .wrapper {
   display: flex;
   justify-content: center;
   gap: 15px;
   text-align: center;
   width: 88%;
-  flex-wrap: wrap; /* Permite que las cards se ajusten en varias filas si es necesario */
+  flex-wrap: wrap; 
   align-items: center;
   min-height: fit-content;
 }
 
-/* Individual Card */
+
 .card {
-  /* max-width: clamp(200px, 30%, 330px); */
   min-width: 280px;
-  /* width: 100%; */
   max-width: 330px;
   display: flex;
   flex-direction: column;
-  margin-bottom: 20px; /* Añadir espacio entre las cards */
+  margin-bottom: 20px; 
   h4 {
     margin: 3px;
     font-size: 20px;
@@ -308,27 +301,25 @@
   }
 }
 .card:nth-child(3) {
-  max-width: clamp(210px, 32%, 300px); /* Ajuste para la tercera card */
+  max-width: clamp(210px, 32%, 300px); 
 }
 
-/* Step text (Green) */
 .step {
   color: #16c098 !important;
-  font-size: clamp(16px, 4vw, 22px); /* Ajuste dinámico del tamaño de texto */
+  font-size: clamp(16px, 4vw, 22px); 
   font-weight: 400;
   color: #18181b;
-  font-size: clamp(15px, 5vw, 19px); /* Ajuste dinámico del tamaño de título */
+  font-size: clamp(15px, 5vw, 19px); 
   margin: 20px 0;
 }
 
-/* Subtitle text */
 .subtitle {
   color: var(--_71717a-color);
   font-size: clamp(
     16px,
     4vw,
     20px
-  ); /* Ajuste dinámico del tamaño de subtítulo */
+  ); 
   font-weight: 300;
   line-height: 1.5;
   margin: 0;

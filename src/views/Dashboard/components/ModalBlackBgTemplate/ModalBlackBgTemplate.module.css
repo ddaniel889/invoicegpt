@@ -14,12 +14,9 @@
   -webkit-animation: scaleUp 300ms ease-out forwards;
   z-index: 10;
   width: 100vw;
-  /*max-width: 1142px;
-  */
-
+  
   min-height: 100vh;
   max-height: 100vh;
-  /* max-width: 842px; */
 
   background-color: var(--f5-background);
   border-radius: 8px;
@@ -86,12 +83,6 @@
 .cssToPanelAutomate {
   -webkit-animation: scaleUp 300ms ease-out forwards;
   z-index: 2;
-  /* width: 100vw; */
-  /* max-width: 1142px; */
-  /* min-height: 100vh; */
-  /* max-height: 100vh; */
-  /* min-width: 800px; */
-  /* overflow: hidden; */
   max-width: 800px;
   background-color: var(--f5-background);
   border-radius: 8px;

@@ -47,7 +47,7 @@ const CardAutomate = ({
   const [t] = useTranslation("Preview");
   
   const dispatch = useDispatch();
-  // const [showDeletePopup, setShowDeletePopup] = useState(false);
+
   const [variables, setVariables] = useState([]);
   const { automateSelected } = useSelector((state) => state.automate);
   const [iconSkeleton, setIconSkeleton] = useState(false);
@@ -100,14 +100,12 @@ const CardAutomate = ({
   const findTerm = (text, highlight) => {
     if (!highlight.trim()) return <span>{text}</span>;
 
-    // Usamos una expresión regular para encontrar todas las coincidencias (incluyendo subcadenas)
     const regex = new RegExp(`(${highlight})`, "gi");
     const parts = text.split(regex);
 
     return (
       <span>
         {parts.map((part, i) => {
-          // Comparamos en minúsculas para hacerlo case-insensitive
           if (part.toLowerCase() === highlight.toLowerCase()) {
             return (
               <strong style={{ color: "black" }} key={i}>
@@ -162,8 +160,6 @@ const CardAutomate = ({
               );
             }
           }
-          // handleAnimationEffect()
-          // handleCloseNewClient()
         }}
         className={`${contentTelematel === "contentTelematel" ? styles.contentTelematel : styles.content} 
         ${fromPanel && styles.content_panel} 
@@ -202,15 +198,7 @@ const CardAutomate = ({
                 <span className={styles.dateAutomate}>
                   {" "}
                   {formatAgoDate({dateString: automationData?.updatedAt,t})}
-                  {/* <AgoDate
-                    dateString={
-                      automationData?.updatedAt
-                        ? Date.parse(automationData.updatedAt)
-                        : automationData?.createdAt
-                        ? Date.parse(automationData.createdAt)
-                        : null
-                    }
-                  /> */}
+
                 </span>
               </div>
             ) : fullContent ? (
@@ -219,15 +207,7 @@ const CardAutomate = ({
                 <span className={styles.dateAutomate}>
                
                 {formatAgoDate({dateString: automationData?.updatedAt,t})}
-                {/* <AgoDate
-                    dateString={
-                      automationData?.updatedAt
-                        ? Date.parse(automationData.updatedAt)
-                        : automationData?.createdAt
-                        ? Date.parse(automationData.createdAt)
-                        : null
-                    }
-                  /> */}
+ 
                 </span>
               </div>
             ) : null}
@@ -293,21 +273,6 @@ const CardAutomate = ({
           </div>
         )}
       </div>
-      {/* {showDeletePopup && (
-        <ConfirmationPopup
-          onClose={() => setShowDeletePopup(false)}
-          message={t("wantToDeleteAutomation")}
-          titleMessage={t("deleteAutomation")}
-          handleAccept={handleDelete}
-          customStyles={{
-            minHeight: "300px",
-          }}
-          customStylesMessage={{
-            textAlign: "center",
-          }}
-          handleCloseNewClient={handleCloseNewClient}
-        />
-      )} */}
     </React.Fragment>
   );
 };

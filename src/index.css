@@ -1,7 +1,7 @@
 :root  {
     --ice-balck-background: rgb(234, 251, 248);
-    --black-05-background: rgba(0, 0, 0, 0.5); /*rgba(0, 0, 0, 0.5)*/
-    --eeeeef-background: #eeeeef; /*rgb(238, 238, 239)*/
+    --black-05-background: rgba(0, 0, 0, 0.5); 
+    --eeeeef-background: #eeeeef; 
     --f1-background:#f1f1f1;
     --f5-background:#f5f5f5;
     --f5f5f538-background: #f5f5f538;
@@ -45,57 +45,56 @@
     --_71-color:#717171;
 
     --_b4-color:#b4b4b4;
-    --_0000001a-border:#0000001a; /*rgba(0, 0, 0, 0.1);*/
-    --_00000008-border:#00000008; /*rgba(0, 0, 0, 0.03)*/
-    --_00000000-border:#00000000;/*rgba(0, 0, 0, 0)*/
+    --_0000001a-border:#0000001a; 
+    --_00000008-border:#00000008; 
+    --_00000000-border:#00000000;
     --_0d-color:#0d0d0d;
-    --_00000001-background:#00000001; /*rgba(0, 0, 0, 0.004);*/
+    --_00000001-background:#00000001; 
     --ececf1-border:#ececf1;
     --_c1-border:#c1c1c1;
     --_3a-background:#3a3a3a;
     --white-color:white;
     --_e6-color:#e6e6e6;
-    --_52525261-background:#52525261; /*rgba(82, 82, 82, 0.381)*/
+    --_52525261-background:#52525261; 
     --_f5f5f569-background:#f5f5f569;
     --cdece445-background: #cdece445;
     --e5-border:#e5e5e5;
     --16c09829-background: #cdece445;
     --16C097-fill: #16C097;
-    --_16c0982e-background:#16c0982e; /*rgba(22, 192, 152, 0.18)*/
+    --_16c0982e-background:#16c0982e; 
     --_223f39-color:#223f39;
     --e4fff9-background:#e4fff9;
     --f5-border:#f5f5f5;
     --_38343d-color:#38343d;
     --_75-color: #757575;
     --b40e1b-color:#b40e1b;
-    --_00000033-background:#00000033;/*rgba(0, 0, 0, 0.2)*/
+    --_00000033-background:#00000033;
     --_9c9d9f-color:#9c9d9f;
     --_353740-fill: #353740;
     --969595-fill: #969595;
 
-    /* BACKGROUNDS */
     --7c3aed-background: #7c3aed;
-    --111827-background: #111827; /* rgb(17, 24, 39) */
-    --f9fafb-background: #f9fafb; /* rgb(249, 250, 251) */
-    --5d81f5-background: #5d81f5; /* Azul claro */
-    --3b82f6-background: #3b82f6; /* Azul (Tailwind blue-500) */
-    --1d4ed8-background: #1d4ed8; /* Azul más oscuro (Tailwind blue-700) */
-    --f0fdfa-background: #f0fdfa; /* Verde claro (Tailwind green-50) */
-    --34d399-background: #34d399; /* Verde claro */
-    --fafbfc-background: #fafbfc; /* rgb(250, 251, 252) */
-    --10b981-background: #10b981; /* Verde */
-    --059669-background: #059669; /* Verde */
-    --196353-background: #196353; /* Verde oscuro */
+    --111827-background: #111827; 
+    --f9fafb-background: #f9fafb; 
+    --5d81f5-background: #5d81f5; 
+    --3b82f6-background: #3b82f6; 
+    --1d4ed8-background: #1d4ed8; 
+    --f0fdfa-background: #f0fdfa; 
+    --34d399-background: #34d399; 
+    --fafbfc-background: #fafbfc; 
+    --10b981-background: #10b981; 
+    --059669-background: #059669; 
+    --196353-background: #196353; 
     --green: #0f0;
     --cyan: #0ff;
     --green-again: #0f0;
-    --A8A8A859-background: #A8A8A859; /*rgba(168, 168, 168, 0.35)*/
+    --A8A8A859-background: #A8A8A859; 
     --_233f39-background : #233f39;
     --_122521-background: #122521;
     --f3-background:#f3f3f3;
     --dc3545-background:#dc3545;
     --c-background:#cccccc;
-    --ffffffdb-background:#ffffffdb; /*rgba(255, 255, 255, 0.7)*/
+    --ffffffdb-background:#ffffffdb; 
     --_0c8e6d-background:#0c8e6d;
     --_6e6e80-background:#6e6e80;
     --_5a5a67-background:#5a5a67;
@@ -116,7 +115,7 @@
     --e6-background:#e6e6e6;
     --f8f9fa-background:#f8f9fa;
     --d9-background:#d9d9d9;
-    --_00000066-background:#00000066;/*rgba(0, 0, 0, 0.4)*/
+    --_00000066-background:#00000066;
     --_c9-background:#c9c9c9;
     --_11a380-background:#11a380;
     --_0c6d56-background:#0c6d56;
@@ -135,15 +134,15 @@
     --d7c5f6-background:#d7c5f6;
     --f0c2f2-background:#f0c2f2;
     --ef0-background:#ef0;
-    --dcfce7-background: #dcfce7; /* Verde claro */
-    --4CAF50-background: #4CAF50; /* Verde */
-    --45a049-background: #45a049; /* Verde */
-    --f8f8f8-background: #f8f8f8; /* Gris claro */
-    --f7f7f9-background: #f7f7f9; /* Gris claro para secciones de botones */
-    --4a4a4a-background: #4a4a4a; /* Gris oscuro para fondo de componente */
+    --dcfce7-background: #dcfce7; 
+    --4CAF50-background: #4CAF50; 
+    --45a049-background: #45a049; 
+    --f8f8f8-background: #f8f8f8; 
+    --f7f7f9-background: #f7f7f9; 
+    --4a4a4a-background: #4a4a4a; 
     --blue_black-04-background: rgba(0, 163, 163, 0.04);
-    --9e9e9e-background: #9e9e9e; /* Gris claro para fondo de componente */
-    --2563eb-background: #2563eb; /* Azul oscuro (Tailwind blue-600) */
+    --9e9e9e-background: #9e9e9e; 
+    --2563eb-background: #2563eb; 
     --5f64f8-background: #5f64f8;
     --5054d9-background: #5054d9;
     --ff7a59-background: #ff7a59;
@@ -159,31 +158,30 @@
     --fff6d4-background: #fff6d4;
     --f5f5f538-background-hover: #f5f5f538;
 
-    /* COLORS */
     --622fae-color: #622fae;
     --6d6d6d-color: #6d6d6d;
-    --202020-color: #202020; /* rgb(32, 32, 32) */
-    --595959-color: #595959; /* rgb(89, 89, 89) */
-    --f59e0b-color: #f59e0b; /* Amarillo */
-    --334155-color: #334155; /* slate-700 */
-    --94a3b8-color: #94a3b8; /* rgb(148, 163, 184) */
-    --1e293b-color: #1e293b; /*rgb(30, 41, 59)*/
+    --202020-color: #202020; 
+    --595959-color: #595959; 
+    --f59e0b-color: #f59e0b; 
+    --334155-color: #334155; 
+    --94a3b8-color: #94a3b8; 
+    --1e293b-color: #1e293b; 
     --white-stastHeader-color: rgba(255, 255, 255, 0.9);
-    --059669-color: #059669; /* Verde */
-    --64748b-color: #64748b; /*rgb(100, 116, 139)*/
-    --0070f3-color: #0070f3; /* Azul */
-    --2e7d32-color: #2e7d32; /* Verde oscuro */
+    --059669-color: #059669; 
+    --64748b-color: #64748b; 
+    --0070f3-color: #0070f3; 
+    --2e7d32-color: #2e7d32; 
     --_16c098-color:#16c098;
-    --27272a-color: #27272a; /*rgb(39, 39, 42)*/
-    --92959865-color: #92959865; /*rgba(146, 149, 152, 0.4)*/
+    --27272a-color: #27272a; 
+    --92959865-color: #92959865; 
     --_073f31-color:#073f31;
     --_6-color:#666666;
     --_2-color:#222222;
-    --8a0300-color: #8a0300; /* Rojo oscuro Anulada*/
-    --c5221f-color: #c5221f; /* Rojo oscuro */
-    --ff5500-color: #ff5500; /* Rojo anaranjado */
-    --ff9d00-color: #ff9d00; /* Naranja */
-    --009f7a-color: #009f7a; /* Verde oscuro */
+    --8a0300-color: #8a0300; 
+    --c5221f-color: #c5221f; 
+    --ff5500-color: #ff5500; 
+    --ff9d00-color: #ff9d00; 
+    --009f7a-color: #009f7a; 
     --7b7575-color: #7b7575;
     --red-notification-color: rgb(253, 71, 71);
     --888-contacts-color: #888888;
@@ -232,34 +230,33 @@
     --ff4d4f-color:#ff4d4f;
     --_084437-color:#084437;
     --btn-chat-background: trasparent;
-    --16a34a-color: #16a34a; /* Verde claro */
-    --ef4444-color: #ef4444; /* Rojo claro */
-    --dc2626-color: #dc2626; /* Rojo más oscuro */
-    --B0B0B0-color: #B0B0B0; /*rgb(176, 176, 176)*/
-    --00a3a3-color: #00a3a3; /* Verde claro */
-    --6b7280-color: #6b7280; /* Gris oscuro (Tailwind gray-600) */
-    --9ca3af-color: #9ca3af; /* Gris claro (Tailwind slate-300) */
+    --16a34a-color: #16a34a; 
+    --ef4444-color: #ef4444; 
+    --dc2626-color: #dc2626; 
+    --B0B0B0-color: #B0B0B0; 
+    --00a3a3-color: #00a3a3; 
+    --6b7280-color: #6b7280; 
+    --9ca3af-color: #9ca3af; 
     --818181-color: #818181;
     --white-unic-color: #FFF;
     --292929-color: #292929;
     --8C90A2-color: #8C90A2;
 
 
-    /* Border */
     --e5e7eb-border: #e5e7eb;
-    --cecece-border: #cecece; /*rgb(206, 206, 206)*/
+    --cecece-border: #cecece; 
     --f8fafc-border: #f8fafc;
     --f1f5f9-border: #f1f5f9;
     --e2e8f0-border: #e2e8f0;
     --grayAccountSettings-border : rgba(228, 228, 228, 0.792);
-    --C11515-color: #C11515; /* Rojo claro */
-    --B3B3B3-border: #B3B3B3; /*rgb(179, 179, 179)*/
-    --a194b7-border: #a194b7; /*rgb(161, 148, 183)*/
-    --ad8caf-border: #ad8caf; /*rgb(173, 140, 175)*/
-    --8c9caf-border: #8c9caf; /*rgb(140, 156, 175)*/
-    --8caf98-border: #8caf98; /*rgb(140, 175, 152)*/
-    --b6ab92-border: #b6ab92; /*rgb(182, 171, 146)*/
-    --af8f8c-border: #af8f8c; /*rgb(175, 143, 140)*/
+    --C11515-color: #C11515;
+    --B3B3B3-border: #B3B3B3; 
+    --a194b7-border: #a194b7; 
+    --ad8caf-border: #ad8caf; 
+    --8c9caf-border: #8c9caf; 
+    --8caf98-border: #8caf98; 
+    --b6ab92-border: #b6ab92; 
+    --af8f8c-border: #af8f8c; 
     --eaecf0-border:#eaecf0;
     --ccc-border:#ccc;
     --eb-border:#ebebeb;
@@ -288,22 +285,22 @@
     --_0000002b-border:#0000002b;
     --11a38138-border: #11a38138;
     --cbd5e1-border: #cbd5e1;
-    --dddddd-border: #dddddd; /*rgb(221, 221, 221)*/
+    --dddddd-border: #dddddd; 
     --00000052-border: #00000052;
 
 
 
-    --ac-shadow:#acacac; /*rgb(172, 172, 172)*/
-    --customDateInput-shadow: rgba(0, 123, 255, 0.2); /* sombra azul clara */
-    --_00000008-shadow:#00000008; /*rgba(0, 0, 0, 0.03)*/
-    --_00000000-shadow:#00000000;/*rgba(0, 0, 0, 0)*/
-    --_00000026-shadow:#00000026;/*rgba(0, 0, 0, 0.15)*/
-    --_00000033-shadow:#00000033;/*rgba(0, 0, 0, 0.2)*/
-    --_0000001a-shadow:#0000001a; /*rgba(0, 0, 0, 0.1);*/
-    --black-005-shadow: rgba(0, 0, 0, 0.05); /*rgba(0, 0, 0, 0.5)*/
-    --black-12901-shadow: rgba(16, 185, 129, 0.1); /*rgba(0, 0, 0, 0.12)*/
-    --black-12902-shadow: rgba(16, 185, 129, 0.2); /*rgba(0, 0, 0, 0.2)*/
-    --green-12003-shadow: rgba(16, 185, 129, 0.3); /* sombra verde clara */
+    --ac-shadow:#acacac; 
+    --customDateInput-shadow: rgba(0, 123, 255, 0.2); 
+    --_00000008-shadow:#00000008; 
+    --_00000000-shadow:#00000000;
+    --_00000026-shadow:#00000026;
+    --_00000033-shadow:#00000033;
+    --_0000001a-shadow:#0000001a; 
+    --black-005-shadow: rgba(0, 0, 0, 0.05); 
+    --black-12901-shadow: rgba(16, 185, 129, 0.1); 
+    --black-12902-shadow: rgba(16, 185, 129, 0.2); 
+    --green-12003-shadow: rgba(16, 185, 129, 0.3); 
 
 
 
@@ -314,7 +311,7 @@
 [data-theme="dark"] {
     --ice-balck-background: rgb(15, 45, 43);
     --black-05-background: rgba(255, 255, 255, 0.12);
-    --eeeeef-background: #1c1c1e; /* rgb(28, 28, 30) */
+    --eeeeef-background: #1c1c1e; 
     --f1-background: #1a1a1a;
     --f5-background: #2a2a2a;
     --f5f5f538-background: #ffffff1A;
@@ -383,7 +380,7 @@
     --_38343d-color: #d6d6d6;
     --_75-color: #dddddd;
     --b40e1b-color: #ff4c4c;
-    --_ffffff33-background: #ffffff33; /* rgba(255, 255, 255, 0.2) */
+    --_ffffff33-background: #ffffff33; 
     --_9c9d9f-color: #c0c1c3;
     --_353740-fill: #d1d2d7;
     --969595-fill: #CCCCCC;
@@ -391,25 +388,24 @@
 
 
 
-    /* Dark mode backgrounds */
     --622fae-color: #5b21b6;
-    --7c3aed-background: #5b21b6; /* Púrpura oscuro (Tailwind purple-800) */
-    --111827-background: #0f172a; /* Más oscuro (Tailwind slate-900) */
-    --9e9e9e-background: #2a2a2a; /* Gris medio-oscuro para fondo de componente en dark mode */
-    --f9fafb-background: #0f172a; /* Azul grisáceo muy oscuro (Tailwind slate-900) */
-    --5d81f5-background: #3b50d6; /* Azul oscuro suave */
-    --3b82f6-background: #2563eb; /* Azul oscuro (Tailwind blue-600) */
-    --1d4ed8-background: #1e40af; /* Azul más oscuro (Tailwind blue-800) */
-    --f0fdfa-background: #134e4a; /* Verde oscuro apagado (Tailwind green-900) */
-    --fafbfc-background: #0f172a; /* slate-900 */
-    --10b981-background: #047857; /* Más oscuro */
-    --059669-background: #065f46; /* Más profundo */
-    --196353-background: #0f3f36; /* rgb(15, 63, 54) */
-    --green: #0c8e6d;   /* Verde profundo */
-    --cyan: #088a8a;    /* Cian oscuro */
+    --7c3aed-background: #5b21b6; 
+    --111827-background: #0f172a; 
+    --9e9e9e-background: #2a2a2a; 
+    --f9fafb-background: #0f172a; 
+    --5d81f5-background: #3b50d6; 
+    --3b82f6-background: #2563eb; 
+    --1d4ed8-background: #1e40af; 
+    --f0fdfa-background: #134e4a; 
+    --fafbfc-background: #0f172a; 
+    --10b981-background: #047857; 
+    --059669-background: #065f46; 
+    --196353-background: #0f3f36; 
+    --green: #0c8e6d;  
+    --cyan: #088a8a;   
     --green-again: #0c8e6d;
     --A8A8A859-background: #FFFFFF59;
-    --_233f39-background: #1b2d2c; /* más oscuro */
+    --_233f39-background: #1b2d2c; 
     --_122521-background: #0a1615;
     --f3-background: #1e1e1e;
     --dc3545-background: #a72a30;
@@ -456,53 +452,52 @@
     --f0c2f2-background: #6a3a6f;
     --ef0-background: #53602e;
     --btn-chat-background: #666666;
-    --dcfce7-background: #166534; /* verde oscuro, tailwind green-800 */
-    --34d399-background: #065f46; /* Verde oscuro (Tailwind green-900) */
-    --4CAF50-background: #357a38; /* Verde más oscuro */
-    --45a049-background: #2e7031; /* Verde hover más oscuro en dark mode */
-    --f8f8f8-background: #2a2a2a; /* Gris oscuro para fondo de componente */
-    --f7f7f9-background: #2c2c2e; /* Gris oscuro para secciones de botones */
-    --4a4a4a-background: #d9d9d9; /* Gris claro para fondo en modo claro */
-    --blue_black-04-background: rgba(0, 163, 163, 0.15); /* Fondo más visible en dark mode */
-    --2563eb-background: #1e40af; /* Azul más oscuro (Tailwind blue-800) */
-    --5f64f8-background: #3b3ff8; /* Azul más oscuro */
-    --5054d9-background: #3a3e9f; /* Azul violeta oscuro */
-    --ff7a59-background: #cc6247; /* Naranja rojizo oscuro */
-    --ee7a01-background: #b06300;  /* Naranja oscuro */
-    --ffa927-background: #b37f1a;  /* Amarillo dorado oscuro */
-    --27a768-background: #1e7c52;  /* Verde oscuro */
-    --3cb077-background: #2c8b64;  /* Verde medio oscuro */
-    --a14689-background: #7a3265; /* versión oscura de #a14689 */
-    --a24689-background: #883471; /* versión oscura de #a24689 */
-    --2ad348-background: #1e8a35; /* versión oscura de #2ad348 */
-    --5df978-background: #3b9f55; /* versión oscura de #5df978 */
-    --fff6d4-background: #4b4a3a; /* versión oscura para modo dark */
+    --dcfce7-background: #166534; 
+    --34d399-background: #065f46; 
+    --4CAF50-background: #357a38; 
+    --45a049-background: #2e7031; 
+    --f8f8f8-background: #2a2a2a; 
+    --f7f7f9-background: #2c2c2e; 
+    --4a4a4a-background: #d9d9d9; 
+    --blue_black-04-background: rgba(0, 163, 163, 0.15); 
+    --2563eb-background: #1e40af; 
+    --5f64f8-background: #3b3ff8; 
+    --5054d9-background: #3a3e9f; 
+    --ff7a59-background: #cc6247; 
+    --ee7a01-background: #b06300; 
+    --ffa927-background: #b37f1a; 
+    --27a768-background: #1e7c52; 
+    --3cb077-background: #2c8b64; 
+    --a14689-background: #7a3265; 
+    --a24689-background: #883471; 
+    --2ad348-background: #1e8a35; 
+    --5df978-background: #3b9f55; 
+    --fff6d4-background: #4b4a3a;
     --f5f5f538-background-hover: rgba(255, 255, 255, 0.07);
 
-    /* Dark mode colors */
     --6d6d6d-color: #E0E0E0;
-    --202020-color: #e5e7eb; /* gris claro (Tailwind gray-200) */
-    --595959-color: #d1d5db; /* gris claro para texto en dark mode */
-    --f59e0b-color: #fbbf24; /* Amarillo más suave y claro (Tailwind yellow-400) */
-    --16a34a-color: #4ade80; /* Verde claro */
-    --334155-color: #e2e8f0; /* slate-200 */
-    --94a3b8-color: #e2e8f0; /* Texto claro legible */
-    --1e293b-color: #cbd5e1; /* slate-300 */
-    --white-stastHeader-color: rgba(24, 24, 27, 0.9); /* Gris casi negro, 90% opacidad */
+    --202020-color: #e5e7eb; 
+    --595959-color: #d1d5db; 
+    --f59e0b-color: #fbbf24; 
+    --16a34a-color: #4ade80; 
+    --334155-color: #e2e8f0; 
+    --94a3b8-color: #e2e8f0; 
+    --1e293b-color: #cbd5e1; 
+    --white-stastHeader-color: rgba(24, 24, 27, 0.9); 
     --059669-color: #6ee7b7;
     --64748b-color: #cbd5e1;
-    --0070f3-color: #3399ff; /* Un azul un poco más suave */
-    --2e7d32-color: #1b5e20; /* rgb(27, 94, 32) */
+    --0070f3-color: #3399ff; 
+    --2e7d32-color: #1b5e20; 
     --grayAccountSettings-border: rgba(100, 100, 100, 0.6);
-    --27272a-color: #3f3f46; /* rgb(63, 63, 70), un gris oscuro un poco más claro */
-    --C11515-color: #e94e4e; /* rgb(233, 78, 78) */
-    --B3B3B3-border: #5a5a5a; /* rgb(90, 90, 90) */
+    --27272a-color: #3f3f46; 
+    --C11515-color: #e94e4e; 
+    --B3B3B3-border: #5a5a5a; 
     --92959865-color: rgba(200, 200, 200, 0.2);
-    --8a0300-color: #d94c47; /* rgb(217, 76, 71) */
-    --c5221f-color: #e35b57; /* rgb(227, 91, 87) */
-    --ff5500-color: #ff8a4c; /* rgb(255, 138, 76) */
-    --ff9d00-color: #ffb84d; /* rgb(255, 184, 77) */
-    --009f7a-color: #1ad1a3; /* rgb(26, 209, 163) */
+    --8a0300-color: #d94c47; 
+    --c5221f-color: #e35b57; 
+    --ff5500-color: #ff8a4c; 
+    --ff9d00-color: #ffb84d; 
+    --009f7a-color: #1ad1a3; 
     --7b7575-color: #BEBEBE;
     --red-notification-color: rgb(255, 100, 100);
     --888-contacts-color: #CCCCCC;
@@ -524,7 +519,6 @@
     --_232222-color: #dddddd;
     --_71717a-color: #b0b0bb;
     --_48-color: #a5a5a5;
-    /*--_9b-color: #c0c0c0;*/
     --_7e-color: #a3a3a3;
     --_292d32-color: #c4c7cc;
     --_8e8eb7-color: #b1b3c8;
@@ -550,31 +544,30 @@
     --_22024b-color: #1e1a3a;
     --ff4d4f-color: #d44c4f;
     --_084437-color: #4dbf9e;
-    --ef4444-color: #f87171; /* rojo claro más suave (Tailwind red-400) */
-    --dc2626-color: #f87171; /* rojo claro (Tailwind red-400) */
-    --B0B0B0-color: #d4d4d8; /* gris claro suave */
-    --00a3a3-color: #33cccc; /* Verde claro más brillante para texto en dark mode */
-    --6b7280-color: #d1d5db; /* Gris claro (Tailwind gray-300) */
-    --9ca3af-color: #e5e7eb; /* Gris mucho más claro (Tailwind gray-200) */
-    --00000052-border: rgba(0, 0, 0, 0.32); /* borde semi-transparente para modo dark */
+    --ef4444-color: #f87171; 
+    --dc2626-color: #f87171; 
+    --B0B0B0-color: #d4d4d8; 
+    --00a3a3-color: #33cccc; 
+    --6b7280-color: #d1d5db; 
+    --9ca3af-color: #e5e7eb; 
+    --00000052-border: rgba(0, 0, 0, 0.32); 
     --818181-color: #c1c1c1;
     --white-unic-color: #FFF;
-    --292929-color: #d1d5db; /* Gris claro, buena legibilidad sobre fondo oscuro */
-    --8C90A2-color: #cbd5e1; /* Gris claro azulado (equiv. a Tailwind slate-300) */
+    --292929-color: #d1d5db; 
+    --8C90A2-color: #cbd5e1; 
 
 
 
-    /* Dark mode borders */
-    --e5e7eb-border: #374151; /* Tailwind gray-700 */
-    --f8fafc-border: #475569; /* slate-600 */
-    --f1f5f9-border: #334155; /* slate-700, borde gris oscuro */
+    --e5e7eb-border: #374151; 
+    --f8fafc-border: #475569; 
+    --f1f5f9-border: #33
     --e2e8f0-border: #4a5568;
-    --a194b7-border: #c7bbde; /* rgb(199, 187, 222) */
-    --ad8caf-border: #dabbdc; /* rgb(218, 187, 220) */
-    --8c9caf-border: #b7c7de; /* rgb(183, 199, 222) */
-    --8caf98-border: #b7dbc4; /* rgb(183, 219, 196) */
-    --b6ab92-border: #d9cfb6; /* rgb(217, 207, 182) */
-    --af8f8c-border: #d4b3b0; /* rgb(212, 179, 176) */
+    --a194b7-border: #c7bbde; 
+    --ad8caf-border: #dabbdc; 
+    --8c9caf-border: #b7c7de; 
+    --8caf98-border: #b7dbc4; 
+    --b6ab92-border: #d9cfb6; 
+    --af8f8c-border: #d4b3b0; 
     --11a38138-border: #11a38166;
     --eaecf0-border: #2a2a2a;
     --ccc-border: #444444;
@@ -602,24 +595,23 @@
     --_11a3813c-border: rgba(17, 163, 129, 0.24);
     --_0000001d-border: rgba(0, 0, 0, 0.12);
     --_0000002b-border: rgba(0, 0, 0, 0.17);
-    --cbd5e1-border: #4b5563; /* gris oscuro (equivalente Tailwind slate-600) */
-    --cecece-border: #4b5563; /* gris oscuro, similar a slate-600 */
-    --dddddd-border: #444444; /* Gris oscuro para borde en dark mode */
+    --cbd5e1-border: #4b5563; 
+    --cecece-border: #4b5563; 
+    --dddddd-border: #444444; 
 
 
 
 
 
-    /* Dark mode shadow */
-    --ac-shadow: #1a1a1a; /* sombra más oscura */
-    --customDateInput-shadow: rgba(0, 123, 255, 0.2); /* sombra azul clara */
-    --black-005-shadow: rgba(255, 255, 255, 0.08); /* sombra clara */
+    --ac-shadow: #1a1a1a; 
+    --customDateInput-shadow: rgba(0, 123, 255, 0.2); 
+    --black-005-shadow: rgba(255, 255, 255, 0.08); 
     --_00000008-shadow: #00000008;
     --_00000000-shadow: #00000000;
     --_00000026-shadow: #00000026;
     --_00000033-shadow: #00000033;
-    --black-12901-shadow: rgba(16, 185, 129, 0.2); /* sombra un poco más visible en dark mode */
-    --green-12003-shadow: rgba(5, 150, 105, 0.15); /* sombra verde más oscura y más suave */
+    --black-12901-shadow: rgba(16, 185, 129, 0.2); 
+    --green-12003-shadow: rgba(5, 150, 105, 0.15); 
     --black-12902-shadow: rgba(5, 150, 105, 0.1);
 
 

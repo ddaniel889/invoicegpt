@@ -53,7 +53,7 @@ const PayMethod = ({
   const { t } = useTranslation("accountSetting");
   const dispatch = useDispatch();
 
-  // Función para sincronizar el estado local con userData
+
   const updateUserDataPayMethods = (newPayMethods) => {
     setPayMethods(newPayMethods);
     setUserData((prev) => ({
@@ -62,31 +62,26 @@ const PayMethod = ({
     }));
   };
 
-  // Función para actualizar un método de pago en específico por índice
+
 
   const [editingPayMethod, setEditingPayMethod] = useState(true);
   const [payMethods, setPayMethods] = useState([]);
   const [expandedIndexes, setExpandedIndexes] = useState({});
 
-  // useEffect(() => {
-  //   setPayMethods(Array.isArray(userData.payMethod) ? userData.payMethod : []);
-  // }, [userData]);
 
-  // Ahora es un arreglo de métodos de pago
   useEffect(() => {
     if (userData?.payMethod) {
-      // setPayMethods([...userData.payMethod]);
       setPayMethods(
         Array.isArray(userData.payMethod) ? userData.payMethod : []
       );
     }
   }, [userData]);
-  // Solo actualiza el estado local payMethods
+
   const handleAddPayMethod = () => {
     setShowAddPayMethodPopup(true);
   };
 
-  // Actualiza el método de pago localmente
+
   const updatePayMethodAtIndex = (index, updatedData) => {
     setPayMethods((prev) => {
       const newMethods = [...prev];
@@ -98,7 +93,7 @@ const PayMethod = ({
     });
   };
 
-  // Función que guarda el estado local en userData
+
   const handleSavePayMethods = () => {
     setUserData((prev) => ({
       ...prev,
@@ -114,7 +109,7 @@ const PayMethod = ({
   };
   const deletePaymethod = async (id) => {
     setDeletePayMethods((prev) => [...prev, id]);
-    // Actualizar el estado local y global
+
     const updatedPayMethods = payMethods.filter((method) => method.id !== id);
     setPayMethods(updatedPayMethods);
     setUserData((prev) => ({
@@ -148,8 +143,7 @@ const PayMethod = ({
           <Button action={handleSavePayMethods}>{t("save")}</Button>
         </div>
       </div>
-      {/* <span style={{ color: "#71717a", marginTop: "10px" }}>{t("unknown")}</span> */}
-
+ 
       {payMethods.length === 0 && (
         <span style={{ color: "#71717a", marginTop: "10px" }}>
           {t("unknown")}
@@ -203,8 +197,6 @@ const PayMethod = ({
                         type="radio"
                         name={`paymentMethod-${index}`}
                         disabled={method.value !== "creditCard"}
-                        // value={method.value}
-                        // checked={payMethod.paymentMethod === method.value}
                         checked={method.value == "creditCard"}
                         onChange={() =>
                           updatePayMethodAtIndex(index, {

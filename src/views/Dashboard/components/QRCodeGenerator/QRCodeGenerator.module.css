@@ -39,15 +39,12 @@
   opacity: 1;
 }
 
-/* Using ModalBlackBgTemplate instead of custom modal styles */
 
 .editorContent {
   height: 100%;
   width: 100%;
   overflow: hidden;
 }
-
-/* Removing unnecessary modal styles since we're using ModalBlackBgTemplate */
 
 .closeButton {
   background: none;
@@ -68,10 +65,8 @@
   flex: 1;
   overflow: hidden;
   padding: 0;
-  /* height: calc(90vh - 70px); */
 }
 
-/* Saved QR Configurations */
 .savedConfigsContainer {
   margin-top: 20px;
   width: 100%;

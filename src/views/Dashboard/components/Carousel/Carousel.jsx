@@ -2,14 +2,12 @@ import React, { useState, useRef, useEffect } from "react";
 import styles from "./Carousel.module.css";
 import { FaStar } from "react-icons/fa";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
-// import { reviews } from "./reviews";
 import rightTicks from "../../assets/rightTicks.svg";
 import icon1 from "../../assets/reviewIcon1.svg";
 import icon2 from "../../assets/reviewIcon2.svg";
 import icon3 from "../../assets/reviewIcon3.svg";
 import icon4 from "../../assets/reviewIcon4.svg";
 import { useTranslation } from "react-i18next";
-// import icon4 from "../../assets/reviewIcon1.svg";
 const Carousel = () => {
   const [currentIndex, setCurrentIndex] = useState(1);
   const [isAnimating, setIsAnimating] = useState(false);

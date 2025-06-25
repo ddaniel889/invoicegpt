@@ -41,11 +41,7 @@
   overflow-y: scroll;
   height: 400px;
   background-color: var(--white-color);
-  /* border-radius: 20px;
-  -webkit-border-radius: 20px;
-  -moz-border-radius: 20px;
-  -ms-border-radius: 20px;
-  -o-border-radius: 20px; */
+
   width: 90%;
   margin: 0 auto 20px;
   @media (width<768px) {

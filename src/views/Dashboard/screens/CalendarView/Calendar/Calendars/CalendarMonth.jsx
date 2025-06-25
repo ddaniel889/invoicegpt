@@ -132,8 +132,8 @@ const CalendarMonth = ({ fromPreview, previewSettings }) => {
 												? 'none'
 												: '',
 									background: fromPreview
-										? `var(--f5-background)`
-										: `var(--f5-background)`,
+										? `var(--fa-background)`
+										: `var(--fa-background)`,
 								}}
 								key={index}
 							>

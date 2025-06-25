@@ -130,7 +130,6 @@ const SaveProcessDocument = ({
       <div
         className={`${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
       >
-        {/* Seleccionar ubicacion */}
         <div>
           <label className={styles.formLabel}>{t("selectLocation")}</label>
           <InputComponent
@@ -180,7 +179,6 @@ const SaveProcessDocument = ({
         >
           <div
             className={styles.infoContainerWrapper}
-            // onClick={() => handleSetShowContent("info2")}
           >
             <div
               style={{
@@ -200,9 +198,7 @@ const SaveProcessDocument = ({
               marginLeft={"auto"}
               isChecked={showContent.info2}
               setIsChecked={(value) => {
-                // setOptionSwitch(value);
                 handleSetShowContent("info2");
-                // setOptionSwitch(value);
               }}
             />
           </div>
@@ -247,7 +243,6 @@ const SaveProcessDocument = ({
         >
           <div
             className={styles.infoContainerWrapper}
-            // onClick={() => handleSetShowContent("info3")}
           >
             <div
               style={{
@@ -267,9 +262,7 @@ const SaveProcessDocument = ({
               marginLeft={"auto"}
               isChecked={showContent.info3}
               setIsChecked={(value) => {
-                // setOptionSwitch(value);
                 handleSetShowContent("info3");
-                // setOptionSwitch(value);
               }}
             />
           </div>
@@ -298,214 +291,7 @@ const SaveProcessDocument = ({
             </div>
             <CreateNote configuration={configuration} handleConfigurationChange={handleConfigurationChange}/>
         
-            {/* <div
-              style={{ display: "flex", flexDirection: "column", gap: "10px" }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  justifyContent: "end",
-                }}
-              >
-                <Button
-                  action={() => {}}
-                  actionCategory={setShowCategory}
-                  type="button"
-                  headerStyle={{
-                    backgroundColor: "#666666",
-                    color: "#fff",
-                    fontSize: "11px",
-                    // fontWeight: 500,
-                    padding: "5px 10px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "5px",
-                    textDecoration: "none",
-                    borderRadius: "20px",
-                  }}
-                >
-                  <Plus /> {t('newCategory')}
-                </Button>
-              </div>
-              {dataCategoryConcept &&
-                dataCategoryConcept.map((categoryConcept, index) => (
-                  <React.Fragment key={index}>
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "10px",
-                        justifyContent: "space-between",
-                      }}
-                    >
-                      <p className={styles.formLabel}>{categoryConcept.name}</p>
-                    </div>
-                    <CustomDropdown
-                      options={[
-                        t('bill'),
-                        t('ordinary'),
-                        t('expensesOther'),
-                        t('pending'),
-                      ]}
-                      selectedOption={categoryConcept?.firstSelected || ""}
-                      height="31px"
-                      textStyles={{
-                        fontWeight: 300,
-                        color: "#1E0045",
-                        fontSize: "13px",
-                        marginLeft: "6px",
-                        userSelect: "none",
-                      }}
-                      setSelectedOption={(selected) => {
-                        const newCategoryConcept = dataCategoryConcept.map(
-                          (ele) => {
-                            // se hara una copia profunda del objeto
-                            return { ...ele };
-                          }
-                        );
-                        
-                        newCategoryConcept[index].firstSelected = selected;
-                        setDataCategoryConcept(newCategoryConcept);
-                        handleConfigurationChange(
-                          "categoryConcept",
-                          newCategoryConcept
-                        );
-                      }}
-                      placeholder={t('selectCategory')}
-                      optionsSecond={true}
-                      formAutomateContainerRef={formAutomateContainerRef}
-                    />
-                    {categoryConcept?.firstSelected && (
-                      <>
-                        <div style={{ display: "flex", gap: "10px" }}>
-                          <CustomDropdown
-                            options={[
-                              t('bill'),
-                              t('ordinary'),
-                              t('expensesOther'),
-                              t('pending'),
-                            ]}
-                            selectedOption={
-                              categoryConcept?.secondSelected || ""
-                            }
-                            height="31px"
-                            textStyles={{
-                              fontWeight: 300,
-                              color: "#1E0045",
-                              fontSize: "13px",
-                              marginLeft: "6px",
-                              userSelect: "none",
-                            }}
-                            setSelectedOption={(selected) => {
-                              const newCategoryConcept =
-                                dataCategoryConcept.map((ele) => {
-                                  // se hara una copia profunda del objeto
-                                  return { ...ele };
-                                });
-                              newCategoryConcept[index].secondSelected =
-                                selected;
-                              setDataCategoryConcept(newCategoryConcept);
-                              handleConfigurationChange(
-                                "categoryConcept",
-                                newCategoryConcept
-                              );
-                            }}
-                            placeholder={t('ordinary')}
-                            optionsSecond={true}
-                            formAutomateContainerRef={formAutomateContainerRef}
-                          />
-                          <CustomDropdown
-                            options={[
-                              t('bill'),
-                              t('ordinary'),
-                              t('expensesOther'),
-                              t('pending'),
-                            ]}
-                            selectedOption={
-                              categoryConcept?.thirdSelected || ""
-                            }
-                            height="31px"
-                            textStyles={{
-                              fontWeight: 300,
-                              color: "#1E0045",
-                              fontSize: "13px",
-                              marginLeft: "6px",
-                              userSelect: "none",
-                            }}
-                            setSelectedOption={(selected) => {
-                              const newCategoryConcept =
-                                dataCategoryConcept.map((ele) => {
-                                  // se hara una copia profunda del objeto
-                                  return { ...ele };
-                                });
-                              newCategoryConcept[index].thirdSelected =
-                                selected;
-                              setDataCategoryConcept(newCategoryConcept);
-                              handleConfigurationChange(
-                                "categoryConcept",
-                                newCategoryConcept
-                              );
-                            }}
-                            placeholder={t('expensesOther')}
-                            optionsSecond={true}
-                            formAutomateContainerRef={formAutomateContainerRef}
-                          />
-                        </div>
-                        <div style={{ display: "flex", gap: "10px" }}>
-                          <label
-                            style={{
-                              margin: "0px",
-                              display: "flex",
-                              alignItems: "center",
-                              color: "#1E0045",
-                            }}
-                          >
-                            {t('state')}
-                          </label>
-                          <CustomDropdown
-                            options={[
-                              t('bill'),
-                              t('ordinary'),
-                              t('expensesOther'),
-                              t('pending'),
-                            ]}
-                            selectedOption={
-                              categoryConcept?.fourthSelected || ""
-                            }
-                            height="31px"
-                            textStyles={{
-                              fontWeight: 300,
-                              color: "#1E0045",
-                              fontSize: "13px",
-                              marginLeft: "6px",
-                              userSelect: "none",
-                            }}
-                            setSelectedOption={(selected) => {
-                              const newCategoryConcept =
-                                dataCategoryConcept.map((ele) => {
-                                  // se hara una copia profunda del objeto
-                                  return { ...ele };
-                                });
-                              newCategoryConcept[index].fourthSelected =
-                                selected;
-                              setDataCategoryConcept(newCategoryConcept);
-                              handleConfigurationChange(
-                                "categoryConcept",
-                                newCategoryConcept
-                              );
-                            }}
-                            placeholder={t('pending')}
-                            optionsSecond={true}
-                            formAutomateContainerRef={formAutomateContainerRef}
-                          />
-                        </div>
-                      </>
-                    )}
-                  </React.Fragment>
-                ))}
-            </div> */}
+           
           </div>
         </CustomAutomationsWrapper>
       </div>

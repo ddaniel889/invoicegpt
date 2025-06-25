@@ -1,10 +1,7 @@
 const { catchedAsync } = require("../utils/err");
 const { connectDB } = require("./utils");
 
-// /**
-//  * Save QR configuration templates for future use
-//  * Stores in a separate QR config database
-//  */
+
 const saveQRConfiguration = async (req, res) => {
   try {
     const { config } = req.body;
@@ -18,22 +15,17 @@ const saveQRConfiguration = async (req, res) => {
       });
     }
 
-    // Use a separate database for QR configurations
     const db = await connectDB(`db_${id}_qr`);
     
-    // Create a document ID based on the QR config ID
     const docId = `qr-${config.id}`;
     
-    // Check if the document already exists
     let existingDoc;
     try {
       existingDoc = await db.get(docId);
     } catch (error) {
-      // Document doesn't exist, which is fine for a new config
       existingDoc = { _id: docId };
     }
     
-    // Update the QR configuration
     const updatedDoc = {
       ...existingDoc,
       ...config,
@@ -45,7 +37,6 @@ const saveQRConfiguration = async (req, res) => {
       updatedDoc.createdAt = updatedDoc.updatedAt;
     }
     
-    // Save to database
     const response = await db.insert(updatedDoc);
     
     return res.status(200).json({
@@ -63,18 +54,14 @@ const saveQRConfiguration = async (req, res) => {
   }
 };
 
-/**
- * Get all saved QR configurations for the user
- */
+
 const getAllQRConfigurations = async (req, res) => {
   try {
     const user = req.user;
     const id = user._id.split("_").pop();
     
-    // Connect to the QR database
     const db = await connectDB(`db_${id}_qr`);
     
-    // Query for all QR configurations
     const result = await db.find({
       selector: {
         type: 'qr_config'
@@ -82,12 +69,11 @@ const getAllQRConfigurations = async (req, res) => {
     });
     
     
-    // Sort results in JavaScript to avoid database index issues
     if (result.docs) {
       result.docs.sort((a, b) => {
         const dateA = new Date(a.createdAt || 0);
         const dateB = new Date(b.createdAt || 0);
-        return dateB - dateA; // Descending order (newest first)
+        return dateB - dateA; 
       });
     }
     
@@ -105,9 +91,7 @@ const getAllQRConfigurations = async (req, res) => {
   }
 };
 
-/**
- * Delete a saved QR configuration
- */
+
 const deleteQRConfiguration = async (req, res) => {
   try {
     const { configId } = req.params;
@@ -120,11 +104,9 @@ const deleteQRConfiguration = async (req, res) => {
         message: "Configuration ID is required",
       });
     }
-
-    // Connect to the QR database
+    
     const db = await connectDB(`db_${id}_qr`);
     
-    // Get the document to delete
     let docToDelete;
     try {
       docToDelete = await db.get(configId);

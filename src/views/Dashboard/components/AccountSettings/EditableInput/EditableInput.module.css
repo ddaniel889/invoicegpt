@@ -2,12 +2,10 @@
 
 .editableInputContainer {
   display: flex;
-  /* flex-direction: column; */
   width: 100%;
   align-items: center;
   font-family: "Inter", sans-serif;
   gap: 5px;
-  /* padding-bottom: 10px; */
 }
 
 .editableInputHeader {
@@ -108,7 +106,7 @@
   option[readonly],
   input::placeholder,
   select::placeholder {
-    color: var(--_75-color); /* Color rojo para texto deshabilitado */
+    color: var(--_75-color); 
   }
   input::placeholder,
   select::placeholder,
@@ -118,13 +116,13 @@
   option::placeholder,
   input::placeholder,
   select::placeholder {
-    color: var(--_75-color); /* Color rojo para texto deshabilitado */
+    color: var(--_75-color); 
   }
 
   input,
   select,
   option {
-    color: var(--_75-color); /* Color verde para texto habilitado */
+    color: var(--_75-color); 
   }
   input[readonly],
   textarea[readonly] {
@@ -133,7 +131,6 @@
 }
 
 .verify {
-  /* position: absolute; */
   right: 10px;
   top: 31px;
   font-weight: 600 !important;

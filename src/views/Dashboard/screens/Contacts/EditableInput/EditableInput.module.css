@@ -26,7 +26,6 @@
   .row {
     display: flex;
     justify-content: space-between;
-    /* width: fit-content; */
     height: fit-content;
   }
 
@@ -76,7 +75,6 @@
   .inputTextareaContainer{
     display: flex;
     align-items: center;
-    /*width: 35%;*/
     gap: 10px;
     color: var(--black-color);
     @media (width<=768px) {
@@ -95,7 +93,6 @@
     field-sizing: content;
     min-height: 100px;
     color: var(--black-color);
-    /* max-height: 200px; */
   }
   input::placeholder,
   select::placeholder,

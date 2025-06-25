@@ -2,7 +2,6 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  /* background-color: #ffffff; */
   border-radius: 10px;
   -webkit-border-radius: 10px;
   -moz-border-radius: 10px;
@@ -12,27 +11,30 @@
   font-weight: 400;
   color: #717171;
   width: 100%;
-  display: flex
-  ;
-          flex-direction: column;
-          color: #717171;
-          gap: 5px;
-          border-bottom: 1px solid #ebebeb;
-          padding-bottom: 10px;
-          margin-bottom: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  color: #717171;
+  gap: 5px;
+  border-bottom: 1px solid #ebebeb;
+  padding-bottom: 10px;
+  margin-bottom: 0.5rem;
 }
-.radioInputLogoSelector{
+
+.radioInputLogoSelector {
   height: 20px !important;
   min-width: 20px;
   max-width: 20px;
   border-radius: 999px !important;
 }
+
 .row {
   width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  p,span {
+
+  p,
+  span {
     margin: 5px 0;
     color: #000 !important;
     margin: 0;
@@ -40,6 +42,7 @@
     font-size: 15px;
   }
 }
+
 .button,
 .facturacionButtonEdit {
   text-decoration: underline;
@@ -51,13 +54,16 @@
   color: var(--_2-color);
   opacity: 0;
 }
+
 label:hover,
 .label:hover {
+
   .button,
   .editButton {
     opacity: 1;
   }
 }
+
 .editButton {
   text-decoration: underline;
   cursor: pointer;
@@ -74,10 +80,12 @@ label:hover,
   margin-top: 15px;
   flex-wrap: wrap;
   gap: 10px;
+
   .container {
     display: flex;
     align-items: center;
     position: relative;
+
     img {
       width: 80px;
       height: 80px;
@@ -104,8 +112,10 @@ label:hover,
     }
   }
 }
-@media (width <= 658px) {
+
+@media (width <=658px) {
   .form {
+
     .button,
     .facturacionButtonEdit,
     .editButton {

@@ -42,7 +42,7 @@ const handleAddItem = () => {
   
     setParameterData((prev) => ({
       ...prev,
-      category: [...(prev.category || []), newItem], // <-- usa "category" en vez de "list"
+      category: [...(prev.category || []), newItem], 
     }));
   };
   

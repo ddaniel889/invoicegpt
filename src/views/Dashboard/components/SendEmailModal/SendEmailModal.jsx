@@ -64,18 +64,18 @@ const SendEmailModal = ({
     };
   }, [mailModal]);
   const [fileName, setFileName] = useState("");
-  const fileInputRef = useRef(null); // Referencia al input de tipo file
+  const fileInputRef = useRef(null); 
 
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
     if (selectedFile) {
-      setFile(URL.createObjectURL(selectedFile)); // Genera una URL para el archivo
-      setFileName(selectedFile.name); // Guarda el nombre del archivo
+      setFile(URL.createObjectURL(selectedFile));
+      setFileName(selectedFile.name); 
     }
   };
 
   const handleButtonClick = () => {
-    fileInputRef.current.click(); // Dispara el clic en el input file
+    fileInputRef.current.click(); 
   };
 
   const getFileIcon = (fileName) => {
@@ -101,7 +101,7 @@ const SendEmailModal = ({
       case "json":
         return CodeIcon;
       default:
-        return null; // Si no hay coincidencia, no muestra icono
+        return null; 
     }
   };
   const [configuration, setConfiguration] = useState({
@@ -149,10 +149,9 @@ const SendEmailModal = ({
     async (formData, { rejectWithValue }) => {
 
       try {
-        // Realizar la petición con FormData, asegurando que los datos sean correctamente enviados
         const res = await apiBackend.post("/user/send-emailUser", formData, {
           headers: {
-            "Content-Type": "multipart/form-data", // Especificamos que estamos enviando un FormData
+            "Content-Type": "multipart/form-data", 
           },
         });
 
@@ -178,7 +177,6 @@ const SendEmailModal = ({
       return;
     }
 
-    // Crear un objeto FormData para enviar datos y el archivo
     const formData = new FormData();
     formData.append("senderEmail", configuration.authData.email);
     formData.append("appPassword", configuration.authData.appPassword);
@@ -190,19 +188,14 @@ const SendEmailModal = ({
       let fileData = file;
       const response = await fetch(file);
 
-      // Obtener el blob de la respuesta
       const blob = await response.blob();
 
-      // Intentar obtener el tipo del blob, si no, establecer uno por defecto
-      const mimeType = blob.type || "application/octet-stream"; // Valor por defecto
+      const mimeType = blob.type || "application/octet-stream"; 
 
-      // Crear el archivo con el nombre y tipo correctos
       fileData = new File([blob], "archivo", { type: mimeType });
 
-      // Agregar al FormData
       formData.append("file", fileData);
     } else if (pdfUrl) {
-      // Si `file` no tiene valor, y existe `pdfUrl`, descargamos y agregamos el archivo del PDF
       const response = await fetch(pdfUrl);
       const blob = await response.blob();
       const fileData = new File([blob], "documento.pdf", {
@@ -211,7 +204,6 @@ const SendEmailModal = ({
       formData.append("file", fileData);
     }
 
-    // Enviar los datos al backend
     try {
       const res = await dispatch(sendEmail(formData)).unwrap();
     } catch (error) {
@@ -232,7 +224,6 @@ const SendEmailModal = ({
           headerStyle={{
             position: "sticky",
             top: "0",
-            // background: "white",
             zIndex: "999",
           }}
         >
@@ -251,17 +242,12 @@ const SendEmailModal = ({
             emailConnections={(authData || []).map(
               (connection) => connection.email
             )}
-            // emailConnections={(configuration?.emailConnectionData || []).map(
-            //   (connection) => connection.email
-            // )}
             action={() => setShowAddConnection(true)}
-            // icon={false ? <OutlookIcon /> : <GmailIcon />}
             icon={<OutlookIcon /> }
           />
           {showAddConnection && (
             <ModalAddConnectionGmail
               close={() => setShowAddConnection(false)}
-              // addConnection={addConnection}
             />
           )}
           <div className={styles.infOptions}>
@@ -285,8 +271,6 @@ const SendEmailModal = ({
             <MiniWordDocs
               configuration={configuration}
               handleConfigurationChange={handleConfigurationChange}
-              // message={forToMessage.message}
-              // setMessage={setForToMessage}
             />
           </div>
         </div>
@@ -313,7 +297,7 @@ const SendEmailModal = ({
               <input
                 type="file"
                 ref={fileInputRef}
-                style={{ display: "none" }} // Ocultamos el input
+                style={{ display: "none" }} 
                 onChange={handleFileChange}
               />
               {currentId && (

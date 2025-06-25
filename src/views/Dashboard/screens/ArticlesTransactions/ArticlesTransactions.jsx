@@ -18,7 +18,6 @@ const ArticlesTransactions = () => {
   const { contacts } = useSelector((state) => state.contacts);
 
   const tableHeaders = [
-    // { label: t("name"), key: "contactName" },
     {label:t('nameOrDescription'), key:"name"},
     {label:t('date'),key:"date"},
     {label:t('quantity'),key:"quantity"},
@@ -176,12 +175,6 @@ const ArticlesTransactions = () => {
           ]}
           searchProps={
             {
-              // ref={searchInputRef}
-              // searchTerm={searchTerm}
-              // setSearchTerm={setSearchTerm}
-              // iconRight={pencilSquareIcon}
-              // classNameIconRight={styles.searchContainerL}
-              // onClickIconRight={() => setIsFilterOpen(true)}
             }
           }
           searchChildren={

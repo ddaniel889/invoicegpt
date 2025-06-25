@@ -90,7 +90,7 @@ try {
   documentoPDF = require('../../assets/pdfs/document.pdf');
 } catch (error) {
   console.warn('El archivo document.pdf no existe:', error.message);
-  documentoPDF = null; // Valor por defecto si no existe el archivo
+  documentoPDF = null; 
 }
 
 const ButtonActionsWithText = ({
@@ -125,7 +125,6 @@ const DocumentPreview = ({
   stateDoc,
   setStateDoc,
   selectedFileS3,
-  // icons
 }) => {
   const [t] = useTranslation('Preview');
   const [options, setOptions] = useState(0);
@@ -157,11 +156,6 @@ const DocumentPreview = ({
 
   const [selectedColor, setSelectedColor] = useState(colorMap[optionsName[0]]);
 
-  // const icons = [<FaCheckCircle color="#009F7A"/>
-  //   ,<FaClock color="#FF9D00" />
-  //   ,<TbAlertTriangleFilled color="#FF5500" />
-  //   ,<GoXCircleFill color="#C5221F" />
-  //   ,<LuTrash2 color="#8A0300" />]
 
   const [localIcon, setIcon] = useState(0);
 
@@ -182,16 +176,16 @@ const DocumentPreview = ({
   }, [user, selectedFileS3]);
 
   const changeFileLocation = async () => {
-    const key = selectedFileS3?.Key; // ejemplo: "account_amcrazy978@gmail.com_e18adf34-b6e0-41cc-b719-41068d85b244/alb_502400128.pdf"
+    const key = selectedFileS3?.Key;
     if (!key) return;
 
     const parts = key.split('/');
-    const fileName = parts[parts.length - 1]; // esto te da "alb_502400128.pdf"
+    const fileName = parts[parts.length - 1]; 
 
     await dispatch(
       changeLocation({
         oldKey: selectedFileS3?.Key,
-        newKey: XMLConfiguration?.filesSource + fileName, // <- nombre correcto de la variable
+        newKey: XMLConfiguration?.filesSource + fileName, 
       })
     ).unwrap();
     await dispatch(getUserFiles({ userId: user.id })).unwrap();
@@ -205,7 +199,6 @@ const DocumentPreview = ({
       setIsAnimating(false);
     }, 300);
   };
-  // =======================
 
   const handleShowContentAutomate = (type, automationData) => {
     setTypeContentAutomate(type);
@@ -213,7 +206,6 @@ const DocumentPreview = ({
   };
 
   const { id } = useParams();
-  // ========================
 
   const [XMLConfiguration, setXMLConfiguration] = useState({
     filesSource: currentPath + 'Inicio/',
@@ -245,7 +237,7 @@ const DocumentPreview = ({
     }
   };
   const searchInputRef = useRef(null);
-  // Llama a la función y pasa la referencia
+  
   useFocusShortcut(searchInputRef, 'k');
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -276,10 +268,10 @@ const DocumentPreview = ({
       text: t('download'),
       icon: downloadIconUpdated,
       click: () => {
-        const link = document.createElement('a'); // Crea un elemento <a>
-        link.href = documentoPDF; // Establece la URL del PDF
-        link.download = 'archivo.pdf'; // Nombre que tendrá el archivo descargado
-        link.click(); // Simula un clic en el enlace
+        const link = document.createElement('a'); 
+        link.href = documentoPDF; 
+        link.download = 'archivo.pdf'; 
+        link.click(); 
       },
     },
     {
@@ -304,9 +296,9 @@ const DocumentPreview = ({
       icon: printIcon,
       type: 'small',
       click: () => {
-        const printWindow = window.open(documentoPDF, '_blank'); // Abre el PDF en una nueva ventana o pestaña
+        const printWindow = window.open(documentoPDF, '_blank'); 
         printWindow.onload = () => {
-          printWindow.print(); // Ejecuta la acción de impresión
+          printWindow.print(); 
         };
       },
     },
@@ -331,22 +323,13 @@ const DocumentPreview = ({
       }
     }, [searchTerm]);
 
-    //   const contenedor = document.querySelector('.seeBillContainer');
-
-    // contenedor.addEventListener('wheel', (e) => {
-    //   e.preventDefault();
-    //   contenedor.scrollBy({
-    //     top: e.deltaY * 0.3, // 0.3 = más lento
-    //     behavior: 'smooth'
-    //   });
-    // }, { passive: false });
+ 
 
     return (
       <div className={styles.buttonActionsContainer}>
         {actions.map((action) => {
           if (action.componente) {
-            // return action.componente;
-
+           
             return action.componente;
           } else if (action.action === 'Descargar') {
             return (
@@ -361,7 +344,6 @@ const DocumentPreview = ({
               </a>
             );
           } else {
-            // if (!action.text && searchTerm.includes(action.pseudoName)) {
             return (
               <ButtonActionsWithText
                 key={action.text}
@@ -392,7 +374,7 @@ const DocumentPreview = ({
               </ButtonActionsWithText>
             );
           }
-          // }
+
         })}
         <SearchIconWithIcon
           ref={searchInputRef}
@@ -414,7 +396,7 @@ const DocumentPreview = ({
         </SearchIconWithIcon>
 
         {dataFilter
-          .sort((a, b) => b.available - a.available) // Ordena primero los disponibles (true) y luego los no disponibles (false)
+          .sort((a, b) => b.available - a.available) 
           .filter((card) => card.role === 'output')
           .map((card) => (
             <CardAutomate
@@ -534,7 +516,6 @@ const DocumentPreview = ({
         const subtotal = prev.subtotal || 0;
         const parsedValue = parseFloat(value);
 
-        // Si el subtotal es 0, evitamos divisiones y simplemente asignamos
         if (!value || isNaN(parsedValue)) {
           return prev;
         }
@@ -545,24 +526,22 @@ const DocumentPreview = ({
         let computedPercentage;
 
         if (isPercentage) {
-          computedValue = Number(((parsedValue / 100) * subtotal).toFixed(2)); // cantidad a partir del %
-          computedPercentage = Number(parsedValue.toFixed(2)); // el mismo %
+          computedValue = Number(((parsedValue / 100) * subtotal).toFixed(2)); 
+          computedPercentage = Number(parsedValue.toFixed(2)); 
         } else {
-          computedValue = Number(parsedValue.toFixed(2)); // cantidad fija
+          computedValue = Number(parsedValue.toFixed(2)); 
           computedPercentage = Number(
             ((parsedValue / subtotal) * 100).toFixed(2)
-          ); // % respecto al subtotal
+          ); 
         }
         updatedDoc[field] = computedValue;
 
-        // Guardar también el porcentaje correspondiente
         if (field === 'discount') {
           updatedDoc.discountPercentage = computedPercentage;
         } else if (field === 'tax') {
           updatedDoc.taxPercentage = computedPercentage;
         }
 
-        // Recalcular total
         const discount =
           field === 'discount' ? computedValue : prev.discount || 0;
         const tax = field === 'tax' ? computedValue : prev.tax || 0;
@@ -583,7 +562,6 @@ const DocumentPreview = ({
       });
     };
 
-    // Función auxiliar para guardar en el backend
     const saveToBackend = async (updatedDoc) => {
       try {
         await dispatch(
@@ -593,7 +571,6 @@ const DocumentPreview = ({
           })
         );
 
-        // Refrescar desde backend
         const response = await dispatch(
           getOneDocsById({ docId: updatedDoc._id })
         );
@@ -621,12 +598,7 @@ const DocumentPreview = ({
 
     const colorsIndex = ['#009F7A', '#FF9D00', '#FF5500', '#C5221F', '#8A0300'];
 
-    // const icons = [<FaCheckCircle color="#009F7A"/>
-    // ,<FaClock color="#FF9D00" />
-    // ,<TbAlertTriangleFilled color="#FF5500" />
-    // ,<GoXCircleFill color="#C5221F" />
-    // ,<LuTrash2 color="#8A0300" />]
-
+ 
     const fnUpDateDoc = async (index) => {
       const response = await dispatch(getOneDocsById({ docId: id }));
       const state = response?.payload?.doc?.statesDoc || [];
@@ -698,7 +670,6 @@ const DocumentPreview = ({
             <div className={styles.state}>
               <p>{t('state')}</p>
               <div className={styles.stateStripeContainer}>
-                {/* <StripeText /> */}
                 {icons[localIcon]}
 
                 <CustomDropdown
@@ -733,32 +704,6 @@ const DocumentPreview = ({
             <Button action={() => setBeforeApproveDocument(true)}>
               <LockIcon /> {t('approveDocument')}
             </Button>
-
-            {/* <div className={styles.documentsContainer}>
-              {documents.map((doc, index) => (
-                <div key={index} className={styles.document}>
-                  <img src={doc.img} alt="" />
-                  <p className={doc.statusClass}>{doc.status}</p>
-                  <div
-                    onClick={() => togglePopup(index)}
-                    className={styles.optionDots}
-                  >
-                    <OptionDots />
-                  </div>
-                  {openPopupIndex === index && (
-                    <div className={styles.optionsPopupContainer}>
-                      <OptionsPopup
-                        close={() => setOpenPopupIndex(null)}
-                        options={[
-                          { label: t("edit"), onClick: () => {} },
-                          { label: t("delete"), onClick: (e) => {} },
-                        ]}
-                      />
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div> */}
 
             <div
               className={styles.documentCanceledTag}
@@ -837,7 +782,6 @@ const DocumentPreview = ({
               logos={userData?.corporativeLogos}
               selectedLogo={userData?.selectedCorporativeLogo}
               onAddLogo={() => handleAddImageClick('corporativeLogos')}
-              // onDeleteLogo={handleDeleteLogo}
               onSelectLogo={(logo) =>
                 handleChange({
                   name: 'selectedCorporativeLogo',
@@ -854,7 +798,6 @@ const DocumentPreview = ({
               logos={userData?.signatureImages}
               selectedLogo={userData?.selectedSignatureImage}
               onAddLogo={() => handleAddImageClick('signatureImages')}
-              // onDeleteLogo={handleDeleteLogo}
               onSelectLogo={(logo) =>
                 handleChange({ name: 'selectedSignatureImage', newValue: logo })
               }
@@ -963,7 +906,6 @@ const DocumentPreview = ({
 
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
-  // Actualizar el ancho de la ventana cuando se cambie el tamaño de la pantalla
   useEffect(() => {
     const handleResize = () => {
       setWindowWidth(window.innerWidth);
@@ -971,7 +913,6 @@ const DocumentPreview = ({
 
     window.addEventListener('resize', handleResize);
 
-    // Limpiar el evento cuando el componente se desmonta
     return () => {
       window.removeEventListener('resize', handleResize);
     };
@@ -981,7 +922,7 @@ const DocumentPreview = ({
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
   const [showNotesOptions, setShowNotesOptions] = useState(false);
 
-  const [currentId, setCurrentId] = useState(id?.replace(/^"|"$/g, '')); // Limpia las comillas al inicializar
+  const [currentId, setCurrentId] = useState(id?.replace(/^"|"$/g, '')); 
   const [pdfUrl, setPdfUrl] = useState(null);
   const [pdfName, setPdfName] = useState(null);
   const [pdfType, setPdfType] = useState(null);
@@ -995,7 +936,6 @@ const DocumentPreview = ({
     }
   };
   useEffect(() => {
-    // Si el `id` cambia, actualiza el estado de `currentId`.
     setCurrentId(id);
   }, [id]);
 
@@ -1006,10 +946,10 @@ const DocumentPreview = ({
     setPdfName(null);
     setPdfType(null);
     if (currentId) {
-      const cleanId = currentId.replace(/^"|"$/g, ''); // Elimina comillas al inicio y al final
+      const cleanId = currentId.replace(/^"|"$/g, ''); 
       const pdf = await getPdfBase64(cleanId);
-      const url = await fetchPDF(cleanId); // Cargar el PDF con el id limpio
-      const metadataFiles = await fetchMetadataPDF(cleanId); // Cargar el PDF con el id limpio
+      const url = await fetchPDF(cleanId); 
+      const metadataFiles = await fetchMetadataPDF(cleanId); 
       const originalFilename = metadataFiles?.filename;
       const parts = originalFilename?.split('-');
       const realFilename = parts?.slice(1).join('-');
@@ -1019,7 +959,6 @@ const DocumentPreview = ({
 
       setLoadingPdf(true);
       setTimeout(() => {
-        // setPdfUrl(url);
         setPdfUrl(pdf?.data?.pdfBase64);
         setPdfName(realFilename);
         setPdfType(metadataFiles?.type);
@@ -1054,12 +993,12 @@ const DocumentPreview = ({
   };
 
   const handleDragOver = (event) => {
-    event.preventDefault(); // Necesario para permitir el "drop"
+    event.preventDefault(); 
   };
 
   const handleDrop = (event) => {
     event.preventDefault();
-    handleDropFiles(event, currentId); // Llama a la función de subida
+    handleDropFiles(event, currentId); 
   };
 
   const { selectedConfig } = useSelector((state) => state.qrCode);
@@ -1071,7 +1010,7 @@ const DocumentPreview = ({
   const handleSelectQRConfig = async (config) => {
     dispatch(selectQRConfig(config));
     
-    // Save to doc
+      
     if (id) {
       try {
         await dispatch(updateDoc({
@@ -1198,7 +1137,7 @@ const DocumentPreview = ({
               </div>
             </div>
             <div className={styles.dropdownCurrencyContainer}>
-              <div className={styles.dropdownContainer}>{/* dropdown */}</div>
+              <div className={styles.dropdownContainer}></div>
               <CurrencyDropdownBtn
                 selectedCurrency={selectedCurrency}
                 setSelectedCurrency={setSelectedCurrency}
@@ -1284,33 +1223,7 @@ const DocumentPreview = ({
         />
       )}
 
-      {/* <div className={styles.actionsSection}>
-        <div className={styles.actionsContainer}>
-          <button
-            onClick={() => setOptions(0)}
-            className={options === 0 ? styles.btnActionSelected : ""}
-          >
-            {t("details")}
-          </button>
-          <button
-            onClick={() => setOptions(1)}
-            className={options === 1 ? styles.btnActionSelected : ""}
-          >
-            {t("actions")}
-          </button>
-        </div>
-        {options === 0 ? <Details /> : <Actions />}
-        {typeContentAutomate && (
-          <PanelAutomate
-            automationData={selectedAutomationData}
-            typeContent={handleShowContentAutomate}
-            setIsModalAutomate={setIsModalAutomate}
-            close={handleCloseNewClient}
-            type={typeContentAutomate}
-            isAnimating={isAnimating}
-          />
-        )}
-      </div> */}
+   
       {mailModal && (
         <SendEmailModal
           setMailModal={setMailModal}

@@ -48,7 +48,7 @@ const AddLocation = ({
                 title: detail.email,
               },
             })
-          ).unwrap() // <- Esto es clave si estás usando createAsyncThunk
+          ).unwrap() 
         )
       );
   
@@ -60,7 +60,6 @@ const AddLocation = ({
 
   useEffect(() => {
     if (variables?.data?.length && billingDetails.length === 0) {
-      // Copia profunda para evitar mutar datos de Redux
       const clonedData = variables.data.map(detail => ({ ...detail }));
       setBillingDetails(clonedData);
     }
@@ -140,125 +139,7 @@ const AddLocation = ({
             selectedBill={selectedBill}
             />
             </div>
-        {/* <div className={styles.addLocationContent}>
-          <div className={styles.Locationes}>
-            <div className={styles.row}>
-
-              <div className={styles.column}>
-                <p>{t('LocationName')}</p>
-                <input
-                  type="text"
-                  placeholder={t('LocationName')}
-                  value={LocationName}
-                  onChange={(e) => setLocationName(e.target.value)}
-                />
-              </div>
-
-              <div className={styles.column}>
-                <p>{t('population')}</p>
-                <input
-                  type="text"
-                  placeholder={t('population')}
-                  value={population}
-                  onChange={(e) => setPopulation(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className={styles.row}>
-
-              <div className={styles.column}>
-                <p>{t('zipCode')}</p>
-                <input
-                  type="text"
-                  placeholder={t('zipCode')}
-                  value={zipCode}
-                  onChange={(e) => setZipCode(e.target.value)}
-                />
-              </div>
-
-              <div className={styles.column}>
-                <p>{t('province')}</p>
-                <input
-                  type="text"
-                  placeholder={t('province')}
-                  value={province}
-                  onChange={(e) => setProvince(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className={styles.column}>
-              <p>{t('country')}</p>
-              <input
-                type="text"
-                placeholder={t('country')}
-                value={country}
-                onChange={(e) => setCountry(e.target.value)}
-              />
-            </div>
-          </div>
-
-
-
-
-
-
-          <div className={styles.tableLocationes}>
-            <button onClick={handleAddLocation}>{t('addLocation')}</button>
-            <table>
-              <thead>
-                <tr>
-                  <th className={styles.small}></th>
-                  <th className={styles.LocationName}>{t('LocationName')}</th>
-                  <th className={styles.LocationName}>{t('population')}</th>
-                  <th className={styles.LocationName}>{t('zipCode')}</th>
-                  <th className={styles.LocationName}>{t('province')}</th>
-                  <th className={styles.LocationName}>{t('country')}</th>
-      
-                  <th className={styles.small}></th>
-                </tr>
-              </thead>
-              <tbody>
-                {Locationes.map((Location, index) => (
-                  <tr
-                    key={index}
-                    className={selectedRow === index ? styles.selectedRow : ""}
-                    onClick={() => {
-                      selectedRow !== index
-                        ? setSelectedLocation(Location.title)
-                        : setSelectedLocation(0);
-                      handleRowClick(index);
-                    }}
-                    style={{ cursor: "pointer" }}
-                  >
-                    <td className={styles.small}>
-                      <input
-                        type="checkbox"
-                        checked={selectedRow === index}
-                        readOnly
-                      />
-                    </td>
-                    <td>{Location.title}</td>
-                    <td>{Location.population}</td>
-                    <td>{Location.zipCode}</td>
-                    <td>{Location.province}</td>
-                    <td>{Location.country}</td>
-                 
-                    <td className={styles.small}>
-                      <DeleteButton
-                        action={(e) => {
-                          e.stopPropagation();
-                          handleDeleteLocation(index);
-                        }}
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div> */}
+       
       </div>
     </div>
   );

@@ -117,7 +117,7 @@ const NewContact = ({
           infoBill: response.payload.infoBill,
           paymethod: response.payload.paymethod,
           parameters: response.payload.parameters || [],
-          image: response.payload.image, // Inicializamos la imagen como un valor vacío
+          image: response.payload.image, 
         });
         setTags(response.payload.tags || []);
         setSelectedTags(response.payload.selectedtags || []);
@@ -218,13 +218,11 @@ const NewContact = ({
         }
       };
 
-      // Llamar a la función solo si contact._id está presente
       fetchImage();
     }
   }, [contact]);
   useEffect(() => {
     if (contact) {
-      // Primero actualizamos los datos del contacto (sin la imagen)
       setContactData({
         contactName: contact.contactName || "",
         companyEmail: contact.companyEmail || "",
@@ -250,7 +248,7 @@ const NewContact = ({
         infoBill: contact.infoBill || [],
         paymethod: contact.paymethod || [],
         parameters: contact.parameters || [],
-        image: "", // Inicializamos la imagen como un valor vacío
+        image: "", 
       });
       setTags(contact.tags || []);
       setSelectedTags(contact.selectedtags || []);
@@ -275,25 +273,12 @@ const NewContact = ({
         paymethod: [],
         selectedtags: [],
         parameters: [],
-        image: "", // Asegúrate de resetear la imagen a un valor vacío
+        image: "", 
       });
     }
-  }, [contact]); // Dependencia sobre "contact"
+  }, [contact]); 
 
-  useEffect(() => {
-    // const fetchImages = async () => {
-    //     try {
-    //       const response = await dispatch(getContactImage({ contactId: contact._id }));
-    //       const image = response.payload.image; // Ya es usable directamente en <img>
-    //       handleContactData('image', image);
-    //     } catch (err) {
-    //       console.error(`Error al cargar imagen del contacto ${contact._id}:`, err);
-    //     }
-    // };
-    // if (contacts.length > 0) {
-    //   fetchImages();
-    // }
-  }, []);
+
 
   const formatCardNumber = (value) => {
     return value.replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
@@ -301,8 +286,6 @@ const NewContact = ({
 
   const handleCreateContact = (e) => {
     e.preventDefault();
-    // const userId = user?.id;
-    // const email = user?.email;
 
     if (contact || contactId) {
       const id = contact?._id || contactId;
@@ -342,8 +325,6 @@ const NewContact = ({
     } else {
       dispatch(
         createContact({
-          // userId,
-          // email,
           data: contactData,
         })
       )
@@ -458,11 +439,6 @@ const NewContact = ({
       infoBill: [
         ...prevData.infoBill,
         {
-          // <span> {bill.address || t('address')},</span>
-          // <span> {bill.population || t('population')},</span>
-          // <span> {bill.province || t('province')},</span>
-          // <span> {bill.zipCode || t('zipCode')},</span>
-          // <span> {bill.country || t('country')}</span>
           address: "",
           population: "",
           province: "",
@@ -476,7 +452,7 @@ const NewContact = ({
       ],
     }));
   };
-  const [selectedBillIndex, setSelectedBillIndex] = useState(null); // Índice del detalle que se está editando
+  const [selectedBillIndex, setSelectedBillIndex] = useState(null); 
   const [currentBill, setCurrentBill] = useState({
     address: "",
     population: "",
@@ -490,11 +466,10 @@ const NewContact = ({
 
   const handleDeleteBillingDetail = (id) => {
     setContactData((prev) => {
-      const updatedInfoBill = prev.infoBill.filter((bill) => bill.id !== id); // Elimina por ID
+      const updatedInfoBill = prev.infoBill.filter((bill) => bill.id !== id); 
       return { ...prev, infoBill: updatedInfoBill };
     });
 
-    // Si se está editando el mismo detalle que se eliminó, restablece la edición
     if (selectedBillIndex === id) {
       setSelectedBillIndex(null);
       setInputsEditing((prev) => ({ ...prev, info: false }));
@@ -505,9 +480,9 @@ const NewContact = ({
     const selectedBill = contactData.infoBill.find((bill) => bill.id === id);
 
     if (selectedBill) {
-      setSelectedBillIndex(id); // Ahora usamos id en lugar de index
-      setCurrentBill({ ...selectedBill }); // Carga los datos del billing con el id dado
-      setInputsEditing((prev) => ({ ...prev, info: true })); // Habilita la edición
+      setSelectedBillIndex(id); 
+      setCurrentBill({ ...selectedBill }); 
+      setInputsEditing((prev) => ({ ...prev, info: true })); 
     } else {
       console.warn(`No se encontró infoBill con id: ${id}`);
     }
@@ -517,7 +492,6 @@ const NewContact = ({
     setCurrentBill((prev) => {
       const updatedBill = { ...prev, [field]: value };
 
-      // Si estamos marcando este objeto como predeterminado, desmarcamos los demás
       if (field === "default" && value) {
         setContactData((prevData) => ({
           ...prevData,
@@ -537,13 +511,13 @@ const NewContact = ({
     if (selectedBillIndex !== null) {
       setContactData((prev) => {
         const updatedInfoBill = [...prev.infoBill];
-        updatedInfoBill[selectedBillIndex] = { ...currentBill }; // Guarda cambios en el detalle seleccionado
+        updatedInfoBill[selectedBillIndex] = { ...currentBill }; 
 
         return { ...prev, infoBill: updatedInfoBill };
       });
 
-      setInputsEditing((prev) => ({ ...prev, info: false })); // Deshabilita edición
-      setSelectedBillIndex(null); // Reinicia selección
+      setInputsEditing((prev) => ({ ...prev, info: false })); 
+      setSelectedBillIndex(null); 
     }
   };
 
@@ -552,12 +526,10 @@ const NewContact = ({
 
     if (field === "default") {
       if (value === true) {
-        // Solo un número puede tener default: true
         updatedNumbers.forEach((phone) => {
           phone.default = phone.id === id;
         });
       } else {
-        // Si se desactiva el default de este número
         const target = updatedNumbers.find((phone) => phone.id === id);
         if (target) target.default = false;
       }
@@ -575,7 +547,7 @@ const NewContact = ({
     e.stopPropagation()
     handleContactData("companyPhoneNumber", [
       ...contactData.companyPhoneNumber,
-      { number: "" ,id: Date.now()}, // Por defecto con España, ajusta según tus necesidades
+      { number: "" ,id: Date.now()}, 
     ]);
   };
 
@@ -595,7 +567,6 @@ const NewContact = ({
   });
   const [editingIndexPayMethod, setEditingIndexPayMethod] = useState(null);
 
-  // Añadir un nuevo método de pago vacío
   const addPayMethod = () => {
     setContactData((prevData) => ({
       ...prevData,
@@ -610,14 +581,11 @@ const NewContact = ({
       default: false,
     });
   };
-  // Manejar cambios en el método de pago que se está editando
   const handlePayMethodChange = (field, value) => {
     setCurrentPayMethod((prev) => {
       const updatedPayMethod = { ...prev, [field]: value };
 
-      // Si estamos marcando un banco como predeterminado, desmarcamos los demás
       if (field === "default" && value) {
-        // Desmarcar todos los métodos de pago, excepto el actual
         setContactData((prevData) => ({
           ...prevData,
           paymethod: prevData.paymethod.map((method) =>
@@ -634,7 +602,6 @@ const NewContact = ({
 
   const searchInputRef = useRef(null);
 
-  // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "k");
 
   useCloseOnEsc(handleCloseNewContact);
@@ -653,7 +620,6 @@ const NewContact = ({
 
   useEffect(() => {
     if (!inputsEditing.phone) {
-      // Solo ordena al salir del modo edición
       const orderedPhones = [...contactData.companyPhoneNumber].sort(
         (a, b) => (b.default === true ? 1 : 0) - (a.default === true ? 1 : 0)
       );
@@ -782,7 +748,7 @@ const handleCategory = () => {
    setContactData((prev) => ({...prev,type: inputValue,}));
 
   const scrollToEnd =(el) => {
-  el.scrollLeft = el.scrollWidth; // mueve hasta el extremo derecho
+    el.scrollLeft = el.scrollWidth; 
 }
 
 const contenedor = document.getElementById('typeContact');
@@ -827,7 +793,6 @@ scrollToEnd(contenedor);
           handleDelete={handleDelete}
           setShowNewBill={setShowNewBill}
           contact={true}
-          // profileImageCenter={true}
           setShowNewContact={setShowNewContact}
           type={type}
           customStyleModalTemplateHeader={customStyleModalTemplateHeader}
@@ -863,19 +828,9 @@ scrollToEnd(contenedor);
               <form
                 className={styles.newContactForm}
                 id="scrollContainer"
-                // onSubmit={handleCreateContact}
               >
                 <div className={styles.contactinfo} style={customStyleContactinfo}>
-                  {/* <ProfileModalTemplate
-                    image={contactData.image}
-                    handleContactData={handleContactData}
-                    id={contactData._id}
-                    sticky={true}
-                    customStyle={{
-                      width: "150px",
-                      height: "150px",
-                    }}
-                  /> */}
+                 
 
                   <div className={styles.columnRightContactInfo} style={customStyleColumnRightContactInfo}>
                     <div className={styles.btnContactInfoContainer}>
@@ -895,90 +850,16 @@ scrollToEnd(contenedor);
                           }}
                           onKeyDown={(e) => {
                             if (e.key === "Enter") {
-                              e.preventDefault(); // evita un submit accidental si está dentro de un form
+                              e.preventDefault(); 
                               handleBtnsActions("inputFileTitle");
-                              // setContactData((prev) => ({
-                              //   ...prev,
-                              //   fileTitle: e.target.value,
-                              // }));
+                             
                             }
                           }}
                         />
                       </div>
-                      {/* <Button
-                        type="border"
-                        action={() => handleBtnsActions("inputFileTitle")}
-                      >
-                        <FileIcon
-                          className={editingFileTitle && styles.activeBtn}
-                        />
-                      </Button>
-                      <Button
-                        type="border"
-                        action={() => handleBtnsActions("clipboard")}
-                      >
-                        <GreenCopyIcon
-                          className={copyClipboard && styles.activeBtn}
-                        />
-                      </Button>
-                      <Button
-                        type="border"
-                        action={() => {
-                          // handleBtnsActions('clipboard')
-                          setShowAddTags(true);
-                        }}
-                      >
-                        <GrayTagIcon
-                          className={showAddTags && styles.activeBtn}
-                        />
-                      </Button>
-                      {contactData?.companyPhoneNumber?.length > 0 && (
-                        <Button
-                          type="border"
-                          action={() => handleBtnsActions("callPhoneNumber")}
-                        >
-                          <GreenPhoneIcon />
-                        </Button>
-                      )}
-                      {contactData?.webSite && (
-                        <Button
-                          type="border"
-                          action={() => handleBtnsActions("website")}
-                        >
-                          <GreenWebIcon />
-                        </Button>
-                      )}
-                      {contactData?.companyEmail && (
-                        <Button
-                          type="border"
-                          action={() => handleBtnsActions("email")}
-                        >
-                          <GreenMailIcon />
-                        </Button>
-                      )} */}
+                    
                     </div>
-                    {/* <div className={styles.tagsContainer}>
-                      {contactData?.selectedtags?.map((tag) => (
-                        <div className={styles.tag}>
-                          <span
-                            style={{
-                              background: tag.color,
-                            }}
-                          >
-                            {tag.name}
-                          </span>
-                          <DeleteButton
-                            action={() =>
-                              setSelectedTags((prevSelected) =>
-                                prevSelected.filter(
-                                  (tags) => tags.id !== tag.id
-                                )
-                              )
-                            }
-                          />
-                        </div>
-                      ))}
-                    </div> */}
+                 
 
                     <div id="typeContact" className={`${styles.typeContact}`}>
                       {category ? (
@@ -992,13 +873,12 @@ scrollToEnd(contenedor);
                                   type: cat,
                                 }));
                                 if (cat === "other") {
-                                  setShowInput(true); // mostrar input cuando se hace click en "other"
+                                  setShowInput(true); 
                                 } else {
-                                  setShowInput(false); // ocultar si se elige otra
+                                  setShowInput(false); 
                                 }
                               }}
                               type="button"
-                              // disabled={!inputsEditing.name}
                             >
                               {t(cat)}
                               {cat !== "other" && cat !== "contact" && cat !== "company" &&
@@ -1007,7 +887,6 @@ scrollToEnd(contenedor);
                               <DeleteButton action={(e) => {
                                 e.stopPropagation();
                                 setDeleteCategory(cat)
-                                // handleDeleteCategory(cat)
                                 }}/>
                               </div>}
 
@@ -1045,12 +924,7 @@ scrollToEnd(contenedor);
                             className={
                               contactData.type == "other" && styles.selected
                             }
-                            // onClick={() =>{
-                            //   setContactData((prev) => ({ ...prev, type: "other" }))
-
-                            // }}
                             type="button"
-                            // disabled={!inputsEditing.name}
                           >
                             {t("other")}
                           </button>
@@ -1065,7 +939,6 @@ scrollToEnd(contenedor);
                               }))
                             }
                             type="button"
-                            // disabled={!inputsEditing.name}
                           >
                             {t("contact")}
                           </button>
@@ -1081,7 +954,6 @@ scrollToEnd(contenedor);
                               }))
                             }
                             type="button"
-                            // disabled={!inputsEditing.name}
                           >
                             {t("company")}
                           </button>
@@ -1096,7 +968,6 @@ scrollToEnd(contenedor);
                               }))
                             }
                             type="button"
-                            // disabled={!inputsEditing.name}
                           >
                             {t("worker")}
                           </button>
@@ -1111,7 +982,6 @@ scrollToEnd(contenedor);
                               }))
                             }
                             type="button"
-                            // disabled={!inputsEditing.name}
                           >
                             {t("client")}
                           </button>
@@ -1126,7 +996,6 @@ scrollToEnd(contenedor);
                               }))
                             }
                             type="button"
-                            // disabled={!inputsEditing.name}
                           >
                             {t("supplier")}
                           </button>
@@ -1180,76 +1049,7 @@ scrollToEnd(contenedor);
                       newFormat={true}
                     />
 
-                    {/* <label className={styles.phoneNumber}>
-                <div className={styles.headerPhoneNumer}>
-                  {" "}
-                  <p>
-                    <strong>{t('phone')}</strong>
-                  </p>
-                  <div className={styles.buttonPhoneContainer}>
-                    <div
-                      className={styles.button}
-                      onClick={() =>
-                        setInputsEditing((prev) => ({
-                          ...prev,
-                          phone: !prev.phone,
-                        }))
-                      }
-                    >
-                      {inputsEditing.phone ? t('save') : t('edit')}
-                    </div>
-                    <div className={styles.button} onClick={addPhoneNumber}>
-                      {t('addPhoneNumber')}
-                    </div>
-                  </div>
-                </div>
-                <div
-                  className={
-                    contactData.companyPhoneNumber.length >= 1
-                      ? styles.phoneContainer
-                      : styles.phoneContainerUnknown
-                  }
-                >
-                  {contactData.companyPhoneNumber.length >= 1 ? (
-                    contactData.companyPhoneNumber.map((phone, index) => (
-                      <div key={index} className={styles.phoneRow}>
-                        <FlagPhoneDropdown
-                          options={
-                            contactData?.companyPhoneNumber[index]
-                              ?.companyPhoneNumber
-                          }
-                          setSelectedOptionProp={(option) => {
-                            handleChangePhoneNumbers(
-                              index,
-                              "companyPhoneNumber",
-                              option
-                            );
-                          }}
-                          editing={inputsEditing.phone}
-                        />
-
-                        <input
-                          type="text"
-                          disabled={!inputsEditing.phone}
-                          placeholder={t("phoneNumber")}
-                          className={styles.inputEdit}
-                          value={phone}
-                          onChange={(e) =>
-                            handleChangePhoneNumbers(
-                              index,
-                              "number",
-                              e.target.value
-                            )
-                          }
-                        />
-                        <DeleteButton action={() => removePhoneNumber(index)} />
-                      </div>
-                    ))
-                  ) : (
-                    <div className={styles.unknown}>{t('unknow')}</div>
-                  )}
-                </div>
-              </label> */}
+                  
                     <div
                       className={styles.phoneNumber}
                       onClick={(e) => {
@@ -1279,19 +1079,7 @@ scrollToEnd(contenedor);
                             }}
                           />
 
-                          {/* <Button type="white" headerStyle={{
-                          borderRadius:"999px"
-                        }} action={(e) => addPhoneNumber(e)}>
-                        {widthScreen <= 768 ? (
-<AddBlack/>
-                        ):(
-                          <>
-                          <AddBlack/>
-                          {t("addNumberPhone")}
-                          </>
-
-                        )}
-                        </Button> */}
+                         
                           <Button
                             className={styles.button}
                             action={() =>
@@ -1302,7 +1090,6 @@ scrollToEnd(contenedor);
                             }
                           >
                             {inputsEditing.phone ? t("save") : t("edit")}
-                            {/* <Pencil/> */}
                           </Button>
                         </div>
                       </div>
@@ -1318,7 +1105,7 @@ scrollToEnd(contenedor);
                             <>
                               <div key={index} className={styles.phoneRow}>
                                 <FlagPhoneDropdown
-                                  options={phone.code} // Puedes ajustar esto si `options` requiere otro formato
+                                  options={phone.code} 
                                   setSelectedOptionProp={(option) => {
                                     handleChangePhoneNumbers(
                                       phone.id,
@@ -1339,7 +1126,7 @@ scrollToEnd(contenedor);
                                   disabled={!inputsEditing.phone}
                                   placeholder={t("phoneNumber")}
                                   className={styles.inputEdit}
-                                  value={phone.number || ""} // Asegura que no sea undefined
+                                  value={phone.number || ""} 
                                   onChange={(e) =>
                                     handleChangePhoneNumbers(
                                       phone.id,
@@ -1509,25 +1296,9 @@ scrollToEnd(contenedor);
                                         {" "}
                                         {bill.country || t("country")}
                                       </span>
-                                      {/* <span>
-                                    {" "}
-                                    {bill.default ? "true" : "false"}
-                                  </span> */}
                                     </p>
 
-                                    {/* <button
-                                  type="button"
-                                  onClick={() => {
-                                    selectedBillIndex === bill.id
-                                      ? handleSaveBillingDetail()
-                                      : handleEditBillingDetail(bill.id);
-                                  }}
-                                  className={styles.button}
-                                >
-                                  {selectedBillIndex === bill.id
-                                    ? t("save")
-                                    : t("edit")}
-                                </button> */}
+                                   
                                   </div>
                                   <div
                                     onClick={() => {
@@ -1601,7 +1372,6 @@ scrollToEnd(contenedor);
                                 setContactData((prev) => {
                                   const updatedPayMethods = [...prev.paymethod];
                                   if (editingIndexPayMethod !== null) {
-                                    // Actualiza el método de pago en el índice correspondiente
                                     updatedPayMethods[editingIndexPayMethod] =
                                       currentPayMethod;
                                   }
@@ -1610,7 +1380,7 @@ scrollToEnd(contenedor);
                                     paymethod: updatedPayMethods,
                                   };
                                 });
-                                setEditingIndexPayMethod(null); // Reset al índice después de guardar
+                                setEditingIndexPayMethod(null); 
                                 setCurrentPayMethod({
                                   bank: "",
                                   accountNumber: "",
@@ -1664,7 +1434,6 @@ scrollToEnd(contenedor);
                                   <div
                                     onClick={() => {
                                       if (editingIndexPayMethod === index) {
-                                        // Si ya estamos editando este índice, guarda los cambios
                                         setContactData((prev) => {
                                           const updatedPayMethods = [
                                             ...prev.paymethod,
@@ -1678,7 +1447,7 @@ scrollToEnd(contenedor);
                                           };
                                         });
 
-                                        setEditingIndexPayMethod(null); // Reset al índice después de guardar
+                                        setEditingIndexPayMethod(null); 
                                         setCurrentPayMethod({
                                           bank: "",
                                           accountNumber: "",
@@ -1688,7 +1457,6 @@ scrollToEnd(contenedor);
                                           default: false,
                                         });
                                       } else {
-                                        // Si no estamos editando este índice, entonces pasamos a modo edición
                                         setCurrentPayMethod(method);
                                         setEditingIndexPayMethod(index);
                                       }
@@ -1699,42 +1467,7 @@ scrollToEnd(contenedor);
                                   </div>
                                   <DeleteButton />
                                 </div>
-                                {/* <div
-                            className={styles.button}
-                            onClick={() => {
-                              if (editingIndexPayMethod === index) {
-                                // Si ya estamos editando este índice, guarda los cambios
-                                setContactData((prev) => {
-                                  const updatedPayMethods = [...prev.paymethod];
-                                  updatedPayMethods[editingIndexPayMethod] =
-                                    currentPayMethod;
-                                  return {
-                                    ...prev,
-                                    paymethod: updatedPayMethods,
-                                  };
-                                });
-
-                                setEditingIndexPayMethod(null); // Reset al índice después de guardar
-                                setCurrentPayMethod({
-                                  bank: "",
-                                  accountNumber: "",
-                                  swift: "",
-                                  routingNumber: "",
-                                  currency: "",
-                                  default: false,
-                                });
-                              } else {
-                                // Si no estamos editando este índice, entonces pasamos a modo edición
-                                setCurrentPayMethod(method);
-                                setEditingIndexPayMethod(index);
-                              }
-                            }}
-                          >
-                            {editingIndexPayMethod == index
-                              ? "Guardar"
-                              : "Editar"}
-                          </div> */}
-
+                               
                                 {editingIndexPayMethod == index && (
                                   <PayMethod
                                     method={currentPayMethod}

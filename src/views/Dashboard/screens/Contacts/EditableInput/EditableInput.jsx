@@ -111,7 +111,6 @@ const EditableInput = ({
           gap: "20px",
           flexDirection: phone && "column",
         }}
-        // className={newFormat && styles.row}
       >
         {type === "categories" ? (
           <Categories onChange={onChange} isEditing={isEditing} />
@@ -135,8 +134,6 @@ const EditableInput = ({
             <span>{value || placeholderInput}</span>
           ) : (
             <CustomDropdown
-            // editable={editingLanguage}
-            // editing={editingLanguage}
             options={optionsDropdown}
             customStyles={styles.noPadding}
             selectedOption={value }
@@ -147,7 +144,6 @@ const EditableInput = ({
           )}
           {newFormat && (
             <div className={styles.buttonEdit} onClick={toggleEditing}>
-              {/* {isEditing ? t('save') : t('edit')} */}
               <Pencil />
             </div>
           )}
@@ -169,7 +165,6 @@ const EditableInput = ({
             )}
             {newFormat && (
               <div className={styles.buttonEdit} onClick={toggleEditing}>
-                {/* {isEditing ? t('save') : t('edit')} */}
                 <Pencil />
               </div>
             )}
@@ -196,7 +191,6 @@ const EditableInput = ({
             )}
             {newFormat && (
               <div className={styles.buttonEdit} onClick={toggleEditing}>
-                {/* {isEditing ? t('save') : t('edit')} */}
                 <Pencil />
               </div>
             )}

@@ -7,7 +7,6 @@ import LabelParameters from "../LabelParameters";
 
   return (
     <div>
-      {/* <p className={styles.textContent}>{t("textBox")}</p> */}
 
       <LabelParameters value={parameterData.number} text={'textBox'} editingInput={editingInput} setEditingInput={setEditingInput} direction="column">
       <textarea

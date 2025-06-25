@@ -24,7 +24,6 @@ import { getAllUserAutomations } from "@src/actions/automate";
 import DynamicTable from "../../components/DynamicTable/DynamicTable";
 
 const AccountSettings = ({
-  // id,
   showAccountSettings,
   setShowAccountSettings,
 }) => {
@@ -76,18 +75,18 @@ const AccountSettings = ({
 
   const { user } = useSelector((state) => state.user);
 
-  const [tokenEmail, setTokenEmail] = useState(""); // Email (Bandejas)
-  const [tokenPassword, setTokenPassword] = useState(""); // Contraseña a la derecha de bandejas
-  const [tokenGPT, setTokenGPT] = useState(""); // TOKEN GPT
-  const [host, setHost] = useState(""); // HOST
-  const [port, setPort] = useState(""); // PORT
-  const [tokenUser, setTokenUser] = useState(""); // Usuario (derecha de puerto)
-  const [tokenUserPassword, setTokenUserPassword] = useState(""); // Contraseña (derecha de puerto)
-  const [firstTag, setFirstTag] = useState(""); // 1er tag
-  const [secondTag, setSecondTag] = useState(""); // 2do tag
-  const [thirdTag, setThirdTag] = useState(""); // 3er tag
-  const [fourthTag, setFourthTag] = useState(""); // 4to tag
-  const [isPaymentConfigured, setIsPaymentConfigured] = useState(false); // Metodo de pago configurado
+  const [tokenEmail, setTokenEmail] = useState(""); 
+  const [tokenPassword, setTokenPassword] = useState(""); 
+  const [tokenGPT, setTokenGPT] = useState(""); 
+  const [host, setHost] = useState(""); 
+  const [port, setPort] = useState(""); 
+  const [tokenUser, setTokenUser] = useState(""); 
+  const [tokenUserPassword, setTokenUserPassword] = useState(""); 
+  const [firstTag, setFirstTag] = useState(""); 
+  const [secondTag, setSecondTag] = useState(""); 
+  const [thirdTag, setThirdTag] = useState(""); 
+  const [fourthTag, setFourthTag] = useState(""); 
+  const [isPaymentConfigured, setIsPaymentConfigured] = useState(false); 
 
   const formattIdAccount = user?.id.split("_")[2];
 
@@ -125,7 +124,6 @@ const AccountSettings = ({
       firstTag,
       selectedOption,
       accountId: formattIdAccount,
-      // id: showAccountSettings?.id
       ...(showAccountSettings?.id && { id: showAccountSettings.id }),
     };
 
@@ -148,26 +146,6 @@ const AccountSettings = ({
 
     dispatch(updateAccount({data:finalData}));
 
-    // =================================================
-    // const defaultClient = {
-    //   companyName: 'Aythen test',
-    //   email: 'aythen@info.com',
-    //   phoneNumber: '131313',
-    //   cif: 'cif test',
-    //   address: 'address test',
-    //   emergencyContact: 'emergency contact test',
-    //   tokenEmail: 'kragoat13@gmail.com',
-    //   tokenPassword: 'aumg efdo zpxb pzgv',
-    //   tokenGPT:
-    //     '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',
-    //   host: '46.183.119.66',
-    //   port: '21',
-    //   tokenUser: 'Aythen',
-    //   tokenUserPassword: 'Cloud@24',
-    //   emailQueries: ['factura/albaran'],
-    //   selectedOption: '0,20€ / 20.000',
-    //   isPaymentConfigured: false,
-    // };
 
     alert("Cliente agregado satisfactoriamente!");
   };
@@ -216,20 +194,8 @@ const AccountSettings = ({
         payMethod: showAccountSettings.payMethod || "",
       });
 
-      // setTokenEmail(showAccountSettings.tokenEmail || "")
-      // setTokenPassword(showAccountSettings.tokenPassword || "")
-      // setTokenGPT(showAccountSettings.tokenGPT || "")
-      // setHost(showAccountSettings.host || "")
-      // setPort(showAccountSettings.port || "")
-      // setTokenUser(showAccountSettings.tokenUser || "")
-      // setTokenUserPassword(showAccountSettings.tokenUserPassword || "")
 
-      // if (showAccountSettings.emailQueries && showAccountSettings.emailQueries.length > 0) {
-      //   setFirstTag(showAccountSettings.emailQueries[0] || "")
-      //   setSecondTag(showAccountSettings.emailQueries[1] || "")
-      //   setThirdTag(showAccountSettings.emailQueries[2] || "")
-      //   setFourthTag(showAccountSettings.emailQueries[3] || "")
-      // }
+
     }
   }, [showAccountSettings]);
 
@@ -265,7 +231,6 @@ const AccountSettings = ({
               </Button>
               <Button action={handleAddAccount}>
                 {showAccountSettings?.id ? t("update") : t("buttonActive")}
-                {/* Dar de alta */}
               </Button>
               {showAccountSettings?.id && (
                 <Button action={handleDeleteAccount}>{t("delete")}</Button>
@@ -273,7 +238,6 @@ const AccountSettings = ({
             </div>
           </div>
           <div style={{ display: "flex", gap: "40px", height: "100%" }}>
-            {/* Left Side */}
             <div className={styles.leftSection}>
               <div className={styles.c}>
                 <div className={styles.faqItem}>
@@ -296,26 +260,7 @@ const AccountSettings = ({
                       )
                     }}
                   />
-                  {/* <div className={styles.switchContainer}>
-                    <img src={shield} alt="Shield" />
-                    <input
-                      checked={isPaymentConfigured}
-                      onChange={handleTogglePayment}
-                      type="checkbox"
-                      id="paymentSwitch"
-                      className={styles.switch}
-                    />
-                    <label
-                      htmlFor="paymentSwitch"
-                      className={styles.switchLabel}
-                    ></label>
-                    <div className={styles.switchTextContainer}>
-                      <span className={styles.switchText}>
-                        {t("payConfig")}
-                      </span>
-                      <div className={styles.button}>{t("addCard")}</div>
-                    </div>
-                  </div> */}
+                
                   {paymentId && <span>{paymentId}</span>}
                   <p>{t("titleRight1")}</p>
                   <span>{t("subTitle1")}</span>
@@ -328,7 +273,6 @@ const AccountSettings = ({
               </div>
             </div>
 
-            {/* Right Side */}
             <div className={styles.rightSection}>
               <div className={styles.detailsContainer}>
         
@@ -338,8 +282,7 @@ const AccountSettings = ({
                     value={fieldValues?.nombre}
                     name="nombre"
                     onSave={handleChange}
-                    placeholder={t("placeholderName")}
-                    // oneRow={true}
+                    placeholder={t("placeholderName")}  
                     customStyles={styles.noPadding}
                   />
                 </div>
@@ -350,7 +293,6 @@ const AccountSettings = ({
                     name="email"
                     onSave={handleChange}
                     placeholder={t("placeholderEmail")}
-                    // oneRow={true}
                     customStyles={styles.noPadding}
                   />
                 </div>
@@ -362,7 +304,6 @@ const AccountSettings = ({
                     name="referralCode"
                     onSave={handleChange}
                     placeholder={t("placeholderReferralCode")}
-                    // oneRow={true}
                     customStyles={styles.noPadding}
                   />
                 </div>
@@ -374,7 +315,6 @@ const AccountSettings = ({
                     name="phoneNumber"
                     onSave={handleChange}
                     placeholder={t("placeholderPhone")}
-                    // oneRow={true}
                     customStyles={styles.noPadding}
                   />
                 </div>
@@ -386,7 +326,6 @@ const AccountSettings = ({
                     name="VatId"
                     onSave={handleChange}
                     placeholder={t("placeholderVatId")}
-                    // oneRow={true}
                     customStyles={styles.noPadding}
                   />
                 </div>
@@ -398,7 +337,6 @@ const AccountSettings = ({
                     name="address"
                     onSave={handleChange}
                     placeholder={t("placeholderAddress")}
-                    // oneRow={true}
                     customStyles={styles.noPadding}
                   />
                 </div>
@@ -410,7 +348,6 @@ const AccountSettings = ({
                     name="emergencyContact"
                     onSave={handleChange}
                     placeholder={t("placeholderEmergencyNumer")}
-                    // oneRow={true}
                     customStyles={styles.noPadding}
                   />
                 </div>
@@ -422,47 +359,11 @@ const AccountSettings = ({
                     name="tokenGPT"
                     onSave={handleChange}
                     placeholder={t("tokenGpt")}
-                    // oneRow={true}
                     customStyles={styles.noPadding}
                   />
                 </div>
-                {/* {Object.keys(fieldValues).map((field) => (
-                  <div key={field} className={styles.detailItem}>
-                    <div className={styles.rowSpaced}>
-                      <span className={styles.detailTitle}>
-                        {categoriesTitles[field]}
-                      </span>
-                      <span
-                        className={styles.detailEdit}
-                        onClick={() => toggleEdit(field)}
-                      >
-                        {editFields[field] ? t("save") : t("edit")}
-                      </span>
-                    </div>
-                    <div className={styles.detailContent}>
-                      {editFields[field] ? (
-                        <input
-                          type="text"
-                          placeholder={placeholdersValues[field]}
-                          className={styles.inputEdit}
-                          value={fieldValues[field]}
-                          onChange={(e) => handleChange(field, e.target.value)}
-                          ref={(el) => (inputRefs.current[field] = el)}
-                        />
-                      ) : (
-                        <span className={styles.fieldSpan}>
-                          {fieldValues[field]?.length
-                            ? fieldValues[field]
-                            : placeholdersValues[field]}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                ))} */}
+               
               </div>
-
-              {/* Automations Section */}
-
               {automations.length > 0 && (
                 <div className={styles.automationsContainer}>
                   <h2 className={styles.title}>{t("automations")}</h2>

@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 const PayMethod = ({ method, onChange }) => {
   const [t] = useTranslation("InfoContact");
   const handleInputChange = (key, value) => {
-    onChange(key, value); // Asegúrate de pasar correctamente el key y el value
+    onChange(key, value); 
   };
   return (
     <div className={styles.payMethodContainer}>

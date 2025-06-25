@@ -24,7 +24,6 @@ const SeeBill = ({ pdfUrl, file, setSeeBill ,setMailModal}) => {
   useEffect(() => {
     if (!file && !pdfUrl) return;
 
-   // Configura correctamente el worker
     pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 
     let loadingTask;
@@ -72,7 +71,6 @@ const SeeBill = ({ pdfUrl, file, setSeeBill ,setMailModal}) => {
 const onClose=() => {
   setSeeBill(false)
 }
-  // const pdfSrc = getPdfSrc();
   useCloseOnEsc(onClose);
   return (
     <ModalBlackBgTemplate
@@ -97,9 +95,6 @@ const onClose=() => {
             src={`${src}#toolbar=0`}
             type="application/pdf"
             width="100%"
-          // src={`${pdfSrc}#zoom=20`}
-          //   type="application/pdf"
-          //   width="100%"
           />
         ) : (
           <div style={{ textAlign: "center", padding: "20px" }}>

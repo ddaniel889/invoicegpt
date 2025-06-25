@@ -24,6 +24,7 @@ const checkApiStatus = async () => {
       );
     } 
   } catch (error) {
+    console.log('not owrkin');
     console.error('API Check Failed:', error.message);
     await sendEmail(
       'info@aythen.com',
@@ -60,7 +61,6 @@ app.get('/health', (req, res) => {
 app.get('/monitor', (req, res) => {
   exec('pm2 list | grep backend', (error, stdout, stderr) => {
     if (error) {
-      // Si no encuentra el proceso (error code 1)
       if (error.code === 1) {
         exec('cd /var/www/facturagpt/app && pm2 start index.js -f --name backend', (startError) => {
           if (startError) {

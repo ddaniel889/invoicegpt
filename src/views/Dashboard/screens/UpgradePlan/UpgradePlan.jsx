@@ -8,7 +8,6 @@ import CheckboxWithText from "../../components/CheckboxWithText/CheckboxWithText
 import greenTagIcon from "../../assets/greenTagIcon.svg";
 import {ReactComponent as MoreInfoIcon} from "../../assets/moreInfoIcon.svg";
 import PaymentSingleOption from "../../components/PaymentSingleOption/PaymentSingleOption";
-// import SelectPlanModal from "./SelectPlanModal/SelectPlanModal";
 import PlanUpdatedModal from "../../components/PlanUpdatedModal/PlanUpdatedModal";
 import HeaderCard from "../../components/HeaderCard/HeaderCard";
 import useCloseOnEsc from "../../../../utils/useClose";
@@ -102,9 +101,6 @@ const UpgradePlanModal = ({
         exp_year: paymentMethod?.card?.exp_year,
         country: paymentMethod?.card?.country,
         funding: paymentMethod?.card?.funding,
-        // cardNumber: cardNumber,
-        // expirationDate: expirationDate,
-        // securityCode: securityCode,
         type:"creditCard",
         createdAt: Date.now()
       }],
@@ -124,28 +120,7 @@ const UpgradePlanModal = ({
       setMessage(result?.error?.message);
     }
   }
-  // else{
-  //   const userDataToSave = {
-  //     payMethod: [
-  //       ...(user.payMethod || []), 
-  //       {
-  //     id: Date.now(),
-  //     brand: 'testBrand22',
-  //     last4: '1234',
-  //     exp_month: 'testExpMonthg',
-  //     exp_year: 'testExpYear',
-  //     country: 'testCountry',
-  //     funding: 'testFunding',
-  //     // cardNumber: cardNumber,
-  //     // expirationDate: expirationDate,
-  //     // securityCode: securityCode,
-  //     type:"creditCard"
-  //     createdAt: Date.now()
-  //   }],
-  //   billingDetails: billingDetails,
-  // };
-  // dispatch(updateAccount({ data: userDataToSave }));
-  // }
+
   };
 
   const handleCardNumberChange = (event) => {
@@ -195,9 +170,7 @@ const UpgradePlanModal = ({
           <MoreInfoIcon className={styles.moreInfoContainer}/>
         </Button>
       </HeaderCard>
-      {/* ================ CONTENT ================ */}
       <div className={styles.content}>
-        {/* ================ LEFT ================ */}
         <div className={styles.rightContainer}>
           <span className={styles.lightText}>{t("billingFirstDay")}</span>
           <h2 className={styles.upgradePlanTitle}>{t("payMethod")}</h2>
@@ -232,9 +205,6 @@ const UpgradePlanModal = ({
               onChange={(e) => {
                 const value = e.target.value;
                 setAfiliatedCode(value);
-                // if (value.length <= 4) {
-                // setAfiliatedCode(value);
-                // }
               }}
               onKeyDown={(e) => {
                 if (e.key === "e" || e.key === "+" || e.key === "-") {
@@ -278,7 +248,6 @@ const UpgradePlanModal = ({
             {t("aboutTaxesDuties")}
           </p>
         </div>
-        {/* ================ RIGHT ================ */}
         <div className={styles.leftContainer}>
           <h2 className={styles.upgradePlanTitle}>{t("pay")}</h2>
           <div className={styles.stripeContainerFlex}>
@@ -291,20 +260,20 @@ const UpgradePlanModal = ({
                     fontSize: "16px",
                     color: "#424770",
                     backgroundColor: "#f0f0f0",
-                    padding: "12px", // dentro del iframe
+                    padding: "12px", 
                     borderRadius: "4px",
                     lineHeight: "24px",
-                    iconColor: "#666EE8", // 👈 color del ícono
+                    iconColor: "#666EE8", 
                     "::placeholder": {
                       color: "#aab7c4",
                     },
                   },
                   invalid: {
                     color: "#9e2146",
-                    iconColor: "#9e2146", // 👈 color del ícono si hay error
+                    iconColor: "#9e2146", 
                   },
                 },
-                hideIcon: false, // 👈 asegúrate de que no esté oculto
+                hideIcon: false, 
                 disableLink: true,
               }}
               onChange={handleCardNumberChange}
@@ -321,7 +290,7 @@ const UpgradePlanModal = ({
                   base: {
                     fontSize: "16px",
                     color: "#424770",
-                    backgroundColor: "#f0f0f0", // fondo gris claro
+                    backgroundColor: "#f0f0f0", 
                     width: "100%",
                     padding: "10px",
                     borderRadius: "4px",
@@ -346,7 +315,7 @@ const UpgradePlanModal = ({
                   base: {
                     fontSize: "16px",
                     color: "#424770",
-                    backgroundColor: "#f0f0f0", // fondo gris claro
+                    backgroundColor: "#f0f0f0", 
                     width: "100%",
                     borderRadius: "4px",
                     "::placeholder": {
@@ -373,144 +342,13 @@ const UpgradePlanModal = ({
           >
             {message}
           </span>
-          {/* <CardElement
-            id="card"
-            options={{
-              style: {
-                base: {
-                  fontSize: "16px",
-                  color: "#424770",
-                  "::placeholder": {
-                    color: "#aab7c4",
-                  },
-                },
-                invalid: {
-                  color: "#9e2146",
-                },
-              },
-              // 👇 Esto desactiva el botón "Guardar con Link"
-              disableLink: true,
-            }}
-          /> */}
-
-          {/* <Button
-            action={handleSaveUpgrade}
-            type="button"
-            headerStyle={{ width: "fit-content" }}
-          >
-            {t("saveCardInfo")}
-          </Button> */}
-          {/* <InputWithTitle
-            title={t("cardNumber")}
-            value={cardNumber}
-            onChange={(e) => {
-              let digits = e.target.value.replace(/\D/g, "");
-              digits = digits.slice(0, 16);
-              const chunks = digits.match(/.{1,4}/g) || [];
-              const formatted = chunks.join(" ");
-              setCardNumber(formatted);
-            }}
-            onKeyDown={(e) => {
-              if (["e", "+", "-"].includes(e.key)) {
-                e.preventDefault();
-              }
-            }}
-            placeholder="1234 1234 1234 1234"
-            type="text"
-            rightElement={
-              <img
-                style={{ width: "21px", height: "14px" }}
-                src={grayCard}
-                alt="grayCard"
-              />
-            }
-          />
-
-          <div className={styles.fullWidth}>
-            <InputWithTitle
-              title={t("expirationDate")}
-              value={expirationDate}
-              onChange={handleExpirationChange}
-              maxLength="5"
-              placeholder="MM/AA"
-            />
-            <InputWithTitle
-              title={t("securityCode")}
-              value={securityCode}
-              type="password"
-              maxLength="3"
-              placeholder="CVC"
-              onChange={(e) => {
-                const value = e.target.value;
-                if (value.length <= 3) {
-                  setSecurityCode(value);
-                }
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "e" || e.key === "+" || e.key === "-") {
-                  e.preventDefault();
-                }
-              }}
-            />
-          </div> */}
           <CheckboxWithText
             state={savePaymentInfo}
             setState={setSavePaymentInfo}
             text={t("savePaymentInformation")}
           />
 <h3>{t('billingDetails')}</h3>
-          {/* <div className={styles.detailsBillContainer}>
-            <EditableInput
-              nameInput={"email"}
-              placeholderInput={t("emailAddress")}
-              isEditing={inputsEditing.email}
-              value={billingDetails.email}
-              onChange={(e) => {
-                    handleContactData("email", e.target.value);
-              }}
-              onClick={() => {
-                setInputsEditing((prev) => ({
-                  ...prev,
-                  email: !prev.email,
-                }));
-              }}
-              newFormat={true}
-            />
-            <EditableInput
-              nameInput={"zipCode"}
-              placeholderInput={t("zipCode")}
-              isEditing={inputsEditing.zipCode}
-              value={billingDetails.zipCode}
-              onChange={(e) => {
-                    handleContactData("zipCode", e.target.value);
-              }}
-              onClick={() => {
-                setInputsEditing((prev) => ({
-                  ...prev,
-                  zipCode: !prev.zipCode,
-                }));
-              }}
-              newFormat={true}
-            />
-            <EditableInput
-            label={t("countryResidence")}
-              nameInput={"country"}
-              placeholderInput={t("country")}
-              isEditing={inputsEditing.country}
-              value={billingDetails.country}
-              onChange={(e) => {
-                    handleContactData("country", e.target.value);
-              }}
-              onClick={() => {
-                setInputsEditing((prev) => ({
-                  ...prev,
-                  country: !prev.country,
-                }));
-              }}
-              newFormat={true}
-            />
-
-          </div> */}
+          
 
           <DetailsBillLabel
             user={user}
@@ -555,7 +393,7 @@ const ShowPaymentMethodsModal = ({
 
       const userDataToSave = {
         ...user,
-        payMethod: data, // Reemplazamos solo el campo `payMethod`
+        payMethod: data,
       };
       
       dispatch(updateAccount({ data: userDataToSave }));
@@ -576,9 +414,7 @@ const ShowPaymentMethodsModal = ({
         }
         setState={handleClose}
       ></HeaderCard>
-      {/* ================ CONTENT ================ */}
       <div className={styles.content}>
-        {/* ================ RIGHT ================ */}
         <div
           className={styles.leftContainer}
           style={{
@@ -634,7 +470,6 @@ const ShowPaymentMethodsModal = ({
             onClick={() => {
               const currentPath = location.pathname;
 
-              // Evita duplicar settings/account si ya existe
               const cleanedPath = currentPath.replace(/\/settings\/[^/]+$/, '');
           
               navigate(`${cleanedPath}/settings/account`);
@@ -900,14 +735,9 @@ const UpgradePlan = ({
         paymentMethod: {
           method: selectedPaymentOption,
           details: {
-            // cardNumber,
-            // expirationDate,
-            // securityCode,
           },
         },
       };
-
-      // alert(2)
 
       const response = await dispatch(
         attachCustomPaymentMethod({
@@ -923,21 +753,9 @@ const UpgradePlan = ({
         })
       );
 
-      // await dispatch(updateUser({ userId: user?.id, toUpdate: data }));
 
-      // const amountInCents = getMinPricingInCents(selectedPlan);
 
-      // if (!amountInCents) {
-      //   console.error("Unable to calculate the amount for the selected plan.");
-      //   return;
-      // }
-
-      // const paymentIntentResult = await dispatch(
-      //   createCustomPaymentIntent({
-      //     // amount: amountInCents,
-      //     currency: "eur",
-      //   })
-      // );
+  
 
 
       setShowUpdatedSuccessfully(true);
@@ -970,27 +788,11 @@ const UpgradePlan = ({
     setExpirationDate(val);
   };
 
-  // const [currentPaymentMethods, setCurrentPaymentMethods] = useState([
-  //   {
-  //     icons: [visaIcon],
-  //     name: "visa",
-  //     title: "Visa",
-  //     description: "***** **** ***** 0880",
-  //     cvc: true,
-  //     default: true,
-  //   },
-  // ]);
+
   const handleSave = async () => {
     const userDataToSave = {
-      // payMethod: {
-      //   paymentMethod: selectedCurrentPaymentMethond,
-      //   cardNumber: cardNumber,
-      //   expirationDate: expirationDate,
-      //   securityCode: securityCode,
-      // },
       billingDetails: billingDetails,
     };
-    // dispatch(updateUser({ userId: user.id, toUpdate: userDataToSave }));
     dispatch(updateAccount({ data: userDataToSave }));
   };
 
@@ -1040,7 +842,6 @@ const UpgradePlan = ({
           isClosing={isClosing}
           handleClose={handleClose}
           selectedCurrentPaymentMethond={selectedCurrentPaymentMethond}
-          // currentPaymentMethods={currentPaymentMethods}
           setSelectedCurrentPaymentMethod={setSelectedCurrentPaymentMethod}
           handleSave={handleSave}
           billingDetails={billingDetails}

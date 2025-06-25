@@ -9,31 +9,30 @@ const BillingSlider = ({ sliderValue, setSliderValue }) => {
   const calculateProgress = () => {
     const min = 0;
     const max = 100000;
-    return ((sliderValue - min) / (max - min)) * 100; // Calcula el progreso en porcentaje
+    return ((sliderValue - min) / (max - min)) * 100; 
   };
 
   const marks = [
-    { value: 1000, label: `${t("until")} 20`, position: "5%" }, // Inicial
-    { value: 500000, label: "+20", position: "14%" }, // +9%
-    { value: 1000000, label: "+200", position: "23%" }, // +9%
-    { value: 1500000, label: "+500", position: "32%" }, // +9%
-    { value: 2000000, label: "+1K", position: "41%" }, // +9%
-    { value: 2500000, label: "2K", position: "50%" }, // +9%
-    { value: 3000000, label: "5K", position: "59%" }, // +9%
-    { value: 3500000, label: "+10K", position: "68%" }, // +9%
-    { value: 4000000, label: "+20K", position: "77%" }, // +9%
-    { value: 4500000, label: "+50K", position: "86%" }, // +9%
-    { value: 5000000, label: "+100K", position: "95%" }, // +9%
+    { value: 1000, label: `${t("until")} 20`, position: "5%" }, 
+    { value: 500000, label: "+20", position: "14%" }, 
+    { value: 1000000, label: "+200", position: "23%" }, 
+    { value: 1500000, label: "+500", position: "32%" }, 
+    { value: 2000000, label: "+1K", position: "41%" }, 
+    { value: 2500000, label: "2K", position: "50%" }, 
+    { value: 3000000, label: "5K", position: "59%" }, 
+    { value: 3500000, label: "+10K", position: "68%" }, 
+    { value: 4000000, label: "+20K", position: "77%" }, 
+    { value: 4500000, label: "+50K", position: "86%" }, 
+    { value: 5000000, label: "+100K", position: "95%" }, 
   ];
 
-  // Estados adicionales
   const [displayValue, setDisplayValue] = useState("0’00€");
   const [additionalInfo, setAdditionalInfo] = useState('');
   
   
   useEffect(() => {
     setAdditionalInfo(t("free"));
-  }, [t]); // Se ejecuta cada vez que `t` cambia
+  }, [t]); 
   
   const getDisplayValues = (value) => {
     let newDisplayValue = "";
@@ -92,7 +91,7 @@ const BillingSlider = ({ sliderValue, setSliderValue }) => {
         newDisplayValue = "0,00€";
         newAdditionalInfo = t('free');
     }
-    // Solo actualiza el estado si el valor ha cambiado
+    
     if (
       newDisplayValue !== displayValue ||
       newAdditionalInfo !== additionalInfo
@@ -110,7 +109,7 @@ const BillingSlider = ({ sliderValue, setSliderValue }) => {
 
   const handleChange = (event) => {
     setSliderValue(event.target.value);
-    getDisplayValues(event.target.value); // Calcula los valores asociados al slider
+    getDisplayValues(event.target.value); 
   };
 
   return (
@@ -135,7 +134,6 @@ const BillingSlider = ({ sliderValue, setSliderValue }) => {
             background: `linear-gradient(to right, #16c098 ${calculateProgress()}%, rgba(91, 123, 253, 0.15) ${calculateProgress()}%)`,
           }}
         />
-        {/* Labels */}
         <div className={styles.labels}>
           {marks.map((mark) => (
             <div

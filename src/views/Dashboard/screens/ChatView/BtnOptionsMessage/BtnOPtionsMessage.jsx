@@ -95,13 +95,7 @@ const BtnOPtionsMessage = ({
 
   const handleReply = async (text) => {
     setShowReply(text)
-    // await dispatch(
-    //   update({
-    //     chatId: chatId,
-    //     timestamp: message?.timestamp,
-    //     field: "reply",
-    //   })
-    // )
+
   }
 
   return (
@@ -119,9 +113,6 @@ const BtnOPtionsMessage = ({
       )}
       {isBotMessage && (
         <>
-          {/* <button onClick={handleShare}>
-            <ShareDiagonalIcon />
-          </button> */}
           <button onClick={handleDelete}>
             <TrashGrayIcon />
           </button>
@@ -130,7 +121,6 @@ const BtnOPtionsMessage = ({
       {isBotMessage && (
         <button onClick={() => handleReply(message)}>
           <ShareDiagonalIcon />
-          {/* Responder */}
         </button>
       )}
     </div>

@@ -10,7 +10,6 @@ import { useTranslation } from "react-i18next";
 const DataControls = ({ setShowImportContacts, setDeleteChats,setTypeDelete,setShowSidebar }) => {
   const [t] = useTranslation('accountSetting')
 
-  // const [deleteChats, setDeleteChats] = useState(false);
 
   const close = () => {
     setDeleteChats(false);
@@ -138,34 +137,7 @@ const DataControls = ({ setShowImportContacts, setDeleteChats,setTypeDelete,setS
       </div>
 
 
-{/*   
-      {deleteChats && (
-        <ModalBlackBgTemplate close={close}>
-          <HeaderCard
-            title={t('wantDeleteAllChats')}
-            setState={setDeleteChats}
-          >
-            <Button type="white" action={() => setDeleteChats(false)}>
-              {t('discard')}
-            </Button>
-            <Button type="discard">
-              {t('deleteChats')} <WhiteLock />
-            </Button>
-          </HeaderCard>
-          <div className={styles.deleteChatsContainer}>
-            <p>
-              {t('ifYouDeleteAllChats')}
-            </p>
-            <div className={styles.password}>
-              <span>{t('enterYourPassword')}</span>
-              <div>
-                <input type="password" placeholder="****" />
-                <span>{t('mustEnterYourPassword')}</span>
-              </div>
-            </div>
-          </div>
-        </ModalBlackBgTemplate>
-      )} */}
+
     </div>
   );
 };

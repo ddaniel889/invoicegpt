@@ -3,7 +3,6 @@ import styles from "./Filters.module.css";
 import graySearch from "../../assets/searchGray.svg";
 import { useEffect, useState } from "react";
 
-// Importar los íconos de redes sociales
 import gmailIcon from "../../assets/gmail-icon.svg";
 import outlook from "../../assets/outlook-icon.svg";
 import drive from "../../assets/drive-icon.svg";

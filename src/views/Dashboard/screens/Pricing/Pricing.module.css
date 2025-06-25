@@ -13,12 +13,9 @@
 
 .plansHeader {
   display: flex;
-  /* align-items: center;
-  justify-content: flex-start; */
   flex-direction: column;
   gap: 20px;
   width: 80%;
-  /* max-width: 800px; */
   text-align: center;
   margin-top: 20px;
 }
@@ -31,14 +28,11 @@
 }
 
 .containerP {
-  /* height: 100vh;
-  max-height: 750px; */
   display: flex;
   flex-direction: column;
   justify-content: start;
   width: 100%;
   align-items: center;
-  /* margin-bottom: 80px; */
 }
 .plansTitle {
   font-weight: 400;
@@ -153,8 +147,8 @@
   border-radius: 5px;
   outline: none;
   cursor: pointer;
-  position: relative; /* Agregar esta propiedad */
-  z-index: 2; /* Aseguramos que el slider esté encima de otros elementos */
+  position: relative; 
+  z-index: 2; 
   padding: 0px;
 }
 
@@ -216,11 +210,6 @@
 }
 
 .plansCardsContainer {
-  /* display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  flex-direction: column;
-  gap: 40px; */
   width: 100%;
 }
 
@@ -376,8 +365,6 @@
   justify-content: center;
 }
 
-/* ======================== TRUSTPILOT ========================= */
-
 .trustContainer {
   display: flex;
   justify-content: center;
@@ -396,7 +383,6 @@
   box-shadow: 5px 0px 40px var(--_0000001a-shadow);
   border-radius: 20px;
   width: 100%;
-  /* max-width: 230px; */
   flex: 1;
   height: 242px;
   -webkit-border-radius: 20px;
@@ -458,7 +444,6 @@
   justify-content: center;
   padding-top: 15px;
   padding: 30px 20px;
-  /* height: 100%; */
 }
 
 .trustpilotBottomStars {
@@ -516,7 +501,6 @@
   }
 }
 
-/* Grid original para pantallas grandes */
 .parent {
   display: grid;
   grid-auto-flow: dense;
@@ -535,7 +519,6 @@
     width: 80%;
   }
 }
-/* Orden visual de menor a mayor (1 -> 11) */
 .div1 {
   grid-area: 1 / 1 / 2 / 3;
 }
@@ -556,7 +539,6 @@
 .div6 {
   grid-area: 2 / 3 / 3 / 5;
   margin-left: -27px;
-  /* margin-right: 40px; */
 }
 .div7 {
   grid-area: 2 / 6 / 3 / 8;
@@ -578,11 +560,9 @@
   grid-area: 3 / 7 / 4 / 9;
 }
 
-/* Media query 768px */
 @media (max-width: 935px) {
   .parent {
     grid-template-columns: repeat(2, 1fr);
-    /* gap: 20px; */
   }
   .div1,
   .div2,
@@ -632,7 +612,6 @@
   }
 }
 
-/* Media query 480px */
 @media (max-width: 480px) {
   .parent {
     grid-template-columns: 1fr;

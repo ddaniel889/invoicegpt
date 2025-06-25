@@ -33,7 +33,6 @@ export default function CarouselSelector({
 }) {
   const [t] = useTranslation('AutomatesComponent')
 
-  // cambiar por un array de objetos
   const operatorOptions = [
     { icon: IgualA, description: "Igual a", title: "=" },
     { icon: DistintoDe, description: t('differentFrom'), title: "!=" },

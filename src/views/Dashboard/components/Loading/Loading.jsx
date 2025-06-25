@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 
 import styles from "./Loading.module.css";
 
-// import IconLogo from "../../assets/FacturaLogoGreen.svg";
 import facturaGPT from "../../assets/facturaGPTBlackIcon.svg";
 
 const Loading = () => {
@@ -12,15 +11,11 @@ const Loading = () => {
     useEffect(() => {
         const translation = localStorage.getItem("translationId");
         setVariant(translation ? translation : 'Factura')
-    
-        // setThemeStyles(document.documentElement?.getAttribute("data-theme"));
-        // reinitI18n();
+
       }, []);
 
     return (
         <div className={styles.loading}>
-            {/* <img src={IconLogo} alt="Logo" /> */}
-
             <div className={styles.loadingContainer}>
                 <img
                     onClick={() => navigate("/home")}

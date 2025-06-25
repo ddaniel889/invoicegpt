@@ -15,7 +15,7 @@
     font-size: 15px;
     font-style: normal;
     font-weight: 600;
-    line-height: 24px; /* 160% */
+    line-height: 24px;
   }
   .errors {
     display: flex;
@@ -29,7 +29,7 @@
       font-size: 14px;
       font-style: normal;
       font-weight: 500;
-      line-height: 21px; /* 150% */
+      line-height: 21px; 
     }
   }
 }

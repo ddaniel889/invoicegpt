@@ -185,10 +185,8 @@ const toggleExpanded = (id, index) => {
 
   const handleDeleteAsset = async (id) => {
     try {
-      // Eliminar en base de datos
       await dispatch(deleteAssets({ clientSelected: id }));
   
-      // Si el documento ya existe en la base de datos, recargar desde el servidor
       if (stateDoc?._id && !stateDoc._id.includes("uuidv4")) {
         const response = await dispatch(
           getOneDocsById({
@@ -204,13 +202,11 @@ const toggleExpanded = (id, index) => {
           setStateAsset(response.payload.assets || [],)
         }
       } else {
-        // Si es un nuevo documento o falla el fetch, actualizar solo localmente
         setStateAsset(prev.assets.filter((asset) => asset._id !== id))
     
       }
     } catch (error) {
       console.error("Error deleting asset:", error);
-      // Incluso si falla, actualizar localmente
       setStateAsset( prev.assets.filter((asset) => asset._id !== id))
    
     }
@@ -231,23 +227,21 @@ const toggleExpanded = (id, index) => {
     e.target.classList.add(styles.dragging);
   };
 
-  /* Start Date */
   const [startDate, setStartDate] = useState("");
   const startDateInputRef = useRef(null);
   const [showStartDate, setShowStartDate] = useState(false);
   const handleLabelClickStartDate = () => {
     if (startDateInputRef.current) {
-      startDateInputRef.current.showPicker(); // Abre el selector de fecha
+      startDateInputRef.current.showPicker(); 
     }
   };
 
-  /* End Date */
   const [endDate, setEndDate] = useState("");
   const endDateInputRef = useRef(null);
   const [showEndDate, setShowEndDate] = useState(false);
   const handleLabelClickEndDate = () => {
     if (endDateInputRef.current) {
-      endDateInputRef.current.showPicker(); // Abre el selector de fecha
+      endDateInputRef.current.showPicker(); 
     }
   };
 
@@ -315,13 +309,11 @@ const toggleExpanded = (id, index) => {
         <>
           <div
             className={styles.inputContainer}
-            // style={{ background: !editing && "transparent" }}
           >
             <Lupa />
             <input
               type="text"
               placeholder={"Buscar Activos"}
-              // disabled={!editing}
               onFocus={() => setIsFocused(true)}
               onBlur={handleBlur}
               onChange={(e) => setInputValue(e.target.value)}
@@ -331,12 +323,9 @@ const toggleExpanded = (id, index) => {
             {isFocused && inputValue?.length > 0 && (
               <ContactsPopup
                 ref={contactsRef}
-                // handleContactClick={handleContactClick}
                 handleAssetClick={handleAssetClick}
-                // setShowNewContact={setShowNewContact}
                 type={"asset"}
                 inputValue={inputValue}
-                // setNewContact={setNewContact}
                 setNewAsset={setNewAsset}
               />
             )}
@@ -406,366 +395,7 @@ const toggleExpanded = (id, index) => {
         ""
       )}
 
-      {/* <div className={styles.infoBill}>
-        <InfoClientBill
-          textareaPlaceHolder={t("textareaPlaceHolderContact")}
-          urlImg={profileImage}
-          placeholderInput={t("placeholderInputContact")}
-          setShowNewContact={setShowNewContactPopup}
-          contact={stateContact}
-          setStateContact={setStateContact}
-          stateDoc={stateDoc}
-          textHeader={t("textHeader")}
-          type="contact"
-          setNewAssetFather={setNewAsset}
-        />
-      </div> */}
-      {/* <div className={styles.parameters}>
-        <div className={styles.addParameters}>
-          <button onClick={handleAddParameter}>{t("AddNewParameter")}</button>
-        </div>
-        <div
-          className={styles.seeParameters}
-          onClick={() => setSeeParameters((prev) => !prev)}
-        >
-          <p>
-            <img
-              src={arrowDown}
-              alt="Icon"
-              className={seeParameters && styles.arrowDown}
-            />
-            {t("parameters")}{" "}
-            {parameters.length > 1 && `(${parameters.length})`}
-          </p>
-        </div>
-        {parameters.length >= 1 && (
-          <DndContext
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEndParameters}
-          >
-            <SortableContext items={parameters.map((item) => item.id)}>
-              <div
-                className={styles.parametersInfo}
-                style={{
-                  height: seeParameters ? "auto" : "0px",
-                  padding: seeParameters ? "20px 0" : "0px",
-                  borderBottom: !seeParameters && "1px solid transparent",
-                }}
-              >
-                {parameters.map((param) => (
-                  <ParameterGrab
-                    article={param}
-                    parametersEditing={parametersEditing}
-                    toggleEditing={toggleEditing}
-                    handleDeleteParameter={handleDeleteParameter}
-                  />
-                ))}
-              </div>
-            </SortableContext>
-          </DndContext>
-        )}
-
-        <InfoClientBill
-          textareaPlaceHolder={t("textareaPlaceHolderAsset")}
-          urlImg={profileImage}
-          setShowNewContact={setShowNewContactPopup}
-          placeholderInput={t("placeholderInputAsset")}
-          showSearch={false}
-          stateDoc={stateDoc}
-          textHeader={t("textHeader")}
-          type="asset"
-          setStateAsset={setStateAsset}
-        />
-        <div className={styles.addParameters}>
-          <button onClick={handleAddActivo}>{t("addAsset")}</button>
-        </div>
-        <div
-          className={styles.seeParameters}
-          onClick={() => setSeeArticles((prev) => !prev)}
-        >
-          <p>
-            <img
-              src={arrowDown}
-              alt="Icon"
-              className={seeArticles && styles.arrowDown}
-            />
-            {t("assetLine")}{" "}
-            {stateAsset?.length > 0 && `(${stateAsset?.length})`}
-          </p>
-        </div>
-        {stateAsset?.length >= 1 && (
-          <DndContext
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
-            <SortableContext items={stateAsset.map((item) => item._id)}>
-              <div
-                className={styles.parametersInfo}
-                style={{
-                  height: seeArticles ? "auto" : "0px",
-                  padding: seeArticles ? "20px 0" : "0px",
-                  borderBottom: !seeArticles && "1px solid transparent",
-                }}
-              >
-                <div className={styles.articleBill}>
-                  {stateAsset.map((item) => (
-                    <AssetLine
-                      key={item._id}
-                      article={item}
-                      id={item._id}
-                      articlesEditing={articlesEditing}
-                      editBaseImport={editBaseImport}
-                      toggleArticleEditing={toggleArticleEditing}
-                      handleDeleteActivo={handleDeleteActivo}
-                      setShowTaxModal={setShowTaxModal}
-                      setShowDiscountModal={setShowDiscountModal}
-                      handleEditBaseImport={handleEditBaseImport}
-                      handleInputChange={handleInputChange}
-                      handleDeleteAsset={handleDeleteAsset}
-                      setNewAsset={setNewAsset}
-                      taxQuantity={taxQuantity}
-                      setEditingTax={setEditingTax}
-                      editingTax={editingTax}
-                      handleInputChangeDiscount={handleInputChangeDiscount}
-                      discountQuantity={discountQuantity}
-                      editingDiscount={editingDiscount}
-                    />
-                  ))}
-                </div>
-              </div>
-            </SortableContext>
-          </DndContext>
-        )}
-
-        {isNewBill && (
-
-
-   <>
-        <FileInputImport
-          configuration={stateAsset}
-          handleConfigurationChange={handleConfigurationChange}
-          setShowSelectOutputLocation={setShowSelectOutputLocation}
-          setShowCategory={setShowCategory}
-          formAutomateContainerRef={formAutomateContainerRef}
-          renderedInBillComponent={true}
-        />
-
-        <CustomAutomationsWrapper
-          Icon={<WhiteFolder />}
-          showContent={showContent.info2}
-        >
-          <div
-            className={`${styles.infoContainerWrapper}`}
-         
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "10px",
-              }}
-            >
-              {showContent.info2 && <GreenFileDesk />}
-              <div className={styles.infoContainer}>
-                <div>{t("wantSaveRecurrentDoc")}</div>
-                <span>{t("selectFrequencyRecurrentDoc")}</span>
-              </div>
-            </div>
-            <OptionsSwitchComponent
-              border={"none"}
-              marginLeft={"auto"}
-              isChecked={stateAsset?.createRecurrentDocu || false}
-              setIsChecked={(value) =>
-                handleConfigurationChange("createRecurrentDocu", value)
-              }
-            />
-          </div>
-          <div
-            className={`${styles.contentContainer} ${stateAsset?.createRecurrentDocu ? styles.active : styles.disabled}`}
-          >
-            <div className={styles.contentInput}>
-              <span className={styles.quantityContainer}>
-                <div className={styles.quantityContent}>
-                  <div
-                    className={styles.quantityContent}
-                    style={{ position: "relative" }}
-                    onClick={() => setShowStartDate(!showStartDate)}
-                  >
-                    <label
-                      onClick={handleLabelClickStartDate}
-                      style={{
-                        cursor: "pointer",
-                        width: "100%",
-                        background: "#f4f4f4",
-                        height: "35px",
-                        borderRadius: "8px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        margin: 0,
-                      }}
-                    >
-                      {startDate ? startDate : t("from")}
-                    </label>
-                    <input
-                      ref={startDateInputRef}
-                      id="startDate"
-                      type="date"
-                      onChange={(e) => {
-                        setStartDate(e.target.value);
-                        handleConfigurationChange("startDate", e.target.value);
-                      }}
-                      value={startDate}
-                      style={{
-                        position: "absolute",
-                        top: "100%", // Coloca el popup debajo del label
-                        left: "0",
-                        width: "1px", // Lo hace prácticamente invisible
-                        height: "1px",
-                        opacity: 0,
-                        pointerEvents: "none", // Evita que interfiera con otros elementos
-                      }}
-                    />
-                  </div>
-                </div>
-
-                <div
-                  className={styles.quantityContent}
-                  style={{ position: "relative" }}
-                  onClick={() => setShowEndDate(!showEndDate)}
-                >
-                  <label
-                    onClick={handleLabelClickEndDate}
-                    style={{
-                      cursor: "pointer",
-                      width: "100%",
-                      background: "#f4f4f4",
-                      height: "35px",
-                      borderRadius: "8px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      // padding: "0 10px",
-                      margin: 0,
-                    }}
-                  >
-                    {endDate ? endDate : t("until")}
-                  </label>
-                  <input
-                    ref={endDateInputRef}
-                    id="endDate"
-                    type="date"
-                    min={startDate}
-                    onChange={(e) => {
-                      setEndDate(e.target.value);
-                      handleConfigurationChange("endDate", e.target.value);
-                    }}
-                    value={endDate}
-                    style={{
-                      position: "absolute",
-                      top: "100%", // Coloca el popup debajo del label
-                      left: "0",
-                      width: "1px", // Lo hace prácticamente invisible
-                      height: "1px",
-                      opacity: 0,
-                      pointerEvents: "none", // Evita que interfiera con otros elementos
-                    }}
-                    onBlur={() => setShowEndDate(false)}
-                  />
-                </div>
-              </span>
-            </div>
-            {true && (
-              <>
-                <CustomAutomationsWrapper
-                  Icon={<ArrowSquare />}
-                  showContent={stateAsset?.selectStandardExport}
-                >
-                  <div
-                    className={styles.infoContainerWrapper}
-                 
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "10px",
-                      }}
-                    >
-                      {stateAsset?.selectStandardExport && (
-                        <ArrowSquareInGreen height="65px" width="65px" />
-                      )}
-                      <div className={styles.infoContainer}>
-                        <div>{t("automaticallyRenameFiles")}</div>
-                        <span>{t("setClearCustomNames")}</span>
-                      </div>
-                    </div>
-                    <OptionsSwitchComponent
-                      border={"none"}
-                      marginLeft={"auto"}
-                      isChecked={stateAsset?.selectStandardExport || false}
-                      setIsChecked={(value) =>
-                        handleConfigurationChange("selectStandardExport", value)
-                      }
-                    />
-                  </div>
-                  <div
-                    className={`${styles.contentContainer} ${stateAsset?.selectStandardExport ? styles.active : styles.disabled}`}
-                  >
-                    <InputComponent
-                      value={stateAsset?.renameFile}
-                      setValue={(value) =>
-                        handleConfigurationChange("renameFile", value)
-                      }
-                      placeholder={
-                        t('write[id][title]toCustomDocuments')
-                      }
-                    />
-               
-                  </div>
-                </CustomAutomationsWrapper>
-             
-              </>
-            )}
-          </div>
-        </CustomAutomationsWrapper></>
-        )}
-
-        {showSelectOutputLocation && (
-          <SelectLocation
-            onClose={() => setShowSelectOutputLocation(false)}
-            pickLocation={(location) => {
-              handleConfigurationChange("folderLocation", location);
-            }}
-            emailListColab={(emailListColab) => {
-              handleConfigurationChange("emailListColab", emailListColab);
-            }}
-            configuration={stateAsset}
-          />
-        )}
-
-        {showDiscountModal && (
-          <AddDiscount
-            setShowDiscountModal={setShowDiscountModal}
-            isAnimating={isAnimating}
-            setIsAnimating={setIsAnimating}
-            setEditingDiscount={setEditingDiscount}
-            setDiscountQuantity={setDiscountQuantity}
-          />
-        )}
-        {showTaxModal && (
-          <AddTax
-            setShowTaxModal={setShowTaxModal}
-            isAnimating={isAnimating}
-            setIsAnimating={setIsAnimating}
-            setTaxQuantity={setTaxQuantity}
-            setEditingTax={setEditingTax}
-          />
-        )}
-        {showNewContactPopup && (
-          <NewContact setShowNewContact={setShowNewContactPopup} />
-        )}
-      </div> */}
+    
       {newAsset && <NewAsset setNewAsset={setNewAsset} />}
     </div>
   );

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import styles from "./Pricing.module.css";
 import Navbar from "../../components/Navbar/Navbar";
-// import { plansData } from "./plans";
 import PricingPlanCard from "../../components/PricingPlanCard/PricingPlanCard";
 import { PricingCard } from "../../components/PricingCard/PricingCard";
 import star from "../../assets/star.svg";
@@ -14,7 +13,6 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import CookiePopup from "../../components/CookiePopup/CookiePopup";
 import SubtitleTemplate from "../../components/SubtitleTemplate/SubtitleTemplate";
-// import { benefits } from "./BenefitsPlans";
 import DynamicTable from "../../components/DynamicTable/DynamicTable";
 import { ReactComponent as Included } from "../../assets/includedIcon.svg";
 import { ReactComponent as NotIncluded } from "../../assets/notIncludedIcon.svg";

@@ -1,9 +1,6 @@
 .container {
-  /* max-width: 800px; */
-  /* min-width: 260px; */
   width: 100%;
   margin: 0 auto;
-  /* padding: 10px 10px 20px; */
   box-sizing: border-box;
   max-height: 97vh;
   height: 100%;
@@ -11,14 +8,7 @@
   display: flex;
   flex-direction: column;
   background-color: var(--f5-background);
-  /* @media (width <= 768px) {
-    & {
-      display: none;
-      position: fixed;
-      width: 100%;
-      max-width: 100%;
-    }
-  } */
+ 
 }
 
 .container::-webkit-scrollbar {
@@ -44,8 +34,7 @@
   background-color: var(--f9fafb-background);
   margin-bottom: 20px;
   position: relative;
-  /* overflow: hidden; */
-  /* padding: 20px; */
+  
 }
 
 .billContainerPreview {
@@ -142,14 +131,11 @@
   overflow-x: auto;
   margin-bottom: 24px;
   -ms-overflow-style: none;
-  /* IE and Edge */
   scrollbar-width: none;
-  /* Firefox */
 }
 
 .labelsWrapper::-webkit-scrollbar {
   display: none;
-  /* Chrome, Safari and Opera */
 }
 
 .labelsContainer {
@@ -214,8 +200,6 @@
   width: 100%;
 
   .linkDisabled {
-    /* filter: brightness(0.7) contrast(0.6);
-    -webkit-filter: brightness(0.9) contrast(0.6); */
     opacity: .2;
     cursor: not-allowed;
   }
@@ -262,8 +246,6 @@
     height: 42px;
 
     &:disabled {
-      /* filter: brightness(0.7) contrast(0.6);
-      -webkit-filter: brightness(0.9) contrast(0.6); */
       opacity: .2;
       cursor: not-allowed;
     }
@@ -280,24 +262,17 @@
   }
 
   .hubspot {
-    background: var(--ff7a59-background);
-    /* &[disabled] {
-      background: #ff7a5953;
-    } */
+    background: var(--ff7a59-background); 
   }
 
   .bgGestiona {
     background: linear-gradient(45deg, var(--ee7a01-background) 43%, var(--ffa927-background) 100%);
-    /* &[disabled] {
-      background: linear-gradient(45deg, #ee7a0153 43%, #ffa92753 100%);
-    } */
+
   }
 
   .bgExcel {
     background: linear-gradient(90deg, var(--27a768-background) 42.5%, var(--3cb077-background) 100%);
-    /* &[disabled] {
-      background: linear-gradient(90deg, #27a76853 42.5%, #3cb07753 100%);
-    } */
+   
   }
 
   .bgAgencia,
@@ -306,9 +281,7 @@
   .bgTelematel,
   .bgA3 {
     background: linear-gradient(90deg, var(--white-background) 42.5%, var(--f4-background) 100%);
-    /* &[disabled] {
-      background: linear-gradient(90deg, #ffffff53 42.5%, #f4f4f453 100%);
-    } */
+
   }
 
   .bgOdoo {
@@ -320,18 +293,14 @@
       position: absolute;
     }
 
-    /* &[disabled] {
-      background: linear-gradient(90deg, #a1468953 42.5%, #a2468953 100%);
-    } */
+
   }
 
   .bgWs {
     background: linear-gradient(90deg, var(--2ad348-background) 42.5%, var(--5df978-background) 100%);
     position: relative;
 
-    /* &[disabled] {
-      background: linear-gradient(90deg, #2ad34853 42.5%, #5df97853 100%);
-    } */
+
     img {
       height: 30px;
       position: absolute;
@@ -464,7 +433,6 @@
     font-style: normal;
     font-weight: 500;
     line-height: 24px;
-    /* 184.615% */
     cursor: pointer;
   }
 
@@ -489,7 +457,6 @@
       font-style: normal;
       font-weight: 500;
       line-height: 18px;
-      /* 225% */
     }
   }
 }
@@ -539,7 +506,6 @@
 
   span,
   input {
-    /* padding: 8px; */
     background-color: transparent;
     font-family: "Inter", sans-serif;
     font-size: 13px;
@@ -630,7 +596,6 @@
 .header {
   display: flex;
   justify-content: space-between;
-  /* align-items: center; */
   margin-bottom: 10px;
   padding-bottom: 10px;
   flex-wrap: wrap;
@@ -747,7 +712,6 @@
   font-style: normal;
   font-weight: 500;
   line-height: 150%;
-  /* 21px */
 }
 
 .accountingEntryContainer {
@@ -772,7 +736,6 @@
       font-style: normal;
       font-weight: 500;
       line-height: 150%;
-      /* 21px */
     }
   }
 
@@ -860,16 +823,10 @@
     overflow: visible !important;
     overflow-clip-margin: unset !important;
     scrollbar-width: none;
-    /* Para Firefox */
     -ms-overflow-style: none;
-    /* overflow: hidden;
-      scrollbar-width: none;
-  -ms-overflow-style: none;
-   scroll-behavior: smooth; */
 
     embed::-webkit-scrollbar {
       display: none;
-      /* Chrome, Safari y Opera */
     }
 
   }

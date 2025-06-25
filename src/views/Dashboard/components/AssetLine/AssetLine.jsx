@@ -150,14 +150,7 @@ useEffect(() => {
   article.image && setImageAsset(article.image)
 },[])
 
-  // useEffect(()=>{
-  //   if(imageAsset){
-  //   if(article.image !== imageAsset){
-  //   dispatch(updateAsset({
-  //     id: article?._id,
-  //     assetData: {...article, image:imageAsset},
-  //   }))}}
-  // },[setImageAsset, imageAsset])
+
 
   const handleImageUpload = async (event) => {
     const file = event.target.files[0];
@@ -165,11 +158,10 @@ useEffect(() => {
 
     try {
       const resizedImage = await resizeImage(file);
-      const imageUrl = URL.createObjectURL(resizedImage); // Convertimos la imagen redimensionada en una URL
+      const imageUrl = URL.createObjectURL(resizedImage); 
 
       setImageAsset(imageUrl);
 
-      // Puedes subirla al servidor o mostrarla en la app
     } catch (error) {
       console.error("Error al procesar la imagen:", error);
     }
@@ -185,13 +177,7 @@ useEffect(() => {
           cursor: "pointer",
           backgroundColor: "rgba(0, 0, 0, 0.001)",
         }}
-        //   onClick={(e) => {
-        //     if(!editing && !article._id) {
-        //       dispatch(setFatherNewAsset('panel'))
-        //       dispatch(setAsset(null))
-        //       setNewAsset(true)
-        //     }
-        // }}
+ 
       >
         <div className={styles.articleTitle}>
           <span></span>
@@ -202,26 +188,6 @@ useEffect(() => {
               gap: "10px",
             }}
           >
-            {/* <Button
-            type="border"
-            action={(e) => {
-              e.stopPropagation()
-              setEditing(!editing)
-              toggleArticleEditing(id);
-            }}
-          >
-            <Pencil/>
-          </Button> */}
-            {/* <img
-            src={minus}
-            alt="Icon"
-            className={styles.delete}
-            onClick={(e) => {
-              e.stopPropagation()
-              handleDeleteAsset(id)
-              handleDeleteActivo(id)
-            }}
-          /> */}
           </div>
         </div>
         <div>
@@ -288,9 +254,7 @@ useEffect(() => {
                     />
                   </div>
                   <div style={{ display: "flex", flexDirection: "column" }}>
-                    {/* <div contenteditablecontentEditable={true} 
-            onInput={(e) => handleInputChange(id, "name", e.target.value)} placeholder={t('article')}
-                >d</div> */}
+                   
 
                     <input
                       style={{
@@ -300,7 +264,6 @@ useEffect(() => {
                         width: "fit-content",
                       }}
                       value={article.name}
-                      // disabled={!articlesEditing[id]}
                       onChange={(e) =>
                         handleInputChange(id, "name", e.target.value, index)
                       }
@@ -310,7 +273,6 @@ useEffect(() => {
                       style={{ background: "white", color: "#666666" }}
                       className={styles.light}
                       value={article.description}
-                      // disabled={!articlesEditing[id]}
                       onChange={(e) =>
                         handleInputChange(
                           id,
@@ -389,7 +351,6 @@ useEffect(() => {
                     }}
                     action={(e) => {
                       e.stopPropagation();
-                      // setEditing(!editing)
                       handleUpdateAsset();
                       setUpdate(false);
                     }}
@@ -419,40 +380,14 @@ useEffect(() => {
                     action={(e) => {
                       e.stopPropagation();
                       toggleExpanded();
-                      // dispatch(setAsset(article));
-                      // dispatch(setFatherNewAsset('panelWithAsset'));
-                      // dispatch(setIdFatherNewAsset(params.id))
-                      // navigate(`/admin/assets/${article._id}`,{ state: { backgroundLocation: location } });
                     }}
                   >
                     {t("seeParameters")}
                   </Button>
                 </div>
 
-                {/* <div className={styles.rightInfo}>
-              <div>
-                <p>{t('retailPrice')}</p>
-                <p>90283912,38912 EUR</p>
-              </div>
-              <div>
-                <p>{t('floorPrice')}</p>
-                <p>90283912,38912 EUR</p>
-              </div>
-            </div> */}
               </div>
             </div>
-            {/* <Button type="white" headerStyle={{
-            textDecoration:"underline",
-            fontWeight:"500"
-          }}  action={(e) => {
-              e.stopPropagation()
-                      dispatch(setAsset(article));
-                      dispatch(setFatherNewAsset('panelWithAsset'));
-                      dispatch(setIdFatherNewAsset(params.id))
-                      navigate(`/admin/assets/${article._id}`,{ state: { backgroundLocation: location } });
-            }}
-              >{t('seeParameters')}
-              </Button> */}
           </div>
           <div
             className={`${styles.expandContainer} ${expanded ? styles.open : ""}`}
@@ -492,19 +427,13 @@ useEffect(() => {
                   }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
-                      e.preventDefault(); // evita un submit accidental si está dentro de un form
+                      e.preventDefault(); 
                       handleBtnsActions("inputFileTitle");
-                      // setContactData((prev) => ({
-                      //   ...prev,
-                      //   fileTitle: e.target.value,
-                      // }));
+                  
                     }
                   }}
                 />
-
-                  {/* <FileIcon className={editingFileTitle && styles.activeBtn} /> */}
                 <TitleFileIcon onClick={() => handleBtnsActions("inputFileTitle") } className={editingFileTitle && styles.activeBtn} />
-     
               </div>
 
               <ClipIcon onClick={() => handleBtnsActions("clipboard")} className={copyClipboard && styles.activeBtn}/>
@@ -521,7 +450,6 @@ useEffect(() => {
               <Button
                 action={(e) => {
                       e.stopPropagation();
-                      // setEditing(!editing)
                       handleUpdateAsset();
                       setUpdate(false);
                     }}
@@ -532,108 +460,7 @@ useEffect(() => {
             </div>
           </div>
         </div>
-        {/* <div className={styles.articleTaxs}>
-        <div className={styles.column}>
-          <p>{t('quantity')}</p>
-          <div className={styles.unitPrice}>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "5px",
-              }}
-            >
-              <input
-                type="text"
-                placeholder={article.quantity}
-                disabled={!editQuantity?.[id] || false}
-              />
-              {articlesEditing[id] && (
-                <Button type="button" action={() => handleEditQuantity(id)}>
-                  <Pencil/>
-                </Button>
-              )}
-            </div>
-            </div>
-        </div>
-        <div className={styles.column}>
-          <p>{t('baseImport')}</p>
-          <div className={styles.unitPrice}>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "5px",
-              }}
-            >
-              <input
-                type="text"
-                placeholder={article.baseImport}
-                disabled={!editBaseImport[id]}
-              />
-              {articlesEditing[id] && (
-                <Button type="button" action={() => handleEditBaseImport(id)}>
-                  <Pencil/>
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className={styles.column}>
-          <p>{t('tax')}</p>
-          <button
-            className={styles.addTax}
-            disabled={!articlesEditing[id]}
-            onClick={() => {
-              setSelectedAssetLine(id)
-              setShowTaxModal(true)}
-            }
-            type="button"
-          >
-            {article.taxQuantity ? `${article.taxQuantity}%`: t('addTax')}
-          </button>
-        </div>
-        <div className={styles.column}>
-          <p>{t('discount')}</p>
-          <button
-            className={styles.addTax}
-            disabled={!articlesEditing[id]}
-            onClick={() => {
-              setShowDiscountModal(true)
-              setSelectedAssetLine(id)
-            }}
-              type="button"
-          >
-            { article.DiscountQuantity?.quantity ? `${article.DiscountQuantity.quantity}%`: t('addDiscount')}
-          </button>
-        </div>
-
-        <div className={styles.column}>
-          <p>{t('totalPvp')}</p>
-          <div className={styles.unitPrice}>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "5px",
-              }}
-            >
-              <input
-                type="text"
-                placeholder={article.baseImport}
-                disabled={!editTotal?.[id]}
-              />
-             
-              {articlesEditing[id] && (
-                <Button type="button" action={() => handleEditTotal(id)}>
-                  <Pencil/>
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
-      </div> */}
+      
       </div>
       {showAddTags && (
               <NewTag customStyleAssetLine={{width:"15px", height:"15px"}}

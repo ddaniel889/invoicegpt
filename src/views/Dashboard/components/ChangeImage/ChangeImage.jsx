@@ -9,7 +9,6 @@ import { round } from "@tensorflow/tfjs";
 import { useDispatch } from "react-redux";
 import { createAsset, getAsset, updateAsset } from "../../../../actions/assets";
 const ChangeImage = ({ rounded = false,imageAsset,setImageAsset,article,customStyle }) => {
-  // const [imageAsset, setImageAsset] = useState(null);
   const [showImage, setShowImage] = useState(true);
   const [currentImageId, setCurrentImageId] = useState(false)
   const dispatch = useDispatch()
@@ -25,17 +24,14 @@ const ChangeImage = ({ rounded = false,imageAsset,setImageAsset,article,customSt
     let imageUrl;
 
     if (isSvg) {
-      // Para SVG simplemente lo convertís a URL
       imageUrl = URL.createObjectURL(file);
     } else {
 
 
-      // const resizedImage = await resizeImage(file);
       const resizedImage = await resizeImage(file, 500, 500, 0.7);
-       imageUrl = URL.createObjectURL(resizedImage); // Convertimos la imagen redimensionada en una URL
-      const fileNew = URL.createObjectURL(file); // Convertimos la imagen redimensionada en una URL
+       imageUrl = URL.createObjectURL(resizedImage); 
+      const fileNew = URL.createObjectURL(file); 
     }
-      //   setImageAsset(imageUrl);
 
      const response =  await dispatch(getAsset({id:article?._id}))
 
@@ -66,7 +62,7 @@ const ChangeImage = ({ rounded = false,imageAsset,setImageAsset,article,customSt
   
       setImageAsset(imageUrl);
 
-      // Puedes subirla al servidor o mostrarla en la app
+
     } catch (error) {
       console.error("Error al procesar la imagen:", error);
     }
