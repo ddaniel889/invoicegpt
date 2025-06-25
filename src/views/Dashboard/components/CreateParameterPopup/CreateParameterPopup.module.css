@@ -358,3 +358,32 @@
     gap: 5px;
   }
 }
+
+
+.tagsContainer{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: auto;
+
+  .tag{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+    span{
+      /* width: 100%; */
+      padding: 10px 20px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+  }
+  .circle{
+    height: 15px;
+    min-width: 15px;
+    width: 15px;
+    border-radius: 999px;
+  }
+}

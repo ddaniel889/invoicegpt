@@ -97,7 +97,7 @@ const ColorList = ({
         setEditingInput={setEditingInput}
         checkEditingValidation={false}
       >
-        <Button action={handleAddColor}>{t("addColor")}</Button>
+        <Button action={handleAddColor} type="white" headerStyle={{borderRadius:"999px"}}>{t("addColor")}</Button>
       </LabelParameters>
 
       <DndContext

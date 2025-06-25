@@ -549,7 +549,7 @@ const NewBIll = ({ setShowNewBill,
       //     ).unwrap();
       //   }
       // }
-      handleUploadFile(user?.id + "/",infoBill.documentTitle)
+      handleUploadFile(infoBill.documentTitle,id)
     } catch (error) {
       console.error("Error en saveDocument:", error);
       // Opcional: podrías mostrar un modal de error genérico aquí
@@ -627,21 +627,26 @@ const NewBIll = ({ setShowNewBill,
   }, [selectedTags, tags]);
 
 
-  const handleUploadFile = async(nameDoc) => {
+  const handleUploadFile = async(nameDoc,id) => {
     const userLocalStorage = localStorage.getItem("user");
     const parsedUser = userLocalStorage
       ? JSON.parse(userLocalStorage)
       : null;
 
-    // if (infoBill.pdfFile && parsedUser) {
-    if ( parsedUser) {
-     const res =  await handleFileUpload(infoBill.pdfFile, user?.id + "/", nameDoc);
-     console.log('res',res)
-      await dispatch(
-        getUserFiles({ userId: user.id, token: parsedUser.accessToken })
-      ).unwrap();
-    }
-
+      if (parsedUser) {
+        const res = await handleFileUpload(infoBill.pdfFile, user?.id + "/", nameDoc, id);
+        console.log('res', res);
+      
+        if (res && !res.error && res.status === 200) {
+          getDocuments()
+      const response = await dispatch(
+            getUserFiles({ userId: user.id, token: parsedUser.accessToken })
+          ).unwrap();
+        } else {
+          console.error("No se pudo subir el archivo. No se actualizarán los archivos del usuario.");
+        }
+      }
+      
     
   };
   

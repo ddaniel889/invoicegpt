@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./CreateParameterPopup.module.css";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
@@ -24,6 +24,8 @@ import FilesMedia from "./types/FilesMedia";
 import List from "./types/List";
 import Category from "./types/Category";
 import ColorList from "./types/ColorList";
+import Tag from "./types/Tag";
+import NewTag from "../NewTag/NewTag";
 
 
 const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationState,setTypeLocation,locationParameter }) => {
@@ -32,6 +34,9 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
   const [editingInput,setEditingInput] = useState(false)
   const [showSelectCurrencyPopup,setShowSelectCurrencyPopup] = useState(false)
   const [parameterType, setParameterType] = useState("textBox");
+  const [showAddTags,setShowAddTags] = useState(false)
+  const [selectedTags, setSelectedTags] = useState([]);
+  const [tags, setTags] = useState([]);
   const [parameterData, setParameterData] = useState({
     name: "",
     type: "input",
@@ -39,13 +44,6 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
     value2: "", // solo se usará si el tipo lo requiere
   });
 
-  const parameterOptions = [
-    { type: "input", icon: <CharacterParamIcon />, label: "character" },
-    { type: "textarea", icon: <TextBoxParamIcon />, label: "textBox" },
-    { type: "selects", icon: <UnitMeasureParamIcon />, label: "unitMeasure" },
-    { type: "date", icon: <DateParamIcon />, label: "date" },
-    { type: "button", icon: <LocationParamIcon />, label: "location" },
-  ];
   const handleChange = (eOrObj) => {
     // Si viene de un input nativo (event.target)
     if (eOrObj?.target) {
@@ -105,6 +103,15 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
     { name: "Turkish New Lira", code: "TRY", symbol: "TRY" },
     { name: "United Arab Emirates Dirham", code: "AED", symbol: "AED" },
   ];
+
+  
+  useEffect(() => {
+    setParameterData((prev) => ({
+      ...prev,
+      selectedtags: selectedTags,
+      tags: tags,
+    }));
+  }, [selectedTags, tags]);
 
   const renderParameterInput = () => {
     switch (parameterType) {
@@ -172,6 +179,10 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
       case "colorList":
         return (
           <ColorList parameterData={parameterData} setParameterData={setParameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput} setTypeLocation={setTypeLocation} setLocationState={setLocationState} locationParameter={locationParameter}/>
+        );
+      case "tag":
+        return (
+          <Tag parameterData={parameterData} setParameterData={setParameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput} setTypeLocation={setTypeLocation} setLocationState={setLocationState} locationParameter={locationParameter} setShowAddTags={setShowAddTags}/>
         );
       default:
         return null;
@@ -318,6 +329,16 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
             })}
           </div>
         </>
+      )}
+
+{showAddTags && (
+        <NewTag
+          setShowNewTagModal={setShowAddTags}
+          setSelectedTags={setSelectedTags}
+          selectedTags={selectedTags}
+          setTags={setTags}
+          tags={tags}
+        />
       )}
   </div>
   );

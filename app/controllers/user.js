@@ -2213,7 +2213,8 @@ const uploadFileController = async (req, res) => {
     const { user } = req;
     const id = user._id.split("_").pop();
 
-    const { location,nameDoc } = req.body;
+    const { location,nameDoc,contactId } = req.body;
+
 
 
     // Verificar si no se ha subido un archivo
@@ -2249,15 +2250,16 @@ const uploadFileController = async (req, res) => {
     }
 
     const cleanETag = ETag.replace(/^"|"$/g, "");
-    const modifiedFilename = `${cleanETag}-${req.file.originalname}`;
+    const modifiedFilename = `${cleanETag}-${req?.file?.originalname}`;
 
     const db = await connectDB(`db_${id}_docs`);
     const doc = {
       _id: docId,
       type: "pdf",
       filename: nameDoc && nameDoc !== 'undefined' ? nameDoc : modifiedFilename,
-      content_type: req.file.mimetype,
+      content_type: req?.file?.mimetype,
       ETag: cleanETag,
+      ...(contactId && { contactId }) 
     };
 
     const docResponse = await db.insert(doc);
@@ -2265,23 +2267,25 @@ const uploadFileController = async (req, res) => {
 
     // Subir el archivo como adjunto
     const attachmentName = modifiedFilename;
-    const attachmentBuffer = req.file.buffer;
-    const attachmentType = req.file.mimetype;
+    const attachmentBuffer = req?.file?.buffer;
+    const attachmentType = req?.file?.mimetype;
 
     // Verificar si los parámetros de adjunto son válidos
-    if (!attachmentBuffer || !attachmentName || !attachmentType) {
-      return res
-        .status(400)
-        .json({ message: "Error: Datos del adjunto inválidos" });
-    }
+    // if (!attachmentBuffer || !attachmentName || !attachmentType) {
+    //   return res
+    //     .status(400)
+    //     .json({ message: "Error: Datos del adjunto inválidos" });
+    // }
 
-    await db.attachment.insert(
-      docResponse.id,
-      modifiedFilename,
-      req.file.buffer,
-      req.file.mimetype,
-      { rev: revision }
-    );
+    if(req?.file){
+      await db.attachment.insert(
+        docResponse.id,
+        modifiedFilename,
+        req?.file?.buffer,
+        req?.file?.mimetype,
+        { rev: revision }
+      );
+    }
 
     res.status(200).json({
       message: "Archivo subido con éxito",
