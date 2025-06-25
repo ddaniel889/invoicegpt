@@ -1,4 +1,4 @@
-// import apiBackend from '../../../../apiBackend'
+
 import apiBackend from "@src/apiBackend.js";
 import { createAsyncThunk } from '@reduxjs/toolkit'
 
@@ -9,7 +9,6 @@ export const getUserCalendars = createAsyncThunk(
 	'calendar/getUserCalendars',
 	async ({  }) => {
 		try {
-			// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -35,7 +34,6 @@ export const getUserWorkShifts = createAsyncThunk(
 	'calendar/getUserWorkShifts',
 	async ({  }) => {
 		try {
-			// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -60,7 +58,6 @@ export const addUserWorkShift = createAsyncThunk(
 	'calendar/addUserWorkShift',
 	async ({ date, shift, lastActivityTime }) => {
 		try {
-			// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -87,7 +84,6 @@ export const updateWorkShiftActivity = createAsyncThunk(
 	'calendar/updateWorkShiftActivity',
 	async ({ date, lastActivityTime }) => {
 		try {
-			// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -113,7 +109,6 @@ export const addTaskToWorkShift = createAsyncThunk(
 	'calendar/addTaskToWorkShift',
 	async ({ date, task, hour }) => {
 		try {
-			// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -140,7 +135,6 @@ export const removeTaskFromWorkShift = createAsyncThunk(
 	'calendar/removeTaskFromWorkShift',
 	async ({ date, taskId }) => {
 		try {
-			// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -167,7 +161,6 @@ export const createCalendar = createAsyncThunk(
 	'calendar/createCalendar',
 	async ({ calendarData, def }) => {
 		try {
-			// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -193,7 +186,6 @@ export const deleteCalendar = createAsyncThunk(
 	'calendar/deleteCalendar',
 	async ({ calendarId }) => {
 		try {
-			// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -219,7 +211,6 @@ export const updateCalendar = createAsyncThunk(
 	'calendar/updateCalendar',
 	async ({ calendarId, toUpdate }) => {
 		try {
-			// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -245,7 +236,6 @@ export const updateEvent = createAsyncThunk(
 	'calendar/updateEvent',
 	async ({ eventId, eventData }) => {
 		try {
-			// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -271,7 +261,6 @@ export const getCalendarEvents = createAsyncThunk(
 	'calendar/getCalendarEvents',
 	async ({ calendarId }) => {
 		try {
-			// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -297,7 +286,6 @@ export const getUserSharedEvents = createAsyncThunk(
 	'calendar/getUserSharedEvents',
 	async ({ }) => {
 		try {
-				// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -373,7 +361,6 @@ export const deleteEvent = createAsyncThunk(
 	'calendar/deleteEvent',
 	async ({ calendarId, eventId }) => {
 		try {
-			// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -398,8 +385,7 @@ export const deleteEvent = createAsyncThunk(
 export const checkForCalendarDB = createAsyncThunk(
 	'calendar/checkForCalendarDB',
 	async ({ userEmail }) => {
-		try {
-			// const token = localStorage.getItem('token')
+		try {	
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken

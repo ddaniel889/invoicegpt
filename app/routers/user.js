@@ -10,7 +10,6 @@ const {
   downloadBackup,
   uploadBackup,
   processBackupImport,
-  // getEmailsByQuery,
 
   sendEmail,
   getEmail,
@@ -71,7 +70,6 @@ const storage = multer.memoryStorage();
 
 const upload = multer({ storage: storage });
 
-// -------------------------------
 
 userManagerRouter
   .get("/db", getDB)
@@ -113,8 +111,7 @@ userManagerRouter
   .get("/get-email", getEmail)
   .get("/get-file/:name", getFile)
 
-  // Rutas para manejar archivos PDF
-  .post("/upload", authenticateToken, upload.single("pdf"), uploadFileController) // Controlador para subir archivo
+    .post("/upload", authenticateToken, upload.single("pdf"), uploadFileController) 
   .get("/get-file-pdf/:etag", authenticateToken, getUniqueFileController)
   .get("/get-metadata-file-pdf/:etag", authenticateToken, getFileMetadataController)
   .delete("/delete-file-pdf/:etag", authenticateToken, deleteFileController)

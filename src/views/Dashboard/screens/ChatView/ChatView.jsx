@@ -969,6 +969,7 @@ export const ChatBody = ({
   const [isFocused, setIsFocused] = useState(false);
   const messageContainerRef = useRef(null);
   const textareaRef = useRef(null);
+  const containerRef = useRef(null);
   const [imageError, setImageError] = useState(false);
   const [scrollTop, setScrollTop] = useState(0);
   const [showMiniProfileModal, setShowMiniProfileModal] = useState()
@@ -2258,6 +2259,30 @@ export const ChatBody = ({
   }, [isDropping]);
 
 
+  const adjustTextareaHeight = useCallback(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    
+    // Reset height to auto to get the correct scrollHeight
+    textarea.style.height = 'auto';
+    
+    // Set the height to match the content
+    const newHeight = Math.min(textarea.scrollHeight, 200); // Max height of 200px
+    textarea.style.height = `${newHeight}px`;
+  
+    // Hacer scrollbottom en el contenedor de mensajes
+    if (containerRef.current) {
+      containerRef.current.scrollTop = containerRef.current.scrollHeight;
+
+    }
+
+  }, []);
+
+  useEffect(() => {
+    adjustTextareaHeight();
+  }, [inputValue, adjustTextareaHeight]);
+
+
   return (
     <>
       <div
@@ -2466,6 +2491,7 @@ export const ChatBody = ({
         </div>
       </div>
       <div
+        ref={containerRef}
         className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent} ${isDragging && styles.hidden}`}
         onDragEnter={handleDragEnter}
         onDragOver={handleDragOver}
@@ -3097,6 +3123,7 @@ export const ChatBody = ({
                   }}
                   onKeyDown={(e) => {
                     if (e.ctrlKey || e.altKey) {
+                      e.stopPropagation();
                       e.preventDefault();
                       return;
                     }

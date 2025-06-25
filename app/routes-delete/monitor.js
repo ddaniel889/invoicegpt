@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const { getStatsPolling } = require('../services/automate/core');
 
-// Get monitoring stats
 router.get('/stats', async (req, res) => {
     try {
         const stats = await getStatsPolling(req, res);

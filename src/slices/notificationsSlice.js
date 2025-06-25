@@ -1,4 +1,4 @@
-// src/slices/notificationsSlice.js
+  
 import { createSlice } from "@reduxjs/toolkit";
 import { deleteNotification, getAllNotifications, seenNotification } from "../actions/user";
 const countUnseen = (notifications) => {
@@ -6,7 +6,7 @@ const countUnseen = (notifications) => {
   for (const n of notifications) {
     if (!n.seen) {
       count++;
-      if (count >= 100) return 100; // 👈 corta el conteo
+      if (count >= 100) return 100; 
     }
   }
   return count;
@@ -50,12 +50,10 @@ const notificationsSlice = createSlice({
       .addCase(deleteNotification.fulfilled, (state, action) => {
         const deletedIds = action.payload.deleted.map((item) => item.id);
       
-        // Calcular cuántas de las que se van eran no vistas (ANTES de filtrarlas)
         const unseenDeletedCount = state.notifications.filter(
           (noti) => deletedIds.includes(noti._id) && !noti.seen
         ).length;
       
-        // Ahora sí, eliminamos
         const remainingNotifications = state.notifications.filter(
           (noti) => !deletedIds.includes(noti._id)
         );
@@ -81,11 +79,9 @@ const notificationsSlice = createSlice({
           noti._id === updated._id ? updated : noti
         );
         
-        // Solo actualiza el unseenCount si antes no había sido vista y ahora sí
         if (prevNotification && !prevNotification.seen && updated.seen) {
           state.unseenCount = Math.max(0, state.unseenCount - 1);
         } else if (prevNotification && prevNotification.seen && !updated.seen) {
-          // Si fue marcada como no vista
           state.unseenCount = Math.min(100, state.unseenCount + 1);
         }
         

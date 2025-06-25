@@ -710,7 +710,7 @@ const NewBIll = ({ setShowNewBill,
                   <h3 id="generalInformation">{t("generalInformation")}</h3>
                   <div className={styles.infoLabelIdentification}>
                     <div className={styles.documentTitle}>
-                      <FileIcon />{" "}
+                      {/* <FileIcon />{" "} */}
 
                       <EditableInput
                           label={t("documentTitle")}

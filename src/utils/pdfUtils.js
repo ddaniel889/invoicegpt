@@ -1,14 +1,15 @@
-import apiBackend from "../apiBackend"; // Asegúrate de importar apiBackend correctamente
+import apiBackend from "../apiBackend"; 
+
 
 export const handleFileUpload = async (file, location,nameDoc,id) => {
-  // if (!file) return;
 
   const formData = new FormData();
   formData.append("pdf", file);
   formData.append("location", location);
   formData.append("nameDoc", nameDoc);
+
   formData.append("contactId", id);
-  // formData.append("ETag", ETag);
+
 
   try {
     const user = localStorage.getItem("user");
@@ -47,7 +48,7 @@ export const fetchPDF = async (currentId) => {
         Authorization: `Bearer ${token}`,
         Accept: "application/pdf",
       },
-      responseType: "blob", // Importante para obtener un Blob y evitar una nueva petición sin token
+      responseType: "blob", 
     });
 
     return URL.createObjectURL(response.data);
@@ -123,7 +124,7 @@ export const deletePDF = async (ETag) => {
       },
     });
 
-    return true; // Eliminación exitosa
+    return true; 
   } catch (error) {
     console.error("Error al eliminar el PDF:", error);
     return false;

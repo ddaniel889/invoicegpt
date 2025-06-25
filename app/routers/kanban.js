@@ -39,7 +39,7 @@ routerKanban
 	.post('/', authenticateToken, fetchKanban)
 	.post('/all', authenticateToken, fetchsKanban)
 
-	//
+	
 	.get('/chat/:kanbanId/:taskId', authenticateToken, fetchChat)
 	.post('/chat', authenticateToken, addChat)
 

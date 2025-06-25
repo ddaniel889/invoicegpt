@@ -41,20 +41,18 @@ const qrCodeSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // Handle saveQRConfigToDb
       .addCase(saveQRConfigToDb.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
       .addCase(saveQRConfigToDb.fulfilled, (state, action) => {
         state.loading = false;
-        // Nothing to do here as we already updated the state with saveQRConfig action
       })
       .addCase(saveQRConfigToDb.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || action.error.message;
       })
-      // Handle fetchQRConfigurations
+      
       .addCase(fetchQRConfigurations.pending, (state) => {
         state.loading = true;
         state.error = null;

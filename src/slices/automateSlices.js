@@ -103,9 +103,7 @@ const automationsSlices = createSlice({
       state.selectedEmailConnection = action.payload;
     },
     setConfigurationData: (state, action) => {
-      // recorre el objeto y volvera en string vacio todos las propiedades
       function clearObject(obj) {
-        // Si es un objeto, recorremos sus propiedades
         return Object.fromEntries(
           Object.entries(obj).map(([key, value]) => [key, clearObject(value)])
         );
@@ -121,13 +119,11 @@ const automationsSlices = createSlice({
     setAutomateSelected: (state, action) => {
       const type = action.payload.type;
       function clearObject(obj) {
-        // Si el valor es un objeto, lo procesamos recursivamente
         if (obj && typeof obj === "object" && !Array.isArray(obj)) {
           return Object.fromEntries(
             Object.entries(obj).map(([key, value]) => [key, clearObject(value)])
           );
         }
-        // Si el valor no es un objeto, lo convertimos en string vacío
         return "";
       }
       const newConfigurationData = clearObject(action.payload);
@@ -205,7 +201,6 @@ const automationsSlices = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // CREATE AUTOMATION
       .addCase(createAutomation.pending, (state) => {
         state.loading = true;
       })
@@ -234,7 +229,6 @@ const automationsSlices = createSlice({
         state.loading = false;
       })
 
-      // GET ALL USER AUTOMATIONS
       .addCase(getAllUserAutomations.pending, (state) => {
         state.loading = true;
       })
@@ -263,7 +257,6 @@ const automationsSlices = createSlice({
         state.loading = false;
       })
 
-      // GET ALL USER AUTOMATIONS BY INPUT SEARCH
       .addCase(getUserAutomatiosByInputSearch.pending, (state) => {
         state.loading = true;
       })
@@ -276,7 +269,6 @@ const automationsSlices = createSlice({
         state.loading = false;
       })
 
-      // UPDATE USER AUTOMATION
       .addCase(updateAutomation.pending, (state) => {
         state.loading = true;
       })
@@ -305,7 +297,6 @@ const automationsSlices = createSlice({
         state.loading = false;
       })
 
-      // DELETE USER AUTOMATION
       .addCase(deleteAutomation.pending, (state) => {
         state.loading = true;
       })
@@ -334,7 +325,6 @@ const automationsSlices = createSlice({
         state.loading = false;
       })
 
-      // ADD CONNECTION
       .addCase(addAuth.pending, (state) => {
         state.loading = true;
       })
@@ -352,7 +342,6 @@ const automationsSlices = createSlice({
         state.loading = false;
       })
 
-      // GET WHATSSAP QR
       .addCase(getWhatssapQr.pending, (state) => {
         state.loading = true;
       })
@@ -365,7 +354,6 @@ const automationsSlices = createSlice({
         state.loading = false;
       })
 
-      // GET WHATSAPP USER DEVICES
       .addCase(getUserDevices.pending, (state) => {
         state.loadingUserDevices = true;
       })
@@ -378,7 +366,6 @@ const automationsSlices = createSlice({
         state.loadingUserDevices = false;
       })
 
-      // GET WHATSAPP FILES
       .addCase(whatsappFiles.pending, (state) => {
         state.loadingTryConnectionAutomate = true;
       })
@@ -417,7 +404,6 @@ const automationsSlices = createSlice({
         state.loadingTryConnectionAutomate = false;
       })
 
-      // CREATE LABEL WITH IMAGE FILTER
       .addCase(filterImageGpt.pending, (state) => {
         state.loading = true;
       })
@@ -430,7 +416,6 @@ const automationsSlices = createSlice({
         state.loading = false;
       })
 
-      // CREATE LABEL TITLE DESCRIPTION
       .addCase(createLabelTitleDescription.pending, (state) => {
         state.loading = true;
       })
@@ -455,7 +440,6 @@ const automationsSlices = createSlice({
         state.loading = false;
       })
 
-      // TRY CONNECTION AUTOMATE
       .addCase(tryConnectionAutomate.pending, (state) => {
         state.loadingTryConnectionAutomate = true;
       })
@@ -468,7 +452,6 @@ const automationsSlices = createSlice({
         state.loadingTryConnectionAutomate = false;
       })
 
-      // IMPORT CONNECTION ATTACHMENT
       .addCase(importConnectionAttachment.pending, (state) => {
         state.loadingImportConnectionAttachment = true;
       })
@@ -481,7 +464,6 @@ const automationsSlices = createSlice({
         state.loadingImportConnectionAttachment = false;
       })
 
-      // OUTLOOK IS AUTHENTICATED
       .addCase(outlookIsAuthenticated.pending, (state) => {
         state.loading = true;
       })
@@ -494,7 +476,6 @@ const automationsSlices = createSlice({
         state.loading = false;
       })
 
-      // EMAILS OUTLOOK FILTERED
       .addCase(outlookEmails.pending, (state) => {
         state.loadingImportConnectionAttachment = true;
         state.loadingTryConnectionAutomate = true;
@@ -511,7 +492,6 @@ const automationsSlices = createSlice({
         state.loadingTryConnectionAutomate = false;
       })
 
-      // DRIVE IS AUTHENTICATED
       .addCase(driveIsAuthenticated.pending, (state) => {
         state.loading = true;
       })
@@ -524,7 +504,6 @@ const automationsSlices = createSlice({
         state.loading = false;
       })
 
-      // DRIVE FILES
       .addCase(driveFiles.pending, (state) => {
         state.loading = true;
         state.loadingImportConnectionAttachment = true;
@@ -543,7 +522,6 @@ const automationsSlices = createSlice({
         state.loadingImportConnectionAttachment = false;
       })
 
-      // * ONEDRIVE IS AUTHENTICATED
       .addCase(oneDriveIsAuthenticated.pending, (state) => {
         state.loadingOneDrive = true;
       })
@@ -556,7 +534,6 @@ const automationsSlices = createSlice({
         state.loadingOneDrive = false;
       })
 
-      // * ONE DRIVE FILES
       .addCase(oneDriveFiles.pending, (state) => {
         state.loading = true;
         state.loadingImportConnectionAttachment = true;
@@ -598,7 +575,7 @@ const automationsSlices = createSlice({
         state.loadingTryConnectionAutomate = false;
       })
 
-      // * TELEMATEL TOKEN
+
       .addCase(getTelematelToken.pending, (state) => {
         state.loading = true;
       })
@@ -611,7 +588,7 @@ const automationsSlices = createSlice({
         state.loading = false;
       })
 
-      // * TELEMATEL AUTHENTICATED
+
       .addCase(telematelIsAuthenticated.pending, (state) => {
         state.loading = true;
       })
@@ -624,7 +601,7 @@ const automationsSlices = createSlice({
         state.loading = false;
       })
 
-      // * TELEMATEL FILES
+      
       .addCase(telematelFiles.pending, (state) => {
         state.loading = true;
       })

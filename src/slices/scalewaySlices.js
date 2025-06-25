@@ -21,7 +21,6 @@ const scalewaySlices = createSlice({
   extraReducers: (builder) => {
     builder
 
-      // UPLOAD FILE
       .addCase(uploadFiles.pending, (state) => {
         state.uploadingFilesLoading = true;
       })
@@ -61,7 +60,6 @@ const scalewaySlices = createSlice({
       })
 
 
-      // GET ALL USER FILES
       .addCase(getUserFiles.pending, (state) => {
         state.getFilesLoading = true;
       })
@@ -79,7 +77,7 @@ const scalewaySlices = createSlice({
         state.error = action.payload;
         state.getFilesLoading = false;
       })
-      // CREATE FOLDER
+
       .addCase(createFolder.pending, (state) => {
         state.createFolderLoading = true;
       })

@@ -164,8 +164,6 @@ const addAuthController = async (req, res) => {
     await Promise.all([imapConnectionPromise, nodemailerPromise]);
 
 
-
-    // Check if auth with same email already exists
     const existingAuth = await dbAuth.find({
       selector: {
         email: auth.email,
@@ -535,7 +533,7 @@ const filterImageGptController = async (req, res) => {
       token: user.tokenGPT,
     });
 
-    // return res.status(200).json({ message: "ok", data: attachmentData }); 
+
     return res.status(200).send(attachmentData.data[0]);
 
   } catch (error) {
@@ -688,14 +686,12 @@ const importConnectionAttachmentController = async (req, res) => {
   }
 };
 
-// ! <======> Start outlook auth controllers <======> */
 const CLIENT_ID_MICROSOFT = "e0e4034a-b833-47f3-bf09-ad710802c396";
 const CLIENT_SECRET_MICROSOFT = "HeP8Q~5ssMzYkynnefzwdn7Ak-vAVLRRVOh0JcYg";
 const REDIRECT_URI_MICROSOFT_DEV =
   "http://localhost:3006/api/automate/outlookRedirect";
 
 const REDIRECT_URI_MICROSOFT_PROD = "https://facturagpt.com/api/automate/outlookRedirect";
-// const REDIRECT_URI_MICROSOFT_PROD = "https://facturagpt.com/admin/error?error=outlook";
 
 const outlookAuthController = async (req, res) => {
   const { id, from } = req.params;
@@ -757,16 +753,14 @@ const outlookRedirectController = async (req, res) => {
     });
 
     if (resultDbAuth.docs.length > 0) {
-      // Si ya existe, actualiza el documento
       const doc = resultDbAuth.docs[0];
       doc.accessToken = accessToken;
       doc.refreshToken = refreshToken;
       doc.expiresIn = expiresIn;
       doc.account = userResponse.data;
-      await dbAuth.insert(doc); // insert actúa como upsert si incluyes _id y _rev
+      await dbAuth.insert(doc); 
       return res.redirect(req.session.from);
     } else {
-      // Si no existe, crea uno nuevo
       await dbAuth.insert({
         userId: req.session.userId,
         accessToken: accessToken,
@@ -821,7 +815,6 @@ const outlookEmails = async (req, res) => {
 
 
 
-    // Obtenemos los emails
     const emails = await getEmailsFromOutlook(automate.docs[0]);
     const dbDocs = await connectDB(`db_${id}_docs`);
     const promises = emails.flatMap((email) =>
@@ -841,7 +834,6 @@ const outlookEmails = async (req, res) => {
       })
     );
     
-    // Aquí se espera a que todas las promesas se resuelvan
     const arrayWasImported = await Promise.all(promises);
 
 
@@ -891,17 +883,15 @@ const outlookEmails = async (req, res) => {
 };
 
 const outlookLogOutController = async (req, res) => {
-  // Destruye la sesión del usuario
   req.session.destroy((err) => {
     if (err) {
       return res.status(500).send("Error al cerrar sesión");
     }
-    res.redirect("http://localhost:3005"); // Redirige al frontend
+    res.redirect("http://localhost:3005"); 
   });
 };
-// ! <======> End outlook auth controllers <======> */
 
-// ! =================== Drive auth controllers =================== */
+
 const CLIENT_ID =
   "275497663350-adjhh8ito7s8d6ie632oeo5ig3kq72ba.apps.googleusercontent.com";
 const CLIENT_SECRET = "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";
@@ -956,7 +946,7 @@ const driveRedirectController = async (req, res) => {
     req.session.tokens = tokens;
 
     const oauth2 = google.oauth2({ version: "v2", auth: oauth2Client });
-    // -------------------------------
+
 
     const { data } = await oauth2.userinfo.get();
 
@@ -1216,16 +1206,14 @@ const oneDriveRedirectController = async (req, res) => {
     });
 
     if (resultDbAuth.docs.length > 0) {
-      // Si ya existe, actualiza el documento
       const doc = resultDbAuth.docs[0];
       doc.accessToken = accessToken;
       doc.refreshToken = refreshToken;
       doc.expiresIn = expiresIn;
       doc.account = userResponse.data;
-      await dbAuth.insert(doc); // insert actúa como upsert si incluyes _id y _rev
+      await dbAuth.insert(doc); 
       return res.redirect(req.session.from);
     } else {
-      // Si no existe, crea uno nuevo
       await dbAuth.insert({
         userId: req.session.userId,
         accessToken: accessToken,
@@ -1290,8 +1278,7 @@ const oneDriveFiles = async (req, res) => {
     selectedNumberCustomNotify,
   } = automate.docs[0];
 
-  try {
-    // obtenemos archivos (attachments)
+  try { 
     let attachments;
     try {
       attachments = await getOneDriveFiles(automate.docs[0]);

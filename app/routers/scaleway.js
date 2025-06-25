@@ -20,7 +20,6 @@ const {
   duplicateFileController,
 } = require("../controllers/scaleway");
 
-// -------------------------------
 scalewayRouter
   .get("/check-user-bucket/:userId", authenticateToken, checkOrCreateUserBucketController)
   .get("/get-user-files/:userId", authenticateToken, getUserFilesController)

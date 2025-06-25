@@ -14,7 +14,6 @@ const sendTextData = async ({
       const {
         tokenInput = 0,
         tokenInputCost = 0,
-        // tokenOutput = 0,
         tokenOutputCost = 0,
         userId,
         agentId,
@@ -22,7 +21,6 @@ const sendTextData = async ({
         threadId,
         replyId,
         record,
-        // autoClear = false
       } = conf
 
 
@@ -109,7 +107,6 @@ const sendTextData = async ({
       let n = 1
 
       if (
-        // type == "text" ||
         type == "viewer" ||
         type == "stream" ||
         type == "table" || 

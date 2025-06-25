@@ -62,6 +62,5 @@ dataEventInvitation['en'] = {
   moreInfoText: 'More information',
 }
 
-// Add more languages here as needed
 
 module.exports = dataEventInvitation;

@@ -9,8 +9,8 @@ const path = require("path");
 const facturaXMLPath = path.join(__dirname, "../../telematel/fac_data.txt");
 const albaranXMLPath = path.join(__dirname, "../../telematel/alb_data.txt");
 
-const facturaXML = fs.readFileSync(facturaXMLPath, "utf-8"); // Leer como texto
-const albaranXML = fs.readFileSync(albaranXMLPath, "utf-8"); // Leer como texto
+const facturaXML = fs.readFileSync(facturaXMLPath, "utf-8"); 
+const albaranXML = fs.readFileSync(albaranXMLPath, "utf-8"); 
 
 const convert = require("xml-js");
 
@@ -70,7 +70,6 @@ const telematelFilter = async ({
         host: host,
         port: port,
         id: '12345678Z'
-        // id: '9999'
       })
 
 
@@ -135,7 +134,6 @@ const telematelFilter = async ({
           type_tax: 'IVA'
         }]
 
-        // objFlatten.invoice.vat_number = processedData.clientCif || '' 
         objFlatten.invoice.invoice_type = 'S'
       } else {
         const summedPrices = {};
@@ -164,7 +162,6 @@ const telematelFilter = async ({
         objFlatten.invoice.lines = newLines;
       }
 
-      // objFlatten.invoice.taxes = []
       objFlatten.invoice.taxes = [{
         tax_line: 1,
         tax_id: 1,

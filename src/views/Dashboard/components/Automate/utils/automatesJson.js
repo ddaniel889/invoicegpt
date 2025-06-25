@@ -4,8 +4,7 @@ import email from "../../../assets/email.svg";
 import drive from "../../../assets/drive.svg";
 import telematel from "../../../assets/telematel.svg";
 import dropbox from "../../../assets/droopbox.svg";
-import whatsApp from "../../../assets/whatsappIcon.svg";
-// import WhatsAppIcon  from "../../../assets/whatsappCircle.svg";
+import whatsApp from "../../../assets/whatsappIcon.svg";  
 import esPublico from "../../../assets/WhiteGestionaEsPublicoCircle.svg";
 import googleSheets from "../../../assets/excelCircle.svg";
 import xml from "../../../assets/XmlsCircle.svg";
@@ -13,11 +12,9 @@ import stripe from "../../../assets/WhiteStripeCircle.svg";
 import odoo from "../../../assets/WhiteOddoCircle.svg";
 import wolters from "../../../assets/wolters-icon.svg";
 import holded from "../../../assets/WhiteHoldedCircle.svg";
-// import holded from "../../../assets/holded-icon.svg";
 import agencyTribut from "../../../assets/agencia.svg";
 import acrobat from "../../../assets/acrobat.svg";
 import ftp from "../../../assets/WhiteFTPCircle.svg";
-// import FTPIcon  from "../../../assets/ftp.svg";
 import onedrive from "../../../assets/oneDriveCircle.svg";
 import sharepoint from "../../../assets/sharePointCircle.svg";
 import hubspot from "../../../assets/HubSportCircleWhite.svg";
@@ -94,8 +91,7 @@ const [t] = useTranslation('Automate')
   {
     id: 5,
     automateName: t('receiveFilesFromWhatsapp'),
-    image: whatsApp,
-    // image: WhatsAppIcon,
+    image: whatsApp,  
     contactType: "+00000000",
     type: "WhatsApp",
     role: "input",
@@ -130,7 +126,6 @@ const [t] = useTranslation('Automate')
     id: 16,
     automateName: t('exportToYourFtpServer'),
     image: ftp,
-    // image: FTPIcon,
     contactType: "682",
     type: "FTP",
     role: "output",
@@ -187,7 +182,6 @@ const [t] = useTranslation('Automate')
     id: 12,
     automateName: t('whatsappMessages'),
     image: whatsApp,
-    // image: WhatsAppIcon,
     contactType: "+00000000",
     type: t('whatsAppNotifications'),
     role: "output",
@@ -508,7 +502,6 @@ const [t] = useTranslation('Automate')
     id: 42,
     automateName: t('exportToYourFtpServer'),
     image: ftp,
-    // image: FTPIcon,
     contactType: "682",
     type: "FTP",
     role: "output",

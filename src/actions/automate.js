@@ -180,8 +180,6 @@ export const deleteAutomation = createAsyncThunk(
   }
 );
 
-// ------------------
-
 export const addAuth = createAsyncThunk("automate/addAuth", async (data) => {
   try {
     const user = localStorage.getItem("user");
@@ -259,7 +257,6 @@ export const getAutomatesByIds = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      // const userIdAndInputValue = { userId, inputValue, token };
 
       const res = await apiBackend.post(
         "/automate/getAutomatesByIds",
@@ -505,8 +502,6 @@ export const filterImageGpt = createAsyncThunk(
   }
 );
 
-// --------------------------------
-
 export const tryConnectionAutomate = createAsyncThunk(
   "automate/tryConnectionAutomate",
   async ({ id }) => {
@@ -750,7 +745,6 @@ export const sendEmailNotify = createAsyncThunk(
     const token = userJson.accessToken;
 
     try {
-      // Realizar la petición con FormData, asegurando que los datos sean correctamente enviados
       const res = await apiBackend.post("/user/emailNotify", formData, {
         headers: {
           Authorization: `Bearer ${token}`,

@@ -1,5 +1,4 @@
 const fs = require("fs");
-// const fs = require('fs/promises');  // Importar fs/promises al inicio del archivo
 
 const path = require("path");
 const nodemailer = require("nodemailer");
@@ -12,7 +11,6 @@ const token = generateUniqueToken();
 const expiration = calculateExpirationDateForOneDay();
 
 const { getData } = require("../middlewares/emails/templates");
-// const dataEventInvitation = require("../middlewares/emails/templates/event-invitation");
 const {
   templateHtml,
 } = require("../middlewares/emails/templates/templateHtml.js");
@@ -71,7 +69,7 @@ const setEmail = async (template, item) => {
 };
 
 async function sendEmail(email, template, data) {
-  // https://myaccount.google.com/apppasswords
+
   const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: {
@@ -130,14 +128,13 @@ async function sendOtpEmail(nombre, email, otp, language = "Español",type="send
       pass: "fyin lnvb fapo ezfp",
     },
     tls: {
-    rejectUnauthorized: false, // <-- Esto ignora el error de certificado autofirmado
+      rejectUnauthorized: false, 
   },
   });
   
   const templatePath = path.join(__dirname, `translations/${language||'Español'}`, `${type}.html`);
   let htmlTemplate = fs.readFileSync(templatePath, "utf8");
 
-  // Reemplazar los placeholders {{nombre}}, {{otp}}
   const htmlContent = htmlTemplate
     .replace(/{{\s*nombre\s*}}/g, nombre)
     .replace(/{{\s*otp\s*}}/g, otp);
@@ -171,10 +168,9 @@ async function sendOtpEmail(nombre, email, otp, language = "Español",type="send
       impago: {
         Español: "Impago",
       },
-      // Puedes agregar más tipos aquí...
     };
-    const subjectMap = subjects[type] || subjects["sendOtp"]; // fallback
-    const subject = subjectMap[language] || subjectMap["Español"]; // fallback idioma
+    const subjectMap = subjects[type] || subjects["sendOtp"];
+    const subject = subjectMap[language] || subjectMap["Español"]; 
 
   const mailOptions = {
     from: "info@aythen.com",
@@ -224,7 +220,6 @@ const sendRecoveryCode = async (email, recoveryCode, language = "es", name) => {
   const templatePath = path.join(__dirname, `translations/${language}`, `sendRecoveryCode.html`);
   let htmlTemplate = fs.readFileSync(templatePath, "utf8");
 
-  // Reemplazar los placeholders {{nombre}}, {{otp}}
   const htmlContent = htmlTemplate
     .replace(/{{\s*name\s*}}/g, safeName)
     .replace(/{{\s*recoveryCode\s*}}/g, recoveryCode);
@@ -250,7 +245,7 @@ const sendRecoveryCode = async (email, recoveryCode, language = "es", name) => {
       {
         filename: "GreenLogo.png",
         path: path.join(__dirname, "assets/GreenLogo.png"),
-        cid: "logo", // ID usado en cid:logo
+          cid: "logo", 
       },
     ],
   };
@@ -267,9 +262,7 @@ const sendRecoveryCode = async (email, recoveryCode, language = "es", name) => {
 module.exports = {
   getTemplate: getTemplate,
   getEmail: getEmail,
-  // sendGoEmail: sendGoEmail,
   sendEmail: sendEmail,
-  // sendInvitationEmail: sendInvitationEmail,
   sendOtpEmail: sendOtpEmail,
   sendRecoveryCode: sendRecoveryCode,
 };

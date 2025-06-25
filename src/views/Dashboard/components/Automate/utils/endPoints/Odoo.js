@@ -1,4 +1,3 @@
-// https://www.odoo.com/documentation/13.0/es/applications/inventory_and_mrp/inventory.html
 
 import Odoo from "../../../../assets/WhiteOddoCircle.svg";
 

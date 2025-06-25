@@ -9,17 +9,13 @@ dataOrderConfirm['es'] = {
   text0: `Has recibido una nueva factura ${OrderNum} el 29/06 de Marzo`,
   text1: 'Adjuntamos su factura de 0,00€',
   text2: `🌟 Este mensaje se ha enviado automaticamente a través de Aythen `,
-  // text3: 'Resumen de la factura',
   text4: `Resumen de la factura`,
-  // text4: `Plan [${OrderType}] `,
-  // text5: `[${UserNum} usuario, ${OrderPrice} al mes]`,
   text6: 'Dirección de facturación',
   text7: `Delight Confection 123 Billing Street Billtown, Kentucky K2P0B0 Estados Unidos`,
   text8: `Método de pago`,
   text9: `Realizar pago`,
   text10: `Miles de equipos como el tuyo utilizan funciones como [Integración XXX] e [Ilimitado YYY] cada día para asegurar flujos de trabajo fáciles y
   eficientes dentro de su equipo. ¿Cómo lo están haciendo? Echa un vistazo a nuestro`,
-  // text11: `y foro para obtener consejos y trucos. <br /> ¿No encuentras las respuestas que buscas? Contáctanos directamente en`,
   valueSubtotal: '$100.00',
   textSubtotal: 'Subtotal',
 

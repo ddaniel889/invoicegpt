@@ -816,13 +816,14 @@ const Assets = () => {
           <NewAsset
             typeContainer='popup'
             customStyleOverlay={{ width: "100%", height: "100%" }}
-            customStyleNewContactContainer={{ position: "relative", height: "100%" }}
+            customStyleNewContactContainer={{ position: "relative", height: "100%", width: "100%" }}
+            // customStyleNewContactContainer={{ height: "100%", width: "100%" }}
             customStylePopupNewContaier={{ flexDirection: "column", alignItems: "center" }}
             customStyleContactinfo={{ flexDirection: "column", alignItems: "center" }}
             customStyleColumnRightContactInfo={{ alignItems: "center" }}
             customStyleModalTemplate={{ height: "100%" }}
-            customStyleModalTemplateHeader={{ padding: "15px 25px 0px 25px"}}
-            customStyleLeftSide={{ maxWidth: "80%",height:"min-content",}}
+            customStyleModalTemplateHeader={{ padding: "2px 5px 0px"}}
+            customStyleLeftSide={{ maxWidth: "96%",height:"min-content",}}
             customStyleContentContainer={{ padding:"0px", height:"99%",marginTop: "-15px",pointerEvents: "none" }}
             customStyleButtonContainer={{ width: "100%" }}
             customStyleButtonHeader={{ width: "100%", margin: "10px" }}

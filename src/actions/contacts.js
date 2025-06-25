@@ -33,23 +33,20 @@ export const createContacts = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      // Realiza la solicitud POST a la API
       const res = await apiBackend.post(
-        `/contacts/createContacts`, // Ruta de la API en Next.js
+        `/contacts/createContacts`, 
         { userId, contactsData },
         {
           headers: {
-            Authorization: `Bearer ${token}`, // Autenticación con el token
+            Authorization: `Bearer ${token}`, 
           },
         }
       );
 
-      // Verifica que la respuesta contenga datos válidos
       if (!res.data) {
         throw new Error("El servidor no devolvió datos válidos.");
       }
-
-      // Devuelve los datos recibidos como `payload`
+      
       return res.data;
     } catch (error) {
       console.error("Error creating contacts:", error);

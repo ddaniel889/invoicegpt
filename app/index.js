@@ -15,11 +15,6 @@ const server = http.createServer(app);
 
 const fs = require("fs");
 
-// const fs = require("fs");
-// const https = require("https");
-
-// const { createSecureServer } = require("http2");
-
 require("dotenv").config();
 
 app.use(session({
@@ -27,9 +22,9 @@ app.use(session({
   resave: true,
   saveUninitialized: false,
   cookie: {
-    secure: false, // Cambiar a true en producción con HTTPS
+    secure: false, 
     httpOnly: true,
-    maxAge: 24 * 60 * 60 * 1000 // 24 horas
+    maxAge: 24 * 60 * 60 * 1000 
   }
 }))
 
@@ -67,15 +62,9 @@ app.use((req, res, next) => {
 
 const pdfsPath = path.join(__dirname, "public", "pdfs");
 
-// Hacer que solo la carpeta "pdfs" sea accesible dentro de "public"
 app.use("/pdfs", express.static(pdfsPath));
-//app.use("/api", api);
-
-// https://facturagpt.com/public/assets/icon/file.svg
-// app.use('/public', express.static('public'));
 
 app.get("/api/worker.js", (req, res) => {
-  // Corregimos la ruta: subimos un nivel menos ya que estamos en app/
   const workerPath = path.join(__dirname, "../public/worker.js");
 
   if (!fs.existsSync(workerPath)) {
@@ -91,29 +80,24 @@ app.get("/api/worker.js", (req, res) => {
 const PORT = 3006;
 server.listen(PORT, () => {
   
-  // Check if running in production mode
   const isProduction = process.argv.includes('-pro');
   
   if (isProduction) {
-    // Start monitor with PM2
     const { exec } = require('child_process');
     
     validAutomate();
 
-    // Start frontend with PM2
     exec('pm2 start backend -f', (error, stdout, stderr) => {
       if (error) {
         console.error(`Error starting frontend: ${error}`);
       }
     });
 
-    // Check if monitor process already exists
     exec('pm2 list | grep monitor', (error, stdout, stderr) => {
       if (stdout.includes('online')) {
         return;
       }
-      
-      // Start monitor only if it doesn't exist
+          
       exec('pm2 start monitor.js -f --name monitor', (error, stdout, stderr) => {
         if (error) {
           console.error(`Error starting monitor: ${error}`);

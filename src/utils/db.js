@@ -3,9 +3,8 @@ import PouchDBFind from 'pouchdb-find';
 
 PouchDB.plugin(PouchDBFind);
 
-// Use the proxy URL in development, and the direct URL in production
 const COUCHDB_URL = process.env.NODE_ENV === 'development' 
-  ? '/couchdb'  // This will be proxied through our dev server
+  ? '/couchdb'  
   : 'http://127.0.0.1:5984';
 
 export const connectDB = async (tableName) => {
@@ -17,11 +16,9 @@ export const connectDB = async (tableName) => {
       }
     });
     
-    // Test the connection
     await db.info();
     
     return {
-      // Implement the same interface as nano
       insert: async (doc) => {
         if (doc._id) {
           try {

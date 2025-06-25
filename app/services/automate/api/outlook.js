@@ -81,15 +81,12 @@ const accessTokenOutlook = async (
 
     accessToken = tokenResponse.data.access_token;
 
-    // Paso 1: Obtener el documento completo
     const docToUpdate = await dbAuth.get(dataFromAuth.docs[0]._id);
 
-    // Paso 2: Actualizar los campos necesarios
     docToUpdate.accessToken = tokenResponse.data.access_token;
     docToUpdate.refreshToken = tokenResponse.data.refresh_token;
     docToUpdate.expiresIn = tokenResponse.data.expires_in * 1000 + Date.now();
 
-    // Paso 3: Guardar el documento modificado (PUT)
     await dbAuth.insert(docToUpdate);
   }
 
@@ -99,10 +96,8 @@ const accessTokenOutlook = async (
 
 const buildDynamicFilter = (filters) => {
   const queryParts = [];
-  // const defaultFileTypes = ["PDF", "JPG", "JPEG", "WEBP", ];
   const defaultFileTypes = ["PDF", "PNG", "JPG", "JPEG", "HTML", "XML", "JSON", "WEBP", ];
 
-  // Filtro por remitentes
   if (filters.remitentes?.length) {
     const remitenteQuery = filters.remitentes
       .map((email) => `from/emailAddress/address eq '${email}'`)
@@ -110,7 +105,6 @@ const buildDynamicFilter = (filters) => {
     queryParts.push(`(${remitenteQuery})`);
   }
 
-  // Filtro por asunto
   if (filters.asunto?.length) {
     const asuntoQuery = filters.asunto
       .map((text) => `contains(subject, '${text}')`)
@@ -118,7 +112,6 @@ const buildDynamicFilter = (filters) => {
     queryParts.push(`(${asuntoQuery})`);
   }
 
-  // Filtro por fecha
   if (filters.fecha?.length === 2) {
     const [inicio, fin] = filters.fecha;
     queryParts.push(
@@ -126,19 +119,14 @@ const buildDynamicFilter = (filters) => {
     );
   }
 
-  // Solo correos con adjuntos
   queryParts.push(`hasAttachments eq true`);
 
-  // Si no hay filtros específicos, usar fecha por defecto (últimos 4 años)
   if (queryParts.length === 1) {
     const today = new Date();
     const pastDate = new Date();
     pastDate.setFullYear(today.getFullYear() - 4);
     queryParts.push(`createdDateTime ge ${pastDate.toISOString()}`);
   }
-
-  // Añadir filtro específico para el mensaje de error
-  // queryParts.push(`contains(body/content, 'Invalid image_url')`);
 
   return {
     query: queryParts.join(" and "),
@@ -175,12 +163,10 @@ async function getEmailsFromOutlook(automate) {
     });
 
     
-    // const data = await response.json();
     if (response.status !== 200) {
       throw new Error(response.data.error?.message || "Error en la petición");
     }
     
-    // conso
     let mensajesFiltrados = response.data.value;
 
  
@@ -191,7 +177,6 @@ async function getEmailsFromOutlook(automate) {
       attachments: filterAttachments(email.attachments, fileTypes)
     }));
 
-    // Filtrar por contenido del cuerpo si es necesario
     if (filtros.body?.length) {
       mensajesFiltrados = mensajesFiltrados.filter((email) => {
         return filtros.body.some((text) =>
@@ -211,14 +196,13 @@ async function sendEmailWithOutlook({
   userId,
   automate,
   emailHtml,
-  emailTo, // Ahora es un array: ["mail1@example.com", "mail2@example.com", ...]
+  emailTo, 
   emailSubject = "Notificacion personalizada",
 }) {
   try {
   
     const accessToken = await accessTokenOutlook(userId, automate, true);
 
-    // Convertir array de correos a formato requerido por Graph API
     const toRecipients = emailTo.map((email) => ({
       emailAddress: {
         address: email,

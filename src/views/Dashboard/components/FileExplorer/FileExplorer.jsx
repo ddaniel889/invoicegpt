@@ -427,9 +427,9 @@ export default function FileExplorer({
       result.sort((a, b) => {
         const isFolderA = a.Key.endsWith("/");
         const isFolderB = b.Key.endsWith("/");
-        if (isFolderA && !isFolderB) return -1; 
-        if (!isFolderA && isFolderB) return 1; 
-        return 0; 
+        if (isFolderA && !isFolderB) return -1;
+        if (!isFolderA && isFolderB) return 1;
+        return 0;
       });
 
       return result;
@@ -540,9 +540,9 @@ export default function FileExplorer({
     finalFiltered.sort((a, b) => {
       const isFolderA = a.Key.endsWith("/");
       const isFolderB = b.Key.endsWith("/");
-      if (isFolderA && !isFolderB) return -1; 
-      if (!isFolderA && isFolderB) return 1; 
-      return 0; 
+      if (isFolderA && !isFolderB) return -1;
+      if (!isFolderA && isFolderB) return 1;
+      return 0;
     });
 
     if (selectedOption["Orden Alfabético"]) {
@@ -659,25 +659,25 @@ export default function FileExplorer({
 
     const cleanItemKey = (key) => {
       const index = key.indexOf("/");
-      if (index === -1) return key; 
+      if (index === -1) return key;
 
-      let cleaned = key.substring(index + 1); 
+      let cleaned = key.substring(index + 1);
 
       if (cleaned.endsWith("/")) {
-        cleaned = cleaned.slice(0, -1); 
+        cleaned = cleaned.slice(0, -1);
       }
 
       return cleaned;
     };
 
     const cleanFileName = (key) => {
-      const filename = key.split("/").pop(); 
+      const filename = key.split("/").pop();
 
       const index = filename.indexOf("_", filename.indexOf("-") + 1);
 
-      if (index === -1) return filename; 
+      if (index === -1) return filename;
 
-      const cleanName = filename.substring(index + 1); 
+      const cleanName = filename.substring(index + 1);
       return cleanName;
     };
     const cleaned = cleanItemKey(item.Key);
@@ -755,7 +755,7 @@ export default function FileExplorer({
     };
   }, []);
 
-  const isMobile = windowWidth <= 768; 
+  const isMobile = windowWidth <= 768;
 
   useFocusShortcut(searchInputRef, "/");
 
@@ -785,14 +785,20 @@ export default function FileExplorer({
   }, [renameFolder]);
 
   const iconToUserFiles = (key) => {
-    
-   
+
+
     return (<>
       <div
         style={iconSkeleton ? { opacity: "0" } : { opacity: "1" }}
         className={styles.loadingImage}
       />
-      <img src={getFileIcon(key)} alt="file-icon" onLoad={() => setIconSkeleton(true)} className={styles.iconImages} />
+      {/* {JSON.stringify(key)} */}
+      <img
+        src={getFileIcon(key)}
+        className={`${styles.iconImages} ${key.split('/').pop() == "" ? styles.iconClosed : ""}`}
+        onLoad={() => setIconSkeleton(true)}
+        alt="file-icon"
+      />
     </>)
   };
 
@@ -893,7 +899,7 @@ export default function FileExplorer({
                 }
 
                 fileName = fileName.replace(/^FILE-[^_]+_/, "");
-                const tempFileName = tempFileNames[item.Key] || fileName; 
+                const tempFileName = tempFileNames[item.Key] || fileName;
                 return (
                   <div
 
@@ -940,20 +946,20 @@ export default function FileExplorer({
                           ref={(el) => {
                             if (el) inputRefs.current[item.Key] = el;
                           }}
-                          value={tempFileNames[item.Key]} 
+                          value={tempFileNames[item.Key]}
                           onChange={(e) => {
                             setTempFileNames((prev) => ({
                               ...prev,
-                              [item.Key]: e.target.value, 
+                              [item.Key]: e.target.value,
                             }));
                           }}
                           onKeyDown={async (e) => {
                             if (e.key === "Enter") {
                               const keyParts = item.Key.split("/");
 
-                              const userId = keyParts[0]; 
-                              const oldFolder = keyParts[1]; 
-                              const newFolder = tempFileNames[item.Key]; 
+                              const userId = keyParts[0];
+                              const oldFolder = keyParts[1];
+                              const newFolder = tempFileNames[item.Key];
 
                               setRenameFolder(null);
 
@@ -971,9 +977,9 @@ export default function FileExplorer({
                           }}
                           onBlur={() => {
                             const keyParts = item.Key.split("/");
-                            const userId = keyParts[0]; 
-                            const oldFolder = keyParts[1]; 
-                            const newFolder = tempFileNames[item.Key]; 
+                            const userId = keyParts[0];
+                            const oldFolder = keyParts[1];
+                            const newFolder = tempFileNames[item.Key];
 
                             setRenameFolder(null);
 
@@ -1014,7 +1020,7 @@ export default function FileExplorer({
                             setRenameFolder(item.Key);
                             setTempFileNames((prev) => ({
                               ...prev,
-                              [item.Key]: tempFileNames[item.Key] || fileName, 
+                              [item.Key]: tempFileNames[item.Key] || fileName,
                             }));
                           }}
                           onDuplicate={(e) => handleDuplicateFolder(e, item)}
@@ -1023,7 +1029,7 @@ export default function FileExplorer({
                             position: "fixed",
                             top: `${popupPosition.top}px`,
                             left: `${popupPosition.left}px`,
-                           
+
                           }}
                         />
                       ) : (
@@ -1047,7 +1053,7 @@ export default function FileExplorer({
                             position: "fixed",
                             top: `${popupPosition.top}px`,
                             left: `${popupPosition.left}px`,
-                           
+
                           }}
                         />
                       ))}

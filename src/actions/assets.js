@@ -18,7 +18,8 @@ export const getAllAssets = createAsyncThunk(
           }
         );
 
-        return res.data; // Retornar datos de la respuesta del servidor
+        return res.data; 
+        
       } catch (error) {
         console.error("Error deleting docs:", error);
   
@@ -48,7 +49,7 @@ export const getAllAssets = createAsyncThunk(
         );
   
   
-        return res.data; // Retornar datos de la respuesta del servidor
+        return res.data; 
       } catch (error) {
         console.error("Error action get asset:", error);
   

@@ -10,8 +10,12 @@
       min-width: 100%;
     }
     >div{
-      height: calc(100vh - 90px);
+      height: calc(100vh - 50px);
       overflow-y: scroll;
+      overflow-x: hidden;
+      &::-webkit-scrollbar{
+        display: none;
+      }
       /* scrollbar-width: none;
   -ms-overflow-style: none;  
       &::-webkit-scrollbar {

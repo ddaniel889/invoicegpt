@@ -11,11 +11,11 @@ export const addDoc = createAsyncThunk(
       const token = userJson.accessToken;
 
       const formData = new FormData();
-      formData.append("doc", JSON.stringify(doc)); // doc se convierte a string
+        formData.append("doc", JSON.stringify(doc)); 
 
       if (files && files.length > 0) {
         files.forEach((file) => {
-          formData.append("files", file); // "files" debe coincidir con multer.array("files") en backend
+          formData.append("files", file); 
         });
       }
 
@@ -144,7 +144,7 @@ export const deleteDocs = createAsyncThunk(
         }
       );
 
-      return res.data; // Retornar datos de la respuesta del servidor
+      return res.data; 
     } catch (error) {
       console.error("Error deleting docs:", error);
 
@@ -159,25 +159,21 @@ export const deleteDocs = createAsyncThunk(
 
 
 export const getOneDocsById = createAsyncThunk(
-  "docs/getOneDocs", // Nombre de la acción
+  "docs/getOneDocs", 
   async ({ docId }, { rejectWithValue }) => {
 
     try {
-      // Obtener el token de localStorage para la autenticación
-      // const token = localStorage.getItem("token");
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      // Realizar la solicitud POST al servidor con los datos de la transacción
       const res = await apiBackend.get(
-        `/docs/getOneDocs/${docId}`, // Endpoint
+        `/docs/getOneDocs/${docId}`, 
         {
-          headers: { Authorization: `Bearer ${token}` }, // Enviar el token como parte de los encabezados
+          headers: { Authorization: `Bearer ${token}` }, 
         }
       );
 
-      // Retornar los datos de la respuesta si la solicitud es exitosa
       return res.data;
     } catch (error) {
       console.error('error dbd', error)
@@ -207,7 +203,7 @@ export const deleteAssetFromDocs = createAsyncThunk(
         }
       );
 
-      return res.data; // Retornar datos de la respuesta del servidor
+        return res.data; 
     } catch (error) {
       console.error("Error deleting docs:", error);
 
@@ -229,7 +225,6 @@ export const saveQRConfigToDb = createAsyncThunk(
       const user = JSON.parse(localStorage.getItem('user'));
       const token = user.accessToken;
 
-      // Uses the new dedicated QR code endpoint
       const res = await apiBackend.put(
         '/qrCode/saveConfig',
         { config },
@@ -248,7 +243,6 @@ export const saveQRConfigToDb = createAsyncThunk(
   }
 );
 
-// Save selected QR config to the document
 export const saveSelectedQRConfigToDoc = createAsyncThunk(
   "docs/saveSelectedQRConfig",
   async ({ docId, config }, { rejectWithValue }) => {
@@ -266,13 +260,12 @@ export const saveSelectedQRConfigToDoc = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      // This continues to use the updateDoc endpoint as it's updating an existing invoice document
       const res = await apiBackend.put(
         "/docs/updateDoc",
         { 
           docId,
           updates: {
-            qrConfig: config, // Store the selected QR config in the document
+            qrConfig: config, 
             updatedAt: new Date().toISOString()
           }
         },
@@ -291,9 +284,8 @@ export const saveSelectedQRConfigToDoc = createAsyncThunk(
   }
 );
 
-// -----------------------------------------
+  
 
-// Fetch all saved QR configurations
 export const fetchQRConfigurations = createAsyncThunk(
   "docs/fetchQRConfigurations",
   async (_, { rejectWithValue }) => {

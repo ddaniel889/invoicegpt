@@ -42,8 +42,7 @@ const contactsSlices = createSlice({
   },
   extraReducers: (builder) => {
     builder
-
-      // CREATE AUTOMATION
+    
       .addCase(createContact.pending, (state) => {
         state.loading = true;
       })
@@ -55,22 +54,18 @@ const contactsSlices = createSlice({
         state.loading = false;
       })
 
-      // GET ALL USER CLIENTS
       .addCase(getAllContacts.pending, (state) => {
         state.error = false;
       })
       .addCase(getAllContacts.fulfilled, (state, action) => {
-        // state.loading = false;
         state.error = false;
         state.contacts = action.payload.contacts;
         state.totalContacts = action.payload.total;
       })
       .addCase(getAllContacts.rejected, (state, action) => {
         state.error = true;
-        // state.loading = false;
       })
 
-      // UPDATE CLIENT
       .addCase(updateContact.pending, (state) => {
         state.loading = true;
       })
@@ -82,7 +77,6 @@ const contactsSlices = createSlice({
         state.loading = false;
       })
 
-      // DELETE USER CLIENT
       .addCase(deleteContacts.pending, (state) => {
         state.loading = true;
       })
@@ -94,13 +88,11 @@ const contactsSlices = createSlice({
         state.loading = false;
       })
 
-      //GET ONE CLIENT
       .addCase(getOneContact.pending, (state) => {
         state.loading = true;
       })
       .addCase(getOneContact.fulfilled, (state, action) => {
         state.loading = false;
-        // state.contact = action.payload;
       })
       .addCase(getOneContact.rejected, (state, action) => {
         state.error = action.payload;

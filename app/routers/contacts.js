@@ -11,11 +11,9 @@ const {
   getOneContactController,
   getContactImageController,
   deleteAllContactsController,
-  // createContactsController,
 } = require("../controllers/contacts");
 
 clientsRouter
-// .post("/createContacts", authenticateToken, createContactsController)
   .post("/createContact", authenticateToken, createContactController)
   .post("/getAllContacts", authenticateToken, getAllContactsController)
   .put("/updateContact/:contactId", authenticateToken, updateContactController)

@@ -79,7 +79,6 @@ module.exports = {
 };
 
 const formatDate = (dateStr, mask) => {
-  // Separar la fecha en partes
   let parts;
   if (dateStr.includes('/')) {
     parts = dateStr.split('/');

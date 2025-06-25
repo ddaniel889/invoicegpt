@@ -1,8 +1,4 @@
-// Shared Color Palette Utility
-// This file provides centralized color definitions and utilities for consistent
-// color management across the application
 
-// Standard color palettes for general use
 export const standardColorPalettes = {
   Default: { primary: '#000000', secondary: '#FFFFFF', name: 'Default' },
   Vibrant: { primary: '#FF00FF', secondary: '#FFFF00', name: 'Vibrant' },
@@ -16,7 +12,7 @@ export const standardColorPalettes = {
   DarkMode: { primary: '#222222', secondary: '#222222', name: 'Dark Mode' },
 };
 
-// QR Code specific palettes (maintaining existing structure for backward compatibility)
+
 export const qrColorPalettes = {
   Default: { fgColor: '#000000', bgColor: '#FFFFFF' },
   Vibrant: { fgColor: '#FF00FF', bgColor: '#FFFF00' },
@@ -31,7 +27,7 @@ export const qrColorPalettes = {
   Custom: { fgColor: null, bgColor: null },
 };
 
-// Preset colors for simple color pickers (maintaining existing structure)
+
 export const presetColors = [
   "#000000",
   "#6B46C1",
@@ -45,7 +41,7 @@ export const presetColors = [
   "#ECC94B",
 ];
 
-// Calendar specific colors (matching existing calendar component)
+
 export const calendarColors = [
   { hex: '#FF5733', label: 'Red' },
   { hex: '#33FF57', label: 'Green' },
@@ -139,7 +135,7 @@ export const colorPaletteUtils = {
   },
 };
 
-// Export default for convenience
+
 export default {
   standardColorPalettes,
   qrColorPalettes,

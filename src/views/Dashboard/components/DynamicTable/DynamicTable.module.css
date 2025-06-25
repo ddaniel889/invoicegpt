@@ -16,6 +16,7 @@
   width: 95%;
   min-height: 110px;
   box-sizing: border-box;
+
   .searchContainer {
     display: flex;
     align-items: center;
@@ -39,11 +40,13 @@
   &::-webkit-scrollbar {
     display: none;
   }
+
   thead {
     position: sticky;
     top: 0;
     z-index: 2;
   }
+
   .inputWrapperHover {
     position: relative;
     height: 28px;
@@ -54,7 +57,7 @@
     justify-content: center;
   }
 
-  .inputWrapperHover:hover{
+  .inputWrapperHover:hover {
     .inputContainer {
       opacity: 1;
     }
@@ -63,9 +66,9 @@
   .inputContainer {
     background-color: var(--_52525261-background);
     transition: all 300ms;
-    width:25px;
+    width: 25px;
     border-radius: 999px;
-    height:25px;
+    height: 25px;
 
     padding: 2px;
     display: flex;
@@ -75,10 +78,11 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%); 
+    transform: translate(-50%, -50%);
     opacity: 0;
   }
-  @media (width <= 768px) {
+
+  @media (width <=768px) {
     width: 100%;
   }
 }
@@ -102,6 +106,7 @@
   -moz-border-radius: 10px;
   -ms-border-radius: 10px;
   -o-border-radius: 10px;
+
   &::placeholder {
     color: var(--aaa-color);
   }
@@ -109,10 +114,11 @@
 
 .inputIconInside {
   position: absolute;
-  left: 10px; 
+  left: 10px;
   font-size: 16px;
   color: var(--aaa-color);
 }
+
 .inputIconOutsideContainer {
   height: 100%;
   display: flex;
@@ -137,7 +143,8 @@
   justify-content: center;
   gap: 10px;
   background-color: var(--_233f39-background);
-  color: var(--white-color);;
+  color: var(--white-color);
+  ;
   border: none;
   padding: 10px;
   cursor: pointer;
@@ -147,11 +154,13 @@
   -moz-border-radius: 15px;
   -ms-border-radius: 15px;
   -o-border-radius: 15px;
+
   img {
     width: 15px;
     height: 15px;
   }
 }
+
 .addButton {
   display: flex;
   align-items: center;
@@ -169,10 +178,12 @@
   -moz-border-radius: 7px;
   -ms-border-radius: 7px;
   -o-border-radius: 7px;
+
   img {
     width: 15px;
     height: 15px;
   }
+
   &:hover {
     background-color: var(--_122521-background);
   }
@@ -184,7 +195,7 @@
 }
 
 .addIconOutside {
-  font-size: 18px; 
+  font-size: 18px;
 }
 
 .name {
@@ -193,11 +204,13 @@
   display: flex;
   align-items: center;
   gap: 5px;
+
   img {
     width: 30px;
     height: 30px;
   }
-  > div {
+
+  >div {
     display: flex;
     flex-direction: column;
   }
@@ -207,8 +220,8 @@
 .table {
   min-width: 100%;
   text-align: start;
-  table-layout: fixed; 
-  border-collapse: collapse; 
+  table-layout: fixed;
+  border-collapse: collapse;
   width: fit-content;
 
 
@@ -219,20 +232,24 @@
 
   tbody {
     background-color: var(--white-background);
+
     p {
       margin: 0;
     }
+
     tr {
       border-top: 1px solid var(--eaecf0-border);
       border-bottom: 1px solid var(--eaecf0-border);
       height: 20px;
       width: 100%;
       cursor: pointer;
+
       &:last-child {
         border-bottom: none;
       }
     }
   }
+
   th {
     text-align: start;
     padding: 4px 10px 4px 0px;
@@ -243,36 +260,40 @@
     font-size: 14px;
 
     overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   th:first-child,
   td:first-child {
     position: sticky;
     left: 0;
-    z-index: 1; 
+    z-index: 1;
     width: 20px;
   }
+
   th:first-child {
     background-color: var(--f5-background);
   }
+
   td {
-    padding: 10px; 
+    padding: 10px;
     color: var(--_6-color);
     font-size: 13px;
     height: 20px;
     position: relative;
 
-        overflow: hidden;
+    overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+
     p {
       margin: 0;
     }
+
     &:first-of-type {
       display: inline-table;
-    margin-top: 13px;
+      margin-top: 13px;
       min-width: 20px;
       width: 20px;
       max-width: 20px;
@@ -301,16 +322,20 @@
 
 
   thead th {
-    white-space: nowrap; 
+    white-space: nowrap;
     text-transform: capitalize;
+    padding-left: 4px;
   }
+
   .columnTh {
     display: flex;
     flex-direction: column;
+
     .smallColumn {
       font-size: 10px;
     }
   }
+
   td p:first-of-type {
     margin-bottom: 0;
     display: flex;
@@ -318,12 +343,14 @@
     gap: 5px;
   }
 }
+
 .actions {
   position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 10px;
+
   img {
     cursor: pointer;
   }
@@ -333,6 +360,7 @@
   0% {
     background-position: 200% 0;
   }
+
   100% {
     background-position: -200% 0;
   }
@@ -343,9 +371,11 @@
   flex-direction: column;
   gap: 3px;
   width: 100px;
+
   a {
     font-weight: bold;
   }
+
   a,
   span {
     color: var(--_073f31-color);
@@ -376,9 +406,11 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
+
   a {
     font-weight: bold;
   }
+
   a,
   span {
     color: var(--_073f31-color);
@@ -402,7 +434,7 @@ input[type="checkbox"] {
   align-items: center;
 }
 
-.newClientContainer { 
+.newClientContainer {
   background-color: var(--white-background);
   padding-bottom: 20px;
   height: 80vh;
@@ -414,9 +446,11 @@ input[type="checkbox"] {
   -o-border-radius: 10px;
   animation: scaleUp 300ms ease-out forwards;
   -webkit-animation: scaleUp 300ms ease-out forwards;
+
   &::-webkit-scrollbar {
     display: none;
   }
+
   .newClientForm {
     width: 90%;
     margin: 0 auto;
@@ -424,6 +458,7 @@ input[type="checkbox"] {
     overflow: scroll;
     padding-bottom: 100px;
     box-sizing: border-box;
+
     &::-webkit-scrollbar {
       display: none;
     }
@@ -435,9 +470,11 @@ input[type="checkbox"] {
     justify-content: space-between;
     padding: 8px 30px;
     border-bottom: 1px solid var(--eb-border);
+
     h3 {
       color: var(--_2-color);
     }
+
     span {
       background-color: var(--ed-background);
       width: 25px;
@@ -466,6 +503,7 @@ input[type="checkbox"] {
   padding: 6px;
   gap: 10px;
   width: 300px;
+
   button {
     border-radius: 6px;
     -webkit-border-radius: 6px;
@@ -483,6 +521,7 @@ input[type="checkbox"] {
     cursor: pointer;
     color: var(--_9-color);
   }
+
   .selected {
     background-color: var(--white-background);
     box-shadow: 0px 3px 8px var(--ac-shadow);
@@ -493,6 +532,7 @@ input[type="checkbox"] {
 .typeClientDisabled {
   background-color: transparent;
 }
+
 .button {
   cursor: pointer;
   background-color: transparent;
@@ -501,20 +541,24 @@ input[type="checkbox"] {
   color: var(--_18181b_color);
   font-size: 14px;
 }
+
 .newClientForm {
   label {
     border-bottom: 1px solid var(--_11a3812c-border);
     padding: 10px 0;
+
     p {
       color: var(--_2-color);
       font-weight: 400;
     }
   }
+
   .detailsBill {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 20px;
+
     button {
       background-color: transparent;
       border: none;
@@ -522,6 +566,7 @@ input[type="checkbox"] {
       text-decoration: underline;
       cursor: pointer;
     }
+
     .optionsDetailsBill {
       display: flex;
       align-items: center;
@@ -529,49 +574,60 @@ input[type="checkbox"] {
       text-align: end;
     }
   }
+
   .billInfoInputs {
     display: flex;
     flex-direction: column;
-    > div {
+
+    >div {
       display: flex;
       flex: 1;
       gap: 10px;
       box-sizing: border-box;
+
       .info {
         width: 100%;
       }
     }
   }
+
   .infoBillContainer {
     display: flex;
     flex-direction: column;
     gap: 20px;
   }
+
   .infoBill {
     display: flex;
     flex-direction: column;
     align-items: start;
     gap: 5px;
+
     span {
       color: var(--_71-color);
     }
+
     .infoBillContainer {
       width: 100%;
       display: flex;
       align-items: center;
+
       .info {
         flex-direction: column;
         align-items: start;
       }
     }
+
     .info {
       display: flex;
       width: 100%;
+
       span {
         width: fit-content;
         color: var(--_71-color);
       }
     }
+
     .button {
       width: fit-content;
       background-color: transparent;
@@ -586,6 +642,7 @@ input[type="checkbox"] {
   .info1 {
     margin-top: 20px;
   }
+
   .info {
     display: flex;
     margin-top: 20px;
@@ -597,14 +654,17 @@ input[type="checkbox"] {
       font-weight: bold;
     }
   }
+
   .billInfoInputs .info {
     flex-direction: column;
     align-items: start;
     flex-wrap: wrap;
   }
+
   .row {
     display: flex;
     gap: 10px;
+
     .info {
       flex: 1;
     }
@@ -629,6 +689,7 @@ input[type="checkbox"] {
     padding: 12px;
     box-sizing: border-box;
   }
+
   button::placeholder,
   input::placeholder,
   select::placeholder,
@@ -646,9 +707,11 @@ input[type="checkbox"] {
     -ms-border-radius: 4px;
     -o-border-radius: 4px;
   }
+
   input[type="checkbox"] {
     width: fit-content;
   }
+
   .squareContainer {
     display: flex;
 
@@ -662,30 +725,36 @@ input[type="checkbox"] {
       justify-content: center;
       gap: 10px;
       padding-left: 10px;
+
       span {
         color: var(--_82-color);
         font-weight: bold;
       }
+
       p {
         margin: 0;
         color: var(--black-color);
         font-weight: 600;
       }
     }
+
     .square.arrow {
       align-items: center;
       flex: 1;
       padding: 0;
+
       .icon {
 
         height: 20px;
         width: 20px;
       }
     }
+
     .accountNumber {
       flex: 3;
     }
   }
+
   .payMethodContainer {
     display: flex;
     gap: 10px;
@@ -697,6 +766,7 @@ input[type="checkbox"] {
     -moz-border-radius: 4px;
     -ms-border-radius: 4px;
     -o-border-radius: 4px;
+
     span {
       font-weight: 600;
     }
@@ -713,19 +783,23 @@ input[type="checkbox"] {
     align-items: center;
     padding: 20px;
     gap: 30px;
+
     div {
       display: flex;
       align-items: center;
       gap: 10px;
     }
+
     p {
       margin: 0;
       color: var(--_2ebc89-color);
     }
+
     input {
       width: fit-content;
     }
   }
+
   .delete {
     background-color: var(--dc3545-background);
     height: 20px;
@@ -740,6 +814,7 @@ input[type="checkbox"] {
     -ms-border-radius: 50%;
     -o-border-radius: 50%;
     cursor: pointer;
+
     .icon {
       height: 13px;
       width: 13px;
@@ -748,7 +823,7 @@ input[type="checkbox"] {
 
   .addParameter {
     width: 100%;
-    background-color:  var(--fa-background);
+    background-color: var(--fa-background);
     border: 1px solid var(--ced4da-border);
     border-radius: 6px;
     -webkit-border-radius: 6px;
@@ -762,11 +837,13 @@ input[type="checkbox"] {
     box-sizing: border-box;
     cursor: pointer;
   }
+
   .parametersCounter {
     margin: 10px 0;
     display: flex;
     align-items: center;
     gap: 5px;
+
     .icon {
       height: 10px;
       width: 10px;
@@ -777,6 +854,7 @@ input[type="checkbox"] {
       -ms-transform: rotate(0deg);
       -o-transform: rotate(0deg);
     }
+
     .rotated {
       transform: rotate(180deg);
       -webkit-transform: rotate(180deg);
@@ -785,13 +863,16 @@ input[type="checkbox"] {
       -o-transform: rotate(180deg);
     }
   }
+
   .parametersHeader {
     display: flex;
     justify-content: space-between;
+
     p {
       color: var(--_92959858-color);
       margin: 0;
     }
+
     .button {
       background-color: transparent;
       border: none;
@@ -799,14 +880,17 @@ input[type="checkbox"] {
       text-decoration: underline;
     }
   }
+
   .parameter {
     display: flex;
     gap: 10px;
     border-bottom: 1px solid var(--_11a3812c-border);
+
     div {
       flex: 1;
     }
   }
+
   .parametersContainer {
     transition: all 300ms;
     -webkit-transition: all 300ms;
@@ -817,44 +901,52 @@ input[type="checkbox"] {
     interpolate-size: allow-keywords;
   }
 }
+
 .headerPhoneNumer {
   display: flex;
   align-items: center;
   width: 100%;
   justify-content: space-between;
 }
+
 .unknown {
   font-size: 14px;
   font-weight: 400;
   color: var(--_71-color);
 }
+
 .phoneNumber {
   display: flex;
   flex-direction: column;
   align-items: end;
   gap: 10px;
 }
+
 .buttonPhoneContainer {
   display: flex;
   align-items: center;
   gap: 10px;
 }
+
 .phoneContainerUnknown {
   display: flex;
   width: 100%;
 }
+
 .phoneContainer {
   width: 100%;
   display: flex;
   gap: 10px;
   align-items: center;
   flex-direction: column;
+
   .phoneRow {
     width: 100%;
     display: flex;
     align-items: center;
     gap: 10px;
   }
+
   .delete {
     background-color: var(--dc3545-background);
     height: 20px;
@@ -868,6 +960,7 @@ input[type="checkbox"] {
     -ms-border-radius: 50%;
     -o-border-radius: 50%;
     cursor: pointer;
+
     .icon {
       height: 13px;
       width: 13px;
@@ -888,16 +981,18 @@ input[type="checkbox"] {
 }
 
 
-.thPointer{
-  cursor:pointer;
+.thPointer {
+  cursor: pointer;
 }
 
-.thWithInitial{
-  cursor:pointer;
+.thWithInitial {
+  cursor: pointer;
   position: initial
 }
 
-.thInitial{position: initial }
+.thInitial {
+  position: initial
+}
 
 .thInitial:hover .chevronIcon {
   opacity: 1;
@@ -915,6 +1010,7 @@ input[type="checkbox"] {
   min-width: 12px;
   min-height: 12px;
 }
+
 .chevronIconDesc {
   opacity: 0;
   transition: opacity 0.3s ease;
@@ -924,7 +1020,7 @@ input[type="checkbox"] {
   -ms-transform: rotate(0deg);
   -o-transform: rotate(0deg);
   min-width: 13px;
-        min-height: 13px;
+  min-height: 13px;
 }
 
 .thPointer:hover .chevronIcon {
@@ -948,44 +1044,52 @@ input[type="checkbox"] {
 }
 
 
-.seeMoreContainer{
-display: flex;
-justify-content: end;
-color: var(--_6-color);
-cursor: pointer;
+.seeMoreContainer {
+  display: flex;
+  justify-content: end;
+  color: var(--_6-color);
+  cursor: pointer;
 }
 
-  .columnTitle {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    span {
-      color: var(--black-color);
-      button {
+.columnTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  span {
+    color: var(--black-color);
+
+    button {
+      background-color: transparent;
+      outline: none;
+      border: none;
+      left: -5px;
+      position: relative;
+
+      .icon {
+        opacity: 0;
         background-color: transparent;
         outline: none;
         border: none;
-        .icon {
-          opacity: 0;
-          background-color: transparent;
-          outline: none;
-          border: none;
-          cursor: pointer;
-        }
+        cursor: pointer;
       }
     }
-    div {
-      text-decoration: underline;
-    }
   }
-  .thPointer:hover .icon {
+
+  div {
+    text-decoration: underline;
+  }
+}
+
+.thPointer:hover .icon {
   opacity: 1;
 }
 
 .thWithInitial:hover .icon {
   opacity: 1;
 }
-  .thPointer:hover .icon {
+
+.thPointer:hover .icon {
   opacity: 1;
 }
 
@@ -997,8 +1101,8 @@ cursor: pointer;
   height: 100%;
   overflow-x: auto;
   width: 100%;
-    scrollbar-width: none; 
-  -ms-overflow-style: none; 
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .scrollWrapper::-webkit-scrollbar {

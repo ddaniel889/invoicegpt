@@ -5,8 +5,6 @@ const { fromPath } = require('pdf2pic');
 const { connectDB } = require("../../controllers/utils");
 const { v4: uuidv4 } = require("uuid");
 const sharp = require('sharp');
-// const Imap = require('imap');
-// const nodemailer = require('nodemailer');
 
 
 const calculateTaxesAndDiscounts = (products) => {
@@ -161,7 +159,7 @@ const convertPDFToPNG = async (buffer) => {
 const replaceNotFoundWithEmptyString = (obj) => {
   for (const key in obj) {
     if (obj[key] === "NOT FOUND" || obj[key] === "notfound") {
-      obj[key] = ""; // Cambia "NOT FOUND" por un string vacío
+      obj[key] = ""; 
     } else if (typeof obj[key] === "object" && obj[key] !== null) {
       obj[key] = replaceNotFoundWithEmptyString(obj[key]);
     }
@@ -199,22 +197,18 @@ const extractNIF = (inputString) => {
 
 
 const extractCodeBlocks = (fullCode) => {
-  // Expresión regular para detectar bloques de código con triple comillas invertidas
   const regexTripleQuotes = /```(\w+)[\s\S]+?```/g
   let matchesTripleQuotes = [...fullCode.matchAll(regexTripleQuotes)]
 
-  // Si encontramos bloques de código con triple comillas invertidas
   if (matchesTripleQuotes.length > 0) {
     const codeBlock = matchesTripleQuotes[0][0]
     const codeType = matchesTripleQuotes[0][1].toLowerCase()
 
-    // Eliminar las triple comillas invertidas del principio y del final
     const cleanedCodeBlock = codeBlock
       .replace(/```(\w+)/, '')
       .replace(/```$/, '')
       .trim()
 
-    // Eliminar líneas qzue comienzan con "//"
     const cleanedCodeWithoutComments = cleanedCodeBlock
       .split('\n')
       .filter((line) => !line.trim().startsWith('//'))
@@ -222,8 +216,6 @@ const extractCodeBlocks = (fullCode) => {
 
     return [codeType, cleanedCodeWithoutComments]
   } else {
-    // Si no se encuentra un bloque de código con triple comillas invertidas
-    // Expresión regular para detectar bloques de código en líneas que comienzan con "//"
     const regexComments = /^\/\/.*$/gm
     const cleanedCodeWithoutComments = fullCode
       .replace(regexComments, '')
@@ -251,7 +243,6 @@ const saveNotificationData = async ({ userId }) => {
     let email = 'me'
 
     const notifications = [{
-      // icon,
       email,
       type: 'file',
       text: "Archivo encontrado",
@@ -265,7 +256,6 @@ const saveNotificationData = async ({ userId }) => {
       ],
       options: ["Compartir"]
     }, {
-      // icon,
       email,
       type: 'data',
       text: "Datos procesados",
@@ -279,8 +269,7 @@ const saveNotificationData = async ({ userId }) => {
         "banking",
       ],
       options: ["Compartir"]
-    }, {
-      // icon,
+    }, {  
       email,
       type: 'auto',
       text: "Automatización procesada",
@@ -330,7 +319,6 @@ const saveNotificationData = async ({ userId }) => {
     const period = hours >= 12 ? "PM" : "AM";
 
     const notificationId = uuidv4();
-    // const docId = uuidv4()
 
     await dbNotifications.createIndex({
       index: {
@@ -341,7 +329,6 @@ const saveNotificationData = async ({ userId }) => {
 
 
     dbNotifications.insert({
-      // id: 1,
       id: notificationId,
       title: "Document procesado con éxito",
       date: `${day} ${month} ${year}`,
@@ -349,7 +336,7 @@ const saveNotificationData = async ({ userId }) => {
       month: `${currentMonth}-${currentYear}`,
       icon: icon,
       notifications: dataNotification,
-      options: dataOptions, // Solo 2 opciones
+      options: dataOptions, 
       category: dataCategory,
       type: "pay",
       value: price,
@@ -373,7 +360,6 @@ const saveAttachmentData = async ({ userId, docId, dovRev, data }) => {
 
 
     let contactId = uuidv4();
-    // let docId = uuidv4();
 
     let doc = {
       ...(docId && { _id: docId }),
@@ -382,7 +368,6 @@ const saveAttachmentData = async ({ userId, docId, dovRev, data }) => {
       statusAt: new Date().toISOString(),
       name: data?.name || "factuaaa.pdf",
       mymeType: 'pdf',
-      //ref: gmailId de ese attachment
       contactId: contactId,
       date: data?.invoiceDate,
       year: data?.invoiceDate,
@@ -397,7 +382,6 @@ const saveAttachmentData = async ({ userId, docId, dovRev, data }) => {
     let contact = {
       _id: contactId,
 
-      // // address: data.clientAddress,
       contactName: data?.clientName || "",
       companyEmail: "",
       type: data?.type || "",

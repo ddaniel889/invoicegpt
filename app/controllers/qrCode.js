@@ -120,7 +120,6 @@ const deleteQRConfiguration = async (req, res) => {
       throw error;
     }
     
-    // Delete the document
     await db.destroy(docToDelete._id, docToDelete._rev);
     
     return res.status(200).json({

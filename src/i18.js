@@ -8,7 +8,6 @@ import Français from "./languages/Français";
 import Italiano from "./languages/Italiano";
 import Português from "./languages/Português";
 
-// Importar traducciones específicas por ID
 import AutoGpt from "./languages/CustomPages/AutoGpt/Español/index";
 import ClinicGpt from "./languages/CustomPages/ClinicGpt/Español/index";
 import ContaGpt from "./languages/CustomPages/ContaGpt/Español/index";
@@ -24,8 +23,7 @@ import TalkGpt from "./languages/CustomPages/TalkGpt/Español/index";
 import TicketGpt from "./languages/CustomPages/TicketGpt/Español/index";
 import VitaeGpt from "./languages/CustomPages/VitaeGpt/Español/index";
 
-// Agregar más importaciones según sea necesario
-
+  
 const getLanguageResources = (id) => {
   const defaultResources = {
     Español,
@@ -38,7 +36,6 @@ const getLanguageResources = (id) => {
     Português,
   };
 
-  // Diccionario con variantes específicas
   const customVariants = {
     autogpt: AutoGpt,
     clinicgpt: ClinicGpt,
@@ -59,7 +56,6 @@ const getLanguageResources = (id) => {
   if (id && customVariants[id]) {
     return {
       Español: {
-        // 💡 Se fusionan: primero base, luego variante (sobrescribe si hay clave igual)
         ...Español,
         ...customVariants[id],
       },
@@ -69,7 +65,6 @@ const getLanguageResources = (id) => {
   return defaultResources;
 };
 
-// ⚡ CREAR una función que puedas llamar después
 export const reinitI18n = () => {
   const language = localStorage.getItem("language") ;
   const specificId = localStorage.getItem("translationId");
@@ -81,7 +76,6 @@ export const reinitI18n = () => {
   });
 };
 
-// Inicialización normal al cargar
 reinitI18n();
 
 export default i18n;
