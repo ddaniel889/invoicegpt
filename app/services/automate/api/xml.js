@@ -58,10 +58,9 @@ const xmlFilter = async ({
         xmlData = JSON.parse(json);
       }
   
-      // Change variables
+
       const obj = processItems(xmlData, processedData);
   
-      // JSON CONVER
       let text = convert.json2xml(JSON.stringify(obj), {
         compact: true,
         spaces: 4,
@@ -77,17 +76,12 @@ const xmlFilter = async ({
       const tempFilePath = path.join(__dirname, "../temp/" + file_xml);
       await fs.promises.writeFile(tempFilePath, xmlFile.buffer);
   
-      // Subir directamente en el S3
-      // const file = req.file
-      // const path = `${user._id}/`;
-      // const bucketName = "factura-gpt";
-  
-      // Preparar la ruta para S3
+
       const userPath = `${user._id}/`;
       const xmlPath = `${userPath}xml/`;
       const bucketName = "factura-gpt";
   
-      // Crear la carpeta xml/ si no existe
+
       try {
         await s3.putObject({
           Bucket: bucketName,

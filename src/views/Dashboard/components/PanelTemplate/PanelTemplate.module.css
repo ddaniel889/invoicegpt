@@ -11,10 +11,6 @@
   overflow: hidden;
   margin-top: 0px;
   background-color: var(--f5-background);
-  /* z-index: 1; */
-  /* background-color: red; */
-  /* align-items: flex-end; */
-  /* background-color: white; */
   color: var(--black-color);
 }
 .contentTemplate {
@@ -30,14 +26,11 @@
   -o-border-radius: 20px;
   background-color: var(--f5-background);
   gap: 2px;
-  /* border: 1px solid #ececf1; */
-  /* z-index: 1; */
 }
 @media (width<=768px) {
   .contentTemplate {
     position: absolute;
     width: 100vw;
-    /* z-index: 999; */
   }
 }
 .inputContainer input[type="file"] {

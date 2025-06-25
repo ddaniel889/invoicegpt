@@ -18,7 +18,7 @@ const ProgressBar = ({
 				className={styles.passedBar}
 				style={{
 					width: `${passedPercentage}%`,
-					borderRadius: remainingPercentage === 0 ? '20px' : '20px 0 0 20px',
+					borderRadius: remainingPercentage === 0 ? '2px' : '2px 0 0 2px',
 				}}
 			>
 				<div className={styles.tooltip}>Realizadas: {passedConverted}</div>
@@ -27,7 +27,7 @@ const ProgressBar = ({
 				className={styles.remainingBar}
 				style={{
 					width: `${remainingPercentage}%`,
-					borderRadius: passedPercentage === 0 ? '20px' : '0 20px 20px 0',
+					borderRadius: passedPercentage === 0 ? '2px' : '0 2px 2px 0',
 				}}
 			>
 				<div className={styles.tooltip}>Restantes: {remainingConverted}</div>

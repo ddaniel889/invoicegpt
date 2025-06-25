@@ -90,7 +90,6 @@ const SelectAgentModal = ({ setState, setSelectedAgent }) => {
                 </p>
               </div>
               {formatAgoDate({dateString: agent.lastMessageTimestamp,t})}
-              {/* <AgoDate dateString={agent.lastMessageTimestamp} /> */}
             </div>
           ))}
         </div>

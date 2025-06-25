@@ -16,7 +16,6 @@ import {
 import { useSelector } from 'react-redux'
 import { useDispatch } from 'react-redux'
 import { setModal } from '@src/slices/calendarSlices'
-// import { ChatContext } from '../../Meet/ChatContext'
 
 const EventEditPopup = () => {
 	const dispatch = useDispatch()
@@ -40,7 +39,7 @@ const EventEditPopup = () => {
 		generateGradient,
 	} = useContext(CalendarContext)
 	const [selectedOption, setSelectedOption] = useState(eventToEdit.type)
-	// const { setShowCalendarPopup } = useContext(ChatContext)
+
 	const [usersToInvite, setUsersToInvite] = useState(eventToEdit.invitedUsers)
 	const [eventTitle, setEventTitle] = useState(eventToEdit.title)
 	const [joinId, setJoinId] = useState(eventToEdit.joinId)

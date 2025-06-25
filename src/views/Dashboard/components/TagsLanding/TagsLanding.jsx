@@ -29,7 +29,6 @@ const TagsLanding = () => {
 
     window.addEventListener("resize", handleResize);
     
-    // Limpiar el evento al desmontar el componente
     return () => {
       window.removeEventListener("resize", handleResize);
     };

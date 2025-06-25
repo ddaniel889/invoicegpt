@@ -19,7 +19,6 @@
     justify-content: center;
     align-items: center;
     width: 512px;
-    /* height: 400px; */
     background: var(--f4-background);
     border-radius: 8px;
     padding-bottom: 15px;
@@ -72,7 +71,7 @@
     display: flex;
     flex-direction: column;
     width: 100%;
-    max-width: 480px; /* Limita el ancho máximo */
+    max-width: 480px; 
     overflow: hidden;
   }
 
@@ -125,9 +124,6 @@
   .iconTitle {
     display: flex;
     align-items: center;
-    /* gap: 10px; */
-    /* background: #208de6; */
-    /* padding: 5px; */
     border-radius: 10px;
   }
 

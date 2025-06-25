@@ -59,13 +59,8 @@ export const calendarColors = [
   { hex: '#FF3333', label: 'Bright Red' },
 ];
 
-// Utility functions for color palette management
 export const colorPaletteUtils = {
-  /**
-   * Get palette names for a specific palette type
-   * @param {string} paletteType - Type of palette ('standard', 'qr', 'preset', 'calendar')
-   * @returns {Array} Array of palette names
-   */
+ 
   getPaletteNames: (paletteType = 'standard') => {
     switch (paletteType) {
       case 'qr':
@@ -80,12 +75,7 @@ export const colorPaletteUtils = {
     }
   },
 
-  /**
-   * Get a specific palette by name and type
-   * @param {string} paletteName - Name of the palette
-   * @param {string} paletteType - Type of palette
-   * @returns {Object|null} Palette object or null if not found
-   */
+
   getPalette: (paletteName, paletteType = 'standard') => {
     switch (paletteType) {
       case 'qr':
@@ -98,12 +88,6 @@ export const colorPaletteUtils = {
     }
   },
 
-  /**
-   * Find palette name by colors
-   * @param {Object} colors - Color object to match
-   * @param {string} paletteType - Type of palette to search in
-   * @returns {string} Palette name or 'Custom'
-   */
   findPaletteName: (colors, paletteType = 'standard') => {
     let palettes;
     switch (paletteType) {
@@ -128,13 +112,6 @@ export const colorPaletteUtils = {
     return 'Custom';
   },
 
-  /**
-   * Convert between different color palette formats
-   * @param {Object} palette - Source palette
-   * @param {string} fromFormat - Source format ('standard', 'qr')
-   * @param {string} toFormat - Target format ('standard', 'qr')
-   * @returns {Object} Converted palette
-   */
   convertPaletteFormat: (palette, fromFormat, toFormat) => {
     if (fromFormat === 'standard' && toFormat === 'qr') {
       return {
@@ -152,18 +129,10 @@ export const colorPaletteUtils = {
     return palette;
   },
 
-  /**
-   * Validate if a color string is valid
-   * @param {string} color - Color string to validate
-   * @returns {boolean} True if valid color
-   */
   isValidColor: (color) => {
     if (!color || typeof color !== 'string') return false;
-    // Check hex colors
     if (/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(color)) return true;
-    // Check rgb/rgba colors
     if (/^rgba?\([\d\s,\.]+\)$/.test(color)) return true;
-    // Check named colors (basic check)
     const namedColors = ['black', 'white', 'red', 'green', 'blue', 'yellow', 'purple', 'orange', 'pink', 'gray', 'grey'];
     if (namedColors.includes(color.toLowerCase())) return true;
     return false;

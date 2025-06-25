@@ -7,7 +7,7 @@ const Sidebar = ({
   activeSection = 'QR Code Style',
   onSectionChange,
 }) => {
-  // Use activeSection prop from parent instead of internal state
+  
   const activeItem = activeSection;
 
   const menuItems = [
@@ -17,16 +17,13 @@ const Sidebar = ({
     'Advanced Style',
   ];
 
-  // Toggle sidebar function
   const toggleSidebar = () => {
     if (onToggle) {
       onToggle();
     }
   };
 
-  // Handle menu item click
   const handleMenuItemClick = (item) => {
-    // Notify the parent about the section change
     if (onSectionChange) {
       onSectionChange(item);
     }

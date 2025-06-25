@@ -52,8 +52,8 @@ const LabelInputComponent = ({
               cursor: "pointer",
               padding: "5px",
               position: "absolute",
-              right: "0px", // Adjust as needed
-              top: "40px", // Adjust as needed
+              right: "0px", 
+              top: "40px", 
             }}
           >
             {showPassword ? (

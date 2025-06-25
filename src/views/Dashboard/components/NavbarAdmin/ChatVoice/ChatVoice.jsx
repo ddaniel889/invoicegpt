@@ -41,7 +41,6 @@ const ChatVoice = ({ voiceChat, setVoicechat, customPosition }) => {
   
     const startListening = () => {
       if (isRecording) {
-        // Si ya se está grabando y se vuelve a hacer clic
         stopListening();
         handleRecordingEnd();
         return;
@@ -66,7 +65,7 @@ const ChatVoice = ({ voiceChat, setVoicechat, customPosition }) => {
         silenceTimeoutRef.current = setTimeout(() => {
           stopListening();
           handleRecordingEnd();
-        }, 3000); // 3 segundos
+        }, 3000); 
       };
   
       recognition.onresult = (event) => {

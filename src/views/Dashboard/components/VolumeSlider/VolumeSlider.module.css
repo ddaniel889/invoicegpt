@@ -80,7 +80,6 @@
     width: 100%;
   }
 
-  /* Línea base (todo el ancho) */
   .sliderLineMinimal {
     position: absolute;
     top: 50%;
@@ -92,7 +91,6 @@
     z-index: 1;
   }
 
-  /* Línea activa desde el centro */
   .sliderActiveLineMinimal {
     position: absolute;
     top: 50%;
@@ -102,7 +100,6 @@
     z-index: 2;
   }
 
-  /* Círculo que se mueve */
   .sliderIndicatorMinimal {
     position: absolute;
     top: 50%;
@@ -117,7 +114,6 @@
     cursor: pointer;
   }
 
-  /* Slider invisible */
   .nativeSliderMinimal {
     width: 100%;
     position: relative;

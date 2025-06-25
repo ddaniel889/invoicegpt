@@ -10,12 +10,9 @@ import Title from "../Ttitle";
 import { useDebounce } from "../../../../../utils/useDebounce";
 const ScheduledResponses = ({ userData, setUserData,seeResponses,setSeeResponses,handleAddScheduledResponse }) => {
   const [t] = useTranslation("ChatView");
-  const [maxCharacters, setMaxCharacters] = useState(10000); // Puedes cambiar esto a voluntad
+  const [maxCharacters, setMaxCharacters] = useState(10000); 
   const [currentTotal, setCurrentTotal] = useState(0);
 
-
-
-  // Calcula el total de caracteres escritos
   const debouncedScheduledResponses = useDebounce(userData.scheduledResponses, 500);
 
   useEffect(() => {
@@ -31,10 +28,7 @@ const ScheduledResponses = ({ userData, setUserData,seeResponses,setSeeResponses
   }, [debouncedScheduledResponses]);
 
 
-
-
   const progressPercent = Math.min((currentTotal / maxCharacters) * 100, 100);
-  // const [seeResponses, setSeeResponses] = useState(false);
 
   const handleDragEndParameters = (event) => {
     const { active, over } = event;
@@ -76,17 +70,7 @@ const ScheduledResponses = ({ userData, setUserData,seeResponses,setSeeResponses
       </div>
 {userData?.scheduledResponses?.length >= 1 && (
     <div className={styles.newAgentSection}>
-    {/* <div className={styles.rowHeaderCapacities}>
-    <Button
-      action={handleAddScheduledResponse}
-      type="white"
-      headerStyle={{ width: "100%" }}
-    >
-      {t("addScheduledResponses")}
-    </Button>
-  </div> */}
 
-    {/* Barra de progreso */}
     <div className={styles.progressWrapper}>
       {currentTotal > 0 &&
         <div className={styles.progressBar}>

@@ -5,7 +5,6 @@ import { FaChevronDown } from "react-icons/fa";
 import Deletebutton from "../DeleteButton/DeleteButton";
 import spanish_flag from "../../assets/spain_flag.svg";
 import english_flag from "../../assets/english_flag.svg";
-// import { data } from "../../../utils/automatesJson";
 import { AutomateDataComponent } from "../../../Dashboard/components/Automate/utils/automatesJson";
 import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
 import { useDispatch, useSelector } from "react-redux";
@@ -86,12 +85,12 @@ const CustomDropdown = ({
 
   const addFilterPath = (nuevoFiltro) => {
     const searchParams = new URLSearchParams(location.search);
-    searchParams.set('limit', nuevoFiltro); // agrega o actualiza
+    searchParams.set('limit', nuevoFiltro); 
 
     navigate({
       pathname: location.pathname,
       search: `?${searchParams.toString()}`,
-    }, { replace: true }); // evita recargar o añadir al historial
+    }, { replace: true }); 
   }
 
    useEffect(() => {
@@ -217,9 +216,6 @@ const CustomDropdown = ({
     });
   }
 
-  // const [selectedColor, setSelectedColor] = useState("#009F7A");
-
-  /* Referencia a la automatización */
   const [popupPosition, setPopupPosition] = useState("bottom");
 
   const updatePopupPosition = () => {
@@ -237,7 +233,6 @@ const CustomDropdown = ({
         formAutomateContainerRef.current.getBoundingClientRect();
       const windowHeight = window.innerHeight;
 
-      // Calcular espacio disponible considerando los límites del padre
       const spaceBelow = Math.min(
         windowHeight - selectorRect.bottom,
         parentRect.bottom - selectorRect.bottom
@@ -246,14 +241,12 @@ const CustomDropdown = ({
         selectorRect.top,
         parentRect.bottom - parentRect.top
       );
-      // Determinar la posición del popup
       if(father === 'automate') setPopupPosition("top");
       else if (spaceBelow >= popupRect.height) {
         setPopupPosition("bottom");
       } else if (spaceAbove >= popupRect.height) {
        setPopupPosition("top");
       } else {
-        // Si no hay suficiente espacio, priorizar la parte inferior
         setPopupPosition("bottom");
       }
     }
@@ -262,7 +255,6 @@ const CustomDropdown = ({
     if (isOpen) {
       updatePopupPosition();
 
-      // Agregar listeners para resize y scroll
       const handleResize = () => updatePopupPosition();
       const handleScroll = () => updatePopupPosition();
 
@@ -286,7 +278,6 @@ const CustomDropdown = ({
       };
     }
   }, [isOpen, formAutomateContainerRef]);
-  /* Fin de Referencia a la automatización */
 
   return (
     <div
@@ -303,7 +294,6 @@ const CustomDropdown = ({
           background: backgroundColor || stateStripe && "transparent",
           minWidth: pagination ? "30px" : "100px",
           padding: pagination ? "0px 6px 0px 0px" : "0px 12px",
-          // ...customStylesOptions,
           ...generalStyleFilterSort
         } }
         className={`${emailsDropdown ? styles.emailsFilterSort : styles.filterSort} ${!editable && styles.disabledBtn} ${customStyles}`}
@@ -416,11 +406,9 @@ const CustomDropdown = ({
             ? options.map((category, index) => (
 
                 <div key={index}>
-                  {/* Título de la subcategoría */}
                   <div className={styles.subcategoryTitle}>
                     {category.title}
                   </div>
-                  {/* Opciones de la subcategoría */}
                   {category.items.map((item, subIndex) => (
                     <div
 
@@ -480,7 +468,6 @@ const CustomDropdown = ({
                     ) : (
                       <>
                         {option}
-                        {/* {icons[index]} */}
                       </>
                     )}
                     {emailsDropdown && (
@@ -490,7 +477,6 @@ const CustomDropdown = ({
                 ))
               : customOptions
                 ? content.map((option, index) => {
-                    /* Aqui se renderizan las opciones de la automatización */
                     return (
                       <div
                         key={index}
@@ -499,7 +485,6 @@ const CustomDropdown = ({
                           color: stateStripe
                             ? colorMap[option]
                             : textStyles.color,
-                          // padding: "0px 0px",
                           backgroundColor: "var(--white-background)",
                         }}
                         className={styles.dropdownOption}
@@ -551,7 +536,6 @@ const CustomDropdown = ({
                           }}
                         />
                         {option}
-                        {/* {icons[index]} */}
                         {emailsDropdown && (
                           <Deletebutton
                             action={() =>
@@ -580,7 +564,6 @@ const CustomDropdown = ({
                             backgroundColor: pagination && option == selectedOption ? "var(--e4fff9-background)" :"",
                             width: pagination &&  "auto"
                         }}
-                        // ${AIModels && option !== "GPT4O-Mini" && styles.disabledOptionAI}
                         className={`${styles.dropdownOption} ${CustomDropdownOptionStyles} 
                         `}
                         onClick={() => {
@@ -595,7 +578,6 @@ const CustomDropdown = ({
                           } else {
                             setSelectedOption &&
                               AIModels &&
-                              // option == "GPT4O-Mini" &&
                               handleOptionClick(
                                 hasObject ? option.value : option
                               );
@@ -624,7 +606,6 @@ const CustomDropdown = ({
                         ) : (
                           <>
                             {option}
-                            {/* {icons[index]} */}
                           </>
                         )}
                         {emailsDropdown && (

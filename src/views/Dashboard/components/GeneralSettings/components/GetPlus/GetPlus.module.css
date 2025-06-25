@@ -7,11 +7,8 @@
   gap: 12px;
   padding: 16px 0;
   background: var(--white-background);
-  /* border-radius: 12px; */
-  /* box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); */
 }
 
-/* Fila general */
 .row {
   display: flex;
   justify-content: space-between;
@@ -21,7 +18,6 @@
   border-radius: 8px;
 }
 
-/* Borde inferior para la primera línea */
 .rowBorderBottom {
   border-bottom: 1px solid var(--ccc-border);
 }
@@ -53,7 +49,6 @@
   cursor: pointer;
 }
 
-/* Contenedor tipo hamburguesa */
 .blockGroup {
   background: var(--white-background);
   border: 1px solid var(--ccc-border);
@@ -61,7 +56,6 @@
   overflow: hidden;
 }
 
-/* Fila dentro del bloque hamburguesa */
 .groupRow {
   display: flex;
   justify-content: space-between;

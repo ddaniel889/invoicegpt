@@ -10,7 +10,6 @@ import { useTranslation } from "react-i18next";
 const ControlPanel = ({setSelectedCategory}) => {
   const { t } = useTranslation("helpPage");
 
-  // Inicializa todos los artículos como visibles (true)
   const [activeArticles, setActiveArticles] = useState({
     1: true,
     2: true,
@@ -20,11 +19,10 @@ const ControlPanel = ({setSelectedCategory}) => {
     6: true,
   });
 
-  // Función para manejar el clic en los títulos
   const handleClick = (index) => {
     setActiveArticles((prevState) => ({
       ...prevState,
-      [index]: !prevState[index], // Cambia el estado de visibilidad
+      [index]: !prevState[index], 
     }));
   };
 
@@ -40,15 +38,15 @@ const ControlPanel = ({setSelectedCategory}) => {
           <div className={styles.article}>
             <div
               className={styles.articleTitle}
-              onClick={() => handleClick(1)} // Establecer el índice correspondiente
+              onClick={() => handleClick(1)} 
             >
               {t('kpiMonitoring')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
               style={{
-                height: activeArticles[1] ? "auto" : "0px", // Ajuste de altura
-                overflow: "hidden", // Evitar que el contenido desborde
+                height: activeArticles[1] ? "auto" : "0px", 
+                overflow: "hidden", 
               }}
             >
               <ul>
@@ -66,15 +64,15 @@ const ControlPanel = ({setSelectedCategory}) => {
           <div className={styles.article}>
             <div
               className={styles.articleTitle}
-              onClick={() => handleClick(2)} // Establecer el índice correspondiente
+              onClick={() => handleClick(2)} 
             >
               {t('incomeExpenses')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
               style={{
-                height: activeArticles[2] ? "auto" : "0px", // Ajuste de altura
-                overflow: "hidden", // Evitar que el contenido desborde
+                height: activeArticles[2] ? "auto" : "0px", 
+                overflow: "hidden", 
               }}
             >
             {t('incomeExpensesDec')}
@@ -84,15 +82,15 @@ const ControlPanel = ({setSelectedCategory}) => {
           <div className={styles.article}>
             <div
               className={styles.articleTitle}
-              onClick={() => handleClick(3)} // Establecer el índice correspondiente
+              onClick={() => handleClick(3)} 
             >
               {t('timeTrackingManagement')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
               style={{
-                height: activeArticles[3] ? "auto" : "0px", // Ajuste de altura
-                overflow: "hidden", // Evitar que el contenido desborde
+                height: activeArticles[3] ? "auto" : "0px", 
+                overflow: "hidden", 
               }}
             >
             {t('timeTrackingManagementDesc')}

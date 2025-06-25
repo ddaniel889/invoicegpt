@@ -48,9 +48,8 @@
   font-weight: 700;
 }
 
-/* Enhanced responsive design with comprehensive breakpoints */
 
-/* Large tablets - iPad Pro and similar */
+
 @media (max-width: 1024px) {
   .logoSizeSelector {
     justify-content: space-between;
@@ -74,7 +73,7 @@
   }
 }
 
-/* Medium tablets and small laptops */
+
 @media (max-width: 768px) {
   .logoSizeSelector {
     flex-direction: column;
@@ -100,7 +99,7 @@
   }
 }
 
-/* Mobile phones */
+
 @media (max-width: 480px) {
   .logoSizeSelector {
     gap: 10px;

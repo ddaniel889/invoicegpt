@@ -24,7 +24,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { defaultPaymentIntent, deletePaymentIntent } from "../../../../actions/stripe";
 import Workspace from "./components/Workspace/Workspace";
 
-// Objeto con los componentes asociados a cada opción
+
 
 const GeneralSettings = ({
   showSidebar,
@@ -54,8 +54,6 @@ const GeneralSettings = ({
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useSelector((state) => state.user);
-  // const [userData, setUserData] = useState();
-  // const [initialUserData, setInitialUserData] = useState(null);
   const [defaultPayMethod, setDefaultPayMethod] = useState(null)
   const [deletePayMethods, setDeletePayMethods] = useState([])
 
@@ -68,13 +66,10 @@ const GeneralSettings = ({
   const handleClick = useCallback((id) => {
     let basePath = location.pathname;
 
-    // Elimina cualquier segmento "/settings/loquesea"
     basePath = basePath.replace(/\/settings\/[^\/]+/, '');
 
-    // Quita una posible barra final
     basePath = basePath.replace(/\/$/, '');
 
-    // Construye la nueva ruta
     const newPath = `${basePath}/settings/${id}`;
 
     navigate(newPath);
@@ -85,47 +80,15 @@ const GeneralSettings = ({
     setSelectedOption(currentSetting)
   }, [currentSetting])
 
-  // useEffect(() => {
-  //   if (user) {
-  //     const newUserData = {
-  //       nombre: user?.nombre || "",
-  //       email: user?.email || "",
-  //       profileImage: user?.profileImage || "",
-  //       password: user?.password || "",
-  //       phone: user?.phone || "",
-  //       profileImage: user?.profileImage || "",
-  //       countryCode: user?.countryCode || "+34",
-  //       areaCode: user?.areaCode || "+34",
-  //       country: user?.country || "",
-  //       payMethod: user?.payMethod || [],
-  //       plan: user?.plan || "Free",
-  //       userDomain: user?.userDomain || "",
-  //       corporativeLogos: user?.corporativeLogos || [],
-  //       signatureImages: user?.signatureImages || [],
-  //       selectedSignatureImage: user?.selectedSignatureImage || "",
-  //       selectedCorporativeLogo: user?.selectedCorporativeLogo || "",
-  //       fiscalNumber: user?.fiscalNumber || "",
-  //       currency: user?.currency || "EUR",
-  //       language: user?.language || "Español",
-  //       tokenGPT: user?.tokenGPT || "",
-  //       colorPrimary: user?.colorPrimary || colors?.color1,
-  //       colorSecundary: user?.colorSecundary || colors?.color2,
-  //       billingDetails: user?.billingDetails || "",
-  //     };
-  //     setUserData(newUserData);
-  //     setInitialUserData(newUserData); // Guardamos la copia inicial
-  //   }
-  // }, [user]);
-
   useEffect(() => {
     if (userData) {
       setUserData((prevUserData) => ({
-        ...prevUserData, // Mantén el resto de los datos previos
+        ...prevUserData, 
         colorPrimary: colors?.color1,
         colorSecundary: colors?.color2,
       }));
     }
-  }, [colors]); // Dependiendo de los cambios en colors
+  }, [colors]); 
   useEffect(() => {
     if (userData && initialUserData) {
       const hasDataChanged = JSON.stringify(userData) !== JSON.stringify(initialUserData);
@@ -208,7 +171,7 @@ const GeneralSettings = ({
     [selectedOption, handleClick, t]
   );
 
-  // Renderizar el componente correspondiente a la opción seleccionada
+
   const SelectedComponent = selectedOption
     ? settingsComponents[selectedOption]
     : null;
@@ -216,18 +179,13 @@ const GeneralSettings = ({
   const handleSave = async () => {
     const userDataToSave = {
       ...userData,
-      // paymentMethod: {
-      //   method: userData?.payMethod.paymentMethod,
-      //     cardNumber: userData?.payMethod.cardNumber,
-      //     expirationDate: userData?.payMethod.expirationDate,
-      //     securityCode: userData?.payMethod.securityCode,
-      // },
+
       currency: selectedCurrency,
     };
     i18n.changeLanguage(userData?.language);
     localStorage.setItem("language", userData?.language);
     dispatch(updateAccount({ data: userDataToSave }));
-    setInitialUserData(userData); // Actualizamos los datos iniciales después de guardar
+    setInitialUserData(userData); 
     setHasChanges(false);
 
     for (const paymentId of deletePayMethods) {
@@ -244,7 +202,6 @@ const GeneralSettings = ({
         setShowSidebar(value)
         const path = location.pathname;
 
-        // Elimina el segmento /settings/loquesea
         const cleanedPath = path.replace(/\/settings\/[^\/]+$/, '');
 
         navigate(cleanedPath);

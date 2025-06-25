@@ -17,7 +17,7 @@ const EditableInput = ({ configuration, handleConfigurationChange }) => {
     if (editable) {
       inputRef.current?.focus();
       if (isTextarea) {
-        inputRef.current.style.height = "auto"; // Reset para recalcular
+        inputRef.current.style.height = "auto"; 
         inputRef.current.style.height = inputRef.current.scrollHeight + "px";
       }
     }
@@ -97,7 +97,7 @@ const EditableInput = ({ configuration, handleConfigurationChange }) => {
               handleConfigurationChange("inputValue", e.target.value);
             }}
             readOnly={readOnly !== undefined ? readOnly : !editable}
-            className={`${styles.textarea} ${styles.inputTypeClient}`} // Agrega estilos específicos si es necesario
+            className={`${styles.textarea} ${styles.inputTypeClient}`} 
           />
         ) : (
           <div style={{ display: "flex", gap: "20px" }}>

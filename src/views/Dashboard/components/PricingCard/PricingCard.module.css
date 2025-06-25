@@ -2,13 +2,13 @@
   display: flex;
   gap: 50px;
   padding: 16px;
-  overflow-x: auto; /* Habilitar scroll horizontal */
-  overflow-y: hidden; /* Evitar scroll vertical */
-  white-space: nowrap; /* Asegurar que las tarjetas no se envuelvan */
+  overflow-x: auto; 
+  overflow-y: hidden; 
+  white-space: nowrap; 
   cursor: grab;
-  -webkit-overflow-scrolling: touch; /* Mejora el desplazamiento en dispositivos táctiles */
-  width: 100%; /* Asegurar que ocupe el ancho de la pantalla */
-  box-sizing: border-box; /* Incluir padding en el ancho total */
+  -webkit-overflow-scrolling: touch; 
+  width: 100%; 
+  box-sizing: border-box; 
   margin-top: 100px;
 }
 
@@ -18,13 +18,11 @@
 
 .cardContainer,
 .card {
-  user-select: none; /* Evitar la selección de texto */
+  user-select: none; 
 }
 
 .card {
-  display: inline-block; /* Asegurar que las tarjetas estén en una sola línea */
-  /* min-width: 200px; */
-  /* background-color: #f7f7f7; */
+  display: inline-block; 
   cursor: pointer;
   gap: 5px;
   display: flex;
@@ -57,7 +55,6 @@
 }
 
 .cardHeader {
-  /* background-color: red; */
 }
 
 .price {
@@ -81,13 +78,12 @@
   font-size: 16px;
 }
 
-/* Ocultar barra de navegación (scrollbar) */
 .cardContainer::-webkit-scrollbar {
-  display: none; /* Ocultar scrollbar en navegadores basados en WebKit */
+  display: none; 
 }
 
 .cardContainer {
-  scrollbar-width: none; /* Ocultar scrollbar en Firefox */
+  scrollbar-width: none; 
 }
 
 .selectedCard {

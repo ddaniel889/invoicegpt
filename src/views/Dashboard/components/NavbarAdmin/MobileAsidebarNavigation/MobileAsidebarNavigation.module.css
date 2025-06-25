@@ -20,7 +20,6 @@
   left: -100vw;
   width: 240px;
   background-color: var(--white-background);
-  /* z-index: 1000; */
   height: 100vh;
   transition: left 300ms;
   padding: 10px;
@@ -51,7 +50,6 @@
     box-sizing: border-box;
     margin: 0;
     padding: 10px;
-    /* height: 100%; */
 
     li,
     a {
@@ -84,7 +82,6 @@
         background-color: var(--_073f31-background);
       }
       svg {
-        /* fill: #053026; */
       }
     }
   }
@@ -222,7 +219,7 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%); /* Centra el ícono */
-  width: 20px; /* Ajusta el tamaño del ícono */
-  height: 20px; /* Ajusta el tamaño del ícono */
+  transform: translate(-50%, -50%); 
+  width: 20px; 
+  height: 20px; 
 }

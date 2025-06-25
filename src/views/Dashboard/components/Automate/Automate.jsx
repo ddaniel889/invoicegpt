@@ -7,14 +7,13 @@ import k from "../../assets/k.svg";
 import { ReactComponent as IconLock } from "./panelAutomate/assets/icon_lock.svg";
 import { ReactComponent as Automation } from "../../assets/automation.svg";
 import { ReactComponent as AutomationBlack } from "../../assets/automateBlack.svg";
-import { ReactComponent as EmptyAutomate} from '../../assets/emptyAutomate.svg'
+import { ReactComponent as EmptyAutomate } from '../../assets/emptyAutomate.svg'
 import { IoShareSocialSharp } from "react-icons/io5";
 import searchMagnify from "../../assets/searchMagnify.svg";
 
 import automation from "../../assets/automation.svg";
 
-import {ReactComponent as AutomationIconGrey} from "../../assets/automationIconGrey.svg"
-// import {ReactComponent as AutomationIconGreyHover} from "../../assets/automationIconGreyHover.svg"
+import { ReactComponent as AutomationIconGrey } from "../../assets/automationIconGrey.svg"
 import IniAutomate from "./panelAutomate/IniAutomate";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
@@ -57,29 +56,28 @@ const Automate = ({
   const dispatch = useDispatch();
   const [searchTerm, setSearchTerm] = useState("");
   const [showIniAutomate, setShowIniAutomate] = useState(false);
-  const [hovered,setHovered] = useState(false)
+  const [hovered, setHovered] = useState(false)
   const [animationDirection, setAnimationDirection] = useState("in");
   const [visible, setVisible] = useState(true)
   const [animate, setAnimate] = useState(false);
-    const [animateState, setAnimateState] = useState(null);
+  const [animateState, setAnimateState] = useState(null);
 
-      const triggerAnimation = () => {
-    // Reinicia estado para re-disparar la animación si ya se había hecho antes
+  const triggerAnimation = () => {
     setAnimate(false);
-    setTimeout(() => setAnimate(true), 300); // Delay mínimo para forzar reflow
+    setTimeout(() => setAnimate(true), 300); 
   };
 
-   useEffect(() => {
-          if(search){
-            if(userAutomations.length > 0 ) {
+  useEffect(() => {
+    if (search) {
+      if (userAutomations.length > 0) {
 
-              let automationData = userAutomations.find(automation => automation._id == search )
-              dispatch(setAutomateSelected(automationData));
-              typeContent(automationData.type, automationData)
-            }
+        let automationData = userAutomations.find(automation => automation._id == search)
+        dispatch(setAutomateSelected(automationData));
+        typeContent(automationData.type, automationData)
+      }
 
-          }
-    },[userAutomations])
+    }
+  }, [userAutomations])
 
   const handleDataFilter = (searchTerm) => {
     const filteredData = data.filter((card) =>
@@ -108,7 +106,7 @@ const Automate = ({
 
   const handleCloseNewClient = () => {
     setIsAnimating(true);
-    setAnimationDirection( "out")
+    setAnimationDirection("out")
     setAnimateState('out');
     window.history.pushState(
       {},
@@ -121,99 +119,18 @@ const Automate = ({
     }, 300);
   };
 
-  //   const handleAnimationEffect = () => {
-  //   setIsAnimating(true);
-  //   setTimeout(() => {
-  //     setIsAnimating(false);
-  //   }, 300);
-  // };
 
-  // useEffect(() => {
-  //   const handleKeyDown = (event) => {
-  //     if (event.key === "Escape" && isModalAutomate) {
-  //       setIsAnimating(true);
-  //       setTimeout(() => {
-  //         setIsModalAutomate(false);
-  //         setIsAnimating(false);
-  //       }, 300);
-  //     }
-  //   };
-
-  //   window.addEventListener("keydown", handleKeyDown);
-
-  //   return () => {
-  //     window.removeEventListener("keydown", handleKeyDown);
-  //   };
-  // }, [isModalAutomate]);
-
-  // useEffect(() => {
-  //     if(!hideAutomate){
-  //       setIsAnimating(true);
-  //       setTimeout(() => {
-  //         // setIsModalAutomate(false);
-  //         setIsAnimating(false);
-  //       }, 300)
-  //     }
-  // }, [hideAutomate])
-
-//   useEffect(() => {
-//   setIsAnimating(true);
-//   setAnimationDirection(hideAutomate ? "out" : "in");
-//   if(!hideAutomate) setVisible(!hideAutomate)
-
-//   const timeout = setTimeout(() => {
-//     setIsAnimating(false);
-//    if(hideAutomate) setVisible(!hideAutomate)
-//   }, 300);
-
-//   // return () => clearTimeout(timeout);
-// }, [hideAutomate]);
-
-// const contentRef = useRef();
-
-// useEffect(() => {
-//   if (!hideAutomate) {
-//     setIsAnimating(true);
-//     setAnimationDirection("in");
-
-//     // ⚠️ Forzamos reinicio de animación
-//     if (contentRef.current) {
-//       contentRef.current.classList.remove(styles.scaleUp);
-//       void contentRef.current.offsetWidth; // ← trigger reflow
-//       contentRef.current.classList.add(styles.scaleUp);
-//     }
-
-//     const timeout = setTimeout(() => {
-//       setIsAnimating(false);
-//       setVisible(true);
-//     }, 300);
-
-//     return () => clearTimeout(timeout);
-//   } else {
-//     setIsAnimating(true);
-//     setAnimationDirection("out");
-//     setTimeout(() => {
-//       setIsAnimating(false);
-//       setVisible(false);
-//     }, 300);
-//   }
-// }, [hideAutomate]);
-
- useEffect(() => {
+  useEffect(() => {
     if (hideAutomate) {
-       setVisible(false);
+      setVisible(false);
       setAnimateState('out');
-      // Desmontar el modal después de 300ms:
       setTimeout(() => {
-        // setIsModalAutomate(false);
         setAnimateState(null);
       }, 300);
     } else {
       setVisible(true)
-      // Si hideAutomate = false, queremos que el modal “entre”
-      // setIsModalAutomate(true);    // primero aseguramos que el modal esté visible
-      setAnimateState('init');     // ponemos la clase inicial
-      setTimeout(() => setAnimateState('in'), 10); // +10ms para forzar reflow y que se vea la transición
+      setAnimateState('init');     
+      setTimeout(() => setAnimateState('in'), 10); 
     }
   }, [hideAutomate]);
 
@@ -221,7 +138,6 @@ const Automate = ({
 
   const searchInputRef = useRef(null);
 
-  // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "k");
   const filteredData = userAutomations?.filter((item) => {
     if (selectedType === t("all")) return true;
@@ -262,47 +178,38 @@ const Automate = ({
       subOptions: [
         { display: t('all'), value: t('all') },
         { display: t('input'), value: t('input') },
-         { display: t('output'), value: t('output')},
+        { display: t('output'), value: t('output') },
       ],
     },
 
-    // { name: "# Transacciones", subOptions: ["Mayor a menos", "Menor a mayor"] },
   ];
   useEffect(() => {
     setSelectedType(selectedOption[t("orderByType")]);
   }
-  , [selectedOption[t("orderByType")]]);
+    , [selectedOption[t("orderByType")]]);
 
   const handleIniAutomate = () => {
-   setShowIniAutomate(false)
+    setShowIniAutomate(false)
   }
 
 
 
-  //${isAnimating ? styles.scaleDown : styles.scaleUp}
   return (
     <>
       <div className={styles.container} onClick={handleCloseNewClient} ></div>
       <div
-      // ref={contentRef}
-      style={{opacity: visible ? 1 : 0}}
-        // className={`
-        //   ${styles.content}
-        //  ${ isAnimating  ? animationDirection === "in" ? styles.scaleUp : styles.scaleDown: ""}
-        //   ${true ? styles.expand : ""} ${styles.scaleUp} ${ animate ? styles.scaleUpActive : ''}
-        //   ${userAutomations?.length <= 0 && searchTerm.length === 0 ? styles.iniAutomateContainer : showIniAutomate ? styles.iniAutomateContainer : styles.automateContainer}
-        //   `}
+        style={{ opacity: visible ? 1 : 0 }}
         className={`
           ${styles.content} 
           ${styles.expand}
           ${animateState === 'init' ? styles.scaleInitial : ''}
-          ${animateState === 'in'   ? styles.scaleIn : ''}
-          ${animateState === 'out'  ? styles.scaleOut : ''}
-          ${ userAutomations?.length <= 0 && searchTerm.length === 0
+          ${animateState === 'in' ? styles.scaleIn : ''}
+          ${animateState === 'out' ? styles.scaleOut : ''}
+          ${userAutomations?.length <= 0 && searchTerm.length === 0
+            ? styles.iniAutomateContainer
+            : showIniAutomate
               ? styles.iniAutomateContainer
-              : showIniAutomate
-                ? styles.iniAutomateContainer
-                : styles.automateContainer
+              : styles.automateContainer
           }
         `}
       >
@@ -315,7 +222,7 @@ const Automate = ({
                 : t("automate")
           }
           setState={showIniAutomate ||
-            (userAutomations?.length <= 0 && searchTerm.length) === 0 ? handleIniAutomate :handleCloseNewClient}
+            (userAutomations?.length <= 0 && searchTerm.length) === 0 ? handleIniAutomate : handleCloseNewClient}
           titleStyle={{
             color: "var(--black-color)",
             textAlign: "center",
@@ -327,28 +234,17 @@ const Automate = ({
           }}
         >
           {showIniAutomate ||
-            (userAutomations?.length <= 0 && searchTerm.length) === 0 ? "" :(
+            (userAutomations?.length <= 0 && searchTerm.length) === 0 ? "" : (
             <>
-              <Button    headerStyle={{all:'unset'}}
-                // headerStyle={{
-                //   height: "37px",
-                //   width: "37px",
-                //   border: "none",
-                //   padding: "0",
-                // }}
-                action={() => setShowIniAutomate((prev) => !prev) }
-              >
-                {/* <div className={styles.automationIconContainer}>
+              <Button headerStyle={{ all: 'unset' }}
 
-                <img src={automationIconGrey} alt="automation" />
-                </div> */}
+                action={() => setShowIniAutomate((prev) => !prev)}
+              >
+
                 <div className={styles.automationIconContainer}>
 
-                <AutomationIconGrey  />
+                  <AutomationIconGrey />
                 </div>
-                {/* <AutomationIconGrey  className={styles.automationIconContainer}/> */}
-
-                {/* <IoShareSocialSharp size={24} /> */}
               </Button>
               <Button action={() => typeContent("Gmail")}>
                 {" "}
@@ -358,7 +254,7 @@ const Automate = ({
           )}
         </HeaderCard>
         {showIniAutomate ||
-        (userAutomations?.length <= 0 && searchTerm.length) === 0 ? (
+          (userAutomations?.length <= 0 && searchTerm.length) === 0 ? (
           <div className={styles.iniContainer}>
             <IniAutomate typeContent={typeContent} type={type} />
           </div>
@@ -392,47 +288,24 @@ const Automate = ({
             </div>
 
 
-            {/* <div className={styles.buttonsTypeContainer}>
-              <button
-                onClick={() => setSelectedType("all")}
-                className={selectedType == "all" && styles.selectedType}
-              >
-                {t("all")}
-              </button>
-              <button
-                onClick={() => setSelectedType("input")}
-                className={selectedType == "input" && styles.selectedType}
-              >
-                {t("input")}
-              </button>
-              <button
-                onClick={() => setSelectedType("output")}
-                className={selectedType == "output" && styles.selectedType}
-              >
-                {t("output")}
-              </button>
-            </div> */}
             <div className={styles.contentContainerScroll}>
               <div className={styles.contentContainer}>
                 {!filteredData?.length && (
                   <div className={styles.noAutomations}>
-                    <EmptyAutomate width={180} height={180} style={{marginBottom:"5%"}}/>
+                    <EmptyAutomate width={180} height={180} style={{ marginBottom: "5%" }} />
 
-                    <span style={{fontWeight:"bold"}}>{t("noAutomationsAvailable")}</span>
+                    <span style={{ fontWeight: "bold" }}>{t("noAutomationsAvailable")}</span>
                     <div className={styles.noAutomationsTextWrapper}>
-                     <span style={{color:"var(--_6-color)"}}>{t("YourDashboardIsEmpty")}</span>
-                     <span style={{color:"var(--_6-color)"}}>{t("yourFirstWorkflow")}</span>
+                      <span style={{ color: "var(--_6-color)" }}>{t("YourDashboardIsEmpty")}</span>
+                      <span style={{ color: "var(--_6-color)" }}>{t("yourFirstWorkflow")}</span>
                     </div>
 
-                    <div style={{marginBottom:"5%"}} >
-                <Button action={() => typeContent("Gmail") }>
-                {" "}
-               <Automation height="21px" width="21px" style={{height:"21px", width:"21px"}} /> {t("newAutomate")}
-              </Button>
-              </div>
-                    {/* <div className={styles.automationIcon}>
-                      <AutomationBlack height="35px" width="35px" />
-                    </div> */}
+                    <div style={{ marginBottom: "5%" }} >
+                      <Button action={() => typeContent("Gmail")}>
+                        {" "}
+                        <Automation height="21px" width="21px" style={{ height: "21px", width: "21px" }} /> {t("newAutomate")}
+                      </Button>
+                    </div>
                   </div>
                 )}
                 {userAutomations?.length > 0 &&
@@ -451,7 +324,7 @@ const Automate = ({
                       ).toLowerCase();
                       if (order === "A-Z") return nameA.localeCompare(nameB);
                       if (order === "Z-A") return nameB.localeCompare(nameA);
-                      return 0; // sin orden si el valor no está definido
+                      return 0; 
                     })
                     .slice(page * limit, (page + 1) * limit)
                     .map((card, i) => {
@@ -473,8 +346,7 @@ const Automate = ({
                           id={card.id}
                           fromWhere={"selectedAutomate"}
                           searchTerm={searchTerm}
-                          handleCloseNewClient={handleCloseNewClient}
-                          // handleAnimationEffect={handleAnimationEffect}
+                          handleCloseNewClient={handleCloseNewClient} 
                           showDeletePopup={showDeletePopup} setShowDeletePopup={setShowDeletePopup}
                           setSelectedAutomateToDelete={setSelectedAutomateToDelete}
                           close={close}
@@ -484,15 +356,15 @@ const Automate = ({
                     })}
               </div>
             </div>
-           { filteredData.length > 20 && <div className={styles.paginationTableContainer}>
-      <PaginationTables
-              totalData={filteredData.length}
-              limit={limit}
-              page={page}
-              setPage={setPage}
-              setLimit={setLimit}
-              father={'automate'}
-            />
+            {filteredData.length > 20 && <div className={styles.paginationTableContainer}>
+              <PaginationTables
+                totalData={filteredData.length}
+                limit={limit}
+                page={page}
+                setPage={setPage}
+                setLimit={setLimit}
+                father={'automate'}
+              />
             </div>}
 
           </div>

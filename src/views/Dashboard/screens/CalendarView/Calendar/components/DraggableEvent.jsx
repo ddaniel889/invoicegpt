@@ -9,7 +9,7 @@ const DraggableEvent = ({
 	convertTimeRangeTo24Hour,
 	setShowEventOptionsPopUp,
 	showEventOptionsPopUp,
-	onDropOutside, // Add this prop to receive the function
+	onDropOutside, 
 }) => {
 	const [{ isDragging }, dragRef] = useDrag({
 		type: 'event',

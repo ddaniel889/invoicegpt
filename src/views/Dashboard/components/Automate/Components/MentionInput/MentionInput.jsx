@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import CarouselSelector from '../FileInput/selectInfoToProcces/CarouselSelector';
 import ReactDOMServer from 'react-dom/server';
 
-// import { ReactComponent as IgualA } from "../../../../assets/IgualA.svg";
 
 import  IgualA from "../../../../assets/IgualA.svg";
 import  DistintoDe from "../../../../assets/DistintoDe.svg";
@@ -58,7 +57,7 @@ useEffect(() => {
   if (editableRef.current) {
     editableRef.current.innerHTML = textConfiguration;
   }
-}, []); // Opcional: puedes incluir `textConfiguration` si quieres que reaccione a cambios externos
+}, []); 
 
 
 useEffect(() => {
@@ -79,7 +78,6 @@ const handleInput = () => {
   if (!selection.rangeCount) return;
   const range = selection.getRangeAt(0);
 
-  // Obtener posición caret en texto plano
   const preCaretRange = range.cloneRange();
   preCaretRange.selectNodeContents(element);
   preCaretRange.setEnd(range.endContainer, range.endOffset);
@@ -88,7 +86,7 @@ const handleInput = () => {
 
   const content = element.innerText;
 
-  // Buscar si hay @ válido antes del caret (inicio o espacio) y extraer texto para filtro
+
   const textBeforeCaret = content.slice(0, caretOffsetLocal);
   const mentionMatch = textBeforeCaret.match(/(?:^|\s)@(\w*)$/);
 
@@ -116,14 +114,14 @@ const handleInput = () => {
     setOperatorSearch('');
   }
 
-  // Solo transformar texto plano de menciones, sin eliminar HTML existente como spans o imgs
+
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, null);
   const nodesToReplace = [];
 
   while (walker.nextNode()) {
     const node = walker.currentNode;
 
-    // Saltar nodos que están dentro de spans operator o mention
+
     if (
       node.parentElement.closest('.mention') ||
       node.parentElement.closest('.operator')
@@ -139,7 +137,7 @@ const handleInput = () => {
     });
   }
 
-  // Reemplazar menciones detectadas por spans (solo en texto plano, preservando HTML como img)
+
   nodesToReplace.forEach(({ node, title }) => {
     const span = document.createElement('span');
     span.className = 'mention';
@@ -157,7 +155,7 @@ const handleInput = () => {
     node.parentNode.replaceChild(frag, node);
   });
 
-  // Restaurar cursor a la posición original
+
   let charIndex = 0;
   const walker2 = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, null);
   let node2, found = false;
@@ -191,7 +189,7 @@ const handleMentionSelect = (title) => {
   const element = editableRef.current;
   if (!element || mentionTriggerIndex === null) return;
 
-  // Aquí usas caretOffset del estado React
+
   const currentCaretOffset = caretOffset;
 
   const content = element.innerText;
@@ -225,7 +223,7 @@ const placeCaretAtPosition = (el, chars) => {
   while (nodeStack.length && !foundNode) {
     node = nodeStack.pop();
 
-    if (node.nodeType === 3) { // Text node
+    if (node.nodeType === 3) { 
       const nextCharCount = charCount + node.length;
       if (chars <= nextCharCount) {
         foundNode = node;
@@ -316,10 +314,6 @@ const handleOperatorSelect = (operatorObj) => {
         }}
         suppressContentEditableWarning={true}
       />
-      {/* <p><strong>Contenido HTML:</strong></p>
-      <pre>{htmlContent}</pre>
-      <br />
-      <pre>{plainText}</pre> */}
 
 {showCarouselSelector && (
   <div

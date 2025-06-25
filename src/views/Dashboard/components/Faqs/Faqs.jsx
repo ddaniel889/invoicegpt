@@ -61,9 +61,6 @@ const FAQ = () => {
               <span
                 className={`${styles.icon} 
                 `}
-                // ${
-                //   activeIndexes.includes(index) ? styles.open : ""
-                // }
               >
                 <img src={showMoreIcon} alt="" />
               </span>

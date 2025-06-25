@@ -6,18 +6,16 @@ import { useTranslation } from "react-i18next";
 import * as XLSX from "xlsx";
 import profilePlus from "./assets/profilePlus.svg";
 import circuit from "./assets/circuit.svg";
-// import magnify from "./assets/magnify.svg";
 import openEmail from "./assets/openEmail.svg";
-// import plus from "./assets/plus.svg";
 import profiles from "./assets/profiles.svg";
 import analyticsIcon from "./assets/analyticsIcon.svg";
 import greenArrow from "./assets/greenArrow.svg";
 import redArrow from "./assets/redArrow.svg";
-// import optionDots from "./assets/optionDots.svg";
 import { ReactComponent as DownloadIcon } from "./assets/downloadIconGray.svg";
+import { ReactComponent as IconDownload } from "./assets/icon-download.svg";
+import { ReactComponent as IconUpload } from "./assets/icon-upload.svg";
 import KIcon from "./assets/KIcon.svg";
 import Button from "./components/Button/Button";
-// import emptyImage from "./assets/ImageEmpty.svg";
 
 import { createSetupIntent } from "../../actions/stripe";
 import { getStatsPolling } from "../../actions/automate";
@@ -36,7 +34,6 @@ import {
   updateAcount,
   uploadBackup,
   processBackupImport,
-  // createPaymentIntent
 } from "../../actions/user";
 
 import { useDispatch, useSelector } from "react-redux";
@@ -44,13 +41,8 @@ import { MdOutlineMarkEmailRead } from "react-icons/md";
 import Payment from "./screens/AccountSettings/StripeComponents/Payment";
 import SetupPayment from "./screens/AccountSettings/StripeComponents/SetupPayment";
 import AccountSettings from "./screens/AccountSettings/AccountSettings";
-// import { loadStripe } from "@stripe/stripe-js";
-// const stripePromise = loadStripe(
-//   "pk_test_51RN35zQ4aaP8AJy7HHcwnhM2EqrDNRyPWIohL4cTCQTV7xdeDcKjkYNrcY1yXZeDdcRaUIyupOujuQCgigStxkXZ001iU32eOG"
-// );
 
 import { setPaginationSlice } from "../../slices/paginationSlices";
-// import PanelTemplate from "./components/PanelTemplate/PanelTemplate";
 import PaginationTables from "./components/PaginationTables/PaginationTables";
 import SearchIconWithIcon from "./components/SearchIconWithIcon/SearchIconWithIcon";
 import FiltersDropdownContainer from "./components/FiltersDropdownContainer/FiltersDropdownContainer";
@@ -86,27 +78,6 @@ const AccountsDashboard = () => {
   const [localTotalAccounts, setLocalTotalAccounts] = useState();
   const [showPopupCharge, setShowPopupCharge] = useState(false)
 
-  // useEffect(() => {
-  //   const fetchImages = async () => {
-  //     if (!accounts?.length) return;
-  //     const accountsWithImages = await Promise.all(
-  //       accounts.map(async (account) => {
-  //         try {
-  //           const res = await dispatch(getImageAccunt({ id: account._id }));
-  //           const profileImage = res.payload?.profileImage ?? null;
-  //           return { ...account, profileImage };
-  //         } catch (err) {
-  //           console.error(`Error cargando imagen para ${account._id}`, err);
-  //           return { ...account, profileImage: null };
-  //         }
-  //       })
-  //     );
-
-  //     setLocalAccounts(accountsWithImages);
-  //   };
-
-  //   // fetchImages();
-  // }, [accounts]);
 
   useEffect(() => {
     setLocalTotalAccounts(totalAccounts);
@@ -154,22 +125,7 @@ const AccountsDashboard = () => {
         { display: t("lowerToHigher"), value: "Menor a mayor" },
       ],
     },
-    // {
-    //   name: "monthly",
-    //   label: t("monthly"),
-    //   subOptions: [
-    //     { display: t("higherToLower"), value: "Mayor a menor" },
-    //     { display: t("lowerToHigher"), value: "Menor a mayor" },
-    //   ]
-    // },
-    // {
-    //   name: "total",
-    //   label: t("total"),
-    //   subOptions: [
-    //     { display: t("higherToLower"), value: "Mayor a menor" },
-    //     { display: t("lowerToHigher"), value: "Menor a mayor" },
-    //   ]
-    // },
+    
   ];
 
 
@@ -205,7 +161,7 @@ const AccountsDashboard = () => {
         search: searchTerm,
         limit,
         skip: page * limit,
-        sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+        sortAlpha: selectedOption["Orden Alfabético"], 
         sortDocuments: selectedOption.documents,
         sortContacts: selectedOption.contacts,
         sortAssets: selectedOption.assets,
@@ -213,12 +169,7 @@ const AccountsDashboard = () => {
         sortTotal: selectedOption.total,
       })
     );
-    // "Orden Alfabético": "A-Z",
-    // "documents": "Mayor a menor",
-    // "contacts": "Mayor a menor",
-    // "assets": "Mayor a menor",
-    // "monthly": "Mayor a menos",
-    // "total": "Mayor a menos",
+
     if (response.payload) {
       setLocalAccounts(response.payload.accounts);
       setLocalTotalAccounts(response.payload.total);
@@ -231,7 +182,6 @@ const AccountsDashboard = () => {
     fn();
   }, [limit, page, searchTerm, selectedOption]);
 
-  // Atajo de teclado para confirmar importación
   useEffect(() => {
     const handleKeyPress = (event) => {
       if (showImportModal) {
@@ -254,42 +204,23 @@ const AccountsDashboard = () => {
     };
   }, [showImportModal, backupData]);
 
-  // useEffect(() => {
-  //   dispatch(getAllAccounts({
-  //     search: searchQuery,
-  //     limit,
-  //     skip: page * limit,
-  //     sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
-  //     statusFilter: selectedOption.Estado,
-  //     sortQuantity: selectedOption.Generado
-  //   }));
-  //   // }, [dispatch]);
-  // }, [limit, page, searchQuery, selectedOption]);
+
 
   const [stats, setStats] = useState([
     {
       icon: IconProcess,
       title: `# Procesos`,
       value: 0,
-      // change: "16%",
-      // isPositive: true,
-      // toUserPermission: true,
     },
     {
       icon: IconTask,
       title: `# Tareas`,
       value: 0,
-      // change: "16%",
-      // isPositive: true,
-      // toUserPermission: true,
     },
     {
       icon: IconPerformance,
       title: `# Rendimiento`,
       value: 0,
-      // change: "16%",
-      // isPositive: true,
-      // toUserPermission: true,
     },
     {
       icon: profiles,
@@ -338,15 +269,11 @@ const AccountsDashboard = () => {
 
   useEffect(() => {
     const renderStats = async () => {
-      // let totalValue = 0
-      // let totalClient = 0
       let clientPlus = 0;
       let clientPro = 0;
       let clientEnterprise = 0;
 
       for (const account of localAccounts) {
-        // totalValue += account.tokenMonth || 0
-        // totalClient++
 
         if (account.tokenMonth > 100) {
           clientEnterprise++;
@@ -397,7 +324,6 @@ const AccountsDashboard = () => {
     if (localAccounts?.length) {
       renderStats();
     }
-    // }, [localAccounts]);
   }, []);
 
   const handleSearchChange = (event) => {
@@ -414,8 +340,6 @@ const AccountsDashboard = () => {
   }, [userRedux]);
 
   const handlePay = async () => {
-    // createPaymentIntent()
-    // alert(2)
     dispatch(createSetupIntent())
   };
 
@@ -428,7 +352,6 @@ const AccountsDashboard = () => {
     { label: t("assets"), key: "assets" },
     { label: t("monthly"), key: "monthly" },
     { label: t("total"), key: "total" },
-    // { label: t("pay"), key: "pay" },
   ];
 
   const handleActions = (e, rowIndex, contact) => {
@@ -437,13 +360,11 @@ const AccountsDashboard = () => {
   };
   const selectAllAccounts = () => {
     if (accountSelected.length === filteredAccounts.length) {
-      // Si todos los contactes están seleccionados, limpiar la selección
       setAccountSelected([]);
       setAllAssetsInfo([]);
       setAccountsInfoSelecteds([])
     } else {
-      // Si no todos los contactes están seleccionados, agregar todos los índices
-      const allAccountIndexes = filteredAccounts.map((account) => account._id); // Crear un arreglo con los índices
+      const allAccountIndexes = filteredAccounts.map((account) => account._id); 
       setAllAssetsInfo(filteredAccounts);
       setAccountsInfoSelecteds(filteredAccounts)
       setAccountSelected(allAccountIndexes);
@@ -524,22 +445,13 @@ const AccountsDashboard = () => {
               name="accountSelected"
               onChange={() => toggleAccountSelection()}
               onClick={(e) => {
-                e.stopPropagation(); // Detener la propagación del clic al tr
+                e.stopPropagation(); 
                 selectAccount(index, row);
               }}
               checked={accountSelected.includes(row._id) ? true : false}
             />
             <div className={styles.inputContainer}></div>
           </div>
-          {/* <div className={styles.edit}>
-            <div
-              ref={(el) => (popupButtonRef.current[index] = el)}
-              onClick={(e) => handleActions(e, index, row)}
-              className={styles.dotsOptions}
-            >
-              <img src={optionDots} />
-            </div>
-          </div> */}
         </div>
         {selectedRowIndex === index && (
           <div className={styles.optionsPopupContainer}>
@@ -629,67 +541,10 @@ const AccountsDashboard = () => {
       </td>
       <td>{parseFloat(row?.tokenTotal || 0).toFixed(2)}€</td>
       <td>{parseFloat(row?.tokenMonth || 0).toFixed(2)}€</td>
-      {/* <td>
-        <button onClick={() => handlePay(row._id)}>{t("pay")}</button>
-      </td> */}
+
     </tr>
   );
-  // {filteredAccounts.length > 0 ? (
-  //   filteredAccounts.map((account, index) => (
-  //     <div key={index} className={styles.tableRow}>
-  //       <span
-  //         onClick={() => setShowAccountSettings(account)}
-  //         className={styles.columnName}
-  //       >
-  //         {account.email || t('notFound')}
-  //       </span>
-
-  //       <span className={styles.columnTokens}>
-  //         <div className={styles.gapDiv}>
-  //           <img
-  //             src={openEmail}
-  //             alt="Email"
-  //             className={styles.icon}
-  //           />
-  //           {account.tokenEmail}
-  //         </div>
-  //         <div className={styles.gapDiv}>
-  //           <img
-  //             src={circuit}
-  //             alt="circuit"
-  //             className={styles.icon}
-  //           />
-  //           {account.tokenGPT}
-  //         </div>
-  //       </span>
-  //       <span
-  //         onClick={() => resetProcessedEmails(account)}
-  //         className={styles.columnRecognitions}
-  //       >
-  //         {account.processedEmails?.length || '0'}
-  //       </span>
-  //       <span className={styles.columnMonth}>
-  //         {parseFloat(account.tokenTotal || 0).toFixed(2)}€
-  //       </span>
-  //       <span className={styles.columnTotal}>
-  //         {parseFloat(account.tokenMonth || 0).toFixed(2)}€
-  //       </span>
-  //       <span className={styles.columnPay}>
-  //         <button onClick={() => handlePay(account._id)}>
-  //           {t('pay')}
-  //         </button>
-  //       </span>
-  //     </div>
-  //   ))
-  // const [fileNameS3, setFileNameS3] = useState(null);
-
-  // const onImportAccount = async () => {
-  //   alert(1)
-
-  //   const response = await dispatch(getBackup())
-
-  // }
-
+  
   const onExportAccount = async () => {
     const response = await dispatch(getBackup())
   }
@@ -724,15 +579,12 @@ const AccountsDashboard = () => {
 
     setImporting(true);
     try {
-      // const response = {}
       const response = await dispatch(processBackupImport(backupData));
 
       if (response.payload && response.payload.success) {
-        // alert('Importación completada exitosamente');
         setShowImportModal(false);
         setBackupStats(null);
         setBackupData(null);
-        // Recargar la lista de cuentas
         fn();
       }
     } catch (error) {
@@ -774,16 +626,12 @@ const AccountsDashboard = () => {
             style={{ alignItems: "normal" }}
           >
             <h1 className={styles.tableTitle}>{t("trackingAndStatuses")} </h1>
-            {/* <span className={styles.tableSpan}>Asocidos y sus cuentas</span> */}
             <div className={styles.buttonContainerTableTop}>
 
               {userRedux?.role !== "user" && (
                 <Button
-                  // key={index}
                   className={styles.changeTabButton}
                   action={() => navigate("/admin/users")}
-                // type={button.type}
-                // headerStyle={button.headerStyle}
                 >
                   {t("goToUsers")}
                 </Button>
@@ -791,20 +639,15 @@ const AccountsDashboard = () => {
 
               {userRedux?.role === "superadmin" && (
                 <Button
-                  // key={index}
-                  // action={() => setShowAccountSettings(true)}
-                  // type={button.type}
                   className={styles.addClientButton}
-                  // action={() => handlePay()}
                   action={() => setShowPopupCharge(true)}
-                  headerStyle={{ padding: "11.5px" }}
                 >
                   Cobrar
                 </Button>
               )}
 
               {true && (
-                <div>
+                <div className={styles.buttonContainerTableTop1}>
                   <input
                     type="file"
                     accept=".json"
@@ -821,10 +664,9 @@ const AccountsDashboard = () => {
                           fileInput.click();
                         }
                       }}
-                      // action={() => setShowImportModal(true)}
                       headerStyle={{ padding: "6px 10px" }}
                     >
-                      Importar
+                      <IconDownload />
                     </Button>
                   </label>
                   <Button
@@ -832,7 +674,7 @@ const AccountsDashboard = () => {
                     action={() => onExportAccount()}
                     headerStyle={{ padding: "6px 10px" }}
                   >
-                    Exportar
+                    <IconUpload />
                   </Button>
                 </div>
               )}
@@ -854,13 +696,6 @@ const AccountsDashboard = () => {
                     <DownloadIcon />
                   </Button></>
               )}
-              {/* <button
-                onClick={() => setShowAccountSettings(true)}
-                className={styles.addClientButton}
-              > */}
-              {/* <img src={plus} alt="Add client" /> */}
-              {/* Alta nueva cuenta */}
-              {/* </button> */}
             </div>
           </div>
           <div></div>
@@ -896,38 +731,7 @@ const AccountsDashboard = () => {
                   />
                 </>
               </SearchIconWithIcon>
-              {/* <img src={magnify} alt="search" />
-                <input
-                  type="text"
-                  placeholder={t('placeholder')}
-                  value={searchQuery}
-                  onChange={handleSearchChange}
-                /> */}
             </div>
-            {/* <div className={styles.dropdownContainer}>
-                <div
-                  className={styles.filterSort}
-                  onClick={handleDropdownToggle}
-                  ref={dropdownRef}
-                >
-                  {t("sortBy")}
-                   <b>*selectedOption*</b>
-                  <FaChevronDown className={styles.chevronIcon} />
-                </div>
-                {isOpen && (
-                  <div className={styles.dropdownOptions}>
-                    {options.map((option, index) => (
-                      <div
-                        key={index}
-                        className={styles.dropdownOption}
-                        onClick={() => handleOptionClick(option)}
-                      >
-                        {option}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div> */}
           </div>
         </div>
 
@@ -1012,80 +816,11 @@ const AccountsDashboard = () => {
             </div>
           ))}
         </div>
-        {/* <div className={styles.tableContainer}>
-            <div className={styles.tableHeader}>
-              <span className={styles.columnName}>{t("tableCol1")}</span>
-              <span className={styles.columnTokens}>{t("tableCol4")}</span>
-              <span className={styles.columnRecognitions}>
-                {t('documents')}
-              </span>
-              <span className={styles.columnMonth}>
-                {t('monthly')}
-              </span>
-              <span className={styles.columnTotal}>
-                {t('total')}
-              </span>
-              <span className={styles.columnPay}>
-                {t('pay')}
-              </span>
-
-            </div>
-            {filteredAccounts.length > 0 ? (
-              filteredAccounts.map((account, index) => (
-                <div key={index} className={styles.tableRow}>
-                  <span
-                    onClick={() => setShowAccountSettings(account)}
-                    className={styles.columnName}
-                  >
-                    {account.email || t('notFound')}
-                  </span>
-
-                  <span className={styles.columnTokens}>
-                    <div className={styles.gapDiv}>
-                      <img
-                        src={openEmail}
-                        alt="Email"
-                        className={styles.icon}
-                      />
-                      {account.tokenEmail}
-                    </div>
-                    <div className={styles.gapDiv}>
-                      <img
-                        src={circuit}
-                        alt="circuit"
-                        className={styles.icon}
-                      />
-                      {account.tokenGPT}
-                    </div>
-                  </span>
-                  <span
-                    onClick={() => resetProcessedEmails(account)}
-                    className={styles.columnRecognitions}
-                  >
-                    {account.processedEmails?.length || '0'}
-                  </span>
-                  <span className={styles.columnMonth}>
-                    {parseFloat(account.tokenTotal || 0).toFixed(2)}€
-                  </span>
-                  <span className={styles.columnTotal}>
-                    {parseFloat(account.tokenMonth || 0).toFixed(2)}€
-                  </span>
-                  <span className={styles.columnPay}>
-                    <button onClick={() => handlePay(account._id)}>
-                      {t('pay')}
-                    </button>
-                  </span>
-                </div>
-              ))
-            ) : (
-              <div className={styles.noResultsMessage}>{t("notResults")}</div>
-            )}
-          </div> */}
+   
         <DynamicTable
           columns={tableHeaders}
           ref={dynamicTableRef}
           data={filteredAccounts || []}
-          // data={tableData}
           renderRow={renderRow}
           selectedIds={accountSelected}
           onSelectAll={selectAllAccounts}
@@ -1116,8 +851,6 @@ const AccountsDashboard = () => {
           setShowAccountSettings={setShowAccountSettings}
         />
       )}
-
-      {/* Modal de confirmación de importación */}
       {showImportModal && backupStats && (
         <div className={styles.modalOverlay}>
           <div className={styles.modalContent}>
@@ -1134,7 +867,6 @@ const AccountsDashboard = () => {
                   </div>
                   User
                 </li>
-                {/* <li>Usuarios con automatizaciones: {backupStats.usersWithAutomations}</li> */}
                 <li>
                   <div>
 
@@ -1145,7 +877,6 @@ const AccountsDashboard = () => {
                   </div>
                   Auto
                 </li>
-                {/* <li>Usuarios con autenticaciones: {backupStats.usersWithAuths}</li> */}
                 <li>
                   <div>
 
@@ -1185,16 +916,7 @@ const AccountsDashboard = () => {
       )}
     </div>
   );
-  // <PanelTemplate
-  //   setSwiped={setSwiped}
-  //   swiped={swiped}
-  //   setSelectedFileS3={setSelectedFileS3}
-  //   customContentTemplate={{
-  //     width: "100vw",
-  //   }}
-  //   setFileNameS3={setFileNameS3}
-  // >
-  // </PanelTemplate>
+
 };
 
 export default AccountsDashboard;

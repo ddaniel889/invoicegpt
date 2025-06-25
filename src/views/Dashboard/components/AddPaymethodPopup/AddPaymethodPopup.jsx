@@ -17,8 +17,6 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import { updateAccount } from "../../../../actions/user";
 import { attachCustomPaymentMethod, defaultPaymentIntent } from "../../../../actions/stripe";
 import { useDispatch, useSelector } from "react-redux";
-// import { useDispatch, useSelector } from "react-redux";
-// import { updateAccount, attachCustomPaymentMethod } from "../../redux/actions";
 
 const StripeCardForm = ({ setMessage, message, onClose }) => {
   const { t } = useTranslation("navbarAdmin");
@@ -39,8 +37,7 @@ const StripeCardForm = ({ setMessage, message, onClose }) => {
   const stripe = useStripe();
   const elements = useElements();
 
-  // const user = useSelector(state => state.user);
-  // const dispatch = useDispatch();
+
 
   const handleSaveUpgrade = async () => {
     const { paymentMethod } = await stripe.createPaymentMethod({
@@ -68,7 +65,7 @@ const StripeCardForm = ({ setMessage, message, onClose }) => {
         funding: paymentMethod.card?.funding,
         type: "visa",
         createdAt: Date.now(),
-        ...(isFirstPaymentMethod && { default: true }), // ← solo si es el primero
+        ...(isFirstPaymentMethod && { default: true }), 
       };
   
       const userDataToSave = {
@@ -92,33 +89,7 @@ const StripeCardForm = ({ setMessage, message, onClose }) => {
         setMessage(response.payload?.error?.message || "Error al guardar método");
       }
     }
-    //   else {
-    //     const isFirstPaymentMethod = !user.payMethod || user.payMethod.length === 0;
-  
-    //   const userDataToSave = {
-    //     payMethod: [
-    //       ...(user.payMethod || []),
-    //       {
-    //         id: Date.now(),
-    //         brand: "aythen",
-    //         last4: String(Math.floor(1000 + Math.random() * 9000)),
-    //         exp_month: "06",
-    //         exp_year: "25",
-    //         country: "vene",
-    //         funding: "5236",
-    //         // cardNumber: cardNumber,
-    //         // expirationDate: expirationDate,
-    //         // securityCode: securityCode,
-    //         type: "visa",
-    //         createdAt: Date.now(),
-    //         ...(isFirstPaymentMethod && { default: true }), // ← solo si es el primero
-    //       },
-    //     ],
-    //     billingDetails: billingDetails,
-    //   };
-    //   dispatch(updateAccount({ data: userDataToSave }));
-
-    // }
+   
   };
   
   const handleCardNumberChange = (event) => {
@@ -143,7 +114,6 @@ const StripeCardForm = ({ setMessage, message, onClose }) => {
         setState={onClose}
       >
         <Button action={handleSaveUpgrade}>{t("create")}</Button>
-        {/* No hace falta botón aquí, se moverá a StripeCardForm */}
       </HeaderCard>
     <div className={styles.content}>
     <div className={styles.stripeContainerFlex}>
@@ -156,20 +126,20 @@ const StripeCardForm = ({ setMessage, message, onClose }) => {
                   fontSize: "16px",
                   color: "#424770",
                   backgroundColor: "#f0f0f0",
-                  padding: "12px", // dentro del iframe
+                  padding: "12px", 
                   borderRadius: "4px",
                   lineHeight: "24px",
-                  iconColor: "#666EE8", // 👈 color del ícono
+                  iconColor: "#666EE8", 
                   "::placeholder": {
                     color: "#aab7c4",
                   },
                 },
                 invalid: {
                   color: "#9e2146",
-                  iconColor: "#9e2146", // 👈 color del ícono si hay error
+                  iconColor: "#9e2146", 
                 },
               },
-              hideIcon: false, // 👈 asegúrate de que no esté oculto
+              hideIcon: false, 
               disableLink: true,
             }}
             onChange={handleCardNumberChange}
@@ -186,7 +156,7 @@ const StripeCardForm = ({ setMessage, message, onClose }) => {
                 base: {
                   fontSize: "16px",
                   color: "#424770",
-                  backgroundColor: "#f0f0f0", // fondo gris claro
+                  backgroundColor: "#f0f0f0", 
                   width: "100%",
                   padding: "10px",
                   borderRadius: "4px",
@@ -211,7 +181,7 @@ const StripeCardForm = ({ setMessage, message, onClose }) => {
                 base: {
                   fontSize: "16px",
                   color: "#424770",
-                  backgroundColor: "#f0f0f0", // fondo gris claro
+                  backgroundColor: "#f0f0f0", 
                   width: "100%",
                   borderRadius: "4px",
                   "::placeholder": {

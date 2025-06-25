@@ -18,12 +18,10 @@
   border-radius: 12px;
 }
 
-/* Hide scrollbar for Chrome, Safari and Opera */
 .settingsPanel::-webkit-scrollbar {
   display: none;
 }
 
-/* Hide scrollbar for Firefox using a container approach */
 .settingsPanelWrapper {
   position: relative;
   overflow: visible;
@@ -33,35 +31,27 @@
   height: 100%;
 }
 
-/* Style section specific styles */
 .qrStyleSection {
   min-height: 320px;
 }
 
-/* Logo section specific styles */
 .logoSection {
   min-height: fit-content;
   overflow: visible;
 }
 
-/* Color palette section specific styles */
 .colorPaletteSection {
   min-height: 200px;
 }
 
-/* Advanced options section specific styles */
 .advancedSection {
   min-height: fit-content;
 }
 
-/* Download section specific styles */
 .downloadSection {
   min-height: 60px;
 }
 
-/* Enhanced responsive design with comprehensive breakpoints */
-
-/* Large tablets - subtle adjustments */
 @media (max-width: 1200px) {
   .settingsPanel {
     max-width: 100%;
@@ -71,7 +61,6 @@
   }
 }
 
-/* Medium tablets */
 @media (max-width: 1024px) {
   .settingsPanel {
     gap: 16px;
@@ -98,7 +87,6 @@
   }
 }
 
-/* Small tablets - transition to mobile layout */
 @media (max-width: 768px) {
   .settingsPanel {
     max-height: none;
@@ -118,7 +106,6 @@
     overflow: visible;
   }
 
-  /* All sections get more compact minimum heights */
   .qrStyleSection {
     min-height: auto;
   }
@@ -141,7 +128,6 @@
   }
 }
 
-/* Medium mobile - single column layout for better UX */
 @media (max-width: 600px) {
   .settingsPanel {
     display: flex;
@@ -161,7 +147,6 @@
   }
 }
 
-/* Mobile phones - single column for better UX */
 @media (max-width: 480px) {
   .settingsPanel {
     display: flex;
@@ -181,7 +166,6 @@
   }
 }
 
-/* Small phones - optimize spacing */
 @media (max-width: 375px) {
   .settingsPanel {
     gap: 8px;
@@ -189,7 +173,6 @@
   }
 }
 
-/* Extra small phones - minimal spacing */
 @media (max-width: 320px) {
   .settingsPanel {
     gap: 6px;

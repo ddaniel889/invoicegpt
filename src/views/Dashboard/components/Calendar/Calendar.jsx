@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
 import styles from './Calendar.module.css';
-// Configuración de idiomas
 const languages = {
     es: {
         months: [
@@ -38,7 +37,7 @@ const Calendar = ({
     language = 'es',
     selectedDate = null,
     onDateSelect = () => { },
-    events = [], // Array de fechas con eventos
+    events = [], 
     isOpen = false,
     onClose = () => { }
 }) => {
@@ -55,19 +54,15 @@ const Calendar = ({
     const lang = languages[language] || languages.es;
     const today = new Date();
 
-    // Obtener el primer día del mes
     const firstDayOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
     const lastDayOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
 
-    // Obtener el día de la semana del primer día (0 = domingo, 1 = lunes, etc.)
-    const firstDayWeekday = (firstDayOfMonth.getDay() + 6) % 7; // Ajustar para que lunes sea 0
+    const firstDayWeekday = (firstDayOfMonth.getDay() + 6) % 7; 
 
-    // Generar días del calendario
     const generateCalendarDays = () => {
         const days = [];
         const totalDays = lastDayOfMonth.getDate();
 
-        // Días del mes anterior
         const prevMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 0);
         for (let i = firstDayWeekday - 1; i >= 0; i--) {
             const day = prevMonth.getDate() - i;
@@ -78,7 +73,6 @@ const Calendar = ({
             });
         }
 
-        // Días del mes actual
         for (let day = 1; day <= totalDays; day++) {
             days.push({
                 day,
@@ -87,8 +81,7 @@ const Calendar = ({
             });
         }
 
-        // Días del mes siguiente para completar la grilla
-        const remainingDays = 42 - days.length; // 6 semanas x 7 días
+        const remainingDays = 42 - days.length; 
         for (let day = 1; day <= remainingDays; day++) {
             days.push({
                 day,
@@ -111,7 +104,7 @@ const Calendar = ({
     const handleDateClick = (dayObj) => {
         setSelectedDay(dayObj.date);
         onDateSelect(dayObj.date);
-        onClose(); // Cerrar el calendario después de seleccionar
+        onClose(); 
     };
 
     const generateYearOptions = () => {
@@ -144,7 +137,6 @@ const Calendar = ({
     return (
         <div className={styles.calendarCustom} onClick={onClose}>
             <div className={styles.content} onClick={(e) => e.stopPropagation()}>
-                {/* Header */}
                 <div className={styles.header}>
                     <button
                         onClick={() => navigateMonth(-1)}
@@ -172,10 +164,8 @@ const Calendar = ({
                     </button>
                 </div>
 
-                {/* Year/Month Picker */}
                 {showYearMonthPicker && (
                     <div className={styles.yearMonthPicker}>
-                        {/* Year Selector */}
                         <div>
                             <label>
                                 Año
@@ -192,7 +182,6 @@ const Calendar = ({
                             </select>
                         </div>
 
-                        {/* Month Grid Selector */}
                         <div className={styles.monthGrid}>
                             {lang.months.map((month, index) => {
                                 const isSelected = currentDate.getMonth() === index;
@@ -213,16 +202,13 @@ const Calendar = ({
                     </div>
                 )}
 
-                {/* Calendar Content */}
                 <div style={{ padding: '20px' }}>
-                    {/* Days Header */}
                     <div className={styles.daysHeader}>
                         {lang.daysShort.map((day, index) => (
                             <div key={index}>{day}</div>
                         ))}
                     </div>
 
-                    {/* Calendar Grid */}
                     <div className={styles.calendarGrid}>
                         {calendarDays.map((dayObj, index) => {
                             const isCurrentMonth = dayObj.isCurrentMonth;
@@ -293,7 +279,6 @@ const Calendar = ({
     );
 };
 
-// Componente DateInput como un input de fecha
 const DateInput = ({
     value = null,
     onChange = () => { },
@@ -322,9 +307,9 @@ const DateInput = ({
     const formatDate = (date) => {
         if (!date) return '';
       
-        const parsedDate = new Date(date); // Asegura que sea un objeto Date
+        const parsedDate = new Date(date); 
       
-        if (isNaN(parsedDate.getTime())) return ''; // Si la fecha no es válida
+        if (isNaN(parsedDate.getTime())) return ''; 
       
         return parsedDate.toLocaleDateString(
           language === 'es' ? 'es-ES' : language === 'fr' ? 'fr-FR' : 'en-US',

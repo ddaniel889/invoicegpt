@@ -71,7 +71,6 @@ const Discount = ({
 {editingInput && (
 
      <>
-      {/* Botones de tipo de descuento */}
       <div className={styles.discountTypeButtons}>
         {discountTypes.map((type) => (
           <button
@@ -86,11 +85,10 @@ const Discount = ({
         ))}
       </div>
 
-      {/* Lista de descuentos filtrados */}
       <div className={styles.discountsList}>
         {filteredDiscounts?.length > 0 ? (
           filteredDiscounts.map((discount, index) => (
-            <div key={index}>{/* Renderiza cada descuento aquí */}</div>
+            <div key={index}></div>
           ))
         ) : (
           <></>

@@ -68,10 +68,10 @@ const Assets = () => {
   const [searchTerm, setSearchTerm] = useState("");
 
   const [selectedOption, setSelectedOption] = useState({
-    "Orden Alfabético": "A-Z", // Valor predeterminado para "OrdenAlfabetico"
-    Estado: "Todos", // Valor predeterminado para "Estado"
-    Generado: "A-Z", // Valor predeterminado para "Generado"
-    Contacto: "Contacto 1", // Valor predeterminado para "Contacto"
+    "Orden Alfabético": "A-Z", 
+    Estado: "Todos", 
+    Generado: "A-Z", 
+    Contacto: "Contacto 1", 
   });
 
   const options = [
@@ -149,10 +149,8 @@ const Assets = () => {
 
 
   const fnTableView = async () => { await dispatch(getVariable({ type: 'tableView' })) }
-  //     if(tableView?.length == 0 || !tableView ) fnTableView()
 
   const setOrderedTable = async (orderedColumns) => {
-    //  dispatch(updateAccount({data:{...user,tableView: {...user?.tableView, assets:orderedColumns}}}))
     await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", assets: orderedColumns } }))
     fnTableView()
   }
@@ -182,10 +180,9 @@ const Assets = () => {
         ? fecha
         : typeof fecha === 'number'
           ? new Date(fecha)
-          : new Date(fecha); // también acepta string ISO
+          : new Date(fecha); 
 
     if (isNaN(fechaObj.getTime())) {
-      // console.warn('Fecha inválida pasada a esReciente:', fecha);
       return false;
     }
 
@@ -201,7 +198,7 @@ const Assets = () => {
         search: searchTerm,
         limit,
         skip: page * limit,
-        sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+        sortAlpha: selectedOption["Orden Alfabético"], 
         statusFilter: selectedOption.Estado,
         sortDate: selectedOption.dateFilter,
         sortQuantity: selectedOption.Generado,
@@ -210,8 +207,6 @@ const Assets = () => {
     );
     if (response.payload) {
 
-      // setAssets(response.payload.assets);
-      // setTotalAssets(response.payload.total);
     }
   };
   useEffect(() => {
@@ -235,13 +230,11 @@ const Assets = () => {
 
   const selectAllClients = () => {
     if (clientSelected.length === assetsSlice.length) {
-      // Si todos los clientes están seleccionados, limpiar la selección
       setClientSelected([]);
       setSelectedIds(false);
       setAllAssetsInfo([]);
 
     } else {
-      // Si no todos los clientes están seleccionados, agregar todos los índices
       setSelectedIds(true);
       const allClientIndexes = assetsSlice.map((asset) => asset._id);
       setAllAssetsInfo(assetsSlice);
@@ -267,8 +260,8 @@ const Assets = () => {
     try {
       await dispatch(
         deleteAssets({ clientSelected })
-      ).unwrap(); // Espera a que la acción se complete
-      fn(); // Se ejecuta solo después de que deleteAssets termine correctamente
+      ).unwrap(); 
+      fn(); 
       setClientSelected([]);
     } catch (error) {
       console.error("Error eliminando assets:", error);
@@ -285,8 +278,8 @@ const Assets = () => {
     try {
       await dispatch(
         createAsset({ assetData: newasset })
-      ).unwrap(); // Espera a que la acción se complete
-      fn(); // Se ejecuta solo después de que deleteAssets termine correctamente
+      ).unwrap(); 
+      fn(); 
     } catch (error) {
       console.error("Error creando assets:", error);
     }
@@ -294,30 +287,17 @@ const Assets = () => {
 
   const [selectedRowIndex, setSelectedRowIndex] = useState(null);
   const handleActions = (rowIndex, transaction) => {
-    // dispatch(setClient(client));
     setSelectedRowIndex(selectedRowIndex === rowIndex ? null : rowIndex);
   };
 
-  // useEffect(() => {
-  //   const onWheel = (e) => {
-  //     if (selectedRowIndex) {
-  //       setSelectedRowIndex(null);
-  //       // No hacemos e.preventDefault(), así que el scroll seguirá
-  //     }
-  //   };
 
-  //   document.addEventListener("wheel", onWheel, { passive: true });
-  //   return () => document.removeEventListener("wheel", onWheel);
-  // }, [selectedRowIndex]);
 
   useEffect(() => {
     if (!selectedRowIndex) return;
 
     const onWheel = (e) => {
-      // 1) Cerramos el menú
       setSelectedRowIndex(null);
 
-      // 2) Scroll manual usando el mismo deltaY
       if (dynamicTableRef.current) {
         dynamicTableRef.current.scrollBy({
           top: e.deltaY,
@@ -326,7 +306,6 @@ const Assets = () => {
       }
     };
 
-    // Captura para atrapar el wheel antes que el navegador
     document.addEventListener('wheel', onWheel, {
       passive: true,
       capture: true,
@@ -343,7 +322,6 @@ const Assets = () => {
   const searchInputRef = useRef(null);
   const dynamicTableRef = useRef(null);
 
-  // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "k");
 
   const handleCloseNewClient = () => {
@@ -414,7 +392,6 @@ const Assets = () => {
     { label: t("minPrice"), key: "minPrice" },
     { label: t("averagePrice"), key: "averagePrice" },
     { label: t("from"), key: "createdAt" },
-    // { label: t("averagePrice"), key: "averagePrice" },
   ];
 
   const popupButtonRef = useRef([]);
@@ -434,7 +411,6 @@ const Assets = () => {
   const handleDoubleClick = (row) => {
     setShowPopupNewAsset(false)
     setCreatingBill(false);
-    // setShowNewClient(true);
     setNewContact(true);
     dispatch(setAsset(row));
     dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
@@ -446,12 +422,10 @@ const Assets = () => {
     if (!(longPressTriggeredRef.current)) {
       setShowPopupNewAsset(true)
       setCreatingBill(false);
-      // setShowNewClient(true);
       setNewContact(true);
       dispatch(setAsset(row));
       dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
       dispatch(setFatherNewAsset('assets'))
-      // navigate(`/admin/assets/${row._id}`,{ state: { backgroundLocation: location } });
 
     }
 
@@ -510,10 +484,8 @@ const Assets = () => {
                 );
 
                 if (exists) {
-                  // Si existe, eliminarlo
                   return prevState.filter((asset) => asset._id !== row._id);
                 } else {
-                  // Si no existe, agregarlo
                   return [...prevState, row];
                 }
               });
@@ -548,23 +520,12 @@ const Assets = () => {
               }
               close={setSelectedRowIndex}
               options={[
-                // {
-                //   label: `${t("seeParameters")}  (1828)`,
-                //   onClick: () => {
-                //     setCreatingBill(false);
-                //     setShowNewClient(true);
-                //     setNewContact(true);
-                //   },
-                // },
-                // {
-                //   label: `${t("seeTransactions")} (1828)`,
-                // },
+                
                 {
                   label: t("edit"),
                   onClick: (e) => {
                     e.stopPropagation();
                     setCreatingBill(false);
-                    // setShowNewClient(true);
                     setNewContact(false);
                     setSelectedRowIndex(null);
                     dispatch(setFatherNewAsset('assets'))
@@ -649,10 +610,7 @@ const Assets = () => {
               ? row.category ? (
                 <>
                   cc
-                  {/* {row.category?.map((cat, index) => (
-
-              <div key={index}>{cat}</div>
-            ))} */}
+                 
                 </>
               ) : null
               : key === "supplier_name"
@@ -669,82 +627,6 @@ const Assets = () => {
         return <td key={key} style={{ background: recient(createdAt) && firstTimeAssets ? "var(--e4fff9-background)" : "transparent" }}>{value}</td>;
       })}
 
-      {/* <td>{row.code}</td>
-
-      <td>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "5px",
-          }}
-        >
-          {" "}
-          <img onError={(e) => {
-        e.target.onerror = null;
-        e.target.src = imageEmpty;
-        }}
-            src={row.image || imageEmpty}
-            alt="Asset"
-            width="30"
-            height="30"
-          />
-          <div>
-            {row.name}
-            {false && (
-              <>
-                {row.description?.map((desc, index) => (
-                  <div key={index} className={index == 0 && styles.titleInfoTd}>
-                    {desc}
-                  </div>
-                ))}
-              </>
-            )}
-          </div>
-        </div>
-      </td>
-      <td>{row.code}</td>
-      <td>
-        {row.supplier_name}
-        {row.supplier_supplier_address}
-      </td> */}
-
-      {/* <td>
-        {row.category ? (
-          <>
-            cc */}
-      {/* {row.category?.map((cat, index) => (
-
-              <div key={index}>{cat}</div>
-            ))} */}
-      {/* </>
-        ) : null}
-      </td> */}
-
-      {/* <td>{row.quantity}</td> */}
-
-      {/* <td>
-        {row.generated}
-        {""} {user?.currency}
-      </td>
-      <td>
-        {row.maxPrice} {""} {user?.currency || "EUR"}
-      </td>
-      <td>
-        {row.minPrice} {""} {user?.currency || "EUR"}
-      </td>
-      <td>
-
-        {row.createdAt ? <AgoDate
-                    dateString={
-                      row.createdAt
-                    }
-                  />:""}
-      </td>
-      <td>
-        {row.averagePrice} {""} {user?.currency || "EUR"}
-      </td> */}
-
     </tr>
   );
 
@@ -755,7 +637,6 @@ const Assets = () => {
   };
 
   const [newContactProp, setNewContact] = useState(false);
-  // const [selectedOption, setSelectedOption] = useState({});
 
   const [swiped, setSwiped] = useState(false);
   const { sliceSetShowNewContact } = useSelector((state) => state.assets);
@@ -768,9 +649,6 @@ const Assets = () => {
 
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [fileNameS3, setFileNameS3] = useState(null);
-  // <PanelTemplate setSwiped={setSwiped} swiped={swiped}
-  // setSelectedFileS3={setSelectedFileS3}
-  // setFileNameS3={setFileNameS3}>
   return (
     <div className={`${styles.mainContainer} ${showPopupNewAsset ? styles.sectionTableMore : ""}`}
     // className={[showPopupNewAsset ? styles.sectionTableMore : styles.mainContainer]} 
@@ -795,12 +673,7 @@ const Assets = () => {
               )}
             </>
           }
-          // additionalInfoStyles={{
-          //   display: "flex",
-          //   alignItems: "center",
-          //   justifyContent: "space-between",
-          //   flexWrap:"wrap"
-          // }}
+      
           buttons={[
             {
               label: (
@@ -832,8 +705,8 @@ const Assets = () => {
                     try {
                       await dispatch(
                         deleteAssets({ clientSelected })
-                      ).unwrap(); // Espera a que la acción se complete
-                      fn(); // Se ejecuta solo después de que deleteAssets termine correctamente
+                      ).unwrap(); 
+                      fn(); 
                       setClientSelected([]);
                     } catch (error) {
                       console.error("Error eliminando assets:", error);
@@ -856,9 +729,6 @@ const Assets = () => {
             ref: searchInputRef,
             searchTerm: searchTerm,
             setSearchTerm: setSearchTerm,
-            // iconRight={pencilSquareIcon}
-            // classNameIconRight={styles.searchContainerL}
-            // onClickIconRight={() => setIsFilterOpen(true)}
           }}
           searchChildren={
             <>
@@ -888,7 +758,6 @@ const Assets = () => {
           <DynamicTable
             recient={recient}
             columns={tableHeaders}
-            // data={docByClient?.doc?.totalData?.assetList || assets}
             ref={dynamicTableRef}
             data={assetsSlice}
             renderRow={renderRow}
@@ -955,7 +824,6 @@ const Assets = () => {
             customStyleModalTemplateHeader={{ padding: "15px 25px 0px 25px"}}
             customStyleLeftSide={{ maxWidth: "80%",height:"min-content",}}
             customStyleContentContainer={{ padding:"0px", height:"99%",marginTop: "-15px",pointerEvents: "none" }}
-            // customStyleColumnRightContactInfo={{padding:"0px"}}
             customStyleButtonContainer={{ width: "100%" }}
             customStyleButtonHeader={{ width: "100%", margin: "10px" }}
             customStyleColumnDirection={{ flexDirection: "column" }}
@@ -980,31 +848,7 @@ const Assets = () => {
         </div>
       
 
-      {/* {assetsSlice?.length == 0 ? (
-          <SkeletonScreen
-            labelText={t("noAssetFound")}
-            helperText={t("yourAssetsListedHere")}
-            showInput={true}
-            enableLabelClick={false}
-          />
-        ) : (
-          <DynamicTable
-          recient={recient}
-            columns={tableHeaders}
-            // data={docByClient?.doc?.totalData?.assetList || assets}
-            ref={dynamicTableRef}
-            data={assetsSlice}
-            renderRow={renderRow}
-            selectedIds={clientSelected}
-            onSelectAll={selectAllClients}
-            onSelect={toggleSelection}
-            setOrderedTable={setOrderedTable}
-            fatherOrder={'assets'}
-            orderedColumnsInitial={tableView?.assets}
-            setWidthColumn={setWidthColumn}
-            fatherWidth={'assetsWidth'}
-          />
-        )} */}
+      
       {showSelectAgent && (
         <SelectAgentModal
           setState={setShowSelectAgent}
@@ -1019,7 +863,6 @@ const Assets = () => {
       )}
     </div>
   );
-  // </PanelTemplate>
 };
 
 export default Assets;

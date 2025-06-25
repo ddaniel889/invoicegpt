@@ -1,9 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import style from "./LeftPanel.module.css";
 import ActionButtons from "../ActionButtons/ActionButtons";
-// import { Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
-// import { CiMenuKebab } from "react-icons/ci";
 import { getAllContacts } from "@src/actions/contacts"
 import { getAllAssets } from "@src/actions/assets"
 import { formatAgoDate } from "../../../../../../utils/agoDateUtil"
@@ -39,7 +37,6 @@ import {
     validateTokenGPT,
 } from "@src/actions/chat";
 
-// Componente de Pestañas de Navegación
 const NavigationTabs = ({ tabs, activeTab, onTabChange }) => {
     return (
         <div className={style.navTabs}>
@@ -56,7 +53,7 @@ const NavigationTabs = ({ tabs, activeTab, onTabChange }) => {
     );
 };
 
-// Componente de Barra de Búsqueda
+
 const SearchBar = ({ searchQuery, onSearchChange }) => {
     return (
         <div className={style.searchSection}>
@@ -82,9 +79,6 @@ const SearchBar = ({ searchQuery, onSearchChange }) => {
 
 
 const IncomeSection = ({ incomes, t }) => {
-    // const { t } = useTranslation();
-
-
 
 
     return (
@@ -105,7 +99,7 @@ const IncomeSection = ({ incomes, t }) => {
 }
 
 
-// Componente de Sección de Documentos
+
 const DocumentsSection = ({  documents, t }) => {
    
     return (
@@ -121,19 +115,13 @@ const DocumentsSection = ({  documents, t }) => {
     );
 };
 
-{/* <div className={style.messageDafault}>
-                <NoData/>
-                <p className={style.titleMessage}>{t('noDataInTheSelectedRange')}</p>
-                <p className={style.descriptionMessage} >{t('NoResultsHaveBeenFoundWithTheseSpecifications')}</p>
-              </div> */}
 
-// Componente de Item de Documento
+
 const IncomeItem = ({ income }) => {
     return (
         <div className={style.documentItem}>
             <button>
                 <IconDots />
-                {/* <CiMenuKebab /> */}
             </button>
             <input type="checkbox" className={style.checkbox} />
             <div className={style.documentIcon}>
@@ -154,13 +142,12 @@ const IncomeItem = ({ income }) => {
     );
 };
 
-// Componente de Item de Documento
+
 const DocumentItem = ({ document }) => {
     return (
         <div className={style.documentItem}>
             <button>
                 <IconDots />
-                {/* <CiMenuKebab /> */}
             </button>
             <input type="checkbox" className={style.checkbox} />
             <div className={style.documentIcon}>
@@ -209,13 +196,9 @@ const DocumentItem = ({ document }) => {
     );
 };
 
-// Componente de Sección de Contactos
-const ContactsSection = ({ contacts, t, handleSelectCard }) => {
-    // const contacts = [
-    //     { name: 'Nombre Contacto', transactions: 0, total: 0, amount: '0,00€ ~ 0,00€ (0%)' },
-    //     { name: 'Nombre Contacto', transactions: 0, total: 0, amount: '0,00€ ~ 0,00€ (0%)' }
-    // ];
 
+const ContactsSection = ({ contacts, t, handleSelectCard }) => {
+ 
     return (
         <div className={style.contentSection}>
             <div className={style.sectionHeader}>
@@ -229,7 +212,7 @@ const ContactsSection = ({ contacts, t, handleSelectCard }) => {
     );
 };
 
-// Componente de Item de Contacto
+
 const ContactItem = ({ contact, t, handleSelectCard }) => {
     return (
         <div className={style.contactItem} onClick={() => handleSelectCard(contact, "contact")}>
@@ -243,30 +226,23 @@ const ContactItem = ({ contact, t, handleSelectCard }) => {
                     width="30"
                     height="30"
                 />
-                {/* <IconImage /> */}
             </div>
             <div className={style.contactInfo}>
                 <div className={style.contactName}>{contact.contactName}</div>
                 <div className={style.contactStats}>
-                    {/* {${<b>{contact.total}</b>}} */}
-
                     {"# Transacciones "}    <div style={{ marginLeft: "5px", marginRight: "5px" }}><AmountTransaction row={contact} /></div> {` Total 0  (${formatAgoDate({ dateString: contact.createdAt, t })}) `}
                 </div>
             </div>
             <div className={style.contactAmount}>
                 {'0,00€ ~ 0,00€ (0%)'}
-                {/* {contact.amount} */}
             </div>
         </div>
     );
 };
 
-// Componente de Sección de Activos
+
 const AssetsSection = ({ assets, t, handleSelectCard }) => {
-    // const assets = [
-    //     { name: 'Servicio', icon: '⚙️', transactions: 0, total: 0, amount: '0,00€ ~ 0,00€ (0%)' },
-    //     { name: 'Artículo', icon: '📦', transactions: 0, total: 0, amount: '0,00€ ~ 0,00€ (0%)' }
-    // ];
+
 
     return (
         <div className={style.contentSection}>
@@ -281,7 +257,7 @@ const AssetsSection = ({ assets, t, handleSelectCard }) => {
     );
 };
 
-// Componente de Item de Activo
+
 const AssetItem = ({ asset, t, handleSelectCard }) => {
 
     return (
@@ -300,7 +276,6 @@ const AssetItem = ({ asset, t, handleSelectCard }) => {
                 <div className={style.contactName}>{asset.name}</div>
                 <div className={style.contactStats}>
                     {"# Transacciones "}    <div style={{ marginLeft: "5px", marginRight: "5px" }}><AmountTransaction row={asset} /></div> {` Total 0  (${formatAgoDate({ dateString: asset.createdAt, t })}) `}
-                    {/* # Transacciones {asset.transactions} Total {asset.total} (Últimos 30 días) */}
                 </div>
             </div>
             <div className={style.contactAmount}>
@@ -324,7 +299,7 @@ const ChatSection = ({ agentsChats, handleSelectCard, t }) => {
     );
 };
 
-// Componente de Item de Activo
+
 const ChatItem = ({ agent, t, handleSelectCard }) => {
     return (
         <div className={style.contactItem} onClick={() => handleSelectCard(agent, agent?.type || "agent")}>
@@ -339,7 +314,6 @@ const ChatItem = ({ agent, t, handleSelectCard }) => {
                 </div>
             </div>
             <div className={style?.contactAmount}>
-                {/* {agent.baseImport ? agent.baseImport:'0,00€ ~ 0,00€ (0%)'} */}
             </div>
         </div>
     );
@@ -386,8 +360,6 @@ const LeftPanel = () => {
         }
     };
 
-    // useEffect(() => {
-    // }, [])
     
     useEffect(() => {
         dispatch(fetchByMenu({ query: "" }));
@@ -396,17 +368,14 @@ const LeftPanel = () => {
         dispatch(getAllAssets({ search: searchQuery }));
     }, [user, searchQuery]);
 
-    // Filter contacts based on search query - now using useMemo to update when contacts change
     const filteredContacts = useMemo(() => {
         return contacts || [];
     }, [contacts]);
 
-    // Filter assets based on search query - now using useMemo to update when assets change
     const filteredAssets = useMemo(() => {
         return assets || [];
     }, [assets]);
 
-    // Filter agents and chats based on search query - now using useMemo to update when agents or chatList change
     const agentsChats = useMemo(() => {
         const filteredAgents = agents?.agents || [];
         const filteredChats = chatList || [];
@@ -417,7 +386,7 @@ const LeftPanel = () => {
         ];
     }, [agents, chatList]);
 
-    // Filter documents based on search query
+
     const filteredDocuments = useMemo(() => {
         if (searchQuery.length === 0) {
             return [
@@ -447,13 +416,11 @@ const LeftPanel = () => {
                 }
             ];
         } else {
-            // Aquí podrías implementar la lógica de búsqueda para documentos
-            // Por ahora, devolvemos un array vacío cuando hay búsqueda
             return [];
         }
     }, [searchQuery]);
 
-    // Filter incomes based on search query
+
     const filteredIncomes = useMemo(() => {
         if (searchQuery.length === 0) {
             return [
@@ -555,13 +522,10 @@ const LeftPanel = () => {
                 },
             ];
         } else {
-            // Aquí podrías implementar la lógica de búsqueda para ingresos
-            // Por ahora, devolvemos un array vacío cuando hay búsqueda
             return [];
         }
     }, [searchQuery, t]);
 
-    // Crear pestañas dinámicamente basadas en los datos disponibles
     const getTabsWithData = () => {
         const tabsWithData = [];
         
@@ -605,7 +569,7 @@ const LeftPanel = () => {
 
     const tabs = getTabsWithData();
 
-    // Si la pestaña activa no tiene datos, cambiar a la primera pestaña disponible
+
     useEffect(() => {
         if (tabs.length > 0 && !tabs.find(tab => tab.value === activeTab)) {
             setActiveTab(tabs[0].value);
@@ -621,23 +585,23 @@ const LeftPanel = () => {
             { id: 'chat', component: <ChatSection t={t} handleSelectCard={handleSelectCard} agentsChats={agentsChats} />, hasData: agentsChats.length > 0 }
         ];
 
-        // Filtrar solo las secciones que tienen datos
+
         const sectionsWithData = sections.filter(section => section.hasData);
 
-        // Si no hay secciones con datos, retornar array vacío
+
         if (sectionsWithData.length === 0) {
             return [];
         }
 
-        // Encontrar el índice de la sección activa en las secciones con datos
+
         const activeIndex = sectionsWithData.findIndex(section => section.id === activeTab);
 
-        // Si no se encuentra la sección activa o no tiene datos, usar la primera sección con datos
+
         if (activeIndex === -1) {
             return sectionsWithData.map(section => section.component);
         }
 
-        // Reordenar las secciones con datos
+
         const reorderedSections = [
             sectionsWithData[activeIndex],
             ...sectionsWithData.slice(0, activeIndex),
@@ -647,21 +611,17 @@ const LeftPanel = () => {
         return reorderedSections.map(section => section.component);
     };
 
-    // Función para verificar si hay datos en alguna sección
+
     const hasAnyData = () => {
-        // Verificar ingresos (solo si no hay búsqueda)
+
         const hasIncomeData = filteredIncomes.length > 0;
         
-        // Verificar documentos (solo si no hay búsqueda)
         const hasDocumentData = filteredDocuments.length > 0;
         
-        // Verificar contactos
         const hasContactData = filteredContacts.length > 0;
         
-        // Verificar activos
         const hasAssetData = filteredAssets.length > 0;
         
-        // Verificar agentes y chats
         const hasChatData = agentsChats.length > 0;
         
 
@@ -691,11 +651,6 @@ const LeftPanel = () => {
                     <p className={style.descriptionMessage} >{t('NoResultsHaveBeenFoundWithTheseSpecifications')}</p>
                 </div>
             )}
-            {/* {showNewAsset && <NewAsset 
-             setShowNewAsset={setShowNewAsset} 
-             fn={getAssets}
-             showNewContact={false}
-                          />} */}
         </div>
     );
 };

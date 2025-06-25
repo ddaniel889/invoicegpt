@@ -10,17 +10,17 @@ export function NotificationDemo() {
     {
       title: "Nueva Factura",
       body: "Se ha generado una nueva factura #F-2024-001",
-      icon: "https://cdn-icons-png.flaticon.com/512/1024/1024914.png" // Icono de factura
+      icon: "https://cdn-icons-png.flaticon.com/512/1024/1024914.png" 
     },
     {
       title: "Recordatorio de Pago",
       body: "Tienes un pago pendiente que vence mañana",
-      icon: "https://cdn-icons-png.flaticon.com/512/2489/2489756.png" // Icono de pago
+      icon: "https://cdn-icons-png.flaticon.com/512/2489/2489756.png" 
     },
     {
       title: "Documento Procesado",
       body: "Tu documento ha sido procesado exitosamente",
-      icon: "https://cdn-icons-png.flaticon.com/512/3767/3767084.png" // Icono de documento
+      icon: "https://cdn-icons-png.flaticon.com/512/3767/3767084.png" 
     }
   ];
 
@@ -29,7 +29,6 @@ export function NotificationDemo() {
 
 
 
-  // Añadir esta función al inicio del archivo
 function urlBase64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - base64String.length % 4) % 4);
   const base64 = (base64String + padding)
@@ -48,15 +47,12 @@ function urlBase64ToUint8Array(base64String) {
 
 
   useEffect(() => {
-    // Registrar el service worker al cargar el componente
     const registerSW = async () => {
       try {
         if ('serviceWorker' in navigator) {
           const registration = await navigator.serviceWorker.register('/worker.js');
           setSwRegistration(registration);
 
-          // Esperar a que el SW esté activo
-          // await navigator.serviceWorker.ready;
           navigator.serviceWorker.ready.then(registration => {
             registration.active.postMessage({
               type: 'GET_LOGS'
@@ -66,7 +62,6 @@ function urlBase64ToUint8Array(base64String) {
 
           const subscription = await registration.pushManager.getSubscription();
           if (!subscription) {
-            // Si no hay suscripción, crear una nueva
             const response = await fetch('/api/notifications/vapidPublicKey');
             const vapidPublicKey = await response.text();
             
@@ -88,12 +83,10 @@ function urlBase64ToUint8Array(base64String) {
   const showNotification = async (notification) => {
     try {
 
-      // Verificar si tenemos el SW registrado
       if (!swRegistration) {
         throw new Error('Service Worker no registrado');
       }
 
-      // Solicitar permiso
       const permission = await Notification.requestPermission();
       if (permission !== 'granted') {
         throw new Error('Permiso denegado');
@@ -108,7 +101,6 @@ function urlBase64ToUint8Array(base64String) {
       };
 
 
-      // Enviar mensaje al Service Worker
       swRegistration.active.postMessage({
         type: 'NOTIFICATION_SENT',
         data: testData
@@ -127,62 +119,6 @@ function urlBase64ToUint8Array(base64String) {
     }
   };
 
-  // const sendTestNotification = async () => {
-  //   try {
-  //     // Primero obtenemos la suscripción
-  //     if ('serviceWorker' in navigator) {
-  //       const registration = await navigator.serviceWorker.register('/worker.js');
-  //       setSwRegistration(registration);
-
-
-  //       if (!sub) {
-  //         // Si no hay suscripción, creamos una nueva
-  //         // const response = await fetch('/api/notifications/vapidPublicKey');
-  //         // const vapidPublicKey = await response.text();
-
-  //         const response = await fetch('/api/notifications/vapidPublicKey');
-  //         const vapidPublicKey = await response.text();
-
-  //         const convertedVapidKey = urlBase64ToUint8Array(vapidPublicKey);
-
-
-  //         await registration.pushManager.subscribe({
-  //           userVisibleOnly: true,
-  //           applicationServerKey: convertedVapidKey
-  //         });
-
-
-  //         // sub = await registration.pushManager.subscribe({
-  //         //   userVisibleOnly: true,
-  //         //   applicationServerKey: vapidPublicKey
-  //         // });
-
-  //         // setSubscription(sub);
-  //       }
-
-  //       // Enviamos la notificación de prueba
-  //       await fetch('/api/notifications/send-test', {
-  //         method: 'POST',
-  //         headers: {
-  //           'Content-Type': 'application/json',
-  //         },
-  //         body: JSON.stringify({
-  //           subscription: sub,
-  //           title: "¡Prueba de Notificación!",
-  //           body: "Esta es una notificación de prueba desde FacturaGPT",
-  //           icon: "/logo192.png"
-  //         })
-  //       });
-  //     }
-  //   } catch (error) {
-  //     console.error('Error enviando notificación:', error);
-  //     alert('Error al enviar la notificación');
-  //   }
-  // };
-
-  // Verificar permisos
-
-  // Verificar registro del Service Worker
   navigator.serviceWorker.getRegistration().then(reg => {
     console.log('Service Worker registrado:', reg);
   });

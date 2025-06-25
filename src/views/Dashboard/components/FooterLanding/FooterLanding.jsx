@@ -12,7 +12,7 @@ import i18n from "../../../../i18";
 import { useTranslation } from "react-i18next";
 
 const FooterLanding = ({variant}) => {
-  const currentYear = new Date().getFullYear(); // Obtiene el año actual dinámicamente
+  const currentYear = new Date().getFullYear(); 
   const handleLanguage = (lng) => {
     localStorage.setItem("language", lng);
     i18n.changeLanguage(lng);
@@ -21,7 +21,6 @@ const FooterLanding = ({variant}) => {
   const [showLanguageOptions, setShowLanguageOptions] = useState(false);
 
   const [idVariant, setIdVariant] = useState(() => {
-    // Se ejecuta una sola vez al montar el componente
     return localStorage.getItem("translationId") || "Factura";
   });
   
@@ -67,7 +66,7 @@ const FooterLanding = ({variant}) => {
             className={`${styles.language} ${styles.languagecontainer}`}
             onClick={(e) => {
               e.stopPropagation();
-              setShowLanguageOptions((prev) => !prev); // Cambia el estado al hacer clic
+              setShowLanguageOptions((prev) => !prev);
             }}
           >
             <span className={styles.languageHover}>
@@ -77,10 +76,9 @@ const FooterLanding = ({variant}) => {
             <div
               className={`${styles.languageDropdown} ${showLanguageOptions && styles.showLanguageOptions}`}
             >
-              {/* Aquí puedes agregar opciones de idioma */}
               {languageFlags.map((item) => (
                 <div
-                  key={item.code || item.value} // Usa "code" para idiomas y "value" para países
+                  key={item.code || item.value} 
                   className={styles.dropdownItem}
                   onClick={() => {
                     handleLanguage(item.text);
@@ -93,18 +91,6 @@ const FooterLanding = ({variant}) => {
               ))}
             </div>
           </div>
-          {/* <div
-            className={styles.flagContainer}
-            onClick={() => handleLanguage("en")}
-          >
-            <English_flag className={styles.flag} />
-          </div>
-          <div
-            className={styles.flagContainer}
-            onClick={() => handleLanguage("es")}
-          >
-            <Spain_flag className={styles.flag} />
-          </div>{" "} */}
         </div>
       </div>
     </footer>

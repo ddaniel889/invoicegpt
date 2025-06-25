@@ -108,10 +108,6 @@ const userSlices = createSlice({
         // state.loading = false;
         state.accounts = action.payload.accounts;
         state.totalAccounts = action.payload.total;
-        // state.totalContacts = action.payload.totalContacts;
-        // state.totalAssets = action.payload.totalAssets;
-        // state.totalDocs = action.payload.totalDocs;
-        // state.totalValue = action.payload.value;
       })
       .addCase(getAllAccounts.rejected, (state, action) => {
         state.error = action.payload;
@@ -141,11 +137,7 @@ const userSlices = createSlice({
         state.updatingAccountLoading = false;
       })
 
-      // USER DELETE
-      // .addCase(deleteAccount.pending, (state) => {
-      //   // state.deletingAccountLoading = true;
-      //   // state.allAccounts = state.allAccounts.filter(account => account.id !== action.payload.id)
-      // })
+    
 
       .addCase(deleteAccount.fulfilled, (state, action) => {
         state.accounts = state.accounts.filter(account => account.id !== action.payload.id)

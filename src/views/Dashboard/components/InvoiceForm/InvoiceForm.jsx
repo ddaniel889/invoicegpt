@@ -72,7 +72,6 @@ export default function InvoiceForm({
   const [t] = useTranslation("InvoiceForm");
   const dispatch = useDispatch();
   const { id, docsId } = useParams();
-  // const [formatAgoDate, setAgoDate] = useState();
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
   const [beforeApproveDocument, setBeforeApproveDocument] = useState(false);
@@ -137,11 +136,6 @@ export default function InvoiceForm({
 
   const [selectedColor, setSelectedColor] = useState(colorMap[optionsName[0]]);
 
-  // const icons = [<FaCheckCircle color="#009F7A"/>
-  //   ,<FaClock color="#FF9D00" />
-  //   ,<TbAlertTriangleFilled color="#FF5500" />
-  //   ,<GoXCircleFill color="#C5221F" />
-  //   ,<LuTrash2 color="#8A0300" />]
 
   const [localIcon, setIcon] = useState(0);
 
@@ -150,11 +144,7 @@ export default function InvoiceForm({
       const response = await dispatch(
         getOneDocsById(id ? { docId: id } : { docId: docsId })
       );
-      // if (response.payload.success) {
-      //   if (response.payload.doc.createdAt) {
-      //     // setAgoDate(<AgoDate dateString={response.payload.doc.createdAt} />);
-      //   }
-      // }
+  
     };
     if (id || docsId) {
       fn();
@@ -189,19 +179,7 @@ export default function InvoiceForm({
   };
   const { user, selectedDocument, tableView } = useSelector((state) => state.user);
 
-  // useEffect(() => {
-  //   // if (selectedDocument) {
-  //     let fullKey = selectedDocument?.item?.Key.split("/").pop(); // Obtiene solo el nombre del archivo
 
-  //     // Si empieza con "FILE-<uuid>_", lo removemos
-  //     const filePattern = /^FILE-[^_]+_(.+)$/;
-
-  //     const match = fullKey?.match(filePattern);
-  //     const fileName = match ? match[1] : fullKey;
-
-  //     setFileNameS3(fileName);
-  //   // }
-  // }, [selectedDocument]);
 
   const inputRef = useRef(null);
 
@@ -316,26 +294,7 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
       style={{...customStyles, padding: showPaddingTop ?"0px 20px 0 20px" : "20px 20px 0 20px"}}
     >
       <div className={styles.secondContainer}>
-        {/* {isMobile && (
-        <div className={styles.headerBillMobile}>
-          <button onClick={() => setShowInfoMobileBill(false)}>
-            <ArrowLeftTextBlack /> {t("titleDocument")}
-          </button>
-          <div className={styles.headerBillMobile}>
-            <div className={styles.notesHeaderBillMobile}>
-              <button
-                onClick={() => {
-                  handleAddNote();
-                  setEditingNote(false);
-                }}
-              >
-                +{t("addNote")}
-              </button>
-              <OptionDots className={styles.verticalOptionDots} />
-            </div>
-          </div>
-        </div>
-      )} */}
+      
       {showButtonFixed && 
           <div className={styles.rowApprove}>
             <Button action={() => setBeforeApproveDocument(true)} headerStyle={{width:"100%",height:"40px"}}>
@@ -350,7 +309,6 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
           <div className={styles.titleWrapper}>
             <div className={styles.titleContent}>
               <img src={imageIcon} alt="icon" />
-              {/* {selectedFileS3?.Key} */}
               <input
                 type="text"
                 ref={inputRef}
@@ -363,7 +321,6 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
                   if (fullKey) {
                     const lastSlashIndex = fullKey.lastIndexOf("/");
 
-                    // basePath incluye todo hasta la última barra (sin el archivo)
                     const basePath = fullKey.substring(0, lastSlashIndex + 1);
                     const path = selectedFile?.Key;
 
@@ -374,7 +331,6 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
                       prefix = matchWithFile[1];
                     } else {
                       prefix = path.substring(0, path.lastIndexOf("/"));
-                      // prefix = matchWithoutFile ? matchWithoutFile[1] : null;
                     }
 
 
@@ -407,7 +363,7 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
                     ...prev,
                     title:e.target.value
                   }))
-                }} // actualiza el valor
+                }} 
                 onKeyDown={async (e) => {
                   if (e.key === "Enter") {
                     const fullKey = selectedFile?.Key;
@@ -415,7 +371,6 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
                     if (fullKey) {
                       const lastSlashIndex = fullKey.lastIndexOf("/");
 
-                      // basePath incluye todo hasta la última barra (sin el archivo)
                       const basePath = fullKey.substring(0, lastSlashIndex + 1);
                       const path = selectedFile?.Key;
 
@@ -426,7 +381,6 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
                         prefix = matchWithFile[1];
                       } else {
                         prefix = path.substring(0, path.lastIndexOf("/"));
-                        // prefix = matchWithoutFile ? matchWithoutFile[1] : null;
                       }
 
 
@@ -497,14 +451,6 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
             <div>
               <span>{formatAgoDate({dateString: selectedDocument?.item?.Key,t})}</span>
             </div>
-            {/* <div className={styles.dropdown}>
-              <CurrencyDropdownBtn
-                selectedCurrency={selectedCurrency}
-                setSelectedCurrency={setSelectedCurrency}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setStyleFixed={setStyleFixed}
-              />
-            </div> */}
           </div>
           {showVariableListModal && (
             <VariableListModal
@@ -564,7 +510,6 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
             <p>{t("state")}</p>
         </div>
             <div className={styles.stateStripeContainer}>
-              {/* <StripeText /> */}
               {icons[localIcon]}
 
               <CustomDropdown
@@ -608,7 +553,6 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
               optionsName={optionsName}/>}
 
           <Button type="white" headerStyle={{color:"#8E8E93"}}  action={() => setSectionSelected(3)}><NewChatWithAgent className={styles.WindMagic}/> {t('talkWithAi')}</Button>
-          {/* <Button type="white" headerStyle={{color:"#8E8E93"}}><EditWithAI/> {t('editWithAi')}</Button> */}
          
         </header>
         <div className={styles.btnSectionsSelector}>
@@ -630,12 +574,6 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
           >
             {t('actions')}
           </button>
-          {/* <button
-            className={`${sectionSelected == 3 ? styles.sectionSelect : ""}`}
-            onClick={() => setSectionSelected(3)}
-          >
-            {t("talkWithAi")}
-          </button> */}
         </div>
         {showSelectCurrencyPopup && (
           <SelectCurrencyPopup
@@ -663,11 +601,7 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
           <InfoActivity />
         ) : sectionSelected == 2 ? (
         <ActionsPanel selectedFile={selectedFile}/>
-          // <InfoContact
-          //   idFile={idFile}
-          //   stateContact={stateContact}
-          //   setStateContact={setStateContact}
-          //   />
+
         ) : (
           <TalkWithAi stateDoc={stateDoc} />
         )}

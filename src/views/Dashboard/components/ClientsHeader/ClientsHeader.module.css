@@ -1,7 +1,6 @@
 .clientsHeader {
   display: flex;
   justify-content: space-between;
-  /* align-items: center; */
   flex-direction: column;
   gap: 0px;
   width: 100%;
@@ -23,7 +22,6 @@
 
     @media (width<=768px) {
       justify-content: center;
-      /* margin: 20px 0; */
       gap: 0px;
       flex-direction: column;
       align-items: center;
@@ -42,26 +40,17 @@
     }
   }
 
-  /* >div {
-    width: 90%;
-  } */
   h2 {
-    /* font-size: clamp(1rem, 3vw, 2rem); */
     font-size: 26px;
     margin: 10px 0px;
     color: var(--black-color);
   }
 
-  /* margin-bottom: 20px; */
-  /* padding: 10px 10px 0px; */
-  /* min-height: 110px; */
 }
 
 .infoClient {
   display: flex;
-  /* flex-direction: column; */
   color: var(--_6-color);
-  /* align-items: center; */
   gap: 10px;
 
   h3,

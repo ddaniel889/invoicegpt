@@ -21,7 +21,6 @@
   input{
     background-color: var(--white-background);
     width: 50%;
-    /* background-color: red; */
     font-size: 20px;
     padding: 8px;
     outline: none;
@@ -70,7 +69,6 @@ align-items: center;
 gap: 10px;
 width: 100%;
 overflow-x: auto;
-/* justify-content: end; */
   .tag{
     display: flex;
     align-items: center;
@@ -90,7 +88,6 @@ overflow-x: auto;
 
   .leftSide{
     height: 100%;
-    /* width: 100%; */
     max-width: 300px;
   }
     @media (width<=768px) {
@@ -145,9 +142,6 @@ overflow-x: auto;
     flex-direction: column;
     gap: 50px;
     >div{
-      /* border-bottom: 1px solid red; */
-      /* padding-bottom: 40px; */
-
 
     }
 
@@ -164,7 +158,6 @@ overflow-x: auto;
 }
 
 .newClientContainer {
-  /* background-color: var(--white-color); */
   box-sizing: border-box;
   width: 100%;
   padding: 10px;
@@ -359,9 +352,7 @@ overflow-x: auto;
 }
 
 .formNewProduct .label {
-  /* border-bottom: 1px solid #11a3811f; */
   padding: 4px 0;
-  /* background-color: red; */
 }
 
 .baseImportContainer {
@@ -581,7 +572,6 @@ overflow-x: auto;
   }
 
     .inputContainer {
-    /* padding: 5px; */
     position:relative;
     box-sizing: border-box;
     border-radius: 6px;

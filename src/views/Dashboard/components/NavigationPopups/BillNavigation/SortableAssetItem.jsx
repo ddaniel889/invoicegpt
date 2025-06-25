@@ -1,4 +1,3 @@
-// SortableAssetItem.jsx
 import React from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -59,7 +58,6 @@ const SortableAssetItem = ({ asset, index,typeContainer }) => {
           farher={"doc"}
                               type={typeContainer}
                               image={asset.image}
-                              // handleContactData={setImage}
                               id={asset.id}
                               sticky={true}
                               customStyle={{
@@ -90,15 +88,7 @@ const SortableAssetItem = ({ asset, index,typeContainer }) => {
       </div>
       </div>}
 
-      {/* <div className={styles.infoParameterItem}>
-        <GrabIcon
-          ref={setActivatorNodeRef}
-          {...listeners}
-          {...attributes}
-          style={{ cursor: "grab", margin: "0 10px", outline: "none" }}
-        />
-        {asset.name || t('assetName')}
-      </div> */}
+
     </li>
   );
 };

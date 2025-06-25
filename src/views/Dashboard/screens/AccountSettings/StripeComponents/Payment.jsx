@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { Elements } from "@stripe/react-stripe-js";
-// import CheckoutForm from "./CheckoutForm";
 import { loadStripe } from "@stripe/stripe-js";
-// import { createPaymentIntent } from "../../../../../actions/user";
 import { useDispatch } from "react-redux";
 import styles from "./Payment.module.css";
 import PaymentSuccess from "./PaymentSuccess";
@@ -21,16 +19,10 @@ function Payment({ onClose, clientId, amountToPay }) {
   useEffect(() => {
     const getPaymentIntent = async () => {
       const response = await dispatch(
-        // createPaymentIntent({ clientId, amount: amountToPay, currency: "eur" })
       );
       const { clientSecret } = response.payload;
       if (clientSecret) {
-        // dispatch(
-        //   setNotification({
-        //     status: 300,
-        //     text: "Pago realizado exitosamente!",
-        //   })
-        // );
+ 
       }
       setClientSecret(clientSecret);
     };
@@ -44,18 +36,7 @@ function Payment({ onClose, clientId, amountToPay }) {
       </div>
     );
 
-  // return (
-  //   <div className={styles.overlay}>
-  //     <div className={styles.modalBg}>
-  //       {clientId && clientSecret && stripePromise && <div>Pago exitoso!</div>}
-  //       {!clientId && clientSecret && stripePromise && (
-  //         <Elements stripe={stripePromise} options={{ clientSecret }}>
-  //           <CheckoutForm onClose={onClose} clientId={clientId} />
-  //         </Elements>
-  //       )}
-  //     </div>
-  //   </div>
-  // );
+
 }
 
 export default Payment;

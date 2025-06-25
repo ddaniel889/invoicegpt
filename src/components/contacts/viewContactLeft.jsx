@@ -46,7 +46,6 @@ const ViewContactLeft = (
         setShowNewContact,
         showNewContact
     }) => {
-    // Variables
     const dispatch = useDispatch()
     const { t } = useTranslation(["Contacts","InfoContact"]);
     const {category,user} = useSelector(state => state.user);
@@ -54,7 +53,6 @@ const ViewContactLeft = (
     const contactId = contact?._id;
     const searchInputRef = useRef(null);
 
-    // State
     const [deleteCategory, setDeleteCategory] = useState(false)
     const [currentBill, setCurrentBill] = useState({
         address: "",
@@ -98,7 +96,6 @@ const ViewContactLeft = (
     });
     const [editingIndexPayMethod, setEditingIndexPayMethod] = useState(null);
 
-    // Funciones
 
     const handleContactData = (field, value) => {
         const formattedValue =
@@ -113,13 +110,13 @@ const ViewContactLeft = (
         if (selectedBillIndex !== null) {
             setContactData((prev) => {
                 const updatedInfoBill = [...prev.infoBill];
-                updatedInfoBill[selectedBillIndex] = { ...currentBill }; // Guarda cambios en el detalle seleccionado
+                updatedInfoBill[selectedBillIndex] = { ...currentBill }; 
 
                 return { ...prev, infoBill: updatedInfoBill };
             });
 
-            setInputsEditing((prev) => ({ ...prev, info: false })); // Deshabilita edición
-            setSelectedBillIndex(null); // Reinicia selección
+            setInputsEditing((prev) => ({ ...prev, info: false })); 
+            setSelectedBillIndex(null); 
         }
     };
     const handleChangePhoneNumbers = (id, field, value) => {
@@ -127,12 +124,10 @@ const ViewContactLeft = (
 
         if (field === "default") {
             if (value === true) {
-                // Solo un número puede tener default: true
                 updatedNumbers.forEach((phone) => {
                     phone.default = phone.id === id;
                 });
             } else {
-                // Si se desactiva el default de este número
                 const target = updatedNumbers.find((phone) => phone.id === id);
                 if (target) target.default = false;
             }
@@ -147,7 +142,7 @@ const ViewContactLeft = (
         e.stopPropagation()
         handleContactData("companyPhoneNumber", [
             ...contactData.companyPhoneNumber,
-            { number: "" ,id: Date.now()}, // Por defecto con España, ajusta según tus necesidades
+            { number: "" ,id: Date.now()}, 
         ]);
     };
     const removePhoneNumber = (index) => {
@@ -158,11 +153,10 @@ const ViewContactLeft = (
     };
     const handleDeleteBillingDetail = (id) => {
         setContactData((prev) => {
-            const updatedInfoBill = prev.infoBill.filter((bill) => bill.id !== id); // Elimina por ID
+            const updatedInfoBill = prev.infoBill.filter((bill) => bill.id !== id); 
             return { ...prev, infoBill: updatedInfoBill };
         });
 
-        // Si se está editando el mismo detalle que se eliminó, restablece la edición
         if (selectedBillIndex === id) {
             setSelectedBillIndex(null);
             setInputsEditing((prev) => ({ ...prev, info: false }));
@@ -174,11 +168,6 @@ const ViewContactLeft = (
             infoBill: [
                 ...prevData.infoBill,
                 {
-                    // <span> {bill.address || t('address')},</span>
-                    // <span> {bill.population || t('population')},</span>
-                    // <span> {bill.province || t('province')},</span>
-                    // <span> {bill.zipCode || t('zipCode')},</span>
-                    // <span> {bill.country || t('country')}</span>
                     address: "",
                     population: "",
                     province: "",
@@ -196,9 +185,9 @@ const ViewContactLeft = (
         const selectedBill = contactData.infoBill.find((bill) => bill.id === id);
 
         if (selectedBill) {
-            setSelectedBillIndex(id); // Ahora usamos id en lugar de index
-            setCurrentBill({ ...selectedBill }); // Carga los datos del billing con el id dado
-            setInputsEditing((prev) => ({ ...prev, info: true })); // Habilita la edición
+            setSelectedBillIndex(id); 
+            setCurrentBill({ ...selectedBill }); 
+            setInputsEditing((prev) => ({ ...prev, info: true })); 
         } else {
             console.warn(`No se encontró infoBill con id: ${id}`);
         }
@@ -222,8 +211,6 @@ const ViewContactLeft = (
     };
     const handleCreateContact = (e) => {
         e.preventDefault();
-        // const userId = user?.id;
-        // const email = user?.email;
 
         if (contact || contactId) {
             const id = contact?._id || contactId;
@@ -261,8 +248,6 @@ const ViewContactLeft = (
         } else {
             dispatch(
                 createContact({
-                    // userId,
-                    // email,
                     data: contactData,
                 })
             )
@@ -322,7 +307,6 @@ const ViewContactLeft = (
         setCurrentBill((prev) => {
             const updatedBill = { ...prev, [field]: value };
 
-            // Si estamos marcando este objeto como predeterminado, desmarcamos los demás
             if (field === "default" && value) {
                 setContactData((prevData) => ({
                     ...prevData,
@@ -341,9 +325,7 @@ const ViewContactLeft = (
         setCurrentPayMethod((prev) => {
             const updatedPayMethod = { ...prev, [field]: value };
 
-            // Si estamos marcando un banco como predeterminado, desmarcamos los demás
             if (field === "default" && value) {
-                // Desmarcar todos los métodos de pago, excepto el actual
                 setContactData((prevData) => ({
                     ...prevData,
                     paymethod: prevData.paymethod.map((method) =>
@@ -442,7 +424,7 @@ const ViewContactLeft = (
                     setContactData((prev) => ({...prev,type: inputValue,}));
 
                     const scrollToEnd =(el) => {
-                        el.scrollLeft = el.scrollWidth; // mueve hasta el extremo derecho
+                        el.scrollLeft = el.scrollWidth; 
                     }
 
                     const contenedor = document.getElementById('typeContact');
@@ -471,7 +453,6 @@ const ViewContactLeft = (
 
 
 
-    // useEffect
     useEffect(() => {
         if(!localCategory) {
             fnCategoryFind()
@@ -500,13 +481,11 @@ const ViewContactLeft = (
                 }
             };
 
-            // Llamar a la función solo si contact._id está presente
             fetchImage();
         }
     }, [contact]);
     useEffect(() => {
         if (contact) {
-            // Primero actualizamos los datos del contacto (sin la imagen)
             setContactData({
                 contactName: contact.contactName || "",
                 companyEmail: contact.companyEmail || "",
@@ -532,7 +511,7 @@ const ViewContactLeft = (
                 infoBill: contact.infoBill || [],
                 paymethod: contact.paymethod || [],
                 parameters: contact.parameters || [],
-                image: "", // Inicializamos la imagen como un valor vacío
+                image: "",
             });
             setTags(contact.tags || []);
             setSelectedTags(contact.selectedtags || []);
@@ -557,24 +536,11 @@ const ViewContactLeft = (
                 paymethod: [],
                 selectedtags: [],
                 parameters: [],
-                image: "", // Asegúrate de resetear la imagen a un valor vacío
+                image: "", 
             });
         }
-    }, [contact]); // Dependencia sobre "contact"
-    useEffect(() => {
-        // const fetchImages = async () => {
-        //     try {
-        //       const response = await dispatch(getContactImage({ contactId: contact._id }));
-        //       const image = response.payload.image; // Ya es usable directamente en <img>
-        //       handleContactData('image', image);
-        //     } catch (err) {
-        //       console.error(`Error al cargar imagen del contacto ${contact._id}:`, err);
-        //     }
-        // };
-        // if (contacts.length > 0) {
-        //   fetchImages();
-        // }
-    }, []);
+    }, [contact]); 
+
     useEffect(() => {
         if (showInput && inputRef.current) {
             inputRef.current.focus();
@@ -609,7 +575,7 @@ const ViewContactLeft = (
                     infoBill: response.payload.infoBill,
                     paymethod: response.payload.paymethod,
                     parameters: response.payload.parameters || [],
-                    image: response.payload.image, // Inicializamos la imagen como un valor vacío
+                    image: response.payload.image, 
                 });
                 setTags(response.payload.tags || []);
                 setSelectedTags(response.payload.selectedtags || []);
@@ -659,7 +625,6 @@ const ViewContactLeft = (
     }, [selectedTags, tags]);
     useEffect(() => {
         if (!inputsEditing.phone) {
-            // Solo ordena al salir del modo edición
             const orderedPhones = [...contactData.companyPhoneNumber].sort(
                 (a, b) => (b.default === true ? 1 : 0) - (a.default === true ? 1 : 0)
             );
@@ -692,7 +657,6 @@ const ViewContactLeft = (
                 type="green">
                 {t('InfoContact:save')} {t('contact')}
             </Button>
-            {/*Section Profile*/}
             <ProfileModalTemplate
                 image={contactData.image}
                 handleContactData={handleContactData}
@@ -705,7 +669,6 @@ const ViewContactLeft = (
             />
             <div className={styles.containerInput}>
                 <EditableInput
-                    // label={t("fullName")}
                     nameInput={"nombre"}
                     placeholderInput={
                         contactData.contactName || t("enterAName")

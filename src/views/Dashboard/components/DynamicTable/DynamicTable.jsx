@@ -1,5 +1,5 @@
 import React, { useState,useEffect, useRef,forwardRef } from "react";
-import styles from "./DynamicTable.module.css"; // Archivo de estilos
+import styles from "./DynamicTable.module.css"; 
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import {
@@ -18,24 +18,6 @@ import ColumnHeader from "./ColumnHeader/columnHeader";
 import { useDispatch, useSelector } from "react-redux";
 import { getVariable, updateAccount } from "../../../../actions/user";
 
-// const DynamicTable = ({
-//   columns,
-//   data,
-//   renderRow,
-//   selectedIds,
-//   onSelectAll,
-//   onSelect,
-//   hideCheckbox = false,
-//   path = "",
-//   ref,
-//   limit,
-//   setShowStatesStripes,
-//   setOrderedTable,
-//   fatherOrder,
-//   orderedColumnsInitial,
-//   showThead,
-//   fatherWidth,
-// setWidthColumn}) => {
   const DynamicTable = forwardRef(({
   columns,
   data,
@@ -87,7 +69,7 @@ const handleDragEnd = (event) => {
   const activeIndex = columnOrder.indexOf(active.id);
   const overIndex = columnOrder.indexOf(over.id);
 
-  // Verificá que ambos estén en columnOrder
+
   if (activeIndex === -1 || overIndex === -1) return;
 
   if (active.id !== over.id) {
@@ -97,7 +79,7 @@ const handleDragEnd = (event) => {
 
 
 
-// Mapeá las columnas en orden según `columnOrder`
+
 
 let orderedColumns = columnOrder.map((key) => {
   const found = columns.find((col) => col.key === key);
@@ -108,7 +90,7 @@ let orderedColumns = columnOrder.map((key) => {
  } else  return found || { key, label: key };
 });
 
-  // orderedColumns = orderedColumns.filter(col => !col.hidden)
+
   useEffect(() =>{
     setLocalLimit(limit)
   },[])
@@ -118,7 +100,7 @@ useEffect(() => {
   if (docs?.length) {
     const newOrder = docs.map((col) => col.key);
 
-    // Solo actualizá si el orden cambió
+
     if (JSON.stringify(newOrder) !== JSON.stringify(columnOrder)) {
       setColumnOrder(newOrder);
     }
@@ -139,49 +121,46 @@ useEffect(() => {
   }, 500);
 
   return () => {
-    clearTimeout(handler); // Limpia el timeout si columnWidths cambia antes de los 500ms
+    clearTimeout(handler); 
   };
   },[columnWidths])
 
 
-  // Función para obtener el valor correcto basado en la clave
+
   const getValue = (item, key) => {
     if (!key) return "";
 
-    if (key === "id") return item.id; // Si es ID, lo obtenemos directamente
-    if (key === "state") return item.state?.[0] || ""; // Si es state, tomamos el primer estado
+    if (key === "id") return item.id; 
+    if (key === "state") return item.state?.[0] || ""; 
 
-    // Si la clave pertenece a doc.totalData
+
     return key.split(".").reduce((acc, part) => acc?.[part], item) || "";
   };
 
-//  const [sortConfigCount,setSortConfigCount] = useState(0)
 
-  // Función para alternar el orden de clasificación según la columna seleccionada
+
 
 
   const toggleSortOrder = (key) => {
       setSortConfig((prev) => ({
         key,
-        isAscending: prev.key === key ? !prev.isAscending : prev.count === 2 ? true: true , // Si es la misma columna, invierte el orden; si no, inicia ascendente
+        isAscending: prev.key === key ? !prev.isAscending : prev.count === 2 ? true: true , 
         count: prev.key === key ? prev.count === 2 ? -1 : prev.count +1 :0
       }));
-    // };
     }
 
-  // Ordenar los datos según la columna seleccionada y el orden actual
+
   const sortedData = [...data].sort((a, b) => {
-    if (!sortConfig.key) return 0; // Si no hay clave seleccionada, no se ordena
+    if (!sortConfig.key) return 0; 
 
     let valueA = getValue(a, sortConfig.key);
     let valueB = getValue(b, sortConfig.key);
 
-    // Si ambos valores son números, ordenarlos como números
+
     if (typeof valueA === "number" && typeof valueB === "number") {
       return sortConfig.isAscending ? valueA - valueB : valueB - valueA;
     }
 
-    // Si uno de los valores es null/undefined, tratarlo como una cadena vacía
     valueA = valueA ?? "";
     valueB = valueB ?? "";
 
@@ -201,7 +180,6 @@ useEffect(() => {
  const internalRef = useRef(null);
   const [containerWidth, setContainerWidth] = useState(0);
 
-  // Combinamos el ref interno con el ref externo
   const combinedRef = (node) => {
     internalRef.current = node;
     if (typeof forwardedRef === "function") {
@@ -211,7 +189,6 @@ useEffect(() => {
     }
   };
 
-  // ResizeObserver para detectar cambios de tamaño del contenedor
   useEffect(() => {
     if (!internalRef.current) return;
 
@@ -229,7 +206,6 @@ useEffect(() => {
   return (
     <div ref={combinedRef} className={styles.clientsTable}
     style={{
-      // minWidth: fatherWidth == "panelWidth" && 0,
             maxWidth: containerWidth,
             width: 'max-content',
             minWidth: '100%',
@@ -238,9 +214,7 @@ useEffect(() => {
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
   <SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
       <table className={styles.table} style={{minWidth: fatherWidth == "panelWidth" && 0,
-            // maxWidth: containerWidth,
-            // width: 'max-content',
-            // minWidth: '100%',
+           
           }}>
         <thead style={{zIndex: showThead ? "1" : "2"}}>
           <tr>

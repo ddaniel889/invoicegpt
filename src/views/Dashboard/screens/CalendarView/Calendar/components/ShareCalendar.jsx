@@ -41,17 +41,15 @@ const ShareCalendar = ({
 	const { selectedCalendar, selectedCalendarData } = useSelector(
 		(state) => state.calendar
 	)
-	// const { allUsers } = useSelector((state) => state.meet)
 	const searchPeopleRef = useRef(null)
-	const dropdownRef = useRef(null) // Reference for dropdown
-	// const [filteredUsers, setFilteredUsers] = useState(allUsers || []) // Use actual data here
-	const [filteredUsers, setFilteredUsers] = useState([]) // Use actual data here
-	const [dropdownVisible, setDropdownVisible] = useState(null) // To control visibility for each user dropdown
-	const [userRoles, setUserRoles] = useState({}) // Store roles per user
+	const dropdownRef = useRef(null) 
+	const [filteredUsers, setFilteredUsers] = useState([]) 
+	const [dropdownVisible, setDropdownVisible] = useState(null) 
+	const [userRoles, setUserRoles] = useState({}) 
 
 	useEffect(() => {
 		setUserRoles(
-			selectedCalendarData.participants.map((user) => {
+			selectedCalendarData?.participants?.map((user) => {
 				const finalRole = user.permissions === 'read' ? 'Lector' : 'Editor'
 				return { [user.id]: finalRole }
 			})
@@ -138,7 +136,6 @@ const ShareCalendar = ({
 					<div className={styles.avatar}>
 						<div className={styles.initial}>
 							yh
-							{/* {user.user[0].toUpperCase()} */}
 							</div>
 					</div>
 					<div className={styles.userInfo}>
@@ -156,7 +153,6 @@ const ShareCalendar = ({
 						<div className={styles.avatar}>
 							<div className={styles.initial}>
 								123
-								{/* {user.user[0].toUpperCase()} */}
 								</div>
 						</div>
 						<div className={styles.userInfo}>

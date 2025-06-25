@@ -69,7 +69,6 @@ const ParameterGrab = ({
       </div>
       <div className={styles.parametersInfoContainer}>
         <div className={styles.column}>
-          {/* {!parametersEditing[article.id] && <p>{t('parameterName')}</p>} */}
           <input
             ref={inputNameRef}
             type="text"
@@ -78,7 +77,6 @@ const ParameterGrab = ({
           />
         </div>
         <div className={styles.column}>
-          {/* {!parametersEditing[article.id] && <p>{t('parameterValue')}</p>} */}
           <input
             type="text"
             placeholder={article.value}

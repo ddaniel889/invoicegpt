@@ -33,8 +33,6 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
   const { user, updatingUserLoading } = useSelector((state) => state.user);
 
   const navigate = useNavigate();
-  // const [userData, setUserData] = useState();
-  // const [initialUserData, setInitialUserData] = useState(null);
   const [isSaveButtonVisible, setIsSaveButtonVisible] = useState(false);
 
   const corporativeFileInputRef = useRef(null);
@@ -129,7 +127,6 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
     const updatedData = { ...userData, [name]: newValue };
     setUserData(updatedData);
 
-    // Verificamos si hay diferencias con el estado inicial
     setIsSaveButtonVisible(
       JSON.stringify(updatedData) !== JSON.stringify(initialUserData)
     );
@@ -209,30 +206,6 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
 
     dispatch(updateAccount({ data: userDataToSave }));
 
-    // Crea el SetupIntent
-    // const response = await dispatch(createSetupIntent());
-    // const clientSecret = response.payload.clientSecret;
-
-    // const cardElement = elements.getElement(CardNumberElement);
-    // if (!cardElement || !stripe) {
-    //   throw new Error("Stripe.js not initialized properly.");
-    // }
-
-    // // Confirma el SetupIntent
-    // const result = await stripe.confirmCardSetup(clientSecret, {
-    //   payment_method: {
-    //     card: cardElement,
-    //     billing_details: {
-    //       name: "Jenny Rosen", // puedes cambiar esto por billingDetails.name si es dinámico
-    //     },
-    //   },
-    // });
-
-    // if (result?.setupIntent?.status === "succeeded") {
-    //   setMessage("Se valido el metodo de pago correctamente");
-    // } else {
-    //   setMessage(result?.error?.message);
-    // }
   };
 
   useEffect(() => {
@@ -259,7 +232,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
           ),
         };
       }
-      return prevData; // por si el tipo no coincide
+      return prevData;
     });
   };
   
@@ -292,10 +265,6 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
                 padding:"0"
               }}
           />
-            {/* <ProfileImage
-              initials={true}
-              letters={userData?.nombre.split(" ").map((letter) => letter[0])}
-            /> */}
           </div>
           <label style={{
             width:"100%"
@@ -306,7 +275,6 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
                 name="nombre"
                 onSave={handleChange}
                 placeholder={t("name")}
-                // oneRow={true}
                 customStyles={styles.noPadding}
               />
             </label>
@@ -339,23 +307,7 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
               <div className={styles.phoneContainer}>
                 {addingPhone ? (
                   <>
-                    {/* <CustomDropdown
-                      editable={editingPhone}
-                      setSelectedOption={(option) =>
-                        handleChange({ name: "countryCode", newValue: option })
-                      }
-                      editing={editingPhone}
-                      hasObject={true}
-                      options={countryFlags}
-                      selectedOption={
-                        userData?.countryCode ? (
-                          <>
-                            {getFlagComponent(userData.countryCode)}
-                            {userData.countryCode}
-                          </>
-                        ) : null
-                      }
-                    /> */}
+                    
                     <DropdownFlags
                       selectedCountry={userData?.countryCode}
                       setSelectedCountry={changeCountry}
@@ -397,12 +349,10 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
             setBillingDetails={setBillingDetails}
             handleSave={handleSaveUpgrade}
           />
-{/* <BillingDetails userData={userData} setUserData={setUserData}/> */}
             <label>
               <EditableInput
                 placeholder={t("unknow")}
                 label={t("taxNumber")}
-                // initialValue={user?.fiscalNumber || ""}
                 value={userData?.fiscalNumber}
                 name="fiscalNumber"
                 onSave={handleChange}
@@ -419,7 +369,6 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
                 value={userData?.userDomain}
                 name="userDomain"
                 onSave={handleChange}
-                // oneRow={true}
                 customStyles={styles.noPadding}
               />
             </label>
@@ -454,86 +403,18 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
               onFileChange={(e) => handleFileChange(e, "signatureImages")}
             />
 
-            {/* <label>
-              <div className={styles.row}>
-                <p>{t("badge")}</p>
-                <div
-                  className={styles.editButton}
-                  onClick={() => {
-                    if (editingCurrency) {
-                      setEditingCurrency(false);
-                    } else {
-                      setEditingCurrency(true);
-                    }
-                  }}
-                  type="button"
-                  style={{ cursor: "pointer", userSelect: "none" }}
-                >
-                  {editingCurrency ? t("save") : t("edit")}
-                </div>
-              </div>
-              <CustomDropdown
-                editable={editingCurrency}
-                editing={editingCurrency}
-                options={["EUR", "USD"]}
-                customStyles={styles.noPadding}
-                selectedOption={userData?.currency}
-                setSelectedOption={(option) =>
-                  handleChange({ name: "currency", newValue: option })
-                }
-              />
-            </label> */}
+           
 
-            {/* <label>
-              <div className={styles.row}>
-                <p>{t("language")}</p>
-                <div
-                  className={styles.editButton}
-                  onClick={() => {
-                    if (editingLanguage) {
-                      setEditingLanguage(false);
-                    } else {
-                      setEditingLanguage(true);
-                    }
-                  }}
-                  type="button"
-                  style={{ cursor: "pointer", userSelect: "none" }}
-                >
-                  {editingLanguage ? t("save") : t("edit")}
-                </div>
-              </div>
-              <CustomDropdown
-                editable={editingLanguage}
-                editing={editingLanguage}
-                options={["es", "en"]}
-                customStyles={styles.noPadding}
-                selectedOption={userData?.language}
-                setSelectedOption={(option) =>
-                  handleChange({ name: "language", newValue: option })
-                }
-              />
-            </label> */}
-
+           
             <EditableInput
               label={t("tokenGpt")}
               value={userData?.tokenGPT}
               name="tokenGPT"
               onSave={handleChange}
               placeholder={t("tokenGpt")}
-              // oneRow={true}
               customStyles={styles.noPadding}
             />
-            {/* {isSaveButtonVisible && (
-              <div className={styles.saveButtonContainer}>
-                <button
-                  onClick={handleSave}
-                  className={styles.save}
-                  type="submit"
-                >
-                  {updatingUserLoading ? t('saving') : t("saveChange")}
-                </button>
-              </div>
-            )} */}
+           
           </div>
         </div>
       )}

@@ -103,8 +103,6 @@
 .automate_name {
   font-size: 14px;
   transition: all 0.3s ease;
-
-  /* height: 18px; */
   overflow: hidden;
 }
 
@@ -138,25 +136,18 @@
 
 
 .labelsContainer {
-  /* display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  margin-top: 5px; */
 
   display: flex;
   overflow-x: auto;
-  /* scroll-behavior: smooth; */
   gap: 5px;
   padding: 10px 0px;
   white-space: nowrap;
   width: 335px;
   max-width: 600px;
-  /* border: 1px solid #ccc; */
 }
 
 .labelsContainer::-webkit-scrollbar {
-  display: none; /* Oculta la barra de desplazamiento en Chrome/Safari */
+  display: none; 
 }
 
 .buttonLabel {
@@ -171,13 +162,9 @@
   cursor: pointer;
 
   flex: 0 0 auto;
-  /* width: 150px; */
-  /* height: 100px; */
-  /* background: lightgray; */
   display: flex;
   align-items: center;
   justify-content: center;
-  /* border-radius: 8px; */
 }
 
 .loadingImage{

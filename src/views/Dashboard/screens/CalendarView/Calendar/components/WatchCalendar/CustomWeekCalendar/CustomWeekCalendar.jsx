@@ -68,14 +68,14 @@ const CustomWeekCalendar = ({
 						...prev,
 						top: 'auto',
 						bottom: '100%', 
-						transform: 'translate(-50%, 0)', // Adjust vertical transform to avoid shifting down
+						transform: 'translate(-50%, 0)', 
 					}))
 				} else {
 					setPopupPosition((prev) => ({
 						...prev,
 						top: '100%', 
 						bottom: 'auto',
-						transform: 'translate(-50%, 0)', // Keep horizontally centered
+						transform: 'translate(-50%, 0)', 
 					}))
 				}
 
@@ -84,7 +84,7 @@ const CustomWeekCalendar = ({
 						...prev,
 						left: 'auto',
 						right: '0',
-						transform: 'translate(0, 0)', // No horizontal translation needed
+						transform: 'translate(0, 0)', 
 					}))
 				} else if (popupRect.x < popupRect.width) {
 					setPopupPosition((prev) => ({
@@ -108,7 +108,7 @@ const CustomWeekCalendar = ({
 			updatePopupPosition() 
 		}
 
-		window.addEventListener('resize', updatePopupPosition) // Listen for resizing
+		window.addEventListener('resize', updatePopupPosition) 
 		return () => {
 			window.removeEventListener('resize', updatePopupPosition)
 		}

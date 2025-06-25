@@ -1,7 +1,6 @@
 import React from "react";
 import { countryFlags } from "../../../../utils/flags";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
-// Importa las banderas que necesitas...
 import styles from "./FlagPhoneDropdown.module.css";
 import { useTranslation } from "react-i18next";
 const FlagPhoneDropdown = ({ setSelectedOptionProp, options, editing }) => {

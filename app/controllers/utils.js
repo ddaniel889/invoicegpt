@@ -18,7 +18,6 @@ const connectDB = async (tableName) => {
       }
     } else {
       console.error("Error al obtener información de la base de datos:", error);
-      //throw error2;
     }
   }
 };

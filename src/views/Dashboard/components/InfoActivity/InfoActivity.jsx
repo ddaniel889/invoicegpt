@@ -71,7 +71,6 @@ const activities = [
     icon: codeIcon,
   },
 
-  // Agrega más objetos aquí con diferentes íconos
 ];
 
 const InfoActivity = () => {

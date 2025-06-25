@@ -90,7 +90,6 @@ const Toolbar = ({ onContentChange, editorContent }) => {
     const editor = editorRef.current;
     const selection = window.getSelection();
 
-    // Si no hay selección activa, insertar al final
     if (!selection.rangeCount) {
       const range = document.createRange();
       range.selectNodeContents(editor);
@@ -172,25 +171,21 @@ const Toolbar = ({ onContentChange, editorContent }) => {
         const selection = window.getSelection();
         const range = selection.getRangeAt(0);
 
-        // Si el texto ya está en formato código, quitarlo
         if (range.startContainer.parentNode.tagName === "CODE") {
           const codeElement = range.startContainer.parentNode;
           const textContent = codeElement.textContent;
           const textNode = document.createTextNode(textContent);
           codeElement.parentNode.replaceChild(textNode, codeElement);
         }
-        // Si no hay selección, crear un nuevo bloque de código
         else if (selection.toString().length === 0) {
           const code = document.createElement("code");
           code.textContent = "código";
           range.insertNode(code);
-          // Seleccionar el texto dentro del código para fácil edición
           const newRange = document.createRange();
           newRange.selectNodeContents(code);
           selection.removeAllRanges();
           selection.addRange(newRange);
         }
-        // Si hay texto seleccionado, envolverlo en código
         else {
           const code = document.createElement("code");
           code.textContent = selection.toString();
@@ -252,12 +247,10 @@ const Toolbar = ({ onContentChange, editorContent }) => {
         code: false,
       };
 
-      // Revisar alineación
       let align = "left";
       if (document.queryCommandState("justifyCenter")) align = "center";
       if (document.queryCommandState("justifyRight")) align = "right";
 
-      // Revisar elementos padres para blockquote y code
       let element =
         parentElement.nodeType === 3 ? parentElement.parentNode : parentElement;
       while (element && element !== editorRef.current) {
@@ -295,7 +288,7 @@ const Toolbar = ({ onContentChange, editorContent }) => {
         const updatedHTML = editorRef.current.innerHTML;
 
         setTimeout(() => {
-          onContentChange(updatedHTML); // Se asegura de que React tenga el HTML correcto
+          onContentChange(updatedHTML); 
         }, 0);
       }
     };
@@ -397,11 +390,9 @@ const Toolbar = ({ onContentChange, editorContent }) => {
             const editor = editorRef.current;
             const selection = window.getSelection();
             const range = selection.getRangeAt(0);
-            // Crear un span con el font-size deseado
             const span = document.createElement("span");
             span.style.fontSize = size;
 
-            // Envolver el texto seleccionado con el span
             const content = range.extractContents();
             span.appendChild(content);
             range.insertNode(span);

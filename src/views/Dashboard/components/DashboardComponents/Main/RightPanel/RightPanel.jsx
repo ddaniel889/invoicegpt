@@ -1,16 +1,15 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from "react-router-dom";
 import styles from './RightPanel.module.css';
-// import { Pause, Play, StopCircle } from 'lucide-react';
-// import { BsChatDots } from "react-icons/bs";
+
 
 import { ReactComponent as IconOpenAi } from '../assets/icon-openai.svg';
 import { ReactComponent as IconChat } from '../assets/icon-chat.svg';
 import { ReactComponent as IconPlay } from '../assets/icon-play.svg';
 import { ReactComponent as IconPause } from '../assets/icon-pause.svg';
 import { ReactComponent as IconStop } from '../assets/icon-stop.svg';
-// import { ReactComponent as IconPlus } from '../assets/icon-plus.svg';
-// Componente de Gráfico
+
+
 const ChartCard = () => {
     const [showIncome, setShowIncome] = useState(true);
 
@@ -49,7 +48,6 @@ const ChartCard = () => {
     );
 };
 
-// Componente de Gráfico de Barras
 const BarChart = ({ data, labels }) => {
     return (
         <>
@@ -71,14 +69,12 @@ const BarChart = ({ data, labels }) => {
     );
 };
 
-// Componente de Sección de Paneles
 const PanelsSection = () => {
     return (
         <div className={styles.chartCard}>
             <div className={styles.sectionHeader}>
                 <h3 className={styles.chartTitle}>Tus Paneles</h3>
                 <button className={styles.newPanelBtn}>
-                    {/* <IconPlus /> */}+
                      Nuevo panel
                 </button>
             </div>
@@ -86,14 +82,13 @@ const PanelsSection = () => {
     );
 };
 
-// Componente de Panel de Chat
+
 const ChatPanel = () => {
     const navigate = useNavigate();
 
     return (
         <div className={styles.chatPanel}>
             <div>
-                {/* <BsChatDots color="#676767" size={32} /> */}
                 <IconChat />
                 <div className={styles.chatDescription}>
                     Más Datos y Analíticas en el Chat
@@ -109,14 +104,14 @@ const ChatPanel = () => {
     );
 };
 
-// Componente de Controles Multimedia
+
 const MediaControls = () => {
     const [isPlaying, setIsPlaying] = useState(false);
     const [elapsedTime, setElapsedTime] = useState(0);
     const [intervalId, setIntervalId] = useState(null);
     const [isStopped, setIsStopped] = useState(false);
 
-    // Format time from seconds to HH:MM:SS
+
     const formatTime = (seconds) => {
         const hours = Math.floor(seconds / 3600);
         const minutes = Math.floor((seconds % 3600) / 60);
@@ -175,7 +170,7 @@ const MediaControls = () => {
         setIntervalId(null);
         setIsPlaying(false);
         
-        // Guardar el tiempo actual como base para la próxima sesión
+
         const currentElapsed = calculateElapsedTime();
         localStorage.setItem('baseTime', currentElapsed.toString());
         localStorage.removeItem('startTime');
@@ -196,7 +191,7 @@ const MediaControls = () => {
         localStorage.setItem('mediaTimer', '0');
     };
 
-    // Load saved time and state from localStorage on component mount
+
     useEffect(() => {
         const savedStoppedState = localStorage.getItem('isStopped');
         const startTime = localStorage.getItem('startTime');
@@ -207,14 +202,14 @@ const MediaControls = () => {
             setIsPlaying(false);
             setElapsedTime(0);
         } else if (!startTime && baseTime > 0) {
-            // Si está pausado, mostrar el tiempo base
+
             setElapsedTime(baseTime);
             setIsPlaying(false);
         } else if (startTime) {
-            // Si hay un tiempo de inicio guardado, calcular el tiempo transcurrido
+
             const currentElapsed = calculateElapsedTime();
             setElapsedTime(currentElapsed);
-            // Iniciar el contador automáticamente
+
             const id = setInterval(() => {
                 const newElapsed = calculateElapsedTime();
                 setElapsedTime(newElapsed);

@@ -1,7 +1,5 @@
 .container {
   padding: 0px 10px;
-  /* min-height: 100vh; */
-  /* width: calc(100% - 250px); */
   height: 100%;
   width: 100%;
   display: flex;
@@ -9,9 +7,6 @@
   align-items: center;
   box-sizing: border-box;
   border-radius: 20px 0 0 0px;
-  /* @media (width <= 768px) {
-    padding: 0;
-  } */
    background-color: var(--white-background);
 }
 
@@ -38,7 +33,6 @@
   border-radius: 0 10px 10px 0;
   .searchInput {
     padding: 10px 10px 10px 35px;
-    /*Espacioparaelíconodentro*/
     border: 1px solid var(--ccc-border);
     border-radius: 10px;
     font-size: 16px;
@@ -73,7 +67,7 @@
 
   .inputIconInside {
     position: absolute;
-    left: 10px; /* Ícono dentro del input */
+    left: 10px; 
     font-size: 16px;
     color: var(--aaa-color);
   }
@@ -134,7 +128,7 @@
   min-width: fit-content;
 }
 .addIconOutside {
-  font-size: 18px; /* Ícono fuera del input */
+  font-size: 18px; 
 }
 
 .clientsTable {
@@ -176,7 +170,7 @@
 }
 .table {
   text-align: start;
-  border-collapse: collapse; /* Asegura que las celdas se vean uniformes */
+  border-collapse: collapse; 
   width: 100%;
   thead {
     background-color: var(--f5-background);
@@ -196,15 +190,15 @@
   }
   th {
     text-align: start;
-    padding: 10px; /* Añade espacio interno */
-    color: var(--_3-color); /* Color del texto */
-    font-weight: 500; /* Asegura que los encabezados sean visibles */
-    width: 150px; /* Ajusta la anchura según lo necesario */
+    padding: 10px; 
+    color: var(--_3-color); 
+    font-weight: 500; 
+    width: 150px; 
     color: var(--_6-color);
   }
 
   td {
-    padding: 10px; /* Espaciado interno para las celdas */
+    padding: 10px; 
     color: var(--_6-color);
     font-size: 13px;
     height: 20px;
@@ -214,7 +208,7 @@
   }
 
   thead th {
-    min-width: 120px; /* Mínima anchura para garantizar espacio */
+    min-width: 120px; 
   }
 
   .small {
@@ -354,18 +348,18 @@ input[type="checkbox"] {
   }
   .input {
     width: 100%;
-    padding-right: 40px; /* Espacio para la imagen */
-    box-sizing: border-box; /* Asegura que el padding no afecte el ancho total */
+    padding-right: 40px; 
+    box-sizing: border-box; 
   }
 
   .icon {
     position: absolute;
-    right: 10px; /* Ajusta la posición según el diseño */
+    right: 10px; 
     top: 50%;
     transform: translateY(-50%);
-    width: 30px; /* Ajusta el tamaño según necesites */
+    width: 30px; 
     height: 20px;
-    pointer-events: none; /* Evita que interfiera con la interacción del input */
+    pointer-events: none; 
   }
   label {
     display: flex;
@@ -442,7 +436,6 @@ input[type="checkbox"] {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  /* align-items: center; */
 }
 
 .subHeader {
@@ -451,13 +444,11 @@ input[type="checkbox"] {
   font-weight: normal;
 }
 
-/* Asegúrate que los th tengan suficiente altura */
 .table th {
   padding: 16px 8px;
   vertical-align: middle;
   color: var(--_48-color);
 
-  /* text-align: center; */
 }
 
 .edit {
@@ -467,7 +458,6 @@ input[type="checkbox"] {
   align-items: end;
   opacity: 0;
   padding: 0;
-  /* margin-right: 30%; */
   a {
     color: var(--_073f31-color);
   }
@@ -486,12 +476,10 @@ input[type="checkbox"] {
 }
 
 .allProductC {
-  /* position: fixed; */
   background-color: var(--white-background);
   padding-bottom: 20px;
   height: 80vh;
   width: 80%;
-  /* overflow-y: scroll; */
   border-radius: 10px;
   -webkit-border-radius: 10px;
   -moz-border-radius: 10px;
@@ -654,7 +642,6 @@ textarea[disabled] {
   position: relative;
   height: 28px;
   min-width: 28px;
-  /* padding: 5px; */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -682,7 +669,6 @@ textarea[disabled] {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  /* pointer-events: none; */
   opacity: 0;
 }
 .optionsTd{

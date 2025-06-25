@@ -27,10 +27,6 @@ const PopUpNews = ({ noticia, onClose }) => {
     const [links, setLinks] = useState([
         "Noticias destacadas",
         "Seleccionadas para ti",
-        // "Noticias locales",
-        // "Internacional",
-        // "Tus temas",
-        // "Verificación de fuentes",
     ]);
 
 
@@ -123,10 +119,7 @@ const PopUpNews = ({ noticia, onClose }) => {
     return (
         <div className={styles.popUpNewsContainer}>
           <div className={styles.popUpNewsContainerHeader}>
-            {/* <div className={styles.popUpNewsContainerHeaderInfo}>
-              <b>Tu resumen</b>
-              <span>{new Date().toLocaleDateString("es-ES", { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-            </div> */}
+
 
             <div
               className={styles.popUpNewsHeaderBanner}
@@ -183,16 +176,7 @@ const PopUpNews = ({ noticia, onClose }) => {
   </div>
 </div>
 
-{/* 
-          <div className={styles.popUpNewsContainerActionsLinks}>
-              {links.map((item, index) => (
-                <div key={index} className={styles.popUpNewsContainerActionsLinksItem}>
-                  <span>{item}</span>
-                  <IconArrowGreen />
-                </div>
-              ))}
-            </div> */}
-    
+
           <div className={styles.popUpNewsContainerItems}>
             {noticiasParaMostrar.map((item, index) => (
               <div key={index} className={styles.popUpNewsContainerItem}>

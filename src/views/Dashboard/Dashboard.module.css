@@ -1,7 +1,5 @@
-/* @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap"); */
 
 .container {
-  /* font-family: "Poppins", sans-serif; */
   flex: 1;
   width: 100%;
 }
@@ -16,7 +14,6 @@
   padding-top: 10px;
   padding-left: 40px;
 
-  /* flex-wrap: wrap; */
   &::-webkit-scrollbar {
     display: none;
   }
@@ -24,7 +21,6 @@
 
 .statsContainerImport {
   display: flex;
-  /* height: 80px; */
   align-items: flex-start;
   justify-content: flex-start;
   overflow-x: scroll;
@@ -43,7 +39,6 @@
     li {
       border-radius: 8px;
       padding: 2px 10px 4px;
-      /* border: 1px solid red; */
       background: #eaeaea;
       text-transform: uppercase;
       font-weight: 500;
@@ -107,9 +102,6 @@
 }
 
 .statCard {
-  /* background: var(--white-background); */
-  /* height: 120px; */
-  /* margin-bottom: 10px; */
   padding: 6px 10px;
   position: relative;
   display: flex;
@@ -171,7 +163,6 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  /* margin-top: 20px; */
 }
 
 .statChange svg {
@@ -206,16 +197,12 @@
 .tableSection {
   background: var(--white-background);
   padding: 24px 10px;
-  /* height: 100%; */
   width: 98%;
-  /* margin-right: 18px; */
   overflow-y: auto;
   display: grid;
   flex-direction: column;
   gap: 10px;
   border-radius: 20px 0px 0px 0px;
-  /* border-radius: 30px; */
-  /* box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.05); */
 }
 
 .changeTabButton {
@@ -257,7 +244,6 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  /* margin-bottom: 24px; */
   flex-wrap: wrap;
 }
 
@@ -392,7 +378,6 @@
 
 .columnPay {
   flex: 0.20;
-  /* color: var(--_16c098-color); */
   text-align: center;
 
   button {
@@ -466,7 +451,6 @@ input:checked+.slider:before {
   transform: translateX(14px);
 }
 
-/* Pagination */
 .pagination {
   display: flex;
   justify-content: space-between;
@@ -667,9 +651,7 @@ input:checked+.slider:before {
 .homeContainer {
   width: 100%;
   overflow-y: scroll;
-  /* overflow-x: hidden; */
-  /* display: flex;
-  flex-direction: column; */
+
   gap: 20px;
   background-color: var(--white-background);
   border-radius: 20px 0px 0px 0px;
@@ -890,13 +872,10 @@ input:checked+.slider:before {
 
   p::before {
     content: "";
-    /* height: 2px; */
     height: var(--percent, 2px);
     min-height: 2px;
-    /* Ajustado a 5px */
     width: 100%;
     background-color: var(--_2b0e50-background);
-    /* Cambiado a azul */
     display: block;
     position: absolute;
     top: 0px;
@@ -1006,8 +985,31 @@ input:checked+.slider:before {
 .buttonContainerTableTop {
   display: flex;
   align-items: center;
-  /* justify-content: space-between; */
   gap: 10px;
+
+}
+
+.buttonContainerTableTop1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  label {
+     margin: 0px;
+  }
+  button {
+    background-color: transparent;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    background-color: var(--white-background);
+    border: 1px solid var(--_0000001a-border);
+  }
 }
 
 .filtersTableTop {
@@ -1025,7 +1027,6 @@ input:checked+.slider:before {
   gap: 5px;
 }
 
-/* Modal de confirmación de importación */
 .modalOverlay {
   position: fixed;
   top: 0;

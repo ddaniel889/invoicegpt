@@ -41,15 +41,13 @@ const NotificationsConfirmComponent = ({
   configuration,
   setPhoneListNotificate,
 }) => {
-  // const [configuration.phoneListNotificate, setPhoneListNotificate] = useState([]); // Estado para números de teléfono
-  const [inputValue, setInputValue] = useState(""); // Estado para el input
+  const [inputValue, setInputValue] = useState(""); 
   const [showAddConnectionWhatsapp, setShowAddConnectionWhatsapp] =
     useState(false);
   const [qr, setQr] = useState("");
 
   const dispatch = useDispatch();
 
-  // ontener el userId
   const userId = useSelector((state) => state.user.user.id);
   const whatsappQr = useSelector((state) => state.automate.whatsappQr);
 
@@ -68,10 +66,10 @@ const NotificationsConfirmComponent = ({
         ...configuration.phoneListNotificate,
         inputValue,
       ]);
-      setInputValue(""); // Limpiar el input
+      setInputValue(""); 
     }
   };
-  // Función para eliminar un número de teléfono
+
   const handleDeletePhoneNumber = (index) => {
     setPhoneListNotificate(
       configuration.phoneListNotificate.filter((_, i) => i !== index)
@@ -195,7 +193,7 @@ const NotificationsConfirmComponent = ({
             typeInput="phone"
             textButton="Añadir"
             icon={<Search />}
-            action={handleAddPhoneNumber} // Pasamos la función de añadir
+            action={handleAddPhoneNumber} 
           />
           <div className={styles.phoneNumbersList}>
             {configuration.phoneListNotificate.map((number, index) => (

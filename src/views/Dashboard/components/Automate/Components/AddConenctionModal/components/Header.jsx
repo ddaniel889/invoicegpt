@@ -4,7 +4,7 @@ import CloseSVG from "../../../svgs/CloseSVG";
 const Header = ({ icon, type, close, headerColor }) => {
   const background = headerColor
     ? `linear-gradient(to right, ${headerColor[0]}, ${headerColor[1]})`
-    : "#F5F5F5"; // Color de fondo por defecto si no se envían colores
+    : "#F5F5F5"; 
   return (
     <div
       style={{

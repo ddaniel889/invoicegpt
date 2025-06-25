@@ -71,9 +71,7 @@
         flex: 1;
 
       }
-      /* > div {
-        width: 100%;
-      } */
+  
       input {
         background-color: var(--f5-background);
         border: none;
@@ -88,7 +86,7 @@
       }
     }
     table {
-      border-collapse: collapse; /* Asegura que no haya separación entre las celdas */
+      border-collapse: collapse; 
     }
     table thead {
       font-size: 13px;
@@ -109,7 +107,6 @@
         width: 100%;
       }
       .LocationName{
-        /* width: 100%; */
         max-width:fit-content;
         min-width: fit-content;
 

@@ -1,8 +1,8 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 
 .navbar {
-  background: var(--ffffffdb-background); /* Fondo blanco con transparencia */
-  backdrop-filter: blur(10px); /* Efecto de desenfoque de fondo */
+  background: var(--ffffffdb-background); 
+  backdrop-filter: blur(10px); 
   color: var(--black-color);
   display: flex;
   justify-content: space-between;
@@ -10,12 +10,12 @@
   padding: 0 20px;
   box-sizing: border-box;
   font-family: "Inter", sans-serif;
-  position: fixed; /* Fijar el menú en la parte superior */
+  position: fixed; 
   height: 50px;
   top: 0;
   left: 0;
   width: 100%;
-  z-index: 1000; /* Asegura que el menú esté encima de otros elementos */
+  z-index: 1000; 
 
   .logo {
     cursor: pointer;
@@ -42,7 +42,7 @@
   background: none;
   border: none;
   cursor: pointer;
-  display: none; /* Ocultar en pantallas grandes */
+  display: none; 
 }
 
 .hamburger img {
@@ -127,7 +127,6 @@
   }
 
   @media (width<=1000px) {
-    /* height: 40%; */
     > div {
       align-items: flex-start;
     }
@@ -145,7 +144,6 @@
   gap: 30px;
   height: 100%;
   display: flex;
-  /* align-items: center; */
 }
 
 .solucionesWrapper {
@@ -172,7 +170,7 @@
 }
 .solucionesHover {
   &:hover + div {
-    display: none; /* Oculta el elemento en pantallas pequeñas */
+    display: none; 
   }
 
   @media (min-width: 1000px) {
@@ -203,7 +201,6 @@
   outline: none;
   margin-bottom: 20px;
   margin-right: 10px;
-  /* display: none; */
   .icon {
     transform: rotate(-90deg);
     -webkit-transform: rotate(-90deg);
@@ -212,18 +209,14 @@
     -o-transform: rotate(-90deg);
   }
 }
-/* Media Queries */
+
 @media (min-width: 769px) {
   .solucionesHover:hover + .solutionsContainer,
   .solucionesWrapper:hover .solutionsContainer {
     display: grid;
   }
 }
-/* @media (width<=1000px) {
-  .toggleButton {
-    display: initial;
-  }
-} */
+
 @media (max-width: 768px) {
   .showGrid {
     grid-template-columns: repeat(2, 1fr);
@@ -239,20 +232,7 @@
 .solucionesWrapper .none {
   display: none !important;
 }
-/* @media (max-width: 768px) {
-  .showGrid {
-    grid-template-columns: repeat(
-      2,
-      1fr
-    );
-  }
-}
 
-@media (max-width: 480px) {
-  .showGrid {
-    grid-template-columns: repeat(1, 1fr); 
-  }
-} */
 
 .solucionesHover:hover + .solutionsContainer,
 .solucionesWrapper:hover .solutionsContainer {
@@ -372,7 +352,7 @@
     color: var(--_6e6e80-background);
     display: flex;
     align-items: center;
-    /* cursor: not-allowed; */
+    
     @media (width<=1000px) {
       height: fit-content;
     }

@@ -1,4 +1,3 @@
-// Timer.js
 import React, { useState, useEffect } from "react";
 import { ReactComponent as PlayIcon } from "../../../assets/PlayIcon.svg";
 import { ReactComponent as PauseIcon } from "../../../assets/PauseIcon.svg";

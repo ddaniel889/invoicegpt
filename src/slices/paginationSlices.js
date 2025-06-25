@@ -14,11 +14,7 @@ const paginationSlices = createSlice({
             state.pageSlice = action.payload.pageSlice
             state.contactLimitSlice = action.payload.contactLimitSlice;
             state.contactPageSlice = action.payload.contactPageSlice
-          }, 
-        //   setPaginationSlice: (state, action) => {
-        //     state.contactLimitSlice = action.payload.ContactLimitSlice;
-        //     state.contactPageSlice = action.payload.ContactPageSlice
-        //   },          
+          },         
     },
 });
 

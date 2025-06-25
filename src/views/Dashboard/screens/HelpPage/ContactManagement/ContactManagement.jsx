@@ -15,7 +15,6 @@ import { useTranslation } from "react-i18next";
 const ContactManagement = ({setSelectedCategory}) => {
   const { t } = useTranslation("helpPage");
 
-  // Inicializa todos los artículos como visibles (true)
   const [activeArticles, setActiveArticles] = useState({
     1: true,
     2: true,
@@ -25,11 +24,10 @@ const ContactManagement = ({setSelectedCategory}) => {
     6: true,
   });
 
-  // Función para manejar el clic en los títulos
   const handleClick = (index) => {
     setActiveArticles((prevState) => ({
       ...prevState,
-      [index]: !prevState[index], // Cambia el estado de visibilidad
+      [index]: !prevState[index], 
     }));
   };
 
@@ -45,15 +43,15 @@ const ContactManagement = ({setSelectedCategory}) => {
           <div className={styles.article}>
             <div
               className={styles.articleTitle}
-              onClick={() => handleClick(1)} // Establecer el índice correspondiente
+              onClick={() => handleClick(1)} 
             >
               {t('contactRegistrationControl')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
               style={{
-                height: activeArticles[1] ? "auto" : "0px", // Ajuste de altura
-                overflow: "hidden", // Evitar que el contenido desborde
+                height: activeArticles[1] ? "auto" : "0px", 
+                overflow: "hidden", 
               }}
             >
               <ul>
@@ -74,15 +72,15 @@ const ContactManagement = ({setSelectedCategory}) => {
           <div className={styles.article}>
             <div
               className={styles.articleTitle}
-              onClick={() => handleClick(2)} // Establecer el índice correspondiente
+              onClick={() => handleClick(2)} 
             >
               {t('importContacts')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
               style={{
-                height: activeArticles[2] ? "auto" : "0px", // Ajuste de altura
-                overflow: "hidden", // Evitar que el contenido desborde
+                height: activeArticles[2] ? "auto" : "0px", 
+                overflow: "hidden", 
               }}
             >
              {t('importContactsDesc')}
@@ -108,15 +106,15 @@ const ContactManagement = ({setSelectedCategory}) => {
           <div className={styles.article}>
             <div
               className={styles.articleTitle}
-              onClick={() => handleClick(3)} // Establecer el índice correspondiente
+              onClick={() => handleClick(3)} 
             >
               {t('settingsParameters')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
               style={{
-                height: activeArticles[3] ? "auto" : "0px", // Ajuste de altura
-                overflow: "hidden", // Evitar que el contenido desborde
+                height: activeArticles[3] ? "auto" : "0px", 
+                overflow: "hidden", 
               }}
             >
               {t('configurationOptions')}
@@ -139,15 +137,15 @@ const ContactManagement = ({setSelectedCategory}) => {
           <div className={styles.article}>
             <div
               className={styles.articleTitle}
-              onClick={() => handleClick(3)} // Establecer el índice correspondiente
+              onClick={() => handleClick(3)} 
             >
               {t('exportContacts')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
               style={{
-                height: activeArticles[3] ? "auto" : "0px", // Ajuste de altura
-                overflow: "hidden", // Evitar que el contenido desborde
+                height: activeArticles[3] ? "auto" : "0px", 
+                overflow: "hidden", 
               }}
             >
               {t('exportYourList')}
@@ -198,15 +196,14 @@ const ContactManagement = ({setSelectedCategory}) => {
           <div className={styles.article}>
             <div
               className={styles.articleTitle}
-              onClick={() => handleClick(4)} // Establecer el índice correspondiente
+              onClick={() => handleClick(4)} 
             >
               {t('historyTraceability')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
               style={{
-                height: activeArticles[4] ? "auto" : "0px", // Ajuste de altura
-                overflow: "hidden", // Evitar que el contenido desborde
+                height: activeArticles[4] ? "auto" : "0px", 
               }}
             >
           {t('historyTraceabilityDesc')}

@@ -222,7 +222,6 @@
     font-weight: 600;
   }
   span {
-    /* max-width: 360px; */
     color: var(--_1f184b-color);
     font-size: 12px;
     font-weight: 300;

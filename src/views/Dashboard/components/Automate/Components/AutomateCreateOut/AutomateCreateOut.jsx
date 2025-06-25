@@ -89,16 +89,6 @@ const AutomateCreateOut = ({
 
   useEffect(() => {
     if (type === "Telematel") {
-      // const constructorEqualAuthDataOneDrive = automate.authOneDrive?.data?.map(
-      //   (ele) => {
-      //     return {
-      //       email: ele.account?.mail,
-      //       userId: ele.userId,
-      //       type: type,
-      //       id: ele._id,
-      //     };
-      //   }
-      // );
       if (authTelematel?.success) {
         const constructorEqualAuthDataTelametel = authTelematel?.data?.map(
           (ele) => {
@@ -217,9 +207,7 @@ const AutomateCreateOut = ({
       />
       <EditableInput
         label={t("automationName")}
-        // value={userData?.nombre}
         name="automatization"
-        // onSave={handleChange}
         placeholder={`${t("automation")} 1`}
         options={true}
         readOnly={false}
@@ -389,14 +377,10 @@ const AutomateCreateOut = ({
               return null;
           }
         })()}
-
-      {/* Endpoint */}
       {showEndPointVariables && (
         <AddConnectionModal
           close={() => dispatch(setShowEndPointVariables(false))}
           type="Endpoint"
-          // icon={<WhatsAppIcon />}
-          // IconHeader={<WhatsAppIcon height={"30px"} width={"30px"} />}
           custonHeight="auto"
           customCss={"customCss"}
           showTitle={false}
@@ -417,14 +401,6 @@ const AutomateCreateOut = ({
                   onClick={() => {
                     dispatch(setVariableSelectedToEnpoint(variable.title));
                     dispatch(setShowEndPointVariables(false));
-                    // setAllVariablesFromEnPoint((prev) => {
-                    //   return prev.map((v) => {
-                    //     if (v.title === variable.title) {
-                    //       return { ...v, selected: !v.selected };
-                    //     }
-                    //     return v;
-                    //   });
-                    // });
                   }}
                 >
                   <div>{variable.title}</div>

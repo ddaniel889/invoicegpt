@@ -36,7 +36,6 @@ const NewTag = ({
   const [colorPk, setColor] = useState("");
   const [presetColors, setPresetColors] = useState([]);
   const [localSelectedTags, setLocalSelectedTags] = useState(selectedTags)
-  // const [tags,setTags] = useState([])
 
   useEffect(() => {
     if (localSelectedTags?.length === 0) {
@@ -69,56 +68,14 @@ const NewTag = ({
   };
   
   
-  // const handleSelectTag = (tags) => {
-  //   if (tags.length === 0) return;
-  
-  //   setSelectedTags((prev) => {
-  //     if (tags.length === 1) {
-  //       const tag = tags[0];
-  //       const exists = prev.some((t) => t._id === tag._id);
-  
-  //       if (exists) {
-  //         // Quitar la etiqueta si ya está seleccionada
-  //         return prev.filter((t) => t._id !== tag._id);
-  //       } else {
-  //         // Agregar la etiqueta
-  //         return [...prev, tag];
-  //       }
-  //     } else {
-  //       // Selección múltiple: agregar los nuevos y quitar los que se repiten
-  //       const out = [];
-  //       const inside = [];
-  
-  //       tags.forEach((tag) => {
-  //         const exists = prev.some((t) => t._id === tag._id);
-  //         if (exists) {
-  //           out.push(tag);
-  //         } else {
-  //           inside.push(tag);
-  //         }
-  //       });
-  
-  //       const filteredPrev = prev.filter(
-  //         (t) => !out.some((outTag) => outTag._id === t._id)
-  //       );
-  
-  //       return [...filteredPrev, ...inside];
-  //     }
-  //   });
-  
-  //   setShowNewTagModal(false);
-  // };
-  
 
     const handleLocalSelectTag = useCallback(
       (tagObj) => {
         setLocalSelectedTags((prev) => {
           const exists = prev.some((t) => t.id === tagObj.id);
           if (exists) {
-            // Si ya estaba, eliminarlo
             return prev.filter((t) => t.id !== tagObj.id);
           } else {
-            // Si no estaba, agregarlo
             return [...prev, tagObj];
           }
         });
@@ -158,7 +115,6 @@ const NewTag = ({
       <div className={styles.newTagContainer}>
         <HeaderCard title={t('newLabel')} setState={setShowNewTagModal}>
           <Button  action={()=> setShowNewTagModal(false) } type="white">{t('cancel')}</Button>
-          {/* <Button>{t('select')}</Button> */}
           <Button action={()=> handleSelectTag(localSelectedTags)}>{t('save')}</Button>
         </HeaderCard>
 
@@ -171,7 +127,6 @@ const NewTag = ({
             onChange={(e) => setTagName(e.target.value)}
           />
 
-          {/* Selector de colores */}
           <div className={styles.circleContainer}>
             {colorOptions.map((color) => {
               const isGradient = color.includes("gradient");
@@ -207,7 +162,6 @@ const NewTag = ({
             {t('newLabel')}
           </div>
 
-          {/* Lista de etiquetas */}
           <div className={styles.tagsContainer}>
             {Array.isArray(tags) && tags?.map((tag) => (
               <div key={tag.id} className={styles.tagWrapper}>

@@ -25,7 +25,7 @@ const ModalAddConnectionGmail = ({ close }) => {
   const [email, setEmail] = useState("");
   const [appPassword, setAppPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [errorPopup, setErrorPopup] = useState(""); // New state for error messages
+  const [errorPopup, setErrorPopup] = useState("");
   const globalState = useSelector((state) => state.automate);
   const [connectionSuccefull, setConnectionSuccefull] = useState(false);
 
@@ -73,9 +73,7 @@ const ModalAddConnectionGmail = ({ close }) => {
       appPassword,
     };
 
-    // dispatch(addConnectionAutomationsByGmail(connection));
     const resp = await dispatch(addAuth(connection));
-    // close();
   };
 
   return (
@@ -124,7 +122,6 @@ const ModalAddConnectionGmail = ({ close }) => {
           {errorPopup && (
             <Advertency
               text={errorPopup}
-              // addConnection="https://myaccount.google.com/apppasswords"
             />
           )}
           {globalState.addConnectionAutomationsByGmail ===
@@ -137,7 +134,6 @@ const ModalAddConnectionGmail = ({ close }) => {
             "Auth with this email already exists" ? (
             <Advertency
               text={t('alreadyConnectionThisEmail')}
-              // addConnection="https://myaccount.google.com/apppasswords"
             />
           ) : (
             ""

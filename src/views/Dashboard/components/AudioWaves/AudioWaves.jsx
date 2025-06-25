@@ -1,4 +1,3 @@
-// Componente AudioWaves (igual que el tuyo, solo corregí un detalle: quita la función handleClickOutside que usa setVoicechat no definido, porque esa prop no la tienes aquí, si la usas debes pasarla o quitar esa función)
 
 import React, { useState, useRef, useEffect } from "react";
 import styles from "./AudioWaves.module.css";
@@ -37,13 +36,6 @@ const AudioWaves = ({ isRecording = false, setIsRecording }) => {
           fill="currentFill"
         />
       </svg>
-
-      {/* {showSelectAgent && (
-        <SelectAgentModal
-          setState={setShowSelectAgent}
-          setSelectedAgent={setSelectedAgent}
-        />
-      )} */}
     </>
   );
 };

@@ -145,10 +145,10 @@ const BillNavigation = ({
 
       if (idToUse) {
         setCurrentId(idToUse);
-        const pdf = await getPdfBase64(idToUse); // si getPdfBase64 es async-thunk
+          const pdf = await getPdfBase64(idToUse);
         setInfoBill((prev) => ({
           ...prev,
-          pdfUrl: pdf?.data?.pdfBase64, // solo para previsualizar
+          pdfUrl: pdf?.data?.pdfBase64,
         }));
       } 
     };
@@ -167,13 +167,12 @@ const BillNavigation = ({
     if (pdfFiles.length > 0) {
       const file = pdfFiles[0];
 
-      // Previsualización inmediata (sin subir todavía)
       const previewUrl = URL.createObjectURL(file);
-      setPendingFile(file); // Guardamos archivo para subir después
+      setPendingFile(file);
 
       setInfoBill((prev) => ({
         ...prev,
-        pdfUrl: previewUrl, // Se puede ver el embed
+        pdfUrl: previewUrl,
         pdfFile: file,
       }));
 
@@ -187,8 +186,8 @@ const BillNavigation = ({
     const maybeUpload = async () => {
       if (infoBill?.ETag && pendingFile) {
         try {
-          await handleFileUpload(pendingFile, infoBill?.ETag); // Ahora subimos
-          setPendingFile(null); // Limpiamos
+          await handleFileUpload(pendingFile, infoBill?.ETag); 
+          setPendingFile(null); 
 
           const userLocalStorage = localStorage.getItem("user");
           const parsedUser = userLocalStorage
@@ -208,12 +207,11 @@ const BillNavigation = ({
   }, [infoBill?.ETag, pendingFile]);
 
   const handleDragOver = (event) => {
-    event.preventDefault(); // Necesario para permitir el "drop"
+    event.preventDefault();
   };
 
   const handleDrop = (event) => {
     event.preventDefault();
-    // handleDropFiles(event, currentId); // Llama a la función de subida
   };
 
   const icons = [
@@ -290,7 +288,6 @@ const BillNavigation = ({
   const [searchTerm, setSearchTerm] = useState("");
 
   const searchInputRef = useRef(null);
-  // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "k");
 
   const currenciesOptions = [
@@ -373,7 +370,6 @@ const BillNavigation = ({
         ) : loadingPdf ? (
           <div className={styles.centedText}>{t("loading")}</div>
         ) : (
-          //   errorLoadingPdf && (
           true && (
             <div
               className={styles.centedText}
@@ -407,17 +403,7 @@ const BillNavigation = ({
               <LockIcon /> {t("approveDocument")}
             </Button>
       )}
-{/*       
-      <div className={styles.btnTemplate}>
-        <Button
-          type="white"
-          headerStyle={{
-            width: "100%",
-          }}
-        >
-          {t("selectTemplate")}
-        </Button>
-      </div> */}
+
   {typeContainer === "popup" &&
       <div style={{display:"flex", alignItems:"center", gap:"5px"}}>
         <div>
@@ -442,8 +428,6 @@ const BillNavigation = ({
         <div style={{display:"flex",flexWrap: "wrap"}}>
           <div style={{width:"180px"}}>
           <CustomDropdown
-              // editable={true}
-              // editing={true}
               options={["a","b"]}
               selectedOption={<span style={{color:"#717171"
                 , display:"flex"
@@ -627,7 +611,6 @@ const BillNavigation = ({
         <div className={styles.state}>
           <p>{t("state")}:</p>
           <div className={styles.stateStripeContainer}>
-            {/* <StripeText /> */}
             {icons[localIcon]}
 
             <CustomDropdown
@@ -654,14 +637,10 @@ const BillNavigation = ({
         <div className={styles.state}>
           <p>{t("language")}:</p>
           <div className={styles.stateStripeContainer}>
-            {/* <StripeText /> */}
-
             <CustomDropdown
               editable={true}
               editing={true}
               options={languageFlags.map((flag) => flag.text)}
-              //   icons={icons}
-              //   stateStripe={true}
               selectedOption={infoBill?.language}
               setSelectedOption={(option) => {
                 setInfoBill((prev) => ({
@@ -670,10 +649,6 @@ const BillNavigation = ({
                 }));
               }}
               customStyles={styles.background}
-              //   selectedColor={selectedColor}
-              //   setSelectedColor={setSelectedColor}
-              //   setIcon={setIcon}
-              //   iconSelected={localIcon}
             />
           </div>
         </div>
@@ -681,14 +656,10 @@ const BillNavigation = ({
         <div className={styles.state}>
           <p>{t("currency")}:</p>
           <div className={styles.stateStripeContainer}>
-            {/* <StripeText /> */}
-
             <CustomDropdown
               editable={true}
               editing={true}
               options={currenciesOptions.map((currency) => currency.code)}
-              //   icons={icons}
-              //   stateStripe={true}
               selectedOption={infoBill?.currency}
               setSelectedOption={(option) => {
                 setInfoBill((prev) => ({
@@ -697,10 +668,6 @@ const BillNavigation = ({
                 }));
               }}
               customStyles={styles.background}
-              //   selectedColor={selectedColor}
-              //   setSelectedColor={setSelectedColor}
-              //   setIcon={setIcon}
-              //   iconSelected={localIcon}
             />
           </div>
         </div>

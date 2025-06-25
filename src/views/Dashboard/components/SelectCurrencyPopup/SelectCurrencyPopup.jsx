@@ -18,7 +18,7 @@ const SelectCurrencyPopup = ({
 }) => {
   
 
-  const [selectedCode, setSelectedCode] = useState(selectedCurrency); // Solo para marcar la moneda clickeada temporalmente
+  const [selectedCode, setSelectedCode] = useState(selectedCurrency); 
   const [tempSelectedSymbol, setTempSelectedSymbol] = useState(symbolSelected);
   const currencies = [
     { name: "United States Dollar", code: "USD", symbol: "US$" },
@@ -48,7 +48,7 @@ const SelectCurrencyPopup = ({
   const [t] = useTranslation("InvoiceForm");
 
   const handleSelectCurrency = (currency) => {
-    setSelectedCode(currency.code); // Solo cambia visualmente cuál está clickeada
+    setSelectedCode(currency.code); 
     setTempSelectedSymbol(currency.symbol);
   };
 
@@ -58,8 +58,8 @@ const SelectCurrencyPopup = ({
       currency: selectedCode,
     };
     if (selectedCode) {
-      setSelectedCurrency(selectedCode); // Solo cambia el estado global cuando se confirma
-      setShowSelectCurrencyPopup(false); // Cierra el popup después de seleccionar
+      setSelectedCurrency(selectedCode); 
+      setShowSelectCurrencyPopup(false); 
       setSymbolSelected(tempSelectedSymbol);
       handleConfigurationChange("totalAmount", updateCurrencyInTotalAmount);
     }

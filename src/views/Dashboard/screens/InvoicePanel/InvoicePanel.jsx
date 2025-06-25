@@ -5,7 +5,6 @@ import { useState, useEffect, useRef } from "react";
 import Factura from "../../assets/facturaEjemplo.png";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-// import PanelTemplate from "../../components/PanelTemplate/PanelTemplate.jsx";
 import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen.jsx";
 import SelectLocation from "../../components/SelectLocation/SelectLocation.jsx";
 
@@ -35,31 +34,11 @@ export default function InvoicePanel() {
   const [editingNote, setEditingNote] = useState(false);
   const [editorContentFinal, setEditorContentFinal] = useState("");
   const [isEditing, setIsEditing] = useState(false);
-  // const [leftWidth, setLeftWidth] = useState()
 
   const { id } = useParams();
 
 
 
-  //   const handleMouseDown = (e) => {
-  //   const startX = e.clientX;
-  //   const startWidth = leftWidth;
-
-  //   const handleMouseMove = (e) => {
-  //     const newWidth = startWidth + e.clientX - startX;
-  //     setLeftWidth(newWidth);
-  //   };
-
-  //   const handleMouseUp = () => {
-  //     window.removeEventListener("mousemove", handleMouseMove);
-  //     window.removeEventListener("mouseup", handleMouseUp);
-  //   };
-
-  //   window.addEventListener("mousemove", handleMouseMove);
-  //   window.addEventListener("mouseup", handleMouseUp);
-  // };
-
-  // Actualizar el ancho de la ventana cuando se cambie el tamaño de la pantalla
   useEffect(() => {
     const handleResize = () => {
       setWindowWidth(window.innerWidth);
@@ -67,23 +46,19 @@ export default function InvoicePanel() {
 
     window.addEventListener("resize", handleResize);
 
-    // Limpiar el evento cuando el componente se desmonta
     return () => {
       window.removeEventListener("resize", handleResize);
     };
   }, []);
 
-  const [leftWidth, setLeftWidth] = useState(window.innerWidth / 3); // Establecer el ancho inicial al 50%
-  const isResizing = useRef(false); // Para detectar cuando el usuario está arrastrando
-  const startX = useRef(0); // Almacenar la posición inicial del ratón
+  const [leftWidth, setLeftWidth] = useState(window.innerWidth / 3);
+  const isResizing = useRef(false); 
+  const startX = useRef(0); 
 
-  // Lógica de redimensionamiento
   const handleMouseDown = (e) => {
     isResizing.current = true;
     startX.current = e.clientX;
-    // Cambiar el cursor a 'ew-resize' durante el redimensionamiento
     document.body.style.cursor = "ew-resize";
-    // Deshabilitar la selección de texto mientras se está redimensionando
     document.body.style.userSelect = "none";
     document.addEventListener("mousemove", handleMouseMove);
     document.addEventListener("mouseup", handleMouseUp);
@@ -93,18 +68,17 @@ export default function InvoicePanel() {
   const handleMouseMove = (e) => {
     if (!isResizing.current) return;
 
-    const offset = e.clientX - startX.current; // Calculamos el desplazamiento
-    const newWidth = leftWidth + (offset / window.innerWidth) * 2000; // Ajustamos el ancho en porcentaje
+    const offset = e.clientX - startX.current; 
+    const newWidth = leftWidth + (offset / window.innerWidth) * 2000; 
 
     if (newWidth > 200 && newWidth < 700) {
-      setLeftWidth(newWidth); // Actualizamos el ancho solo si está dentro de los límites
+      setLeftWidth(newWidth); 
     }
   };
 
 
   const handleMouseUp = () => {
     isResizing.current = false;
-    // Restaurar el cursor y la selección de texto
     document.body.style.cursor = "auto";
     document.body.style.userSelect = "auto";
     document.removeEventListener("mousemove", handleMouseMove);
@@ -113,19 +87,16 @@ export default function InvoicePanel() {
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
   useEffect(() => {
-    // Función para actualizar el ancho de la ventana
     const handleResize = () => {
       setWindowWidth(window.innerWidth);
     };
 
-    // Añadir el event listener para resize
     window.addEventListener("resize", handleResize);
 
-    // Limpiar el event listener cuando el componente se desmonte
     return () => {
       window.removeEventListener("resize", handleResize);
     };
-  }, []); // El efecto se ejecuta solo una vez cuando el componente se monta
+  }, []); 
 
   const isMobile = windowWidth <= 768;
 
@@ -144,10 +115,7 @@ export default function InvoicePanel() {
   const handleDrop = async(event) => {
     
     event.preventDefault();
-    // const droppedFiles = event.dataTransfer.files;
-    // if (droppedFiles.length > 0) {
-    //   setFile(droppedFiles[0]); // guardamos el primer archivo
-    // }
+
     if (event.dataTransfer.files.length > 0) {
       setFileUploaded(true);
       setShowSelectLocation(true);
@@ -170,8 +138,6 @@ export default function InvoicePanel() {
 
     const fn = async () => {
       setFileUploaded(true);
-      // const db = await connectDB('db_automations')
-      // const automation = await db.get(id)
 
       const response = await dispatch(
         getOneDocsById({
@@ -179,13 +145,6 @@ export default function InvoicePanel() {
         })
       );
 
-      // if (response.payload) {
-      //   setStateDoc({
-      //     ...response.payload.doc,
-      //     assets: response.payload.assets || [],
-      //     contacts: response.payload.contact || []
-      //   });
-      // }
       
       if (response.payload) {
         setStateDoc(response.payload.doc);
@@ -218,7 +177,7 @@ export default function InvoicePanel() {
     setInitialSubTotal(
       isNaN(Number(stateDoc?.total)) ? 0 : Number(stateDoc?.total)
     );
-  }, [stateDoc?.total]); // Dependencia de stateDoc.total
+  }, [stateDoc?.total]); 
 
   const [approveDocument, setApproveDocument] = useState(false);
   const [pdfUrl, setPdfUrl] = useState(null);
@@ -255,15 +214,14 @@ export default function InvoicePanel() {
         return;
       }
   
-      let title = found.Key.split("/").pop(); // nombre completo del archivo
+      let title = found.Key.split("/").pop(); 
   
       if (title.includes("FILE-")) {
-        // Separar por guion bajo y tomar la parte después
         const parts = title.split("_");
         if (parts.length > 1) {
-          title = parts.slice(1).join("_"); // une todo después del primer guion bajo
+          title = parts.slice(1).join("_"); 
         }
-        // Si solo tiene FILE- y nada más, title queda igual
+        
       }
   
       setSelectedFile((prev) => ({
@@ -293,25 +251,7 @@ export default function InvoicePanel() {
           file={file}
         />
       ) : (
-        // <div
-        //   className={styles.inputContainer}
-        //   onDragOver={handleDragOver}
-        //   onDrop={handleDrop}
-        // >
-        //   <input
-        //     type="file"
-        //     onChange={handleFileChangeInvoice}
-        //     placeholder="Selecciona una factura o arrastra"
-        //     id="InvoiceInput"
-        //   />
-        //   <label
-        //     onClick={() => document.querySelector("#InvoiceInput").click()}
-        //   >
-        //     Selecciona una factura o arrastra y suelta <br /> Digitaliza y
-        //     gestiona todos tus documentos con FacturaGPT.
-        //   </label>
-        // </div>
-
+   
         <>
           <div style={{ width: `${leftWidth}px` }}>
             <InvoiceForm
@@ -344,9 +284,7 @@ export default function InvoicePanel() {
               setSelectedFile={setSelectedFile}
             />
           </div>
-          {/* <div style={{ width: '50px', height: '50px' }}>
-            {JSON.stringify(stateDoc)}
-          </div> */}
+    
           {showSelectLocation && (
             <SelectLocation onClose={() => setShowSelectLocation(false)} />
           )}
@@ -354,7 +292,6 @@ export default function InvoicePanel() {
             style={{
               width: "5px",
               cursor: "col-resize",
-              // background: "#ccc"
             }}
             onMouseDown={handleMouseDown}
           ></div>
@@ -408,14 +345,5 @@ export default function InvoicePanel() {
       )}
     </>
   );
-  //     <PanelTemplate
-  //       mobileSelectedDocument={mobileSelectedDocument}
-  //       setMobileSelectedDocument={setMobileSelectedDocument}
-  //       setSwiped={setSwiped}
-  //       swiped={swiped}
-  //       setSelectedPdf={setSelectedPdf}
-  //       setSelectedFileS3={setSelectedFileS3}
-  //       setFileNameS3={setFileNameS3}
-  //     >
-  // </PanelTemplate>
+
 }

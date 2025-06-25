@@ -65,16 +65,10 @@ const OutlookModalAddConnection = ({ addConnection }) => {
       return;
     }
 
-    // addConnection(connection);
-    // close();
   };
 
   return (
     <div className={styles.gridContainer}>
-    {/* <div className={styles.signInOption}>
-      <Outlook width={28} height={28} />
-      <p>{t('signinWithOutlook')}</p>
-    </div> */}
 
     <div className={styles.serverConfigContainer}>
       <LabelInputComponent
@@ -143,17 +137,11 @@ const OutlookModalAddConnection = ({ addConnection }) => {
 
   return (
     <AddConnectionModal
-      // close={close}
       type="Outlook"
       icon={<EmailIcon />}
       iconHeader={Outlook}
     >
       <div className={styles.gridContainer}>
-        {/* <div className={styles.signInOption}>
-          <Outlook width={28} height={28} />
-          <p>{t('signinWithOutlook')}</p>
-        </div> */}
-
         <div className={styles.serverConfigContainer}>
           <LabelInputComponent
             value={imapServer}

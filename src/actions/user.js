@@ -4,18 +4,7 @@ import { setNotification as _setNotification, setNotificationNotViewed } from ".
 import { getNotificationsViewed } from "../utils/notification";
 
 
-// export const checkWorkBackend = createAsyncThunk(
-//   "user/checkWorkBackend",
-//   async (_ ,{ rejectWithValue }) => {
-//     try {
-//       const res = await apiBackend.get(`/user/checkWorkBackend`);
-//       return res.data;
-//     } catch (error) {
-//       console.error("Error checking work backend:", error);
-//       throw error;
-//     }
-//   }
-// );
+
 
 
 export const getBackup = createAsyncThunk(
@@ -103,20 +92,14 @@ export const sendEmail = createAsyncThunk(
 
 export const createAccount = createAsyncThunk(
   "user/createAccount",
-  // async ({ nombre, email, password }) => {
-  // async ({ nombre, email, password }) => {
   async (clientData) => {
     try {
-      // const user = localStorage.getItem("user");
-      // const userJson = JSON.parse(user);
-      // const token = userJson.accessToken;
 
       const res = await apiBackend.post(
         `/user/createAccount`,
         { ...clientData },
         {
           headers: {
-            // Authorization: `Bearer ${token}`,
           },
         }
       );
@@ -142,9 +125,7 @@ export const loginToManager = createAsyncThunk(
       );
       return res.data;
     } catch (error) {
-      // console.error("Error during login:", error.response.data);
       if (error.response.status === 502) {
-        // logout();
         try {
           const res = await axiosMonitor.get(`/`)
           return 'Please log in again in a few minutes';
@@ -159,8 +140,6 @@ export const loginToManager = createAsyncThunk(
       } else if (error.response.status === 403) {
         return error.response.data;
       }
-      // throw new Error(error.response.data.message);
-      // throw new Error(error.response.data.message);
       return 'Backend is not working, please try again later';
     }
   }
@@ -174,15 +153,12 @@ export const validateSecondFactorAuth = createAsyncThunk(
         { email, password, accessToken },
         {
           headers: {
-            // Authorization: `Bearer ${token}`,
           },
         }
       );
       return res.data;
     } catch (error) {
-      console.error("Error during login:", error.response.data);
-      // throw new Error(error.response.data.message);
-      // throw new Error(error.response.data.message);
+      console.error("Error during login:", error.response.data);  
       return error.response.data;
     }
   }
@@ -259,89 +235,6 @@ export const getImageAccunt = createAsyncThunk(
   }
 );
 
-// export const getAllClients = createAsyncThunk(
-//   "user/getAllClients",
-//   async () => {
-//     try {
-//       const token = localStorage.getItem("token");
-//       const res = await apiBackend.get(`/user/getAllClients`, {
-//         headers: {
-//           Authorization: `Bearer ${token}`,
-//         },
-//       });
-//       return res.data;
-//     } catch (error) {
-//       console.error("Error fetching clients:", error);
-//       throw new Error("Failed to fetch clients");
-//     }
-//   }
-// );
-
-// export const addNewClient = createAsyncThunk(
-//   "user/addNewClient",
-//   async ({ clientData }) => {
-//     try {
-//       const token = localStorage.getItem("token");
-//       const res = await apiBackend.post(
-//         `/user/addNewClient`,
-//         { clientData },
-//         {
-//           headers: {
-//             Authorization: `Bearer ${token}`,
-//           },
-//         }
-//       );
-//       return res.data;
-//     } catch (error) {
-//       console.error("Error adding new client:", error);
-//       throw new Error("Failed to add new client");
-//     }
-//   }
-// );
-
-// export const deleteClient = createAsyncThunk(
-//   "user/deleteClient",
-//   async ({ clientId }) => {
-//     try {
-//       const token = localStorage.getItem("token");
-//       const res = await apiBackend.delete(`/user/deleteClient`, {
-//         headers: {
-//           Authorization: `Bearer ${token}`,
-//         },
-//         data: { clientId },
-//       });
-//       return res.data;
-//     } catch (error) {
-//       console.error("Error deleting client:", error);
-//       throw new Error("Failed to delete client");
-//     }
-//   }
-// );
-
-// export const updateClient = createAsyncThunk(
-//   "user/updateClient",
-//   async ({ clientId, toUpdate }) => {
-//     try {
-//       const token = localStorage.getItem("token");
-//       const res = await apiBackend.put(
-//         `/user/updateClient`,
-//         { clientId, toUpdate },
-//         {
-//           headers: {
-//             Authorization: `Bearer ${token}`,
-//           },
-//         }
-//       );
-//       return res.data;
-//     } catch (error) {
-//       console.error("Error updating client:", error);
-
-//       if(error.response.status === 501) logout()
-
-//       throw new Error("Failed to update client");
-//     }
-//   }
-// );
 
 export const updateAccount = createAsyncThunk(
   "user/updateAccount",
@@ -512,17 +405,10 @@ export const logicalDeletedAccount = createAsyncThunk(
   "user/logical-deleted-account",
   async ({ id }) => {
     try {
-      // const user = localStorage.getItem("user");
-      // const userJson = JSON.parse(user);
-      // const token = userJson.accessToken;
-
       const res = await apiBackend.put(
         `/user/logical-deleted-account`,
         { id },
         {
-          // headers: {
-          //   Authorization: `Bearer ${token}`,
-          // },
         }
       );
 
@@ -658,98 +544,6 @@ export const sendEmailNewsletter = createAsyncThunk(
   }
 );
 
-// Stripe para hacer pagos
-
-// ==================================== STRIPE ===========================================
-
-// export const createPaymentCurrent = createAsyncThunk(
-//   "user/createPaymentCurrent",
-//   async (_) => {
-
-//     try {
-//       const user = localStorage.getItem("user");
-//       const userJson = JSON.parse(user);
-//       const token = userJson.accessToken;
-
-//       const res = await apiBackend.post(
-//         `/stripe/create-payment-current`,
-//         { },
-//         {
-//           headers: {
-//             Authorization: `Bearer ${token}`,
-//           },
-//         }
-//       );
-//       return res.data;
-//     } catch (error) {
-//       if (error.response.status === 501) logout();
-
-//       throw new Error("Failed to add new payment intent");
-//     }
-//   }
-// );
-
-// export const createPaymentIntent = createAsyncThunk(
-//   "user/createPaymentIntent",
-//   async ({ }) => {
-
-//     try {
-//       const user = localStorage.getItem("user");
-//       const userJson = JSON.parse(user);
-//       const token = userJson.accessToken;
-
-//       const res = await apiBackend.post(
-//         `/stripe/create-payment-intent`,
-//         {  },
-//         {
-//           headers: {
-//             Authorization: `Bearer ${token}`,
-//           },
-//         }
-//       );
-//       return res.data;
-//     } catch (error) {
-//       console.error("Error adding new payment intent:", error);
-//       if (error.response.status === 501) logout();
-
-//       throw new Error("Failed to add new payment intent");
-//     }
-//   }
-// );
-
-// export const createSetupIntent = createAsyncThunk(
-//   "user/createSetupIntent",
-//   async (_, { rejectWithValue }) => {
-//     try {
-//       const user = localStorage.getItem("user");
-//       const userJson = JSON.parse(user);
-//       const token = userJson.accessToken;
-
-//       const res = await apiBackend.post(
-//         `/stripe/create-setup-intent`,
-//         {},
-//         {
-//           headers: {
-//             Authorization: `Bearer ${token}`,
-//           },
-//         }
-//       );
-//       return res.data;
-//     } catch (error) {
-//       console.error(
-//         "Error creating setup intent:",
-//         error.response?.data || error.message
-//       );
-
-//       if (error.response.status === 501) logout();
-
-//       return rejectWithValue(
-//         error.response?.data || "Failed to create setup intent"
-//       );
-//     }
-//   }
-// );
-
 export const logout = async (_) => {
   try {
     // Limpiar el almacenamiento local
@@ -758,9 +552,6 @@ export const logout = async (_) => {
     localStorage.removeItem("token"); // También deberíamos eliminar el token
 
     window.location.href = "/login";
-    // Es mejor usar navigate de react-router-dom en el componente
-    // pero si necesitas hacerlo aquí, podrías retornar un valor
-    // para manejar la redirección en el componente
     return { success: true };
   } catch (error) {
     console.error("Error during logout:", error);
@@ -1068,7 +859,7 @@ export const deleteVariable = createAsyncThunk(
   }
 );
 
-/* */
+
 
 export const addRandom = createAsyncThunk(
   "user/addRandom",

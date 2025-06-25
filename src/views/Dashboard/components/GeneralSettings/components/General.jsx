@@ -25,7 +25,6 @@ const General = ({
   editingCurrency,
   maxAccount
 }) => {
-  // Guarda cuál color picker está abierto
   const [showSelectCurrency, setShowSelectCurrency] = useState(false);
   const { t } = useTranslation("accountSetting");
   const navigate = useNavigate();
@@ -81,10 +80,7 @@ const General = ({
     currency: false,
   });
 
-  
-  // const logout = () => {
 
-  // };
 
   const [showCorporativeModal, setShowCorporativeModal] = useState(false);
   const [corporativeTitle, setCorporativeTitle] = useState("");
@@ -109,15 +105,14 @@ const General = ({
     if(hex){
       if(hex.slice(0,4) === 'rgba') {
      const partes = hex
-    .replace('rgba(', '')    // quita "rgba("
-    .replace(')', '')        // quita ")"
-    .split(',')              // separa por comas
-    .map(p => p.trim());     // limpia espacios
-  // Reemplaza el último valor por el nuevo alpha
+    .replace('rgba(', '')    
+    .replace(')', '')        
+    .split(',')              
+    .map(p => p.trim());     
   partes[3] = alpha;
 
    const parts = hexa
-    .replace(/^rgba?\(|\s+|\)$/g, '') // Quita "rgba(", espacios y ")"
+    .replace(/^rgba?\(|\s+|\)$/g, '') 
     .split(',')
     .map(p => parseFloat(p));
 
@@ -149,7 +144,6 @@ const General = ({
   }, [logout]);
 
   const handleLogOut = () => {
-    // const isConfirm = confirm(t("confirmLogout"));
     setShowCorporativeModal(true);
     setCorporativeTitle(t('logout'));
     setCorporativeMessage(t('areYouSureLogout'));
@@ -187,14 +181,7 @@ const General = ({
 
       <div className={styles.labelGeneral}>
         <div className={`${styles.row} ${styles.editButton}`}>
-          {/* <Button
-            type="button"
-            action={() =>
-              setEditingLabel((prev) => ({ ...prev, color: !prev.color }))
-            }
-          >
-            {editingLabel.color ? t('save') : t('edit')}
-          </Button> */}
+
         </div>
         <div className={styles.row}>
           <p>{t('color')}</p>
@@ -202,10 +189,9 @@ const General = ({
             <div
               className={styles.color}
               onClick={() => {
-                // if (editingLabel.color) {
                   dispatch(setTheme('custom'))
                   setShowColorPicker("color1");
-                // }
+                
               }}
               style={{
                 background: userData?.colorPrimary,
@@ -217,9 +203,8 @@ const General = ({
             <div
               className={styles.color}
               onClick={() => {
-                // if (editingLabel.color) {
                  dispatch(setTheme('light'))
-                // }
+                
               }}
               style={{
                 background: userData?.colorSecundary,
@@ -317,69 +302,8 @@ const General = ({
           </div>
         </div>
       </div>
-{/* 
-      <div className={styles.labelGeneral}>
-        <div className={`${styles.row} ${styles.editButton}`}>
-          <Button
-            type="button"
-              action={() =>{
-              setEditingMaxAccount((prev) => !prev)
-              if(editingMaxAccount) {
-                setUserData((prev) => ({
-                  ...prev,
-                  maxAccount:tempMaxAccount
-                }))
-              }
-            }
-            }
-          >
-            {editingMaxAccount ? t('save') : t('edit')}
-          </Button>
-        </div>
-        <div className={styles.row}>
-          <p>{t('maxAccount')}</p>
-          <div
-            className={`${editingLabel.currency && styles.currencyDropdown}`}
-            
-          >
-            {!editingMaxAccount ? <span>{tempMaxAccount}</span> : <input
-  value={tempMaxAccount}
-  type="number"
-  min={0}
-  max={10000}
-  onChange={(e) => {
-    const value = Number(e.target.value);
-    if (value >= 0 && value <= 10000) {
-      setTempMaxAccount(value);
-    }
-  }}
-/>
-
-            }
-            
-          </div>
-        </div>
-      </div> */}
 
 
-      {/* <div className={styles.labelGeneral}>
-        <div className={styles.row}>
-          <p>{t('deleteAllChats')}</p>
-          <Button
-                action={() => {
-                  setDeleteChats(true)
-                  setTypeDelete('chatsAgents')
-                }}
-            type="discard"
-            headerStyle={{
-              background: "#DC3545",
-              borderRadius: " 9999px",
-            }}
-          >
-            {t('deleteAll')}
-          </Button>
-        </div>
-      </div> */}
       <div className={styles.labelGeneral}>
         <div className={styles.row}>
           <p>{t('logoutOnThisDevice')}</p>
@@ -396,29 +320,7 @@ const General = ({
       </div>
 
  
-      {/* {showSelectCurrency && (
-        <>
-          <div
-            className={styles.bg}
-            onClick={() => setShowSelectCurrency(false)}
-          ></div>
-          <div className={styles.newCurrencyPopup}>
-            {currenciesOptions.map((currency, subIndex) => {
-              const subOption = `${currency.name} (${currency.code}) - ${currency.symbol}`;
-              return (
-                <div
-                  key={subIndex}
-                  className={styles.dropdownOption}
-                  onClick={() => setSelectedCurrency(currency.code)}
-                >
-                  {subOption}
-                  {selectedCurrency === currency.code && <BlackCircleChecked />}
-                </div>
-              );
-            })}
-          </div>
-        </>
-      )} */}
+     
 
       {showCorporativeModal && (
         <CorporativeModalText

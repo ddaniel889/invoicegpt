@@ -2,16 +2,12 @@
 
 .container {
   padding: 24px 48px;
-  /* font-family: "Poppins", sans-serif; */
   background-color: var(--white-background);
   display: flex;
   justify-content: center;
 }
 .contentContainer {
   background: var(--white-background);
-  /* padding: 24px; */
-  /* height: calc(100vh - 220px); */
-  /* overflow-y: auto; */
 }
 
 .headerTitle {

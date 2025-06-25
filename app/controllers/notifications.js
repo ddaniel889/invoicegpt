@@ -29,26 +29,7 @@ const sendTestNotification = async (req, res) => {
     try {
       const { subscription, title, body, icon } = req.body;
 
-      // const payload = JSON.stringify({
-      //   title,
-      //   body,
-      //   icon,
-      //   data: {
-      //     dateOfArrival: Date.now(),
-      //     primaryKey: 1
-      //   },
-      //   actions: [
-      //     {
-      //       action: 'explore',
-      //       title: 'Ver más'
-      //     },
-      //     {
-      //       action: 'close',
-      //       title: 'Cerrar'
-      //     }
-      //   ]
-      // });
-
+   
       const payload = JSON.stringify({
         title: 'Test Notification',
         body: 'This is a test notification'

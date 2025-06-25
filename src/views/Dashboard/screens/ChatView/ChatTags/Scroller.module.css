@@ -29,12 +29,10 @@
   animation: scrollRight var(--_animation-duration, 40s) linear infinite;
 }
 
-/* Pausar la animación al hacer hover */
 .scroller:hover .scrollerInner {
   animation-play-state: paused;
 }
 
-/* Animaciones infinitas */
 @keyframes scrollLeft {
   from {
     transform: translateX(0%);
@@ -53,7 +51,6 @@
   }
 }
 
-/* Velocidades */
 .scroller[data-speed="fast"] {
   --_animation-duration: 20s;
 }
@@ -62,13 +59,11 @@
   --_animation-duration: 100s;
 }
 
-/* Ocultar elementos cuando no están en la vista */
 .tagList li.hidden {
   opacity: 0.4;
   transition: opacity 0.5s ease-in-out;
 }
 
-/* Estilos de los elementos */
 .tagList {
   display: flex;
   gap: 1rem;

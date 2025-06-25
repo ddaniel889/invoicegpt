@@ -40,7 +40,6 @@ const AutomatesComponentIn = ({
   const gloabalstate = useSelector((state) => state.automate);
   const dispatch = useDispatch();
 
-  /* Aqui obtenemos el qr de whatsapp */
   const [showQrWhatsApp, setShowQrWhatsApp] = useState(false);
   const [qr, setQr] = useState("");
   const whatsappQr = useSelector((state) => state.automate.whatsappQr);
@@ -50,7 +49,6 @@ const AutomatesComponentIn = ({
       setQr("");
     };
   }, [whatsappQr]);
-  /* Fin obtenemos el qr de whatsapp */
 
   const [gmailConfiguration, setGmailConfiguration] = useState({
     type: "Gmail",
@@ -414,17 +412,14 @@ const AutomatesComponentIn = ({
 
   useEffect(() => {
     function clearObject(obj) {
-      // Si el valor es un objeto, lo procesamos recursivamente
       if (obj && typeof obj === "object" && !Array.isArray(obj)) {
         return Object.fromEntries(
           Object.entries(obj).map(([key, value]) => [key, clearObject(value)])
         );
       }
-      // Si el valor no es un objeto, lo convertimos en string vacío
       return "";
     }
 
-    // if (!automationData) {
     setSharepointConfiguration((prev) => {
       const newConfigurationData = clearObject(prev);
       return newConfigurationData;
@@ -453,7 +448,7 @@ const AutomatesComponentIn = ({
       const newConfigurationData = clearObject(prev);
       return newConfigurationData;
     });
-    // }
+
   }, [type]);
 
   useEffect(() => {
@@ -461,7 +456,6 @@ const AutomatesComponentIn = ({
       if (automationData.type === "WhatsApp") {
         setWhatsAppConfiguration(automationData);
       } else if (automationData.type === "Gmail") {
-        // setGmailConfiguration(automationData.automationData);
         setGmailConfiguration(automationData);
       } else if (automationData.type === "Outlook") {
         setOutlookConfiguration(automationData);
@@ -561,7 +555,6 @@ const AutomatesComponentIn = ({
         return !prev;
       });
     } else {
-      // esto mostrara "Nueva Categoria"
       setShowCategory((prev) => !prev);
     }
   };
@@ -745,13 +738,7 @@ const AutomatesComponentIn = ({
                 configuration={gmailConfiguration}
                 setConfiguration={setGmailConfiguration}
               />
-              // <SelectCategori
-              //   configuration={gmailConfiguration}
-              //   setConfiguration={setGmailConfiguration}
-              //   showCategory={showCategory}
-              //   setShowCategory={setShowCategory}
-              //   IconHeaderModAddConnection={GmailIcon}
-              // />
+
             );
           case "Outlook":
             return (
@@ -762,13 +749,7 @@ const AutomatesComponentIn = ({
                 configuration={outlookConfiguration}
                 setConfiguration={setOutlookConfiguration}
               />
-              // <SelectCategori
-              //   configuration={outlookConfiguration}
-              //   setConfiguration={setOutlookConfiguration}
-              //   showCategory={showCategory}
-              //   setShowCategory={setShowCategory}
-              //   IconHeaderModAddConnection={OutlookIcon}
-              // />
+              
             );
           case "Google Drive":
             return (
@@ -779,13 +760,7 @@ const AutomatesComponentIn = ({
                 configuration={googleDriveConfiguration}
                 setConfiguration={setGoogleDriveConfiguration}
               />
-              // <SelectCategori
-              //   configuration={googleDriveConfiguration}
-              //   setConfiguration={setGoogleDriveConfiguration}
-              //   showCategory={showCategory}
-              //   setShowCategory={setShowCategory}
-              //   IconHeaderModAddConnection={DriveIcon}
-              // />
+              
             );
           case "Dropbox":
             return (
@@ -796,13 +771,7 @@ const AutomatesComponentIn = ({
                 configuration={dropBoxConfiguration}
                 setConfiguration={setDropBoxConfiguration}
               />
-              // <SelectCategori
-              //   configuration={dropBoxConfiguration}
-              //   setConfiguration={setDropBoxConfiguration}
-              //   showCategory={showCategory}
-              //   setShowCategory={setShowCategory}
-              //   IconHeaderModAddConnection={DropboxIcon}
-              // />
+              
             );
           case "WhatsApp":
             return (
@@ -813,11 +782,7 @@ const AutomatesComponentIn = ({
                 configuration={whatsAppConfiguration}
                 setConfiguration={setWhatsAppConfiguration}
               />
-              // <SelectCategori
-              //   showCategory={showCategory}
-              //   setShowCategory={setShowCategory}
-              //   IconHeaderModAddConnection={WhatsAppIcon}
-              // />
+              
             );
           case "One Drive":
             return (
@@ -828,11 +793,7 @@ const AutomatesComponentIn = ({
                 configuration={oneDriveConfiguration}
                 setConfiguration={setOneDriveConfiguration}
               />
-              // <SelectCategori
-              //   showCategory={showCategory}
-              //   setShowCategory={setShowCategory}
-              //   IconHeaderModAddConnection={OneDriveIcon}
-              // />
+              
             );
           case "Sharepoint":
             return (
@@ -843,11 +804,7 @@ const AutomatesComponentIn = ({
                 configuration={sharepointConfiguration}
                 setConfiguration={setSharepointConfiguration}
               />
-              // <SelectCategori
-              //   showCategory={showCategory}
-              //   setShowCategory={setShowCategory}
-              //   IconHeaderModAddConnection={SharepointIcon}
-              // />
+              
             );
           default:
             return null;

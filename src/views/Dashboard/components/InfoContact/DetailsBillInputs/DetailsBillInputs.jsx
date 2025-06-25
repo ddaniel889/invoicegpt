@@ -131,7 +131,6 @@ const DetailsBillInputs = ({
         <>
           {email !== undefined && (
             <div className={styles.row}>
-              {/* Email Adress */}
               <input
                 type="text"
                 value={email}
@@ -143,7 +142,6 @@ const DetailsBillInputs = ({
 
           {zipCode !== undefined && (
             <div className={styles.row}>
-              {/* ZipCode / Postcode */}
               <input
                 type="text"
                 value={zipCode}

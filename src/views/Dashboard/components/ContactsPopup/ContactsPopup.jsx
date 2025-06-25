@@ -42,7 +42,6 @@ const ContactsPopup = forwardRef(
 
     useEffect(()=> {
       let contactsAndAssetsArray = [...assets.slice(0,2),...contacts.slice(0,2)]
-        // ordenarAlfabeticamente(contactsAndAssetsArray)
       setContactsAssetsContainer(ordenarAlfabeticamente(contactsAndAssetsArray))
 
     },[contacts,assets])
@@ -67,7 +66,7 @@ const ContactsPopup = forwardRef(
         for (const contact of contacts) {
           try {
             const response = await dispatch(getContactImage({ contactId: contact._id }));
-            imageMap[contact._id] = response.payload.image; // Ya es usable directamente en <img>
+            imageMap[contact._id] = response.payload.image; 
           } catch (err) {
             console.error(`Error al cargar imagen del contacto ${contact._id}:`, err);
           }
@@ -82,7 +81,6 @@ const ContactsPopup = forwardRef(
 
     return (
       <div className={styles.contacts} ref={ref} style={{...customStyle}}>
-        {/* Condicional para mostrar contactos o activos */}
         {type === "contact" ? (
           contacts.map((contact) => (
             <div
@@ -143,7 +141,7 @@ const ContactsPopup = forwardRef(
                 alt=""
                   onError={(e) => {
                     setFalloCarga(true)
-                   e.target.onerror = null; // Previene bucle si la imagen por defecto también falla
+                   e.target.onerror = null;
                   e.target.src = emptyImage;
                   }}
               />
@@ -171,7 +169,6 @@ const ContactsPopup = forwardRef(
         >
           {type === 'asset'? <PlusIconGray /> : type === 'contact'? <PlusIconGray /> : ""}
           {type === 'asset'? t('newAsset'): type === 'contact'? t('newContact') : ""}
-          {/* <PlusIconGray /> {t('newAsset')} */}
         </div>}
       </div>
     );

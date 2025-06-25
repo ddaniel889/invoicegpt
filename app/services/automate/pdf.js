@@ -3,11 +3,6 @@ const { default: axios } = require("axios");
 const fs = require('fs');
 const path = require('path');
 
-// const {
-//   // getProductsGPT,
-//   documentGPT
-// } = require('./gpt')
-
 const {
   extractCodeBlocks
 } = require('./utils')
@@ -396,49 +391,7 @@ const getGPTDataTelematel = async ({ attach, token }) => {
         // const imageUrl = `data:image/png;base64,${imageBuffer.toString("base64")}`;
 
         let result = {};
-        // let attempts = 0;
-        // const maxAttempts = 2;
-
-        // while (attempts < maxAttempts) {
-        //   attempts++;
-        //   const attemptResult = await documentGPTTelematel({
-        //     token,
-        //     image: imageUrl,
-        //   });
-
-        //   totalTokens += attemptResult.totalTokens || 0;
-        //   totalPrice += attemptResult.totalPrice || 0;
-
-        //   if (attemptResult.error) {
-        //     continue;
-        //   }
-
-        //   const keysToExclude = ["totalPrice", "totalTokens"];
-        //   const remainingKeys = Object.keys(attemptResult).filter(
-        //     (key) => !keysToExclude.includes(key)
-        //   );
-
-        //   if (
-        //     remainingKeys.length > 0 &&
-        //     remainingKeys.every((key) => key === "clientCif")
-        //   ) {
-        //     remainingKeys.forEach((key) => {
-        //       result[key] = attemptResult[key];
-        //     });
-        //   } else {
-        //     result = mergeResults([result, attemptResult]);
-        //   }
-
-        //   if (result.documentType && documentType && result.documentType !== documentType) {
-        //     documentTypeChanged = true;
-        //     break;
-        //   }
-        // }
-
-        // if (documentTypeChanged) {
-        //   return null;
-        // }
-
+      
         let { products, tokens, price } = await processProductsSection(imageBuffer, token);
         result.productList = products ? JSON.parse(products) : [];
 
@@ -812,20 +765,11 @@ const processImageSections = async (
   imageBuffer,
   token,
   searchCompanyCif = false,
-  // searchCif = false,
-  // searchNif = false
+
 ) => {
 
-  // const {
-  //   // getProductsGPT,
-  //   documentGPTTelematel
-  // } = require('./gpt')
-
   try {
-    // if (!searchCif) {
-    //   throw new Error("At least one of searchCif or searchNif must be true.");
-    // }
-
+  
 
     const image = sharp(imageBuffer);
     const metadata = await image.metadata();

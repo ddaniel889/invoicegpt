@@ -25,13 +25,6 @@ const telematelFilter = async ({
     let xmlFile;
     let xmlData;
 
-    // if (processedData?.documentType === "factura") {
-    //   xmlFile = facturaXML;
-    //   uploadType = "factura";
-    // } else if (processedData?.documentType === "albarán") {
-    //   xmlFile = albaranXML;
-    //   uploadType = "albaran";
-    // }
 
     if (processedData?.documentType && xmlFile) {
       const json = convert.xml2json(xmlFile, {

@@ -1,49 +1,14 @@
 const axios = require("axios");
-// const { OpenAIStream, StreamingTextResponse } = require("ai");
 const tiktoken = require("tiktoken");
-// const fs = require('fs');
-// const path = require('path');
 const { v4: uuidv4 } = require('uuid');
 
 const { extractCodeBlocks } = require("./automate/utils");
 const { connectDB } = require("../controllers/utils");
-// const { updateAccount } = require('./user');
+
 
 const { sendTextData } = require('./processChat.js');
 const { fn } = require("jquery");
 
-// const chartTemplates = {
-//   flow: `
-// \`\`\`mermaid
-// graph TD
-//     A[Inicio] --> B[Proceso]
-//     B --> C[Fin]
-// \`\`\``,
-
-//   pie: `
-// \`\`\`mermaid
-// pie
-//     title Distribución
-//     "A" : 30
-//     "B" : 70
-// \`\`\``,
-
-//   sequence: `
-// \`\`\`mermaid
-// sequenceDiagram
-//     A->>B: Mensaje
-//     B-->>A: Respuesta
-// \`\`\``,
-
-//   bar: `
-// \`\`\`mermaid
-// bar
-//     title Valores
-//     "A" : 20
-//     "B" : 30
-//     "C" : 50
-// \`\`\``
-// };
 
 
 const meetGPT = async ({
@@ -201,9 +166,7 @@ const meetGPT = async ({
         Eres un agente que tiene que devolverme una respuesta sobre este tema:
         ${prompt}
         `
-        // gpt-4o-mini-search-preview 
-        // gpt-4o-search-preview
-
+      
         const online = await axios.post(`https://api.openai.com/v1/chat/completions`, {
           model: "gpt-4o-mini-search-preview",
           // temperature: 0.7,
@@ -347,28 +310,6 @@ const meetGPT = async ({
 
       } else if (json_response?.type === 'action' || json_response?.type === 'automate') {
 
-        // const { success, text } = await sendRealTime({
-        //   res,
-        //   token,
-        //   systemPrompt,
-        //   userId: id,
-        //   agentId,
-        //   chatId
-        // })
-
-
-        // if (!success) {
-        //   resolve({
-        //     success: false,
-        //     text: 'Error al procesar la solicitud'
-        //   })
-        //   return false
-        // }
-
-
-
-
-        // Ejecutar ambas llamadas en paralelo
         const systemPrompt1 = [{
           role: 'user',
           content: `Dame un texto de 20 palabras como respuesta a la siguiente pregunta:`
@@ -456,12 +397,7 @@ const meetGPT = async ({
             chatId: chatId
           }
         })
-        // sendTextData({
-        //   res,
-        //   text: '',
-        //   type: 'pause'
-        // })
-
+  
         resolve({
           success: true,
           text: 'Mira tu nueva automatizacion'
@@ -528,24 +464,9 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         });
 
 
-        // const json_response_data = JSON.parse(json_response.data.choices[0].message.content)
-
         const value_response = extractCodeBlocks(json_response.data.choices[0].message.content)
         const json_response_data = JSON.parse(value_response[1])
-        // for (let i = 0; i < 2; i++) {
-        //   res.write(
-        //     JSON.stringify({
-        //       type: 'info',
-        //       // timestamp: '',
-        //       timestamp: 'ABC123DEF4567890XYZ'.repeat(100000),
-        //       data: {
-        //         id: '123',
-        //         type: 'graph',
-        //         text: json_response.data,
-        //       },
-        //     }) + '\n'
-        //   )
-        // }
+
 
         sendTextData({
           res,
@@ -657,17 +578,7 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
 
 
       if(replyId){
-        // const reply = await connectDB(`db_${id}_chat`)
-        // const result = await reply.find({
-        //   selector: {
-        //     _id: chatId
-        //   },
-        //   limit: 1
-        // })
-        // const chat = result.docs[0]
-        // const message = chat.messages.find(message => message.timestamp === replyId)
-
-
+  
         const systemPrompt = [{
           role: 'user',
           content: `Quiero saber más sobre esta pregunta: ${replyId.text}, ademas de eso quiero que me des una respuesta sobre el tema del usuario.	`
@@ -715,38 +626,7 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
           }
         })
 
-        // await sendTextData({
-        //   res,
-        //   data: {
-
-        //   },
-        //   type: 'assistant',
-        //   conf: {
-        //     userId: id,
-        //     agentId: agentId,
-        //     chatId: chatId
-        //   }
-        // })
-
-
-        // const systemPrompt = [{
-        //   role: 'user',
-        //   content: `Dame una respuesta sobre este tema: ${prompt}`
-        // }, {
-        //   role: 'user',
-        //   content: prompt
-        // }]
-
-
-
-        // await sendRealTime({
-        //   res,
-        //   token,
-        //   systemPrompt,
-        //   userId: id,
-        //   agentId,
-        //   chatId
-        // })
+      
         resolve({
           success: true,
           text: 'Mira tu nueva tabla'
@@ -991,70 +871,10 @@ const sendRealTime = async ({
 
 
 
-// const sendTextData = async (res, text, type, conf = {}) => {
-//   try {
-
-//     const { tokenInput = 0, tokenInputCost = 0, tokenOutput = 0, tokenOutputCost = 0 } = conf
-
-//     const enc = tiktoken.encoding_for_model('gpt-4o-mini')
-//     const outputTokenPricePerThousand = 0.6
-
-//     let textChunk = ''
-
-
-//     if (type === 'action') {
-//       textChunk = JSON.stringify(text)
-//     } else if (type === 'graph') {
-//       textChunk = text
-//     } else if (type === 'automate') {
-//       textChunk = JSON.stringify(text)
-//     } else {
-//       textChunk = text?.replace(/\n/g, '<br/>') || text;
-//     }
-
-//     // const tokenOutput = enc.encode(textChunk).length;
-//     // const tokenOutputCost = (tokenOutput / 1000000) * outputTokenPricePerThousand;
-
-
-//     for (let i = 0; i < 1; i++) {
-//       res.write(
-//         JSON.stringify({
-//           type: 'info',
-//           timestamp: 'ABC123DEF4567890XYZ'.repeat(1000),
-//           data: {
-//             id: '1234',
-//             type: type,
-//             input: {
-//               token: 0,
-//               price: 0,
-//             },
-//             output: {
-//               token: tokenOutput,
-//               price: tokenOutputCost,
-//             },
-//             text: textChunk,
-//           },
-//         }) + '\n'
-//       );
-//     }
-//     // Add a 2 second delay
-//     await new Promise(resolve => setTimeout(resolve, 2000));
-//   } catch (error) {
-//     console.error('Error sending text data:', error);
-//   }
-// };
-
-
-
 const validateToken = async (token) => {
   try {
 
-    //openai
-    //llama
-    //claude
-    //mistral
-    //gemini
-    //grok
+
 
     await axios.get("https://api.openai.com/v1/models", {
       headers: {
@@ -1141,7 +961,6 @@ const assistantAgent = async ({
       let chat = result.docs[0]
       const lastMessage = chat.messages[chat.messages.length - 1]
 
-      // Si no hay threadId, crear uno nuevo y guardar data inicial
       if (!lastMessage?.threadId) {
         threadId = uuidv4()
         chat.data = {
@@ -1219,11 +1038,6 @@ const assistantAgent = async ({
         const value_response = extractCodeBlocks(response.data.choices[0].message.content)
         const json_response = JSON.parse(value_response[1])
 
-        // Actualizar chat.data con la nueva información
-        // chat.data = {
-        //   ...chat.data,
-        //   ...json_response
-        // }
 
         chat = await dbChat.get(chat._id)
 
@@ -1294,110 +1108,3 @@ module.exports = {
   // assistantAgent
 }
 
-
-// const calculateTokens = async (token, text, model, type) => {
-//   try {
-//     const tokenizer = tiktoken.encoding_for_model(model);
-//     const maxWordsPerChunk = 8000;
-
-//     const chunks = splitTextIntoChunksByTokens(text, maxWordsPerChunk);
-
-//     let totalTokens = 0;
-//     let totalPrice = 0;
-//     const allEmbeddings = [];
-
-//     let n = 0;
-//     for (const chunk of chunks) {
-//       const tokens = tokenizer.encode(chunk).length;
-
-//       const response = await axios.post(
-//         "https://api.openai.com/v1/embeddings",
-//         {
-//           model: "text-embedding-3-small",
-//           input: chunk,
-//         },
-//         {
-//           headers: {
-//             "Content-Type": "application/json",
-//             Authorization: `Bearer ${token}`,
-//           },
-//         }
-//       );
-
-//       const tokensPerThousand = 1_000;
-//       let costPerThousandTokens = 0;
-
-//       if (type === "input") {
-//         switch (model) {
-//           case "gpt-4o":
-//             costPerThousandTokens = 0.0025;
-//             break;
-//           case "gpt-4o-mini":
-//             costPerThousandTokens = 0.00015;
-//             break;
-//           case "o1-preview":
-//             costPerThousandTokens = 0.015;
-//             break;
-//           case "o1-mini":
-//             costPerThousandTokens = 0.003;
-//             break;
-//           case "gpt-3.5-turbo":
-//             costPerThousandTokens = 0.003;
-//             break;
-//           case "gpt-3.5-turbo-16k":
-//             costPerThousandTokens = 0.003;
-//             break;
-//           case "gpt-4":
-//             costPerThousandTokens = 0.03;
-//             break;
-//           default:
-//             throw new Error("Unsupported model for input token pricing");
-//         }
-//       } else if (type === "output") {
-//         switch (model) {
-//           case "gpt-4o":
-//             costPerThousandTokens = 0.01;
-//             break;
-//           case "gpt-4o-mini":
-//             costPerThousandTokens = 0.0006;
-//             break;
-//           case "o1-preview":
-//             costPerThousandTokens = 0.06;
-//             break;
-//           case "o1-mini":
-//             costPerThousandTokens = 0.012;
-//             break;
-//           case "gpt-3.5-turbo":
-//             costPerThousandTokens = 0.006;
-//             break;
-//           case "gpt-3.5-turbo-16k":
-//             costPerThousandTokens = 0.004;
-//             break;
-//           case "gpt-4":
-//             costPerThousandTokens = 0.06;
-//             break;
-//           default:
-//             throw new Error("Unsupported model for output token pricing");
-//         }
-//       }
-
-//       const price = (tokens / tokensPerThousand) * costPerThousandTokens;
-
-//       totalTokens += tokens;
-//       totalPrice += price;
-
-//       allEmbeddings.push(...response.data.data.map((item) => item.embedding));
-//     }
-
-//     return {
-//       token: totalTokens,
-//       price: totalPrice.toFixed(10),
-//     };
-//   } catch (error) {
-//     console.error(
-//       "Error obtaining the embedding:",
-//       error.response ? error.response.data : error.message
-//     );
-//     throw error;
-//   }
-// };

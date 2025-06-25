@@ -36,9 +36,7 @@
 
   .content{
     display: flex;
-    /* align-items: center; */
     flex-direction: column;
-    /* justify-content: space-between; */
     width: 100%;
     >div{
         display: flex;
@@ -68,19 +66,11 @@
     }
   }
 }
-/*
-.iconImages {
-  width: 16px ;
-  height: 16px;
-} */
 
 .wasImported {
   padding-left: 6px;
   .icon{
     background-color: #ddfff7;
-    /* svg {
-      color: blue;
-    } */
   }
 }
 

@@ -53,8 +53,4 @@ export const formatAgoDate= ({dateString=1746125310828,t}) => {
   return result;
 };
 
-// export default AgoDate;
 
-// module.exports = {
-//   agoDate
-// }

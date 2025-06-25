@@ -16,7 +16,6 @@ import { AutomateDataComponent } from "../../../utils/automatesJson";
 import EmailConfiguration from "../EmailConfiguration/EmailConfiguration";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
 import { useTranslation } from "react-i18next";
-// import { ReactComponent as CampanaBordes } from "../../../../../assets/CampanaBordes.svg";
 
 const fileIcons = [
   {
@@ -179,7 +178,6 @@ const CustomNotify = ({
       >
         <div
           className={styles.infoContainerWrapper}
-          // onClick={() => handleSetShowContent("info1")}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             {showContent.info1 && <GreenCheck />}
@@ -193,14 +191,11 @@ const CustomNotify = ({
             marginLeft={"auto"}
             isChecked={showContent.info1}
             setIsChecked={(value) => {
-              // setOptionSwitch(value);
               handleSetShowContent("info1");
-              // setOptionSwitch(value);
             }}
           />
         </div>
 
-        {/* Outlook Configuration */}
         {showContent.info1 && <EmailConfiguration
           showContent={showContent}
           mailBox={mailBoxOutlook}
@@ -221,7 +216,6 @@ const CustomNotify = ({
           setShowGmailModalAddConnection={setShowGmailModalAddConnection}
         />}
 
-        {/* Gmail Configuration */}
         <div
           className={showContent.info1 ? styles.cssGmail : ""}
           style={{ display: showContent.info1 ? "block" : "none" }}
@@ -331,7 +325,6 @@ const CustomNotify = ({
           )}
         </div>
 
-        {/* Whatsapp Configuration */}
         {showContent.info1 && (
           <EmailConfiguration
             showContent={showContent}

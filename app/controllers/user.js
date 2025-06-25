@@ -27,34 +27,6 @@ const jwt = require("jsonwebtoken");
 
 
 const { sendRecoveryCode } = require("../services/email");
-// Configuración de multer para guardar los archivos en "public/pdfs"
-// const storage = multer.diskStorage({
-//   destination: (req, file, cb) => {
-//     const pdfPath = path.join(
-//       __dirname,
-//       "../../src/views/Dashboard/assets/pdfs"
-//     );
-//     // Crear la carpeta "pdfs" si no existe
-//     if (!fs.existsSync(pdfPath)) {
-//       fs.mkdirSync(pdfPath, { recursive: true });
-//     }
-//     cb(null, pdfPath); // Asegúrate de que esta carpeta exista
-//   },
-//   filename: (req, file, cb) => {
-//     const filePath = path.join(__dirname, "../../public", file.originalname);
-//     // Verificar si el archivo existe y eliminarlo
-//     if (fs.existsSync(filePath)) {
-//       fs.unlinkSync(filePath);
-//     }
-//     cb(null, file.originalname);
-//   },
-// });
-
-// const upload = multer({ storage });
-
-// const {
-//   newsletter,
-// } = require("../services/user");
 
 
 const { catchedAsync } = require("../utils/err");
@@ -167,14 +139,7 @@ const getDB = async (req, res) => {
     const { type } = req.params;
 
     if (type == "delete-all") {
-      // const dbs = await nano.db.list();
-      // const dbsToDelete = dbs.filter((db) => db !== "db_accounts");
-      // for (const db of dbsToDelete) {
-      //   await nano.db.destroy(db);
-      // }
-      // for (const db of dbs) {
-      //   await nano.db.destroy(db);
-      // }
+
       return res.status(200).send("All databases deleted");
     } else if (type == "resume") {
       const dbs = await nano.db.list();
@@ -223,174 +188,6 @@ const getDB = async (req, res) => {
     return res.status(400).send("Not found");
   }
 };
-
-
-// const downloadDB = async (req, res) => {
-//   try {
-//     const dbAccounts = await connectDB("db_accounts");
-//     const dbAutomations = await connectDB("db_automations");
-
-//     let processedData = {};
-
-//     const accounts = await dbAccounts.find({
-//       selector: {},
-//       fields: ['_id', 'plan', 'automations', 'tokenGPT', 'email'],
-//       limit: 10000
-//     });
-
-//     // Process each database
-//     for (const dbAccount of accounts.docs) {
-//       if (!dbAccount.automations) continue;
-
-//       const userId = dbAccount._id.split('_').pop();
-//       const dbAuth = await connectDB(`db_${userId}_auth`);
-
-//       // Initialize user data if not exists
-//       if (!processedData[userId]) {
-//         processedData[userId] = {
-//           automates: [],
-//           auths: []
-//         };
-//       }
-
-//       for (let automation of dbAccount.automations) {
-//         automation = await dbAutomations.find({
-//           selector: {
-//             _id: automation
-//           }
-//         });
-
-
-//         if (!automation.docs.length) continue;
-//         automation = automation.docs[0];
-
-
-//         if (automation.type === 'Telematel' && automation.selectedEmailConnection) {
-
-//           let auth = await dbAuth.find({
-//             selector: {
-//               // type: 'Telematel',
-//               // host: automation.selectedEmailConnection
-//             }
-//           });
-
-//           if (!auth.docs.length) continue
-
-//           auth = auth.docs[0];
-
-//           // Add automation to automates array
-//           processedData[userId].automates.push(automation);
-
-//           // Add auth if not already exists
-//           const authExists = processedData[userId].auths.some(existingAuth =>
-//             existingAuth._id === auth._id
-//           );
-
-//           if (!authExists) {
-//             processedData[userId].auths.push(auth);
-//           }
-//         } else if (automation.type === 'Outlook' && automation.selectedEmailConnection) {
-
-//           let auth = await dbAuth.find({
-//             selector: {
-//               type: 'Outlook',
-//               _id: automation.selectedEmailConnection.id
-//             }
-//           });
-
-//           if (!auth.docs.length) continue
-
-//           auth = auth.docs[0];
-
-//           // Add automation to automates array
-//           processedData[userId].automates.push(automation);
-
-//           // Add auth if not already exists
-//           const authExists = processedData[userId].auths.some(existingAuth =>
-//             existingAuth._id === auth._id
-//           );
-
-//           if (!authExists) {
-//             processedData[userId].auths.push(auth);
-//           }
-//         }
-//       }
-//     }
-
-//     // Filter users that have both Telematel and Outlook in both automates and auths
-//     const filteredData = Object.entries(processedData).reduce((acc, [userId, data]) => {
-//       // Check if user has both Telematel and Outlook automates
-//       const hasTelematelAutomate = data.automates.some(auto => auto.type === 'Telematel');
-//       const hasOutlookAutomate = data.automates.some(auto => auto.type === 'Outlook');
-
-//       // Check if user has both Telematel and Outlook auths
-//       const hasTelematelAuth = data.auths.some(auth => auth.type === 'Telematel');
-//       const hasOutlookAuth = data.auths.some(auth => auth.type === 'Outlook');
-
-//       // Only include user if they have all four required elements
-//       if (hasTelematelAutomate && hasOutlookAutomate && hasTelematelAuth && hasOutlookAuth) {
-//         acc[userId] = data;
-//       }
-//       return acc;
-//     }, {});
-
-//     // Create backup directory if it doesn't exist
-//     const backupDir = path.join(__dirname, '../../backup');
-//     if (!fs.existsSync(backupDir)) {
-//       fs.mkdirSync(backupDir, { recursive: true });
-//     }
-
-//     // Format date as DDMMYYYY
-//     const now = new Date();
-//     const dateStr = now.toLocaleDateString('en-GB', {
-//       day: '2-digit',
-//       month: '2-digit',
-//       year: 'numeric'
-//     }).replace(/\//g, '');
-
-//     // Store processed data in JSON format
-//     const jsonData = JSON.stringify(filteredData, null, 2);
-//     // Write to file with date in filename
-//     const filePath = path.join(backupDir, `backup-${dateStr}.json`);
-//     fs.writeFileSync(filePath, jsonData);
-
-//     return res.status(200).json({
-//       success: true,
-//       message: 'Data processed and stored successfully',
-//       data: filteredData,
-//       backupPath: filePath,
-//       stats: {
-//         totalUsers: Object.keys(processedData).length,
-//         filteredUsers: Object.keys(filteredData).length,
-//         removedUsers: Object.keys(processedData).length - Object.keys(filteredData).length
-//       }
-//     });
-
-//   } catch (err) {
-//     console.error('Error processing databases:', err);
-//     return res.status(400).json({
-//       success: false,
-//       message: 'Error processing databases',
-//       error: err.message
-//     });
-//   }
-// };
-
-
-
-
-// const checkWorkBackend = async (req, res) => {
-//   try {
-//     const response = await axios.get('https://facturagpt.com/api/user/db');
-
-//   } catch (err) {
-//     console.error("Error checking work backend:", err);
-//     return res.status(500).send({
-//       success: false,
-//       message: "Error checking work backend.",
-//     });
-//   }
-// };
 
 
 
@@ -696,33 +493,7 @@ const createAccountController = async (req, res) => {
       ).toString("base64");
 
       const newAccount = {
-        // _id: docId,
-        // nombre,
-        // email,
-        // password: hashedPassword,
-        // id: docId,
-        // role,
-        // companyName: "",
-        // contactNumber: "",
-        // companyName: 'fvecrdf',
-        // email: '',
-        // phoneNumber: '',
-        // VatId: '',
-        // address: '',
-        // emergencyContact: '',
-        // tokenGPT: '',
-        // tokenEmail: '',
-        // tokenPassword: '',
-        // host: '',
-        // port: '',
-        // tokenUser: '',
-        // tokenUserPassword: '',
-        // firstTag: '',
-        // selectedOption: '0,20€ / 20.000',
-        // accountId: '4a74194a-9227-4bfd-afe5-896798a6dd36',
-        // isPaymentConfigured: false,
-        // emailQueries: [],
-        // nextPaymentDate: '2025-01-31T23:00:00.000Z'
+      
 
         ...account,
         _id: docId,
@@ -931,49 +702,6 @@ const logicalDeletedAccount = async (req, res) => {
   }
 };
 
-// const getTotalContactsAssetsDocuments=async (req,res) => {
-//   try {
-//     // const { user } = req;
-//     const { type } = req.body;
-//     const user = req.user;
-
-//     const extractedId = user._id.split("_").pop();
-//     // const extractedId = user._id.split("_").pop();
-
-//     const dbNames = {
-//       contacts: `db_${extractedId}_contacts`,
-//       assets: `db_${extractedId}_assets`,
-//       docs: `db_${extractedId}_docs`,
-//     };
-
-//     const countDocsInDB = async (dbName) => {
-//       const db = await connectDB(dbName);
-//       const result = await db.find({ selector: {}, fields: ["_id"], limit: 999999 });
-//       return result.docs.length;
-//     };
-
-//     let response = {};
-
-//     if (type === "all") {
-//       for (const [key, dbName] of Object.entries(dbNames)) {
-//         response[key] = await countDocsInDB(dbName);
-//       }
-//     } else if (dbNames[type]) {
-//       const count = await countDocsInDB(dbNames[type]);
-//       response[type] = count;
-//     } else {
-//       return res.status(400).send({ success: false, message: "Invalid type provided" });
-//     }
-
-//     return res.status(200).send({
-//       success: true,
-//       counts: response,
-//     });
-//   } catch (error) {
-//     console.error("Error in getCountsController:", error);
-//     return res.status(500).send("Internal Server Error");
-//   }
-// };
 
 const deleteAccountController = async (req, res) => {
   try {
@@ -1151,15 +879,6 @@ const loginToManagerController = async (req, res) => {
       const { _id, _rev, ...rest } = account;
       if (!account.bucketCreated) {
         try {
-          // await checkOrCreateUserBucket(rest.id);
-
-          // const updatedDoc = {
-          //   _rev,
-          //   ...account,
-          //   bucketCreated: true,
-          //   _rev: account._rev,
-          // };
-          // const updateResponse = await db.insert(updatedDoc);
 
           const currentDoc = await db.get(account._id);
           const updateResponse = await db.insert({
@@ -1574,10 +1293,7 @@ const verifyOTPController = async (req, res) => {
       return res.status(401).send(response);
     }
 
-    // if (response.success) {
-    //   return res.status(200).send(response);
-    // }
-    // return res.status(401).send(response);
+
   } catch (err) {
     console.error("Error in verifyOTPController:", err);
     return res.status(500).send("Error verifying OTP");
@@ -1696,26 +1412,10 @@ const addNotificationController = async (req, res) => {
 
     const dataNotification = notification.data || [];
 
-    // {
-    //   title: "Titulo de la factura",
-    //   email: "johndoe@email.com",
-    //   icon: "https://aythen.com/logo.png",
-    //   location: "Q1>Facturas",
-    // };
 
     const category = notification.category || [];
 
-    // [
-    //   "excepcional",
-    //   "current_lost",
-    //   "social_security",
-    //   "compensations",
-    //   "salary",
-    //   "services",
-    //   "supplies",
-    //   "publicity",
-    //   "banking",
-    // ]
+
 
     const type = notification.type || "other";
 
@@ -1875,7 +1575,6 @@ const getAllNotificationsController = async (req, res) => {
     let totalForPagination;
 
     if (!search && !sortDate && !sortType) {
-      // Total sin filtros
       const total = await dbNotifications.find({
         selector: {},
         fields: ["_id"],
@@ -1884,7 +1583,6 @@ const getAllNotificationsController = async (req, res) => {
       localTotal = total?.docs?.length || 0;
       totalForPagination = total?.docs?.length || 0;
     } else {
-      // Total con filtros
       const totalFiltered = await dbNotifications.find({
         selector,
         fields: ["_id"],
@@ -1901,7 +1599,7 @@ const getAllNotificationsController = async (req, res) => {
         totalForPagination = totalFiltered?.docs?.length || 0;
       }
 
-      localSkip = 1; // Resetear skip si hay filtros
+      localSkip = 1; 
     }
 
     const unseenQuery = await dbNotifications.find({
@@ -1978,18 +1676,15 @@ const deleteNotificationController = async (req, res) => {
 
 const getTruncatedTime = () => {
   const now = new Date();
-  // Sumamos una hora
   now.setHours(now.getHours() + 1);
 
   const minutes = now.getMinutes();
 
-  // Truncar a intervalos de 15 minutos
   const truncatedMinutes = Math.floor(minutes / 15) * 15;
   now.setMinutes(truncatedMinutes);
   now.setSeconds(0);
   now.setMilliseconds(0);
 
-  // Formatear la hora en HH:MM
   const hours = now.getHours().toString().padStart(2, "0");
   const mins = truncatedMinutes.toString().padStart(2, "0");
 
@@ -2000,10 +1695,8 @@ const getPreviousMonths = (currentMonth) => {
   const [month, year] = currentMonth.split("-").map(Number);
   const months = [];
 
-  // Solo iteramos hasta el mes actual o hasta llegar a 1
   for (let i = 1; i <= month - 1; i++) {
     let prevMonth = month - i;
-    // Solo añadimos si el mes es mayor que 0 (del mismo año)
     if (prevMonth > 0) {
       months.push(`${prevMonth}-${year}`);
     }
@@ -2062,12 +1755,7 @@ const getResumeAccount = async (req, res) => {
       const totalBytes = await getTotalS3Usage(bucket, prefix);
       const totalGigabytes = totalBytes / (1024 ** 3);
       s3_usage_gb = parseFloat(totalGigabytes.toFixed(2));
-      // s3_usage_gb = totalBytes;
-      // s3_usage_gb = 18;
 
-
-
-      // if (notificationResume.docs && notificationResume.docs.length == 0) {
       const currentDate = new Date();
       const currentMonth = `${currentDate.getMonth() + 1}-${currentDate.getFullYear()}`;
 
@@ -2083,23 +1771,17 @@ const getResumeAccount = async (req, res) => {
 
       if (dbMonth.docs && dbMonth.docs.length > 0) {
         previousMonths = dbMonth.docs[0].previous_month;
-        // if (dbMonth.docs[0].previous_month) {
-        //   previousMonths = dbMonth.docs[0].previous_month
-        // }
+  
       } else {
         previousMonths = Object.fromEntries(
           previousMonths.map((key) => [
             key,
             {
-              // text: 'hello world',
               value: 200,
             },
           ])
         );
       }
-
-      // scaleway /INICO gb
-
 
       resume = {
         type: "resume",
@@ -2135,18 +1817,6 @@ const getResumeAccount = async (req, res) => {
         use_index: "date-index",
       });
 
-      // Sumar todos los valores
-      // const totalIncome = notifications.docs.reduce((sum, notification) => {
-      //   // Si el tipo es 'income' sumamos, si es 'expense' restamos
-      //   if (notification.type === "income") {
-      //     return sum + (notification.value || 0);
-      //   } else if (notification.type === "expense") {
-      //     return sum - (notification.value || 0);
-      //   } else if (notification.type === "pay") {
-      //     return sum - (notification.value || 0);
-      //   }
-      //   return sum;
-      // }, 0);
 
       notifications.docs.map((doc, index) => {
         if (doc.type && typeof resume[doc.type]) {
@@ -2154,16 +1824,7 @@ const getResumeAccount = async (req, res) => {
         }
       });
 
-      // Actualizar el resumen
-      // resume.income += totalIncome;
-      // resume.expenses = Math.abs(
-      //   notifications.docs
-      //     .filter((doc) => doc.type === "expense")
-      //     .reduce((sum, doc) => sum + (doc.value || 0), 0)
-      // );
-      // resume.benefits = resume.income - resume.expenses;
 
-      // Actualizar el documento resumen en la base de datos
       await dbNotifications.insert(resume);
     } else {
       resume = notificationResume.docs[0];
@@ -2216,15 +1877,6 @@ const uploadFileController = async (req, res) => {
     const { location,nameDoc,contactId } = req.body;
 
 
-
-    // Verificar si no se ha subido un archivo
-    // if (!req.file) {
-    //   return res
-    //     .status(400)
-    //     .json({ message: "No se ha subido ningún archivo" });
-    // }
-
-
     const docId = uuidv4();
 
     const file = req.file;
@@ -2265,10 +1917,10 @@ const uploadFileController = async (req, res) => {
     const docResponse = await db.insert(doc);
     const revision = docResponse.rev;
 
-    // Subir el archivo como adjunto
     const attachmentName = modifiedFilename;
     const attachmentBuffer = req?.file?.buffer;
     const attachmentType = req?.file?.mimetype;
+
 
     // Verificar si los parámetros de adjunto son válidos
     // if (!attachmentBuffer || !attachmentName || !attachmentType) {
@@ -2276,6 +1928,7 @@ const uploadFileController = async (req, res) => {
     //     .status(400)
     //     .json({ message: "Error: Datos del adjunto inválidos" });
     // }
+
 
     if(req?.file){
       await db.attachment.insert(

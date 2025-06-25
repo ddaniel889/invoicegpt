@@ -13,7 +13,6 @@ const Tags = ({ onTagClick, direction }) => {
     { bgColor: '#16C098', label: '8', text: 'Etiqueta' },
     { bgColor: '#C075EE', label: '9', text: 'Etiqueta' },
     { bgColor: '#EEFF00', label: '10', text: 'Etiqueta', color: '#222' },
-    // ... otras etiquetas
   ];
 
   return (
@@ -25,8 +24,6 @@ const Tags = ({ onTagClick, direction }) => {
           style={{
             backgroundColor: tag.bgColor,
             color: tag.color,
-            // width: "100%",
-            // flex: "1",
           }}
           onClick={() => onTagClick(tag.label)}
         >

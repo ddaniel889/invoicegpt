@@ -116,7 +116,7 @@
   -moz-border-radius: 12px;
   -ms-border-radius: 12px;
   -o-border-radius: 12px;
-  scrollbar-width: none; /* Firefox */
+  scrollbar-width: none;
 
   >div
 {
@@ -147,5 +147,5 @@
     }
   }
 }.recomendQuestions::-webkit-scrollbar {
-  display: none; /* Chrome, Safari y Edge */
+  display: none; 
 }

@@ -14,7 +14,7 @@ const EditableInput = ({
   labelOptions = false,
   options = false,
   readOnly,
-  isTextarea = false, // Nueva prop para determinar si es textarea
+  isTextarea = false, 
   typeclient = false,
   info,
   onEnter,
@@ -37,15 +37,14 @@ const EditableInput = ({
     if (editable) {
       inputRef.current?.focus();
       if (isTextarea) {
-        inputRef.current.style.height = "auto"; // Reset para recalcular
+        inputRef.current.style.height = "auto"; 
         inputRef.current.style.height = inputRef.current.scrollHeight + "px";
       }
     }
   }, [editable, newValue]);
   useEffect(() => {
-    // Actualiza el estado si `value` cambia
     setNewValue(value);
-  }, [value]); // Solo se ejecutará cuando `value` cambie
+  }, [value]); 
 
   useEffect(() => {
     if (name === "email") {
@@ -73,8 +72,8 @@ const EditableInput = ({
   };
   const handleKeyDown = (e) => {
     if (e.key === "Enter" && onEnter) {
-      e.preventDefault(); // Evita que el Enter agregue un salto de línea en textarea
-      onEnter(newValue); // Llamar la función con el valor actual
+      e.preventDefault(); 
+      onEnter(newValue); 
     }
   };
   return (
@@ -123,7 +122,7 @@ const EditableInput = ({
               }
             }}
             readOnly={readOnly !== undefined ? readOnly : !editable}
-            className={styles.textarea} // Agrega estilos específicos si es necesario
+            className={styles.textarea} 
           />
         ) : (
           <div style={{ display: "flex", gap: "20px" }}>

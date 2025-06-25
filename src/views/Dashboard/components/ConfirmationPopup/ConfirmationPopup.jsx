@@ -72,7 +72,6 @@ const ConfirmationPopup = ({
             {message}
           </p>
         </div>
-        {/* Buttons */}
       </div>
     </div>
   );

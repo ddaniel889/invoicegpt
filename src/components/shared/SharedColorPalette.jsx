@@ -1,9 +1,7 @@
 import React from 'react';
 import styles from './SharedColorPalette.module.css';
 
-// Centralized color palettes for consistency across the application
 export const SHARED_COLOR_PALETTES = {
-  // QR Code specific palettes
   QR_PALETTES: {
     Default: { fgColor: '#000000', bgColor: '#FFFFFF' },
     Vibrant: { fgColor: '#FF00FF', bgColor: '#FFFF00' },
@@ -18,7 +16,6 @@ export const SHARED_COLOR_PALETTES = {
     Custom: { fgColor: null, bgColor: null },
   },
 
-  // Standard color palettes for general use
   STANDARD_PALETTES: {
     Default: { primary: '#000000', secondary: '#FFFFFF', name: 'Default' },
     Vibrant: { primary: '#FF00FF', secondary: '#FFFF00', name: 'Vibrant' },
@@ -32,13 +29,11 @@ export const SHARED_COLOR_PALETTES = {
     DarkMode: { primary: '#222222', secondary: '#222222', name: 'Dark Mode' },
   },
 
-  // Preset colors for simple color pickers
   PRESET_COLORS: [
     "#000000", "#6B46C1", "#D6BCFA", "#2B6CB0", "#90CDF4",
     "#E53E3E", "#ED8936", "#38A169", "#4FD1C5", "#ECC94B",
   ],
 
-  // Calendar specific colors
   CALENDAR_COLORS: [
     { hex: '#FF5733', label: 'Red' },
     { hex: '#33FF57', label: 'Green' },
@@ -53,9 +48,7 @@ export const SHARED_COLOR_PALETTES = {
   ],
 };
 
-// Utility functions for color palette management
 export const colorPaletteUtils = {
-  // Find palette name by matching colors
   findPaletteName: (colors, paletteType = 'QR_PALETTES') => {
     const palettes = SHARED_COLOR_PALETTES[paletteType];
     if (!palettes) return 'Custom';
@@ -74,28 +67,17 @@ export const colorPaletteUtils = {
     return 'Custom';
   },
 
-  // Get palette by name and type
   getPalette: (paletteName, paletteType = 'QR_PALETTES') => {
     const palettes = SHARED_COLOR_PALETTES[paletteType];
     return palettes ? palettes[paletteName] : null;
   },
 
-  // Get all palette names for a type
   getPaletteNames: (paletteType = 'QR_PALETTES') => {
     const palettes = SHARED_COLOR_PALETTES[paletteType];
     return palettes ? Object.keys(palettes) : [];
   },
 };
 
-/**
- * SharedColorPalette - A reusable color palette component
- * @param {Object} config - Current color configuration
- * @param {Function} onConfigChange - Callback for color changes
- * @param {string} paletteType - Type of palette to use ('QR_PALETTES', 'STANDARD_PALETTES', etc.)
- * @param {string} variant - Visual variant ('grid', 'list', 'compact')
- * @param {Object} customStyles - Optional custom styles
- * @param {boolean} showCustomOption - Whether to show custom option
- */
 const SharedColorPalette = ({ 
   config, 
   onConfigChange, 
@@ -114,7 +96,6 @@ const SharedColorPalette = ({
 
   const paletteNames = Object.keys(palettes);
   
-  // Determine selected palette
   const selectedPaletteName = colorPaletteUtils.findPaletteName(config, paletteType);
 
   const handlePaletteSelect = (paletteName) => {

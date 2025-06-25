@@ -49,7 +49,7 @@ const ConfigDataKey = ({
 }) => {
   const [t] = useTranslation("AutomatesComponent");
   const data = AutomateDataComponent();
-  const [labels, setLabels] = useState([]); // Ahora labels contiene toda la información necesaria
+  const [labels, setLabels] = useState([]); 
   const [teamCheckboxes, setTeamCheckboxes] = useState({
     team1: false,
     team2: false,
@@ -78,7 +78,6 @@ const ConfigDataKey = ({
 
   const dispatch = useDispatch();
 
-  /* imagenes de los colaboradores desde la base de datos */
   const [selectedImages, setSelectedImages] = useState([]);
   const [automateSelected, setAutomateSelected] = useState([]);
   const [checkBoxFromOutput, setCheckBoxFromOutput] = useState({
@@ -168,9 +167,7 @@ const ConfigDataKey = ({
     }
   }, [configuration?.checkBoxFromOutput]);
 
-  // const toggleCollapse = () => {
-  //   setCollapsed(!collapsed);
-  // };
+
 
   useEffect(() => {
     if (
@@ -250,10 +247,7 @@ const ConfigDataKey = ({
 
 
 
-  // -------------------------------------------
   const [aplicationOffsetTime, setAplicationOffsetTime] = useState("");
-  // const [showSelectOutputLocation, setShowSelectOutputLocation] =
-  //   useState(false);
 
   useEffect(() => {
     if (
@@ -299,41 +293,11 @@ const ConfigDataKey = ({
         <div
           className={` ${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
           style={{
-            // gap: "20px",
             display: showContent.info1 ? "flex" : "none",
             flexDirection: "column",
           }}
         >
-          {/* Seleccionar ubicacion */}
-          {/* <div>
-            <label className={styles.formLabel}>{t("selectLocation")}</label>
-            <InputComponent
-              readOnly={true}
-              value={configuration?.folderLocation || ""}
-              setValue={(value) => {
-                handleConfigurationChange("folderLocation", value);
-              }}
-              textButton={t("selectLocation")}
-              placeholder={t("home")}
-              icon={<SearchSVG />}
-              action={() => setShowSelectOutputLocation(true)}
-              fromImport={"fromImport"}
-            />
-          </div> */}
-
          
-
-          {/* Seleccionar Example */}
-          {/* <div>
-            <SelectCategoryAndConcept typeVariableModal={typeVariableModal}
-              setTypeVariableModal={setTypeVariableModal}
-              showVariableListModal={showVariableListModal}
-              setShowVariableListModal={setShowVariableListModal}
-              showVariableModal={showVariableModal}
-              setShowVariableModal={setShowVariableModal} />
-          </div> */}
-
-          {/* Seleccionar Automatizacion */}
           <div>
             <label className={styles.formLabel}>{t("selectAutomation")}</label>
             {automateSelected?.length > 0 ? (
@@ -365,7 +329,6 @@ const ConfigDataKey = ({
             )}
           </div>
 
-          {/* Output */}
           {configuration?.automateSelected?.length > 0 && (
             <div className={styles.outputContainer}>
               <label className={styles.formLabel}>{t("output")}</label>
@@ -457,10 +420,6 @@ const ConfigDataKey = ({
                               })
                             )
                           }
-                          // customStyles={{
-                          //   // minHeight: "300px",
-                          //   // padding: "20px 0px",
-                          // }}
                           customStylesMessage={{
                             textAlign: "center",
                           }}

@@ -55,7 +55,7 @@ const Landing = () => {
     const translationId = localStorage.getItem("translationId");
     document.title = `${translationId?.replace(translationId?.slice(translationId?.length - 3, translationId?.length),'GPT')?.toUpperCase() || t("facturaGPT")}`;
     reinitI18n();
-  }, [params.id, params.referralCode]); // Ejecutar solo cuando cambien estos valores
+  }, [params.id, params.referralCode]); 
 
   return (
     <div className={styles.landingContainer}>

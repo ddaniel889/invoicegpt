@@ -1,6 +1,6 @@
 .logoPositionSelector {
   margin-top: 20px;
-  min-height: auto; /* Allow flexible height */
+  min-height: auto; 
 }
 
 .label {
@@ -86,9 +86,7 @@
   flex: 1;
 }
 
-/* Enhanced responsive design with comprehensive breakpoints */
 
-/* Large tablets - iPad Pro and similar */
 @media (max-width: 1024px) {
   .logoPositionSelector {
     margin-top: 18px;
@@ -124,7 +122,6 @@
   }
 }
 
-/* Medium tablets and small laptops */
 @media (max-width: 768px) {
   .logoPositionSelector {
     margin-top: 16px;
@@ -158,7 +155,6 @@
   }
 }
 
-/* Mobile phones */
 @media (max-width: 480px) {
   .logoPositionSelector {
     margin-top: 12px;

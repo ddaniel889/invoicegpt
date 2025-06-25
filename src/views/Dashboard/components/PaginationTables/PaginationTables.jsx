@@ -1,4 +1,4 @@
-import styles from "./PaginationTables.module.css"; // Importa los estilos
+import styles from "./PaginationTables.module.css"; 
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { ReactComponent as Arrow } from "../../assets/ArrowLeftWhite.svg";
 import Button from "../Button/Button";
@@ -21,12 +21,12 @@ const PaginationTables = ({
 
    const addFilterPath = (nuevoFiltro) => {
     const searchParams = new URLSearchParams(location.search);
-    searchParams.set('page', nuevoFiltro); // agrega o actualiza
+    searchParams.set('page', nuevoFiltro); 
 
     navigate({
       pathname: location.pathname,
       search: `?${searchParams.toString()}`,
-    }, { replace: true }); // evita recargar o añadir al historial
+    }, { replace: true }); 
   }
 
   useEffect(() => {
@@ -80,14 +80,12 @@ const PaginationTables = ({
     }
   }, [pageSlice, limitSlice]);
 
-  // Función para generar los números de página a mostrar
   const getPageNumbers = () => {
     const pages = [];
-    const maxPagesToShow = 5; // Número de páginas visibles en la paginación
+    const maxPagesToShow = 5; 
     let startPage = Math.max(0, page - Math.floor(maxPagesToShow / 2));
     let endPage = Math.min(totalPages - 1, startPage + maxPagesToShow - 1);
 
-    // Asegurar que siempre se muestren 5 páginas si hay suficientes
     if (endPage - startPage < maxPagesToShow - 1) {
       startPage = Math.max(0, endPage - maxPagesToShow + 1);
     }
@@ -179,8 +177,6 @@ const PaginationTables = ({
                   width: "22px",
                   height: "22px",
                   padding: "0",
-                  // background: pageNum === page ? "#cccccc" : "",
-                  // cursor: pageNum === page ? "not-allowed" : "",
                 }}
               >
                 {totalPages}

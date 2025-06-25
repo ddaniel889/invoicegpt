@@ -17,7 +17,7 @@
   }
 
   .stripeContainerFlex > div > div {
-    flex: 1 1 100%; /* Para que puedan expandirse */
+    flex: 1 1 100%; 
     padding: 6px;
     box-sizing: border-box;
     background-color: var(--f0-border);
@@ -40,9 +40,7 @@
 
 
   .moreInfoContainer:hover {
-    /* -webkit-text-stroke-color: #e0e0e0; */
   stroke: var(--e0-border);
-    /* background-color: #e0e0e0;  */
   }
 
   .contentContainer{

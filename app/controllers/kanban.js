@@ -49,12 +49,6 @@ async function _addKanban(req, res) {
 
 	let db_kanban = await connectDB(`db_calendar_kanban_${userId}`)
 
-	// const resp_b = await addBudget({ user: user.id, num: 1, type: 'kanbans' })
-
-	// if (resp_b.error) {
-	// 	return res.status(502).send({ error: resp_b.error })
-	// }
-
 
 	const resp = await db_kanban.insert(data)
 	data.id = resp.id

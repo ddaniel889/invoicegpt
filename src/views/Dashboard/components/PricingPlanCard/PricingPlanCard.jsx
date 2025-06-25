@@ -28,7 +28,6 @@ const PricingPlanCard = ({
   };
   const documentPrice = getDocumentPrice();
   const calculatePrice = () => {
-    // if (sliderValue <= 10000) return "0,00";
     if (sliderValue == 100) return "¿Aún más?";
     if (sliderValue <= 9000) return 0;
     if (sliderValue <= 19000) return "4";
@@ -41,8 +40,6 @@ const PricingPlanCard = ({
     if (sliderValue <= 89000) return "2.412";
     if (sliderValue <= 94000) return "5.112";
     if (sliderValue <= 99000) return "7.612";
-    // if (sliderValue <= 94) return "7.612";
-    // return (documentos * documentPrice).toFixed(2).replace('.', ',');
     return price;
   };
 

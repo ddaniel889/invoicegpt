@@ -3,7 +3,6 @@ import styles from "./CustomAgent.module.css";
 import CustomAutomationsWrapper from "../../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import { ReactComponent as GreenCheck } from "../../../../../assets/GreenCheck.svg";
 import { ReactComponent as CampanaBordes } from "../../../../../assets/CampanaBordes.svg";
-// import { ReactComponent as IconAgent } from "../../../../../assets/agent.svg";
 import OptionsSwitchComponent from "../../../../OptionsSwichComponent/OptionsSwitchComponent";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -76,7 +75,6 @@ const CustomAgent = ({
   
   
   useEffect(() => {
-    // ('configuration', configuration)
     if(configuration?._id && configuration?.agents && configuration.agents.length > 0){
       dispatch(getAgentsByIds(configuration.agents));
     }
@@ -85,7 +83,6 @@ const CustomAgent = ({
   useEffect(() => {
     if (agents.success) {
       setFilteredAgents(agents.agents);
-      // Initialize selected agents from configuration
       if (configuration?.agents && Array.isArray(configuration.agents)) {
         const initialSelectedAgents = agents.agents.filter(agent => 
           configuration.agents.includes(agent._id)
@@ -124,7 +121,6 @@ const CustomAgent = ({
     
     setSelectedAgents(newSelectedAgents);
     
-    // Update configuration with array of agent IDs
     const agentIds = newSelectedAgents.map(agent => agent._id);
     handleConfigurationChange('agents', agentIds);
   };
@@ -168,7 +164,6 @@ const CustomAgent = ({
               placeholder="Buscar agente"
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
-              // onFocus={() => setShowSearchResults(true)}
             />
             <div className={styles.searchContainerShortcuts}>
               K

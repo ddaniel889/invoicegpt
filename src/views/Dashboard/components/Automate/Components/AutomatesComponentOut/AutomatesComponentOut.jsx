@@ -6,24 +6,19 @@ import {
   getWhatssapQr,
   updateAutomation,
 } from "../../../../../../actions/automate";
-// import SelectCategori from "../../panelAutomate/SelectCategori";
 import AutomateCreateOut from "../AutomateCreateOut/AutomateCreateOut";
 
 import { updateChatsAgents } from "../../../../../../actions/agents";
 
 import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
 import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/excelCircle.svg";
-// import { ReactComponent as XMLIcon } from "../../../../assets/XmlsCircle.svg";
 import { ReactComponent as XMLIcon } from "../../../../assets/XMLBig.svg";
 
 import { ReactComponent as OdooIcon } from "../../../../assets/OdooCircleNew.svg";
 import { ReactComponent as WoltersIcon } from "../../../../assets/wolters-icon.svg";
 import { ReactComponent as AgencyIcon } from "../../../../assets/agenciaTributariaCircle.svg";
-// import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappCircle.svg";
 import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
-// import { ReactComponent as FTPIcon } from "../../../../assets/ftp.svg";
 import { ReactComponent as FTPIcon } from "../../../../assets/WhiteFTPCircle.svg";
-// import { ReactComponent as HoldedIcon } from "../../../../assets/holded-icon.svg";
 import { ReactComponent as HoldedIcon } from "../../../../assets/WhiteHoldedCircle.svg";
 import { ReactComponent as EsPublico } from "../../../../assets/gestionaEsPubliconNewLogoCircle.svg";
 import AddConnectionModal from "../AddConenctionModal/AddConnectionModal";
@@ -49,7 +44,6 @@ const AutomatesComponentOut = ({
   const [showCategory, setShowCategory] = useState(false);
   const dispatch = useDispatch();
 
-  /* Aqui obtenemos el qr de whatsapp */
   const [showFormtoGetQr, setShowFormtoGetQr] = useState(true);
   const [deviceName, setDeviceName] = useState("");
   const [showQrWhatsApp, setShowQrWhatsApp] = useState(false);
@@ -61,7 +55,6 @@ const AutomatesComponentOut = ({
       setQr("");
     };
   }, [whatsappQr]);
-  /* Fin obtenemos el qr de whatsapp */
 
   const [esPublicoGestionaConfiguration, setEsPublicoGestionaConfiguration] =
     useState({
@@ -286,17 +279,14 @@ const AutomatesComponentOut = ({
 
   useEffect(() => {
     function clearObject(obj) {
-      // Si el valor es un objeto, lo procesamos recursivamente
       if (obj && typeof obj === "object" && !Array.isArray(obj)) {
         return Object.fromEntries(
           Object.entries(obj).map(([key, value]) => [key, clearObject(value)])
         );
       }
-      // Si el valor no es un objeto, lo convertimos en string vacío
       return "";
     }
 
-    // if (!automationData) {
     setAgenciaConfiguration((prev) => {
       const newConfigurationData = clearObject(prev);
       return newConfigurationData;
@@ -337,7 +327,6 @@ const AutomatesComponentOut = ({
       const newConfigurationData = clearObject(prev);
       return newConfigurationData;
     });
-    // }
   }, [type]);
 
   useEffect(() => {
@@ -446,7 +435,6 @@ const AutomatesComponentOut = ({
             dispatch(
               updateAutomation({
                 automationId: selectedAutomationData?.id,
-                // toUpdate: { automationData: selectedAutomationData },
                 toUpdate: selectedAutomationData,
                 userId: user?.id,
               })
@@ -484,7 +472,6 @@ const AutomatesComponentOut = ({
     if (fromWhat === "qr") {
       setShowQrWhatsApp((prev) => !prev);
     } else {
-      // esto mostrara "Nueva Categoria"
       setShowCategory((prev) => !prev);
     }
   };
@@ -722,12 +709,6 @@ const AutomatesComponentOut = ({
         switch (type) {
           case "esPúblico Gestiona":
             return (
-              // <SelectCategori
-              //   configuration={esPublicoGestionaConfiguration}
-              //   setConfiguration={setEsPublicoGestionaConfiguration}
-              //   showCategory={showCategory}
-              //   setShowCategory={handlePopUps}
-              // />
               <VariableModal
                 setShowVariableModal={setShowCategory}
                 VariableModal={showCategory}
@@ -738,12 +719,6 @@ const AutomatesComponentOut = ({
             );
           case "Google Sheets":
             return (
-              // <SelectCategori
-              //   configuration={googleSheetsConfiguration}
-              //   setConfiguration={setGoogleSheetsConfiguration}
-              //   showCategory={showCategory}
-              //   setShowCategory={handlePopUps}
-              // />
               <VariableModal
                 setShowVariableModal={setShowCategory}
                 VariableModal={showCategory}
@@ -754,12 +729,6 @@ const AutomatesComponentOut = ({
             );
           case "XML":
             return (
-              // <SelectCategori
-              //   configuration={XMLConfiguration}
-              //   setConfiguration={setXMLConfiguration}
-              //   showCategory={showCategory}
-              //   setShowCategory={handlePopUps}
-              // />
               <VariableModal
                 setShowVariableModal={setShowCategory}
                 VariableModal={showCategory}
@@ -777,12 +746,6 @@ const AutomatesComponentOut = ({
                 configuration={odooConfiguration}
                 setConfiguration={setOdooConfiguration}
               />
-              // <SelectCategori
-              //   configuration={odooConfiguration}
-              //   setConfiguration={setOdooConfiguration}
-              //   showCategory={showCategory}
-              //   setShowCategory={handlePopUps}
-              // />
             );
           case "Wolters":
             return (
@@ -793,12 +756,6 @@ const AutomatesComponentOut = ({
                 configuration={woltersConfiguration}
                 setConfiguration={setWoltersConfiguration}
               />
-              // <SelectCategori
-              //   configuration={woltersConfiguration}
-              //   setConfiguration={setWoltersConfiguration}
-              //   showCategory={showCategory}
-              //   setShowCategory={handlePopUps}
-              // />
             );
           case "Agencia Tributaria":
             return (
@@ -809,12 +766,7 @@ const AutomatesComponentOut = ({
                 configuration={agenciaConfiguration}
                 setConfiguration={setAgenciaConfiguration}
               />
-              // <SelectCategori
-              //   configuration={agenciaConfiguration}
-              //   setConfiguration={setAgenciaConfiguration}
-              //   showCategory={showCategory}
-              //   setShowCategory={handlePopUps}
-              // />
+     
             );
           case "Notificaciones Whatsapp":
             return (
@@ -825,12 +777,6 @@ const AutomatesComponentOut = ({
                 configuration={whatsAppNotificationsConfiguration}
                 setConfiguration={setWhatsAppNotificationsConfiguration}
               />
-              // <SelectCategori
-              //   configuration={whatsAppNotificationsConfiguration}
-              //   setConfiguration={setWhatsAppNotificationsConfiguration}
-              //   showCategory={showCategory}
-              //   setShowCategory={handlePopUps}
-              // />
             );
           case "Holded":
             return (
@@ -841,12 +787,6 @@ const AutomatesComponentOut = ({
                 configuration={holdedConfiguration}
                 setConfiguration={setHoldedConfiguration}
               />
-              // <SelectCategori
-              //   configuration={holdedConfiguration}
-              //   setConfiguration={setHoldedConfiguration}
-              //   showCategory={showCategory}
-              //   setShowCategory={handlePopUps}
-              // />
             );
           case "FTP":
             return (
@@ -857,12 +797,6 @@ const AutomatesComponentOut = ({
                 configuration={ftpConfiguration}
                 setConfiguration={setFtpConfiguration}
               />
-              // <SelectCategori
-              //   configuration={ftpConfiguration}
-              //   setConfiguration={setFtpConfiguration}
-              //   showCategory={showCategory}
-              //   setShowCategory={handlePopUps}
-              // />
             );
           case "Telematel":
             return (
@@ -873,12 +807,6 @@ const AutomatesComponentOut = ({
                 configuration={telematelConfiguration}
                 setConfiguration={setTelematelConfiguration}
               />
-              // <SelectCategori
-              //   configuration={telematelConfiguration}
-              //   setConfiguration={setTelematelConfiguration}
-              //   showCategory={showCategory}
-              //   setShowCategory={handlePopUps}
-              // />
             );
           default:
             return null;

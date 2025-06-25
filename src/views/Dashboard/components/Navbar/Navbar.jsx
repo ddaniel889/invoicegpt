@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import styles from "./Navbar.module.css";
 import facturaLogo from "../../assets/facturaGPTBlackIcon.svg";
 import FacturaGPTBlack from "../../assets/FacturaGPTBlack.svg";
-import menuIcon from "../../assets/menuIconBlack.svg"; // Ícono de menú
+import menuIcon from "../../assets/menuIconBlack.svg"; 
 import { useNavigate, useLocation, useParams } from "react-router-dom";
 import { ReactComponent as ArrowGray } from "../../assets/arrowDownGray.svg";
 import { languageFlags } from "../../../../utils/flags";
@@ -78,7 +78,7 @@ const [width, setWidth] = useState(window.innerWidth);
   const params = useParams();
 
   const [idVariant, setIdVariant] = useState(() => {
-    // Se ejecuta una sola vez al montar el componente
+    
     return localStorage.getItem("translationId") || "Factura";
   });
 
@@ -148,11 +148,7 @@ const [width, setWidth] = useState(window.innerWidth);
                   {link === "solutions" ? (
                     <div
                       className={styles.solucionesWrapper}
-                      // onClick={(e) => {
-                      //   e.stopPropagation();
-                      //   isMobile && setShowSolutions(true);
-                      //   setMenuOpen(false);
-                      // }}
+                    
                     >
                       <span
                        className={styles.solucionesHover}
@@ -175,11 +171,7 @@ const [width, setWidth] = useState(window.innerWidth);
                     <>
                        <div
                       className={styles.solucionesWrapper}
-                      // onClick={(e) => {
-                      //   e.stopPropagation();
-                      //   isMobile && setShowSolutions(true);
-                      //   setMenuOpen(false);
-                      // }}
+               
                     >
                       <span
                        className={styles.solucionesHover}
@@ -193,25 +185,19 @@ const [width, setWidth] = useState(window.innerWidth);
                         <ArrowGray className={styles.icon} />
                       </span>
                     <SaaS setShowSaas={setShowSaas} showSaas={showSaas} isMobile={isMobile}/>
-                      {/* <Solutions
-                        showSolutions={showSolutions}
-                        setShowSolutions={setShowSolutions}
-                        isMobile={isMobile}
-                      /> */}
+                   
                     </div></>
                   ): link === "language" ? (
-                    /* Si es "language" */
                     <div
                       className={`${styles.language} ${styles.languagecontainer}`}
                       onClick={(e) => {
                         e.stopPropagation();
                         if (width >= 768) {
 
-                          setShowLanguageOptions(true); // Ejecuta solo en pantallas grandes
+                          setShowLanguageOptions(true); 
                         } else {
-                          setShowlanguageMobile(true); // Ejecuta solo en pantallas móviles
+                          setShowlanguageMobile(true); 
                         }
-                        // setShowLanguageOptions((prev) => !prev); // Cambia el estado al hacer clic
                       }}
                     >
                       <span className={styles.languageHover}>
@@ -221,10 +207,9 @@ const [width, setWidth] = useState(window.innerWidth);
                       <div
                         className={`${styles.languageDropdown} ${showLanguageOptions && styles.showLanguageOptions}`}
                       >
-                        {/* Aquí puedes agregar opciones de idioma */}
-                        {languageFlags.map((item) => (
+                          {languageFlags.map((item) => (
                           <div
-                            key={item.code || item.value} // Usa "code" para idiomas y "value" para países
+                            key={item.code || item.value} 
                             className={styles.dropdownItem}
                             onClick={() => {
                               handleLanguage(item.text)
@@ -269,7 +254,7 @@ const [width, setWidth] = useState(window.innerWidth);
 {user?.nombre?.length >=23 && <p className={styles.pWithTooltip} data-tooltip={user?.nombre}>{`${user?.nombre.slice(0,22)}..`}</p> }
 
                 {user?.nombre?.length <=22 &&<p>{user?.nombre || t("noFound")}</p>}
-              {/* <p>{user?.nombre}</p> */}
+
               <span>{user?.role}</span>
             </div>
             {user?.profileImage && !imageError ? (

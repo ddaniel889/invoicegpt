@@ -29,16 +29,7 @@ const logWithColor = (message, color = COLORS.WHITE, bgColor = '') => {
     console.log(`${bgColor}${color}${message}${COLORS.RESET}`);
 };
 
-// Cleanup function for temporary files
-// const cleanupTempFile = async (filePath) => {
-//     try {
-//         if (fs.existsSync(filePath)) {
-//             await fs.promises.unlink(filePath);
-//         }
-//     } catch (error) {
-//         console.error(`Error cleaning up temp file ${filePath}:`, error.message);
-//     }
-// };
+
 
 // Polling system for Outlook
 const outlookPoller = {
@@ -183,12 +174,8 @@ const outlookPoller = {
                                     });
                                     logWithColor(`\n✅ File ${file.name} added to queue`, COLORS.GREEN);
                                     
-                                    // Cleanup temp file after processing
-                                    // await cleanupTempFile(tempFilePath);
                                 } catch (updateError) {
                                     logWithColor(`⚠️ Error updating document for ${file.name}: ${updateError.message}`, COLORS.RED);
-                                    // Cleanup temp file in case of error
-                                    // await cleanupTempFile(tempFilePath);
                                     continue;
                                 }
                             } catch (fileError) {
@@ -756,22 +743,6 @@ const validAutomate = async () => {
                         });
 
 
-                        // if (automate.type == 'Outlook') {
-                        // } else if (automate.type == 'Google Sheets') {
-                        //     // Añadir al sistema de polling
-                        //     outlookPoller.addAutomation(automate._id, {
-                        //         automate,
-                        //         tokenGPT,
-                        //         auth: {
-                        //             id: '1234567890'
-                        //         },
-                        //     });
-                        // }
-
-
-
-
-
                         processed++;
                     } catch (error) {
                         console.error(`\n${COLORS.RED}❌ Error setting up automation ${automate._id}: ${error.message}${COLORS.RESET}`);
@@ -817,7 +788,6 @@ const validAutomate = async () => {
 const getStatsPolling = async (req, res) => {
     try {
        
-        // Obtener métricas del administrador de procesos
         const metrics = {
             totalTasks: 0,
             activeProcesses: 0,
@@ -825,29 +795,28 @@ const getStatsPolling = async (req, res) => {
             performance: {}
         };
 
-        // Contar procesos activos y tareas
+        
         if (global.processManager && global.processManager.state) {
             const processes = Array.from(global.processManager.state.activeProcesses.values());
             metrics.activeProcesses = processes.length;
 
-            // Calcular tareas totales y carga
+            
             metrics.totalTasks = processes.reduce((sum, p) => sum + p.tasksCompleted, 0);
             metrics.averageLoad = processes.reduce((sum, p) => sum + p.queue.length, 0) /
-                (processes.length * 5 || 1); // 5 tareas max por proceso
+                (processes.length * 5 || 1); 
 
-            // Calcular rendimiento global como un único valor
+            
             const totalMemoryUsage = processes.reduce((sum, p) => sum + (p.memoryUsage || 0), 0);
             const totalUptime = processes.reduce((sum, p) => sum + (Date.now() - p.startTime), 0);
             const totalQueueLength = processes.reduce((sum, p) => sum + p.queue.length, 0);
             
-            // Calcular score de rendimiento (0-100)
-            // Factor 1: Uso de memoria (30%)
+            
             const memoryScore = Math.max(0, 30 - (totalMemoryUsage / (metrics.activeProcesses * 200)) * 30);
             
-            // Factor 2: Tiempo de actividad (30%)
+
             const uptimeScore = Math.min(30, (totalUptime / (metrics.activeProcesses * 3600000)) * 30);
             
-            // Factor 3: Eficiencia de cola (40%)
+            
             const queueEfficiency = Math.max(0, 40 - (totalQueueLength / (metrics.activeProcesses * 5)) * 40);
             
             metrics.performance = Math.round(memoryScore + uptimeScore + queueEfficiency);
@@ -876,11 +845,3 @@ module.exports = {
     getStatsPolling
 }
 
-
-
-//   module.exports = {
-//     // COLORS,
-//     // outlookPoller,
-//     automationQueue,
-//     DistributedProcessManager
-//   };

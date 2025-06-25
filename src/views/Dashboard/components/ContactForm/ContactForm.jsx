@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-// import axios from "axios";
 import styles from "./ContactForm.module.css";
-// import handPointer from "../../assets/handPointer.svg";
 import Navbar from "../Navbar/Navbar";
 import wsIcon from "../../assets/whatsappIcon.svg";
 import { useTranslation } from "react-i18next";
@@ -40,8 +38,8 @@ const ContactForm = () => {
   const [isMessageVisible, setIsMessageVisible] = useState(false);
   const handleCheckboxChange = () => {
     setFormData((prevFormData) => ({
-      ...prevFormData, // Copia los valores actuales
-      keepInformed: !prevFormData.keepInformed, // Invierte el valor de keepInformed
+      ...prevFormData, 
+      keepInformed: !prevFormData.keepInformed,
     }));
   };
 
@@ -64,7 +62,7 @@ const ContactForm = () => {
 
       const requestData = {
         ...formData,
-        language, // Agregar language solo en el submit
+        language, 
       };
 
       const response = await apiBackend.post("/user/newsletter", requestData);
@@ -94,11 +92,11 @@ const ContactForm = () => {
     setIsMessageVisible(true);
     setTimeout(() => {
       setIsMessageVisible(false);
-    }, 3000); // El mensaje desaparecerá después de 3 segundos
+    }, 3000); 
   };
 
   const handleWhatsAppClick = () => {
-    const phoneNumber = "34684720900"; // Replace with your WhatsApp number
+    const phoneNumber = "34684720900"; 
     const message = `${t('helloMyNameIs')} ${formData.name}. ${formData.message}`;
     const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
     window.open(url, "_blank");
@@ -145,7 +143,6 @@ const ContactForm = () => {
             </button>
           </div>
         </div>
-        {/* Separador con líneas y círculo */}
         <div className={styles.separator}>
           <span className={styles.line}></span>
           <div className={styles.circle}>O</div>

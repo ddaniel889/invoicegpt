@@ -8,7 +8,6 @@ import {hideDots,
   showThrough} from '../../assets';
 
 const LogoPositionSelector = ({ config, onConfigChange }) => {
-  // Map position names to configuration values
   const getPositionConfig = (positionName) => {
     switch (positionName) {
       case 'Centered (Hide Dots)':
@@ -25,28 +24,28 @@ const LogoPositionSelector = ({ config, onConfigChange }) => {
         return {
           logoPadding: 3,
           removeQrCodeBehindLogo: true,
-          logoWidth: Math.max(65, config.logoWidth || 60), // Slightly increase logo size to compensate for margin
+          logoWidth: Math.max(65, config.logoWidth || 60), 
           logoHeight: Math.max(65, config.logoHeight || 60),
         };
       case 'Medium Margin':
         return {
           logoPadding: 6,
           removeQrCodeBehindLogo: true,
-          logoWidth: Math.max(72, config.logoWidth || 60), // Increase logo size more to compensate
+          logoWidth: Math.max(72, config.logoWidth || 60), 
           logoHeight: Math.max(72, config.logoHeight || 60),
         };
       case 'Large Margin':
         return {
           logoPadding: 10,
           removeQrCodeBehindLogo: true,
-          logoWidth: Math.max(80, config.logoWidth || 60), // Increase logo size even more
+          logoWidth: Math.max(80, config.logoWidth || 60), 
           logoHeight: Math.max(80, config.logoHeight || 60),
         };
       case 'Overlay (Show Through)':
         return {
           logoPadding: 0,
           removeQrCodeBehindLogo: false,
-          logoOpacity: 0.8, // Make logo semi-transparent for overlay effect
+          logoOpacity: 0.8, 
         };
       default:
         return {
@@ -56,7 +55,6 @@ const LogoPositionSelector = ({ config, onConfigChange }) => {
     }
   };
 
-  // Determine current selected position based on config
   const getCurrentPosition = () => {
     const { logoPadding = 0, removeQrCodeBehindLogo = true, logoOpacity = 1, logoWidth = 60, logoHeight = 60 } = config;
     
@@ -74,7 +72,7 @@ const LogoPositionSelector = ({ config, onConfigChange }) => {
       return 'Overlay (Show Through)';
     }
     
-    return 'Centered (Hide Dots)'; // Default fallback
+    return 'Centered (Hide Dots)'; 
   };
 
   const selectedPosition = getCurrentPosition();

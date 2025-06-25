@@ -7,13 +7,12 @@ const SharePDF = () => {
     const [pdfUrl, setPdfUrl] = useState(null);
     const [pdfName, setPdfName] = useState(null);
     const [pdfType, setPdfType] = useState(null);
-    const [currentId, setCurrentId] = useState(id?.replace(/^"|"$/g, "")); // Limpia las comillas al inicializar
+    const [currentId, setCurrentId] = useState(id?.replace(/^"|"$/g, ""));
 
     const [loadingPdf, setLoadingPdf] = useState(false);
   const [errorLoadingPdf, setErrorLoadingPdf] = useState(false);
 
   useEffect(() => {
-    // Si el `id` cambia, actualiza el estado de `currentId`.
     setCurrentId(id);
   }, [id]);
 
@@ -27,11 +26,11 @@ const SharePDF = () => {
         setPdfName(null);
         setPdfType(null);
         if (currentId) {
-          const cleanId = currentId.replace(/^"|"$/g, ""); // Elimina comillas al inicio y al final
+          const cleanId = currentId.replace(/^"|"$/g, ""); 
 
           const pdf = await getPdfBase64(cleanId); 
-          const url = await fetchPDF(cleanId); // Cargar el PDF con el id limpio
-          const metadataFiles = await fetchMetadataPDF(cleanId); // Cargar el PDF con el id limpio
+          const url = await fetchPDF(cleanId); 
+          const metadataFiles = await fetchMetadataPDF(cleanId); 
           const originalFilename = metadataFiles?.filename;
           const parts = originalFilename?.split("-");
           const realFilename = parts?.slice(1).join("-");
@@ -40,7 +39,6 @@ const SharePDF = () => {
           }
           setLoadingPdf(true);
           setTimeout(() => {
-            // setPdfUrl(url);
             setPdfUrl(pdf?.data?.pdfBase64);
             setPdfName(realFilename);
             setPdfType(metadataFiles.type);

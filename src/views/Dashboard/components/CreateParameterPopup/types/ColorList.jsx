@@ -15,7 +15,7 @@ import {
 import styles from "../CreateParameterPopup.module.css";
 import { v4 as uuidv4 } from "uuid";
 import LabelParameters from "../LabelParameters";
-import Button from "../../Button/Button"; // Asegúrate de que esté importado
+import Button from "../../Button/Button"; 
 import { useTranslation } from "react-i18next";
 import { CSS } from "@dnd-kit/utilities";
 import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
@@ -163,12 +163,11 @@ const SortableColorItem = ({
 
   useEffect(() => {
     if (isEditing && colorInputRef.current) {
-      setTempColor(color.color); // reiniciar color temporal
+      setTempColor(color.color); 
 
-      // Esperamos un tick para asegurar que el input esté en el DOM y visible
       setTimeout(() => {
-        colorInputRef.current.focus(); // da focus
-        colorInputRef.current.click(); // abre selector de color
+        colorInputRef.current.focus(); 
+        colorInputRef.current.click(); 
       }, 0);
     }
   }, [isEditing, color.color]);

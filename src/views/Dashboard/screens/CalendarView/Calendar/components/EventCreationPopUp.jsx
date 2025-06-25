@@ -14,8 +14,6 @@ import {
 } from '@src/actions/calendar'
 import { setModal } from '@src/slices/calendarSlices'
 import { useSelector, useDispatch } from 'react-redux'
-// import { setModal } from '../../../slices/iamSlice'
-// import { createMeet } from '../../../actions/meet'
 import { useNavigate } from 'react-router-dom'
 import { generateRandomId } from '../utils'
 import PostType from './PostType'
@@ -182,21 +180,8 @@ const EventCreationPopUp = ({ fromMeet, fromMonth }) => {
 				const invitedUsersId = usersToInvite.map((u) => u.id)
 				
 				alert('add meet create event creation popiup')
-				// dispatch(
-				// 	createMeet({
-				// 		meetName: `Meet-${eventTitle}`,
-				// 		participantsIds: [...new Set([user.id, ...invitedUsersId])],
-				// 		creatorId: user.id,
-				// 		joinId: meetId,
-				// 		type: 'meet',
-				// 	})
-				// )
 			}
 			if (selectedSecondaryCalendars.length === 0) {
-				// 'No se repite',
-				// 'Cada día del mes',
-				// 'Cada semana del mes',
-				// 'Cada mes del año',
 				if (repeat !== 'No se repite') {
 					getDates(eventData.date, repeat).forEach((newDate) => {
 						let newEventData = { ...eventData }

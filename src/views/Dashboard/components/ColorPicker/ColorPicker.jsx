@@ -15,21 +15,18 @@ const ColorPicker = ({
 }) => {
   const { t } = useTranslation("navbarAdmin");
 
-  // Estado temporal para el color seleccionado
   const [tempColor, setTempColor] = useState(color);
 
-  // Función para manejar el cambio de color en tiempo real
   const handleColorChange = (newColor) => {
-    const { r, g, b, a } = newColor.rgb; // Extrae los valores RGBA
-    setTempColor(`rgba(${r}, ${g}, ${b}, ${a})`); // Guarda el color con opacidad
+    const { r, g, b, a } = newColor.rgb; 
+    setTempColor(`rgba(${r}, ${g}, ${b}, ${a})`); 
   };
 
-  // Función para confirmar el color seleccionado
   const confirmColorSelection = () => {
     if (!presetColors.includes(tempColor)) {
-      setPresetColors([...presetColors, tempColor]); // Agrega el color a presetColors
+      setPresetColors([...presetColors, tempColor]); 
     }
-    // setShowColorPicker(false);
+    
   };
 
   return (
@@ -58,35 +55,31 @@ const ColorPicker = ({
           <Button action={confirmColorSelection}>{t('acept')}</Button>
         </HeaderCard>
 
-        {/* Cuadro con el color temporal */}
         <div
           className={styles.colorBox}
           style={{ backgroundColor: tempColor }}
         />
 
-        {/* Componente SketchPicker */}
         <div className={styles.colorPickerContainer}>
           <SketchPicker
-            color={tempColor} // Usa el estado temporal
-            onChange={handleColorChange} // Actualiza tempColor en tiempo real
-            presetColors={presetColors} // Colores predeterminados personalizados
+            color={tempColor} 
+            onChange={handleColorChange} 
+            presetColors={presetColors} 
             styles={{
               default: {
                 picker: {
-                  width: "40%", // Hace que el picker ocupe todo el ancho
-                  maxHeight: "500px", // Define una altura máxima
-                  overflowY: "auto", // Habilita el scroll vertical cuando sea necesario
-                  borderRadius: "8px", // Opcional: Bordes redondeados
+                  width: "40%", 
+                  maxHeight: "500px", 
+                  overflowY: "auto", 
+                  borderRadius: "8px", 
                   border:"none",
                   boxShadow: "none",
                 },
                 saturation: {
                   border:"none",
-                  borderRadius: "8px", // Bordes redondeados en el selector de color
+                  borderRadius: "8px", 
                 },
-                // controls: {
-                //   display: "none", // Oculta los controles de opacidad y colores rápidos
-                // },
+               
               },
             }}
           />

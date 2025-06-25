@@ -40,7 +40,6 @@ const FiltersLabelOptionsTemplate = ({
   }, [dispatch]);
 
   const variables = useSelector((state) => state.variables.variables);
-    // Filtra variables según lo que escribe el usuario
     useEffect(() => {
       if (variables?.data) {
         const filtered = variables.data.filter((v) =>
@@ -83,7 +82,6 @@ const FiltersLabelOptionsTemplate = ({
 
   useEffect(() => {
     if (optionsFirst[0].title) {
-      // convertir conditionCurrency a un array de title
       const conditionCurrencyArray = optionsFirst.map((option) => option.title);
       setConditionCurrencyArray(conditionCurrencyArray);
     }
@@ -109,7 +107,6 @@ const FiltersLabelOptionsTemplate = ({
     };
   }, []);
 
-  /* Referencia a la automatización */
     const selectorRef = useRef(null);
     const popupRef = useRef(null);
     const [popupPosition, setPopupPosition] = useState("bottom");
@@ -127,7 +124,6 @@ const FiltersLabelOptionsTemplate = ({
           formAutomateContainerRef.current.getBoundingClientRect();
         const windowHeight = window.innerHeight;
   
-        // Calcular espacio disponible considerando los límites del padre
         const spaceBelow = Math.min(
           windowHeight - selectorRect.bottom,
           parentRect.bottom - selectorRect.bottom
@@ -137,13 +133,11 @@ const FiltersLabelOptionsTemplate = ({
           parentRect.bottom - parentRect.top
         );
   
-        // Determinar la posición del popup
         if (spaceBelow >= popupRect.height) {
           setPopupPosition("bottom");
         } else if (spaceAbove >= popupRect.height) {
           setPopupPosition("top");
         } else {
-          // Si no hay suficiente espacio, priorizar la parte inferior
           setPopupPosition("bottom");
         }
       }
@@ -152,7 +146,6 @@ const FiltersLabelOptionsTemplate = ({
       if (showCarousel) {
         updatePopupPosition();
   
-        // Agregar listeners para resize y scroll
         const handleResize = () => updatePopupPosition();
         const handleScroll = () => updatePopupPosition();
   
@@ -176,22 +169,9 @@ const FiltersLabelOptionsTemplate = ({
         };
       }
     }, [showCarousel, formAutomateContainerRef]);
-    /* Fin de Referencia a la automatización */
 
   return (
     <div className={styles.FiltersLabelOptionsTemplate}>
-      {/* <CustomDropdown
-        editable={true}
-        editing={true}
-        options={conditionCurrencyArray}
-        selectedOption={conditionCurrency}
-        setSelectedOption={setConditionCurrency}
-        textStyles={{ ...customDropdownStyles }}
-        customStyles={styles.transparentBG}
-        optionsSecond={optionsSecond}
-        formAutomateContainerRef={formAutomateContainerRef}
-        placeholder={placeholder1}
-      /> */}
       {optionsSecond === "carrusel" ? (
            <div className={styles.carouselContainer} ref={carouselRef}>
            <div className={styles.inputWrapper}>
@@ -218,10 +198,7 @@ const FiltersLabelOptionsTemplate = ({
         {showCarousel && (
              <div
                className={styles.variablesContainer}
-              //  style={{
-              //    top: popupPosition === 'bottom' ? '110%' : 'auto',
-              //    bottom: popupPosition === 'top' ? '110%' : 'auto',
-              //  }}
+        
                ref={popupRef}
              >
                {filteredVariables.length > 0 ? (
@@ -260,7 +237,6 @@ const FiltersLabelOptionsTemplate = ({
           formAutomateContainerRef={formAutomateContainerRef}
         />
       )}
-      {/* {filterIndex} */}
 <MentionInput
 
   mentionOptions={configuration?.labels?.[index]?.conditions || []}
