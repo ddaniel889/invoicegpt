@@ -73,7 +73,7 @@ const Contacts = () => {
 
 
   const { contacts, loading, contact, totalContacts } = useSelector((state) => state.contacts);
-
+ const [showPanel, setShowPanel] = useState(false);
   const [contactData, setContactData] = useState({
     contactName: "",
     companyEmail: "",
@@ -811,9 +811,11 @@ const Contacts = () => {
 
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [fileNameS3, setFileNameS3] = useState(null);
+  {/* className={[showPopupNewContact ? styles.sectionTableMore : styles.containerMain]}  */}
   return (
     <>
-      <div className={[showPopupNewContact ? styles.sectionTableMore : styles.containerMain]} onClick={() => setShowSidebar(false)}>
+      <div className={`${styles.containerMain} ${showPopupNewContact ? styles.sectionTableMore : ""}`}
+       onClick={() => setShowSidebar(false)}>
         <div className={styles.container}>
           <ContactsHeader
             title={`${t("contactManagement")}${totalContacts ? ` (${totalContacts})` : ''}`}
@@ -965,9 +967,9 @@ const Contacts = () => {
           </div>
 
         </div>
-        {
-          showPopupNewContact ? (
-            <div style={{width:"300px", height:"91vh"}}>
+    
+
+            <div className={`${styles.popupContainer} ${showPopupNewContact ? styles.popupContainerVisible : ""}`} style={{height:"91vh"}}>
               <NewContact
                 type='popup'
                 customStyleOverlay={{width:"100%", height:"100%"}}
@@ -982,6 +984,8 @@ const Contacts = () => {
                 customStyleButtonContainer={{width:"100%"}}
                 customStyleButtonHeader={{width: "100%",  margin: "10px"}}
                 customStyleColumnDirection={{flexDirection:"column"}}
+                customStyleNavigationPopupsContainer={{overflow: "visible", height:"100%"}}
+                customStyleSectionContact={{display:"flex",flexDirection:"column",justifyContent: "center",alignItems: "center"}}
 
                 setShowNewContact={setShowPopupNewContact}
                 newContactProp={newContactProp}
@@ -990,14 +994,10 @@ const Contacts = () => {
                 setShowPopupNewContact={setShowPopupNewContact}
               />
             </div>
-              // <ViewContactLeft
-              //     contactData={contactData}
-              //     setContactData={setContactData}
-              //     setShowNewContact={setShowNewContact}
-              //     newContactProp={newContactProp}
-              // />
-          ) : null
-        }
+       
+
+     
+        
         {showNewContact && (
           <>
             <NewContact

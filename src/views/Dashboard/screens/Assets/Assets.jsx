@@ -772,7 +772,9 @@ const Assets = () => {
   // setSelectedFileS3={setSelectedFileS3}
   // setFileNameS3={setFileNameS3}>
   return (
-    <div className={[showPopupNewAsset ? styles.sectionTableMore : styles.mainContainer]} >
+    <div className={`${styles.mainContainer} ${showPopupNewAsset ? styles.sectionTableMore : ""}`}
+    // className={[showPopupNewAsset ? styles.sectionTableMore : styles.mainContainer]} 
+    >
       <div className={styles.container}>
         <ClientsHeader
           title={`${t("assetManagement")}${totalAssetsSlice ? ` (${totalAssetsSlice})` : ''}`}
@@ -940,8 +942,8 @@ const Assets = () => {
         />
       )}
 
-      {showPopupNewAsset &&
-        <div style={{ width: "300px", height: "91vh" }}>
+ 
+        <div className={`${styles.popupContainer} ${showPopupNewAsset ? styles.popupContainerVisible : ""}`} style={{ height: "91vh" }}>
           <NewAsset
             typeContainer='popup'
             customStyleOverlay={{ width: "100%", height: "100%" }}
@@ -951,12 +953,13 @@ const Assets = () => {
             customStyleColumnRightContactInfo={{ alignItems: "center" }}
             customStyleModalTemplate={{ height: "100%" }}
             customStyleModalTemplateHeader={{ padding: "15px 25px 0px 25px"}}
-            customStyleLeftSide={{ maxWidth: "80%"}}
+            customStyleLeftSide={{ maxWidth: "80%",height:"min-content",}}
             customStyleContentContainer={{ padding:"0px", height:"99%",marginTop: "-15px",pointerEvents: "none" }}
             // customStyleColumnRightContactInfo={{padding:"0px"}}
             customStyleButtonContainer={{ width: "100%" }}
             customStyleButtonHeader={{ width: "100%", margin: "10px" }}
             customStyleColumnDirection={{ flexDirection: "column" }}
+            customStyleNavigationPopupsContainer={{overflow: "visible", height:"100%"}}
 
             setShowNewClient={setShowPopupNewAsset}
             setShowAddTags={setShowAddTags}
@@ -975,7 +978,7 @@ const Assets = () => {
             fn={fn}
           />
         </div>
-      }
+      
 
       {/* {assetsSlice?.length == 0 ? (
           <SkeletonScreen

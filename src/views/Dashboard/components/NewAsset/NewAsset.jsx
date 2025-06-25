@@ -257,6 +257,7 @@ const NewProduct = ({
   customStyleButtonHeader,
   customStyleColumnDirection,
   customStyleModalTemplate,
+  customStyleNavigationPopupsContainer
 }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
   const [showCreateParameter, setShowCreateParameter] = useState(false)
@@ -1133,11 +1134,12 @@ fn()
                 setTypeLocation={setTypeLocation}
                 setLocationState={setLocationState}
                 typeContainer={typeContainer}
+                customStyleNavigationPopupsContainer={customStyleNavigationPopupsContainer}
                 father={'asset'}
               />
             </div>
-           {typeContainer !== "popup" && 
-            <div
+           {/* {typeContainer !== "popup" &&  */}
+            <div style={{pointerEvents: "auto"}}
               className={`${styles.newClientContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
             >
               <form className={styles.formNewProduct} id="scrollContainer">
@@ -2210,7 +2212,7 @@ fn()
                 </div>
               </form>
             </div>
-}
+{/* } */}
             {/* <ProfileModalTemplate
             image={userData?.image}
             handleAssetData={handleAssetData}
