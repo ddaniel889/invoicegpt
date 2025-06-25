@@ -1806,7 +1806,7 @@ const uploadFileController = async (req, res) => {
     }
 
     const cleanETag = ETag.replace(/^"|"$/g, "");
-    const modifiedFilename = `${cleanETag}-${req.file.originalname}`;
+    const modifiedFilename = `${cleanETag}-${req.file?.originalname || ''}`;
 
     const db = await connectDB(`db_${id}_docs`);
     const doc = {
