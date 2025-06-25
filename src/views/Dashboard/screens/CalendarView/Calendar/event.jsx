@@ -10,7 +10,6 @@ import { IoMdAdd, IoMdCalendar } from 'react-icons/io'
 
 import styles from './event.module.css'
 
-// import { setModal } from '../../slices/iamSlice.js'
 
 import { daysOfWeek } from './utils.jsx'
 import { CalendarContext } from '../CalendarContext.jsx'

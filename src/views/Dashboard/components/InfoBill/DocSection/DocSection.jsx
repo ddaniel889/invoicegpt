@@ -114,29 +114,21 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
     setStateDoc({ ...stateDoc, [name]: newValue });
   };
 
-  // QR Code handlers
-  // const handleSaveQRConfig = async (config) => {
-  //   dispatch(saveQRConfig(config));
-    
-  //   try {
-  //     await dispatch(saveQRConfigToDb({ config }));
-  //   } catch (error) {
-  //     console.error('Error saving QR config to database:', error);
-  //   }
-  // };
+
+
   const [statusMessage, setStatusMessage] = useState('');
   
   const handleSaveQRConfig = async (config) => {
-    // Add a name if one doesn't exist
+
     const configWithName = {
       ...config,
       name: config.name || `Style ${new Date().toLocaleDateString()}`,
     };
     
-    // Update Redux state
+
     dispatch(saveQRConfig(configWithName));
 
-    // Save to db_id_qr for future use
+
     try {
       await dispatch(saveQRConfigToDb({ config: configWithName }));
       setStatusMessage('QR style saved successfully');
@@ -147,10 +139,9 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
       setTimeout(() => setStatusMessage(''), 3000);
     }
   };    const handleSelectQRConfig = async (config) => {
-    // Update Redux state
+
     dispatch(selectQRConfig(config));
     
-    // Save to the current document in db_id_docs
     if (id) {
       try {
         await dispatch(saveSelectedQRConfigToDoc({
@@ -167,7 +158,6 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
     }
   };
 
-  // Generate QR code URL
   const qrCodeUrl = id ? `https://facturagpt.com/admin/panel/${id}` : null;
   return (
     <div className={styles.DocSection}>
@@ -195,17 +185,6 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
         )}
       </div>
 
-      {/* <EditableInput
-              label={t("expirationDate")}
-              type='date'
-              placeholder="25 Dec 2025"
-              onSave={(value) => {
-                setStateDoc((prev) => ({
-                  ...prev,
-                  expirationDate: value.newValue,
-                }));
-              }}
-            /> */}
 
   <div className={styles.expirationDateContainer}>
   <p className={styles.expirationDateContent}><span>{t("expirationDate")}</span> </p>

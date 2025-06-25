@@ -21,7 +21,7 @@ const ProfileModalTemplate = ({
   const fileInputRef = useRef(null);
   const dispatch = useDispatch();
   const [imgSrc, setImgSrc] = useState(image || emptyImage);
-  // Función para redimensionar la imagen a 500x500px
+
   const resizeImage = (
     file,
     maxWidth = 500,
@@ -57,7 +57,6 @@ const ProfileModalTemplate = ({
 
           ctx.drawImage(img, 0, 0, width, height);
 
-          // Convertir canvas a base64 (dataURL)
           const base64Image = canvas.toDataURL("image/jpeg", quality);
           resolve(base64Image);
         };
@@ -65,7 +64,6 @@ const ProfileModalTemplate = ({
     });
   };
 
-  // Maneja la subida y redimensionamiento de la imagen
   const handleImageUpload = async (event) => {
     const file = event.target.files[0];
     if (file) {
@@ -74,17 +72,15 @@ const ProfileModalTemplate = ({
         initials
           ? handleContactData({ name: "profileImage", newValue: base64Image })
           : handleContactData("image", base64Image);
-      } // Aquí ya tienes el base64
+      } 
       if (handleAssetData) handleAssetData("image", base64Image);
     }
   };
 
-  // Simula el clic en el input file oculto
   const triggerFileInput = () => {
     fileInputRef.current.click();
   };
 
-    // Actualizar imgSrc cuando cambie la prop image
     React.useEffect(() => {
       setImgSrc(image || emptyImage);
     }, [image]);
@@ -104,7 +100,7 @@ const ProfileModalTemplate = ({
           <img
           src={imgSrc}
           alt="Profile"
-          onError={() => setImgSrc(emptyImage)} // <-- Esto maneja error de carga
+          onError={() => setImgSrc(emptyImage)}
         />
         )}
 
@@ -117,7 +113,7 @@ const ProfileModalTemplate = ({
           accept="image/*"
           ref={fileInputRef}
           onChange={handleImageUpload}
-          style={{ display: "none" }} // Oculta el input
+          style={{ display: "none" }} 
         />
       </div>
     </div>

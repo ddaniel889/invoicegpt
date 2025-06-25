@@ -11,7 +11,7 @@ const HelpComponent = ({ setShowHelp }) => {
 
   const handleClose = () => {
     setShowHelp(false);
-    sessionStorage.setItem("showHelp", "false"); // Guardar en sessionStorage
+    sessionStorage.setItem("showHelp", "false"); 
   };
 
   return (
@@ -32,11 +32,10 @@ const CookiePopup = () => {
   const location = useLocation();
   const [visible, setVisible] = useState(false);
   const [showHelp, setShowHelp] = useState(() => {
-    return sessionStorage.getItem("showHelp") !== "false"; // Se mantiene oculto si fue cerrado antes
+    return sessionStorage.getItem("showHelp") !== "false"; 
   });
 
   useEffect(() => {
-    // Verificar si las cookies han sido aceptadas
     const cookiesAccepted = document.cookie
       .split("; ")
       .find((row) => row.startsWith("cookiesAccepted="));
@@ -45,22 +44,19 @@ const CookiePopup = () => {
       setVisible(true);
     }
 
-    // Verificar la última página visitada
     const prevPage = sessionStorage.getItem("prevPage");
 
     if (prevPage !== location.pathname && sessionStorage.getItem("showHelp") !== "false") {
-      // Si la página cambió y no se ha cerrado antes, mostrar el help
       setShowHelp(true);
       sessionStorage.setItem("showHelp", "true");
     }
 
-    // Guardar la página actual en sessionStorage
     sessionStorage.setItem("prevPage", location.pathname);
   }, [location.pathname]);
 
   const handleResponse = (accepted) => {
     if (accepted) {
-      document.cookie = "cookiesAccepted=true; path=/; max-age=31536000"; // Expira en 1 año
+      document.cookie = "cookiesAccepted=true; path=/; max-age=31536000"; 
     }
     setVisible(false);
 

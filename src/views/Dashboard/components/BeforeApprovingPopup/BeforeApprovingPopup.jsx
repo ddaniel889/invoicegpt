@@ -88,8 +88,6 @@ const BeforeApprovingPopup = ({
         </HeaderCard>
         <div className={styles.BeforeApproving}>
         {iconsSvg[options.indexOf(stateStripe)]}
-          {/* <CheckedGreenLockBlackIcon />
-          <svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88" fill="none" stroke="#FF9D00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock3-icon lucide-clock-3"><circle cx="44" cy="44" r="37"/><polyline points="44 22 44 44 60 44"/></svg> */}
           <p>
             {" "}
             {t("yourDocumentIs")} <span className={styles.draft}>{t('draft')}</span>,

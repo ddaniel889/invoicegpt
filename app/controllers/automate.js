@@ -25,17 +25,13 @@ const uploadToScalewayS3FromBuffer = require("../services/upFileToS3");
 
 const {
   getEmailsFromOutlook,
-  // accessTokenOutlook,
-  // getFiltersFromAutomationOutlook,
   sendEmailWithOutlook,
 } = require("../services/automate/api/outlook");
 
 const {
   getOneDriveFiles,
-  // getTokenOnedrive,
 } = require("../services/automate/api/onedrive");
 
-// const { sendWhatsAppMessage } = require("../services/automate/api/whatsapp");
 
 const { saveNotificationData, saveAttachmentData } = require("../services/automate/utils");
 
@@ -107,7 +103,6 @@ const addAuthController = async (req, res) => {
       });
     }
 
-    /* Verificacion Imao */
 
     const imapConfig = {
       user: auth.email,
@@ -118,7 +113,7 @@ const addAuthController = async (req, res) => {
       tlsOptions: { rejectUnauthorized: false },
     };
 
-    // Crear una promesa para manejar la conexión IMAP
+
     const imapConnectionPromise = new Promise((resolve, reject) => {
       const imap = new Imap(imapConfig);
 
@@ -129,7 +124,7 @@ const addAuthController = async (req, res) => {
 
       imap.once("error", (err) => {
         console.error("Error en la conexión IMAP:", err);
-        // Personaliza el error antes de rechazar la promesa
+
         const customError = new Error(
           `Error de autenticación IMAP: ${err.message}`
         );
@@ -144,7 +139,7 @@ const addAuthController = async (req, res) => {
       imap.connect();
     });
 
-    // Crear una promesa para verificar Nodemailer
+
     const nodemailerPromise = new Promise((resolve, reject) => {
       const transporter = nodemailer.createTransport({
         host: "smtp.gmail.com",
@@ -166,12 +161,9 @@ const addAuthController = async (req, res) => {
       });
     });
 
-    // Esperar a que ambas conexiones se verifiquen
     await Promise.all([imapConnectionPromise, nodemailerPromise]);
 
-    // if(auth.type == 'Gmail'){
-    //   getImapConfig(email, password)
-    // }
+
 
     // Check if auth with same email already exists
     const existingAuth = await dbAuth.find({
@@ -243,19 +235,15 @@ const deleteAuthController = async (req, res) => {
     const id = user._id.split("_").pop();
     const dbAutomations = await connectDB(`db_${id}_auth`);
 
-    // Obtener el documento con CouchDB
+
     const auth = await dbAutomations.get(authId).catch(() => null);
 
     if (!auth) {
       return res.status(404).json({ error: "Auth no encontrado" });
     }
 
-    // Verificar si el auth pertenece al usuario
-    // if (auth.userId !== user._id) {
-    //   return res.status(403).json({ error: "No autorizado para eliminar este auth" });
-    // }
 
-    // Eliminar el documento (se necesita el _rev)
+
     await dbAutomations.destroy(authId, auth._rev);
 
     return res.status(200).json({ message: "Auth eliminado exitosamente" });
@@ -269,9 +257,7 @@ const createAutomationController = async (req, res) => {
   try {
     const { userId, email, automationData } = req.body;
 
-    // const resp = await createAutomation({ userId, email, automationData });
-    // return res.status(200).send(resp);
-    // try {
+
     const dbAutomations = await connectDB("db_automations");
     const dbAccounts = await connectDB("db_accounts");
 
@@ -283,7 +269,6 @@ const createAutomationController = async (req, res) => {
       email,
       ...automationData,
       createdAt: new Date().toISOString(),
-      // automationData: { ...automationData, id: automationId },
     };
 
     await dbAutomations.insert(automationDoc);
@@ -300,12 +285,9 @@ const createAutomationController = async (req, res) => {
       selector: { userId },
     });
 
-    // return automations.docs;
 
     return res.status(200).send(automations.docs);
-    // } catch (error) {
-    //   // throw new Error("Failed to create automation");
-    // }
+
   } catch (err) {
     console.error("err", err);
     return res.status(500).send("Error on createAutomationController");
@@ -316,8 +298,7 @@ const getAllUserAutomationsController = async (req, res) => {
   try {
     const { userId } = req.params;
 
-    // const resp = await getAllUserAutomations({ userId });
-    // return res.status(200).send(resp);
+
 
     try {
       const dbAutomations = await connectDB("db_automations");
@@ -343,20 +324,14 @@ const getAllUserAutomationsControllerWithFilter = async (req, res) => {
     const { limit = 99999, skip, search } = req.query;
     const { sortAlpha, statusFilter } = req.body;
 
-    // const extractedId = user._id.split("_").pop();
-    // const dbClients = await connectDB(`db_${extractedId}_contacts`);
+
 
     const dbAutomations = await connectDB("db_automations");
 
-    // let automations = await dbAutomations.find({
-    //   selector: { userId },
-    // });
-    // automations = automations.docs
+
     let selector = { userId };
 
-    // Filtro de estado
 
-    // Filtro de búsqueda con regex (insensible a mayúsculas)
     if (search) {
       selector.type = {
         $regex: `(?i)${search}`,
@@ -380,7 +355,6 @@ const getAllUserAutomationsControllerWithFilter = async (req, res) => {
 
     let automations = clients.docs;
 
-    // Ordenamiento alfabético si aplica
     if (sortAlpha) {
       automations.sort((a, b) => {
         const aName = a.contactName?.toLowerCase() || "";
@@ -391,7 +365,6 @@ const getAllUserAutomationsControllerWithFilter = async (req, res) => {
       });
     }
 
-    // Eliminar solo el campo 'image' de cada contacto
     const cleanedAutomations = automations.map(({ image, ...rest }) => rest);
 
     return res.status(200).send({
@@ -413,8 +386,7 @@ const updateAutomationController = async (req, res) => {
     const { automationId } = req.params;
     const { userId, ...toUpdate } = req.body;
 
-    // const resp = await updateAutomation({ automationId, toUpdate, userId });
-    // return res.status(200).send(resp);
+
 
     try {
       const dbAutomations = await connectDB("db_automations");
@@ -433,7 +405,7 @@ const updateAutomationController = async (req, res) => {
         selector: { userId },
       });
 
-      // return automations.docs;
+
 
       return res.status(200).send(automations.docs);
     } catch (error) {
@@ -451,8 +423,7 @@ const deleteAutomationController = async (req, res) => {
     const { automationId } = req.params;
     const { userId } = req.body;
 
-    // const resp = await deleteAutomation({ automationId, userId });
-    // return res.status(200).send(resp);
+
 
     try {
       const dbAutomations = await connectDB("db_automations");
@@ -473,7 +444,7 @@ const deleteAutomationController = async (req, res) => {
         selector: { userId },
       });
 
-      // return automations.docs;
+
 
       return res.status(200).send(automations.docs);
     } catch (error) {
@@ -517,7 +488,7 @@ const getAllUserAutomationsByInputSeachController = async (req, res) => {
 
     const dbAutomations = await connectDB("db_automations");
 
-    // Búsqueda por userId
+
     let query = {
       selector: { userId },
     };
@@ -525,7 +496,7 @@ const getAllUserAutomationsByInputSeachController = async (req, res) => {
     const automations = await dbAutomations.find(query);
     let data = automations.docs || [];
 
-    // Si inputValue existe, filtramos los resultados
+
     if (inputValue) {
       const searchTerm = inputValue.toLowerCase();
       data = data.filter((doc) =>
@@ -548,7 +519,7 @@ const filterGptController = async (req, res) => {
   const { prompt, token } = req.body;
 
   const reponseGPT = await filterGpt(prompt, token);
-  // const reponseGPT = await filterGpt(body.prompt, body.token);
+
   return res.status(200).send(reponseGPT);
 };
 
@@ -614,15 +585,7 @@ const tryConnectionAutomateController = async (req, res) => {
       });
 
       search = await Promise.all(checkIfWasInported);
-      // search = search.filter((email) => {
-      //   // aqui filtramos por el array de keywords
-      //   const filterEmailfromfilesArrayKeyWords =
-      //     automationBody.filesArrayKeyWords?.some((keyword) =>
-      //       email.subject.includes(keyword)
-      //     );
 
-      //   return filterEmailfromfilesArrayKeyWords;
-      // });
     }
 
     return res.status(200).send({
@@ -856,12 +819,7 @@ const outlookEmails = async (req, res) => {
       selector: { id: automationId },
     });
 
-    // if(automate.docs.length === 0) {
-    //   return res.status(404).send({
-    //     success: false,
-    //     message: "Automation not found",
-    //   });
-    // }
+
 
     // Obtenemos los emails
     const emails = await getEmailsFromOutlook(automate.docs[0]);
@@ -1189,9 +1147,8 @@ const driveLogOutController = async (req, res) => {
     res.redirect("http://localhost:3005");
   });
 };
-/* =================== End Drive auth controllers =================== */
 
-// ! <================> Start OneDrive auth controllers <================> */
+
 const REDIRECT_URI_MICROSOFT_ONEDRIVE_DEV =
   "http://localhost:3006/api/automate/oneDriveRedirect";
 const REDIRECT_URI_MICROSOFT_ONEDRIVE_PROD =
@@ -1279,7 +1236,6 @@ const oneDriveRedirectController = async (req, res) => {
       });
     }
 
-    // Redirigir al frontend con el token en la URL
     res.redirect(req.session.from);
   } catch (error) {
     console.error(
@@ -1363,13 +1319,7 @@ const oneDriveFiles = async (req, res) => {
           htmlContent: gmailBody,
         });
       }
-      // await sendWhatsAppMessage({
-      //   userId: deviceId,
-      //   deviceId: selectedNumberCustomNotify.email,
-      //   phoneNumberArray: phoneListNotificate,
-      //   message: whatsAppMessage,
-      //   id: id,
-      // });
+
     } catch (error) {
       console.error("Error al obtener archivos de OneDrive:", error);
       return res.status(500).send("Error al obtener archivos de OneDrive");
@@ -1402,9 +1352,8 @@ const oneDriveLogOutController = async (req, res) => {
     );
   });
 };
-/* <=================> End OneDrive auth controllers <=================> */
 
-// ! <=================> Start Telematel auth controllers <=================> */
+
 const getTelematelTokenController = async (req, res) => {
   const { host, port, j_username, j_password } = req.body;
   const user = req.user;
@@ -1541,7 +1490,6 @@ const telematelFilesController = async (req, res) => {
   }
 };
 
-/* <=================> End Telematel auth controllers <=================> */
 
 module.exports = {
   importDataController: catchedAsync(importDataController),
@@ -1576,17 +1524,13 @@ module.exports = {
   filterGptController: catchedAsync(filterGptController),
   filterImageGptController: catchedAsync(filterImageGptController),
 
-  /* <=================> Start OneDrive controllers <=================> */
   oneDriveAuthController: catchedAsync(oneDriveAuthController),
   oneDriveRedirectController: catchedAsync(oneDriveRedirectController),
   oneDriveIsAuthenticatedController: catchedAsync( oneDriveIsAuthenticatedController ),
   oneDriveLogOutController: catchedAsync(oneDriveLogOutController),
   oneDriveFiles: catchedAsync(oneDriveFiles),
-  /* <=================> End OneDrive controllers <=================> */
 
-  /* <=================> Start Telmatel controllers <=================> */
   getTelematelTokenController: catchedAsync(getTelematelTokenController),
   telematelIsAuthenticatedController: catchedAsync( telematelIsAuthenticatedController ),
   telematelFilesController: catchedAsync(telematelFilesController),
-  /* <=================> End Telmatel controllers <=================> */
 };

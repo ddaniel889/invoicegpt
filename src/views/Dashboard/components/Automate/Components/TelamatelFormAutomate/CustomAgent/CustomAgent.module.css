@@ -3,7 +3,6 @@
   align-items: center;
   gap: 22px;
   padding: 0;
-  /* height: 45px; */
 }
 
 
@@ -135,7 +134,6 @@
   cursor: pointer;
   display: flex;
   align-items: center;
-  /* justify-content: space-between; */
   gap: 8px;
   padding: 8px 0px;
   width: 100%;

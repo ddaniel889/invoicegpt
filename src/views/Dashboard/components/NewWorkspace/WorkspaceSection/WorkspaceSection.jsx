@@ -97,7 +97,7 @@ const WorkspaceSection = ({ setSelectedOption }) => {
             year: "numeric",
             hour: "numeric",
             minute: "2-digit",
-            hour12: true, // Usa formato AM/PM
+            hour12: true, 
           })}
         </span>
       </div>

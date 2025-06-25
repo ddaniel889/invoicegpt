@@ -37,7 +37,7 @@ const ActionsPanel = ({selectedFile}) => {
   const { id } = useParams();
   const [showSelectLocation, setShowSelectLocation] = useState(false);
   const [pdfUrl, setPdfUrl] = useState(null);
-  const [currentId, setCurrentId] = useState(id?.replace(/^"|"$/g, "")); // Limpia las comillas al inicializar
+  const [currentId, setCurrentId] = useState(id?.replace(/^"|"$/g, "")); 
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const [t] = useTranslation("InvoiceForm");
@@ -62,7 +62,7 @@ const ActionsPanel = ({selectedFile}) => {
     documentoPDF = require("../../assets/pdfs/document.pdf");
   } catch (error) {
     console.warn("El archivo document.pdf no existe:", error.message);
-    documentoPDF = null; // Valor por defecto si no existe el archivo
+    documentoPDF = null; 
   }
 
   const fetchPdfAndSetId = async () => {
@@ -72,10 +72,10 @@ const ActionsPanel = ({selectedFile}) => {
     setPdfName(null);
     setPdfType(null);
     if (currentId) {
-      const cleanId = currentId.replace(/^"|"$/g, ""); // Elimina comillas al inicio y al final
+      const cleanId = currentId.replace(/^"|"$/g, "");
       const pdf = await getPdfBase64(cleanId);
-      const url = await fetchPDF(cleanId); // Cargar el PDF con el id limpio
-      const metadataFiles = await fetchMetadataPDF(cleanId); // Cargar el PDF con el id limpio
+      const url = await fetchPDF(cleanId); 
+      const metadataFiles = await fetchMetadataPDF(cleanId); 
       const originalFilename = metadataFiles?.filename;
       const parts = originalFilename?.split("-");
       const realFilename = parts?.slice(1).join("-");
@@ -85,7 +85,6 @@ const ActionsPanel = ({selectedFile}) => {
 
       setLoadingPdf(true);
       setTimeout(() => {
-        // setPdfUrl(url);
         setPdfUrl(pdf?.data?.pdfBase64);
         setPdfName(realFilename);
         setPdfType(metadataFiles?.type);
@@ -144,8 +143,8 @@ const ActionsPanel = ({selectedFile}) => {
   
 
   const handleDelete = (item) => {
-    // Si el id de la URL es igual a item.ETag, navega a /admin/panel
   
+
 
     const oldUserFiles = userFiles;
     const newUserFiles = removeItemLocally(oldUserFiles, item);
@@ -162,7 +161,7 @@ const ActionsPanel = ({selectedFile}) => {
 
       if (id === item.ETag?.replace(/^"|"$/g, '')) {
         dispatch(selectDocument(null));
-        // setSelectedFileS3(null);
+
         navigate("/admin/panel");
       }
       
@@ -196,10 +195,10 @@ const ActionsPanel = ({selectedFile}) => {
       text: t("download"),
       icon: downloadIconUpdated,
       click: () => {
-        const link = document.createElement("a"); // Crea un elemento <a>
-        link.href = documentoPDF; // Establece la URL del PDF
-        link.download = "archivo.pdf"; // Nombre que tendrá el archivo descargado
-        link.click(); // Simula un clic en el enlace
+        const link = document.createElement("a"); 
+        link.href = documentoPDF; 
+        link.download = "archivo.pdf"; 
+        link.click(); 
       },
     },
     {
@@ -224,9 +223,9 @@ const ActionsPanel = ({selectedFile}) => {
       icon: printIcon,
       type: "small",
       click: () => {
-        const printWindow = window.open(documentoPDF, "_blank"); // Abre el PDF en una nueva ventana o pestaña
+        const printWindow = window.open(documentoPDF, "_blank"); 
         printWindow.onload = () => {
-          printWindow.print(); // Ejecuta la acción de impresión
+          printWindow.print(); 
         };
       },
     },
@@ -235,15 +234,15 @@ const ActionsPanel = ({selectedFile}) => {
       icon: printIcon,
       type: "small",
       click: () => {
-        const cleanedId = id.trim(); // por si hay espacios
+        const cleanedId = id.trim(); 
       
         const matchedFile = userFiles.find(file => {
-          const cleanedETag = file.ETag?.replace(/^"|"$/g, ''); // elimina comillas al principio y al final
+          const cleanedETag = file.ETag?.replace(/^"|"$/g, ''); 
           return cleanedETag === cleanedId;
         });
       
         if (matchedFile) {
-          handleDelete(matchedFile); // pasar el objeto encontrado
+          handleDelete(matchedFile); 
         } else {
           console.warn('No se encontró el archivo con ETag igual a id:', id);
         }
@@ -253,7 +252,6 @@ const ActionsPanel = ({selectedFile}) => {
   ];
 
   useEffect(() => {
-    // Si el `id` cambia, actualiza el estado de `currentId`.
     setCurrentId(id);
   }, [id]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -275,7 +273,6 @@ const ActionsPanel = ({selectedFile}) => {
   }, [searchTerm]);
 
   const searchInputRef = useRef(null);
-  // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "k");
 
   const [typeContentAutomate, setTypeContentAutomate] = useState("");
@@ -291,8 +288,6 @@ const ActionsPanel = ({selectedFile}) => {
       <div className={styles.buttonActionsContainer}>
         {actions.map((action) => {
           if (action.componente) {
-            // return action.componente;
-
             return action.componente;
           } else if (action.action === 'Descargar') {
             return (
@@ -302,7 +297,6 @@ const ActionsPanel = ({selectedFile}) => {
               </a>
             );
           } else {
-            // if (!action.text && searchTerm.includes(action.pseudoName)) {
             return (
               <ButtonActionsWithText
                 key={action.text}
@@ -334,7 +328,6 @@ const ActionsPanel = ({selectedFile}) => {
               </ButtonActionsWithText>
             );
           }
-          // }
         })}
      
    
@@ -362,7 +355,7 @@ const ActionsPanel = ({selectedFile}) => {
       </div>
 
         {dataFilter
-          .sort((a, b) => b.available - a.available) // Ordena primero los disponibles (true) y luego los no disponibles (false)
+          .sort((a, b) => b.available - a.available) 
           .filter((card) => card.role === "output")
           .map((card) => (
             <CardAutomate

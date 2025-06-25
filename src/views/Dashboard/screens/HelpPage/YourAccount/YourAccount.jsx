@@ -11,7 +11,6 @@ import { useTranslation } from "react-i18next";
 const YourAccount = ({setSelectedCategory}) => {
   const { t } = useTranslation("helpPage");
 
-  // Inicializa todos los artículos como visibles (true)
   const [activeArticles, setActiveArticles] = useState({
     1: true,
     2: true,
@@ -21,11 +20,10 @@ const YourAccount = ({setSelectedCategory}) => {
     6: true,
   });
 
-  // Función para manejar el clic en los títulos
   const handleClick = (index) => {
     setActiveArticles((prevState) => ({
       ...prevState,
-      [index]: !prevState[index], // Cambia el estado de visibilidad
+      [index]: !prevState[index],
     }));
   };
 
@@ -41,15 +39,14 @@ const YourAccount = ({setSelectedCategory}) => {
           <div className={styles.article}>
             <div
               className={styles.articleTitle}
-              onClick={() => handleClick(1)} // Establecer el índice correspondiente
+              onClick={() => handleClick(1)} 
             >
               {t('currentPlanHistory')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
               style={{
-                height: activeArticles[1] ? "auto" : "0px", // Ajuste de altura
-                overflow: "hidden", // Evitar que el contenido desborde
+                height: activeArticles[1] ? "auto" : "0px", 
               }}
             >
                 {t("currentPlanHistoryDescription")}
@@ -64,15 +61,15 @@ const YourAccount = ({setSelectedCategory}) => {
           <div className={styles.article}>
             <div
               className={styles.articleTitle}
-              onClick={() => handleClick(2)} // Establecer el índice correspondiente
+              onClick={() => handleClick(2)} 
             >
                {t("language")}  <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
               style={{
-                height: activeArticles[2] ? "auto" : "0px", // Ajuste de altura
-                overflow: "hidden", // Evitar que el contenido desborde
+                height: activeArticles[2] ? "auto" : "0px", 
+                overflow: "hidden", 
               }}
             >
          {t("languageDescription")}
@@ -82,15 +79,15 @@ const YourAccount = ({setSelectedCategory}) => {
           <div className={styles.article}>
             <div
               className={styles.articleTitle}
-              onClick={() => handleClick(3)} // Establecer el índice correspondiente
+              onClick={() => handleClick(3)} 
             >
                {t("currency")}  <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
               style={{
-                height: activeArticles[3] ? "auto" : "0px", // Ajuste de altura
-                overflow: "hidden", // Evitar que el contenido desborde
+                height: activeArticles[3] ? "auto" : "0px", 
+                overflow: "hidden", 
               }}
             >
                {t("currencyDescription")}
@@ -100,15 +97,15 @@ const YourAccount = ({setSelectedCategory}) => {
           <div className={styles.article}>
             <div
               className={styles.articleTitle}
-              onClick={() => handleClick(4)} // Establecer el índice correspondiente
+              onClick={() => handleClick(4)} 
             >
                {t("chats")}  <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
               style={{
-                height: activeArticles[4] ? "auto" : "0px", // Ajuste de altura
-                overflow: "hidden", // Evitar que el contenido desborde
+                height: activeArticles[4] ? "auto" : "0px", 
+                overflow: "hidden", 
               }}
             >
           {t("chatsDescription")}
@@ -118,15 +115,15 @@ const YourAccount = ({setSelectedCategory}) => {
           <div className={styles.article}>
             <div
               className={styles.articleTitle}
-              onClick={() => handleClick(5)} // Establecer el índice correspondiente
+              onClick={() => handleClick(5)} 
             >
                {t("connections")} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
               style={{
-                height: activeArticles[5] ? "auto" : "0px", // Ajuste de altura
-                overflow: "hidden", // Evitar que el contenido desborde
+                height: activeArticles[5] ? "auto" : "0px", 
+                overflow: "hidden", 
               }}
             >
              {t("connectionsDescription")}

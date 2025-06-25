@@ -22,7 +22,6 @@ import { ReactComponent as InstructionsIcon } from "../../../assets/instructions
 import { ReactComponent as TemperatureIcon } from "../../../assets/temperatureIcon.svg";
 import { ReactComponent as CapabilitiesIcon } from "../../../assets/CapabilitiesIcon.svg";
 import ProfileModalTemplate from '../../ProfileModalTemplate/ProfileModalTemplate';
-// import { state } from "mermaid/dist/rendering-util/rendering-elements/shapes/state.js";
 
 const AgentNavigation = ({  type,
     setParameters,
@@ -92,7 +91,7 @@ const AgentNavigation = ({  type,
           ...prev,
           parameters: [
             ...prev.parameters,
-            { name: "", value: "", title: "", id: Date.now() }, // Asegúrate de tener un id único
+            { name: "", value: "", title: "", id: Date.now() }, 
           ],
         }));
       }
@@ -101,7 +100,6 @@ const AgentNavigation = ({  type,
     const [searchTerm, setSearchTerm] = useState("");
 
     const searchInputRef = useRef(null);
-    // Llama a la función y pasa la referencia
     useFocusShortcut(searchInputRef, "/");
 
 
@@ -141,7 +139,6 @@ const AgentNavigation = ({  type,
             <PlayIcon width={18} height={18} style={{ color: "white" }} />
             {t('testAgent')}
           </Button>
-    {/* <ul>{renderLinks(type === "contact" ? contactItems : assetItems)}</ul> */}
     <ItemNavigation items={agentItems} />
     <Button
       action={handleAddScheduledResponse}
@@ -217,13 +214,7 @@ const AgentNavigation = ({  type,
       </ul>
     </div>
 
-    {/* {!newContact && (
-     <>
-      <div className={styles.deleteContact} onClick={handleDelete}>
-        <RedTrash className={styles.icon} /> {t("delete")} {text}
-      </div>
-     </>
-    )} */}
+
   </div>
   )
 }

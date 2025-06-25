@@ -443,7 +443,6 @@ const automationsSlices = createSlice({
         state.loading = false;
       })
 
-      // GET AUTH DATA
       .addCase(getAuth.pending, (state) => {
         state.loading = true;
       })
@@ -456,7 +455,7 @@ const automationsSlices = createSlice({
         state.loading = false;
       })
 
-      // TY CONNECTION AUTOMATE
+      // TRY CONNECTION AUTOMATE
       .addCase(tryConnectionAutomate.pending, (state) => {
         state.loadingTryConnectionAutomate = true;
       })

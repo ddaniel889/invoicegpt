@@ -54,8 +54,8 @@
 }
 
 .hidden {
-  visibility: hidden; /* Oculta el botón visualmente */
-  opacity: 0; /* Opcional para suavizar la desaparición */
+  visibility: hidden; 
+  opacity: 0; 
 }
 
 .button:first-of-type {
@@ -124,7 +124,6 @@
 .program .description {
   font-size: 14px;
   color: #b8b8b8;
-  /* background-color: #70d8c064; */
   width: fit-content;
   margin: 0 auto;
   padding: 5px 10px;
@@ -141,7 +140,6 @@
   margin-right: 5px;
 }
 
-/* Animaciones de entrada y salida */
 .enterRight {
   opacity: 1;
   transform: translateX(100%);

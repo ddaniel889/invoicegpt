@@ -101,7 +101,7 @@ const FilesFilterModal = ({
   }, [variables]);
 
   const handleCancel = () => {
-    // Reiniciar estados
+
     setKeyWord("");
     setSelectedCategory("");
     setAllFiles(false);
@@ -130,16 +130,7 @@ const FilesFilterModal = ({
     };
     handleApplyFilters(filters);
 
-    // Reiniciar estados
-    // setKeyWord("");
-    // setSelectedCategory("");
-    // setAllFiles(false);
-    // setSelectedTypes([]);
-    // setMinValue("");
-    // setMaxValue("");
-    // setSelectedCurrency("EUR");
-    // setSelectedTags([]);
-    // setTag("");
+
 
     handleClose();
   };
@@ -151,9 +142,9 @@ const FilesFilterModal = ({
   const fileTypes = ["PDF", "PNG", "JPEG", "SVG", "XLS"];
   useEffect(() => {
     if (allFiles) {
-      setSelectedTypes(fileTypes); // Agrega todos los tipos si allFiles es true
+      setSelectedTypes(fileTypes); 
     } else {
-      setSelectedTypes([]); // Reinicia los tipos si allFiles es false
+      setSelectedTypes([]); 
     }
   }, [allFiles]);
 
@@ -181,7 +172,6 @@ const FilesFilterModal = ({
             type="white"
             action={() => {
               handleCancel();
-              // handleClose()
             }}
           >
             {t('cancel')}
@@ -194,9 +184,7 @@ const FilesFilterModal = ({
             {t('search')}
           </Button>
         </HeaderCard>
-        {/* Content */}
         <div style={{padding:"0px 20px 10px 20px"}}>
-
         <div className={styles.contentContainer}>
           <div>
               <FiltersDropdownContainer
@@ -229,7 +217,6 @@ const FilesFilterModal = ({
               titleColor="var(--_18181b-color)"
               textStyles={{
                 display: "flex",
-                // align: "center",
 
                 gap: "5px",
                 fontWeight: 500,
@@ -244,9 +231,8 @@ const FilesFilterModal = ({
               onChange={(e) => setKeyWord(e.target.value)}
               onKeyDownProp={(e) => {
                 if (e.key === "Enter" && keyWord.trim().length > 0) {
-                  e.preventDefault(); // Evita el comportamiento predeterminado de la tecla Enter
+                  e.preventDefault(); 
 
-                  // Separar el texto por comas, limpiar espacios y filtrar duplicados
                   const newWords = keyWord
                     .split(",")
                     .map((word) => word.trim())
@@ -258,7 +244,7 @@ const FilesFilterModal = ({
                     setKeyWordsList((prev) => [...prev, ...newWords]);
                   }
 
-                  setKeyWord(""); // Limpiar el input después de presionar Enter
+                  setKeyWord(""); 
                 }
               }}
             />
@@ -285,7 +271,6 @@ const FilesFilterModal = ({
               height="31px"
               textStyles={{
                 display: "flex",
-                // align: "center",
 
                 gap: "5px",
                 fontWeight: 500,
@@ -297,11 +282,9 @@ const FilesFilterModal = ({
               selectedOption={selectedCategory}
               setSelectedOption={(clickedItem) => {
                 setSelectedCategories((prevSelected) => {
-                  // Si ya está seleccionado, lo quitamos
                   if (prevSelected.includes(clickedItem)) {
                     return prevSelected.filter((item) => item !== clickedItem);
                   }
-                  // Si no está seleccionado, lo agregamos
                   return [...prevSelected, clickedItem];
                 });
               }}
@@ -341,7 +324,6 @@ const FilesFilterModal = ({
                   height="31px"
                   textStyles={{
                     display: "flex",
-                    // align: "center",
 
                     gap: "5px",
                     fontWeight: 500,
@@ -362,54 +344,7 @@ const FilesFilterModal = ({
               </>
             )}
           </div>
-          {/* <div className={styles.filterSection}>
-            <div className={styles.searchAmount}>
-              <label className={styles.inputTitle}>{t('searchByQuantity')}</label>
-              <div className={styles.currencyContainer}>
-                <div
-                  className={styles.currencyDropdownButton}
-                  onClick={() => setShowSelectCurrencyPopup(true)}
-                >
-                  <span style={{ textTransform: "uppercase" }}>
-                    {selectedCurrency}
-                  </span>
-                  <GrayArrow
-                    className={styles.chevronIcon}
-                    color="#71717A"
-                    size={12}
-                  />
-                </div>
-
-              </div>
-            </div>
-            <div className={styles.amountContainer}>
-              <div className={styles.amountInput}>
-                <div className={styles.leftAmount}>
-                  <span>{t('min')}</span>
-                  <span>{symbolSelected}</span>
-                </div>
-                <input
-                  type="text"
-                  placeholder=""
-                  value={minValue}
-                  onChange={(e) => setMinValue(e.target.value)}
-                />
-              </div>
-              <span>-</span>
-              <div className={styles.amountInput}>
-                <div className={styles.leftAmount}>
-                  <span>{t('max')}</span>
-                  <span>{symbolSelected}</span>
-                </div>
-                <input
-                  type="text"
-                  placeholder=""
-                  value={maxValue}
-                  onChange={(e) => setMaxValue(e.target.value)}
-                />
-              </div>
-            </div>
-          </div> */}
+       
           <div>
             <h2 className={styles.inputTitle}>{t('searchByTag')}</h2>
             <div
@@ -425,19 +360,18 @@ const FilesFilterModal = ({
                 className={styles.inputWithTitle}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && tag.trim().length > 0) {
-                    e.preventDefault(); // Evita comportamiento por defecto
+                    e.preventDefault(); 
 
-                    // Separar el texto por comas, limpiar espacios y eliminar duplicados
                     const newTags = tag
                       .split(",")
                       .map((t) => t.trim())
-                      .filter((t) => t.length > 0 && !selectedTags.includes(t)); // Evita duplicados
+                      .filter((t) => t.length > 0 && !selectedTags.includes(t)); 
 
                     if (newTags.length > 0) {
                       setSelectedTags((prev) => [...prev, ...newTags]);
                     }
 
-                    setTag(""); // Limpiar el input
+                    setTag(""); 
                   }
                 }}
               />

@@ -10,7 +10,6 @@ import { deleteDocs, getAllDocsByContact } from "../../../../actions/docs";
 import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.svg";
 import { useNavigate, useParams } from "react-router-dom";
 import { clearContact } from "../../../../slices/contactsSlices";
-// import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
 import NewBIll from "../../components/NewBIll/NewBIll";
 import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
 import { ReactComponent as Arrow } from "../../assets/ArrowLeftWhite.svg";
@@ -59,13 +58,12 @@ const Docs = () => {
   const selectAllContacts = () => {
 
     if (transactionSelected.length === mockDocs.length) {
-      // Si todos los contactes están seleccionados, limpiar la selección
       setTransactionSelected([]);
       setSelectedIds(false);
       setAllTransactionsInfo([]);
     } else {
       setSelectedIds(true);
-      const allContactIndexes = mockDocs.map((transaction) => transaction._id); // Crear un arreglo con los índices
+      const allContactIndexes = mockDocs.map((transaction) => transaction._id); 
       setAllTransactionsInfo(mockDocs);
 
       setTransactionSelected(allContactIndexes);
@@ -110,7 +108,6 @@ const Docs = () => {
   const [selectedRowIndex, setSelectedRowIndex] = useState(null);
 
   const handleActions = (rowIndex, row) => {
-    // dispatch(setContact(contact));
     setSelectedRowIndex(selectedRowIndex === row._id ? null : row._id);
   };
 
@@ -151,19 +148,17 @@ const Docs = () => {
 
 
   const [selectedOption, setSelectedOption] = useState({
-    Categoria: "Gastos Operativos", // Valor predeterminado para la categoría, por ejemplo "Gasto"
-    "Moneda Preferida": "USD", // Valor predeterminado para la moneda preferida, por ejemplo "USD"
-    Estado: "Todos", // Valor predeterminado para el estado, puedes usar "Todos" o el estado que desees
-    Fecha: "Todos", // Valor predeterminado para la fecha, puedes usar cualquier fecha
-    "Fecha de Vencimiento": "Todos", // Valor predeterminado para la fecha de vencimiento
-    Activos: "Todos", // Valor predeterminado para los activos, puedes usar "Todos" o el estado que prefieras
+    Categoria: "Gastos Operativos",
+    "Moneda Preferida": "USD",
+    Estado: "Todos",
+    Fecha: "Todos",
+    "Fecha de Vencimiento": "Todos",
+    Activos: "Todos",
   });
 
   const fnTableView = async () => { await dispatch(getVariable({ type: 'tableView' })) }
-  // if(tableView?.length == 0 || !tableView ) fnTableView()
 
   const setOrderedTable = async (orderedColumns) => {
-    //  dispatch(updateAccount({data:{...user,tableView: {...user?.tableView, docs:orderedColumns}}}))
     if (tableView) {
       await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", docs: orderedColumns } }))
       fnTableView()
@@ -199,7 +194,7 @@ const Docs = () => {
         search: searchTerm,
         limit,
         skip: page * limit,
-        sortAlpha: selectedOption["Orden Alfabético"], // Ajuste aquí
+        sortAlpha: selectedOption["Orden Alfabético"],
         statusFilter: selectedOption.Estado,
         sortQuantity: selectedOption.Generado,
         sortDate: selectedOption.dateFilter,
@@ -232,10 +227,8 @@ const Docs = () => {
     const [docSelected, setDocSelected] = useState(false)
 
   const handleClick = (row) => {
-    console.log('esto es row', row)
   if (!(longPressTriggeredRef.current)) {
     setShowPopupNewTransaction(true)
-      // setShowNewContact(true);
       dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
       setDocSelected(row)
     }
@@ -251,10 +244,8 @@ const Docs = () => {
   };
 
   const handleDoubleClick = (row) => {
-  // dispatch(setContact(row));
    setShowPopupNewTransaction(false)
     setShowNewContact(true);
-    // setNewContact(false);
     dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
     navigate(`/admin/docs/${id}/${row._id}`);
   }
@@ -272,10 +263,8 @@ const Docs = () => {
                 );
 
                 if (exists) {
-                  // Si existe, eliminarlo
                   return prevState.filter((asset) => asset._id !== row._id);
                 } else {
-                  // Si no existe, agregarlo
                   return [...prevState, row];
                 }
               });
@@ -326,10 +315,8 @@ const Docs = () => {
                 );
 
                 if (exists) {
-                  // Si existe, eliminarlo
                   return prevState.filter((asset) => asset._id !== row._id);
                 } else {
-                  // Si no existe, agregarlo
                   return [...prevState, row];
                 }
               });
@@ -466,88 +453,7 @@ const Docs = () => {
       })}
 
 
-      {/* <td className={styles.idContainer}>
-        <img src={pdf} className={styles.pdfIcon} />
-        <p> {row._id}</p>
-      </td>
-      <td>
-        <p
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "start",
-          }}
-        >
-          {row?.description
-            ? row?.description.map((item, index) => (
-                <span key={index}>{item}</span>
-              ))
-            : t("noDescription")}
-        </p>
-      </td>
-      <td>
-        <div className={styles.tags}>
-          <span className={`${styles.tag} ${styles[row?.tag]}`}></span>
-        </div>
-      </td>
-      <td>
-        {row?.total} {""} {user?.currency || "EUR"}
-      </td>
-      <td>{row?.date}</td>
-      <td>{row?.expirationDate}</td>
-      <td>{row?.payMethod ? row?.payMethod : t("unspecified")}</td>
-      <td>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "5px",
-          }}
-        >
-          <span className={getStateClass(row.state?.[0] || "default")}>
-            &bull;
-          </span>
-
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column-reverse",
-            }}
-          >
-            {Array.isArray(row.state) ? (
-              row.state.map((item, itemIndex) => (
-                <p
-                  key={itemIndex}
-                  style={{
-                    color: itemIndex === 1 ? "blue" : "",
-                    fontWeight: itemIndex === 1 ? "600" : "inherit",
-                    margin: "0",
-                  }}
-                  className={getStateClass(row.state[0])}
-                >
-                  {item}
-                </p>
-              ))
-            ) : (
-              <p>{row.state}</p>
-            )}
-          </div>
-        </div>
-      </td>
-      <td className={styles.actions}>
-        <div className={styles.transacciones}>
-          <a
-            onClick={(e) => {
-              e.stopPropagation()
-              navigate(`/admin/panel/${row._id}`);
-            }}
-            href="#"
-          >
-            {t("seeArticles")}
-          </a>
-          <span>(2.345)</span>
-        </div>
-      </td> */}
+    
     </tr>
   );
   const tableHeaders = [
@@ -555,7 +461,6 @@ const Docs = () => {
     { label: t("descriptionAndCategory"), key: "description" },
     { label: t("notes"), key: "tag" },
     { label: t("total"), key: "total" },
-    // { label: t("date"), key: "date" },
     { label: t("from"), key: "createdAt" },
     { label: t("maturity"), key: "expirationDate" },
     { label: t("payMethod"), key: "payMethod" },
@@ -569,9 +474,7 @@ const Docs = () => {
 
   const searchInputRef = useRef(null);
 
-  // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "k");
-  // const [selectedOption, setSelectedOption] = useState({});
 
 
   const [swiped, setSwiped] = useState(false);
@@ -680,13 +583,6 @@ const Docs = () => {
 
   const [fileNameS3, setFileNameS3] = useState(null);
 
-  // <PanelTemplate
-  //   setSwiped={setSwiped}
-  //   swiped={swiped}
-  //   setSelectedFileS3={setSelectedFileS3}
-  //   setFileNameS3={setFileNameS3}
-  // >
-  //    </PanelTemplate>
 
   return (
     <>
@@ -846,7 +742,6 @@ const Docs = () => {
               customStyleNewContactContainer={{ position: "relative", height: "100%" }}
               customStylePopupNewContaier={{ flexDirection: "column", alignItems: "center" }}
               customStyleContactinfo={{ flexDirection: "column", alignItems: "center" }}
-              // customStyleColumnRightContactInfo={{ alignItems: "center" }}
               customStyleModalTemplate={{ height: "100%" }}
               customStyleModalTemplateHeader={{ padding: "15px 38px 15px 25px" }}
               customStyleLeftSide={{width: "100%",height: "auto",display: "flex",

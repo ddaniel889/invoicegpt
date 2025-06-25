@@ -62,7 +62,7 @@
   background: linear-gradient(to bottom, #10a37f 0%, #00a67d 100%);
   position: relative;
   z-index: 2;
-  box-shadow: 0 4px 50px rgba(42, 42, 42, 0.5); /* Sombra negra muy suave */
+  box-shadow: 0 4px 50px rgba(42, 42, 42, 0.5); 
   .logo {
     height: 120px;
     width: 120px;
@@ -375,68 +375,5 @@
   .logo {
     width: 30px;
   }
-  /* .uniqueStripe {
-    top: 170px;
-  }
-
-  .uniqueHubSpot {
-    top: 205px;
-  }
-
-  .uniqueGmail {
-    top: 180px;
-  }
-
-  .uniqueSharePoint {
-    top: 230px;
-  }
-
-  .uniqueDrive {
-    bottom: 190px;
-  }
-
-  .uniqueAgenciaTributaria {
-    bottom: 200px;
-  }
-
-  .uniqueOdoo {
-    bottom: 140px;
-  }
-
-  .uniqueOutlook {
-    bottom: 165px;
-  }
-
-  .uniquePaypal {
-    top: 175px;
-  }
-
-  .uniqueEspublico {
-    top: 210px;
-  }
-
-  .uniqueWhatsapp {
-    top: 195px;
-  }
-
-  .uniqueDropBox {
-    top: 235px;
-  }
-
-  .uniqueExcel {
-    bottom: 200px;
-  }
-
-  .uniqueHolded {
-    bottom: 187px;
-    right: 11%;
-  }
-
-  .uniqueOneDrive {
-    bottom: 155px;
-  }
-
-  .uniqueA3 {
-    bottom: 130px;
-  } */
+ 
 }

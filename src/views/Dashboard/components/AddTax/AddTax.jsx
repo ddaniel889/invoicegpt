@@ -44,10 +44,8 @@ const AddTax = ({
     };
 
     
-    // Esperar a que la creación de la variable termine
     await dispatch(createVariable({ variableData: newTax }));
   
-    // Una vez que createVariable haya terminado, despachar getVariable
     dispatch(getVariable({ type: "taxes" }));
     setTaxName("");
     setTaxRate("");
@@ -101,7 +99,6 @@ const AddTax = ({
             action={() => {
               setTaxQuantity(selectedTax);
               handleCloseNewClient();
-              // handlePercentageChange(Number(selectedTax), 'tax',true)
             }}
           >
             {t('select')}

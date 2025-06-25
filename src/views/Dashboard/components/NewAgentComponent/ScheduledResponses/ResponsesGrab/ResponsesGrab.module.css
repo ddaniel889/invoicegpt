@@ -15,7 +15,6 @@ textarea:disabled{
   margin-bottom: 0;
 }
 
-/* Hide default checkbox */
 .toggleSwitch input {
   opacity: 0;
   width: 0 !important;
@@ -24,7 +23,6 @@ textarea:disabled{
   cursor: pointer;
 }
 
-/* The track */
 .slider {
   position: absolute;
   background-color: #ccc;
@@ -35,7 +33,6 @@ textarea:disabled{
   left: 0;
 }
 
-/* The circular slider */
 .slider::before {
   content: "";
   position: absolute;
@@ -48,7 +45,6 @@ textarea:disabled{
   transition: transform 0.3s;
 }
 
-/* Toggled state */
 .toggleSwitch input:checked + .slider {
   background-color: var(--_10a37f-background);
 }
@@ -113,22 +109,7 @@ textarea:disabled{
     cursor: pointer;
     padding: 0;
   }
-  /* textarea{
-    border: none;
-    outline: none;
-    font-size: 14px;
-    font-weight: 400;
-    color: #757575;
-    min-height: 21px !important;
-    background-color: #f4f4f4;
-    border-radius: 5px;
-    font-family: "Inter", sans-serif;
-    box-sizing: border-box;
-    width: 100%;
-    field-sizing: content;
-    min-height: 21px !important;
-    padding: 8px 0;
-  } */
+  
   input,textarea {
     border: none;
     outline: none;

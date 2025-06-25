@@ -86,15 +86,15 @@ const AgentTypes = [
 
 const NewAgentComponent = ({
   setShowNewAgent,
-  idSelectedAgent, //cambie todos los idSelectedAteng por localAgentId
-  userData, // los cambie por localAgent
-  setUserData, // los cambie por setLocalAgent
+  idSelectedAgent, 
+  userData, 
+  setUserData, 
   chatAgentId,
   setSelectedAgent,
 }) => {
   const data = AutomateDataComponent();
   const [t] = useTranslation("ChatView");
-const [showTestAgent,setShowTestAgent] = useState(false)
+  const [showTestAgent, setShowTestAgent] = useState(false)
   const [tempInstruction, setTempInstruction] = useState("");
   const [language, setlanguage] = useState("");
   const [filePayload, setFilePayload] = useState(null);
@@ -111,14 +111,14 @@ const [showTestAgent,setShowTestAgent] = useState(false)
     userData
       ? userData
       : {
-          Capabilities: [],
-          pinned: false,
-          tone: 50,
-          answer: 50,
-          workspaces:[],
-          type:"private",
-          typePay:"singlePayment"
-        }
+        Capabilities: [],
+        pinned: false,
+        tone: 50,
+        answer: 50,
+        workspaces: [],
+        type: "private",
+        typePay: "singlePayment"
+      }
   );
   const { agents, fatherNewAgent, idFatherNewAgent } = useSelector(
     (state) => state.agents
@@ -167,8 +167,8 @@ const [showTestAgent,setShowTestAgent] = useState(false)
           if (idSelectedAgent || id) {
             const selectedAgent = idSelectedAgent
               ? agents.payload.agents.find(
-                  (agent) => agent._id === idSelectedAgent
-                )
+                (agent) => agent._id === idSelectedAgent
+              )
               : agents.payload.agents.find((agent) => agent._id === id);
 
             if (selectedAgent) {
@@ -196,10 +196,10 @@ const [showTestAgent,setShowTestAgent] = useState(false)
   const [searchStatus, setSearchStatus] = useState(null);
 
   useEffect(() => {
-if(localAgent._id ) {
-  dispatch(fetchByChat({ chatId: localAgent._id }));
-}
-}, [ dispatch,localAgent._id]);
+    if (localAgent._id) {
+      dispatch(fetchByChat({ chatId: localAgent._id }));
+    }
+  }, [dispatch, localAgent._id]);
 
   const [tempCapabilities, setTempCapabilities] = useState({
     webSearch: false,
@@ -207,17 +207,7 @@ if(localAgent._id ) {
     facturaGPTCodeInterpretor: false,
   });
 
-  // useEffect(() => {
-  //   if (userData.Capabilities && userData.Capabilities.length > 0) {
-  //     setTempCapabilities({
-  //       webSearch: userData.Capabilities[0]?.webSearch || false,
-  //       dallEImageGeneration:
-  //         userData.Capabilities[0]?.dallEImageGeneration || false,
-  //       facturaGPTCodeInterpretor:
-  //         userData.Capabilities[0]?.facturaGPTCodeInterpretor || false,
-  //     });
-  //   }
-  // }, [userData]);
+
 
   useEffect(() => {
     if (localAgent.Capabilities && localAgent.Capabilities.length > 0) {
@@ -232,43 +222,22 @@ if(localAgent._id ) {
   }, [localAgent]);
 
   const handleChange = ({ name, newValue }) => {
-    // if (
-    //   name === "webSearch" ||
-    //   name === "dallEImageGeneration" ||
-    //   name === "facturaGPTCodeInterpretor"
-    // ) {
-    //   // Si el nombre es uno de los valores especiales, actualizamos el arreglo Capabilities
-    //   const updatedData = {
-    //     ...userData,
-    //     Capabilities: [
-    //       ...userData.Capabilities,
-    //       { [name]: newValue }, // Agregar el nombre como clave y el valor como el valor
-    //     ],
-    //     [name]: newValue, // Actualizamos el nombre en el estado
-    //   };
-    //   setUserData(updatedData);
-    // } else {
-    //   // Si no es uno de esos valores especiales, solo actualizamos el valor normal
-    //   const updatedData = { ...userData, [name]: newValue };
-    //   setUserData(updatedData);
-    // }
+   
     if (
       name === "webSearch" ||
       name === "dallEImageGeneration" ||
       name === "facturaGPTCodeInterpretor"
     ) {
-      // Si el nombre es uno de los valores especiales, actualizamos el arreglo Capabilities
       const updatedData = {
         ...localAgent,
         Capabilities: [
           ...localAgent.Capabilities,
-          { [name]: newValue }, // Agregar el nombre como clave y el valor como el valor
+          { [name]: newValue }, 
         ],
-        [name]: newValue, // Actualizamos el nombre en el estado
+        [name]: newValue, 
       };
       setLocalAgent(updatedData);
     } else {
-      // Si no es uno de esos valores especiales, solo actualizamos el valor normal
       const updatedData = { ...localAgent, [name]: newValue };
       setLocalAgent(updatedData);
     }
@@ -278,53 +247,32 @@ if(localAgent._id ) {
     setlanguage(selectedLanguage);
     setLocalAgent((prevUserData) => ({
       ...prevUserData,
-      selectedLanguage: selectedLanguage, // Solo actualiza el valor de 'text'
+      selectedLanguage: selectedLanguage, 
     }));
   };
 
   const handleEnterPress = () => {
     if (tempInstruction.trim() !== "") {
-      // Verifica si la instrucción ya existe en userData.instructions
       const instructionExists =
         localAgent.instructions?.includes(tempInstruction);
-      // userData.instructions?.includes(tempInstruction);
 
       if (!instructionExists) {
-        // setUserData((prev) => ({
-        //   ...prev,
-        //   instructions: [...(prev.instructions || []), tempInstruction], // Agrega la instrucción al array
-        // }));
         setLocalAgent((prev) => ({
           ...prev,
-          instructions: [...(prev.instructions || []), tempInstruction], // Agrega la instrucción al array
+          instructions: [...(prev.instructions || []), tempInstruction], 
         }));
       }
-      setTempInstruction(""); // Limpiar el estado temporal después de agregar la instrucción
+      setTempInstruction(""); 
     }
   };
   const handleModelChange = (selectedModel) => {
-    // setUserData((prevUserData) => ({
-    //   ...prevUserData,
-    //   aiModel: selectedModel, // Actualiza el modelo de IA en userData
-    // }));
     setLocalAgent((prevUserData) => ({
       ...prevUserData,
-      aiModel: selectedModel, // Actualiza el modelo de IA en userData
+      aiModel: selectedModel, 
     }));
   };
 
-  // const automates = [
-  //   {
-  //     name: "OpenAi",
-  //     token: "tokenid",
-  //     logo: <OpenaiIcon />,
-  //   },
-  //   {
-  //     name: "OpenAi",
-  //     token: "tokenid",
-  //     logo: <OpenaiIcon />,
-  //   },
-  // ];
+ 
 
   const handleSendMessage = async (
     text = false,
@@ -350,13 +298,12 @@ if(localAgent._id ) {
             },
           ];
 
-          // Recalcular los mensajes agrupados aquí
           const groupedMessages = newMessages.reduce((acc, message) => {
             let date = new Date(message.timestamp);
             if (isNaN(date.getTime())) {
-              date = new Date(); // Establecer la fecha a "Hoy" si es inválida
+              date = new Date(); 
             }
-            const dayKey = date.toDateString(); // Agrupa por día (e.g., "Fri Apr 11 2025")
+            const dayKey = date.toDateString(); 
 
             if (!acc[dayKey]) {
               acc[dayKey] = [];
@@ -366,41 +313,37 @@ if(localAgent._id ) {
           }, {});
 
 
-          return newMessages; // Devolver los nuevos mensajes
+          return newMessages; 
         });
 
         setInputValue("");
       }
 
-      // const chatId = user._id.split('_').pop()
       const userStorage = localStorage.getItem("user");
 
       const userJson = JSON.parse(userStorage);
       const token = userJson.accessToken;
       const new_id = uuidv4();
       let selectedChat;
-       selectedChat = new_id;
-      // else selectedChat = chatId;
+      selectedChat = new_id;
 
-      // navigate(`/admin/chat/${agentId}/${selectedChat}`);
 
       if (newChat) {
         setIsLoadBot(false);
         setMessages("");
       } else {
-        // action agent
         const frontendTime = Date.now();
         await fetch(`${apiUrl}/api/chat/${localAgent._id}/messages`, {
           method: "POST",
           body: JSON.stringify({
-            text: text, // Manteniendo la variable text
-            agent: agentName, // Agregando la variable agent
+            text: text, 
+            agent: agentName, 
             tone: agentInfo.tone,
             answer: agentInfo.answer,
             description: agentInfo.description,
             file: file,
             language: user?.language,
-            typeChat:'agentConfiguration'
+            typeChat: 'agentConfiguration'
 
 
           }),
@@ -422,8 +365,6 @@ if(localAgent._id ) {
               isApi = false,
               isAction = false,
             }) => {
-              // if (newChat) setMessages("");
-              // else {
               setMessages((prevMessages) => {
                 const newMessages = [...prevMessages];
 
@@ -443,7 +384,6 @@ if(localAgent._id ) {
                   newMessages[newMessages.length - 1].isAction = isAction;
                 } else {
                   newMessages.push({
-                    // text: content,
                     text: accumulatedText,
                     type: "bot",
                     isGraph: isGraph,
@@ -453,7 +393,6 @@ if(localAgent._id ) {
                 }
                 return newMessages;
               });
-              // }
             };
 
             const processStream = async () => {
@@ -471,12 +410,11 @@ if(localAgent._id ) {
                   if (line.trim()) {
                     try {
                       const chunk = JSON.parse(line);
-                      // const text = chunk.data.text;
                       const { text, type } = chunk.data;
 
                       const backendTime = chunk?.finishedAt;
                       const diff = frontendTime - backendTime;
-                      // Verificar si es un
+
                       if (type === "graph") {
                         const mermaidCode = `pie
                       title ${text.title || "Distribución"}
@@ -487,11 +425,9 @@ if(localAgent._id ) {
                             )
                             .join("\n")}`;
 
-                        // Crear un ID único para el div del gráfico
                         const graphId = `mermaid-${Date.now()}`;
 
                         try {
-                          // Renderizar el gráfico
                           const { svg } = await mermaid.render(
                             graphId,
                             mermaidCode
@@ -527,10 +463,8 @@ if(localAgent._id ) {
                           newMessages.push({ text: "parar el mensaje", type: "pause" });
                           return newMessages;
                         });
-                        // insertMessageBot({ text, isPause: true });
                       } else {
 
-                        // Mensaje normal de texto
                         insertMessageBot({ text });
                       }
                     } catch (error) {
@@ -554,8 +488,7 @@ if(localAgent._id ) {
 
   const handleChat = (action) => {
 
-      // handleSendMessage(action.text, userData, action.file);
-      handleSendMessage(action.text, localAgent, localAgent.name,action.file);
+    handleSendMessage(action.text, localAgent, localAgent.name, action.file);
   };
 
   const navigate = useNavigate();
@@ -576,7 +509,6 @@ if(localAgent._id ) {
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
   const handleCreateAgent = async () => {
-    // Actualiza userData con los valores temporales de las capacidades
 
     if (localAgent.name == "" || localAgent.name == undefined) {
       setShowCorporativeModal(true);
@@ -585,11 +517,7 @@ if(localAgent._id ) {
 
       return;
     }
-    // const updatedUserData = {
-    //   ...userData,
-    //   Capabilities: [tempCapabilities],
-    //   chatId: chatAgentId,
-    // };
+
     const updatedUserData = {
       ...localAgent,
       Capabilities: [tempCapabilities],
@@ -597,24 +525,14 @@ if(localAgent._id ) {
     };
 
     if (localAgentId) {
-      // await updateAgent(idSelectedAgent, userData )
       await dispatch(
         updateAgent({ agentId: localAgentId, agentData: updatedUserData })
       );
-      // setShowNewAgent ? setShowNewAgent(false): fatherNewAgent === 'chat' ? navigate(`/admin/chat`):navigate(`/admin/chat/${id}`)
     } else {
       const responseCreateAgent = await dispatch(
         createAgent({ userData: updatedUserData })
       );
-      // setSelectedAgent && setSelectedAgent({
-      //   _id: responseCreateAgent?.payload?.agent._id,
-      //   img: responseCreateAgent?.payload?.agent.img,
-      //   name: responseCreateAgent?.payload?.agent.name,
-      //   pinned: responseCreateAgent?.payload?.agent.pinned,
-      //   instructions: responseCreateAgent?.payload?.agent.instructions,
-      // });
-
-      // setLocalAgentId(responseCreateAgent?.payload?.agent._id,)
+      
       dispatch(
         setSelectedAgentSlice({
           _id: responseCreateAgent?.payload?.agent._id,
@@ -642,41 +560,29 @@ if(localAgent._id ) {
           const agentImage = responseImage.payload.images[0].image;
 
           if (agentImage) {
-            // setUserData((prevData) => ({
-            //   ...prevData,
-            //   image: agentImage, // Actualiza el campo image con la imagen obtenida
-            // }));
             setLocalAgent((prevData) => ({
               ...prevData,
-              image: agentImage, // Actualiza el campo image con la imagen obtenida
+              image: agentImage, 
             }));
           }
         };
 
-        fetchAgentData(); // Llama la función async
+        fetchAgentData(); 
       }
     },
-    // [localAgentId, userData._id]
     [localAgentId, localAgent._id]
   );
-  // Solo se ejecuta cuando idSelectedAgent cambia
+
   const { userAutomations } = useSelector((state) => state.automate);
 
   const filteredData = userAutomations.filter((item) => {
-    // if (selectedType === "all") return true;
-    // if (selectedType === "input") return item.inputType;
-    // if (selectedType === "output") return !item.inputType;
     return true;
   });
 
   const handleConnectApp = (app) => {
-    // setUserData((prevUserData) => ({
-    //   ...prevUserData,
-    //   connectedApps: [...(prevUserData.connectedApps || []), app], // Agrega la aplicación conectada
-    // }));
     setLocalAgent((prevUserData) => ({
       ...prevUserData,
-      connectedApps: [...(prevUserData.connectedApps || []), app], // Agrega la aplicación conectada
+      connectedApps: [...(prevUserData.connectedApps || []), app], 
     }));
   };
   const [editLanguage, setEditLanguage] = useState(false);
@@ -694,21 +600,13 @@ if(localAgent._id ) {
       };
       search();
     },
-    // [userData]
     [localAgent]
   );
-//   useEffect(() => {
-//     if (currentChat.messages.length > 0) {
-//       setMessages(currentChat.messages);
-//     } else {
-//       setMessages([]);
-//     }
-//   }, [currentChat]);
+
 
   const handleDelete = async () => {
     await dispatch(
       deleteAgent({
-        // agentId: userData._id,
         agentId: localAgent._id,
       })
     );
@@ -725,13 +623,10 @@ if(localAgent._id ) {
   const handleRestart = async () => {
     await dispatch(
       deleteChatAgent({
-        // name: userData.name,
         name: localAgent.name,
       })
     );
     setMessages([]);
-    // setShowNewAgent(false)
-    // setSelectedAgent(null)
     dispatch(getAgents({}));
   };
 
@@ -739,10 +634,6 @@ if(localAgent._id ) {
     const formattedValue =
       field === "cardNumber" ? formatCardNumber(value) : value;
 
-    // setUserData((prev) => ({
-    //   ...prev,
-    //   [field]: formattedValue,
-    // }));
     setLocalAgent((prev) => ({
       ...prev,
       [field]: formattedValue,
@@ -769,15 +660,13 @@ if(localAgent._id ) {
 
   const [initialAgent, setInitialAgent] = useState(null);
   const [hasAgentChanged, setHasAgentChanged] = useState(false);
-  // Guarda el valor inicial solo cuando localAgent cambia por primera vez (o si quieres resetear)
-  // Guarda el agente inicial una sola vez cuando llega por primera vez
+
   useEffect(() => {
     if (localAgent?.name && !initialAgent) {
       setInitialAgent(localAgent);
     }
   }, [localAgent, initialAgent]);
 
-  // Compara cambios solo si initialAgent ya fue seteado
   useEffect(() => {
     if (initialAgent && localAgent) {
       const hasChanged =
@@ -787,16 +676,14 @@ if(localAgent._id ) {
   }, [localAgent, initialAgent]);
 
   const valueToPercentage = (value) => {
-    return ((value - 1) / 4) * 100; // (valor-1) / (max-min) * 100
+    return ((value - 1) / 4) * 100; 
   };
 
   const percentageToValue = (percentage) => {
-    return Math.round((percentage / 100) * 4) + 1; // (porcentaje/100) * (max-min) + min
+    return Math.round((percentage / 100) * 4) + 1; 
   };
 
-  // =======================================================================
-  // Eventos del nuevo agente
-  // =======================================================================
+
   const handleExit = () => {
     const shouldCloseOnly = !!setShowNewAgent;
 
@@ -825,11 +712,6 @@ if(localAgent._id ) {
     setInitialAgent(null);
   };
 
-  /*
-  |--------------------------------------------------------------------------
-  | Método de renderización
-  |--------------------------------------------------------------------------
-  */
 
   const [containsArroba, setContainsArroba] = useState(null)
   const [arrobaCount, setArrobaCount] = useState(0)
@@ -837,7 +719,7 @@ if(localAgent._id ) {
   const [showMiniProfileModal, setShowMiniProfileModal] = useState()
   const [itemsSelected, setItemsSelected] = useState([])
 
-  const { rowId, selectedAgentState } = location.state || {}; // Obtener la variable que pasaste
+  const { rowId, selectedAgentState } = location.state || {}; 
 
   useEffect(() => {
     if (inputValue.includes("@")) {
@@ -907,7 +789,7 @@ if(localAgent._id ) {
     });
   };
 
-  const [seeResponses,setSeeResponses] = useState(false)
+  const [seeResponses, setSeeResponses] = useState(false)
   const handleAddScheduledResponse = () => {
     const newEntry = {
       id: Date.now(),
@@ -936,267 +818,170 @@ if(localAgent._id ) {
   };
 
   return (
- <>
-    <ModalBlackBgTemplate close={handleExit}>
-      <HeaderCard
-        fatherNewAgent={fatherNewAgent}
-        father="newAgent"
-        setState={handleExit}
-        title={t("newAgent")}
-      >
-        <Button type="white" action={handleExit}>
-          {t("cancel")}
-        </Button>
-        {(!localAgentId || (localAgentId && hasAgentChanged)) && (
-          <Button action={handleSaveOrUpdate}>
-            {localAgentId ? t("update") : t("save")}
+    <>
+      <ModalBlackBgTemplate close={handleExit}>
+        <HeaderCard
+          fatherNewAgent={fatherNewAgent}
+          father="newAgent"
+          setState={handleExit}
+          title={t("newAgent")}
+        >
+          <Button type="white" action={handleExit}>
+            {t("cancel")}
           </Button>
-        )}
-      </HeaderCard>
+          {(!localAgentId || (localAgentId && hasAgentChanged)) && (
+            <Button action={handleSaveOrUpdate}>
+              {localAgentId ? t("update") : t("save")}
+            </Button>
+          )}
+        </HeaderCard>
 
-      <div className={styles.NewAgentContainer}>
+        <div className={styles.NewAgentContainer}>
 
-        {/* <div className={styles.ProfileImageContainer}>
-          <Button
-            action={() => {
-              if(localAgent._id) {
-                setShowTestAgent(true)
-              }
-            }}
-            type="white"
-            headerStyle={{ width: "100%" }}
-          >
-            <PlayIcon width={18} height={18} style={{ color: "#B0B0B0" }} />
-            Probar agente
-          </Button>
-
-          <ItemNavigation
-            items={[
-              { id: "generalInformation", label: t("generalInformation") },
-              { id: "instructions", label: "instructions" },
-              { id: "temperature", label: "temperature" },
-            ]}
-          />
-
-          <Button
-            action={() => {}}
-            type="white"
-            headerStyle={{
-              borderRadius: "999px",
-              width: "fit-content",
-              fontSize: "12px",
-              padding: "10px 10px",
-            }}
-          >
-            {t("newScheduledResponse")}
-          </Button>
+          <div className={styles.leftSide}>
 
 
-        </div> */}
-        <div className={styles.leftSide}>
-
-
-<NavigationPopups
-                type={"agent"}
-                setParameters={setLocalAgent}
-                parameters={localAgent.scheduledResponses}
-                data={localAgent}
-                // newContact={newContactProp}
-                // handleDelete={handleDelete}
-                text={t("agent")}
-                // showCreateParameter={showCreateParameter}
-                // setShowCreateParameter={setShowCreateParameter}
-                setShowTestAgent={setShowTestAgent}
-                handleAddScheduledResponse={handleAddScheduledResponse}
-                setImage={handleContactData}
-                />
-                </div>
-
-        <div className={styles.infoAgentSection}  id="scrollContainer">
-
-          <div className={styles.tabsSection}>
-            {/* <ProfileModalTemplate
-              image={localAgent.image}
-              handleContactData={handleContactData}
-              id={localAgent._id}
-              sticky={true}
-              customStyle={{
-                width: "150px",
-                height: "150px",
-              }}
-            /> */}
-
-            {/* Tipo de agente */}
-            <div className={styles.content}>
-            
-
-              {/* Seleccionar tipo de archivo */}
-              <div className={styles.newAgentSection}>
-            <InputWithTitle
-              value={localAgent.name}
-              onChange={(e) =>
-                handleChange({ name: "name", newValue: e.target.value })
-              }
-              bgColor="var(--f4-background)"
-              titleColor="var(--_18181b-color)"
-              placeholder={t('nameYourGpt')}
-              textStyles={{
-                display: "flex",
-                gap: "5px",
-                fontWeight: 500,
-                color: "var(--black-color)",
-                
-                userSelect: "none",
-              }}
-              inputHeight="31px"
-              title={t('name')}
+            <NavigationPopups
+              type={"agent"}
+              setParameters={setLocalAgent}
+              parameters={localAgent.scheduledResponses}
+              data={localAgent}
+              text={t("agent")}
+              setShowTestAgent={setShowTestAgent}
+              handleAddScheduledResponse={handleAddScheduledResponse}
+              setImage={handleContactData}
             />
-
-            <InputWithTitle
-              value={localAgent.description}
-              onSave={handleChange}
-              bgColor="var(--f4-background)"
-              titleColor="var(--_18181b-color)"
-              placeholder={t('addDescription')}
-              textStyles={{
-                display: "flex",
-                gap: "5px",
-                fontWeight: 500,
-                color: "var(--black-color)",
-                
-                userSelect: "none",
-              }}
-              inputHeight="31px"
-              title={t('description')}
-            />
-            </div>
-            </div>
           </div>
 
-          {/* Información General */}
-          <Title value={t('generalInformation')} id={'generalInformation'} />
-          <div className={styles.newAgentSection}>
-          
-{/*           
-            <InputWithTitle
-              value={localAgent.name}
-              onChange={(e) =>
-                handleChange({ name: "name", newValue: e.target.value })
-              }
-              bgColor="var(--f4-background)"
-              titleColor="var(--_18181b-color)"
-              placeholder={"Name your GPT"}
-              textStyles={{
-                display: "flex",
-                gap: "5px",
-                fontWeight: 500,
-                color: "var(--black-color)",
-                
-                userSelect: "none",
-              }}
-              inputHeight="31px"
-              title={t('name')}
-            />
+          <div className={styles.infoAgentSection} id="scrollContainer">
 
-            <InputWithTitle
-              value={localAgent.description}
-              onSave={handleChange}
-              bgColor="var(--f4-background)"
-              titleColor="var(--_18181b-color)"
-              placeholder={"Add a short description about what this GPT does"}
-              textStyles={{
-                display: "flex",
-                gap: "5px",
-                fontWeight: 500,
-                color: "var(--black-color)",
-                
-                userSelect: "none",
-              }}
-              inputHeight="31px"
-              title={t('description')}
-            /> */}
+            <div className={styles.tabsSection}>
 
-            <InputWithTitle
-              bgColor="var(--f4-background)"
-              titleColor="var(--_18181b-color)"
-              placeholder={t('addShortCode')}
-              textStyles={{
-                display: "flex",
-                gap: "5px",
-                fontWeight: 500,
-                color: "var(--black-color)",
-                
-                userSelect: "none",
-              }}
-              inputHeight="31px"
-              title={`# ${t('uploadDocumentation')}`}
-            />
 
-            <p className={styles.subTitle}>{t('aiModel')}</p>
+              <div className={styles.content}>
+                <div className={styles.newAgentSection}>
+                  <InputWithTitle
+                    value={localAgent.name}
+                    onChange={(e) =>
+                      handleChange({ name: "name", newValue: e.target.value })
+                    }
+                    bgColor="var(--f4-background)"
+                    titleColor="var(--_18181b-color)"
+                    placeholder={t('nameYourGpt')}
+                    textStyles={{
+                      display: "flex",
+                      gap: "5px",
+                      fontWeight: 500,
+                      color: "var(--black-color)",
 
-            <CheckboxWithText
-              state={localAgent.aiModelChecked}
-              // disabled={!editAIModel}
-              setState={(checked) =>
-                setLocalAgent((prev) => ({
-                  ...prev,
-                  aiModelChecked: checked,
-                }))
-              }
-              text={t("selectAllAimodels")}
-            />
-            {localAgent.aiModelChecked && (
-              <CustomDropdown
-                placeholder={t("selectAModel")}
-                options={[
-                  "GPT4O-Mini",
-                  "GPT-4",
-                  "GPT-4 Turbo",
-                  "GPT-3.5",
-                  "LLaMA 3",
-                  "LLaMA 2",
-                  "LLaMA 1",
-                  "Claude 3",
-                  "Claude 2.1",
-                  "Claude Instant",
-                  "Gemini 1.5 Pro",
-                  "Gemini 1.5 Flash",
-                  "Gemini 1 Ultra",
-                  "DeepSeek-V2",
-                  "StableCode 3B",
-                  "StableCode 7B",
-                ]}
-                selectedOption={localAgent?.aiModel}
-                height="31px"
+                      userSelect: "none",
+                    }}
+                    inputHeight="31px"
+                    title={t('name')}
+                  />
+
+                  <InputWithTitle
+                    value={localAgent.description}
+                    onSave={handleChange}
+                    bgColor="var(--f4-background)"
+                    titleColor="var(--_18181b-color)"
+                    placeholder={t('addDescription')}
+                    textStyles={{
+                      display: "flex",
+                      gap: "5px",
+                      fontWeight: 500,
+                      color: "var(--black-color)",
+
+                      userSelect: "none",
+                    }}
+                    inputHeight="31px"
+                    title={t('description')}
+                  />
+                </div>
+              </div>
+            </div>
+            <Title value={t('generalInformation')} id={'generalInformation'} />
+            <div className={styles.newAgentSection}>
+              <InputWithTitle
+                bgColor="var(--f4-background)"
+                titleColor="var(--_18181b-color)"
+                placeholder={t('addShortCode')}
                 textStyles={{
                   display: "flex",
-                  fontWeight: 300,
-                  
+                  gap: "5px",
+                  fontWeight: 500,
+                  color: "var(--black-color)",
+
                   userSelect: "none",
                 }}
-                setSelectedOption={(option) => {
-                  setLocalAgent((prev) => {
-                    const currentModels = Array.isArray(prev.aiModel)
-                      ? prev.aiModel
-                      : [];
-
-                    if (currentModels.includes(option)) return prev;
-
-                    return {
-                      ...prev,
-                      aiModel: [...currentModels, option],
-                    };
-                  });
-                }}
+                inputHeight="31px"
+                title={`# ${t('uploadDocumentation')}`}
               />
-            )}
+
+              <p className={styles.subTitle}>{t('aiModel')}</p>
+
+              <CheckboxWithText
+                state={localAgent.aiModelChecked}
+                setState={(checked) =>
+                  setLocalAgent((prev) => ({
+                    ...prev,
+                    aiModelChecked: checked,
+                  }))
+                }
+                text={t("selectAllAimodels")}
+              />
+              {localAgent.aiModelChecked && (
+                <CustomDropdown
+                  placeholder={t("selectAModel")}
+                  options={[
+                    "GPT4O-Mini",
+                    "GPT-4",
+                    "GPT-4 Turbo",
+                    "GPT-3.5",
+                    "LLaMA 3",
+                    "LLaMA 2",
+                    "LLaMA 1",
+                    "Claude 3",
+                    "Claude 2.1",
+                    "Claude Instant",
+                    "Gemini 1.5 Pro",
+                    "Gemini 1.5 Flash",
+                    "Gemini 1 Ultra",
+                    "DeepSeek-V2",
+                    "StableCode 3B",
+                    "StableCode 7B",
+                  ]}
+                  selectedOption={localAgent?.aiModel}
+                  height="31px"
+                  textStyles={{
+                    display: "flex",
+                    fontWeight: 300,
+
+                    userSelect: "none",
+                  }}
+                  setSelectedOption={(option) => {
+                    setLocalAgent((prev) => {
+                      const currentModels = Array.isArray(prev.aiModel)
+                        ? prev.aiModel
+                        : [];
+
+                      if (currentModels.includes(option)) return prev;
+
+                      return {
+                        ...prev,
+                        aiModel: [...currentModels, option],
+                      };
+                    });
+                  }}
+                />
+              )}
               <div className={`${styles.typeContact}`}>
-              <Tab
+                <Tab
                   className={localAgent.type == "private" && styles.selected}
                   setLocalAgent={() =>
                     setLocalAgent((prev) => ({ ...prev, type: "private" }))
                   }
-                  title={<><ClosedEyeIcon className={`${styles.typeIcon} ${localAgent.type == 'private' && styles.selectedTypeicon}`}/> {t("private")}</>}
+                  title={<><ClosedEyeIcon className={`${styles.typeIcon} ${localAgent.type == 'private' && styles.selectedTypeicon}`} /> {t("private")}</>}
                 />
 
                 <Tab
@@ -1204,444 +989,307 @@ if(localAgent._id ) {
                   setLocalAgent={() =>
                     setLocalAgent((prev) => ({ ...prev, type: "public" }))
                   }
-                  title={<><WorldIcon className={`${styles.typeIcon} ${localAgent.type == 'public' && styles.selectedTypeicon}`}/> {t("public")}</>}
+                  title={<><WorldIcon className={`${styles.typeIcon} ${localAgent.type == 'public' && styles.selectedTypeicon}`} /> {t("public")}</>}
                 />
 
-{/*                
-                <Tab
-                  className={localAgent.type == "key" && styles.selected}
-                  setLocalAgent={() =>
-                    setLocalAgent((prev) => ({ ...prev, type: "key" }))
-                  }
-                  title={t("key")}
-                /> */}
+            
               </div>
-              {(localAgent.type === "private" || localAgent.type === "public")  && (
+              {(localAgent.type === "private" || localAgent.type === "public") && (
 
-         <>
+                <>
+                  <CustomDropdown
+                    placeholder={t('category')}
+                    options={(variables?.data ?? []).map((variable) => variable.title)}
 
-         {/* type "pricing" */}
+                    selectedOption={localAgent?.category}
+                    height="31px"
+                    textStyles={{
+                      display: "flex",
+                      fontWeight: 300,
+
+                      userSelect: "none",
+                    }}
+                    setSelectedOption={(selected) =>
+                      setLocalAgent((prev) => ({
+                        ...prev,
+                        category: selected
+                      }))
+                    }
+                  />
+                  {localAgent.type === "private" && (
+
+                    <InputWithTitle
+                      bgColor="var(--f4-background)"
+                      titleColor="var(--_18181b-color)"
+                      placeholder={t('key')}
+                      textStyles={{
+                        display: "flex",
+                        gap: "5px",
+                        fontWeight: 500,
+                        color: "var(--black-color)",
+
+                        userSelect: "none",
+                      }}
+                      inputHeight="31px"
+                      title=""
+                    />
+                  )}
+                </>
+              )}
+              {localAgent.type == "public" && (
+                <>
+                  <div className={`${styles.typeContact}`}>
+
+                    <Tab
+                      className={localAgent.typePay == "free" && styles.selected}
+                      setLocalAgent={() =>
+                        setLocalAgent((prev) => ({ ...prev, typePay: "free" }))
+                      }
+                      title={t("free")}
+                    />
+
+                    <Tab
+                      className={
+                        localAgent.typePay == "singlePayment" && styles.selected
+                      }
+                      setLocalAgent={() =>
+                        setLocalAgent((prev) => ({
+                          ...prev,
+                          typePay: "singlePayment",
+                        }))
+                      }
+                      title={t("singlePayment")}
+                    />
+
+                    <Tab
+                      className={
+                        localAgent.typePay == "monthlyPayment" && styles.selected
+                      }
+                      setLocalAgent={() =>
+                        setLocalAgent((prev) => ({
+                          ...prev,
+                          typePay: "monthlyPayment",
+                        }))
+                      }
+                      title={t("monthlyPayment")}
+                    />
+                  </div>
+                  {localAgent.typePay != "free" && (
+                    <div className={styles.customLabel}>
+                      <Button
+                        type="transparent"
+                        action={() => setDiscountState(true)}
+                        headerStyle={{
+                          borderRadius: "3.2px",
+                          border: " 1px solid #CED4DA",
+                          background: "#FAFAFA",
+                          width: "100%",
+                          justifyContent: "start",
+                        }}
+                      >
+                        {t("addPricing")}
+                      </Button>
+                      <div className={styles.infoCustomLabel}>
+                        {!retention ? (
+                          <span>{localAgent?.DiscountQuantity}</span>
+                        ) : (
+                          <input
+                            type="number"
+                            value={localAgent?.DiscountQuantity}
+                            onChange={(e) => {
+                              if (
+                                e.target.value >= 0 &&
+                                e.target.value <= 100
+                              ) {
+                                setLocalAgent({
+                                  ...localAgent,
+                                  DiscountQuantity: e.target.value,
+                                });
+                              }
+                            }}
+                            min={0}
+                            max={100}
+                            disabled={!retention}
+                          />
+                        )}
+
+                        <div className={styles.btnContainer}>
+                          <Button
+                            type="button"
+                            action={() => setRetention((prev) => !prev)}
+                          >
+                            <Pencil />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+
+             
+                  )
+                  }
+                </>
+              )}
+
+
+
+            </div>
+
+            <Title value={t('instructions')} id={'instructions'} rightSide={<>
+              <div>
                 <CustomDropdown
-                placeholder={t('category')}
-                options={(variables?.data ?? []).map((variable) => variable.title)}
-
-                  selectedOption={localAgent?.category}
+                  placeholder={t('detectAutomatically')}
+                  options={languageFlags.map(item => item.text)}
+                  selectedOption={localAgent?.language}
                   height="31px"
                   textStyles={{
                     display: "flex",
                     fontWeight: 300,
-                    
+
                     userSelect: "none",
                   }}
                   setSelectedOption={(selected) =>
                     setLocalAgent((prev) => ({
                       ...prev,
-                      category:selected
+                      language: selected
                     }))
                   }
-                  />
-{localAgent.type === "private" && (
-
-  <InputWithTitle
-  bgColor="var(--f4-background)"
-                  titleColor="var(--_18181b-color)"
-                  placeholder={t('key')}
-                  textStyles={{
-                    display: "flex",
-                    gap: "5px",
-                    fontWeight: 500,
-                    color: "var(--black-color)",
-                    
-                    userSelect: "none",
-                  }}
-                  inputHeight="31px"
-                  title=""
-                  />
-                )}
-                  </>
-                )}
-                {localAgent.type == "public" && (
-<>
-<div className={`${styles.typeContact}`}>
-
-                  <Tab
-                    className={localAgent.typePay == "free" && styles.selected}
-                    setLocalAgent={() =>
-                      setLocalAgent((prev) => ({ ...prev, typePay: "free" }))
-                    }
-                    title={t("free")}
-                  />
-
-                  <Tab
-                    className={
-                      localAgent.typePay == "singlePayment" && styles.selected
-                    }
-                    setLocalAgent={() =>
-                      setLocalAgent((prev) => ({
-                        ...prev,
-                        typePay: "singlePayment",
-                      }))
-                    }
-                    title={t("singlePayment")}
-                  />
-
-                  <Tab
-                    className={
-                      localAgent.typePay == "monthlyPayment" && styles.selected
-                    }
-                    setLocalAgent={() =>
-                      setLocalAgent((prev) => ({
-                        ...prev,
-                        typePay: "monthlyPayment",
-                      }))
-                    }
-                    title={t("monthlyPayment")}
-                  />
-                </div>
-                {localAgent.typePay != "free" && (
-                    <div className={styles.customLabel}>
-                    <Button
-                      type="transparent"
-                      action={() => setDiscountState(true)}
-                      headerStyle={{
-                        borderRadius: "3.2px",
-                        border: " 1px solid #CED4DA",
-                        background: "#FAFAFA",
-                        width: "100%",
-                        justifyContent: "start",
-                      }}
-                    >
-                      {t("addPricing")}
-                    </Button>
-                    <div className={styles.infoCustomLabel}>
-                      {!retention ? (
-                        <span>{localAgent?.DiscountQuantity}</span>
-                      ) : (
-                        <input
-                          type="number"
-                          value={localAgent?.DiscountQuantity }
-                          onChange={(e) => {
-                            if (
-                              e.target.value >= 0 &&
-                              e.target.value <= 100
-                            ) {
-                              setLocalAgent({
-                                ...localAgent,
-                                DiscountQuantity: e.target.value,
-                              });
-                            }
-                          }}
-                          min={0}
-                          max={100}
-                          disabled={!retention}
-                        />
-                      )}
-
-                      <div className={styles.btnContainer}>
-                        <Button
-                          type="button"
-                          action={() => setRetention((prev) => !prev)}
-                        >
-                          {/* {retention ? t("save") : t("edit")} */}
-                          <Pencil />
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-    
-                  // <InputWithTitle
-                  // bgColor="var(--f4-background)"
-                  // titleColor="var(--_18181b-color)"
-                  // placeholder={t("price")}
-                  // textStyles={{
-                  //   display: "flex",
-                  //   gap: "5px",
-                  //   fontWeight: 500,
-                  //   color: "var(--black-color)",
-                  //   
-                  //   userSelect: "none",
-                  // }}
-                  // inputHeight="31px"
-                  // title=""
-                  // />
-                ) 
-                }
-                </>
-                )}
-              
-
-
-          </div>
-
-          {/* Instrucciones */}
-          <Title value={t('instructions')} id={'instructions'} rightSide={<>
-       <div>
-       <CustomDropdown
-  placeholder={t('detectAutomatically')}
-  options={languageFlags.map(item => item.text)} // ← aquí extraemos solo los `text`
-  selectedOption={localAgent?.language}
-  height="31px"
-  textStyles={{
-    display: "flex",
-    fontWeight: 300,
-    
-    userSelect: "none",
-  }}
-  setSelectedOption={(selected) =>
- setLocalAgent((prev) => ({
-  ...prev,
-  language:selected
- }))
-  }
-/>
-       </div>
-
-            </>}/>
-        <Instructions localAgent={localAgent} setTempInstruction={setTempInstruction} tempInstruction={tempInstruction} handleEnterPress={handleEnterPress} setLocalAgent={setLocalAgent} />
-
-          {/* Temperatura */}
-          <Title value={t("temperature")} id={'temperature'}/>
-          <div className={styles.newAgentSection}>
-            <SliderRangeControlWithoutButtons
-              subtitle={t("tone")}
-              desc={t('toneDesc')}
-              fieldName="tone"
-              value={localAgent.tone}
-              onChange={handleChange}
-              leftButtonText={t("moreCasual")}
-              rightButtonText={t("moreFormal")}
-              LeftIcon={MoreCasualGreenIcon}
-              RightIcon={MoreFormalGreenIcon}
-            />
-            <SliderRangeControlWithoutButtons
-              subtitle={t("answer")}
-              desc={t('answerDesc')}
-              fieldName="answer"
-              value={localAgent.answer}
-              onChange={handleChange}
-              leftButtonText={t("resume")}
-              rightButtonText={t("detail")}
-              LeftIcon={MoreCasualGreenIcon}
-              RightIcon={MoreFormalGreenIcon}
-            />
-            <SliderRangeControlWithoutButtons
-              subtitle={t("ageOfInterlocutor")}
-              desc={t('ageOfInterlocutorDesc')}
-              fieldName="ageOfInterlocutor"
-              value={localAgent.ageOfInterlocutor}
-              onChange={handleChange}
-              leftButtonText={t("younger")}
-              rightButtonText={t("moreAdult")}
-              LeftIcon={MoreCasualGreenIcon}
-              RightIcon={MoreFormalGreenIcon}
-            />
-            <SliderRangeControlWithoutButtons
-              subtitle={t("availability")}
-              desc={t('availabilityDesc')}
-              fieldName="availability"
-              value={localAgent.availability}
-              onChange={handleChange}
-              leftButtonText={t("lessAvailable")}
-              rightButtonText={t("moreAvailable")}
-              LeftIcon={MoreCasualGreenIcon}
-              RightIcon={MoreFormalGreenIcon}
-            />
-            <SliderRangeControlWithoutButtons
-              subtitle={t("useOfEmojis")}
-              desc={t('useOfEmojisDesc')}
-              fieldName="useOfEmojis"
-              value={localAgent.useOfEmojis}
-              onChange={handleChange}
-              leftButtonText={t("noEmojis")}
-              rightButtonText={t("withEmojis")}
-              LeftIcon={MoreCasualGreenIcon}
-              RightIcon={MoreFormalGreenIcon}
-            />
-            <SliderRangeControlWithoutButtons
-              subtitle={t("inclusiveLanguage")}
-              desc={t('inclusiveLanguageDesc')}
-              fieldName="inclusiveLanguage"
-              value={localAgent.inclusiveLanguage}
-              onChange={handleChange}
-              leftButtonText={t("lessInclusive")}
-              rightButtonText={t("moreInclusive")}
-              LeftIcon={MoreCasualGreenIcon}
-              RightIcon={MoreFormalGreenIcon}
-            />
-            <SliderRangeControlWithoutButtons
-              subtitle={t("formality")}
-              desc={t('formalityDesc')}
-              fieldName="formality"
-              value={localAgent.formality}
-              onChange={handleChange}
-              leftButtonText={t("informal")}
-              rightButtonText={t("formal")}
-              LeftIcon={MoreCasualGreenIcon}
-              RightIcon={MoreFormalGreenIcon}
-            />
-            <SliderRangeControlWithoutButtons
-              subtitle={t("presicion")}
-              desc={t('presicionDesc')}
-              fieldName="presicion"
-              value={localAgent.presicion}
-              onChange={handleChange}
-              leftButtonText={t("General")}
-              rightButtonText={t("accurate")}
-              LeftIcon={MoreCasualGreenIcon}
-              RightIcon={MoreFormalGreenIcon}
-            />
-            <SliderRangeControlWithoutButtons
-              subtitle={t("coherence")}
-              desc={t('coherenceDesc')}
-              fieldName="coherence"
-              value={localAgent.coherence}
-              onChange={handleChange}
-              leftButtonText={t("relaxed")}
-              rightButtonText={t("veryCoherent")}
-              LeftIcon={MoreCasualGreenIcon}
-              RightIcon={MoreFormalGreenIcon}
-            />
-            <SliderRangeControlWithoutButtons
-              subtitle={t("emotionalLanguage")}
-              desc={t('emotionalLanguageDesc')}
-              fieldName="emotionalLanguage"
-              value={localAgent.emotionalLanguage}
-              onChange={handleChange}
-              leftButtonText={t("Neutral")}
-              rightButtonText={t("emotional")}
-              LeftIcon={MoreCasualGreenIcon}
-              RightIcon={MoreFormalGreenIcon}
-            />
-
-            {/* <p className={styles.subTitle}>Respuesta (1-5)</p>
-            <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-              <Button
-                action={() => {
-                  const newValue = Math.max(1, (localAgent.answer || 1) - 1); // Asegurar mínimo 1
-                  handleChange({
-                    name: "answer",
-                    newValue: newValue,
-                  });
-                }}
-                type="border"
-                headerStyle={{
-                  flexBasis: "120px",
-                  flexShrink: 0,
-                  fontSize: "12px",
-                }}
-              >
-                <ResumeGreenIcon /> {t("resume")}
-              </Button>
-
-              <div
-                style={{
-                  flex: 1,
-                  height: "20px",
-                }}
-              >
-                <VolumeSlider
-                  value={valueToPercentage(localAgent.answer || 1)}
-                  onChange={(percentage) => {
-                    const newValue = percentageToValue(percentage); // Convertir 0-100% a 1-5
-                    handleChange({
-                      name: "answer",
-                      newValue: newValue,
-                    });
-                  }}
                 />
               </div>
 
-              <Button
-                action={() => {
-                  const newValue = Math.min(5, (localAgent.answer || 1) + 1); // Asegurar máximo 5
-                  handleChange({
-                    name: "answer",
-                    newValue: newValue,
-                  });
-                }}
-                type="border"
-                headerStyle={{
-                  flexBasis: "120px", // o cualquier ancho que desees
-                  flexShrink: 0,
-                  fontSize: "12px",
-                }}
-              >
-                <DetailGreenIcon /> {t("detail")}
-              </Button>
-            </div> */}
-          </div>
+            </>} />
+            <Instructions localAgent={localAgent} setTempInstruction={setTempInstruction} tempInstruction={tempInstruction} handleEnterPress={handleEnterPress} setLocalAgent={setLocalAgent} />
+            <Title value={t("temperature")} id={'temperature'} />
+            <div className={styles.newAgentSection}>
+              <SliderRangeControlWithoutButtons
+                subtitle={t("tone")}
+                desc={t('toneDesc')}
+                fieldName="tone"
+                value={localAgent.tone}
+                onChange={handleChange}
+                leftButtonText={t("moreCasual")}
+                rightButtonText={t("moreFormal")}
+                LeftIcon={MoreCasualGreenIcon}
+                RightIcon={MoreFormalGreenIcon}
+              />
+              <SliderRangeControlWithoutButtons
+                subtitle={t("answer")}
+                desc={t('answerDesc')}
+                fieldName="answer"
+                value={localAgent.answer}
+                onChange={handleChange}
+                leftButtonText={t("resume")}
+                rightButtonText={t("detail")}
+                LeftIcon={MoreCasualGreenIcon}
+                RightIcon={MoreFormalGreenIcon}
+              />
+              <SliderRangeControlWithoutButtons
+                subtitle={t("ageOfInterlocutor")}
+                desc={t('ageOfInterlocutorDesc')}
+                fieldName="ageOfInterlocutor"
+                value={localAgent.ageOfInterlocutor}
+                onChange={handleChange}
+                leftButtonText={t("younger")}
+                rightButtonText={t("moreAdult")}
+                LeftIcon={MoreCasualGreenIcon}
+                RightIcon={MoreFormalGreenIcon}
+              />
+              <SliderRangeControlWithoutButtons
+                subtitle={t("availability")}
+                desc={t('availabilityDesc')}
+                fieldName="availability"
+                value={localAgent.availability}
+                onChange={handleChange}
+                leftButtonText={t("lessAvailable")}
+                rightButtonText={t("moreAvailable")}
+                LeftIcon={MoreCasualGreenIcon}
+                RightIcon={MoreFormalGreenIcon}
+              />
+              <SliderRangeControlWithoutButtons
+                subtitle={t("useOfEmojis")}
+                desc={t('useOfEmojisDesc')}
+                fieldName="useOfEmojis"
+                value={localAgent.useOfEmojis}
+                onChange={handleChange}
+                leftButtonText={t("noEmojis")}
+                rightButtonText={t("withEmojis")}
+                LeftIcon={MoreCasualGreenIcon}
+                RightIcon={MoreFormalGreenIcon}
+              />
+              <SliderRangeControlWithoutButtons
+                subtitle={t("inclusiveLanguage")}
+                desc={t('inclusiveLanguageDesc')}
+                fieldName="inclusiveLanguage"
+                value={localAgent.inclusiveLanguage}
+                onChange={handleChange}
+                leftButtonText={t("lessInclusive")}
+                rightButtonText={t("moreInclusive")}
+                LeftIcon={MoreCasualGreenIcon}
+                RightIcon={MoreFormalGreenIcon}
+              />
+              <SliderRangeControlWithoutButtons
+                subtitle={t("formality")}
+                desc={t('formalityDesc')}
+                fieldName="formality"
+                value={localAgent.formality}
+                onChange={handleChange}
+                leftButtonText={t("informal")}
+                rightButtonText={t("formal")}
+                LeftIcon={MoreCasualGreenIcon}
+                RightIcon={MoreFormalGreenIcon}
+              />
+              <SliderRangeControlWithoutButtons
+                subtitle={t("presicion")}
+                desc={t('presicionDesc')}
+                fieldName="presicion"
+                value={localAgent.presicion}
+                onChange={handleChange}
+                leftButtonText={t("General")}
+                rightButtonText={t("accurate")}
+                LeftIcon={MoreCasualGreenIcon}
+                RightIcon={MoreFormalGreenIcon}
+              />
+              <SliderRangeControlWithoutButtons
+                subtitle={t("coherence")}
+                desc={t('coherenceDesc')}
+                fieldName="coherence"
+                value={localAgent.coherence}
+                onChange={handleChange}
+                leftButtonText={t("relaxed")}
+                rightButtonText={t("veryCoherent")}
+                LeftIcon={MoreCasualGreenIcon}
+                RightIcon={MoreFormalGreenIcon}
+              />
+              <SliderRangeControlWithoutButtons
+                subtitle={t("emotionalLanguage")}
+                desc={t('emotionalLanguageDesc')}
+                fieldName="emotionalLanguage"
+                value={localAgent.emotionalLanguage}
+                onChange={handleChange}
+                leftButtonText={t("Neutral")}
+                rightButtonText={t("emotional")}
+                LeftIcon={MoreCasualGreenIcon}
+                RightIcon={MoreFormalGreenIcon}
+              />
 
-          {/* Respuestas programadas */}
-          <ScheduledResponses
-            setUserData={setLocalAgent}
-            userData={localAgent}
-            setSeeResponses={setSeeResponses}
-            seeResponses={seeResponses}
-            handleAddScheduledResponse={handleAddScheduledResponse}
-          />
-
-          <Title value={t("knowledgeAndSkills")} id={'knowledgeAndSkills'}/>
-          <KnowledgeAndSkills setLocalAgent={setLocalAgent} localAgent={localAgent}/>
-          {/* Capacidades */}
-          {/* <Title value="Capacidades" />
-          <div className={styles.newAgentSection}>
-            <CheckboxWithText
-              state={allFiles}
-              setState={setAllFiles}
-              text={"Usar los contactos registrados en facturaGPT"}
-            />
-
-            <CheckboxWithText
-              state={allFiles}
-              setState={setAllFiles}
-              text={"Usar los documentos registrados en facturaGPT"}
-            />
-
-            <CheckboxWithText
-              state={allFiles}
-              setState={setAllFiles}
-              text={"Usar los assets registrados en facturaGPT"}
-            />
-
-            <CheckboxWithText
-              state={allFiles}
-              setState={setAllFiles}
-              text={"Utilizar el centro de ayuda integrado de FacturaGPT"}
-            />
-
-            <div className={styles.Knowledge}>
-              <p className={styles.subTitle}>{t("knowledge")}</p>
-              <span className={styles.span}>{t("ifYouUplaodFiles")}</span>
+            
             </div>
 
-            <Button
-              type="white"
-              headerStyle={{
-                borderRadius: "999px",
-                width: "fit-content",
-                fontSize: "14px",
-                fontWeight: 400,
-                padding: "15px 15px",
-              }}
-            >
-              <ConnectedAppsSettingIcon /> Connected apps
-            </Button>
-          </div> */}
+            <ScheduledResponses
+              setUserData={setLocalAgent}
+              userData={localAgent}
+              setSeeResponses={setSeeResponses}
+              seeResponses={seeResponses}
+              handleAddScheduledResponse={handleAddScheduledResponse}
+            />
 
-          {/* antiguo */}
-          {/* <Formulario
-            setShowNewAgent={setShowNewAgent}
-            idSelectedAgent={idSelectedAgent}
-            setUserData={setUserData}
-            userData={userData}
-            chatAgentId={chatAgentId}
-            setSelectedAgent={setSelectedAgent}
-          /> */}
+            <Title value={t("knowledgeAndSkills")} id={'knowledgeAndSkills'} />
+            <KnowledgeAndSkills setLocalAgent={setLocalAgent} localAgent={localAgent} />
+        
+          </div>
         </div>
-      </div>
-    </ModalBlackBgTemplate>
+      </ModalBlackBgTemplate>
 
-    {discountState && (
+      {discountState && (
         <AddDiscount
           setShowDiscountModal={setDiscountState}
           isAnimating={isAnimatingModal}
@@ -1651,41 +1299,40 @@ if(localAgent._id ) {
           typeVariable="pricing"
         />
       )}
-{showTestAgent && (
+      {showTestAgent && (
 
-  <ModalBlackBgTemplate>
-        <HeaderCard
-        setState={setShowTestAgent}
-        title={localAgent.name || t('testingAgent')}
-      >
-        <Button type="white" >
-          {t("update")}
-        </Button>
-        <Button type="white" >
-          {t("clearChat")}
-        </Button>
+        <ModalBlackBgTemplate>
+          <HeaderCard
+            setState={setShowTestAgent}
+            title={localAgent.name || t('testingAgent')}
+          >
+            <Button type="white" >
+              {t("update")}
+            </Button>
+            <Button type="white" >
+              {t("clearChat")}
+            </Button>
 
-      </HeaderCard>
+          </HeaderCard>
 
-            <div className={styles.chatSection}>
-                <ChatBody
-                  handleChat={handleChat}
-                  messages={messages}
-                  inputValue={inputValue}
-                  setInputValue={setInputValue}
-                  isTokenValid={isTokenValid}
-                  isAgentPopup={true}
-                  // userData={userData}
-                  userData={localAgent}
-                  isAgentModal={true}
-                  setShowInfoMessage={() =>{}}
-                  parseText={parseText}
-                  filePayload={filePayload} setFilePayload={setFilePayload}
-                />
-              </div>
-</ModalBlackBgTemplate>
-)}
- </>
+          <div className={styles.chatSection}>
+            <ChatBody
+              handleChat={handleChat}
+              messages={messages}
+              inputValue={inputValue}
+              setInputValue={setInputValue}
+              isTokenValid={isTokenValid}
+              isAgentPopup={true}
+              userData={localAgent}
+              isAgentModal={true}
+              setShowInfoMessage={() => { }}
+              parseText={parseText}
+              filePayload={filePayload} setFilePayload={setFilePayload}
+            />
+          </div>
+        </ModalBlackBgTemplate>
+      )}
+    </>
   );
 };
 

@@ -14,7 +14,6 @@
 .importContainer {
   background-color: var(--f5-background);
   z-index: 9999;
-  /* padding: 20px; */
   border-radius: 8px;
   max-width: 600px;
   width: 100%;
@@ -45,7 +44,6 @@
   }
   header {
     gap: 10px;
-    /* margin-bottom: 20px; */
   }
 }
 .importContent {
@@ -149,13 +147,11 @@
   overflow: auto;
   max-height: 200px;
 
-  /* Ocultar scroll en navegadores basados en WebKit */
   &::-webkit-scrollbar {
     width: 0px;
     height: 0px;
   }
 
-  /* Ocultar scroll en Firefox */
   scrollbar-width: none;
 
   th {

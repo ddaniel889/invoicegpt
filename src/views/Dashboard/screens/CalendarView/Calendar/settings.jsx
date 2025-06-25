@@ -29,7 +29,6 @@ import {
 import CustomDropDown from './components/CustomDropDown'
 import CheckboxAndText from './components/CheckboxAndText'
 import CustomToast from './components/CustomToast'
-// import { updateCalendar } from '@src/actions/calendar'
 
 import CustomInput from './components/CustomInput'
 import { updateCalendar, createCalendar, getUserCalendars } from '@src/actions/calendar'
@@ -78,8 +77,6 @@ const Settings = () => {
 	const [selectedDateFormat, setSelectedDateFormat] = useState(
 		selectedCalendarData.dateFormat
 	)
-	// const [selectedPrivacyOfEmailEvents, setSelectedPrivacyOfEmailEvents] =
-	// 	useState(selectedCalendarData.emailEventsPrivacy)
 
 	const [customView, setCustomView] = useState(selectedCalendarData.defaultView)
 	const [weekStartsAt, setWeekStartsAt] = useState(
@@ -503,7 +500,7 @@ const Settings = () => {
 					modifiedEvents: false,
 					canceledEvents: false,
 					invitationsAnswers: false,
-					dailySchedule: false, // El usuario recibe diariamente un correo con los eventos del dia si los hubiese.
+					dailySchedule: false, 
 				},
 				previewSettings: {
 					showTitle: true,
@@ -1297,22 +1294,7 @@ const Settings = () => {
 					</div>
 				</div>
 				<div className={styles.container}>
-					{/* <div id='suscribe' className={styles.content}>
-						<b className={styles.subtitle}>Integración de pagos con Stripe</b>
-						<p className={styles.small}>
-							Aceptar pagos con tarjeta de débito o crédito
-						</p>
-						<button
-							onClick={() => navigate('/es/v1-1/app/settings/billings')}
-							className={`${styles.button} ${styles.stripe}`}
-						>
-							Conectar <strong>Stripe</strong>
-						</button>
-						<b className={styles.small}>Requiere una cuenta de Stripe</b>
-						<a className={styles.small}>
-							Más información sobre cómo configurar tu procesador de pagos
-						</a>
-					</div> */}
+				
 					<div
 						id='add-calendar'
 						style={{ padding: '30px 20px' }}

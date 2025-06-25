@@ -49,7 +49,7 @@ const PanelAutomate = ({
     automateNameTitleIn,
     automateNameTitleOut,
     filteredAutomateSelected,
-  } = useSelector((state) => state.automate); // Aca tenemos el array de automates del user (con toda la info dentro, no solo ids)
+  } = useSelector((state) => state.automate); 
   const data = AutomateDataComponent();
   const [t] = useTranslation("Panelautomate");
   const automate = useSelector((state) => state.automate);
@@ -58,7 +58,6 @@ const PanelAutomate = ({
   const [filterCategory, setfilterCategory] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
-  // const [typeFilterButton, setTypeFilterButton] = useState("input");
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
   const formAutomateContainerRef = useRef(null);
   const [saveConfiguration, setSaveConfiguration] = useState(false);
@@ -72,8 +71,7 @@ const PanelAutomate = ({
   const dispatch = useDispatch();
 
   const [selectedOption, setSelectedOption] = useState({
-    // ['Orden Alfabético']: "A-Z",
-    [t("orderByType")]: t('all'), // Valor predeterminado para "Orden Alfabético"
+    [t("orderByType")]: t('all'), 
 
   });
 
@@ -99,7 +97,6 @@ const PanelAutomate = ({
       name: t("orderByCategory"),
       label: t("orderByCategory"),
       subOptions: [
-        // { display: t('all'), value: t('all') },
         { display: t('Import'), value: t('Import') },
         { display: t('ERP'), value: t('ERP') },
         { display: t('CRM'), value: t('CRM') },
@@ -119,7 +116,6 @@ const PanelAutomate = ({
 
 
 
-    // { name: "# Transacciones", subOptions: ["Mayor a menos", "Menor a mayor"] },
   ];
 
   useEffect(() => {
@@ -325,7 +321,7 @@ const PanelAutomate = ({
       ).toLowerCase();
       if (order == "A-Z") return nameA.localeCompare(nameB);
       if (order == "Z-A") return nameB.localeCompare(nameA);
-      return 0; // sin orden si el valor no está definido
+      return 0; 
     })
   }
 
@@ -348,20 +344,10 @@ const PanelAutomate = ({
             childrenLeft={<Button headerStyle={{ all: "unset" }}
               action={() => {
                 setShowSelectAgent(true)
-                // navigate(`/admin/chat/${selectedAgent._id}`, {
-                //   state: {
-                //     rowId: finalTranscript,
-                //   },
-                // });
+        
               }}>
               <MoreInfoIcon className={styles.moreInfoContainer} />
-              {/* <div className={styles.moreInfoContainer}>
-                       <img style={{color:"black"}}
-                         className={styles.iconIfno}
-                         src={moreInfoIcon}
-                         alt="help"
-                       />{" "}
-                       </div> */}
+   
             </Button>}
           >
             {selectedEmailConnection.email && handleShowTestConnection() ? (
@@ -371,7 +357,6 @@ const PanelAutomate = ({
                     ? handleTestConnection()
                     : null;
                 }}
-                // fromWhere="testConection"
                 headerStyle={handleTestConnectionOut(type)}
                 filteredUserAutomationSelected={filteredAutomateSelected.length === 0}
               >
@@ -388,7 +373,6 @@ const PanelAutomate = ({
                     ? handleTestConnection()
                     : null;
                 }}
-                // fromWhere="testConection"
                 headerStyle={handleTestConnectionOut(type)}
                 filteredUserAutomationSelected={filteredAutomateSelected.length === 0}
               >
@@ -410,7 +394,6 @@ const PanelAutomate = ({
               }}
             >
               {" "}
-              {/* <img src={automation} alt="automation" /> */}
               {t("save")}
             </Button>
           </HeaderCard>
@@ -430,33 +413,10 @@ const PanelAutomate = ({
                 options={options}
               />
 
-              {/* <div className={styles.buttons_header}>
-                <button
-                  onClick={() => setfilterType("Todas")}
-                  className={`${styles.button_header} ${filterType === "Todas" && styles.button_header_active}`}
-                >
-                  {t("all")}
-                </button>
-                <button
-                  onClick={() => setfilterType("Entrada")}
-                  className={`${styles.button_header} ${filterType === "Entrada" && styles.button_header_active}`}
-                >
-                  {t("input")}
-                </button>
-                <button
-                  onClick={() => setfilterType("Salida")}
-                  className={`${styles.button_header} ${filterType === "Salida" && styles.button_header_active}`}
-                >
-                  {t("output")}
-                </button>
-              </div> */}
+             
               {filterType === t("all") ? (
                 <React.Fragment key={renderKey}>
                   <p style={{ fontWeight: "bold", fontSize: "14px" }}>
-                    {/* {`(${dataFilter.filter((card) => {
-                     if(card.role === "input")  {
-                      if(filterCategory)  return card.category == filterCategory
-                     else  return card.role === "input"}} ).length})`} */}
                      {`(${categoryInput})`}
                      {" "}
                     {t("inputAutomations")}
@@ -514,11 +474,9 @@ const PanelAutomate = ({
                   </div>
 
                   <p style={{ fontWeight: "bold", fontSize: "14px" }}>
-                    {/* {`(${dataFilter.filter((card) => card.role === "output").length})`} */}
                     {`(${categoryOutput})`}
                     {" "}
                     {t("outputAutomations")}
-                    {/* {filterCategory && categoryOutput > 0 &&  <p>{filterCategory}</p>} */}
                   </p>
                   <div className={styles.cardsContainer}>
                     {dataFilter.filter((card) => card.role === "output")
@@ -576,7 +534,6 @@ const PanelAutomate = ({
                   <p style={{ fontWeight: "bold" }}>
                     {filterType === t("input") ? (
                       <p style={{ fontWeight: "bold", fontSize: "14px" }}>
-                        {/* {`(${dataFilter.filter((card) => card.role === "input").length})`} */}
                         {`(${categoryInput})`}
                         {" "}
                         {t("inputAutomations")}
@@ -584,7 +541,6 @@ const PanelAutomate = ({
                       </p>
                     ) : (
                       <p style={{ fontWeight: "bold", fontSize: "14px" }}>
-                        {/* {`(${dataFilter.filter((card) => card.role === "output").length})`} */}
                         {`(${categoryOutput})`}
                         {" "}
                         {t("outputAutomations")}
@@ -682,128 +638,7 @@ const PanelAutomate = ({
                          {!filterCategory && dataFilter.length <= 0 && `${t("thereNoAutomationsAvailableType")} ${filterType}`}
 
                      
-                    {/* {dataFilter.length <= 0
-                       ? `${t("thereNoAutomationsAvailableType")} ${filterType}`
-                       : filterType === "input" ? (
-                        
-                        filterCategory  ? (
-                         categoryInput > 0 ? 
-                        (dataFilter.filter(
-                          (cardFilter) =>
-                            cardFilter.role ===
-                            (filterType === t("input") ? "input" : "output") && cardFilter.category == filterCategory
-                          )
-                         .map((card, index) => {
-                          return (
-                            <React.Fragment key={card.id}>
-                              <CardAutomate
-                                key={card.id}
-                                fromPanel={true}
-                                type={card.type}
-                                name={card.automateName}
-                                image={card.image}
-                                available={card.available}
-                                contactType={card.contactType}
-                                typeContent={typeContent}
-                                isActive={activeCard === card.id}
-                                onCardClick={() => handleCardClick(card.id)}
-                                id={index}
-                                automationData={automateSelected}
-                                searchTerm={searchTerm}
-                                description={card.description}
-                              />
-                            </React.Fragment>
-                          );
-                         })): <p>{`${t("thereNoAutomationsAvailableType")} ${filterType}`}</p> )
-                         : (dataFilter
-                         .filter(
-                          (cardFilter) =>
-                            cardFilter.role ===
-                            (filterType === t("input") ? "input" : "output") 
-                          )
-                         .map((card, index) => {
-                          return (
-                            <React.Fragment key={card.id}>
-                              <CardAutomate
-                                key={card.id}
-                                fromPanel={true}
-                                type={card.type}
-                                name={card.automateName}
-                                image={card.image}
-                                available={card.available}
-                                contactType={card.contactType}
-                                typeContent={typeContent}
-                                isActive={activeCard === card.id}
-                                onCardClick={() => handleCardClick(card.id)}
-                                id={index}
-                                automationData={automateSelected}
-                                searchTerm={searchTerm}
-                                description={card.description}
-                              />
-                            </React.Fragment>
-                          );
-                        }))): filterType === "output" ? (
-                        
-                        filterCategory  ? (
-                         categoryOutput > 0 ? 
-                        dataFilter
-                        .filter(
-                          (cardFilter) =>
-                            cardFilter.role ===
-                            (filterType === t("input") ? "input" : "output") && cardFilter.category == filterCategory
-                          )
-                         .map((card, index) => {
-                          return (
-                            <React.Fragment key={card.id}>
-                              <CardAutomate
-                                key={card.id}
-                                fromPanel={true}
-                                type={card.type}
-                                name={card.automateName}
-                                image={card.image}
-                                available={card.available}
-                                contactType={card.contactType}
-                                typeContent={typeContent}
-                                isActive={activeCard === card.id}
-                                onCardClick={() => handleCardClick(card.id)}
-                                id={index}
-                                automationData={automateSelected}
-                                searchTerm={searchTerm}
-                                description={card.description}
-                              />
-                            </React.Fragment>
-                          );
-                         }): <p>{`${t("thereNoAutomationsAvailableType")} ${filterType}`}</p> )
-                         : (dataFilter
-                         .filter(
-                          (cardFilter) =>
-                            cardFilter.role ===
-                            (filterType === t("input") ? "input" : "output") 
-                          )
-                         .map((card, index) => {
-                          return (
-                            <React.Fragment key={card.id}>
-                              <CardAutomate
-                                key={card.id}
-                                fromPanel={true}
-                                type={card.type}
-                                name={card.automateName}
-                                image={card.image}
-                                available={card.available}
-                                contactType={card.contactType}
-                                typeContent={typeContent}
-                                isActive={activeCard === card.id}
-                                onCardClick={() => handleCardClick(card.id)}
-                                id={index}
-                                automationData={automateSelected}
-                                searchTerm={searchTerm}
-                                description={card.description}
-                              />
-                            </React.Fragment>
-                          );
-                        }))):""
-                        
-                      } */}
+                  
                   </div>
                 </React.Fragment>
               )}
@@ -859,7 +694,6 @@ const PanelAutomate = ({
             </div>
           </div>
 
-          {/* Nueva Catogoria */}
           {showSelectCurrencyPopup && (
             <SelectCurrencyPopup
               setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}

@@ -72,7 +72,6 @@ const dispatch = useDispatch()
     {!data.title && 
          <div className={styles.activityDefault} onClick={handleHeaderClick}>
             <DocumentHeader
-              // title={t(`OoopsConnectionInterrupted`)}
               customStyleImg={{ width: "100%" }}
               customStyleDocumentHeader={{ display: "flex", justifyContent: "start" }}
               icon={oooops}
@@ -96,8 +95,6 @@ const dispatch = useDispatch()
           <>
             <DocumentHeader
               title={data.title}
-              // date={data.date}
-              // time={data.time}
               icon={data.icon}
               seen={data?.seen}
             />
@@ -115,7 +112,7 @@ const dispatch = useDispatch()
                   <p
                     key={index}
                     onClick={(event) => {
-                      event.stopPropagation(); // Detiene la propagación del evento
+                      event.stopPropagation(); 
                       alert(`Opción seleccionada: ${option}`);
                     }}
                     style={{
@@ -137,7 +134,6 @@ const dispatch = useDispatch()
                   icon={notification.icon}
                 />
               ))}
-              {/* Opciones de acción */}
             </div>
             <div className={styles.documentDate}>
               <p>{data.date}</p>

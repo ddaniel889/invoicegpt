@@ -19,21 +19,17 @@ const path = require("path");
 const facturaXMLPath = path.join(__dirname, "../telematel/fac_data.txt");
 const albaranXMLPath = path.join(__dirname, "../telematel/alb_data.txt");
 
-const facturaXML = fs.readFileSync(facturaXMLPath, "utf-8"); // Leer como texto
-const albaranXML = fs.readFileSync(albaranXMLPath, "utf-8"); // Leer como texto
+const facturaXML = fs.readFileSync(facturaXMLPath, "utf-8"); 
+const albaranXML = fs.readFileSync(albaranXMLPath, "utf-8"); 
 
 const convert = require("xml-js");
 
 
 
-// Suprimir mensajes de AWS SDK
-// process.env.AWS_SDK_JS_SUPPRESS_MAINTENANCE_MODE_MESSAGE = '1';
-
 
 
 const originalConsoleLog = console.log;
 console.log = function (...args) {
-  // Solo mostrar logs que empiecen con emojis o sean errores
   if (args[0]?.startsWith('\n') || args[0]?.includes('❌')) {
     originalConsoleLog.apply(console, args);
   }
@@ -173,22 +169,8 @@ parentPort.on('message', async (message) => {
                   googleSheets: result_sheet
                 }
               });
-
-              // return parentPort.postMessage({
-              //   type: 'TASK_COMPLETED',
-              //   taskId: task.id,
-              //   status: 'skipped',
-              //   message: 'Invalid invoice data - Required fields missing'
-              // });
             }
 
-
-
-
-            // const telematel1 = await function_telematel()
-
-
-            // const { telematelFilter } = require("./api/telematel");
             telematel = await telematelFilter({
               processedData: processedData,
               config: {
@@ -200,22 +182,15 @@ parentPort.on('message', async (message) => {
             });
 
 
-          
-
-
-            // const newDoc = await db_doc.insert(updateDoc);
             await saveNotificationData({
               userId: userId
             })
-            /* Complicado */
             await saveAttachmentData({
               userId: userId,
               docId: db._id,
               dovRev: db._rev,
               data: processedData,
             });
-
-            // Enviar mensaje al proceso principal con los resultados usando parentPort
 
 
             parentPort.postMessage({
@@ -228,11 +203,9 @@ parentPort.on('message', async (message) => {
               }
             });
 
-            // Log adicional para confirmar que se envió el mensaje
             console.log(`✅ Tarea ${task.id} completada y mensaje enviado al proceso principal`);
           }
 
-          // Enviar métricas de memoria
           const memoryUsage = process.memoryUsage();
           parentPort.postMessage({
             type: 'MEMORY_UPDATE',
@@ -250,7 +223,6 @@ parentPort.on('message', async (message) => {
   }
 });
 
-// Manejar rechazos de promesas no manejados
 process.on('unhandledRejection', (reason, promise) => {
   console.error('❌ Promesa rechazada no manejada:', reason);
   parentPort.postMessage({
@@ -285,7 +257,6 @@ const telematelFilter = async ({
   processedData,
   config
 }) => {
-  // return "er5t6gfd"
   try {
     const { host, port, username, password } = config
 
@@ -336,7 +307,6 @@ const telematelFilter = async ({
       token: tokenResponse.data.access_token,
       host: host,
       port: port,
-      // id: processedData.clientCif
       id: processedData.clientCif.replace(/[\s-]/g,'')
     }).catch(error => {
       throw new Error(`Error getting supplier: ${error.message}`);
@@ -481,7 +451,6 @@ const telematelFilter = async ({
 
       return {
         success: true,
-        // data: api_factura.data
         data: objFlatten.invoice
       }
       
@@ -528,7 +497,6 @@ const telematelFilter = async ({
 
       return {
         success: true,
-        // data: api_albaran.data
         data: objFlatten.delivery
       }
     }

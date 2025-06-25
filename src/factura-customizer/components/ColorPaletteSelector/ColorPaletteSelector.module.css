@@ -2,7 +2,6 @@
   background: #fff;
 }
 
-/* Tabs Container */
 .tabsContainer {
   width: 100%;
   display: flex;
@@ -41,7 +40,6 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
-/* Color Values Display */
 .colorValuesContainer {
   margin-bottom: 24px;
   padding: 24px;
@@ -168,9 +166,6 @@
   box-shadow: 0 0 5px var(--_00000033-shadow);
 }
 
-/* Enhanced responsive design with comprehensive breakpoints */
-
-/* Large tablets - minimal adjustments */
 @media (max-width: 1200px) {
   .colorValuesContainer {
     padding: 20px;
@@ -183,7 +178,6 @@
   }
 }
 
-/* Medium tablets */
 @media (max-width: 1024px) {
   .tabsContainer {
     margin-bottom: 20px;
@@ -245,7 +239,6 @@
   }
 }
 
-/* Small tablets and large phones */
 @media (max-width: 768px) {
   .tabsContainer {
     gap: 2px;
@@ -313,7 +306,6 @@
   }
 }
 
-/* Medium mobile phones */
 @media (max-width: 600px) {
   .tabsContainer {
     flex-direction: column;
@@ -333,11 +325,10 @@
   .paletteItem {
     min-width: 0;
     flex: 1;
-    min-width: calc(50% - 4px); /* Two items per row with gap */
+    min-width: calc(50% - 4px); 
   }
 }
 
-/* Mobile phones */
 @media (max-width: 480px) {
   .tabsContainer {
     gap: 4px;
@@ -388,7 +379,6 @@
   }
 }
 
-/* Small phones */
 @media (max-width: 375px) {
   .tab {
     padding: 8px 6px;
@@ -439,7 +429,6 @@
   }
 }
 
-/* Extra small phones */
 @media (max-width: 320px) {
   .tabsContainer {
     gap: 2px;
@@ -455,7 +444,7 @@
   }
 
   .paletteItem {
-    min-width: calc(100% - 4px); /* Single column for very small screens */
+    min-width: calc(100% - 4px); 
     min-height: 50px;
     padding: 3px;
   }

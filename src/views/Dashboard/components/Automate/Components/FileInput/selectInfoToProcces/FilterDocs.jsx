@@ -29,7 +29,6 @@ const FilterDocs = ({labels, setLabels,indexLabelToTitleDescription,incrementarV
           setFilterDocsSelected(item.title)
         }
       
-        // updatedLabels[index].name = item.title
 
         updatedLabels[index].conditionCurrency =
           updatedLabels[index].conditions[0];

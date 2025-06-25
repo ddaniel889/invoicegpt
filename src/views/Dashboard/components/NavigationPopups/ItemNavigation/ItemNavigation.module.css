@@ -33,7 +33,6 @@
   padding-left: 0;
 
   .active {
-    /* border-left: 4px solid var(--_10a37f-background); */
     background-color: var(--ececf1-background);
 
     a,button {

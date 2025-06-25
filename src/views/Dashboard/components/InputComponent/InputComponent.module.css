@@ -6,7 +6,6 @@
   justify-content: space-between;
   height: 32px;
   border-radius: 4px;
-  /* padding: 0px 18px; */
   font-family: "Inter", sans-serif;
 }
 
@@ -105,13 +104,13 @@
   align-items: center;
   overflow-x: auto;
   max-width: 400px;
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; 
+  -ms-overflow-style: none; 
   scroll-behavior: smooth;
 }
 
 .remitentesInputWrapper::-webkit-scrollbar {
-  display: none; /* Chrome, Safari and Opera */
+  display: none; 
 }
 
 

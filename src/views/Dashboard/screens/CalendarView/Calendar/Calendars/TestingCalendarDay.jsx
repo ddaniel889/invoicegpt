@@ -58,7 +58,6 @@ const CalendarDay = () => {
 	}
 
 	const EventItem = ({ event, hour, floating }) => {
-		// Drag source setup
 		const [{ isDragging }, drag] = useDrag({
 			type: ITEM_TYPE,
 			item: { event },
@@ -99,7 +98,7 @@ const CalendarDay = () => {
 			drop: (item) => {
 				const eventData = {
 					...item.event,
-					hour: `${hour.split(' ').join('').toLowerCase()} - ${getEventFinishHour(hour).split(' ').join('').toLowerCase()}`, // Update the hour for the dropped event
+					hour: `${hour.split(' ').join('').toLowerCase()} - ${getEventFinishHour(hour).split(' ').join('').toLowerCase()}`, 
 				}
 				dispatch(updateEvent({ eventId: item.event.id, eventData }))
 			},

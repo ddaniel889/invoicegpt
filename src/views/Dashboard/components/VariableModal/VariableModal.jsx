@@ -26,27 +26,23 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
   const [localVariables, setLocalVariables] = useState([]);
   const [selectedIds, setSelectedIds] = useState(new Set());
 
-  // Obtener variables desde la base de datos
   useEffect(() => {
     dispatch(getVariable({ type }));
   }, [dispatch, type]);
 
-  // Guardar variables del backend en estado local
   useEffect(() => {
     const backendVars = Array.isArray(variables.data) ? variables.data : [];
     setShowVariables(backendVars);
 
-    // Inicializar seleccionados
     const preSelected = backendVars.filter((v) => v.selected).map((v) => v._id);
     setSelectedIds(new Set(preSelected));
   }, [variables]);
 
-  // Añadir nueva variable local
   const handleAddTax = () => {
     if (title.trim() === "") return;
 
     const newLocal = {
-      _id: `local-${Date.now()}`, // ID temporal
+      _id: `local-${Date.now()}`, 
       title,
       description,
       type,
@@ -59,7 +55,6 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
     setDescription("");
   };
 
-  // Seleccionar/deseleccionar una variable
   const toggleSelected = (id, variable) => {
     if (uniqueVariable) {
       setSelectedIds(new Set([id]));
@@ -80,10 +75,8 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
   };
   
 
-  // Eliminar una variable de la base de datos
   const handleDeleteVariable = async (variable) => {
     if (variable.isLocal) {
-      // Eliminar del estado local
       setLocalVariables((prev) => prev.filter((v) => v._id !== variable._id));
       setSelectedIds((prev) => {
         const newSet = new Set(prev);
@@ -91,12 +84,10 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
         return newSet;
       });
     } else {
-      // Eliminar de la base de datos
       await dispatch(deleteVariable({ variableId: variable._id }));
       dispatch(getVariable({ type }));
     }
   };
-  // Guardar todos los cambios (crear locales y actualizar selección)
   const handleSave = async () => {
     if(configuration){
       setConfiguration((prev) => ({
@@ -106,7 +97,6 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
       setShowVariableModal(false);
       return;
     }
-    // Crear variables locales
     const createPromises = localVariables.map((v) =>
       dispatch(
         createVariable({
@@ -120,7 +110,6 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
       )
     );
 
-    // Actualizar las variables del backend
     const updatePromises = showVariables.map((v) => {
       const isSelected = selectedIds.has(v._id);
       if (v.selected !== isSelected) {
@@ -138,8 +127,7 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
     dispatch(getVariable({ type }));
     setShowVariableModal(false);
   };
-
-  // Combinar variables del backend y locales para mostrar
+  
   const allVariables = [...showVariables, ...localVariables];
 
   if (!VariableModal) {

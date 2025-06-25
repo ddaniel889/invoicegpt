@@ -18,12 +18,10 @@ import { Menu, CalendarCreation, MiniCalendar } from './event'
 
 import CalendarSettings from './settings'
 
-// import { setModal } from '../../slices/iamSlice.js'
 
 import CalendarEmail from './email'
 import CalendarPreview from './preview'
 import CalendarCalendaly from './calendaly'
-// import CalendarProjects from './projects'
 import { CalendarContext } from '../CalendarContext'
 import { InputCalendar } from './components/InputCalendar.jsx'
 import CalendarEventJoin from './components/CalendarEventJoin.jsx'
@@ -37,9 +35,7 @@ import CalendarMonth from './Calendars/CalendarMonth.jsx'
 import CalendarDay from './Calendars/CalendarDay.jsx'
 import CalendarSchedule from './Calendars/CalendarSchedule.jsx'
 import CalendarTimeline from './Calendars/CalendarTimeline.jsx'
-// import ModalLink from '../shared/ModalLink.jsx'
 import { addKanban, deleteKanban, fetchKanban } from '@src/actions/kanban'
-// import CustomAlertPopup from '../Meet/components/CustomAlertPopup.jsx'
 import { setModal } from '@src/slices/calendarSlices'
 
 const Calendar = () => {
@@ -460,7 +456,7 @@ const Calendar = () => {
 							<div
 								onClick={(e) => {
 									e.stopPropagation()
-									// alert('CustomAlertPopup popup calendar componentes')
+									
 									dispatch(
 										setModal(
 											<CustomAlertPopup
@@ -482,7 +478,7 @@ const Calendar = () => {
 								}}
 								className={styles.closeWrapper}
 							>
-								<IoClose />
+								-
 							</div>
 						</div>
 					))}
@@ -511,12 +507,6 @@ const Calendar = () => {
 					>
 						<PlusIcon />
 					</button>
-					{/* <button onClick={() => {
-						// dispatch(setModal(<ModalLink />))
-						// alert('ModalLink popup calendar componentes')
-					}}>
-						{t('kanban.t1')}
-					</button> */}
 					<button
 						className={`${tag === 'options' ? styles.active : ''}`}
 						onClick={() => handleCalendar('options')}

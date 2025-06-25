@@ -44,7 +44,7 @@ const LogoSelector = ({
   src={logo}
   alt={t('corporateLogo')}
   onError={(e) => {
-    e.target.onerror = null; // evita bucles infinitos si facturaGPT también falla
+    e.target.onerror = null; 
     e.target.src = facturaGPT;
   }}
 />

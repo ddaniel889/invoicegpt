@@ -19,9 +19,7 @@ const initialSwitchStates = {
 };
 const initialSwitchStates2 = {
   webSearch: false,
-  // canvas: false,
   imageGeneration: false,
-  // codeInterpreter: false,
 };
 
 const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
@@ -60,7 +58,6 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
     const newWorkspace = {
       id: Date.now(),
       name: `Workspace ${localAgent?.workspaces?.length + 1}`,
-      // switches: { ...initialSwitchStates, ...initialSwitchStates2 },
       switches: { ...initialSwitchStates },
       accesses: 0,
       contacts: 0,
@@ -74,8 +71,8 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
     };
 
     setLocalAgent(updated);
-    setSelectedWorkspaceId(newWorkspace.id); // ✅ ahora se selecciona correctamente
-    setSearchTerm(""); // limpiar búsqueda
+    setSelectedWorkspaceId(newWorkspace.id); 
+    setSearchTerm(""); 
   };
 
   const handleSelectWorkspace = (id) => {
@@ -92,13 +89,11 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
 
   const handleToggleSwitch = (key, value) => {
     if (agentLevelSwitchKeys.includes(key)) {
-      // 🔧 Actualizar directamente en localAgent
       setLocalAgent({
         ...localAgent,
         [key]: value,
       });
     } else {
-      // ✅ Mantener comportamiento actual para workspaces
       const updatedWorkspaces = localAgent.workspaces.map((ws) =>
         ws.id === selectedWorkspaceId
           ? {
@@ -126,12 +121,11 @@ const KnowledgeAndSkills = ({ localAgent, setLocalAgent }) => {
 
     setLocalAgent({ ...localAgent, workspaces: updatedWorkspaces });
 
-    // Actualizar la selección si se borra el workspace actual
     if (updatedWorkspaces.length > 0) {
-      setSelectedWorkspaceId(updatedWorkspaces[0].id); // seleccionar el primero restante
+      setSelectedWorkspaceId(updatedWorkspaces[0].id); 
     } else {
-      setSelectedWorkspaceId(null); // no hay workspaces
-    }
+      setSelectedWorkspaceId(null); 
+      }
   };
 
   const handleAddAutomationToWorkspace = (automation) => {
@@ -275,7 +269,6 @@ getTotalContactsAssetsDocumentsFn()
                       {Object.keys(initialSwitchStates).map((key) => (
                         <div
                           key={key}
-                          // className={styles.agentWorkspaceSection}
                         >
                           <span className={styles.labelOptionsSwitch}>{t(key)}</span>
                           <OptionsSwitchComponent
@@ -293,20 +286,6 @@ getTotalContactsAssetsDocumentsFn()
                 <DeleteButton action={handleDeleteWorkspace} />
               </div>
 
-              {/* Opciones */}
-              {/* {Object.keys(initialSwitchStates).map((key) => (
-                <div key={key} className={styles.agentWorkspaceSection}>
-                  <p>{t(key)}</p>
-                  <OptionsSwitchComponent
-                    border="none"
-                    marginLeft="auto"
-                    isChecked={selectedWorkspace.switches[key]}
-                    blackBg={true}
-                    setIsChecked={(val) => handleToggleSwitch(key, val)}
-                  />
-                </div>
-              ))} */}
-
               <div
                 className={`${styles.agentWorkspaceSection} ${styles.workspaceColumn}`}
               >
@@ -322,7 +301,7 @@ getTotalContactsAssetsDocumentsFn()
                       onFocus={() => setShowAutomationDropdown(true)}
                       onBlur={() =>
                         setTimeout(() => setShowAutomationDropdown(false), 100)
-                      } // para permitir clic en dropdown
+                      } 
                     />
                     <ArrowDown />
 

@@ -60,7 +60,6 @@ const MobileAsidebarNavigation = ({
   }, [logout]);
 
   const handleLogOut = () => {
-    // const isConfirm = confirm(t("confirmLogout"));
     setShowCorporativeModal(true);
     setCorporativeTitle(t("logout"));
     setCorporativeMessage(t("areYouSureLogout"));
@@ -69,7 +68,6 @@ const MobileAsidebarNavigation = ({
 
   const onToggleTheme = async (theme) => {
     try {
-      //   create-variable
       dispatch(setTheme(theme));
       localStorage.setItem('theme', theme);
       const data = await dispatch(createVariable({ variableData: { type: "theme", title: "theme", description:theme } }));
@@ -110,8 +108,6 @@ const MobileAsidebarNavigation = ({
                 </div>
               )}
               <div className={styles.profileText}>
-                {/* <p>{user?.nombre || t('noFound')}</p> */}
-
                 {user?.nombre?.length >= 20 && <p className={styles.pWithTooltip} data-tooltip={user?.nombre}>{`${user?.nombre.slice(0, 19)}..`}</p>}
                 {user?.nombre?.length <= 19 && <p>{user?.nombre || t("noFound")}</p>}
                 <span>{user?.role || t('noFound')}</span>
@@ -140,17 +136,7 @@ const MobileAsidebarNavigation = ({
               {t('panel')}
             </a>
           </li>
-          {/* <li>
-            <a
-              href="/admin/documents"
-              className={fromPath == "documents" ? styles.active : ""}
-            >
-              <div className={styles.svgContainer}>
-                <FileMobileIcon />
-              </div>
-              Documentos
-            </a>
-          </li> */}
+        
           <li>
             <a
               href="/admin/contacts"
@@ -220,7 +206,6 @@ const MobileAsidebarNavigation = ({
                   <ul>
                     <li
                       onClick={() => {
-                        // setShowOptions(false);
                         setMenuOpen(false);
                         setShowSidebar(true);
                       }}
@@ -232,7 +217,6 @@ const MobileAsidebarNavigation = ({
                     </li>
                     <li
                       onClick={() =>{
-                        // navigate("/admin/chat", { state: { showAgent: true } })
                         navigate(`/admin/agent`)
                         }
                       }
@@ -242,7 +226,6 @@ const MobileAsidebarNavigation = ({
                     <li
                       className={styles.upgradePlan}
                       onClick={() => {
-                        // setShowOptions(false);
                         setMenuOpen(false);
                         setShowPlusModal(true);
                       }}

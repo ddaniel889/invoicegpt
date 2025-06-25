@@ -76,7 +76,6 @@
     gap: 5px;
     border-bottom: 1px solid #ebebeb;
     padding-bottom: 10px;
-    /* margin-bottom: 20px; */
     input,
     select,
     option {
@@ -110,13 +109,13 @@
     option[readonly],
     input::placeholder,
     select::placeholder {
-      color: var(--_75-color); /* Color rojo para texto deshabilitado */
+      color: var(--_75-color);
     }
 
     input,
     select,
     option {
-      color: 757575; /* Color verde para texto habilitado */
+      color: 757575; 
     }
   }
 
@@ -127,7 +126,7 @@
 
   .input {
     width: 100%;
-    padding-right: 70px; /* Espacio para el span */
+    padding-right: 70px;
     padding-left: 10px;
     height: 40px;
     box-sizing: border-box;
@@ -138,7 +137,6 @@
     position: absolute;
     right: 10px;
     top: 50%;
-    /* transform: translateY(-50%); */
     font-size: 14px;
     color: var(--black-color);
     cursor: pointer;
@@ -202,18 +200,18 @@
   .input {
     width: 100%;
     max-height: 31px;
-    padding-right: 40px; /* Espacio para la imagen */
-    box-sizing: border-box; /* Asegura que el padding no afecte el ancho total */
+    padding-right: 40px; 
+    box-sizing: border-box; 
   }
 
   .icon {
     position: absolute;
-    right: 10px; /* Ajusta la posición según el diseño */
+    right: 10px; 
     top: 50%;
     transform: translateY(-50%);
-    width: 30px; /* Ajusta el tamaño según necesites */
+    width: 30px; 
     height: 20px;
-    pointer-events: none; /* Evita que interfiera con la interacción del input */
+    pointer-events: none; 
   }
 
   .save {
@@ -265,7 +263,6 @@
     width: 100%;
     align-items: center;
     justify-content: end;
-    /* gap: 10px; */
     span{
       color: #2ebc89 !important;
     }

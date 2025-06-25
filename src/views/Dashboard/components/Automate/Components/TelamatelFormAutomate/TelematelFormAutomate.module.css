@@ -9,7 +9,6 @@
   align-items: center;
   gap: 22px;
   padding: 0;
-  /* height: 45px; */
   justify-content: space-between;
 }
 .infoContainer {
@@ -217,7 +216,7 @@
       font-size: 12px;
       font-style: normal;
       font-weight: 400;
-      line-height: 20px; /* 250% */
+      line-height: 20px;
     }
   }
   input {
@@ -228,7 +227,7 @@
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
-    line-height: 21px; /* 150% */
+    line-height: 21px; 
     box-sizing: border-box;
     &::placeholder {
       color: var(--_71717a-color);
@@ -236,7 +235,7 @@
       font-size: 14px;
       font-style: normal;
       font-weight: 400;
-      line-height: 21px; /* 150% */
+      line-height: 21px; 
     }
   }
 }
@@ -285,7 +284,7 @@
   font-size: 14px;
   font-style: normal;
   font-weight: 500;
-  line-height: 22.4px; /* 22.4px */
+  line-height: 22.4px; 
   span {
     display: flex;
     align-items: center;

@@ -25,11 +25,8 @@ const Notification = ({notification}) => {
         <div className={styles.popUpNotifications}>
 
             <HeaderCard title={`Subiendo 1 documento`} setState={handleClose} titleStyle={{fontSize:"15px"}}>
-                {/* <HeaderCard title={`(1) ${t('unread')}`} setState={handleClose}> */}
-                {/* <FolderIcon className={styles.folderIcon} /> */}
                 <Button type="white" action={handleClose}>
                     <CloseMenu
-                        // className={styles.closeMenu}
                     />
                 </Button>
              
@@ -41,10 +38,7 @@ const Notification = ({notification}) => {
                 <div className={styles.leftContent}>
                 <PdfIcon2 />
                 <p>{showNotification?.fileName?.name ? showNotification?.fileName?.name : "Cargando documento" }</p>
-                {/* <p>alb_502400173.pdf</p> */}
-                {/* <p>
-                   {t('sendInvoices')}
-                </p> */}
+         
                 </div>
                 <div class={styles.spinner}></div>
             </div>

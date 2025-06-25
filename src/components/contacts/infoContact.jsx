@@ -17,7 +17,6 @@ const ContactIdentification = (
             <h1 className={styles.header}>Identificación del Contacto</h1>
 
             <div class={styles.containerForm}>
-                {/* Email */}
                 <div className={styles.section}>
                     <EditableInput
                         label={t("email")}
@@ -40,7 +39,6 @@ const ContactIdentification = (
                     />
                 </div>
 
-                {/* Web */}
                 <div className={styles.section}>
                     <EditableInput
                         label={t("corporativeWebsite")}
@@ -63,7 +61,6 @@ const ContactIdentification = (
                     />
                 </div>
 
-                {/* Documento de Identidad */}
                 <div className={styles.section}>
                     <EditableInput
                         label={t("identityDocument")}
@@ -86,7 +83,6 @@ const ContactIdentification = (
                     />
                 </div>
 
-                {/* Número Fiscal */}
                 <div className={styles.section}>
                     <EditableInput
                         label={t("taxNumber")}

@@ -34,7 +34,7 @@ const ModalAddConnection = ({
   const [loaderTelematel, setLoaderTelematel] = useState(false);
   const [checkTelematel, setCheckTelematel] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [errorPopup, setErrorPopup] = useState(""); // New state for error messages
+  const [errorPopup, setErrorPopup] = useState(""); 
   const globalState = useSelector((state) => state.automate);
   const [connectionSuccefull, setConnectionSuccefull] = useState(false);
   const [showOutlookModal, setShowOutlookModal] = useState(false);
@@ -82,7 +82,6 @@ const ModalAddConnection = ({
         appPassword,
       };
 
-      // dispatch(addConnectionAutomationsByGmail(connection));
       dispatch(setAddConnectionAutomationsByGmail(connection));
       const resp = await dispatch(addAuth(connection));
     } else if (type === "Telematel") {
@@ -113,7 +112,7 @@ const ModalAddConnection = ({
   };
 
   const handleAuth = async () => {
-    const currentHost = window.location.origin; // Obtiene el host actual (ej: http://localhost:3006)
+    const currentHost = window.location.origin; 
     if (type === "Outlook") {
       window.location.href = `${currentHost === "http://localhost:3005" ? "http://localhost:3006" : "https://facturagpt.com"}/api/automate/outlookAuth/${userId}/${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
     } else if (type === "Google Drive") {
@@ -138,7 +137,6 @@ const ModalAddConnection = ({
       className={styles.container}
       onKeyDown={(e) => {
         e.stopPropagation();
-        // e.preventDefault();
         if (e.key === "Escape") {
           close(false);
           setErrorPopup("");
@@ -304,20 +302,6 @@ const ModalAddConnection = ({
                   </button>
                 )}
 
-                {/* {IconLogin2 && (
-                  <div
-                    className={styles.signInOption}
-                    onClick={() => {
-                      if (addType === "IMAP/SMTP") {
-                        setShowOutlookModal(true);
-                      }
-                    }}
-                  >
-                    <IconLogin2 width={22} height={22} />
-                    <label className={styles.label}>{TextLogin2}</label>
-                  </div>
-                )} */}
-
                 {errorPopup && (
                   <WrongAlert
                     message={errorPopup}
@@ -334,7 +318,6 @@ const ModalAddConnection = ({
                   "Auth with this email already exists" ? (
                   <WrongAlert
                     message={t("alreadyConnectionThisEmail")}
-                  // addConnection="https://myaccount.google.com/apppasswords"
                   />
                 ) : (
                   ""
@@ -343,7 +326,6 @@ const ModalAddConnection = ({
 
                 {type === "SMTP" && (
                   <SMTPModalAddConnection
-                  // close={() => setShowOutlookModal(false)} 
                   />
                 )}
 

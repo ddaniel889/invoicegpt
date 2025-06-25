@@ -60,9 +60,9 @@ const Tab = ({
 
 const NewAgentComponent = ({
   setShowNewAgent,
-  idSelectedAgent,//cambie todos los idSelectedAteng por localAgentId
-  userData, // los cambie por localAgent
-  setUserData, // los cambie por setLocalAgent
+  idSelectedAgent,
+  userData, 
+  setUserData, 
   chatAgentId,
   setSelectedAgent,
 }) => {
@@ -113,10 +113,7 @@ const NewAgentComponent = ({
     const formattedValue =
       field === "cardNumber" ? formatCardNumber(value) : value;
 
-    // setUserData((prev) => ({
-    //   ...prev,
-    //   [field]: formattedValue,
-    // }));
+
     setLocalAgent((prev) => ({
       ...prev,
       [field]: formattedValue,
@@ -125,9 +122,6 @@ const NewAgentComponent = ({
 
 
 
-  // =======================================================================
-  // Eventos del nuevo agente
-  // =======================================================================
   const handleExit = () => {
     const shouldCloseOnly = !!setShowNewAgent;
 
@@ -156,11 +150,7 @@ const NewAgentComponent = ({
     setInitialAgent(null);
   };
 
-  /*
-  |--------------------------------------------------------------------------
-  | Método de renderización
-  |--------------------------------------------------------------------------
-  */
+
   return (
     <ModalBlackBgTemplate close={handleExit}>
       <HeaderCard
@@ -180,7 +170,6 @@ const NewAgentComponent = ({
       </HeaderCard>
 
       <div className={styles.NewAgentContainer}>
-        {/* Columna izquierda */}
         <div className={styles.ProfileImageContainer}>
           <Button action={() => { }} type="white" headerStyle={{ width: "100%" }}>
             <PlayIcon width={18} height={18} style={{ color: "#B0B0B0" }} />
@@ -217,7 +206,6 @@ const NewAgentComponent = ({
           />
         </div>
 
-        {/* Columna derecha */}
         <div className={styles.infoAgentSection}>
           <div className={styles.tabsSection}>
             <ProfileModalTemplate
@@ -436,7 +424,7 @@ const NewAgentComponent = ({
               <Button
                 type="border"
                 headerStyle={{
-                  flexBasis: "120px", // o cualquier ancho que desees
+                  flexBasis: "120px", 
                   flexShrink: 0,
                   fontSize: "12px",
                 }}
@@ -465,7 +453,7 @@ const NewAgentComponent = ({
                  <Button
                 type="border"
                 headerStyle={{
-                  flexBasis: "120px", // o cualquier ancho que desees
+                  flexBasis: "120px", 
                   flexShrink: 0,
                   fontSize: "12px",
                 }}
@@ -483,7 +471,7 @@ const NewAgentComponent = ({
                  <Button
                 type="border"
                 headerStyle={{
-                  flexBasis: "120px", // o cualquier ancho que desees
+                  flexBasis: "120px", 
                   flexShrink: 0,
                   fontSize: "12px",
                 }}

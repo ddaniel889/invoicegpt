@@ -40,9 +40,9 @@ import DeleteButton from "../DeleteButton/DeleteButton";
 
 const NewAgentComponent = ({
   setShowNewAgent,
-  idSelectedAgent,//cambie todos los idSelectedAteng por localAgentId
-  userData, // los cambie por localAgent
-  setUserData, // los cambie por setLocalAgent
+  idSelectedAgent,
+  userData, 
+  setUserData, 
   chatAgentId,
   setSelectedAgent,
 }) => {
@@ -103,10 +103,6 @@ const NewAgentComponent = ({
 
   const [searchStatus, setSearchStatus] = useState(null);
 
-  // useEffect(() => {
-
-  //   dispatch(fetchByChat({ chatId: userData._id }));
-  // }, [ dispatch]);
 
 
   const [tempCapabilities, setTempCapabilities] = useState({
@@ -115,17 +111,6 @@ const NewAgentComponent = ({
     facturaGPTCodeInterpretor: false,
   });
 
-  // useEffect(() => {
-  //   if (userData.Capabilities && userData.Capabilities.length > 0) {
-  //     setTempCapabilities({
-  //       webSearch: userData.Capabilities[0]?.webSearch || false,
-  //       dallEImageGeneration:
-  //         userData.Capabilities[0]?.dallEImageGeneration || false,
-  //       facturaGPTCodeInterpretor:
-  //         userData.Capabilities[0]?.facturaGPTCodeInterpretor || false,
-  //     });
-  //   }
-  // }, [userData]);
 
   useEffect(() => {
     if (localAgent.Capabilities && localAgent.Capabilities.length > 0) {
@@ -141,105 +126,57 @@ const NewAgentComponent = ({
 
   const handleChange = ({ name, newValue }) => {
 
-    // if (
-    //   name === "webSearch" ||
-    //   name === "dallEImageGeneration" ||
-    //   name === "facturaGPTCodeInterpretor"
-    // ) {
-    //   // Si el nombre es uno de los valores especiales, actualizamos el arreglo Capabilities
-    //   const updatedData = {
-    //     ...userData,
-    //     Capabilities: [
-    //       ...userData.Capabilities,
-    //       { [name]: newValue }, // Agregar el nombre como clave y el valor como el valor
-    //     ],
-    //     [name]: newValue, // Actualizamos el nombre en el estado
-    //   };
-    //   setUserData(updatedData);
-    // } else {
-    //   // Si no es uno de esos valores especiales, solo actualizamos el valor normal
-    //   const updatedData = { ...userData, [name]: newValue };
-    //   setUserData(updatedData);
-    // }
+    
     if (
       name === "webSearch" ||
       name === "dallEImageGeneration" ||
       name === "facturaGPTCodeInterpretor"
     ) {
-      // Si el nombre es uno de los valores especiales, actualizamos el arreglo Capabilities
       const updatedData = {
         ...localAgent,
         Capabilities: [
           ...localAgent.Capabilities,
-          { [name]: newValue }, // Agregar el nombre como clave y el valor como el valor
+          { [name]: newValue }, 
         ],
-        [name]: newValue, // Actualizamos el nombre en el estado
+        [name]: newValue, 
       };
       setLocalAgent(updatedData);
     } else {
-      // Si no es uno de esos valores especiales, solo actualizamos el valor normal
       const updatedData = { ...localAgent, [name]: newValue };
       setLocalAgent(updatedData);
     }
   };
-  // const handleSelectLanguage = (selectedLanguage) => {
-  //   setlanguage(selectedLanguage);
-  //   setUserData((prevUserData) => ({
-  //     ...prevUserData,
-  //     selectedLanguage: selectedLanguage, // Solo actualiza el valor de 'text'
-  //   }));
-  // };
+
   const handleSelectLanguage = (selectedLanguage) => {
     setlanguage(selectedLanguage);
     setLocalAgent((prevUserData) => ({
       ...prevUserData,
-      selectedLanguage: selectedLanguage, // Solo actualiza el valor de 'text'
+      selectedLanguage: selectedLanguage, 
     }));
   };
 
   const handleEnterPress = () => {
     if (tempInstruction.trim() !== "") {
-      // Verifica si la instrucción ya existe en userData.instructions
       const instructionExists =
         localAgent.instructions?.includes(tempInstruction);
-      // userData.instructions?.includes(tempInstruction);
 
       if (!instructionExists) {
-        // setUserData((prev) => ({
-        //   ...prev,
-        //   instructions: [...(prev.instructions || []), tempInstruction], // Agrega la instrucción al array
-        // }));
         setLocalAgent((prev) => ({
           ...prev,
-          instructions: [...(prev.instructions || []), tempInstruction], // Agrega la instrucción al array
+          instructions: [...(prev.instructions || []), tempInstruction], 
         }));
       }
-      setTempInstruction(""); // Limpiar el estado temporal después de agregar la instrucción
+      setTempInstruction(""); 
     }
   };
   const handleModelChange = (selectedModel) => {
-    // setUserData((prevUserData) => ({
-    //   ...prevUserData,
-    //   aiModel: selectedModel, // Actualiza el modelo de IA en userData
-    // }));
     setLocalAgent((prevUserData) => ({
       ...prevUserData,
-      aiModel: selectedModel, // Actualiza el modelo de IA en userData
+      aiModel: selectedModel, 
     }));
   };
 
-  // const automates = [
-  //   {
-  //     name: "OpenAi",
-  //     token: "tokenid",
-  //     logo: <OpenaiIcon />,
-  //   },
-  //   {
-  //     name: "OpenAi",
-  //     token: "tokenid",
-  //     logo: <OpenaiIcon />,
-  //   },
-  // ];
+
 
   const handleSendMessage = async (text = false, agent, file) => {
     if (agent == "" || agent == undefined) {
@@ -266,7 +203,6 @@ const NewAgentComponent = ({
         setInputValue("");
       }
 
-      // const chatId = user._id.split('_').pop()
       const userStorage = localStorage.getItem("user");
       const userJson = JSON.parse(userStorage);
       const token = userJson.accessToken;
@@ -274,8 +210,8 @@ const NewAgentComponent = ({
       await fetch(`${apiUrl}/api/chat/${chatAgentId}/messages`, {
         method: "POST",
         body: JSON.stringify({
-          text: text, // Manteniendo la variable text
-          agent: agent.name, // Agregando la variable agent
+          text: text, 
+          agent: agent.name, 
           typeChat: "agentConfiguration",
           file: file,
           tone: agent.tone,
@@ -315,7 +251,6 @@ const NewAgentComponent = ({
                 newMessages[newMessages.length - 1].isApi = isApi;
               } else {
                 newMessages.push({
-                  // text: content,
                   text: accumulatedText,
                   type: "bot",
                   isGraph: isGraph,
@@ -341,10 +276,8 @@ const NewAgentComponent = ({
                 if (line.trim()) {
                   try {
                     const chunk = JSON.parse(line);
-                    // const text = chunk.data.text;
                     const { text, type } = chunk.data;
 
-                    // Verificar si es un gráfico
                     if (type === "graph") {
                       const mermaidCode = `pie
                       title ${text.title || "Distribución"}
@@ -356,11 +289,9 @@ const NewAgentComponent = ({
                           .join("\n")}`;
 
 
-                      // Crear un ID único para el div del gráfico
                       const graphId = `mermaid-${Date.now()}`;
 
                       try {
-                        // Renderizar el gráfico
                         const { svg } = await mermaid.render(
                           graphId,
                           mermaidCode
@@ -381,7 +312,6 @@ const NewAgentComponent = ({
                     } else if (type === "api") {
                       insertMessageBot({ text, isApi: true });
                     } else {
-                      // Mensaje normal de texto
                       insertMessageBot({ text });
                     }
                   } catch (error) {
@@ -408,7 +338,6 @@ const NewAgentComponent = ({
     } else if (action.id == 5) {
       navigate(`/contact`);
     } else if (!action.id) {
-      // handleSendMessage(action.text, userData, action.file);
       handleSendMessage(action.text, localAgent, action.file);
     };
   }
@@ -431,14 +360,7 @@ const NewAgentComponent = ({
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
   const handleCreateAgent = async () => {
-    // Actualiza userData con los valores temporales de las capacidades
-    // if (userData.name == "" || userData.name == undefined) {
-    //   setShowCorporativeModal(true);
-    //   setCorporativeTitle(t("nameIsRequiredForAgent"));
-    //   setCorporativeMessage(t("enterValidName"));
 
-    //   return;
-    // }
     if (localAgent.name == "" || localAgent.name == undefined) {
       setShowCorporativeModal(true);
       setCorporativeTitle(t("nameIsRequiredForAgent"));
@@ -446,11 +368,7 @@ const NewAgentComponent = ({
 
       return;
     }
-    // const updatedUserData = {
-    //   ...userData,
-    //   Capabilities: [tempCapabilities],
-    //   chatId: chatAgentId,
-    // };
+  
     const updatedUserData = {
       ...localAgent,
       Capabilities: [tempCapabilities],
@@ -458,23 +376,13 @@ const NewAgentComponent = ({
     };
 
     if (localAgentId) {
-      // await updateAgent(idSelectedAgent, userData )
       await dispatch(
         updateAgent({ agentId: localAgentId, agentData: updatedUserData })
       );
-      // setShowNewAgent ? setShowNewAgent(false): fatherNewAgent === 'chat' ? navigate(`/admin/chat`):navigate(`/admin/chat/${id}`)
     } else {
 
       const responseCreateAgent = await dispatch(createAgent({ userData: updatedUserData }));
-      // setSelectedAgent && setSelectedAgent({
-      //   _id: responseCreateAgent?.payload?.agent._id,
-      //   img: responseCreateAgent?.payload?.agent.img,
-      //   name: responseCreateAgent?.payload?.agent.name,
-      //   pinned: responseCreateAgent?.payload?.agent.pinned,
-      //   instructions: responseCreateAgent?.payload?.agent.instructions,
-      // });
-
-      // setLocalAgentId(responseCreateAgent?.payload?.agent._id,)
+     
       dispatch(setSelectedAgentSlice({
         _id: responseCreateAgent?.payload?.agent._id,
         img: responseCreateAgent?.payload?.agent.img,
@@ -498,41 +406,29 @@ const NewAgentComponent = ({
         const agentImage = responseImage.payload.images[0].image;
 
         if (agentImage) {
-          // setUserData((prevData) => ({
-          //   ...prevData,
-          //   image: agentImage, // Actualiza el campo image con la imagen obtenida
-          // }));
           setLocalAgent((prevData) => ({
             ...prevData,
-            image: agentImage, // Actualiza el campo image con la imagen obtenida
+            image: agentImage, 
           }));
         }
       };
 
-      fetchAgentData(); // Llama la función async
+      fetchAgentData(); 
     }
   },
-    // [localAgentId, userData._id]
     [localAgentId, localAgent._id]
   );
-  // Solo se ejecuta cuando idSelectedAgent cambia
+
   const { userAutomations } = useSelector((state) => state.automate);
 
   const filteredData = userAutomations.filter((item) => {
-    // if (selectedType === "all") return true;
-    // if (selectedType === "input") return item.inputType;
-    // if (selectedType === "output") return !item.inputType;
     return true;
   });
 
   const handleConnectApp = (app) => {
-    // setUserData((prevUserData) => ({
-    //   ...prevUserData,
-    //   connectedApps: [...(prevUserData.connectedApps || []), app], // Agrega la aplicación conectada
-    // }));
     setLocalAgent((prevUserData) => ({
       ...prevUserData,
-      connectedApps: [...(prevUserData.connectedApps || []), app], // Agrega la aplicación conectada
+      connectedApps: [...(prevUserData.connectedApps || []), app], 
     }));
   };
   const [editLanguage, setEditLanguage] = useState(false);
@@ -542,13 +438,11 @@ const NewAgentComponent = ({
   const { currentChat, loading } = useSelector((state) => state.chat);
   useEffect(() => {
     const search = async () => {
-      // const res = await dispatch(getChatAgents({ agentName: userData.name }));
       const res = await dispatch(getChatAgents({ agentName: localAgent.name }));
       setMessages(res.payload.messages || []);
     };
     search();
   },
-    // [userData]
     [localAgent]
   );
 
@@ -563,7 +457,6 @@ const NewAgentComponent = ({
   const handleDelete = async () => {
     await dispatch(
       deleteAgent({
-        // agentId: userData._id,
         agentId: localAgent._id,
       })
     );
@@ -577,13 +470,10 @@ const NewAgentComponent = ({
   const handleRestart = async () => {
     await dispatch(
       deleteChatAgent({
-        // name: userData.name,
         name: localAgent.name,
       })
     );
     setMessages([]);
-    // setShowNewAgent(false)
-    // setSelectedAgent(null)
     dispatch(getAgents({}));
   };
 
@@ -591,10 +481,6 @@ const NewAgentComponent = ({
     const formattedValue =
       field === "cardNumber" ? formatCardNumber(value) : value;
 
-    // setUserData((prev) => ({
-    //   ...prev,
-    //   [field]: formattedValue,
-    // }));
     setLocalAgent((prev) => ({
       ...prev,
       [field]: formattedValue,
@@ -623,15 +509,14 @@ const NewAgentComponent = ({
 
   const [initialAgent, setInitialAgent] = useState(null);
   const [hasAgentChanged, setHasAgentChanged] = useState(false);
-  // Guarda el valor inicial solo cuando localAgent cambia por primera vez (o si quieres resetear)
-  // Guarda el agente inicial una sola vez cuando llega por primera vez
+
   useEffect(() => {
     if (localAgent?.name && !initialAgent) {
       setInitialAgent(localAgent);
     }
   }, [localAgent, initialAgent]);
 
-  // Compara cambios solo si initialAgent ya fue seteado
+
   useEffect(() => {
     if (initialAgent && localAgent) {
       const hasChanged = JSON.stringify(localAgent) !== JSON.stringify(initialAgent);
@@ -671,9 +556,8 @@ const NewAgentComponent = ({
         }} type="white">
           {t("cancel")}
         </Button>
-        {(// Mostrar si se está creando un nuevo agente (no hay localAgentId)
+        {(
           !localAgentId ||
-          // Mostrar si se está editando un agente y ha habido cambios
           (localAgentId && hasAgentChanged)
         ) && (
             <Button action={() => {
@@ -688,7 +572,6 @@ const NewAgentComponent = ({
       <div className={styles.agentOptions}>
         {messages.length > 0 && localAgentId && (
           <div className={styles.restartContact} onClick={handleRestart}>
-            {/* <RedTrash className={styles.icon} /> */}
             {t("restartChat")}
           </div>
         )}
@@ -702,10 +585,8 @@ const NewAgentComponent = ({
       <div className={styles.NewAgentContainer}>
         <div className={styles.ProfileImageContainer}>
           <ProfileModalTemplate
-            // image={userData.image}
             image={localAgent.image}
             handleContactData={handleContactData}
-            // id={userData._id}
             id={localAgent._id}
           />
         </div>
@@ -723,7 +604,6 @@ const NewAgentComponent = ({
                   setLocalAgent((prev) => ({ ...prev, type: "public" }))
                 }
                 type="button"
-              // disabled={!inputsEditing.name}
               >
                 {t("public")}
               </button>
@@ -733,7 +613,6 @@ const NewAgentComponent = ({
                   setLocalAgent((prev) => ({ ...prev, type: "private" }))
                 }
                 type="button"
-              // disabled={!inputsEditing.name}
               >
                 {t("private")}
               </button>
@@ -743,7 +622,6 @@ const NewAgentComponent = ({
                   setLocalAgent((prev) => ({ ...prev, type: "key" }))
                 }
                 type="button"
-              // disabled={!inputsEditing.name}
               >
                 {t("key")}
               </button>
@@ -752,7 +630,6 @@ const NewAgentComponent = ({
             </div>
             <EditableInput
               label={t("name")}
-              // value={userData.name}
               value={localAgent.name}
               name="name"
               onSave={handleChange}
@@ -760,7 +637,6 @@ const NewAgentComponent = ({
             />
             <EditableInput
               label={t("description")}
-              // value={userData.description}
               value={localAgent.description}
               name="description"
               isTextarea={true}
@@ -805,24 +681,19 @@ const NewAgentComponent = ({
               >
                 <textarea
                   value={tempInstruction}
-                  onChange={(e) => setTempInstruction(e.target.value)} // Actualiza el estado temporal
+                  onChange={(e) => setTempInstruction(e.target.value)} 
                   placeholder={t("whatDoesThisGpt")}
                   rows={4}
                   disabled={!editInstructions}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
-                      e.preventDefault(); // Prevenir el salto de línea
-                      handleEnterPress(); // Agregar la instrucción al array de instrucciones
+                      e.preventDefault(); 
+                      handleEnterPress(); 
                     }
                   }}
                 />
                 <div className={styles.instructionsTagsContainer}>
-                  {/* {userData?.instructions &&
-                    userData?.instructions.map((instruction, index) => (
-                      <div key={index} className={styles.instructionTag}>
-                        {instruction}
-                      </div>
-                    ))} */}
+            
                   {localAgent?.instructions &&
                     localAgent?.instructions.map((instruction, index) => (
                       <div key={index} className={styles.instructionTag}>
@@ -866,14 +737,14 @@ const NewAgentComponent = ({
                                   ? prev.aiModel
                                   : [];
 
-                                // Si la opción no está, no hacer nada
+
                                 if (!currentModels.includes(ai)) return prev;
 
                                 return {
                                   ...prev,
                                   aiModel: currentModels.filter(
                                     (model) => model !== ai
-                                  ), // quitamos la opción
+                                  ), 
                                 };
                               });
                             }}
@@ -928,10 +799,6 @@ const NewAgentComponent = ({
                     AIModels={true}
                     editable={editAIModel}
                     setSelectedColor={() => console.log("hola")}
-                  // textStyles={{
-                  //   fontWeight: 300,
-                  //   color: "#1E0045",
-                  // }}
                   />
                 </>
               )}
@@ -949,13 +816,6 @@ const NewAgentComponent = ({
             </div>
             <div>
               <p>{t("instructions")}</p>
-              {/* {userData?.instructions && (
-                <div className={styles.instructionsWrapper}>
-                  {userData?.instructions.map((instruction, index) => (
-                    <div key={index}>{instruction}</div>
-                  ))}
-                </div>
-              )} */}
               {localAgent?.instructions && (
                 <div className={styles.instructionsWrapper}>
                   {localAgent?.instructions.map((instruction, index) => (
@@ -995,7 +855,6 @@ const NewAgentComponent = ({
                 style={{ marginRight: "8px" }}
               />
 
-              {/* Mensajes de resultado */}
               {searchStatus === "success" && (
                 <p style={{ color: "green" }}>{t('codeFounded')}</p>
               )}
@@ -1003,7 +862,6 @@ const NewAgentComponent = ({
                 <p style={{ color: "red" }}>{t('codeNotFounded')}</p>
               )}
 
-              {/* Información del código si fue encontrado */}
               {userData?.inputCode && (
                 <div>
                   <p><strong>{t('code')}:</strong> {userData.inputCode.code}</p>
@@ -1019,13 +877,12 @@ const NewAgentComponent = ({
                   <button
                     onClick={(e) => {
 
-                      // const toneNumber = Number(userData.tone); // Asegura que sea un número
-                      const toneNumber = Number(localAgent.tone); // Asegura que sea un número
+                      const toneNumber = Number(localAgent.tone); 
 
                       if (toneNumber <= 5 && toneNumber > 0) {
                         handleChange({
                           name: "tone",
-                          newValue: toneNumber - 1, // Suma en vez de concatenar
+                          newValue: toneNumber - 1, 
                         });
                       }
                     }}
@@ -1037,7 +894,6 @@ const NewAgentComponent = ({
                     type="number"
                     min={1}
                     max={5}
-                    // value={userData.tone || 1}
                     value={localAgent.tone || 1}
                     onChange={(e) => {
                       if (e.target.value <= 5 && e.target.value >= 0) {
@@ -1051,13 +907,13 @@ const NewAgentComponent = ({
                   <button
                     onClick={(e) => {
 
-                      const toneNumber = Number(localAgent.tone); // Asegura que sea un número
+                      const toneNumber = Number(localAgent.tone); 
 
                       if (toneNumber < 5 && toneNumber >= 0) {
 
                         handleChange({
                           name: "tone",
-                          newValue: toneNumber + 1, // Suma en vez de concatenar
+                          newValue: toneNumber + 1, 
                         });
                       }
                     }}
@@ -1073,13 +929,13 @@ const NewAgentComponent = ({
                   <button
                     onClick={(e) => {
 
-                      const answerNumber = Number(localAgent.answer); // Asegura que sea un número
+                      const answerNumber = Number(localAgent.answer); 
 
                       if (answerNumber <= 5 && answerNumber > 0) {
 
                         handleChange({
                           name: "answer",
-                          newValue: answerNumber - 1, // Suma en vez de concatenar
+                          newValue: answerNumber - 1, 
                         });
                       }
                     }}
@@ -1091,7 +947,6 @@ const NewAgentComponent = ({
                     type="number"
                     min={1}
                     max={5}
-                    // value={userData.answer || 1}
                     value={localAgent.answer || 1}
                     onChange={(e) => {
                       if (e.target.value <= 5 && e.target.value >= 0) {
@@ -1105,13 +960,13 @@ const NewAgentComponent = ({
                   <button
                     onClick={(e) => {
 
-                      const answerNumber = Number(localAgent.answer); // Asegura que sea un número
+                      const answerNumber = Number(localAgent.answer); 
 
                       if (answerNumber < 5 && answerNumber >= 0) {
 
                         handleChange({
                           name: "answer",
-                          newValue: answerNumber + 1, // Suma en vez de concatenar
+                          newValue: answerNumber + 1, 
                         });
                       }
                     }}
@@ -1122,7 +977,6 @@ const NewAgentComponent = ({
               </div>
             </div>
           </div>
-          {/* <ScheduledResponses setUserData={setUserData} userData={userData}/> */}
           <ScheduledResponses setUserData={setLocalAgent} userData={localAgent} />
 
           <div className={styles.newAgentSection}>
@@ -1185,52 +1039,7 @@ const NewAgentComponent = ({
                 <ConnectedAppsSettingIcon />
                 {t("connectedApps")}
               </Button>
-              {/* <div className={styles.automates}>
-                {filteredData.map((card) => {
-                  const filteredAutomation = data.find(
-                    (automation) => automation?.type === card?.type
-                  );
-
-                  const isConnected = userData.connectedApps?.some(
-                    (connectedApp) =>
-                      connectedApp.type === filteredAutomation?.type
-                  );
-
-                  return (
-                    <div className={styles.automateConnectedApps} key={card.id}>
-                      <div className={styles.container}>
-                        <img src={filteredAutomation?.image} alt="" />
-                        <div className={styles.automateConnectedAppsInfo}>
-                          <div>
-                            <p>{filteredAutomation?.type}</p>
-                          </div>
-                          <p>{t("tokenId")}</p>{" "}
-                        </div>
-                      </div>
-                      {!isConnected ? (
-                        <Button
-                          headerStyle={{ fontSize: "9px", padding: "4px 2px" }}
-                          action={() => handleConnectApp(filteredAutomation)}
-                          disabledOption={true}
-                        >
-                          {t("conect")}
-                        </Button>
-                      ) : (
-                        <Button
-                          type="white"
-                          headerStyle={{
-                            borderRadius: "999px",
-                            fontSize: "9px",
-                            padding: "7px",
-                          }}
-                        >
-                          {t("added")}
-                        </Button>
-                      )}
-                    </div>
-                  );
-                })}
-              </div> */}
+             
 
               <div className={styles.Knowledge}>
                 <p>{t("knowledge")}</p>
@@ -1254,7 +1063,6 @@ const NewAgentComponent = ({
             setInputValue={setInputValue}
             isTokenValid={isTokenValid}
             isAgentPopup={true}
-            // userData={userData}
             userData={localAgent}
             isAgentModal={true}
           />

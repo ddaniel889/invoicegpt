@@ -49,7 +49,6 @@ const ExploreCommuniti = ({
       name: t("orderByCategory"),
       label: t("orderByCategory"),
       subOptions: [
-        // { display: t('all'), value: t('all') },
         { display: t('Import'), value: t('Import') },
         { display: t('ERP'), value: t('ERP') },
         { display: t('CRM'), value: t('CRM') },
@@ -66,13 +65,7 @@ const ExploreCommuniti = ({
       ],
     },
 
-
-
-
-    // { name: "# Transacciones", subOptions: ["Mayor a menos", "Menor a mayor"] },
   ];
-
-    // useFocusShortcut(searchInputRef, "k");
 
     const close = () => {
         setShowExplore(false)

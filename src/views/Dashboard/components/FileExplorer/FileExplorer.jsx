@@ -19,7 +19,7 @@ import { ReactComponent as HouseIcon } from "../../assets/HouseIcon.svg";
 import { ReactComponent as ArrowRightText } from "../../assets/arrowRightText.svg";
 import pdfIcon2 from "../../assets/pdfIcon2.svg";
 import imageIcon2 from "../../assets/imageIcon2.svg";
-import menuIcon from "../../assets/menuIconBlack.svg"; // Ícono de menú
+import menuIcon from "../../assets/menuIconBlack.svg";
 import ImageEmpty from "../../assets/ImageEmpty.svg";
 import { FaRegFilePdf } from "react-icons/fa";
 import { TbFileTypeXml, TbFileTypeHtml } from "react-icons/tb";
@@ -53,7 +53,6 @@ import GetPlusButton from "../GetPlusButton/GetPlusButton";
 import useSwipe from "../../../../utils/useSwipe";
 import { deletePDF, handleFileUpload } from "../../../../utils/pdfUtils";
 import { useTranslation } from "react-i18next";
-// import { goAutomate } from "../../../../actions/automate";
 import { selectDocument } from "../../../../slices/userSlices";
 import TruncatedText from "./TruncatedText/TruncatedText";
 export default function FileExplorer({
@@ -77,7 +76,7 @@ export default function FileExplorer({
   const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading } =
     useSelector((state) => state.scaleway);
 
-    
+
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [activePopup, setActivePopup] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -99,15 +98,15 @@ export default function FileExplorer({
   const { path } = useParams();
   const [tempPath, setTempPath] = useState("");
   const [truncateActive, setTruncateActive] = useState(false);
-   const [selectedLocationNew, setSelectedLocationNew] = useState(
-      user?.id + "/"
-    );
+  const [selectedLocationNew, setSelectedLocationNew] = useState(
+    user?.id + "/"
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [existCreateFolder, setExistCreateFolder] = useState(false);
   const truncate = (text, maxLength) => {
-  if (text.length <= maxLength) return text;
-  return text.slice(0, maxLength - 2) + '..'; // Solo dos puntos
-};
+    if (text.length <= maxLength) return text;
+    return text.slice(0, maxLength - 2) + '..';
+  };
 
   useEffect(() => {
     if (currentPath) {
@@ -145,7 +144,6 @@ export default function FileExplorer({
     element.isDragging = false;
   };
 
-  // ============================================ DRAG / DROP =========================================================
   const [draggedItem, setDraggedItem] = useState(null);
   const [dropTarget, setDropTarget] = useState(null);
 
@@ -252,60 +250,33 @@ export default function FileExplorer({
     setDropTarget(null);
   };
 
-  // ==================================================================================================================
-const [popupPosition, setPopupPosition] = useState(null);
+  const [popupPosition, setPopupPosition] = useState(null);
 
   const handleOptionsClick = (index, event) => {
-    // event.stopPropagation();
-    // if (activePopup !== index) {
-    //   setActivePopup(index);
-    //   return;
-    // }
-    // setActivePopup(null);
-
-  //     event.stopPropagation();
-
-  // if (activePopup !== index) {
-  //   const ref = optionsButtonRefs.current[index];
-  //   if (!ref) return;
-
-  //   const rect = ref.getBoundingClientRect();
-  //   setPopupPosition({
-  //     top: rect.top + rect.height,
-  //     left: rect.left,
-  //   });
-  //   setActivePopup(index);
-  // } else {
-  //   setActivePopup(null);
-  //   setPopupPosition(null);
-  // }
-
 
     event.stopPropagation();
 
-  const ref = optionsButtonRefs.current[index];
-  if (!ref) return;
+    const ref = optionsButtonRefs.current[index];
+    if (!ref) return;
 
-  const rect = ref.getBoundingClientRect();
-  const popupHeight = 120; // estimación o altura real del popup
-  const padding = 0; // margen adicional opcional
+    const rect = ref.getBoundingClientRect();
+    const popupHeight = 120;
+    const padding = 0;
 
-  let top;
+    let top;
 
-  if (rect.bottom + popupHeight > window.innerHeight) {
-    // No entra debajo, lo posicionamos arriba
-    top = rect.top - popupHeight + 15;
-  } else {
-    // Entra debajo, lo posicionamos abajo
-    top = rect.top + rect.height;
-  }
+    if (rect.bottom + popupHeight > window.innerHeight) {
+      top = rect.top - popupHeight + 15;
+    } else {
+      top = rect.top + rect.height;
+    }
 
-  setPopupPosition({
-    top,
-    left: rect.left,
-  });
+    setPopupPosition({
+      top,
+      left: rect.left,
+    });
 
-  setActivePopup(prev => (prev !== index ? index : null));
+    setActivePopup(prev => (prev !== index ? index : null));
   };
 
   useEffect(() => {
@@ -453,13 +424,12 @@ const [popupPosition, setPopupPosition] = useState(null);
         );
       });
 
-      //  Ordenar carpetas primero
       result.sort((a, b) => {
         const isFolderA = a.Key.endsWith("/");
         const isFolderB = b.Key.endsWith("/");
-        if (isFolderA && !isFolderB) return -1; //  (Carpeta antes que archivo)
-        if (!isFolderA && isFolderB) return 1; //  (Archivo después de carpeta)
-        return 0; // (Sin cambio si ambos son iguales)
+        if (isFolderA && !isFolderB) return -1; 
+        if (!isFolderA && isFolderB) return 1; 
+        return 0; 
       });
 
       return result;
@@ -513,7 +483,6 @@ const [popupPosition, setPopupPosition] = useState(null);
         }
       }
 
-      // (B) Tag filtering — e.g., if item.tags is an array
       if (selectedTags.length > 0) {
         const hasAtLeastOneTag = selectedTags.some((tag) =>
           fileName.toLowerCase().includes(tag.toLowerCase())
@@ -523,12 +492,10 @@ const [popupPosition, setPopupPosition] = useState(null);
         }
       }
 
-      // (C) If allFiles is true, skip category & type checks
       if (allFiles) {
         return true;
       }
 
-      // (D) Category-based logic
       if (selectedCategory === "Imagenes") {
         const extension = fileName.split(".").pop()?.toLowerCase() || "";
         const imageExtensions = ["png", "jpg", "jpeg", "svg", "gif"];
@@ -542,9 +509,7 @@ const [popupPosition, setPopupPosition] = useState(null);
           return false;
         }
       }
-      // ... other categories if needed
 
-      // (E) File type check (e.g. "PNG", "JPEG")
       if (selectedTypes.length > 0) {
         const extension = fileName.split(".").pop()?.toLowerCase();
         const extensionMap = {
@@ -572,13 +537,12 @@ const [popupPosition, setPopupPosition] = useState(null);
       return true;
     });
 
-    //  Ordenar carpetas primero
     finalFiltered.sort((a, b) => {
       const isFolderA = a.Key.endsWith("/");
       const isFolderB = b.Key.endsWith("/");
-      if (isFolderA && !isFolderB) return -1; //  (Carpeta antes que archivo)
-      if (!isFolderA && isFolderB) return 1; //  (Archivo después de carpeta)
-      return 0; //  (Sin cambio si ambos son iguales)
+      if (isFolderA && !isFolderB) return -1; 
+      if (!isFolderA && isFolderB) return 1; 
+      return 0; 
     });
 
     if (selectedOption["Orden Alfabético"]) {
@@ -599,7 +563,6 @@ const [popupPosition, setPopupPosition] = useState(null);
         switch (selectedOption.date) {
           case "1month":
             limitDate.setMonth(now.getMonth() - 1);
-            // limitDate.setDate(now.getDate() - 7);
             break;
           case "3month":
             limitDate.setMonth(now.getMonth() - 3);
@@ -667,8 +630,6 @@ const [popupPosition, setPopupPosition] = useState(null);
   };
   const { id } = useParams();
   const handleDelete = (item) => {
-    // Si el id de la URL es igual a item.ETag, navega a /admin/panel
-  
 
     const oldUserFiles = userFiles;
     const newUserFiles = removeItemLocally(oldUserFiles, item);
@@ -683,12 +644,12 @@ const [popupPosition, setPopupPosition] = useState(null);
       });
 
 
-      if (id === item.ETag) {
-        dispatch(selectDocument(null));
-        setSelectedFileS3(null)
-        navigate("/admin/panel");
+    if (id === item.ETag) {
+      dispatch(selectDocument(null));
+      setSelectedFileS3(null)
+      navigate("/admin/panel");
 
-      }
+    }
 
   };
   const handleDuplicateFolder = async (e, item) => {
@@ -698,26 +659,25 @@ const [popupPosition, setPopupPosition] = useState(null);
 
     const cleanItemKey = (key) => {
       const index = key.indexOf("/");
-      if (index === -1) return key; // No hay "/", devolvemos el key original
+      if (index === -1) return key; 
 
-      let cleaned = key.substring(index + 1); // Retornamos todo después del primer "/"
+      let cleaned = key.substring(index + 1); 
 
       if (cleaned.endsWith("/")) {
-        cleaned = cleaned.slice(0, -1); // Eliminamos el "/" final si existe
+        cleaned = cleaned.slice(0, -1); 
       }
 
       return cleaned;
     };
 
     const cleanFileName = (key) => {
-      const filename = key.split("/").pop(); // Tomamos solo la parte final
+      const filename = key.split("/").pop(); 
 
-      // Buscamos el primer "_" después de FILE-uuid_
       const index = filename.indexOf("_", filename.indexOf("-") + 1);
 
-      if (index === -1) return filename; // Si no hay guión bajo, devolvemos el filename completo
+      if (index === -1) return filename; 
 
-      const cleanName = filename.substring(index + 1); // Tomamos todo después del primer "_"
+      const cleanName = filename.substring(index + 1); 
       return cleanName;
     };
     const cleaned = cleanItemKey(item.Key);
@@ -725,7 +685,6 @@ const [popupPosition, setPopupPosition] = useState(null);
       cleanFileName(file.Key)
     );
 
-    // Aquí despachas tu acción para duplicar
     const res = await dispatch(
       duplicateFolderFiles({
         userId: user?.id,
@@ -779,13 +738,11 @@ const [popupPosition, setPopupPosition] = useState(null);
     setUserFilters(filters);
   };
 
-  // ---------------------------------------------------
 
   const searchInputRef = useRef(null);
 
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
-  // Actualizar el ancho de la ventana cuando se cambie el tamaño de la pantalla
   useEffect(() => {
     const handleResize = () => {
       setWindowWidth(window.innerWidth);
@@ -793,20 +750,17 @@ const [popupPosition, setPopupPosition] = useState(null);
 
     window.addEventListener("resize", handleResize);
 
-    // Limpiar el evento cuando el componente se desmonta
     return () => {
       window.removeEventListener("resize", handleResize);
     };
   }, []);
 
-  const isMobile = windowWidth <= 768; // Usar el ancho de la ventana actualizado
-  // Manejador para ocultar el menú
+  const isMobile = windowWidth <= 768; 
 
-  // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "/");
 
 
-  
+
   const hasActiveFilters =
     userFilters &&
     (userFilters.keyWord !== "" ||
@@ -817,75 +771,22 @@ const [popupPosition, setPopupPosition] = useState(null);
       (userFilters.selectedTags && userFilters.selectedTags.length > 0) ||
       (userFilters.selectedTypes && userFilters.selectedTypes.length > 0));
 
-  // useSwipe(setSwiped);
+
 
   const [renameFolder, setRenameFolder] = useState("");
   const [tempFileNames, setTempFileNames] = useState({});
-  
-  // Ref que guarda referencias para cada input, usando item.Key como clave
+
   const inputRefs = useRef({});
 
   useEffect(() => {
-    // Hacemos focus solo si hay una ref para la carpeta activa
     if (renameFolder && inputRefs.current[renameFolder]) {
       inputRefs.current[renameFolder].focus();
     }
   }, [renameFolder]);
 
   const iconToUserFiles = (key) => {
-    // if (key.includes(".pdf") || key.includes(".PDF")) {
-    //   return (
-    //     <div style={{ width: "24px" }}>
-    //       <FaRegFilePdf style={{ width: "100%" }} />
-    //     </div>
-    //   );
-    // } else if (key.includes(".xml") || key.includes(".XML")) {
-    //   return (
-    //     <div style={{ width: "16px" }}>
-    //       <TbFileTypeXml style={{ width: "100%" }} />
-    //     </div>
-    //   );
-    // } else if (key.includes(".html") || key.includes(".HTML")) {
-    //   return (
-    //     <div style={{ width: "16px" }}>
-    //       <TbFileTypeHtml style={{ width: "100%" }} />
-    //     </div>
-    //   );
-    // } else {
-
-    //     return (
-    //       <img
-    //         src={getFileIcon(key)}
-    //         alt="file-icon"
-    //         className={styles.iconImages}
-    //         style={{
-    //           width: key.toLowerCase().includes(".pdf")
-    //             ? "18px"
-    //             : key.toLowerCase().includes(".png") ||
-    //                 key.toLowerCase().includes(".jpg") ||
-    //                 key.toLowerCase().includes(".jpeg") ||
-    //                 key.toLowerCase().includes(".gif") ||
-    //                 key.toLowerCase().includes(".svg") || 
-    //                 key.toLowerCase().includes(".json") ||
-    //                 key.toLowerCase().includes(".xml") ||
-    //                 key.toLowerCase().includes(".html")
-    //               ? "16px"
-    //               : "",
-    //           height: key.toLowerCase().includes(".pdf")
-    //             ? "18px"
-    //             : key.toLowerCase().includes(".png") ||
-    //                 key.toLowerCase().includes(".jpg") ||
-    //                 key.toLowerCase().includes(".jpeg") ||
-    //                 key.toLowerCase().includes(".gif") ||
-    //                 key.toLowerCase().includes(".svg") ||
-    //                 key.toLowerCase().includes(".json") ||
-    //                 key.toLowerCase().includes(".xml") ||
-    //                 key.toLowerCase().includes(".html")
-    //               ? "16px"
-    //               : "",
-    //         }}
-    //       />
-    //     );
+    
+   
     return (<>
       <div
         style={iconSkeleton ? { opacity: "0" } : { opacity: "1" }}
@@ -893,11 +794,9 @@ const [popupPosition, setPopupPosition] = useState(null);
       />
       <img src={getFileIcon(key)} alt="file-icon" onLoad={() => setIconSkeleton(true)} className={styles.iconImages} />
     </>)
-    // }
   };
 
 
-  // const [fileNameS3, setFileNameS3] = useState("");
 
   return (
     <>
@@ -979,7 +878,7 @@ const [popupPosition, setPopupPosition] = useState(null);
                   <h3>{t("dragYourFilesHereToUpload")}</h3>
                   <DownloadIcon />
                 </div>
-                
+
               )) ||
               filteredFiles?.map((item, index) => {
                 const isFolder = item.Key.endsWith("/");
@@ -993,13 +892,11 @@ const [popupPosition, setPopupPosition] = useState(null);
                   setSelectedFileS3(item);
                 }
 
-                // Quitar el "FILE-[uuid]" del nombre
-                // fileName = fileName.replace(/^FILE-[^_]+/, "");
                 fileName = fileName.replace(/^FILE-[^_]+_/, "");
-                const tempFileName = tempFileNames[item.Key] || fileName; // Si no existe, usamos el nombre original
+                const tempFileName = tempFileNames[item.Key] || fileName; 
                 return (
                   <div
-                 
+
                     key={index}
                     draggable
                     onDragStart={(e) => handleDragStart(e, item)}
@@ -1011,7 +908,7 @@ const [popupPosition, setPopupPosition] = useState(null);
                     className={styles.fileItem}
                   >
                     <div onMouseEnter={() => setTruncateActive(index)}
-                             onMouseLeave={() => setTruncateActive(false)}
+                      onMouseLeave={() => setTruncateActive(false)}
                       className={styles.itemInner}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -1020,7 +917,6 @@ const [popupPosition, setPopupPosition] = useState(null);
                         }
 
                         if (isFolder) {
-                          // navigate("/admin/panel");
                         } else if (uuid) {
                           if (typeof setSelectedFileS3 === "function") {
                             setSelectedFileS3(item);
@@ -1044,20 +940,20 @@ const [popupPosition, setPopupPosition] = useState(null);
                           ref={(el) => {
                             if (el) inputRefs.current[item.Key] = el;
                           }}
-                          value={tempFileNames[item.Key]} // Usamos el nombre temporal
+                          value={tempFileNames[item.Key]} 
                           onChange={(e) => {
                             setTempFileNames((prev) => ({
                               ...prev,
-                              [item.Key]: e.target.value, // Actualizamos solo el nombre del archivo correspondiente
+                              [item.Key]: e.target.value, 
                             }));
                           }}
                           onKeyDown={async (e) => {
                             if (e.key === "Enter") {
                               const keyParts = item.Key.split("/");
 
-                              const userId = keyParts[0]; // account_xxx
-                              const oldFolder = keyParts[1]; // nombre de la carpeta
-                              const newFolder = tempFileNames[item.Key]; // el nuevo nombre desde el input
+                              const userId = keyParts[0]; 
+                              const oldFolder = keyParts[1]; 
+                              const newFolder = tempFileNames[item.Key]; 
 
                               setRenameFolder(null);
 
@@ -1074,12 +970,10 @@ const [popupPosition, setPopupPosition] = useState(null);
                             e.stopPropagation();
                           }}
                           onBlur={() => {
-                            // Evento que se ejecuta cuando el input pierde el foco
-                            // Ejecutar la misma lógica que en onChange
                             const keyParts = item.Key.split("/");
-                            const userId = keyParts[0]; // account_xxx
-                            const oldFolder = keyParts[1]; // nombre de la carpeta
-                            const newFolder = tempFileNames[item.Key]; // el nuevo nombre desde el input
+                            const userId = keyParts[0]; 
+                            const oldFolder = keyParts[1]; 
+                            const newFolder = tempFileNames[item.Key]; 
 
                             setRenameFolder(null);
 
@@ -1093,11 +987,8 @@ const [popupPosition, setPopupPosition] = useState(null);
                           }}
                         />
                       ) : (
-                        <span  className={styles.itemText}>
-                        {truncateActive === index ? <TruncatedText style={{width:"100%"}} text={tempFileNames[item.Key] || fileName} /> : (tempFileNames[item.Key] || fileName)}
-                         {/* {truncateActive === index ? (tempFileNames[item.Key] ? truncate(tempFileNames[item.Key],15) :  truncate(fileName,15)) : (tempFileNames[item.Key] || fileName) }  */}
-                         {/* {tempFileNames[item.Key] || fileName}
-                          {tempFileNames[item.Key] ? truncate(tempFileNames[item.Key],14) :  truncate(fileName,14)} */}
+                        <span className={styles.itemText}>
+                          {truncateActive === index ? <TruncatedText style={{ width: "100%" }} text={tempFileNames[item.Key] || fileName} /> : (tempFileNames[item.Key] || fileName)}
                         </span>
                       )}
                       <button
@@ -1123,7 +1014,7 @@ const [popupPosition, setPopupPosition] = useState(null);
                             setRenameFolder(item.Key);
                             setTempFileNames((prev) => ({
                               ...prev,
-                              [item.Key]: tempFileNames[item.Key] || fileName, // Establecemos el nombre original cuando iniciamos el renombrado
+                              [item.Key]: tempFileNames[item.Key] || fileName, 
                             }));
                           }}
                           onDuplicate={(e) => handleDuplicateFolder(e, item)}
@@ -1132,14 +1023,7 @@ const [popupPosition, setPopupPosition] = useState(null);
                             position: "fixed",
                             top: `${popupPosition.top}px`,
                             left: `${popupPosition.left}px`,
-                            // top:
-                            //   optionsButtonRefs.current[
-                            //     index
-                            //   ].getBoundingClientRect().top +
-                            //   optionsButtonRefs.current[index].offsetHeight,
-                            // left: optionsButtonRefs.current[
-                            //   index
-                            // ].getBoundingClientRect().left,
+                           
                           }}
                         />
                       ) : (
@@ -1163,40 +1047,13 @@ const [popupPosition, setPopupPosition] = useState(null);
                             position: "fixed",
                             top: `${popupPosition.top}px`,
                             left: `${popupPosition.left}px`,
-                            // top:
-                            //   optionsButtonRefs.current[
-                            //     index
-                            //   ].getBoundingClientRect().top +
-                            //   optionsButtonRefs.current[index].offsetHeight,
-                            // left: optionsButtonRefs.current[
-                            //   index
-                            // ].getBoundingClientRect().left,
+                           
                           }}
                         />
                       ))}
                   </div>
                 );
 
-                // {
-                //   activePopup === index && !isFolder && (
-                //     <FileOptionsPopup
-                //       parentRef={optionsButtonRefs.current[index]}
-                //       onDownload={() => handleDownload(item)}
-                //       onShare={() => handleShare(item)}
-                //       onDelete={() => handleDelete(item)}
-                //       onClose={() => setActivePopup(null)}
-                //       style={{
-                //         position: "fixed",
-                //         top:
-                //           optionsButtonRefs.current[index].getBoundingClientRect()
-                //             .top + optionsButtonRefs.current[index].offsetHeight,
-                //         left: optionsButtonRefs.current[
-                //           index
-                //         ].getBoundingClientRect().left,
-                //       }}
-                //     />
-                //   )
-                // }
               })
             )}
 
@@ -1243,9 +1100,6 @@ const [popupPosition, setPopupPosition] = useState(null);
             </div>
           )}
         </div>
-        {/* {showLocationModal && (
-          <SelectLocation onClose={() => setShowLocationModal(false)} />
-        )} */}
         <FilesFilterModal
           onClose={() => setIsFilterOpen(false)}
           handleApplyFilters={handleApplyFilters}
@@ -1264,17 +1118,17 @@ const [popupPosition, setPopupPosition] = useState(null);
           />
         )}
 
-           {showLocationModal && (
-                <SelectLocation
-                  onClose={() => setShowLocationModal(false)}
-                  setSelectedLocationNew={setSelectedLocationNew}
-                  selectedLocationNew={selectedLocationNew}
-                  showNewFolder={false}
-                  setIsLoading={setIsLoading}
-                  existCreateFolder={existCreateFolder}
-                  father={'fileExplorer'}
-                />
-              )}
+        {showLocationModal && (
+          <SelectLocation
+            onClose={() => setShowLocationModal(false)}
+            setSelectedLocationNew={setSelectedLocationNew}
+            selectedLocationNew={selectedLocationNew}
+            showNewFolder={false}
+            setIsLoading={setIsLoading}
+            existCreateFolder={existCreateFolder}
+            father={'fileExplorer'}
+          />
+        )}
       </div>
     </>
   );

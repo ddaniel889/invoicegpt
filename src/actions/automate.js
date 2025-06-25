@@ -1,80 +1,6 @@
 import apiBackend from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
-// -------------------------------
-
-// export const goAutomate = createAsyncThunk(
-//   "automate/goAutomate",
-//   async ({
-//     userId,
-//     email,
-//     password,
-//     query,
-//     tokenGpt,
-//     /*logs,*/ ftpData,
-//     file,
-//     path,
-//   }) => {
-//     try {
-//       const user = localStorage.getItem("user");
-//       const userJson = JSON.parse(user);
-//       const token = userJson.accessToken;
-
-//       const formData = new FormData();
-//       formData.append("userId", userId);
-//       formData.append("email", email);
-//       formData.append("password", password);
-//       formData.append("query", query);
-//       formData.append("tokenGpt", tokenGpt);
-//       formData.append("pathKey", path);
-//       formData.append("ftpData", JSON.stringify(ftpData));
-//       if (file) {
-//         formData.append("file", file);
-//       }
-
-//       const res = await apiBackend.post("/automate/go", formData, {
-//         headers: {
-//           "Content-Type": "multipart/form-data",
-//           Authorization: `Bearer ${token}`,
-//         },
-//       });
-
-//       return res.data; // Return the email data
-//     } catch (error) {
-//       console.error("Error in getEmailsByQuery action:", error);
-//       return rejectWithValue(error.response?.data || "Failed to fetch emails");
-//     }
-//   }
-// );
-// -------------------------------
-
-
-
-// export const iniAutomate = createAsyncThunk(
-//   "automate/iniAutomate",
-//   async (_, { rejectWithValue }) => {
-//     try {
-      
-//       const user = localStorage.getItem("user");
-//       const userJson = JSON.parse(user);
-//       const token = userJson.accessToken;
-
-//       const res = await apiBackend.post("/automate/ini", {}, {
-//         headers: {
-//           Authorization: `Bearer ${token}`,
-//         },
-//       });
-
-//       return res.data;
-//     } catch (error) {
-//       console.error("Error in iniAutomate action:", error);
-//       return rejectWithValue(error.response?.data || "Failed to fetch emails");
-//     }
-//   }
-// );
-
-// -------------------------------
-// -------------------------------
 
 
 export const importData = createAsyncThunk(
@@ -550,10 +476,7 @@ export const createLabelTitleDescription = createAsyncThunk(
 export const filterImageGpt = createAsyncThunk(
   "automate/filterImageGpt",
   async ({
-    // userId,
-    // tokenGpt,
     file,
-    // path,
   }) => {
     try {
       const user = localStorage.getItem("user");
@@ -561,9 +484,7 @@ export const filterImageGpt = createAsyncThunk(
       const token = userJson.accessToken;
 
       const formData = new FormData();
-      // formData.append("userId", userId);
-      // formData.append("tokenGpt", tokenGpt);
-      // formData.append("pathKey", path);
+
       if (file) {
         formData.append("file", file);
       }
@@ -576,7 +497,7 @@ export const filterImageGpt = createAsyncThunk(
       });
 
 
-      return res.data; // Return the email data
+      return res.data; 
     } catch (error) {
       console.error("Error in getEmailsByQuery action:", error);
       return rejectWithValue(error.response?.data || "Failed to fetch emails");
@@ -644,9 +565,7 @@ export const importConnectionAttachment = createAsyncThunk(
   }
 );
 
-// --------------------------------
 
-/* Auth Outlook Session */
 export const outlookIsAuthenticated = createAsyncThunk(
   "automate/outlookIsAuthenticated",
   async () => {
@@ -704,9 +623,7 @@ export const outlookEmails = createAsyncThunk(
     }
   }
 );
-/* End Auth Outlook Session */
 
-/* Drive auth controllers */
 export const driveIsAuthenticated = createAsyncThunk(
   "automate/driveIsAuthenticated",
   async () => {
@@ -765,7 +682,6 @@ export const driveFiles = createAsyncThunk(
   }
 );
 
-/* OneDrive auth controllers */
 export const oneDriveIsAuthenticated = createAsyncThunk(
   "automate/oneDriveIsAuthenticated",
   async () => {
@@ -825,9 +741,7 @@ export const oneDriveFiles = createAsyncThunk(
     }
   }
 );
-/* End OneDrive auth controllers */
 
-// ! Send Email Notify
 export const sendEmailNotify = createAsyncThunk(
   "user/emailNotify",
   async (formData, { rejectWithValue }) => {
@@ -856,7 +770,6 @@ export const sendEmailNotify = createAsyncThunk(
   }
 );
 
-/* Telmatel auth actions */
 export const getTelematelToken = createAsyncThunk(
   "automate/getTelematelToken",
   async (data) => {

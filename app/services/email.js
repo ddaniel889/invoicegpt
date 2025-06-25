@@ -115,66 +115,6 @@ async function sendEmail(email, template, data) {
   }
 }
 
-// const setCalendarEmail = async (template, data) => {
-//   const resp = await getTemplate(template);
-//   if (resp.status === 404) {
-//     return false;
-//   }
-
-//   const participantsList = data.participants
-//     ? data.participants.map((participant) => `<li>${participant}</li>`).join("")
-//     : "";
-
-//   // const translations = dataEventInvitation[data.lan || "es"];
-//   const translations = {}
-
-//   const emailData = {
-//     ...translations,
-//     ...data,
-//     participantsList,
-//   };
-
-//   const html = insertData(resp.html, emailData);
-//   return html;
-// };
-
-// async function sendInvitationEmail({ email, data }) {
-//   const transporter = nodemailer.createTransport({
-//     service: "gmail",
-//     auth: {
-//       user: "info@aythen.com",
-//       pass: "azyx mpfz fveg bqlr",
-//     },
-//   });
-
-//   const html = await setCalendarEmail("event-invitation", data);
-
-//   const translations = dataEventInvitation[data.lan || "es"]; // Get translations for the email subject
-//   const mailOptions = {
-//     from: data.from || "info@aythen.com",
-//     to: email,
-//     subject: data.subject || translations.title,
-//     html,
-//   };
-
-//   try {
-//     await transporter.sendMail(mailOptions);
-//   } catch (error) {
-//     console.error("Error sending invitation email:", error);
-//   }
-// }
-
-// const sendGoEmail = async (req, res) => {
-//   const { id } = req.params;
-//   sendEmail("info@aythen.com", id, {
-//     from: `Descubre el potencial de Aythen <info@aythen.com>`,
-//     subject: `🚀 Inteligencia artificial al alcance de tu negocio`,
-//   });
-
-//   const html = await setEmail(id);
-//   return res.send(html);
-// };
-
 const getEmail = async (req, res) => {
   const { id } = req.params;
   const html = await setEmail(id);

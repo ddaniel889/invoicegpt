@@ -32,7 +32,7 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
   const handleChangeQuestion = (id, value) => {
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((item) => item.id === id);
-    if (index === -1) return; // Protección
+    if (index === -1) return; 
 
     updated[index].whenuseraskabout = value;
     setUserData((prev) => ({
@@ -117,8 +117,6 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
               }
             }}
           />
-              {/* <Button type="border" action={() => setEditing((prev) => !prev)}>
-          </Button> */}
             <PencilEdit onClick={() => setEditing((prev) => !prev)} style={{cursor:"pointer"}}/>
         </div>
 
@@ -150,8 +148,6 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
               }}
          
               height="20px"
-              // editable={editing}
-              // editing={editing}
               placeholder={(
                 <>
                
@@ -180,21 +176,9 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
               }}
             />
           )}
-            {/* <DetailGreenIcon height={'15'} width={'15'}/> */}
               <label
                 className={styles.toggleSwitch}
-                //   onClick={() => {
-                //     const updated = [...userData.scheduledResponses];
-                //     const idx = updated.findIndex((el) => el.id === item.id);
-                //     if (idx !== -1) {
-                //
-                //       updated[idx].selected = !updated[idx].selected; // alternar valor
-                //       setUserData((prev) => ({
-                //         ...prev,
-                //         scheduledResponses: updated,
-                //       }));
-                //     }
-                //   }}
+              
               >
                 <input
                   type="checkbox"

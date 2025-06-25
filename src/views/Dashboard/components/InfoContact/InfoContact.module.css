@@ -226,7 +226,6 @@
   width: 100%;
   overflow-x: scroll;
   button {
-    /* flex: 1; */
     border-radius: 8px;
     height: 40px;
     min-width: 200px;
@@ -253,9 +252,6 @@ label {
   flex-direction: column;
   color: #717171;
   gap: 8px;
-  /* margin-bottom: 30px; */
-  /* padding: 10px 0; */
-  /* border-bottom: 1px solid #ebebeb; */
   input,
   select,
   option {
@@ -307,7 +303,6 @@ label {
     text-decoration: underline;
     font-weight: 600;
     color: #18181b;
-    /* color: red; */
     font-size: 14px;
   }
 
@@ -394,7 +389,6 @@ label {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  /* margin-bottom: 20px; */
   p{
     color: #222;
   }
@@ -416,7 +410,6 @@ label {
       text-decoration: underline;
       font-weight: 600;
       color: #18181b;
-      /* color: red; */
       font-size: 14px;
   }
   }

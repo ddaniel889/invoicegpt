@@ -24,8 +24,7 @@ const LanguagesPopup = ({ setShowlanguageMobile }) => {
             <div className={styles.content}>
                    {languageFlags.map((item) => (
                     <div
-                        key={item.code || item.value} // Usa "code" para idiomas y "value" para países
-                        //  className={styles.dropdownItem}
+                        key={item.code || item.value} 
                         onClick={() => {
                             handleLanguage(item.label)
                         }}

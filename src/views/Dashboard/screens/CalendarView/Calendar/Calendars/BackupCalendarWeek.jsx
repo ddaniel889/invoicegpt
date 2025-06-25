@@ -123,7 +123,7 @@ const CalendarWeek = () => {
 			updatePopupPosition() 
 		}
 
-		window.addEventListener('resize', updatePopupPosition) // Listen for resizing
+		window.addEventListener('resize', updatePopupPosition)
 		return () => {
 			window.removeEventListener('resize', updatePopupPosition)
 		}

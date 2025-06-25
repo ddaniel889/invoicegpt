@@ -209,7 +209,6 @@ const FileInputNotification = ({
         className={`${styles.contentContainer} ${showContent.info4 ? styles.active : styles.disabled}`}
       >
         <div className={styles.messageConfigurationContainer}>
-          {/* Outlook Configuration */}
           <EmailConfiguration
             showContent={showContent.info4}
             mailBox={mailBoxOutlook}
@@ -232,8 +231,6 @@ const FileInputNotification = ({
             configuration={configuration}
             setShowGmailModalAddConnection={setShowGmailModalAddConnection}
           />
-
-          {/* Gmail Configuration */}
           <EmailConfiguration
             showContent={showContent.info4}
             mailBox={mailBox}
@@ -256,8 +253,6 @@ const FileInputNotification = ({
             configuration={configuration}
             setShowGmailModalAddConnection={setShowGmailModalAddConnection}
           />
-
-          {/* Whatsapp Configuration */}
           <EmailConfiguration
             showContent={showContent.info4}
             mailBox={mailBoxWhatsapp}

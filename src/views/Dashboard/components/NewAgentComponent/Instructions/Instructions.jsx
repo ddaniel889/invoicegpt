@@ -35,14 +35,7 @@ const Instructions = ({
           ]);
           setTempInstruction("");
         }
-        // Si quisieras agregar a yourPrompts directamente desde Enter:
-        // else if (selectedType === "yourPrompts") {
-        //   setLocalAgent((prev) => ({
-        //     ...prev,
-        //     instructions: [...prev.instructions, tempInstruction.trim()],
-        //   }));
-        //   setTempInstruction('');
-        // }
+
       }
     }
   };
@@ -136,10 +129,6 @@ const Instructions = ({
               type="border"
               headerStyle={{
                 borderRadius: "100px",
-                // width: "fit-content",
-                // fontSize: "12px",
-                // padding: "5px",
-                // fontWeight: 400,
               }}
             >
               {instruction.title}
@@ -181,25 +170,7 @@ const Instructions = ({
         </div>
       )}
 
-      {/* <div className={styles.listAgents}>
-        {localAgent?.instructions?.map((agentType, index) => (
-          <Button
-            key={index}
-            action={() => {}}
-            type="border"
-            headerStyle={{
-              borderRadius: "100px",
-              // width: "fit-content",
-              // fontSize: "12px",
-              // padding: "5px",
-              // fontWeight: 400,
-            }}
-          >
-            {agentType}{" "}
-            <DeleteButton action={() => handleDeleteInstruction(index)} />
-          </Button>
-        ))}
-      </div> */}
+     
       {(selectedType === 'prompts' || (selectedType !== 'prompts' && actions))&& (
 
       <div className={styles.instructionsContainer}>
@@ -218,7 +189,6 @@ const Instructions = ({
   className={styles.textareaPrompt}
   placeholder={t("newCustomPrompt")}
 />
-        // <p>{t("whatDoesThisGpt")}</p>
 )}
 {actions && actions.map((action) => (
   <span className={styles.actions}>{action}</span>

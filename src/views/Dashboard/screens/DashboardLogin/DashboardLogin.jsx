@@ -89,11 +89,7 @@ const DashboardLogin = () => {
     setError("");
     return true;
   };
-  // const routeByType={
-  //   user:"/admin/chat",
-  //   admin:"/admin/accounts",
-  //   superadmin:"/admin/accounts"
-  // }
+  
 
   const handlePasswordChange = (e) => {
     const newPassword = e.target.value;
@@ -114,18 +110,7 @@ const DashboardLogin = () => {
           clearStates();
           setIsLoading(false);
 
-          // dispatch(updateUserPassword({ email, newPassword: password }))
-          //   .unwrap()
-          //   .then(() => {
-          //     navigate("/login");
-          //   })
-          //   .catch((error) => {
-          //     setError(error.message || "Error al actualizar la contraseña");
-          //   })
-          //   .finally(() => {
-          //     clearStates();
-          //     setIsLoading(false);
-          //   });
+  
         }
         setIsLoading(false);
       }
@@ -156,9 +141,7 @@ const DashboardLogin = () => {
   setSecondFactorAuthToken(token)
   setMode("token")
   setResendTimer(45);
-  // nombre,
-  // email: storedEmail,
-  // otp: receivedOtp,
+
 
            const resp = await dispatch(send2FACode({
       nombre,
@@ -177,7 +160,6 @@ const DashboardLogin = () => {
 
       try {
         const response = await dispatch(validateSecondFactorAuth({ email, password }));
-        // const response = await dispatch(loginToManager({ email, password }));
 
       if(response.payload.logicalDeletedAccount){
         setError(t('deletedAccount'));
@@ -195,20 +177,6 @@ const DashboardLogin = () => {
             setIsLoading(false);
             return;
           }
-
-          // if(response.payload.secondFactorAuth){
-          //   let newToken=String(Math.floor(100000 + Math.random() * 900000))
-          //   setValidateToken(newToken)
-          //   setUserValidateRoute(response.payload.role)
-          //   setMode("token")
-          //   const resp = await dispatch(send2FACode({
-          //     nombre:"lautaro",
-          //     email: email,
-          //     language:"Español",
-          //     code:newToken
-          //   })).unwrap();
-          //   return
-          // }
 
           if (response.payload && response.payload.token) {
             clearStates();
@@ -255,19 +223,6 @@ const DashboardLogin = () => {
         return;
       }
 
-      // if(response.payload.secondFactorAuth){
-      //   let newToken=String(Math.floor(100000 + Math.random() * 900000))
-      //   setValidateToken(newToken)
-      //   setUserValidateRoute(response.payload.role)
-      //   setMode("token")
-      //   const resp = await dispatch(send2FACode({
-      //     nombre:"lautaro",
-      //     email: email,
-      //     language:"Español",
-      //     code:newToken
-      //   })).unwrap();
-      //   return
-      // }
 
       if (response.payload && response.payload.token) {
         clearStates();
@@ -305,22 +260,22 @@ const DashboardLogin = () => {
     const hasNumber = /[0-9]/.test(storedPassword);
 
     if (!emailRegex.test(storedEmail)) {
-      setError(t("invalidEmailFormat")); // "Formato de email inválido"
+      setError(t("invalidEmailFormat")); 
       return;
     }
 
     if (storedPassword.length < 6) {
-      setError(t("passwordTooShort")); // "La contraseña debe tener al menos 6 caracteres"
+      setError(t("passwordTooShort")); 
       return;
     }
 
     if (!hasUppercase) {
-      setError(t("passwordMustHaveUppercase")); // "La contraseña debe tener al menos una letra mayúscula"
+      setError(t("passwordMustHaveUppercase")); 
       return;
     }
 
     if (!hasNumber) {
-      setError(t("passwordMustHaveNumber")); // "La contraseña debe tener al menos un número"
+      setError(t("passwordMustHaveNumber")); 
       return;
     }
 
@@ -331,7 +286,7 @@ const DashboardLogin = () => {
 
 
       const resp = await dispatch(sendOTP({ nombre, email: storedEmail, language, })).unwrap();
-      // Esta modificación se realizo porque no se puede registrar, y que payload, no existe, el objeto que retorna dentro del resp
+
       if(resp && resp.success){
         setMode("otp");
         navigate("/otp");
@@ -419,7 +374,6 @@ const DashboardLogin = () => {
   const handleForgotPassword = () => {
     if (email.length > 1) {
       setIsLoading(true);
-      // dispatch(sendOTP({ nombre:"", email,language: i18n.language }))
       dispatch(sendRecoveryCode({ email, language: i18n.language, name }))
         .unwrap()
         .then((res) => {
@@ -467,8 +421,7 @@ const DashboardLogin = () => {
       const translation = localStorage.getItem("translationId");
       setVariant(translation ? translation : 'Factura')
 
-      // setThemeStyles(document.documentElement?.getAttribute("data-theme"));
-      // reinitI18n();
+
     }, []);
 
   const renderLogo = () => (
@@ -831,9 +784,7 @@ const DashboardLogin = () => {
             </p>
             <p className={styles.emailDisplay}>{storedEmail}</p>
             <OTPInput
-            // onChange={setRecoveryCode}
             onChange={setSecondFactorInputValue}
-            // handleVerifyOTP={handleVerifyRecoveryCode}
             handleVerifyOTP={verifySecondFactorToken}
           />
             <div className={styles.resendContainer}>

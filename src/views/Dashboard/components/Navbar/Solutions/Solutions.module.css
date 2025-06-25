@@ -32,7 +32,6 @@
   .content {
     margin: 0px auto;
     width: 97vw;
-    /* height: 95%; */
     background-color: #f5f5f574;
     padding: 10px;
     border-radius: 8px;
@@ -122,15 +121,11 @@
     display: grid;
     gap: 10px;
     grid-template-columns: repeat(1, 1fr);
-    /* Móvil por defecto */
-    /* overflow-y: scroll;
-    max-height: 232px; */
   }
 
   @media (min-width: 640px) {
     .solutionsList {
       grid-template-columns: repeat(2, 1fr);
-      /* Tablets pequeñas */
     }
   }
 
@@ -138,7 +133,6 @@
     .solutionsList {
       grid-template-columns: repeat(3,
           1fr);
-      /* Tablets grandes o pantallas medianas */
       &.bottom{
         grid-template-columns: repeat(2, 1fr);
       }
@@ -148,7 +142,6 @@
   @media (min-width: 1024px) {
     .solutionsList {
       grid-template-columns: repeat(4, 1fr);
-      /* PCs o pantallas grandes */
     }
   }
 }

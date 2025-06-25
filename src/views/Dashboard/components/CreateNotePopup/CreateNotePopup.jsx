@@ -30,18 +30,12 @@ const CreateNotePopup = ({
         ? ""
         : editorContentFinal
       : ""
-    // ? editorContentFinal
-    // : editorContentFinal === "Nueva nota"
-    //   ? ""
 
-    //   : ""
   );
 
   const handleCloseNewClient = () => {
-    // setIsAnimating(true);
     setHasNote(false);
     setTimeout(() => {
-      // setIsAnimating(false);
     }, 300);
   };
 
@@ -101,8 +95,7 @@ const CreateNotePopup = ({
           <MiniWordDocs
               configuration={configuration}
               handleConfigurationChange={handleConfigurationChange}
-              // message={forToMessage.message}
-              // setMessage={setForToMessage}
+
             />
             <CircleTagsComponent
               renderAllTags={true}

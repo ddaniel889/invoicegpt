@@ -91,9 +91,7 @@ const XmlFormAutomate = ({
 
       <EditableInput
         label={"Nombre de la Automatización"}
-        // value={userData?.nombre}
         name="automatization"
-        // onSave={handleChange}
         placeholder="Automatización 1"
         options={true}
         readOnly={false}

@@ -70,7 +70,7 @@ const NavigationPopups = ({
       ),
     },
     {
-      types: ["bill"], // puedes agregar más tipos si aplica
+      types: ["bill"],
       Component: () => (
         <BillNavigation
           setInfoBill={setInfoBill}
@@ -94,7 +94,7 @@ const NavigationPopups = ({
       ),
     },
     {
-      types: ["agent"], // puedes agregar más tipos si aplica
+      types: ["agent"], 
       Component: () => (
         <AgentNavigation
         setParameters={setParameters}

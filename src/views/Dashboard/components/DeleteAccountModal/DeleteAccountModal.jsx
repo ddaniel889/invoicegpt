@@ -76,7 +76,6 @@ const DeleteAccountModal = ({setAccountSelected,setAccountsInfoSelecteds,user, s
                 value={deleteChatsPassword}
                 onChange={(e) => setDeleteChatsPassword(e.target.value)}
               />
-              {/* <span>{t('youMustEnterYourPassword')}</span> */}
               {passwordError && (
                 <p className={styles.errorText}>
                   {t("incorrectPassword")}

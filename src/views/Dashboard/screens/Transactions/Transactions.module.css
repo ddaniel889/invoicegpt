@@ -1,15 +1,10 @@
 .container {
   padding: 0 10px;
-  /* min-height: 100vh; */
-  /* width: calc(100% - 250px); */
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   box-sizing: border-box;
-  /* @media (width <= 768px) {
-    padding: 0;
-  } */
   background-color: var(--white-background);
 }
 
@@ -217,7 +212,7 @@
 }
 
 .searchInput {
-  padding: 10px 35px 10px 40px; /* Espacio para el ícono a la izquierda */
+  padding: 10px 35px 10px 40px; 
   border: 1px solid var(--ccc-border);
   border-radius: 10px;
   font-size: 16px;
@@ -231,7 +226,7 @@
 
 .inputIconInside {
   position: absolute;
-  left: 10px; /* Ícono dentro del input */
+  left: 10px; 
   font-size: 16px;
   color: var(--aaa-color);
 }
@@ -285,7 +280,6 @@
   background-color: var(--_233f39-color);
   color: var(--white-background);
   border: none;
-  /* padding: 12px; */
   cursor: pointer;
   font-size: 16px;
   border-radius: 7px;
@@ -303,7 +297,7 @@
 }
 
 .addIconOutside {
-  font-size: 18px; /* Ícono fuera del input */
+  font-size: 18px; 
 }
 
 .contactsTable {
@@ -327,7 +321,7 @@
 
 .table {
   text-align: start;
-  border-collapse: collapse; /* Asegura que las celdas se vean uniformes */
+  border-collapse: collapse; 
   thead {
     background-color: var(--f5-background);
   }
@@ -350,15 +344,14 @@
   }
   th {
     text-align: start;
-    padding: 10px; /* Añade espacio interno */
-    /*color: #333; !* Color del texto *!*/
-    font-weight: 500; /* Asegura que los encabezados sean visibles */
-    width: 150px; /* Ajusta la anchura según lo necesario */
+    padding: 10px; 
+    font-weight: 500; 
+    width: 150px; 
     color: var(--_6-color);
   }
 
   td {
-    padding: 10px; /* Espaciado interno para las celdas */
+    padding: 10px; 
     color: var(--_6-color);
     font-size: 13px;
     height: 20px;
@@ -368,7 +361,7 @@
   }
 
   thead th {
-    min-width: 120px; /* Mínima anchura para garantizar espacio */
+    min-width: 120px; 
   }
 
   .small {
@@ -397,11 +390,11 @@
   align-items: center;
   gap: 5px;
   p {
-    white-space: nowrap;           /* Evita que el texto se divida en varias líneas */
-    overflow: hidden;              /* Oculta el texto que se desborda */
-    text-overflow: ellipsis;       /* Muestra los puntos suspensivos al final */
-    max-width: 100px;              /* Limita el ancho máximo del párrafo */
-    display: inline-block;         /* Hace que el párrafo se comporte como un bloque en línea */
+    white-space: nowrap;           
+    overflow: hidden;              
+    text-overflow: ellipsis;       
+    max-width: 100px;              
+    display: inline-block;        
   }
 
 
@@ -541,13 +534,13 @@ input[type="checkbox"] {
 
 .buttonInside {
   position: absolute;
-  right: 10px; /* Botón dentro del input */
+  right: 10px; 
   border: none;
-  color: var(--black-color); /* Color del texto del botón */
+  color: var(--black-color); 
   font-weight: 700;
-  border-radius: 0 10px 10px 0; /* Bordes redondeados a la derecha */
+  border-radius: 0 10px 10px 0; 
   cursor: pointer;
-  padding: 0 10px; /* Espaciado interno del botón */
+  padding: 0 10px; 
   background-color: transparent;
 }
 
@@ -825,7 +818,7 @@ input[type="radio"]:checked {
     display: flex;
   }
   input[disabled] {
-    background-color: transparent; /* Fondo transparente para inputs deshabilitados */
+    background-color: transparent; 
   }
 }
 
@@ -956,7 +949,6 @@ input[type="radio"]:checked {
   position: relative;
   height: 28px;
   min-width: 28px;
-  /* padding: 5px; */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -984,7 +976,6 @@ input[type="radio"]:checked {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  /* pointer-events: none; */
   opacity: 0;
 }
 .optionsTd{
@@ -993,7 +984,6 @@ input[type="radio"]:checked {
 }
 
 .optionsTr{
-  /* transition: all 300ms; */
 }
 
 .optionsTr:hover {
@@ -1004,15 +994,7 @@ input[type="radio"]:checked {
     inset 0 -6px 10px -6px color-mix(in srgb, var(--_10a37f-background) 20%, transparent);
 }
 
-/* .optionsTr td{
-  transform: scale(1.01);
-  transition: all 0.3s ease;
-  box-shadow:
-  inset 8px 0 20px -8px white,   
-  inset -8px 0 20px -8px white,  
-    inset 0 6px 10px -6px color-mix(in srgb, var(--_10a37f-background) 20%, transparent),
-    inset 0 -6px 10px -6px color-mix(in srgb, var(--_10a37f-background) 20%, transparent);
-} */
+
 .optionsTr:hover{
   .optionsTd{
     .edit{

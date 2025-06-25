@@ -20,7 +20,6 @@ const CustomSearchbar = ({
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const searchInputRef = useRef(null);
 
-  // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "k");
 
   return (

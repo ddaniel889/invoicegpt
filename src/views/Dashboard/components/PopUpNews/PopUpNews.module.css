@@ -229,7 +229,6 @@
 
             .popUpNewsContainerListSpot {
                 display: flex;
-                /* flex-direction: column; */
                 align-items: center;
                 justify-content: center;
                 gap: 10px;
@@ -425,9 +424,7 @@
         .image {
             position: relative;
             width: 60px;
-            /* más estrecha */
             height: 80px;
-            /* más alta */
             min-width: 60px;
             display: flex;
             align-items: center;
@@ -486,7 +483,6 @@
 .descriptionEllipsis {
     display: -webkit-box;
     -webkit-line-clamp: 3;
-    /* Cambia a 3 si deseas mostrar 3 líneas */
     -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -502,7 +498,6 @@
     font-weight: 600;
     display: -webkit-box;
     -webkit-line-clamp: 3;
-    /* limita a 3 líneas */
     -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -523,12 +518,9 @@
 .iconOverlay {
     position: absolute;
     bottom: -8px;
-    /* lo baja parcialmente fuera de la imagen */
     right: -8px;
-    /* lo desplaza hacia fuera a la derecha */
     z-index: 2;
     background: #1e1e1e;
-    /* fondo oscuro */
     box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.25);
     border-radius: 50%;
     width: 24px;
@@ -542,9 +534,7 @@
     width: 12px;
     height: 12px;
     fill: rgb(218, 8, 8);
-    /* asegúrate que el icono use fill, no color */
     color: var(--white-color);
-    /* por si acaso */
 }
 
 .popUpNewsHeaderBanner {
@@ -553,7 +543,6 @@
     height: 140px;
     background-size: cover;
     background-position: 0px -58px;
-    /* border-radius: 10px; */
     border-top-left-radius: 10px;
     border-top-right-radius: 10px;
     border-bottom-left-radius: 0;
@@ -611,7 +600,6 @@
 .magicIconOverlay:hover svg {
     transform: scale(1.1);
     opacity: 1;
-    /* al hacer hover recupera opacidad completa */
 }
 
 .popUpNewsActionsBar {
@@ -621,7 +609,6 @@
     padding: 0px 10px 6px;
     background: var(--white-background);
     border-bottom: 1px solid var(--e0-border);
-    /* margin-top: -6px; */
 }
 
 .stockTicker {
@@ -651,7 +638,6 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    /* nuevo: reduce separación horizontal */
     min-width: 120px;
     font-size: 11px;
     line-height: 1.2;
@@ -758,18 +744,9 @@
     height: 16px;
 }
 
-/* :global(.modalBlackContent_l1AQW) {
-    background: transparent !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    width: auto !important;
-    max-width: none !important;
-} */
 
-/* :global(.scaleUp_JsbQw) {
-    background: transparent !important;
-    box-shadow: none !important;
-} */
+
+
 
 .bannerOverlay {
     position: absolute;

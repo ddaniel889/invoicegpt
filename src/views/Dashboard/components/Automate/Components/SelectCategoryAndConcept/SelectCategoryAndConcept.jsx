@@ -13,16 +13,12 @@ import {
   getUserFiles,
   updateNameFileS3,
 } from "../../../../../../actions/scaleway";
-// import { getUserFiles, updateNameFileS3 } from "../../../../actions/scaleway";
 
 const SelectCategoryAndConcept = ({  typeVariableModal, setTypeVariableModal,
   showVariableListModal, setShowVariableListModal,
   showVariableModal, setShowVariableModal}) => {
   const { t } = useTranslation('InvoiceForm');
   const dispatch = useDispatch();
-  // const [showVariableModal, setShowVariableModal] = useState(false);
-  // const [typeVariableModal, setTypeVariableModal] = useState("category");
-  // const [showVariableListModal, setShowVariableListModal] = useState(false);
   const [styleFixed, setStyleFixed] = useState(false);
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
@@ -69,14 +65,6 @@ const SelectCategoryAndConcept = ({  typeVariableModal, setTypeVariableModal,
           fromAutomateOut={"SelectCategoryAndConcept"}
         />
       )}
-      {/* {showVariableModal && (
-        <VariableModal
-          setShowVariableModal={setShowVariableModal}
-          VariableModal={showVariableModal}
-          type={typeVariableModal}
-          fromAutomateOut={"SelectCategoryAndConcept"}
-        />
-      )} */}
     </header>
   );
 };

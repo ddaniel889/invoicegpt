@@ -13,7 +13,6 @@ import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import i18n from "./i18.js";
 
-// import { iniAutomate } from "./actions/automate";
 
 import { AppProvider } from "./context/AppContext.js";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
@@ -75,18 +74,18 @@ const Layout = () => {
     function generarColoresDesdeBase(baseHex) {
       const base = tinycolor(baseHex);
 
-      const color2 = base.clone().lighten(10).toHexString(); // como #16c098
-      const color3 = tinycolor.mix('#ffffff', base, 90).toHexString(); // como #e6fff9
-      const color4 = base.clone().lighten(10).setAlpha(0.13).toHex8String(); // como #16c09821
-      const color5 = color2; // mismo que color2
-      const color6 = base.clone().lighten(10).setAlpha(0.18).toHex8String(); // 18% opacidad
+      const color2 = base.clone().lighten(10).toHexString(); 
+      const color3 = tinycolor.mix('#ffffff', base, 90).toHexString(); 
+      const color4 = base.clone().lighten(10).setAlpha(0.13).toHex8String();
+      const color5 = color2; 
+      const color6 = base.clone().lighten(10).setAlpha(0.18).toHex8String(); 
 
       return {
-        '--_10a37f-background': base.toHexString(),         // color base
-        '--_16c098-background': color2,                     // más claro
-        '--e6fff9-background': color3,                      // fondo casi blanco
-        '--_16c09821-background': color4,                   // mismo que 2 pero con opacidad
-        '--_16c098-color': color5,                           // texto (mismo que 2)
+        '--_10a37f-background': base.toHexString(),         
+        '--_16c098-background': color2,                    
+        '--e6fff9-background': color3,                     
+        '--_16c09821-background': color4,                   
+        '--_16c098-color': color5,                          
         '--_16c0982e-background': color6
       };
     }
@@ -112,12 +111,10 @@ const Layout = () => {
 
     useEffect(() => {
       if (theme === "custom" && colorCustom) {
-        // Aplicamos la variable CSS directamente al root
         const colors = generarColoresDesdeBase(colorCustom);
         Object.entries(colors).forEach(([key, value]) => { document.documentElement.style.setProperty(key, value); });
       }
 
-      // Cambiamos el tema como siempre
       document.documentElement.setAttribute("data-theme", theme);
       if (theme === "light") {
         document.documentElement.style.setProperty("--_10a37f-background", "#10a37f");
@@ -129,12 +126,10 @@ const Layout = () => {
       }
     }, [theme, colorCustom]);
 
-    // Show loading state while initializing or loading user data
     if (!init || isLoading || loading) {
       return <Loading />;
     }
 
-    // If no user is logged in, show landing page
     if (!user) {
       return (
         <Routes>
@@ -156,7 +151,6 @@ const Layout = () => {
           <Route path="/notification/*" element={<PanelTemplateWrapper><NotificationsView /></PanelTemplateWrapper>}></Route>
           <Route path="/accounts" element={<PanelTemplateWrapper><AccountsDashboard /></PanelTemplateWrapper>} />
           <Route path="/users/*" element={<PanelTemplateWrapper><UsersDashboard /></PanelTemplateWrapper>} />
-          {/* <Route path="/contacts/*" element={<PanelTemplateWrapper><Contacts /></PanelTemplateWrapper>} /> */}
           <Route path="/docs/:id/settings/*" element={<PanelTemplateWrapper><Transactions /></PanelTemplateWrapper>} />
           <Route path="/docs/:id" element={<PanelTemplateWrapper><Transactions /></PanelTemplateWrapper>} />
           <Route path="/docs/:contactId/:docsId/*" element={<PanelTemplateWrapper><NewBIll /></PanelTemplateWrapper>} />
@@ -183,7 +177,6 @@ const Layout = () => {
             <Route path="/contacts/:contactId" element={<PanelTemplateWrapper><NewContact /></PanelTemplateWrapper>}></Route>
             <Route path="/assets/:assetId" element={<PanelTemplateWrapper><NewAsset /></PanelTemplateWrapper>}></Route>
             <Route path="/agent" element={<NewAgentComponent />} />
-            {/* <Route path="/contacts/:contactId" element={<NewContact />} /> */}
             <Route path="/agent/:id" element={<NewAgentComponent />} />
             <Route path="/panel/:id" element={<InvoicePanel />} />
           </Routes>

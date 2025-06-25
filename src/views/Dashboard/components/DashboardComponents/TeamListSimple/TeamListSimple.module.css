@@ -1,7 +1,6 @@
 .teamsContainer {
   display: flex;
   flex-direction: column;
-  /* gap: 10px; */
   max-height: 80vh;
   overflow-y: scroll;
   &::-webkit-scrollbar{
@@ -69,7 +68,7 @@
       font-size: 13px;
       font-style: normal;
       font-weight: 400;
-      line-height: 20px; /* 153.846% */
+      line-height: 20px; 
       span {
         color: var(--Light-MineShaftFontColor, #484848);
         text-align: center;

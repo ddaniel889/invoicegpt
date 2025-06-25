@@ -74,7 +74,7 @@
     }
   }
   table {
-    border-collapse: collapse; /* Asegura que no haya separación entre las celdas */
+    border-collapse: collapse; 
     width: 100%;
   }
   table thead {

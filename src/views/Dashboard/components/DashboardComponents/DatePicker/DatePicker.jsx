@@ -19,7 +19,6 @@ const DatePicker = ({setDatePicker,firstDatePicker, secondDatePicker, order }) =
 
   return (
     <div className={styles.datePicker}>
-      {/* El input solo se muestra cuando isEditing es true */}
       {order ? order === "first" ? 
       <input
         max={secondDatePicker}

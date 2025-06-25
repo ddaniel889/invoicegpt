@@ -13,11 +13,7 @@
   -o-transform: translate(-50%, -50%);
   overflow-x: hidden;
   overflow-y: auto;
-  /* border-radius: 6px;
-  -webkit-border-radius: 6px;
-  -moz-border-radius: 6px;
-  -ms-border-radius: 6px;
-  -o-border-radius: 6px; */
+  
   animation: scaleUp 300ms ease-out forwards;
   -webkit-animation: scaleUp 300ms ease-out forwards;
   height: 100vh;
@@ -63,7 +59,6 @@
   position: sticky;
   top: 0px;
   z-index: 1;
-  /*background: #f6f6f6;*/
   background: var(--f6-background);
 }
 
@@ -84,7 +79,6 @@
   }
 
   .iconContainer {
-    /*background-color: #10a37f;*/
     background-color: var(--_10a37f-background);
     padding: 6px;
     cursor: pointer;
@@ -175,14 +169,12 @@
 
 .deleteContact {
   width: 60%;
-  /* margin: 30px 20px; */
   box-sizing: border-box;
   padding: 0px 30px;
   display: flex
 ;
   align-items: center;
   justify-content: end;
-  /*color: #dc3545;*/
   color: var(--dc3545-background);
   gap: 7px;
   font-family: Inter;
@@ -191,7 +183,6 @@
   font-weight: 700;
   line-height: 16.9px;
   cursor: pointer;
-  /* height: 0px; */
   margin-top: 20px;
   margin: 20px auto;
   .icon {
@@ -200,7 +191,6 @@
     align-items: center;
     gap: 10px;
     border-radius: 200px;
-    /*background: #ededed;*/
     background: var(--ed-background);
   }
 }

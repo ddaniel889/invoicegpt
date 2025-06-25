@@ -15,7 +15,6 @@ const AddDiscount = ({
   isAnimating,
   setIsAnimating,
   setDiscountQuantity,
-  // handlePercentageChange,
   fatherSelectedDiscount,
   setEditingDiscount,
   typeVariable
@@ -43,18 +42,14 @@ const AddDiscount = ({
       type: typeVariable || "discount",
     };
   
-    // Esperar a que la creación de la variable termine
     await dispatch(createVariable({ variableData: newDiscount }));
   
-    // Una vez que createVariable haya terminado, despachar getVariable
     dispatch(getVariable({ type:typeVariable|| "discount" }));
        setDiscountName("");
     setDiscountRate("");
   };
 
-  // useEffect(()=>{
-  //   fatherSelectedDiscount && setSelectedDiscount(fatherSelectedDiscount)
-  // },[])
+  
   
   useEffect(() => {
     dispatch(getVariable({ type:typeVariable|| "discount" }));
@@ -111,11 +106,7 @@ const AddDiscount = ({
           <Button
             action={() => {
               handleCloseNewClient();
-              // setDiscountQuantity((prevState) => ({
-              //   ...prevState,
-              //   discountPercentage: selectedDiscount,
-              // }));
-              // handlePercentageChange(selectedDiscount,'discount',true)
+
               if(selectedDiscount){
                 if(fatherSelectedDiscount && fatherSelectedDiscount._id === selectedDiscount._id){
                 dispatch(deleteVariable({variableId:selectedDiscount._id}))

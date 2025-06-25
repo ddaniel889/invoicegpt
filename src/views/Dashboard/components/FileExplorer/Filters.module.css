@@ -89,7 +89,7 @@
     color: var(--_71717a-color);
     font-size: 13px;
     input[type="checkbox"] {
-      accent-color: #233f39; /* Color verde */
+      accent-color: #233f39; 
     }
   }
 }

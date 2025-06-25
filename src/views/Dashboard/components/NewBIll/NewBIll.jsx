@@ -36,7 +36,6 @@ import { ReactComponent as CloseXIcon } from "../../assets/CloseXIcon.svg";
 import { ReactComponent as WhiteFolder } from "../../assets/whiteFolder.svg";
 import { ReactComponent as BlackCheckboxIcon } from "../../assets/blackCheckboxIcon.svg";
 
-// import AgoDate from "../../../../utils/agoDateUtil";
 import CurrencyDropdownBtn from "../CurrencyDropdownBtn/CurrencyDropdownBtn";
 import InputComponent from "../InputComponent/InputComponent";
 import Advertency from "../Automate/Components/Advertency/Advertency";
@@ -120,7 +119,7 @@ const NewBIll = ({ setShowNewBill,
   const { id, contactId, docsId } = useParams();
 
   const [stateDoc, setStateDoc] = useState(fatherDoc ? {...fatherDoc} : {
-    _id: uuidv4(), // Initialize with a new ID for new bills
+    _id: uuidv4(), 
     type: 'bill',
     status: 'draft'
   });
@@ -168,21 +167,6 @@ const NewBIll = ({ setShowNewBill,
   const [editingNote, setEditingNote] = useState(false);
   const [editorContentFinal, setEditorContentFinal] = useState("");
 
-  // useEffect(() => {
-  //   const fn = async () => {
-  //     setFileUploaded(true);
-
-  //     const response = await dispatch(
-  //       getOneDocsById({
-  //         docId: id,
-  //       })
-  //     );
-  //   };
-
-  //   if (id) {
-  //     fn();
-  //   }
-  // }, [id]);
 
   const [createdNote, setCreatedNote] = useState(false);
   const [noteColor, setNoteColor] = useState("tagGreen");
@@ -201,14 +185,7 @@ const NewBIll = ({ setShowNewBill,
     contactId: id,
   });
 
-  // const [initialSubTotal, setInitialSubTotal] = useState(
-  //   isNaN(Number(stateDoc?.total)) ? 0 : Number(stateDoc?.total)
-  // );
-  // useEffect(() => {
-  //   setInitialSubTotal(
-  //     isNaN(Number(stateDoc?.total)) ? 0 : Number(stateDoc?.total)
-  //   );
-  // }, [stateDoc?.total]); // Dependencia de stateDoc.total
+ 
   const [location, setLocation] = useState(user?.id + "/");
   const [pdfUrl, setPdfUrl] = useState(null);
 
@@ -227,17 +204,16 @@ const NewBIll = ({ setShowNewBill,
   const [showStartDate, setShowStartDate] = useState(false);
   const handleLabelClickStartDate = () => {
     if (startDateInputRef.current) {
-      startDateInputRef.current.showPicker(); // Abre el selector de fecha
+      startDateInputRef.current.showPicker(); 
     }
   };
 
-  /* End Date */
   const [endDate, setEndDate] = useState("");
   const endDateInputRef = useRef(null);
   const [showEndDate, setShowEndDate] = useState(false);
   const handleLabelClickEndDate = () => {
     if (endDateInputRef.current) {
-      endDateInputRef.current.showPicker(); // Abre el selector de fecha
+      endDateInputRef.current.showPicker(); 
     }
   };
   const corporativeFileInputRef = useRef(null);
@@ -337,9 +313,7 @@ const NewBIll = ({ setShowNewBill,
     setCurrentPayMethod((prev) => {
       const updatedPayMethod = { ...prev, [field]: value };
 
-      // Si estamos marcando un banco como predeterminado, desmarcamos los demás
       if (field === "default" && value) {
-        // Desmarcar todos los métodos de pago, excepto el actual
         setInfoBill((prevData) => ({
           ...prevData,
           paymethod: prevData.paymethod.map((method) =>
@@ -363,7 +337,7 @@ const NewBIll = ({ setShowNewBill,
   const searchInputRefTitle = useRef(null);
   useFocusShortcut(searchInputRefTitle, "k");
 
-  const [editableIndexes, setEditableIndexes] = useState([]); // Guarda índices de inputs editables
+  const [editableIndexes, setEditableIndexes] = useState([]); 
 
   const [disabledTitles, setDisabledTitles] = useState([]);
   const [disabledAssets, setDisabledAssets] = useState([]);
@@ -503,7 +477,6 @@ const NewBIll = ({ setShowNewBill,
   const fileInputRef = useRef(null);
   const [selectedAssetLine, setSelectedAssetLine] = useState();
   const saveDocument = async () => {
-    // if (!infoBill.documentTitle || !infoBill.pdfFile) {
     if (!infoBill.documentTitle ) {
       setShowCorporativeModal(true);
       setCorporativeTitle(t("nameAndFileIsRequired"));
@@ -514,45 +487,10 @@ const NewBIll = ({ setShowNewBill,
     setIsLoading(true);
 
     try {
-      // let response;
-
-      // if (updatingDoc) {
-      //   response = await dispatch(
-      //     updateDoc({
-      //       docId: infoBill._id,
-      //       updates: infoBill,
-      //     })
-      //   );
-      // } else {
-      //   response = await dispatch(
-      //     addDoc({ doc: infoBill, files: [infoBill.pdfFile] })
-      //   );
-      //   const etag = response?.payload?.etag?.replace(/"/g, "");
-
-      //   setInfoBill((prev) => ({
-      //     ...prev,
-      //     ETag: etag,
-      //     uploaded: true,
-      //   }));
-      // }
-
-      // // Si no hay archivo en pdfFile, se asume que ya fue subido
-      // if (!infoBill.pdfFile) {
-      //   const userLocalStorage = localStorage.getItem("user");
-      //   const parsedUser = userLocalStorage
-      //     ? JSON.parse(userLocalStorage)
-      //     : null;
-
-      //   if (parsedUser) {
-      //     await dispatch(
-      //       getUserFiles({ userId: user.id, token: parsedUser.accessToken })
-      //     ).unwrap();
-      //   }
-      // }
+     
       handleUploadFile(user?.id + "/",infoBill.documentTitle)
     } catch (error) {
       console.error("Error en saveDocument:", error);
-      // Opcional: podrías mostrar un modal de error genérico aquí
     } finally {
       setIsLoading(false);
       if (setShowNewBill) {
@@ -570,7 +508,7 @@ const NewBIll = ({ setShowNewBill,
       const subtotal = prev.subtotal || 0;
       const parsedValue = parseFloat(value);
 
-      // Si el subtotal es 0, evitamos divisiones y simplemente asignamos
+     
       if (!value || isNaN(parsedValue)) {
         return prev;
       }
@@ -580,24 +518,24 @@ const NewBIll = ({ setShowNewBill,
       let computedPercentage;
 
       if (isPercentage) {
-        computedValue = Number(((parsedValue / 100) * subtotal).toFixed(2)); // cantidad a partir del %
-        computedPercentage = Number(parsedValue.toFixed(2)); // el mismo %
+        computedValue = Number(((parsedValue / 100) * subtotal).toFixed(2)); 
+        computedPercentage = Number(parsedValue.toFixed(2)); 
       } else {
-        computedValue = Number(parsedValue.toFixed(2)); // cantidad fija
+        computedValue = Number(parsedValue.toFixed(2)); 
         computedPercentage = Number(
           ((parsedValue / subtotal) * 100).toFixed(2)
-        ); // % respecto al subtotal
+        ); 
       }
       updatedDoc[field] = computedValue;
 
-      // Guardar también el porcentaje correspondiente
+     
       if (field === "discount") {
         updatedDoc.discountPercentage = computedPercentage;
       } else if (field === "tax") {
         updatedDoc.taxPercentage = computedPercentage;
       }
 
-      // Recalcular total
+     
       const discount =
         field === "discount" ? computedValue : prev.discount || 0;
       const tax = field === "tax" ? computedValue : prev.tax || 0;
@@ -610,7 +548,7 @@ const NewBIll = ({ setShowNewBill,
           (effectiveSubtotal - discount + tax).toFixed(2)
         );
       }
-      //   saveToBackend(updatedDoc);
+      
       return updatedDoc;
     });
   };
@@ -633,7 +571,7 @@ const NewBIll = ({ setShowNewBill,
       ? JSON.parse(userLocalStorage)
       : null;
 
-    // if (infoBill.pdfFile && parsedUser) {
+    
     if ( parsedUser) {
      const res =  await handleFileUpload(infoBill.pdfFile, user?.id + "/", nameDoc);
      console.log('res',res)
@@ -680,8 +618,7 @@ const NewBIll = ({ setShowNewBill,
           setShowNewBill={setShowNewBill}
           bill={true}
           saveDocument={saveDocument}
-          // profileImageCenter={true}
-
+          
           type={typeContainer}
            father={"transaction"}
           customStyleModalTemplateHeader={customStyleModalTemplateHeader}
@@ -725,7 +662,6 @@ const NewBIll = ({ setShowNewBill,
               <form
                 className={styles.newContactForm}
                 id="scrollContainer"
-                // onSubmit={handleCreateContact}
               >
                 <div className={styles.sectionContact}>
                   <h3 id="generalInformation">{t("generalInformation")}</h3>
@@ -753,17 +689,7 @@ const NewBIll = ({ setShowNewBill,
                           }
                           newFormat={true}
                         ></EditableInput>
-                      {/* <input
-                        type="text"
-                        placeholder={t("documentTitle")}
-                        value={infoBill?.documentTitle}
-                        onChange={(e) =>
-                          setInfoBill((prev) => ({
-                            ...prev,
-                            documentTitle: e.target.value,
-                          }))
-                        }
-                      /> */}
+                      
                     </div>
 
                     <div className={styles.type}>
@@ -853,7 +779,6 @@ const NewBIll = ({ setShowNewBill,
                         readOnly={true}
                         value={infoBill?.location?.replace(user.id, "Inicio")}
                         textButton={
-                          // createFile === "dont show" ? "" : t("selectUbication")
                           true === "dont show" ? "" : t("selectUbication")
                         }
                         placeholder="/Inicio"
@@ -879,10 +804,8 @@ const NewBIll = ({ setShowNewBill,
                           contact: option,
                         }));
                       }}
-                      // stateDoc={stateDoc}
                       textHeader={t("contact")}
                       type="contact"
-                      // setNewAssetFather={setNewAsset}
                     />
 
                     <div className={styles.sendByMail}>
@@ -905,13 +828,7 @@ const NewBIll = ({ setShowNewBill,
                     >
                       <div
                         className={`${styles.infoContainerWrapper}`}
-                        // onClick={() => {
-                        //   setShowContent({ ...showContent, info2: !showContent.info2 });
-                        //   handleConfigurationChange("showContentImport", {
-                        //     ...showContent,
-                        //     info2: !showContent.info2,
-                        //   });
-                        // }}
+                
                       >
                         <div
                           style={{
@@ -962,7 +879,6 @@ const NewBIll = ({ setShowNewBill,
                                     display: "flex",
                                     alignItems: "center",
                                     justifyContent: "center",
-                                    // padding: "0 10px",
                                     margin: 0,
                                   }}
                                 >
@@ -982,12 +898,12 @@ const NewBIll = ({ setShowNewBill,
                                   value={startDate}
                                   style={{
                                     position: "absolute",
-                                    top: "100%", // Coloca el popup debajo del label
+                                    top: "100%", 
                                     left: "0",
-                                    width: "1px", // Lo hace prácticamente invisible
+                                    width: "1px", 
                                     height: "1px",
                                     opacity: 0,
-                                    pointerEvents: "none", // Evita que interfiera con otros elementos
+                                    pointerEvents: "none", 
                                   }}
                                 />
                               </div>
@@ -1010,7 +926,6 @@ const NewBIll = ({ setShowNewBill,
                                   display: "flex",
                                   alignItems: "center",
                                   justifyContent: "center",
-                                  // padding: "0 10px",
                                   margin: 0,
                                 }}
                               >
@@ -1031,12 +946,12 @@ const NewBIll = ({ setShowNewBill,
                                 value={endDate}
                                 style={{
                                   position: "absolute",
-                                  top: "100%", // Coloca el popup debajo del label
+                                  top: "100%", 
                                   left: "0",
-                                  width: "1px", // Lo hace prácticamente invisible
+                                  width: "1px", 
                                   height: "1px",
                                   opacity: 0,
-                                  pointerEvents: "none", // Evita que interfiera con otros elementos
+                                  pointerEvents: "none",
                                 }}
                                 onBlur={() => setShowEndDate(false)}
                               />
@@ -1051,9 +966,6 @@ const NewBIll = ({ setShowNewBill,
                             >
                               <div
                                 className={styles.infoContainerWrapper}
-                                // onClick={() =>
-                                //     setShowContent({ ...showContent, info7: !showContent.info7 })
-                                // }
                               >
                                 <div
                                   style={{
@@ -1405,7 +1317,7 @@ const NewBIll = ({ setShowNewBill,
                               addOutPocketExpensesEnabled: e.target.checked,
                               addOutPocketExpenses: e.target.checked
                                 ? prev.addOutPocketExpenses
-                                : [], // Limpia si se desactiva
+                                : [], 
                             }));
                           }}
                         />
@@ -1549,7 +1461,6 @@ const NewBIll = ({ setShowNewBill,
                                       ...prev.paymethod,
                                     ];
                                     if (editingIndexPayMethod !== null) {
-                                      // Actualiza el método de pago en el índice correspondiente
                                       updatedPayMethods[editingIndexPayMethod] =
                                         currentPayMethod;
                                     }
@@ -1558,7 +1469,7 @@ const NewBIll = ({ setShowNewBill,
                                       paymethod: updatedPayMethods,
                                     };
                                   });
-                                  setEditingIndexPayMethod(null); // Reset al índice después de guardar
+                                  setEditingIndexPayMethod(null); 
                                   setCurrentPayMethod({
                                     bank: "",
                                     accountNumber: "",
@@ -1612,7 +1523,6 @@ const NewBIll = ({ setShowNewBill,
                                     <div
                                       onClick={() => {
                                         if (editingIndexPayMethod === index) {
-                                          // Si ya estamos editando este índice, guarda los cambios
                                           setInfoBill((prev) => {
                                             const updatedPayMethods = [
                                               ...prev.paymethod,
@@ -1626,7 +1536,7 @@ const NewBIll = ({ setShowNewBill,
                                             };
                                           });
 
-                                          setEditingIndexPayMethod(null); // Reset al índice después de guardar
+                                          setEditingIndexPayMethod(null);
                                           setCurrentPayMethod({
                                             bank: "",
                                             accountNumber: "",
@@ -1636,7 +1546,6 @@ const NewBIll = ({ setShowNewBill,
                                             default: false,
                                           });
                                         } else {
-                                          // Si no estamos editando este índice, entonces pasamos a modo edición
                                           setCurrentPayMethod(method);
                                           setEditingIndexPayMethod(index);
                                         }
@@ -1647,41 +1556,7 @@ const NewBIll = ({ setShowNewBill,
                                     </div>
                                     <DeleteButton />
                                   </div>
-                                  {/* <div
-                            className={styles.button}
-                            onClick={() => {
-                              if (editingIndexPayMethod === index) {
-                                // Si ya estamos editando este índice, guarda los cambios
-                                setContactData((prev) => {
-                                  const updatedPayMethods = [...prev.paymethod];
-                                  updatedPayMethods[editingIndexPayMethod] =
-                                    currentPayMethod;
-                                  return {
-                                    ...prev,
-                                    paymethod: updatedPayMethods,
-                                  };
-                                });
-
-                                setEditingIndexPayMethod(null); // Reset al índice después de guardar
-                                setCurrentPayMethod({
-                                  bank: "",
-                                  accountNumber: "",
-                                  swift: "",
-                                  routingNumber: "",
-                                  currency: "",
-                                  default: false,
-                                });
-                              } else {
-                                // Si no estamos editando este índice, entonces pasamos a modo edición
-                                setCurrentPayMethod(method);
-                                setEditingIndexPayMethod(index);
-                              }
-                            }}
-                          >
-                            {editingIndexPayMethod == index
-                              ? "Guardar"
-                              : "Editar"}
-                          </div> */}
+                                 
                                   {editingIndexPayMethod == index && (
                                     <PayMethod
                                       method={currentPayMethod}
@@ -1913,14 +1788,7 @@ const NewBIll = ({ setShowNewBill,
             }}
           />
 
-          //   <AddDiscount
-          //   showDiscountModal={showDiscountModal}
-          //   setShowDiscountModal={setShowDiscountModal}
-          //   isAnimating={isAnimating}
-          //   setIsAnimating={setIsAnimating}
-          //   setDiscountQuantity={setInfoBill}
-          //   handlePercentageChange={handlePercentageChange}
-          // />
+  
         )}
         {showTaxModal && (
           <AddTax
@@ -1975,37 +1843,7 @@ const NewBIll = ({ setShowNewBill,
             tags={tags}
           />
         )}
-{/* {beforeApproveDocument && (
-        <BeforeApprovingPopup
-          setBeforeApproveDocument={setBeforeApproveDocument}
-          setApproveDocument={setShowStatesStripes}
-          icons={icons}
-          selectedOption={stateStripe}
-          setSelectedOption={(option) => {
-            setStateStripe(option);
-          }}
-          selectedColor={selectedColor}
-          setSelectedColor={setSelectedColor}
-          setIcon={setIcon}
-          fnUpDateDoc={fnUpDateDoc}
-        />
-      )}
-      
-      {approveDocument && (
-        <ApproveDocument
-          approveDocument={approveDocument}
-          setApproveDocument={setApproveDocument}
-          setWantCancelDocument={setWantCancelDocument}
-        />
-      )}
-         {wantCancelDocument && (
-              <WantCancelDocument
-                setWantCancelDocument={setWantCancelDocument}
-              />
-            )}
-            {cancelDocument && (
-              <CancelDocument setCancelDocument={setCancelDocument} />
-            )} */}
+
       </div>
     </div>
   );

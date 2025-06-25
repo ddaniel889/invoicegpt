@@ -11,7 +11,7 @@ import { ReactComponent as Editor } from "../../../../../assets/editor.svg";
 import { ReactComponent as Retry } from "../../../../../assets/Retryvetor.svg";
 import { ReactComponent as DragDrop } from "../../../../../assets/DragAndDrop3.svg";
 import { ReactComponent as IconCamera } from "../../../../../assets/camera-solid.svg";
-import {ReactComponent as LittleCheck} from "../../../../../assets/LittleCheck.svg";
+import { ReactComponent as LittleCheck } from "../../../../../assets/LittleCheck.svg";
 import Button from "../../../../Button/Button";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
 import FiltersLabelOptionsTemplate from "../../FiltersLabelOptionsTemplate/FiltersLabelOptionsTemplate";
@@ -20,12 +20,11 @@ import { useDispatch, useSelector } from "react-redux";
 import { createLabelTitleDescription } from "../../../../../../../actions/automate";
 import { setLabelTitleDescription } from "../../../../../../../slices/automateSlices";
 import { useTranslation } from "react-i18next";
-import {formatAgoDate} from "../../../../../../../utils/agoDateUtil";
+import { formatAgoDate } from "../../../../../../../utils/agoDateUtil";
 
 
 import { setNotification } from "@src/actions/user";
-// import { filterImageGpt } from "../../../../../../../slices/automateSlices";
-// import { getUserFiles } from "../../../../../../../slices/userSlices";
+
 import { filterImageGpt } from "@src/actions/automate";
 
 import FilterDocs from "./FilterDocs.jsx";
@@ -91,33 +90,35 @@ const SelectInfoToProcess = ({
   const [filterDocsSelected, setFilterDocsSelected] = useState(null);
 
   useEffect(() => {
-   if( !automate.loading){
-    if(!inputPrompt) {
-      setShowFilterDocs(true);
-    }
+    if (!automate.loading) {
+      if (!inputPrompt) {
+        setShowFilterDocs(true);
+      }
       let index = indexLabelToTitleDescription || 0;
-    if(labels[index]?.conditions?.length ==0) {
-     setShowFilterDocs(true);
-    }}
+      if (labels[index]?.conditions?.length == 0) {
+        setShowFilterDocs(true);
+      }
+    }
 
   }, []);
 
 
-useEffect(() => {
-  setLabels(configuration.labels || [])
+  useEffect(() => {
+    setLabels(configuration.labels || [])
 
-}, [configuration])
+  }, [configuration])
 
 
   useEffect(() => {
-    if(optionSelected) {
+    if (optionSelected) {
       const updatedLabels = JSON.parse(JSON.stringify(labels));
       let index = indexLabelToTitleDescription || 0;
-      if(filterDocsSelected)  {updatedLabels[index].name = filterDocsSelected
+      if (filterDocsSelected) {
+        updatedLabels[index].name = filterDocsSelected
         setFilterDocsSelected(null);
       }
       else updatedLabels[index].name = automate.labelTitleDescription.title
-       setLabels(updatedLabels);
+      setLabels(updatedLabels);
       setProgressPercent(0);
       setShowProgressBar(false);
       setOptionSelected(false);
@@ -125,37 +126,38 @@ useEffect(() => {
   }, [optionSelected]);
 
 
-  const  incrementarVariable = (title) => {
-  const intervalo = setInterval(() => {
-    setProgressPercent((prev) =>  {
-      if (prev >= 100) {
-        clearInterval(intervalo);
-        setShowProgressBar(false);
-        return 0; }
-     return prev + 1})   
-  }, 100); 
-}
+  const incrementarVariable = (title) => {
+    const intervalo = setInterval(() => {
+      setProgressPercent((prev) => {
+        if (prev >= 100) {
+          clearInterval(intervalo);
+          setShowProgressBar(false);
+          return 0;
+        }
+        return prev + 1
+      })
+    }, 100);
+  }
 
 
   useEffect(() => {
     let index = indexLabelToTitleDescription || 0;
-    if(labels[index]?.conditions?.length > 0) {
-     setShowFilterDocs(false);
-    }else if(!automate.loading && !inputPrompt) { setShowFilterDocs(true); }
-  }, [indexLabelToTitleDescription, labels,labels[indexLabelToTitleDescription]?.conditions]);
-
-
-
-  useEffect(() => {
-    let index = indexLabelToTitleDescription || 0;
-    if(inputPrompt && inputPrompt.length > 0) {
+    if (labels[index]?.conditions?.length > 0) {
       setShowFilterDocs(false);
-    }else {
+    } else if (!automate.loading && !inputPrompt) { setShowFilterDocs(true); }
+  }, [indexLabelToTitleDescription, labels, labels[indexLabelToTitleDescription]?.conditions]);
+
+
+
+  useEffect(() => {
+    let index = indexLabelToTitleDescription || 0;
+    if (inputPrompt && inputPrompt.length > 0) {
+      setShowFilterDocs(false);
+    } else {
       if (labels[index]?.conditions?.length == 0) setShowFilterDocs(true);
     }
   }, [inputPrompt]);
 
-  // let promptIncorrect = false
   const setPromptIncorrectFunction = () => {
     if (labels[indexLabelToTitleDescription]?.conditions[labels[0]?.conditions?.length - 1]?.description === "Prompt enviado incorrecto") {
       setPromptIncorrect(true)
@@ -165,16 +167,6 @@ useEffect(() => {
       }, 1000)
     }
   }
-
-  // useEffect(() => {
-  //   if (labels[indexLabelToTitleDescription]?.conditions[labels[0]?.conditions?.length - 1] && labels[indexLabelToTitleDescription]?.conditions[labels[0]?.conditions?.length - 1][0]?.description === "Prompt enviado incorrecto") {
-  //     labels[indexLabelToTitleDescription]?.conditions.pop()
-  //     setPromptIncorrect(true)
-  //     setTimeout(() => {
-  //       setPromptIncorrect(false)
-  //     }, 2000)
-  //   }
-  // }, [labels])
 
 
 
@@ -239,10 +231,8 @@ useEffect(() => {
 
   const addFilter = (index, type) => {
     setLabels((prev) => {
-      // Realiza una copia profunda del array y sus objetos
       const newLabels = prev.map((label, idx) => {
         if (idx === index) {
-          // Copia el objeto y modifica la propiedad deseada
           return {
             ...label,
             filters: [
@@ -271,7 +261,7 @@ useEffect(() => {
 
   const createNewFilter = () => {
     const labels = Array.isArray(configuration.labels) ? configuration.labels : [];
-  
+
     const updatedLabels = [
       ...labels,
       {
@@ -300,10 +290,10 @@ useEffect(() => {
         ],
       },
     ];
-  
+
     handleConfigurationChange("labels", updatedLabels);
   };
-  
+
 
   const deleteLabel = (index) => {
     const updatedLabels = labels.filter((_, i) => i !== index);
@@ -322,7 +312,7 @@ useEffect(() => {
   const handleUploadFile = async (location) => {
     try {
       setIsLoading(true)
-      // Create file input element
+
       const fileInput = document.createElement("input");
       fileInput.type = "file";
       fileInput.accept = ".pdf,.jpg,.jpeg,.png";
@@ -330,7 +320,6 @@ useEffect(() => {
       fileInput.onchange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
-        // alert(1)
 
         dispatch(setNotification({
           id: 'is-loading',
@@ -338,16 +327,12 @@ useEffect(() => {
           text: 'notification #1'
         }));
 
-        // Convert to PNG if needed
-
         const response = await dispatch(
           filterImageGpt({
-            // userId: user?.id || "randomId",
             file: file,
-            // path: location
           })
         );
-        // alert(3)
+
         dispatch(setNotification({
           id: 'is-completed',
           type: 'folder',
@@ -365,7 +350,6 @@ useEffect(() => {
     if (titleDescription.title) {
       const updatedLabels = JSON.parse(JSON.stringify(labels));
 
-      // Add the new condition
       updatedLabels[indexLabelToTitleDescription].conditions = [
         ...updatedLabels[indexLabelToTitleDescription].conditions,
         titleDescription,
@@ -385,27 +369,22 @@ useEffect(() => {
   }, [titleDescription]);
 
   useEffect(() => {
-    // if (automate.labelTitleDescription.title) {
-    //   setTitleDescription(automate.labelTitleDescription);
-    //   dispatch(setLabelTitleDescription());
-    // }
     if (automate.labelTitleDescription?.data?.length > 0) {
 
       const updatedLabels = JSON.parse(JSON.stringify(labels));
 
- // Add the new condition
       if (updatedLabels[indexLabelToTitleDescription]) {
         updatedLabels[indexLabelToTitleDescription].conditions = [
           ...updatedLabels[indexLabelToTitleDescription].conditions,
           ...automate.labelTitleDescription.data,
         ];
-        if(automate.labelTitleDescription.data[0]?.description !== "Prompt enviado incorrecto") {
-          if(labels[indexLabelToTitleDescription]?.name === "") updatedLabels[indexLabelToTitleDescription].name = automate.labelTitleDescription.title
-            else {
-          incrementarVariable(automate.labelTitleDescription.title)
-          setShowProgressBar(true);
+        if (automate.labelTitleDescription.data[0]?.description !== "Prompt enviado incorrecto") {
+          if (labels[indexLabelToTitleDescription]?.name === "") updatedLabels[indexLabelToTitleDescription].name = automate.labelTitleDescription.title
+          else {
+            incrementarVariable(automate.labelTitleDescription.title)
+            setShowProgressBar(true);
+          }
         }
-      }
 
         updatedLabels[indexLabelToTitleDescription].conditionCurrency =
           updatedLabels[indexLabelToTitleDescription].conditions[0];
@@ -575,80 +554,33 @@ useEffect(() => {
     setDraggedItem(null);
   };
 
-  /* Start Date */
   const [startDate, setStartDate] = useState("");
   const startDateInputRef = useRef(null);
   const [showStartDate, setShowStartDate] = useState(false);
   const handleLabelClickStartDate = () => {
     if (startDateInputRef.current) {
-      startDateInputRef.current.showPicker(); // Abre el selector de fecha
+      startDateInputRef.current.showPicker();
     }
   };
 
-  /* End Date */
-  // const [endDate, setEndDate] = useState("");
   const endDateInputRef = useRef(null);
-  // const [showEndDate, setShowEndDate] = useState(false);
   const handleLabelClickEndDate = () => {
     if (endDateInputRef.current) {
-      endDateInputRef.current.showPicker(); // Abre el selector de fecha
+      endDateInputRef.current.showPicker();
     }
   };
 
-  // const handleDateChange = (dateString = 1746125310828) => {
-  //   const date = new Date(dateString);
-  //   const now = new Date();
-
-  //   // Diferencia en segundos
-  //   const diffInSeconds = Math.floor((now - date) / 1000);
-
-  //   // Diferencia en minutos
-  //   const diffInMinutes = Math.floor(diffInSeconds / 60);
-
-  //   // Diferencia en horas
-  //   const diffInHours = Math.floor(diffInMinutes / 60);
-
-  //   // Diferencia en días
-  //   const diffInDays = Math.floor(diffInHours / 24);
-
-  //   // Diferencia en meses (aproximado)
-  //   const diffInMonths = Math.floor(diffInDays / 30);
-
-  //   if (diffInSeconds < 60) {
-  //     return "Hace un momento";
-  //   } else if (diffInMinutes < 60) {
-  //     return `Hace ${diffInMinutes} minuto${diffInMinutes !== 1 ? "s" : ""}`;
-  //   } else if (diffInHours < 24) {
-  //     return `Hace ${diffInHours} hora${diffInHours !== 1 ? "s" : ""}`;
-  //   } else if (diffInDays < 30) {
-  //     return `Hace ${diffInDays} día${diffInDays !== 1 ? "s" : ""}`;
-  //   } else if (diffInMonths < 12) {
-  //     return `Hace ${diffInMonths} mes${diffInMonths !== 1 ? "es" : ""}`;
-  //   } else {
-  //     // Formato dd/mm/yyyy para fechas más antiguas
-  //     const day = String(date.getDate()).padStart(2, "0");
-  //     const month = String(date.getMonth() + 1).padStart(2, "0");
-  //     const year = date.getFullYear();
-  //     return `${day}/${month}/${year}`;
-  //   }
-  // };
 
   const toTelematelAndOthers = (buttonValue) => (
     <>
       <Button
         action={() => {
-          // if (editIndex != null) {
-          // handleConfigurationChange("labels", labels);
-          // editLabel(null);
-          // } else {
           createNewFilter();
-          // }
         }}
         type="white"
         headerStyle={{
-          borderRadius:"999px"
+          borderRadius: "999px"
         }}
-        // className={styles.buttonsTypeConditionAbsolute}
       >
         {t("add")}
       </Button>
@@ -673,27 +605,27 @@ useEffect(() => {
                   </div>
                   <div className={styles.progressBarContainer}>
                     <div className={styles.progressBarAndButton}>
-                    <div className={styles.progressBar}>
-                      <div
-                        className={styles.progressFill}
-                        style={{ width: `${progressPercent}%` }}
+                      <div className={styles.progressBar}>
+                        <div
+                          className={styles.progressFill}
+                          style={{ width: `${progressPercent}%` }}
+                        />
+                      </div>{" "}
+                      <Button
+                        action={(e) => {
+                          setOptionSelected(true);
+                        }}
+                        headerStyle={{ padding: "0" }}
+                      >
+                        <LittleCheck />
+                      </Button>
+                      <DeleteButton
+                        action={() => {
+                          setOptionSelected(false);
+                          setProgressPercent(0);
+                          setShowProgressBar(false);
+                        }}
                       />
-                    </div>{" "}
-                    <Button
-                      action={(e) => {
-                        setOptionSelected(true);
-                      }}
-                      headerStyle={{ padding: "0" }}
-                    >
-                      <LittleCheck />
-                    </Button>
-                    <DeleteButton
-                      action={() => {
-                        setOptionSelected(false);
-                        setProgressPercent(0);
-                        setShowProgressBar(false);
-                      }}
-                    />
                     </div>
                   </div>
                 </>
@@ -707,25 +639,23 @@ useEffect(() => {
               }
             >
               <div
-                className={`${
-                  editIndex === null || editIndex !== index
+                className={`${editIndex === null || editIndex !== index
                     ? styles.labelName
                     : styles.labelNameFromRulesFilter
-                } ${(() => {
-                  const conditions = labels[index].conditions || [];
-                  const validConditions = conditions.filter(
-                    (c) => c.title && c.title.trim() !== ""
-                  );
-                  return validConditions.length > 0 ? styles.hasTooltip : "";
-                })()}`}
+                  } ${(() => {
+                    const conditions = labels[index].conditions || [];
+                    const validConditions = conditions.filter(
+                      (c) => c.title && c.title.trim() !== ""
+                    );
+                    return validConditions.length > 0 ? styles.hasTooltip : "";
+                  })()}`}
                 {...(() => {
                   const conditions = labels[index].conditions || [];
 
-                  // Filtramos condiciones que tengan título no vacío
                   const validConditions = conditions.filter(
                     (c) => c.title && c.title.trim() !== ""
                   );
-                  if (validConditions.length === 0) return {}; // No tooltip si no hay títulos válidos
+                  if (validConditions.length === 0) return {};
 
                   const titles = validConditions
                     .slice(0, 4)
@@ -739,11 +669,11 @@ useEffect(() => {
                     "data-tooltip":
                       extraCount > 0
                         ? `${titles.join("\n")}\n+${extraCount} ${t(
-                            "moreVariables",
-                            {
-                              count: extraCount,
-                            }
-                          )}`
+                          "moreVariables",
+                          {
+                            count: extraCount,
+                          }
+                        )}`
                         : titles.join("\n"),
                   };
                 })()}
@@ -763,17 +693,13 @@ useEffect(() => {
                       name: e.target.value,
                     };
                     handleConfigurationChange("labels", updatedLabels);
-                    // setShowProgressBar(true);
-                    // incrementarVariable();
                   }}
                   disabled={editIndex !== index}
                 />
               </div>
               {label.updateDate && editIndex === null && (
                 <div>
-                  {formatAgoDate({dateString: label.updateDate,t})}
-                  {/* <AgoDate dateString={label.updateDate} /> */}
-                  {/* {handleDateChange(label.updateDate)} */}
+                  {formatAgoDate({ dateString: label.updateDate, t })}
                 </div>
               )}
               {(editIndex === null || editIndex !== index) && (
@@ -796,44 +722,16 @@ useEffect(() => {
                   <textarea
                     ref={textareaRef}
                     type="text"
-                    // value={JSON.stringify(text, null, 2)}
                     value={text}
                     onChange={handleChange}
                     maxLength={MAX_LENGTH}
-                    // value={description}
-                    // onChange={(e) => setDescription(e.target.value)}
                     className={`${styles.descriptionInput} ${styles.textarea}`}
                     style={{
                       display: showDescription ? "block" : "none",
                     }}
                     placeholder={t("addDescription")}
                     onBlur={() => setShowDescription(false)}
-                    // onKeyDown={(e) => {
-                    //   if (e.key === "Enter") {
-                    //     const updatedLabels = labels.map((label, idx) => {
-                    //       if (idx === index) {
-                    //         return {
-                    //           ...label,
-                    //           conditions: label.conditions.map(
-                    //             (condition, conditionIdx) => {
-                    //               if (conditionIdx === editConditionIndex) {
-                    //                 return {
-                    //                   ...condition,
-                    //                   description: description,
-                    //                 };
-                    //               }
-                    //               return condition;
-                    //             }
-                    //           ),
-                    //         };
-                    //       }
-                    //       return label;
-                    //     });
-                    //     setLabels(updatedLabels);
-                    //     setShowDescription(false);
-                    //     setDescription("");
-                    //   }
-                    // }}
+
                   />
                   <div
                     className={styles.counter}
@@ -844,394 +742,388 @@ useEffect(() => {
                     {text && text.length}/{MAX_LENGTH}
                   </div>
                 </div>
-{user?.tokenGPT  ? (
-<>
-<div className={styles.conditionsContainer}>
-                  <div className={styles.conditions}>
-                    {label.conditions?.map((condition, i) => {
-                      //  return  object.data?.map((condition, i) => {
-                      if (condition.title === "" && editConditionIndex === null) {
-                        const updatedLabels = [...configuration.labels];
-                        const updatedConditions = [...updatedLabels[index].conditions];
-                      
-                        updatedConditions.splice(i, 1); // eliminamos la condición
-                      
-                        updatedLabels[index] = {
-                          ...updatedLabels[index],
-                          conditions: updatedConditions,
-                        };
-                      
-                        handleConfigurationChange("labels", updatedLabels);
-                        return null;
-                      }
-                      if (
-                        condition.description === "Prompt enviado incorrecto"
-                      ) {
-                        setPromptIncorrectFunction();
-                        return null;
-                      }
-                      return (
-                        <div key={i} className={styles.condition}>
-                          {editIndex === index && editConditionIndex === i ? (
-                            <textarea
-                              key={i}
-                              className={styles.conditionInput}
-                              type="text"
-                              value={condition.title}
-                              onChange={(e) => {
-                                setLabels((prevLabels) => {
-                                  // Realiza una copia profunda del array y sus objetos
-                                  const updatedLabels = prevLabels.map(
-                                    (label, idx) => {
-                                      if (idx === index) {
-                                        return {
-                                          ...label,
-                                          conditions: label.conditions.map(
-                                            (condition, conditionIndex) => {
-                                              if (conditionIndex === i) {
-                                                return {
-                                                  ...condition,
-                                                  title: e.target.value,
-                                                }; // Modifica solo el elemento necesario
-                                              }
-                                              return condition;
-                                            }
-                                          ),
-                                        };
-                                      }
-                                      return label;
+                {user?.tokenGPT ? (
+                  <>
+                    <div className={styles.conditionsContainer}>
+                      <div className={styles.conditions}>
+                        {label.conditions?.map((condition, i) => {
+                          if (condition.title === "" && editConditionIndex === null) {
+                            const updatedLabels = [...configuration.labels];
+                            const updatedConditions = [...updatedLabels[index].conditions];
+
+                            updatedConditions.splice(i, 1); 
+
+                            updatedLabels[index] = {
+                              ...updatedLabels[index],
+                              conditions: updatedConditions,
+                            };
+
+                            handleConfigurationChange("labels", updatedLabels);
+                            return null;
+                          }
+                          if (
+                            condition.description === "Prompt enviado incorrecto"
+                          ) {
+                            setPromptIncorrectFunction();
+                            return null;
+                          }
+                          return (
+                            <div key={i} className={styles.condition}>
+                              {editIndex === index && editConditionIndex === i ? (
+                                <textarea
+                                  key={i}
+                                  className={styles.conditionInput}
+                                  type="text"
+                                  value={condition.title}
+                                  onChange={(e) => {
+                                    setLabels((prevLabels) => {
+                                      const updatedLabels = prevLabels.map(
+                                        (label, idx) => {
+                                          if (idx === index) {
+                                            return {
+                                              ...label,
+                                              conditions: label.conditions.map(
+                                                (condition, conditionIndex) => {
+                                                  if (conditionIndex === i) {
+                                                    return {
+                                                      ...condition,
+                                                      title: e.target.value,
+                                                    }; 
+                                                  }
+                                                  return condition;
+                                                }
+                                              ),
+                                            };
+                                          }
+                                          return label;
+                                        }
+                                      );
+
+                                      return updatedLabels;
+                                    });
+                                  }}
+                                  onBlur={() => setEditConditionIndex(null)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === "Escape") {
+                                      setEditConditionIndex(null);
                                     }
-                                  );
-
-                                  return updatedLabels;
-                                });
-                              }}
-                              onBlur={() => setEditConditionIndex(null)}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter" || e.key === "Escape") {
-                                  setEditConditionIndex(null);
-                                }
-                              }}
-                            />
-                          ) : (
-                            <>
-                              <span
-                                onClick={() => {
-                                  setEditConditionIndex(i);
-                                  setShowDescription(true);
-                                  handleChange(
-                                    labels[index].conditions[i].description,
-                                    true
-                                  );
-                                  // setDescription(
-                                  //   labels[index].conditions[i].description
-                                  // );
-                                }}
-                              >
-                                {condition.title}
-                              </span>
-                              <DeleteButton
-                                action={() => {
-                                  const updatedLabels = [...labels];
-                                  const newConditions = [
-                                    ...updatedLabels[index].conditions,
-                                  ];
-                                  newConditions.splice(i, 1);
-                                  updatedLabels[index] = {
-                                    ...updatedLabels[index],
-                                    conditions: newConditions,
-                                  };
-                                  setLabels(updatedLabels);
-                                }}
-                              />
-                            </>
-                          )}
-                        </div>
-                      );
-                      // })
-                    })}
-                  </div>
-                  <input
-                    type="text"
-                    placeholder={t("typePromptIdentifyVariables")}
-                    onChange={(e) => {
-                      setInputPrompt(e.target.value);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        if (buttonValue === "Detectar variables") {
-                          const updatedLabels = labels?.map((label, i) => {
-                            if (i === index) {
-                              return {
-                                ...label,
-                                conditions: [
-                                  ...label.conditions,
-                                  {
-                                    description: "",
-                                    title: inputPrompt,
-                                  },
-                                ],
-                              };
-                            }
-                            return label;
-                          });
-                          setLabels(updatedLabels);
-                          setEditConditionIndex(null);
-                          setInputPrompt("");
-                        } else {
-                          setIndexLabelToTitleDescription(index);
-                          dispatch(
-                            createLabelTitleDescription({
-                              prompt: inputPrompt,
-                              token: tokenGPT,
-                            })
+                                  }}
+                                />
+                              ) : (
+                                <>
+                                  <span
+                                    onClick={() => {
+                                      setEditConditionIndex(i);
+                                      setShowDescription(true);
+                                      handleChange(
+                                        labels[index].conditions[i].description,
+                                        true
+                                      );
+                                    }}
+                                  >
+                                    {condition.title}
+                                  </span>
+                                  <DeleteButton
+                                    action={() => {
+                                      const updatedLabels = [...labels];
+                                      const newConditions = [
+                                        ...updatedLabels[index].conditions,
+                                      ];
+                                      newConditions.splice(i, 1);
+                                      updatedLabels[index] = {
+                                        ...updatedLabels[index],
+                                        conditions: newConditions,
+                                      };
+                                      setLabels(updatedLabels);
+                                    }}
+                                  />
+                                </>
+                              )}
+                            </div>
                           );
-                        }
-                      }
-                    }}
-                    value={inputPrompt}
-                  />
-
-                  {inputPrompt.split(" ").length >= 3 &&
-                  inputPrompt.split(" ")[2] !== "" ? (
-                    <div className={styles.buttonsAddFilter}>
-                      <Button
-                        action={async () => {
-                          if (buttonValue === "Detectar variables") {
-                            const updatedLabels = labels?.map((label, i) => {
-                              if (i === index) {
-                                return {
-                                  ...label,
-                                  conditions: [
-                                    ...label.conditions,
-                                    {
-                                      description: "",
-                                      title: inputPrompt,
-                                    },
-                                  ],
-                                };
-                              }
-                              return label;
-                            });
-                            setLabels(updatedLabels);
-                            setEditConditionIndex(null);
-                            setInputPrompt("");
-                          } else {
-                            setIndexLabelToTitleDescription(index);
-                            dispatch(
-                              createLabelTitleDescription({
-                                prompt: inputPrompt,
-                                token: tokenGPT,
-                              })
-                            );
+                        })}
+                      </div>
+                      <input
+                        type="text"
+                        placeholder={t("typePromptIdentifyVariables")}
+                        onChange={(e) => {
+                          setInputPrompt(e.target.value);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            if (buttonValue === "Detectar variables") {
+                              const updatedLabels = labels?.map((label, i) => {
+                                if (i === index) {
+                                  return {
+                                    ...label,
+                                    conditions: [
+                                      ...label.conditions,
+                                      {
+                                        description: "",
+                                        title: inputPrompt,
+                                      },
+                                    ],
+                                  };
+                                }
+                                return label;
+                              });
+                              setLabels(updatedLabels);
+                              setEditConditionIndex(null);
+                              setInputPrompt("");
+                            } else {
+                              setIndexLabelToTitleDescription(index);
+                              dispatch(
+                                createLabelTitleDescription({
+                                  prompt: inputPrompt,
+                                  token: tokenGPT,
+                                })
+                              );
+                            }
                           }
                         }}
-                        headerStyle={{
-                          height: "40px",
-                          padding: "13px 11px",
-                          width: "110px",
-                        }}
-                      >
-                        {editConditionIndex == null ? (
-                          <>
-                            {automate.loading ? (
+                        value={inputPrompt}
+                      />
+
+                      {inputPrompt.split(" ").length >= 3 &&
+                        inputPrompt.split(" ")[2] !== "" ? (
+                        <div className={styles.buttonsAddFilter}>
+                          <Button
+                            action={async () => {
+                              if (buttonValue === "Detectar variables") {
+                                const updatedLabels = labels?.map((label, i) => {
+                                  if (i === index) {
+                                    return {
+                                      ...label,
+                                      conditions: [
+                                        ...label.conditions,
+                                        {
+                                          description: "",
+                                          title: inputPrompt,
+                                        },
+                                      ],
+                                    };
+                                  }
+                                  return label;
+                                });
+                                setLabels(updatedLabels);
+                                setEditConditionIndex(null);
+                                setInputPrompt("");
+                              } else {
+                                setIndexLabelToTitleDescription(index);
+                                dispatch(
+                                  createLabelTitleDescription({
+                                    prompt: inputPrompt,
+                                    token: tokenGPT,
+                                  })
+                                );
+                              }
+                            }}
+                            headerStyle={{
+                              height: "40px",
+                              padding: "13px 11px",
+                              width: "110px",
+                            }}
+                          >
+                            {editConditionIndex == null ? (
                               <>
-                                <span className={styles.loaderGenerar}></span>
+                                {automate.loading ? (
+                                  <>
+                                    <span className={styles.loaderGenerar}></span>
+                                  </>
+                                ) : (
+                                  <>
+                                    {buttonValue} <WindMagic />
+                                  </>
+                                )}
                               </>
                             ) : (
-                              <>
-                                {buttonValue} <WindMagic />
-                              </>
+                              t("save")
                             )}
-                          </>
-                        ) : (
-                          t("save")
-                        )}
-                      </Button>
-                      <button
-                        className={styles.buttonRetry}
-                        onClick={() => {
-                          const updatedLabels = [...labels];
-                          updatedLabels[index].newCondition = {
-                            title: "",
-                            description: "",
-                          };
-                          setLabels(updatedLabels);
-                        }}
-                      >
-                        <Retry /> {t("retry")}
-                      </button>
-                    </div>
-                  ) : (
-                    <div className={styles.buttonsCameraContainer}>
-                      <div
-                        onClick={(e) => {
-                          handleUploadFile(e);
-                          setIndexLabelToTitleDescription(index);
-                        }}
-                      >
-                        <IconCamera />
-                      </div>
-                    </div>
-                  )}
-                  {showFilterDocs && (
-                    <FilterDocs
-                    setFilterDocsSelected={setFilterDocsSelected}
-                    incrementarVariable={incrementarVariable}
-                    setShowProgressBar={setShowProgressBar}
-                      labels={labels}
-                      setLabels={setLabels}
-                      indexLabelToTitleDescription={
-                        indexLabelToTitleDescription
-                      }
-                    />
-                  )}
-                </div>
-
-                <div className={styles.filtersLabelOptions}>
-                  {promptIncorrect && (
-                    <div
-                      style={{ margin: "-5% 0% 0% 40%", position: "absolute" }}
-                    >
-                      <span>{t("IncorrectPromptSent")}</span>
-                    </div>
-                  )}
-                  {label.filters.map((filter, filterIndex) => (
-                    <React.Fragment key={`${filter.id}-${filterIndex}`}>
-                      {filter.type !== "Condition" ? (
-                        <div className={styles.changeTypeContainerButton}>
+                          </Button>
                           <button
-                            className={`${styles.buttonAddFilter} ${filter.type == "AND" && styles.typeFilterBtn}`}
+                            className={styles.buttonRetry}
                             onClick={() => {
                               const updatedLabels = [...labels];
-                              const updatedFilters = [
-                                ...updatedLabels[index].filters,
-                              ];
-                              updatedFilters[filterIndex] = {
-                                ...updatedFilters[filterIndex],
-                                type: "AND",
-                              };
-                              updatedLabels[index] = {
-                                ...updatedLabels[index],
-                                filters: updatedFilters,
+                              updatedLabels[index].newCondition = {
+                                title: "",
+                                description: "",
                               };
                               setLabels(updatedLabels);
                             }}
                           >
-                            AND
-                          </button>
-                          <button
-                            className={`${styles.buttonAddFilter} ${filter.type == "OR" && styles.typeFilterBtn}`}
-                            onClick={() => {
-                              const updatedLabels = [...labels];
-                              const updatedFilters = [
-                                ...updatedLabels[index].filters,
-                              ];
-                              updatedFilters[filterIndex] = {
-                                ...updatedFilters[filterIndex],
-                                type: "OR",
-                              };
-                              updatedLabels[index] = {
-                                ...updatedLabels[index],
-                                filters: updatedFilters,
-                              };
-                              setLabels(updatedLabels);
-                            }}
-                          >
-                            OR
+                            <Retry /> {t("retry")}
                           </button>
                         </div>
                       ) : (
-                        <p></p>
+                        <div className={styles.buttonsCameraContainer}>
+                          <div
+                            onClick={(e) => {
+                              handleUploadFile(e);
+                              setIndexLabelToTitleDescription(index);
+                            }}
+                          >
+                            <IconCamera />
+                          </div>
+                        </div>
                       )}
-                      <FiltersLabelOptionsTemplate
-                        key={filter.id}
-                        configuration={configuration}
-                        filterIndex={filterIndex}
-                        index={index}
-                        labels={labels}
-                        setShowVariableModal={setShowVariableModal}
-                        setTypeVariableModal={setTypeVariableModal}
-                        handleConfigurationChange={handleConfigurationChange}
-                        conditionCurrency={filter.conditionCurrency.title || ""}
-                        setConditionCurrency={(value) =>
-                          updateFilterProperty(
-                            index,
-                            filterIndex,
-                            "conditionCurrency",
-                            value
-                          )
-                        }
-                        conditionOperator={filter.conditionOperator || ""}
-                        setConditionOperator={(value) =>
-                          updateFilterProperty(
-                            index,
-                            filterIndex,
-                            "conditionOperator",
-                            value
-                          )
-                        }
-                        conditionValue={filter.conditionValue || ""}
-                        setConditionValue={(value) =>
-                          updateFilterProperty(
-                            index,
-                            filterIndex,
-                            "conditionValue",
-                            value
-                          )
-                        }
-                        text={filter.type}
-                        optionsFirst={getFilterOptions(label)}
-                        optionsSecond={"carrusel"}
-                        formAutomateContainerRef={formAutomateContainerRef}
-                        placeholder1={
-                          getFilterOptions(label)[0] !==
-                          "No hay opciones disponibles"
-                            ? t("selectAnOption")
-                            : t("filtersNeededBeAdded")
-                        }
-                      />
-                    </React.Fragment>
-                  ))}
-                  <div className={styles.buttonsAddFilter}>
-                    <button
-                      onClick={() => addFilter(editIndex, "AND")}
-                      className={styles.buttonAddFilter}
-                    >
-                      {t("addCondition")}
-                    </button>
-                    <button
-                onClick={() => {
-                  const updatedLabels = labels.map((label, idx) =>
-                    idx === editIndex
-                      ? {
-                          ...label,
-                          updateDate: new Date(),
-                        }
-                      : label
-                  );
-                
-                  handleConfigurationChange("labels", updatedLabels);
-                  editLabel(null);
-                }}
-                
-                      className={styles.buttonAplyFilter}
-                    >
-                      {t("applyFilter")}
-                    </button>
-                  </div>
-                </div></>
-):(
-  <Button type="white">{t('addAValidToken')}</Button>
-)}
-           
+                      {showFilterDocs && (
+                        <FilterDocs
+                          setFilterDocsSelected={setFilterDocsSelected}
+                          incrementarVariable={incrementarVariable}
+                          setShowProgressBar={setShowProgressBar}
+                          labels={labels}
+                          setLabels={setLabels}
+                          indexLabelToTitleDescription={
+                            indexLabelToTitleDescription
+                          }
+                        />
+                      )}
+                    </div>
+
+                    <div className={styles.filtersLabelOptions}>
+                      {promptIncorrect && (
+                        <div
+                          style={{ margin: "-5% 0% 0% 40%", position: "absolute" }}
+                        >
+                          <span>{t("IncorrectPromptSent")}</span>
+                        </div>
+                      )}
+                      {label.filters.map((filter, filterIndex) => (
+                        <React.Fragment key={`${filter.id}-${filterIndex}`}>
+                          {filter.type !== "Condition" ? (
+                            <div className={styles.changeTypeContainerButton}>
+                              <button
+                                className={`${styles.buttonAddFilter} ${filter.type == "AND" && styles.typeFilterBtn}`}
+                                onClick={() => {
+                                  const updatedLabels = [...labels];
+                                  const updatedFilters = [
+                                    ...updatedLabels[index].filters,
+                                  ];
+                                  updatedFilters[filterIndex] = {
+                                    ...updatedFilters[filterIndex],
+                                    type: "AND",
+                                  };
+                                  updatedLabels[index] = {
+                                    ...updatedLabels[index],
+                                    filters: updatedFilters,
+                                  };
+                                  setLabels(updatedLabels);
+                                }}
+                              >
+                                AND
+                              </button>
+                              <button
+                                className={`${styles.buttonAddFilter} ${filter.type == "OR" && styles.typeFilterBtn}`}
+                                onClick={() => {
+                                  const updatedLabels = [...labels];
+                                  const updatedFilters = [
+                                    ...updatedLabels[index].filters,
+                                  ];
+                                  updatedFilters[filterIndex] = {
+                                    ...updatedFilters[filterIndex],
+                                    type: "OR",
+                                  };
+                                  updatedLabels[index] = {
+                                    ...updatedLabels[index],
+                                    filters: updatedFilters,
+                                  };
+                                  setLabels(updatedLabels);
+                                }}
+                              >
+                                OR
+                              </button>
+                            </div>
+                          ) : (
+                            <p></p>
+                          )}
+                          <FiltersLabelOptionsTemplate
+                            key={filter.id}
+                            configuration={configuration}
+                            filterIndex={filterIndex}
+                            index={index}
+                            labels={labels}
+                            setShowVariableModal={setShowVariableModal}
+                            setTypeVariableModal={setTypeVariableModal}
+                            handleConfigurationChange={handleConfigurationChange}
+                            conditionCurrency={filter.conditionCurrency.title || ""}
+                            setConditionCurrency={(value) =>
+                              updateFilterProperty(
+                                index,
+                                filterIndex,
+                                "conditionCurrency",
+                                value
+                              )
+                            }
+                            conditionOperator={filter.conditionOperator || ""}
+                            setConditionOperator={(value) =>
+                              updateFilterProperty(
+                                index,
+                                filterIndex,
+                                "conditionOperator",
+                                value
+                              )
+                            }
+                            conditionValue={filter.conditionValue || ""}
+                            setConditionValue={(value) =>
+                              updateFilterProperty(
+                                index,
+                                filterIndex,
+                                "conditionValue",
+                                value
+                              )
+                            }
+                            text={filter.type}
+                            optionsFirst={getFilterOptions(label)}
+                            optionsSecond={"carrusel"}
+                            formAutomateContainerRef={formAutomateContainerRef}
+                            placeholder1={
+                              getFilterOptions(label)[0] !==
+                                "No hay opciones disponibles"
+                                ? t("selectAnOption")
+                                : t("filtersNeededBeAdded")
+                            }
+                          />
+                        </React.Fragment>
+                      ))}
+                      <div className={styles.buttonsAddFilter}>
+                        <button
+                          onClick={() => addFilter(editIndex, "AND")}
+                          className={styles.buttonAddFilter}
+                        >
+                          {t("addCondition")}
+                        </button>
+                        <button
+                          onClick={() => {
+                            const updatedLabels = labels.map((label, idx) =>
+                              idx === editIndex
+                                ? {
+                                  ...label,
+                                  updateDate: new Date(),
+                                }
+                                : label
+                            );
+
+                            handleConfigurationChange("labels", updatedLabels);
+                            editLabel(null);
+                          }}
+
+                          className={styles.buttonAplyFilter}
+                        >
+                          {t("applyFilter")}
+                        </button>
+                      </div>
+                    </div></>
+                ) : (
+                  <Button type="white">{t('addAValidToken')}</Button>
+                )}
+
               </div>
             )}
           </div>
         ))}
       </div>
 
-    
+
     </>
   );
 
@@ -1314,100 +1206,7 @@ useEffect(() => {
           className={`${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
         >
 
-          {/* <CustomAutomationsWrapper
-            Icon={<CircuitryIcon />}
-            showContent={showContent.info9}
-          >
-            <div
-              className={styles.infoContainerWrapper}
-              onClick={() => handleSetShowContent("info9")}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  width: "100%",
-                }}
-              >
-                {showContent.info9 && <CircuitryGreen />}
-                <div className={styles.infoContainer}>
-                  <div>{t("advancedRulesFilters")}</div>
-                  <span>{t("configureCriteria")}</span>
-                </div>
-              </div>
-              <GrayChevron
-                style={{
-                  transform: showContent.info9 ? "rotate(180deg)" : "",
-                  transition: "transform 0.3s ease-in-out",
-                }}
-              />
-            </div>
-            <div
-              className={`${styles.contentContainer} ${showContent.info9 ? styles.active : styles.disabled
-                }`}
-            >
-              {toTelematelAndOthers("Generar")}
-            </div>
-          </CustomAutomationsWrapper> */}
 
-          {/* <CustomAutomationsWrapper
-            Icon={<WhiteClock />}
-            showContent={configuration?.actionFrequency}
-          >
-            <div className={styles.infoContainerWrapper}>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                }}
-              >
-                {configuration?.actionFrequency && (
-                  <GreenClock stroke="#10A37F" style={{ color: "#10A37F" }} />
-                )}
-                <div className={styles.infoContainer}>
-                  <div>{t("selectFrequencyActionExecuted")}</div>
-                  <span>{t("ifThisOptionNotChecked")}</span>
-                </div>
-              </div>
-
-              <OptionsSwitchComponent
-                border={"none"}
-                marginLeft={"auto"}
-                isChecked={configuration?.actionFrequency || false}
-                setIsChecked={(value) =>
-                  handleConfigurationChange("actionFrequency", value)
-                }
-              />
-            </div>
-            <div
-              className={`${styles.contentContainer} ${configuration?.actionFrequency ? styles.active : styles.disabled}`}
-            >
-              <CustomDropdown
-                options={[
-                  t("default"),
-                  t("30Minutes"),
-                  t("1Hour"),
-                  t("6Hour"),
-                  t("12Hour"),
-                ]}
-                selectedOption={configuration?.selectedActionFrequency || []}
-                height="31px"
-                textStyles={{
-                  fontWeight: 300,
-                  color: "#1E0045",
-                  fontSize: "13px",
-                  marginLeft: "6px",
-                  userSelect: "none",
-                }}
-                setSelectedOption={(selected) =>
-                  handleConfigurationChange("selectedActionFrequency", selected)
-                }
-                formAutomateContainerRef={formAutomateContainerRef}
-              />
-            </div>
-          </CustomAutomationsWrapper> */}
         </div>
       </CustomAutomationsWrapper>
       {showSelectCurrencyPopup && (

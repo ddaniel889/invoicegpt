@@ -7,9 +7,6 @@
 
 .navTabs {
     display: flex;
-    /* border-bottom: 1px solid var(--e2e8f0-border); */
-    /* padding: 0 20px; */
-    /* background: var(--fafbfc-background); */
     gap: 10px;
 }
 
@@ -31,8 +28,6 @@
 
 .navTab.active {
     color: var(--1e293b-color);
-    /* border-bottom-color: var(--10b981-background); */
-    /* background: var(--white-background); */
 }
 
 .searchSection {
@@ -74,7 +69,6 @@
     width: 100%;
     padding: 0px 10px;
     border: none;
-    /* border-radius: 8px; */
     font-size: 16px;
     background: transparent;
 }
@@ -86,7 +80,6 @@
     font-size: 14px;
     font-weight: 500;
     background: var(--f0-border);
-    /* padding: 2px 6px; */
     border-radius: 4px;
     font-family: monospace;
     width: 24px;
@@ -138,9 +131,6 @@
 .documentItem:hover,
 .contactItem:hover {
     background-color: var(--fafbfc-background);
-    /* border-radius: 8px; */
-    /* margin: 0 -8px; */
-    /* padding: 16px 8px; */
 
 }
 
@@ -170,7 +160,6 @@
     align-items: center;
     justify-content: center;
 
-    /* font-size: 12px; */
     svg {
         width: 24px;
         height: 24px;
@@ -270,8 +259,7 @@
             font-size: 14px;
             display: inline-flex;
             align-items: center;
-            gap: 4px;
-            /* margin-right: 4px; */
+            gap: 4px;   
         }
     }
 
@@ -290,7 +278,6 @@
     font-weight: bold;
 }
 
-/* .documentAmount, */
 .contactAmount {
     font-weight: 500;
     color: var(--1e293b-color);
@@ -302,7 +289,6 @@
     width: 42px;
     height: 42px;
     border-radius: 50%;
-    /* background: var(--f1f5f9-border); */
     margin-right: 12px;
     display: flex;
     align-items: center;
@@ -350,7 +336,6 @@
     }
 
     .descriptionMessage {
-        /* color: black; */
         margin: 10px 0px;
         font-size: 15px;
     }

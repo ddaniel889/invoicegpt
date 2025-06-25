@@ -17,7 +17,6 @@
     font-weight: 700;
     line-height: 16.9px;
     cursor: pointer;
-    /* height: 0px; */
 
     .icon {
       display: flex;
@@ -110,15 +109,9 @@
   }
 }
 .icon {
-  /* position: absolute; */
   right: 10px;
   cursor: pointer;
-  opacity: 0;
-  /* transition: opacity 0.2s ease-in-out;
-  -webkit-transition: opacity 0.2s ease-in-out;
-  -moz-transition: opacity 0.2s ease-in-out;
-  -ms-transition: opacity 0.2s ease-in-out;
-  -o-transition: opacity 0.2s ease-in-out; */
+  opacity: 0; 
 }
 
 .visible {
@@ -190,8 +183,6 @@
 .addParameterColumn{
   min-width: 20px;
   height: 20px;
-     /* padding: 0px 4px 1px 4px;
-     margin-left: 10px; */
      font-size: 16px;
      background-color: #ECECF1;
      display: flex;

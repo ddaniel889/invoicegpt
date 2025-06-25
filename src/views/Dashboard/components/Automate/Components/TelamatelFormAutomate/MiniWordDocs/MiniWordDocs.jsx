@@ -41,14 +41,12 @@ function MiniWordDocs({
   const editorRef = useRef(null);
   const emojiButtonRef = useRef(null);
 
-  // Text formatting functions
   const formatText = (command, value = null) => {
     if (!editorRef.current) return;
 
     document.execCommand(command, false, value);
     editorRef.current.focus();
 
-    // Update format state based on command type
     updateFormatState(command, value);
   };
 
@@ -104,19 +102,14 @@ function MiniWordDocs({
         break;
     }
 
-    // Then check the full format state after a small delay
     setTimeout(checkFormatState, 10);
   };
 
-  // Check current formatting state
   const checkFormatState = () => {
-    // Obtén el valor actual de fontName
     const currentFontName = document.queryCommandValue("fontName");
 
-    // Normaliza el nombre de la fuente (elimina comillas y normaliza mayúsculas/minúsculas)
     let normalizedFontName = currentFontName.replace(/["']/g, "").toLowerCase();
-    // Asigna el valor correcto basado en la normalización
-    let fontNameValue = "Arial"; // valor por defecto
+    let fontNameValue = "Arial"; 
     if (
       normalizedFontName.includes("times") ||
       normalizedFontName.includes("roman")
@@ -162,7 +155,6 @@ function MiniWordDocs({
     }
   };
 
-  // Emoji picker function
   const insertEmoji = (emoji) => {
     if (!editorRef.current) return;
 
@@ -176,15 +168,12 @@ function MiniWordDocs({
     setShowEmojiPicker(false);
   };
 
-  // Common emojis
   const emojis = ["😀", "😂", "❤️", "👍", "🎉", "🔥", "✅", "⭐", "🚀", "💡"];
 
-  // Save document function
   const saveDocument = () => {
     handleConfigurationChange("htmlContent", htmlContent);
   };
 
-  // Close emoji picker when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (
@@ -280,7 +269,7 @@ function MiniWordDocs({
     if (editorRef.current && initialContent && oneClickToStopReRender) {
       editorRef.current.innerHTML = initialContent;
       setHtmlContent(initialContent);
-      setOneClickToStopReRender(false); // para que no se vuelva a reestablecer
+      setOneClickToStopReRender(false); 
     }
   }, [initialContent, oneClickToStopReRender]);
   
@@ -336,7 +325,6 @@ function MiniWordDocs({
             position: "relative",
           }}
           onClick={() => {
-            // quiero abrir el selector con id "fontSizeSelect" al hacer click en este div
             document.getElementById("fontSizeSelect").click();
             setTurnSize(!turnSize);
           }}
@@ -378,7 +366,6 @@ function MiniWordDocs({
             position: "relative",
           }}
           onClick={() => {
-            // quiero abrir el selector con id "fontSizeSelect" al hacer click en este div
             document.getElementById("fontSelect").click();
             setTurnFont(!turnFont);
           }}
@@ -509,12 +496,10 @@ function MiniWordDocs({
         </button>
 
         <button
-          onClick={() => {
-            // Check if current block is already <pre>
+          onClick={() => {    
             const isCodeBlock =
               document.queryCommandValue("formatBlock") === "pre";
 
-            // Toggle between code format and normal paragraph
             if (isCodeBlock) {
               formatText("formatBlock", "<p>");
             } else {

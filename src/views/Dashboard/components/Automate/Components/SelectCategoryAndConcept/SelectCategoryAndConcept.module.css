@@ -36,7 +36,6 @@
 .header {
   display: flex;
   justify-content: space-between;
-  /* align-items: center; */
   margin-bottom: 10px;
   padding-bottom: 10px;
   flex-wrap: wrap;
@@ -84,7 +83,6 @@
     }
     span,
     input {
-      /* padding: 8px; */
       background-color: transparent;
       font-family: "Inter", sans-serif;
       font-size: 13px;
@@ -159,7 +157,6 @@
   align-items: center;
   gap: 10px;
   justify-content: space-between;
-  /* padding-right: 80px; */
   width: 100%;
 }
 
@@ -179,7 +176,6 @@
   font-weight: 400;
   color: var(--_7e-color);
   height: 35px;
-  /* min-width: 100px; */
   background: var(--f4-background);
   padding: 0px 12px;
   height: 31px;
@@ -286,7 +282,7 @@
     font-size: 13px;
     font-style: normal;
     font-weight: 500;
-    line-height: 24px; /* 184.615% */
+    line-height: 24px; 
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -313,7 +309,7 @@
       font-size: 8px;
       font-style: normal;
       font-weight: 500;
-      line-height: 18px; /* 225% */
+      line-height: 18px; 
     }
   }
 }

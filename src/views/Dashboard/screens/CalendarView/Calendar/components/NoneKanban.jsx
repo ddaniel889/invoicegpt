@@ -35,9 +35,7 @@ const NoneKanban = () => {
           </svg>
 
           <p>
-          El proyecto sincroniza un sistema Kanban, que está interconectado proporcionando una 
-          visión integral del progreso del proyecto. 
-          
+          El proyecto sincroniza un sistema Kanban, que está interconectado 
           </p>
         </div>
 
@@ -58,8 +56,7 @@ const NoneKanban = () => {
           </svg>
 
           <p>
-          Cada tarea dentro de las tarjetas del Kanban está diseñada para tener un título 
-          descriptivo, una descripción detallada y un conjunto de tiempos clave.
+          Cada tarea dentro de las tarjetas del Kanban está diseñada y detallada.
            </p>
         </div>
 
@@ -82,8 +79,6 @@ const NoneKanban = () => {
 
           <p>
           Ten la flexibilidad de seleccionar tareas de una lista general 
-          de to-do y pueden realizar estas tareas incluso si pertenecen a diferentes 
-          proyectos.
           </p>
         </div>
       </div>

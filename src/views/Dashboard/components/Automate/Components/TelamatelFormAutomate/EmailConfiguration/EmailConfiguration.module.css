@@ -3,7 +3,6 @@
   align-items: center;
   gap: 22px;
   padding: 0;
-  /* height: 45px; */
 }
 
 .infoContainer {
@@ -37,17 +36,7 @@
   }
 }
 
-/* .cssGmail {
-  &.active {
-    display: block;
-    border: 1px solid #e5e5e5;
-    padding: 15px 10px;
-    border-radius: 15px;
-  }
-  &.disabled {
-    display: none;
-  }
-} */
+
 
 .header {
   display: flex;
@@ -71,8 +60,7 @@
   border-bottom-left-radius: 8px;
   height: 27px;
   width: 30px;
-  /* padding: 2px; */
-  /* box-sizing: border-box; */
+
 }
 
 .addConnection {

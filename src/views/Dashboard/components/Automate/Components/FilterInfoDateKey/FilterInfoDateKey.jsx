@@ -14,7 +14,6 @@ import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 import { ReactComponent as WhiteClock } from "../../../../assets/whiteClock.svg";
 import { ReactComponent as GreenClock } from "../../../../assets/WachtGreen.svg";
 import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
-// import CustomDropdown from "../../../../CustomDropdown/CustomDropdown";
 
 
 
@@ -55,7 +54,6 @@ const FilterInfoDateKey = ({
   }, [configuration.showContentFilterInfoDateKey]);
 
   useEffect(() => {
-    // esto es las rutas de los archivos
     if (
       configuration.filesArrayEmails &&
       JSON.stringify(configuration.filesArrayEmails) !==
@@ -66,7 +64,6 @@ const FilterInfoDateKey = ({
   }, [configuration.filesArrayEmails]);
 
   useEffect(() => {
-    // esto es los nombres de los archivos
     if (
       configuration.filesArrayKeyWords &&
       JSON.stringify(configuration.filesArrayKeyWords) !==
@@ -76,23 +73,21 @@ const FilterInfoDateKey = ({
     }
   }, [configuration.filesArrayKeyWords]);
 
-  /* Start Date */
   const [startDate, setStartDate] = useState("");
   const startDateInputRef = useRef(null);
   const [showStartDate, setShowStartDate] = useState(false);
   const handleLabelClickStartDate = () => {
     if (startDateInputRef.current) {
-      startDateInputRef.current.showPicker(); // Abre el selector de fecha
+      startDateInputRef.current.showPicker(); 
     }
   };
 
-  /* End Date */
   const [endDate, setEndDate] = useState("");
   const endDateInputRef = useRef(null);
   const [showEndDate, setShowEndDate] = useState(false);
   const handleLabelClickEndDate = () => {
     if (endDateInputRef.current) {
-      endDateInputRef.current.showPicker(); // Abre el selector de fecha
+      endDateInputRef.current.showPicker();
     }
   };
 
@@ -153,7 +148,6 @@ const FilterInfoDateKey = ({
       <div
         className={`${styles.contentContainer} ${showContent.info9 ? styles.active : styles.disabled}`}
       >
-        {/* Remitentes */}
         {type !== "Google Drive" &&
           type !== "One Drive" &&
           type !== "WhatsApp" && (
@@ -231,7 +225,6 @@ const FilterInfoDateKey = ({
             </div>
           )}
 
-        {/* Contacto / Numero */}
         {type === "WhatsApp" && (
           <div className={styles.contentInput}>
             <p
@@ -305,7 +298,6 @@ const FilterInfoDateKey = ({
           </div>
         )}
 
-        {/* Path */}
         {(type === "Google Drive" || type === "One Drive") && (
           <div className={styles.contentInput}>
             <p
@@ -384,7 +376,6 @@ const FilterInfoDateKey = ({
           </div>
         )}
 
-        {/* Asunto Contiene || Nombre de Archivos */}
         {type !== "WhatsApp" && (
           <div className={styles.contentInput}>
             <p className={styles.titleContentInput}>
@@ -448,7 +439,6 @@ const FilterInfoDateKey = ({
           </div>
         )}
 
-        {/* Body Contiene */}
         {type !== "Google Drive" && type !== "One Drive" && (
           <div className={styles.contentInput}>
             <p className={styles.titleContentInput}>{t("bodyContains")}</p>
@@ -505,7 +495,6 @@ const FilterInfoDateKey = ({
           </div>
         )}
 
-        {/* Tipos de Archivos */}
         <div className={styles.contentInput}>
           <p
             className={styles.titleContentInput}
@@ -577,7 +566,6 @@ const FilterInfoDateKey = ({
           />
         </div>
 
-        {/* Fechas de envio */}
         <>
           <p
             className={styles.titleContentInput}
@@ -635,12 +623,12 @@ const FilterInfoDateKey = ({
                     value={startDate}
                     style={{
                       position: "absolute",
-                      top: "100%", // Coloca el popup debajo del label
+                      top: "100%", 
                       left: "0",
-                      width: "1px", // Lo hace prácticamente invisible
+                      width: "1px", 
                       height: "1px",
                       opacity: 0,
-                      pointerEvents: "none", // Evita que interfiera con otros elementos
+                      pointerEvents: "none", 
                     }}
                   />
                 </div>
@@ -680,12 +668,12 @@ const FilterInfoDateKey = ({
                   value={endDate}
                   style={{
                     position: "absolute",
-                    top: "100%", // Coloca el popup debajo del label
+                    top: "100%", 
                     left: "0",
-                    width: "1px", // Lo hace prácticamente invisible
+                    width: "1px", 
                     height: "1px",
                     opacity: 0,
-                    pointerEvents: "none", // Evita que interfiera con otros elementos
+                    pointerEvents: "none", 
                   }}
                   onBlur={() => setShowEndDate(false)}
                 />
@@ -715,7 +703,6 @@ const FilterInfoDateKey = ({
               formAutomateContainerRef={formAutomateContainerRef}
             />
           )}
-          {/* {configuration?.date} */}
         </>
 
 

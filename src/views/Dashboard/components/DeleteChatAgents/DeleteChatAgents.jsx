@@ -62,7 +62,7 @@ const DeleteChatAgents = ({
         const res = await dispatch(deleteChat({ chatId: selectedOption.id }));
         
         if (res?.payload?.success) {
-          // setChats(chatList);
+
           setChats((prevChats) =>
             prevChats.filter((chat) => chat.id !== selectedOption.id)
           );
@@ -97,19 +97,11 @@ const DeleteChatAgents = ({
         const res = await dispatch(logicalDeletedAccount({id:user.id}));  
         localStorage.clear();
         navigate("/login");
-        // const res = await dispatch(deleteAllAssets({}));
-        // const response = await dispatch(
-        //   getAllAssets({
-        //     search: '',
-        //     limit:20,
-        //     skip: 0 * 20,
-        //   })
-        // );
+
         
       }
       else if (type == "notifications"){
  
-          // await dispatch(deleteNotification({type:"all" }));
           await dispatch(deleteNotification({type:"all" }));
       
       }
@@ -206,9 +198,7 @@ const DeleteChatAgents = ({
         setState={setDeleteChats}
         titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
       >
-        {/* <Button type="white" action={() => setDeleteChats(false)}>
-          {t("cancel")}
-        </Button> */}
+
         <Button type="discard" action={verifyPassword}>
           {type === "accounts" ? t('charge') : t("delete")} <WhiteLock />
         </Button>
@@ -231,7 +221,6 @@ const DeleteChatAgents = ({
                 value={deleteChatsPassword}
                 onChange={(e) => setDeleteChatsPassword(e.target.value)}
               />
-              {/* <span>{t('youMustEnterYourPassword')}</span> */}
               {passwordError && (
                 <p className={styles.errorText}>
                   {t("incorrectPassword") || "La contraseña no es correcta"}

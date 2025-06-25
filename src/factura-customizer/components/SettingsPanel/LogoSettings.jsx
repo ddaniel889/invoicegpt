@@ -6,7 +6,6 @@ import RemoveButton from '../../../components/shared/RemoveButton/RemoveButton';
 import uploadIcon from '../../assets/upload-icon.svg';
 
 const LogoUploadBox = ({ onChange }) => {
-  // Drag and drop state
   const [dragActive, setDragActive] = React.useState(false);
   const inputRef = React.useRef();
 
@@ -26,7 +25,6 @@ const LogoUploadBox = ({ onChange }) => {
     setDragActive(false);
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       onChange({ target: { files: e.dataTransfer.files } });
-      // Clear the input value to allow re-uploading the same file
       if (inputRef.current) {
         inputRef.current.value = '';
       }
@@ -35,7 +33,6 @@ const LogoUploadBox = ({ onChange }) => {
 
   const handleFileChange = (e) => {
     onChange(e);
-    // Clear the input value to allow re-uploading the same file
     if (inputRef.current) {
       inputRef.current.value = '';
     }

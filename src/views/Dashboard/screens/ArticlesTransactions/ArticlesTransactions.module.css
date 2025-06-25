@@ -1,7 +1,5 @@
 .container {
   padding: 0px 10px;
-  /* min-height: 100vh; */
-  /* width: calc(100% - 250px); */
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -19,7 +17,6 @@
 .infoClient {
   display: flex;
   flex-direction: column;
-  /* align-items: center; */
   gap: 10px;
   h3,
   h2,
@@ -75,11 +72,11 @@
 }
 
 .info p {
-  margin-left: 10px; /* Aplica el margin-left a todos los p dentro de .info */
+  margin-left: 10px; 
 }
 
 .info p:first-child {
-  margin-left: 0; /* Elimina el margin-left para el primer p */
+  margin-left: 0; 
 }
 
 .contactInfo {
@@ -133,7 +130,6 @@
 
     .searchInput {
       padding: 10px 10px 10px 35px;
-      /*Espacioparaelíconodentro*/
       border: 1px solid #ccc;
       border-radius: 10px;
       font-size: 16px;
@@ -154,7 +150,6 @@
 .inputIconInside {
   position: absolute;
   left: 10px;
-  /* Ícono dentro del input */
   font-size: 16px;
   color: #aaa;
 }
@@ -179,7 +174,6 @@
 
 .addIconOutside {
   font-size: 18px;
-  /* Ícono fuera del input */
 }
 .searchIconsWrappers {
   display: flex;
@@ -226,7 +220,6 @@
   background-color: #233f39;
   color: var(--white-color);
   border: none;
-  /* padding: 12px; */
   cursor: pointer;
   font-size: 16px;
   border-radius: 7px;
@@ -249,11 +242,9 @@
   width: 100%;
   text-align: start;
   border-collapse: collapse;
-  /* Asegura que las celdas se vean uniformes */
   tbody {
     td {
       padding: 10px;
-      /* Espaciado interno para las celdas */
       color: #666666;
       font-size: 13px;
       p {
@@ -269,15 +260,10 @@
     th {
       text-align: start;
       padding: 10px;
-      /* Añade espacio interno */
       color: #333;
-      /* Color del texto */
       font-weight: bold;
-      /* Asegura que los encabezados sean visibles */
       width: 150px;
-      /* Ajusta la anchura según lo necesario */
       min-width: 120px;
-      /* Mínima anchura para garantizar espacio */
     }
   }
 }
@@ -424,22 +410,17 @@ input[type="checkbox"] {
   .input {
     width: 100%;
     padding-right: 40px;
-    /* Espacio para la imagen */
     box-sizing: border-box;
-    /* Asegura que el padding no afecte el ancho total */
   }
 
   .icon {
     position: absolute;
     right: 10px;
-    /* Ajusta la posición según el diseño */
     top: 50%;
     transform: translateY(-50%);
     width: 30px;
-    /* Ajusta el tamaño según necesites */
     height: 20px;
     pointer-events: none;
-    /* Evita que interfiera con la interacción del input */
   }
 
   label {

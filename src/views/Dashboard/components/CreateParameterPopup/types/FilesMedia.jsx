@@ -46,13 +46,11 @@ const FilesMedia = ({
       })
     );
 
-    // Actualiza los archivos en el estado parameterData
     setParameterData((prev) => ({
       ...prev,
       files: [...(prev.files || []), ...readFiles],
     }));
 
-    // Limpia el input por si se sube el mismo archivo otra vez
     event.target.value = "";
   };
 
@@ -69,13 +67,12 @@ const FilesMedia = ({
   };
   console.log("parameterData.files", parameterData.files);
 
-  // 🧠 Mapeo de extensiones a tipos de archivo
   const fileIcons = {
     image: ["jpg", "jpeg", "png", "gif", "webp"],
     pdf: ["pdf"],
     word: ["doc", "docx"],
     excel: ["xls", "xlsx", "csv"],
-    text: ["txt", "js", "json", "html", "css", "ts"], // para icono de código
+    text: ["txt", "js", "json", "html", "css", "ts"], 
   };
   
   const iconMap = {
@@ -87,7 +84,6 @@ const FilesMedia = ({
   };
   
 
-  // 🔍 Función que retorna el ícono basado en la extensión
   const getFileIcon = (fileName) => {
     const extension = fileName.split(".").pop().toLowerCase();
     const fileType = Object.keys(fileIcons).find((type) =>
@@ -120,7 +116,6 @@ const FilesMedia = ({
           multiple
         />
       </LabelParameters>
-      {/* Mostrar archivos subidos */}
       <div style={{ marginTop: "10px" }}>
         {(parameterData.files || []).map((file, idx) => (
           <div key={idx} className={styles.filesContainer}>
@@ -140,19 +135,7 @@ const FilesMedia = ({
                   background: "#6E6E80",
                 }}
               />
-              {/* <button
-              onClick={() => handleRemoveFile(file.id)}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'red',
-                cursor: 'pointer',
-                fontSize: '16px'
-              }}
-              title={t("delete")}
-            >
-              🗑️
-            </button> */}
+   
             </div>
           </div>
         ))}

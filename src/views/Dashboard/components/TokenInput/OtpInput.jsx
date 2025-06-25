@@ -13,7 +13,6 @@ export const TokenInput = ({ currentToken, roleType, routes }) => {
   const handleVerifyToken = (code) => {
     if (code === currentToken) {
       navigate(routes[roleType])
-      // Aquí puedes realizar alguna acción si el token es correcto
     } else {
       console.error("Token incorrecto");
     }

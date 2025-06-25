@@ -39,21 +39,13 @@ const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
       desc: t("solutionsDevelopmentDesc"),
       icon: <SolutionsDevelopmentIcon />,
     },
-    // {
-    //   name: t("securityCloud"),
-    //   desc: t("securityCloudDesc"),
-    //   icon: <SecurityCloudIcon />,
-    // },
+   
     {
       name: t("technicalSupport"),
       desc: t("technicalSupportDesc3"),
       icon: <TechnicalSupport />,
     },
-    // {
-    //   name: t("helpCenter"),
-    //   desc: t("helpCenterDesc"),
-    //   icon: <HelpCenter />,
-    // },
+
   ];
 
   const solutions = [
@@ -203,7 +195,6 @@ const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
   return (
     <div className={styles.solutionsContainer} style={{
       display:showSolutions && 'flex'
-      // display:'flex'
     }}>
     
 
@@ -216,7 +207,6 @@ const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
         title={t('solutions')}
         headerStyle={{
           width: "100%",
-          // background: "transparent",
           padding: "0",
           position:"initial"
         }}

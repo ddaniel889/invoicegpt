@@ -41,7 +41,6 @@
 .content_input {
   display: flex;
   flex-direction: column;
-  /* gap: 5px; */
 }
 
 .content_checkbox {
@@ -161,7 +160,6 @@
     font-weight: 500;
   }
   span {
-    /* max-width: 360px; */
     color: #1f184b;
     font-size: 12px;
     font-weight: 300;
@@ -249,7 +247,6 @@
 .gmailoutlookContainer {
   display: flex;
   flex-direction: column;
-  /* gap: 20px; */
 }
 
 .footer {

@@ -89,8 +89,6 @@ const checkOrCreateUserBucketController = async (req, res) => {
   try {
     const { userId } = req.params;
 
-    // const response = await checkOrCreateUserBucket(userId);
-    // return res.status(200).send(response);
 
     const bucketName = "factura-gpt";
     const userFolder = `${userId}/`;
@@ -613,10 +611,9 @@ const duplicateUserFolderController = async (req, res) => {
     const sourcePath = `${userId}/${sourceFolder}`;
     const destinationPath = `${userId}/${destinationFolder}Nuevo`;
 
-    // Paso 1: Listar los objetos en la carpeta original
     const listParams = {
       Bucket: bucketName,
-      Prefix: sourcePath,  // Obtiene los archivos que están dentro de esta carpeta
+      Prefix: sourcePath,  
     };
 
     const data = await s3.listObjectsV2(listParams).promise();
@@ -625,40 +622,28 @@ const duplicateUserFolderController = async (req, res) => {
       return res.status(404).send("No files found in the source folder");
     }
 
-    // Paso 2: Copiar cada archivo a la nueva carpeta
     const copyPromises = data.Contents.map(async (file) => {
       try {
-        // Paso 1: Obtener el archivo desde la carpeta original
         const getObjectParams = {
           Bucket: bucketName,
-          Key: file.Key,  // La ruta original del archivo
+          Key: file.Key,  
         };
     
         const fileData = await s3.getObject(getObjectParams).promise();
     
-        // Paso 2: Subir el archivo a la nueva carpeta
         const uploadParams = {
           Bucket: bucketName,
-          Key: file.Key.replace(sourcePath, destinationPath),  // Cambia el prefijo de la carpeta
-          Body: Buffer.from(fileData.Body),  // <-- Así te aseguras que es un nuevo objeto Buffer
-          ContentType: fileData.ContentType,  // Tipo de contenido del archivo original
+          Key: file.Key.replace(sourcePath, destinationPath),  
+          Body: Buffer.from(fileData.Body),  
+          ContentType: fileData.ContentType,  
         };
     
-        // Usar upload para subir el archivo a la nueva carpeta
         return s3.upload(uploadParams).promise();
       } catch (error) {
         console.error("Error duplicating file:", error);
         throw error;
       }
     });
-    
-    // await Promise.all(copyPromises);
-
-    // return res.status(200).send("Files duplicated successfully");
-
-
-
-
 
     const results = await Promise.all(copyPromises);
 
@@ -681,29 +666,25 @@ const duplicateFileController = async (req, res) => {
 
     const bucketName = "factura-gpt";
 
-    // Extraer carpeta base y nombre del archivo
     const parts = sourceKey.split("/");
-    const originalFilename = parts.pop(); // nombre del archivo
-    const basePath = parts.join("/");     // carpeta del archivo
+    const originalFilename = parts.pop(); 
+    const basePath = parts.join("/");     
 
-    // Separar nombre y extensión (si tiene)
     const dotIndex = originalFilename.lastIndexOf('.');
     let baseName = originalFilename;
     let extension = '';
 
     if (dotIndex > 0 && dotIndex < originalFilename.length - 1) {
       baseName = originalFilename.slice(0, dotIndex);
-      extension = originalFilename.slice(dotIndex); // incluye el punto
+      extension = originalFilename.slice(dotIndex); 
     }
 
-    // Detectar y reemplazar UUID en nombres que empiecen con FILE-
     if (baseName.startsWith("FILE-")) {
-      const afterUuid = baseName.split("_").slice(1).join("_"); // todo después del primer "_"
+      const afterUuid = baseName.split("_").slice(1).join("_"); 
       const newUuid = uuidv4();
       baseName = `FILE-${newUuid}_${afterUuid}`;
     }
 
-    // Buscar archivos existentes con mismo patrón
     const listParams = {
       Bucket: bucketName,
       Prefix: `${basePath}/${baseName}`,
@@ -728,13 +709,11 @@ const duplicateFileController = async (req, res) => {
     const newFilename = `${baseName} (${newCopyNumber})${extension}`;
     const destinationKey = `${basePath}/${newFilename}`;
 
-    // Obtener archivo original
     const fileData = await s3.getObject({
       Bucket: bucketName,
       Key: sourceKey,
     }).promise();
 
-    // Subir copia
     const uploadResult = await s3.upload({
       Bucket: bucketName,
       Key: destinationKey,

@@ -49,7 +49,6 @@ const List = ({
     }));
   };
 
-  // dentro de tu componente `List`:
   const sensors = useSensors(useSensor(PointerSensor));
 
   const handleDragEnd = (event) => {
@@ -88,7 +87,6 @@ const List = ({
         </Button>
       </LabelParameters>
 
-      {/* Renderizar la lista después del LabelParameters */}
      <div className={styles.listItemContainer}>
      <DndContext
         sensors={sensors}

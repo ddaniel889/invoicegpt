@@ -25,9 +25,6 @@
 		width: 70px;
 		background: var(--f5-background);
 		color: var(--_10a37f-background);
-		/* border-color: var(--border-color); */
-		/* border-left: none !important; */
-		/* border-right: none !important; */
 		border: none;
 		padding: 2px 5px;
 		font-size: 11px;

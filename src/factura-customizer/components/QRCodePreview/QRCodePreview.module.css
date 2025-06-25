@@ -17,7 +17,6 @@
   box-sizing: border-box;
 }
 
-/* Hide scrollbar for Webkit browsers */
 .qrCodePreviewContainer::-webkit-scrollbar {
   display: none;
 }
@@ -100,13 +99,11 @@
   background-color: #d9363e;
 }
 
-/* Saved Styles Section */
 .savedStylesSection {
   width: 100%;
   margin-top: 0;
   padding-top: 0;
   border-top: 1px solid #f0f0f0;
-  /* padding-bottom: 24px; */
   box-sizing: border-box;
 }
 
@@ -115,9 +112,6 @@
   align-items: center;
   gap: 8px;
   margin: 10px 0px;
-  /* min-width: 30px; */
-  /* margin-bottom: 20px; */
-  /* margin-top: 16px; */
   cursor: pointer;
   border: 1px solid var(--f0-border);
   border-radius: 20px;
@@ -185,10 +179,8 @@
   background-color: #dc2626 !important;
 }
 
-/* Mode Toggle Section */
 .modeToggleSection {
   width: 100%;
-  /* margin-top: 24px; */
   padding: 14px 0px;
   border-top: 1px solid #f0f0f0;
   box-sizing: border-box;
@@ -244,7 +236,6 @@
   transform: translateX(20px);
 }
 
-/* Error Correction Section */
 .errorCorrectionSection {
   width: 100%;
   padding-top: 10px;
@@ -275,9 +266,6 @@
   line-height: 1.4;
 }
 
-/* Enhanced responsive styles */
-
-/* Large tablets */
 @media (max-width: 1200px) {
   .qrCodePreviewContainer {
     max-width: 320px;
@@ -290,7 +278,6 @@
   }
 }
 
-/* Medium tablets */
 @media (max-width: 1024px) {
   .qrCodePreviewContainer {
     max-width: 300px;
@@ -318,7 +305,6 @@
   }
 }
 
-/* Small tablets and large phones */
 @media (max-width: 768px) {
   .qrCodePreviewContainer {
     width: 100%;
@@ -380,7 +366,6 @@
   }
 }
 
-/* Mobile phones */
 @media (max-width: 480px) {
   .qrCodePreviewContainer {
     width: 100%;
@@ -469,7 +454,6 @@
   }
 }
 
-/* Small phones */
 @media (max-width: 375px) {
   .qrCodePreviewContainer {
     width: 100%;
@@ -499,7 +483,6 @@
   }
 }
 
-/* Extra small phones */
 @media (max-width: 320px) {
   .qrCodePreviewContainer {
     width: 100%;

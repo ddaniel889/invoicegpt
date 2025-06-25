@@ -10,8 +10,9 @@
 		min-width: 220px;
 		overflow-y: scroll;
 		padding: 0px;
-		background: #f5f5f5;
-		border-radius: 12px;
+		background: var(--fa-background);
+		border-radius: 8px;
+		overflow-x: hidden;
 
 		&::-webkit-scrollbar {
 			display: none;
@@ -32,15 +33,14 @@
 
 			ld,
 			li {
-				padding: 10px;
+				padding: 12px 5px;
 				font-size: 12px;
 				font-weight: 400;
-				padding: 4px;
 				cursor: pointer;
 			}
 
 			li {
-				width: 100%;
+				width: 94%;
 				color: var(--_3c3a3a-color);
 				border-radius: 0px 20px 20px 0px;
 				display: flex;
@@ -79,9 +79,10 @@
 				font-size: 12px;
 				font-weight: 400;
 				border-left: 2px solid var(--_16c0982e-background);
-				border-radius: 0px 20px 20px 0px;
+				border-radius: 0px 8px 9px 0px;
 				font-size: 14px;
 				font-weight: 500;
+
 
 				&:hover {
 					background: var(--_16c0982e-background);
@@ -260,6 +261,7 @@
 				display: flex;
 				flex-direction: column;
 				gap: 5px;
+				padding-left: 0px;
 
 				li {
 					display: inline-flex;
@@ -505,14 +507,14 @@
 
 .customButton {
 	width: 320px;
-    height: 40px;
-    border: none;
-    cursor: pointer;
-    -webkit-user-select: none;
-    user-select: none;
-    color: var(--white-color);
-    background: var(--_16c098-color);
-    border-radius: 4px;
+	height: 40px;
+	border: none;
+	cursor: pointer;
+	-webkit-user-select: none;
+	user-select: none;
+	color: var(--white-color);
+	background: var(--_16c098-color);
+	border-radius: 4px;
 
 	&:hover {
 		background: var(--_16c09821-background);
@@ -521,12 +523,13 @@
 
 .customButtonOutlined {
 	width: 320px;
-	height: 45px;
+	height: 40px;
 	cursor: pointer;
+	-webkit-user-select: none;
 	user-select: none;
 	color: var(--e6fff9-background);
-	border: 1px solid var(--e6fff9-background);
-	background: transparent;
+	border: none;
+	background: var(--_16c098-color);
 	border-radius: 4px;
 
 	&:hover {

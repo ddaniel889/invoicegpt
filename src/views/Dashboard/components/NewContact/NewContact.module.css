@@ -3,8 +3,7 @@
   position: absolute;
 }
 
-.bg {
-  /* background-color: rgba(0, 0, 0, 0.2); */
+.bg { 
   height: 100vh;
   width: 100vw;
   position: fixed;
@@ -26,7 +25,6 @@
   .leftSide{
     height: 100%;
     width: 100%;
-    /* max-width: 300px; */
     width:200px;
     @media (width<=768px) {
       max-width: 80%;
@@ -62,7 +60,6 @@
   border-radius: 0 10px 10px 0;
   .searchInput {
     padding: 10px 10px 10px 35px;
-    /*Espacioparaelíconodentro*/
     border: 1px solid var(--ccc-border);
     border-radius: 10px;
     font-size: 16px;
@@ -97,7 +94,7 @@
 
   .inputIconInside {
     position: absolute;
-    left: 10px; /* Ícono dentro del input */
+    left: 10px; 
     font-size: 16px;
     color: var(--aaa-color);
   }
@@ -138,8 +135,6 @@
   background-color: var(--_233f39-background);
   color: var(--white-background);
   border: none;
-  /*padding: 12px;
-  */
   cursor: pointer;
   font-size: 16px;
   border-radius: 13px;
@@ -157,27 +152,27 @@
 }
 
 .addIconOutside {
-  font-size: 18px; /* Ícono fuera del input */
+  font-size: 18px; 
 }
 
 .table {
   width: 100%;
   text-align: start;
-  border-collapse: collapse; /* Asegura que las celdas se vean uniformes */
+  border-collapse: collapse; 
   tbody {
     p {
       margin: 0;
     }
     th {
       text-align: start;
-      padding: 10px; /* Añade espacio interno */
-      color: var(--_3-color); /* Color del texto */
-      font-weight: bold; /* Asegura que los encabezados sean visibles */
-      width: 150px; /* Ajusta la anchura según lo necesario */
+      padding: 10px;
+      color: var(--_3-color); 
+      font-weight: bold; 
+      width: 150px; 
     }
 
     td {
-      padding: 10px; /* Espaciado interno para las celdas */
+      padding: 10px; 
       color: var(--_6-color);
       font-size: 13px;
       p:first-of-type {
@@ -188,7 +183,7 @@
 
   thead {
     th {
-      min-width: 120px; /* Mínima anchura para garantizar espacio */
+      min-width: 120px; 
     }
   }
 
@@ -345,18 +340,18 @@ input[type="checkbox"] {
   }
   .input {
     width: 100%;
-    padding-right: 40px; /* Espacio para la imagen */
-    box-sizing: border-box; /* Asegura que el padding no afecte el ancho total */
+    padding-right: 40px; 
+    box-sizing: border-box; 
   }
 
   .icon {
     position: absolute;
-    right: 10px; /* Ajusta la posición según el diseño */
+    right: 10px; 
     top: 50%;
     transform: translateY(-50%);
-    width: 30px; /* Ajusta el tamaño según necesites */
+    width: 30px; 
     height: 20px;
-    pointer-events: none; /* Evita que interfiera con la interacción del input */
+    pointer-events: none; 
   }
   label,.phoneNumber {
     display: flex;
@@ -364,7 +359,6 @@ input[type="checkbox"] {
     color: var(--_71-color);
     gap: 8px;
     padding: 4px 0;
-    /* border-bottom: 1px solid #ebebeb; */
     input,
     select,
     option {
@@ -417,22 +411,13 @@ input[type="checkbox"] {
     }
   }
 
-  /* button {
-    background-color: transparent;
-    border: none;
-    outline: none;
-    text-decoration: underline;
-    color: var(--black-color);
-    font-weight: 600;
-    cursor: pointer;
-  } */
+
 }
 
 .headerStack {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  /* align-items: center; */
 }
 
 .subHeader {
@@ -441,13 +426,11 @@ input[type="checkbox"] {
   font-weight: normal;
 }
 
-/* Asegúrate que los th tengan suficiente altura */
 .table th {
   padding: 16px 8px;
   vertical-align: middle;
   color: var(--_48-color);
 
-  /* text-align: center; */
 }
 
 .edit {
@@ -461,12 +444,10 @@ input[type="checkbox"] {
 }
 
 .allProductC {
-  /* position: fixed; */
   background-color: var(--white-background);
   padding-bottom: 20px;
   height: 80vh;
   width: 80%;
-  /* overflow-y: scroll; */
   border-radius: 10px;
   -webkit-border-radius: 10px;
   -moz-border-radius: 10px;
@@ -570,20 +551,11 @@ input[type="checkbox"] {
 
 
 .newContactContainer {
-  /* position: fixed; */
   background-color: var(--white-background);
   padding-bottom: 20px;
-  /* top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) scale(1); */
   height:100vh;
   width:100%;
-  /* overflow-y: scroll; */
   border-radius: 10px;
-  /* -webkit-transform: translate(-50%, -50%) scale(1);
-  -moz-transform: translate(-50%, -50%) scale(1);
-  -ms-transform: translate(-50%, -50%) scale(1);
-  -o-transform: translate(-50%, -50%) scale(1); */
   -webkit-border-radius: 10px;
   -moz-border-radius: 10px;
   -ms-border-radius: 10px;
@@ -646,9 +618,6 @@ input[type="checkbox"] {
     flex-direction: column;
     gap: 50px;
     >div{
-      /* border-bottom: 1px solid red; */
-      /* padding-bottom: 40px; */
-
 
     }
   }
@@ -659,7 +628,6 @@ input[type="checkbox"] {
 
 
 .containerNewContactForm {
-  /* background-color: var(--white-color); */
   width: 100%;
   margin: 0 auto;
   padding: 10px;
@@ -732,13 +700,11 @@ input[type="checkbox"] {
   text-decoration: underline;
   font-weight: 600;
   color: var(--_18181b-color);
-  /* color: red; */
   font-size: 14px;
 }
 
 .newContactForm {
   label {
-    /* border-bottom: 1px solid #11a3812c; */
     padding: 10px 0;
     p {
       color: var(--_1d-color);
@@ -750,13 +716,7 @@ input[type="checkbox"] {
     justify-content: space-between;
     align-items: center;
     margin-bottom: 20px;
-    /* button {
-      background-color: transparent;
-      border: none;
-      outline: none;
-      text-decoration: underline;
-      cursor: pointer;
-    } */
+
     .optionsDetailsBill {
       display: flex;
       align-items: center;
@@ -788,8 +748,7 @@ input[type="checkbox"] {
     display: flex;
     flex-direction: column;
     gap: 20px;
-    /* border-bottom: 1px solid #11a38138;
-    padding: 10px 0; */
+
     .info{
       p{
         width: 100%;
@@ -819,8 +778,7 @@ input[type="checkbox"] {
     border-bottom: 1px solid var(--11a38138-border);
     padding: 10px 0;
     &:last-child{
-      /* border: 1px solid transparent; */
-      /* padding: 10px 0px 0px 0px; */
+
     }
   }
   .infoBill {
@@ -1055,9 +1013,7 @@ input[type="checkbox"] {
     background-color: var(--white-background);
     width: 100%;
     font-size: 20px;
-    /* background-color: red; */
     padding: 8px;
-    /* border: 1px solid #000; */
     &:disabled{
       background-color: transparent;
     }
@@ -1103,7 +1059,6 @@ align-items: center;
 gap: 10px;
 width: 100%;
 overflow-x: auto;
-/* justify-content: end; */
   .tag{
     display: flex;
     align-items: center;
@@ -1172,7 +1127,6 @@ overflow-x: auto;
   .parameter {
     display: flex;
     gap: 10px;
-    /* border-bottom: 1px solid #11a3812c; */
     div {
       flex: 1;
     }

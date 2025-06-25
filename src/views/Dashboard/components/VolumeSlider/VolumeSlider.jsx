@@ -4,7 +4,6 @@ import styles from "./VolumeSlider.module.css";
 export const MinimalistVolumeSlider = ({ value = 50, onChange }) => {
   const [internalValue, setInternalValue] = useState(value);
 
-  // Evitar loop infinito: solo actualizar si cambió externamente
   useEffect(() => {
     if (value !== internalValue) {
       setInternalValue(value);

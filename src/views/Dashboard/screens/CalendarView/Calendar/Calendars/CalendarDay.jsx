@@ -48,7 +48,6 @@ const CalendarDay = () => {
 		selectedCalendarData?.eventsDuration
 	)
 
-	// ================================== WORKSHIFTS RELATED ==================================
 
 	const [workIntervals, setWorkIntervals] = useState([])
 	const [workEvents, setWorkEvents] = useState([])
@@ -229,7 +228,6 @@ const CalendarDay = () => {
 		return topPosition
 	}
 
-	// ========================================================================================
 
 	
 	const handleCellClick = (day, hour) => {
@@ -240,7 +238,7 @@ const CalendarDay = () => {
 	}
 
 	const EventItem = ({ event, hour, floating, isWorkEvent }) => {
-		// Drag source setup
+		
 		const [{ isDragging }, drag] = useDrag({
 			type: ITEM_TYPE,
 			item: { event },
@@ -312,7 +310,7 @@ const CalendarDay = () => {
 			drop: (item) => {
 				const eventData = {
 					...item.event,
-					hour: `${hour.split(' ').join('').toLowerCase()} - ${getEventFinishHour(hour).split(' ').join('').toLowerCase()}`, // Update the hour for the dropped event
+					hour: `${hour.split(' ').join('').toLowerCase()} - ${getEventFinishHour(hour).split(' ').join('').toLowerCase()}`, 
 				}
 				dispatch(updateEvent({ eventId: item.event.id, eventData }))
 			},

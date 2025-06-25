@@ -1,7 +1,5 @@
 import React, { useState } from "react";
 import styles from "./PaymentSingleOption.module.css";
-// import checkedCircle from "../../assets/checkedCircle.svg";
-// import uncheckedCircle from "../../assets/uncheckedCircle.svg";
 import visaIcon from "../../assets/visaIcon.svg";
 
 import mastercardIcon from "../../assets/mastercardIcon.svg";
@@ -15,8 +13,6 @@ import coinbaseIcon from "../../assets/coinbaseIcon.svg";
 import { formatAgoDate } from "../../../../utils/agoDateUtil";
 
 import { useDispatch } from "react-redux";
-// import { defaultPaymentIntent } from "../../../../actions/stripe";
-// import { updateAccount } from "../../../../actions/user";
 const PaymentSingleOption = ({
   icons,
   name,
@@ -61,11 +57,10 @@ const PaymentSingleOption = ({
         name="paymentMethod"
         checked={isDefault}
         onChange={async () => {
-          // await dispatch(defaultPaymentIntent({ paymentMethodId: id }));
           if (!Array.isArray(payMethods)) return;
           const updatedPayMethods = payMethods.map((method) => ({
             ...method,
-            default: method.id === id, // Solo este método tendrá default: true
+            default: method.id === id, 
           }));
 
           setPaymethods((prev) => ({
@@ -73,7 +68,6 @@ const PaymentSingleOption = ({
             payMethod: updatedPayMethods
           }));
 
-          // Forzamos el update en el siguiente ciclo del event loop
           setTimeout(() => {
             onSaveUser(updatedPayMethods);
           }, 0);
@@ -101,35 +95,7 @@ const PaymentSingleOption = ({
       )}
 
       {showDate && formatAgoDate(createdAt,t)}
-      {/* {showDate && (
-        <AgoDate dateString={createdAt} />
-      )} */}
 
-
-      {/* {exp_month && (
-
-  <div className={styles.paymentExpirationDate}>
-     {exp_month}/
-     {exp_year}
-     </div>
-    )} */}
-      {/* <input
-          className={styles.cvcInput}
-          value={cvcNumber}
-          type="number"
-          placeholder="CVC"
-          onChange={(e) => {
-            const value = e.target.value;
-            if (value.length <= 3) {
-              setCvcNumber(value);
-            }
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "e" || e.key === "+" || e.key === "-") {
-              e.preventDefault();
-            }
-          }}
-        /> */}
     </div>
   );
 };

@@ -3,7 +3,6 @@
   textarea[disabled],
   select[disabled] {
     background-color: transparent;
-    /* background-color: rgb(250, 159, 159); */
     border: none;
     outline: none;
   }
@@ -156,7 +155,6 @@
       border: 1px solid var(--_0000002b-border);
       svg{
         fill: var(--_2-color);
-        /* transform: scale(1.3); */
       }
     }
   }
@@ -167,7 +165,6 @@
     display: flex;
     border-bottom: 2px solid #11a38129;
     padding-top: 20px;
-    /* padding-bottom: 80px; */
     padding-bottom: 70px;
     gap: 10px;
     height: 100px;
@@ -277,8 +274,7 @@
       }
     }
 
-    .parametersInfo {
-      /* padding: 20px 0; */
+    .parametersInfo { 
       border-bottom: 2px solid #11a38129;
       display: flex;
       flex-direction: column;
@@ -372,9 +368,6 @@
 .articleBill {
   display: flex;
   flex-direction: column;
-  /* gap: 10px; */
-  /* border-bottom: 2px solid #11a38129; */
-  /* padding: 20px 0; */
   margin-bottom: 20px;
   transition: all 300ms;
   -webkit-transition: all 300ms;
@@ -447,7 +440,6 @@
         flex: 1;
       }
       .leftInfo {
-        /* flex: 2; */
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -535,8 +527,8 @@
     -o-border-radius: 7px;
     display: flex;
     width: 120px;
-    white-space: nowrap; /* Evita que el texto se divida en varias líneas */
-    overflow: hidden; /* Oculta el texto que se salga del botón */
+    white-space: nowrap; 
+    overflow: hidden; 
     cursor: pointer;
   }
 }
@@ -570,7 +562,6 @@
   align-items: center;
   gap: 22px;
   padding: 0;
-  /* height: 45px; */
   justify-content: space-between;
 }
 
@@ -588,7 +579,6 @@
   }
 
   span {
-    /* max-width: 360px; */
     color: var(--_1f184b-color);
     font-size: 12px;
     font-weight: 300;
@@ -597,7 +587,6 @@
 
       display: -webkit-box;
       -webkit-line-clamp: 2;
-      /* Limitar a 3 líneas */
       -webkit-box-orient: vertical;
       overflow: hidden;
       text-overflow: ellipsis;
