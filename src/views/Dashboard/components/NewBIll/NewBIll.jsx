@@ -487,8 +487,44 @@ const NewBIll = ({ setShowNewBill,
     setIsLoading(true);
 
     try {
-     
-      handleUploadFile(user?.id + "/",infoBill.documentTitle)
+
+      // let response;
+
+      // if (updatingDoc) {
+      //   response = await dispatch(
+      //     updateDoc({
+      //       docId: infoBill._id,
+      //       updates: infoBill,
+      //     })
+      //   );
+      // } else {
+      //   response = await dispatch(
+      //     addDoc({ doc: infoBill, files: [infoBill.pdfFile] })
+      //   );
+      //   const etag = response?.payload?.etag?.replace(/"/g, "");
+
+      //   setInfoBill((prev) => ({
+      //     ...prev,
+      //     ETag: etag,
+      //     uploaded: true,
+      //   }));
+      // }
+
+      // // Si no hay archivo en pdfFile, se asume que ya fue subido
+      // if (!infoBill.pdfFile) {
+      //   const userLocalStorage = localStorage.getItem("user");
+      //   const parsedUser = userLocalStorage
+      //     ? JSON.parse(userLocalStorage)
+      //     : null;
+
+      //   if (parsedUser) {
+      //     await dispatch(
+      //       getUserFiles({ userId: user.id, token: parsedUser.accessToken })
+      //     ).unwrap();
+      //   }
+      // }
+      handleUploadFile(infoBill.documentTitle,id)
+
     } catch (error) {
       console.error("Error en saveDocument:", error);
     } finally {
@@ -565,20 +601,27 @@ const NewBIll = ({ setShowNewBill,
   }, [selectedTags, tags]);
 
 
-  const handleUploadFile = async(nameDoc) => {
+  const handleUploadFile = async(nameDoc,id) => {
     const userLocalStorage = localStorage.getItem("user");
     const parsedUser = userLocalStorage
       ? JSON.parse(userLocalStorage)
       : null;
 
-    
-    if ( parsedUser) {
-     const res =  await handleFileUpload(infoBill.pdfFile, user?.id + "/", nameDoc);
-     console.log('res',res)
-      await dispatch(
-        getUserFiles({ userId: user.id, token: parsedUser.accessToken })
-      ).unwrap();
-    }
+
+      if (parsedUser) {
+        const res = await handleFileUpload(infoBill.pdfFile, user?.id + "/", nameDoc, id);
+        console.log('res', res);
+      
+        if (res && !res.error && res.status === 200) {
+          getDocuments()
+      const response = await dispatch(
+            getUserFiles({ userId: user.id, token: parsedUser.accessToken })
+          ).unwrap();
+        } else {
+          console.error("No se pudo subir el archivo. No se actualizarán los archivos del usuario.");
+        }
+      }
+      
 
     
   };
