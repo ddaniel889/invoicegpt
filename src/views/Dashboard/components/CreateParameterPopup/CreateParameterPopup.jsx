@@ -41,7 +41,12 @@ import Formula from "./types/Formula";
 
 
 
-const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationState,setTypeLocation,locationParameter }) => {
+const CreateParameterPopup = ({ setState, 
+  setShowCreateParameter,
+  setLocationState,
+  setTypeLocation,
+  locationParameter,
+  saveParameter }) => {
   const [t] = useTranslation("Contacts");
 
   const [editingInput,setEditingInput] = useState(false)
@@ -77,9 +82,9 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
   
     const newParam = {
       ...parameterData,
-      id: Date.now(), // sobrescribe o agrega 'id'
+      id: Date.now().toString(36) +  Math.random().toString(36), // sobrescribe o agrega 'id'
     };
-  
+
     setState((prev) => ({
       ...prev,
       parameters: [...(prev.parameters || []), newParam],
@@ -93,7 +98,12 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
       value: "",
       value2: "",
     });
+
+    saveParameter(newParam);
   };
+
+
+  
   
 
   const currenciesOptions = [

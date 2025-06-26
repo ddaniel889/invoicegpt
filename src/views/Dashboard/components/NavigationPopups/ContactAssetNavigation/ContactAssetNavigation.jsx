@@ -87,39 +87,51 @@ const ContactAssetNavigation = ({
   const [showEyes, setShowEyes] = useState(false)
 
   const dispatch = useDispatch()
-  const addParameterColumn = async (parameter) => {
+
+
+  const addParameterColumn = async(parameter, id) => {
     const now = new Date().toISOString();
-    if (location.pathname.split("/").find(path => path == "assets")) {
-      if (!(tableView?.assets.find(param => param.key == parameter))) {
-        await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", assets: [{ label: parameter, key: parameter, createdAt: now, hidden: false }, ...tableView.assets] } }))
-        let newParameters = [...parameters]
-        newParameters = newParameters.map(param => {
-          if (param.name === parameter) {
-            return { ...param, hidden: false }
-          } else return param
-        })
-        setParameters((prev) => ({
-          ...prev,
-          parameters: [...newParameters],
-        }));
-      }
-    }
-    else if (location.pathname.split("/").find(path => path == "contacts")) {
-      if (!(tableView?.contacts.find(param => param.key == parameter))) {
-        await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", contacts: [{ label: parameter, key: parameter, createdAt: now, hidden: false }, ...tableView.contacts] } }))
-        let newParameters = [...parameters]
-        newParameters = newParameters.map(param => {
-          if (param.name === parameter) {
-            return { ...param, hidden: false }
-          } else return param
-        })
-        setParameters((prev) => ({
-          ...prev,
-          parameters: [...newParameters],
-        }));
-      }
-    }
-    await dispatch(getVariable({ type: 'tableView' }))
+   if(location.pathname.split("/").find(path => path == "assets")) {
+   if(!(tableView?.assets.find(param => param.key == parameter))){
+const index = tableView?.parametersAssets.findIndex(param => param.id == id)
+
+    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assets:[{label:parameter, key:parameter,createdAt: now,hidden:false },...tableView.assets ],
+    parametersAssets: tableView.parametersAssets.map((item, i) =>
+  i === index ? { ...item, hidden: false } : item)
+
+    }}))
+  //  let newParameters = [...parameters]
+  //         newParameters = newParameters.map(param => {
+  //           if(param.name === parameter){
+  //             return {...param, hidden:false}
+  //           } else return param
+  //         })
+  //         setParameters((prev) => ({
+  //       ...prev,
+  //       parameters: [...newParameters],
+  //     }));
+  }}
+  else if(location.pathname.split("/").find(path => path == "contacts")){
+        if(!(tableView?.contacts.find(param => param.key == parameter))){
+          const index = tableView?.parametersContacts.findIndex(param => param.id == id)
+
+    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:[{label:parameter, key:parameter,createdAt: now, hidden:false },...tableView.contacts ],
+    parametersContacts: tableView.parametersContacts.map((item, i) =>
+  i === index ? { ...item, hidden: false } : item
+)}}))
+  //  let newParameters = [...parameters]
+  //         newParameters = newParameters.map(param => {
+  //           if(param.name === parameter){
+  //             return {...param, hidden:false}
+  //           } else return param
+  //         })
+  //         setParameters((prev) => ({
+  //       ...prev,
+  //       parameters: [...newParameters],
+  //     }));
+  }}
+    await dispatch(getVariable({type:'tableView'}))
+
   }
 
 
@@ -130,43 +142,72 @@ const ContactAssetNavigation = ({
       let newAssets = [...tableView.assets]
       newAssets[index] = { ...newAssets[index], hidden: boolean }
 
-      if (index !== -1) {
-        await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", assets: [...newAssets] } }))
-        let newParameters = [...parameters]
-        newParameters = newParameters.map(param => {
-          if (param.name === parameter.name) {
-            return { ...param, hidden: boolean }
-          } else return param
-        })
-        setParameters((prev) => ({
-          ...prev,
-          parameters: [...newParameters],
-        }));
-      }
+
+const parameterIndex = tableView?.parametersAssets.findIndex(param => param.id == parameter.id)
+
+       if(index !== -1){
+        await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assets:[...newAssets ],
+             parametersAssets: tableView.parametersAssets.map((item, i) =>
+  i === parameterIndex ? { ...item, hidden:boolean  } : item
+)
+        }}))
+      //    let newParameters = [...parameters]
+      //     newParameters = newParameters.map(param => {
+      //       if(param.name === parameter.name){
+      //         return {...param, hidden:boolean}
+      //       } else return param
+      //     })
+      //     setParameters((prev) => ({
+      //   ...prev,
+      //   parameters: [...newParameters],
+      // }));
+       }
     }
-    else if (location.pathname.split("/").find(path => path == "contacts")) {
-      const index = tableView?.contacts.findIndex(param => param.key === parameter.name)
+      else if(location.pathname.split("/").find(path => path == "contacts")){
+        const index = tableView?.contacts.findIndex( param => param.key === parameter.name)
 
-      let newContacts = [...tableView.contacts]
-      newContacts[index] = { ...newContacts[index], hidden: boolean }
+        let newContacts = [...tableView.contacts]
+        newContacts[index] = {...newContacts[index], hidden:boolean}
 
-      if (index !== -1) {
-        await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", contacts: [...newContacts] } }))
-        let newParameters = [...parameters]
-        newParameters = newParameters.map(param => {
-          if (param.name === parameter.name) {
-            return { ...param, hidden: boolean }
-          } else return param
-        })
-        setParameters((prev) => ({
-          ...prev,
-          parameters: [...newParameters],
-        }));
+        const parameterIndex = tableView?.parametersContacts.findIndex(param => param.id == parameter.id)
+
+        if(index !== -1){
+          await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:[...newContacts ],
+            parametersContacts: tableView.parametersContacts.map((item, i) =>
+  i === parameterIndex ? { ...item, hidden:boolean  } : item
+)
+          }}))
+      //     let newParameters = [...parameters]
+      //     newParameters = newParameters.map(param => {
+      //       if(param.name === parameter.name){
+      //         return {...param, hidden:boolean}
+      //       } else return param
+      //     })
+      //     setParameters((prev) => ({
+      //   ...prev,
+      //   parameters: [...newParameters],
+      // }));
+        }
+
+
       }
 
     }
     await dispatch(getVariable({ type: 'tableView' }))
   }
+
+
+
+
+
+ 
+
+  
+
+
+
+
+
 
   const handleClick = (id) => {
     setActiveId(id);
@@ -197,6 +238,7 @@ const ContactAssetNavigation = ({
   ];
 
   const addParameter = () => {
+    // console.log('esta entrando al addParameter')
     if (typeof showCreateParameter !== "undefined") {
       setShowCreateParameter(true);
     } else {
@@ -210,131 +252,308 @@ const ContactAssetNavigation = ({
     }
   };
 
+//   useEffect(() => {
+// if(location.pathname.split("/").find(path => path == "assets")) {
+//   let newParameters = tableView?.assets?.filter(contact => contact.label !== t("code") &&
+//     contact.label !== t("nameOrDescription") && contact.label !== t("supplier") && contact.label !== t("category") &&
+//     contact.key !== "quantity" && contact.label !== t("generated") && contact.label !== t("maxPrice") &&
+//     contact.label !== t("minPrice") && contact.label !== t("averagePrice") && contact.label !== t("from")
+//    )
+//    if(newParameters?.length > 0){
+
+//  let newParametersFilteres =  newParameters.filter((parameter => {
+//       if(!parameters || !(parameters.find(param => { return param.name == parameter.label}))){
+//                     return true;
+//     }
+//     }))
+
+//     newParametersFilteres.forEach((parameter => {
+//       setParameters((prev) => ({
+//         ...prev,
+//         parameters: [
+//           ...prev.parameters,
+//           { name:parameter.label, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36),hidden:parameter?.hidden || false },
+//         ],
+//       }));
+//     }))
+
+//     if(newParametersFilteres.length > 0){
+//     let defaultParameters = ["Precio Maximo","Precio Minimo","Precio Medio","Categoria"]
+
+//     defaultParameters = defaultParameters.filter(parameter => {
+//        if(!(newParametersFilteres.find(param => { return param.label == parameter}))){
+//                     return true;
+//     }
+//     })
+
+//     defaultParameters.forEach((parameter => {
+//       setParameters((prev) => ({
+//         ...prev,
+//         parameters: [
+//           ...prev.parameters,
+//           { name:parameter, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) }, 
+//         ],
+//       }));
+//     }))
+//   }
+
+    
+//    } else if(newParameters?.length === 0){
+//      setParameters((prev) => ({
+//         ...prev,
+//         parameters: [
+//           ...prev.parameters,
+//           { name: "Precio Maximo", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+//           { name: "Precio Minimo", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+//           { name: "Precio Medio", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+//           { name: "Categoria", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+          
+//         ],
+//       }));
+//    }
+
+// }else if(location.pathname.split("/").find(path => path == "contacts")) {
+
+
+
+  
+//    let newParameters = tableView?.contacts?.filter(contact => contact.label !== t("name") &&
+//     contact.label !== t("mail") && contact.label !== t("phone") && contact.label !== t("physicalAddress") &&
+//     contact.label !== t("taxNumber") && contact.label !== t("preferredCurrency") && contact.label !== t("from") &&
+//     contact.label !== t("transactions") && contact.label !== t("payMethod")
+//    )
+//    if(newParameters?.length > 0){
+//     let newParametersFilteres =  newParameters.filter((parameter => {
+//       if(!(parameters?.length > 0) || !(parameters?.find(param => { return param.name == parameter.label}))){
+//                     return true;
+//     }
+//     }))
+
+//     setTimeout(() => {
+//       newParametersFilteres.forEach((parameter => {
+//         setParameters((prev) => ({
+//           ...prev,
+//           parameters: [
+//             ...(prev?.parameters || []),
+//             { name:parameter.label, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36), hidden:parameter?.hidden || false },
+//           ],
+//         }));
+//       }))
+//     },300)
+
+
+//     if(newParametersFilteres.length > 0){
+//     let defaultParameters = ["Precio Maximo","Precio Minimo","Precio Medio","Categoria"]
+
+//     defaultParameters = defaultParameters.filter(parameter => {
+//        if(!(newParametersFilteres.find(param => { return param.label == parameter}))){
+//                     return true;
+//     }
+//     })
+
+//     setTimeout(() => {
+//     defaultParameters.forEach((parameter => {
+//       setParameters((prev) => ({
+//         ...prev,
+//         parameters: [
+//           ...prev.parameters,
+//           { name:parameter, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) }, 
+//         ],
+//       }));
+//     }))
+//      },350)
+//      }
+
+
+//    } else if(newParameters?.length === 0){
+//     setTimeout(() => {
+//      setParameters((prev) => ({
+//         ...prev,
+//         parameters: [
+//           ...(prev?.parameters || []),
+//           { name: "Dirección", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+//           { name: "Teléfono", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+//           { name: "Localidad", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+//           { name: "País", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+//         ],
+//       }));
+//       },300)
+//    }
+// }
+//   },[tableView])
+
+
   useEffect(() => {
-    if (location.pathname.split("/").find(path => path == "assets")) {
-      let newParameters = tableView?.assets?.filter(contact => contact.label !== t("code") &&
-        contact.label !== t("nameOrDescription") && contact.label !== t("supplier") && contact.label !== t("category") &&
-        contact.key !== "quantity" && contact.label !== t("generated") && contact.label !== t("maxPrice") &&
-        contact.label !== t("minPrice") && contact.label !== t("averagePrice") && contact.label !== t("from")
-      )
-      if (newParameters?.length > 0) {
 
-        let newParametersFilteres = newParameters.filter((parameter => {
-          if (!parameters || !(parameters.find(param => { return param.name == parameter.label }))) {
-            return true;
-          }
-        }))
 
-        newParametersFilteres.forEach((parameter => {
+    // console.log("tableView parametersContacts", tableView.parametersContacts)
+
+    if(location.pathname.split("/").find(path => path == "assets")) {
+    let newParameters = []
+        tableView?.parametersAssets?.forEach(parameter => {
+         const hasHidden = parameter.hasOwnProperty("hidden")
+        if(hasHidden) newParameters = [...newParameters ,  { name:parameter.name, value: parameter.value, title: "", id: parameter.id , hidden:parameter.hidden }]
+         else newParameters = [...newParameters ,  { name:parameter.name, value: parameter.value, title: "", id: parameter.id}]
+        })
+
+        const ordenado = newParameters.sort((a, b) => {
+  const getPriority = (item) => {
+    if (item.hasOwnProperty("hidden")) {
+      return item.hidden ? 1 : 0; 
+    }
+    return 2; 
+  };
+
+  return getPriority(a) - getPriority(b);
+});
+         
           setParameters((prev) => ({
-            ...prev,
-            parameters: [
-              ...prev.parameters,
-              { name: parameter.label, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), hidden: parameter?.hidden || false },
-            ],
-          }));
-        }))
-
-        if (newParametersFilteres.length > 0) {
-          let defaultParameters = ["Precio Maximo", "Precio Minimo", "Precio Medio", "Categoria"]
-
-          defaultParameters = defaultParameters.filter(parameter => {
-            if (!(newParametersFilteres.find(param => { return param.label == parameter }))) {
-              return true;
-            }
-          })
-
-          defaultParameters.forEach((parameter => {
-            setParameters((prev) => ({
-              ...prev,
-              parameters: [
-                ...prev.parameters,
-                { name: parameter, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-              ],
-            }));
-          }))
-        }
+        ...prev,
+        parameters: ordenado
+      }));
+     
 
 
-      } else if (newParameters?.length === 0) {
-        setParameters((prev) => ({
-          ...prev,
-          parameters: [
-            ...prev.parameters,
-            { name: "Precio Maximo", value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-            { name: "Precio Minimo", value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-            { name: "Precio Medio", value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-            { name: "Categoria", value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+    }
+    else if(location.pathname.split("/").find(path => path == "contacts")) {
+      // console.log("tableView parametersContacts")
+      // if(parameters.length !== tableView.parametersContacts?.length) {
+        let newParameters = []
+        tableView?.parametersContacts?.forEach(parameter => {
+         const hasHidden = parameter.hasOwnProperty("hidden")
+        if(hasHidden) newParameters = [...newParameters ,  { name:parameter.name, value: parameter.value, title: "", id: parameter.id , hidden:parameter.hidden }]
+         else newParameters = [...newParameters ,  { name:parameter.name, value: parameter.value, title: "", id: parameter.id}]
+        })
 
-          ],
-        }));
-      }
+        const ordenado = newParameters.sort((a, b) => {
+  const getPriority = (item) => {
+    if (item.hasOwnProperty("hidden")) {
+      return item.hidden ? 1 : 0; 
+    }
+    return 2; 
+  };
 
-    } else if (location.pathname.split("/").find(path => path == "contacts")) {
-      let newParameters = tableView?.contacts?.filter(contact => contact.label !== t("name") &&
-        contact.label !== t("mail") && contact.label !== t("phone") && contact.label !== t("physicalAddress") &&
-        contact.label !== t("taxNumber") && contact.label !== t("preferredCurrency") && contact.label !== t("from") &&
-        contact.label !== t("transactions") && contact.label !== t("payMethod")
-      )
-      if (newParameters?.length > 0) {
-        let newParametersFilteres = newParameters.filter((parameter => {
-          if (!(parameters?.length > 0) || !(parameters?.find(param => { return param.name == parameter.label }))) {
-            return true;
-          }
-        }))
-
-        setTimeout(() => {
-          newParametersFilteres.forEach((parameter => {
-            setParameters((prev) => ({
-              ...prev,
-              parameters: [
-                ...(prev?.parameters || []),
-                { name: parameter.label, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), hidden: parameter?.hidden || false },
-              ],
-            }));
-          }))
-        }, 300)
-
-
-        if (newParametersFilteres.length > 0) {
-          let defaultParameters = ["Precio Maximo", "Precio Minimo", "Precio Medio", "Categoria"]
-
-          defaultParameters = defaultParameters.filter(parameter => {
-            if (!(newParametersFilteres.find(param => { return param.label == parameter }))) {
-              return true;
-            }
-          })
-
-          setTimeout(() => {
-            defaultParameters.forEach((parameter => {
-              setParameters((prev) => ({
-                ...prev,
-                parameters: [
-                  ...prev.parameters,
-                  { name: parameter, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                ],
-              }));
-            }))
-          }, 350)
-        }
-
-
-      } else if (newParameters?.length === 0) {
-        setTimeout(() => {
+  return getPriority(a) - getPriority(b);
+});
+         setTimeout(() => {
           setParameters((prev) => ({
-            ...prev,
-            parameters: [
-              ...(prev?.parameters || []),
-              { name: "Dirección", value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-              { name: "Teléfono", value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-              { name: "Localidad", value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-              { name: "País", value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-            ],
-          }));
-        }, 300)
+        ...prev,
+        parameters: ordenado
+      }));
+      },300)
+
+    // }
+  }
+    
+
+  },[tableView.parametersContacts,tableView.parametersAssets])
+
+  useEffect(() => {
+    if (location.pathname.split("/").find(path => path === "assets")) {
+      if(tableView.title === "tableView" ){
+      if(tableView?.parametersAssets?.length == 0 || tableView?.parametersAssets === undefined) {
+        const fnAssets = async () => {
+        await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersAssets:[
+           { name: "Precio Maximo", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+          { name: "Precio Minimo", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+          { name: "Precio Medio", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+          { name: "Categoria", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+         ]}}))
+
+          await dispatch(getVariable({type:'tableView'}))
+        }
+        fnAssets()
+
       }
     }
-  }, [tableView])
+  
+    } else if (location.pathname.split("/").find(path => path === "contacts")) {
+      if(tableView.title === "tableView" ){
+      if(tableView?.parametersContacts?.length == 0 || tableView?.parametersContacts === undefined) {
+        const fnContacts = async () => {
+        await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersContacts:[
+            { name: "Dirección", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+          { name: "Teléfono", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+          { name: "Localidad", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+          { name: "País", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+         ]}}))
+
+          await dispatch(getVariable({type:'tableView'}))
+        }
+        fnContacts()
+
+      }
+    }
+    }
+  }, [tableView]);
+
+
+  useEffect(() => {
+
+     if (location.pathname.split("/").find(path => path === "assets")) {
+
+      if(parameters?.length !== tableView?.parametersAssets?.length ) {
+
+         let newParameters = []
+        tableView?.parametersAssets?.forEach(parameter => {
+         const hasHidden = parameter.hasOwnProperty("hidden")
+        if(hasHidden) newParameters = [...newParameters ,  { name:parameter.name, value: parameter.value, title: "", id: parameter.id , hidden:parameter.hidden }]
+         else newParameters = [...newParameters ,  { name:parameter.name, value: parameter.value, title: "", id: parameter.id}]
+        })
+
+        const ordenado = newParameters.sort((a, b) => {
+  const getPriority = (item) => {
+    if (item.hasOwnProperty("hidden")) {
+      return item.hidden ? 1 : 0; 
+    }
+    return 2; 
+  };
+
+  return getPriority(a) - getPriority(b);
+});
+        
+          setParameters((prev) => ({
+        ...prev,
+        parameters: ordenado
+      }));
+     
+
+
+    }
+  
+    } else if (location.pathname.split("/").find(path => path === "contacts")) {
+
+      if(parameters?.length !== tableView?.parametersContacts?.length ) {
+
+         let newParameters = []
+        tableView?.parametersContacts?.forEach(parameter => {
+         const hasHidden = parameter.hasOwnProperty("hidden")
+        if(hasHidden) newParameters = [...newParameters ,  { name:parameter.name, value: parameter.value, title: "", id: parameter.id , hidden:parameter.hidden }]
+         else newParameters = [...newParameters ,  { name:parameter.name, value: parameter.value, title: "", id: parameter.id}]
+        })
+
+        const ordenado = newParameters.sort((a, b) => {
+  const getPriority = (item) => {
+    if (item.hasOwnProperty("hidden")) {
+      return item.hidden ? 1 : 0; 
+    }
+    return 2; 
+  };
+
+
+  return getPriority(a) - getPriority(b);
+});
+         setTimeout(() => {
+          setParameters((prev) => ({
+        ...prev,
+        parameters: ordenado
+      }));
+      },300)
+
+    }
+  }
+
+  }, [parameters]);
 
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -380,6 +599,38 @@ const ContactAssetNavigation = ({
       setArrayText(reordered);
     }
   };
+
+
+const deleteParameter = async (parameter) => {
+if(location.pathname.split("/").find(path => path == "assets")) {
+if(tableView?.assets.find(param => param.key == parameter.name)){
+          const newAssets = tableView.contacts.filter(param => param.key !== parameter.name)
+          const newParameters = tableView.parametersAssets.filter(param => param.name !== parameter.name)
+
+    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assets:[...newAssets ],
+    parametersAssets: [...newParameters]}}))
+        } else {
+          const newParameters = tableView.parametersAssets.filter(param => param.name !== parameter.name)
+    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView",parametersAssets: [...newParameters]}}))
+        }
+
+}
+  else if(location.pathname.split("/").find(path => path == "contacts")){
+        if(tableView?.contacts.find(param => param.key == parameter.name)){
+          const newContacts = tableView.contacts.filter(param => param.key !== parameter.name)
+          const newParameters = tableView.parametersContacts.filter(param => param.name !== parameter.name)
+
+    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:[...newContacts ],
+    parametersContacts: [...newParameters]}}))
+        } else {
+          const newParameters = tableView.parametersContacts.filter(param => param.name !== parameter.name)
+    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView",parametersContacts: [...newParameters]}}))
+        }
+
+}
+
+await dispatch(getVariable({type:'tableView'}))
+}
 
 
 
@@ -498,27 +749,40 @@ const ContactAssetNavigation = ({
         </div>
       )}
 
-      <div className={styles.tagsContainer}>
-        {data?.selectedtags?.map((tag) => (
-          <div className={styles.tag}>
-            <span
-              style={{
-                background: tag.color,
-              }}
-            >
-              {tag.name}
-            </span>
-            <DeleteButton
-              action={() =>
-                setSelectedTags((prevSelected) =>
-                  prevSelected.filter(
-                    (tags) => tags.id !== tag.id
-                  )
-                )
-              }
-              type={'black'}
-              CustonIcon={WhiteXCloseIcon}
-              customIconStyles={{ height: "30px", minWidth: "30px", background: "#6E6E80" }}
+
+        <>
+        <FilterIcon1InExplore/>
+                                <div onClick={() => searchInputRef.current.focus()}
+                                  style={{ marginLeft: "7px" }}
+                                  className={styles.searchIconsWrappers}
+                                >
+                                  <img src={k} alt="kIcon" />
+                                </div>
+     
+        </>
+      </SearchIconWithIcon>
+       </div>
+
+{typeContainer === "popup" &&
+      <div style={{pointerEvents: "auto"}}>
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEndText}>
+      <SortableContext items={arrayText} strategy={verticalListSortingStrategy}>
+         {arrayText.map((parameter, index) => (
+            <SortableItem
+              key={parameter.id}
+              parameter={parameter}
+              index={index}
+              showEyes={showEyes}
+              setShowEyes={setShowEyes}
+              showButtonAdd={showButtonAdd}
+              setShowButtonAdd={setShowButtonAdd}
+              setShowEye={setShowEye}
+              showEye={showEye}
+              handleHidden={handleHidden}
+              addParameterColumn={addParameterColumn}
+              type={typeContainer}
+              deleteParameter={deleteParameter}
+
             />
           </div>
         ))}
@@ -628,50 +892,53 @@ const ContactAssetNavigation = ({
               `(${parameters?.filter((item) =>
                 item.name.toLowerCase().includes(searchTerm.toLowerCase())
               ).length
-              })`}
-          </span>
-        </div>}
 
-      {typeContainer !== "popup" &&
-        <div
-          className={styles.parametersContainer}
-          style={{
-            height: isParametersVisible ? "auto" : "0px",
-            overflow: "hidden",
-          }}
-        >
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-            <SortableContext items={filteredParameters?.length > 0 ? filteredParameters.map(p => p.id) : []} strategy={verticalListSortingStrategy}>
-              <ul>
-                {parameters?.filter((item) =>
-                  item.name.toLowerCase().includes(searchTerm.toLowerCase())
-                ).map((parameter, index) => (
-                  <SortableItem
-                    key={parameter.id}
-                    parameter={parameter}
-                    index={index}
-                    showEyes={showEyes}
-                    setShowEyes={setShowEyes}
-                    showButtonAdd={showButtonAdd}
-                    setShowButtonAdd={setShowButtonAdd}
-                    setShowEye={setShowEye}
-                    showEye={showEye}
-                    handleHidden={handleHidden}
-                    addParameterColumn={addParameterColumn}
-                  />
-                ))}
-              </ul>
-            </SortableContext>
-          </DndContext>
-        </div>}
+            })`}
+        </span>
+      </div>}
 
-      {!newContact && typeContainer !== "popup" && (
-        <>
-          <div className={styles.deleteContact} onClick={handleDelete}>
-            <RedTrash className={styles.icon} /> {t("delete")} {text}
-          </div>
-          <QRCodeGenerator url={`https://facturagpt.com${location?.pathname}`} />
-        </>
+            {typeContainer !== "popup"&& 
+      <div
+        className={styles.parametersContainer}
+        style={{
+          height: isParametersVisible ? "auto" : "0px",
+          overflow: "hidden",
+        }}
+      >
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <SortableContext items={filteredParameters?.length > 0 ? filteredParameters.map(p => p.id) : []} strategy={verticalListSortingStrategy}>
+        <ul>
+          {parameters?.filter((item) =>
+      item.name.toLowerCase().includes(searchTerm.toLowerCase())
+    ).map((parameter, index) => (
+            <SortableItem
+              key={parameter.id}
+              parameter={parameter}
+              index={index}
+              showEyes={showEyes}
+              setShowEyes={setShowEyes}
+              showButtonAdd={showButtonAdd}
+              setShowButtonAdd={setShowButtonAdd}
+              setShowEye={setShowEye}
+              showEye={showEye}
+              handleHidden={handleHidden}
+              addParameterColumn={addParameterColumn}
+              deleteParameter={deleteParameter}
+            />
+          ))}
+        </ul>
+      </SortableContext>
+    </DndContext>
+      </div> }
+
+      {!newContact && typeContainer !== "popup"&&  (
+       <>
+        <div className={styles.deleteContact} onClick={handleDelete}>
+          <RedTrash className={styles.icon} /> {t("delete")} {text}
+        </div>
+        <QRCodeGenerator url={`https://facturagpt.com${location?.pathname}`} />
+       </>
+
       )}
     </div>
   );

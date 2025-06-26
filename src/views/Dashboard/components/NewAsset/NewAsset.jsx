@@ -156,6 +156,7 @@ const CheckedInput = ({
   const [isFocused, setIsFocused] = useState(false);
   const [selectedContact, setSelectedContact] = useState(null);
   const contactsRef = useRef(null);
+    
 
   useEffect(() => {
     setIsChecked(valueChecked);
@@ -268,6 +269,7 @@ const NewProduct = ({
    const contactsRef = useRef(null);
    const contactsRef2 = useRef(null);
     const [deleteCategory, setDeleteCategory] = useState(false)
+    const {tableView} = useSelector(state => state.user)
 
 
 
@@ -1024,6 +1026,14 @@ fn()
          }
         fn()
         }
+
+
+
+        const saveParameter = async(parameter) => {
+             if(tableView?.parametersAssets?.length > 0 )  await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersAssets:[parameter,...tableView.parametersAssets ]}}))
+                else await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersAssets:[parameter ]}}))
+              await dispatch(getVariable({type:'tableView'}))
+            }
 
 
   return (
@@ -1837,6 +1847,7 @@ fn()
 
       {showCreateParameter && (
         <CreateParameterPopup
+        saveParameter={saveParameter}
           setShowCreateParameter={setShowCreateParameter}
           setState={setUserData}
           setLocationState={setLocationState}

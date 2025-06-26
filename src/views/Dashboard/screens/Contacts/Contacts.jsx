@@ -846,7 +846,7 @@ const Contacts = () => {
         </div>
     
 
-            <div className={`${styles.popupContainer} ${showPopupNewContact ? styles.popupContainerVisible : ""}`} style={{height:"100%"}}>
+            <div className={`${styles.popupContainer} ${showPopupNewContact ? styles.popupContainerVisible : ""}`} style={{height:"91vh"}}>
               <NewContact
                 type='popup'
                 customStyleOverlay={{width:"100%", height:"100%"}}
@@ -862,7 +862,7 @@ const Contacts = () => {
                 customStyleButtonHeader={{width: "100%",  margin: "10px"}}
                 customStyleColumnDirection={{flexDirection:"column"}}
                 customStyleNavigationPopupsContainer={{overflow: "visible", height:"100%"}}
-                customStyleSectionContact={{display:"flex",flexDirection:"column",justifyContent: "center",alignItems: "center"}}
+                customStyleSectionContact={{display:"flex",flexDirection:"column",justifyContent: "start",alignItems: "start"}}
 
                 setShowNewContact={setShowPopupNewContact}
                 newContactProp={newContactProp}

@@ -2,6 +2,7 @@ import React from "react";
 import styles from "./DetailsBillInputs.module.css";
 import { useTranslation } from "react-i18next";
 import {ReactComponent as LocationParamIcon} from '../../../assets/LocationParamIcon.svg'
+import getApplicator from "ajv/dist/vocabularies/applicator";
 const DetailsBillInputs = ({
   email,
   address,
@@ -17,7 +18,8 @@ const DetailsBillInputs = ({
   showCheckboxDefault=true,
   location=false,
   type,
-  setType
+  setType,
+  typeContainer
 }) => {
   const [t] = useTranslation("InfoContact");
   return (
@@ -128,7 +130,63 @@ const DetailsBillInputs = ({
 
 
       {compressed && (
-        <>
+        typeContainer === "popup" ? 
+        
+        ( <>
+         
+            <div className={styles.row} style={{fontSize:"12px"}}>
+              {t('address')}
+              <input style={{padding:"4px",fontSize:"12px"}}
+                type="text"
+                value={address}
+                onChange={(e) => handleChange("address", e.target.value)}
+              />
+            </div>
+         
+          <div className={styles.row} style={{display:"flex", gap:"10px", fontSize:"12px"}}> 
+             <div className={styles.row}>
+              {t('population')}
+              <input style={{padding:"4px",fontSize:"12px"}}
+                type="text"
+                value={population}
+                onChange={(e) => handleChange("population", e.target.value)}
+              />
+            </div>
+          <div className={styles.row}>
+              {t('zipCode')}
+              <input style={{padding:"4px",fontSize:"12px"}}
+                type="text"
+                value={zipCode}
+                onChange={(e) => handleChange("zipCode", e.target.value)}
+              />
+            </div>
+           
+            </div>
+          
+          <div className={styles.row} style={{display:"flex", gap:"10px",fontSize:"12px"}}> 
+            <div className={styles.row}>
+              {t('province')}
+              <input style={{padding:"4px",fontSize:"12px"}}
+                type="text"
+                value={province}
+                onChange={(e) => handleChange("province", e.target.value)}
+              />
+            </div>
+            <div className={styles.row}>
+              {t('country')}
+              <input style={{padding:"4px",fontSize:"12px"}}
+                type="text"
+                value={country}
+                onChange={(e) => handleChange("country", e.target.value)}
+              />
+            </div>
+             </div>
+         
+        </>) 
+
+        :
+
+        ( <>
           {email !== undefined && (
             <div className={styles.row}>
               <input
@@ -162,7 +220,8 @@ const DetailsBillInputs = ({
               />
             </div>
           )}
-        </>
+        </>)
+       
       )}
     </div>
   );
