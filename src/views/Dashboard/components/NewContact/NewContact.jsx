@@ -4,7 +4,7 @@ import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
 import ModalTemplate from "../ModalTemplate/ModalTemplate";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { ParametersLabel } from "../ParametersLabel/ParametersLabel";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import DeleteButton from "../DeleteButton/DeleteButton";
@@ -17,6 +17,7 @@ import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg"
 import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
 import { ReactComponent as AddBlack } from "../../assets/addBlack.svg";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
+import { ReactComponent as CheckCircleBlack } from "../../assets/checkCircleBlack.svg";
 import { ReactComponent as BlackCheckboxIcon} from "../../assets/blackCheckboxIcon.svg";
 import PayMethod from "../PayMethod/PayMethod";
 import {
@@ -76,21 +77,15 @@ const NewContact = ({
   const [tags, setTags] = useState([]);
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const location = useLocation();
   const { contactId } = useParams();
   const [showInput, setShowInput] = useState(false);
   const inputRef = useRef(null);
   const [inputValue, setInputValue] = useState("")
+  const {tableView} = useSelector(state => state.user)
 
-  const optionsList = [
-    { value: "34", label: "España, (+34)" },
-    { value: "1", label: "Estados Unidos, (+1)" },
-    { value: "52", label: "México, (+52)" },
-    { value: "54", label: "Argentina, (+54)" },
-    { value: "55", label: "Brasil, (+55)" },
-    { value: "44", label: "Reino Unido, (+44)" },
-    { value: "33", label: "Francia, (+33)" },
-    { value: "49", label: "Alemania, (+49)" },
-  ];
+
+
 
   const options = [
     "España, (+34)",
@@ -102,6 +97,17 @@ const NewContact = ({
     "Francia, (+33)",
     "Alemania, (+49)",
   ]
+
+
+
+
+
+
+  const saveParameter = async(parameter) => {
+      if(tableView?.parametersContacts?.length > 0 )  await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersContacts:[parameter,...tableView.parametersContacts ]}}))
+        else await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersContacts:[parameter ]}}))
+      await dispatch(getVariable({type:'tableView'}))
+    }
 
 
 
@@ -1038,9 +1044,19 @@ scrollToEnd(contenedor);
                     }
 
                 <div style={customStyleSectionContact} className={styles.sectionContact}>
+                  {type === "popup" ? 
+                  
+                  <h5 id="contactIdentification">
+                    {t("contactIdentification")}
+                  </h5>
+                  
+                  :
+                  
                   <h3 id="contactIdentification">
                     {t("contactIdentification")}
                   </h3>
+                  }
+                  
                   <div className={styles.infoLabelIdentification}>
 
                     {type !== "popup" &&
@@ -1582,8 +1598,288 @@ scrollToEnd(contenedor);
                     />
                   </div>
                 </div>
+                  {type === 'popup' ? 
+                  
+                   <div style={customStyleSectionContact} className={styles.sectionContactPopup}>
+                  <h5 id="billingDetails">{t("billingDetails")}</h5>
+                  <div className={styles.infoLabel}>
+                    <div>
+                      <div className={styles.detailsBill} style={{marginBottom:"5px"}} >
+                        <p>
+                          <strong>{t("address")}</strong>
+                        </p>
+                        <div className={styles.optionsDetailsBill} style={customStyleColumnDirection}>
+                          <ButtonDiferentContentScreen
+                            threshold={768}
+                            smallContent={<AddBlack />}
+                            largeContent={
+                              <>
+                                <AddBlack />
+                                {t("addAddress")}
+                              </>
+                            }
+                            buttonProps={{
+                              type: "white",
+                              action: (e) => handleAddBillingDetail(e),
+                              headerStyle: { borderRadius: "999px", fontSize: "12px", padding: "0px, 0px" },
+                            }}
+                          />
 
-                <div style={customStyleSectionContact} className={styles.sectionContact}>
+                        </div>
+                      </div>
+                         
+                      <div className={styles.infoBill}>
+                        {contactData?.infoBill?.length > 0 ? (
+                          [...contactData.infoBill]
+                            .sort(
+                              (a, b) =>
+                                (b.default === true) - (a.default === true)
+                            )
+                            .map((bill, index) => (
+                              <div className={styles.billingDetailsContainer}>
+                                {" "}
+                                <div
+                                  key={index}
+                                  className={styles.infoBillContainer}
+                                  style={{ flexDirection: "row" }}
+                                >
+                                  <div className={styles.info}>
+                                    <p>
+                                      <CheckCircleBlack/>
+                                      {" "}
+                                      {bill.default && <BlackCheckboxIcon />}
+                                      <span>
+                                        {" "}
+                                        {bill.address || t("address")},
+                                      </span>
+                                      <span>
+                                        {" "}
+                                        {bill.population || t("population")},
+                                      </span>
+                                      <span>
+                                        {" "}
+                                        {bill.zipCode || t("initialsZipCode")}
+                                      </span>
+                                    </p>
+
+                                  </div>
+                                  <div
+                                    onClick={() => {
+                                      selectedBillIndex === bill.id
+                                        ? handleSaveBillingDetail()
+                                        : handleEditBillingDetail(bill.id);
+                                    }}
+                                    className={styles.editPencilContainer}
+                                  >
+                                    <Pencil />
+                                  </div>
+                                  <DeleteButton type="grey"
+                                    action={() =>
+                                      handleDeleteBillingDetail(currentBill.id)
+                                    }
+                                  />
+                                </div>
+                                <div style={{ display: "flex", justifyContent: "end" }}>
+                                 <Button headerStyle={{fontSize:"12px"}} type="green" action={handleSaveBillingDetail}>
+                            {t("save")}
+                          </Button>
+                                </div>
+                                {selectedBillIndex === bill.id && (
+                                  <>
+                                    <DetailsBillInputs
+                                    compressed={true}
+                                    typeContainer={type}
+                                      address={currentBill.address || ""}
+                                      population={currentBill.population || ""}
+                                      province={currentBill.province || ""}
+                                      zipCode={currentBill.zipCode || ""}
+                                      country={currentBill.country || ""}
+                                      defaultInput={currentBill.default}
+                                      selectedBillIndex={index}
+                                      selectedBillId={currentBill.id}
+                                      handleChange={(key, value) =>
+                                        handleBillingDetailChange(
+                                          key,
+                                          value,
+                                          index,
+                                          currentBill.id
+                                        )
+                                      }
+                                      showCheckbox={true}
+                                    />
+                                <div style={{ display: "flex", justifyContent: "end"}}
+                                className={styles.defaultPhoneNumber}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                }}
+                              >
+                                <input
+                                  type="checkbox"
+                                  // disabled={!inputsEditing.phone}
+                                  // checked={phone.default || false}
+                                  onChange={(e) =>
+                                    console.log("Checkbox clicked")
+                                  }
+                                />
+                                <p style={{margin:"0px"}}>
+
+                                {t("defaultAddress")}
+                                </p>
+                              </div>
+                                  </>
+                                )}
+                              </div>
+
+                            ))
+                        ) : (
+                          <span>{t("noBillingDetails")}</span>
+                        )}
+                      </div>
+                           <div style={{ display: "flex", justifyContent: "end", marginTop:"15px"}}>
+                                 <Button headerStyle={{fontSize:"12px"}} type="green" action={handleSaveBillingDetail}>
+                            {t("save")}
+                          </Button>
+                                </div>
+                    </div>
+
+                    <div>
+                      <div className={styles.payMethodInfoBill}>
+                        <div className={styles.detailsBill} style={customStyleColumnDirection}>
+                          <p>{t("payMethod")}</p>
+                          <div className={styles.optionsDetailsBill} style={customStyleColumnDirection}>
+                            <ButtonDiferentContentScreen
+                              threshold={768}
+                              smallContent={<AddBlack />}
+                              largeContent={
+                                <>
+                                  <AddBlack />
+                                  {t("addPayMethod")}
+                                </>
+                              }
+                              buttonProps={{
+                                type: "white",
+                                action: (e) => addPayMethod(e),
+                                headerStyle: { borderRadius: "999px" },
+                              }}
+                            />
+                            <Button
+                              action={() => {
+                                setContactData((prev) => {
+                                  const updatedPayMethods = [...prev.paymethod];
+                                  if (editingIndexPayMethod !== null) {
+                                    updatedPayMethods[editingIndexPayMethod] =
+                                      currentPayMethod;
+                                  }
+                                  return {
+                                    ...prev,
+                                    paymethod: updatedPayMethods,
+                                  };
+                                });
+                                setEditingIndexPayMethod(null); 
+                                setCurrentPayMethod({
+                                  bank: "",
+                                  accountNumber: "",
+                                  swift: "",
+                                  routingNumber: "",
+                                  currency: "",
+                                  default: false,
+                                });
+                              }}
+                            >
+                              {t("save")}
+                            </Button>
+                          </div>
+                        </div>
+
+                        {Array.isArray(contactData.paymethod) &&
+                          [...contactData.paymethod]
+                            .sort(
+                              (a, b) =>
+                                (b.default === true) - (a.default === true)
+                            )
+                            .map((method, index) => (
+                              <div
+                                key={index}
+                                className={styles.infoBillContainer}
+                              >
+                                <div className={styles.info}>
+                                  <p className={styles.infoPayMethod}>
+                                    {method.default && <BlackCheckboxIcon />}
+
+                                    <span>{method.bank || t("bank")}, </span>
+                                    <span>
+                                      {method.accountNumber ||
+                                        t("accountNumber")}
+                                      ,{" "}
+                                    </span>
+                                    <span>
+                                      {" "}
+                                      {method.swift || t("swiftBic")},{" "}
+                                    </span>
+                                    <span>
+                                      {method.routingNumber ||
+                                        t("routingNumber")}
+                                      ,{" "}
+                                    </span>
+                                    <span>
+                                      {" "}
+                                      {method.currency || t("currency")}
+                                    </span>
+                                  </p>
+                                  <div
+                                    onClick={() => {
+                                      if (editingIndexPayMethod === index) {
+                                        setContactData((prev) => {
+                                          const updatedPayMethods = [
+                                            ...prev.paymethod,
+                                          ];
+                                          updatedPayMethods[
+                                            editingIndexPayMethod
+                                          ] = currentPayMethod;
+                                          return {
+                                            ...prev,
+                                            paymethod: updatedPayMethods,
+                                          };
+                                        });
+
+                                        setEditingIndexPayMethod(null); 
+                                        setCurrentPayMethod({
+                                          bank: "",
+                                          accountNumber: "",
+                                          swift: "",
+                                          routingNumber: "",
+                                          currency: "",
+                                          default: false,
+                                        });
+                                      } else {
+                                        setCurrentPayMethod(method);
+                                        setEditingIndexPayMethod(index);
+                                      }
+                                    }}
+                                    className={styles.editPencilContainer}
+                                  >
+                                    <Pencil />
+                                  </div>
+                                  <DeleteButton />
+                                </div>
+                               
+                                {editingIndexPayMethod == index && (
+                                  <PayMethod
+                                    method={currentPayMethod}
+                                    onChange={handlePayMethodChange}
+                                  />
+                                )}
+                              </div>
+                            ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                  
+                  
+                  :
+                  
+                    <div style={customStyleSectionContact} className={styles.sectionContact}>
                   <h3 id="billingDetails">{t("billingDetails")}</h3>
                   <div className={styles.infoLabel}>
                     <div>
@@ -1836,6 +2132,9 @@ scrollToEnd(contenedor);
                     </div>
                   </div>
                 </div>
+                  
+                  }
+              
 
                 <ParametersLabel
                   parameters={contactData.parameters}
@@ -1873,6 +2172,7 @@ scrollToEnd(contenedor);
 
         {showCreateParameter && (
           <CreateParameterPopup
+          saveParameter={saveParameter}
             setShowCreateParameter={setShowCreateParameter}
             setState={setContactData}
           />
