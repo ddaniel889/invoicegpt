@@ -54,7 +54,7 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
     name: "",
     type: "input",
     value: "",
-    value2: "", 
+    value2: "",
   });
 
   const handleChange = (eOrObj) => {
@@ -137,12 +137,12 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
       case "textBox":
         return (
           <Textbox parameterData={parameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput}/>
-
+       
         );
       case "number":
         return (
           <NumberComponent parameterData={parameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput}/>
- 
+    
         );
       case "unitOfMeasurement":
         return (
@@ -307,7 +307,7 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
                 </div>
             </div>
 
-           
+          
 
             <div>
               {renderParameterInput()}
@@ -331,8 +331,7 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
                   key={subIndex}
                   className={styles.dropdownOption}
                   onClick={async () => {
-                    const newCurrency = currency.code;
-                  
+                    const newCurrency = currency.code;                    
                     
                     setParameterData((prev) => ({
                       ...prev,
