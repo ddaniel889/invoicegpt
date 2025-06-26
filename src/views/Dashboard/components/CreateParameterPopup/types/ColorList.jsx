@@ -30,7 +30,7 @@ const ColorList = ({
   editingInput,
   setEditingInput,
 }) => {
-  const { t } = useTranslation();
+  const [t] = useTranslation("Contacts");
   const [editingColorId, setEditingColorId] = useState(null);
 
   const [editing, setEditing] = useState(null);
@@ -144,7 +144,7 @@ const SortableColorItem = ({
   editing,
   index,
 }) => {
-  const { t } = useTranslation();
+  const [t] = useTranslation("Contacts");
 
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: color.id });

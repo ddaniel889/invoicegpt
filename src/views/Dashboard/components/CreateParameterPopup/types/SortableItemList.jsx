@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 
 const SortableItemList = ({ item, handleDeleteItem, index,setParameterData }) => {
   const [editing, setEditing] = useState(false);
-  const { t } = useTranslation();
+  const [t] = useTranslation("Contacts");
 
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: item.id });

@@ -225,5 +225,6 @@
   "deleteNotificationsTitle": "删除通知",
   "deleteAllInfoTitle": "要删除账户的所有信息吗？",
   "mergePlan": "合并套餐",
-  "mergePlanDesc": "合并套餐后，此账户将负责以下用户处理文件的费用："
+  "mergePlanDesc": "合并套餐后，此账户将负责以下用户处理文件的费用：",
+  "accountDefault": "默认账户" 
 }

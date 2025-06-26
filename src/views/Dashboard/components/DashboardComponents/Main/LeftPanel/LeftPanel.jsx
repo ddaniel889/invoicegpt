@@ -82,7 +82,7 @@ const SearchBar = ({ searchQuery, onSearchChange }) => {
 
 
 const IncomeSection = ({ incomes, t }) => {
-    // const { t } = useTranslation();
+    // const [t] = useTranslation("Contacts");
 
 
 

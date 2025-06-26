@@ -28,7 +28,7 @@ const List = ({
   editingInput,
   setEditingInput,
 }) => {
-  const { t } = useTranslation();
+  const [t] = useTranslation("Contacts");
 
   const handleAddItem = () => {
     const newItem = {
@@ -74,7 +74,7 @@ const List = ({
   return (
     <div>
       <LabelParameters
-        text={"filesMedia"}
+        text={"list"}
         editingInput={editingInput}
         setEditingInput={setEditingInput}
         checkEditingValidation={false}
@@ -84,7 +84,7 @@ const List = ({
           headerStyle={{ borderRadius: "999px" }}
           action={handleAddItem}
         >
-          <AddBlack /> {t("addFile")}
+          <AddBlack /> {t("addList")}
         </Button>
       </LabelParameters>
 

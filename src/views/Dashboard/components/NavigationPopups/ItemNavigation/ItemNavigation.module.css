@@ -1,5 +1,4 @@
 .ItemNavigation {
-
   @media (width<=768px) {
     display: flex;
     align-items: center;
@@ -36,11 +35,13 @@
     /* border-left: 4px solid var(--_10a37f-background); */
     background-color: var(--ececf1-background);
 
-    a,button {
+    a,
+    button {
       color: var(--_10a37f-background);
       font-weight: bold;
     }
   }
+
 
   li {
     list-style: none;
@@ -66,6 +67,17 @@
       display: flex;
       align-items: center;
       gap: 5px;
+      svg {
+        height: 15px;
+        width: 15px;
+        color: #0D0D0D;
+        fill: #0D0D0D;
+      }
+      .activeIcon {
+        color: #10a37f;
+        fill: #10a37f;
+      }
+    
     }
   }
 }

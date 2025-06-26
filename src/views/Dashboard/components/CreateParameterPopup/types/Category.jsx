@@ -26,7 +26,7 @@ const Category = ({
   editingInput,
   setEditingInput,
 }) => {
-  const { t } = useTranslation();
+  const [t] = useTranslation("Contacts");
 const [editinCategory,setEditingCategory] = useState(null)
 const handleAddItem = () => {
     const newItem = {
@@ -98,7 +98,7 @@ const handleAddItem = () => {
   return (
     <div>
       <LabelParameters
-        text={"filesMedia"}
+        text={"category"}
         editingInput={editingInput}
         setEditingInput={setEditingInput}
         checkEditingValidation={false}

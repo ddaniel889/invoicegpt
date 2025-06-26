@@ -69,7 +69,7 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState }) => {
           onClick={() => handleClick(id,index)}
           className={activeId === id && father !== "asset" ? styles.active : ""}
         >
-          <button type="button"> {Icon && <Icon/>} {label}</button>
+          <button type="button"> {Icon && <Icon className={activeId === id && father !== "asset" ? styles.activeIcon : ''}/>} {label}</button>
         {typeContainer === "popup" && father === "asset" && 
            <input type="checkbox" checked={checkedItems === index} style={{opacity: checkedItems === index ? 1 : 0 }}/>
            }

@@ -225,5 +225,6 @@
   "deleteNotificationsTitle": "Delete notifications",
   "deleteAllInfoTitle": "Do you want to delete all your account information?",
   "mergePlan": "Merge Plan",
-  "mergePlanDesc": "When merging the plan, this account will be responsible for the cost of the documents processed by the users of:"
+  "mergePlanDesc": "When merging the plan, this account will be responsible for the cost of the documents processed by the users of:",
+  "accountDefault": "Account default"
 }
