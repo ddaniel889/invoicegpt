@@ -210,13 +210,13 @@ const HelpPage = () => {
       const newNotes = notes.filter((note) => note._id !== id);
       setNotes(newNotes);
     }
+    
   }
 
   const fn = async () => {
     const language = localStorage.getItem("language").toLowerCase() || "español";
 
     const response = await dispatch(getUpgradeNotes({lan: language}));
-    console.log('rertfg', response);
     if (response && response.payload && response.payload.success) {
       setNotes(response.payload.data);
     }

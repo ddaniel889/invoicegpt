@@ -60,10 +60,8 @@ const ParameterNavigation = ({setParameterType}) => {
         { id: "assessment", label: t('assessment'),Icon:AssessmentIcon },
       ];
   return (
-    <div>
  <ItemNavigation items={agentItems} setTypeState={setParameterType}/>
 
-    </div>
   )
 }
 

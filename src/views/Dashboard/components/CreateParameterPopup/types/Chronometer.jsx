@@ -12,7 +12,6 @@ const Chronometer = ({
     setEditingInput,
   }) => {
 
-console.log('parameterData',parameterData)
     
   return (
     <div>

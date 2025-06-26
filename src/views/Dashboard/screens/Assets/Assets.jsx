@@ -373,7 +373,8 @@ const Assets = () => {
     if (selectedAgent?._id) {
       navigate(`/admin/chat/${selectedAgent._id}`, {
         state: {
-          rowId: 'necesito que me des mas informacion acerda de este asset: ' + talkToAIAssetInfo._id,
+          rowId: 'Necesito más información sobre el asset @' + talkToAIAssetInfo._id,
+          // rowId: 'necesito que me des mas informacion acerda de este asset: ' + talkToAIAssetInfo._id,
           selectedAgentState: selectedAgent,
         },
       });

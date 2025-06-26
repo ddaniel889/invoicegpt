@@ -13,6 +13,12 @@ const Formula = ({
   }) => {
   const [t] = useTranslation("Contacts");
 
+  const handleKeyDown = (e) => {
+    if (e.altKey || e.ctrlKey) {
+      e.stopPropagation();
+    }
+  };
+
   return (
     <div className={styles.formulaContainer}>
     <p>{t("formula")}</p>
@@ -27,6 +33,7 @@ const Formula = ({
             formula: e.target.value,
           }))
         }
+        onKeyDown={handleKeyDown}
         value={parameterData?.formula}
       />
     </div>

@@ -442,7 +442,6 @@ const Calendar = () => {
 							className={`${styles.kanbanButton} ${kanban?._id === k?._id && tag === 'kanban' && !createNewKanban ? styles.active : ''}`}
 							key={i}
 							onClick={() => {
-								console.log('k', k)
 								dispatch(
 									fetchKanban({
 										workspaceId: user.id,

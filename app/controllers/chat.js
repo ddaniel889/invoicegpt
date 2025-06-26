@@ -301,6 +301,7 @@ const sendMessageController = async (req, res) => {
   const {
     isDoc,
     isAutomate,
+    isRAG,
     automate,
     text,
     record,
@@ -346,6 +347,7 @@ const sendMessageController = async (req, res) => {
       userId: id,
       agentId: agentID,
       chatId: chatId,
+      ...(isRAG && { isRAG: isRAG }),
       ...(threadId && { threadId: threadId }),
       ...(replyId && { replyId: replyId }),
       ...(record && { record: record }),
@@ -511,7 +513,6 @@ const sendMessageController = async (req, res) => {
   } else if (docId) {
     const tokenGPT = user.tokenGPT;
 
-
     try {
       const dbContacts = await connectDB(`db_${id}_contacts`);
       const dbAssets = await connectDB(`db_${id}_assets`);
@@ -571,8 +572,8 @@ const sendMessageController = async (req, res) => {
     chatId: chatId,
     threadId: threadId,
     replyId: replyId,
+    isRAG: isRAG,
   });
- 
 };
 
 

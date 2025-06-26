@@ -13,7 +13,7 @@
   -o-transform: translate(-50%, -50%);
   overflow-x: hidden;
   overflow-y: auto;
-  
+
   animation: scaleUp 300ms ease-out forwards;
   -webkit-animation: scaleUp 300ms ease-out forwards;
   height: 100vh;
@@ -55,7 +55,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 6px;
+  padding: 4px 10px;
   position: sticky;
   top: 0px;
   z-index: 1;
@@ -70,9 +70,11 @@
   h3 {
     text-transform: capitalize;
     color: var(--black-color);
+
     @media (width<=768px) {
       font-size: 15px;
     }
+
     @media (width<=450px) {
       display: none;
     }
@@ -102,20 +104,22 @@
   display: flex;
   gap: 10px;
 }
-.profileImageCenter{
+
+.profileImageCenter {
   flex-direction: column-reverse;
   align-items: center;
 }
+
 .contentContainer {
   display: flex;
   justify-content: space-between;
-  padding: 0 20px;
+  padding: 0 10px;
   width: 100%;
   margin: 0 auto;
   gap: 10px;
   height: calc(100vh - 50px);
 
-    overflow: scroll;
+  overflow: scroll;
 }
 
 .reverseMobile {
@@ -171,8 +175,7 @@
   width: 60%;
   box-sizing: border-box;
   padding: 0px 30px;
-  display: flex
-;
+  display: flex;
   align-items: center;
   justify-content: end;
   color: var(--dc3545-background);
@@ -185,6 +188,7 @@
   cursor: pointer;
   margin-top: 20px;
   margin: 20px auto;
+
   .icon {
     display: flex;
     padding: 5px;

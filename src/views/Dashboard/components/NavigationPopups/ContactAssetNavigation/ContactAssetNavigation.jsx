@@ -1,4 +1,4 @@
-import React, { useRef, useState,useEffect } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import styles from "./ContactAssetNavigation.module.css";
 import Button from "../../Button/Button";
 import {
@@ -14,7 +14,7 @@ import {
   useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import {CSS} from '@dnd-kit/utilities';
+import { CSS } from '@dnd-kit/utilities';
 import { useTranslation } from "react-i18next";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
@@ -29,7 +29,7 @@ import { ReactComponent as GrayTagIcon } from "../../../assets/tagNewIcon.svg";
 import { ReactComponent as GreenCopyIcon } from "../../../assets/greenCopyIcon.svg";
 import { ReactComponent as LocationParamIcon } from "../../../assets/LocationParamIcon.svg";
 import { ReactComponent as Pencil } from "../../../assets/pencilEdit.svg";
-import { ReactComponent as BlackCheckboxIcon} from "../../../assets/blackCheckboxIcon.svg";
+import { ReactComponent as BlackCheckboxIcon } from "../../../assets/blackCheckboxIcon.svg";
 import { ReactComponent as ArrowDown } from "../../../assets/arrowDownGray.svg";
 import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
 import { ReactComponent as EyePassword } from "../../../assets/eyePassword.svg";
@@ -41,7 +41,7 @@ import { ReactComponent as BillingDetailIcon } from "../../../assets/billingDeta
 import { ReactComponent as ParametersIcon } from "../../../assets/parametersIcon.svg";
 import { ReactComponent as IconForSee } from "../../../assets/iconForSee.svg";
 import { ReactComponent as PencilForPopup } from "../../../assets/pencilForPopup.svg";
-import {ReactComponent as FilterIcon1InExplore} from "../../../assets/filterIcon1InExplore.svg"
+import { ReactComponent as FilterIcon1InExplore } from "../../../assets/filterIcon1InExplore.svg"
 import k from "../../../assets/k.svg";
 import { ReactComponent as ComplementaryAndSubstitute } from "../../../assets/complementaryAndSubstituteIcon.svg";
 import SortableItem from './SortableItem.jsx'
@@ -49,7 +49,7 @@ import QRCodeGenerator from "../../QRCodeGenerator/QRCodeGenerator";
 import { useLocation, useParams } from "react-router-dom";
 
 import { useDispatch, useSelector } from "react-redux";
-import { createVariable,getVariable } from "../../../../../actions/user";
+import { createVariable, getVariable } from "../../../../../actions/user";
 import ProfileModalTemplate from "../../ProfileModalTemplate/ProfileModalTemplate";
 import DeleteButton from "../../DeleteButton/DeleteButton";
 
@@ -79,91 +79,93 @@ const ContactAssetNavigation = ({
   const [isParametersVisible, setIsParameterVisible] = useState(true);
   const [activeId, setActiveId] = useState(null);
 
-const location = useLocation()
+  const location = useLocation()
 
-  const [showButtonAdd,setShowButtonAdd] = useState(false)
-  const {tableView} = useSelector(state => state.user)
+  const [showButtonAdd, setShowButtonAdd] = useState(false)
+  const { tableView } = useSelector(state => state.user)
   const [showEye, setShowEye] = useState(false)
   const [showEyes, setShowEyes] = useState(false)
 
   const dispatch = useDispatch()
-  const addParameterColumn = async(parameter) => {
+  const addParameterColumn = async (parameter) => {
     const now = new Date().toISOString();
-   if(location.pathname.split("/").find(path => path == "assets")) {
-   if(!(tableView?.assets.find(param => param.key == parameter))){
-    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assets:[{label:parameter, key:parameter,createdAt: now,hidden:false },...tableView.assets ]}}))
-   let newParameters = [...parameters]
-          newParameters = newParameters.map(param => {
-            if(param.name === parameter){
-              return {...param, hidden:false}
-            } else return param
-          })
-          setParameters((prev) => ({
-        ...prev,
-        parameters: [...newParameters],
-      }));
-  }}
-  else if(location.pathname.split("/").find(path => path == "contacts")){
-        if(!(tableView?.contacts.find(param => param.key == parameter))){
-    await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:[{label:parameter, key:parameter,createdAt: now, hidden:false },...tableView.contacts ]}}))
-   let newParameters = [...parameters]
-          newParameters = newParameters.map(param => {
-            if(param.name === parameter){
-              return {...param, hidden:false}
-            } else return param
-          })
-          setParameters((prev) => ({
-        ...prev,
-        parameters: [...newParameters],
-      }));
-  }}
-    await dispatch(getVariable({type:'tableView'}))
+    if (location.pathname.split("/").find(path => path == "assets")) {
+      if (!(tableView?.assets.find(param => param.key == parameter))) {
+        await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", assets: [{ label: parameter, key: parameter, createdAt: now, hidden: false }, ...tableView.assets] } }))
+        let newParameters = [...parameters]
+        newParameters = newParameters.map(param => {
+          if (param.name === parameter) {
+            return { ...param, hidden: false }
+          } else return param
+        })
+        setParameters((prev) => ({
+          ...prev,
+          parameters: [...newParameters],
+        }));
+      }
+    }
+    else if (location.pathname.split("/").find(path => path == "contacts")) {
+      if (!(tableView?.contacts.find(param => param.key == parameter))) {
+        await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", contacts: [{ label: parameter, key: parameter, createdAt: now, hidden: false }, ...tableView.contacts] } }))
+        let newParameters = [...parameters]
+        newParameters = newParameters.map(param => {
+          if (param.name === parameter) {
+            return { ...param, hidden: false }
+          } else return param
+        })
+        setParameters((prev) => ({
+          ...prev,
+          parameters: [...newParameters],
+        }));
+      }
+    }
+    await dispatch(getVariable({ type: 'tableView' }))
   }
 
 
-  const handleHidden = async(boolean, parameter) => {
-    if(location.pathname.split("/").find(path => path == "assets")) {
-     const index = tableView?.assets.findIndex( param => param.key === parameter.name)
+  const handleHidden = async (boolean, parameter) => {
+    if (location.pathname.split("/").find(path => path == "assets")) {
+      const index = tableView?.assets.findIndex(param => param.key === parameter.name)
 
-     let newAssets = [...tableView.assets]
-        newAssets[index] = {...newAssets[index], hidden:boolean}
+      let newAssets = [...tableView.assets]
+      newAssets[index] = { ...newAssets[index], hidden: boolean }
 
-       if(index !== -1){
-        await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", assets:[...newAssets ]}}))
-         let newParameters = [...parameters]
-          newParameters = newParameters.map(param => {
-            if(param.name === parameter.name){
-              return {...param, hidden:boolean}
-            } else return param
-          })
-          setParameters((prev) => ({
-        ...prev,
-        parameters: [...newParameters],
-      }));
-       }
-    }
-      else if(location.pathname.split("/").find(path => path == "contacts")){
-        const index = tableView?.contacts.findIndex( param => param.key === parameter.name)
-
-        let newContacts = [...tableView.contacts]
-        newContacts[index] = {...newContacts[index], hidden:boolean}
-
-        if(index !== -1){
-          await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", contacts:[...newContacts ]}}))
-          let newParameters = [...parameters]
-          newParameters = newParameters.map(param => {
-            if(param.name === parameter.name){
-              return {...param, hidden:boolean}
-            } else return param
-          })
-          setParameters((prev) => ({
-        ...prev,
-        parameters: [...newParameters],
-      }));
-        }
-
+      if (index !== -1) {
+        await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", assets: [...newAssets] } }))
+        let newParameters = [...parameters]
+        newParameters = newParameters.map(param => {
+          if (param.name === parameter.name) {
+            return { ...param, hidden: boolean }
+          } else return param
+        })
+        setParameters((prev) => ({
+          ...prev,
+          parameters: [...newParameters],
+        }));
       }
-       await dispatch(getVariable({type:'tableView'}))
+    }
+    else if (location.pathname.split("/").find(path => path == "contacts")) {
+      const index = tableView?.contacts.findIndex(param => param.key === parameter.name)
+
+      let newContacts = [...tableView.contacts]
+      newContacts[index] = { ...newContacts[index], hidden: boolean }
+
+      if (index !== -1) {
+        await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", contacts: [...newContacts] } }))
+        let newParameters = [...parameters]
+        newParameters = newParameters.map(param => {
+          if (param.name === parameter.name) {
+            return { ...param, hidden: boolean }
+          } else return param
+        })
+        setParameters((prev) => ({
+          ...prev,
+          parameters: [...newParameters],
+        }));
+      }
+
+    }
+    await dispatch(getVariable({ type: 'tableView' }))
   }
 
   const handleClick = (id) => {
@@ -182,16 +184,16 @@ const location = useLocation()
     ));
 
   const contactItems = [
-    { id: "contactIdentification", label: t('contactIdentification'),Icon:ContactIdentification },
-    { id: "billingDetails", label: t('billingDetails'),Icon: BillingDetailIcon },
-    { id: "parameters", label: t('parameters'),Icon: ParametersIcon },
+    { id: "contactIdentification", label: t('contactIdentification'), Icon: ContactIdentification },
+    { id: "billingDetails", label: t('billingDetails'), Icon: BillingDetailIcon },
+    { id: "parameters", label: t('parameters'), Icon: ParametersIcon },
   ];
 
   const assetItems = [
-    { id: "assetIdentification", label: t('assetIdentification'), Icon:ContactIdentification},
-    { id: "financialInformation", label: t('financialInformation'),Icon:BillingDetailIcon },
-    { id: "complementaryAndSubstitute", label: t('complementaryAndSubstitute'),Icon:ComplementaryAndSubstitute },
-    { id: "parameters", label: t('parameters'),Icon: ParametersIcon },
+    { id: "assetIdentification", label: t('assetIdentification'), Icon: ContactIdentification },
+    { id: "financialInformation", label: t('financialInformation'), Icon: BillingDetailIcon },
+    { id: "complementaryAndSubstitute", label: t('complementaryAndSubstitute'), Icon: ComplementaryAndSubstitute },
+    { id: "parameters", label: t('parameters'), Icon: ParametersIcon },
   ];
 
   const addParameter = () => {
@@ -202,137 +204,137 @@ const location = useLocation()
         ...prev,
         parameters: [
           ...prev.parameters,
-          { name: "", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
+          { name: "", value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
         ],
       }));
     }
   };
 
   useEffect(() => {
-if(location.pathname.split("/").find(path => path == "assets")) {
-  let newParameters = tableView?.assets?.filter(contact => contact.label !== t("code") &&
-    contact.label !== t("nameOrDescription") && contact.label !== t("supplier") && contact.label !== t("category") &&
-    contact.key !== "quantity" && contact.label !== t("generated") && contact.label !== t("maxPrice") &&
-    contact.label !== t("minPrice") && contact.label !== t("averagePrice") && contact.label !== t("from")
-   )
-   if(newParameters?.length > 0){
+    if (location.pathname.split("/").find(path => path == "assets")) {
+      let newParameters = tableView?.assets?.filter(contact => contact.label !== t("code") &&
+        contact.label !== t("nameOrDescription") && contact.label !== t("supplier") && contact.label !== t("category") &&
+        contact.key !== "quantity" && contact.label !== t("generated") && contact.label !== t("maxPrice") &&
+        contact.label !== t("minPrice") && contact.label !== t("averagePrice") && contact.label !== t("from")
+      )
+      if (newParameters?.length > 0) {
 
- let newParametersFilteres =  newParameters.filter((parameter => {
-      if(!parameters || !(parameters.find(param => { return param.name == parameter.label}))){
-                    return true;
-    }
-    }))
+        let newParametersFilteres = newParameters.filter((parameter => {
+          if (!parameters || !(parameters.find(param => { return param.name == parameter.label }))) {
+            return true;
+          }
+        }))
 
-    newParametersFilteres.forEach((parameter => {
-      setParameters((prev) => ({
-        ...prev,
-        parameters: [
-          ...prev.parameters,
-          { name:parameter.label, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36),hidden:parameter?.hidden || false },
-        ],
-      }));
-    }))
+        newParametersFilteres.forEach((parameter => {
+          setParameters((prev) => ({
+            ...prev,
+            parameters: [
+              ...prev.parameters,
+              { name: parameter.label, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), hidden: parameter?.hidden || false },
+            ],
+          }));
+        }))
 
-    if(newParametersFilteres.length > 0){
-    let defaultParameters = ["Precio Maximo","Precio Minimo","Precio Medio","Categoria"]
+        if (newParametersFilteres.length > 0) {
+          let defaultParameters = ["Precio Maximo", "Precio Minimo", "Precio Medio", "Categoria"]
 
-    defaultParameters = defaultParameters.filter(parameter => {
-       if(!(newParametersFilteres.find(param => { return param.label == parameter}))){
-                    return true;
-    }
-    })
+          defaultParameters = defaultParameters.filter(parameter => {
+            if (!(newParametersFilteres.find(param => { return param.label == parameter }))) {
+              return true;
+            }
+          })
 
-    defaultParameters.forEach((parameter => {
-      setParameters((prev) => ({
-        ...prev,
-        parameters: [
-          ...prev.parameters,
-          { name:parameter, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) }, 
-        ],
-      }));
-    }))
-  }
+          defaultParameters.forEach((parameter => {
+            setParameters((prev) => ({
+              ...prev,
+              parameters: [
+                ...prev.parameters,
+                { name: parameter, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+              ],
+            }));
+          }))
+        }
 
-    
-   } else if(newParameters?.length === 0){
-     setParameters((prev) => ({
-        ...prev,
-        parameters: [
-          ...prev.parameters,
-          { name: "Precio Maximo", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-          { name: "Precio Minimo", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-          { name: "Precio Medio", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-          { name: "Categoria", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-          
-        ],
-      }));
-   }
 
-}else if(location.pathname.split("/").find(path => path == "contacts")) {
-   let newParameters = tableView?.contacts?.filter(contact => contact.label !== t("name") &&
-    contact.label !== t("mail") && contact.label !== t("phone") && contact.label !== t("physicalAddress") &&
-    contact.label !== t("taxNumber") && contact.label !== t("preferredCurrency") && contact.label !== t("from") &&
-    contact.label !== t("transactions") && contact.label !== t("payMethod")
-   )
-   if(newParameters?.length > 0){
-    let newParametersFilteres =  newParameters.filter((parameter => {
-      if(!(parameters?.length > 0) || !(parameters?.find(param => { return param.name == parameter.label}))){
-                    return true;
-    }
-    }))
-
-    setTimeout(() => {
-      newParametersFilteres.forEach((parameter => {
+      } else if (newParameters?.length === 0) {
         setParameters((prev) => ({
           ...prev,
           parameters: [
-            ...(prev?.parameters || []),
-            { name:parameter.label, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36), hidden:parameter?.hidden || false },
+            ...prev.parameters,
+            { name: "Precio Maximo", value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+            { name: "Precio Minimo", value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+            { name: "Precio Medio", value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+            { name: "Categoria", value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
           ],
         }));
-      }))
-    },300)
+      }
+
+    } else if (location.pathname.split("/").find(path => path == "contacts")) {
+      let newParameters = tableView?.contacts?.filter(contact => contact.label !== t("name") &&
+        contact.label !== t("mail") && contact.label !== t("phone") && contact.label !== t("physicalAddress") &&
+        contact.label !== t("taxNumber") && contact.label !== t("preferredCurrency") && contact.label !== t("from") &&
+        contact.label !== t("transactions") && contact.label !== t("payMethod")
+      )
+      if (newParameters?.length > 0) {
+        let newParametersFilteres = newParameters.filter((parameter => {
+          if (!(parameters?.length > 0) || !(parameters?.find(param => { return param.name == parameter.label }))) {
+            return true;
+          }
+        }))
+
+        setTimeout(() => {
+          newParametersFilteres.forEach((parameter => {
+            setParameters((prev) => ({
+              ...prev,
+              parameters: [
+                ...(prev?.parameters || []),
+                { name: parameter.label, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), hidden: parameter?.hidden || false },
+              ],
+            }));
+          }))
+        }, 300)
 
 
-    if(newParametersFilteres.length > 0){
-    let defaultParameters = ["Precio Maximo","Precio Minimo","Precio Medio","Categoria"]
+        if (newParametersFilteres.length > 0) {
+          let defaultParameters = ["Precio Maximo", "Precio Minimo", "Precio Medio", "Categoria"]
 
-    defaultParameters = defaultParameters.filter(parameter => {
-       if(!(newParametersFilteres.find(param => { return param.label == parameter}))){
-                    return true;
+          defaultParameters = defaultParameters.filter(parameter => {
+            if (!(newParametersFilteres.find(param => { return param.label == parameter }))) {
+              return true;
+            }
+          })
+
+          setTimeout(() => {
+            defaultParameters.forEach((parameter => {
+              setParameters((prev) => ({
+                ...prev,
+                parameters: [
+                  ...prev.parameters,
+                  { name: parameter, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                ],
+              }));
+            }))
+          }, 350)
+        }
+
+
+      } else if (newParameters?.length === 0) {
+        setTimeout(() => {
+          setParameters((prev) => ({
+            ...prev,
+            parameters: [
+              ...(prev?.parameters || []),
+              { name: "Dirección", value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+              { name: "Teléfono", value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+              { name: "Localidad", value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+              { name: "País", value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+            ],
+          }));
+        }, 300)
+      }
     }
-    })
-
-    setTimeout(() => {
-    defaultParameters.forEach((parameter => {
-      setParameters((prev) => ({
-        ...prev,
-        parameters: [
-          ...prev.parameters,
-          { name:parameter, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) }, 
-        ],
-      }));
-    }))
-     },350)
-     }
-
-
-   } else if(newParameters?.length === 0){
-    setTimeout(() => {
-     setParameters((prev) => ({
-        ...prev,
-        parameters: [
-          ...(prev?.parameters || []),
-          { name: "Dirección", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-          { name: "Teléfono", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-          { name: "Localidad", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-          { name: "País", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-        ],
-      }));
-      },300)
-   }
-}
-  },[tableView])
+  }, [tableView])
 
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -340,344 +342,336 @@ if(location.pathname.split("/").find(path => path == "assets")) {
 
   useFocusShortcut(searchInputRef, "/");
 
-const sensors = useSensors(useSensor(PointerSensor));
+  const sensors = useSensors(useSensor(PointerSensor));
 
-const filteredParameters = parameters?.filter((item) =>
-  item.name.toLowerCase().includes(searchTerm.toLowerCase())
-);
+  const filteredParameters = parameters?.filter((item) =>
+    item.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
-const handleDragEnd = (event) => {
-  const { active, over } = event;
-  if (!over) return;
+  const handleDragEnd = (event) => {
+    const { active, over } = event;
+    if (!over) return;
 
-  if (active.id !== over.id) {
-    const oldIndex = parameters.findIndex((p) => p.id === active.id);
-    const newIndex = parameters.findIndex((p) => p.id === over.id);
+    if (active.id !== over.id) {
+      const oldIndex = parameters.findIndex((p) => p.id === active.id);
+      const newIndex = parameters.findIndex((p) => p.id === over.id);
 
-    const reordered = arrayMove(parameters, oldIndex, newIndex);
-    setParameters((prev) => ({
-      ...prev,
-      parameters:reordered
-    }));
-  }
-};
+      const reordered = arrayMove(parameters, oldIndex, newIndex);
+      setParameters((prev) => ({
+        ...prev,
+        parameters: reordered
+      }));
+    }
+  };
 
-const [arrayText, setArrayText] = useState(
-  [{name:"Sin categoria (1)", id:'cat1'},{name:"Texto", id:"texto1"},{name:"Texto", id:"texto2"},{name:"Texto", id:"texto3"},{name:"Texto", id:"texto4"}]
-)
+  const [arrayText, setArrayText] = useState(
+    [{ name: "Sin categoria (1)", id: 'cat1' }, { name: "Texto", id: "texto1" }, { name: "Texto", id: "texto2" }, { name: "Texto", id: "texto3" }, { name: "Texto", id: "texto4" }]
+  )
 
-const handleDragEndText = (event) => {
-  const { active, over } = event;
-  if (!over) return;
+  const handleDragEndText = (event) => {
+    const { active, over } = event;
+    if (!over) return;
 
-  if (active.id !== over.id) {
-    const oldIndex = arrayText.findIndex((p) => p.id === active.id);
-    const newIndex = arrayText.findIndex((p) => p.id === over.id);
+    if (active.id !== over.id) {
+      const oldIndex = arrayText.findIndex((p) => p.id === active.id);
+      const newIndex = arrayText.findIndex((p) => p.id === over.id);
 
-    const reordered = arrayMove(arrayText, oldIndex, newIndex);
-    setArrayText(reordered);
-  }
-};
+      const reordered = arrayMove(arrayText, oldIndex, newIndex);
+      setArrayText(reordered);
+    }
+  };
 
 
 
 
   return (
     <div className={styles.ContactAssetNavigation}>
-           <ProfileModalTemplate
-                    type={typeContainer}
-                    image={data.image}
-                    handleContactData={setImage}
-                    id={data._id}
-                    sticky={true}
-                    customStyle={{
-                      width: "150px",
-                      height: "150px",
-                      borderRadius: typeContainer === "popup" && father === "asset" && "8px"
-                    }}
-                  />
-                  <div className={styles.dataInfo}>
-                  <p>
-                    {type === "contact"
-                      ? data.contactName || t("contactName")
-                      : data.name || t("assetName")}
-                  </p>
-
-                  <span>
-                    {type === "contact" ? data.type || t("contactType") : data.type ||t("assetType")}
-                  </span>
-
-                  </div>
-                  {type === 'contact' ? (
-                    <div className={styles.btnContactInfoContainer}>
-                
-                      <Button
-                        type="border"
-                        action={() => handleBtnsActions("clipboard")}
-                      >
-                        <GreenCopyIcon
-                          className={copyClipboard && styles.activeBtn}
-                        />
-                      </Button>
-                      <Button
-                        type="border"
-                        action={() => {
-                          setShowAddTags(true);
-                        }}
-                      >
-                        <GrayTagIcon
-                          className={showAddTags && styles.activeBtn}
-                        />
-                      </Button>
-                      {data?.companyPhoneNumber?.length > 0 && (
-                        <Button
-                          type="border"
-                          action={() => handleBtnsActions("callPhoneNumber")}
-                        >
-                          <GreenPhoneIcon />
-                        </Button>
-                      )}
-                      {data?.webSite && (
-                        <Button
-                          type="border"
-                          action={() => handleBtnsActions("website")}
-                        >
-                          <GreenWebIcon />
-                        </Button>
-                      )}
-                      {data?.companyEmail && (
-                        <Button
-                          type="border"
-                          action={() => handleBtnsActions("email")}
-                        >
-                          <GreenMailIcon />
-                        </Button>)}
-                        <Button
-                        headerStyle={{all:"unset",cursor:"pointer"}}
-                          type="border"
-                          action={() => console.log("")}
-                        >
-                          <PencilForPopup />
-                        </Button>
-                    </div>
-                  ): (
-                    
-                  <div className={styles.btnContactInfoContainer}>
-      
-                  <Button
-                    type="border"
-                    action={() => handleBtnsActions("clipboard")}
-                  >
-                    <GreenCopyIcon
-                      className={copyClipboard && styles.activeBtn}
-                    />
-                  </Button>
-                  <Button
-                    type="border"
-                    action={() => {
-                      setShowAddTags(true);
-                    }}
-                  >
-                    <GrayTagIcon
-                      className={showAddTags && styles.activeBtn}
-                    />
-                  </Button>
-                  <Button
-                    type="border"
-                    action={() => {
-                      setTypeLocation('location')
-                      setLocationState(true)
-                    }}
-                  >
-                    <LocationParamIcon
-                      className={showAddTags && styles.activeBtn}
-                    />
-                  </Button>
-                  <Button
-                        headerStyle={{all:"unset",cursor:"pointer"}}
-                          type="border"
-                          action={() => console.log("")}
-                        >
-                          <PencilForPopup />
-                        </Button>
-                  </div>
-                  )}
-
-<div className={styles.tagsContainer}>
-                      {data?.selectedtags?.map((tag) => (
-                        <div className={styles.tag}>
-                          <span
-                            style={{
-                              background: tag.color,
-                            }}
-                          >
-                            {tag.name}
-                          </span>
-                          <DeleteButton
-                            action={() =>
-                              setSelectedTags((prevSelected) =>
-                                prevSelected.filter(
-                                  (tags) => tags.id !== tag.id
-                                )
-                              )
-                            }
-                            type={'black'}
-                            CustonIcon={WhiteXCloseIcon}
-                            customIconStyles={{height:"30px",minWidth:"30px",background:"#6E6E80"}}
-                          />
-                        </div>
-                      ))}
-                    </div>
-
-      <div style={{pointerEvents: "auto"}}>
-
-      <ItemNavigation items={type === "contact" ? contactItems : assetItems} 
-      typeContainer={typeContainer} 
-      father={father}
+      <ProfileModalTemplate
+        type={typeContainer}
+        image={data.image}
+        handleContactData={setImage}
+        id={data._id}
+        sticky={true}
+        customStyle={{
+          width: "150px",
+          height: "150px",
+          borderRadius: typeContainer === "popup" && father === "asset" && "8px"
+        }}
       />
+      <div className={styles.dataInfo}>
+        <p>
+          {type === "contact"
+            ? data.contactName || t("contactName")
+            : data.name || t("assetName")}
+        </p>
+
+        <span>
+          {type === "contact" ? data.type || t("contactType") : data.type || t("assetType")}
+        </span>
+
+      </div>
+      {type === 'contact' ? (
+        <div className={styles.btnContactInfoContainer}>
+          <Button
+            type="border"
+            action={() => handleBtnsActions("clipboard")}
+          >
+            <GreenCopyIcon
+              className={copyClipboard && styles.activeBtn}
+            />
+          </Button>
+          <Button
+            type="border"
+            action={() => {
+              setShowAddTags(true);
+            }}
+          >
+            <GrayTagIcon
+              className={showAddTags && styles.activeBtn}
+            />
+          </Button>
+          {data?.companyPhoneNumber?.length > 0 && (
+            <Button
+              type="border"
+              action={() => handleBtnsActions("callPhoneNumber")}
+            >
+              <GreenPhoneIcon />
+            </Button>
+          )}
+          {data?.webSite && (
+            <Button
+              type="border"
+              action={() => handleBtnsActions("website")}
+            >
+              <GreenWebIcon />
+            </Button>
+          )}
+          {data?.companyEmail && (
+            <Button
+              type="border"
+              action={() => handleBtnsActions("email")}
+            >
+              <GreenMailIcon />
+            </Button>
+          )}
+        </div>
+      ) : (
+
+        <div className={styles.btnContactInfoContainer}>
+
+          <Button
+            type="border"
+            action={() => handleBtnsActions("clipboard")}
+          >
+            <GreenCopyIcon
+              className={copyClipboard && styles.activeBtn}
+            />
+          </Button>
+          <Button
+            type="border"
+            action={() => {
+              setShowAddTags(true);
+            }}
+          >
+            <GrayTagIcon
+              className={showAddTags && styles.activeBtn}
+            />
+          </Button>
+          <Button
+            type="border"
+            action={() => {
+              setTypeLocation('location')
+              setLocationState(true)
+            }}
+          >
+            <LocationParamIcon
+              className={showAddTags && styles.activeBtn}
+            />
+          </Button>
+          {/* <Button
+            headerStyle={{ all: "unset", cursor: "pointer" }}
+            type="border"
+            action={() => console.log("")}
+          >
+            <PencilForPopup />
+          </Button> */}
+        </div>
+      )}
+
+      <div className={styles.tagsContainer}>
+        {data?.selectedtags?.map((tag) => (
+          <div className={styles.tag}>
+            <span
+              style={{
+                background: tag.color,
+              }}
+            >
+              {tag.name}
+            </span>
+            <DeleteButton
+              action={() =>
+                setSelectedTags((prevSelected) =>
+                  prevSelected.filter(
+                    (tags) => tags.id !== tag.id
+                  )
+                )
+              }
+              type={'black'}
+              CustonIcon={WhiteXCloseIcon}
+              customIconStyles={{ height: "30px", minWidth: "30px", background: "#6E6E80" }}
+            />
+          </div>
+        ))}
+      </div>
+
+      <div style={{ pointerEvents: "auto" }}>
+
+        <ItemNavigation items={type === "contact" ? contactItems : assetItems}
+          typeContainer={typeContainer}
+          father={father}
+        />
       </div>
 
       {typeContainer === "popup" &&
-      <div className={styles.buttonsForSeeContainer}>
-        <button className={styles.buttonForSee} >
-          
-         <IconForSee/> {t('seeDocuments')} {"(22)"}
-        </button>
-        <button className={styles.buttonForSee}>
-         <IconForSee/> {t('seeTransactions')} {"(22)"}
-        </button>
-      </div>}
-        <div style={{pointerEvents: "auto"}}>
+        <div className={styles.buttonsForSeeContainer}>
+          <button className={styles.buttonForSee} >
 
-      <Button
-        action={addParameter}
-        type="white"
-        headerStyle={{
-          borderRadius: "999px",
-          width: "100%",
-        }}
-      >
-       {t("newParameterLinkeram")}
-      </Button>
-        </div>
+            <IconForSee /> {t('seeDocuments')} {"(22)"}
+          </button>
+          <button className={styles.buttonForSee}>
+            <IconForSee /> {t('seeTransactions')} {"(22)"}
+          </button>
+        </div>}
+      <div style={{ pointerEvents: "auto" }}>
 
-    
-        <div style={{pointerEvents: "auto"}}>
-          
-       
-      <SearchIconWithIcon
-        ref={searchInputRef}
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-        classNameIconRight={styles.searchContainerL}
-        onClickIconRight={() => setIsFilterOpen(true)}
-        placeholder={t("searchAutomations")}
-        stylesComponent={{ padding: "0" }}
-      >
+        <Button
+          action={addParameter}
+          type="white"
+          headerStyle={{
+            borderRadius: "999px",
+            width: "100%",
+          }}
+        >
+          {t("newParameterLinkeram")}
+        </Button>
+      </div>
 
 
-        <>
-        <FilterIcon1InExplore/>
-                                <div onClick={() => searchInputRef.current.focus()}
-                                  style={{ marginLeft: "7px" }}
-                                  className={styles.searchIconsWrappers}
-                                >
-                                  <img src={k} alt="kIcon" />
-                                </div>
-     
-        </>
-      </SearchIconWithIcon>
-       </div>
+      <div style={{ pointerEvents: "auto" }}>
 
-{typeContainer === "popup" &&
-      <div style={{pointerEvents: "auto"}}>
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEndText}>
-      <SortableContext items={arrayText} strategy={verticalListSortingStrategy}>
-         {arrayText.map((parameter, index) => (
-            <SortableItem
-              key={parameter.id}
-              parameter={parameter}
-              index={index}
-              showEyes={showEyes}
-              setShowEyes={setShowEyes}
-              showButtonAdd={showButtonAdd}
-              setShowButtonAdd={setShowButtonAdd}
-              setShowEye={setShowEye}
-              showEye={showEye}
-              handleHidden={handleHidden}
-              addParameterColumn={addParameterColumn}
-              type={typeContainer}
-            />
-          ))}
-          </SortableContext>
-    </DndContext>
-      </div>}
+
+        <SearchIconWithIcon
+          ref={searchInputRef}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          classNameIconRight={styles.searchContainerL}
+          onClickIconRight={() => setIsFilterOpen(true)}
+          placeholder={t("searchAutomations")}
+          stylesComponent={{ padding: "0" }}
+        >
+
+
+          <>
+            <FilterIcon1InExplore />
+            <div onClick={() => searchInputRef.current.focus()}
+              style={{ marginLeft: "7px" }}
+              className={styles.searchIconsWrappers}
+            >
+              <img src={k} alt="kIcon" />
+            </div>
+
+          </>
+        </SearchIconWithIcon>
+      </div>
+
+      {typeContainer === "popup" &&
+        <div style={{ pointerEvents: "auto" }}>
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEndText}>
+            <SortableContext items={arrayText} strategy={verticalListSortingStrategy}>
+              {arrayText.map((parameter, index) => (
+                <SortableItem
+                  key={parameter.id}
+                  parameter={parameter}
+                  index={index}
+                  showEyes={showEyes}
+                  setShowEyes={setShowEyes}
+                  showButtonAdd={showButtonAdd}
+                  setShowButtonAdd={setShowButtonAdd}
+                  setShowEye={setShowEye}
+                  showEye={showEye}
+                  handleHidden={handleHidden}
+                  addParameterColumn={addParameterColumn}
+                  type={typeContainer}
+                />
+              ))}
+            </SortableContext>
+          </DndContext>
+        </div>}
 
 
       {typeContainer !== "popup" &&
-      <div
-        className={styles.parameters}
-        onClick={() => {
-          setIsParameterVisible((prev) => !prev);
-        }}
-      >
-        <ArrowDown
-          style={{
-            transform: isParametersVisible && "rotate(180deg)",
-            transition: "all 300ms",
+        <div
+          className={styles.parameters}
+          onClick={() => {
+            setIsParameterVisible((prev) => !prev);
           }}
-        />
-        {t("parameters")}{" "}
-        <span>
-          {parameters?.length > 1 &&
-            `(${
-              parameters?.filter((item) =>
+        >
+          <ArrowDown
+            style={{
+              transform: isParametersVisible && "rotate(180deg)",
+              transition: "all 300ms",
+            }}
+          />
+          {t("parameters")}{" "}
+          <span>
+            {parameters?.length > 1 &&
+              `(${parameters?.filter((item) =>
                 item.name.toLowerCase().includes(searchTerm.toLowerCase())
               ).length
-            })`}
-        </span>
-      </div>}
+              })`}
+          </span>
+        </div>}
 
-            {typeContainer !== "popup"&& 
-      <div
-        className={styles.parametersContainer}
-        style={{
-          height: isParametersVisible ? "auto" : "0px",
-          overflow: "hidden",
-        }}
-      >
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-      <SortableContext items={filteredParameters?.length > 0 ? filteredParameters.map(p => p.id) : []} strategy={verticalListSortingStrategy}>
-        <ul>
-          {parameters?.filter((item) =>
-      item.name.toLowerCase().includes(searchTerm.toLowerCase())
-    ).map((parameter, index) => (
-            <SortableItem
-              key={parameter.id}
-              parameter={parameter}
-              index={index}
-              showEyes={showEyes}
-              setShowEyes={setShowEyes}
-              showButtonAdd={showButtonAdd}
-              setShowButtonAdd={setShowButtonAdd}
-              setShowEye={setShowEye}
-              showEye={showEye}
-              handleHidden={handleHidden}
-              addParameterColumn={addParameterColumn}
-            />
-          ))}
-        </ul>
-      </SortableContext>
-    </DndContext>
-      </div> }
+      {typeContainer !== "popup" &&
+        <div
+          className={styles.parametersContainer}
+          style={{
+            height: isParametersVisible ? "auto" : "0px",
+            overflow: "hidden",
+          }}
+        >
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <SortableContext items={filteredParameters?.length > 0 ? filteredParameters.map(p => p.id) : []} strategy={verticalListSortingStrategy}>
+              <ul>
+                {parameters?.filter((item) =>
+                  item.name.toLowerCase().includes(searchTerm.toLowerCase())
+                ).map((parameter, index) => (
+                  <SortableItem
+                    key={parameter.id}
+                    parameter={parameter}
+                    index={index}
+                    showEyes={showEyes}
+                    setShowEyes={setShowEyes}
+                    showButtonAdd={showButtonAdd}
+                    setShowButtonAdd={setShowButtonAdd}
+                    setShowEye={setShowEye}
+                    showEye={showEye}
+                    handleHidden={handleHidden}
+                    addParameterColumn={addParameterColumn}
+                  />
+                ))}
+              </ul>
+            </SortableContext>
+          </DndContext>
+        </div>}
 
-      {!newContact && typeContainer !== "popup"&&  (
-       <>
-        <div className={styles.deleteContact} onClick={handleDelete}>
-          <RedTrash className={styles.icon} /> {t("delete")} {text}
-        </div>
-        <QRCodeGenerator url={`https://facturagpt.com${location?.pathname}`} />
-       </>
+      {!newContact && typeContainer !== "popup" && (
+        <>
+          <div className={styles.deleteContact} onClick={handleDelete}>
+            <RedTrash className={styles.icon} /> {t("delete")} {text}
+          </div>
+          <QRCodeGenerator url={`https://facturagpt.com${location?.pathname}`} />
+        </>
       )}
     </div>
   );

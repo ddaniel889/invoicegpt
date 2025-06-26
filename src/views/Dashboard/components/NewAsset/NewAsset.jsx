@@ -1084,7 +1084,7 @@ fn()
                 <div className={styles.contactinfo} style={customStyleContactinfo}>
 
                   <div className={styles.columnRightContactInfo} style={customStyleColumnRightContactInfo}>
-                    <div className={styles.btnContactInfoContainer}>
+                    {/* <div className={styles.btnContactInfoContainer}>
                       <div className={styles.fileInfo}>
                         <input
                           type="text"
@@ -1109,9 +1109,7 @@ fn()
                         />
                         <FileIcon />
                       </div>
-
-                     
-                    </div>
+                    </div> */}
    
 
                     <div className={`${styles.typeClient}`}>

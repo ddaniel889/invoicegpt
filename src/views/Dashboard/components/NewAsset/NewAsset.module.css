@@ -88,7 +88,8 @@ overflow-x: auto;
 
   .leftSide{
     height: 100%;
-    max-width: 300px;
+    max-width: 250px;
+    min-width: 240px;
   }
     @media (width<=768px) {
     flex-direction: column;

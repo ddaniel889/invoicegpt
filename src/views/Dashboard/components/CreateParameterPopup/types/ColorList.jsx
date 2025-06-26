@@ -243,7 +243,7 @@ const SortableColorItem = ({
               background: color.color,
             }}
           />
-          <p>{color.name || `${t("color")} ${index}`}</p>
+          <p style={{width: "100%"}}>{color.name || `${t("color")} ${index}`}</p>
         </div>
       )}
       <PencilEdit

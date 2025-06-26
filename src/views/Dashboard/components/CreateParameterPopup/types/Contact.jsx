@@ -27,7 +27,6 @@ const Contact = ({
   const contactsRef = useRef(null);
 
   const handleContactClick = (contact) => {
-    console.log('contact',contact)
     setInputValue('')
     setParameterData((prev) => ({
       ...prev,

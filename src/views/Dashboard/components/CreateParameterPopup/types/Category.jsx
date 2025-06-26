@@ -94,7 +94,7 @@ const handleAddItem = () => {
       }));
     }
   };
-  console.log('parameterData.category',parameterData.category)
+
   return (
     <div>
       <LabelParameters
