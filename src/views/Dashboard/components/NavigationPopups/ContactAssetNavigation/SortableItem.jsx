@@ -26,7 +26,19 @@ import { ReactComponent as Icon2OfText } from "../../../assets/icon2OfText.svg";
 import { ReactComponent as Icon3OfText } from "../../../assets/icon3OfText.svg";
 import { ReactComponent as Icon4OfText } from "../../../assets/icon4OfText.svg";
 import { ReactComponent as EyePasswordSlash } from "../../../assets/eyePasswordSlash.svg";
-const SortableItem = ({ parameter, index, showEyes, showButtonAdd, setShowEyes, setShowButtonAdd, setShowEye, showEye, handleHidden, addParameterColumn, type}) => {
+import DeleteButton from "../../DeleteButton/DeleteButton";
+const SortableItem = ({ parameter, 
+  index, 
+  showEyes, 
+  showButtonAdd, 
+  setShowEyes, 
+  setShowButtonAdd, 
+  setShowEye, 
+  showEye, 
+  handleHidden, 
+  addParameterColumn, 
+  deleteParameter,
+  type}) => {
     const {
       attributes,
       listeners,
@@ -43,7 +55,8 @@ const SortableItem = ({ parameter, index, showEyes, showButtonAdd, setShowEyes, 
 
   
     return (
-      <li className={type === "popup" && styles.displayList}
+      <li
+        className={type === "popup" && styles.displayList}
         ref={setNodeRef}
         style={style}
         onMouseEnter={() => {
@@ -55,41 +68,41 @@ const SortableItem = ({ parameter, index, showEyes, showButtonAdd, setShowEyes, 
           setShowButtonAdd(null);
         }}
       >
-         <div className={`${styles.infoParameterItem} ${parameter.id === "cat1" ? styles.lessCategoryContainer : type === "popup" ? styles.textAndDragContainer : ""}`}>
-         <GrabIcon
-          ref={setActivatorNodeRef}
-          {...listeners}
-          {...attributes}
-          style={{ cursor: "grab", margin: "0 10px",outline:"none"}}
-        />
-        {parameter.id === "cat1" ?
-        <div className={styles.lessCategory}>
-        <FaChevronUp size={12} fill={"#8E8E93"}/>
-        <span>{ parameter.name}</span>
-       <PencilForPopup/>
+        <div
+          className={`${styles.infoParameterItem} ${parameter.id === "cat1" ? styles.lessCategoryContainer : type === "popup" ? styles.textAndDragContainer : ""}`}
+        >
+          <GrabIcon
+            ref={setActivatorNodeRef}
+            {...listeners}
+            {...attributes}
+            style={{ cursor: "grab", margin: "0 10px", outline: "none" }}
+          />
+          {parameter.id === "cat1" ? (
+            <div className={styles.lessCategory}>
+              <FaChevronUp size={12} fill={"#8E8E93"} />
+              <span>{parameter.name}</span>
+              <PencilForPopup />
+            </div>
+          ) : type === "popup" ? (
+            <div className={styles.textContainer}>
+              {parameter.id === "texto1" ? (
+                <Icon1OfText />
+              ) : parameter.id === "texto2" ? (
+                <Icon2OfText />
+              ) : parameter.id === "texto3" ? (
+                <Icon3OfText />
+              ) : (
+                <Icon4OfText />
+              )}
+              <div className={styles.text}>
+                <span className={styles.span1}>Texto</span>
+                <span className={styles.span2}>Valor</span>
+              </div>
+            </div>
+          ) : (
+            parameter.name
+          )}
         </div>
-
-        : type === "popup" ? 
-
-        <div className={styles.textContainer}>
-          {parameter.id === "texto1" ? <Icon1OfText/>: 
-          parameter.id === "texto2" ? <Icon2OfText/>:
-          parameter.id === "texto3" ? <Icon3OfText/>: 
-           <Icon4OfText/>}
-          <div className={styles.text}>
-           <span className={styles.span1}>Texto</span>
-            <span className={styles.span2}>Valor</span>
-          </div>
-
-        </div>
-   
-        
-        : parameter.name
-    }
-        
-        
-        
-         </div>
         <span
           className={`${styles.icon} ${
             showEyes === index ? styles.visible : ""
@@ -109,19 +122,26 @@ const SortableItem = ({ parameter, index, showEyes, showButtonAdd, setShowEyes, 
               />
             ))}
         </span>
-  
-     
-  
-        {parameter.id !== "cat1"  && showButtonAdd === index && 
+
+        {parameter.id !== "cat1" &&
+          showButtonAdd === index &&
           !parameter.hasOwnProperty("hidden") && (
             <div
-            className={styles.addParameterColumn}
-              onClick={() => addParameterColumn(parameter.name)}
-      
+              className={styles.addParameterColumn}
+              onClick={() => addParameterColumn(parameter.name, parameter.id)}
             >
               +
             </div>
           )}
+        <DeleteButton
+          action={() => deleteParameter(parameter)}
+          // CustonIcon={WhiteXCloseIcon}
+          // customIconStyles={{
+          //   height: "30px",
+          //   minWidth: "30px",
+          //   background: "#6E6E80",
+          // }}
+        />
       </li>
     );
   };

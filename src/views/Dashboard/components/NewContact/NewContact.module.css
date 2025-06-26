@@ -608,6 +608,10 @@ input[type="checkbox"] {
     color: var(--_10a37f-background);
     margin: 20px 0;
   }
+   h5{
+    color: var(--_10a37f-background);
+    margin: 20px 0;
+  }
 
   .infoLabel,.infoLabelIdentification{
     background-color: var(--white-background);
@@ -1281,4 +1285,39 @@ margin: 0;
   -moz-appearance: textfield;
   margin: 0;
   padding: 3px 2px;
+}
+
+.sectionContactPopup{
+    h3{
+    color: var(--_10a37f-background);
+    margin: 20px 0;
+  }
+   h5{
+    color: var(--_10a37f-background);
+    margin: 20px 0;
+  }
+
+  .infoLabel,.infoLabelIdentification{
+    background-color: var(--white-background);
+    padding: 10px 20px;
+    border: 1px solid var(--ececf1-border);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 50px;
+    >div{
+
+    }
+  }
+  .infoLabelIdentification{
+    gap: 10px;
+  }
+
+  p{
+    font-size: 12px;
+  }
+
+  span{
+    font-size: 12px;
+  }
 }

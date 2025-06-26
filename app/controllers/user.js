@@ -2109,10 +2109,16 @@ const createVariable = async (req, res) => {
       contactsWidth,
       assetsWidth,
       docsWidth,
-      panelWidth
+      panelWidth,
+      parametersContacts,
+      parametersAssets,
+      parametersDocs,
     } = variableData;
 
     const user = req.user;
+
+
+    console.log("Variable Data:", variableData);
 
     if (!title || !type) {
       return res.status(400).json({ error: "El título y el tipo son obligatorios." });
@@ -2157,6 +2163,9 @@ const createVariable = async (req, res) => {
         ...(docs !== undefined && { docs }),
         ...(docsWidth !== undefined && { docsWidth }),
         ...(panelWidth !== undefined && { panelWidth }),
+        ...(parametersContacts && { parametersContacts }),
+        ...(parametersAssets && { parametersAssets }),
+        ...(parametersDocs && { parametersDocs }),
       };
 
       result = await dbVariables.insert(updatedVariable);
@@ -2186,6 +2195,9 @@ const createVariable = async (req, res) => {
         ...(docs !== undefined && { docs }),
         ...(docsWidth !== undefined && { docsWidth }),
         ...(panelWidth !== undefined && { panelWidth }),
+        ...(parametersContacts && { parametersContacts }),
+        ...(parametersAssets && { parametersAssets }),
+        ...(parametersDocs && { parametersDocs }),
         userId: user._id,
       };
 
