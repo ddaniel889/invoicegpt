@@ -525,9 +525,10 @@ const Contacts = () => {
 
   useEffect(() => {
     if (selectedAgent?._id) {
+      // console.log('talkToAIContactInfo', talkToAIContactInfo)
       navigate(`/admin/chat/${selectedAgent._id}`, {
         state: {
-          rowId: 'necesito que me des mas informacion acerda de este contact: ' + talkToAIContactInfo._id,
+          rowId: 'Necesito más información sobre el contacto @' + talkToAIContactInfo._id,
           selectedAgentState: selectedAgent,
         },
       });

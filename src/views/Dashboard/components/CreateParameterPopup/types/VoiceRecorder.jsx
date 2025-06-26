@@ -410,7 +410,6 @@ const handleSendVoice = ({ audioBlob, samples }) => {
         return;
       }
 
-    console.log('base64String',base64String)
     };
 
     reader.onerror = (error) => {

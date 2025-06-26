@@ -869,7 +869,7 @@ scrollToEnd(contenedor);
 
                     
                   <div className={styles.columnRightContactInfo} style={customStyleColumnRightContactInfo}>
-                    <div className={styles.btnContactInfoContainer}>
+                    {/* <div className={styles.btnContactInfoContainer}>
                       <div className={styles.fileInfo}>
                         <input
                           type="text"
@@ -894,7 +894,7 @@ scrollToEnd(contenedor);
                         />
                       </div>
                     
-                    </div>
+                    </div> */}
                  
 
                     <div id="typeContact" className={`${styles.typeContact}`}>

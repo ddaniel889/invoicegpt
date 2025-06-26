@@ -59,9 +59,7 @@ const InviteToWorkspace = ({ setShowInviteToWorkspace,userToInvite,setUserToInvi
                                 mergePlanChecked: e.target.checked,
                             }));
                         }else{
-                     
                             setShowMergePlan(true)
-                            console.log('hola')
                         }
                     }}
                   />

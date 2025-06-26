@@ -135,7 +135,6 @@ const NewBIll = ({ setShowNewBill,
           })
         );
 
-        console.log('respuesta de getOneDocsById',response)
         if (response?.payload?.doc) {
           setStateDoc(response.payload.doc);
           setUpdatingDoc(true);
@@ -610,7 +609,6 @@ const NewBIll = ({ setShowNewBill,
 
       if (parsedUser) {
         const res = await handleFileUpload(infoBill.pdfFile, user?.id + "/", nameDoc, id);
-        console.log('res', res);
       
         if (res && !res.error && res.status === 200) {
           getDocuments()

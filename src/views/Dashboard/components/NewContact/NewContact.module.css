@@ -25,7 +25,9 @@
   .leftSide{
     height: 100%;
     width: 100%;
-    width:200px;
+    max-width: 250px;
+    min-width: 240px;
+    
     @media (width<=768px) {
       max-width: 80%;
       display:none;

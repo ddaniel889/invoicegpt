@@ -357,6 +357,10 @@ export const getAgentById = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
+      if(idSelectedAgent === "undefined"){
+        return 404
+      }
+      
       const res = await apiBackend.get(
         `/chat/search-agent/${idSelectedAgent}`,
         {

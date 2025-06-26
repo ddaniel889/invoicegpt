@@ -74,7 +74,6 @@ const CreateParameterPopup = ({ setState,
   };
   
 
-  console.log('parameterData',parameterData)
   const handleAddParameter = () => {
     if (!parameterData || typeof parameterData !== 'object') {
       console.error("parameterData no es un objeto válido:", parameterData);

@@ -27,7 +27,6 @@ const Asset = ({
     const assetRef = useRef(null);
   
     const handleContactClick = (asset) => {
-        console.log('asset',asset)
       setInputValue('')
       setParameterData((prev) => ({
         ...prev,

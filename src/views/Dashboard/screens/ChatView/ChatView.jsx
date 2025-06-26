@@ -196,9 +196,8 @@ const ChatMenu = ({
   };
 
   const handleDeleteMessage = async (chatId) => {
-    console.log('eliminando: chatId',chatId)
-  
-    await dispatch(deleteChat({ chatId:chatId.id }));
+
+    await dispatch(deleteChat({ chatId: chatId.id }));
     setSelectedOption(false);
   };
   const [selectedChat, setSelectedChat] = useState(null);
@@ -360,7 +359,7 @@ const ChatMenu = ({
 
       const res = await apiBackend.put(
         `/chat/pin-agents/${agentId}`,
-        { pinned: !currentPinned }, 
+        { pinned: !currentPinned },
         {
           headers: {
             "Content-Type": "application/json",
@@ -383,7 +382,7 @@ const ChatMenu = ({
 
       const res = await apiBackend.put(
         `/chat/${chatId}/pin`,
-        { pinned: !currentPinned }, 
+        { pinned: !currentPinned },
         {
           headers: {
             "Content-Type": "application/json",
@@ -407,7 +406,7 @@ const ChatMenu = ({
 
       const res = await apiBackend.put(
         `/chat/${chatId}/update-name`,
-        { name }, 
+        { name },
         {
           headers: {
             "Content-Type": "application/json",
@@ -438,7 +437,7 @@ const ChatMenu = ({
         );
         const agentImage = responseImage.payload?.images?.[0]?.image;
         if (agentImage) {
-          setImage(agentImage); 
+          setImage(agentImage);
         } else {
           setImage(null);
         }
@@ -571,7 +570,7 @@ const ChatMenu = ({
                       <ul>
                         {filteredChats
 
-                          .sort((a, b) => b.pinned - a.pinned) 
+                          .sort((a, b) => b.pinned - a.pinned)
                           .map((chat) => (
                             <li
                               key={chat.id}
@@ -844,7 +843,7 @@ const ChatMenu = ({
                     setSelectedOption(null);
                   }}
                 >
-                 
+
                   {agent.pinned ? `${t("unpin")} `
                     : `${t("pin")} `}
                   {t("agent")}
@@ -986,12 +985,17 @@ export const ChatBody = ({
   const parseText = (text) => {
     const regex = /(@\w+)/g;
     const parts = text.split(regex);
+
+
     return parts.map((part, index) => {
       if (part.startsWith('@')) {
         return (
-          <span onMouseEnter={() => { if (part != "@not" && !containsArroba) setShowMiniProfileModal(((index + 1) / 2) - 1) }}
-            onMouseLeave={() => setShowMiniProfileModal(false)} key={index} className={styles.mentionWrapper}>
-
+          <span
+            onMouseEnter={() => { if (part != "@not" && !containsArroba) setShowMiniProfileModal(((index + 1) / 2) - 1) }}
+            onMouseLeave={() => setShowMiniProfileModal(false)}
+            key={index}
+            className={styles.mentionWrapper}
+          >
             <span
               key={index}
               className={styles.arrobaText}
@@ -1013,14 +1017,28 @@ export const ChatBody = ({
             >
               {part}
             </span>
-            {showMiniProfileModal === ((index + 1) / 2) - 1 &&
-              <MiniProfileModal item={itemsSelected[((index + 1) / 2) - 1]} showMiniProfileModal={showMiniProfileModal} index={((index + 1) / 2) - 1} name={itemsSelected[((index + 1) / 2) - 1]?.name ? itemsSelected[((index + 1) / 2) - 1].name : itemsSelected[((index + 1) / 2) - 1]?.contactName ? itemsSelected[((index + 1) / 2) - 1].contactName : ""}
+            {showMiniProfileModal === ((index + 1) / 2) - 1 && (
+
+              <MiniProfileModal
+                item={itemsSelected[((index + 1) / 2) - 1]}
+                showMiniProfileModal={showMiniProfileModal}
+                index={((index + 1) / 2) - 1}
+                name={itemsSelected[((index + 1) / 2) - 1]?.name ? itemsSelected[((index + 1) / 2) - 1].name : itemsSelected[((index + 1) / 2) - 1]?.contactName ? itemsSelected[((index + 1) / 2) - 1].contactName : ""}
                 email={itemsSelected[((index + 1) / 2) - 1]?.companyEmail ? itemsSelected[((index + 1) / 2) - 1].companyEmail : itemsSelected[((index + 1) / 2) - 1]?.description ? itemsSelected[((index + 1) / 2) - 1].description : ""}
-                imageUrl={itemsSelected[((index + 1) / 2) - 1]?.image ? itemsSelected[((index + 1) / 2) - 1].image : emptyImage} />}
+                imageUrl={itemsSelected[((index + 1) / 2) - 1]?.image ? itemsSelected[((index + 1) / 2) - 1].image : emptyImage}
+              />
+            )
+            }
           </span>
         );
       }
-      return part;
+      // Preservar saltos de línea convirtiendo \n en elementos <br />
+      return part.split('\n').map((line, lineIndex) => (
+        <React.Fragment key={`${index}-${lineIndex}`}>
+          {lineIndex > 0 && <br />}
+          {line}
+        </React.Fragment>
+      ));
     });
   };
 
@@ -1439,9 +1457,9 @@ export const ChatBody = ({
       setNewChat(false)
 
     } else {
-      
+
     }
-  }, [messages]); 
+  }, [messages]);
 
 
 
@@ -1773,14 +1791,14 @@ export const ChatBody = ({
 
                       const index = automations.findIndex(item => item._id === auto._id)
 
-                      if(index !== -1){
+                      if (index !== -1) {
                         let message = {
                           type: 'bot',
                           isAutomate: true,
                           text: automations[index]?.automate,
                           timestamp: new Date().toISOString()
                         }
-  
+
                         if (autoClear) {
                           setMessages([message])
                         } else {
@@ -1937,7 +1955,7 @@ export const ChatBody = ({
 
 
   const [showVoiceRecorder, setShowVoiceRecorder] = useState(false);
-  const [voiceMessage, setVoiceMessage] = useState(null); 
+  const [voiceMessage, setVoiceMessage] = useState(null);
 
   const handleSendVoice = ({ audioBlob, samples }) => {
     setVoiceMessage({ audioBlob, samples });
@@ -2017,9 +2035,9 @@ export const ChatBody = ({
   }
 
 
-  const [voiceChat, setVoiceChat] = useState(false);       
-  const [finalTranscript, setFinalTranscript] = useState(""); 
-  const [countdownNumber, setCountdownNumber] = useState(null); 
+  const [voiceChat, setVoiceChat] = useState(false);
+  const [finalTranscript, setFinalTranscript] = useState("");
+  const [countdownNumber, setCountdownNumber] = useState(null);
   const [shouldSendTranscript, setShouldSendTranscript] = useState(false);
   const finalTranscriptRef = useRef("");
   const countdownNumberRef = useRef(5);
@@ -2052,7 +2070,7 @@ export const ChatBody = ({
       if (final) {
         setFinalTranscript((prev) => {
           const updated = prev + final;
-          finalTranscriptRef.current = updated;     
+          finalTranscriptRef.current = updated;
           return updated;
         });
 
@@ -2149,7 +2167,7 @@ export const ChatBody = ({
     cancelCountdown();
 
     if (!voiceChat) {
-      setFinalTranscript(""); 
+      setFinalTranscript("");
       setVoiceChat(true);
       recognitionRefAudio.current?.start();
     } else {
@@ -2238,7 +2256,7 @@ export const ChatBody = ({
       setIsDropping(false);
       setShowImportAttachment(false);
     } catch (error) {
-      console.log('error', error)
+      // console.log('error', error)
     }
   }
 
@@ -2262,14 +2280,14 @@ export const ChatBody = ({
   const adjustTextareaHeight = useCallback(() => {
     const textarea = textareaRef.current;
     if (!textarea) return;
-    
+
     // Reset height to auto to get the correct scrollHeight
     textarea.style.height = 'auto';
-    
+
     // Set the height to match the content
     const newHeight = Math.min(textarea.scrollHeight, 200); // Max height of 200px
     textarea.style.height = `${newHeight}px`;
-  
+
     // Hacer scrollbottom en el contenedor de mensajes
     if (containerRef.current) {
       containerRef.current.scrollTop = containerRef.current.scrollHeight;
@@ -2398,7 +2416,7 @@ export const ChatBody = ({
                     ))}
                   </ul>
 
-          
+
                   {isDropping && (
                     <DonutTimer
                       endTime={endTime}
@@ -2500,7 +2518,7 @@ export const ChatBody = ({
           className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}`}
         >
           <div
-              className={`${styles.messageContainer} `}
+            className={`${styles.messageContainer} `}
             ref={combinedRef}
           >
             {activeDateLabel && (
@@ -2546,7 +2564,7 @@ export const ChatBody = ({
                   dateObj = new Date(messagesForDay[1].timestamp);
                   if (isNaN(dateObj.getTime())) throw new Error("Invalid date");
                 } catch (error) {
-                  dateObj = new Date(); 
+                  dateObj = new Date();
                 }
 
                 const messageDate = format(dateObj, "yyyy-MM-dd");
@@ -2554,7 +2572,7 @@ export const ChatBody = ({
                 let showLabel = false;
                 if (messageDate !== lastDateLabel) {
                   showLabel = true;
-                  lastDateLabel = messageDate; 
+                  lastDateLabel = messageDate;
                 }
 
                 let label = format(dateObj, "MMMM dd, yyyy");
@@ -3022,8 +3040,8 @@ export const ChatBody = ({
                     </span>
                   </>
                 )}
-              
-               
+
+
               </div>
             </div>
             <div>
@@ -3052,7 +3070,7 @@ export const ChatBody = ({
                       return;
                     }
 
-                    handleFileChange({ target: { files } }); 
+                    handleFileChange({ target: { files } });
                   }
                 }}
               >
@@ -3128,27 +3146,65 @@ export const ChatBody = ({
                       return;
                     }
 
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      setInputValue("");
 
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+
+                      setInputValue("");
                       setIsPaused(false);
                       setTokenInput(inputValue?.length);
-                      e.preventDefault();
-                      handleChat({
-                        text: inputValue,
-                        agent: selectedAgent?.name,
-                        agentId: selectedAgent?._id,
-                        file: filePayload,
-                      });
+
+                      if(itemsSelected.length > 0){
+
+                        // text = [{
+                        //   text: 'part1',
+                        //   indice: {
+                        //     start: 10,
+                        //     end: 235
+                        //   }
+                        // }]
+
+                        const items = itemsSelected.map(item => {
+                          if(item.contactName){
+                            return {
+                              id: item._id,
+                              type: 'contact',
+                            }
+                          } else {
+                            return {
+                              id: item._id,
+                              type: 'asset',
+                            }
+                          }
+                        })
+
+                        handleSendMessage({
+                          text: inputValue,
+                          agentName: selectedAgent?.name,
+                          agentId: selectedAgent?._id,
+                          isRAG: items
+                        });
+                      }else {
+                        handleChat({
+                          text: inputValue,
+                          agent: selectedAgent?.name,
+                          agentId: selectedAgent?._id,
+                          file: filePayload,
+                        });
+                      }
+
+
+
+
                       setFilePayload(null);
                       setFileInfo(null);
-
+                      setItemsSelected([])
 
                     }
                   }}
                 />
 
-             
+
                 {fileInfo && (
                   <div className={styles.fileContainer}>
                     <div
@@ -3175,7 +3231,7 @@ export const ChatBody = ({
                     </div>
                   </div>
                 )}
-            
+
                 <div className={styles.optionsChat}>
                   <div>
                     <button
@@ -3228,7 +3284,7 @@ export const ChatBody = ({
                           />
                         )}
 
-               
+
                       </>
                     )}
                     <input
@@ -3327,21 +3383,21 @@ export const ChatBody = ({
 
 
 
-                 
+
 
 
                   </div>
                   <div>
                     {messages?.length >= 1 && (
-                    <div
-                      onClick={restartLastMessageFn}
-                      className={styles.restartButton}
-                      style={{
-                        color: autoClear && "black",
-                      }}
-                    >
-                      Auto-clear
-                    </div>
+                      <div
+                        onClick={restartLastMessageFn}
+                        className={styles.restartButton}
+                        style={{
+                          color: autoClear && "black",
+                        }}
+                      >
+                        Auto-clear
+                      </div>
                     )}
                     {(showReply?.text ||
                       inputValue.length >= 1 ||
@@ -3613,8 +3669,9 @@ const ChatView = ({ }) => {
     agentName,
     agentId,
     record,
+    isRAG,
     file,
-    newChat
+    newChat,
   }) => {
     if (agentName == "" || agentName == undefined) {
       setShowCorporativeModal(true);
@@ -3643,24 +3700,25 @@ const ChatView = ({ }) => {
               agent: agentName,
               fileName: file?.name,
               fileType: file?.type,
+              ...(isRAG && { isRAG: isRAG }),
               ...(showReply.timestamp && { replyId: showReply }),
               ...(record && { isRecord: record }),
             },
           ];
 
-          const groupedMessages = newMessages.reduce((acc, message) => {
-            let date = new Date(message.timestamp);
-            if (isNaN(date.getTime())) {
-              date = new Date();
-            }
-            const dayKey = date.toDateString();
+          // const groupedMessages = newMessages.reduce((acc, message) => {
+          //   let date = new Date(message.timestamp);
+          //   if (isNaN(date.getTime())) {
+          //     date = new Date();
+          //   }
+          //   const dayKey = date.toDateString();
 
-            if (!acc[dayKey]) {
-              acc[dayKey] = [];
-            }
-            acc[dayKey].push(message);
-            return acc;
-          }, {});
+          //   if (!acc[dayKey]) {
+          //     acc[dayKey] = [];
+          //   }
+          //   acc[dayKey].push(message);
+          //   return acc;
+          // }, {});
 
 
           return newMessages;
@@ -3701,6 +3759,7 @@ const ChatView = ({ }) => {
           text: text,
           file: file,
           ...(record && { record: record }),
+          ...(isRAG && { isRAG: isRAG }),
           ...(showReply.timestamp && { replyId: showReply }),
           ...(threadId && { threadId: threadId }),
         }),
@@ -3717,10 +3776,6 @@ const ChatView = ({ }) => {
           const decoder = new TextDecoder();
           let accumulatedChunks = "";
           let accumulatedText = "";
-
-
-
-  
 
           const insertMessage = ({
             text,
@@ -3742,7 +3797,7 @@ const ChatView = ({ }) => {
             setMessages((prevMessages) => {
               const newMessages = [...prevMessages];
 
-              if (isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer) {
+              if (isRAG || isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer) {
                 accumulatedText = text;
               } else {
                 accumulatedText += text;
@@ -3764,6 +3819,7 @@ const ChatView = ({ }) => {
                 isAudio && (newMessages[newMessages.length - 1].isAudio = isAudio);
                 isOnline && (newMessages[newMessages.length - 1].isOnline = isOnline);
                 isViewer && (newMessages[newMessages.length - 1].isViewer = isViewer);
+                isRAG && (newMessages[newMessages.length - 1].isRAG = isRAG);
                 threadId && (newMessages[newMessages.length - 1].threadId = threadId);
                 replyId && (newMessages[newMessages.length - 1].replyId = replyId);
                 docId && (newMessages[newMessages.length - 1].docId = docId);
@@ -3782,6 +3838,7 @@ const ChatView = ({ }) => {
                   ...(isAudio && { isAudio: isAudio }),
                   ...(isOnline && { isOnline: isOnline }),
                   ...(isViewer && { isViewer: isViewer }),
+                  ...(isRAG && { isRAG: isRAG }),
                   ...(threadId && { threadId: threadId }),
                   ...(replyId && { replyId: replyId }),
                   ...(docId && { docId: docId })
@@ -3832,12 +3889,12 @@ const ChatView = ({ }) => {
                       let mermaidCode = '';
 
                       const corporateColors = {
-                        primary: 'green',      
-                        secondary: 'teal',     
-                        accent: 'darkgreen',   
-                        light: 'lightgreen',   
-                        dark: 'darkgreen',     
-                        neutral: 'grey'        
+                        primary: 'green',
+                        secondary: 'teal',
+                        accent: 'darkgreen',
+                        light: 'lightgreen',
+                        dark: 'darkgreen',
+                        neutral: 'grey'
                       };
 
                       switch (text.style) {
@@ -3909,7 +3966,7 @@ const ChatView = ({ }) => {
                       insertMessage({ text, isAutomate: true });
                     } else if (type === "api") {
                       insertMessage({ text, isApi: true });
-                    } else if (type == "voice") {   
+                    } else if (type == "voice") {
                       insertMessage({ text, isVoice: true });
                       const texto = new SpeechSynthesisUtterance(text);
                       texto.lang = "es-ES";
@@ -3933,7 +3990,6 @@ const ChatView = ({ }) => {
                     } else if (type == "viewer") {
                       insertMessage({ text, isViewer: true });
                     } else {
-
                       insertMessage({ text });
                     }
                   } catch (error) {
@@ -3943,8 +3999,6 @@ const ChatView = ({ }) => {
               }
             }
           };
-
-
 
           processStream()
             .then(() => { })
@@ -4010,11 +4064,11 @@ const ChatView = ({ }) => {
   const handleMouseMove = (e) => {
     if (!isResizing.current) return;
 
-    const offset = e.clientX - startX.current; 
-    const newWidth = leftWidth + (offset / window.innerWidth) * 2000; 
+    const offset = e.clientX - startX.current;
+    const newWidth = leftWidth + (offset / window.innerWidth) * 2000;
 
     if (newWidth > 200 && newWidth < 700) {
-      setLeftWidth(newWidth); 
+      setLeftWidth(newWidth);
     }
   };
 
@@ -4112,8 +4166,8 @@ const ChatView = ({ }) => {
 
   useEffect(() => {
     if (inputValue && selectedAgent && initialChatTriggered) {
- 
-      setInitialChatTriggered(false); 
+
+      setInitialChatTriggered(false);
     }
   }, [location?.state]);
 
@@ -4126,7 +4180,7 @@ const ChatView = ({ }) => {
     return () => {
       window.removeEventListener("resize", handleResize);
     };
-  }, []); 
+  }, []);
 
 
   return (
@@ -4348,7 +4402,7 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel }, ref) => {
   const [recording, setRecording] = useState(false);
   const [audioUrl, setAudioUrl] = useState(null);
   const [audioBlob, setAudioBlob] = useState(null);
-  const [samples, setSamples] = useState([]); 
+  const [samples, setSamples] = useState([]);
   const [mediaRecorder, setMediaRecorder] = useState(null);
   const [audioChunks, setAudioChunks] = useState([]);
   const [playing, setPlaying] = useState(false);
@@ -4358,9 +4412,9 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel }, ref) => {
   const analyserRef = useRef(null);
   const dataArrayRef = useRef([]);
   const animationRef = useRef(null);
-  const [visualSamples, setVisualSamples] = useState([]); 
+  const [visualSamples, setVisualSamples] = useState([]);
   const [recordingTime, setRecordingTime] = useState(0);
-  const [hoverBar, setHoverBar] = useState(null); 
+  const [hoverBar, setHoverBar] = useState(null);
   const recordingRef = useRef(recording);
   const playingRef = useRef(playing);
   const audioUrlRef = useRef(audioUrl);
@@ -4388,7 +4442,7 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel }, ref) => {
         const blob = new Blob(localChunks, { type: "audio/webm" });
         setAudioBlob(blob);
         setAudioUrl(URL.createObjectURL(blob));
-        setDuration(blob.duration); 
+        setDuration(blob.duration);
       };
 
       const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -4408,10 +4462,10 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel }, ref) => {
 
         const max = Math.max(...dataArrayRef.current.map(v => Math.abs(v - 128)));
 
-        const scaled = Math.min(1, max / 64); 
+        const scaled = Math.min(1, max / 64);
         tempMax = Math.max(tempMax, scaled);
         const now = Date.now();
-        if (now - lastSampleTime >= 250) { 
+        if (now - lastSampleTime >= 250) {
           tempSamples.push(tempMax);
           setVisualSamples([...tempSamples]);
           tempMax = 0;
@@ -4499,7 +4553,7 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel }, ref) => {
           if (isFinite(audio.duration) && audio.duration > 0) {
             setDuration(audio.duration);
             audio.removeEventListener('timeupdate', fixDuration);
-            audio.currentTime = 0; 
+            audio.currentTime = 0;
           }
         };
         audio.addEventListener('timeupdate', fixDuration);
@@ -4624,7 +4678,7 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel }, ref) => {
   return (
     <div className={styles.chatRecorder}>
       <div className={styles.chatRecorderPlay}>
-      
+
         <audio ref={audioRef} src={audioUrl || undefined} style={{ display: "none" }} />
       </div>
       <div className={styles.chatRecorderBars}>
@@ -4745,7 +4799,7 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
           if (isFinite(audio.duration) && audio.duration > 0) {
             setDuration(audio.duration);
             audio.removeEventListener('timeupdate', fixDuration);
-            audio.currentTime = 0; 
+            audio.currentTime = 0;
           }
         };
         audio.addEventListener('timeupdate', fixDuration);

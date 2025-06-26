@@ -23,7 +23,8 @@ const meetGPT = async ({
   agentId,
   chatId,
   threadId,
-  replyId
+  replyId,
+  isRAG
 }) => {
   return new Promise(async (resolve, reject) => {
     try {
@@ -68,17 +69,34 @@ const meetGPT = async ({
         return false
       }
 
+      let promptRAG = ''
+      if (isRAG) {
+        promptRAG = `
+        Items a analizar:
+        ${JSON.stringify(isRAG)}
 
-      const inputTokenPricePerThousand = 0.15
-      const outputTokenPricePerThousand = 0.6
-      const enc = tiktoken.encoding_for_model('gpt-4o-mini')
-
+        Si hay dos o más items pon el primero que encuentres como docs, assets, contacts o agents
+        
+        *REGLAS*
+        - Añade una variable "data" que sea un objeto con todos los parametros que se vayan a añadir donde [key] sera un camelcase
+        y [value] será lo que diga el usuario, si faltan datos obvialos como key,value.
+        - Todas las variables en ingles, camelcase y sin faltas de ortografia.
+        - Añademe sólo cuando el usuario pide eliminar un campo o parametro dentro de "data"."removeField" con el campo o parametro que el usuario quiera eliminar.
+        `
+      }
 
       let systemPrompt = `
       Eres un agente que tiene que devolverme un JSON con el siguiente formato:
 
       {
-        "type": "table" | "automate" | "action" | "graph" | "api" | "other" | "audio" | "image" | "online" | "edit-doc" | "edit-active" | "edit-contact" | "edit-agent" | "add-doc" | "add-active" | "add-contact" | "add-agent" | "delete-doc" | "delete-active" | "delete-contact" | "delete-agent" | "search-doc" | "search-active" | "search-contact" | "search-agent",
+        "type": "table" | "automate" | "action" | "graph" | "api" | "other" | "audio" | "image" | "online" | "edit-docs" | "edit-assets" | "edit-contacts" | "edit-agents" | "add-docs" | "add-assets" | "add-contacts" | "add-agents" | "delete-docs" | "delete-assets" | "delete-contacts" | "delete-agents" | "search-docs" | "search-assets" | "search-contacts" | "search-agents",
+      
+        "data": {
+          "key": "value"
+          ... // añade todos los campos que el usuario quiera añadir, si no hay ninguno, no añadas nada.
+              // si el usuario manda un nombre siempre sera contactName
+              // si el usuario manda un email siempre sera contactEmail
+        }
       }
 
         TYPE según la consulta del cliente:
@@ -92,22 +110,24 @@ const meetGPT = async ({
       - online: Si el usuario te pide una conexión online o buscar cualquier cosa en internet
       - other: Si no está buscando nada en especifico o no se puede determinar el tipo
        Especiales:
-      - edit-docs: Si el usuario te pide editar un documento
-      - edit-assets: Si el usuario te pide editar un activo
-      - edit-contacts: Si el usuario te pide editar un contacto
-      - edit-agents: Si el usuario te pide editar un agente
+      - edit-docs: Si el usuario te pide editar un documento o parametro de él, si quiere eliminar un campo o parametro, si quiere eliminarlo por completo "delete-docs".
+      - edit-assets: Si el usuario te pide editar un activo o parametro de él, si quiere eliminar un campo o parametro, si quiere eliminarlo por completo "delete-assets".
+      - edit-contacts: Si el usuario te pide editar un contacto o parametro de él, si quiere eliminar un campo o parametro, si quiere eliminarlo por completo "delete-contacts".
+      - edit-agents: Si el usuario te pide editar un agente o parametro de él, si quiere eliminar un campo o parametro, si quiere eliminarlo por completo "delete-agents".
       - add-docs: Si el usuario te pide agregar un documento
       - add-assets: Si el usuario te pide agregar un activo
       - add-contacts: Si el usuario te pide agregar un contacto
       - add-agents: Si el usuario te pide agregar un agente
       - delete-docs: Si el usuario te pide eliminar un documento
-      - delete-assets: Si el usuario te pide eliminar un activo
+      - delete-assets: Si el usuario te pide eliminar un assets
       - delete-contacts: Si el usuario te pide eliminar un contacto
       - delete-agents: Si el usuario te pide eliminar un agente
       - search-docs: Si el usuario te pide un documento o quiere buscarlo
       - search-assets: Si el usuario te pide un activo, producto, servicio o quiere buscarlo
       - search-contacts: Si el usuario te pide un contacto o quiere buscarlo
       - search-agents: Si el usuario te pide un agente o quiere buscarlo
+      
+      ${promptRAG}
       `
 
 
@@ -115,6 +135,7 @@ const meetGPT = async ({
 
 
       if (!threadId && !replyId) {
+
         const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
           {
             model: "gpt-4o-mini",
@@ -138,14 +159,12 @@ const meetGPT = async ({
           },
         });
 
-
         const value_response = extractCodeBlocks(pre_response.data.choices[0].message.content)
         json_response = JSON.parse(value_response[1])
       }
 
 
       if (json_response?.type == 'api') {
-
         sendTextData({
           res,
           text: 'google',
@@ -570,7 +589,6 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
 
 
       if (replyId) {
-
         const systemPrompt = [{
           role: 'user',
           content: `Quiero saber más sobre esta pregunta: ${replyId.text}, ademas de eso quiero que me des una respuesta sobre el tema del usuario.	`
@@ -593,11 +611,18 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
           text: response.text
         })
         return false
-
-
       }
 
-      if (threadId || json_response?.type === 'add-doc' || json_response?.type === 'add-active' || json_response?.type === 'add-contact' || json_response?.type === 'add-agent') {
+
+      if (threadId) {
+        // const systemPrompt = [{
+        //   role: 'user',
+        //   content: `Dame una respuesta sobre este tema: ${prompt}`
+        // }, {
+        //   role: 'user',
+        //   content: prompt
+        // }]
+
         await assistantAgent({
           res,
           token,
@@ -624,13 +649,62 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         })
         return false
 
-      } else if (json_response?.type === 'edit-doc' || json_response?.type === 'edit-active' || json_response?.type === 'edit-contact' || json_response?.type === 'edit-agent') {
+      }
+
+      console.log('json_response', json_response)
+
+      if (json_response?.type === 'add-docs' || json_response?.type === 'add-assets' || json_response?.type === 'add-contacts' || json_response?.type === 'add-agents') {
+        const type = json_response?.type.split('-')[1]
+
+        let db = null
+        if(type === 'docs'){
+          db = await connectDB(`db_${id}_docs`)
+        } else if(type === 'assets'){
+          db = await connectDB(`db_${id}_assets`)
+        } else if(type === 'contacts'){
+          db = await connectDB(`db_${id}_contacts`)
+        } else if(type === 'agents'){
+          db = await connectDB(`db_${id}_agents`)
+        } else {
+          sendTextData({
+            res,
+            text: `No se encontró el ${type}`,
+            type: 'stream',
+            conf: {
+              userId: id,
+              agentId: agentId,
+              chatId: chatId
+            }
+          })
+
+          resolve({
+            success: true,
+            text: 'Mira tu nueva tabla'
+          })
+          return false
+        }
+
+        const data = {
+          ...json_response.data,
+          _id: uuidv4(),
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        }
+
+
+        console.log('json_response', json_response)
+        console.log('data', data)
+
+        await db.insert(data)
+
+        const responseRAG = cleanDataObject(data);
+
+        console.log('responseRAG', responseRAG)
         await sendTextData({
           res,
-          data: {
-
-          },
-          type: 'assistant',
+          text: `Se ha añadido ${type} correctamente con los siguientes datos: \n 
+${Object.entries(responseRAG).map(([key, value]) => `${key}: ${value}`).join('\n')}`,
+          type: 'stream',
           conf: {
             userId: id,
             agentId: agentId,
@@ -638,64 +712,6 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
           }
         })
 
-
-        const systemPrompt = [{
-          role: 'user',
-          content: `Dame una respuesta sobre este tema: ${prompt}`
-        }, {
-          role: 'user',
-          content: prompt
-        }]
-
-
-
-        await sendRealTime({
-          res,
-          token,
-          systemPrompt,
-          userId: id,
-          agentId,
-          chatId
-        })
-        resolve({
-          success: true,
-          text: 'Mira tu nueva tabla'
-        })
-        return false
-
-      } else if (json_response?.type === 'delete-doc' || json_response?.type === 'delete-active' || json_response?.type === 'delete-contact' || json_response?.type === 'delete-agent') {
-        await sendTextData({
-          res,
-          data: {
-
-          },
-          type: 'assistant',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId
-          }
-        })
-
-
-        const systemPrompt = [{
-          role: 'user',
-          content: `Dame una respuesta sobre este tema: ${prompt}`
-        }, {
-          role: 'user',
-          content: prompt
-        }]
-
-
-
-        await sendRealTime({
-          res,
-          token,
-          systemPrompt,
-          userId: id,
-          agentId,
-          chatId
-        })
         resolve({
           success: true,
           text: 'Mira tu nueva tabla'
@@ -733,6 +749,222 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
           }
         })
 
+
+        resolve({
+          success: true,
+          text: 'Mira tu nueva tabla'
+        })
+
+        return false
+      } else if (isRAG && (json_response?.type === 'edit-docs' || json_response?.type === 'edit-assets' || json_response?.type === 'edit-contacts' || json_response?.type === 'edit-agents')) {
+
+        let db = null
+        const type = json_response?.type.split('-')[1]
+
+        if (type === 'docs') {
+          db = await connectDB(`db_${id}_docs`)
+        } else if (type === 'assets') {
+          db = await connectDB(`db_${id}_assets`)
+        } else if (type === 'contacts') {
+          db = await connectDB(`db_${id}_contacts`)
+        } else if (type === 'agents') {
+          db = await connectDB(`db_${id}_agents`)
+        } else {
+          sendTextData({
+            res,
+            text: `No se encontró el ${type} #${isRAG[0].id}`,
+            type: 'stream',
+            conf: {
+              userId: id,
+              agentId: agentId,
+              chatId: chatId
+            }
+          })
+
+          resolve({
+            success: true,
+            text: 'Documento actualizado'
+          })
+
+          return false
+        }
+
+
+        const result = await db.find({
+          selector: {
+            _id: isRAG[0].id
+          },
+          limit: 1
+        })
+
+
+        if (result.docs.length == 0) {
+          await sendTextData({
+            res,
+            text: `No se encontró el ${type} #${isRAG[0].id}`,
+            type: 'stream',
+            conf: {
+              userId: id,
+              agentId: agentId,
+              chatId: chatId
+            }
+          })
+        } else {
+
+          const data = {
+            ...result.docs[0],
+            ...(json_response?.data?.removeFiled ? {}: json_response.data),
+            updatedAt: new Date().toISOString(),
+          }
+
+          if(json_response.data?.removeField){
+            delete data[json_response.data.removeField]
+            delete data.removeField
+          }
+
+          await db.insert(data)
+
+          const responseRAG = cleanDataObject(data);
+
+          await sendTextData({
+            res,
+            text: `Documento actualizado ${type} #${isRAG[0].id} \n 
+${Object.entries(responseRAG).map(([key, value]) => `${key}: ${value}`).join('\n')}`,
+            type: 'stream',
+            conf: {
+              userId: id,
+              agentId: agentId,
+              chatId: chatId
+            }
+          })
+        }
+
+        resolve({
+          success: true,
+          text: 'Documento actualizado'
+        })
+        return false
+
+      } else if (isRAG && (json_response?.type === 'delete-docs' || json_response?.type === 'delete-assets' || json_response?.type === 'delete-contacts' || json_response?.type === 'delete-agents')) {
+        // await sendTextData({
+        //   res,
+        //   data: {
+        //   },
+        //   type: 'assistant',
+        //   conf: {
+        //     userId: id,
+        //     agentId: agentId,
+        //     chatId: chatId
+        //   }
+        // })
+        // const systemPrompt = [{
+        //   role: 'user',
+        //   content: `Dame una respuesta sobre este tema: ${prompt}`
+        // }, {
+        //   role: 'user',
+        //   content: prompt
+        // }]
+        // await sendRealTime({
+        //   res,
+        //   token,
+        //   systemPrompt,
+        //   userId: id,
+        //   agentId,
+        //   chatId
+        // })
+
+        const type = json_response?.type.split('-')[1]
+
+        let db = null 
+
+        if(type === 'docs'){
+          db = await connectDB(`db_${id}_docs`)
+        } else if(type === 'assets'){
+          db = await connectDB(`db_${id}_assets`)
+        } else if(type === 'contacts'){
+          db = await connectDB(`db_${id}_contacts`)
+        } else if(type === 'agents'){
+          db = await connectDB(`db_${id}_agents`)
+        } else {
+          sendTextData({
+            res,
+            text: `No se encontró el ${type}`,
+            type: 'stream',
+            conf: {
+              userId: id,
+              agentId: agentId,
+              chatId: chatId
+            }
+          })
+
+          resolve({
+            success: true,
+            text: 'Mira tu nueva tabla'
+          })
+
+          return false
+        }
+
+
+        const result = await db.find({
+          selector: {
+            _id: isRAG[0].id
+          },
+          limit: 1
+        })
+
+
+        if(result.docs.length == 0){
+          sendTextData({
+            res,
+            text: `No se encontró el ${type} #${isRAG[0].id}`,
+            type: 'stream',
+            conf: {
+              userId: id,
+              agentId: agentId,
+              chatId: chatId
+            }
+          })
+
+          resolve({
+            success: true,
+            text: 'Mira tu nueva tabla'
+          })
+
+          return false
+        }
+
+        await db.destroy(result.docs[0]._id, result.docs[0]._rev)
+
+        await sendTextData({
+          res,
+          text: `Se ha eliminado ${type} #${isRAG[0].id}`,
+          type: 'stream',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+
+
+        resolve({
+          success: true,
+          text: 'Mira tu nueva tabla'
+        })
+        return false
+
+      } else if (!isRAG) {
+        await sendTextData({
+          res,
+          text: 'No se encontro ninguna acción para realizar',
+          type: 'text',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
 
         resolve({
           success: true,
@@ -1116,9 +1348,35 @@ const languageToLan = async ({ text, language = "español", token = null }) => {
   }
 }
 
+
 module.exports = {
   meetGPT,
   validateToken,
   languageToLan
 }
 
+const cleanDataObject = (obj) => {
+  if (typeof obj !== 'object' || obj === null) {
+    return obj;
+  }
+
+  const cleaned = {};
+  
+  for (const [key, value] of Object.entries(obj)) {
+    if (key === '_id' || key === '_rev') {
+      continue;
+    }
+    
+    if (value === undefined || value === null || value === '') {
+      continue;
+    }
+    
+    if (typeof value === 'object') {
+      continue;
+    }
+    
+    cleaned[key] = value;
+  }
+  
+  return cleaned;
+};

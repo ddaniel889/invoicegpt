@@ -1,5 +1,5 @@
 .bg {
-  background-color: var(--_00000033-shadow);
+  background-color: var(--_00000020-background);
   height: 100%;
   width: 100%;
   position: fixed;
@@ -9,6 +9,7 @@
 .CreateParameterPopup {
   height: 100%;
   width: 100%;
+
   position: fixed;
   top: 50%;
   left: 50%;
@@ -23,6 +24,8 @@
 .CreateParameterPopupContent {
   width: 100%;
   height: 100%;
+  max-width: 700px;
+  max-height: 400px;
   box-sizing: border-box;
   border-radius: 10px;
   -webkit-border-radius: 10px;
@@ -42,26 +45,28 @@
   -o-transform: translate(-50%, -50%);
 
   .contentContiner {
+    height: calc(100% - 60px);
     display: flex;
-    gap: 20px;
+    gap: 6px;
     background-color: var(--f5-background);
-    padding: 20px;
+    padding: 4px;
 
     .contentParameter {
       margin: 0 auto;
       width: 90%;
       background-color: var(--white-background);
-      padding: 20px;
+      padding: 12px;
       gap: 20px;
       display: flex;
       flex-direction: column;
       border-radius: 14px;
       -webkit-border-radius: 14px;
-      height: calc(100vh - 140px);
+      /* height: calc(100vh - 140px); */
+      height: 100%;
       overflow-y: scroll;
 
       .textContent {
-        margin: 10px 0;
+        margin: 0px 0px 10px;
       }
 
       .types {
@@ -139,13 +144,25 @@
 .leftSide{
   height: 100%;
   max-width: 300px;
+  min-width: 160px;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  &::-webkit-scrollbar{
+    display: none;
+  }
 }
 
 .categoryParameter{
+  
   display: flex;
-  align-items: center;
+  /* align-items: center; */
   justify-content: space-between;
+  flex-direction: column;
+  align-items: flex-start;
   .rightSideCategoryParameter{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
     .row{
       display: flex;
       align-items: center;
@@ -298,6 +315,7 @@
 }
 
 .filesContainer{
+  margin: 10px 0px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -345,6 +363,7 @@
 }
 
 .ColorListItem{
+  margin: 5px 0px;
   display: flex;
   align-items: center;
   gap: 5px ;

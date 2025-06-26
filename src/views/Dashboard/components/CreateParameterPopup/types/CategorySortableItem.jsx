@@ -81,7 +81,9 @@ const CategorySortableItem = ({
           <GrabIcon />
         </span>
         {editinCategory != item.id ? (
-          <span>{item.item || `${t("category")} ${index}`}</span>
+          <span style={{width: "100%"}}>
+            {item.item || `${t("category")} ${index}`}
+            </span>
         ) : (
           <input
             type="text"

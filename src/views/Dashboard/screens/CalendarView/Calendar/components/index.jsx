@@ -56,9 +56,6 @@ const Kanban = ({ isShowGPT, barKanban, setBarKanban, creatingKanban }) => {
 	useEffect(() => {
 		if (kanbans && kanbanId && kanbanId !== 'undefined' && !taskId) {
 			const selectedKanban = kanbans.filter((k) => k?._id === kanbanId)[0]
-			console.log('kanbans', kanbans)
-			console.log('kanbanId', kanbanId)
-			console.log('selectedKanban', selectedKanban)
 			handleSelectKanban(selectedKanban)
 		}
 		if (taskId && kanban && kanbanId) {
@@ -99,7 +96,6 @@ const Kanban = ({ isShowGPT, barKanban, setBarKanban, creatingKanban }) => {
 	}
 
 	const handleSelectKanban = (kanban) => {
-		console.log('kanban', kanban)
 		dispatch(
 			fetchKanban({
 				workspaceId: user?.id,

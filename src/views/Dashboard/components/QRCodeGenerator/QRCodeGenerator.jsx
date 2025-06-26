@@ -107,7 +107,7 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const 
         <div>
           <IconCopy />
           <b>
-          ······
+          ····
           </b>
           485
           
@@ -117,7 +117,7 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const 
       {savedConfigs && savedConfigs.length > 0 && (
         <div className={styles.savedConfigsContainer}>
           {/* <h3>Saved QR Styles</h3> */}
-          <div className={styles.savedConfigsList}>
+          <div className={styles.savedConfigsList} >
             {savedConfigs.map((config, index) => (
               <div 
                 key={config.id} 
@@ -139,7 +139,8 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const 
               </div>
             ))}
           </div>
-        </div>      )}      {showEditor && (
+        </div>      )}      
+        {showEditor && (
         <ModalBlackBgTemplate
           close={handleCloseEditor}
           isAnimating={isAnimating}
@@ -149,7 +150,8 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const 
             padding: 0
           }}
         >
-          <div className={styles.editorContent}>            <FacturaCustomizer 
+          <div className={styles.editorContent}>           
+             <FacturaCustomizer 
               onClose={handleCloseEditor}
               initialConfig={selectedConfig}
               onSave={handleSaveConfig}
