@@ -1,10 +1,8 @@
-// src/components/Popups/FileOptionsPopup.js
 import React, { useEffect, useRef } from "react";
 import ReactDOM from "react-dom";
 import styles from "./FileExplorer.module.css";
 import { useTranslation } from "react-i18next";
 
-// 🔹 Componente Base Reutilizable
 const PopupBase = ({ onClose, style, options, parentRef }) => {
   const popupRef = useRef(null);
   const [adjustedStyle, setAdjustedStyle] = React.useState(style);
@@ -34,10 +32,9 @@ const PopupBase = ({ onClose, style, options, parentRef }) => {
       let newTop = style.top;
 
       if (overflowBottom) {
-        // Mover hacia arriba si se sale por abajo
         const popupHeight = rect.height;
         newTop = style.top - popupHeight;
-        if (newTop < 0) newTop = 0; // Asegurarse que no salga por arriba
+        if (newTop < 0) newTop = 0;
       }
 
       if (overflowTop) {
@@ -71,7 +68,6 @@ const PopupBase = ({ onClose, style, options, parentRef }) => {
   );
 };
 
-// 🔹 Componente para Archivos
 export const FileOptionsPopup = ({
   onClose,
   style,
@@ -100,7 +96,6 @@ export const FileOptionsPopup = ({
   );
 };
 
-// 🔹 Componente para Carpetas
 export const FolderOptionsPopup = ({
   onClose,
   style,

@@ -3,7 +3,7 @@ import Button from "../../Button/Button";
 import styles from "./EditableRow.module.css";
 import { useTranslation } from "react-i18next";
 
-// Componente funcional envuelto con React.memo
+
 const EditableRow = ({
   name,
   value,
@@ -17,18 +17,18 @@ const EditableRow = ({
 }) => {
   const [t] = useTranslation("Preview");
   const [editing, setEditing] = useState(false);
-  const [inputValue, setInputValue] = useState(value); // Estado local para el valor del input
+  const [inputValue, setInputValue] = useState(value); 
   const inputRef = useRef(null);
   const handleChange = (e) => {
     const newValue = parseFloat(e.target.value);
-    setInputValue(newValue); // Actualiza el valor del input localmente
+    setInputValue(newValue);
   };
 
   useEffect(() => {
     if (editing && inputRef.current) {
       inputRef.current.focus();
     }
-  }, [editing]); // ✅ se ejecuta SOLO cuando cambia `editing`
+  }, [editing]); 
 
   const handleSave = () => {
     if (editing) {
@@ -60,7 +60,7 @@ const EditableRow = ({
         <input
           ref={inputRef}
           type="number"
-          value={inputValue} // El valor ahora viene del estado local
+          value={inputValue} 
           onChange={handleChange}
           disabled={!editing}
         />
@@ -74,5 +74,4 @@ const EditableRow = ({
   );
 };
 
-// Exporta el componente memoizado
 export default EditableRow;

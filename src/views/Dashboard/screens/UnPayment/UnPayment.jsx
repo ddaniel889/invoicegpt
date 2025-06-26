@@ -22,7 +22,6 @@ const UnPayment = () => {
     ];
 
     useEffect(() => {
-        // Simular progreso (puedes reemplazar esto con tu lógica real)
         const interval = setInterval(() => {
             setCurrentMonth(prev => (prev < 6 ? prev + 1 : prev));
         }, 2000);
@@ -122,18 +121,12 @@ const UnPayment = () => {
                     <div className={styles.languageContainer}>
                         {languageFlags.map((item) => (
                             <span
-                                key={item.code || item.value} // Usa "code" para idiomas y "value" para países
+                                key={item.code || item.value}
                                 className={styles.dropdownItem}
                                 onClick={() => {
                                     i18n.changeLanguage(item.label);
-                                    // if(editing) {
-                                    //   type === "country"?
-                                    //   handleSelect( item.value):
-                                    //   handleSelect( item.text )
-                                    // }
                                 }}
                             >
-                                {/* {item.value} */}
                                 {item.label}
                             </span>
                         ))}

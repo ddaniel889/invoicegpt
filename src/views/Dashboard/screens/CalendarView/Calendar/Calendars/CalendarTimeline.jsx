@@ -353,7 +353,7 @@ const CalendarTimeline = () => {
 						Object.keys(eventsByDay[day] || {}).map((hour, hourIdx) => {
 							const topPx = calculateTopPx(
 								hour.split(' ').join('').toLocaleLowerCase(),
-								hours.map((h) => h.split(' ').join('').toLocaleLowerCase()), // Normalize hour strings
+								hours.map((h) => h.split(' ').join('').toLocaleLowerCase()), 
 								maxEventsByHour
 							)
 							const firstDay = parseInt(displayedDays[0])
@@ -411,7 +411,7 @@ const CalendarTimeline = () => {
 															maxWidth:
 																hoveredDay === ev.id
 																	? 'none'
-																	: `${containerWidth - 48}px`, // Adjust dynamically
+																	: `${containerWidth - 48}px`, 
 														}}
 														className={`${styles.eventTitle} ${
 															hoveredDay === ev.id
@@ -426,7 +426,7 @@ const CalendarTimeline = () => {
 															maxWidth:
 																hoveredDay === ev.id
 																	? 'none'
-																	: `${containerWidth - 48}px`, // Same logic for description
+																	: `${containerWidth - 48}px`, 
 														}}
 														className={`${styles.eventDesc} ${
 															hoveredDay === ev.id

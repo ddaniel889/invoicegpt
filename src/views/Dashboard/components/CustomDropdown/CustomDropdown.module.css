@@ -24,9 +24,7 @@
   gap: 10px;
   text-transform: capitalize;
 }
-/* .background{
-  background-color: red !important;
-} */
+
 .emailsFilterSort {
   font-family: "Inter", sans-serif;
   font-size: 12px;
@@ -182,12 +180,12 @@
 
 .scrollDropdown {
   overflow: scroll;
-  scrollbar-width: none; /* Para Firefox */
-  -ms-overflow-style: none; /* Para Internet Explorer 10+ */
+  scrollbar-width: none; 
+  -ms-overflow-style: none; 
 }
 
 .scrollDropdown::-webkit-scrollbar {
-  display: none; /* Para Webkit (Chrome, Safari, Opera) */
+  display: none;
 }
 
 .disabledOptionAI {

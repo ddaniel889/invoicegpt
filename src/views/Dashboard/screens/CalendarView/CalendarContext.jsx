@@ -14,15 +14,11 @@ import {
 	setModal,
 	setSelectedCalendar 
 } from '@src/slices/calendarSlices'
-// import { getAllUsers } from '@src/actions/iam'
 import {
 	getNextMonth,
 	getPreviousMonth,
 } from './Calendar/utils/timeline'
 import { Event } from './Calendar/event'
-// import { setModal } from '../slices/iamSlice'
-// import { getUserFriends } from '../actions/friends'
-// import { getUserNotifications } from '../actions/notifications'
 import { fetchsKanban } from '@src/actions/kanban'
 
 
@@ -81,7 +77,6 @@ export const CalendarContextProvider = ({ children }) => {
 	})
 
 	useEffect(() => {
-		// dispatch(getAllUsers())
 		const initializeCalendars = async () => {
 			if (userCalendars.length === 0 && user) {
 				await dispatch(
@@ -89,8 +84,6 @@ export const CalendarContextProvider = ({ children }) => {
 				)
 				await dispatch(getUserCalendars({ userId: user.id }))
 				await dispatch(getUserSharedEvents({ userId: user.id }))
-				// await dispatch(getUserFriends({ userId: user.id }))
-				// await dispatch(getUserNotifications({ userId: user.id }))
 				await dispatch(getAcceptedInvitationsEvents({ userId: user.id }))
 				await dispatch(
 					fetchsKanban({
@@ -622,10 +615,7 @@ export const CalendarContextProvider = ({ children }) => {
 	}
 
 	const isTimeInRange = (startRange, endRange, hourToCheck) => {
-		// 	startRange,
-		// 	endRange,
-		// 	hourToCheck,
-		// })
+	
 		const parseTime = (timeStr) => {
 			const [time, modifier] = timeStr.toLowerCase().split(/(am|pm)/)
 			let [hours, minutes] = time.split(':').map(Number)
@@ -908,9 +898,9 @@ export const CalendarContextProvider = ({ children }) => {
 	const calculateEventTimes = (events) => {
 		const currentDate = new Date()
 		const currentDay = currentDate.getDate()
-		const currentMonth = currentDate.getMonth() + 1 // getMonth() is zero-based, so add 1
+		const currentMonth = currentDate.getMonth() + 1 
 		const currentYear = currentDate.getFullYear()
-		const currentTime = currentDate.getTime() // current time in milliseconds
+		const currentTime = currentDate.getTime()
 
 		let passedTime = 0
 		let remainingTime = 0

@@ -38,20 +38,7 @@ const SkeletonScreen = ({
           }
         }}
       >
-         {/* {file ? (
-        <div>
-          <p><strong>Archivo recibido:</strong> {file.name}</p>
-          {file.type.startsWith("image/") && (
-            <img
-              src={URL.createObjectURL(file)}
-              alt="Preview"
-              style={{ maxWidth: "100%", maxHeight: "200px", marginTop: "10px" }}
-            />
-          )}
-        </div>
-      ) : (
-       <><p>{labelText}</p> <span>{helperText}</span></>
-      )} */}
+         
         <p>{labelText}</p> <span>{helperText}</span>
       </label>
     </div>

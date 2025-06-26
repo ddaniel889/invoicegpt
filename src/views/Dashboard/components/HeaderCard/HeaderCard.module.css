@@ -47,7 +47,7 @@
       font-size: 19px;
       font-style: normal;
       font-weight: 500;
-      line-height: 130%; /* 24.7px */
+      line-height: 130%; 
       margin: 0px 0;
       @media (width<=768px) {
         font-size: 15px;

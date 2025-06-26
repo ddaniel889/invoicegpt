@@ -4,7 +4,6 @@ import TitleFormsComponent from "../../shared/TitleFormsComponent";
 import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
 import ModalAddConnectionGmail from "./ModalAddConnectionGmail";
 import SelectLocation from "../../../SelectLocation/SelectLocation";
-// import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 
 import { useDispatch, useSelector } from "react-redux";
 
@@ -14,7 +13,6 @@ import { ReactComponent as IconLock } from "../../panelAutomate/assets/icon_lock
 
 import EditableInput from "../FileInput/Input";
 import FileInputNotification from "../FileInput/Notification";
-// import FileInputGPT from "../FileInput/GPT";
 import FileInputExport from "../FileInput/Export";
 import FileInputImport from "../FileInput/Import";
 import SelectInfoToProcess from "../FileInput/selectInfoToProcces/SelectInfoToProcess";
@@ -54,16 +52,7 @@ const Gmail = ({
     }));
   };
 
-  // const addConnection = (connection) => {
-  //   const updatedConnections = [
-  //     ...(configuration?.emailConnectionData || []),
-  //     connection,
-  //   ];
-  //   handleConfigurationChange("emailConnectionData", updatedConnections);
-  //   if (!configuration?.selectedEmailConnection) {
-  //     handleConfigurationChange("selectedEmailConnection", connection.email);
-  //   }
-  // };
+  
 
   useEffect(() => {
     if (configuration.selectedEmailConnection) {
@@ -95,9 +84,7 @@ const Gmail = ({
           handleConfigurationChange("selectedEmailConnection", value)
         }
         emailConnections={authData || []}
-        // emailConnections={(configuration?.emailConnectionData || []).map(
-        //   (connection) => connection.email
-        // )}
+  
         action={() => setShowAddConnection(true)}
         icon={type === "Outlook" ? <OutlookIcon /> : <GmailIcon />}
         handleConfigurationChange={handleConfigurationChange}
@@ -149,7 +136,6 @@ const Gmail = ({
       {showAddConnection && (
         <ModalAddConnectionGmail
           close={() => setShowAddConnection(false)}
-          // addConnection={addConnection}
         />
       )}
     </div>

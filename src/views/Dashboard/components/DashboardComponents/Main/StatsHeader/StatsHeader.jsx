@@ -1,4 +1,3 @@
-// Componente de Estadísticas del Header
 
 import styles from './StatsHeader.module.css';
 
@@ -6,7 +5,6 @@ import { ReactComponent as IconArrowUp } from '../assets/icon-arrow-up.svg';
 import { ReactComponent as IconArrowDown } from '../assets/icon-arrow-down.svg';
 import { ReactComponent as IconInfo } from '../assets/icon-info.svg';
 
-// Componente de Tarjeta de Estadística
     const StatCard = ({ id, title, value, subtitle, color, border, container }) => {
         return (
 
@@ -26,7 +24,7 @@ import { ReactComponent as IconInfo } from '../assets/icon-info.svg';
     );
 };
 
-// Componente de Header de Estadísticas
+
 const StatsHeader = () => {
     const stats = [
         { id: 'storage', title: 'Almacenamiento', value: '0,00GB', subtitle: {value: '100GB', text: 'libres'}, color: 'default', border: true, container: false },

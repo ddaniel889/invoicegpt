@@ -40,8 +40,6 @@
   position: sticky;
   top: 0;
   gap: 6px;
-  /* background: linear-gradient(90deg, #11a380 0%, #063d30 100%); */
-  /* background: var(--f5-chatAdmin-background); */
   background: var(--f5-background);
   color: var(--black-color);
   font-size: 13px;
@@ -57,7 +55,6 @@
     font-weight: 400;
     font-family: "Inter", sans-serif;
     backdrop-filter: blur(10px);
-    /* Efecto de desenfoque de fondo */
     color: var(--black-color);
 
     img {
@@ -71,7 +68,6 @@
 
     svg {
       color: var(--black-color);
-      /* fill: var(--black-color); */
     }
   }
 
@@ -102,7 +98,6 @@
 
     }
 
-    /* Flecha del tooltip */
     &::after {
       content: "";
       position: absolute;
@@ -116,7 +111,6 @@
       transition: all 0.3s ease;
     }
 
-    /* Mostrar tooltip al hover */
     &:hover::before,
     &:hover::after {
       opacity: 1;
@@ -183,7 +177,6 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  /* color: #10a37f; */
   color: var(--_10a37f-background);
   outline: none;
   border: none;
@@ -206,7 +199,6 @@
 }
 
 .addIcon {
-  /* position: relative; */
   height: 18px;
   width: 18px;
   display: flex;
@@ -237,21 +229,7 @@
   .number {
     position: relative;
 
-    /* span {
-      position: absolute;
-      top: -7px;
-      right: -19px;
-      color: var(--_223f39-color);
-      background-color: var(--white-background);
-      padding: 2px;
-      border-radius: 7px;
-      -webkit-border-radius: 7px;
-      -moz-border-radius: 7px;
-      -ms-border-radius: 7px;
-      -o-border-radius: 7px;
-      font-size: 12px;
-      font-weight: bold;
-    } */
+   
   }
 
   a {
@@ -345,8 +323,6 @@
   -ms-transform: translate(-50%, -50%);
   -o-transform: translate(-50%, -50%);
 
-  /* animation: scaleUp 300ms ease-out forwards;
-  -webkit-animation: scaleUp 300ms ease-out forwards; */
   @media (width<=950px) {
     height: 100vh;
   }
@@ -405,7 +381,6 @@
 
       svg {
         color: var(--_0d-color);
-        /* fill: var(--_0d-color); */
       }
     }
   }
@@ -413,7 +388,6 @@
 
 .sidebar::-webkit-scrollbar {
   display: none;
-  /* Safari and Chrome */
 }
 
 .show {
@@ -430,7 +404,6 @@
   align-items: center;
   flex: 1;
   justify-content: center;
-  /* width: 100%; */
 }
 
 .showMobile {
@@ -618,7 +591,6 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  /* max-width: 300px; */
   overflow-x: hidden;
   position: relative;
   padding: 5px 0;
@@ -693,7 +665,6 @@
 
     }
 
-    /* Flecha del tooltip */
     &::after {
       content: "";
       position: absolute;
@@ -707,7 +678,6 @@
       transition: all 0.3s ease;
     }
 
-    /* Mostrar tooltip al hover */
     &:hover::before,
     &:hover::after {
       opacity: 1;
@@ -846,7 +816,6 @@
 
   }
 
-  /* Flecha del tooltip */
   &::after {
     content: "";
     position: absolute;
@@ -860,7 +829,6 @@
     transition: all 0.3s ease;
   }
 
-  /* Mostrar tooltip al hover */
   &:hover::before,
   &:hover::after {
     opacity: 1;
@@ -881,14 +849,9 @@
   font-size: 8px;
   font-weight: 700;
 }
-
-/* .timeHour.playing {
-  color: #10A37F;
-} */
-
+  
 .timeHour.paused {
   background: red;
-  /* color: #676767; */
 }
 
 .notificationTotal {

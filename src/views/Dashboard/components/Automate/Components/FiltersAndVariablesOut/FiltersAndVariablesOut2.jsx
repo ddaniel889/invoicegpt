@@ -71,7 +71,6 @@ const FiltersAndVariablesOut2 = ({
   const textareaRef = useRef(null);
   const [promptIncorrect, setPromptIncorrect] = useState(false);
 
-  // let promptIncorrect = false
   const setPromptIncorrectFunction = () => {
     if (
       labels[indexLabelToTitleDescription]?.conditions[
@@ -86,15 +85,7 @@ const FiltersAndVariablesOut2 = ({
     }
   };
 
-  // useEffect(() => {
-  //   if (labels[indexLabelToTitleDescription]?.conditions[labels[0]?.conditions?.length - 1] && labels[indexLabelToTitleDescription]?.conditions[labels[0]?.conditions?.length - 1][0]?.description === "Prompt enviado incorrecto") {
-  //     labels[indexLabelToTitleDescription]?.conditions.pop()
-  //     setPromptIncorrect(true)
-  //     setTimeout(() => {
-  //       setPromptIncorrect(false)
-  //     }, 2000)
-  //   }
-  // }, [labels])
+
 
 
   const handleChange = (e, readyValue) => {
@@ -160,10 +151,8 @@ const FiltersAndVariablesOut2 = ({
 
   const addFilter = (index, type) => {
     setLabels((prev) => {
-      // Realiza una copia profunda del array y sus objetos
       const newLabels = prev.map((label, idx) => {
         if (idx === index) {
-          // Copia el objeto y modifica la propiedad deseada
           return {
             ...label,
             filters: [
@@ -236,7 +225,7 @@ const FiltersAndVariablesOut2 = ({
   const handleUploadFile = async (location) => {
     try {
       setIsLoading(true);
-      // Create file input element
+
       const fileInput = document.createElement("input");
       fileInput.type = "file";
       fileInput.accept = ".pdf,.jpg,.jpeg,.png";
@@ -244,7 +233,6 @@ const FiltersAndVariablesOut2 = ({
       fileInput.onchange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
-        // alert(1)
 
         dispatch(
           setNotification({
@@ -254,16 +242,14 @@ const FiltersAndVariablesOut2 = ({
           })
         );
 
-        // Convert to PNG if needed
+
 
         const response = await dispatch(
           filterImageGpt({
-            // userId: user?.id || "randomId",
             file: file,
-            // path: location
           })
         );
-        // alert(3)
+
         dispatch(
           setNotification({
             id: "is-completed",
@@ -283,7 +269,7 @@ const FiltersAndVariablesOut2 = ({
     if (titleDescription.title) {
       const updatedLabels = JSON.parse(JSON.stringify(labels));
 
-      // Add the new condition
+
       updatedLabels[indexLabelToTitleDescription].conditions = [
         ...updatedLabels[indexLabelToTitleDescription].conditions,
         titleDescription,
@@ -311,7 +297,7 @@ const FiltersAndVariablesOut2 = ({
 
       const updatedLabels = JSON.parse(JSON.stringify(labels));
 
-      // Add the new condition
+
       if (updatedLabels[indexLabelToTitleDescription]) {
         updatedLabels[indexLabelToTitleDescription].conditions = [
           ...updatedLabels[indexLabelToTitleDescription].conditions,
@@ -486,23 +472,21 @@ const FiltersAndVariablesOut2 = ({
     setDraggedItem(null);
   };
 
-  /* Start Date */
   const [startDate, setStartDate] = useState("");
   const startDateInputRef = useRef(null);
   const [showStartDate, setShowStartDate] = useState(false);
   const handleLabelClickStartDate = () => {
     if (startDateInputRef.current) {
-      startDateInputRef.current.showPicker(); // Abre el selector de fecha
+      startDateInputRef.current.showPicker(); 
     }
   };
 
-  /* End Date */
   const [endDate, setEndDate] = useState("");
   const endDateInputRef = useRef(null);
   const [showEndDate, setShowEndDate] = useState(false);
   const handleLabelClickEndDate = () => {
     if (endDateInputRef.current) {
-      endDateInputRef.current.showPicker(); // Abre el selector de fecha
+      endDateInputRef.current.showPicker(); 
     }
   };
 
@@ -510,19 +494,14 @@ const FiltersAndVariablesOut2 = ({
     const date = new Date(dateString);
     const now = new Date();
 
-    // Diferencia en segundos
     const diffInSeconds = Math.floor((now - date) / 1000);
 
-    // Diferencia en minutos
     const diffInMinutes = Math.floor(diffInSeconds / 60);
 
-    // Diferencia en horas
     const diffInHours = Math.floor(diffInMinutes / 60);
 
-    // Diferencia en días
     const diffInDays = Math.floor(diffInHours / 24);
 
-    // Diferencia en meses (aproximado)
     const diffInMonths = Math.floor(diffInDays / 30);
 
     if (diffInSeconds < 60) {
@@ -536,7 +515,6 @@ const FiltersAndVariablesOut2 = ({
     } else if (diffInMonths < 12) {
       return `Hace ${diffInMonths} mes${diffInMonths !== 1 ? "es" : ""}`;
     } else {
-      // Formato dd/mm/yyyy para fechas más antiguas
       const day = String(date.getDate()).padStart(2, "0");
       const month = String(date.getMonth() + 1).padStart(2, "0");
       const year = date.getFullYear();
@@ -578,11 +556,10 @@ const FiltersAndVariablesOut2 = ({
                 {...(() => {
                   const conditions = labels[index].conditions || [];
 
-                  // Filtramos condiciones que tengan título no vacío
                   const validConditions = conditions.filter(
                     (c) => c.title && c.title.trim() !== ""
                   );
-                  if (validConditions.length === 0) return {}; // No tooltip si no hay títulos válidos
+                  if (validConditions.length === 0) return {}; 
 
                   const titles = validConditions
                     .slice(0, 4)
@@ -627,8 +604,6 @@ const FiltersAndVariablesOut2 = ({
               {label.updateDate && editIndex === null && (
                 <div>
                   {formatAgoDate({dateString: label.updateDate,t})}
-                  {/* <AgoDate dateString={label.updateDate} /> */}
-                  {/* {handleDateChange(label.updateDate)} */}
                 </div>
               )}
               {(editIndex === null || editIndex !== index) && (
@@ -651,44 +626,16 @@ const FiltersAndVariablesOut2 = ({
                   <textarea
                     ref={textareaRef}
                     type="text"
-                    // value={JSON.stringify(text, null, 2)}
                     value={text}
                     onChange={handleChange}
                     maxLength={MAX_LENGTH}
-                    // value={description}
-                    // onChange={(e) => setDescription(e.target.value)}
                     className={`${styles.descriptionInput} ${styles.textarea}`}
                     style={{
                       display: showDescription ? "block" : "none",
                     }}
                     placeholder={t("addDescription")}
                     onBlur={() => setShowDescription(false)}
-                    // onKeyDown={(e) => {
-                    //   if (e.key === "Enter") {
-                    //     const updatedLabels = labels.map((label, idx) => {
-                    //       if (idx === index) {
-                    //         return {
-                    //           ...label,
-                    //           conditions: label.conditions.map(
-                    //             (condition, conditionIdx) => {
-                    //               if (conditionIdx === editConditionIndex) {
-                    //                 return {
-                    //                   ...condition,
-                    //                   description: description,
-                    //                 };
-                    //               }
-                    //               return condition;
-                    //             }
-                    //           ),
-                    //         };
-                    //       }
-                    //       return label;
-                    //     });
-                    //     setLabels(updatedLabels);
-                    //     setShowDescription(false);
-                    //     setDescription("");
-                    //   }
-                    // }}
+                    
                   />
                   <div
                     className={styles.counter}
@@ -730,7 +677,6 @@ const FiltersAndVariablesOut2 = ({
                               value={condition.title}
                               onChange={(e) => {
                                 setLabels((prevLabels) => {
-                                  // Realiza una copia profunda del array y sus objetos
                                   const updatedLabels = prevLabels.map(
                                     (label, idx) => {
                                       if (idx === index) {
@@ -742,7 +688,7 @@ const FiltersAndVariablesOut2 = ({
                                                 return {
                                                   ...condition,
                                                   title: e.target.value,
-                                                }; // Modifica solo el elemento necesario
+                                                }; 
                                               }
                                               return condition;
                                             }
@@ -773,9 +719,6 @@ const FiltersAndVariablesOut2 = ({
                                     labels[index].conditions[i].description,
                                     true
                                   );
-                                  // setDescription(
-                                  //   labels[index].conditions[i].description
-                                  // );
                                 }}
                               >
                                 {condition.title}
@@ -1060,12 +1003,7 @@ const FiltersAndVariablesOut2 = ({
 
       <button
         onClick={() => {
-          // if (editIndex != null) {
-          // handleConfigurationChange("labels", labels);
-          // editLabel(null);
-          // } else {
           createNewFilter();
-          // }
         }}
         className={styles.buttonsTypeConditionAbsolute}
       >

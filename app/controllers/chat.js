@@ -211,20 +211,10 @@ const restartLastMessageController = async (req, res) => {
 
     const chat = result.docs[0];
 
-    // if (!Array.isArray(chat.messages) || chat.messages.length === 0) {
-    //   return res.status(400).json({
-    //     success: false,
-    //     error: "El chat no contiene mensajes para eliminar",
-    //   });
-    // }
 
-    // Eliminar el último mensaje
-    // if(chat.autoClear) chat.messages = [];
     chat.autoClear = !chat.autoClear;
-    // Guardar el documento actualizado
     await db.insert(chat);
 
-    // const lastMessage = chat.messages[chat.messages.length - 1] || null;
 
     return res.json({
       success: true,
@@ -266,20 +256,9 @@ const searchInWebController = async (req, res) => {
 
     const chat = result.docs[0];
 
-    // if (!Array.isArray(chat.messages) || chat.messages.length === 0) {
-    //   return res.status(400).json({
-    //     success: false,
-    //     error: "El chat no contiene mensajes para eliminar",
-    //   });
-    // }
-
-    // Eliminar el último mensaje
-    // if(chat.autoClear) chat.messages = [];
     chat.searchInWeb = !chat.searchInWeb;
-    // Guardar el documento actualizado
     await db.insert(chat);
 
-    // const lastMessage = chat.messages[chat.messages.length - 1] || null;
 
     return res.json({
       success: true,
@@ -436,9 +415,6 @@ const sendMessageController = async (req, res) => {
 
     
     let { productList, ...rest } = processedData;
-    /*
-     Detectar si los productos existen y crear una lista de los productos que existem tambien hacerlo con el contacto
-    */
 
     const dbContacts = await connectDB(`db_${id}_contacts`);
     const dbActives = await connectDB(`db_${id}_actives`);
@@ -493,10 +469,6 @@ const sendMessageController = async (req, res) => {
     automate[2].data.type = 'vars'
     automate[2].data.time = 500 + (new Date().getTime() - time) // 200ms + time processing
     
-    // automate[3].data.contacts = result_sheet?.contacts?.length || 0
-    // automate[3].data.actives = result_sheet?.actives?.length || 0
-    // automate[3].data.documents = result_sheet?.documents?.length || 0
-    // automate[3].data.actives = processedData?.actives?.length || 0
     automate[3].data.documents = 1
     automate[3].data.contacts = 1
     automate[3].data.actives = processedData?.productList?.length || 0
@@ -544,11 +516,6 @@ const sendMessageController = async (req, res) => {
       }
     })
 
-
-    // await saveAttachmentData({
-    //   userId: id,
-    //   data: processedData,
-    // });
 
     
 
@@ -639,100 +606,7 @@ const sendMessageController = async (req, res) => {
     threadId: threadId,
     replyId: replyId,
   });
-  // return false
-
-  // const sanitizeDbName = (str) => {
-  //   return (
-  //     "db_" +
-  //     str
-  //       .toLowerCase()
-  //       .normalize("NFD") // quita tildes
-  //       .replace(/[\u0300-\u036f]/g, "") // remueve acentos
-  //       .replace(/[^a-z0-9_$()+/-]+/g, "_") // reemplaza todo lo que no sea permitido
-  //       .replace(/^([^a-z])+/g, "a_") // si no empieza con letra, le agrega una
-  //   );
-  // };
-
-  // try {
-  //   const dbChat = await connectDB(`db_${id}_chat`);
-  //   const fileDbName = sanitizeDbName(`${id}_${file?.name}`);
-  //   const dbFilesChat = await connectDB(fileDbName);
-
-  //   const resultInsertFiles = await dbFilesChat.insert({
-  //     file: file,
-  //   });
-
-  //   const result = await dbChat.find({
-  //     selector: {
-  //       _id: chatId,
-  //     },
-  //   });
-  //   let chat = result.docs[0];
-
-  //   if (chat?.autoClear) chat.messages = []
-
-  //   let isNewChat = false;
-  //   if (!result.docs || result.docs.length === 0) {
-  //     isNewChat = true;
-  //     chat = {
-  //       _id: chatId,
-  //       name: "Nuevo Chat",
-  //       agent: agentName,
-  //       messages: [],
-  //       createdAt: new Date().toISOString(),
-  //       updatedAt: new Date().toISOString(),
-
-  //     };
-  //   }
-
-  //   const newMessage = {
-  //     type: "me",
-  //     userId: id,
-  //     text: messageText,
-  //     agent: agentName,
-  //     timestamp: new Date().toISOString(),
-  //     fileName: file?.name,
-  //     fileType: file?.extension,
-  //   };
-
-
-  //   const botMessage = {
-  //     type: "bot",
-  //     userId: "1234",
-  //     text: result_meet?.text,
-  //     timestamp: new Date().toISOString(),
-  //   };
-
-  //   if (!chat.messages) {
-  //     chat.messages = [];
-  //   }
-
-  //   chat.messages.push(newMessage);
-  //   chat.messages.push(botMessage);
-
-  //   if (isNewChat) {
-  //     await dbChat.insert({
-  //       ...chat,
-  //       messages: chat.messages,
-  //       typeChat: typeChat,
-  //       updatedAt: new Date().toISOString(),
-  //     });
-  //   } else {
-  //     await dbChat.insert({
-  //       ...chat,
-  //       messages: chat.messages,
-  //       typeChat: typeChat,
-  //       updatedAt: new Date().toISOString(),
-  //     });
-  //   }
-
-  // } catch (error) {
-  //   console.error("Error en sendMessageController:", error);
-  //   // return res.status(500).json({
-  //   //   success: false,
-  //   //   error: 'Error al enviar el mensaje'
-  //   // });
-  // }
+ 
 };
 
 
@@ -743,24 +617,20 @@ const updateChatsAgentsController = async (req, res) => {
 
 
   try {
-    // Conexión a la base de datos específica del usuario
     const dbAgent = await connectDB(`db_${id}_agents`);
 
-    // 1. Obtener los agentes seleccionados
     const selectedAgents = await dbAgent.find({
       selector: {
         _id: { $in: agents },
       },
     });
 
-    // 2. Obtener todos los agentes que tienen este automationId
     const agentsWithAutomation = await dbAgent.find({
       selector: {
         automations: { $elemMatch: { $eq: automationId } }
       }
     });
 
-    // 3. Actualizar los agentes seleccionados
     const updatePromises = selectedAgents.docs.map(async (agent) => {
       const automations = agent.automations || [];
       if (!automations.includes(automationId)) {
@@ -773,7 +643,6 @@ const updateChatsAgentsController = async (req, res) => {
       });
     });
 
-    // 4. Limpiar el automationId de los agentes que no están en la lista actual
     const cleanupPromises = agentsWithAutomation.docs
       .filter(agent => !agents.includes(agent._id))
       .map(async (agent) => {
@@ -784,10 +653,8 @@ const updateChatsAgentsController = async (req, res) => {
         });
       });
 
-    // 5. Ejecutar todas las actualizaciones
     await Promise.all([...updatePromises, ...cleanupPromises]);
 
-    // Enviar respuesta exitosa
     res.status(200).json({
       success: true,
       message: "Agentes actualizados exitosamente",
@@ -806,42 +673,23 @@ const createAgentController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
   const { agent } = req.body;
-  // Desestructurar todos los datos enviados en la solicitud
-  // const {
-  //   name,
-  //   description,
-  //   selectedLanguage,
-  //   instructions,
-  //   type,
-  //   aiModel,
-  //   tone,
-  //   answer,
-  //   scheduledResponses,
-  //   Capabilities,
-  //   image,
-  //   connectedApps,
-  //   workspaces
-  // } = req.body.agent;
+
   try {
-    // Conexión a la base de datos específica del usuario
     const dbAgent = await connectDB(`db_${id}_agents`);
     const dbPlubicAgent = await connectDB(`db_agents`);
 
-    // Crear el nuevo agente con los datos recibidos
     const newAgent = {
       _id: uuidv4(),
       createdBy:id,
-      ...agent, // ✅ Copiar todo lo que venga del frontend
+      ...agent, 
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
 
-    // Insertar el nuevo agente en la base de datos
     await dbAgent.insert(newAgent);
     if (agent.type === 'public' || agent.type === 'key') {
       await dbPlubicAgent.insert(newAgent);
     }
-    // crear imagen
     if (agent.image && agent.image.startsWith("data:image")) {
       const matches = agent.image.match(/^data:(.+);base64,(.+)$/);
       if (matches) {
@@ -868,8 +716,7 @@ const createAgentController = async (req, res) => {
           console.error("Error al guardar la imagen como adjunto:", err);
         }
       }
-    }
-    // Enviar respuesta exitosa con los datos del nuevo agente
+    }   
     res.status(201).json({
       success: true,
       message: "Agente creado exitosamente",
@@ -878,7 +725,6 @@ const createAgentController = async (req, res) => {
   } catch (error) {
     console.error("Error en createAgentController:", error);
 
-    // Enviar respuesta de error si algo salió mal
     res.status(500).json({
       success: false,
       error: "Error al crear el agente",
@@ -890,10 +736,9 @@ const getAgentsController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
 
-  const { search } = req.params; // Convertir el término de búsqueda a minúsculas para hacer una búsqueda insensible a mayúsculas
+  const { search } = req.params; 
 
   try {
-    // Conexión a la base de datos específica del usuario
     const dbAgent = await connectDB(`db_${id}_agents`);
 
     let selector = {}
@@ -905,9 +750,8 @@ const getAgentsController = async (req, res) => {
       }
     }
 
-    // Buscar los agentes que coincidan con el término de búsqueda (en el nombre del agente)
     const result = await dbAgent.find({
-      selector, // Selecciona todos los documentos
+      selector, 
     });
 
 
@@ -918,12 +762,10 @@ const getAgentsController = async (req, res) => {
         const cloned = { ...agent };
         delete cloned.image;
 
-        // Buscar chats con el agente específico
         const chatResult = await dbChat.find({
           selector: { agent: agent.name },
         });
 
-        // Buscar el mensaje más reciente entre todos los chats encontrados
         let latestTimestamp = null;
 
         for (const chat of chatResult.docs) {
@@ -955,7 +797,6 @@ const getAgentsController = async (req, res) => {
   } catch (error) {
     console.error("Error en getAgentsController:", error);
 
-    // Enviar respuesta de error si algo salió mal
     res.status(500).json({
       success: false,
       error: "Error al obtener los agentes",
@@ -970,16 +811,13 @@ const getAgentsByIdsController = async (req, res) => {
 
   const { ids } = req.body;
 
-  // const { searchTerm } = req.params; // Convertir el término de búsqueda a minúsculas para hacer una búsqueda insensible a mayúsculas
   try {
-    // Conexión a la base de datos específica del usuario
     const dbAgent = await connectDB(`db_${id}_agents`);
 
-    // Buscar los agentes que coincidan con el término de búsqueda (en el nombre del agente)
     const result = await dbAgent.find({
       selector: {
         _id: { $in: ids },
-      }, // Selecciona todos los documentos
+      }, 
     });
 
     res.status(200).json({
@@ -990,7 +828,6 @@ const getAgentsByIdsController = async (req, res) => {
   } catch (error) {
     console.error("Error en getAgentsController:", error);
 
-    // Enviar respuesta de error si algo salió mal
     res.status(500).json({
       success: false,
       error: "Error al obtener los agentes",
@@ -1000,9 +837,8 @@ const getAgentsByIdsController = async (req, res) => {
 
 
 const getPublicAgentsController = async (req, res) => {
-  const { searchTerm } = req.params; // Término de búsqueda recibido en los parámetros
+  const { searchTerm } = req.params; 
   try {
-    // Conexión a la base de datos "db_agents"
     const dbAgent = await connectDB("db_agents");
 
     // Si el término de búsqueda está vacío, devolver respuesta vacía
@@ -1336,10 +1172,8 @@ const updateMessagePinLikeController = async (req, res) => {
       });
     }
 
-    // Actualizar el campo especificado (pinned o liked)
     chat.messages[messageIndex][field] = !chat.messages[messageIndex][field];
 
-    // Guardar los cambios en la base de datos
     await db.insert(chat);
 
     res.status(200).json({
@@ -1637,124 +1471,10 @@ const getAgentImagesController = async (req, res) => {
 };
 
 
-
-// const sendTextData = async ({
-//   res,
-//   text,
-//   data,
-//   type,
-//   conf = {}
-// }) => {
-//   try {
-//     const {
-//       tokenInput = 0,
-//       tokenInputCost = 0,
-//       tokenOutput = 0,
-//       tokenOutputCost = 0,
-//       userId,
-//       chat
-//     } = conf
-
-
-//     /*
-
-//     */
-//     if (chat) {
-//       const dbChat = await connectDB(`db_${userId}_chat`);
-
-//       if (chat?.autoClear) chat.messages = []
-
-//       // let isNewChat = false;
-//       // if (!result.docs || result.docs.length === 0) {
-//       //   isNewChat = true;
-//       //   chat = {
-//       //     _id: chatId,
-//       //     agent: agentName,
-//       //     name: "Nuevo Chat",
-//       //     messages: [],
-//       //     createdAt: new Date().toISOString(),
-//       //     updatedAt: new Date().toISOString(),
-
-//       //   };
-//       // }
-
-//       const botMessage = {
-//         type: "bot",
-//         userId: "1234",
-//         text: text,
-//         isAutomate: true,
-//         data: data || null,
-//         timestamp: new Date().toISOString(),
-//       };
-
-//       chat.messages.push(botMessage)
-
-//       await dbChat.insert({
-//         ...chat,
-//         // messages: [botMessage],
-//         // typeChat: "text",
-//         updatedAt: new Date().toISOString(),
-//       })
-//     }
-
-
-//     /*
-
-//     */
-
-
-//     const enc = tiktoken.encoding_for_model('gpt-4o-mini')
-//     const outputTokenPricePerThousand = 0.6
-
-//     let textChunk = ''
-
-
-//     if (type === 'action') {
-//       textChunk = JSON.stringify(text)
-//     } else if (type === 'graph') {
-//       textChunk = text
-//     } else if (type === 'automate') {
-//       textChunk = JSON.stringify(text)
-//     } else {
-//       textChunk = text?.replace(/\n/g, '<br/>') || text;
-//     }
-
-//     // const tokenOutput = enc.encode(textChunk).length;
-//     // const tokenOutputCost = (tokenOutput / 1000000) * outputTokenPricePerThousand;
-
-
-//     for (let i = 0; i < 2; i++) {
-//       res.write(
-//         JSON.stringify({
-//           type: 'info',
-//           timestamp: 'ABC123DEF4567890XYZ'.repeat(1000),
-//           data: {
-//             id: '1234',
-//             type: type,
-//             input: {
-//               token: 0,
-//               price: 0,
-//             },
-//             output: {
-//               token: tokenOutput,
-//               price: tokenOutputCost,
-//             },
-//             text: textChunk,
-//             finishedAt: new Date().toISOString(),
-//           },
-//         }) + '\n'
-//       );
-//     }
-//     // Add a 2 second delay
-//     // await new Promise(resolve => setTimeout(resolve, 2000));
-//   } catch (error) {
-//     console.error('Error sending text data:', error);
-//   }
-// };
 const duplicateAgent = async (req, res) => {
   try {
     const { agent } = req.body;
-    const user = req.user; // Si usas middleware de autenticación
+    const user = req.user; 
     const id = user._id.split("_").pop();
     if (!agent || typeof agent !== "object") {
       return res.status(400).json({ error: "Agente no válido" });
@@ -1763,23 +1483,20 @@ const duplicateAgent = async (req, res) => {
     const dbName = `db_${id}_agents`;
     const db = await connectDB(dbName);
 
-    // Preparar nuevo agente
     const newAgent = {
       ...agent,
       _id: uuidv4(),
       createdAt: new Date().toISOString(),
-      type: "private",                      // ✅ Forzar tipo privado
-      createdBy: id, // ✅ Asignar creador como el usuario actual
+      type: "private",                      
+      createdBy: id, 
       pinned:true,
       duplicated:true
     };
 
-    // Limpiar campos que no deben copiarse
-    delete newAgent._rev; // si se incluye accidentalmente
-    delete newAgent._attachments; // si el agente tenía adjuntos
-    delete newAgent._deleted; // evitar duplicar estado borrado
+    delete newAgent._rev; 
+    delete newAgent._attachments; 
+    delete newAgent._deleted; 
 
-    // Guardar en la base de datos
     await db.insert(newAgent);
 
     return res.status(201).json({ message: "Agente duplicado exitosamente", agent: newAgent });

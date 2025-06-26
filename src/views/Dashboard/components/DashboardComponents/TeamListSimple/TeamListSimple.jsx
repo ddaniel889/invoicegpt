@@ -1,4 +1,3 @@
-// TeamListSimple.js
 import React, { useState } from "react";
 import styles from "./TeamListSimple.module.css";
 import EmptyImage from "../../../assets/ImageEmpty.svg";
@@ -22,10 +21,6 @@ const TeamListSimple = ({ teams, type,setShowNewAsset }) => {
  
     const handleSelectTeam = (team) => {
       setSelectedTeam(team);
-      // setShowNewAsset(true)
-      //  setCreatingBill(false);
-      //       setShowNewClient(true);
-      //       setNewContact(true);
       if(type === 'asset'){
           dispatch(setFatherNewAsset('home'))
             dispatch(setAsset(team));
@@ -41,10 +36,7 @@ const TeamListSimple = ({ teams, type,setShowNewAsset }) => {
 
     };
 
-    // const handleSelectTeam = (team) => {
-    //   setSelectedTeam(team);
 
-    // };
   
 
 

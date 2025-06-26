@@ -18,18 +18,9 @@
                       key != undefined &&
                       toggleSortOrder(sortKey);
                   }}
-                  // style={{
-                  //   cursor:
-                  //     label !== t('articles') &&
-                  //     label !== t('transactions') &&
-                  //     key != undefined &&
-                  //     "pointer",
-                  //     position:label =='' && 'initial',
-
-                  // }}
+   
                 >
                   {label}{" "}
-                  {/* Verifica si el label es "articulos" o t('transactions') */}
                   {     label !== t('articles') &&
                     label !== t('transactions') &&
                     key != undefined && sortConfig.key === sortKey && sortConfig.count === 2 ?

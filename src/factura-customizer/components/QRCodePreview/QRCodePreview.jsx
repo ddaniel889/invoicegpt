@@ -6,7 +6,6 @@ import companyLogo from '../../assets/factura-gpt-log.png';
 import Dropdown from '../Dropdown/Dropdown';
 import RemoveButton from '../../../components/shared/RemoveButton/RemoveButton';
 
-// Import static QR style previews
 import {
   corporateQr,
   defaultQr,
@@ -20,7 +19,6 @@ import {
   abstractQr,
 } from '../../assets';
 
-// Error correction level mapping
 const ecLevelMap = {
   'L - Low (7%)': 'L',
   'M - Medium (15%)': 'M',
@@ -38,7 +36,6 @@ const findEcLevelDisplayName = (levelValue) => {
   return 'M - Medium (15%)';
 };
 
-// Static saved styles for preview (later will be from database)
 const staticSavedStyles = [
   {
     id: 1,
@@ -82,7 +79,6 @@ const QRCodePreview = ({ config, qrCodeRef, onConfigChange }) => {
   const displayValue =
     value && value.trim() !== '' ? value : 'https://example.com';
 
-  // Update light/dark mode state based on current colors
   React.useEffect(() => {
     const isLightMode = bgColor === '#ffffff' && fgColor === '#000000';
     const isDarkMode = bgColor === '#000000' && fgColor === '#ffffff';
@@ -91,7 +87,6 @@ const QRCodePreview = ({ config, qrCodeRef, onConfigChange }) => {
     setDarkMode(isDarkMode);
   }, [bgColor, fgColor]);
 
-  // Handle error correction change
   const handleEcLevelChange = (selectedDisplayName) => {
     const levelValue = ecLevelMap[selectedDisplayName];
     if (levelValue && onConfigChange) {
@@ -99,46 +94,38 @@ const QRCodePreview = ({ config, qrCodeRef, onConfigChange }) => {
     }
   };
 
-  // Handle light mode toggle
   const handleLightModeToggle = () => {
     const newLightMode = !lightMode;
     setLightMode(newLightMode);
 
     if (newLightMode && onConfigChange) {
-      // Light mode: black QR on white background
       onConfigChange({
         bgColor: '#ffffff',
         fgColor: '#000000'
       });
-      // Turn off dark mode if it was on
       if (darkMode) {
         setDarkMode(false);
       }
     }
   };
 
-  // Handle dark mode toggle
   const handleDarkModeToggle = () => {
     const newDarkMode = !darkMode;
     setDarkMode(newDarkMode);
 
     if (newDarkMode && onConfigChange) {
-      // Dark mode: white QR on black background
       onConfigChange({
         bgColor: '#000000',
         fgColor: '#ffffff'
       });
-      // Turn off light mode if it was on
       if (lightMode) {
         setLightMode(false);
       }
     }
   };
 
-  // Handle style deletion
   const handleStyleDelete = (styleId) => {
     console.log('Delete style:', styleId);
-    // TODO: Implement database deletion when backend is ready
   };
 
   const currentEcLevelName = findEcLevelDisplayName(ecLevel);
@@ -189,11 +176,9 @@ const QRCodePreview = ({ config, qrCodeRef, onConfigChange }) => {
 
       qrCodeObj.current.append(qrContainerRef.current);
     } else {
-      // Force a complete re-creation when logo is removed to ensure proper cleanup
       const hasLogo = logoImage && logoImage.trim() !== '';
 
       if (!hasLogo && qrCodeObj.current._options && qrCodeObj.current._options.image) {
-        // If we had a logo before but now we don't, recreate the QR code
         while (qrContainerRef.current.firstChild) {
           qrContainerRef.current.removeChild(qrContainerRef.current.firstChild);
         }
@@ -225,7 +210,6 @@ const QRCodePreview = ({ config, qrCodeRef, onConfigChange }) => {
 
         qrCodeObj.current.append(qrContainerRef.current);
       } else {
-        // Normal update
         qrCodeObj.current.update({
           data: displayValue,
           width: size,
@@ -283,10 +267,7 @@ const QRCodePreview = ({ config, qrCodeRef, onConfigChange }) => {
 
   return (
     <div className={styles.qrCodePreviewContainer} ref={qrCodeRef}>
-      {/* QR Code Display */}
       <div className={styles.qrCodeWrapper} ref={qrContainerRef}></div>
-
-      {/* Saved Styles Preview Section */}
       <div className={styles.savedStylesSection}>
         <div className={styles.addNewStyleButton}>
           <span className={styles.plusIcon}>+</span>
@@ -310,8 +291,6 @@ const QRCodePreview = ({ config, qrCodeRef, onConfigChange }) => {
           ))}
         </div>
       </div>
-
-      {/* Light/Dark Mode Toggle Section */}
       <div className={styles.modeToggleSection}>
         {lightMode ? (
           <div className={styles.modeToggleItem}>
@@ -336,7 +315,6 @@ const QRCodePreview = ({ config, qrCodeRef, onConfigChange }) => {
         )}
       </div>
 
-      {/* Error Correction Section */}
       <div className={styles.errorCorrectionSection}>
         <h3 className={styles.sectionTitle}>Error Correction</h3>
         <div className={styles.errorCorrectionContent}>

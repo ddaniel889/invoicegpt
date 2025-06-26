@@ -108,38 +108,6 @@ export const deleteChat = createAsyncThunk(
   }
 );
 
-// export const sendMessage = createAsyncThunk(
-//   "chat/sendMessage",
-//   async ({ agentId, chatId, text }, { rejectWithValue }) => {
-//     try {
-//       const user = localStorage.getItem("user");
-//       const userJson = JSON.parse(user);
-//       const token = userJson.accessToken;
-
-//       const res = await apiBackend.post(
-//         `/chat/${agentId}/${chatId}/messages`,
-//         { text },
-//         {
-//           headers: { Authorization: `Bearer ${token}` },
-//         }
-//       );
-
-//       return {
-//         ...res.data,
-//         chatId: chatId,
-//       };
-//     } catch (error) {
-//       console.error("Error sending message:", error);
-
-//       if (error.response.status === 501) logout();
-
-//       return rejectWithValue(
-//         error.response ? error.response.data : error.message
-//       );
-//     }
-//   }
-// );
-
 export const restartLastMessage = createAsyncThunk(
   "chat/sendMessage",
   async ({ chatId }, { rejectWithValue }) => {
@@ -243,10 +211,10 @@ export const createAgent = createAsyncThunk(
     try {
       const res = await apiBackend.post(
         `/chat/create-agent`,
-        { agent: userData }, // Enviar los datos en el body como un objeto { agent: agentData }
+        { agent: userData }, 
         {
           headers: {
-            Authorization: `Bearer ${token}`, // Enviar el token en los headers
+            Authorization: `Bearer ${token}`, 
           },
         }
       );
@@ -269,7 +237,6 @@ export const getPublicAgents = createAsyncThunk(
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
     try {
-      // Realizar solicitud GET para obtener los agentes según searchTerm
       const res = await apiBackend.get(`/chat/get-public-agents/${searchTerm}`, {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -302,7 +269,7 @@ export const updateAgent = createAsyncThunk(
     try {
       const res = await apiBackend.put(
         `/chat/update-agent/${agentId}`,
-        { agent: agentData }, // Enviar los datos en el body como un objeto { agent: agentData }
+        { agent: agentData }, 
         {
           headers: {
             "Content-Type": "application/json",
@@ -311,11 +278,9 @@ export const updateAgent = createAsyncThunk(
         }
       );
 
-      // Si la actualización es exitosa, retorna la respuesta
       return res.data;
     } catch (error) {
       console.error("Error en la petición PUT:", error.response?.data || error);
-      // Devuelve el error para manejarlo en los reducers
       return rejectWithValue(error.response?.data || "Failed to update agent");
     }
   }
@@ -337,7 +302,7 @@ export const updateLikePinMessage = createAsyncThunk(
     try {
       const res = await apiBackend.put(
         `/chat/${chatId}/messages/pin-like`,
-        { timestamp, field }, // Enviar los datos en el body como un objeto { agent: agentData }
+        { timestamp, field }, 
         {
           headers: {
             "Content-Type": "application/json",
@@ -346,11 +311,9 @@ export const updateLikePinMessage = createAsyncThunk(
         }
       );
 
-      // Si la actualización es exitosa, retorna la respuesta
       return res.data;
     } catch (error) {
       console.error("Error en la petición PUT:", error.response?.data || error);
-      // Devuelve el error para manejarlo en los reducers
       return rejectWithValue(error.response?.data || "Failed to update agent");
     }
   }
@@ -372,7 +335,7 @@ export const deleteMessage = createAsyncThunk(
     try {
       const res = await apiBackend.put(
         `/chat/${chatId}/messages/delete`,
-        { timestamp }, // Enviar los datos en el body como un objeto { agent: agentData }
+        { timestamp }, 
         {
           headers: {
             "Content-Type": "application/json",
@@ -381,11 +344,9 @@ export const deleteMessage = createAsyncThunk(
         }
       );
 
-      // Si la actualización es exitosa, retorna la respuesta
       return res.data;
     } catch (error) {
-      console.error("Error en la petición PUT:", error.response?.data || error);
-      // Devuelve el error para manejarlo en los reducers
+      console.error("Error en la petición PUT:", error.response?.data || error);  
       return rejectWithValue(error.response?.data || "Failed to update agent");
     }
   }

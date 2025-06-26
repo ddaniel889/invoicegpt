@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useStripe, useElements, CardElement } from "@stripe/react-stripe-js";
-import styles from "./StripeModal.module.css"; // Create and adjust this CSS file as needed
+import styles from "./StripeModal.module.css"; 
 import { FaTimes } from "react-icons/fa";
 
 const StripeModal = ({ onClose, onPaymentSuccess, clientSecret }) => {
@@ -34,7 +34,6 @@ const StripeModal = ({ onClose, onPaymentSuccess, clientSecret }) => {
       return;
     }
 
-    // If successful:
     onPaymentSuccess(setupIntent);
     onClose();
   };

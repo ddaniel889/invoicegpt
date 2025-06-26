@@ -264,7 +264,6 @@ const CalendarWeek = () => {
 		selectedCalendarEvents,
 		secondaryCalendarsEvents,
 	])
-	// ============================================================================
 
 	return (
 		<table ref={calendarDayRef} className={styles.calendarWeek} border='1'>

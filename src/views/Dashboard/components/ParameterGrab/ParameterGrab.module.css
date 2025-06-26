@@ -102,8 +102,8 @@
       -o-border-radius: 7px;
       display: flex;
       width: 120px;
-      white-space: nowrap; /* Evita que el texto se divida en varias líneas */
-      overflow: hidden; /* Oculta el texto que se salga del botón */
+      white-space: nowrap; 
+        overflow: hidden; 
       cursor: pointer;
     }
   }

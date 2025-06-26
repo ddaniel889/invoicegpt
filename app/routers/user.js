@@ -22,10 +22,8 @@ const {
   createAccountController,
 
   loginToManagerController,
-  // addNewClientController,
-  // getAllClientsController,
-  // deleteClientController,
-  // updateClientController,
+
+  
   updateAccountController,
   generateAndSendOtpController,
   verifyOTPController,
@@ -60,36 +58,28 @@ const {
   validateSecondFactorAuthController,
   logicalDeletedAccount,
 
-  // getTotalContactsAssetsDocuments,
   generateAndSendRecoveryCodeController,
   seenNotification,
   testEmails,
   
-
-  // upload,
-  // deleteAllDB,
-  // getDB
 } = require("../controllers/user");
 
-// const { goAutomate } = require("../services/automate");
 
 const userManagerRouter = Router();
 
-// Configurar almacenamiento en memoria para subir directamente a CouchDB
 const storage = multer.memoryStorage();
 
 const upload = multer({ storage: storage });
 
 // -------------------------------
-userManagerRouter
-  // .post("/automate", upload.single("file"), goAutomate)
 
+userManagerRouter
   .get("/db", getDB)
   .get("/db/backup", downloadBackup)
   .get("/db/:type", getDB)
   .post("/uploadBackup", uploadBackup)
   .post("/processBackupImport", processBackupImport)
-  // .get("/deleteAllDB", deleteAllDB)
+
 
   .post("/user/addRandom", createRandomUser)
   .post("/user/deleteRandom", deleteRandomUser)
@@ -111,10 +101,7 @@ userManagerRouter
   .post("/updateAccountPassword", updateAccountPasswordController)
   .post("/loginToManager", loginToManagerController)
   .post("/validateSecondFactorAuth", validateSecondFactorAuthController)
-  // .post("/addNewClient", addNewClientController)
-  // .get("/getAllClients", getAllClientsController)
-  // .delete("/deleteClient", deleteClientController)
-  // .put("/updateClient", updateClientController)
+
 
   .post("/createAccount", createAccountController)
   .post("/send-otp", generateAndSendOtpController)
@@ -144,7 +131,7 @@ userManagerRouter
   .put("/setFactorAuth",authenticateToken,updateSecondFactorAuth)
   .put("/logical-deleted-account",logicalDeletedAccount)
 
-  // .post("/get-total-contactsAssetsDocuments", authenticateToken, getTotalContactsAssetsDocuments)
+
   .post("/send-recovery-code", authenticateToken, generateAndSendRecoveryCodeController)
   .put('/seen-Notification',authenticateToken, seenNotification)
   

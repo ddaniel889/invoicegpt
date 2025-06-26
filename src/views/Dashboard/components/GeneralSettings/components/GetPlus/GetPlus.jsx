@@ -5,17 +5,15 @@ import {ReactComponent as ArrowRigth} from "../../../../assets/littleArrowRight.
 export default function GetPlus() {
   const nextBillingDate = new Date();
   nextBillingDate.setDate(nextBillingDate.getDate() + 1);
-  const formattedDate = nextBillingDate.toISOString().split('T')[0]; // yyyy-mm-dd
+  const formattedDate = nextBillingDate.toISOString().split('T')[0]; 
 
   return (
     <div className={styles.container}>
-      {/* Línea 1 */}
       <div className={`${styles.row} ${styles.rowBorderBottom}`} style={{borderRadius:"0px"}}>
         <span className={styles.labelBold}>Tu crédito</span>
         <span className={styles.labelBold} style={{fontSize:"30px"}}>0,00€</span>
       </div>
 
-      {/* Línea 2 */}
       <div className={styles.row}>
         <div className={styles.displayColumn}>
           <div >
@@ -33,9 +31,7 @@ export default function GetPlus() {
                 </Button>  
       </div>
 
-      {/* Bloque 3-5 */}
       <div className={styles.blockGroup}>
-        {/* Línea 3 */}
         <div className={`${styles.groupRow} ${styles.topRadius}`}>
           <span className={styles.blackText}>Plan actual</span>
           <div>
@@ -44,13 +40,11 @@ export default function GetPlus() {
           </div>
         </div>
 
-        {/* Línea 4 */}
         <div className={styles.groupRow}>
           <span className={styles.blackText}>Fecha de facturación</span>
           <span className={styles.greyText}>{formattedDate}</span>
         </div>
 
-        {/* Línea 5 */}
         <div className={`${styles.groupRow} ${styles.bottomRadius}`}>
           <span className={styles.blackText}>Límite de gastos</span>
           <div className={styles.limitControls}>

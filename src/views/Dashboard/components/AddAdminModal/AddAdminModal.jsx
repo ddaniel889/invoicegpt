@@ -17,11 +17,7 @@ import CustomDropdown from "../CustomDropdown/CustomDropdown";
 const AddAdminModal = ({
   onClose,
   account
-  // email,
-  // password,
-  // pin
 }) => {
-  // const { email: _email, password: _password, pin: _pin } = account
 
   const dispatch = useDispatch();
   const { t } = useTranslation("dahsboardLogin");
@@ -165,7 +161,6 @@ const AddAdminModal = ({
               height="31px"
               textStyles={{
                 display: "flex",
-                // align: "center",
 
                 gap: "5px",
                 fontWeight: 500,
@@ -202,7 +197,6 @@ const AddAdminModal = ({
             onClick={handleAddAdmin}
             className={`${styles.signInButton} ${isLoading ? styles.loading : ""}`}
           >
-            {/* {isLoading ? "Creando Admin..." : "Crear Admin"} */}
             {isLoading ? t("saving") : isNew ? t('createAdmin') : t('save')}
 
           </div>

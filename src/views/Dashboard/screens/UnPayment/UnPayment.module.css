@@ -118,7 +118,6 @@
 
     a {
         color: var(--_9b-color);
-        /* text-decoration: none; */
     }
 }
 
@@ -126,7 +125,6 @@
 
 
 
-/**/
 .unpayment-container {
     padding: 2rem;
     max-width: 800px;
@@ -191,7 +189,6 @@
     z-index: 0;
 }
 
-/* Efecto de pulso para el paso activo */
 @keyframes pulse {
     0% {
         box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4);
@@ -208,7 +205,6 @@
     animation: pulse 2s infinite;
 }
 
-/* Efecto de hover */
 .progress-step:hover .step-indicator {
     transform: scale(1.1);
     cursor: pointer;
@@ -218,7 +214,6 @@
     color: #4CAF50;
 }
 
-/* Responsive */
 @media (max-width: 600px) {
     .step-label {
         font-size: 0.8rem;

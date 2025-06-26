@@ -200,7 +200,6 @@
   }
 }
 
-/* Container for the toggle */
 .toggleSwitch {
   position: relative;
   display: inline-block;
@@ -208,14 +207,12 @@
   height: 24px;
 }
 
-/* Hide default checkbox */
 .toggleSwitch input {
   opacity: 0;
   width: 0 !important;
   height: 0 !important;
 }
 
-/* The track */
 .slider {
   position: absolute;
   cursor: pointer;
@@ -226,7 +223,6 @@
   transition: background-color 0.3s;
 }
 
-/* The circular slider */
 .slider::before {
   content: "";
   position: absolute;
@@ -239,7 +235,6 @@
   transition: transform 0.3s;
 }
 
-/* Toggled state */
 .toggleSwitch input:checked + .slider {
   background-color: #000000;
 }
@@ -374,7 +369,7 @@
   font-size: 12px;
   font-style: normal;
   font-weight: 700;
-  line-height: 16.9px; /* 140.833% */
+  line-height: 16.9px; 
   cursor: pointer;
   .icon {
     display: flex;

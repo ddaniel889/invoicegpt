@@ -60,8 +60,6 @@
   position: absolute;
   top: 50px;
   gap: 3px;
-  /*left: 320px;
-  */
   right: 110px;
   background-color: var(--white-background);
   border-radius: 8px;
@@ -112,7 +110,6 @@
   color: var(--_374151-color);
   cursor: pointer;
   text-align: left;
-  /* width: fit-content; */
   .shortcut {
     font-size: 12px;
     background-color: var(--ececf1-background);

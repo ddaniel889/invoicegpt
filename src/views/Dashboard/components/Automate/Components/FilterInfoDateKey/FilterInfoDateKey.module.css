@@ -11,7 +11,6 @@
   align-items: center;
   gap: 22px;
   padding: 0;
-  /* height: 45px; */
   justify-content: space-between;
   >div{
     cursor: pointer;
@@ -55,7 +54,6 @@
   color: var(--_1f184b-color);
   font-size: 13px;
   line-height: 1;
-  /* margin-top: 15px; */
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -75,13 +73,10 @@
   color: var(--_1f184b-color);
   font-size: 18px;
   line-height: 1;
-  /* margin-top: 15px; */
   margin-bottom: 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  /* border-bottom: 1px solid var(--e8-border); */
-  /* border-top: 1px solid var(--e8-border); */
   margin: 10px 0;
   .optionsContentInput {
     display: flex;
@@ -276,7 +271,7 @@
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
-    line-height: 21px; /* 150% */
+    line-height: 21px; 
     box-sizing: border-box;
     &::placeholder {
       color: var(--_71717a-color);
@@ -284,7 +279,7 @@
       font-size: 14px;
       font-style: normal;
       font-weight: 400;
-      line-height: 21px; /* 150% */
+      line-height: 21px; 
     }
   }
 }
@@ -311,7 +306,6 @@
     line-height: 20px;
   }
 
-  /* Flecha del tooltip */
   &::after {
     content: "";
     position: absolute;
@@ -327,7 +321,6 @@
 
   }
 
-  /* Mostrar tooltip al hover */
   &:hover::before,
   &:hover::after {
     opacity: 1;
@@ -348,17 +341,13 @@
   font-size: 14px;
   font-weight: 400;
 
-  /* margin: 15px 0; */
   &::placeholder {
     color: var(--black-color);
   }
 
 
 }
-/* Aplica estilos si el input NO está deshabilitado */
 .labelName input:not([disabled]) {
-  /*min-height: 21px !important;
-  */
   background-color: var(--f4-background);
   border-radius: 5px;
   box-sizing: border-box;
@@ -405,7 +394,6 @@
   background: var(--f9-background);
   > button {
     display: flex;
-    /* padding: 7px 48px; */
     justify-content: center;
     align-items: center;
     gap: 10px;
@@ -423,7 +411,7 @@
     font-size: 16px;
     font-style: normal;
     font-weight: 500;
-    line-height: 24px; /* 150% */
+    line-height: 24px; 
   }
   .typeFilterBtn {
     display: flex;
@@ -462,7 +450,7 @@
   font-size: 14px;
   font-style: normal;
   font-weight: 500;
-  line-height: 22.4px; /* 22.4px */
+  line-height: 22.4px; 
   span {
     display: flex;
     align-items: center;
@@ -502,7 +490,6 @@
   display: flex;
   width: 70px;
   height: 28px;
-  /* min-height: fit-content; */
   box-sizing: border-box;
   margin-top: 15px;
   position: absolute;
@@ -547,15 +534,11 @@
   font-size: 14px;
   font-weight: 400;
 
-  /* margin: 15px 0; */
   &::placeholder {
     color: var(--black-color);
   }
 }
-/* Aplica estilos si el input NO está deshabilitado */
 .labelNameFromRulesFilter input:not([disabled]) {
-  /*min-height: 21px !important;
-  */
   background-color: var(--f4-background);
   border-radius: 5px;
   box-sizing: border-box;
@@ -629,7 +612,6 @@
   outline: none;
 }
 
-/* Drag And Drop */
 .labelContainer {
   display: flex;
   flex-direction: column;
@@ -668,7 +650,6 @@
   width: 100%;
 }
 
-/* * Loader Generar */
 .loaderGenerar {
   width: 30px;
   height: 30px;
@@ -709,7 +690,6 @@
   justify-content: space-between;
   height: 32px;
   border-radius: 4px;
-  /* padding: 0px 18px; */
   font-family: "Inter", sans-serif;
 }
 

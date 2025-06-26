@@ -27,17 +27,6 @@ const createContactController = async (req, res) => {
       const clientDocs = [];
 
       for (let clientDoc of dataToProcess) {
-        // const { attachment, email, processedData, processedemails } =
-        //   clientData;
-
-        // const emailId = attachment?.attachment?.emailId || "";
-
-        // if (!emailId) {
-        //   continue;
-        // }
-
-        // const sanitizedEmailId = emailId.replace(/[^a-zA-Z0-9-_@.]+/g, "_");
-        // const clientId = `client_${sanitizedEmailId}`;
 
         const email = "info@aythen.com";
         const existingClient = await dbClients.find({
@@ -48,16 +37,7 @@ const createContactController = async (req, res) => {
         if (existingClient.docs.length > 0) {
         } else {
           const clientId = uuidv4();
-          // return false
-          // const clientDoc = {
-          //   _id: clientId,
-          //   id: clientId,
-          //   userId,
-          //   email: email,
-          //   emailId: attachment?.attachment?.emailId,
-          //   processedemails,
-          //   // clientData: processedData,
-          // };
+
           try {
             const result = await dbClients.insert(clientDoc);
 
@@ -356,11 +336,6 @@ const getOneContactController = async (req, res) => {
     const { clientId, userId } = req.params;
     const user = req.user
 
-    // const client = await getOneClient({ userId, clientId });
-    // return res.status(200).send(client);
-    // let extractedId
-    // if(userId)  extractedId = userId.split("_").pop();
-    //  else   extractedId = user._id.split("_").pop();
 
     const extractedId =  user._id.split("_").pop();
     const dbClients = await connectDB(`db_${extractedId}_contacts`);

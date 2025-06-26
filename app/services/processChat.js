@@ -35,9 +35,8 @@ const sendTextData = async ({
       const encoder = tiktoken.encoding_for_model("gpt-4o-mini");
       const tokenOutput1 = encoder.encode(prompt);
       const tokensOutput = Array.from(tokenOutput1);
-      /*
-  
-      */
+
+      
       if (userId && agentId && chatId) {
         const dbChat = await connectDB(`db_${userId}_chat`);
   

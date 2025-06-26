@@ -65,7 +65,6 @@ const ConfirmationWithPasswordPopup = ({ setState, confirmatedPassword,titlePopu
                 value={deleteChatsPassword}
                 onChange={(e) => setDeleteChatsPassword(e.target.value)}
               />
-              {/* <span>{t('youMustEnterYourPassword')}</span> */}
               {passwordError && (
                 <p className={styles.errorText}>
                   {t("incorrectPassword") || "La contraseña no es correcta"}

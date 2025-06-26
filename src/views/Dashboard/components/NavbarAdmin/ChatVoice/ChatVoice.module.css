@@ -19,8 +19,7 @@
   }.menuContainer {
     position: absolute;
     top: 50px;
-    /*left: 320px;
-    */
+  
     right: 110px;
     background-color: var(--white-background);
     border-radius: 8px;

@@ -32,22 +32,22 @@
 	}
 
 	th {
-		background: var(--_16c0982e-background);
-		color: var(--_10a37f-background);
-		border-color: var(--_16c0982e-background);
-		padding: 2px 9px;
-		font-size: 15px;
-		min-height: 70px;
-		font-weight: 600;
+		background: transparent;
+        color: var(--_10a37f-background);
+        border-color: transparent;
+        padding: 2px 9px;
+        font-size: 15px;
+        min-height: 70px;
+        font-weight: 600;
 	}
 
 	th:nth-child(1) {
-		background: var(--f5-background);
+		background: var(--fa-background);
 	}
 }
 .leftTimezone {
 	height: 65px;
-	background: var(--f5-background);
+	background: var(--fa-background);
 	width: 70px;
 	display: flex;
 	align-items: flex-end;
@@ -82,7 +82,7 @@
 	padding-top: 5px;
 	width: calc(100% + 1px);
 	padding-bottom: 5px;
-	background: var(--f5-background);
+	background: var(--fa-background);
 	display: flex;
 	align-items: center;
 	justify-content: flex-start;
@@ -134,7 +134,7 @@
 	position: absolute;
 	top: -9px;
 	right: 10px;
-	background: var(--f5-background);
+	background: var(--fa-background);
 	width: calc(100% - 10px);
 	padding-right: 5px;
 	z-index: 110000;

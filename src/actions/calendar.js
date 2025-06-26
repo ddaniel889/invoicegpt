@@ -297,7 +297,7 @@ export const getUserSharedEvents = createAsyncThunk(
 	'calendar/getUserSharedEvents',
 	async ({ }) => {
 		try {
-			// const token = localStorage.getItem('token')
+				// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -323,7 +323,6 @@ export const createEvent = createAsyncThunk(
 	'calendar/createEvent',
 	async ({  calendarId, eventData }) => {
 		try {
-			// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -349,7 +348,6 @@ export const createSharedEvent = createAsyncThunk(
 	'calendar/createEvent',
 	async ({ eventData }) => {
 		try {
-			// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -427,7 +425,6 @@ export const getEventDataByJoinId = createAsyncThunk(
 	'calendar/getEventDataByJoinId',
 	async ({ joinId }) => {
 		try {
-			// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -453,7 +450,6 @@ export const getCalendarByShareId = createAsyncThunk(
 	'calendar/getCalendarByShareId',
 	async ({ shareId }) => {
 		try {
-			// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -478,8 +474,7 @@ export const getCalendarByShareId = createAsyncThunk(
 export const getAllUserPendingInvitations = createAsyncThunk(
 	'calendar/getAllUserPendingInvitations',
 	async ({  }) => {
-		try {
-			// const token = localStorage.getItem('token')
+		try {	
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -505,7 +500,6 @@ export const acceptInvitation = createAsyncThunk(
 	'calendar/acceptInvitation',
 	async ({ eventId }) => {
 		try {
-			// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -531,7 +525,6 @@ export const cancelInvitation = createAsyncThunk(
 	'calendar/cancelInvitation',
 	async ({ eventId }) => {
 		try {
-			// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -557,7 +550,6 @@ export const getAcceptedInvitationsEvents = createAsyncThunk(
 	'calendar/getAcceptedInvitationsEvents',
 	async ({ }) => {
 		try {
-			// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken
@@ -583,7 +575,6 @@ export const sendInvitationEmail = createAsyncThunk(
 	'calendar/sendInvitationEmail',
 	async ({ email, data }) => {
 		try {
-			// const token = localStorage.getItem('token')
 			const user = localStorage.getItem('user')
 			const userJson = JSON.parse(user)
 			const token = userJson.accessToken

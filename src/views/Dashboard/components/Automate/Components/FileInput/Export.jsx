@@ -25,9 +25,7 @@ const FileInputExport = ({ handleConfigurationChange, configuration, formAutomat
     info2: false,
   });
 
-  // const [configuration, setConfiguration] = useState({
-  //     addedRemitents: [],
-  // });
+
   const [subjectContains, setSubjectContains] = useState([]);
   const [messageContains, setMessageContains] = useState([]);
   useEffect(() => {
@@ -233,9 +231,7 @@ const FileInputExport = ({ handleConfigurationChange, configuration, formAutomat
             marginTop="10px"
             color="#10A37F"
             state={configuration?.attachmentExactMatch || false}
-            // setState={(value) =>
-            //   handleConfigurationChange("attachmentExactMatch", value)
-            // }
+        
 
             setState={(value) => {
               handleConfigurationChange("attachmentExactMatch", value);

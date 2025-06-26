@@ -1,4 +1,4 @@
-/* Estilos para el calendario */
+
 .calendarCustom {
     position: fixed;
     top: 0;
@@ -23,7 +23,6 @@
     overflow: hidden;
 }
 
-/* Estilos para el encabezado del calendario */
 .calendarCustom .header {
     display: flex;
     justify-content: space-between;
@@ -32,7 +31,6 @@
     border-bottom: 1px solid var(--f0-border);
 }
 
-/* Estilos para los botones de navegación */
 .calendarCustom button {
     background: none;
     border: none;
@@ -47,7 +45,6 @@
     background-color: var(--f0-border);
 }
 
-/* Estilos para el título del mes y año */
 .calendarCustom h2 {
     margin: 0;
     font-size: 18px;
@@ -63,7 +60,6 @@
     background-color: var(--f0-border);
 }
 
-/* Estilos para el selector de año y mes */
 .yearMonthPicker {
     padding: 20px;
     border-bottom: 1px solid var(--f0-border);
@@ -117,7 +113,6 @@
     border-color: var(--_10a37f-background);
 }
 
-/* Estilos para los días de la semana */
 .daysHeader {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
@@ -134,7 +129,6 @@
     padding: 8px 4px;
 }
 
-/* Estilos para los días del calendario */
 .calendarGrid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);

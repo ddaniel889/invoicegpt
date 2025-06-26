@@ -10,13 +10,9 @@ module.exports = {
         webpackConfig.ignoreWarnings = [];
       }
 
-      // webpackConfig.resolve.alias['@app'] = path.resolve(__dirname, `src/views/app/${VERSION}`);
-      // webpackConfig.resolve.alias['@home'] = path.resolve(__dirname, `src/views/web/components`);
       webpackConfig.resolve.alias['@src'] = path.resolve(__dirname, `src`);
       webpackConfig.resolve.alias['@public'] = path.resolve(__dirname, `public`);
 
-      // webpackConfig.resolve.fallback = {
-      // };
 
       webpackConfig.entry = {
         main: path.resolve(__dirname, 'src/index.jsx'),

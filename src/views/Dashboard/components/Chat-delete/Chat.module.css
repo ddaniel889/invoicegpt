@@ -148,7 +148,6 @@
   align-items: center;
   gap: 6px;
 
-  /* Estilo común para todos los mensajes */
   .avatar {
     width: 40px;
     height: 40px;
@@ -160,10 +159,9 @@
 .userMessage {
   text-align: right;
   justify-content: flex-end;
-  /* Mensajes del usuario a la derecha */
 }
 
 .botMessage {
   text-align: left;
-  /* Mensajes del bot a la izquierda */
+  
 }

@@ -123,7 +123,6 @@ const HelpPage = () => {
     },
   ];
 
-  // Datos de categorías y artículos
   const categories = [
     {
       id: "yourAccount",
@@ -218,7 +217,6 @@ const HelpPage = () => {
     },
   ];
 
-  // 🔍 Filtrar categorías y artículos según el `searchTerm`
   const filteredCategories = categories
     .map((category) => {
       const matchesCategory = category.name
@@ -229,17 +227,15 @@ const HelpPage = () => {
         article.title.toLowerCase().includes(searchTerm.toLowerCase())
       );
 
-      // Si la categoría coincide, se devuelve con todos sus artículos
-      // Si no, solo se devuelven los artículos filtrados (si hay alguno)
       if (matchesCategory) {
         return category;
       } else if (filteredArticles.length > 0) {
         return { ...category, articles: filteredArticles };
       }
 
-      return null; // Si no coincide ni la categoría ni sus artículos, la excluye
+      return null; 
     })
-    .filter(Boolean); // Filtra las categorías nulas
+    .filter(Boolean); 
 
   const categoryComponents = {
     yourAccount: <YourAccount setSelectedCategory={setSelectedCategory} />,
@@ -316,7 +312,6 @@ const HelpPage = () => {
                           navigate(`/help/${category.id}`);
                           setSelectedCategory(category.id);
                         }}
-                        // Ahora solo guardamos el nombre
                         className={styles.articleItem}
                       >
                         <div>

@@ -1,8 +1,8 @@
 .sidebar {
-  width: 220px; /* Slightly wider based on QR.png */
-  background-color: var(--white-background); /* Sidebar background */
-  padding: 25px 0; /* Adjusted vertical padding */
-  border-right: 1px solid #e8e8e8; /* Match header border */
+  width: 220px; 
+  background-color: var(--white-background); 
+  padding: 25px 0; 
+  border-right: 1px solid #e8e8e8; 
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -10,9 +10,8 @@
   transition: width 0.3s ease;
 }
 
-/* Collapsed sidebar styling */
 .sidebar.collapsed {
-  width: 60px; /* Width when collapsed */
+  width: 60px;
   overflow: hidden;
 }
 
@@ -51,30 +50,29 @@
 }
 
 .menuItem {
-  padding: 10px 20px 10px 25px; /* Adjusted padding: top/bottom left right */
-  margin-bottom: 5px; /* Space between items */
+  padding: 10px 20px 10px 25px; 
+  margin-bottom: 5px; 
   cursor: pointer;
   font-size: 0.9rem;
   color: #555;
-  border-left: 4px solid transparent; /* Wider active indicator */
+  border-left: 4px solid transparent; 
   transition: background-color 0.2s ease, color 0.2s ease,
     border-left-color 0.2s ease;
-  position: relative; /* For the active indicator shape */
+  position: relative; 
 }
 
 .menuItem:hover {
-  background-color: #f7f7f7; /* Lighter hover */
+  background-color: #f7f7f7; 
   color: #333;
 }
 
 .menuItem.active {
-  background-color: #e6f7ff; /* Active background color (adjust if needed) */
-  color: #00a3a3; /* Active text color - match the teal */
+  background-color: #e6f7ff; 
+  color: #00a3a3; 
   font-weight: 600;
-  border-left-color: #00a3a3; /* Active indicator color */
+  border-left-color: #00a3a3; 
 }
 
-/* Styling for collapsed sidebar menu items */
 .collapsed .menuItem {
   padding: 10px;
   text-align: center;
@@ -87,28 +85,23 @@
   font-size: 16px;
 }
 
-/* Hide text in collapsed mode */
 .collapsed nav ul li span {
   opacity: 0;
 }
 
-/* Optional: Add the curved part of the active indicator if possible/needed */
 .menuItem.active::before {
   content: '';
   position: absolute;
   left: 0;
-  top: -10px; /* Adjust position */
+  top: -10px; 
   width: 4px;
   height: 10px;
-  /* This is tricky with pure CSS, might need SVG or complex borders */
-  /* background-color: #00a3a3; */ /* Example */
 }
 .menuItem.active::after {
   content: '';
   position: absolute;
   left: 0;
-  bottom: -10px; /* Adjust position */
+  bottom: -10px; 
   width: 4px;
   height: 10px;
-  /* background-color: #00a3a3; */ /* Example */
 }

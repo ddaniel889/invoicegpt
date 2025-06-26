@@ -8,9 +8,7 @@ const CircleTagsComponent = ({
   setSelectedTag,
   noteColor,
 }) => {
-  // Estado para almacenar la etiqueta seleccionada
 
-  // Lista de tags predefinidos
   const tags = [
     "tagWhite",
     "tagRed",
@@ -22,10 +20,9 @@ const CircleTagsComponent = ({
     "tagPink",
   ];
 
-  // Función para manejar la selección/deselección de etiquetas
   const handleTagClick = (tag) => {
     const newTag = selectedTag === tag ? null : tag;
-    setSelectedTag(newTag); // Aquí setSelectedTag ya viene del padre
+    setSelectedTag(newTag); 
   };
   
   return (

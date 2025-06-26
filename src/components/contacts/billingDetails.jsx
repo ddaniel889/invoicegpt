@@ -1,34 +1,34 @@
 import React from 'react';
 import stylesBilling from './billingDetails.module.css';
 import styles from "../../views/Dashboard/components/NewContact/NewContact.module.css";
-import {useTranslation} from "react-i18next";
-import Button, {ButtonDiferentContentScreen} from "../../views/Dashboard/components/Button/Button";
+import { useTranslation } from "react-i18next";
+import Button, { ButtonDiferentContentScreen } from "../../views/Dashboard/components/Button/Button";
 import DeleteButton from "../../views/Dashboard/components/DeleteButton/DeleteButton";
 import DetailsBillInputs from "../../views/Dashboard/components/InfoContact/DetailsBillInputs/DetailsBillInputs";
 import PayMethod from "../../views/Dashboard/components/PayMethod/PayMethod";
 import { ReactComponent as AddBlack } from "../../views/Dashboard/assets/addBlack.svg";
 import { ReactComponent as Pencil } from "../../views/Dashboard/assets/pencilEdit.svg";
-import { ReactComponent as BlackCheckboxIcon} from "../../views/Dashboard/assets/blackCheckboxIcon.svg";
+import { ReactComponent as BlackCheckboxIcon } from "../../views/Dashboard/assets/blackCheckboxIcon.svg";
 
 
 const BillingDetails = ({
-                            contactData,
-                            handleSaveBillingDetail,
-                            handleAddBillingDetail,
-                            selectedBillIndex,
-                            handleEditBillingDetail,
-                            setCurrentBill,
-                            currentBill,
-                            addPayMethod,
-                            handleBillingDetailChange,
-                            setCurrentPayMethod,
-                            editingIndexPayMethod,
-                            setEditingIndexPayMethod,
-                            currentPayMethod,
-                            handlePayMethodChange,
-                            setContactData,
-                            handleDeleteBillingDetail
-                        }) => {
+    contactData,
+    handleSaveBillingDetail,
+    handleAddBillingDetail,
+    selectedBillIndex,
+    handleEditBillingDetail,
+    setCurrentBill,
+    currentBill,
+    addPayMethod,
+    handleBillingDetailChange,
+    setCurrentPayMethod,
+    editingIndexPayMethod,
+    setEditingIndexPayMethod,
+    currentPayMethod,
+    handlePayMethodChange,
+    setContactData,
+    handleDeleteBillingDetail
+}) => {
     const [t] = useTranslation("Contacts");
 
     return (
@@ -43,17 +43,17 @@ const BillingDetails = ({
                         <div className={styles.optionsDetailsBill}>
                             <ButtonDiferentContentScreen
                                 threshold={768}
-                                smallContent={<AddBlack/>}
+                                smallContent={<AddBlack />}
                                 largeContent={
                                     <>
-                                        <AddBlack/>
+                                        <AddBlack />
                                         {t("addAddress")}
                                     </>
                                 }
                                 buttonProps={{
                                     type: "white",
                                     action: (e) => handleAddBillingDetail(e),
-                                    headerStyle: {borderRadius: "999px"},
+                                    headerStyle: { borderRadius: "999px" },
                                 }}
                             />
 
@@ -75,36 +75,33 @@ const BillingDetails = ({
                                         <div
                                             key={index}
                                             className={styles.infoBillContainer}
-                                            style={{flexDirection: "row"}}
+                                            style={{ flexDirection: "row" }}
                                         >
                                             <div className={styles.info}>
                                                 <p>
                                                     {" "}
-                                                    {bill.default && <BlackCheckboxIcon/>}
+                                                    {bill.default && <BlackCheckboxIcon />}
                                                     <span>
-                                        {" "}
+                                                        {" "}
                                                         {bill.address || t("address")},
-                                      </span>
+                                                    </span>
                                                     <span>
-                                        {" "}
+                                                        {" "}
                                                         {bill.population || t("population")},
-                                      </span>
+                                                    </span>
                                                     <span>
-                                        {" "}
+                                                        {" "}
                                                         {bill.province || t("province")},
-                                      </span>
+                                                    </span>
                                                     <span>
-                                        {" "}
+                                                        {" "}
                                                         {bill.zipCode || t("zipCode")},
-                                      </span>
+                                                    </span>
                                                     <span>
-                                        {" "}
+                                                        {" "}
                                                         {bill.country || t("country")}
-                                      </span>
-                                                    {/* <span>
-                                    {" "}
-                                    {bill.default ? "true" : "false"}
-                                  </span> */}
+                                                    </span>
+
                                                 </p>
                                             </div>
                                             <div
@@ -115,7 +112,7 @@ const BillingDetails = ({
                                                 }}
                                                 className={styles.editPencilContainer}
                                             >
-                                                <Pencil/>
+                                                <Pencil />
                                             </div>
                                             <DeleteButton
                                                 action={() =>
@@ -161,17 +158,17 @@ const BillingDetails = ({
                             <div className={styles.optionsDetailsBill}>
                                 <ButtonDiferentContentScreen
                                     threshold={768}
-                                    smallContent={<AddBlack/>}
+                                    smallContent={<AddBlack />}
                                     largeContent={
                                         <>
-                                            <AddBlack/>
+                                            <AddBlack />
                                             {t("addPayMethod")}
                                         </>
                                     }
                                     buttonProps={{
                                         type: "white",
                                         action: (e) => addPayMethod(e),
-                                        headerStyle: {borderRadius: "999px"},
+                                        headerStyle: { borderRadius: "999px" },
                                     }}
                                 />
                                 <Button
@@ -179,7 +176,6 @@ const BillingDetails = ({
                                         setContactData((prev) => {
                                             const updatedPayMethods = [...prev.paymethod];
                                             if (editingIndexPayMethod !== null) {
-                                                // Actualiza el método de pago en el índice correspondiente
                                                 updatedPayMethods[editingIndexPayMethod] =
                                                     currentPayMethod;
                                             }
@@ -188,7 +184,7 @@ const BillingDetails = ({
                                                 paymethod: updatedPayMethods,
                                             };
                                         });
-                                        setEditingIndexPayMethod(null); // Reset al índice después de guardar
+                                        setEditingIndexPayMethod(null); 
                                         setCurrentPayMethod({
                                             bank: "",
                                             accountNumber: "",
@@ -217,46 +213,45 @@ const BillingDetails = ({
                                     >
                                         <div className={styles.info}>
                                             <p className={styles.infoPayMethod}>
-                                                {method.default && <BlackCheckboxIcon/>}
+                                                {method.default && <BlackCheckboxIcon />}
 
                                                 <span>{method.bank || t("bank")}, </span>
                                                 <span>
-                                      {method.accountNumber ||
-                                          t("accountNumber")}
+                                                    {method.accountNumber ||
+                                                        t("accountNumber")}
                                                     ,{" "}
-                                    </span>
+                                                </span>
                                                 <span>
-                                      {" "}
+                                                    {" "}
                                                     {method.swift || t("swiftBic")},{" "}
-                                    </span>
+                                                </span>
                                                 <span>
-                                      {method.routingNumber ||
-                                          t("routingNumber")}
+                                                    {method.routingNumber ||
+                                                        t("routingNumber")}
                                                     ,{" "}
-                                    </span>
+                                                </span>
                                                 <span>
-                                      {" "}
+                                                    {" "}
                                                     {method.currency || t("currency")}
-                                    </span>
+                                                </span>
                                             </p>
                                             <div
                                                 onClick={() => {
                                                     if (editingIndexPayMethod === index) {
-                                                        // Si ya estamos editando este índice, guarda los cambios
                                                         setContactData((prev) => {
                                                             const updatedPayMethods = [
                                                                 ...prev.paymethod,
                                                             ];
                                                             updatedPayMethods[
                                                                 editingIndexPayMethod
-                                                                ] = currentPayMethod;
+                                                            ] = currentPayMethod;
                                                             return {
                                                                 ...prev,
                                                                 paymethod: updatedPayMethods,
                                                             };
                                                         });
 
-                                                        setEditingIndexPayMethod(null); // Reset al índice después de guardar
+                                                        setEditingIndexPayMethod(null);
                                                         setCurrentPayMethod({
                                                             bank: "",
                                                             accountNumber: "",
@@ -266,16 +261,15 @@ const BillingDetails = ({
                                                             default: false,
                                                         });
                                                     } else {
-                                                        // Si no estamos editando este índice, entonces pasamos a modo edición
                                                         setCurrentPayMethod(method);
                                                         setEditingIndexPayMethod(index);
                                                     }
                                                 }}
                                                 className={styles.editPencilContainer}
                                             >
-                                                <Pencil/>
+                                                <Pencil />
                                             </div>
-                                            <DeleteButton/>
+                                            <DeleteButton />
                                         </div>
 
 

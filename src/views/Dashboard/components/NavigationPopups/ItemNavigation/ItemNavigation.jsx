@@ -3,7 +3,7 @@ import styles from './ItemNavigation.module.css';
 
 const ItemNavigation = ({ items, typeContainer, father,setTypeState }) => {
   const [activeId, setActiveId] = useState(null);
-  const isProgrammaticScroll = useRef(false); // ⬅️ Referencia para evitar interferencias
+    const isProgrammaticScroll = useRef(false); 
   const [checkedItems, setCheckedItems] = useState(false);
 
   const handleClick = (id,index) => {
@@ -16,7 +16,7 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState }) => {
     const element = document.getElementById(id);
 
     if (container && element) {
-      const yOffset = -100; // Ajustá si tenés un header fijo
+      const yOffset = -100;
       const y = element.offsetTop + yOffset;
 
       container.scrollTo({
@@ -24,10 +24,9 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState }) => {
         behavior: 'smooth',
       });
 
-      // 🕒 Esperar que termine el scroll antes de volver a permitir scrollListener
       setTimeout(() => {
         isProgrammaticScroll.current = false;
-      }, 500); // ajustá este valor según la velocidad de tu scroll
+      }, 500); 
     }
   };
 
@@ -36,7 +35,7 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState }) => {
     if (!container) return;
 
     const handleScroll = () => {
-      if (isProgrammaticScroll.current) return; // ⛔ Ignorar scrolls automáticos
+      if (isProgrammaticScroll.current) return; 
 
       const scrollPosition = container.scrollTop;
       const offset = 110;

@@ -41,7 +41,6 @@ const SortableItem = ({ parameter, index, showEyes, showButtonAdd, setShowEyes, 
       transition,
     };
 
-    // const [selectedOption, setSelectedOption] = useState("")
   
     return (
       <li className={type === "popup" && styles.displayList}
@@ -56,7 +55,6 @@ const SortableItem = ({ parameter, index, showEyes, showButtonAdd, setShowEyes, 
           setShowButtonAdd(null);
         }}
       >
-             {/* Activator button for drag */}
          <div className={`${styles.infoParameterItem} ${parameter.id === "cat1" ? styles.lessCategoryContainer : type === "popup" ? styles.textAndDragContainer : ""}`}>
          <GrabIcon
           ref={setActivatorNodeRef}
@@ -70,13 +68,7 @@ const SortableItem = ({ parameter, index, showEyes, showButtonAdd, setShowEyes, 
         <span>{ parameter.name}</span>
        <PencilForPopup/>
         </div>
-         //  <CustomDropdown 
-    //   height="25px"
-    //     options={[]}
-    //     selectedOption={selectedOption}
-    //     setSelectedOption={setSelectedOption}
-    //     father={"sortableItem"}
-    //     type={'sortableItem'}/> 
+
         : type === "popup" ? 
 
         <div className={styles.textContainer}>
@@ -125,11 +117,7 @@ const SortableItem = ({ parameter, index, showEyes, showButtonAdd, setShowEyes, 
             <div
             className={styles.addParameterColumn}
               onClick={() => addParameterColumn(parameter.name)}
-              // headerStyle={{
-              //   padding: "0px 4px 1px 4px",
-              //   marginLeft: "10px",
-              //   fontSize: "16px",
-              // }}
+      
             >
               +
             </div>

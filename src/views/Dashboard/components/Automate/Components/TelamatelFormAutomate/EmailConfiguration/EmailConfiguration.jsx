@@ -1,7 +1,6 @@
-// src/views/Dashboard/components/Automate/Components/TelamatelFormAutomate/EmailConfiguration/EmailConfiguration.jsx
 
 import React, { useEffect, useState } from "react";
-import styles from "./EmailConfiguration.module.css"; // Asegúrate de crear un archivo CSS para los estilos
+import styles from "./EmailConfiguration.module.css"; 
 import CheckboxWithText from "../../../../CheckboxWithText/CheckboxWithText";
 import { ReactComponent as Search } from "../../../../../assets/searchGray.svg";
 import { ReactComponent as Whatsaap } from "../../../../../assets/whatsapp-icon-green.svg";
@@ -47,7 +46,6 @@ const EmailConfiguration = ({
 
   const dispatch = useDispatch();
 
-  // ontener el userId
   const automates = useSelector((state) => state.automate);
 
   const handleDeletePhoneNumber = (index) => {

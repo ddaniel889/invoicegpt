@@ -8,7 +8,6 @@ import { useTranslation } from "react-i18next";
 const Team = ({setSelectedCategory}) => {
   const { t } = useTranslation("helpPage");
 
-  // Inicializa todos los artículos como visibles (true)
   const [activeArticles, setActiveArticles] = useState({
     1: true,
     2: true,
@@ -18,11 +17,10 @@ const Team = ({setSelectedCategory}) => {
     6: true,
   });
 
-  // Función para manejar el clic en los títulos
   const handleClick = (index) => {
     setActiveArticles((prevState) => ({
       ...prevState,
-      [index]: !prevState[index], // Cambia el estado de visibilidad
+      [index]: !prevState[index], 
     }));
   };
 
@@ -38,15 +36,15 @@ const Team = ({setSelectedCategory}) => {
           <div className={styles.article}>
             <div
               className={styles.articleTitle}
-              onClick={() => handleClick(1)} // Establecer el índice correspondiente
+              onClick={() => handleClick(1)} 
             >
               {t('accessPermissions')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
               style={{
-                height: activeArticles[1] ? "auto" : "0px", // Ajuste de altura
-                overflow: "hidden", // Evitar que el contenido desborde
+                height: activeArticles[1] ? "auto" : "0px", 
+                overflow: "hidden", 
               }}
             >
             {t('teamInfoDescription')}
@@ -79,15 +77,15 @@ const Team = ({setSelectedCategory}) => {
           <div className={styles.article}>
             <div
               className={styles.articleTitle}
-              onClick={() => handleClick(2)} // Establecer el índice correspondiente
+              onClick={() => handleClick(2)} 
             >
               {t('configurationDigital')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
               style={{
-                height: activeArticles[2] ? "auto" : "0px", // Ajuste de altura
-                overflow: "hidden", // Evitar que el contenido desborde
+                height: activeArticles[2] ? "auto" : "0px", 
+                overflow: "hidden", 
               }}
             >
             {t('facturagptTools')}
@@ -116,15 +114,15 @@ const Team = ({setSelectedCategory}) => {
           <div className={styles.article}>
             <div
               className={styles.articleTitle}
-              onClick={() => handleClick(3)} // Establecer el índice correspondiente
+              onClick={() => handleClick(3)} 
             >
               {t('mergePlan')} <ArrowDownBold />
             </div>
             <div
               className={styles.articleInfo}
               style={{
-                height: activeArticles[3] ? "auto" : "0px", // Ajuste de altura
-                overflow: "hidden", // Evitar que el contenido desborde
+                height: activeArticles[3] ? "auto" : "0px", 
+                overflow: "hidden", 
               }}
             >
             {t('mergePlanDesc')}

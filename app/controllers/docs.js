@@ -154,13 +154,6 @@ if (contactId && contactId !== "allDocs") {
     }
    
 
-    // if (search && search.trim()) {
-    //   const searchLower = search.toLowerCase();
-    //   doc.docs = doc.docs.filter(doc =>
-    //     doc._id?.toLowerCase().includes(searchLower) || 
-    //     doc.description?.toLowerCase().includes(searchLower)
-    //   );
-    // }
     let filteredDocs = doc.docs;
 
     if(filteredDocs.length == 0) {
@@ -222,18 +215,6 @@ if (contactId && contactId !== "allDocs") {
     });
 
 
-    // const allDatabases = await nano.db.list();
-    // const processedDbNames = allDatabases.filter((dbName) =>
-    //   dbName.includes("_processedemails")
-    // );
-    // let matchingDocuments = [];
-    // const processedEmails = await db.list({
-    //   include_docs: true,
-    // });
-    // const matchingProcessedDocs = processedEmails.rows.filter(
-    //   (processedEmailDoc) => idsEmails.includes(processedEmailDoc.doc._id)
-    // );
-    // matchingDocuments = [...matchingDocuments, ...matchingProcessedDocs];
 
 
   } catch (error) {
@@ -289,11 +270,7 @@ const getDocByIdController = async (req, res) => {
           }
         })
 
-        // const dbContact = await dbContacts.find({
-        //   selector: {
-        //     _id: dbDoc.docs[0].contactId
-        //   }
-        // });
+ 
 
         let contact = {}
         if(dbContact.docs.length !== 0){
@@ -306,14 +283,7 @@ const getDocByIdController = async (req, res) => {
           }
         });
 
-        // if (doc) {
-        //   matchingDocuments.push({
-        //     id: doc._id,
-        //     key: doc._id,
-        //     value: { rev: doc._rev },
-        //     doc, // Incluye el documento completo
-        //   });
-        // }
+
 
         return res.status(200).send({
           success: true,
@@ -329,27 +299,7 @@ const getDocByIdController = async (req, res) => {
           );
         }
       }
-      // if (matchingDocuments.length === 0) {
 
-      //   return {
-      //     success: false,
-      //     message: `No se encontró el documento con ID ${docId}.`,
-      //     matchingDocuments,
-      //   };
-      // }
-
-      // return {
-      //   success: true,
-      //   matchingDocuments,
-      // };
-
-      // if (!matchingDocuments.success) {
-      //   return res.status(404).json({
-      //     success: false,
-      //     message: matchingDocuments,
-      //     matchingDocuments: [],
-      //   });
-      // }
 
 
     } catch (error) {
@@ -361,18 +311,7 @@ const getDocByIdController = async (req, res) => {
     }
 
 
-    // Llamar al servicio para obtener la transacción
-    // const result = await getTransactionById(docId);
 
-    // Si la transacción no se encuentra
-
-
-    // Retornar la transacción encontrada
-    // return res.status(200).json({
-    //   success: true,
-    //   message: "Transacción obtenida correctamente",
-    //   matchingDocuments: result.matchingDocuments, // Ahora es un array
-    // });
   } catch (error) {
     console.error("Error en getTransactionByIdController:", error);
     return res.status(500).json({
@@ -424,18 +363,6 @@ const deleteAssetFromDocsController = async (req, res) => {
     const { docId, productRef } = req.body;
 
  
-    // Llamar a la función para eliminar las transacciones
-    // const response = await deleteProductFromTransactions({
-    //   docId,
-    //   productRef,
-    // });
-
-    // return res.status(200).json({
-    //   message: "Transacciones eliminadas exitosamente.",
-    //   data: response,
-    // });
-
-
 
     try {
 
@@ -447,14 +374,7 @@ const deleteAssetFromDocsController = async (req, res) => {
       try {
         const doc = await db.get(docId);
 
-        // if (
-        //   !doc ||
-        //   !doc.totalData ||
-        //   !Array.isArray(doc.totalData.productList)
-        // ) {
-        //   continue;
-        // }
-
+ 
         const updatedProductList = doc.totalData.productList.filter(
           (product) => product.productRef !== productRef
         );
@@ -474,11 +394,6 @@ const deleteAssetFromDocsController = async (req, res) => {
         );
       }
 
-      // return {
-      //   success: true,
-      //   message:
-      //     "Transacciones procesadas correctamente en las bases de datos seleccionadas.",
-      // };
 
 
       return res.status(200).json({
@@ -504,64 +419,7 @@ const deleteAssetFromDocsController = async (req, res) => {
   }
 };
 
-// const automateDocsController = async (req, res) => {
-//   try {
-//     // const { docId } = req.body;
 
-//     if (global.automationJob) {
-//       global.automationJob.cancel();
-//     }
-
-
-//     const db = await connectDB('db_accounts');
-
-//     if (true) {
-
-//       // Configurar la paginación
-//       const batchSize = 100;
-//       let currentPage = 0;
-//       let accounts = [];
-
-//       // Obtener todos los documentos con paginación en CouchDB usando Nano
-//       try {
-//         const result = await db.find({
-//           selector: {},
-//           limit: batchSize,
-//           skip: currentPage * batchSize,
-//           fields: ['_id', 'email', 'automations']
-//         });
-
-
-//         accounts = result.docs;
-//       } catch (error) {
-//         console.error('Error al obtener documentos:', error);
-//         throw error;
-//       }
-
-
-//       global.automationJob = schedule.scheduleJob({ rule: '*/10 * * * * *' }, async () => {
-//         try {
-//           // await automateTransactions();
-//           try {
-//           } catch (error) {
-//             console.error("Error en automateTransactions:", error);
-//           }
-//         } catch (error) {
-//           console.error('Error en la automatización programada:', error);
-//         }
-//       });
-//     }
-
-
-
-//     return res.status(200).json({
-//       success: true,
-//       message: "Automating docs",
-//     });
-//   } catch (error) {
-//     console.error("Error en automateTransactionsController:", error);
-//   }
-// };
 
 
 
@@ -616,18 +474,14 @@ const updateDoc = async (req, res) => {
         message: "Faltan datos necesarios: docId o updates (objeto con campos a actualizar)",
       });
     }
-      // Conectar a la base de datos correspondiente
     const db = await connectDB(`db_${id}_docs`);
     
-    // Try to get the document, but handle the case where it doesn't exist
     let doc;    try {
-      doc = await db.get(docId); // Obtener documento actual
+      doc = await db.get(docId); 
     } catch (error) {
-      // If document doesn't exist, create a new one with the given ID
       if (error.statusCode === 404) {
         doc = { _id: docId };
       } else {
-        // For other errors, provide more details and re-throw
         console.error(`Error getting document with ID ${docId}:`, error);
         console.error("Error details:", {
           message: error.message,
@@ -640,13 +494,11 @@ const updateDoc = async (req, res) => {
       }
     }
 
-    // Iterar sobre las claves del objeto `updates` para verificar si cada campo existe
 
-    // Actualizar los campos dinámicamente
     const updatedDoc = {
       ...doc,
       ...updates,  // Extendemos el documento con los campos que se deben actualizar
-    };    // Insertar el documento actualizado
+    };    
     try {
       const response = await db.insert(updatedDoc);
       

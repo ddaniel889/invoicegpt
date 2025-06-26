@@ -45,7 +45,6 @@ body {
   gap: 10px;
   background-color: var(--white-color);
   p {
-    /* width: 70%; */
     color: #6e7a89;
   }
   .icon {
@@ -111,15 +110,7 @@ body {
   -o-border-radius: 7px;
 }
 
-/* .cookiePopup button:first-of-type {
-  background-color: var(--f5-background);
-  color: #71717a;
-} */
 
-/* .cookiePopup button:last-of-type {
-  background-color: #338874;
-  color: #fff;
-} */
 .about {
   display: flex;
   align-items: center;

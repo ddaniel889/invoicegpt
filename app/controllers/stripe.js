@@ -1,10 +1,6 @@
 // https://dashboard.stripe.com/test/customers
 
 
-// const {
-//   updateClientService,
-//   getPaymentMethodService,
-// } = require("../services/stripe");
 const { connectDB } = require("./utils");
 const { catchedAsync } = require("../utils/err");
 // const { updateAccount } = require("../services/emailManager");
@@ -13,170 +9,7 @@ const stripe = require("stripe")(
   // "sk_test_51NusVhJxrGNMjw0dD0NzjtN4hQu6wC0lo638j8r5DzJo4MwYoMHZEHiJWksyCT5dPLaFFgd76v9sL774LZ3PrBWu00s0FdwRSw"
 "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"
 );
-// info@aythen.com
-// "sk_test_51NusVhJxrGNMjw0dD0NzjtN4hQu6wC0lo638j8r5DzJo4MwYoMHZEHiJWksyCT5dPLaFFgd76v9sL774LZ3PrBWu00s0FdwRSw"
-// ================================ STRIPE ======================================
 
-// const createPaymentRecurrentController = async (req, res) => {
-//   try {
-//     const user = req.user
-//     const id = user._id.split('_').pop()
-
-//     const dbAccounts = await connectDB(`db_accounts`)
-//     const dbNotifications = await connectDB(`db_${id}_notifications`)
-
-//     const currentDate = new Date();
-//     const month = (currentDate.getMonth() + 1).toString().padStart(2, '0');
-//     const currentMonth = `${month}-${currentDate.getFullYear()}`
-
-//     const notifications = dbNotifications.find({
-//       selector: {
-//         month: currentMonth
-//       }
-//     })
-
-
-//     const {} = req.body;
-
-
-//     const account = await dbAccounts.get(id)
-
-//     if(!account.clientIdStripe) {
-//       return res.status(301).send({
-//         success: false,
-//         message: "ClientId not create yet"
-//       })
-//     }
-
-//     // Get the payment method ID and customer ID for the client
-//     const paymentMethodResponse = await getPaymentMethodService({ clientId });
-
-//     if (!paymentMethodResponse.success) {
-//       return res.status(404).send({
-//         error:
-//           paymentMethodResponse.message ||
-//           "Payment method not found for client",
-//       });
-//     }
-
-//     const { paymentMethodId, stripeCustomerId } = paymentMethodResponse;
-
-//     // If there's no customer ID, create a customer and attach the payment method
-//     let currentStripeCustomerId = stripeCustomerId;
-//     let clientEmail = clientId.split("_")[1];
-//     if (!currentStripeCustomerId) {
-//       const customer = await stripe.customers.create({
-//         email: clientEmail, // Use client email as identifier
-//         description: `Customer for ${clientEmail}`,
-//       });
-
-//       // Save the new customer ID to the database
-//       currentStripeCustomerId = customer.id;
-
-//       // await updateClientService({
-//       //   clientId,
-//       //   toUpdate: { stripeCustomerId: currentStripeCustomerId },
-//       // });
-
-//       // Attach the payment method to the new customer
-//       await stripe.paymentMethods.attach(paymentMethodId, {
-//         customer: currentStripeCustomerId,
-//       });
-//     }
-
-//     // Create the payment intent with the saved customer and payment method
-//     const paymentIntent = await stripe.paymentIntents.create({
-//       amount, // Amount in cents
-//       currency, // Currency code (e.g., "usd", "eur")
-//       customer: currentStripeCustomerId, // Associate with the Stripe customer
-//       payment_method: paymentMethodId, // Use the client's saved payment method
-//       confirm: true, // Automatically confirm the payment
-//       description: `Payment for client ID: ${clientId}`,
-//       automatic_payment_methods: {
-//         enabled: true,
-//         allow_redirects: "never",
-//       },
-//     });
-
-
-//     return res.status(200).send({
-//       clientSecret: paymentIntent.client_secret,
-//       paymentIntentId: paymentIntent.id,
-//     });
-//   } catch (err) {
-//     console.error("Error in createPaymentIntentController:", err.message);
-//     return res.status(500).send({ error: "Error creating payment intent" });
-//   }
-// };
-
-
-// const createPaymentIntentController = async (req, res) => {
-//   try {
-//     const { amount, currency } = req.body;
-
-
-//     // Get the payment method ID and customer ID for the client
-//     const paymentMethodResponse = await getPaymentMethodService({
-//       clientId: null
-//     });
-
-//     if (!paymentMethodResponse.success) {
-//       return res.status(404).send({
-//         error:
-//           paymentMethodResponse.message ||
-//           "Payment method not found for client",
-//       });
-//     }
-//     const { paymentMethodId, stripeCustomerId } = paymentMethodResponse;
-
-//     // If there's no customer ID, create a customer and attach the payment method
-//     let currentStripeCustomerId = stripeCustomerId;
-//     let clientEmail = clientId.split("_")[1];
-//     if (!currentStripeCustomerId) {
-//       const customer = await stripe.customers.create({
-//         email: clientEmail, // Use client email as identifier
-//         description: `Customer for ${clientEmail}`,
-//       });
-
-//       // Save the new customer ID to the database
-//       currentStripeCustomerId = customer.id;
-
-//       await updateClientService({
-//         clientId,
-//         toUpdate: { stripeCustomerId: currentStripeCustomerId },
-//       });
-
-//       // Attach the payment method to the new customer
-//       await stripe.paymentMethods.attach(paymentMethodId, {
-//         customer: currentStripeCustomerId,
-//       });
-//     }
-
-//     // Create the payment intent with the saved customer and payment method
-//     const paymentIntent = await stripe.paymentIntents.create({
-//       amount, // Amount in cents
-//       currency, // Currency code (e.g., "usd", "eur")
-//       customer: currentStripeCustomerId, // Associate with the Stripe customer
-//       payment_method: paymentMethodId, // Use the client's saved payment method
-//       confirm: true, // Automatically confirm the payment
-//       description: `Payment for client ID: ${clientId}`,
-//       automatic_payment_methods: {
-//         enabled: true,
-//         allow_redirects: "never",
-//       },
-//     });
-
-
-
-//     return res.status(200).send({
-//       clientSecret: paymentIntent.client_secret,
-//       paymentIntentId: paymentIntent.id,
-//     });
-//   } catch (err) {
-//     console.error("Error in createPaymentIntentController:", err.message);
-//     return res.status(500).send({ error: "Error creating payment intent" });
-//   }
-// };
 
 const createSetupIntentController = async (req, res) => {
   try {
@@ -255,7 +88,6 @@ const createSetupIntentController = async (req, res) => {
         const filledLength = Math.round((progress / 100) * barLength);
         const bar = '█'.repeat(filledLength) + '░'.repeat(barLength - filledLength);
         
-        // Limpiar la línea anterior y mostrar el progreso
         process.stdout.write('\r');
         process.stdout.write(`Progreso: [${bar}] ${progress}% (${processedCount}/${totalAccounts})`);
         process.stdout.write(` | Pagos exitosos: ${successfulPayments} | Total: ${totalAmount.toFixed(2)}€`);
@@ -475,27 +307,7 @@ const attachCustomPaymentMethodController = async (req, res) => {
       },
     });
 
-    // Step 6: Save payment method ID to the database
-    // account.paymentMethodId = createdPaymentMethod.id;
-
-    // let updateSuccessful = false;
-    // while (!updateSuccessful) {
-    //   try {
-    //     const response = await dbAccounts.insert({
-    //       ...account,  // Incluye _id y _rev automáticamente
-    //       paymentMethodId: createdPaymentMethod.id,
-    //     });
-
-    //     updateSuccessful = true;
-    //   } catch (conflictError) {
-    //     if (conflictError.statusCode === 409) {
-    //       // dbUser = await dbAccounts.get(user._id); // Fetch the latest version
-    //     } else {
-    //       throw conflictError;
-    //     }
-    //   }
-    // }
-
+ 
     return res.status(200).send({
       success: true,
       message: "Payment method attached successfully.",
@@ -568,36 +380,15 @@ const createCustomPaymentIntentController = async (req, res) => {
 
 const deletePaymentMethod = async (req, res) => {
   const { paymentMethodId } = req.body;
-  const user = req.user; // Asegurate de tener `user` disponible, por ejemplo desde un middleware auth
+  const user = req.user; 
 
 
 
   try {
     
-    // // 2. Conectarse a la base de datos
-    // const db = await connectDB("db_accounts");
-    
-    // // 3. Obtener el usuario desde la base de datos
-    // const dbUser = await db.get(user._id);
-    
-    // // 4. Verificar si existe el arreglo `payMethod`
-    // const updatedPayMethods = (dbUser.payMethod || []).filter(
-    //   (method) => method.id !== paymentMethodId
-    // );
-    
-    // // 5. Actualizar el usuario
-    // const updatedUser = {
-    //   ...dbUser,
-    //   payMethod: updatedPayMethods
-    // };
-    
-    // await db.insert(updatedUser);
-    // 1. Desvincular el método de pago de Stripe
     const detached = await stripe.paymentMethods.detach(paymentMethodId);
-
-    // 6. Enviar respuesta
+    
     res.status(200).json({ success: true, detached,});
-    // res.status(200).json({ success: true, user: updatedUser});
   } catch (error) {
     console.error('Error al eliminar el método de pago:', error);
     res.status(500).json({ success: false, error: error.message });
@@ -608,43 +399,20 @@ const setDefaultPaymentMethod = async (req, res) => {
   const user = req.user;
 
   try {
-    // // 1. Conectarse a la base de datos
     const db = await connectDB("db_accounts");
 
-    // // 2. Obtener el usuario desde la base de datos
     const dbUser = await db.get(user._id);
 
-    // // Validación básica
-    // if (!dbUser.stripeCustomerId) {
-    //   return res.status(400).json({ success: false, error: "Usuario no tiene cliente de Stripe asociado" });
-    // }
+  
 
-
-
-    // // 4. Actualizar en la base de datos: solo uno con default:true
-    // const updatedPayMethods = (dbUser.payMethod || []).map((method) => ({
-    //   ...method,
-    //   default: method.id === paymentMethodId,
-    // }));
-
-    // const updatedUser = {
-    //   ...dbUser,
-    //   payMethod: updatedPayMethods,
-    // };
-
-    // await db.insert(updatedUser);
-
-        // 3. Actualizar en Stripe el método predeterminado
         const updatedCustomer = await stripe.customers.update(dbUser.stripeCustomerId, {
           invoice_settings: {
             default_payment_method: paymentMethodId,
           },
         });
-    // 5. Enviar respuesta
     res.status(200).json({
       success: true,
       message: "Método de pago establecido como predeterminado.",
-      // user: updatedUser,
     });
   } catch (error) {
     console.error("Error al establecer método de pago por defecto:", error);

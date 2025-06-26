@@ -206,7 +206,7 @@ const updateCalendar = async ({ userId, calendarId, toUpdate }) => {
 
 				const finalResponse = {
 					...filteredResponse,
-					attachedTasksData, // Include attached tasks data in the response
+					attachedTasksData, 
 				}
 
 				return finalResponse
@@ -313,7 +313,6 @@ const createSharedEvent = async ({ userId, eventData }) => {
 		const dbName = 'db_calendars'
 		const db = nano.db
 
-		// Check if the database exists
 		const dbList = await db.list()
 		if (!dbList.includes(dbName)) {
 			throw new Error('Database does not exist.')
@@ -322,40 +321,33 @@ const createSharedEvent = async ({ userId, eventData }) => {
 		const calendarsDb = nano.use(dbName)
 		const sharedDocId = `shared_${userId}`
 
-		// Check if the shared_${userId} document exists
 		let sharedDoc
 		try {
 			sharedDoc = await calendarsDb.get(sharedDocId)
 		} catch (error) {
 			if (error.statusCode === 404) {
-				// Document does not exist, so create it
 				sharedDoc = {
 					_id: sharedDocId,
 					userId,
-					events: [], // Initialize an empty events array
+					events: [], 
 				}
 			} else {
-				// Other error occurred
 				throw error
 			}
 		}
 
-		// Create the event with a unique ID
 		const finalEventData = {
 			...eventData,
 			id: uuidv4(),
 		}
 
-		// Add the event to the events array
 		const updatedEvents = [...sharedDoc.events, finalEventData]
 
-		// Update the document with the new event
 		const updatedSharedDoc = {
 			...sharedDoc,
 			events: updatedEvents,
 		}
 
-		// Insert or update the document in the database
 		await calendarsDb.insert(updatedSharedDoc)
 
 		return updatedEvents
@@ -1095,9 +1087,6 @@ const getAcceptedInvitationsEvents = async ({ userId }) => {
 		}
 
 		const acceptedInvitations = invitationsDoc.eventsInvitations
-		// .filter(
-		// 	(invitation) => invitation.response === 'accepted'
-		// )
 
 		const acceptedEventIds = acceptedInvitations.map(
 			(invitation) => invitation.eventId

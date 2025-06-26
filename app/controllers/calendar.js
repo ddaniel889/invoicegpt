@@ -53,8 +53,7 @@ const getUserCalendarsController = async (req, res) => {
 }
 
 const getUserWorkShiftsController = async (req, res) => {
-	try {
-		// const { userId } = req.body
+	try {	
 		const userId = req.user._id.split('_').pop()
 		const resp = await getUserWorkShifts({ userId })
 
@@ -201,7 +200,6 @@ const getCalendarEventsController = async (req, res) => {
 }
 const getUserSharedEventsController = async (req, res) => {
 	try {
-		// const { userId } = req.body
 		const userId = req.user._id.split('_').pop()
 		const resp = await getUserSharedEvents({ userId })
 
@@ -240,7 +238,6 @@ const checkForCalendarDBController = async (req, res) => {
 
 const getAllUserPendingInvitationsController = async (req, res) => {
 	try {
-		// const { userId } = req.body
 		const userId = req.user._id.split('_').pop()
 		const resp = await getAllUserPendingInvitations({ userId })
 
@@ -316,7 +313,6 @@ const sendInvitationEmailController = async (req, res) => {
 
 const getAcceptedInvitationsEventsController = async (req, res) => {
 	try {
-		// const { userId } = req.body
 		const userId = req.user._id.split('_').pop()
 		const resp = await getAcceptedInvitationsEvents({ userId })
 

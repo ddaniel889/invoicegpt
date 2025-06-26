@@ -133,7 +133,6 @@ const Chat = () => {
               <button
                 key={index}
                 onClick={() => alert(2)}
-                // onClick={() => handleSendMessage(button.text)}s
               >
                 <img src={button.img} alt="Icon" />
                 {button.text}
@@ -149,7 +148,7 @@ const Chat = () => {
             onChange={(e) => setInputValue(e.target.value)}
             onKeyPress={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault(); // Evita el salto de línea
+                e.preventDefault(); 
                 handleSendMessage();
               }
             }}
@@ -175,11 +174,7 @@ const ChatMenu = () => {
 };
 
 const ChatView = () => {
-  // return (
-  //   <PanelTemplate>
-  //     <Chat />
-  //   </PanelTemplate>
-  // );
+
   return (
     <div style={{ display: "flex", alignItems: "center", height: "100vh" }}>
       <ChatMenu />

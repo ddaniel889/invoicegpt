@@ -20,7 +20,6 @@ import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import Button, { ButtonDiferentContentScreen } from "../Button/Button";
 
-// Componente principal
 export const ParametersLabel = ({
   parameters,
   setContactDataInputs,
@@ -63,10 +62,8 @@ export const ParametersLabel = ({
   const handleDragEnd = (event) => {
     const { active, over } = event;
 
-    // Verificamos si los elementos son diferentes
     if (active.id !== over.id) {
       setContactDataInputs((prev) => {
-        // Encuentra los índices de los elementos antes y después del movimiento
         const oldIndex = prev.parameters.findIndex(
           (item) => item.id === active.id
         );
@@ -74,28 +71,24 @@ export const ParametersLabel = ({
           (item) => item.id === over.id
         );
 
-        // Actualizamos el array 'parameters' con el nuevo orden
         const updatedParameters = arrayMove(
           prev.parameters,
           oldIndex,
           newIndex
         );
 
-        // Retornamos el estado actualizado
         return {
           ...prev,
-          parameters: updatedParameters, // Actualizamos solo el array 'parameters'
+          parameters: updatedParameters, 
         };
       });
 
-      // Log de debug para verificar el ID del elemento movido
     }
   };
 
   const [searchTerm, setSearchTerm] = useState("");
 
   const searchInputRef = useRef(null);
-  // Llama a la función y pasa la referencia
   useFocusShortcut(searchInputRef, "k");
 
   return (
@@ -104,7 +97,6 @@ export const ParametersLabel = ({
         <h3
           id="parameters"
           className={styles.parametersCounter}
-          // onClick={toggleParametersVisibility}
         >
           {t("parameters")} (
           {
@@ -120,15 +112,6 @@ export const ParametersLabel = ({
             largeContent={   <><AddBlack/>{t("addParameter")}</>}
             buttonProps={{ type: "white", action: (e) => addParameter(e) ,   headerStyle: {borderRadius: "999px"}}}
             />
-        {/* <Button
-          type="white"
-          headerStyle={{
-            borderRadius: "999px",
-          }}
-          action={addParameter}
-        >
-        <AddBlack/>  {t("addParameter")}
-        </Button> */}
       </div>
       <div
         className={styles.parametersContainer}
@@ -215,7 +198,6 @@ function SortableItem({
 
   return (
     <div ref={setNodeRef} style={style} className={styles.parameterContent}>
-      {/* <div className={styles.parametersHeader}></div> */}
       <div className={styles.parameter}>
         <div className={styles.grabInfoparameter}>
           <GrabIcon
@@ -268,7 +250,6 @@ function SortableItem({
           )}
           <div className={styles.parameterNameValue}>
             <div>
-              {/* <span>{t('parameterName')}</span> */}
               <input
                 type="text"
                 placeholder={`${t("parameterTitle")} `}
@@ -285,7 +266,6 @@ function SortableItem({
               />
             </div>
             <div>
-              {/* <span>{t('parameterValue')}</span> */}
               <input
                 type="text"
                 placeholder={t("parameterValue")}

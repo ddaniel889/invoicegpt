@@ -4,14 +4,12 @@
   width: 100%;
   align-items: center;
   justify-content: flex-start;
-  /* height: 40px; */
 }
 .paymentSingleOptionContainerDisabled{
   opacity: 0.6;
 }
 
 .paymentSingleOptionIcons {
-  /* display: flex; */
   align-items: center;
   justify-content: flex-start;
   gap: 4px;
@@ -73,6 +71,5 @@
   margin: 0;
 }
 .radioInputDisabled{
-  /* cursor: not-allowed !important; */
   cursor: initial !important;
 }

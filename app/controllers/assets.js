@@ -34,12 +34,7 @@ const getAllAssets = async (req, res) => {
         default: limitDate = null;
       }
 
-      // if (limitDate) {
-      //   selector.$or = [
-      //     { createdAt: { $gt: limitDate.toISOString() } },
-      //     { updatedAt: { $gt: limitDate.toISOString() } },
-      //   ];
-      // }
+
     }
 
     const orConditions = [];
@@ -76,13 +71,7 @@ const getAllAssets = async (req, res) => {
     if (statusFilter && statusFilter !== "Todos") {
       selector.status = statusFilter;
     }
-    // if (search) {
-    //   selector.$or = [
-    //     { name: { $regex: `(?i)${search}` } },
-    //     { description: { $regex: `(?i)${search}` } }
-    //   ];
-    // }
-    // Obtener los assets con los filtros aplicados
+ 
     let assets
     let totalAssets
     if (search || sortDate) {
@@ -118,13 +107,6 @@ const getAllAssets = async (req, res) => {
       });
     }
 
-    // if (search && search.trim()) {
-    //   const searchLower = search.toLowerCase();
-    //   assets.docs = assets.docs.filter(asset =>
-    //     asset.name?.toLowerCase().includes(searchLower) || 
-    //     asset.description?.toLowerCase().includes(searchLower)
-    //   );
-    // }
 
 
     let filteredAssets = assets.docs;
@@ -182,15 +164,6 @@ const getAllAssets = async (req, res) => {
       limit: 999999
     });
 
-    // Enviar la respuesta con los activos paginados
-    // return res.status(200).send({
-    //   success: true,
-    //   assets: assets.docs,
-    //   total: total.docs.length,  // El total de activos en la base de datos
-    //   limit: parseInt(limit),  // El límite de la consulta
-    //   skip: parseInt(skip),    // El valor de salto (skip)
-    //   pages: Math.ceil(total.docs.length / limit)  // El número de páginas basado en el total de activos y el límite
-    // });
 
     // Aplicar paginación manual después de ordenar
     let localSkip = skip

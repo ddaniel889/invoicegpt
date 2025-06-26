@@ -36,22 +36,12 @@ const RulesFilterAvanced = ({
     }
   }, [configuration?.showContentRulesFilterAvanced]);
 
-  // const [aplicationOffsetTime, setAplicationOffsetTime] = useState("");
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
 
-  // useEffect(() => {
-  //   if (
-  //     configuration?.aplicationOffsetTime &&
-  //     JSON.stringify(configuration?.aplicationOffsetTime) !==
-  //       JSON.stringify(aplicationOffsetTime)
-  //   ) {
-  //     setAplicationOffsetTime(configuration?.aplicationOffsetTime);
-  //   }
-  // }, [configuration?.aplicationOffsetTime]);
+
 
   const handleSetShowContent = (infoNumber) => {
-    // setShowContent({ ...showContent, [infoNumber]: !showContent[infoNumber] });
     handleConfigurationChange("showContentRulesFilterAvanced", {
       ...showContent,
       [infoNumber]: !showContent[infoNumber],
@@ -60,7 +50,6 @@ const RulesFilterAvanced = ({
 
   return (
     <>
-      {/* Filter name input */}
       <FiltersAndVariablesOut2
         handleConfigurationChange={handleConfigurationChange}
         configuration={configuration}

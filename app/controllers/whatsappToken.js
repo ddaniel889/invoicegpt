@@ -5,10 +5,7 @@ const { connectDB } = require("./utils"); // Tu configuración de conexión a Co
 const path = require("path");
 const fs = require("fs").promises;
 
-/**
- * Controlador para crear un token de WhatsApp y generar un código QR para múltiples dispositivos
- * Modificado para usar el patrón Fetch-Modify-Save y prevenir errores 409 de CouchDB.
- */
+
 const createWhatsappTokenController = async (req, res) => {
   const { userId, deviceId } = req.body;
   const user = req.user;
@@ -118,7 +115,7 @@ const createWhatsappTokenController = async (req, res) => {
             };
             // NO incluimos _rev aquí, nano lo tratará como inserción si no existe, o dará error si sí existe.
           } else {
-            throw getErr; // Relanzar otros errores de get
+            throw getErr; 
           }
         }
 
@@ -268,20 +265,11 @@ const createWhatsappTokenController = async (req, res) => {
           );
         }
       }
-      // Opcional: eliminar la sesión guardada (descomentar si es necesario)
-      // try {
-      //     const sessionPath = path.resolve(__dirname, `../whatsapp_sessions/session-${sessionFolderName}`);
-      //     await fs.rm(sessionPath, { recursive: true, force: true });
-      // } catch (rmErr) {
-      //     if (rmErr.code !== 'ENOENT') { // Ignorar si no existe
-      //         console.warn(`No se pudo eliminar la carpeta de sesión para ${sessionFolderName}: ${rmErr.message}`);
-      //     }
-      // }
+
     });
 
     // --- Fin Manejo de Eventos ---
 
-    // Si el documento era nuevo (status 'initializing'), guardarlo ahora antes de initialize
     if (deviceDoc && deviceDoc.status === "initializing" && !deviceDoc._rev) {
       try {
         const insertResult = await dbAuth.insert(deviceDoc);
@@ -291,7 +279,6 @@ const createWhatsappTokenController = async (req, res) => {
           `Error CRÍTICO al insertar documento inicial ${docId}:`,
           initialInsertErr
         );
-        // Si falla la inserción inicial, los listeners no funcionarán correctamente
         await client.destroy().catch(() => {}); // Intentar limpiar cliente
         return res
           .status(500)
@@ -359,19 +346,14 @@ const createWhatsappTokenController = async (req, res) => {
       `Error general en createWhatsappTokenController para ${userId}/${deviceId}:`,
       error
     );
-    // Asegurarse de no dejar clientes zombie si hubo un error temprano
-    // if (client && typeof client.destroy === 'function') {
-    //     client.destroy().catch(e => console.error(`Error al destruir cliente en catch general: ${e.message}`));
-    // }
+   
     return res
       .status(500)
       .json({ error: `Error al iniciar la sesión: ${error.message}` });
   }
 };
 
-/**
- * Controlador para obtener todos los dispositivos de un usuario
- */
+
 const getUserDevicesController = async (req, res) => {
   const { userId } = req.params;
 
@@ -413,18 +395,14 @@ const getUserDevicesController = async (req, res) => {
     res.json({ id, devices: devicesList, success: true });
   } catch (error) {
     console.error(`Error al obtener dispositivos para ${id}:`, error);
-    // Podría ser un error 404 si la BD no existe (usuario sin dispositivos/nuevo)
     if (error.statusCode === 404) {
-      return res.json({ id, devices: [] }); // Devolver lista vacía si la BD no existe
+      return res.json({ id, devices: [] }); 
     }
     return res.status(500).json({ error: "Error al obtener dispositivos." });
   }
 };
 
-/**
- * Controlador para desconectar un dispositivo
- * Modificado para usar Fetch-Modify-Save
- */
+
 const disconnectDeviceController = async (req, res) => {
   const { userId, deviceId } = req.params;
 
@@ -438,7 +416,7 @@ const disconnectDeviceController = async (req, res) => {
   const sessionFolderName = `${userId}_${deviceId}`.replace(
     /[^a-zA-Z0-9_-]/g,
     "_"
-  ); // Nombre de carpeta seguro
+  ); 
 
   try {
     const dbAuth = await connectDB(`db_${userId}_auth`);
@@ -451,25 +429,25 @@ const disconnectDeviceController = async (req, res) => {
       if (getErr.statusCode === 404) {
         return res.status(404).json({ error: "Dispositivo no encontrado." });
       }
-      throw getErr; // Relanzar otros errores
+      throw getErr; 
     }
 
-    // Modificar (solo si no está ya desconectado)
+
     if (currentDoc.status !== "disconnected") {
       currentDoc.status = "disconnected";
       currentDoc.updatedAt = new Date().toISOString();
       currentDoc.disconnectedReason = "manual_disconnect";
-      currentDoc.qrCode = null; // Limpiar QR por si acaso
+      currentDoc.qrCode = null; 
       currentDoc.qrExpiry = null;
 
-      // Guardar
+
       await dbAuth.insert(currentDoc);
 
     } else {
      
     }
 
-    // Eliminar la sesión guardada independientemente del estado en BD
+
     try {
       const sessionPath = path.resolve(
         __dirname,
@@ -478,7 +456,7 @@ const disconnectDeviceController = async (req, res) => {
       await fs.rm(sessionPath, { recursive: true, force: true });
     } catch (rmErr) {
       if (rmErr.code !== "ENOENT") {
-        // Ignorar si no existe
+
         console.warn(
           `No se pudo eliminar la carpeta de sesión para ${sessionFolderName}: ${rmErr.message}`
         );
@@ -502,12 +480,7 @@ const disconnectDeviceController = async (req, res) => {
   }
 };
 
-/**
- * Controlador para enviar un mensaje de WhatsApp
- * NOTA: Este controlador crea una instancia NUEVA del cliente CADA VEZ.
- * Esto puede ser ineficiente si se envían muchos mensajes seguidos.
- * Considera mantener instancias de cliente activas si el rendimiento es crítico.
- */
+
 const sendWhatsappMessageController = async (req, res) => {
   const { userId, deviceId, phoneNumber, message } = req.body;
 
@@ -547,17 +520,13 @@ const sendWhatsappMessageController = async (req, res) => {
       });
     }
 
-    // Crear cliente de WhatsApp USANDO la sesión guardada
     client = new Client({
       authStrategy: new LocalAuth({
         clientId: sessionFolderName,
         dataPath: path.resolve(__dirname, "../whatsapp_sessions"),
       }),
       puppeteer: {
-        // Opciones de Puppeteer pueden variar según el entorno
         args: ["--no-sandbox", "--disable-setuid-sandbox"],
-        // headless: true, // Asegúrate de que corra headless en servidor
-        // executablePath: '/usr/bin/google-chrome-stable' // Opcional: especificar path si es necesario
       },
     });
 
@@ -669,9 +638,8 @@ const getChatDetailsController = async (req, res) => {
     const dbAutomate = await connectDB("db_automations");
     const automation = await dbAutomate.get(automationId);
     const deviceId = automation.selectedEmailConnection.email;
-    // --- Get the array of identifiers ---
     const identifiersArray = automation.filesArrayEmails || [];
-    const messageLimit = 20; // Apply this limit to each chat found
+    const messageLimit = 20; 
 
     if (!deviceId) {
       return res.status(400).json({
@@ -692,8 +660,7 @@ const getChatDetailsController = async (req, res) => {
     );
 
 
-    // 1. Verificar que el dispositivo existe y está listo en CouchDB
-    // (Keep the same CouchDB check logic as before)
+
     const dbAuth = await connectDB(`db_${idUserAuth}_auth`);
     let deviceDoc;
     try {
@@ -716,7 +683,7 @@ const getChatDetailsController = async (req, res) => {
       throw getErr;
     }
 
-    // 2. Inicializar el cliente de WhatsApp UNA VEZ
+
     client = new Client({
       authStrategy: new LocalAuth({
         clientId: sessionFolderName,
@@ -730,7 +697,7 @@ const getChatDetailsController = async (req, res) => {
     let isReady = false;
     let initializationError = null;
 
-    // (Keep the improved client initialization/ready promise logic)
+
     const readyPromise = new Promise((resolve, reject) => {
       client.once("ready", () => {
         isReady = true;
@@ -757,7 +724,7 @@ const getChatDetailsController = async (req, res) => {
         readyPromise,
         new Promise((_, reject) =>
           setTimeout(() => reject(new Error("Timeout esperando 'ready'")), 5000)
-        ), // Aumentado a 5s por si acaso
+        ), 
       ]);
     } catch (initErr) {
       console.error(
@@ -765,7 +732,7 @@ const getChatDetailsController = async (req, res) => {
         initErr
       );
       initializationError = initErr;
-      // No es necesario destruir aquí ya que se hará en el finally o catch general
+
       return res.status(503).json({
         error: `No se pudo preparar la sesión de WhatsApp: ${initErr.message}`,
       });
@@ -780,31 +747,30 @@ const getChatDetailsController = async (req, res) => {
       });
     }
 
-    // --- Fetch all chats ONCE for potential name searches ---
+
     try {
       allChats = await client.getChats();
     } catch (getChatsErr) {
       console.error(
         `Error crítico al obtener la lista completa de chats: ${getChatsErr.message}`
       );
-      // Si esto falla, la búsqueda por nombre no funcionará. Podríamos continuar solo para IDs o fallar todo.
-      // Decisión: Fallar, ya que la funcionalidad de nombre es requerida.
+
       throw new Error(
         `No se pudo obtener la lista de chats: ${getChatsErr.message}`
       );
     }
 
-    // --- Iterar sobre los identificadores y procesar cada uno ---
+
     const results = [];
     for (const identifier of identifiersArray) {
-      const chatIdentifier = identifier?.trim(); // Limpiar y asegurar que no es null/undefined
+      const chatIdentifier = identifier?.trim(); 
       if (!chatIdentifier) {
         results.push({
           identifier: identifier,
           status: "skipped",
           error: "Identificador vacío.",
         });
-        continue; // Saltar al siguiente identificador
+        continue; 
       }
 
       let foundChat = null;
@@ -814,14 +780,14 @@ const getChatDetailsController = async (req, res) => {
       let messages = [];
 
       try {
-        // 3. Intentar formatear como ID y buscar por ID
+
         const targetChatId = formatChatId(chatIdentifier);
 
         if (targetChatId) {
           searchMethod = "ID";
     
           try {
-            // Usar el cliente ya inicializado
+            
             foundChat = await client.getChatById(targetChatId);
       
           } catch (idErr) {

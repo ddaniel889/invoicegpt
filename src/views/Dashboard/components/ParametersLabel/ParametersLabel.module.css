@@ -21,7 +21,6 @@
   textarea::placeholder,
   select,
   option {
-    /*color: #71717a;*/
     color: var(--_71717a-color);
   }
 }
@@ -48,8 +47,6 @@ input {
   margin: 10px 0;
 }
 .addParameter {
-  /* width: 100%; */
-  /*background-color: #fafafa;*/
   background-color: var(--fa-background);
   border: 1px solid var(--ced4da-border);
   border-radius: 6px;
@@ -154,9 +151,7 @@ input {
   padding: 8px 16px;
   border-radius: 8px;
   justify-content: space-between;
-  /* div {
-    flex: 1;
-  } */
+
   .grabIcon {
     cursor: grab;
     outline: none;

@@ -4,9 +4,7 @@
   width: 100%;
   max-width: 450px;
   height: 250px;
-  /* background-color: #f5f5f5; */
   font-family: Arial, sans-serif;
-  /* margin: 0 auto; */
   margin: 0 auto;
 }
 
@@ -22,8 +20,6 @@
 
 .toolbar::-webkit-scrollbar {
   height: 4px;
-  /* width: 8px; */
-  /* background-color: transparent; */
 }
 
 .toolbar::-webkit-scrollbar-track {
@@ -36,15 +32,8 @@
   border-radius: 12px;
 }
 
-/* .toolbar::-webkit-scrollbar-button {
-  width: 0;
-  height: 0;
-  display: none;
-} */
-
 .toolGroup {
   display: flex;
-  /* gap: 3px; */
   align-items: center;
   border-right: 0px solid var(--dddddd-border);
   padding-right: 0px;
@@ -84,7 +73,6 @@
 .toolButton.active {
   background-color: #10a37e62;
   color: var(--white-color);
-  /* border-color: #0056b3; */
 }
 
 .fontSelect,
@@ -100,8 +88,6 @@
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
-  /* Opcionalmente puedes agregar un padding para mejorar la apariencia */
-  /* padding-right: 12px; */
 }
 
 .sizeSelect:focus {
@@ -122,11 +108,8 @@
   flex: 1;
   padding: 15px;
   background-color: var(--f4-background);
-  /* border: 1px solid #ddd; */
   margin: 0px;
-  /* box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); */
   overflow-y: auto;
-  /* min-height: 300px; */
   outline: none;
   max-width: 480px;
 }

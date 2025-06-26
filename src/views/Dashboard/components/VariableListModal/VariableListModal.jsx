@@ -23,7 +23,6 @@ const VariableListModal = ({
 
   useEffect(() => {
     if (Array.isArray(variables.data)) {
-      // Filtra solo los elementos con selected === true
       const filteredVariables = variables.data.filter(
         (variable) => variable.selected
       );

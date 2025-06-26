@@ -1,5 +1,4 @@
 .container {
-  /* height: calc(100vh - 300px); */
   width: 100%;
   overflow-y: scroll;
   background: var(--f5-background);
@@ -118,7 +117,6 @@
         width: 100%;
         display: flex;
         flex-direction: column;
-        /* align-items: center; */
         justify-content: flex-start;
         gap: 6px;
 

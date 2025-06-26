@@ -43,7 +43,6 @@
               .info{
                 display: flex;
                 flex-direction: column;
-                /* gap: 5px; */
                 p{
                     margin: 0;
                 }

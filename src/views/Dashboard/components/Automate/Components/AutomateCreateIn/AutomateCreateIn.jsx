@@ -70,22 +70,18 @@ const AutomateCreateIn = ({
       setConfiguration(prev => {
         const updatedLabels = Array.isArray(prev.labels) ? [...prev.labels] : [];
     
-        // Validamos que el label existe
         if (index !== null && updatedLabels[index]) {
           const label = { ...updatedLabels[index] };
     
-          // Si quieres actualizar directamente dentro de filters
           if (filterIndex !== null && Array.isArray(label.filters)) {
             const updatedFilters = [...label.filters];
             const filter = { ...updatedFilters[filterIndex] };
     
-            // Actualizamos el campo indicado (field) con el nuevo valor
             filter[field] = value;
     
             updatedFilters[filterIndex] = filter;
             label.filters = updatedFilters;
           } 
-          // Si es para actualizar otra propiedad del label (como plainTextLabels)
           else if (field === 'plainTextLabels' || field === 'labels') {
             label[field] = value;
           }
@@ -98,7 +94,6 @@ const AutomateCreateIn = ({
           };
         }
     
-        // Actualización genérica (fuera de labels)
         return {
           ...prev,
           [field]: value
@@ -143,9 +138,7 @@ const AutomateCreateIn = ({
   }, [configuration.selectedEmailConnection]);
 
   useEffect(() => {
-    // if (type === "Gmail") {
-    //   dispatch(getAuth("Gmail"));
-    // }
+
     return () => {
       dispatch(cleanTryConnectionAutomate());
     };
@@ -198,16 +191,7 @@ const AutomateCreateIn = ({
       }
     } else if (type === "One Drive") {
       if (automate.authOneDrive?.success) {
-        // const constructorEqualAuthData = automate.authOneDrive.data?.map(
-        //   (account) => {
-        //     return {
-        //       email: account.account.username,
-        //       userId: account.userId,
-        //       type: account.type,
-        //       id: account._id,
-        //     };
-        //   }
-        // );
+
         const constructorEqualAuthDataOneDrive = automate.authOneDrive?.data?.map(
           (ele) => {
             return {
@@ -376,10 +360,6 @@ const AutomateCreateIn = ({
                 <ModalAddConnection
                   type={type}
                   IconHeader={CircleOutlook}
-                  // IconLogin={MicrosoftLogo}
-                  // textLogin={t("signinWithMicrosoft")}
-                  // IconLogin2={EmailGray}
-                  // TextLogin2={t("emailConnectionImapSmtp")}
                   close={() => setShowAddConnection(false)}
                   addType={t("imapSmtp")}
                 />
@@ -423,7 +403,6 @@ const AutomateCreateIn = ({
                 <ModalAddConnection
                   type={type}
                   IconHeader={DropBox}
-                  // IconLogin={DropBox}
                   textLogin={t("signinWithDropbox")}
                   close={() => setShowAddConnection(false)}
                 />
@@ -433,7 +412,6 @@ const AutomateCreateIn = ({
                 <ModalAddConnection
                   type={type}
                   IconHeader={IconHeaderModAddConnection}
-                  // IconLogin={DropBox}
                   textLogin={t("signinWithDropbox")}
                   close={() => setShowAddConnection(false)}
                 />

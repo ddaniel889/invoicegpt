@@ -31,16 +31,15 @@ const CreateFolderModal = ({
 
   const [addColab, setAddColab] = useState(false);
 
-  const [emailInput, setEmailInput] = useState(""); // Estado para el input de correo
-  const [emailList, setEmailList] = useState([]); // Estado para la lista de correos
-  const [emailError, setEmailError] = useState(""); // Estado para el mensaje de error
+  const [emailInput, setEmailInput] = useState(""); 
+  const [emailList, setEmailList] = useState([]); 
+  const [emailError, setEmailError] = useState(""); 
 
   const validateFolderName = (name) => {
     if (!name) {
       setFolderError(t("folderNameRequired"));
       return false;
     }
-    // Add any additional folder name validation rules here
     setFolderError("");
     return true;
   };
@@ -75,16 +74,13 @@ const CreateFolderModal = ({
     }, 300);
   };
 
-  // Función para agregar el correo al estado
   const handleAddEmail = () => {
-    // Validar si el email es válido
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailPattern.test(emailInput)) {
       setEmailError(t("enterValidEmailAddress"));
       return;
     }
 
-    // Validar si el email ya existe en la lista
     if (emailList.includes(emailInput)) {
       setEmailError(t("emailAlreadyOnTheList"));
       return;
@@ -93,10 +89,9 @@ const CreateFolderModal = ({
     setEmailList([...emailList, emailInput]);
     emailListColab([...emailList, emailInput]);
     setEmailInput("");
-    setEmailError(""); // Limpiar el mensaje de error
+    setEmailError(""); 
   };
 
-  // Función para eliminar un correo de la lista
   const handleDeleteEmail = (index) => {
     const updatedList = emailList.filter((_, i) => i !== index);
     setEmailList(updatedList);
@@ -194,7 +189,6 @@ const CreateFolderModal = ({
                 {emailError && (
                   <div className={styles.errorMessage}>{emailError}</div>
                 )}
-                {/* Renderiza la lista de correos */}
                 <div className={styles.emailList}>
                   {emailList?.map((email, index) => (
                     <div key={index} className={styles.emailItem}>

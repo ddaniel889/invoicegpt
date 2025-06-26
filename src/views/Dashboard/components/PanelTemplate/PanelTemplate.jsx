@@ -13,15 +13,11 @@ import { ReactComponent as FileMobileIcon } from "../../assets/fileIcon.svg";
 import { ReactComponent as BoxIcon } from "../../assets/boxIcon.svg";
 import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
 import { ReactComponent as ClientIcon } from "../../assets/clientsIcon.svg";
-// import Automate from "../../components/Automate/Automate.jsx";
-// import PanelAutomate from "../../components/Automate/panelAutomate/PanelAutomate.jsx";
 import { useDispatch, useSelector } from "react-redux";
-// import Chat from "../../components/Chat/Chat.jsx";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import GetPlusButton from "../GetPlusButton/GetPlusButton.jsx";
 import { setSearchPath } from "../../../../slices/userSlices.js";
-// import { getUserFiles } from "../../../../actions/scaleway.js";
 
 const PanelTemplate = ({
   isOpenChat,
@@ -33,8 +29,6 @@ const PanelTemplate = ({
   swiped,
   setSelectedPdf,
   customContentTemplate ={},
-  // setSelectedFileS3,
-  // setFileNameS3
 }) => {
 
 
@@ -52,26 +46,10 @@ const PanelTemplate = ({
   const [clickTimer, setClickTimer] = useState(null);
   const [showSidebar, setShowSidebar] = useState(false);
   const [numNotification, setNumNotification] = useState(0);
-  // const [leftW, setLeftW] = useState()
-  // const [leftWidth, setLeftWidth] = useState();
 
-// const handleMouseD = (e) => {
-//   const startX = e.clientX;
-//   const startWidth = leftWidth;
 
-//   const handleMouseMove = (e) => {
-//     const newWidth = startWidth + e.clientX - startX;
-//     setLeftWidth(newWidth);
-//   };
 
-//   const handleMouseUp = () => {
-//     window.removeEventListener("mousemove", handleMouseMove);
-//     window.removeEventListener("mouseup", handleMouseUp);
-//   };
 
-//   window.addEventListener("mousemove", handleMouseMove);
-//   window.addEventListener("mouseup", handleMouseUp);
-// };
 
 
   const handleProfileClick = () => {
@@ -83,15 +61,12 @@ const PanelTemplate = ({
 
     const timer = setTimeout(() => {
       if (clickCount === 0) {
-        // Single click
         setShowSidebar(!showSidebar);
       } else {
-        // Double click
-        // window.location.href = "/admin/home";
         navigate("/admin/home");
       }
       setClickCount(0);
-    }, 300); // 300ms window for double click
+    }, 300); 
 
     setClickTimer(timer);
   };
@@ -99,17 +74,10 @@ const PanelTemplate = ({
     setMenuOpen(!menuOpen);
   };
 
-  // const [fromPath, setFromPath] = useState("chat");
 
-  // useEffect(() => {
-  //   setFromPath(fromPath);
-  //   navigate("/admin/"+fromPath);
-  // }, [fromPath]);
 
-  // const [fromPath, setFromPath] = useState(() => {
-  //   const savedPath = localStorage.getItem('lastPath');
-  //   return savedPath || "chat";
-  // });
+
+
 
   const [fromPath, setFromPath] = useState(() => {
     const savedPath = localStorage.getItem("lastPath");
@@ -142,13 +110,11 @@ const PanelTemplate = ({
     localStorage.setItem("lastPath", fromPath);
     if (agentId && chatId && fromPath == 'chat') {
       navigate(`/admin/${fromPath}/${agentId}/${chatId}${location?.search}`,{ state: location?.state});
-      // navigate(`/admin/${fromPath}`);
     }else if(agentId && fromPath == 'chat') {
       navigate(`/admin/${fromPath}/${agentId}${location?.search}`,{ state: location?.state});
     } else {
       navigate(`/admin/${fromPath}${location?.search}`,{ state: location?.state});
     }
-  // }, [fromPath]);
   }, [fromPath]);
 
   useEffect(() => {
@@ -162,33 +128,28 @@ const PanelTemplate = ({
       navigate(`/admin/${fromPath}`);
     }
   }
-}, []); // <--- SIN dependencias
+}, []); 
 
 
-  // Actualizar el ancho de la ventana cuando se cambie el tamaño de la pantalla
   useEffect(() => {
     const handleResize = () => {
       setWindowWidth(window.innerWidth);
     };
 
     window.addEventListener("resize", handleResize);
-    // Limpiar el evento cuando el componente se desmonta
     return () => {
       window.removeEventListener("resize", handleResize);
     };
   }, []);
 
-  const [leftWidth, setLeftWidth] = useState(200); // Establecer el ancho inicial al 50%
-  const isResizing = useRef(false); // Para detectar cuando el usuario está arrastrando
-  const startX = useRef(0); // Almacenar la posición inicial del ratón
+  const [leftWidth, setLeftWidth] = useState(200); 
+  const isResizing = useRef(false); 
+  const startX = useRef(0); 
 
-  // Lógica de redimensionamiento
   const handleMouseDown = (e) => {
     isResizing.current = true;
     startX.current = e.clientX;
-    // Cambiar el cursor a 'ew-resize' durante el redimensionamiento
     document.body.style.cursor = "ew-resize";
-    // Deshabilitar la selección de texto mientras se está redimensionando
     document.body.style.userSelect = "none";
     document.addEventListener("mousemove", handleMouseMove);
     document.addEventListener("mouseup", handleMouseUp);
@@ -198,18 +159,17 @@ const PanelTemplate = ({
   const handleMouseMove = (e) => {
     if (!isResizing.current) return;
 
-    const offset = e.clientX - startX.current; // Calculamos el desplazamiento
-    const newWidth = leftWidth + (offset / window.innerWidth) * 2000; // Ajustamos el ancho en porcentaje
+    const offset = e.clientX - startX.current; 
+    const newWidth = leftWidth + (offset / window.innerWidth) * 2000; 
 
     if (newWidth > 200 && newWidth < 700) {
-      setLeftWidth(newWidth); // Actualizamos el ancho solo si está dentro de los límites
+      setLeftWidth(newWidth); 
     }
   };
 
 
   const handleMouseUp = () => {
     isResizing.current = false;
-    // Restaurar el cursor y la selección de texto
     document.body.style.cursor = "auto";
     document.body.style.userSelect = "auto";
     document.removeEventListener("mousemove", handleMouseMove);
@@ -218,19 +178,16 @@ const PanelTemplate = ({
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
   useEffect(() => {
-    // Función para actualizar el ancho de la ventana
     const handleResize = () => {
       setWindowWidth(window.innerWidth);
     };
 
-    // Añadir el event listener para resize
     window.addEventListener("resize", handleResize);
 
-    // Limpiar el event listener cuando el componente se desmonte
     return () => {
       window.removeEventListener("resize", handleResize);
     };
-  }, []); // El efecto se ejecuta solo una vez cuando el componente se monta
+  }, []); 
 
   const isMobile = windowWidth <= 768;
 
@@ -239,29 +196,9 @@ const PanelTemplate = ({
     <div style={{ display: "flex", flexDirection: "column", width: "100%" }}>
       <NavbarAdmin fromPath={fromPath} setFromPath={setFromPath} />
       <div className={styles.container}>
-        {/* {pagePath !== "accounts" &&
-          pagePath !== "chat" &&
-          pagePath !== undefined &&
-          pagePath !== "users" && (
-            <FileExplorer
-              isOpen={isOpen}
-              setIsOpen={setIsOpen}
-              toggleMenu={toggleMenu}
-              setMobileSelectedDocument={setMobileSelectedDocument}
-              mobileSelectedDocument={mobileSelectedDocument}
-              pagePath={pagePath}
-              setSwiped={setSwiped}
-              swiped={swiped}
-              setSelectedPdf={setSelectedPdf}
-              leftWidth={leftWidth}
-              setSelectedFileS3={setSelectedFileS3}
-              setFileNameS3={setFileNameS3}
-            />
-            )} */}
-            {/* {!menuOpenChat && ( */}
+
             <FileExplorer
               isOpen={!isOpenChat}
-              // setIsOpen={setIsOpen}
               toggleMenu={toggleMenu}
               setMobileSelectedDocument={setMobileSelectedDocument}
               mobileSelectedDocument={mobileSelectedDocument}
@@ -273,7 +210,6 @@ const PanelTemplate = ({
               setSelectedFileS3={setSelectedFileS3}
               setFileNameS3={setFileNameS3}
             />
-            {/* )} */}
         <>
         {!isMobile && pagePath !== "accounts" && (
           <div
@@ -283,7 +219,6 @@ const PanelTemplate = ({
               cursor: "ew-resize",
               marginLeft: "-8px",
               zIndex: "9",
-              // background: "red",
             }}
             onMouseDown={handleMouseDown}
           ></div>
@@ -291,19 +226,16 @@ const PanelTemplate = ({
           <div
             className={`${styles.mobileMenuOverlay} ${(menuOpen && styles.activeMenuOverlay) || (menuOpen && styles.activeMenuOverlay)} `}
             onClick={() => {
-              // setMenuOpenChat !== undefined && setMenuOpenChat(false);
               setMenuOpen(false);
               
             }}
           ></div>
           <div
             className={`${styles.mobileMenu} ${(menuOpen && styles.activeMobileMenu) || (menuOpen && styles.activeMobileMenu)}`}
-            // className={`${styles.mobileMenu}`}
           >
             <ul>
               <li>
                 <a
-                  // href={`/admin/chat${agentId}${chatId}`}
                   className={fromPath == "chat" ? styles.active : ""}
                 >
                   <ChatIcon />
@@ -401,21 +333,3 @@ const PanelTemplate = ({
 
 export default PanelTemplate;
 
-
-/*            <div style={{ width: `${leftWidth}px`, background: "lightblue" }}>
-              {children}
-
-  </div>
-
-  <div
-    style={{
-      width: "5px",
-      cursor: "col-resize",
-      background: "#ccc"
-    }}
-    onMouseDown={handleMouseDown}
-  ></div>
-
-  <div style={{ flex: 1, background: "lightgray" }}>
-    {children}
-  </div>*/

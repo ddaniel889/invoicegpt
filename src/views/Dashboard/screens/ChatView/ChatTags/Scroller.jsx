@@ -17,7 +17,7 @@ const Scroller = ({ handleChat, direction = "left", speed = "fast", content = []
         });
       },
       {
-        threshold: 0.5, // Se activa cuando al menos la mitad del elemento es visible
+        threshold: 0.5,
       }
     );
 

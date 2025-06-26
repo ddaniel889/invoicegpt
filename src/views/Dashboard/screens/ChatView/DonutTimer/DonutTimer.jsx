@@ -2,40 +2,34 @@ import React, { useState, useEffect } from 'react';
 import styles from './DonutTimer.module.css';
 
 const DonutTimer = ({ 
-  size = 120, // tamaño del donut en px
-  strokeWidth = 8, // grosor del trazo
-  color = '#16c098', // color del progreso
-  backgroundColor = '#f0f0f0', // color de fondo
-  showSeconds = true, // mostrar contador de segundos
-  autoStart = true, // iniciar automáticamente
-  isPaused = false, // si está pausado
-  endTime = 45 // tiempo final en segundos
+  size = 120, 
+  strokeWidth = 8, 
+  color = '#16c098', 
+  backgroundColor = '#f0f0f0', 
+  showSeconds = true, 
+  autoStart = true, 
+  isPaused = false, 
+  endTime = 45 
 }) => {
   const [timeElapsed, setTimeElapsed] = useState(0);
   const [isActive, setIsActive] = useState(autoStart);
   const [isLoading, setIsLoading] = useState(false);
   const [previousEndTime, setPreviousEndTime] = useState(endTime);
 
-  // Calcular el radio y circunferencia del donut
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   
-  // Para un contador que se ajusta dinámicamente
   const progress = (timeElapsed / endTime) * circumference;
   const strokeDashoffset = circumference - progress;
 
-  // Determinar si hemos llegado al final
   const isCompleted = timeElapsed >= endTime;
 
-  // Efecto para manejar cambios en endTime - ajustar timeElapsed proporcionalmente
   useEffect(() => {
     if (endTime !== previousEndTime) {
-      // Si el nuevo endTime es menor, ajustar timeElapsed proporcionalmente
       if (endTime < previousEndTime && previousEndTime > 0) {
         const ratio = endTime / previousEndTime;
         setTimeElapsed(prev => Math.min(prev * ratio, endTime));
       }
-      // Si el nuevo endTime es mayor, mantener el timeElapsed actual
       else if (endTime > previousEndTime) {
         setTimeElapsed(prev => Math.min(prev, endTime));
       }
@@ -50,14 +44,13 @@ const DonutTimer = ({
       setIsLoading(true);
       interval = setInterval(() => {
         setTimeElapsed(timeElapsed => {
-          const newTime = timeElapsed + 0.1; // Incrementar en 0.1 segundos
-          // Si llegamos al tiempo final, mantener el valor final
+          const newTime = timeElapsed + 0.1; 
           if (newTime >= endTime) {
             return endTime + 0.2;
           }
           return newTime;
         });
-      }, 100); // Actualizar cada 100ms para mostrar decimales
+      }, 100); 
     } else {
       setIsLoading(false);
     }
@@ -81,7 +74,6 @@ const DonutTimer = ({
         height={size}
         viewBox={`0 0 ${size} ${size}`}
       >
-        {/* Fondo del donut */}
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -91,8 +83,6 @@ const DonutTimer = ({
           fill="none"
           className={styles.backgroundCircle}
         />
-        
-        {/* Progreso del donut */}
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -111,7 +101,6 @@ const DonutTimer = ({
         />
       </svg>
 
-      {/* Contador de segundos */}
       {showSeconds && (
         <div className={styles.timerText}>
           <span className={styles.seconds}>{timeElapsed.toFixed(1)}</span>

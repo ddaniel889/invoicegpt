@@ -18,6 +18,7 @@
 	align-items: center;
 	justify-content: center;
 
+
 	.modalContent {
 		width: 100%;
 		height: 100%;
@@ -40,7 +41,7 @@
 	width: 100%;
 	justify-content: space-between;
 	background: var(--white-color);
-	padding: 10px;
+	padding: 2px;
 
 	&::-webkit-scrollbar {
 		display: none;
@@ -64,8 +65,8 @@
 		}
 
 		.expand {
-			width: 36px;
-			height: 36px;
+			width: 33px;
+			height: 33px;
 			border: none;
 			display: inline-flex;
 			flex-direction: column;
@@ -73,7 +74,7 @@
 			align-items: center;
 			cursor: pointer;
 			border-radius: 4px;
-
+            background: var(--fa-background);
 			&:hover {
 				background: var(--border-color);
 			}
@@ -86,8 +87,7 @@
 		}
 
 		.toDay {
-			background: var(--_16c0982e-background);
-			border: 1px solid var(--border-color) !important;
+			background: var(--fa-background);
 			padding: 6px 12px;
 			border-radius: 4px;
 			border: none;
@@ -97,7 +97,7 @@
 			cursor: pointer;
 			font-family: inherit;
 			width: max-content;
-			font-size: 17px;
+			font-size: 18px;
 		}
 
 		.actualToday {
@@ -188,17 +188,18 @@
 		}
 
 		button {
-			background: var(--_16c0982e-background);
+			background: var(--fa-background);
 			border: none;
 			outline: none;
 			cursor: pointer;
 			font-family: inherit;
-			height: 40px;
 			border: 1px solid var(--border-color);
-			padding: 6px 12px;
-			width: max-content;
+			padding: 1px 7px;
 			border-radius: 4px;
-			font-size: 17px;
+			font-size: 18px;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
 
 			&.active {
 				border-color: var(--_10a37f-background);
@@ -211,20 +212,19 @@
 			}
 
 			svg {
-				min-width: 22px;
-				width: 22px;
+				min-width: 20px;
+				width: 20px;
 			}
 		}
 	}
 }
 
 .kanbanButton {
-	background: var(--_16c0982e-background);
+	background: var(--fa-background);
 	border: none;
 	outline: none;
 	cursor: pointer;
 	font-family: inherit;
-	height: 40px;
 	align-items: center;
 	justify-content: center;
 	border: 1px solid var(--border-color);
@@ -256,18 +256,18 @@
 .container {
 	width: 100%;
 	background: #fff;
-	border-radius: 10px 0px 0px 0px;
+	border-radius: 20px 0px 0px 0px;
+	overflow: hidden;
 
 	.app {
 		background: var(--white-color);
 		position: relative;
-		z-index: 5000;
 		display: flex;
 		align-items: flex-start;
 		gap: 2px;
 		height: 100%;
 		overflow: hidden;
-		height: calc(100% - 60px);
+		height: calc(100vh - 88px);
 		overflow: hidden;
 
 		.menu {
@@ -279,7 +279,6 @@
 			overflow-y: auto;
 			z-index: -1000;
 			scrollbar-width: none;
-			/* -ms-overflow-style: none; */
 
 			&.expand {
 				display: none;
@@ -472,16 +471,31 @@
 	max-width: 70px !important;
 }
 
-.closeWrapper {
+.closeWrapper {	
+	width: 20px;
+	height: 20px;
+	line-height: 17px;
+	margin-left: 6px;
+	background-color: #dc3545;
+	border-radius: 50%;
+	font-size: 20px;
+	color: var(--white-color);
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	border-radius: 3px;
-	transition: all 0.2s ease-in-out;
-	padding: 0;
+	cursor: pointer;
+	display: none;
 
 	&:hover {
-		background: var(--_16c09821-background);
+		background: red;
+	}
+}
+
+.kanbanButton {
+	&:hover{
+		.closeWrapper{
+			display: flex;
+		}
 	}
 }
 
@@ -494,7 +508,6 @@
 }
 
 .tableCalendar {
-	z-index: 5000;
 	width: 100%;
 	height: 100%;
 	overflow: scroll;

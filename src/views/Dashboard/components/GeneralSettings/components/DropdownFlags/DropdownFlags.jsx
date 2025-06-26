@@ -31,8 +31,8 @@ const [t] = useTranslation('navbarAdmin')
   };
   const handleSelect = (item) => {
     
-    setSelectedCountry(item); // Actualiza el estado con el país o idioma seleccionado
-    setIsOpen(false); // Cierra el dropdown
+    setSelectedCountry(item); 
+    setIsOpen(false); 
   };
 useEffect(() => {
   
@@ -60,7 +60,7 @@ setIsOpen(false)
         <div className={styles.dropdownList}>
           {options.map((item) => (
             <div
-              key={item.code || item.value} // Usa "code" para idiomas y "value" para países
+              key={item.code || item.value} 
               className={styles.dropdownItem}
               onClick={() => {
                 if(editing) {

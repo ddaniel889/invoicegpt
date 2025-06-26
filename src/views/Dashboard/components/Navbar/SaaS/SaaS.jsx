@@ -82,7 +82,6 @@ const SaaS = ({showSaas,setShowSaas,isMobile}) => {
   return (
     <div className={styles.solutionsContainer} style={{
         display:showSaas && 'flex'
-        // display:'flex'
       }}>
       
   
@@ -95,43 +94,12 @@ const SaaS = ({showSaas,setShowSaas,isMobile}) => {
           title={t('SaaS')}
           headerStyle={{
             width: "100%",
-            // background: "transparent",
             padding: "0",
                position:"initial"
           }}
           ></HeaderCard>
         )}
-        {/* <div className={styles.headerSolution}>
-           <p>{t("successStories")}</p>
-          <span>{t("solutionRespondsDayToDay")}</span>
-        </div>
-  
-          <div className={styles.solutionsList}>
-            {solutions.map((solution, index) => (
-              <div 
-              key={index} 
-              className={styles.solutionCard}
-               onClick={(e) => {
-                e.stopPropagation()
-                 setShowSolutions(false)
-                navigate(solution.url)
-               }}
-               >
-                <div className={styles.infoSolution}>
-                  <div className={styles.icon}>{solution.icon}</div>
-                  <h3>{solution.name}</h3>
-                </div>
-                <p>{solution.desc}</p>
-              
-                <Button headerStyle={{
-                  padding:"5px",
-                  fontSize:"13px"
-                }}>
-                  {solution.btnText}
-                </Button>
-              </div>
-            ))}
-          </div> */}
+    
         </div>
   
 

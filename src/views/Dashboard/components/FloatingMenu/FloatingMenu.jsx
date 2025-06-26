@@ -145,7 +145,7 @@ export default function FloatingMenu({
     },
   ];
   
-  // Extiende con ítems extra si el usuario tiene métodos de pago
+
   const menuItems = [
     ...baseMenuItems,
     ...(user?.payMethod?.length > 0 ? [
@@ -153,7 +153,6 @@ export default function FloatingMenu({
         icon: <NewContact />,
         text: t('seeAllTransactions'),
         action: () => {
-          // tu lógica
           navigate('/admin/docs/allDocs')
           setIsOpen(false);
         },
@@ -162,7 +161,8 @@ export default function FloatingMenu({
         icon: <NewContact />,
         text: t('createTemplate'),
         action: () => {
-          // tu lógica
+          navigate('/admin/docs/allDocs')
+          setIsOpen(false);
         },
       }
     ] : [])
@@ -178,36 +178,30 @@ export default function FloatingMenu({
 
   useEffect(() => {
     const handleKeyPress = (e) => {
-      // Mostrar menú cuando se pulsa Ctrl
       if (e.key === 'Control') {
         setIsVisible(true);
         return;
       }
 
-      // Solo manejar atajos si Ctrl está pulsado
       if (e.ctrlKey) {
         switch (e.key.toLowerCase()) {
           case 'f':
             e.preventDefault();
-            // New Invoice shortcut
             menuItems.find(item => item.shortCut === "Ctrl + F")?.action();
             setIsVisible(false);
             break;
           case 'd':
             e.preventDefault();
-            // New Invoice shortcut
             menuItems.find(item => item.shortCut === "Ctrl + D")?.action();
             setIsVisible(false);
             break;
           case 'a':
             e.preventDefault();
-            // New Asset shortcut
             menuItems.find(item => item.shortCut === "Ctrl + A")?.action();
             setIsVisible(false);
             break;
           case 'c':
             e.preventDefault();
-            // New Contact shortcut
             menuItems.find(item => item.shortCut === "Ctrl + C")?.action();
             setIsVisible(false);
             break;
@@ -216,7 +210,6 @@ export default function FloatingMenu({
     };
 
     const handleKeyUp = (e) => {
-      // Ocultar menú cuando se suelta Ctrl
       if (e.key === 'Control') {
         setIsVisible(false);
       }
@@ -255,7 +248,7 @@ export default function FloatingMenu({
                   disabled={item.text == t('createTemplate') }
                   onClick={() => {
                     item.action();
-                    setIsVisible(false); // Ocultar menú después de hacer clic
+                    setIsVisible(false);
                   }}
                 >
                   <span className={styles.menuIcon}>{item.icon}</span>
@@ -287,13 +280,7 @@ export default function FloatingMenu({
           ></canvas>
         </>
       )}
-      {/* <FolderModal isOpen={activeModal === "folder"} onClose={closeModal} /> */}
 
-      {/* <TagModal
-        isOpen={activeModal === "tag"}
-        onClose={closeModal}
-        onSave={handleSave}
-      /> */}
     </>
   );
 }

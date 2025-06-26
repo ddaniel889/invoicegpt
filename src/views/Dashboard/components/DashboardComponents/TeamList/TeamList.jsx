@@ -1,4 +1,3 @@
-// TeamList.js
 import React from "react";
 import styles from "./TeamList.module.css";
 import EmptyImage from "../../../assets/ImageEmpty.svg";

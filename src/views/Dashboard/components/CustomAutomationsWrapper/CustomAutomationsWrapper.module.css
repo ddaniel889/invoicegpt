@@ -6,7 +6,6 @@
   background: var(--white-background);
   box-sizing: border-box;
   margin-top: 10px;
-  /* cursor: pointer; */
   &.open {
     > .leftContainer {
       min-width: 10px;

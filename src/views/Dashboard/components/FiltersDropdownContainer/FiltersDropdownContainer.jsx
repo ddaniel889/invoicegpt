@@ -10,14 +10,14 @@ import { ReactComponent as FilterIcon } from "../../assets/S3/filterIconBars.svg
 const FiltersDropdownContainer = ({
   selectedFilters = {},
   setSelectedFilters,
-  options = [], // options now come through props
+  options = [], 
 }) => {
   const [t] = useTranslation('Contacts')
   const location = useLocation()
   const navigate = useNavigate()
   const [isOpen, setIsOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
-  const [customDate, setCustomDate] = useState(""); // Estado para gestionar el valor de la fecha personalizada
+  const [customDate, setCustomDate] = useState(""); 
   const [showCustomInput, setShowCustomInput] = useState(false);
   const dropdownRef = useRef(null);
   const [currentOptionSelected, setCurrentOptionSelected] = useState(null)
@@ -44,22 +44,6 @@ const FiltersDropdownContainer = ({
           handleSubOptionClick(category,subOption)
         }
 
-            // if(pag && pag != page){
-            //   setTimeout(()=>{
-            //             addFilterPath(pag)
-            //           },100)
-            //          setPage(Number(pag))
-            // }
-            // } else {
-            //   if(path.split("=")[0] == "page"){
-            //     const [type, pag] = path.split("=")
-            //     if(pag && pag != page){
-            //       setTimeout(()=>{
-            //         addFilterPath(pag)
-            //       },100)
-            //      setPage(Number(pag))
-            //     }
-            // }
             } else {
               if(location.search.split("=")[0] == "?filter"){
          const searchParams = new URLSearchParams(location.search);
@@ -76,17 +60,7 @@ const FiltersDropdownContainer = ({
 
 
 
-      // if(location.search.split("=")[0] == "?filter"){
-      //    const searchParams = new URLSearchParams(location.search);
-      //   const valorOriginal = decodeURIComponent(searchParams.get('filter') || '');
-      //   let [category, subOption] = valorOriginal.split("_")
-      //   if(currentOptionSelected !== `${category} ${subOption}`) {
-      //     setTimeout(()=>{
-      //       addFilterPath(`${category}_${subOption}`)
-      //     },50)
-      //     handleSubOptionClick(category,subOption)
-      //   }
-      // }
+  
     }
   },[location.search])
 
@@ -132,12 +106,9 @@ const FiltersDropdownContainer = ({
     setSelectedFilters((prevFilters) => {
       const updatedFilters = { ...prevFilters };
 
-      // Si la categoría ya tiene un valor, reemplázalo por el nuevo subOption
       if (updatedFilters[category] && updatedFilters[category] === subOption) {
-        // Si el subOption ya está seleccionado, desmarcarlo
         updatedFilters[category] = null;
       } else {
-        // Si no está seleccionado, asignar el subOption como seleccionado
         updatedFilters[category] = subOption;
       }
 
@@ -145,8 +116,6 @@ const FiltersDropdownContainer = ({
     });
 
     if (subOption !== "Custom") {
-      // setIsOpen(false);
-      // setSelectedCategory(null);
       setShowCustomInput(false);
     } else {
       setShowCustomInput(true);
@@ -156,24 +125,22 @@ const FiltersDropdownContainer = ({
   const handleCustomDateChange = (e) => {
     const selectedDate = e.target.value;
 
-    // Actualizar el estado de customDate
     setCustomDate(selectedDate);
 
-    // Actualizar selectedFilters para reflejar la fecha personalizada
     setSelectedFilters((prevFilters) => ({
       ...prevFilters,
-      Fecha: selectedDate, // Agregar la fecha seleccionada al estado de filtros
+      Fecha: selectedDate, 
     }));
   };
 
  const addFilterPath = (nuevoFiltro) => {
     const searchParams = new URLSearchParams(location.search);
-    searchParams.set('filter', nuevoFiltro); // agrega o actualiza
+    searchParams.set('filter', nuevoFiltro);
 
     navigate({
       pathname: location.pathname,
       search: `?${searchParams.toString()}`,
-    }, { replace: true }); // evita recargar o añadir al historial
+    }, { replace: true }); 
   }
  const [width, setWidth] = useState(window.innerWidth);
 
@@ -230,7 +197,7 @@ const FiltersDropdownContainer = ({
                     setCurrentOptionSelected(null)
                     setIsOpen(false);
                     setSelectedCategory(null);
-                  }} // Reiniciar filtros
+                  }} 
                 >
                   {t('restartFilters')}
                 </div>
@@ -246,7 +213,6 @@ const FiltersDropdownContainer = ({
               </>
             )}
 
-            {/* Mostrar subopciones si una categoría está seleccionada */}
             {selectedCategory && !showCustomInput && (
               <div className={styles.subOptions}>
                 {options.find((opt) => opt.name === selectedCategory)
@@ -290,7 +256,6 @@ const FiltersDropdownContainer = ({
               </div>
             )}
 
-            {/* Mostrar un nuevo dropdown para "Custom" en el filtro de Fecha */}
             {showCustomInput && (
               <div className={styles.customDateInput}>
                 <input

@@ -17,11 +17,9 @@ const DetailsBillLabelCorporative = ({user, billingDetails, setBillingDetails,ha
   const dispatch = useDispatch()
   const { t } = useTranslation("navbarAdmin");
   const { contact } = useSelector((state) => state.contacts);
-  // Nuevo estado para manejar solo los detalles de facturación
 
   useEffect(() => {
     if (contact?.clientData?.infoBill) {
-      // setBillingDetails(contact.clientData.infoBill);
     } else {
       setBillingDetails([]);
     }
@@ -102,7 +100,6 @@ const DetailsBillLabelCorporative = ({user, billingDetails, setBillingDetails,ha
     <div className={styles.label}>
       <div>
         <div className={styles.detailsBill}>
-          {/* <p>{t("billingDetails")}</p> */}
           <div className={styles.optionsDetailsBill}>
             <Button type="white" headerStyle={{borderRadius:"999px"}} action={handleAddBillingDetail}>
               {t("add")}
@@ -132,7 +129,7 @@ const DetailsBillLabelCorporative = ({user, billingDetails, setBillingDetails,ha
                         <span> {bill.country || t("country")}</span>
                       </p>
                       <div
-                        // className={styles.button}
+                        
                         type="button"
                         onClick={() => {
                           selectedBillIndex === index
@@ -140,7 +137,6 @@ const DetailsBillLabelCorporative = ({user, billingDetails, setBillingDetails,ha
                             : handleEditBillingDetail(index);
                         }}
                       >
-                        {/* {selectedBillIndex === index ? t("save") : t("edit")} */}
                         <Button type="border"><PencilEdit/></Button>
                       </div>
                     </div>
@@ -182,9 +178,6 @@ const DetailsBillLabelCorporative = ({user, billingDetails, setBillingDetails,ha
                       }}>
           <RedTrash className={styles.icon} />  {t('deleteLocation')}
         </div>
-                      {/* <DeleteButton
-                      action={() => handleDeleteBillingDetail(bill._id)}
-                    /> */}
                       </div>
                   </>
                   )}

@@ -194,7 +194,6 @@ const EventOptionsPopUp = ({
 	return (
 		<div
 			style={{
-				// position: fromTimeline ? 'fixed' : 'relative',
 				position: 'fixed',
 				top: position.top,
 				left: position.left - 150,

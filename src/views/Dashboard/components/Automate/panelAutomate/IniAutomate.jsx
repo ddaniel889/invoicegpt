@@ -39,13 +39,6 @@ const PanelIniAutomate = ({ typeContent, type }) => {
 
   const userId = useSelector((state) => state.user.user.id);
 
-  // useEffect(() => {
-  //   dispatch(getAuth("Gmail"));
-  //   dispatch(getUserDevices(userId));
-  //   dispatch(outlookIsAuthenticated());
-  //   dispatch(driveIsAuthenticated());
-  //   dispatch(oneDriveIsAuthenticated());
-  // }, []);
 
   useEffect(() => {
     if (automate.authData.length > 0) {
@@ -184,13 +177,7 @@ const PanelIniAutomate = ({ typeContent, type }) => {
                     {t("connect")}
                     <IconArrowConnect />
                   </Button>
-                  {/* <button
-                   className={styles.button_connect}
-                   onClick={() => typeContent("Gmail")}
-                 >
-                   Conectar
-                   <IconArrowConnect />
-                 </button> */}
+        
                   {(automate.key === "Gmail" && authData.length > 0) ||
                   (automate.key === "Outlook" && authOutlook.length > 0) ||
                   (automate.key === "Google Drive" && authDrive.length > 0) ||
@@ -202,11 +189,7 @@ const PanelIniAutomate = ({ typeContent, type }) => {
                       {t("added")} <GrayCheck />
                     </Button>
                   ) : null}
-                  {/* <button
-                   className={`${styles.button_connect} ${styles.button_added}`}
-                 >
-                   Añadido <GrayCheck />
-                 </button> */}
+ 
                 </div>
               </div>
             </li>

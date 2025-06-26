@@ -17,7 +17,6 @@ const NewUserInformation = () => {
   const { t } = useTranslation("navbarAdmin");
   const navigate = useNavigate();
 
-  // ❌ No renderizar si el tutorial ya está finalizado
   if (user?.finishTutorial === true) return null;
 
   const [step, setStep] = useState(0);
