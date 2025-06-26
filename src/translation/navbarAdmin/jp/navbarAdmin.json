@@ -225,5 +225,6 @@
   "deleteNotificationsTitle": "通知を削除",
   "deleteAllInfoTitle": "アカウントの全情報を削除しますか？",
   "mergePlan": "プランを統合",
-  "mergePlanDesc": "プランを統合すると、このアカウントが下記ユーザーによって処理された書類の費用を負担します："
+  "mergePlanDesc": "プランを統合すると、このアカウントが下記ユーザーによって処理された書類の費用を負担します：",
+  "accountDefault": "デフォルトアカウント" 
 }

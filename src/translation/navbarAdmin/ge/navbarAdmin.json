@@ -225,5 +225,6 @@
   "deleteNotificationsTitle": "Benachrichtigungen löschen",
   "deleteAllInfoTitle": "Möchten Sie alle Informationen Ihres Kontos löschen?" ,
   "mergePlan": "Plan zusammenführen",
-  "mergePlanDesc": "Durch die Zusammenführung des Plans ist dieses Konto für die Kosten der von folgenden Benutzern verarbeiteten Dokumente verantwortlich:"
+  "mergePlanDesc": "Durch die Zusammenführung des Plans ist dieses Konto für die Kosten der von folgenden Benutzern verarbeiteten Dokumente verantwortlich:",
+  "accountDefault": "Standardkonto"
 }

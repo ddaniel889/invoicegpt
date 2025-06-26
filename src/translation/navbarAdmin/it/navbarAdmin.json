@@ -225,5 +225,6 @@
   "deleteNotificationsTitle": "Elimina notifiche",
   "deleteAllInfoTitle": "Vuoi eliminare tutte le informazioni del tuo account?",
   "mergePlan": "Unisci Piano",
-  "mergePlanDesc": "Unendo il piano, questo account sarà responsabile della spesa dei documenti processati dagli utenti di:"
+  "mergePlanDesc": "Unendo il piano, questo account sarà responsabile della spesa dei documenti processati dagli utenti di:",
+  "accountDefault": "Account predefinito" 
 }

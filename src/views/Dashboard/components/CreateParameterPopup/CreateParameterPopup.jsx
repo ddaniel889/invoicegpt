@@ -17,7 +17,7 @@ import Amount from "./types/Amount";
 import { ReactComponent as BlackCircleChecked } from "../../assets/blackCircleChecked.svg";
 import Discount from "./types/Discount";
 import Percentage from "./types/Percentage";
-import Date from "./types/Date";
+import DateComponent from "./types/Date";
 import DateRanges from "./types/DateRanges";
 import Location from "./types/Location";
 import FilesMedia from "./types/FilesMedia";
@@ -26,6 +26,19 @@ import Category from "./types/Category";
 import ColorList from "./types/ColorList";
 import Tag from "./types/Tag";
 import NewTag from "../NewTag/NewTag";
+import Status from "./types/Status";
+import Checklist from "./types/Checklist";
+import Email from "./types/Email";
+import Phone from "./types/Phone";
+import Contact from "./types/Contact";
+import Asset from "./types/Asset";
+import Url from "./types/Url";
+import Chronometer from "./types/Chronometer";
+import VoiceRecorder from "./types/VoiceRecorder";
+import LanguageType from "./types/LanguageType";
+import Assessment from "./types/Assessment";
+import Formula from "./types/Formula";
+
 
 
 const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationState,setTypeLocation,locationParameter }) => {
@@ -41,7 +54,7 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
     name: "",
     type: "input",
     value: "",
-    value2: "", 
+    value2: "",
   });
 
   const handleChange = (eOrObj) => {
@@ -56,17 +69,25 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
   };
   
 
+  console.log('parameterData',parameterData)
   const handleAddParameter = () => {
+    if (!parameterData || typeof parameterData !== 'object') {
+      console.error("parameterData no es un objeto válido:", parameterData);
+      return;
+    }
+  
     const newParam = {
       ...parameterData,
-      id: Date.now(), 
+      id: Date.now(), // sobrescribe o agrega 'id'
     };
-
+  
     setState((prev) => ({
       ...prev,
       parameters: [...(prev.parameters || []), newParam],
     }));
+  
     setShowCreateParameter(false);
+  
     setParameterData({
       name: "",
       type: parameterType,
@@ -74,6 +95,7 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
       value2: "",
     });
   };
+  
 
   const currenciesOptions = [
     { name: "United States Dollar", code: "USD", symbol: "US$" },
@@ -115,12 +137,12 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
       case "textBox":
         return (
           <Textbox parameterData={parameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput}/>
-
+       
         );
       case "number":
         return (
           <NumberComponent parameterData={parameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput}/>
- 
+    
         );
       case "unitOfMeasurement":
         return (
@@ -140,7 +162,7 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
           );
       case "date":
         return (
-          <Date parameterData={parameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput} />
+          <DateComponent parameterData={parameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput} />
         );
       case "dateRanges":
         return (
@@ -169,6 +191,54 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
       case "tag":
         return (
           <Tag parameterData={parameterData} setParameterData={setParameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput} setTypeLocation={setTypeLocation} setLocationState={setLocationState} locationParameter={locationParameter} setShowAddTags={setShowAddTags}/>
+        );
+      case "status":
+        return (
+          <Status parameterData={parameterData} setParameterData={setParameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput} setTypeLocation={setTypeLocation} setLocationState={setLocationState} locationParameter={locationParameter} setShowAddTags={setShowAddTags}/>
+        );
+      case "checklist":
+        return (
+          <Checklist parameterData={parameterData} setParameterData={setParameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput} setTypeLocation={setTypeLocation} setLocationState={setLocationState} locationParameter={locationParameter} setShowAddTags={setShowAddTags}/>
+        );
+      case "email":
+        return (
+          <Email parameterData={parameterData} setParameterData={setParameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput} setTypeLocation={setTypeLocation} setLocationState={setLocationState} locationParameter={locationParameter} setShowAddTags={setShowAddTags}/>
+        );
+      case "phone":
+        return (
+          <Phone parameterData={parameterData} setParameterData={setParameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput} setTypeLocation={setTypeLocation} setLocationState={setLocationState} locationParameter={locationParameter} setShowAddTags={setShowAddTags}/>
+        );
+      case "contact":
+        return (
+          <Contact parameterData={parameterData} setParameterData={setParameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput} setTypeLocation={setTypeLocation} setLocationState={setLocationState} locationParameter={locationParameter} setShowAddTags={setShowAddTags}/>
+        );
+      case "asset":
+        return (
+          <Asset parameterData={parameterData} setParameterData={setParameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput} setTypeLocation={setTypeLocation} setLocationState={setLocationState} locationParameter={locationParameter} setShowAddTags={setShowAddTags}/>
+        );
+      case "url":
+        return (
+          <Url parameterData={parameterData} setParameterData={setParameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput} setTypeLocation={setTypeLocation} setLocationState={setLocationState} locationParameter={locationParameter} setShowAddTags={setShowAddTags}/>
+        );
+      case "chronometer":
+        return (
+          <Chronometer parameterData={parameterData} setParameterData={setParameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput} setTypeLocation={setTypeLocation} setLocationState={setLocationState} locationParameter={locationParameter} setShowAddTags={setShowAddTags}/>
+        );
+      case "voiceRecorder":
+        return (
+          <VoiceRecorder parameterData={parameterData} setParameterData={setParameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput} setTypeLocation={setTypeLocation} setLocationState={setLocationState} locationParameter={locationParameter} setShowAddTags={setShowAddTags}/>
+        );
+      case 'language':
+        return (
+          <LanguageType parameterData={parameterData} setParameterData={setParameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput} setTypeLocation={setTypeLocation} setLocationState={setLocationState} locationParameter={locationParameter} setShowAddTags={setShowAddTags}/>
+        );
+      case 'assessment':
+        return (
+          <Assessment parameterData={parameterData} setParameterData={setParameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput} setTypeLocation={setTypeLocation} setLocationState={setLocationState} locationParameter={locationParameter} setShowAddTags={setShowAddTags}/>
+        );
+      case 'formula':
+        return (
+          <Formula parameterData={parameterData} setParameterData={setParameterData} handleChange={handleChange} editingInput={editingInput} setEditingInput={setEditingInput} setTypeLocation={setTypeLocation} setLocationState={setLocationState} locationParameter={locationParameter} setShowAddTags={setShowAddTags}/>
         );
       default:
         return null;
@@ -237,7 +307,7 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
                 </div>
             </div>
 
-           
+          
 
             <div>
               {renderParameterInput()}
@@ -261,8 +331,7 @@ const CreateParameterPopup = ({ setState, setShowCreateParameter,setLocationStat
                   key={subIndex}
                   className={styles.dropdownOption}
                   onClick={async () => {
-                    const newCurrency = currency.code;
-                  
+                    const newCurrency = currency.code;                    
                     
                     setParameterData((prev) => ({
                       ...prev,

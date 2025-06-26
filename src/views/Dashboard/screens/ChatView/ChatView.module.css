@@ -3258,3 +3258,11 @@
   height: 1px;
   opacity: 0;
 }
+
+
+.voiceRecorderContainer{
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

@@ -225,5 +225,6 @@
   "deleteNotificationsTitle": "Supprimer les notifications",
   "deleteAllInfoTitle": "Êtes-vous sûr de vouloir supprimer toutes les informations de votre compte ?",
   "mergePlan": "Fusionner le plan",
-  "mergePlanDesc": "En fusionnant le plan, ce compte sera responsable des dépenses des documents traités par les utilisateurs de :"
+  "mergePlanDesc": "En fusionnant le plan, ce compte sera responsable des dépenses des documents traités par les utilisateurs de :",
+  "accountDefault": "Compte par défaut" 
 }

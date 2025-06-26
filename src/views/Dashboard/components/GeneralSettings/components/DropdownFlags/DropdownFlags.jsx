@@ -2,13 +2,27 @@ import { useEffect, useState } from "react";
 import { countryFlags, languageFlags } from "../../../../../../utils/flags";
 import styles from "./DropdownFlags.module.css";
 import { useTranslation } from "react-i18next";
+import {ReactComponent as AccountDefaultIcon} from '../../../../assets/AccountDefaultIcon.svg'
 
-const DropdownFlags = ({ selectedCountry, setSelectedCountry, type = "country",editing,customStyles ={}}) => {
+const DropdownFlags = ({ selectedCountry, setSelectedCountry, type = "country",editing,customStyles ={},accountDefault}) => {
 const [t] = useTranslation('navbarAdmin')
   const [isOpen, setIsOpen] = useState(false);
+  const defaultLanguageOption = {
+    code: "default",
+    text: t("accountDefault"),
+    flag: <AccountDefaultIcon/>,
+    label: t("accountDefault"), // Puedes traducirlo como "Idioma automático"
+  };
 
-  
-  const options = type === "country" ? countryFlags : languageFlags;
+  // Determinar qué lista usar según el tipo
+
+  const options =
+  type === "country"
+    ? countryFlags
+    : accountDefault
+    ? [defaultLanguageOption, ...languageFlags]
+    : languageFlags;
+
 
   const toggleDropdown = () => {
     if(editing){

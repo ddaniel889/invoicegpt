@@ -15,7 +15,7 @@ const CategorySortableItem = ({
   setEditingCategory,
   editinCategory,
 }) => {
-  const { t } = useTranslation();
+  const [t] = useTranslation("Contacts");
 
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: item.id });

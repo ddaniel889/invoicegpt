@@ -376,10 +376,242 @@
       gap: 5px;
     }
   }
-  .circle{
+}
+.circle{
+  height: 15px;
+  min-width: 15px;
+  width: 15px;
+  border-radius: 999px;
+}
+
+
+.actionsTag{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dropdownContainer{
+  width: 100%;
+  display: flex;
+  justify-content: end;
+  margin: 10px 0;
+}
+
+.statusContent{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.infoStatus{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  input{
+    width: 200px !important;
+  }
+  svg{
     height: 15px;
-    min-width: 15px;
     width: 15px;
+    min-width: 15px;
+  }
+}
+.paid{
+background-color: rgb(0, 159, 122);
+}
+.pending{
+background-color: rgb(255, 157, 0);
+}
+.defaulted{
+background-color: rgb(255, 85, 0);
+}
+.expired{
+background-color: rgb(197, 34, 31);
+}
+.cancelled{
+background-color: rgb(138, 3, 0);
+}
+
+.statusPopup {
+  position: absolute;
+  top: 100%;
+  left: -12px;
+  background: #2C2C2C;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: 12px 8px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  >div{
+    border: 2px solid transparent;
+  }
+  
+.statusOptionSelected{
+  border: 2px solid white;
+}
+}
+/* Triángulo apuntando hacia arriba */
+.statusPopup::before {
+  content: "";
+  position: absolute;
+  top: -6px; /* justo encima del popup */
+  left: 12px; /* ajústalo según donde quieras la punta */
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 6px solid #2C2C2C; /* mismo color del fondo */
+}
+
+
+.checklistItem{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  input{
+    width: fit-content;
+  }
+  .checklistInfo{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    input[type="checkbox"]{
+      width: fit-content !important;
+    }
+    input[type="text"]{
+      width: 400px !important;
+    }
+    svg{
+      min-width: 15px;
+      height: 15px;
+      outline: none;
+      cursor: grab;
+    }
+  }
+}
+
+.inputParameter{
+  width: 200px !important;
+}
+
+.inputContainer {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  background-color: var(--f4-background);
+  width: 300px;
+  padding: 0 8px; 
+  input::placeholder {
+    color: var(--_71717a-color);
+  }
+}
+.inputContainer {
+  /* padding: 5px; */
+  position:relative;
+  box-sizing: border-box;
+  border-radius: 6px;
+  -webkit-border-radius: 6px;
+  -moz-border-radius: 6px;
+  -ms-border-radius: 6px;
+  -o-border-radius: 6px;
+  resize: none;
+  .searchContactInput {
+    font-size: 18px;
+    font-weight: 500;
+    margin: 0;
+    width: 100%;
+    border-radius: 8px;
+    padding: 6px;
+    border: none;
+    -webkit-border-radius: 8px;
+    -moz-border-radius: 8px;
+    -ms-border-radius: 8px;
+    -o-border-radius: 8px;
+    background-color: var(--f4-background);
+    outline: none;
+  }
+}
+
+
+.contactContent{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  >div{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  img{
+    min-width: 20px;
+    height: 20px;
     border-radius: 999px;
+  }
+
+  .contactInfo{
+    display: flex;
+    flex-direction: column;
+    p{
+      margin: 0;
+      color: #09090B;
+      font-size: 16px;
+    }
+    span{
+      color: #666666;
+      font-size: 13px;
+    }
+    >div{
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+  }
+}
+.chevronIcon {
+  margin-top: 1px;
+  margin-left: auto;
+  color: var(--_292d32-color);
+}
+
+
+.urlContainer{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+
+
+.formulaContainer{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  p{
+    margin: 0;
+  }
+  span{
+    color: #717171;
+    font-size: 13px;
+  }
+  input{
+    width: 100%;
+  }
+}
+
+
+
+.assessmentContainer{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  .assessmentContent{
+    display: flex;
+    align-items: center;
+    gap: 15px;
   }
 }

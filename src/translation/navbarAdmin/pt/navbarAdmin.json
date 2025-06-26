@@ -225,5 +225,6 @@
   "deleteNotificationsTitle": "Excluir notificações",
   "deleteAllInfoTitle": "Você deseja excluir todas as informações da sua conta?",
   "mergePlan": "Fundir Plano",
-  "mergePlanDesc": "Ao fundir o plano, esta conta será responsável pelos gastos dos documentos processados pelos usuários de:"
+  "mergePlanDesc": "Ao fundir o plano, esta conta será responsável pelos gastos dos documentos processados pelos usuários de:",
+  "accountDefault": "Conta padrão" 
 }

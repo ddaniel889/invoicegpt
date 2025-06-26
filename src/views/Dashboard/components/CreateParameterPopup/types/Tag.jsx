@@ -1,10 +1,12 @@
 import React from "react";
 import styles from "../CreateParameterPopup.module.css";
 import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
+import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
 import LabelParameters from "../LabelParameters";
 import Button from "../../Button/Button";
 import { useTranslation } from "react-i18next";
 import DeleteButton from "../../DeleteButton/DeleteButton";
+import CustomDropdown from "../../CustomDropdown/CustomDropdown";
 
 const Tag = ({
   parameterData,
@@ -14,7 +16,7 @@ const Tag = ({
   setEditingInput,
   setShowAddTags,
 }) => {
-  const [t] = useTranslation();
+  const [t] = useTranslation("Contacts");
   
   function lightenHexColor(hex, percent) {
     // Elimina el "#" si existe
@@ -43,7 +45,6 @@ const Tag = ({
   
 
   
-  console.log('parameterData?.selectedtags',parameterData?.selectedtags)
 
   return (
     <div>
@@ -63,7 +64,22 @@ const Tag = ({
           {t("addTag")}
         </Button>
       </LabelParameters>
-
+  <div className={styles.dropdownContainer}>
+<div>
+<CustomDropdown
+            editable={true}
+            editing={true}
+            options={
+                parameterData?.selectedtags?.map(tag => tag.name) || []
+              }              
+            selectedOption={parameterData?.selectedOptionTag}
+            setSelectedOption={(option) =>
+              handleChange({ name: "selectedOptionTag", newValue: option })
+            }
+            // father={"automate"}
+          />
+</div>
+  </div>
       <div className={styles.tagsContainer}>
         {parameterData?.selectedtags?.map((tag) => (
           <div className={styles.tag}>
@@ -75,6 +91,8 @@ const Tag = ({
               {tag.name}
             </span>
           </div>
+        <div className={styles.actionsTag}>
+        <Button type="border"><PencilEdit/></Button>
             <DeleteButton
               action={() =>
                 setSelectedTags((prevSelected) =>
@@ -89,6 +107,8 @@ const Tag = ({
                 background: "#6E6E80",
               }}
             />
+
+        </div>
           </div>
         ))}
       </div>

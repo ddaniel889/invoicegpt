@@ -19,7 +19,8 @@ const FilesMedia = ({
   setTypeLocation,
   setLocationState,
 }) => {
-  const { t } = useTranslation();
+  const [t] = useTranslation("Contacts");
+
   const fileInputRef = useRef(null);
 
   const handleButtonClick = () => {

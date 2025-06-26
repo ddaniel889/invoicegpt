@@ -239,6 +239,7 @@
   "lines":"Líneas",
   "addSectionTitle":"Añadir Título de sección",
   "description":"Descripción",
-  "article":"Artículo"
+  "article":"Artículo",
+  "accountDefault": "Cuenta predeterminada" 
  
 }
