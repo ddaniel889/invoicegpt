@@ -7,6 +7,8 @@ import { getNotificationsViewed } from "../utils/notification";
 
 
 
+
+
 export const getBackup = createAsyncThunk(
   "user/getBackup",
   async (_, { rejectWithValue }) => {
@@ -965,6 +967,98 @@ export const seenNotification = createAsyncThunk(
       console.error("Error setting Factor Auth:", error);
       return rejectWithValue(
         error.response?.data || "Failed to set second factor auth"
+      );
+    }
+  }
+);
+
+
+
+
+
+
+
+export const upgradeNote = createAsyncThunk(
+  "user/upgradeNote",
+  async (data, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        `/user/upgradeNote`,
+        {
+          data,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      return res.data;
+    } catch (error) {
+      console.error("Error deleting notification:", error);
+      return rejectWithValue(
+        error.response?.data || "Failed to delete notification"
+      );
+    }
+  }
+);
+
+export const getUpgradeNotes = createAsyncThunk(
+  "user/getUpgradeNotes",
+  async ({lan}, { rejectWithValue }) => {
+    try {
+      console.log('getUpgradeNotes');
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.get(`/user/getUpgradeNotes`,{
+        params: {
+          lan: lan,
+        },
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      console.log('response', response);
+      return response.data;
+      
+    } catch (error) {
+      console.error("Error getting backup:", error);
+      throw error;
+    }
+  }
+);
+
+
+export const deleteUpgradeNote = createAsyncThunk(
+  "user/deleteUpgradeNote",
+  async ({ id, lan }, { rejectWithValue }) => {
+    try {
+      console.log('deleteUpgradeNote', id, lan);
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.post(`/user/deleteUpgradeNote`, {
+        id,
+        lan
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      return response.data;
+
+    } catch (error) {
+      console.error("Error deleting notification:", error);
+      return rejectWithValue(
+        error.response?.data || "Failed to delete notification"
       );
     }
   }

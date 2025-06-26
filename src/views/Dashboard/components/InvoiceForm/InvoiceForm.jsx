@@ -27,8 +27,8 @@ import { ReactComponent as LittleIconStateStripeDue } from "../../assets/littleI
 import { ReactComponent as LittleIconStateStripePaid2 } from "../../assets/littleIconStateStripePaid2.svg";
 import { ReactComponent as LittleIconStateStripeDefaulted2 } from "../../assets/littleIconStateStripeDefaulted2.svg";
 import { ReactComponent as LittleIconStateStripeVoided2 } from "../../assets/littleIconStateStripeVoided2.svg";
-import { ReactComponent as NewChatWithAgent} from "../../assets/WindMagic.svg";
-import { ReactComponent as EditWithAI} from "../../assets/EditWithAI.svg";
+import { ReactComponent as NewChatWithAgent } from "../../assets/WindMagic.svg";
+import { ReactComponent as EditWithAI } from "../../assets/EditWithAI.svg";
 import { ReactComponent as StateIcon } from "../../assets/StateIcon.svg";
 import Button from "../Button/Button";
 import { updateDoc } from "../../../../actions/docs";
@@ -82,8 +82,8 @@ export default function InvoiceForm({
 
   const scrollContainerRef = useRef();
   const [showButtonFixed, setShowButtonFixed] = useState(false)
-  const [showThead, setShowThead ] = useState(false)
-  const [showPaddingTop, setShowPaddingTop ] = useState(false)
+  const [showThead, setShowThead] = useState(false)
+  const [showPaddingTop, setShowPaddingTop] = useState(false)
 
   useEffect(() => {
     const container = scrollContainerRef.current;
@@ -91,13 +91,13 @@ export default function InvoiceForm({
       const scrollTop = container.scrollTop;
       if (scrollTop > 260) {
         setShowButtonFixed(true)
-      }else setShowButtonFixed(false)
+      } else setShowButtonFixed(false)
       if (scrollTop > 125 && scrollTop < 240) {
         setShowThead(true)
-      }else setShowThead(false)
+      } else setShowThead(false)
       if (scrollTop > 100) {
         setShowPaddingTop(true)
-      }else setShowPaddingTop(false)
+      } else setShowPaddingTop(false)
     };
 
     if (container) {
@@ -110,7 +110,7 @@ export default function InvoiceForm({
       }
     };
   }, []);
-  
+
   const icons = [
     <LittleIconStateStripePaid2 />,
     <LittleIconStateStripePending />,
@@ -144,7 +144,7 @@ export default function InvoiceForm({
       const response = await dispatch(
         getOneDocsById(id ? { docId: id } : { docId: docsId })
       );
-  
+
     };
     if (id || docsId) {
       fn();
@@ -219,7 +219,7 @@ export default function InvoiceForm({
   };
 
 
-  const [showStatesStripes,setShowStatesStripes] = useState(false)
+  const [showStatesStripes, setShowStatesStripes] = useState(false)
   const [currentIdDoc, setCurrentIdDoc] = useState()
   const tableHeaders = [
     { label: t("Logo"), key: "Logo" },
@@ -228,83 +228,84 @@ export default function InvoiceForm({
   ];
   useEffect(() => {
     const fn = async () => {
-      if(!isNewBill) {
+      if (!isNewBill) {
         const response = await dispatch(getOneDocsById({ docId: id }));
-            const state = response?.payload?.doc?.statesDoc
-                if(currentIdDoc !== response?.payload?.doc?._id){
-            if(state?.length > 0) {
-                setStatesStripe(state)
-                setSelectedColor(colorMap[optionsName[state[0].state]])
-        setStateStripe(optionsName[state[0].state])
-        setIcon(state[0].logo)
-         setCurrentIdDoc(response?.payload?.doc?._id)
-      }else{
-      setCurrentIdDoc(response?.payload?.doc?._id)
-      setStatesStripe([])
-      setSelectedColor(colorMap[optionsName[0]])
-        setStateStripe(optionsName[0])
-        setIcon(0)
+        const state = response?.payload?.doc?.statesDoc
+        if (currentIdDoc !== response?.payload?.doc?._id) {
+          if (state?.length > 0) {
+            setStatesStripe(state)
+            setSelectedColor(colorMap[optionsName[state[0].state]])
+            setStateStripe(optionsName[state[0].state])
+            setIcon(state[0].logo)
+            setCurrentIdDoc(response?.payload?.doc?._id)
+          } else {
+            setCurrentIdDoc(response?.payload?.doc?._id)
+            setStatesStripe([])
+            setSelectedColor(colorMap[optionsName[0]])
+            setStateStripe(optionsName[0])
+            setIcon(0)
+          }
+        }
       }
     }
-  }
-    }
-  fn()
+    fn()
   }, [])
 
-  const colorsIndex = ["#009F7A","#FF9D00","#FF5500","#C5221F","#8A0300",]
+  const colorsIndex = ["#009F7A", "#FF9D00", "#FF5500", "#C5221F", "#8A0300",]
   const renderRow = (row, index) => (
     <tr
       key={index}
     >
       <td>{icons[row.logo]}</td>
-      <td style={{color:`${colorsIndex[row.state]}`}}>{optionsName[row.state]}</td>
-      <td>{row.createdAt ? formatAgoDate({dateString: row.createdAt,t}) : ""}
+      <td style={{ color: `${colorsIndex[row.state]}` }}>{optionsName[row.state]}</td>
+      <td>{row.createdAt ? formatAgoDate({ dateString: row.createdAt, t }) : ""}
       </td>
     </tr>
   );
 
-const setOrderedTable= () => {
-  
-}
+  const setOrderedTable = () => {
 
-const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))}
+  }
 
- const setWidthColumn = async (columnWidths) => {
-       await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", panelWidth:columnWidths}}))
-       fnTableView()
-    }
-          useEffect(() => {
-        if(!tableView || tableView.length === 0) fnTableView();
-      }, []);
+  const fnTableView = async () => { await dispatch(getVariable({ type: 'tableView' })) }
+
+  const setWidthColumn = async (columnWidths) => {
+    await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", panelWidth: columnWidths } }))
+    fnTableView()
+  }
+  useEffect(() => {
+    if (!tableView || tableView.length === 0) fnTableView();
+  }, []);
 
 
 
-      const saveDoc = async() => {
-        await dispatch(
-          updateDoc({
-            docId: stateDoc._id,
-            updates: stateDoc,
-          })
-        );
-      }
+  const saveDoc = async () => {
+    await dispatch(
+      updateDoc({
+        docId: stateDoc._id,
+        updates: stateDoc,
+      })
+    );
+  }
 
   return (
     <div ref={scrollContainerRef}
       className={`${styles.container} ${showInfoMobileBill && styles.showInfoMobileBill}`}
-      style={{...customStyles, padding: showPaddingTop ?"0px 20px 0 20px" : "20px 20px 0 20px"}}
+      // style={{...customStyles, padding: showPaddingTop ?"0px 20px 0 20px" : "20px 20px 0 20px"}}
+      style={{ ...customStyles, padding: "10px" }}
     >
       <div className={styles.secondContainer}>
-      
-      {showButtonFixed && 
+
+        {showButtonFixed &&
           <div className={styles.rowApprove}>
-            <Button action={() => setBeforeApproveDocument(true)} headerStyle={{width:"100%",height:"40px"}}>
+            <Button action={() => setBeforeApproveDocument(true)} headerStyle={{ width: "100%", height: "40px" }}>
               <LockIcon /> {t("approveDocument")}
             </Button>
-            <Button type="white" headerStyle={{minWidth:"40px",height:"40px",padding:'0'}}>
+            <Button type="white" headerStyle={{ minWidth: "40px", height: "40px", padding: '0' }}>
               <Pencil />
             </Button>
           </div>
-            }
+        }
         <header className={styles.header}>
           <div className={styles.titleWrapper}>
             <div className={styles.titleContent}>
@@ -361,9 +362,9 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
                 onChange={(e) => {
                   setSelectedFile((prev) => ({
                     ...prev,
-                    title:e.target.value
+                    title: e.target.value
                   }))
-                }} 
+                }}
                 onKeyDown={async (e) => {
                   if (e.key === "Enter") {
                     const fullKey = selectedFile?.Key;
@@ -449,7 +450,7 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
               </div>
             </div>
             <div>
-              <span>{formatAgoDate({dateString: selectedDocument?.item?.Key,t})}</span>
+              <span>{formatAgoDate({ dateString: selectedDocument?.item?.Key, t })}</span>
             </div>
           </div>
           {showVariableListModal && (
@@ -486,29 +487,27 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
               </div>
             )}
           </div>
-          <Button action={saveDoc} headerStyle={{width:"100%",height:"40px"}}>
-              {t("saveDoc")}
-            </Button>
-          {!showButtonFixed && 
-          <div className={styles.rowApprove}>
-            <Button action={() => setBeforeApproveDocument(true)} headerStyle={{width:"100%",height:"40px"}}>
-              <LockIcon /> {t("approveDocument")}
-            </Button>
-            <Button type="white" headerStyle={{minWidth:"40px",height:"40px",padding:'0'}}>
-              <Pencil />
-            </Button>
-          </div>}
+
+          {!showButtonFixed &&
+            <div className={styles.rowApprove}>
+              <Button action={() => setBeforeApproveDocument(true)} headerStyle={{ width: "100%", height: "40px" }}>
+                <LockIcon /> {t("approveDocument")}
+              </Button>
+              <Button type="white" headerStyle={{ minWidth: "40px", height: "40px", padding: '0' }}>
+                <Pencil />
+              </Button>
+            </div>}
 
 
           <div className={styles.state}>
 
 
-        <div>
-        <Button type="border">
-              <StateIcon />
-            </Button>{" "}
-            <p>{t("state")}</p>
-        </div>
+            <div>
+              <Button type="border">
+                <StateIcon />
+              </Button>{" "}
+              <p>{t("state")}</p>
+            </div>
             <div className={styles.stateStripeContainer}>
               {icons[localIcon]}
 
@@ -529,31 +528,43 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
             </div>
           </div>
           {statesStripe.length > 0 &&
-            <DynamicTable 
-             columns={tableHeaders}
-            data={statesStripe}
-            renderRow={renderRow}
-            hideCheckbox={true}
-            limit={2}
-            icons={icons}
-            setShowStatesStripes={setShowStatesStripes}
-            states={optionsName}
-            setOrderedTable={setOrderedTable}
-            showThead={showThead}
-            setWidthColumn={setWidthColumn}
-            fatherWidth ={'panelWidth'}
-            />}
-            
-          {showStatesStripes && <ModalStatesDoc
-              tableHeaders={tableHeaders}
-              statesStripe={statesStripe}
+            <DynamicTable
+              columns={tableHeaders}
+              data={statesStripe}
               renderRow={renderRow}
+              hideCheckbox={true}
+              limit={2}
               icons={icons}
               setShowStatesStripes={setShowStatesStripes}
-              optionsName={optionsName}/>}
+              states={optionsName}
+              setOrderedTable={setOrderedTable}
+              showThead={showThead}
+              setWidthColumn={setWidthColumn}
+              fatherWidth={'panelWidth'}
+            />}
 
-          <Button type="white" headerStyle={{color:"#8E8E93"}}  action={() => setSectionSelected(3)}><NewChatWithAgent className={styles.WindMagic}/> {t('talkWithAi')}</Button>
-         
+          {showStatesStripes && <ModalStatesDoc
+            tableHeaders={tableHeaders}
+            statesStripe={statesStripe}
+            renderRow={renderRow}
+            icons={icons}
+            setShowStatesStripes={setShowStatesStripes}
+            optionsName={optionsName} />}
+
+          <Button
+            type="white"
+            headerStyle={{ color: "#8E8E93", width: "100%", height: "40px" }}
+            action={() => setSectionSelected(3)}
+          >
+            <NewChatWithAgent className={styles.WindMagic} /> {t('talkWithAi')}
+          </Button>
+          <Button
+            type="white"
+            action={saveDoc}
+            headerStyle={{ color: "#8E8E93", width: "100%", height: "40px" }}
+          >
+            {t("saveDoc")}
+          </Button>
         </header>
         <div className={styles.btnSectionsSelector}>
           <button
@@ -566,7 +577,7 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
             className={`${sectionSelected == 1 ? styles.sectionSelect : ""}`}
             onClick={() => setSectionSelected(1)}
           >
-          {t("infoActivity")}
+            {t("infoActivity")}
           </button>
           <button
             className={`${sectionSelected == 2 ? styles.sectionSelect : ""}`}
@@ -600,7 +611,7 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
         ) : sectionSelected == 1 ? (
           <InfoActivity />
         ) : sectionSelected == 2 ? (
-        <ActionsPanel selectedFile={selectedFile}/>
+          <ActionsPanel selectedFile={selectedFile} />
 
         ) : (
           <TalkWithAi stateDoc={stateDoc} />
@@ -621,7 +632,7 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
           fnUpDateDoc={fnUpDateDoc}
         />
       )}
-      
+
       {approveDocument && (
         <ApproveDocument
           approveDocument={approveDocument}
@@ -629,14 +640,14 @@ const fnTableView = async () => {await dispatch(getVariable({type:'tableView'}))
           setWantCancelDocument={setWantCancelDocument}
         />
       )}
-         {wantCancelDocument && (
-              <WantCancelDocument
-                setWantCancelDocument={setWantCancelDocument}
-              />
-            )}
-            {cancelDocument && (
-              <CancelDocument setCancelDocument={setCancelDocument} />
-            )}
+      {wantCancelDocument && (
+        <WantCancelDocument
+          setWantCancelDocument={setWantCancelDocument}
+        />
+      )}
+      {cancelDocument && (
+        <CancelDocument setCancelDocument={setCancelDocument} />
+      )}
     </div>
   );
 }

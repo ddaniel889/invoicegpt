@@ -22,7 +22,7 @@ const {
 
   loginToManagerController,
 
-  
+
   updateAccountController,
   generateAndSendOtpController,
   verifyOTPController,
@@ -60,7 +60,12 @@ const {
   generateAndSendRecoveryCodeController,
   seenNotification,
   testEmails,
-  
+
+
+  upgradeNote,
+  getUpgradeNotes,
+  deleteUpgradeNote,
+
 } = require("../controllers/user");
 
 
@@ -81,7 +86,7 @@ userManagerRouter
 
   .post("/user/addRandom", createRandomUser)
   .post("/user/deleteRandom", deleteRandomUser)
-  
+
   .post("/resume/:userId", authenticateToken, getResumeAccount)
   .post("/deleteResume", authenticateToken, deleteResumeAccount)
 
@@ -103,15 +108,15 @@ userManagerRouter
 
   .post("/createAccount", createAccountController)
   .post("/send-otp", generateAndSendOtpController)
-  .post("/send-code",generateAndSend2FaController)
-  .post("/testEmails",testEmails)
+  .post("/send-code", generateAndSend2FaController)
+  .post("/testEmails", testEmails)
   .post("/verify-otp", verifyOTPController)
   .post("/newsletter", sendNewsletter)
   .post("/send-email", sendEmail)
   .get("/get-email", getEmail)
   .get("/get-file/:name", getFile)
 
-    .post("/upload", authenticateToken, upload.single("pdf"), uploadFileController) 
+  .post("/upload", authenticateToken, upload.single("pdf"), uploadFileController)
   .get("/get-file-pdf/:etag", authenticateToken, getUniqueFileController)
   .get("/get-metadata-file-pdf/:etag", authenticateToken, getFileMetadataController)
   .delete("/delete-file-pdf/:etag", authenticateToken, deleteFileController)
@@ -125,11 +130,16 @@ userManagerRouter
 
   .post("/emailNotify", authenticateToken, sendEmailUser)
   .post("/send-emailUser", upload.single("file"), sendEmailUser)
-  .put("/setFactorAuth",authenticateToken,updateSecondFactorAuth)
-  .put("/logical-deleted-account",logicalDeletedAccount)
+  .put("/setFactorAuth", authenticateToken, updateSecondFactorAuth)
+  .put("/logical-deleted-account", logicalDeletedAccount)
 
 
   .post("/send-recovery-code", authenticateToken, generateAndSendRecoveryCodeController)
-  .put('/seen-Notification',authenticateToken, seenNotification)
-  
+  .put('/seen-Notification', authenticateToken, seenNotification)
+
+
+  .post("/upgradeNote", authenticateToken, upgradeNote)
+  .get("/getUpgradeNotes", authenticateToken, getUpgradeNotes)
+  .post("/deleteUpgradeNote", authenticateToken, deleteUpgradeNote)
+
 module.exports = userManagerRouter;

@@ -30,6 +30,8 @@ const { sendEmail, getTemplate } = require("../services/email");
 const { log } = require("console");
 
 
+const { languageToLan } = require("../services/gpt-meet");
+
 
 const newsletter = async ({
   name,
@@ -357,7 +359,7 @@ const processBackupImport = async (req, res) => {
 
           const resp = await dbAccounts.insert(newAccount);
           results.usersCreated++;
-          } else {
+        } else {
           results.usersSkipped++;
         }
 
@@ -465,7 +467,7 @@ const createAccountController = async (req, res) => {
       ).toString("base64");
 
       const newAccount = {
-      
+
 
         ...account,
         _id: docId,
@@ -513,7 +515,7 @@ const updateAccountController = async (req, res) => {
         updatedDoc = {
           ...existingDoc,
           ...data,
-          _rev: existingDoc._rev, 
+          _rev: existingDoc._rev,
         };
       } catch (error) {
         console.error(`No user found with ID: ${data.id}`);
@@ -533,7 +535,7 @@ const updateAccountController = async (req, res) => {
         updatedDoc = {
           ...existingDoc,
           ...data,
-          _rev: existingDoc._rev, 
+          _rev: existingDoc._rev,
         };
       } else {
         const accountId = uuidv4();
@@ -663,7 +665,7 @@ const deleteAccountController = async (req, res) => {
     try {
 
       const parts = id.split("_");
-      const idLimpio = parts[parts.length - 1]; 
+      const idLimpio = parts[parts.length - 1];
 
 
       const db = await connectDB("db_accounts");
@@ -934,7 +936,7 @@ const getAllAccountsController = async (req, res) => {
       if (search) {
         selector = {
           email: {
-            $regex: `(?i)${search}`, 
+            $regex: `(?i)${search}`,
           },
         };
       }
@@ -1049,7 +1051,7 @@ const getAllAccountsController = async (req, res) => {
 
 const getProfileImageById = async (req, res) => {
   try {
-    const { id } = req.params; 
+    const { id } = req.params;
 
     if (!id) {
       return res.status(400).json({ success: false, message: "Falta el parámetro 'id'" });
@@ -1090,7 +1092,7 @@ const generateAndSendOtpController = async (req, res) => {
       const existingOtpResponse = await existingDb.find({
         selector: {
           email: email,
-            expirationTime: { $gt: Date.now() } 
+          expirationTime: { $gt: Date.now() }
         },
         limit: 1
       });
@@ -1262,13 +1264,13 @@ const getFile = async (req, res) => {
 
     let fileContent;
     if (contentType === "image/svg+xml") {
-      fileContent = await fs.promises.readFile(filePath, "utf8"); 
+      fileContent = await fs.promises.readFile(filePath, "utf8");
     } else {
-      fileContent = await fs.promises.readFile(filePath); 
+      fileContent = await fs.promises.readFile(filePath);
     }
 
     res.setHeader("Content-Type", contentType);
-    res.setHeader("Cache-Control", "public, max-age=86400"); 
+    res.setHeader("Cache-Control", "public, max-age=86400");
 
     return res.status(200).send(fileContent);
   } catch (err) {
@@ -1338,7 +1340,7 @@ const addNotificationController = async (req, res) => {
 
     const type = notification.type || "other";
 
-    const options = notification.options || []; 
+    const options = notification.options || [];
 
     const title = notification.title || "Document Title";
 
@@ -1354,7 +1356,7 @@ const addNotificationController = async (req, res) => {
       month: `${currentMonth}-${currentYear}`,
       icon: icon,
       notifications: dataNotification,
-      options: options, 
+      options: options,
       category: category,
       type: type,
       value: value,
@@ -1480,7 +1482,7 @@ const getAllNotificationsController = async (req, res) => {
       limit: 9999999,
     });
 
-    let localSkip = parseInt(skip); 
+    let localSkip = parseInt(skip);
     let localTotal;
     let totalForPagination;
 
@@ -1499,7 +1501,7 @@ const getAllNotificationsController = async (req, res) => {
         limit: 9999999,
       });
 
-      if (search) { 
+      if (search) {
         const mergedFiltered = mergeArraysById(totalFiltered.docs, filtered);
         localTotal = mergedFiltered.length;
         totalForPagination = mergedFiltered.length;
@@ -1508,12 +1510,12 @@ const getAllNotificationsController = async (req, res) => {
         totalForPagination = totalFiltered?.docs?.length || 0;
       }
 
-      localSkip = 1; 
+      localSkip = 1;
     }
 
     const unseenQuery = await dbNotifications.find({
       selector: {},
-      limit: 999999, 
+      limit: 999999,
     });
 
     const unseenCount = unseenQuery.docs.reduce((acc, doc) => {
@@ -1545,8 +1547,8 @@ const deleteNotificationController = async (req, res) => {
     const dbNotifications = await connectDB(`db_${id}_notifications`);
 
     const selector = type === "all"
-      ? {} 
-      : { type: type }; 
+      ? {}
+      : { type: type };
 
     const result = await dbNotifications.find({ selector, limit: 9999999, });
 
@@ -1621,7 +1623,7 @@ async function getTotalS3Usage(bucket, prefix) {
   do {
     const params = {
       Bucket: bucket,
-      Prefix: prefix, 
+      Prefix: prefix,
       ContinuationToken: continuationToken,
     };
 
@@ -1657,7 +1659,7 @@ const getResumeAccount = async (req, res) => {
     if (true) {
 
       const bucket = "factura-gpt";
-      const prefix = `${userId}/`; 
+      const prefix = `${userId}/`;
       const totalBytes = await getTotalS3Usage(bucket, prefix);
       const totalGigabytes = totalBytes / (1024 ** 3);
       s3_usage_gb = parseFloat(totalGigabytes.toFixed(2));
@@ -1677,7 +1679,7 @@ const getResumeAccount = async (req, res) => {
 
       if (dbMonth.docs && dbMonth.docs.length > 0) {
         previousMonths = dbMonth.docs[0].previous_month;
-  
+
       } else {
         previousMonths = Object.fromEntries(
           previousMonths.map((key) => [
@@ -1755,7 +1757,7 @@ const deleteResumeAccount = async (req, res) => {
     const dbNotifications = await connectDB(`db_${id}_notifications`);
 
     const result = await dbNotifications.find({
-      selector: { 
+      selector: {
       },
     });
 
@@ -1779,7 +1781,7 @@ const uploadFileController = async (req, res) => {
     const { user } = req;
     const id = user._id.split("_").pop();
 
-    const { location,nameDoc,contactId } = req.body;
+    const { location, nameDoc, contactId } = req.body;
 
 
     const docId = uuidv4();
@@ -1791,7 +1793,7 @@ const uploadFileController = async (req, res) => {
     const params = {
       Bucket: bucketName,
 
-      Key: `${newPath}FILE-${docId}_${nameDoc && nameDoc !== 'undefined'? nameDoc : file?.originalname }`,
+      Key: `${newPath}FILE-${docId}_${nameDoc && nameDoc !== 'undefined' ? nameDoc : file?.originalname}`,
       Body: file?.buffer ? file?.buffer : 'temporalBody',
       ContentType: file?.mimetype ? file?.mimetype : 'temporalContenType',
 
@@ -1818,7 +1820,7 @@ const uploadFileController = async (req, res) => {
       filename: nameDoc && nameDoc !== 'undefined' ? nameDoc : modifiedFilename,
       content_type: req?.file?.mimetype,
       ETag: cleanETag,
-      ...(contactId && { contactId }) 
+      ...(contactId && { contactId })
     };
 
     const docResponse = await db.insert(doc);
@@ -1837,7 +1839,7 @@ const uploadFileController = async (req, res) => {
     // }
 
 
-    if(req?.file){
+    if (req?.file) {
       await db.attachment.insert(
         docResponse.id,
         modifiedFilename,
@@ -1878,7 +1880,7 @@ const getPdfAsBase64Controller = async (req, res) => {
           error: err.reason || "Documento no encontrado"
         });
       }
-      
+
       throw err;
     }
 
@@ -1931,14 +1933,14 @@ const getUniqueFileController = async (req, res) => {
 
     const fileDoc = doc.docs[0];
 
-    
+
     const attachment = await db.attachment.get(fileDoc._id, fileDoc.filename);
 
     if (!attachment) {
       return res.status(404).json({ message: "Adjunto no encontrado" });
     }
 
-    
+
     res.setHeader("Content-Type", fileDoc.content_type);
     res.send(attachment);
   } catch (err) {
@@ -1981,7 +1983,7 @@ const deleteFileController = async (req, res) => {
     const db = await connectDB(`db_${id}_docs`);
     const cleanETag = etag.replace(/^"|"$/g, "");
 
-    
+
     const doc = await db.find({
       selector: {
         ETag: cleanETag,
@@ -1995,19 +1997,19 @@ const deleteFileController = async (req, res) => {
 
     const fileDoc = doc.docs[0];
 
-    
+
     const latestDoc = await db.get(fileDoc._id);
 
-    
+
     if (latestDoc._attachments && latestDoc._attachments[fileDoc.filename]) {
       await db.attachment.destroy(fileDoc._id, fileDoc.filename, {
-        rev: latestDoc._rev, 
+        rev: latestDoc._rev,
       });
 
-      
+
       const updatedDoc = await db.get(fileDoc._id);
 
-      
+
       const deleteResponse = await db.destroy(fileDoc._id, updatedDoc._rev);
       if (!deleteResponse.ok) {
         return res
@@ -2015,7 +2017,7 @@ const deleteFileController = async (req, res) => {
           .json({ message: "Error al eliminar el archivo" });
       }
     } else {
-      
+
       const deleteResponse = await db.destroy(fileDoc._id, latestDoc._rev);
       if (!deleteResponse.ok) {
         return res
@@ -2035,7 +2037,7 @@ const sendEmailUser = async (req, res) => {
   try {
     const { senderEmail, appPassword, recipientEmail, subject, htmlContent } =
       req.body;
-      const file = req.file; 
+    const file = req.file;
     if (
       !senderEmail ||
       !appPassword ||
@@ -2119,7 +2121,7 @@ const createVariable = async (req, res) => {
     const id = user._id.split("_").pop();
     const dbVariables = await connectDB(`db_${id}_variables`);
 
-    
+
     const existing = await dbVariables.find({
       selector: {
         title,
@@ -2133,7 +2135,7 @@ const createVariable = async (req, res) => {
     let result;
 
     if (existing.docs.length > 0) {
-      
+
       const existingDoc = existing.docs[0];
 
       const updatedVariable = {
@@ -2161,7 +2163,7 @@ const createVariable = async (req, res) => {
 
       return res.status(200).json({ message: "Variable actualizada exitosamente", data: result });
     } else {
-      
+
       const newVariable = {
         _id: uuidv4(),
         title,
@@ -2201,7 +2203,7 @@ const createVariable = async (req, res) => {
 
 const getVariablesByType = async (req, res) => {
   try {
-    const { type } = req.params; 
+    const { type } = req.params;
     const user = req.user;
 
     if (!type) {
@@ -2211,7 +2213,7 @@ const getVariablesByType = async (req, res) => {
     const id = user._id.split("_").pop();
     const dbVariables = await connectDB(`db_${id}_variables`);
 
-    
+
     const response = await dbVariables.find({
       selector: { type },
     });
@@ -2241,16 +2243,16 @@ const updateVariableSelected = async (req, res) => {
     const id = user._id.split("_").pop();
     const dbVariables = await connectDB(`db_${id}_variables`);
 
-    
+
     const existingVariable = await dbVariables.get(variableId);
     if (!existingVariable) {
       return res.status(404).json({ error: "Variable no encontrada." });
     }
 
-    
+
     existingVariable.selected = selected;
 
-    
+
     const response = await dbVariables.insert(existingVariable);
 
     return res
@@ -2270,13 +2272,13 @@ const deleteVariable = async (req, res) => {
     const id = user._id.split("_").pop();
     const dbVariables = await connectDB(`db_${id}_variables`);
 
-    
+
     const existingVariable = await dbVariables.get(variableId);
     if (!existingVariable) {
       return res.status(404).json({ error: "Variable no encontrada." });
     }
 
-    
+
     await dbVariables.destroy(variableId, existingVariable._rev);
 
     return res
@@ -2294,21 +2296,21 @@ const createRandomUser = async (req, res) => {
 
     const { count: _count } = req.body;
 
-    const TOTAL_USERS = 10; 
+    const TOTAL_USERS = 10;
     const count = _count * 10;
-    
+
     const distributions = {
-      high: { percentage: 0.2, multiplier: 1.5 }, 
-      medium: { percentage: 0.5, multiplier: 1.0 }, 
-      low: { percentage: 0.3, multiplier: 0.5 }, 
+      high: { percentage: 0.2, multiplier: 1.5 },
+      medium: { percentage: 0.5, multiplier: 1.0 },
+      low: { percentage: 0.3, multiplier: 0.5 },
     };
 
-    
+
     const baseAverage = count / TOTAL_USERS;
 
-    
+
     let users = Array.from({ length: TOTAL_USERS }, (_, index) => {
-      
+
       let franja;
       if (index < TOTAL_USERS * distributions.high.percentage) franja = "high";
       else if (
@@ -2319,8 +2321,8 @@ const createRandomUser = async (req, res) => {
         franja = "medium";
       else franja = "low";
 
-      
-      const variation = 0.8 + Math.random() * 0.4; 
+
+      const variation = 0.8 + Math.random() * 0.4;
       const value = Math.round(
         baseAverage * distributions[franja].multiplier * variation
       );
@@ -2338,12 +2340,12 @@ const createRandomUser = async (req, res) => {
         password: hashedPassword,
         role: "random",
         tokenTotal: value,
-        tokenMonth: value, 
-        
+        tokenMonth: value,
+
       };
     });
 
-    
+
     const currentSum = users.reduce((sum, user) => sum + user.tokenTotal, 0);
     const adjustment = count - currentSum;
     const adjustmentPerUser = Math.round(adjustment / users.length);
@@ -2403,7 +2405,7 @@ const deleteBillingDetailController = async (req, res) => {
     const { email, billingDetailId } = req.params;
     const db = await connectDB("db_accounts");
 
-    
+
     const accountResult = await db.find({
       selector: {
         email: email,
@@ -2427,12 +2429,12 @@ const deleteBillingDetailController = async (req, res) => {
       });
     }
 
-    
+
     const updatedBillingDetails = account.billingDetails.filter(
       (detail) => detail._id !== billingDetailId
     );
 
-    
+
     if (updatedBillingDetails.length === account.billingDetails.length) {
       return res.status(404).json({
         success: false,
@@ -2524,7 +2526,7 @@ const seenNotification = async (req, res) => {
 
     notification.seen = true;
 
-    const result = await dbNotifications.insert(notification); 
+    const result = await dbNotifications.insert(notification);
 
     res.status(200).json({
       success: true,
@@ -2539,6 +2541,154 @@ const seenNotification = async (req, res) => {
     res.status(500).json({ success: false, error: error.message, code: "256" });
   }
 };
+
+
+
+
+const upgradeNote = async (req, res) => {
+  try {
+    const { data } = req.body;
+    const user = req.user;
+    const token = user.tokenGPT;
+    const id = user._id.split("_").pop();
+
+    const db = await connectDB(`db_upgrade_notes`);
+
+    const languages = [
+      "español",
+      "english",
+      "português",
+      "italiano",
+      "français",
+      "deutsch",
+      "日本語",
+      "普通话",
+    ]
+
+
+    let dataToInsert = {
+      ...data,
+      owner: id,
+    }
+
+    let textOriginal = "";
+
+    for (const language of languages) {
+      const text = await languageToLan({ text: data.description, language: language, token: token });
+
+      if(language === data.lan){
+
+        textOriginal = data.description;
+      }
+
+      dataToInsert.lan = language;
+      dataToInsert.description = text;
+  
+      const response = await db.insert(dataToInsert);
+    }
+
+    dataToInsert.lan = data.lan;
+    dataToInsert.description = textOriginal;
+
+
+    console.log('dataToInsert', dataToInsert);
+
+    return res.status(200).json({
+      success: true,
+      message: "Note added successfully",
+      data: dataToInsert,
+    });
+  } catch (error) {
+    console.error("Error:", error);
+    return res.status(500).json({
+      success: false,
+      error: error.message,
+      code: "256"
+    });
+  }
+}
+
+
+const getUpgradeNotes = async (req, res) => {
+  try {
+    const user = req.user;
+    const id = user._id.split("_").pop();
+    const db = await connectDB(`db_upgrade_notes`);
+
+    const { lan } = req.query;
+
+    console.log('id', id, lan);
+    const response = await db.find({
+      selector: {
+        lan: lan,
+      },
+      limit: 100000,
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: response.docs,
+    });
+  } catch (error) {
+    console.error("Error:", error);
+    return res.status(500).json({
+      success: false,
+      error: error.message,
+      code: "256"
+    });
+  }
+}
+
+
+const deleteUpgradeNote = async (req, res) => {
+  try {
+    const { id, lan = null } = req.body;
+
+    console.log('id', id, lan);
+    const db = await connectDB(`db_upgrade_notes`);
+    
+    if(id === 'all' && lan !== null){
+      const list = await db.find({
+        selector: {
+          lan: lan,
+        },
+        limit: 100000,
+      });
+
+      for (const doc of list.docs) {
+        await db.destroy(doc._id, doc._rev);
+      }
+ 
+      return res.status(200).json({
+        success: true,
+        message: "All notes deleted successfully",
+      });
+    } else {
+
+      const doc = await db.get(id);
+      if (!doc) {
+        return res.status(404).json({
+          success: false,
+          message: "Note not found",
+        });
+      }
+    
+      const response = await db.destroy(doc._id, doc._rev);
+  
+      return res.status(200).json({
+        success: true,
+        message: "Note deleted successfully",
+        data: response,
+      });
+    }
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      error: error.message,
+      code: "256"
+    });
+  }
+}
 
 
 
@@ -2571,9 +2721,7 @@ module.exports = {
   getAllAccountsController: catchedAsync(getAllAccountsController),
   getProfileImageById: catchedAsync(getProfileImageById),
   deleteAccountController: catchedAsync(deleteAccountController),
-  updateAccountPasswordController: catchedAsync(
-    updateAccountPasswordController
-  ),
+  updateAccountPasswordController: catchedAsync(updateAccountPasswordController),
   updateSecondFactorAuth: catchedAsync(setSecondFactorAuthController),
   logicalDeletedAccount: catchedAsync(logicalDeletedAccount),
 
@@ -2603,4 +2751,8 @@ module.exports = {
 
   generateAndSendRecoveryCodeController: catchedAsync(generateAndSendRecoveryCodeController),
   seenNotification: catchedAsync(seenNotification),
+
+  upgradeNote: catchedAsync(upgradeNote),
+  getUpgradeNotes: catchedAsync(getUpgradeNotes),
+  deleteUpgradeNote: catchedAsync(deleteUpgradeNote)
 };

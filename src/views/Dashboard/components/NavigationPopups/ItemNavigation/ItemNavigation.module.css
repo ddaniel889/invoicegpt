@@ -29,13 +29,14 @@
   display: inline-flex;
   flex-direction: column;
   gap: 4px;
-  margin-top: 15px !important;
   padding-left: 0;
+  margin: 0px;
 
   .active {
     background-color: var(--ececf1-background);
 
-    a,button {
+    a,
+    button {
       color: var(--_10a37f-background);
       font-weight: bold;
     }
