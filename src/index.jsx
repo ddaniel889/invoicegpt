@@ -45,6 +45,7 @@ import ErrorPage from "./views/Dashboard/screens/ErrorPage/ErrorPage.jsx";
 
 
 import HelpPage from "./views/Dashboard/screens/HelpPage/HelpPage.jsx";
+import UpgradePage from "./views/Dashboard/screens/UpgradePage/UpgradePage.jsx";
 import SharePDF from "./views/Dashboard/screens/SharePDF/SharePDF.jsx";
 import NewBIll from "./views/Dashboard/components/NewBIll/NewBIll.jsx";
 import NewAgentComponent from "./views/Dashboard/components/NewAgentComponent/NewAgentComponent.jsx";
@@ -199,6 +200,8 @@ const Layout = () => {
                     <Route path="/go/:id" element={<LandingPage />} />
                     <Route path="/contact" element={<ContactForm />} />
                     <Route path="/pricing" element={<Pricing />} />
+                    <Route path="/upgrade/:categoryId" element={<UpgradePage />} />
+                    <Route path="/upgrade" element={<UpgradePage />} />
                     <Route path="/help/:categoryId" element={<HelpPage />} />
                     <Route path="/help" element={<HelpPage />} />
                     <Route path="/terms" element={<Terms />} />

@@ -69,8 +69,8 @@ const meetGPT = async ({
       }
 
 
-      const inputTokenPricePerThousand = 0.15 
-      const outputTokenPricePerThousand = 0.6 
+      const inputTokenPricePerThousand = 0.15
+      const outputTokenPricePerThousand = 0.6
       const enc = tiktoken.encoding_for_model('gpt-4o-mini')
 
 
@@ -164,7 +164,7 @@ const meetGPT = async ({
         Eres un agente que tiene que devolverme una respuesta sobre este tema:
         ${prompt}
         `
-      
+
         const online = await axios.post(`https://api.openai.com/v1/chat/completions`, {
           model: "gpt-4o-mini-search-preview",
           max_tokens: 2096,
@@ -390,7 +390,7 @@ const meetGPT = async ({
             chatId: chatId
           }
         })
-  
+
         resolve({
           success: true,
           text: 'Mira tu nueva automatizacion'
@@ -569,8 +569,8 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
       }
 
 
-      if(replyId){
-  
+      if (replyId) {
+
         const systemPrompt = [{
           role: 'user',
           content: `Quiero saber más sobre esta pregunta: ${replyId.text}, ademas de eso quiero que me des una respuesta sobre el tema del usuario.	`
@@ -593,8 +593,8 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
           text: response.text
         })
         return false
-        
-        
+
+
       }
 
       if (threadId || json_response?.type === 'add-doc' || json_response?.type === 'add-active' || json_response?.type === 'add-contact' || json_response?.type === 'add-agent') {
@@ -612,12 +612,12 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
             // "empresa": "nombre de la empresa",
             // "cargo": "cargo de la persona",
             // "descripcion": "descripcion de la persona",
-           "coloreyes": "color de ojos"
+            "coloreyes": "color de ojos"
             // "imagen": "imagen de la persona"
           }
         })
 
-      
+
         resolve({
           success: true,
           text: 'Mira tu nueva tabla'
@@ -714,7 +714,7 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         })
 
         let doc = null
-        if(result.docs.length > 0){
+        if (result.docs.length > 0) {
           doc = result.docs[0]
         }
 
@@ -776,7 +776,7 @@ const sendRealTime = async ({
         data: {
           model: 'gpt-4o-mini',
           messages: systemPrompt,
- 
+
           stream: true
         },
         responseType: 'stream'
@@ -1042,7 +1042,7 @@ const assistantAgent = async ({
             agentId,
             chatId,
           })
-        }else{
+        } else {
           await sendTextData({
             res,
             text: `Gracias por tu ayuda, ya tengo toda la información que necesito:
@@ -1074,8 +1074,51 @@ const assistantAgent = async ({
   });
 };
 
+
+
+
+const languageToLan = async ({ text, language = "español", token = null }) => {
+  try {
+
+
+    const systemPrompt = [{
+      role: 'user',
+      content: `
+    Eres un experto en traducciones.
+    Traduceme el siguiente texto al ${language}:
+    Texto:${text}
+
+    *Reglas*
+    - Devuelve el texto traducido en el mismo idioma que el texto original
+    - No devuelvas nada más que el texto traducido
+    `
+    }]
+
+    const response = await axios.post("https://api.openai.com/v1/chat/completions", {
+      model: "gpt-4o-mini",
+      temperature: 0.7,
+      max_tokens: 2096,
+      messages: systemPrompt
+    }, {
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      }
+    });
+
+
+    const value_response = extractCodeBlocks(response.data.choices[0].message.content)
+    return value_response[1]
+
+  } catch (error) {
+    console.error('Error in languageToLan:', error);
+    return "español"
+  }
+}
+
 module.exports = {
   meetGPT,
   validateToken,
+  languageToLan
 }
 

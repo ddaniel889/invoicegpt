@@ -8,6 +8,8 @@ import { fetchQRConfigurations } from '@src/actions/docs';
 import { useAuth } from '../../../../hooks/useAuth';
 import ModalBlackBgTemplate from '../../components/ModalBlackBgTemplate/ModalBlackBgTemplate';
 
+import { ReactComponent as IconCopy } from '../../assets/icon-copy.svg';
+
 const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const dispatch = useDispatch();
   const { user, loading } = useAuth();
   const { savedConfigs } = useSelector(state => state.qrCode);
@@ -102,18 +104,27 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const 
             Edit
           </button>
         )}
+        <div>
+          <IconCopy />
+          <b>
+          ······
+          </b>
+          485
+          
+        </div>
       </div>
       
       {savedConfigs && savedConfigs.length > 0 && (
         <div className={styles.savedConfigsContainer}>
-          <h3>Saved QR Styles</h3>
+          {/* <h3>Saved QR Styles</h3> */}
           <div className={styles.savedConfigsList}>
-            {savedConfigs.map((config) => (
+            {savedConfigs.map((config, index) => (
               <div 
                 key={config.id} 
                 className={`${styles.savedConfigItem} ${selectedConfig?.id === config.id ? styles.selectedConfig : ''}`}
                 onClick={() => handleSelectConfig(config)}
                 style={{ 
+                  filter: index === 0 ? 'grayscale(0)' : 'grayscale(1)',
                   backgroundColor: config.bgColor || '#ffffff',
                   borderColor: config.fgColor || '#000000' 
                 }}
@@ -121,8 +132,8 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const 
                 <div 
                   className={styles.colorPreview} 
                   style={{ backgroundColor: config.fgColor || '#000000' }}
-                ></div>
-                <span style={{ color: config.fgColor || '#000000' }}>
+                />
+                <span className={styles.savedConfigItemText} style={{ color: config.fgColor || '#000000' }}>
                   {config.name || `Style ${config.id.split('-')[1].slice(0, 4)}`}
                 </span>
               </div>

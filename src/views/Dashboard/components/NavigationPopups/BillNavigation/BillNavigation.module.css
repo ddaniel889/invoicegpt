@@ -67,8 +67,8 @@
     color: var(--_75-color);
 
     padding: 10px 10px;
-    overflow: hidden;
     width: 100%;
+    height: min-content;
 
     p {
       display: flex;
@@ -194,6 +194,10 @@
   width: 100%;
   justify-content: center;
   overflow-x: scroll;
+  min-height: 44px;
+  &::-webkit-scrollbar{
+    display: none;
+  }
 
   button {
     border-radius: 999px;
