@@ -23,7 +23,7 @@
 		position: relative;
 		min-width: 70px;
 		width: 70px;
-		background: var(--f5-background);
+		background: var(--fa-background);
 		color: var(--_10a37f-background);
 		border: none;
 		padding: 2px 5px;
@@ -42,7 +42,7 @@
 	}
 
 	th:nth-child(1) {
-		background: var(--f5-background);
+		background: var(--fa-background);
 	}
 
 	th:nth-child(2),
@@ -52,7 +52,7 @@
 }
 .leftTimezone {
 	height: 65px;
-	background: var(--f5-background);
+	background: var(--fa-background);
 	width: 70px;
 	display: flex;
 	align-items: flex-end;
@@ -86,7 +86,7 @@
 	padding-top: 5px;
 	padding-bottom: 5px;
 	width: calc(100% + 1px);
-	background: var(--f5-background);
+	background: var(--fa-background);
 	display: flex;
 	align-items: flex-start;
 	justify-content: flex-start;
@@ -99,7 +99,7 @@
 	top: 0;
 	padding-top: 5px;
 	width: calc(100% + 1px);
-	background: var(--f5-background);
+	background: var(--fa-background);
 	display: flex;
 	align-items: center;
 	justify-content: flex-start;
@@ -136,7 +136,7 @@
 
 .hourZoneWrapper {
 	position: relative;
-	background: var(--f5-background) !important;
+	background: var(--fa-background) !important;
 	border-top: none !important;
 }
 .hourZoneInner {
@@ -148,7 +148,7 @@
 	width: calc(100% - 10px);
 	right: 10px;
 	z-index: 100000;
-	background: var(--f5-background);
+	background: var(--fa-background);
 	color: var(--_10a37f-background);
 	padding: 2px 8px;
 	font-size: 11px;
@@ -158,7 +158,7 @@
 	position: absolute;
 	top: -9px;
 	right: 10px;
-	background: var(--f5-background);
+	background: var(--fa-background);
 	width: calc(100% - 10px);
 	padding-right: 5px;
 	z-index: 150000;

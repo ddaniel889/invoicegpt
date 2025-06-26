@@ -472,18 +472,19 @@ export const sendRecoveryCode = createAsyncThunk(
   "user/send-recovery-code",
   async ({ email, language, name }, { rejectWithValue }) => {
     try {
-      const user = localStorage.getItem("user");
-      const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
+      // const user = localStorage.getItem("user");
+      // const userJson = JSON.parse(user);
+      // const token = userJson.accessToken;
+
 
       const res = await apiBackend.post(`/user/send-recovery-code`, {
         email,
         language,
         name,
       }, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        // headers: {
+        //   Authorization: `Bearer ${token}`,
+        // },
       });
       return res.data;
     } catch (error) {
