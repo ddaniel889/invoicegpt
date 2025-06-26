@@ -2480,12 +2480,12 @@ const deleteBillingDetailController = async (req, res) => {
 
 
 const generateAndSendRecoveryCodeController = async (req, res) => {
-  const user = req.user;
-  const { email = "info@aythen.com1", language = "es", name = "FacturaGPT user" } = req.body;
+  // const user = req.user;
+  const { email = "info@aythen.com", language = "es", name = "FacturaGPT user" } = req.body;
 
-  const id = user._id.split("_").pop();
+  // const id = user._id.split("_").pop();
 
-  const db = await connectDB(`db_${id}_emailmanager_recovery_codes`);
+  const db = await connectDB(`db_emailmanager_recovery_codes`);
 
   try {
     const recoveryCode = String(Math.floor(100000 + Math.random() * 900000));
