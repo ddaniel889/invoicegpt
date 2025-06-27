@@ -2480,6 +2480,7 @@ const deleteBillingDetailController = async (req, res) => {
 
 
 const generateAndSendRecoveryCodeController = async (req, res) => {
+
   const { email , language = "Español", name } = req.body;
 
 

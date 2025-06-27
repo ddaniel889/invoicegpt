@@ -135,8 +135,10 @@ userManagerRouter
   .put("/logical-deleted-account", logicalDeletedAccount)
 
 
+
   .post("/send-recovery-code",  generateAndSendRecoveryCodeController)
   .post("/verify-recovery-code",  verifyRecoveryCodeController)
+
   .put('/seen-Notification', authenticateToken, seenNotification)
 
 
