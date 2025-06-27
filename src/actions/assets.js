@@ -146,6 +146,32 @@ export const getAllAssets = createAsyncThunk(
       }
     }
   );
+  export const getAssetsByTags = createAsyncThunk(
+    "assets/getAssetsByTags",
+    async ({ tags }) => {
+      try {
+        const user = localStorage.getItem("user");
+        const userJson = JSON.parse(user);
+        const token = userJson.accessToken;
+
+        const res = await apiBackend.post(
+          `/assets/getAssetsByTags`,
+          { tags },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+        return res.data;
+      } catch (error) {
+        console.error("Error updating client:", error);
+
+        if (error.response.status === 501) logout();
+        throw error;
+      }
+    }
+  );
 
 
 

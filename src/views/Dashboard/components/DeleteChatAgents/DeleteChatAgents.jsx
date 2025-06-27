@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import styles from "./DeleteChatAgents.module.css";
 import HeaderCard from "../HeaderCard/HeaderCard";
@@ -24,7 +24,9 @@ const DeleteChatAgents = ({
   setChats,
   chats,
   deleteCategory,
-  handleDeleteCategory
+  handleDeleteCategory,
+  variant = "confirm",
+  setVariant
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
@@ -36,7 +38,7 @@ const DeleteChatAgents = ({
   );
 
   const verifyPassword = async () => {
-    if (btoa(deleteChatsPassword) === user?.password) {
+    if (variant === "simple" || btoa(deleteChatsPassword) === user?.password) {
       setPasswordError(false);
 
 
@@ -60,6 +62,7 @@ const DeleteChatAgents = ({
 
       } else if (type == "chats") {
         const res = await dispatch(deleteChat({ chatId: selectedOption.id }));
+        // console.log('selectedOption',selectedOption)
         
         if (res?.payload?.success) {
 
@@ -127,6 +130,7 @@ const DeleteChatAgents = ({
     } else {
       setPasswordError(true);
     }
+    setVariant('confirm')
   };
   const close = () => {
     setDeleteChats(false);
@@ -181,6 +185,23 @@ const DeleteChatAgents = ({
   };
   const texts = textsByType[type];
 
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key.toLowerCase() === "y") {
+        verifyPassword();
+      }
+      if (e.key.toLowerCase() === "n") {
+        close();
+      }
+    };
+  
+    window.addEventListener("keydown", handleKeyDown);
+  
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [verifyPassword, close]);
+  
 
   return (
     <ModalBlackBgTemplate
@@ -198,36 +219,49 @@ const DeleteChatAgents = ({
         setState={setDeleteChats}
         titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
       >
-
-        <Button type="discard" action={verifyPassword}>
+{variant == 'confirm' && (
+  <Button type="discard" action={verifyPassword}>
           {type === "accounts" ? t('charge') : t("delete")} <WhiteLock />
         </Button>
+        )}
       </HeaderCard>
       <div className={styles.deleteChatContent}>
         <div className={styles.deleteChatsContainer}>
 
         <p>{texts.description}</p>
-          <div className={styles.password}>
-            <span>{t("enterYourPassword")}</span>
-            <div>
-              <input
-                type="password"
-                placeholder="****"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    verifyPassword();
-                  }
-                }}
-                value={deleteChatsPassword}
-                onChange={(e) => setDeleteChatsPassword(e.target.value)}
-              />
-              {passwordError && (
-                <p className={styles.errorText}>
-                  {t("incorrectPassword") || "La contraseña no es correcta"}
-                </p>
-              )}
-            </div>
-          </div>
+        {variant === "confirm" ? (
+  <div className={styles.password}>
+    <span>{t("enterYourPassword")}</span>
+    <div>
+      <input
+        type="password"
+        placeholder="****"
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            verifyPassword();
+          }
+        }}
+        value={deleteChatsPassword}
+        onChange={(e) => setDeleteChatsPassword(e.target.value)}
+      />
+      {passwordError && (
+        <p className={styles.errorText}>
+          {t("incorrectPassword") || "La contraseña no es correcta"}
+        </p>
+      )}
+    </div>
+  </div>
+) : (
+  <div className={styles.passwordSimple} >
+    <Button type="cancel" action={close}>
+      {t("cancel")} (N)
+    </Button>
+    <Button type="discard" action={verifyPassword}>
+      {type === "accounts" ? t("charge") : t("delete")} <WhiteLock /> (Y)
+    </Button>
+  </div>
+)}
+ 
         </div>
       </div>
     </ModalBlackBgTemplate>

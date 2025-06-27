@@ -87,7 +87,7 @@ const NotificationsView = () => {
     }));
     await updateNotificationDB(notification?._id);
 
-    dispatch(seenNotification({ idNotification: id }))
+    // dispatch(seenNotification({ idNotification: id }))
 
   };
 

@@ -1977,25 +1977,25 @@ const getFileMetadataController = async (req, res) => {
 
 const deleteFileController = async (req, res) => {
   try {
-    const { etag } = req.params;
+    const { key } = req.params;
     const { user } = req;
     const id = user._id.split("_").pop();
     const db = await connectDB(`db_${id}_docs`);
-    const cleanETag = etag.replace(/^"|"$/g, "");
-
+    // const cleanETag = key.replace(/^"|"$/g, "");
 
     const doc = await db.find({
       selector: {
-        ETag: cleanETag,
+        _id: key,
         type: "pdf",
       },
     });
-
+    
     if (doc.docs.length === 0) {
       return res.status(404).json({ message: "Archivo no encontrado" });
     }
-
+    
     const fileDoc = doc.docs[0];
+    
 
 
     const latestDoc = await db.get(fileDoc._id);
@@ -2480,12 +2480,10 @@ const deleteBillingDetailController = async (req, res) => {
 
 
 const generateAndSendRecoveryCodeController = async (req, res) => {
-  const user = req.user;
-  const { email = "info@aythen.com1", language = "es", name = "FacturaGPT user" } = req.body;
+  const { email , language = "Español", name } = req.body;
 
-  const id = user._id.split("_").pop();
 
-  const db = await connectDB(`db_${id}_emailmanager_recovery_codes`);
+  const db = await connectDB(`db_emailmanager_recovery_codes`);
 
   try {
     const recoveryCode = String(Math.floor(100000 + Math.random() * 900000));
@@ -2506,15 +2504,69 @@ const generateAndSendRecoveryCodeController = async (req, res) => {
 
     await sendRecoveryCode(email, recoveryCode, language, name);
 
-    return {
+    res.json({
       success: true,
       message: "Recovery code generated and sent successfully.",
-    };
-  } catch (error) {
+    });
+    
+  }catch (error) {
     console.error("Error generating or sending recovery code:", error);
-    throw new Error("Could not generate or send the recovery code.");
+    res.status(500).json({
+      success: false,
+      message: "Could not generate or send the recovery code.",
+    });
+  }
+  
+};
+
+
+const verifyRecoveryCodeController = async (req, res) => {
+  const { email, recoveryCode } = req.body;
+
+
+
+  const db = await connectDB(`db_emailmanager_recovery_codes`);
+
+  try {
+    const selector = {
+      selector: {
+        email,
+        recoveryCode
+      },
+    };
+
+    const result = await db.find(selector);
+    if (!result.docs.length) {
+      return res.status(404).json({
+        success: false,
+        message: "Código de recuperación no encontrado.",
+      });
+    }
+
+    const codeDoc = result.docs[0];
+
+    if (Date.now() > codeDoc.expirationTime) {
+
+      return res.status(410).json({
+        success: false,
+        message: "El código de recuperación ha expirado.",
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: "Código de recuperación válido.",
+    });
+
+  } catch (error) {
+    console.error("Error verificando el código de recuperación:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Error al verificar el código de recuperación.",
+    });
   }
 };
+
 
 
 
@@ -2762,6 +2814,7 @@ module.exports = {
   deleteBillingDetailController: catchedAsync(deleteBillingDetailController),
 
   generateAndSendRecoveryCodeController: catchedAsync(generateAndSendRecoveryCodeController),
+  verifyRecoveryCodeController: catchedAsync(verifyRecoveryCodeController),
   seenNotification: catchedAsync(seenNotification),
 
   upgradeNote: catchedAsync(upgradeNote),

@@ -9,7 +9,8 @@ const {
   deleteAsset,
   getAsset,
   deleteAllAssets,
-  setDocIdInAsset
+  setDocIdInAsset,
+  getAssetsByTags
 } = require("../controllers/assets");
 
 const assetsRouter = Router();
@@ -20,6 +21,7 @@ assetsRouter
   .put("/updateAsset/:assetId", authenticateToken, updateAsset)
   .put("/setDocIdInAsset/:assetId", authenticateToken, setDocIdInAsset)
   .post("/createAsset", authenticateToken, createAsset)
+  .post("/getAssetsByTags", authenticateToken, getAssetsByTags)
   .delete("/deleteAsset", authenticateToken, deleteAsset)
   .delete("/deleteAllAssets", authenticateToken, deleteAllAssets);
 

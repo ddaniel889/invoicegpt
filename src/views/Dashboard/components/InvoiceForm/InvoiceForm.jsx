@@ -16,7 +16,7 @@ import ActionsPanel from "../ActionsPanel/ActionsPanel";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { getUserFiles, updateNameFileS3 } from "../../../../actions/scaleway";
+import { duplicateFiles, getUserFiles, updateNameFileS3 } from "../../../../actions/scaleway";
 import TalkWithAi from "./TalkWithAi/TalkWithAi";
 import { formatAgoDate } from "../../../../utils/agoDateUtil";
 import { ReactComponent as LockIcon } from "../../assets/WhiteLock.svg";
@@ -37,6 +37,7 @@ import WantCancelDocument from "../WantCancelDocument/WantCancelDocument";
 import ModalStatesDoc from "../modalStatesDoc/ModalStatesDoc";
 import DynamicTable from "../DynamicTable/DynamicTable";
 import { createVariable, getVariable } from "../../../../actions/user";
+import SelectLocation from "../SelectLocation/SelectLocation";
 export default function InvoiceForm({
   handleAddNote,
   customStyles = {},
@@ -73,7 +74,8 @@ export default function InvoiceForm({
   const dispatch = useDispatch();
   const { id, docsId } = useParams();
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
-
+  const [showSelectLocation,setShowSelectLocation] = useState(false)
+  const [selectedLocation,setSelectedLocation] = useState('')
   const [beforeApproveDocument, setBeforeApproveDocument] = useState(false);
   const [approveDocument, setApproveDocument] = useState(false);
   const [wantCancelDocument, setWantCancelDocument] = useState(false);
@@ -287,6 +289,7 @@ export default function InvoiceForm({
       })
     );
   }
+  console.log('stateAsset',stateAsset)
 
   return (
     <div ref={scrollContainerRef}
@@ -611,7 +614,7 @@ export default function InvoiceForm({
         ) : sectionSelected == 1 ? (
           <InfoActivity />
         ) : sectionSelected == 2 ? (
-          <ActionsPanel selectedFile={selectedFile} />
+          <ActionsPanel selectedFile={selectedFile} setShowSelectLocation={setShowSelectLocation}/>
 
         ) : (
           <TalkWithAi stateDoc={stateDoc} />
@@ -647,6 +650,24 @@ export default function InvoiceForm({
       )}
       {cancelDocument && (
         <CancelDocument setCancelDocument={setCancelDocument} />
+      )}
+
+{showSelectLocation && (
+        <SelectLocation
+          onClose={() => setShowSelectLocation(false)}
+          uploadFile={false}
+          pickLocation={async(location) => {
+            setSelectedLocation(location)
+
+            const userLocalStorage = localStorage.getItem("user");
+            const parsedUser = userLocalStorage
+              ? JSON.parse(userLocalStorage)
+              : null;
+            const res = await dispatch(duplicateFiles({sourceKey:selectedFile?.Key,location:location,docId:id}))
+        await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+          }}
+     
+        />
       )}
     </div>
   );

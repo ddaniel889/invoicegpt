@@ -33,9 +33,9 @@ const ButtonActionsWithText = ({
   );
 };
 
-const ActionsPanel = ({selectedFile}) => {
+const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
   const { id } = useParams();
-  const [showSelectLocation, setShowSelectLocation] = useState(false);
+  // const [showSelectLocation, setShowSelectLocation] = useState(false);
   const [pdfUrl, setPdfUrl] = useState(null);
   const [currentId, setCurrentId] = useState(id?.replace(/^"|"$/g, "")); 
   const dispatch = useDispatch()
@@ -180,8 +180,8 @@ const ActionsPanel = ({selectedFile}) => {
       icon: doubleIcon,
       click: async() => {
         setShowSelectLocation(true);
-        const res = await dispatch(duplicateFiles({sourceKey:selectedFile?.Key}))
-        await dispatch(getUserFiles({ userId: user.id })).unwrap();
+        // const res = await dispatch(duplicateFiles({sourceKey:selectedFile?.Key}))
+        // await dispatch(getUserFiles({ userId: user.id })).unwrap();
       },
     },
     {

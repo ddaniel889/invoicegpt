@@ -71,7 +71,7 @@ import NewWorkspace from "../NewWorkspace/NewWorkspace";
 import InviteToWorkspace from "../NewWorkspace/InviteToWorkspace/InviteToWorkspace";
 import ConfirmationWithPasswordPopup from "../ConfirmationWithPasswordPopup/ConfirmationWithPasswordPopup";
 import { apiUrl } from "../../../../apiBackend";
-import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
+import { createVariable, getAllNotifications, getVariable, updateAccount } from "../../../../actions/user";
 import AudioWaves from "../AudioWaves/AudioWaves";
 import { getAgentById } from "../../../../actions/chat";
 import { FaMoneyCheck } from "react-icons/fa";
@@ -109,6 +109,23 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const { unseenCount } = useSelector((state) => state.notifications)
   const [elapsedTime, setElapsedTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+
+
+  const getAllNotificationsFn = async () => {
+    const response = await dispatch(
+      getAllNotifications({
+        search: '',
+        limit:100,
+        skip: 0,
+     
+      })
+    );
+
+  };
+  useEffect(() => {
+    getAllNotificationsFn();
+  }, [location?.pathname]);
+
 
   const formatTime = (seconds) => {
     const hours = Math.floor(seconds / 3600);

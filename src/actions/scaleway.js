@@ -248,14 +248,14 @@ export const duplicateFolderFiles = createAsyncThunk(
 
 export const duplicateFiles = createAsyncThunk(
   "scaleway/duplicateFiles",
-  async ({sourceKey }, { rejectWithValue }) => {
+  async ({sourceKey,location,docId }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
       const res = await apiBackend.post(
         `/scaleway/duplicate-file`,
-        {sourceKey },
+        {sourceKey,location,docId },
         {
           headers: {
             Authorization: `Bearer ${token}`,

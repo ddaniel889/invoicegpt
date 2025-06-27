@@ -188,7 +188,7 @@ const DocumentPreview = ({
         newKey: XMLConfiguration?.filesSource + fileName, 
       })
     ).unwrap();
-    await dispatch(getUserFiles({ userId: user.id })).unwrap();
+    // await dispatch(getUserFiles({ userId: user.id })).unwrap();
   };
 
   const [typeContentAutomate, setTypeContentAutomate] = useState('');

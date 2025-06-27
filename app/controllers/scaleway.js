@@ -1,13 +1,14 @@
 const { catchedAsync } = require("../utils/err");
 const { v4: uuidv4 } = require("uuid");
 const AWS = require("aws-sdk");
-
+const { connectDB } = require("./utils");
 const s3 = new AWS.S3({
   accessKeyId: "SCW8EPCVF1YTQXK0AC7P",
   secretAccessKey: "cd4ea464-15e8-4baf-848d-8db28cd880cf",
   endpoint: "https://s3.fr-par.scw.cloud",
   s3ForcePathStyle: true,
 });
+const path = require("path");
 
 
 const doesFolderExist = async (bucketName, folderKey) => {
@@ -654,10 +655,14 @@ const duplicateUserFolderController = async (req, res) => {
 };
 
 
+
+
+
 const duplicateFileController = async (req, res) => {
   try {
-    const { userId } = req.params;
-    const { sourceKey } = req.body;
+    const { user } = req;
+    const id = user._id.split("_").pop();
+    const { sourceKey, location, docId } = req.body;
 
     if (!sourceKey) {
       return res.status(400).send("sourceKey is required");
@@ -666,59 +671,77 @@ const duplicateFileController = async (req, res) => {
     const bucketName = "factura-gpt";
 
     const parts = sourceKey.split("/");
-    const originalFilename = parts.pop(); 
-    const basePath = parts.join("/");     
+    const originalFilename = parts.pop(); // ej: FILE-uuid_hola (1).pdf
+    const basePath = parts.join("/");
 
-    const dotIndex = originalFilename.lastIndexOf('.');
+    const dotIndex = originalFilename.lastIndexOf(".");
     let baseName = originalFilename;
-    let extension = '';
+    let extension = "";
 
     if (dotIndex > 0 && dotIndex < originalFilename.length - 1) {
       baseName = originalFilename.slice(0, dotIndex);
-      extension = originalFilename.slice(dotIndex); 
+      extension = originalFilename.slice(dotIndex);
     }
 
-    if (baseName.startsWith("FILE-")) {
-      const afterUuid = baseName.split("_").slice(1).join("_"); 
-      const newUuid = uuidv4();
-      baseName = `FILE-${newUuid}_${afterUuid}`;
-    }
+    // 🧠 Extraer afterUuid → parte luego de primer "_" (puede contener espacios y (1))
+    const afterUuid = baseName.split("_").slice(1).join("_");
+    const cleanedAfterUuid = afterUuid.replace(/\s\(\d+\)$/, ""); // limpia cualquier (n)
 
-    const listParams = {
-      Bucket: bucketName,
-      Prefix: `${basePath}/${baseName}`,
-    };
+    const newUuid = uuidv4();
+    const baseNameWithUuid = `FILE-${newUuid}_${cleanedAfterUuid}`; // base limpio
 
-    const listResult = await s3.listObjectsV2(listParams).promise();
+    const targetPath = location?.trim() ? location.replace(/\/+$/, "") : basePath;
+    // const listParams = {
+    //   Bucket: bucketName,
+    //   Prefix: `${targetPath}/${baseNameWithUuid}`,
+    // };
 
-    let maxCopyNumber = 0;
-    const extensionEscaped = extension.replace('.', '\\.');
-    const copyRegex = new RegExp(`^${baseName} \\((\\d+)\\)${extensionEscaped}$`);
+    // const listResult = await s3.listObjectsV2(listParams).promise();
 
-    listResult.Contents.forEach(obj => {
-      const filename = obj.Key.split("/").pop();
-      const match = filename.match(copyRegex);
-      if (match) {
-        const num = parseInt(match[1], 10);
-        if (num > maxCopyNumber) maxCopyNumber = num;
-      }
-    });
+    // let maxCopyNumber = 0;
+    // const extensionEscaped = extension.replace(".", "\\.");
+    // const copyRegex = new RegExp(`^${baseNameWithUuid}(?: \\((\\d+)\\))?${extensionEscaped}$`);
 
-    const newCopyNumber = maxCopyNumber + 1;
-    const newFilename = `${baseName} (${newCopyNumber})${extension}`;
-    const destinationKey = `${basePath}/${newFilename}`;
+    // listResult.Contents.forEach((obj) => {
+    //   const filename = path.basename(obj.Key);
+    //   const match = filename.match(copyRegex);
+    //   if (match) {
+    //     const num = parseInt(match[1], 10);
+    //     if (!isNaN(num)) {
+    //       maxCopyNumber = Math.max(maxCopyNumber, num);
+    //     } else {
+    //       maxCopyNumber = Math.max(maxCopyNumber, 0);
+    //     }
+    //   }
+    // });
 
-    const fileData = await s3.getObject({
-      Bucket: bucketName,
-      Key: sourceKey,
-    }).promise();
+    // const newCopyNumber = maxCopyNumber + 1;
+    // const newFilename =
+    //   newCopyNumber === 1
+    //     ? `${baseNameWithUuid}${extension}`
+    //     : `${baseNameWithUuid} (${newCopyNumber})${extension}`;
+    const newFilename = `${baseNameWithUuid}${extension}`
+        
 
-    const uploadResult = await s3.upload({
-      Bucket: bucketName,
-      Key: destinationKey,
-      Body: fileData.Body,
-      ContentType: fileData.ContentType || "application/pdf",
-    }).promise();
+    const destinationKey = `${targetPath}/${newFilename}`;
+
+    const fileData = await s3
+      .getObject({
+        Bucket: bucketName,
+        Key: sourceKey,
+      })
+      .promise();
+
+    const uploadResult = await s3
+      .upload({
+        Bucket: bucketName,
+        Key: destinationKey,
+        Body: fileData.Body,
+        ContentType: fileData.ContentType || "application/pdf",
+      })
+      .promise();
+
+    await duplicateDocDB(docId, uploadResult, id, baseNameWithUuid);
 
     return res.status(200).send({
       message: "File duplicated successfully",
@@ -731,6 +754,76 @@ const duplicateFileController = async (req, res) => {
   }
 };
 
+
+const duplicateDocDB = async (docId, s3File, id, nameDoc) => {
+  console.log("duplicando este archivo:", s3File);
+  const ETag = s3File.ETag.replace(/^"|"$/g, "");
+
+  const db = await connectDB(`db_${id}_docs`);
+
+  // ✅ Extraer el ID después de FILE- y antes del primer "_"
+  const key = s3File.Key.split("/").pop(); // ejemplo: FILE-UUID_nombre.ext
+  const match = key.match(/^FILE-([a-f0-9\-]+)/i);
+
+  if (!match || !match[1]) {
+    console.error("No se pudo extraer el ID del nombre del archivo:", key);
+    return;
+  }
+
+  const extractedId = match[1]; // ← Este será el nuevo _id del doc
+
+  // 1. Obtener el documento original con attachments
+  let originalDoc;
+  try {
+    originalDoc = await db.get(docId, { attachments: true });
+  } catch (err) {
+    console.error("Error obteniendo el documento original:", err);
+    return;
+  }
+
+  const {
+    _id,        // ← lo descartamos
+    _rev,       // ← lo descartamos
+    _attachments, // ← lo descartamos
+    ...docCopy
+  } = originalDoc;
+
+  // 2. Crear nuevo documento (sin attachments)
+  const newDoc = {
+    ...docCopy,
+    _id: extractedId,
+    type: "pdf",
+    filename: nameDoc,
+    ETag,
+  };
+
+  try {
+    const insertResponse = await db.insert(newDoc);
+
+    // 3. Obtener nombre del primer attachment
+    const attachmentNames = Object.keys(originalDoc._attachments || {});
+    if (attachmentNames.length === 0) {
+      console.warn("No se encontró ningún attachment en el documento original");
+      return;
+    }
+
+    const attachmentName = attachmentNames[0]; // asumimos solo 1
+    const attachmentData = originalDoc._attachments[attachmentName];
+
+    // 4. Insertar el mismo attachment al nuevo documento
+    await db.attachment.insert(
+      extractedId,
+      attachmentName,
+      Buffer.from(attachmentData.data, "base64"),
+      attachmentData.content_type,
+      { rev: insertResponse.rev }
+    );
+
+    console.log("Documento duplicado con attachment exitosamente:", extractedId);
+  } catch (err) {
+    console.error("Error al duplicar el documento:", err);
+  }
+};
 
 
 module.exports = {
