@@ -3,17 +3,17 @@ import styles from "./PayMethod.module.css";
 import { ReactComponent as Minus } from "../../assets/minus.svg";
 import { useTranslation } from "react-i18next";
 
-const PayMethod = ({ method, onChange }) => {
+const PayMethod = ({ method, onChange,containerType }) => {
   const [t] = useTranslation("InfoContact");
   const handleInputChange = (key, value) => {
     onChange(key, value); 
   };
   return (
     <div className={styles.payMethodContainer}>
-      <div className={styles.payInfo}>
+      <div className={styles.payInfo} style={containerType === "popup" ? { flexDirection: "column" } : {}}>
         <div>
           <span>{t('bank')}</span>
-          <select
+          <select style={containerType === "popup" ?{ padding:"4px", borderRadius: "4px", width: "100%" }: {}}
             value={method?.bank || ""}
             onChange={(e) => handleInputChange("bank", e.target.value)}
           >
@@ -25,7 +25,7 @@ const PayMethod = ({ method, onChange }) => {
         </div>
         <div>
           <span>{t('accountNumber')}</span>
-          <input
+          <input style={containerType === "popup" ?{ padding:"4px", borderRadius: "4px", width: "100%" }: {}}
             type="text"
             value={method?.accountNumber || ""}
             onChange={(e) => handleInputChange("accountNumber", e.target.value)}
@@ -33,7 +33,7 @@ const PayMethod = ({ method, onChange }) => {
         </div>
         <div>
           <span>{t('swiftBic')}</span>
-          <input
+          <input style={containerType === "popup" ?{ padding:"4px", borderRadius: "4px", width: "100%" }: {}}
             type="text"
             value={method?.swift || ""}
             onChange={(e) => handleInputChange("swift", e.target.value)}
@@ -41,7 +41,7 @@ const PayMethod = ({ method, onChange }) => {
         </div>
         <div>
           <span>{t('routingNumber')}</span>
-          <input
+          <input style={containerType === "popup" ?{ padding:"4px", borderRadius: "4px", width: "100%" }: {}}
             type="text"
             value={method?.routingNumber || ""}
             onChange={(e) => handleInputChange("routingNumber", e.target.value)}
@@ -49,14 +49,14 @@ const PayMethod = ({ method, onChange }) => {
         </div>
         <div>
           <span>{t('currency')}</span>
-          <input
+          <input style={containerType === "popup" ?{ padding:"4px", borderRadius: "4px", width: "100%" }: {}}
             type="text"
             value={method?.currency || ""}
             onChange={(e) => handleInputChange("currency", e.target.value)}
           />
         </div>
       </div>
-      <div className={styles.defaultBank}>
+      <div className={styles.defaultBank} style={containerType === "popup" ? { gap: "0px",whiteSpace: "nowrap",padding: "20px 0px"} : {}}>
         <div>
           <input
             type="checkbox"

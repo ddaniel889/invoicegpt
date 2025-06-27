@@ -116,6 +116,7 @@ const ContactAssetNavigation = ({
       }
     }
     else if (location.pathname.split("/").find(path => path == "contacts")) {
+      console.log('esta entrado al addParameterColumn')
       if (!(tableView?.contacts.find(param => param.key == parameter))) {
         const index = tableView?.parametersContacts.findIndex(param => param.id == id)
 
@@ -139,7 +140,7 @@ const ContactAssetNavigation = ({
         //     }));
       }
     }
-    // await dispatch(getVariable({ type: 'tableView' }))
+    await dispatch(getVariable({ type: 'tableView' }))
 
   }
 
@@ -206,9 +207,9 @@ const ContactAssetNavigation = ({
 
 
     }
+    await dispatch(getVariable({ type: 'tableView' }))
 
   }
-  // await dispatch(getVariable({ type: 'tableView' }))
 
 
 const handleClick = (id) => {
@@ -766,7 +767,8 @@ return (
           </Button> */}
       </div>
     )}
-
+    { typeContainer !== "popup" &&
+    
 <SearchIconWithIcon>
     <>
       <FilterIcon1InExplore />
@@ -779,8 +781,10 @@ return (
 
     </>
   </SearchIconWithIcon>
+    }
 
-  { typeContainer === "popup" &&
+
+  {/* { typeContainer === "popup" &&
       <div style={{pointerEvents: "auto"}}>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEndText}>
       <SortableContext items={arrayText} strategy={verticalListSortingStrategy}>
@@ -805,7 +809,7 @@ return (
       </SortableContext>
       </DndContext>
       </div>
-      }
+      } */}
 
       <div style={{ pointerEvents: "auto" }}>
 
@@ -821,6 +825,10 @@ return (
     <button className={styles.buttonForSee} >
 
       <IconForSee /> {t('seeDocuments')} {"(22)"}
+    </button>
+    <button className={styles.buttonForSee} >
+
+      <IconForSee /> {t('seeTable')} {"(99)"}
     </button>
     <button className={styles.buttonForSee}>
       <IconForSee /> {t('seeTransactions')} {"(22)"}

@@ -36,7 +36,7 @@
   "selectDate": "Selecciona una fecha",
   "selectOrDragYourFile": "Selecciona o arrastra tu archivo",
   "ID": "ID",
-  "contactName": "contact Name",
+  "contactName": "Nombre del contacto",
   "compayPhoneNumber": "company Phone Number",
   "companyAddres": "Company Address",
   "cardNumber": "Card Number",
@@ -117,7 +117,8 @@
   "parameterValue": "Valor del Parametro",
   "addUnitMeasurement": "Añadir Unidad de medida",
   "unitMeasurement": "Unidad de Medida",
-  "seeTransactions": "Ver Transacciones",
+  "seeTransactions": "Ver transacciones",
+   "seeTable": "Ver tabla",
   "newInvoice": "Nueva Factura",
   "tags": "Etiquetas",
   "addTag": "Añadir Etiqueta",
@@ -212,5 +213,6 @@
   "parameterCanBeBlocked": "Si se asigna a Configuración general, este parámetro puede bloquearse para que solo los administradores del workspace con permisos específicos puedan editarlo.",
   "newCategory": "Nueva categoria",
   "checklist": "Checklist",
-  "asset": "Activo"
+  "asset": "Activo",
+  "assetName": "Nombre del activo"
 }
