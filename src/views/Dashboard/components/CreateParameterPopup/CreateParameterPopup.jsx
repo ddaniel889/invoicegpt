@@ -81,7 +81,7 @@ const CreateParameterPopup = ({ setState,
     }
   
     const newParam = {
-      ...parameterData,
+      ...parameterData,delete: false, onDelete: false,
       id: Date.now().toString(36) +  Math.random().toString(36), // sobrescribe o agrega 'id'
     };
 
