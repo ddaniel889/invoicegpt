@@ -84,7 +84,7 @@ const NewContact = ({
   const [inputValue, setInputValue] = useState("")
   const {tableView} = useSelector(state => state.user)
 
-
+  
 
 
   const options = [
