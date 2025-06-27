@@ -205,7 +205,7 @@ const NotificationsView = () => {
           <>
             <Button
               headerStyle={{
-                all: "unset",
+                // all: "unset",
                 background: "var(--ececf1-background);",
                 color: "#666",
                 padding: "1.5px 4.5px",
@@ -215,13 +215,13 @@ const NotificationsView = () => {
               action={async (e) => {
                 e.stopPropagation();
 
-                const nonPayNotifications = notificationsState.filter(noti => noti.type !== "pay");
+                // const nonPayNotifications = notificationsState.filter(noti => noti.type !== "pay");
 
-                for (const noti of nonPayNotifications) {
-                  await dispatch(deleteNotification({ notification: noti }));
-                }
+                // for (const noti of nonPayNotifications) {
+                // }
+                await dispatch(deleteNotification({ }));
 
-                getAllNotificationsFn();
+                // getAllNotificationsFn();
               }}
 
             >

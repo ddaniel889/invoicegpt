@@ -534,7 +534,7 @@ const LeftPanel = () => {
         
         if (filteredIncomes.length > 0) {
             tabsWithData.push({
-                title: 'Ingresos y Gastos',
+                title: 'Ingresos',
                 value: 'income'
             });
         }
@@ -562,7 +562,7 @@ const LeftPanel = () => {
         
         if (agentsChats.length > 0) {
             tabsWithData.push({
-                title: 'Agentes y Chats',
+                title: 'Chats',
                 value: 'chat'
             });
         }

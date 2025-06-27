@@ -1542,7 +1542,7 @@ const Settings = () => {
 								>
 									<span className={styles.text}>Enviar</span>
 									<span className={styles.icon}>
-										<FaCircleCheck size={16} color={`var(--background)`} />
+										<FaCircleCheck size={16} color={`var(--f5-background)`} />
 									</span>
 								</button>
 							</li>
@@ -1570,7 +1570,7 @@ const Settings = () => {
 								>
 									<span className={styles.text}>Enviar</span>
 									<span className={styles.icon}>
-										<FaCircleCheck size={16} color={`var(--background)`} />
+										<FaCircleCheck size={16} color={`var(--f5-background)`} />
 									</span>
 								</button>
 							</li>
@@ -1598,7 +1598,7 @@ const Settings = () => {
 								>
 									<span className={styles.text}>Enviar</span>
 									<span className={styles.icon}>
-										<FaCircleCheck size={16} color={`var(--background)`} />
+										<FaCircleCheck size={16} color={`var(--f5-background)`} />
 									</span>
 								</button>
 							</li>
@@ -1627,7 +1627,7 @@ const Settings = () => {
 								>
 									<span className={styles.text}>Enviar</span>
 									<span className={styles.icon}>
-										<FaCircleCheck size={16} color={`var(--background)`} />
+										<FaCircleCheck size={16} color={`var(--f5-background)`} />
 									</span>
 								</button>
 							</li>
@@ -1651,7 +1651,7 @@ const Settings = () => {
 								>
 									<span className={styles.text}>Enviar</span>
 									<span className={styles.icon}>
-										<FaCircleCheck size={16} color={`var(--background)`} />
+										<FaCircleCheck size={16} color={`var(--f5-background)`} />
 									</span>
 								</button>
 							</li>

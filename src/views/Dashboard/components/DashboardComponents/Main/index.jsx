@@ -5,10 +5,10 @@ import LeftPanel from './LeftPanel/LeftPanel';
 import RightPanel from './RightPanel/RightPanel';
 import styles from './index.module.css';
 
-const NewDashboard = () => {
+const NewDashboard = ({ statistics }) => {
     return (
         <div className={styles.container}>
-            <StatsHeader />
+            <StatsHeader statistics={statistics} />
             <div className={styles.mainGrid}>
                 <LeftPanel />
                 <RightPanel />

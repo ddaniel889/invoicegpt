@@ -1546,8 +1546,16 @@ const deleteNotificationController = async (req, res) => {
 
     const dbNotifications = await connectDB(`db_${id}_notifications`);
 
+    if (type === 'pay') {
+      return res.status(200).send({
+        success: true,
+        message: "No hay notificaciones para eliminar",
+        deleted: [],
+      });
+    }
+
     const selector = type === "all"
-      ? {}
+      ? { type: { $ne: "pay" } }
       : { type: type };
 
     const result = await dbNotifications.find({ selector, limit: 9999999, });
@@ -1661,6 +1669,9 @@ const getResumeAccount = async (req, res) => {
       const bucket = "factura-gpt";
       const prefix = `${userId}/`;
       const totalBytes = await getTotalS3Usage(bucket, prefix);
+
+      console.log("totalBytes", totalBytes);
+
       const totalGigabytes = totalBytes / (1024 ** 3);
       s3_usage_gb = parseFloat(totalGigabytes.toFixed(2));
 
@@ -2118,7 +2129,6 @@ const createVariable = async (req, res) => {
     const user = req.user;
 
 
-    console.log("Variable Data:", variableData);
 
     if (!title || !type) {
       return res.status(400).json({ error: "El título y el tipo son obligatorios." });
