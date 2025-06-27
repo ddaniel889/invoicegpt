@@ -707,13 +707,14 @@
 }
 
 .dayCell {
+
 	border-radius: 50%;
 	color: var(--_3c3a3a-color);
 	cursor: pointer;
-	width: 25px !important;
-	height: 25px !important;
-	min-width: 25px !important;
-	min-height: 25px !important;
+	    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px !important;
+    min-height: 20px !important;
 	padding: 3px !important;
 	display: flex;
 	user-select: none;

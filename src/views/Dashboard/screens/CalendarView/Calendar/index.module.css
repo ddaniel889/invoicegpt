@@ -10,8 +10,9 @@
 	top: 0;
 	left: 0;
 	width: 100%;
+
 	height: 100%;
-	background: var(--fa-background);
+	background: var(--_00000020-background);
 	z-index: 1000;
 	z-index: 999999;
 	display: inline-flex;
@@ -38,7 +39,8 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 4px;
-	width: 100%;
+	/* width: 100%; */
+	width: calc(100% - 200px);
 	justify-content: space-between;
 	background: var(--white-color);
 	padding: 2px;
@@ -74,7 +76,8 @@
 			align-items: center;
 			cursor: pointer;
 			border-radius: 4px;
-            background: var(--fa-background);
+			background: var(--fa-background);
+
 			&:hover {
 				background: var(--border-color);
 			}
@@ -101,16 +104,18 @@
 		}
 
 		.actualToday {
-			background: var(--_10a37f-background);
 			border: none !important;
 			outline: none;
 			cursor: pointer;
 			font-family: inherit;
-			color: var(--white-color);
 			width: 77px;
 			min-width: 77px;
-			border: 1px solid var(--_10a37f-background);
-			padding: 6px 12px;
+			background-color: var(--_16c0982e-background);
+			color: var(--_16c098-background);
+			/* color: var(--white-color); */
+			/* background: var(--_10a37f-background); */
+			/* border: 1px solid var(--_10a37f-background); */
+			padding: 2px 10px;
 			width: max-content;
 			border-radius: 4px;
 			font-size: 17px;
@@ -447,7 +452,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	border-radius: 50%;
+	border-radius: 8px;
 	font-size: 26px;
 	padding-right: 1px;
 	font-weight: 500;
@@ -470,7 +475,7 @@
 	max-width: 70px !important;
 }
 
-.closeWrapper {	
+.closeWrapper {
 	width: 20px;
 	height: 20px;
 	line-height: 17px;
@@ -491,8 +496,8 @@
 }
 
 .kanbanButton {
-	&:hover{
-		.closeWrapper{
+	&:hover {
+		.closeWrapper {
 			display: flex;
 		}
 	}
@@ -913,7 +918,7 @@
 
 .monthDayContainer {
 	margin: 2px;
-	border-radius: 50%;
+	border-radius: 5px;
 	font-size: 10px;
 	width: 25px;
 	display: flex;
@@ -1080,7 +1085,7 @@
 	height: 100%;
 	flex-direction: column;
 	min-width: 990px;
-	background-color: var(--f5-background);
+	background-color: var(--fa-background);
 	position: relative;
 }
 
@@ -1124,7 +1129,7 @@
 
 .navArrow {
 	background-color: var(--_16c09821-background);
-	color: var(--white-color);
+	color: var(--_16c098-background);
 	border: none;
 	height: 100%;
 	font-size: 11px;
@@ -1151,7 +1156,7 @@
 
 .navArrowRight {
 	background-color: var(--_16c09821-background);
-	color: var(--white-color);
+	color: var(--_16c098-background);
 	border: none;
 	height: 100%;
 	font-size: 11px;

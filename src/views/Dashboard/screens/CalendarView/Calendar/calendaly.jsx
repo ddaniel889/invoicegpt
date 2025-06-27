@@ -229,7 +229,7 @@ const Container = () => {
 			</div>
 			<div
 				className={styles.subHeader}
-				style={{ background: `var(--background)` }}
+				style={{ background: `var(--f5-background)` }}
 			>
 				<div className={styles.left}>
 					<div>{selectedCalendarData?.owner ? selectedCalendarData?.owner[0]?.toUpperCase() : ''}</div>

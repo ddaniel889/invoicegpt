@@ -63,7 +63,7 @@ const Dashboard = () => {
       title: t('salesSyummary'),
       total: "0,00€",
       month: "abril 2024",
-      options: [], 
+      options: [],
       value: []
     },
     {
@@ -178,7 +178,7 @@ const Dashboard = () => {
 
   const [selectedType, setSelectedType] = useState(t('expense'));
 
-  
+
   const [filteredData, setFilteredData] = useState(spentData)
 
   const [swiped, setSwiped] = useState(false);
@@ -188,6 +188,7 @@ const Dashboard = () => {
       const response = await dispatch(getResumeAccount({ userId: user.id }));
 
       if (response.payload && response.payload.success) {
+
 
         const updatedStatistics = [
           {
@@ -208,12 +209,13 @@ const Dashboard = () => {
           },
           {
             title: t('gbPlatform'),
-            key: 's3_usage_gb', 
+            key: 's3_usage_gb',
           },
         ].map((item) => ({
           title: item.title,
           year: t('currentMonth'),
           total: response.payload.resume[item.key] ? response.payload.resume[item.key] : "0.00",
+          key: item.key,
         }));
 
         setStatistics(updatedStatistics);
@@ -227,8 +229,6 @@ const Dashboard = () => {
             spentData[index].amount = `${amount.toFixed(2)}€`;
           }
         })
-
-
 
 
         setFilteredData(spentData)
@@ -332,7 +332,7 @@ const Dashboard = () => {
       case t('incomeAndExpenses'):
         return (
           <>
-   
+
             <div className={styles.expenseAccountsOptions}>
 
               <span
@@ -511,9 +511,12 @@ const Dashboard = () => {
 
   return (
 
-      <div className={styles.homeContainer}>
-        <NewDashboard />
-      </div>
+    <div className={styles.homeContainer}>
+      <NewDashboard
+        statistics={statistics}
+        salesSummaries={salesSummaries}
+      />
+    </div>
   )
 
 

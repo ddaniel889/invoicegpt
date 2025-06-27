@@ -534,14 +534,14 @@ const Calendar = () => {
 					style={{
 						background:
 							calendar === 'timeline'
-								? `var(--background)`
+								? `var(--f5-background)`
 								: calendar === 'kanban'
-									? `var(--background)`
+									? `var(--f5-background)`
 									: calendar === 'week'
 										? `var(--f5-background)`
 										: selectedCalendarData?.previewSettings?.backgroundColor ===
 											'default'
-											? `var(--background)`
+											? `var(--f5-background)`
 											: selectedCalendarData?.previewSettings?.backgroundColor,
 						borderRadius: tag === 'month' ? '0px' : '5px',
 					}}

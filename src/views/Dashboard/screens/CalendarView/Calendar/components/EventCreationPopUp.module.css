@@ -181,7 +181,7 @@
 		font-family: inherit;
 		&.save {
 			background: var(--_10a37f-background);
-			color: var(--_16c0982e-background);
+			color: var(--white-color);
 		}
 	}
 }

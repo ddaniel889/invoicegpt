@@ -666,7 +666,7 @@ export const getAllNotificationsNotViewed = createAsyncThunk(
 
 export const deleteNotification = createAsyncThunk(
   "user/deleteNotification",
-  async ({ notification, type = "pay" }, { rejectWithValue }) => {
+  async ({ notification, type = "all" }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
