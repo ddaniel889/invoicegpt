@@ -14,7 +14,7 @@ import { ReactComponent as BoxIcon } from "../../assets/boxIcon.svg";
 import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
 import { ReactComponent as ClientIcon } from "../../assets/clientsIcon.svg";
 import { useDispatch, useSelector } from "react-redux";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useEffect } from "react";
 import GetPlusButton from "../GetPlusButton/GetPlusButton.jsx";
 import { setSearchPath } from "../../../../slices/userSlices.js";
@@ -46,11 +46,7 @@ const PanelTemplate = ({
   const [clickTimer, setClickTimer] = useState(null);
   const [showSidebar, setShowSidebar] = useState(false);
   const [numNotification, setNumNotification] = useState(0);
-
-
-
-
-
+  const params = useParams();
 
   const handleProfileClick = () => {
     setClickCount((prev) => prev + 1);
@@ -106,14 +102,53 @@ const PanelTemplate = ({
   });
   const agentId = localStorage.getItem("selectedAgentId");
   const chatId = localStorage.getItem("selectedChatId");
+
+  const cameFromInside = sessionStorage.getItem("internalNavigation")
+  console.log("cameFromInside", cameFromInside);
+
+// const navEntries = performance.getEntriesByType("navigation");
+// if (navEntries.length > 0 && navEntries[0].type === "reload") {
+//   console.log("Refrescaste la página");
+// } else if (navEntries[0].type === "navigate") {
+//   console.log("Es una navegación normal (desde otro link)");
+// } else if (navEntries[0].type === "back_forward") {
+//   console.log("Viniste con el botón atrás o adelante");
+// } else if (navEntries[0].type === "prerender") {
+//   console.log("Estaba prerenderizada");
+// }
+
+useEffect(() => {
+  const handleBeforeUnload = () => {
+      if(cameFromInside){
+ sessionStorage.setItem("internalNavigation", "false");
+      } 
+  };
+
+  window.addEventListener("beforeunload", handleBeforeUnload);
+
+  return () => {
+    window.removeEventListener("beforeunload", handleBeforeUnload);
+  };
+}, []);
+
+
+
   useEffect(() => {
+    // console.log('esto es fromPath', fromPath)
     localStorage.setItem("lastPath", fromPath);
+    // console.log('esto es params', params)
+    // console.log('esto es location', location)
+    
     if (agentId && chatId && fromPath == 'chat') {
       navigate(`/admin/${fromPath}/${agentId}/${chatId}${location?.search}`,{ state: location?.state});
     }else if(agentId && fromPath == 'chat') {
       navigate(`/admin/${fromPath}/${agentId}${location?.search}`,{ state: location?.state});
-    } else {
-      navigate(`/admin/${fromPath}${location?.search}`,{ state: location?.state});
+    } 
+    else if(!cameFromInside) {
+      navigate(`/admin/${fromPath}${location?.search}`);
+    }
+    else if(cameFromInside) {
+      // navigate(`/admin/${fromPath}${location?.search}`,{ state: location?.state});
     }
   }, [fromPath]);
 

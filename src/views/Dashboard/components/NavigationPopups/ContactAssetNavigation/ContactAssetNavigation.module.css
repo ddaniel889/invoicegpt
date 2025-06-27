@@ -256,3 +256,22 @@ display: flex;
     }
   }
 }
+
+
+.expandableContainer {
+    width: 100%;
+  overflow: hidden;
+  transition: max-height 1s ease; /* Animación suave si querés */
+   max-height: 0px; /* Comienza colapsado */
+
+  ul{
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+}
+
+.searchOpen {
+  max-height: 500px; /* Estimación suficientemente grande */
+  overflow: visible; /* Permite que el contenido se muestre */
+}
