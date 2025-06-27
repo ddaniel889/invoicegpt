@@ -476,7 +476,6 @@ export const sendRecoveryCode = createAsyncThunk(
       // const userJson = JSON.parse(user);
       // const token = userJson.accessToken;
 
-
       const res = await apiBackend.post(`/user/send-recovery-code`, {
         email,
         language,
@@ -500,10 +499,10 @@ export const sendRecoveryCode = createAsyncThunk(
 );
 
 export const verifyRecoveryCode = createAsyncThunk(
-  "emailManager/verify-recovery-code",
+  "user/verify-recovery-code",
   async ({ email, recoveryCode }, { rejectWithValue }) => {
     try {
-      const res = await apiBackend.post(`/emailManager/verify-recovery-code`, {
+      const res = await apiBackend.post(`/user/verify-recovery-code`, {
         email,
         recoveryCode,
       });

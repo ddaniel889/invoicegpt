@@ -374,7 +374,7 @@ const DashboardLogin = () => {
   const handleForgotPassword = () => {
     if (email.length > 1) {
       setIsLoading(true);
-      dispatch(sendRecoveryCode({ email, language: i18n.language, name }))
+      dispatch(sendRecoveryCode({ email, language: i18n.language, name:t('facturaGptuser') }))
         .unwrap()
         .then((res) => {
           if (res.success) {

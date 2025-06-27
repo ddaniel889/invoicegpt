@@ -252,6 +252,11 @@ const sendRecoveryCode = async (email, recoveryCode, language = "es", name) => {
 
   try {
     await transporter.sendMail(mailOptions);
+    return {
+      success: true,
+      message: "Correo enviado correctamente",
+    };
+    
   } catch (error) {
     console.error("Error al enviar el código de recuperación:", error);
     throw new Error("No se pudo enviar el código de recuperación.");

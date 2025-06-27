@@ -285,6 +285,43 @@ const createAsset = async (req, res) => {
     return res.status(500).send("Error al crear activo");
   }
 };
+
+const getAssetsByTags = async (req, res) => {
+  try {
+    const { tags } = req.body;
+    const user = req.user;
+    const id = user._id.split("_").pop();
+
+    const dbAssets = await connectDB(`db_${id}_assets`);
+
+    if (!Array.isArray(tags) || tags.length === 0) {
+      return res.status(400).json({ message: "Se requiere un arreglo de tags válido." });
+    }
+
+    const selector = {
+      "selectedtags": {
+        "$elemMatch": {
+          "name": { "$in": tags }
+        }
+      }
+    };
+
+    const result = await dbAssets.find({ selector });
+
+    const assetIds = result.docs.map((doc) => doc.docId);
+
+    return res.status(200).json({
+      message: 'IDs de activos encontrados por tags',
+      data: assetIds
+    });
+
+  } catch (err) {
+    console.error("Error en getAssetsByTags:", err);
+    return res.status(500).send("Error al obtener activos por tags");
+  }
+};
+
+
 const deleteAsset = async (req, res) => {
   try {
     let { clientSelected } = req.body;
@@ -362,6 +399,7 @@ module.exports = {
   updateAsset: catchedAsync(updateAsset),
   setDocIdInAsset: catchedAsync(setDocIdInAsset),
   createAsset: catchedAsync(createAsset),
+  getAssetsByTags: catchedAsync(getAssetsByTags),
   deleteAsset: catchedAsync(deleteAsset),
   deleteAllAssets: catchedAsync(deleteAllAssets),
   getAsset: catchedAsync(getAsset)

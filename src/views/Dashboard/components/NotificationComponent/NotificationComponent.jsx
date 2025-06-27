@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import styles from "./NotificationComponent.module.css";
 import SendEmailModal from "../SendEmailModal/SendEmailModal";
 import { useTranslation } from "react-i18next";
-import { deleteNotification } from "../../../../actions/user";
+import { deleteNotification, seenNotification } from "../../../../actions/user";
 import { useDispatch } from "react-redux";
 import triangleAlert from "../../assets/triangleAlert.svg";
 import oooops from "../../assets/oooops.svg";
@@ -70,7 +70,7 @@ const dispatch = useDispatch()
   return (
     <>
     {!data.title && 
-         <div className={styles.activityDefault} onClick={handleHeaderClick}>
+         <div className={styles.activityDefault} onClick={handleHeaderClick} onMouseEnter={() => dispatch(seenNotification({ idNotification: data._id }))}>
             <DocumentHeader
               customStyleImg={{ width: "100%" }}
               customStyleDocumentHeader={{ display: "flex", justifyContent: "start" }}
@@ -91,7 +91,7 @@ const dispatch = useDispatch()
           </div>
           }
         {data.title && type === "document" ? (
-      <div className={styles.activity} onClick={handleHeaderClick}>
+      <div className={styles.activity} onClick={handleHeaderClick} onMouseEnter={() => dispatch(seenNotification({ idNotification: data._id }))}>
           <>
             <DocumentHeader
               title={data.title}

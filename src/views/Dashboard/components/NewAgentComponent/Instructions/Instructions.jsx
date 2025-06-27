@@ -44,7 +44,7 @@ const Instructions = ({
     if (selectedType === "prompts") {
       setLocalAgent((prev) => ({
         ...prev,
-        instructions: [...prev.instructions, ...tempPromptInstructions],
+        prompts: [...prev.prompts, ...tempPromptInstructions],
       }));
       setTempPromptInstructions([]);
     }
@@ -82,7 +82,7 @@ const Instructions = ({
       actions: ['imageGenerationAgentAction1','imageGenerationAgentAction2','imageGenerationAgentAction3','imageGenerationAgentAction4','imageGenerationAgentAction5'],
     },
   ];
-
+console.log('tempInstruction',tempInstruction)
   return (
     <div className={styles.newAgentSection}>
       <div className={styles.typesPrompts}>
@@ -125,7 +125,17 @@ const Instructions = ({
         >
           {defaultInstructions.map((instruction) => (
             <Button
-              action={() => {setActions(instruction.actions)}}
+            action={() => {
+              setLocalAgent((prev) => ({
+                ...prev,
+                instructions: [
+                  ...prev.instructions,
+                  ...instruction.actions.filter(
+                    (a) => !prev.instructions.includes(a)
+                  ),
+                ],
+              }));
+            }}
               type="border"
               headerStyle={{
                 borderRadius: "100px",
@@ -140,7 +150,7 @@ const Instructions = ({
 
 {selectedType === 'yourPrompts' && (
         <div className={styles.listAgents}>
-          {localAgent?.instructions?.map((agentType, index) => (
+          {localAgent?.prompts?.map((agentType, index) => (
             <Button
               key={index}
               action={() => {}}
@@ -148,7 +158,12 @@ const Instructions = ({
               headerStyle={{ borderRadius: "100px" }}
             >
               {agentType}
-              <DeleteButton action={() => handleDeleteInstruction(index, 'yourPrompts')} />
+              <DeleteButton     action={() => {
+      setLocalAgent((prev) => ({
+        ...prev,
+        prompts: prev.prompts.filter((a) => a !== agentType),
+      }));
+    }}/>
             </Button>
           ))}
         </div>
@@ -171,7 +186,7 @@ const Instructions = ({
       )}
 
      
-      {(selectedType === 'prompts' || (selectedType !== 'prompts' && actions))&& (
+      {(selectedType === 'prompts' || (selectedType !== 'prompts' ))&& (
 
       <div className={styles.instructionsContainer}>
         {selectedType === 'prompts' && (
@@ -190,8 +205,19 @@ const Instructions = ({
   placeholder={t("newCustomPrompt")}
 />
 )}
-{actions && actions.map((action) => (
-  <span className={styles.actions}>{action}</span>
+{localAgent?.instructions?.map((action) => (
+ <span className={styles.actions}>
+ {action}
+ <DeleteButton
+   action={() => {
+     setLocalAgent((prev) => ({
+       ...prev,
+       instructions: prev.instructions.filter((a) => a !== action),
+     }));
+   }}
+ />
+</span>
+
 ))}
 {selectedType === 'prompts' && (
 

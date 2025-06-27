@@ -493,10 +493,27 @@
 
 .instructionsContainer {
 
-  .actions {
-    display: block;
-    width: 100%;
-    color: var(--_0d-color);
-    font-weight: 400;
+ display: flex;
+ gap: 10px;
+ flex-wrap: wrap;
+ width: 100%;
+  
+  .actions{
+    background-color: var(--white-background);
+    color: var(--_67-color);
+    border: 1px solid var(--_00000036-border);
+    padding: 8px;
+    border-radius: 20px;
+    -webkit-border-radius: 20px;
+    -moz-border-radius: 20px;
+    -ms-border-radius: 20px;
+    -o-border-radius: 20px;
+    height: 20px;
+    display: flex
+  ;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
   }
 }

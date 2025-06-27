@@ -107,8 +107,8 @@ export const fetchMetadataPDF = async (currentId) => {
   }
 };
 
-export const deletePDF = async (ETag) => {
-  if (!ETag) return false;
+export const deletePDF = async (Key) => {
+  if (!Key) return false;
 
   try {
     const user = localStorage.getItem("user");
@@ -118,7 +118,7 @@ export const deletePDF = async (ETag) => {
     const token = userJson?.accessToken;
     if (!token) return false;
 
-    await apiBackend.delete(`/user/delete-file-pdf/${ETag}`, {
+    await apiBackend.delete(`/user/delete-file-pdf/${Key}`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },

@@ -3255,11 +3255,18 @@
   padding: 6px 12px;
   margin: 0 auto;
   z-index: 100;
-  border-bottom: 1px solid #eee;
+  /* border-bottom: 1px solid #eee; */
   width: fit-content;
 
 }
-
+.stickyDateSeparator{
+  position: fixed;
+  top: 55px;
+  left: calc(50% + 95px); /* desplazamiento horizontal */
+  transform: translateX(-50%); /* centrado basado en ancho real */
+  /* width: 150px; */
+  /* background-color: red; */
+}
 .staticDateLabel {
   position: initial;
   z-index: 80;

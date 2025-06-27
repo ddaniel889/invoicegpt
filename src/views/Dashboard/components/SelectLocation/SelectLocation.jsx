@@ -30,7 +30,9 @@ const SelectLocation = ({
   emailListColab,
   configuration,
   setIsLoading,
-  existCreateFolder
+  existCreateFolder,
+  uploadFile=true,
+  
 }) => {
   const dispatch = useDispatch();
   const [t] = useTranslation("InvoiceForm");
@@ -264,7 +266,7 @@ const SelectLocation = ({
             action={() => {
               pickLocation(selectedLocation);
               setSelectedLocationNew && setSelectedLocationNew(selectedLocation);
-              handleUploadFile(selectedLocation);
+              uploadFile && handleUploadFile(selectedLocation) 
               handleClose();
             }}
           >

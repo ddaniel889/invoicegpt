@@ -55,6 +55,7 @@ import { deletePDF, handleFileUpload } from "../../../../utils/pdfUtils";
 import { useTranslation } from "react-i18next";
 import { selectDocument } from "../../../../slices/userSlices";
 import TruncatedText from "./TruncatedText/TruncatedText";
+import { getAssetsByTags } from "../../../../actions/assets";
 export default function FileExplorer({
   isOpen,
   setIsOpen,
@@ -82,6 +83,8 @@ export default function FileExplorer({
   const [searchTerm, setSearchTerm] = useState("");
   const [showLocationModal, setShowLocationModal] = useState(false);
   const [userFilters, setUserFilters] = useState(null);
+  const [selectedTags, setSelectedTags] = useState([]);
+
   const optionsButtonRefs = useRef([]);
   const fileExplorerRef = useRef(null);
   const breadCrumbsRef = useRef(null);
@@ -118,7 +121,6 @@ export default function FileExplorer({
       }
     }
   }, [currentPath]);
-
   useEffect(() => {
     if (path) {
 
@@ -385,7 +387,18 @@ export default function FileExplorer({
   const handleBreadcrumbClick = (path) => {
     dispatch(setCurrentPath(path));
   };
+  const [filteredAssetIds, setFilteredAssetIds] = useState([]);
 
+  useEffect(() => {
+    const getAssetsByTagsFn = async () => {
+      const res = await dispatch(getAssetsByTags({ tags: selectedTags }));
+      const matchingIds = res?.payload?.data || [];
+      setFilteredAssetIds(matchingIds);
+    };
+  
+    getAssetsByTagsFn();
+  }, [selectedTags]);
+  
 
   const filteredFiles = useMemo(() => {
     if (!userFiles) return [];
@@ -455,7 +468,8 @@ export default function FileExplorer({
         : item.Key.split("/").pop().split("_").slice(1).join("_");
       return { ...item, fileName: fileName }
     })
-
+// Después del mapeo
+console.log("→ filesWithNames", filesWithNames.length);
     let baseFiltered = filesWithNames.filter((item) => {
       const isFolder = item.Key.endsWith("/");
       const fileName = isFolder
@@ -469,6 +483,8 @@ export default function FileExplorer({
       }
     });
 
+    // Después del filtro por `searchTerm`
+console.log("→ baseFiltered", baseFiltered.length);
     const finalFiltered = baseFiltered.filter((item) => {
       const isFolder = item.Key.endsWith("/");
       const fileName = isFolder
@@ -476,21 +492,29 @@ export default function FileExplorer({
         : item.Key.split("/").pop();
 
 
-
       if (lowerKeyWord) {
+        console.log('3333')
         if (!fileName.toLowerCase().includes(lowerKeyWord)) {
+          console.log('444')
           return false;
         }
       }
 
-      if (selectedTags.length > 0) {
-        const hasAtLeastOneTag = selectedTags.some((tag) =>
-          fileName.toLowerCase().includes(tag.toLowerCase())
-        );
-        if (!hasAtLeastOneTag) {
-          return false;
-        }
-      }
+      // if (selectedTags.length > 0) {
+      //   const hasAtLeastOneTag = selectedTags.some((tag) =>
+      //     fileName.toLowerCase().includes(tag.toLowerCase())
+      //   );
+      //   if (!hasAtLeastOneTag) {
+      //     return false;
+      //   }
+      // }
+    // ✅ Filtrar por IDs si hay resultados de getAssetsByTags
+    if (Array.isArray(filteredAssetIds)) {
+      if (filteredAssetIds.length === 0) return true; // si hay filtro pero está vacío
+      const fileKeyName = item.Key.split("/").pop(); // ej: FILE-uuid_nombre.pdf
+      const matchesAssetId = filteredAssetIds.some(id => fileKeyName.includes(id));
+      if (!matchesAssetId) return false;
+    }
 
       if (allFiles) {
         return true;
@@ -499,18 +523,21 @@ export default function FileExplorer({
       if (selectedCategory === "Imagenes") {
         const extension = fileName.split(".").pop()?.toLowerCase() || "";
         const imageExtensions = ["png", "jpg", "jpeg", "svg", "gif"];
+        console.log('111')
         if (!imageExtensions.includes(extension)) {
           return false;
         }
       } else if (selectedCategory === "Documentos") {
         const extension = fileName.split(".").pop()?.toLowerCase() || "";
         const docExtensions = ["pdf", "doc", "docx", "xlsx"];
+        console.log('222')
         if (!docExtensions.includes(extension)) {
           return false;
         }
       }
 
       if (selectedTypes.length > 0) {
+        console.log('5lkj3')
         const extension = fileName.split(".").pop()?.toLowerCase();
         const extensionMap = {
           PDF: ["pdf"],
@@ -525,17 +552,21 @@ export default function FileExplorer({
         for (const t of selectedTypes) {
           const exts = extensionMap[t] || [];
           if (exts.includes(extension)) {
+            console.log('si se selecciono por un tipo')
             matchesType = true;
             break;
           }
         }
         if (!matchesType) {
+          console.log('no se selecciona')
           return false;
         }
       }
 
       return true;
     });
+// Después del filtro principal
+console.log("→ finalFiltered", finalFiltered.length);
 
     finalFiltered.sort((a, b) => {
       const isFolderA = a.Key.endsWith("/");
@@ -585,9 +616,15 @@ export default function FileExplorer({
       }
     }
 
-    if (selectedOption.date) return definitiveFiltered;
-    else return finalFiltered;
-  }, [userFiles, currentPath, searchTerm, userFilters]);
+    console.log("→ definitiveFiltered", definitiveFiltered)
+if (selectedOption.date && definitiveFiltered) {
+  return definitiveFiltered;
+} else {
+  return finalFiltered;
+}
+
+  }, [userFiles, currentPath, searchTerm, userFilters,filteredAssetIds]);
+  console.log('filteredFiles',filteredFiles)
   const handleDropFiles = async (event) => {
     event.preventDefault();
     if (!draggedItem) {
@@ -803,7 +840,6 @@ export default function FileExplorer({
   };
 
 
-
   return (
     <>
       <div
@@ -869,14 +905,14 @@ export default function FileExplorer({
                 />
               </div>
             ) : (
-              (filteredFiles.length === 0 &&
+              ((filteredFiles?.length === 0 || !filteredFiles) &&
                 (hasActiveFilters || searchTerm !== "") && (
                   <div className={styles.noFilesContainerMessage}>
                     <h4>{t("noResultsFound")}</h4>
                     <h4>{t("toAddDocumentDragHere")}</h4>
                   </div>
                 )) ||
-              (filteredFiles.length === 0 && (
+              (filteredFiles?.length === 0  && (
                 <div onClick={() => setShowLocationModal(true)}
                   style={{ background: dragingOverContainer && "#ECECF1" }}
                   className={styles.noFilesContainer}
@@ -886,7 +922,13 @@ export default function FileExplorer({
                 </div>
 
               )) ||
-              filteredFiles?.map((item, index) => {
+              filteredFiles
+              ?.filter((item) => {
+                if (!filteredAssetIds || filteredAssetIds.length === 0) return true;
+
+                const fileName = item.Key.split("/").pop(); // ej: FILE-uuid-nombre.pdf
+                return filteredAssetIds.some(id => fileName.includes(id));
+              }).map((item, index) => {
                 const isFolder = item.Key.endsWith("/");
                 let fileName = isFolder
                   ? item.Key.split("/").slice(-2, -1)[0]
@@ -1038,7 +1080,16 @@ export default function FileExplorer({
                           onDownload={() => handleDownload(item)}
                           onShare={() => handleShare(item)}
                           onDelete={() => {
-                            deletePDF(item.ETag);
+                            const key = item.Key.split("/").pop(); // obtiene "FILE-uuid_nombre.ext"
+                          const match = key.match(/^FILE-([a-f0-9\-]+)/i);
+
+                          if (match && match[1]) {
+                            const cleanId = match[1];
+                            deletePDF(cleanId); // ← aquí lo pasas limpio
+                          } else {
+                            console.error("No se pudo extraer el ID desde el key:", item.Key);
+                          }
+
                             handleDelete(item);
                             navigate("/admin/panel");
                           }}
@@ -1114,6 +1165,7 @@ export default function FileExplorer({
           setSelectedCurrency={setSelectedCurrency}
           selectedCurrency={selectedCurrency}
           symbolSelected={symbolSelected}
+          selectedTags={selectedTags} setSelectedTags={setSelectedTags}
         />{" "}
         {showSelectCurrencyPopup && (
           <SelectCurrencyPopup

@@ -65,6 +65,7 @@ const {
   upgradeNote,
   getUpgradeNotes,
   deleteUpgradeNote,
+  verifyRecoveryCodeController,
 
 } = require("../controllers/user");
 
@@ -119,7 +120,7 @@ userManagerRouter
   .post("/upload", authenticateToken, upload.single("pdf"), uploadFileController)
   .get("/get-file-pdf/:etag", authenticateToken, getUniqueFileController)
   .get("/get-metadata-file-pdf/:etag", authenticateToken, getFileMetadataController)
-  .delete("/delete-file-pdf/:etag", authenticateToken, deleteFileController)
+  .delete("/delete-file-pdf/:key", authenticateToken, deleteFileController)
   .get("/getPdfBase64/:pdfId", authenticateToken, getPdfAsBase64Controller)
 
 
@@ -134,7 +135,10 @@ userManagerRouter
   .put("/logical-deleted-account", logicalDeletedAccount)
 
 
-  .post("/send-recovery-code", generateAndSendRecoveryCodeController)
+
+  .post("/send-recovery-code",  generateAndSendRecoveryCodeController)
+  .post("/verify-recovery-code",  verifyRecoveryCodeController)
+
   .put('/seen-Notification', authenticateToken, seenNotification)
 
 

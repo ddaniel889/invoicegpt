@@ -148,7 +148,8 @@ const ChatMenu = ({
   chats,
   handleSendMessage,
   setNewChat,
-  user
+  user,
+  setVarianteDeleteChatsAgent
 }) => {
   const [t] = useTranslation("ChatView");
   const navigate = useNavigate();
@@ -844,7 +845,7 @@ const ChatMenu = ({
                   }}
                 >
 
-                  {agent.pinned ? `${t("unpin")} `
+                  {agent?.pinned ? `${t("unpin")} `
                     : `${t("pin")} `}
                   {t("agent")}
                 </li>
@@ -857,7 +858,7 @@ const ChatMenu = ({
 
                       setShowDeleteChatsAgents(true);
                       setSTypeDeleteChatsAgents("agents");
-
+                      setVarianteDeleteChatsAgent('confirm')
                       setSelectedAgent(null);
                       setSelectedOption(null);
                       dispatch(getAgents({}));
@@ -869,7 +870,18 @@ const ChatMenu = ({
               </>
             ) : (
               <>
-                <li onClick={() => handleDeleteMessage(selectedOption.chat)}>
+                <li onClick={() => {
+
+                  setShowDeleteChatsAgents(true)
+                  setSTypeDeleteChatsAgents("chats");
+                  setVarianteDeleteChatsAgent('simple')
+  setSelectedChatAgentToDelete(
+                       selectedOption.chat
+                      );
+                      setSelectedOption(null);
+                  // handleDeleteMessage(selectedOption.chat)
+                }}>
+                {/* showDeleteChatsAgents */}
                   {t("deleteChat")}
                 </li>
                 <li
@@ -3575,6 +3587,7 @@ const ChatView = ({ }) => {
   const [menuOpenChat, setMenuOpenChat] = useState(false);
   const [showDeleteChatsAgents, setShowDeleteChatsAgents] = useState(false);
   const [typeDeleteChatsAgents, setSTypeDeleteChatsAgents] = useState(null);
+  const [varianteDeleteChatsAgent,setVarianteDeleteChatsAgent] = useState('confirm')
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState(``);
   const [selectedAgent, setSelectedAgent] = useState(null);
@@ -4199,6 +4212,7 @@ const ChatView = ({ }) => {
         setChatAgentId={setChatAgentId}
         setShowDeleteChatsAgents={setShowDeleteChatsAgents}
         setSTypeDeleteChatsAgents={setSTypeDeleteChatsAgents}
+        setVarianteDeleteChatsAgent={setVarianteDeleteChatsAgent}
         setSelectedChatAgentToDelete={setSelectedChatAgentToDelete}
         selectedChatAgentToDelete={selectedChatAgentToDelete}
         setChats={setChats}
@@ -4314,6 +4328,8 @@ const ChatView = ({ }) => {
           selectedOption={selectedChatAgentToDelete}
           setChats={setChats}
           chats={chats}
+          variant={varianteDeleteChatsAgent}
+          setVariant={setVarianteDeleteChatsAgent}
         />
       )}
       {showNewContact && <NewBIll setShowNewBill={setShowNewContact} />}

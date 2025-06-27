@@ -26,6 +26,8 @@ const FilesFilterModal = ({
   setSelectedCurrency,
   selectedCurrency,
   symbolSelected,
+  selectedTags,
+   setSelectedTags
 }) => {
   const colors = [
     "#0B06FF",
@@ -49,7 +51,7 @@ const FilesFilterModal = ({
   const [showVariables, setShowVariables] = useState([]);
   const variables = useSelector((state) => state.variables.variables);
   const [selectedCategories, setSelectedCategories] = useState([]);
-  const [selectedTags, setSelectedTags] = useState([]);
+  const [selectedTagsFilters, setSelectedTagsFilters] = useState([]);
   const [tag, setTag] = useState("");
 
     const [selectedOption, setSelectedOption] = useState({
@@ -109,8 +111,9 @@ const FilesFilterModal = ({
     setMinValue("");
     setMaxValue("");
     setSelectedCurrency("EUR");
-    setSelectedTags([]);
+    setSelectedTagsFilters([]);
     setTag("");
+    setSelectedTags([])
 
     handleClose();
     handleApplyFilters({});
@@ -125,11 +128,11 @@ const FilesFilterModal = ({
       minValue,
       maxValue,
       selectedCurrency,
-      selectedTags,
+      selectedTagsFilters,
       selectedOption
     };
     handleApplyFilters(filters);
-
+    setSelectedTags(selectedTagsFilters)
 
 
     handleClose();
@@ -365,10 +368,10 @@ const FilesFilterModal = ({
                     const newTags = tag
                       .split(",")
                       .map((t) => t.trim())
-                      .filter((t) => t.length > 0 && !selectedTags.includes(t)); 
+                      .filter((t) => t.length > 0 && !selectedTagsFilters.includes(t)); 
 
                     if (newTags.length > 0) {
-                      setSelectedTags((prev) => [...prev, ...newTags]);
+                      setSelectedTagsFilters((prev) => [...prev, ...newTags]);
                     }
 
                     setTag(""); 
@@ -377,7 +380,7 @@ const FilesFilterModal = ({
               />
             </div>
             <div className={styles.tagsContainer}>
-              {selectedTags.map((tag, index) => (
+              {selectedTagsFilters.map((tag, index) => (
                 <div
                   className={styles.singleTag}
                   style={{ backgroundColor: colors[index % colors.length] }}
@@ -386,8 +389,8 @@ const FilesFilterModal = ({
                   <span>{tag}</span>
                   <DeleteButton
                     action={() =>
-                      setSelectedTags(
-                        selectedTags.filter((option) => option !== tag)
+                      setSelectedTagsFilters(
+                        selectedTagsFilters.filter((option) => option !== tag)
                       )
                     }
                   />
