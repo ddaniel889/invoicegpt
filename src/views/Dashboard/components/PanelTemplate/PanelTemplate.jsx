@@ -59,6 +59,7 @@ const PanelTemplate = ({
       if (clickCount === 0) {
         setShowSidebar(!showSidebar);
       } else {
+         console.log('esto es el handleProfileClick');
         navigate("/admin/home");
       }
       setClickCount(0);
@@ -103,8 +104,8 @@ const PanelTemplate = ({
   const agentId = localStorage.getItem("selectedAgentId");
   const chatId = localStorage.getItem("selectedChatId");
 
-  const cameFromInside = sessionStorage.getItem("internalNavigation")
-  console.log("cameFromInside", cameFromInside);
+  // const cameFromInside = sessionStorage.getItem("internalNavigation")
+  // console.log("cameFromInside", cameFromInside);
 
 // const navEntries = performance.getEntriesByType("navigation");
 // if (navEntries.length > 0 && navEntries[0].type === "reload") {
@@ -117,11 +118,12 @@ const PanelTemplate = ({
 //   console.log("Estaba prerenderizada");
 // }
 
+// if(cameFromInside === "true"){
+  // console.log("esto es el use Effecyt de cameFromInside");
 useEffect(() => {
   const handleBeforeUnload = () => {
-      if(cameFromInside){
- sessionStorage.setItem("internalNavigation", "false");
-      } 
+ navigate(`/admin/${fromPath}${location?.search}`);
+      
   };
 
   window.addEventListener("beforeunload", handleBeforeUnload);
@@ -131,7 +133,7 @@ useEffect(() => {
   };
 }, []);
 
-
+// }
 
   useEffect(() => {
     // console.log('esto es fromPath', fromPath)
@@ -143,13 +145,17 @@ useEffect(() => {
       navigate(`/admin/${fromPath}/${agentId}/${chatId}${location?.search}`,{ state: location?.state});
     }else if(agentId && fromPath == 'chat') {
       navigate(`/admin/${fromPath}/${agentId}${location?.search}`,{ state: location?.state});
-    } 
-    else if(!cameFromInside) {
-      navigate(`/admin/${fromPath}${location?.search}`);
+    } else {
+      navigate(`/admin/${fromPath}${location?.search}`,{ state: location?.state});
     }
-    else if(cameFromInside) {
-      // navigate(`/admin/${fromPath}${location?.search}`,{ state: location?.state});
-    }
+    // else if(cameFromInside === "false" || cameFromInside === null) {
+    //   console.log("esto es el valor de cameFromInside false");
+    //   navigate(`/admin/${fromPath}${location?.search}`);
+    // }
+    // else if(cameFromInside === "true") {
+    //   console.log("esto es el valor de cameFromInside true");
+    //   navigate(`/admin/${fromPath}${location?.search}`,{ state: location?.state});
+    // }
   }, [fromPath]);
 
   useEffect(() => {
@@ -160,6 +166,7 @@ useEffect(() => {
     } else if (agentId && fromPath === 'chat') {
       navigate(`/admin/${fromPath}/${agentId}`);
     } else {
+      console.log('esto es el else del useEffect de path');
       navigate(`/admin/${fromPath}`);
     }
   }
