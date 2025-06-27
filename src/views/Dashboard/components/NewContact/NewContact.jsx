@@ -1648,6 +1648,7 @@ scrollToEnd(contenedor);
                                       <CheckCircleBlack/>
                                       {" "}
                                       {bill.default && <BlackCheckboxIcon />}
+                                       {/* {bill.default && <CheckCircleBlack />} */}
                                       <span>
                                         {" "}
                                         {bill.address || t("address")},
@@ -1744,9 +1745,9 @@ scrollToEnd(contenedor);
 
                     <div>
                       <div className={styles.payMethodInfoBill}>
-                        <div className={styles.detailsBill} style={customStyleColumnDirection}>
+                        <div className={styles.detailsBill} >
                           <p>{t("payMethod")}</p>
-                          <div className={styles.optionsDetailsBill} style={customStyleColumnDirection}>
+                          <div className={styles.optionsDetailsBill}>
                             <ButtonDiferentContentScreen
                               threshold={768}
                               smallContent={<AddBlack />}
@@ -1759,10 +1760,10 @@ scrollToEnd(contenedor);
                               buttonProps={{
                                 type: "white",
                                 action: (e) => addPayMethod(e),
-                                headerStyle: { borderRadius: "999px" },
+                                 headerStyle: { borderRadius: "999px", fontSize: "12px", padding: "0px, 0px" },
                               }}
                             />
-                            <Button
+                            {/* <Button
                               action={() => {
                                 setContactData((prev) => {
                                   const updatedPayMethods = [...prev.paymethod];
@@ -1787,7 +1788,7 @@ scrollToEnd(contenedor);
                               }}
                             >
                               {t("save")}
-                            </Button>
+                            </Button> */}
                           </div>
                         </div>
 
@@ -1803,11 +1804,13 @@ scrollToEnd(contenedor);
                                 className={styles.infoBillContainer}
                               >
                                 <div className={styles.info}>
-                                  <p className={styles.infoPayMethod}>
-                                    {method.default && <BlackCheckboxIcon />}
-
+                                  <p className={styles.infoPayMethod} style={{width:"150px",overflow:"hidden", textOverflow:"ellipsis"}}>
+                                    {method.default && <div> <BlackCheckboxIcon /></div>}
+                                     <div>
+                                    {index == 0 &&  <BlackCheckboxIcon />}
+                                     </div>
                                     <span>{method.bank || t("bank")}, </span>
-                                    <span>
+                                    <span style={{ whiteSpace: "nowrap"}}>
                                       {method.accountNumber ||
                                         t("accountNumber")}
                                       ,{" "}
@@ -1865,6 +1868,7 @@ scrollToEnd(contenedor);
                                
                                 {editingIndexPayMethod == index && (
                                   <PayMethod
+                                    containerType={type}
                                     method={currentPayMethod}
                                     onChange={handlePayMethodChange}
                                   />
