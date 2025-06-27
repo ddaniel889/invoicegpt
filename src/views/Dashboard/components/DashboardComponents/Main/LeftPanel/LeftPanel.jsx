@@ -346,14 +346,14 @@ const LeftPanel = () => {
 
     const handleSelectCard = (team, type) => {
         if (type === 'asset') {
-            sessionStorage.setItem("internalNavigation", "true");
+            // sessionStorage.setItem("internalNavigation", "true");
             dispatch(setFatherNewAsset('home'))
             dispatch(setAsset(team));
             dispatch(setTab(t('assets')))
             navigate(`/admin/assets/${team._id}`, { state: { backgroundLocation: location } })
 
         } else if (type === 'contact') {
-            sessionStorage.setItem("internalNavigation", "true");
+            // sessionStorage.setItem("internalNavigation", "true");
             dispatch(setContact(team));
             dispatch(setTab(t('contacts')))
             dispatch(setFatherNewContact('home'))

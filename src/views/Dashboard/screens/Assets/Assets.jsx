@@ -416,7 +416,7 @@ const Assets = () => {
     dispatch(setAsset(row));
     dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
     dispatch(setFatherNewAsset('assets'))
-     sessionStorage.setItem("internalNavigation", "true");
+    //  sessionStorage.setItem("internalNavigation", "true");
     navigate(`/admin/assets/${row._id}`, { state: { backgroundLocation: location } });
   }
 
