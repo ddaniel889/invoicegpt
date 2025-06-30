@@ -1,12 +1,20 @@
 .rightPanel {
     display: flex;
     flex-direction: column;
-    gap: 0px;
+    gap: 16px;
     position: sticky;
-    top: 0;
+    top: 20px;
+    height: fit-content;
+    align-self: flex-start;
 }
 
-
+.chartCard {
+    background: var(--white-background);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
 
 .chartHeader {
     display: flex;
@@ -244,4 +252,32 @@
     font-weight: 600;
     color: var(--1e293b-color);
     padding: 0 8px;
+}
+
+.timerDisplay {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 80px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.timerDisplay.playing {
+    background: var(--f0fdfa-background);
+    color: var(--059669-background);
+}
+
+.timerDisplay.paused {
+    background: var(--fef2f2-background);
+    color: var(--dc2626-color);
+}
+
+.timeHour {
+    font-size: 16px;
+    font-weight: 700;
 }

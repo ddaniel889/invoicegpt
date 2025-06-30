@@ -9,9 +9,9 @@ import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAu
 import { ReactComponent as ArrowSquare } from "../../../../assets/whiteArrowSquareIn.svg";
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
 import { ReactComponent as WhiteFolder } from "../../../../assets/whiteFolder.svg";
-import { ReactComponent as WhiteBolt } from "../../../../assets/whiteBolt.svg";
-import { ReactComponent as WhiteClock } from "../../../../assets/whiteClock.svg";
-import { ReactComponent as WhiteText } from "../../../../assets/whiteText.svg";
+// import { ReactComponent as WhiteBolt } from "../../../../assets/whiteBolt.svg";
+// import { ReactComponent as WhiteClock } from "../../../../assets/whiteClock.svg";
+// import { ReactComponent as WhiteText } from "../../../../assets/whiteText.svg";
 import { ReactComponent as WhiteCheck } from "../../../../assets/whiteCheck.svg";
 import { ReactComponent as WhiteBell } from "../../../../assets/whiteBell.svg";
 import { ReactComponent as GmailIcon } from "../../../../assets/gmail.svg";
@@ -30,7 +30,7 @@ import Advertency from "../Advertency/Advertency";
 import EditableInput from "../../../AccountSettings/EditableInput/EditableInput";
 
 const AgencyTributFormAutomate = ({
-  type,
+  // type,
   configuration,
   setConfiguration,
 }) => {

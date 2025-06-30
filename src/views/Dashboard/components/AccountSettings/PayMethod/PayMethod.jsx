@@ -1,6 +1,7 @@
+import { useDispatch } from "react-redux";
 import React, { useEffect, useState } from "react";
-import styles from "./PayMethod.module.css";
 import { useTranslation } from "react-i18next";
+import styles from "./PayMethod.module.css";
 import { FaChevronDown } from "react-icons/fa";
 import visa from "../../../assets/visaPayment.png";
 import mastercard from "../../../assets/mastercardPayment.png";
@@ -13,12 +14,12 @@ import creditCard from "../../../assets/creditCardIcon.png";
 import Button from "../../Button/Button";
 import DeleteButton from "../../DeleteButton/DeleteButton";
 
-import {
-  defaultPaymentIntent,
-  deletePaymentIntent,
-  deleteSetupIntent,
-} from "../../../../../actions/stripe";
-import { useDispatch } from "react-redux";
+// import {
+//   defaultPaymentIntent,
+//   deletePaymentIntent,
+//   deleteSetupIntent,
+// } from "../../../../../actions/stripe";
+
 
 const defaultPaymentMethods = [
   {
@@ -54,17 +55,17 @@ const PayMethod = ({
   const dispatch = useDispatch();
 
 
-  const updateUserDataPayMethods = (newPayMethods) => {
-    setPayMethods(newPayMethods);
-    setUserData((prev) => ({
-      ...prev,
-      payMethod: newPayMethods,
-    }));
-  };
+  // const updateUserDataPayMethods = (newPayMethods) => {
+  //   setPayMethods(newPayMethods);
+  //   setUserData((prev) => ({
+  //     ...prev,
+  //     payMethod: newPayMethods,
+  //   }));
+  // };
 
 
 
-  const [editingPayMethod, setEditingPayMethod] = useState(true);
+  // const [editingPayMethod, setEditingPayMethod] = useState(true);
   const [payMethods, setPayMethods] = useState([]);
   const [expandedIndexes, setExpandedIndexes] = useState({});
 

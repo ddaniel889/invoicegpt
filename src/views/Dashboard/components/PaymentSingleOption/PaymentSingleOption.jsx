@@ -13,6 +13,9 @@ import coinbaseIcon from "../../assets/coinbaseIcon.svg";
 import { formatAgoDate } from "../../../../utils/agoDateUtil";
 
 import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
+
+
 const PaymentSingleOption = ({
   icons,
   name,
@@ -29,6 +32,10 @@ const PaymentSingleOption = ({
   onSaveUser,
   showDate = true
 }) => {
+  const { t } = useTranslation()
+  const dispatch = useDispatch()
+
+
   const [cvcNumber, setCvcNumber] = useState("");
   const paymentIcons = [
     { type: "visa", icon: visaIcon },
@@ -43,8 +50,7 @@ const PaymentSingleOption = ({
     { type: "crypto", icon: coinbaseIcon },
 
   ];
-  const dispatch = useDispatch()
-
+  
   const matchedIcons = paymentIcons.filter((item) => item.type === type);
 
 
@@ -94,7 +100,7 @@ const PaymentSingleOption = ({
         </div>
       )}
 
-      {showDate && formatAgoDate(createdAt,t)}
+      {showDate && formatAgoDate({dateString: createdAt,t} )}
 
     </div>
   );

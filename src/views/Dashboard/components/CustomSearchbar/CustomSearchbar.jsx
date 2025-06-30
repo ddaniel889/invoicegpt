@@ -2,7 +2,7 @@ import React, { useRef, useState } from "react";
 import styles from "./CustomSearchbar.module.css";
 import FilesFilterModal from "../FilesFilterModal/FilesFilterModal";
 import k from "../../assets/k.svg";
-import cmd from "../../assets/cmd.svg";
+// import cmd from "../../assets/cmd.svg";
 import searchMagnify from "../../assets/searchMagnify.svg";
 import filterIcon from "../../assets/S3/filterIconBars.svg";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";

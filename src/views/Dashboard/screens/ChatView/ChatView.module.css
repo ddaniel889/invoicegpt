@@ -22,7 +22,7 @@
   position: relative;
 }
 
-.asideBar {
+/* .asideBar {
   background: linear-gradient(0deg, var(--e9e9e96d-background) 21%, var(--f5-background) 100%);
   height: 0px;
   box-sizing: border-box;
@@ -37,12 +37,12 @@
   left: 0;
   flex: 20;
   padding: 0px 6px;
-}
+} */
 
-.mobileMenu {
+/* .mobileMenu {
   position: absolute;
   width: 100vw;
-}
+} */
 
 .offAsideBar {
   left: -100%;
@@ -882,7 +882,7 @@
   }
 }
 
-.chatMenu {
+/* .chatMenu {
   background: var(--white-background);
   height: 100%;
   width: 100%;
@@ -1141,9 +1141,9 @@
     -ms-transform: rotate(90deg);
     -o-transform: rotate(90deg);
   }
-}
+} */
 
-.menuOptions {
+/* .menuOptions {
   flex-direction: column;
   gap: 10px;
   list-style: none;
@@ -1199,9 +1199,9 @@
       }
     }
   }
-}
+} */
 
-.searchIconsWrappers {
+/* .searchIconsWrappers {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1211,9 +1211,9 @@
   cursor: pointer;
   user-select: none;
   border-radius: 3px;
-}
+} */
 
-.searchContainerL {
+/* .searchContainerL {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1227,7 +1227,7 @@
     -ms-transition: filter 0.1s ease;
     -o-transition: filter 0.1s ease;
   }
-}
+} */
 
 .noChat {
   display: inline-flex;
@@ -1235,7 +1235,7 @@
   gap: 6px;
 }
 
-.noChats {
+/* .noChats {
   flex: 1 1;
   border-radius: 8px;
   display: flex;
@@ -1260,7 +1260,7 @@
     font-weight: 600;
     color: var(--_67-color);
   }
-}
+} */
 
 .recommendesQuestionsContainer {
   position: absolute;
@@ -1457,7 +1457,7 @@
   }
 }
 
-.goToAgents {
+/* .goToAgents {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1499,7 +1499,7 @@
     width: 20px;
     margin-right: -12px;
   }
-}
+} */
 
 .iconContainer {
   border: none;
@@ -1605,7 +1605,7 @@
   height: 94%;
 }
 
-.noFilesContainer {
+/* .noFilesContainer {
   flex: 1;
   border-radius: 8px;
   display: flex;
@@ -1635,7 +1635,7 @@
     width: 70px;
     color: var(--_e6-color) !important;
   }
-}
+} */
 
 .dateSeparator {
   position: sticky;
@@ -1682,16 +1682,17 @@
     display: block;
   }
 }
-
+/* 
 .dotsWrapperHover {}
 
 .dotsWrapperHover:hover {
   .shadowContainer {
     opacity: 1;
   }
-}
+} */
 
-.shadowContainer {
+
+/* .shadowContainer {
   background-color: var(--_52525261-background);
   transition: all 300ms;
   margin-left: 6px;
@@ -1706,8 +1707,8 @@
   left: 50%;
   transform: translate(-50%, -50%);
   opacity: 0;
-}
-
+} */
+/* 
 .dotsWrapperHoverHorizontal {}
 
 .dotsWrapperHoverHorizontal:hover {
@@ -1732,7 +1733,7 @@
   left: 50%;
   transform: translate(-50%, -50%);
   opacity: 0;
-}
+} */
 
 .highlight {
   position: absolute;
@@ -3034,7 +3035,7 @@
 }
 
 
-
+/* 
 .communitiContainer {
   flex: 1;
   position: relative;
@@ -3068,7 +3069,7 @@
     background-color: var(--f5-background);
   }
 }
-
+ */
 
 
 .highlightedTextContainer {

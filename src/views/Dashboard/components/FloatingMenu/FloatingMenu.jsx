@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./FloatingMenu.module.css";
-import FolderModal from "../FolderModal/FolderModal";
-import TagModal from "../TagModal/TagModal";
+// import FolderModal from "../FolderModal/FolderModal";
+// import TagModal from "../TagModal/TagModal";
 import { ReactComponent as FolderIcon } from "../../assets/folderOutline.svg";
 import { ReactComponent as CameraIcon } from "../../assets/camIconBW.svg";
 import { ReactComponent as NewBill } from "../../assets/penIconOutline.svg";
@@ -29,7 +29,7 @@ export default function FloatingMenu({
   customStyle
 }) {
   const { t } = useTranslation("navbarAdmin");
-  const { user, showNotification, showAutomation } = useSelector(
+  const { user } = useSelector(
     (state) => state.user,
     shallowEqual
   );
@@ -54,9 +54,9 @@ export default function FloatingMenu({
 
   const closeModal = () => setActiveModal(null);
 
-  const handleSave = (color) => {
-    closeModal();
-  };
+  // const handleSave = (color) => {
+  //   closeModal();
+  // };
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const [isCameraActive, setIsCameraActive] = useState(false);

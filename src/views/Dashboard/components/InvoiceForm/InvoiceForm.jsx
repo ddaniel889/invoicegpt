@@ -28,7 +28,7 @@ import { ReactComponent as LittleIconStateStripePaid2 } from "../../assets/littl
 import { ReactComponent as LittleIconStateStripeDefaulted2 } from "../../assets/littleIconStateStripeDefaulted2.svg";
 import { ReactComponent as LittleIconStateStripeVoided2 } from "../../assets/littleIconStateStripeVoided2.svg";
 import { ReactComponent as NewChatWithAgent } from "../../assets/WindMagic.svg";
-import { ReactComponent as EditWithAI } from "../../assets/EditWithAI.svg";
+// import { ReactComponent as EditWithAI } from "../../assets/EditWithAI.svg";
 import { ReactComponent as StateIcon } from "../../assets/StateIcon.svg";
 import Button from "../Button/Button";
 import { updateDoc } from "../../../../actions/docs";
@@ -43,13 +43,13 @@ export default function InvoiceForm({
   customStyles = {},
   noteColor,
   setEditingNote,
-  idFile,
+  // idFile,
   showInfoMobileBill,
-  setShowInfoMobileBill,
+  // setShowInfoMobileBill,
   createdNote,
   editorContentFinal,
-  isEditing,
-  setIsEditing,
+  // isEditing,
+  // setIsEditing,
   stateContact,
   setStateContact,
   stateAsset,
@@ -61,10 +61,10 @@ export default function InvoiceForm({
   setShowSelectCurrencyPopup,
   showSelectCurrencyPopup,
   setSymbolSelected,
-  setSelectedFileS3,
-  selectedFileS3,
-  setFileNameS3,
-  fileNameS3,
+  // setSelectedFileS3,
+  // selectedFileS3,
+  // setFileNameS3,
+  // fileNameS3,
   isNewBill,
   selectedFile,
   setSelectedFile

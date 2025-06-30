@@ -6,7 +6,7 @@ const CircleTagsComponent = ({
   renderAllTags = false,
   selectedTag,
   setSelectedTag,
-  noteColor,
+  // noteColor,
 }) => {
 
   const tags = [

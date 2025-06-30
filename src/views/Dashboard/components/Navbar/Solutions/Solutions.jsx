@@ -23,9 +23,9 @@ import { ReactComponent as MediaGptIcon } from "../../../assets/MediaGptIcon.svg
 import { ReactComponent as TokenGptIcon } from "../../../assets/TokenGptIcon.svg";
 
 import { ReactComponent as SolutionsDevelopmentIcon } from "../../../assets/SolutionsDevelopmentIcon.svg";
-import { ReactComponent as SecurityCloudIcon } from "../../../assets/SecurityCloudIcon.svg";
+// import { ReactComponent as SecurityCloudIcon } from "../../../assets/SecurityCloudIcon.svg";
 import { ReactComponent as TechnicalSupport } from "../../../assets/TechnicalSupport.svg";
-import { ReactComponent as HelpCenter } from "../../../assets/HelpCenter.svg";
+// import { ReactComponent as HelpCenter } from "../../../assets/HelpCenter.svg";
 import Button from "../../Button/Button";
 import { useNavigate } from "react-router-dom";
 import HeaderCard from "../../HeaderCard/HeaderCard";

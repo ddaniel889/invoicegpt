@@ -5,7 +5,7 @@ import { ReactComponent as GrabIcon } from "../../../../assets/grabIcon.svg";
 import { ReactComponent as AddGreen } from "../../../../assets/AddGreenOutline.svg";
 import { ReactComponent as PencilEdit } from "../../../../assets/pencilEdit.svg";
 import { ReactComponent as BlackDeleteButton } from "../../../../assets/BlackDeleteButton.svg";
-import { ReactComponent as DetailGreenIcon } from "../../../../assets/DetailGreenIcon.svg";
+// import { ReactComponent as DetailGreenIcon } from "../../../../assets/DetailGreenIcon.svg";
 import {ReactComponent as ArrowDown} from "../../../../assets/arrowDownBold.svg";
 import { ReactComponent as GrayClock } from "../../../../assets/GrayClock.svg";
 import { CSS } from "@dnd-kit/utilities";

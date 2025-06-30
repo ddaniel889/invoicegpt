@@ -8,6 +8,8 @@
     gap: 24px;
     margin-bottom: 20px;
     padding: 0px 20px;
+    min-height: 100vh;
+    align-items: start;
 }
 
 

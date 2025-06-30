@@ -10,19 +10,19 @@ import { getVariable } from "../../../../../../actions/user";
 import { useDispatch, useSelector } from "react-redux";
 
 const FiltersLabelOptionsTemplate = ({
-  conditionCurrency,
-  setConditionCurrency,
+  // conditionCurrency,
+  // setConditionCurrency,
   conditionOperator,
   setConditionOperator,
-  conditionValue,
-  setConditionValue,
-  text,
+  // conditionValue,
+  // setConditionValue,
+  // text,
   optionsFirst,
   optionsSecond,
   formAutomateContainerRef,
-  placeholder1,
+  // placeholder1,
   configuration,
-  labels,
+  // labels,
   index,
   filterIndex,
   handleConfigurationChange,
@@ -120,8 +120,7 @@ const FiltersLabelOptionsTemplate = ({
       ) {
         const selectorRect = selectorRef.current.getBoundingClientRect();
         const popupRect = popupRef.current.getBoundingClientRect();
-        const parentRect =
-          formAutomateContainerRef.current.getBoundingClientRect();
+        const parentRect = formAutomateContainerRef.current.getBoundingClientRect();
         const windowHeight = window.innerHeight;
   
         const spaceBelow = Math.min(

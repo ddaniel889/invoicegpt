@@ -1,7 +1,7 @@
 import React from "react";
 import styles from "./Reviews.module.css";
 import Carousel from "../Carousel/Carousel";
-import ContactForm from "../ContactForm/ContactForm";
+// import ContactForm from "../ContactForm/ContactForm";
 import FAQ from "../Faqs/Faqs";
 import diagonalArrow from "../../assets/diagonalArrow.svg";
 import { useTranslation } from "react-i18next";

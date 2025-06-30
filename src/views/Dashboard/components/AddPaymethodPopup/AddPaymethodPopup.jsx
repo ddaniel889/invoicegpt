@@ -26,7 +26,7 @@ const StripeCardForm = ({ setMessage, message, onClose }) => {
   const [expirationDate, setExpirationDate] = useState();
   const [securityCode, setSecurityCode] = useState();
   const [billingDetails, setBillingDetails] = useState([]);
-  const [selectedPlan, setSelectedPlan] = useState(user?.userPlan || "Plus");
+  // const [selectedPlan, setSelectedPlan] = useState(user?.userPlan || "Plus");
 
   useEffect(() => {
     if (user?.billingDetails) {
