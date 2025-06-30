@@ -150,9 +150,30 @@ const Assets = () => {
 
   const fnTableView = async () => { await dispatch(getVariable({ type: 'tableView' })) }
 
-  const setOrderedTable = async (orderedColumns) => {
-    await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", assets: orderedColumns } }))
-    fnTableView()
+  const setOrderedTable = async (orderedColumns, key) => {
+
+
+     if(key){
+          await dispatch(createVariable({
+                      variableData: {
+                        title: "tableView", type: "tableView",assets: orderedColumns,
+                        parametersAssets: tableView.parametersAssets.map((item, i) =>
+                       item.name === key
+                  ? (() => {
+                      const { hidden, ...rest } = item;
+                      return { ...rest, delete: false };
+                    })()
+                  : item
+              )
+            
+                      }
+                    }))
+                     fnTableView()
+        } else    {
+
+          await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", assets: orderedColumns } }))
+          fnTableView()
+        }
   }
 
   const setWidthColumn = async (columnWidths) => {
@@ -656,7 +677,7 @@ const Assets = () => {
     // className={[showPopupNewAsset ? styles.sectionTableMore : styles.mainContainer]} 
     >
       <div className={styles.container}>
-        <ClientsHeader
+        <ClientsHeader father={'assets'}
           title={`${t("assetManagement")}${totalAssetsSlice ? ` (${totalAssetsSlice})` : ''}`}
           ref={searchInputRef}
           additionalInfo={

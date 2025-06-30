@@ -1,39 +1,39 @@
 import React, { useRef, useState } from "react";
 import styles from "./InfoBill.module.css";
-import arrowDown from "../../assets/arrowDownBold.svg";
+// import arrowDown from "../../assets/arrowDownBold.svg";
 import NewAsset from "../NewAsset/NewAsset";
 import InfoClientBill from "./InfoClientBill/InfoClientBill";
 import profileImage from "../../assets/profileIcon.svg";
-import AddTax from "../AddTax/AddTax";
-import AddDiscount from "../AddDiscount/AddDiscount";
-import NewContact from "../NewContact/NewContact";
+// import AddTax from "../AddTax/AddTax";
+// import AddDiscount from "../AddDiscount/AddDiscount";
+// import NewContact from "../NewContact/NewContact";
 import { DndContext, closestCenter } from "@dnd-kit/core";
-import { SortableContext, useSortable, arrayMove } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove } from "@dnd-kit/sortable";
 import ContactsPopup from "../ContactsPopup/ContactsPopup";
 import AssetLine from "../AssetLine/AssetLine";
-import { ReactComponent as WhiteFolder } from "../../assets/whiteFolder.svg";
-import { ReactComponent as GrayChevron } from "../../assets/grayChevron.svg";
-import { ReactComponent as ArrowSquare } from "../../assets/whiteArrowSquareIn.svg";
-import { ReactComponent as ArrowSquareInGreen } from "../../assets/ArrowSquareInGreen.svg";
+// import { ReactComponent as WhiteFolder } from "../../assets/whiteFolder.svg";
+// import { ReactComponent as GrayChevron } from "../../assets/grayChevron.svg";
+// import { ReactComponent as ArrowSquare } from "../../assets/whiteArrowSquareIn.svg";
+// import { ReactComponent as ArrowSquareInGreen } from "../../assets/ArrowSquareInGreen.svg";
 import { ReactComponent as AssettSectionIcon } from "../../assets/AssettSectionIcon.svg";
 import { ReactComponent as ContactSectionIcon } from "../../assets/ContactSectionIcon.svg";
 import { ReactComponent as DocSectionIcon } from "../../assets/DocSectionIcon.svg";
 import { ReactComponent as Lupa } from "../../assets/searchGray.svg";
-import SearchSVG from "../Automate/svgs/SearchSVG";
+// import SearchSVG from "../Automate/svgs/SearchSVG";
 
-import { ReactComponent as GreenFileDesk } from "../../assets/GreenFileDesk.svg";
-import ParameterGrab from "../ParameterGrab/ParameterGrab";
+// import { ReactComponent as GreenFileDesk } from "../../assets/GreenFileDesk.svg";
+// import ParameterGrab from "../ParameterGrab/ParameterGrab";
 import { deleteAssets, setDocIdInAsset } from "../../../../actions/assets";
 import { useDispatch, useSelector } from "react-redux";
 import { getOneDocsById } from "../../../../actions/docs";
 import { useTranslation } from "react-i18next";
-import FileInputImport from "../Automate/Components/FileInput/Import";
-import SelectLocation from "../SelectLocation/SelectLocation";
-import CustomAutomationsWrapper from "../CustomAutomationsWrapper/CustomAutomationsWrapper";
-import InputComponent from "../InputComponent/InputComponent";
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
-import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
-import Advertency from "../Automate/Components/Advertency/Advertency";
+// import FileInputImport from "../Automate/Components/FileInput/Import";
+// import SelectLocation from "../SelectLocation/SelectLocation";
+// import CustomAutomationsWrapper from "../CustomAutomationsWrapper/CustomAutomationsWrapper";
+// import InputComponent from "../InputComponent/InputComponent";
+// import CustomDropdown from "../CustomDropdown/CustomDropdown";
+// import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
+// import Advertency from "../Automate/Components/Advertency/Advertency";
 import DocSection from "./DocSection/DocSection";
 import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
 import { CalendarContextProvider } from "../../screens/CalendarView/CalendarContext";
@@ -44,7 +44,7 @@ const InfoBill = ({
   setStateContact,
   stateDoc,
   setStateDoc,
-  isNewBill
+  // isNewBill
 }) => {
   const dispatch = useDispatch();
   const [t] = useTranslation("InfoBill");
@@ -54,12 +54,12 @@ const InfoBill = ({
   const [parametersEditing, setParametersEditing] = useState({});
   const [articlesEditing, setArticlesEditing] = useState({});
   const [editBaseImport, setEditBaseImport] = useState({});
-  const [seeParameters, setSeeParameters] = useState(true);
+  // const [seeParameters, setSeeParameters] = useState(true);
   const [seeArticles, setSeeArticles] = useState(true);
-  const [articlesTags, setArticlesTags] = useState({});
+  // const [articlesTags, setArticlesTags] = useState({});
   const [parameters, setParameters] = useState([]);
   const [isAnimating, setIsAnimating] = useState(false);
-  const [articles, setArticles] = useState([]);
+  // const [articles, setArticles] = useState([]);
   const [showTaxModal, setShowTaxModal] = useState(false);
   const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [showNewContactPopup, setShowNewContactPopup] = useState(false);
@@ -67,18 +67,17 @@ const InfoBill = ({
   const [editingTax, setEditingTax] = useState(false);
   const [discountQuantity, setDiscountQuantity] = useState();
   const [editingDiscount, setEditingDiscount] = useState(false);
-  const [showSelectOutputLocation, setShowSelectOutputLocation] =
-    useState(false);
-  const [showCategory, setShowCategory] = useState(false);
-  const formAutomateContainerRef = useRef();
-  const automate = useSelector((state) => state.automate);
+  // const [showSelectOutputLocation, setShowSelectOutputLocation] = useState(false);
+  // const [showCategory, setShowCategory] = useState(false);
+  // const formAutomateContainerRef = useRef();
+  // const automate = useSelector((state) => state.automate);
   const [isFocused, setIsFocused] = useState(false);
   const [inputValue, setInputValue] = useState("")
-  const [showContent, setShowContent] = useState({
-    info1: false,
-    info2: false,
-    info3: false,
-  });
+  // const [showContent, setShowContent] = useState({
+  //   info1: false,
+  //   info2: false,
+  //   info3: false,
+  // });
 
   const [expandedId, setExpandedId] = useState(null);
   const [indexSelected, setIndexSelected] = useState(null)
@@ -237,14 +236,14 @@ const toggleExpanded = (id, index) => {
     }
   };
 
-  const [endDate, setEndDate] = useState("");
+  // const [endDate, setEndDate] = useState("");
   const endDateInputRef = useRef(null);
-  const [showEndDate, setShowEndDate] = useState(false);
-  const handleLabelClickEndDate = () => {
-    if (endDateInputRef.current) {
-      endDateInputRef.current.showPicker(); 
-    }
-  };
+  // const [showEndDate, setShowEndDate] = useState(false);
+  // const handleLabelClickEndDate = () => {
+  //   if (endDateInputRef.current) {
+  //     endDateInputRef.current.showPicker(); 
+  //   }
+  // };
 
   const [selectedSection,setSelectedSection] = useState(0)
 

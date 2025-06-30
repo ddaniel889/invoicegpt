@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import styles from "./AddEmailsInput.module.css";
-import miniClose from "../../../../assets/miniClose.svg";
+// import miniClose from "../../../../assets/miniClose.svg";
 import DeleteButton from "../../../DeleteButton/DeleteButton";
 import Advertency from "../Advertency/Advertency";
+
+
 const AddEmailsInput = ({ addedEmails, setAddedEmails, placeholder }) => {
   const [value, setValue] = useState("");
 

@@ -2,7 +2,7 @@ import React, { useEffect, useRef,useState } from "react";
 import styles from "./ModalTemplate.module.css";
 import Button from "../Button/Button";
 import { ReactComponent as ArrowDown } from "../../assets/ArrowLeftWhite.svg";
-import { ReactComponent as RedTrash } from "../../assets/redTrash.svg";
+// import { ReactComponent as RedTrash } from "../../assets/redTrash.svg";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -17,23 +17,23 @@ const ModalTemplate = ({
   isAnimating,
   newContact,
   selectedContact,
-  typeTextHeader = "Nuevo",
+  // typeTextHeader = "Nuevo",
   reverseMobile,
-  handleDelete,
-  setShowNewBill,
+  // handleDelete,
+  // setShowNewBill,
   assets,
-  contact,
+  // contact,
   profileImageCenter,
-  setShowNewContact,
+  // setShowNewContact,
   bill,
   saveDocument,
   type,
   customStyleModalTemplateHeader,
   customStyleContentContainer,
-  customStyleButtonContainer,
+  // customStyleButtonContainer,
   customStyleButtonHeader,
   customStyleModalTemplate,
-  father
+  // father
 }) => {
   const [t] = useTranslation("Contacts");
   const navigate = useNavigate();

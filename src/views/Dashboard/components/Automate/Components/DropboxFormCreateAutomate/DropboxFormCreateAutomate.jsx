@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import TitleFormsComponent from "../../shared/TitleFormsComponent";
 import styles from "../GmailFormCreateAutomate/gmail.module.css";
-import { ReactComponent as DriveIcon } from "../../../../assets/drive.svg";
-import SelectComponent from "../../../SelectComponent/SelectComponent";
+// import { ReactComponent as DriveIcon } from "../../../../assets/drive.svg";
+// import SelectComponent from "../../../SelectComponent/SelectComponent";
 import InputComponent from "../../../InputComponent/InputComponent";
 import SearchSVG from "../../svgs/SearchSVG";
-import CheckboxComponent from "../../shared/CheckboxComponent";
+// import CheckboxComponent from "../../shared/CheckboxComponent";
 import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
-import LabelSVG from "../../svgs/LabelSVG";
+// import LabelSVG from "../../svgs/LabelSVG";
 import TextSVG from "../../svgs/TextSVG";
 import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
 import { ReactComponent as GmailIcon } from "../../../../assets/gmail.svg";
@@ -29,23 +29,14 @@ const DropboxFormCreateAutomate = ({
   const [showAddConnection, setShowAddConnection] = useState(false);
 
   const handleConfigurationChange = (key, value) => {
-    setConfiguration((prev) => ({
-      ...prev,
-      [key]: value,
-    }));
+    setConfiguration((prev) => ({ ...prev, [key]: value, }));
   };
 
   const addConnection = (connection) => {
-    const updatedConnections = [
-      ...(configuration?.dropboxConnectionData || []),
-      connection,
-    ];
+    const updatedConnections = [ ...(configuration?.dropboxConnectionData || []), connection, ];
     handleConfigurationChange("dropboxConnectionData", updatedConnections);
     if (!configuration?.selectedDropboxConnection) {
-      handleConfigurationChange(
-        "selectedDropboxConnection",
-        connection.clientId
-      );
+      handleConfigurationChange( "selectedDropboxConnection", connection.clientId );
     }
   };
 
@@ -54,12 +45,8 @@ const DropboxFormCreateAutomate = ({
       <HeaderFormsComponent
         placeholder="Añade una cuenta de Dropbox"
         selectedEmailConnection={configuration?.selectedDropboxConnection}
-        setSelectedEmailConnection={(value) =>
-          handleConfigurationChange("selectedDropboxConnection", value)
-        }
-        emailConnections={(configuration?.dropboxConnectionData || []).map(
-          (connection) => connection.clientId
-        )}
+        setSelectedEmailConnection={(value) => handleConfigurationChange("selectedDropboxConnection", value) }
+        emailConnections={(configuration?.dropboxConnectionData || []).map( (connection) => connection.clientId )}
         action={() => setShowAddConnection(true)}
         icon={<DropboxIcon />}
       />
@@ -86,9 +73,7 @@ const DropboxFormCreateAutomate = ({
 
           <InputComponent
             value={configuration?.filesKeyWords}
-            setValue={(value) =>
-              handleConfigurationChange("filesKeyWords", value)
-            }
+            setValue={(value) => handleConfigurationChange("filesKeyWords", value) }
             placeholder="Palabras clave separadas por coma"
             typeInput="text"
           />
@@ -96,9 +81,7 @@ const DropboxFormCreateAutomate = ({
             marginTop="10px"
             color="#10A37F"
             state={configuration?.filesExactMatch || false}
-            setState={(value) =>
-              handleConfigurationChange("filesExactMatch", value)
-            }
+            setState={(value) => handleConfigurationChange("filesExactMatch", value) }
             text="Match exacto"
           />
         </div>
@@ -110,9 +93,7 @@ const DropboxFormCreateAutomate = ({
             marginTop="10px"
             color="#10A37F"
             state={configuration?.allowAllFileTypes || false}
-            setState={(value) =>
-              handleConfigurationChange("allowAllFileTypes", value)
-            }
+            setState={(value) => handleConfigurationChange("allowAllFileTypes", value) }
             text="Incluir todos los tipos de archivos"
           />
           <div className={styles.cardTypesContainer}>

@@ -825,8 +825,6 @@ if (selectedOption.date && definitiveFiltered) {
   }, [renameFolder]);
 
   const iconToUserFiles = (key) => {
-
-
     return (<>
       <div
         style={iconSkeleton ? { opacity: "0" } : { opacity: "1" }}

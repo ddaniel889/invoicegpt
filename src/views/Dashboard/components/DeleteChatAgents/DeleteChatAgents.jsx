@@ -16,13 +16,17 @@ import { deleteAllContacts, getAllContacts } from "../../../../actions/contacts"
 import { deleteAllAssets, getAllAssets } from "../../../../actions/assets";
 import { deleteNotification, logicalDeletedAccount } from "../../../../actions/user";
 import { useNavigate } from "react-router-dom";
+
+import { setChatList } from "../../../../slices/chatSlices";
+
+
 const DeleteChatAgents = ({
   type,
   user,
   setDeleteChats,
   selectedOption,
-  setChats,
-  chats,
+  // setChats,
+  // chats,
   deleteCategory,
   handleDeleteCategory,
   variant = "confirm",
@@ -68,9 +72,10 @@ const DeleteChatAgents = ({
         
         if (res?.payload?.success) {
 
-          setChats((prevChats) =>
-            prevChats.filter((chat) => chat.id !== selectedOption.id)
-          );
+          dispatch(setChatList(chatList.filter((chat) => chat.id !== selectedOption.id)));
+          // setChats((prevChats) =>
+          //   prevChats.filter((chat) => chat.id !== selectedOption.id)
+          // );
         }
 
 

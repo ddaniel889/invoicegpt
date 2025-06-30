@@ -117,7 +117,8 @@ const automationsSlices = createSlice({
       state.userAutomations = [newConfigurationData];
     },
     setAutomateSelected: (state, action) => {
-      const type = action.payload.type;
+      const type = action?.payload?.type;
+      if(type){
       function clearObject(obj) {
         if (obj && typeof obj === "object" && !Array.isArray(obj)) {
           return Object.fromEntries(
@@ -136,6 +137,7 @@ const automationsSlices = createSlice({
       delete newConfigurationData.userId;
       delete newConfigurationData.email;
       state.automateSelected = newConfigurationData;
+    }
     },
     setVariablesSelectedToRenameFiles: (state, action) => {
       const newVariables = state.variablesSelectedToRenameFiles.find(

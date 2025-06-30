@@ -18,7 +18,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { useTranslation } from "react-i18next";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
-import KIcon from "../../../assets/KIcon.svg";
+// import KIcon from "../../../assets/KIcon.svg";
 import lIcon from "../../../assets/lIcon.svg";
 import { ReactComponent as RedTrash } from "../../../assets/redTrash.svg";
 import { ReactComponent as Phone } from "../../../assets/phoneIcon.svg";
@@ -28,30 +28,30 @@ import { ReactComponent as GreenPhoneIcon } from "../../../assets/greenPhoneIcon
 import { ReactComponent as GrayTagIcon } from "../../../assets/tagNewIcon.svg";
 import { ReactComponent as GreenCopyIcon } from "../../../assets/greenCopyIcon.svg";
 import { ReactComponent as LocationParamIcon } from "../../../assets/LocationParamIcon.svg";
-import { ReactComponent as Pencil } from "../../../assets/pencilEdit.svg";
-import { ReactComponent as BlackCheckboxIcon } from "../../../assets/blackCheckboxIcon.svg";
+// import { ReactComponent as Pencil } from "../../../assets/pencilEdit.svg";
+// import { ReactComponent as BlackCheckboxIcon } from "../../../assets/blackCheckboxIcon.svg";
 import { ReactComponent as ArrowDown } from "../../../assets/arrowDownGray.svg";
-import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
-import { ReactComponent as EyePassword } from "../../../assets/eyePassword.svg";
-import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
-import { ReactComponent as EyePasswordSlash } from "../../../assets/eyePasswordSlash.svg";
+// import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
+// import { ReactComponent as EyePassword } from "../../../assets/eyePassword.svg";
+// import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
+// import { ReactComponent as EyePasswordSlash } from "../../../assets/eyePasswordSlash.svg";
 import ItemNavigation from "../ItemNavigation/ItemNavigation";
 import { ReactComponent as ContactIdentification } from "../../../assets/contactIdentificationIcon.svg";
 import { ReactComponent as BillingDetailIcon } from "../../../assets/billingDetailIcon.svg";
 import { ReactComponent as ParametersIcon } from "../../../assets/parametersIcon.svg";
 import { ReactComponent as IconForSee } from "../../../assets/iconForSee.svg";
-import { ReactComponent as PencilForPopup } from "../../../assets/pencilForPopup.svg";
+// import { ReactComponent as PencilForPopup } from "../../../assets/pencilForPopup.svg";
 import { ReactComponent as FilterIcon1InExplore } from "../../../assets/filterIcon1InExplore.svg"
 import k from "../../../assets/k.svg";
 import { ReactComponent as ComplementaryAndSubstitute } from "../../../assets/complementaryAndSubstituteIcon.svg";
 import SortableItem from './SortableItem.jsx'
 import QRCodeGenerator from "../../QRCodeGenerator/QRCodeGenerator";
-import { useLocation, useParams } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 
 import { useDispatch, useSelector } from "react-redux";
 import { createVariable, getVariable } from "../../../../../actions/user";
 import ProfileModalTemplate from "../../ProfileModalTemplate/ProfileModalTemplate";
-import DeleteButton from "../../DeleteButton/DeleteButton";
+// import DeleteButton from "../../DeleteButton/DeleteButton";
 
 const ContactAssetNavigation = ({
   type,
@@ -63,13 +63,13 @@ const ContactAssetNavigation = ({
   setShowCreateParameter,
   showCreateParameter,
   data,
-  setData,
+  // setData,
   setImage,
   handleBtnsActions,
   setShowAddTags,
   showAddTags,
   copyClipboard,
-  setSelectedTags,
+  // setSelectedTags,
   setTypeLocation,
   setLocationState,
   typeContainer,
@@ -666,6 +666,33 @@ const handleDragEnd = (event) => {
       ...prev,
       parameters: reordered
     }));
+
+        if (location.pathname.split("/").find(path => path == "assets")) {
+     const fn = async () => {
+       await dispatch(createVariable({
+      variableData: {
+        title: "tableView",
+        type: "tableView",
+        parametersAssets: reordered
+      }
+    }));
+     dispatch(getVariable({ type: 'tableView' }))
+     }
+      fn()
+   }
+   else if (location.pathname.split("/").find(path => path == "contacts")) {
+    const fn = async () => {
+       await dispatch(createVariable({
+      variableData: {
+        title: "tableView",
+        type: "tableView",
+        parametersContacts: reordered
+      }
+    }));
+     dispatch(getVariable({ type: 'tableView' }))
+     }
+     fn()
+   }
   }
 };
 
@@ -806,6 +833,7 @@ const parameterIndex = tableView?.parametersContacts.findIndex(param => param.id
       }
        await dispatch(getVariable({ type: 'tableView' }))
 }
+
 
 
 
@@ -1048,7 +1076,7 @@ return (
         </ul>
       </div>
 
-{
+{/* {
   typeContainer === "popup" &&
   <div style={{ pointerEvents: "auto" }}>
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEndText}>
@@ -1072,11 +1100,10 @@ return (
       </SortableContext>
     </DndContext>
   </div>
-}
+} */}
 
 
-{
-  typeContainer !== "popup" &&
+
   <div
     className={styles.parameters}
     onClick={() => {
@@ -1099,10 +1126,8 @@ return (
         })`}
     </span>
   </div>
-}
 
-{
-  typeContainer !== "popup" &&
+
   <div
     className={styles.parametersContainer}
     style={{
@@ -1139,7 +1164,7 @@ return (
       </SortableContext>
     </DndContext>
   </div>
-}
+
 
 {
   !newContact && typeContainer !== "popup" && (

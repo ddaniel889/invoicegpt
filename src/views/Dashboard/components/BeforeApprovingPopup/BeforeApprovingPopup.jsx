@@ -7,7 +7,7 @@ import { ReactComponent as CheckedGreenLockBlackIcon } from "../../assets/checke
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { useTranslation } from "react-i18next";
-import { Clock3 } from 'lucide-react';
+// import { Clock3 } from 'lucide-react';
 
 const BeforeApprovingPopup = ({
   setBeforeApproveDocument,
@@ -18,7 +18,7 @@ const BeforeApprovingPopup = ({
   selectedColor,
   setSelectedColor,
   setIcon,
-  iconSelected,
+  // iconSelected,
   fnUpDateDoc
 }) => {
   const [t] = useTranslation('Preview')

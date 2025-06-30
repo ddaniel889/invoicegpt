@@ -13,21 +13,21 @@ import AddConnectionModal from "../Components/AddConenctionModal/AddConnectionMo
 import { useDispatch, useSelector } from "react-redux";
 import { getWhatssapQr } from "../../../../../actions/automate";
 const NotificationsConfirmComponent = ({
-  title,
+  // title,
   icons,
   type1,
   type2,
-  mainState,
-  setMainState,
-  placeholder1,
+  // mainState,
+  //setMainState,
+  //placeholder1,
   placeholder2,
   state1,
-  state1Value,
-  setState1Value,
+  //state1Value,
+  //setState1Value,
   setState1,
   state2,
-  state2Value,
-  setState2Value,
+  //state2Value,
+  //setState2Value,
   setState2,
   gmailTo,
   setGmailTo,
@@ -42,8 +42,7 @@ const NotificationsConfirmComponent = ({
   setPhoneListNotificate,
 }) => {
   const [inputValue, setInputValue] = useState(""); 
-  const [showAddConnectionWhatsapp, setShowAddConnectionWhatsapp] =
-    useState(false);
+  const [showAddConnectionWhatsapp, setShowAddConnectionWhatsapp] = useState(false);
   const [qr, setQr] = useState("");
 
   const dispatch = useDispatch();

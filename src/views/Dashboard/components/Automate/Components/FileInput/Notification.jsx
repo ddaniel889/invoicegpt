@@ -4,23 +4,23 @@ import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAu
 
 import styles from "./FileInput.module.css";
 
-import AddEmailsInput from "../AddEmailsInput/AddEmailsInput";
-import CheckboxWithText from "../../../CheckboxWithText/CheckboxWithText";
-import InputComponent from "../../../InputComponent/InputComponent";
-import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
+// import AddEmailsInput from "../AddEmailsInput/AddEmailsInput";
+// import CheckboxWithText from "../../../CheckboxWithText/CheckboxWithText";
+// import InputComponent from "../../../InputComponent/InputComponent";
+// import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 
 import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
 import { AutomateDataComponent } from "../../utils/automatesJson";
 
-import { ReactComponent as WhiteBolt } from "../../../../assets/whiteBolt.svg";
-import { ReactComponent as WhiteBell } from "../../../../assets/whiteBell.svg";
+// import { ReactComponent as WhiteBolt } from "../../../../assets/whiteBolt.svg";
+// import { ReactComponent as WhiteBell } from "../../../../assets/whiteBell.svg";
 import { ReactComponent as GreenBell } from "../../../../assets/GreenBell.svg";
 import { ReactComponent as CampanaBordes } from "../../../../assets/CampanaBordes.svg";
 
-import { ReactComponent as GmailIcon } from "../../../../assets/gmailwithoutbg.svg";
-import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
+// import { ReactComponent as GmailIcon } from "../../../../assets/gmailwithoutbg.svg";
+// import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
 
-import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
+// import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
 import EmailConfiguration from "../TelamatelFormAutomate/EmailConfiguration/EmailConfiguration";
 import { useTranslation } from "react-i18next";
 
@@ -87,9 +87,7 @@ const FileInputNotification = ({
 
   useEffect(() => {
     if (
-      configuration?.showContentCustomNotify &&
-      JSON.stringify(configuration?.showContentCustomNotify) !==
-        JSON.stringify(showContent)
+      configuration?.showContentCustomNotify && JSON.stringify(configuration?.showContentCustomNotify) !== JSON.stringify(showContent)
     ) {
       setShowContent(configuration?.showContentCustomNotify);
     } else if (
@@ -113,8 +111,7 @@ const FileInputNotification = ({
 
   useEffect(() => {
     if (
-      configuration?.mailBox &&
-      JSON.stringify(configuration?.mailBox) !== JSON.stringify(mailBox)
+      configuration?.mailBox && JSON.stringify(configuration?.mailBox) !== JSON.stringify(mailBox)
     ) {
       setMailBox(configuration?.mailBox);
     }
@@ -123,15 +120,13 @@ const FileInputNotification = ({
   useEffect(() => {
     if (
       configuration?.gmailTo &&
-      JSON.stringify(configuration?.gmailTo) !==
-        JSON.stringify(forToMessage.for)
+      JSON.stringify(configuration?.gmailTo) !== JSON.stringify(forToMessage.for)
     ) {
       setForToMessage((prev) => ({ ...prev, for: configuration?.gmailTo }));
     }
     if (
       configuration?.outlookTo &&
-      JSON.stringify(configuration?.outlookTo) !==
-        JSON.stringify(forToMessageOutlook.for)
+      JSON.stringify(configuration?.outlookTo) !== JSON.stringify(forToMessageOutlook.for)
     ) {
       setForToMessageOutlook((prev) => ({ ...prev, for: configuration?.outlookTo }));
     }
@@ -141,16 +136,14 @@ const FileInputNotification = ({
   useEffect(() => {
     if (
       configuration?.gmailSubject &&
-      JSON.stringify(configuration?.gmailSubject) !==
-        JSON.stringify(forToMessage.to) &&
+      JSON.stringify(configuration?.gmailSubject) !== JSON.stringify(forToMessage.to) &&
       subjectUpdated
     ) {
       setForToMessage((prev) => ({ ...prev, to: configuration?.gmailSubject }));
     }
     if (
       configuration?.outlookSubject &&
-      JSON.stringify(configuration?.outlookSubject) !==
-        JSON.stringify(forToMessageOutlook.to) &&
+      JSON.stringify(configuration?.outlookSubject) !== JSON.stringify(forToMessageOutlook.to) &&
       subjectUpdatedOutlook
     ) {
       setForToMessageOutlook((prev) => ({ ...prev, to: configuration?.outlookSubject }));
@@ -160,8 +153,7 @@ const FileInputNotification = ({
   useEffect(() => {
     if (
       configuration?.phoneListNotificate &&
-      JSON.stringify(configuration?.phoneListNotificate) !==
-        JSON.stringify(forToMessageWhatsapp)
+      JSON.stringify(configuration?.phoneListNotificate) !== JSON.stringify(forToMessageWhatsapp)
     ) {
       setForToMessageWhatsapp(configuration?.phoneListNotificate);
     }
@@ -170,8 +162,7 @@ const FileInputNotification = ({
   useEffect(() => {
     if (
       configuration?.mailBoxWhatsapp &&
-      JSON.stringify(configuration?.mailBoxWhatsapp) !==
-        JSON.stringify(mailBoxWhatsapp)
+      JSON.stringify(configuration?.mailBoxWhatsapp) !== JSON.stringify(mailBoxWhatsapp)
     ) {
       setMailBoxWhatsapp(configuration?.mailBoxWhatsapp);
     }

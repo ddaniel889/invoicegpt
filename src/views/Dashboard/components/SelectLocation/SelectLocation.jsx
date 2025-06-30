@@ -3,7 +3,7 @@ import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import styles from "./SelectLocation.module.css";
-import closeGray from "../../assets/closeGray.svg";
+// import closeGray from "../../assets/closeGray.svg";
 import folderIcon from "../../assets/S3/folderIcon.svg";
 import curvedLine from "../../assets/S3/curvedLine.svg";
 import CustomCheckboxWithLabel from "../CustomCheckboxWithLabel/CustomCheckboxWithLabel";

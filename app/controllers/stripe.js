@@ -234,7 +234,7 @@ const attachCustomPaymentMethodController = async (req, res) => {
   try {
 
 
-    const { paymentMethodId } = req.body
+    const { payMethod } = req.body
 
     const user = req.user
     const id = user._id.split('_').pop()
@@ -242,13 +242,23 @@ const attachCustomPaymentMethodController = async (req, res) => {
     const dbAccounts = await connectDB("db_accounts");
     let account = await dbAccounts.get(user._id);
 
+    console.log('create', account)
     if (!account) {
       return res
         .status(404)
         .send({ success: false, message: "User not found." });
     }
 
+    await dbAccounts.insert({
+      ...account,
+      payMethod: [
+        ...(account.payMethod || []),   
+        payMethod
+      ],
+    })
+
     let stripeCustomerId = account.stripeCustomerId;
+    console.log('stripeCustomerId', stripeCustomerId)
     if (!stripeCustomerId) {
       const customer = await stripe.customers.create({
         email: account.email,
@@ -276,18 +286,22 @@ const attachCustomPaymentMethodController = async (req, res) => {
       }
     }
 
+
+    console.log('paymentMethodId', payMethod.id)
  
 
     const attachmentResponse = await stripe.paymentMethods.attach(
-      paymentMethodId,
+      payMethod.id,
       {
         customer: stripeCustomerId,
       }
     );
 
+    console.log('attachmentResponse', attachmentResponse)
+
     const updatedCustomer = await stripe.customers.update(stripeCustomerId, {
       invoice_settings: {
-        default_payment_method: paymentMethodId,
+        default_payment_method: payMethod.id,
       },
     });
 

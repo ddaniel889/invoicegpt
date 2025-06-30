@@ -1,14 +1,14 @@
-import React, { useState, useEffect,useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import styles from "./AssetLine.module.css";
-import minus from "../../assets/minus.svg";
-import Tags from "../Tags/Tags";
-import tagIcon from "../../assets/tagIcon.svg";
+// import minus from "../../assets/minus.svg";
+// import Tags from "../Tags/Tags";
+// import tagIcon from "../../assets/tagIcon.svg";
 import { ReactComponent as GrabIcon } from "../../assets/grabIcon.svg";
 import { ReactComponent as UpdateIcon } from "../../assets/updateIcon.svg";
 import { ReactComponent as CheckedAssetLine } from "../../assets/checkedAssetLine.svg";
 import { ReactComponent as TitleFileIcon } from "../../assets/titleFileIcon.svg";
 import { ReactComponent as ClipIcon } from "../../assets/clipIcon.svg";
-import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg";
+// import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg";
 import { ReactComponent as TitleFileThirdIcon } from "../../assets/titleFileThirdIcon.svg";
 import { ReactComponent as PencilFileIcon } from "../../assets/pencilFileIcon.svg";
 import { useSortable } from "@dnd-kit/sortable";
@@ -16,38 +16,38 @@ import { CSS } from "@dnd-kit/utilities";
 import Button from "../Button/Button";
 import { resizeImage } from "../../../../utils/resizeImage";
 import ChangeImage from "../ChangeImage/ChangeImage";
-import { setAsset,setFatherNewAsset,setIdFatherNewAsset } from "@src/slices/assetsSlices";
+import { setAsset, setFatherNewAsset, setIdFatherNewAsset } from "@src/slices/assetsSlices";
 import { createAsset, updateAsset } from "../../../../actions/assets";
-import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
+// import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useLocation, useParams } from "react-router-dom";
-import jsxRuntime from "react/jsx-runtime";
+// import jsxRuntime from "react/jsx-runtime";
 import NewTag from "../NewTag/NewTag";
 
 const AssetLine = ({
   article,
   id,
-  articlesEditing,
-  editBaseImport,
-  editQuantity,
-  editTotal,
-  toggleArticleEditing,
-  handleDeleteActivo,
-  setShowTaxModal,
-  setShowDiscountModal,
-  handleEditBaseImport,
-  handleEditQuantity,
-  handleEditTotal,
+  // articlesEditing,
+  // editBaseImport,
+  // editQuantity,
+  // editTotal,
+  // toggleArticleEditing,
+  // handleDeleteActivo,
+  // setShowTaxModal,
+  // setShowDiscountModal,
+  // handleEditBaseImport,
+  // handleEditQuantity,
+  // handleEditTotal,
   handleInputChange,
-  handleDeleteAsset,
-  setNewAsset,
+  // handleDeleteAsset,
+  // setNewAsset,
   taxQuantity,
   editingTax,
-  handleInputChangeDiscount,
+  // handleInputChangeDiscount,
   editingDiscount,
   discountQuantity,
-  setSelectedAssetLine,
+  // setSelectedAssetLine,
   expanded,
   toggleExpanded,
   index,
@@ -72,29 +72,29 @@ const AssetLine = ({
     transition,
   };
 
-const [imageAsset, setImageAsset] = useState(null);
-const [editing, setEditing] = useState(false)
-const placeholder = "0,00"
-const [copyClipboard,setCopyclipboard] = useState(false)
-const [editingFileTitle,setEditingFileTitle] = useState(false)
+  const [imageAsset, setImageAsset] = useState(null);
+  // const [editing, setEditing] = useState(false)
+  const placeholder = "0,00"
+  const [copyClipboard, setCopyclipboard] = useState(false)
+  const [editingFileTitle, setEditingFileTitle] = useState(false)
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState(article.selectedTags || []);
   const [tags, setTags] = useState(article.tags || []);
   const inputTitleFile = useRef(null)
 
 
-  useEffect(()=> {
-   handleInputChange(id,"tags",tags,index)
-  },[tags])
+  useEffect(() => {
+    handleInputChange(id, "tags", tags, index)
+  }, [tags])
 
-    useEffect(()=> {
-   handleInputChange(id,"selectedTags",selectedTags,index)
-  },[selectedTags])
+  useEffect(() => {
+    handleInputChange(id, "selectedTags", selectedTags, index)
+  }, [selectedTags])
 
 
-  
 
-useEffect(() => {
+
+  useEffect(() => {
     if (editingFileTitle && inputTitleFile.current) {
       inputTitleFile.current.focus();
     }
@@ -104,17 +104,17 @@ useEffect(() => {
     if (!article) return;
     switch (type) {
       case 'clipboard':
-        let initialPath = (window.location.href).split("panel").slice(0,1).join("")
+        let initialPath = (window.location.href).split("panel").slice(0, 1).join("")
         initialPath = `${initialPath}assets/${id}`
         navigator.clipboard.writeText(initialPath)
-          setCopyclipboard(true)
-          setTimeout(() => {
-            setCopyclipboard(false)
-          }, 5000);
+        setCopyclipboard(true)
+        setTimeout(() => {
+          setCopyclipboard(false)
+        }, 5000);
         break;
 
-        case "inputFileTitle":
-          setEditingFileTitle((prev) => !prev)
+      case "inputFileTitle":
+        setEditingFileTitle((prev) => !prev)
         break;
       default:
         console.warn('Tipo de acción no reconocido:', type);
@@ -123,32 +123,32 @@ useEffect(() => {
 
   const handleUpdateAsset = () => {
     let action;
-       if (article._id) {
-         action = dispatch(updateAsset({
-           id: article?._id,
-           assetData: article,
-         }));
-       } else {
-         action = dispatch(createAsset({
-           assetData: article,
-         }));
-       }
+    if (article._id) {
+      action = dispatch(updateAsset({
+        id: article?._id,
+        assetData: article,
+      }));
+    } else {
+      action = dispatch(createAsset({
+        assetData: article,
+      }));
+    }
   }
 
 
 
 
-useEffect(() => {
-  editingTax && handleInputChange(id, "taxQuantity", taxQuantity)
-},[taxQuantity])
+  useEffect(() => {
+    editingTax && handleInputChange(id, "taxQuantity", taxQuantity)
+  }, [taxQuantity])
 
-useEffect(() => {
-  editingDiscount && handleInputChange(id, "DiscountQuantity", discountQuantity)
-},[discountQuantity])
+  useEffect(() => {
+    editingDiscount && handleInputChange(id, "DiscountQuantity", discountQuantity)
+  }, [discountQuantity])
 
-useEffect(() => {
-  article.image && setImageAsset(article.image)
-},[])
+  useEffect(() => {
+    article.image && setImageAsset(article.image)
+  }, [])
 
 
 
@@ -158,7 +158,7 @@ useEffect(() => {
 
     try {
       const resizedImage = await resizeImage(file);
-      const imageUrl = URL.createObjectURL(resizedImage); 
+      const imageUrl = URL.createObjectURL(resizedImage);
 
       setImageAsset(imageUrl);
 
@@ -177,7 +177,7 @@ useEffect(() => {
           cursor: "pointer",
           backgroundColor: "rgba(0, 0, 0, 0.001)",
         }}
- 
+
       >
         <div className={styles.articleTitle}>
           <span></span>
@@ -200,32 +200,32 @@ useEffect(() => {
                   ? { border: "1px solid #EAECF0", borderRadius: "16px" }
                   : expanded
                     ? {
-                        border: "1px solid #EAECF0",
-                        borderBottomRightRadius: "16px",
-                        borderBottomLeftRadius: "16px",
-                      }
+                      border: "1px solid #EAECF0",
+                      borderBottomRightRadius: "16px",
+                      borderBottomLeftRadius: "16px",
+                    }
                     : indexSelected !== null &&
-                        indexSelected + 1 == index &&
-                        index == endItem
+                      indexSelected + 1 == index &&
+                      index == endItem
                       ? { border: "1px solid #EAECF0", borderRadius: "16px" }
                       : indexSelected !== null && indexSelected + 1 == index
                         ? {
+                          border: "1px solid #EAECF0",
+                          borderTopRightRadius: "16px",
+                          borderTopLeftRadius: "16px",
+                        }
+                        : index == 0
+                          ? {
                             border: "1px solid #EAECF0",
                             borderTopRightRadius: "16px",
                             borderTopLeftRadius: "16px",
                           }
-                        : index == 0
-                          ? {
-                              border: "1px solid #EAECF0",
-                              borderTopRightRadius: "16px",
-                              borderTopLeftRadius: "16px",
-                            }
                           : index == endItem
                             ? {
-                                border: "1px solid #EAECF0",
-                                borderBottomRightRadius: "16px",
-                                borderBottomLeftRadius: "16px",
-                              }
+                              border: "1px solid #EAECF0",
+                              borderBottomRightRadius: "16px",
+                              borderBottomLeftRadius: "16px",
+                            }
                             : { borderBottom: "1px solid #EAECF0" }
             }
           >
@@ -254,7 +254,7 @@ useEffect(() => {
                     />
                   </div>
                   <div style={{ display: "flex", flexDirection: "column" }}>
-                   
+
 
                     <input
                       style={{
@@ -419,40 +419,40 @@ useEffect(() => {
                   onBlur={() => handleBtnsActions("inputFileTitle")}
                   onChange={(e) => {
                     handleInputChange(
-                          id,
-                          "fileTitle",
-                          e.target.value,
-                          index
-                        )
+                      id,
+                      "fileTitle",
+                      e.target.value,
+                      index
+                    )
                   }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
-                      e.preventDefault(); 
+                      e.preventDefault();
                       handleBtnsActions("inputFileTitle");
-                  
+
                     }
                   }}
                 />
-                <TitleFileIcon onClick={() => handleBtnsActions("inputFileTitle") } className={editingFileTitle && styles.activeBtn} />
+                <TitleFileIcon onClick={() => handleBtnsActions("inputFileTitle")} className={editingFileTitle && styles.activeBtn} />
               </div>
 
-              <ClipIcon onClick={() => handleBtnsActions("clipboard")} className={copyClipboard && styles.activeBtn}/>
-         
-              <TitleFileThirdIcon onClick={() => {setShowAddTags(true);}} />
+              <ClipIcon onClick={() => handleBtnsActions("clipboard")} className={copyClipboard && styles.activeBtn} />
+
+              <TitleFileThirdIcon onClick={() => { setShowAddTags(true); }} />
               <PencilFileIcon onClick={() => {
-                     dispatch(setAsset(article));
-                     dispatch(setFatherNewAsset('panelWithAsset'));
-                     dispatch(setIdFatherNewAsset(params.id))
-                     navigate(`/admin/assets/${article._id}`,{ state: { backgroundLocation: location } });
+                dispatch(setAsset(article));
+                dispatch(setFatherNewAsset('panelWithAsset'));
+                dispatch(setIdFatherNewAsset(params.id))
+                navigate(`/admin/assets/${article._id}`, { state: { backgroundLocation: location } });
               }} />
             </div>
             <div className={styles.expandContentRow2}>
               <Button
                 action={(e) => {
-                      e.stopPropagation();
-                      handleUpdateAsset();
-                      setUpdate(false);
-                    }}
+                  e.stopPropagation();
+                  handleUpdateAsset();
+                  setUpdate(false);
+                }}
                 headerStyle={{ width: "100%", height: "40px" }}
               >
                 Guardar activo
@@ -460,17 +460,17 @@ useEffect(() => {
             </div>
           </div>
         </div>
-      
+
       </div>
       {showAddTags && (
-              <NewTag customStyleAssetLine={{width:"15px", height:"15px"}}
-                setShowNewTagModal={setShowAddTags}
-                setSelectedTags={setSelectedTags}
-                selectedTags={selectedTags}
-                setTags={setTags}
-                tags={tags}
-              />
-            )}
+        <NewTag customStyleAssetLine={{ width: "15px", height: "15px" }}
+          setShowNewTagModal={setShowAddTags}
+          setSelectedTags={setSelectedTags}
+          selectedTags={selectedTags}
+          setTags={setTags}
+          tags={tags}
+        />
+      )}
     </div>
   );
 };

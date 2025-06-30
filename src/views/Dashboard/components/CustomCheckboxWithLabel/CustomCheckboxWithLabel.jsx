@@ -2,8 +2,8 @@ import styles from "./CustomCheckboxWithLabel.module.css";
 
 const CustomCheckboxWithLabel = ({
   label,
-  selectedNetworks,
-  handleSelectAll,
+  // selectedNetworks,
+  // handleSelectAll,
   checked,
   onChange,
 }) => {

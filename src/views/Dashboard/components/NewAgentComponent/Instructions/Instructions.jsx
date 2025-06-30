@@ -10,7 +10,7 @@ const Instructions = ({
   setLocalAgent,
   setTempInstruction,
   tempInstruction,
-  handleEnterPress,
+  // handleEnterPress,
 }) => {
   const [t] = useTranslation("ChatView");
   const [selectedType, setSelectedType] = useState("prompts");
@@ -82,7 +82,6 @@ const Instructions = ({
       actions: ['imageGenerationAgentAction1','imageGenerationAgentAction2','imageGenerationAgentAction3','imageGenerationAgentAction4','imageGenerationAgentAction5'],
     },
   ];
-console.log('tempInstruction',tempInstruction)
   return (
     <div className={styles.newAgentSection}>
       <div className={styles.typesPrompts}>

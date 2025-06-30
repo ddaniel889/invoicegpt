@@ -56,7 +56,8 @@ const sendTextData = async ({
             }
       
             const newChat = await dbChat.insert(chat);
-            chat._rev = newChat._rev
+
+            chat._rev = newChat.rev
         } else{
           chat = chat.docs[0];
         }
@@ -85,10 +86,12 @@ const sendTextData = async ({
   
         chat.messages.push(message)
     
+
        const result = await dbChat.insert({
           ...chat,
           updatedAt: new Date().toISOString(),
         })
+
 
       }
   

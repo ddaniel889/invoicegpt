@@ -219,7 +219,7 @@ const General = ({
       </div>
 
       <div className={styles.labelGeneral}>
-        <div className={`${styles.row} ${styles.editButton}`}>
+        {/* <div className={`${styles.row} ${styles.editButton}`}>
           <Button
             type="button"
             action={() =>
@@ -228,13 +228,13 @@ const General = ({
           >
             {editingLabel.language ? t('save') : t('edit')}
           </Button>
-        </div>
+        </div> */}
         <div className={styles.row}>
           <p>{t('language')}</p>
           <DropdownFlags
             selectedCountry={userData?.language}
             setSelectedCountry={changeCountry}
-            editing={editingLabel.language}
+            editing={'edit'}
             type="language"
           />
         </div>

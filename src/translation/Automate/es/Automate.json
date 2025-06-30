@@ -112,5 +112,7 @@
   "HR":"RRHH",
   "Logistics":"Logística",
   "Fintech":"Fintech",
+    "orderByCategory":"Ordenar por categoria",
   "Ecommerce":"E-commerce"
+
 }

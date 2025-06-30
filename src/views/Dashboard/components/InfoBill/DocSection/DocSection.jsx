@@ -10,7 +10,7 @@ import EditableInput from '../../AccountSettings/EditableInput/EditableInput';
 import DateInput from '../../Calendar/Calendar';
 import { saveQRConfig, selectQRConfig } from '@src/slices/qrCodeSlice';
 import { saveQRConfigToDb, saveSelectedQRConfigToDoc } from '@src/actions/docs';
-import { testEmails } from '../../../../../actions/user';
+// import { testEmails } from '../../../../../actions/user';
 import { updateDoc } from '../../../../../actions/docs';
 import { InputCalendar } from '../../../screens/CalendarView/Calendar/components/InputCalendar';
 import { CalendarContext, CalendarContextProvider } from '../../../screens/CalendarView/CalendarContext';

@@ -1,32 +1,32 @@
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./cardAutomate.module.css";
 import CircleDeleteSVG from "../../svgs/CircleDeleteSVG";
-import ConfirmationPopup from "../../../ConfirmationPopup/ConfirmationPopup";
-import { deleteAutomation } from "../../../../../../actions/automate";
+// import ConfirmationPopup from "../../../ConfirmationPopup/ConfirmationPopup";
+// import { deleteAutomation } from "../../../../../../actions/automate";
 import { ReactComponent as PencilEdit } from "../../../../assets/pencilEdit.svg";
 import { useDispatch, useSelector } from "react-redux";
 import { setAutomateSelected } from "../../../../../../slices/automateSlices";
 import { useTranslation } from "react-i18next";
 import { formatAgoDate } from "../../../../../../utils/agoDateUtil";
-import { useLocation, useParams } from "react-router-dom";
+// import { useLocation, useParams } from "react-router-dom";
 
 const CardAutomate = ({
   name,
   image,
   available = true,
-  contactType,
+  // contactType,
   typeContent,
   type,
   fullContent,
   isActive,
-  onCardClick,
+  // onCardClick,
   last,
   fromPanel,
   automationData,
   nameTitle,
   contentTelematel,
   id,
-  prueba,
+  // prueba,
   labelsNames,
   actionsVariables,
   customStyles,
@@ -34,16 +34,16 @@ const CardAutomate = ({
   fromWhere,
   searchTerm,
   description,
-  handleCloseNewClient,
-  showDeletePopup, 
+  // handleCloseNewClient,
+  // showDeletePopup, 
   setShowDeletePopup,
   setSelectedAutomateToDelete,
   close,
   data_contain_styles={},
-  setHideAutomate = {},
-  handleAnimationEffect
+  setHideAutomate,
+  // handleAnimationEffect
 }) => {
-  const params = useLocation()
+  // const params = useLocation()
   const [t] = useTranslation("Preview");
   
   const dispatch = useDispatch();
@@ -51,15 +51,15 @@ const CardAutomate = ({
   const [variables, setVariables] = useState([]);
   const { automateSelected } = useSelector((state) => state.automate);
   const [iconSkeleton, setIconSkeleton] = useState(false);
-  const handleDelete = async () => {
-    const res = await dispatch(
-      deleteAutomation({
-        automationId: automationData.id,
-        userId: automationData.userId,
-      })
-    );
-    return res;
-  };
+  // const handleDelete = async () => {
+  //   const res = await dispatch(
+  //     deleteAutomation({
+  //       automationId: automationData.id,
+  //       userId: automationData.userId,
+  //     })
+  //   );
+  //   return res;
+  // };
 
   useEffect(() => {
     if (labelsNames) {
@@ -125,7 +125,8 @@ const CardAutomate = ({
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          setHideAutomate(true)
+         setHideAutomate &&  setHideAutomate(true)
+         onCardClick && onCardClick(id)
           if (fromPanel) {
             available && typeContent(type, automateSelected);
             if(automationData.id && window.location.search){

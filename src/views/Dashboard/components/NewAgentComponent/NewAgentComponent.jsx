@@ -86,7 +86,7 @@ const AgentTypes = [
 
 const NewAgentComponent = ({
   setShowNewAgent,
-  idSelectedAgent, 
+  // idSelectedAgent, 
   userData, 
   setUserData, 
   chatAgentId,
@@ -106,7 +106,7 @@ const NewAgentComponent = ({
   const dispatch = useDispatch();
   const [isLoadBot, setIsLoadBot] = useState(false);
   const { id } = useParams();
-  const [localAgentId, setLocalAgentId] = useState(idSelectedAgent);
+  const [localAgentId, setLocalAgentId] = useState(null);
   const [localAgent, setLocalAgent] = useState(
     userData
       ? userData

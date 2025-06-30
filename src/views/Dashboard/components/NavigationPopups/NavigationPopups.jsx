@@ -39,7 +39,7 @@ const NavigationPopups = ({
   fileInputRef,
   father,
   setParameterType,
-  customStyleNavigationPopupsContainer
+  // customStyleNavigationPopupsContainer
 }) => {
   const components = [
     {
