@@ -36,9 +36,9 @@ const Automate = ({
   close,
   newData,
   typeContent,
-  isModalAutomate,
+  // isModalAutomate,
   setIsModalAutomate,
-  isAnimating,
+  // isAnimating,
   setIsAnimating,
   type,
   showDeletePopup, setShowDeletePopup,
@@ -56,16 +56,16 @@ const Automate = ({
   const dispatch = useDispatch();
   const [searchTerm, setSearchTerm] = useState("");
   const [showIniAutomate, setShowIniAutomate] = useState(false);
-  const [hovered, setHovered] = useState(false)
+  // const [hovered, setHovered] = useState(false)
   const [animationDirection, setAnimationDirection] = useState("in");
   const [visible, setVisible] = useState(true)
   const [animate, setAnimate] = useState(false);
   const [animateState, setAnimateState] = useState(null);
 
-  const triggerAnimation = () => {
-    setAnimate(false);
-    setTimeout(() => setAnimate(true), 300); 
-  };
+  // const triggerAnimation = () => {
+  //   setAnimate(false);
+  //   setTimeout(() => setAnimate(true), 300); 
+  // };
 
   useEffect(() => {
     if (search) {

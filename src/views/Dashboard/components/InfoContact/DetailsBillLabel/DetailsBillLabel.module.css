@@ -5,7 +5,7 @@
   color: var(--_71-color);
   gap: 5px;
   border-bottom: 1px solid var(--eb-border);
-  padding-bottom: 10px;
+  margin-top: 20px;
 }
 .detailsBill {
   display: flex;
@@ -74,6 +74,7 @@
   .info {
     display: flex;
     width: 100%;
+    gap: 10px;
     span {
       width: fit-content;
       color: var(--_71-color);

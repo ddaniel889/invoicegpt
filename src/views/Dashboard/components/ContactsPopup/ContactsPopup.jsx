@@ -14,7 +14,7 @@ import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 const ContactsPopup = forwardRef(
   ({ handleContactClick,
     handleAssetClick, 
-    setShowNewContact, 
+    // setShowNewContact, 
     type, 
     inputValue,
     setNewContact, 
@@ -25,7 +25,7 @@ const ContactsPopup = forwardRef(
     father
   }, ref) => {
     const dispatch = useDispatch();
-    const { contacts, loading } = useSelector((state) => state.contacts);
+    const { contacts } = useSelector((state) => state.contacts);
     const { t } = useTranslation("Assets");
     const { assets } = useSelector((state) => state.assets);
     const [contactImages, setContactImages] = useState({});

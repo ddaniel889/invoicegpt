@@ -41,12 +41,14 @@ import Formula from "./types/Formula";
 
 
 
-const CreateParameterPopup = ({ setState, 
+const CreateParameterPopup = ({ 
+  setState, 
   setShowCreateParameter,
   setLocationState,
   setTypeLocation,
   locationParameter,
-  saveParameter }) => {
+  saveParameter 
+}) => {
   const [t] = useTranslation("Contacts");
 
   const [editingInput,setEditingInput] = useState(false)

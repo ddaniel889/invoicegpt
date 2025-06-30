@@ -7,7 +7,7 @@ const OptionsSwitchComponent = ({
   notSwitch,
   isChecked,
   setIsChecked,
-  border = "1px solid #E5E5E5",
+  // border = "1px solid #E5E5E5",
   marginLeft,
   subtitle,
   blackBg

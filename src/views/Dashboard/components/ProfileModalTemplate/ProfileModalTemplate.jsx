@@ -2,7 +2,7 @@ import React, { useState, useRef } from "react";
 import emptyImage from "../../assets/ImageEmpty.svg";
 import styles from "./ProfileModalTemplate.module.css";
 import { ReactComponent as CameraIcon } from "../../assets/camIconBW.svg";
-import { getContactImage } from "../../../../actions/contacts";
+// import { getContactImage } from "../../../../actions/contacts";
 import { useDispatch } from "react-redux";
 
 const ProfileModalTemplate = ({

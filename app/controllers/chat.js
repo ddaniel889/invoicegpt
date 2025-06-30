@@ -329,14 +329,16 @@ const sendMessageController = async (req, res) => {
 
   agent = agent.docs[0];
 
-  const {
-    _id: agentID,
-    name: agentName,
-    tone: agentTone,
-    answer: agentAnswer,
-    description: agentDescription,
-    language: agentLanguage
-  } = agent;
+  console.log('agent',agent)
+  // const {
+  //   _id: agentID,
+  //   name: agentName,
+  //   tone: agentTone,
+  //   answer: agentAnswer,
+  //   description: agentDescription,
+  //   language: agentLanguage,
+  //   scheduledResponses: agentResponses
+  // } = agent;
 
 
   sendTextData({
@@ -345,7 +347,7 @@ const sendMessageController = async (req, res) => {
     type: 'me',
     conf: {
       userId: id,
-      agentId: agentID,
+      agentId: agent._id,
       chatId: chatId,
       ...(isRAG && { isRAG: isRAG }),
       ...(threadId && { threadId: threadId }),
@@ -564,11 +566,13 @@ const sendMessageController = async (req, res) => {
     prompt: text,
     token: user.tokenGPT,
     id: id,
-    language: agentLanguage,
-    description: agentDescription,
-    tone: agentTone,
-    answer: agentAnswer,
-    agentId: agentID,
+    agentId: agent._id,
+    agent: agent,
+    // language: agentLanguage,
+    // description: agentDescription,
+    // tone: agentTone,
+    // answer: agentAnswer,
+    // agentId: agentID,
     chatId: chatId,
     threadId: threadId,
     replyId: replyId,

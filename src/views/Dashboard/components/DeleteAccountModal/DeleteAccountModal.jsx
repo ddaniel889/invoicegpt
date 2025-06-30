@@ -11,7 +11,13 @@ import {
     deleteAccount,
 
   } from "../../../../actions/user";
-const DeleteAccountModal = ({setAccountSelected,setAccountsInfoSelecteds,user, setShowDeleteAccounts, accountSelected }) => {
+const DeleteAccountModal = ({
+  setAccountSelected,
+  setAccountsInfoSelecteds,
+  user, 
+  setShowDeleteAccounts, 
+  accountSelected 
+}) => {
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
   const [deleteChatsPassword, setDeleteChatsPassword] = useState("");

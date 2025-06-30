@@ -37,7 +37,7 @@ const AutomatesComponentIn = ({
   const [showFormtoGetQr, setShowFormtoGetQr] = useState(true);
   const [deviceName, setDeviceName] = useState("");
   const { user } = useSelector((state) => state.user);
-  const gloabalstate = useSelector((state) => state.automate);
+  // const gloabalstate = useSelector((state) => state.automate);
   const dispatch = useDispatch();
 
   const [showQrWhatsApp, setShowQrWhatsApp] = useState(false);

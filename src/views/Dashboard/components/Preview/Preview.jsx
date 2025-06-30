@@ -59,11 +59,11 @@ import WantCancelDocument from "../WantCancelDocument/WantCancelDocument.jsx";
 import CancelDocument from "../CancelDocument/CancelDocument.jsx";
 import QRCodeGenerator from "../QRCodeGenerator/QRCodeGenerator.jsx";
 import { useNavigate, useParams } from "react-router-dom";
-import { FaClock } from "react-icons/fa";
-import { FaCheckCircle } from "react-icons/fa";
-import { TbAlertTriangleFilled } from "react-icons/tb";
-import { GoXCircleFill } from "react-icons/go";
-import { LuTrash2 } from "react-icons/lu";
+// import { FaClock } from "react-icons/fa";
+// import { FaCheckCircle } from "react-icons/fa";
+// import { TbAlertTriangleFilled } from "react-icons/tb";
+// import { GoXCircleFill } from "react-icons/go";
+// import { LuTrash2 } from "react-icons/lu";
 import DynamicTable from "../DynamicTable/DynamicTable";
 import { formatAgoDate } from "../../../../utils/agoDateUtil"
 

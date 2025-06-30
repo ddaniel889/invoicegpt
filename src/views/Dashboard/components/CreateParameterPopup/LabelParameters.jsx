@@ -3,7 +3,16 @@ import styles from './CreateParameterPopup.module.css';
 import { useTranslation } from 'react-i18next';
 import { ReactComponent as PencilEdit } from '../../assets/pencilEdit.svg';
 
-const LabelParameters = ({value,text, parameterData, editingInput, setEditingInput, children,direction,  checkEditingValidation = true  }) => {
+const LabelParameters = ({
+  value,
+  text, 
+  // parameterData, 
+  editingInput, 
+  setEditingInput, 
+  children,
+  direction,  
+  checkEditingValidation = true  
+}) => {
   const [t] = useTranslation("Contacts");
 
   return (

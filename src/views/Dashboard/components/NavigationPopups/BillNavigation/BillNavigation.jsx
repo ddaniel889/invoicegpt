@@ -43,8 +43,8 @@ import AddTax from "../../AddTax/AddTax";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
 import {
-  fetchMetadataPDF,
-  fetchPDF,
+  // fetchMetadataPDF,
+  // fetchPDF,
   getPdfBase64,
   handleFileUpload,
 } from "../../../../../utils/pdfUtils";
@@ -76,7 +76,7 @@ const BillNavigation = ({
   setBeforeApproveDocument,
   handleBtnsActions,
   setShowAddTags,
-  showAddTags,
+  // showAddTags,
   setSelectedTags,
   fileInputRef,
   typeContainer

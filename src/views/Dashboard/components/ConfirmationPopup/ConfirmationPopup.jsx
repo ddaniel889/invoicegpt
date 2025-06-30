@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import styles from "./ConfirmationPopup.module.css";
-import closeGray from "../../assets/closeGray.svg";
+// import closeGray from "../../assets/closeGray.svg";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import { useTranslation } from "react-i18next";
 const ConfirmationPopup = ({

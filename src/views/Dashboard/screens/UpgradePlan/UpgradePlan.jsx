@@ -6,7 +6,7 @@ import grayCard from "../../assets/grayCard.svg";
 import InputWithTitle from "../../components/InputWithTitle/InputWithTitle";
 import CheckboxWithText from "../../components/CheckboxWithText/CheckboxWithText";
 import greenTagIcon from "../../assets/greenTagIcon.svg";
-import {ReactComponent as MoreInfoIcon} from "../../assets/moreInfoIcon.svg";
+import { ReactComponent as MoreInfoIcon } from "../../assets/moreInfoIcon.svg";
 import PaymentSingleOption from "../../components/PaymentSingleOption/PaymentSingleOption";
 import PlanUpdatedModal from "../../components/PlanUpdatedModal/PlanUpdatedModal";
 import HeaderCard from "../../components/HeaderCard/HeaderCard";
@@ -64,7 +64,7 @@ const UpgradePlanModal = ({
   const stripe = useStripe();
   const elements = useElements();
   const navigate = useNavigate();
-  
+
   const [billingDetails, setBillingDetails] = useState([]);
 
   useEffect(() => {
@@ -73,9 +73,9 @@ const UpgradePlanModal = ({
     }
   }, [user]);
   const [message, setMessage] = useState("");
-  
+
   const handleSaveUpgrade = async () => {
-    
+    alert(1)
     const { paymentMethod } = await stripe.createPaymentMethod({
       type: 'card',
       card: elements.getElement(CardNumberElement),
@@ -87,39 +87,49 @@ const UpgradePlanModal = ({
         }
       }
     });
-    
-    if(paymentMethod) {
+
+    console.log('paymentMethod', paymentMethod)
+
+    if (paymentMethod) {
 
       const userDataToSave = {
         payMethod: [
-          ...(user.payMethod || []), 
+          ...(user.payMethod || []),
           {
-        id: paymentMethod?.id,
-        brand: paymentMethod?.card?.brand,
-        last4: paymentMethod?.card?.last4,
-        exp_month: paymentMethod?.card?.exp_month,
-        exp_year: paymentMethod?.card?.exp_year,
-        country: paymentMethod?.card?.country,
-        funding: paymentMethod?.card?.funding,
-        type:"creditCard",
-        createdAt: Date.now()
-      }],
-      billingDetails: billingDetails,
-    };
-    ("saving1 user data 2", userDataToSave);
-    dispatch(updateAccount({ data: userDataToSave }));
-    
-    const response = await dispatch(attachCustomPaymentMethod(paymentMethod.id));
-    
+            id: paymentMethod?.id,
+            brand: paymentMethod?.card?.brand,
+            last4: paymentMethod?.card?.last4,
+            exp_month: paymentMethod?.card?.exp_month,
+            exp_year: paymentMethod?.card?.exp_year,
+            country: paymentMethod?.card?.country,
+            funding: paymentMethod?.card?.funding,
+            type: "creditCard",
+            createdAt: Date.now()
+          }],
+        billingDetails: billingDetails,
+      };
+      ("saving1 user data 2", userDataToSave);
+      dispatch(updateAccount({ data: userDataToSave }));
 
-    
+      const response = await dispatch(attachCustomPaymentMethod({
+        id: paymentMethod.id,
+        type: paymentMethod.type,
+        brand: paymentMethod.card.brand,
+        last4: paymentMethod.card.last4,
+        exp_month: paymentMethod.card.exp_month,
+        exp_year: paymentMethod.card.exp_year,
+        country: paymentMethod.card.country,
+      }));
 
-    if (response.payload.success) {
-      setMessage("Se valido el metodo de pago correctamente");
-    } else {
-      setMessage(result?.error?.message);
+
+
+
+      if (response.payload.success) {
+        setMessage("Se valido el metodo de pago correctamente");
+      } else {
+        setMessage(result?.error?.message);
+      }
     }
-  }
 
   };
 
@@ -164,10 +174,10 @@ const UpgradePlanModal = ({
         setState={handleClose}
       >
         <Button
-          headerStyle={{ all:"unset" }}
+          headerStyle={{ all: "unset" }}
           action={() => navigate("/contact")}
         >
-          <MoreInfoIcon className={styles.moreInfoContainer}/>
+          <MoreInfoIcon className={styles.moreInfoContainer} />
         </Button>
       </HeaderCard>
       <div className={styles.content}>
@@ -251,86 +261,86 @@ const UpgradePlanModal = ({
         <div className={styles.leftContainer}>
           <h2 className={styles.upgradePlanTitle}>{t("pay")}</h2>
           <div className={styles.stripeContainerFlex}>
-           <div>
-           <span>{t('cardNumber')}</span>
-            <CardNumberElement
-              options={{
-                style: {
-                  base: {
-                    fontSize: "16px",
-                    color: "#424770",
-                    backgroundColor: "#f0f0f0",
-                    padding: "12px", 
-                    borderRadius: "4px",
-                    lineHeight: "24px",
-                    iconColor: "#666EE8", 
-                    "::placeholder": {
-                      color: "#aab7c4",
+            <div>
+              <span>{t('cardNumber')}</span>
+              <CardNumberElement
+                options={{
+                  style: {
+                    base: {
+                      fontSize: "16px",
+                      color: "#424770",
+                      backgroundColor: "#f0f0f0",
+                      padding: "12px",
+                      borderRadius: "4px",
+                      lineHeight: "24px",
+                      iconColor: "#666EE8",
+                      "::placeholder": {
+                        color: "#aab7c4",
+                      },
+                    },
+                    invalid: {
+                      color: "#9e2146",
+                      iconColor: "#9e2146",
                     },
                   },
-                  invalid: {
-                    color: "#9e2146",
-                    iconColor: "#9e2146", 
-                  },
-                },
-                hideIcon: false, 
-                disableLink: true,
-              }}
-              onChange={handleCardNumberChange}
-            />
-           </div>
+                  hideIcon: false,
+                  disableLink: true,
+                }}
+                onChange={handleCardNumberChange}
+              />
+            </div>
           </div>
 
           <div className={styles.stripeContainerFlex}>
-           <div>
-            <span>{t('expiryDate')}</span>
-           <CardExpiryElement
-              options={{
-                style: {
-                  base: {
-                    fontSize: "16px",
-                    color: "#424770",
-                    backgroundColor: "#f0f0f0", 
-                    width: "100%",
-                    padding: "10px",
-                    borderRadius: "4px",
-                    "::placeholder": {
-                      color: "#aab7c4",
+            <div>
+              <span>{t('expiryDate')}</span>
+              <CardExpiryElement
+                options={{
+                  style: {
+                    base: {
+                      fontSize: "16px",
+                      color: "#424770",
+                      backgroundColor: "#f0f0f0",
+                      width: "100%",
+                      padding: "10px",
+                      borderRadius: "4px",
+                      "::placeholder": {
+                        color: "#aab7c4",
+                      },
+                    },
+                    invalid: {
+                      color: "#9e2146",
                     },
                   },
-                  invalid: {
-                    color: "#9e2146",
-                  },
-                },
-                disableLink: true,
-              }}
-              onChange={handleExpiryChange}
-            />
-           </div>
-           <div>
-            <span>{t('securityCode')}</span>
-           <CardCvcElement
-              options={{
-                style: {
-                  base: {
-                    fontSize: "16px",
-                    color: "#424770",
-                    backgroundColor: "#f0f0f0", 
-                    width: "100%",
-                    borderRadius: "4px",
-                    "::placeholder": {
-                      color: "#aab7c4",
+                  disableLink: true,
+                }}
+                onChange={handleExpiryChange}
+              />
+            </div>
+            <div>
+              <span>{t('securityCode')}</span>
+              <CardCvcElement
+                options={{
+                  style: {
+                    base: {
+                      fontSize: "16px",
+                      color: "#424770",
+                      backgroundColor: "#f0f0f0",
+                      width: "100%",
+                      borderRadius: "4px",
+                      "::placeholder": {
+                        color: "#aab7c4",
+                      },
+                    },
+                    invalid: {
+                      color: "#9e2146",
                     },
                   },
-                  invalid: {
-                    color: "#9e2146",
-                  },
-                },
-                disableLink: true,
-              }}
-              onChange={handleCvcChange}
-            />
-           </div>
+                  disableLink: true,
+                }}
+                onChange={handleCvcChange}
+              />
+            </div>
           </div>
           <span
             style={{
@@ -347,9 +357,8 @@ const UpgradePlanModal = ({
             setState={setSavePaymentInfo}
             text={t("savePaymentInformation")}
           />
-<h3>{t('billingDetails')}</h3>
-          
-
+          jdjj
+          <h3>{t('billingDetails')}</h3>
           <DetailsBillLabel
             user={user}
             billingDetails={billingDetails}
@@ -377,8 +386,8 @@ const ShowPaymentMethodsModal = ({
   const dispatch = useDispatch();
   const location = useLocation();
   const navigate = useNavigate();
-  const [payMethods,setPaymethods] = useState([])
-  const [userData,setUserData] = useState(null)
+  const [payMethods, setPaymethods] = useState([])
+  const [userData, setUserData] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
@@ -389,13 +398,13 @@ const ShowPaymentMethodsModal = ({
   }, [user])
 
   const handleSaveUser = (data) => {
-    if(data){
+    if (data) {
 
       const userDataToSave = {
         ...user,
         payMethod: data,
       };
-      
+
       dispatch(updateAccount({ data: userDataToSave }));
     }
   };
@@ -428,17 +437,17 @@ const ShowPaymentMethodsModal = ({
 
             className={styles.spacedBetween}
           >
- <span>
-  {
-    Array.isArray(userData?.payMethod) ? 
-      userData.payMethod.find((method) => method.default)?.type || "" : ""
-  }{" "}
-  {t("endingIn")}{" "}
-  {
-    Array.isArray(userData?.payMethod) ? 
-      userData.payMethod.find((method) => method.default)?.last4 || "" : ""
-  }
-</span>
+            <span>
+              {
+                Array.isArray(userData?.payMethod) ?
+                  userData.payMethod.find((method) => method.default)?.type || "" : ""
+              }{" "}
+              {t("endingIn")}{" "}
+              {
+                Array.isArray(userData?.payMethod) ?
+                  userData.payMethod.find((method) => method.default)?.last4 || "" : ""
+              }
+            </span>
 
 
           </div>
@@ -471,7 +480,7 @@ const ShowPaymentMethodsModal = ({
               const currentPath = location.pathname;
 
               const cleanedPath = currentPath.replace(/\/settings\/[^/]+$/, '');
-          
+
               navigate(`${cleanedPath}/settings/account`);
               handleClose()
             }}
@@ -725,6 +734,18 @@ const UpgradePlan = ({
     try {
       setIsProcessing(true);
 
+      // const { paymentMethod } = await stripe.createPaymentMethod({
+      //   type: "card",
+      //   card: elements.getElement(CardNumberElement),
+      //   billing_details: {
+      //     email: billingDetails.email,
+      //     address: {
+      //       country: billingDetails.country,
+      //       postal_code: billingDetails.zipCode,
+      //     },
+      //   },
+      // });
+
       const dataAccount = {
         email,
         areaCode,
@@ -755,7 +776,7 @@ const UpgradePlan = ({
 
 
 
-  
+
 
 
       setShowUpdatedSuccessfully(true);

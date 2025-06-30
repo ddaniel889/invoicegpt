@@ -1,15 +1,15 @@
-import React, { useState } from "react";
+import React from "react";
 import styles from "./SelectTag.module.css";
 import { ReactComponent as SelectTagOutlineBlack } from "../../../assets/selectTagOutlineBlack.svg";
 import Button from "../../Button/Button";
-import NewTag from "../../NewTag/NewTag";
+// import NewTag from "../../NewTag/NewTag";
 import DeleteButton from "../../DeleteButton/DeleteButton";
 import { useTranslation } from "react-i18next";
 const SelectTag = ({
   selectedTags,
   tags,
   setShowAddTags,
-  setTags,
+  // setTags,
   setSelectedTags,
 }) => {
   const { t } = useTranslation("Assets");

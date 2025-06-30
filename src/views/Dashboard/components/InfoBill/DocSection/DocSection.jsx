@@ -10,7 +10,7 @@ import EditableInput from '../../AccountSettings/EditableInput/EditableInput';
 import DateInput from '../../Calendar/Calendar';
 import { saveQRConfig, selectQRConfig } from '@src/slices/qrCodeSlice';
 import { saveQRConfigToDb, saveSelectedQRConfigToDoc } from '@src/actions/docs';
-import { testEmails } from '../../../../../actions/user';
+// import { testEmails } from '../../../../../actions/user';
 import { updateDoc } from '../../../../../actions/docs';
 
 const DocSection = ({ stateDoc, setStateDoc }) => {
@@ -18,7 +18,7 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
   const { user } = useSelector((state) => state.user);
   const { id } = useParams();
   const [test, setTest] = useState(false);
-  const [selectedDate, setSelectedDate] = useState(null);
+  // const [selectedDate, setSelectedDate] = useState(null);
   const dispatch = useDispatch();
   const { selectedConfig } = useSelector((state) => state.qrCode);
   useEffect(() => {

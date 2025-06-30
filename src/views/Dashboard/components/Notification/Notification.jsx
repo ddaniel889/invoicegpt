@@ -2,7 +2,7 @@ import React from 'react'
 
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
-import { ReactComponent as FolderIcon } from "../../assets/S3/folderMail.svg";
+// import { ReactComponent as FolderIcon } from "../../assets/S3/folderMail.svg";
 import { ReactComponent as CloseMenu } from "../../assets/closeMenu.svg";
 import { ReactComponent as PdfIcon2 } from "../../assets/pdfIcon2.svg";
 
