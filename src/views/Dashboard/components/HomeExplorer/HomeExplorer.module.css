@@ -1,0 +1,182 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 300px;
+    min-width: 160px;
+    height: 100%;
+    gap: 2px;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    background: var(--f5-background);
+    border-left: none;
+    /* justify-content: center; */
+    /* padding: 2px 6px; */
+    /* box-shadow: 0px 0px 10px -7px black; */
+    /* min-width: 20px; */
+    /* border: 1px solid var(--black-color); */
+
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    .workspaceContainer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 4px;
+        width: 100%;
+        padding: 10px;
+
+        /* border-bottom: 1px solid #e0e0e0; */
+        >div {
+            width: 26px;
+            height: 26px;
+            min-width: 26px;
+            display: flex;
+            align-items: center;
+            margin-left: 6px;
+            border-radius: 8px;
+            overflow: hidden;
+
+            svg {
+                width: 26px;
+                height: 26px;
+            }
+        }
+
+        b {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--black-color);
+        }
+
+        svg {
+            width: 18px;
+            height: 18px;
+        }
+    }
+
+    .menuSections {
+        width: 98%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        border-bottom: 1px solid #e0e0e0;
+        padding: 4px 12px;
+
+        &:last-child {
+            border-bottom: none;
+        }
+
+        .menuItem {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 4px;
+            width: 100%;
+            border-radius: 10px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 15px;
+            font-size: 12px;
+            padding: 6px 0px;
+
+            &:hover {
+                background-color: var(--fa-background);
+            }
+
+            label {
+                font-size: 10px;
+                color: var(--d9d9e3-border);
+                margin-left: auto;
+                background: red;
+                margin: 0px;
+                margin-left: auto;
+                padding: 2px 4px;
+                font-size: 8px;
+                border-radius: 10px;
+                font-size: 8px;
+            }
+
+            .menuItemIcon {
+                width: 30px;
+                height: 30px;
+                min-width: 30px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+                svg {
+                    width: 18px;
+                    height: 18px;
+                    position: relative;
+                }
+            }
+        }
+    }
+
+    &.activeTab {
+        background: var(--fa-background);
+        min-width: 32px;
+        max-width: 32px;
+        border-radius: 0px 10px 0px 0px;
+        border: 1px solid var(--d9d9e3-border);
+
+        .workspaceContainer {
+            background: var(--fa-background);
+            padding: 0px;
+            margin-top: 6px;
+
+            >div {
+                margin-left: 3px;
+                margin-bottom: -2px;
+            }
+        }
+
+        .menuSections {
+            width: 30px;
+            max-width: 30px;
+
+            .menuItem {
+                padding: 5px 10px;
+
+                span {
+                    display: none;
+                }
+            }
+        }
+    }
+}
+
+
+.tooltip {
+    background: #000;
+    color: #fff;
+    font-size: 12px;
+    padding: 2px 5px;
+    border-radius: 6px;
+    transform: translateY(-200%);
+    &::after {
+        content: "";
+        position: absolute;
+        top: calc(50% - 5px);
+        /* transform: translateY(-100%); */
+        right: calc(100% - 1px);
+        border: 5px solid transparent;
+        border-bottom-color: #000000;
+        /* transform: translateX(-50%); */
+        /* border-bottom-color: var(--_000000cc-background); */
+        /* opacity: 0; */
+        /* visibility: hidden; */
+        transition: all 0.3s ease;
+        transform: rotate(-90deg);
+        z-index: 111;
+    }
+
+}

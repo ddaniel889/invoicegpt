@@ -991,14 +991,14 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             >
               <ChatIcon />
             </a>
-            <a
+            {/* <a
               onClick={() => {
                 navigate('/admin/calendar')
               }}
               data-tooltip={t("calendar")}
             >
              <CalendarIcon />
-            </a>
+            </a> */}
             <a
               href="#!"
               onClick={handleClick}
@@ -1014,12 +1014,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
               {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
             </a>
-
-
-
-            <a
-
-
+            {/* <a
               data-tooltip={t("contacts")}
               onClick={() => {
                 navigate({
@@ -1033,8 +1028,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               className={fromPath?.startsWith("contacts") ? styles.active : ""}
             >
               <ClientIcon />
-            </a>
-            <a
+            </a> */}
+            {/* <a
               data-tooltip={t("assets")}
               onClick={() => {
                 navigate({
@@ -1048,7 +1043,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               className={fromPath == "assets" ? styles.active : ""}
             >
               <BoxIcon />
-            </a>
+            </a> */}
             <a
               data-tooltip={t("notifications")}
               className={`${styles.number} 
@@ -1062,6 +1057,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               }}
             >
               <DotsNotification />
+              {/* <CalendarIcon /> */}
               {numNotification !== 0 && <span>{numNotification}</span>}
               {unseenCount > 0 && <span className={styles.notificationTotal}>{unseenCount >= 100 ? '+99' : unseenCount}</span>}
             </a>
@@ -1356,9 +1352,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       )}
 
       {isOpen && (
-
-
-
         <FloatingMenu
           customStyle={{
             positioin: "absolute",
