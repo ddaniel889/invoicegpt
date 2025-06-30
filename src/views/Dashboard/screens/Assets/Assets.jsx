@@ -31,7 +31,7 @@ import NewContact from "../../components/NewContact/NewContact";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import { setAsset } from "@src/slices/assetsSlices";
-import { createAsset, deleteAssets } from "../../../../actions/assets";
+import { createAsset, deleteAssets, markAssetAsSeen } from "../../../../actions/assets";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 import { formatAgoDate } from "../../../../utils/agoDateUtil"
@@ -428,7 +428,7 @@ const Assets = () => {
       dispatch(setAsset(row));
       dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
       dispatch(setFatherNewAsset('assets'))
-
+      dispatch(markAssetAsSeen({id:row._id}))
     }
 
   }

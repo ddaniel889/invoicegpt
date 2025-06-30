@@ -394,6 +394,74 @@ const deleteAllAssets = async (req, res) => {
   }
 };
 
+
+
+const getAssetsStatusViewed = async (req, res) => {
+  try {
+    const { user } = req;
+    const extractedId = user._id.split("_").pop();
+    const dbAsset = await connectDB(`db_${extractedId}_assets`);
+    // Buscar assets con seen === false o sin el campo seen
+    const result = await dbAsset.find({
+      selector: {
+        $or: [
+          { seen: false },
+          { seen: { $exists: false } },
+        ],
+      },
+      fields: ["_id"],
+    });
+
+    return res.status(200).json({
+      totalUnseenAssets: result.docs.length,
+    });
+  } catch (err) {
+    console.error("Error al obtener assets no vistos:", err);
+    return res.status(500).json({
+      message: "Error al obtener el estado de los assets.",
+    });
+  }
+};
+
+const markAssetAsSeen = async (req, res) => {
+  try {
+    const { user } = req;
+    const { _id } = req.params;
+
+    const extractedId = user._id.split("_").pop();
+    const dbAssets = await connectDB(`db_${extractedId}_assets`);
+
+    const assetDoc = await dbAssets.get(_id);
+
+    if (assetDoc.seen === true) {
+      return res.status(200).json({
+        message: "El asset ya estaba marcado como visto.",
+        alreadySeen: true,
+        updatedId: assetDoc._id,
+      });
+    }
+
+    const updatedDoc = {
+      ...assetDoc,
+      seen: true,
+    };
+
+    const response = await dbAssets.insert(updatedDoc);
+
+    return res.status(200).json({
+      message: "Asset marcado como visto.",
+      alreadySeen: false,
+      updatedId: response.id,
+    });
+  } catch (err) {
+    console.error(`Error al marcar asset como visto:`, err);
+    return res.status(500).json({
+      message: "Error al actualizar el estado del asset.",
+    });
+  }
+};
+
+
 module.exports = {
   getAllAssets: catchedAsync(getAllAssets),
   updateAsset: catchedAsync(updateAsset),
@@ -402,5 +470,7 @@ module.exports = {
   getAssetsByTags: catchedAsync(getAssetsByTags),
   deleteAsset: catchedAsync(deleteAsset),
   deleteAllAssets: catchedAsync(deleteAllAssets),
-  getAsset: catchedAsync(getAsset)
+  getAsset: catchedAsync(getAsset),
+  getAssetsStatusViewed: catchedAsync(getAssetsStatusViewed),
+  markAssetAsSeen: catchedAsync(markAssetAsSeen),
 };

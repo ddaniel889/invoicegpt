@@ -118,11 +118,14 @@ const NewContact = ({
     inputRef.current.focus();
   }
 }, [showInput]);
+const { contact, fatherNewContact,fatherIdNewcontact } = useSelector((state) => state.contacts);
+
+
 
   useEffect(() => {
-    if (!showNewContact && contactId) {
+    if (!showNewContact && contactId && !contact) {
       const fn = async () => {
-        const response = await dispatch(getOneContact({ clientId: contactId }));
+        const response = await dispatch(getOneContact({ clientId: contactId}));
         setContactData({
           contactName: response.payload.contactName,
           companyEmail: response.payload.companyEmail,
@@ -192,7 +195,6 @@ const NewContact = ({
     };
   }, [showNewContact]);
 
-  const { contact, fatherNewContact,fatherIdNewcontact } = useSelector((state) => state.contacts);
   const {category,user} = useSelector(state => state.user)
   const [deleteCategory, setDeleteCategory] = useState(false)
 
@@ -309,7 +311,7 @@ const NewContact = ({
     }
   }, [contact]); 
 
-
+console.log('contactData',contactData)
 
   const formatCardNumber = (value) => {
     return value.replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
@@ -356,9 +358,13 @@ const NewContact = ({
     } else {
       dispatch(
         createContact({
-          data: contactData,
+          data: {
+            ...contactData,
+            seen: true,
+          },
         })
       )
+      
         .then((result) => {
           if (result.meta.requestStatus === "fulfilled") {
             setNewContact && setNewContact(false);
@@ -539,19 +545,23 @@ const NewContact = ({
   };
 
   const handleSaveBillingDetail = () => {
+    console.log("selectedBillIndex (es un ID)", selectedBillIndex);
+    console.log("currentBill", currentBill);
+  
     if (selectedBillIndex !== null) {
       setContactData((prev) => {
-        const updatedInfoBill = [...prev.infoBill];
-        updatedInfoBill[selectedBillIndex] = { ...currentBill }; 
-
+        const updatedInfoBill = prev.infoBill.map((bill) =>
+          bill.id === selectedBillIndex ? { ...currentBill } : bill
+        );
         return { ...prev, infoBill: updatedInfoBill };
       });
-
-      setInputsEditing((prev) => ({ ...prev, info: false })); 
-      setSelectedBillIndex(null); 
+  
+      setInputsEditing((prev) => ({ ...prev, info: false }));
+      setSelectedBillIndex(null);
     }
   };
-
+  
+  
   const handleChangePhoneNumbers = (id, field, value) => {
     const updatedNumbers = [...contactData.companyPhoneNumber];
 
@@ -806,7 +816,7 @@ scrollToEnd(contenedor);
    }
   fn()
   }
-
+console.log('contactData.infoBill',contactData.infoBill)
   return (
     <div className={type !== "popup" && styles.overlay} style={customStyleOverlay}>
       <div className={type !== "popup" && styles.bg} onClick={() => {type !== "popup" && handleCloseNewContact()}}></div>
@@ -1975,6 +1985,8 @@ scrollToEnd(contenedor);
                                 {selectedBillIndex === bill.id && (
                                   <>
                                     <DetailsBillInputs
+                                    // compressed={true}
+                                    type="bill"
                                       address={currentBill.address || ""}
                                       population={currentBill.population || ""}
                                       province={currentBill.province || ""}

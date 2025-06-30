@@ -36,6 +36,7 @@ import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchCompon
 import Advertency from "../Automate/Components/Advertency/Advertency";
 import DocSection from "./DocSection/DocSection";
 import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
+import { CalendarContextProvider } from "../../screens/CalendarView/CalendarContext";
 const InfoBill = ({
   stateAsset,
   setStateAsset,
@@ -289,7 +290,9 @@ const toggleExpanded = (id, index) => {
         </button>
       </div>
       {selectedSection === 0 ? (
+  <CalendarContextProvider>
         <DocSection stateDoc={stateDoc} setStateDoc={setStateDoc} />
+  </CalendarContextProvider>
       ) : selectedSection === 1 ? (
         <div>
           <InfoClientBill

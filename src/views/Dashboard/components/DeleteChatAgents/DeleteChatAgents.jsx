@@ -26,7 +26,9 @@ const DeleteChatAgents = ({
   deleteCategory,
   handleDeleteCategory,
   variant = "confirm",
-  setVariant
+  setVariant,
+  deleteFolder,
+  deleteFileS3
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
@@ -120,6 +122,12 @@ const DeleteChatAgents = ({
       else if (type == "accounts"){
         handleDeleteCategory()
       }
+      else if (type == "folder"){
+        deleteFolder()
+      }
+      else if (type == "fileS3"){
+        deleteFileS3()
+      }
       else {
         dispatch(getAgents({}));
         await dispatch(deleteAllChatsAgent({ type: "all" }));
@@ -180,6 +188,14 @@ const DeleteChatAgents = ({
      accounts: {
       title: t("paymentTitle"),
       description:t('paymentDescription')
+    },
+    folder: {
+      title: t("folderTitle"),
+      description:t('folderDescription')
+    },
+    fileS3: {
+      title: t("fileS3Title"),
+      description:t('fileS3Description')
     },
 
   };

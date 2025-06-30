@@ -75,6 +75,8 @@ import { createVariable, getAllNotifications, getVariable, updateAccount } from 
 import AudioWaves from "../AudioWaves/AudioWaves";
 import { getAgentById } from "../../../../actions/chat";
 import { FaMoneyCheck } from "react-icons/fa";
+import { getContactsStatusViewed } from "../../../../actions/contacts";
+import { getAssetsStatusViewed } from "../../../../actions/assets";
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const dispatch = useDispatch();
@@ -106,6 +108,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     "connectedApps",
     "security",
   ];
+  const { unseenCount:unseenCountContact } = useSelector((state) => state.contacts);
+  const { unseenCount:unseenCountAsset } = useSelector((state) => state.assets);
+
   const { unseenCount } = useSelector((state) => state.notifications)
   const [elapsedTime, setElapsedTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -121,6 +126,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       })
     );
 
+    await dispatch(getContactsStatusViewed({}))
+    await dispatch(getAssetsStatusViewed({}))
   };
   useEffect(() => {
     getAllNotificationsFn();
@@ -1027,16 +1034,18 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               }}
               className={fromPath?.startsWith("contacts") ? styles.active : ""}
             >
+              {unseenCountContact > 0 && <span className={styles.notificationTotal}>{unseenCountContact >= 100 ? '+99' : unseenCountContact}</span>}
               <ClientIcon />
             </a>
             <a
               data-tooltip={t("assets")}
               onClick={() => {
                 setFromPath("assets");
-
+                
               }}
               className={fromPath == "assets" ? styles.active : ""}
-            >
+              >
+              {unseenCountAsset > 0 && <span className={styles.notificationTotal}>{unseenCountAsset >= 100 ? '+99' : unseenCountAsset}</span>}
               <BoxIcon />
             </a>
             <a

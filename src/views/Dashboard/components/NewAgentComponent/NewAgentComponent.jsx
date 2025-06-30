@@ -860,7 +860,7 @@ const NewAgentComponent = ({
 
               <div className={styles.content}>
                 <div className={styles.newAgentSection}>
-                  <InputWithTitle
+                  {/* <InputWithTitle
                     value={localAgent.name}
                     onChange={(e) =>
                       handleChange({ name: "name", newValue: e.target.value })
@@ -868,19 +868,54 @@ const NewAgentComponent = ({
                     bgColor="var(--f4-background)"
                     titleColor="var(--_18181b-color)"
                     placeholder={t('nameYourGpt')}
-                    textStyles={{
-                      display: "flex",
-                      gap: "5px",
-                      fontWeight: 500,
-                      color: "var(--black-color)",
+                    // textStyles={{
+                    //   display: "flex",
+                    //   gap: "5px",
+                    //   fontWeight: 500,
+                    //   color: "var(--black-color)",
 
-                      userSelect: "none",
-                    }}
+                    //   userSelect: "none",
+                    // }}
                     inputHeight="31px"
                     title={t('name')}
-                  />
-
-                  <InputWithTitle
+                    inputClassname={styles.textareaEditableInput}
+                  /> */}
+    <EditableInput
+        label={t("name")}
+        placeholder={t("nameYourGpt")}
+        // isTextarea={true}
+        value={localAgent?.name || ''}
+        name={'name'}
+        onSave={(value) => {
+          setLocalAgent((prev) => ({
+            ...prev,
+            name: value.newValue,
+          }));
+        }}
+        // limit={500}
+        // showLimit={true}
+        labelClassName={styles.labelName}
+        textareaInputClassname={styles.textareaEditableInput}
+      />
+    <EditableInput
+        label={t("description")}
+        placeholder={t("addDescription")}
+        isTextarea={true}
+        value={localAgent?.description || ''}
+        name={'description'}
+        onSave={(value) => {
+          setLocalAgent((prev) => ({
+            ...prev,
+            description: value.newValue,
+          }));
+        }}
+        limit={500}
+        showLimit={true}
+        labelClassName={styles.labelName}
+        textareaInputClassname={styles.textareaEditableInput}
+      />
+   
+                  {/* <InputWithTitle
                     value={localAgent.description}
                     onSave={handleChange}
                     bgColor="var(--f4-background)"
@@ -896,7 +931,7 @@ const NewAgentComponent = ({
                     }}
                     inputHeight="31px"
                     title={t('description')}
-                  />
+                  /> */}
                 </div>
               </div>
             </div>

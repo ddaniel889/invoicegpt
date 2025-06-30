@@ -12,7 +12,7 @@ const DetailsBillInputs = ({
   country,
   handleChange,
   defaultInput,
-  compressed = false,
+  compressed,
   selectedBillIndex,
   selectedBillId,
   showCheckboxDefault=true,
@@ -21,6 +21,7 @@ const DetailsBillInputs = ({
   setType,
   typeContainer
 }) => {
+  console.log('compressed',compressed)
   const [t] = useTranslation("InfoContact");
   return (
     <div className={styles.DetailsBillInputs}>

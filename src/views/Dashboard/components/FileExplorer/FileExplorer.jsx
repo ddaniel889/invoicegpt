@@ -56,6 +56,7 @@ import { useTranslation } from "react-i18next";
 import { selectDocument } from "../../../../slices/userSlices";
 import TruncatedText from "./TruncatedText/TruncatedText";
 import { getAssetsByTags } from "../../../../actions/assets";
+import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 export default function FileExplorer({
   isOpen,
   setIsOpen,
@@ -84,7 +85,10 @@ export default function FileExplorer({
   const [showLocationModal, setShowLocationModal] = useState(false);
   const [userFilters, setUserFilters] = useState(null);
   const [selectedTags, setSelectedTags] = useState([]);
-
+  const [showDeleteChatsAgents, setShowDeleteChatsAgents] = useState(false);
+  const [typeDeleteChatsAgents, setSTypeDeleteChatsAgents] = useState(null);
+  const [varianteDeleteChatsAgent,setVarianteDeleteChatsAgent] = useState('simple')
+  const [selectedOptionToDelete,setSelectedOptionToDelete] = useState(null)
   const optionsButtonRefs = useRef([]);
   const fileExplorerRef = useRef(null);
   const breadCrumbsRef = useRef(null);
@@ -624,7 +628,6 @@ if (selectedOption.date && definitiveFiltered) {
 }
 
   }, [userFiles, currentPath, searchTerm, userFilters,filteredAssetIds]);
-  console.log('filteredFiles',filteredFiles)
   const handleDropFiles = async (event) => {
     event.preventDefault();
     if (!draggedItem) {
@@ -838,7 +841,6 @@ if (selectedOption.date && definitiveFiltered) {
       />
     </>)
   };
-
 
   return (
     <>
@@ -1066,7 +1068,13 @@ if (selectedOption.date && definitiveFiltered) {
                             }));
                           }}
                           onDuplicate={(e) => handleDuplicateFolder(e, item)}
-                          onDelete={() => handleDelete(item)}
+                          onDelete={() => {
+                            setShowDeleteChatsAgents(true)
+                            setSTypeDeleteChatsAgents("folder");
+                            setVarianteDeleteChatsAgent('simple')
+                            setSelectedOptionToDelete(item)
+                            // handleDelete(item)
+                          }}
                           style={{
                             position: "fixed",
                             top: `${popupPosition.top}px`,
@@ -1080,18 +1088,10 @@ if (selectedOption.date && definitiveFiltered) {
                           onDownload={() => handleDownload(item)}
                           onShare={() => handleShare(item)}
                           onDelete={() => {
-                            const key = item.Key.split("/").pop(); // obtiene "FILE-uuid_nombre.ext"
-                          const match = key.match(/^FILE-([a-f0-9\-]+)/i);
-
-                          if (match && match[1]) {
-                            const cleanId = match[1];
-                            deletePDF(cleanId); // ← aquí lo pasas limpio
-                          } else {
-                            console.error("No se pudo extraer el ID desde el key:", item.Key);
-                          }
-
-                            handleDelete(item);
-                            navigate("/admin/panel");
+                            setShowDeleteChatsAgents(true)
+                            setSTypeDeleteChatsAgents("fileS3");
+                            setVarianteDeleteChatsAgent('simple')
+                        setSelectedOptionToDelete(item)
                           }}
                           onEdit={() => {
                             navigate(`/admin/panel/${item.ETag.replace(/^"|"$/g, "")}`);
@@ -1187,6 +1187,35 @@ if (selectedOption.date && definitiveFiltered) {
             father={'fileExplorer'}
           />
         )}
+
+{showDeleteChatsAgents && (
+        <DeleteChatAgents
+          user={user}
+          setDeleteChats={setShowDeleteChatsAgents}
+          type={typeDeleteChatsAgents}
+          // selectedOption={selectedOptionToDelete}
+          deleteFileS3={() => {
+            const key = selectedOptionToDelete.Key.split("/").pop(); // obtiene "FILE-uuid_nombre.ext"
+            const match = key.match(/^FILE-([a-f0-9\-]+)/i);
+
+            if (match && match[1]) {
+              const cleanId = match[1];
+              deletePDF(cleanId); // ← aquí lo pasas limpio
+            } else {
+              console.error("No se pudo extraer el ID desde el key:", selectedOptionToDelete.Key);
+            }
+
+              handleDelete(selectedOptionToDelete);
+              navigate("/admin/panel");
+          }}
+          deleteFolder={() => {
+            handleDelete(selectedOptionToDelete)
+          }}
+
+          variant={varianteDeleteChatsAgent}
+          setVariant={setVarianteDeleteChatsAgent}
+        />
+      )}
       </div>
     </>
   );
