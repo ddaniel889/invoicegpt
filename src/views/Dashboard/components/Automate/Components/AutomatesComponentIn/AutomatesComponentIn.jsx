@@ -29,7 +29,7 @@ const AutomatesComponentIn = ({
   showVariableListModal,
   setShowVariableListModal,
   showVariableModalIn,
-  setShowVariableModalIn,
+  setShowVariableModalIn,cardSelected
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
@@ -43,6 +43,10 @@ const AutomatesComponentIn = ({
   const [showQrWhatsApp, setShowQrWhatsApp] = useState(false);
   const [qr, setQr] = useState("");
   const whatsappQr = useSelector((state) => state.automate.whatsappQr);
+
+// console.log("cardSelected", cardSelected);
+
+
   useEffect(() => {
     setQr(whatsappQr);
     return () => {
@@ -526,7 +530,7 @@ const AutomatesComponentIn = ({
             dispatch(
               updateAutomation({
                 automationId: selectedAutomationData?.id,
-                toUpdate: selectedAutomationData,
+                toUpdate: {...cardSelected,...selectedAutomationData},
                 userId: user?.id,
               })
             );
@@ -535,7 +539,7 @@ const AutomatesComponentIn = ({
               createAutomation({
                 userId: user?.id,
                 email: user?.email,
-                automationData: selectedAutomationData,
+                automationData: {...cardSelected,...selectedAutomationData},
               })
             );
           }

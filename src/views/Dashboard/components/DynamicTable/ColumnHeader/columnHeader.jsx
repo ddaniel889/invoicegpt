@@ -7,6 +7,7 @@ import { ReactComponent as GrabIcon } from "../../../assets/grabIcon.svg";
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setFirstTimeContacts, setFirstTimeAssets, setFirstTimeDocs } from "../../../../../slices/userSlices";
+import { createVariable } from "../../../../../actions/user";
 
 const ColumnHeader = ({ column,
   index,
@@ -49,8 +50,9 @@ const ColumnHeader = ({ column,
           return true
         }
       })
-      setOrderedTable && setOrderedTable(newOrderedColumns)
+      setOrderedTable && setOrderedTable(newOrderedColumns, column.key);
       hasLogged.current = true;
+
       setWait(true)
       setTimeout(() => {
         setWait(false)

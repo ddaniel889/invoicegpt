@@ -51,7 +51,7 @@ const CreateParameterPopup = ({ setState,
 
   const [editingInput,setEditingInput] = useState(false)
   const [showSelectCurrencyPopup,setShowSelectCurrencyPopup] = useState(false)
-  const [parameterType, setParameterType] = useState("textBox");
+  const [parameterType, setParameterType] = useState("");
   const [showAddTags,setShowAddTags] = useState(false)
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
@@ -81,7 +81,7 @@ const CreateParameterPopup = ({ setState,
     }
   
     const newParam = {
-      ...parameterData,delete: false, onDelete: false,
+      ...parameterData,delete: false, onDelete: false,type: parameterType, // sobrescribe o agrega 'type'
       id: Date.now().toString(36) +  Math.random().toString(36), // sobrescribe o agrega 'id'
     };
 
