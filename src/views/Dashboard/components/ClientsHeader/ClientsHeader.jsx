@@ -11,6 +11,7 @@ const ClientsHeader = ({
   searchProps,
   searchChildren,
   ref,
+  father
 }) => {
   return (
     <div className={styles.clientsHeader}>
@@ -35,7 +36,7 @@ const ClientsHeader = ({
           </Button>
         ))}
 
-        <SearchIconWithIcon {...searchProps} ref={ref}>
+        <SearchIconWithIcon {...searchProps} ref={ref} father={father}>
           {searchChildren}
         </SearchIconWithIcon>
       </div>

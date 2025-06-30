@@ -183,9 +183,29 @@ const Contacts = () => {
 
   const fnTableView = async () => { await dispatch(getVariable({ type: 'tableView' })) }
 
-  const setOrderedTable = async (orderedColumns) => {
-    await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", contacts: orderedColumns } }))
-    fnTableView()
+  const setOrderedTable = async (orderedColumns,key) => {
+    if(key){
+      await dispatch(createVariable({
+                  variableData: {
+                    title: "tableView", type: "tableView",contacts: orderedColumns,
+                    parametersContacts: tableView.parametersContacts.map((item, i) =>
+                   item.name === key
+              ? (() => {
+                  const { hidden, ...rest } = item;
+                  return { ...rest, delete: false };
+                })()
+              : item
+          )
+        
+                  }
+                }))
+                 fnTableView()
+    } else    {
+      await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", contacts: orderedColumns } }))
+     fnTableView()
+    }
+
+   
   }
   const setWidthColumn = async (columnWidths) => {
     await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", contactsWidth: columnWidths } }))
@@ -714,7 +734,7 @@ const Contacts = () => {
       <div className={`${styles.containerMain} ${showPopupNewContact ? styles.sectionTableMore : ""}`}
        onClick={() => setShowSidebar(false)}>
         <div className={styles.container}>
-          <ContactsHeader
+          <ContactsHeader father={'contacts'}
             title={`${t("contactManagement")}${totalContacts ? ` (${totalContacts})` : ''}`}
             ref={searchInputRef}
             additionalInfo={

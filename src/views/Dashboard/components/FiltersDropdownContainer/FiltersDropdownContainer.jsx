@@ -11,6 +11,7 @@ const FiltersDropdownContainer = ({
   selectedFilters = {},
   setSelectedFilters,
   options = [], 
+  father
 }) => {
   const [t] = useTranslation('Contacts')
   const location = useLocation()
@@ -22,7 +23,9 @@ const FiltersDropdownContainer = ({
   const dropdownRef = useRef(null);
   const [currentOptionSelected, setCurrentOptionSelected] = useState(null)
 
+  console.log('location', location)
 
+  if(!(father == 'panelAutomate')){
   useEffect(() => {
     if(location.search){
           let path = location.search.slice(1,)
@@ -63,6 +66,7 @@ const FiltersDropdownContainer = ({
   
     }
   },[location.search])
+}
 
   const handleDropdownToggle = () => {
     setIsOpen(!isOpen);

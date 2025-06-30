@@ -51,7 +51,7 @@ const Automate = ({
   const [t] = useTranslation("Automate");
   const { userAutomations } = useSelector((state) => state.automate);
   const { user } = useSelector((state) => state.user);
-  const [selectedType, setSelectedType] = useState("all");
+  const [selectedType, setSelectedType] = useState(t("all"));
   const [dataFilter, setDataFilter] = useState(data || newData);
   const dispatch = useDispatch();
   const [searchTerm, setSearchTerm] = useState("");
@@ -61,6 +61,9 @@ const Automate = ({
   const [visible, setVisible] = useState(true)
   const [animate, setAnimate] = useState(false);
   const [animateState, setAnimateState] = useState(null);
+   const [filterCategory, setfilterCategory] = useState(null);
+  const [filteredDate, setFilteredDate] = useState(null);
+
 
   // const triggerAnimation = () => {
   //   setAnimate(false);
@@ -70,10 +73,9 @@ const Automate = ({
   useEffect(() => {
     if (search) {
       if (userAutomations.length > 0) {
-
         let automationData = userAutomations.find(automation => automation._id == search)
         dispatch(setAutomateSelected(automationData));
-        typeContent(automationData.type, automationData)
+        typeContent(automationData?.type, automationData)
       }
 
     }
@@ -129,8 +131,8 @@ const Automate = ({
       }, 300);
     } else {
       setVisible(true)
-      setAnimateState('init');     
-      setTimeout(() => setAnimateState('in'), 10); 
+      setAnimateState('init');
+      setTimeout(() => setAnimateState('in'), 10);
     }
   }, [hideAutomate]);
 
@@ -139,12 +141,29 @@ const Automate = ({
   const searchInputRef = useRef(null);
 
   useFocusShortcut(searchInputRef, "k");
-  const filteredData = userAutomations?.filter((item) => {
-    if (selectedType === t("all")) return true;
-    if (selectedType === t('input')) return item.inputType;
-    if (selectedType === t("output")) return !item.inputType;
-    return true;
+
+  let filteredData = userAutomations?.filter((item) => {
+    if (selectedType == t("all")) return true;
+    if (selectedType == t(`${item.role}`)) return true;
+    // if (selectedType == t("output")) return item.role;
+    // return true;
   });
+
+   const now = new Date();
+      let limitDate = new Date();
+      switch (filteredDate) {
+        case "1month": limitDate.setMonth(now.getMonth() - 1); break;
+        case "3month": limitDate.setMonth(now.getMonth() - 3); break;
+        case "6month": limitDate.setMonth(now.getMonth() - 6); break;
+        case "1year": limitDate.setFullYear(now.getFullYear() - 1); break;
+        default: limitDate = null;
+      }
+
+  if(filterCategory) filteredData = filteredData?.filter((item) => item.category == filterCategory );
+  if (filteredDate) { filteredData = filteredData?.filter((item) => item.createdAt && new Date(item.createdAt) >= limitDate); }
+
+
+
 
   const inputFilterAutomate = (e) => {
     const inputSearchTerm = e.target.value;
@@ -159,9 +178,10 @@ const Automate = ({
 
   const [limit, setLimit] = useState(20);
   const [page, setPage] = useState(0);
+ 
   const [selectedOption, setSelectedOption] = useState({
     [t("alphabeticOrder")]: "A-Z",
-    "# Transacciones": "Mayor a menos",
+    [t("orderByType")]: t("all"),
   });
   const options = [
     {
@@ -181,18 +201,54 @@ const Automate = ({
         { display: t('output'), value: t('output') },
       ],
     },
+      {
+      name: t("orderByCategory"),
+      label: t("orderByCategory"),
+      subOptions: [
+        { display: t('Import'), value: t('Import') },
+        { display: t('ERP'), value: t('ERP') },
+        { display: t('CRM'), value: t('CRM') },
+        { display: t('PublicAdministration'), value: t('PublicAdministration') },
+        { display: t('Files'), value: t('Files') },
+        { display: t('Communications'), value: t('Communications') },
+        { display: t('Meetings'), value: t('Meetings') },
+        { display: t('AI'), value: t('AI') },
+        { display: t('HR'), value: t('HR') },
+        { display: t('Logistics'), value: t('Logistics') },
+        { display: t('Fintech'), value: t('Fintech') },
+        { display: t('Ecommerce'), value: t('Ecommerce') },
+        
+      ],
+    },
+    {
+      name: "date",
+      label: t("date"),
+      subOptions: [
+        { display: t('1month'), value: "1month" },
+        { display: t('3month'), value: "3month" },
+        { display: t('6month'), value: "6month" },
+        { display: t('1year'), value: "1year" },
 
+      ],
+    },
   ];
   useEffect(() => {
     setSelectedType(selectedOption[t("orderByType")]);
-  }
-    , [selectedOption[t("orderByType")]]);
+  } , [selectedOption[t("orderByType")]]);
+
+      useEffect(() => {
+        setfilterCategory(selectedOption[t("orderByCategory")]);
+      }, [selectedOption[t("orderByCategory")]]);
+
+            useEffect(() => {
+        setFilteredDate(selectedOption[t("date")]);
+      }, [selectedOption[t("date")]]);
 
   const handleIniAutomate = () => {
     setShowIniAutomate(false)
   }
 
-
+console.log('filteredData',filteredData)
 
   return (
     <>
@@ -200,7 +256,7 @@ const Automate = ({
       <div
         style={{ opacity: visible ? 1 : 0 }}
         className={`
-          ${styles.content} 
+          ${styles.content}
           ${styles.expand}
           ${animateState === 'init' ? styles.scaleInitial : ''}
           ${animateState === 'in' ? styles.scaleIn : ''}
@@ -324,10 +380,11 @@ const Automate = ({
                       ).toLowerCase();
                       if (order === "A-Z") return nameA.localeCompare(nameB);
                       if (order === "Z-A") return nameB.localeCompare(nameA);
-                      return 0; 
+                      return 0;
                     })
                     .slice(page * limit, (page + 1) * limit)
                     .map((card, i) => {
+                      console.log(i)
                       const filteredAutomation = data.find(
                         (automation) => automation?.type === card?.type
                       );
@@ -346,7 +403,7 @@ const Automate = ({
                           id={card.id}
                           fromWhere={"selectedAutomate"}
                           searchTerm={searchTerm}
-                          handleCloseNewClient={handleCloseNewClient} 
+                          handleCloseNewClient={handleCloseNewClient}
                           showDeletePopup={showDeletePopup} setShowDeletePopup={setShowDeletePopup}
                           setSelectedAutomateToDelete={setSelectedAutomateToDelete}
                           close={close}

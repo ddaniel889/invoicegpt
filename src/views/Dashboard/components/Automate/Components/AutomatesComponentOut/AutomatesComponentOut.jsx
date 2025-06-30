@@ -36,7 +36,7 @@ const AutomatesComponentOut = ({
   setIsModalAutomate,
   typeVariableModal, setTypeVariableModal,
   showVariableListModal, setShowVariableListModal,
-  showVariableModal, setShowVariableModal,setHideAutomate
+  showVariableModal, setShowVariableModal,setHideAutomate,cardSelected
 }) => {
   const [t] = useTranslation("AutomatesComponent");
   const { user } = useSelector((state) => state.user);
@@ -49,6 +49,8 @@ const AutomatesComponentOut = ({
   const [showQrWhatsApp, setShowQrWhatsApp] = useState(false);
   const [qr, setQr] = useState("");
   const whatsappQr = useSelector((state) => state.automate.whatsappQr);
+
+  // console.log("cardSelected", cardSelected);
   useEffect(() => {
     setQr(whatsappQr);
     return () => {
@@ -435,7 +437,7 @@ const AutomatesComponentOut = ({
             dispatch(
               updateAutomation({
                 automationId: selectedAutomationData?.id,
-                toUpdate: selectedAutomationData,
+                toUpdate: {...cardSelected, ...selectedAutomationData},
                 userId: user?.id,
               })
             );
@@ -450,7 +452,7 @@ const AutomatesComponentOut = ({
               createAutomation({
                 userId: user?.id,
                 email: user?.email,
-                automationData: selectedAutomationData,
+                automationData: {...cardSelected,...selectedAutomationData},
               })
             );
           }

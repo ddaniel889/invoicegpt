@@ -589,7 +589,7 @@ const Docs = () => {
     <div className={`${styles.mainContainer} ${showPopupNewTransaction ? styles.sectionTableMore : ""}`}>
 
       <div className={styles.container}>
-        <ClientsHeader
+        <ClientsHeader father={'docs'}
           ref={searchInputRef}
           additionalInfoStyles={{
             maxWidth: "100%",

@@ -49,7 +49,7 @@ const PanelAutomate = ({
     automateNameTitleIn,
     automateNameTitleOut,
     filteredAutomateSelected,
-  } = useSelector((state) => state.automate); 
+  } = useSelector((state) => state.automate);
   const data = AutomateDataComponent();
   const [t] = useTranslation("Panelautomate");
   const automate = useSelector((state) => state.automate);
@@ -71,7 +71,7 @@ const PanelAutomate = ({
   const dispatch = useDispatch();
 
   const [selectedOption, setSelectedOption] = useState({
-    [t("orderByType")]: t('all'), 
+    [t("orderByType")]: t('all'),
 
   });
 
@@ -109,7 +109,7 @@ const PanelAutomate = ({
         { display: t('Logistics'), value: t('Logistics') },
         { display: t('Fintech'), value: t('Fintech') },
         { display: t('Ecommerce'), value: t('Ecommerce') },
-        
+
       ],
     },
 
@@ -130,12 +130,12 @@ const PanelAutomate = ({
      setCategoryInput(dataFilter.filter((card) => {
                      if(card.role === "input")  {
                       if(filterCategory)  return card.category == filterCategory
-                     else  return card.role === "input"}} ).length)  
-                     
+                     else  return card.role === "input"}} ).length)
+
                       setCategoryOutput(dataFilter.filter((card) => {
                      if(card.role === "output")  {
                       if(filterCategory)  return card.category == filterCategory
-                     else  return card.role === "output"}} ).length) 
+                     else  return card.role === "output"}} ).length)
   }, [filterCategory]);
 
 
@@ -173,12 +173,16 @@ const PanelAutomate = ({
 
 
   const [activeCard, setActiveCard] = useState(null);
+  const [cardSelected, setCardSelected] = useState(dataFilter.find((card) => card.id === 1));
 
-  const handleCardClick = (id) => {
-    setActiveCard(id);
+  const handleCardClick = (cardId) => {
+    setActiveCard(cardId);
+    const {id,...rest}  = dataFilter.find((card) => card.id === cardId)
+        setCardSelected(rest)
   };
 
   const handleAddAutomation = async () => {
+
     setSaveConfiguration(true);
     setTimeout(() => setSaveConfiguration(false), 500);
   };
@@ -321,9 +325,12 @@ const PanelAutomate = ({
       ).toLowerCase();
       if (order == "A-Z") return nameA.localeCompare(nameB);
       if (order == "Z-A") return nameB.localeCompare(nameA);
-      return 0; 
+      return 0;
     })
   }
+
+
+  console.log('dataFilter', dataFilter)
 
 
 
@@ -344,10 +351,10 @@ const PanelAutomate = ({
             childrenLeft={<Button headerStyle={{ all: "unset" }}
               action={() => {
                 setShowSelectAgent(true)
-        
+
               }}>
               <MoreInfoIcon className={styles.moreInfoContainer} />
-   
+
             </Button>}
           >
             {selectedEmailConnection.email && handleShowTestConnection() ? (
@@ -411,9 +418,10 @@ const PanelAutomate = ({
                 setSelectedFilters={setSelectedOption}
                 selectedFilters={selectedOption}
                 options={options}
+                father={"panelAutomate"}
               />
 
-             
+
               {filterType === t("all") ? (
                 <React.Fragment key={renderKey}>
                   <p style={{ fontWeight: "bold", fontSize: "14px" }}>
@@ -441,7 +449,7 @@ const PanelAutomate = ({
                               contactType={card.contactType}
                               typeContent={typeContent}
                               isActive={activeCard === card.id}
-                              onCardClick={() => handleCardClick(card.id)}
+                              onCardClick={() => handleCardClick()}
                               id={index}
                               automationData={automateSelected}
                               searchTerm={searchTerm}
@@ -637,8 +645,8 @@ const PanelAutomate = ({
 
                          {!filterCategory && dataFilter.length <= 0 && `${t("thereNoAutomationsAvailableType")} ${filterType}`}
 
-                     
-                  
+
+
                   </div>
                 </React.Fragment>
               )}
@@ -661,6 +669,7 @@ const PanelAutomate = ({
                 close={close}
                 setIsModalAutomate={setIsModalAutomate}
                 setHideAutomate={setHideAutomate}
+                cardSelected={cardSelected}
 
 
                 typeVariableModal={typeVariableModal}
@@ -672,6 +681,7 @@ const PanelAutomate = ({
               />
               <AutomatesComponentIn
                 type={type}
+                cardSelected={cardSelected}
                 typeContent={typeContent}
                 isAnimating={isAnimating}
                 automationData={automationData}

@@ -666,6 +666,33 @@ const handleDragEnd = (event) => {
       ...prev,
       parameters: reordered
     }));
+
+        if (location.pathname.split("/").find(path => path == "assets")) {
+     const fn = async () => {
+       await dispatch(createVariable({
+      variableData: {
+        title: "tableView",
+        type: "tableView",
+        parametersAssets: reordered
+      }
+    }));
+     dispatch(getVariable({ type: 'tableView' }))
+     }
+      fn()
+   }
+   else if (location.pathname.split("/").find(path => path == "contacts")) {
+    const fn = async () => {
+       await dispatch(createVariable({
+      variableData: {
+        title: "tableView",
+        type: "tableView",
+        parametersContacts: reordered
+      }
+    }));
+     dispatch(getVariable({ type: 'tableView' }))
+     }
+     fn()
+   }
   }
 };
 
@@ -806,6 +833,7 @@ const parameterIndex = tableView?.parametersContacts.findIndex(param => param.id
       }
        await dispatch(getVariable({ type: 'tableView' }))
 }
+
 
 
 
@@ -1048,7 +1076,7 @@ return (
         </ul>
       </div>
 
-{
+{/* {
   typeContainer === "popup" &&
   <div style={{ pointerEvents: "auto" }}>
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEndText}>
@@ -1072,11 +1100,10 @@ return (
       </SortableContext>
     </DndContext>
   </div>
-}
+} */}
 
 
-{
-  typeContainer !== "popup" &&
+
   <div
     className={styles.parameters}
     onClick={() => {
@@ -1099,10 +1126,8 @@ return (
         })`}
     </span>
   </div>
-}
 
-{
-  typeContainer !== "popup" &&
+
   <div
     className={styles.parametersContainer}
     style={{
@@ -1139,7 +1164,7 @@ return (
       </SortableContext>
     </DndContext>
   </div>
-}
+
 
 {
   !newContact && typeContainer !== "popup" && (

@@ -40,7 +40,7 @@ const CardAutomate = ({
   setSelectedAutomateToDelete,
   close,
   data_contain_styles={},
-  setHideAutomate = () =>{},
+  setHideAutomate,
   // handleAnimationEffect
 }) => {
   // const params = useLocation()
@@ -125,7 +125,8 @@ const CardAutomate = ({
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          setHideAutomate(true)
+         setHideAutomate &&  setHideAutomate(true)
+         onCardClick && onCardClick(id)
           if (fromPanel) {
             available && typeContent(type, automateSelected);
             if(automationData.id && window.location.search){

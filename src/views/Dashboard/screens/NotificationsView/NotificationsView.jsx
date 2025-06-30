@@ -175,7 +175,7 @@ const NotificationsView = () => {
       className={styles.container}
 
     >
-      <ClientsHeader
+      <ClientsHeader father={'notifications'}
         title={`${t("notificationManagement")}${totalNotifications && totalNotifications > 0 ? ` (${totalNotifications})` : ""}`}
         ref={searchInputRef}
         additionalInfo={

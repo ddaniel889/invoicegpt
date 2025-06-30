@@ -1022,7 +1022,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
               data-tooltip={t("contacts")}
               onClick={() => {
+                navigate({
+      pathname: location.pathname,
+      search: "",
+    }, { replace: true }); 
                 setFromPath("contacts");
+                
 
               }}
               className={fromPath?.startsWith("contacts") ? styles.active : ""}
@@ -1032,6 +1037,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             <a
               data-tooltip={t("assets")}
               onClick={() => {
+                navigate({
+      pathname: location.pathname,
+      search: "",
+    }, { replace: true }); 
+
                 setFromPath("assets");
 
               }}
@@ -1044,7 +1054,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               className={`${styles.number} 
                 ${fromPath == "notification" ? styles.active : ""}`}
               onClick={() => {
-
+                 navigate({
+      pathname: location.pathname,
+      search: "",
+    }, { replace: true }); 
                 setFromPath("notification");
               }}
             >
