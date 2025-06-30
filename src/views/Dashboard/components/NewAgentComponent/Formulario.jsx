@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { apiUrl } from "../../../../apiBackend";
-import HeaderCard from "../HeaderCard/HeaderCard";
+// import HeaderCard from "../HeaderCard/HeaderCard";
 import dataCodes from "./codes.json";
 import Button from "../Button/Button";
 import EditableInput from "../AccountSettings/EditableInput/EditableInput";
 import DropdownFlags from "../GeneralSettings/components/DropdownFlags/DropdownFlags";
-import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
+// import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import styles from "./Formulario.module.css";
 import { AutomateDataComponent } from "../Automate/utils/automatesJson";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
@@ -14,10 +14,10 @@ import { ReactComponent as MoreFormalGreenIcon } from "../../assets/MoreFormalGr
 import { ReactComponent as ResumeGreenIcon } from "../../assets/ResumeGreenIcon.svg";
 import { ReactComponent as DetailGreenIcon } from "../../assets/DetailGreenIcon.svg";
 import { ReactComponent as ConnectedAppsSettingIcon } from "../../assets/ConnectedAppsSettingIcon.svg";
-import { ReactComponent as PlayIcon } from "../../assets/PlayIcon.svg";
-import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg";
+// import { ReactComponent as PlayIcon } from "../../assets/PlayIcon.svg";
+// import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg";
 import ScheduledResponses from "./ScheduledResponses/ScheduledResponses";
-import { ChatBody } from "../../screens/ChatView/ChatView";
+// import { ChatBody } from "../../screens/ChatView/ChatView";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { getAgents } from "../../../../actions/agents";
@@ -33,38 +33,17 @@ import {
   updateAgent,
 } from "../../../../actions/chat";
 import { useTranslation } from "react-i18next";
-import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
+// import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
 import { setSelectedAgentSlice } from "../../../../slices/agentSlices";
 import CheckboxWithText from "../CheckboxWithText/CheckboxWithText";
-import InputWithTitle from "../InputWithTitle/InputWithTitle";
-import ItemNavigation from "../NavigationPopups/ItemNavigation/ItemNavigation";
-import { ParametersLabel } from "../ParametersLabel/ParametersLabel";
-import VolumeSlider from "../VolumeSlider/VolumeSlider";
+// import InputWithTitle from "../InputWithTitle/InputWithTitle";
+// import ItemNavigation from "../NavigationPopups/ItemNavigation/ItemNavigation";
+// import { ParametersLabel } from "../ParametersLabel/ParametersLabel";
+// import VolumeSlider from "../VolumeSlider/VolumeSlider";
 
-const fileTypes = ["PDF", "PNG", "JPEG", "SVG", "XLS"];
+// const fileTypes = ["PDF", "PNG", "JPEG", "SVG", "XLS"];
 
-const AgentTypes = [
-  {
-    name: "Agante de resumen",
-    type: "summary",
-  },
-  {
-    name: "Agente de detección de objetos",
-    type: "object_detection",
-  },
-  {
-    name: "Agente redactor",
-    type: "redactor",
-  },
-  {
-    name: "Agente de transcripción",
-    type: "transcription",
-  },
-  {
-    name: "Agente de clasificación y etiquetado",
-    type: "classification",
-  },
-];
+// s
 
 const Tab = ({
   className,

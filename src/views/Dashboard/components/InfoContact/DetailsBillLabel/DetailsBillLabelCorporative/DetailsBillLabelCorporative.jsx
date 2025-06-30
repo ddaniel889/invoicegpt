@@ -3,9 +3,9 @@ import React, { useEffect, useState } from "react";
 import { v4 as uuidv4 } from 'uuid';
 import styles from "../DetailsBillLabel.module.css";
 import DetailsBillInputs from "../../DetailsBillInputs/DetailsBillInputs";
-import DeleteButton from "../../../DeleteButton/DeleteButton";
+// import DeleteButton from "../../../DeleteButton/DeleteButton";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { deleteBillingDetail } from "../../../../../../actions/user";
 import Button from "../../../Button/Button";
@@ -13,7 +13,14 @@ import {ReactComponent as PencilEdit} from '../../../../assets/pencilEdit.svg'
 import {ReactComponent as BlackCheckboxIcon} from '../../../../assets/blackCheckboxIcon.svg'
 import { ReactComponent as RedTrash } from "../../../../assets/redTrash.svg";
 
-const DetailsBillLabelCorporative = ({user, billingDetails, setBillingDetails,handleSave,selectedBill,setSelectedBill }) => {
+const DetailsBillLabelCorporative = ({
+  user, 
+  billingDetails, 
+  setBillingDetails,
+  handleSave,
+  selectedBill,
+  setSelectedBill 
+}) => {
   const dispatch = useDispatch()
   const { t } = useTranslation("navbarAdmin");
   const { contact } = useSelector((state) => state.contacts);

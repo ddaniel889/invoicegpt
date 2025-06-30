@@ -8,7 +8,7 @@ import EditableInput from "../FileInput/Input";
 import FileInputNotification from "../FileInput/Notification";
 import FileInputImport from "../FileInput/Import";
 import SelectInfoToProcess from "../FileInput/selectInfoToProcces/SelectInfoToProcess";
-import { getAuth } from "@src/actions/automate";
+// import { getAuth } from "@src/actions/automate";
 import {
   cleanTryConnectionAutomate,
   setAutomateNameTitleIn,

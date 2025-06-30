@@ -1,43 +1,43 @@
 import React, { useEffect, useRef, useState } from "react";
-import apiBackend from "@src/apiBackend.js";
+// import apiBackend from "@src/apiBackend.js";
 
 import styles from "./NewAsset.module.css";
-import PayMethod from "../PayMethod/PayMethod";
+// import PayMethod from "../PayMethod/PayMethod";
 import ModalTemplate from "../ModalTemplate/ModalTemplate";
 import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
-import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
+// import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
 import { ParametersLabel } from "../ParametersLabel/ParametersLabel";
 import Button from "../Button/Button";
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
-import SelectTag from "./SelectTag/SelectTag";
+// import CustomDropdown from "../CustomDropdown/CustomDropdown";
+// import SelectTag from "./SelectTag/SelectTag";
 import NewTag from "../NewTag/NewTag";
-import AddTemplate from "./AddTemplate/AddTemplate";
-import { ReactComponent as GreenMailIcon } from "../../assets/greenMailIcon.svg";
-import { ReactComponent as GreenWebIcon } from "../../assets/greenWebIcon.svg";
-import { ReactComponent as GreenPhoneIcon } from "../../assets/greenPhoneIcon.svg";
-import { ReactComponent as GrayTagIcon } from "../../assets/grayTagIcon.svg";
-import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg";
-import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
+// import AddTemplate from "./AddTemplate/AddTemplate";
+// import { ReactComponent as GreenMailIcon } from "../../assets/greenMailIcon.svg";
+// import { ReactComponent as GreenWebIcon } from "../../assets/greenWebIcon.svg";
+// import { ReactComponent as GreenPhoneIcon } from "../../assets/greenPhoneIcon.svg";
+// import { ReactComponent as GrayTagIcon } from "../../assets/grayTagIcon.svg";
+// import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg";
+// import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import {ReactComponent as Lupa} from "../../assets/searchGray.svg"
 import ImageEmpty from "../../assets/ImageEmpty.svg";
-import { ReactComponent as BlackCheckboxIcon } from "../../assets/blackCheckboxIcon.svg";
+// import { ReactComponent as BlackCheckboxIcon } from "../../assets/blackCheckboxIcon.svg";
 import { getOneContact } from "../../../../actions/contacts";
 import { useDispatch, useSelector } from "react-redux";
 import ContactsPopup from "../ContactsPopup/ContactsPopup";
 import AddTax from "../AddTax/AddTax";
 import AddDiscount from "../AddDiscount/AddDiscount";
 import DynamicTable from "../../components/DynamicTable/DynamicTable";
-import { createAsyncThunk } from "@reduxjs/toolkit";
+// import { createAsyncThunk } from "@reduxjs/toolkit";
 import {
   createAsset,
   deleteAssets,
-  getAllAssets,
+  // getAllAssets,
   updateAsset,
   getAsset,
 } from "../../../../actions/assets";
 import useCloseOnEsc from "../../../../utils/useClose";
-import { getAllDocsByContact, getOneDocsById } from "../../../../actions/docs";
+import { getAllDocsByContact } from "../../../../actions/docs";
 import { useTranslation } from "react-i18next";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 
@@ -52,77 +52,77 @@ import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
 import { createVariable, getVariable } from "../../../../actions/user";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 
-const ButtonLabelCommponentWithButton = ({
-  textHeader,
-  buttonText,
-  inputValue,
-  setInputValue,
-  typeInput = "text",
-  stylesButton,
-  fieldName,
-}) => {
-  const { t } = useTranslation("Assets");
-  const [addedLabel, setAddedLabel] = useState(false);
-  const [editing, setEditing] = useState(false);
-  return (
-    <LabelCommponent
-      textHeader={textHeader}
-      buttonText={buttonText}
-      editing={editing}
-      setEditing={setEditing}
-    >
-      {addedLabel ? (
-        <div className={styles.edit}>
-          <div className={styles.inputContainer}>
-            {typeInput == "number" ? (
-              <input
-                type="number"
-                disabled={!editing}
-                value={inputValue}
-                onChange={(e) => {
-                  const newValue = Number(e.target.value);
-                  if (newValue >= 0 && newValue <= 100) {
-                    setInputValue(fieldName, newValue);
-                  }
-                }}
-                min={0}
-                max={100}
-              />
-            ) : (
-              <input
-                type="text"
-                disabled={!editing}
-                value={inputValue}
-                onChange={(e) => {
-                  setInputValue(fieldName, e.target.value);
-                }}
-              />
-            )}
-          </div>
-          <div
-            className={styles.button}
-            onClick={() => setEditing((prev) => !prev)}
-          >
-            {editing ? t("save") : t("edit")}
-          </div>
-        </div>
-      ) : (
-        <Button
-          type="white"
-          headerStyle={{
-            textAlign: "start",
-            fontsize: "13px",
-            padding: "6px",
-            ...stylesButton,
-          }}
-          action={() => setAddedLabel(true)}
-        >
-          {buttonText}
-        </Button>
-      )}
-    </LabelCommponent>
-  );
-};
+// const ButtonLabelCommponentWithButton = ({
+//   textHeader,
+//   buttonText,
+//   inputValue,
+//   setInputValue,
+//   typeInput = "text",
+//   stylesButton,
+//   fieldName,
+// }) => {
+//   const { t } = useTranslation("Assets");
+//   const [addedLabel, setAddedLabel] = useState(false);
+//   const [editing, setEditing] = useState(false);
+//   return (
+//     <LabelCommponent
+//       textHeader={textHeader}
+//       buttonText={buttonText}
+//       editing={editing}
+//       setEditing={setEditing}
+//     >
+//       {addedLabel ? (
+//         <div className={styles.edit}>
+//           <div className={styles.inputContainer}>
+//             {typeInput == "number" ? (
+//               <input
+//                 type="number"
+//                 disabled={!editing}
+//                 value={inputValue}
+//                 onChange={(e) => {
+//                   const newValue = Number(e.target.value);
+//                   if (newValue >= 0 && newValue <= 100) {
+//                     setInputValue(fieldName, newValue);
+//                   }
+//                 }}
+//                 min={0}
+//                 max={100}
+//               />
+//             ) : (
+//               <input
+//                 type="text"
+//                 disabled={!editing}
+//                 value={inputValue}
+//                 onChange={(e) => {
+//                   setInputValue(fieldName, e.target.value);
+//                 }}
+//               />
+//             )}
+//           </div>
+//           <div
+//             className={styles.button}
+//             onClick={() => setEditing((prev) => !prev)}
+//           >
+//             {editing ? t("save") : t("edit")}
+//           </div>
+//         </div>
+//       ) : (
+//         <Button
+//           type="white"
+//           headerStyle={{
+//             textAlign: "start",
+//             fontsize: "13px",
+//             padding: "6px",
+//             ...stylesButton,
+//           }}
+//           action={() => setAddedLabel(true)}
+//         >
+//           {buttonText}
+//         </Button>
+//       )}
+//     </LabelCommponent>
+//   );
+// };
 
 const LabelCommponent = ({ textHeader, children }) => {
   return (

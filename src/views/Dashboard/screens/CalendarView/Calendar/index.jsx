@@ -28,14 +28,14 @@ import CalendarEventJoin from './components/CalendarEventJoin.jsx'
 import CustomToast from './components/CustomToast.jsx'
 import WatchCalendar from './components/WatchCalendar/WatchCalendar.jsx'
 import AcceptEvent from './components/AcceptEvent.jsx'
-import CalendarKanban from './components/index.jsx'
+// import CalendarKanban from './components/index.jsx'
 import NavArrowButtons from './components/NavArrowButtons.jsx'
 import CalendarWeek from './Calendars/CalendarWeek.jsx'
 import CalendarMonth from './Calendars/CalendarMonth.jsx'
 import CalendarDay from './Calendars/CalendarDay.jsx'
 import CalendarSchedule from './Calendars/CalendarSchedule.jsx'
 import CalendarTimeline from './Calendars/CalendarTimeline.jsx'
-import { addKanban, deleteKanban, fetchKanban } from '@src/actions/kanban'
+// import { addKanban, deleteKanban, fetchKanban } from '@src/actions/kanban'
 import { setModal } from '@src/slices/calendarSlices'
 
 const Calendar = () => {
@@ -50,13 +50,13 @@ const Calendar = () => {
 
 
 	const { user } = useSelector((state) => state.user)
-	const { modal, selectedCalendar, selectedCalendarData } = useSelector( (state) => state.calendar )
+	const { modal, selectedCalendar, selectedCalendarData } = useSelector((state) => state.calendar)
 
 	const { kanbans, kanban } = useSelector((state) => state.kanban)
 	const [showMiniCalendar, setShowMiniCalendar] = useState(false)
 	const [createNewKanban, setCreateNewKanban] = useState(false)
 	const [kanbanTitle, setKanbanTitle] = useState('')
-	
+
 	const {
 		selectedDate,
 		setTodayAsSelectedDate,
@@ -177,7 +177,7 @@ const Calendar = () => {
 		return `${monthMapping[month]} de ${year}`
 	}
 
-	
+
 
 	const handleFocus = () => {
 		setIsFocused(true)
@@ -187,43 +187,43 @@ const Calendar = () => {
 		setStateNewKanban((prev) => ({ ...prev, title: '' }))
 		setIsFocused(false)
 	}
-	
-
-	const handleNewKanban = () => {
-		dispatch(
-			addKanban({
-				workspaceId: user?.id,
-				kanbanId: v4(),
-				data: stateNewKanban,
-			})
-		)
-		setStateNewKanban((prev) => ({ ...prev, title: '' }))
-		setCreateNewKanban(false)
-		setKanbanTitle('')
-	}
-
-	const handleChangeNewKanban = (e) => {
-		const { name, value } = e.target
-
-		setStateNewKanban((prevState) => ({
-			...prevState,
-			[name]: value,
-		}))
-
-		if (e.key === 'Enter') {
-			handleNewKanban()
-			return false
-		}
-	}
 
 
-	useEffect(() => {
-		if (kanbanInputRef && kanbanInputRef.current) {
-			kanbanInputRef.current.focus()
-		}
-	}, [createNewKanban])
+	// const handleNewKanban = () => {
+	// 	dispatch(
+	// 		addKanban({
+	// 			workspaceId: user?.id,
+	// 			kanbanId: v4(),
+	// 			data: stateNewKanban,
+	// 		})
+	// 	)
+	// 	setStateNewKanban((prev) => ({ ...prev, title: '' }))
+	// 	setCreateNewKanban(false)
+	// 	setKanbanTitle('')
+	// }
 
-	
+	// const handleChangeNewKanban = (e) => {
+	// 	const { name, value } = e.target
+
+	// 	setStateNewKanban((prevState) => ({
+	// 		...prevState,
+	// 		[name]: value,
+	// 	}))
+
+	// 	if (e.key === 'Enter') {
+	// 		handleNewKanban()
+	// 		return false
+	// 	}
+	// }
+
+
+	// useEffect(() => {
+	// 	if (kanbanInputRef && kanbanInputRef.current) {
+	// 		kanbanInputRef.current.focus()
+	// 	}
+	// }, [createNewKanban])
+
+
 	useEffect(() => {
 		document.addEventListener('mousedown', handleClickOutside)
 		return () => {
@@ -271,172 +271,169 @@ const Calendar = () => {
 					</div>
 				</div>
 			)}
-			<div className={styles.header}>
-				<div className={styles.top}>
-					<button className={styles.expand} onClick={() => handleExpand()}>
-						<svg fill='none' viewBox='0 0 24 24'>
-							<path
-								stroke='currentColor'
-								strokeLinecap='round'
-								strokeWidth='2'
-								d='M5 7h14M5 12h14M5 17h14'
-							/>
-						</svg>
-					</button>
-					{tag === 'week' && (
-						<button
-							onClick={goToActualWeek}
-							className={`${styles.toDay} ${tag === 'week' &&
-								date.getDate() >= parseInt(weekSplitted[0]) &&
-								date.getDate() <= parseInt(weekSplitted[2]) &&
-								monthIndex[date.getMonth()] === weekSplitted[3] &&
-								date.getFullYear() === parseInt(weekSplitted[4]) &&
-								styles.actualToday
-								}`}
-						>
-							Hoy
-						</button>
-					)}
-					{tag === 'month' && (
-						<button
-							onClick={goToActualMonth}
-							className={`${styles.toDay} ${tag === 'month' &&
-								parseInt(formattedMonth.split(' ')[2]) ===
-								new Date().getFullYear() &&
-								formattedMonth.split(' ')[0].slice(0, 3) ===
-								monthIndex[new Date().getMonth()] &&
-								styles.actualToday
-								}`}
-						>
-							Hoy
-						</button>
-					)}
-					{tag === 'week' && <NavArrowButtons tag={tag} />}
-					{tag === 'month' && <NavArrowButtons tag={tag} />}
-					<div style={{ position: 'relative' }}>
-						<button
-							ref={inputRef}
-							onClick={() => {
-								if (calendar === 'week' || calendar === 'month') {
-									setShowMiniCalendar((prev) => !prev)
-									return
-								}
-								setTodayAsSelectedDate()
-								if (calendar === 'calendaly') {
-									handleCellClick(selectedDate.day, selectedDate.month)
-								}
-								if (calendar === 'kanban') {
-									handleCalendar('month')
-								}
-							}}
-							className={`${styles.toDay} ${tag === 'day' &&
-									selectedDate.day === new Date().getDate() &&
-									selectedDate.month === new Date().getMonth() &&
-									selectedDate.year === new Date().getFullYear()
-									? styles.actualToday
-									: tag === 'week' &&
+
+			<div className={styles.app}>
+				<CustomToast />
+
+				<div className={styles.calendarContainer}>
+					<div className={styles.header}>
+						<div className={styles.top}>
+							
+							{tag === 'week' && (
+								<button
+									onClick={goToActualWeek}
+									className={`${styles.toDay} ${tag === 'week' &&
 										date.getDate() >= parseInt(weekSplitted[0]) &&
 										date.getDate() <= parseInt(weekSplitted[2]) &&
 										monthIndex[date.getMonth()] === weekSplitted[3] &&
-										date.getFullYear() === parseInt(weekSplitted[4])
+										date.getFullYear() === parseInt(weekSplitted[4]) &&
+										styles.actualToday
+										}`}
+								>
+									Hoy
+								</button>
+							)}
+							{tag === 'month' && (
+								<button
+									onClick={goToActualMonth}
+									className={`${styles.toDay} ${tag === 'month' &&
+										parseInt(formattedMonth.split(' ')[2]) ===
+										new Date().getFullYear() &&
+										formattedMonth.split(' ')[0].slice(0, 3) ===
+										monthIndex[new Date().getMonth()] &&
+										styles.actualToday
+										}`}
+								>
+									Hoy
+								</button>
+							)}
+							{tag === 'week' && <NavArrowButtons tag={tag} />}
+							{tag === 'month' && <NavArrowButtons tag={tag} />}
+							<div style={{ position: 'relative' }}>
+								<button
+									ref={inputRef}
+									onClick={() => {
+										if (calendar === 'week' || calendar === 'month') {
+											setShowMiniCalendar((prev) => !prev)
+											return
+										}
+										setTodayAsSelectedDate()
+										if (calendar === 'calendaly') {
+											handleCellClick(selectedDate.day, selectedDate.month)
+										}
+										if (calendar === 'kanban') {
+											handleCalendar('month')
+										}
+									}}
+									className={`${styles.toDay} ${tag === 'day' &&
+										selectedDate.day === new Date().getDate() &&
+										selectedDate.month === new Date().getMonth() &&
+										selectedDate.year === new Date().getFullYear()
 										? styles.actualToday
-										: tag === 'month' &&
-											parseInt(formattedMonth.split(' ')[2]) ===
-											new Date().getFullYear() &&
-											formattedMonth.split(' ')[0].slice(0, 3) ===
-											monthIndex[new Date().getMonth()]
+										: tag === 'week' &&
+											date.getDate() >= parseInt(weekSplitted[0]) &&
+											date.getDate() <= parseInt(weekSplitted[2]) &&
+											monthIndex[date.getMonth()] === weekSplitted[3] &&
+											date.getFullYear() === parseInt(weekSplitted[4])
 											? styles.actualToday
-											: tag === 'timeline' &&
-												`${currentTimelineDate.toLocaleString('es-ES', { month: 'long' })} ${currentTimelineDate.getFullYear()}` ===
-												`${new Date().toLocaleString('es-ES', { month: 'long' })} ${new Date().getFullYear()}`
+											: tag === 'month' &&
+												parseInt(formattedMonth.split(' ')[2]) ===
+												new Date().getFullYear() &&
+												formattedMonth.split(' ')[0].slice(0, 3) ===
+												monthIndex[new Date().getMonth()]
 												? styles.actualToday
-												: ''
-								}`}
-						>
-							{tag === 'day'
-								? 'Hoy'
-								: tag === 'week'
-									? actualWeek
-									: tag === 'month'
-										? transformDateString(formattedMonth)
-										: tag === 'timeline'
-											? transformDateFormat(
-												`${currentTimelineDate.toLocaleString('es-ES', { month: 'long' })} ${currentTimelineDate.getFullYear()}`
-											)
-											: 'Hoy'}
-						</button>
-						{showMiniCalendar && (
-							<div className={styles.calendarPopup} ref={calendarRef}>
-								<div className={styles.date}>
-									<b>{formattedMonth}</b>
-									<div>
-										<button onClick={handlePreviousMonth}>
-											<FaChevronLeft />
-										</button>
-										<button onClick={handleNextMonth}>
-											<FaChevronRight />
-										</button>
+												: tag === 'timeline' &&
+													`${currentTimelineDate.toLocaleString('es-ES', { month: 'long' })} ${currentTimelineDate.getFullYear()}` ===
+													`${new Date().toLocaleString('es-ES', { month: 'long' })} ${new Date().getFullYear()}`
+													? styles.actualToday
+													: ''
+										}`}
+								>
+									{tag === 'day'
+										? 'Hoy'
+										: tag === 'week'
+											? actualWeek
+											: tag === 'month'
+												? transformDateString(formattedMonth)
+												: tag === 'timeline'
+													? transformDateFormat(
+														`${currentTimelineDate.toLocaleString('es-ES', { month: 'long' })} ${currentTimelineDate.getFullYear()}`
+													)
+													: 'Hoy'}
+								</button>
+								{showMiniCalendar && (
+									<div className={styles.calendarPopup} ref={calendarRef}>
+										<div className={styles.date}>
+											<b>{formattedMonth}</b>
+											<div>
+												<button onClick={handlePreviousMonth}>
+													<FaChevronLeft />
+												</button>
+												<button onClick={handleNextMonth}>
+													<FaChevronRight />
+												</button>
+											</div>
+										</div>
+										<div className={styles.miniCalendarWrapper}>
+											<MiniCalendar year={currentYear} month={currentMonth} />
+										</div>
 									</div>
-								</div>
-								<div className={styles.miniCalendarWrapper}>
-									<MiniCalendar year={currentYear} month={currentMonth} />
-								</div>
+								)}
 							</div>
-						)}
-					</div>
-					{tag !== 'week' && tag !== 'month' && <NavArrowButtons tag={tag} />}
-					{tag !== 'week' && tag !== 'month' && <InputCalendar />}
-				</div>
+							{tag !== 'week' && tag !== 'month' && <NavArrowButtons tag={tag} />}
+							{tag !== 'week' && tag !== 'month' && <InputCalendar />}
+						</div>
 
-				<div className={styles.buttonsCalendars}>
-					{selectedCalendarData.publicCalendar && (
-						<button
-							className={`${tag === 'preview' ? styles.active : ''}`}
-							onClick={() => handleCalendar('preview')}
-						>
-							Previsualización
-						</button>
-					)}
+						<div className={styles.buttonsCalendars}>
+							{selectedCalendarData.publicCalendar && (
+								<button
+									className={`${tag === 'preview' ? styles.active : ''}`}
+									onClick={() => handleCalendar('preview')}
+								>
+									Previsualización
+								</button>
+							)}
 
-					{selectedCalendarData.createAppointmentsCalendarInsteadOfAvailableHours && (
-						<button
-							className={`${tag === 'calendaly' ? styles.active : ''}`}
-							onClick={() => handleCalendar('calendaly')}
-						>
-							Citas
-						</button>
-					)}
-					<button
-						className={`${tag === 'timeline' ? styles.active : ''}`}
-						onClick={() => handleCalendar('timeline')}
-					>
-						Gantt
-					</button>
-					<button
-						className={`${tag === 'day' ? styles.active : ''}`}
-						onClick={() => handleCalendar('day')}
-					>
-						Día
-					</button>
-					<button
-						className={`${tag === 'week' ? styles.active : ''}`}
-						onClick={() => handleCalendar('week')}
-					>
-						Semana
-					</button>
-					<button
-						className={`${tag === 'month' ? styles.active : ''}`}
-						onClick={() => handleCalendar('month')}
-					>
-						Mes
-					</button>
+							{selectedCalendarData.createAppointmentsCalendarInsteadOfAvailableHours && (
+								<button
+									className={`${tag === 'calendaly' ? styles.active : ''}`}
+									onClick={() => handleCalendar('calendaly')}
+								>
+									Citas
+								</button>
+							)}
+							<button
+								className={`${tag === 'timeline' ? styles.active : ''}`}
+								onClick={() => handleCalendar('timeline')}
+							>
+								Gantt
+							</button>
+							<button
+								className={`${tag === 'day' ? styles.active : ''}`}
+								onClick={() => handleCalendar('day')}
+							>
+								Día
+							</button>
+							<button
+								className={`${tag === 'week' ? styles.active : ''}`}
+								onClick={() => handleCalendar('week')}
+							>
+								Semana
+							</button>
+							<button
+								className={`${tag === 'month' ? styles.active : ''}`}
+								onClick={() => handleCalendar('month')}
+							>
+								Mes
+							</button>
 
-					<button
-						className={`${tag === 'schedule' ? styles.active : ''}`}
-						onClick={() => handleCalendar('schedule')}
-					>
-						Agenda
-					</button>
+							<button
+								className={`${tag === 'schedule' ? styles.active : ''}`}
+								onClick={() => handleCalendar('schedule')}
+							>
+								Agenda
+							</button>
+							{/*
 					{kanbans.map((k, i) => (
 						<div
 							className={`${styles.kanbanButton} ${kanban?._id === k?._id && tag === 'kanban' && !createNewKanban ? styles.active : ''}`}
@@ -496,90 +493,105 @@ const Calendar = () => {
 							/>
 						</button>
 					)}
-					<button
-						className={`${''}`}
-						onClick={() => {
-							setCreateNewKanban(true)
-							handleFocus()
-							handleKanban()
+					 */}
+							{/* <button
+								className={`${''}`}
+								onClick={() => {
+									setCreateNewKanban(true)
+									handleFocus()
+									handleKanban()
+								}}
+							>
+								<PlusIcon />
+							</button> */}
+							<button
+								className={`${tag === 'options' ? styles.active : ''}`}
+								onClick={() => handleCalendar('options')}
+							>
+								<svg fill='none' viewBox='0 0 24 24'>
+									<path
+										stroke='currentColor'
+										strokeLinecap='round'
+										strokeLinejoin='round'
+										strokeWidth='2'
+										d='m11.5 11.5 2.071 1.994M4 10h5m11 0h-1.5M12 7V4M7 7V4m10 3V4m-7 13H8v-2l5.227-5.292a1.46 1.46 0 0 1 2.065 2.065L10 17Zm-5 3h14a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1Z'
+									/>
+								</svg>
+							</button>
+							<button className={styles.expand} onClick={() => handleExpand()}>
+								<svg fill='none' viewBox='0 0 24 24'>
+									<path
+										stroke='currentColor'
+										strokeLinecap='round'
+										strokeWidth='2'
+										d='M5 7h14M5 12h14M5 17h14'
+									/>
+								</svg>
+							</button>
+						</div>
+					</div>
+					<div
+						style={{
+							background:
+								calendar === 'timeline'
+									? `var(--fa-background)`
+									: calendar === 'kanban'
+										? `var(--fa-background)`
+										: calendar === 'week'
+											? `var(--fa-background)`
+											: selectedCalendarData?.previewSettings?.backgroundColor ===
+												'default'
+												? `var(--fa-background)`
+												: selectedCalendarData?.previewSettings?.backgroundColor,
+							borderRadius: tag === 'month' ? '0px' : '5px',
 						}}
+						className={`${styles.tableCalendar} ${tag === 'calendaly' ? styles.notScrollableTableCalendar : ''}`}
 					>
-						<PlusIcon />
-					</button>
-					<button
-						className={`${tag === 'options' ? styles.active : ''}`}
-						onClick={() => handleCalendar('options')}
-					>
-						<svg fill='none' viewBox='0 0 24 24'>
-							<path
-								stroke='currentColor'
-								strokeLinecap='round'
-								strokeLinejoin='round'
-								strokeWidth='2'
-								d='m11.5 11.5 2.071 1.994M4 10h5m11 0h-1.5M12 7V4M7 7V4m10 3V4m-7 13H8v-2l5.227-5.292a1.46 1.46 0 0 1 2.065 2.065L10 17Zm-5 3h14a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1Z'
-							/>
-						</svg>
-					</button>
+						{/* {tag === 'kanban' ? (
+						<CalendarKanban creatingKanban={createNewKanban} />
+					) :  */}
+
+
+
+
+						{tag === 'day' ? (
+							<CalendarDay />
+						) : tag === 'week' ? (
+							<CalendarWeek />
+						) : tag === 'month' ? (
+							<CalendarMonth />
+						) : tag === 'schedule' ? (
+							<CalendarSchedule />
+						) : tag === 'timeline' ? (
+							<CalendarTimeline />
+						) : tag === 'options' ? (
+							<CalendarSettings />
+						) : tag === 'email' ? (
+							<CalendarEmail />
+						) : tag === 'preview' ? (
+							<CalendarPreview />
+						) : tag === 'joinEvent' ? (
+							<CalendarEventJoin />
+						) : tag === 'watchCalendar' ? (
+							<WatchCalendar />
+						) : tag === 'acceptEvent' ? (
+							<AcceptEvent />
+						) : tag === 'cancelEvent' ? (
+							<AcceptEvent cancel={true} />
+						) : tag === 'rescheduleEvent' ? (
+							<AcceptEvent reschedule={true} />
+						) : tag === 'calendaly' ? (
+							<CalendarCalendaly />
+						) : (
+							<CalendarMonth />
+						)}
+					</div>
 				</div>
-			</div>
-			<div className={styles.app}>
-				<CustomToast />
 				<div className={`${styles.menu} ${isShowExpand ? styles.expand : ''}`}>
 					<Menu
 						handleCalendarCreation={handleCalendarCreation}
 						setCalendar={setCalendar}
 					/>
-				</div>
-				<div
-					style={{
-						background:
-							calendar === 'timeline'
-								? `var(--f5-background)`
-								: calendar === 'kanban'
-									? `var(--f5-background)`
-									: calendar === 'week'
-										? `var(--f5-background)`
-										: selectedCalendarData?.previewSettings?.backgroundColor ===
-											'default'
-											? `var(--f5-background)`
-											: selectedCalendarData?.previewSettings?.backgroundColor,
-						borderRadius: tag === 'month' ? '0px' : '5px',
-					}}
-					className={`${styles.tableCalendar} ${tag === 'calendaly' ? styles.notScrollableTableCalendar : ''}`}
-				>
-					{tag === 'kanban' ? (
-						<CalendarKanban creatingKanban={createNewKanban} />
-					) : tag === 'day' ? (
-						<CalendarDay />
-					) : tag === 'week' ? (
-						<CalendarWeek />
-					) : tag === 'month' ? (
-						<CalendarMonth />
-					) : tag === 'schedule' ? (
-						<CalendarSchedule />
-					) : tag === 'timeline' ? (
-						<CalendarTimeline />
-					) : tag === 'options' ? (
-						<CalendarSettings />
-					) : tag === 'email' ? (
-						<CalendarEmail />
-					) : tag === 'preview' ? (
-						<CalendarPreview />
-					)  : tag === 'joinEvent' ? (
-						<CalendarEventJoin />
-					) : tag === 'watchCalendar' ? (
-						<WatchCalendar />
-					) : tag === 'acceptEvent' ? (
-						<AcceptEvent />
-					) : tag === 'cancelEvent' ? (
-						<AcceptEvent cancel={true} />
-					) : tag === 'rescheduleEvent' ? (
-						<AcceptEvent reschedule={true} />
-					) : tag === 'calendaly' ? (
-						<CalendarCalendaly />
-					) : (
-						<CalendarMonth />
-					)}
 				</div>
 			</div>
 

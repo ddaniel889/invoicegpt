@@ -1,36 +1,36 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./AccountSettings.module.css";
-import visa from "../../assets/visaPayment.png";
-import mastercard from "../../assets/mastercardPayment.png";
-import americanexpress from "../../assets/americanExpressPayment.png";
-import paypal from "../../assets/paypalPayment.png";
-import gpay from "../../assets/gPayment.png";
-import metamask from "../../assets/metamaskPayment.png";
-import coinbase from "../../assets/coinbasePayment.png";
-import creditCard from "../../assets/creditCardIcon.png";
+// import visa from "../../assets/visaPayment.png";
+// import mastercard from "../../assets/mastercardPayment.png";
+// import americanexpress from "../../assets/americanExpressPayment.png";
+// import paypal from "../../assets/paypalPayment.png";
+// import gpay from "../../assets/gPayment.png";
+// import metamask from "../../assets/metamaskPayment.png";
+// import coinbase from "../../assets/coinbasePayment.png";
+// import creditCard from "../../assets/creditCardIcon.png";
 
 import { useTranslation } from "react-i18next";
 import SeeHistory from "../SeeHistory/SeeHistory";
 import { useDispatch, useSelector } from "react-redux";
 import EditableInput from "./EditableInput/EditableInput";
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
+// import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import { updateAccount } from "../../../../actions/user";
 import { uploadFiles } from "../../../../actions/scaleway";
 import { useNavigate } from "react-router-dom";
 import LogoSelector from "../LogoSelector/LogoSelector";
-import DetailsBillInputs from "../InfoContact/DetailsBillInputs/DetailsBillInputs";
+// import DetailsBillInputs from "../InfoContact/DetailsBillInputs/DetailsBillInputs";
 import { resizeImage } from "../../../../utils/resizeImage";
-import ProfileImage from "../ProfileImage/ProfileImage";
+// import ProfileImage from "../ProfileImage/ProfileImage";
 import DropdownFlags from "../GeneralSettings/components/DropdownFlags/DropdownFlags";
 import PayMethod from "./PayMethod/PayMethod";
-import BillingDetails from "./BillingDetails/BillingDetails";
+// import BillingDetails from "./BillingDetails/BillingDetails";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
 import DetailsBillLabel from "../InfoContact/DetailsBillLabel/DetailsBillLabel";
 
 const AccountSettings = ({ userData, setUserData, initialUserData, token,setShowAddPayMethodPopup,setDefaultPayMethod,setDeletePayMethods }) => {
   const { t } = useTranslation("accountSetting");
   const dispatch = useDispatch();
-  const { user, updatingUserLoading } = useSelector((state) => state.user);
+  const { user } = useSelector((state) => state.user);
 
   const navigate = useNavigate();
   const [isSaveButtonVisible, setIsSaveButtonVisible] = useState(false);
@@ -91,12 +91,12 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
   const [seeHistory, setSeeHistory] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 
-  const [editingCurrency, setEditingCurrency] = useState(false);
-  const [editingLanguage, setEditingLanguage] = useState(false);
+  // const [editingCurrency, setEditingCurrency] = useState(false);
+  // const [editingLanguage, setEditingLanguage] = useState(false);
   const [editingPhone, setEditingPhone] = useState(false);
-  const [editingPayMethod, setEditingPayMethod] = useState(false);
-  const [isEditingDetails, setIsEditingDetails] = useState(false);
-  const [facturacionCount, setFacturacionCount] = useState(0);
+  // const [editingPayMethod, setEditingPayMethod] = useState(false);
+  // const [isEditingDetails, setIsEditingDetails] = useState(false);
+  // const [facturacionCount, setFacturacionCount] = useState(0);
   const [facturacionInputs, setFacturacionInputs] = useState([
     {
       direccion: t("address"),
@@ -109,19 +109,19 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
   ]);
   const [addingPhone, setAddingPhone] = useState(false);
 
-  const handleEditToggle = (index) => {
-    setFacturacionInputs((prev) =>
-      prev.map((input, i) =>
-        i === index ? { ...input, editable: !input.editable } : input
-      )
-    );
-  };
+  // const handleEditToggle = (index) => {
+  //   setFacturacionInputs((prev) =>
+  //     prev.map((input, i) =>
+  //       i === index ? { ...input, editable: !input.editable } : input
+  //     )
+  //   );
+  // };
 
-  const handleInputChange = (index, key, value) => {
-    setFacturacionInputs((prev) =>
-      prev.map((input, i) => (i === index ? { ...input, [key]: value } : input))
-    );
-  };
+  // const handleInputChange = (index, key, value) => {
+  //   setFacturacionInputs((prev) =>
+  //     prev.map((input, i) => (i === index ? { ...input, [key]: value } : input))
+  //   );
+  // };
 
   const handleChange = ({ name, newValue }) => {
     const updatedData = { ...userData, [name]: newValue };
@@ -132,21 +132,21 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
     );
   };
 
-  const handleSave = async () => {
-    setIsSaveButtonVisible(false);
-    const userDataToSave = {
-      ...userData,
-      paymentMethod: {
-        method: userData?.paymentMethod,
-        details: {
-          cardNumber: userData?.cardNumber,
-          expirationDate: userData?.expirationDate,
-          securityCode: userData?.securityCode,
-        },
-      },
-    };
-    dispatch(updateAccount({ data:userDataToSave }));
-  };
+  // const handleSave = async () => {
+  //   setIsSaveButtonVisible(false);
+  //   const userDataToSave = {
+  //     ...userData,
+  //     paymentMethod: {
+  //       method: userData?.paymentMethod,
+  //       details: {
+  //         cardNumber: userData?.cardNumber,
+  //         expirationDate: userData?.expirationDate,
+  //         securityCode: userData?.securityCode,
+  //       },
+  //     },
+  //   };
+  //   dispatch(updateAccount({ data:userDataToSave }));
+  // };
 
   const changeCountry = useCallback(
     (country) => {
@@ -164,21 +164,21 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
     setPaymethod(userData.payMethod);
   }, [userData]);
 
-  const [areaCode, setAreaCode] = useState(user?.areaCode || "");
-  const [country, setCountry] = useState(user?.country || "");
-  const [savePaymentInfo, setSavePaymentInfo] = useState(true);
-  const [afiliatedCode, setAfiliatedCode] = useState(
-    user?.referralCode || localStorage.getItem("referralCode")
-  );
-  const [showUpdatedSuccessfully, setShowUpdatedSuccessfully] = useState(false);
-  const [selectedPaymentOption, setSelectedPaymentOption] = useState(
-    user?.payMethod?.paymentMethod || "creditCard"
-  );
+  // const [areaCode, setAreaCode] = useState(user?.areaCode || "");
+  // const [country, setCountry] = useState(user?.country || "");
+  // const [savePaymentInfo, setSavePaymentInfo] = useState(true);
+  // const [afiliatedCode, setAfiliatedCode] = useState(
+  //   user?.referralCode || localStorage.getItem("referralCode")
+  // );
+  // const [showUpdatedSuccessfully, setShowUpdatedSuccessfully] = useState(false);
+  // const [selectedPaymentOption, setSelectedPaymentOption] = useState(
+  //   user?.payMethod?.paymentMethod || "creditCard"
+  // );
   const [billingDetails, setBillingDetails] = useState([]);
   const [selectedCurrentPaymentMethond, setSelectedCurrentPaymentMethod] =
     useState(user?.payMethod?.paymentMethod || "gPay");
-  const [isClosing, setIsClosing] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
+  // const [isClosing, setIsClosing] = useState(false);
+  // const [isProcessing, setIsProcessing] = useState(false);
 
   const [cardNumber, setCardNumber] = useState(
     user?.payMethod?.cardNumber || ""
@@ -189,9 +189,9 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
   const [securityCode, setSecurityCode] = useState(
     user?.payMethod?.securityCode || ""
   );
-  const [email, setEmail] = useState(
-    user?.facturationEmail || user?.email || ""
-  );
+  // const [email, setEmail] = useState(
+  //   user?.facturationEmail || user?.email || ""
+  // );
   const handleSaveUpgrade = async () => {
     const userDataToSave = {
       payMethod: {

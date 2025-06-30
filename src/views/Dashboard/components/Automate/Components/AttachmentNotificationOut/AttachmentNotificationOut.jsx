@@ -11,7 +11,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { importConnectionAttachment } from "../../../../../../actions/automate";
 import { setTryConnectionAutomate } from "../../../../../../slices/automateSlices";
 import { useTranslation } from "react-i18next";
-import DeleteButton from "../../../DeleteButton/DeleteButton";
+// import DeleteButton from "../../../DeleteButton/DeleteButton";
 import { getUserFiles } from "../../../../../../actions/scaleway";
 
 const getIcon = (value) => {
@@ -55,14 +55,14 @@ const AttachmentNotificationOut = ({ attachments, type, automationId }) => {
     setLocalAttachments(dataFromAttachment);
   }, [attachments]);
 
-  const handleImportAttachments = async (attachmentId, emailId) => {
-    setLoading(true);
-    dispatch(setTryConnectionAutomate(attachmentId));
-    await dispatch(
-      importConnectionAttachment({ attachmentId, automationId, emailId })
-    ).unwrap();
-    dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken }));
-  };
+  // const handleImportAttachments = async (attachmentId, emailId) => {
+  //   setLoading(true);
+  //   dispatch(setTryConnectionAutomate(attachmentId));
+  //   await dispatch(
+  //     importConnectionAttachment({ attachmentId, automationId, emailId })
+  //   ).unwrap();
+  //   dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken }));
+  // };
 
   useEffect(() => {
     if (!loadingImportConnectionAttachment) {

@@ -34,7 +34,7 @@ const Docs = () => {
   const [showEditContact, setShowEditContact] = useState(false);
   const [selectedTransactionIds, setSelectedTransactionIds] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
-  const [selectedFileS3, setSelectedFileS3] = useState(null);
+  // const [selectedFileS3, setSelectedFileS3] = useState(null);
 
   const { id } = useParams();
   const { user, tableView, docsTableLength, firstTimeDocs } = useSelector((state) => state.user);

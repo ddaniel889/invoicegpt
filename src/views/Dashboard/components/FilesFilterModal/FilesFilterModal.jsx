@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from "react";
 import styles from "./FilesFilterModal.module.css";
-import closeGray from "../../assets/closeGray.svg";
-import chevronLeft from "../../assets/chevronLeft.svg";
+// import closeGray from "../../assets/closeGray.svg";
+// import chevronLeft from "../../assets/chevronLeft.svg";
 import InputWithTitle from "../InputWithTitle/InputWithTitle";
 import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import CheckboxWithText from "../CheckboxWithText/CheckboxWithText";
 import minusIcon from "../../assets/minusIcon.svg";
-import { ReactComponent as GrayArrow } from "../../assets/arrowDownBold.svg";
+// import { ReactComponent as GrayArrow } from "../../assets/arrowDownBold.svg";
 import searchGray from "../../assets/searchGray.svg";
-import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
+// import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import DeleteButton from "../DeleteButton/DeleteButton";
@@ -22,11 +22,11 @@ const FilesFilterModal = ({
   onClose,
   handleApplyFilters,
   isFilterOpen,
-  setShowSelectCurrencyPopup,
+  // setShowSelectCurrencyPopup,
   setSelectedCurrency,
   selectedCurrency,
-  symbolSelected,
-  selectedTags,
+  // symbolSelected,
+  // selectedTags,
    setSelectedTags
 }) => {
   const colors = [

@@ -2,8 +2,8 @@ import React, { useEffect, useState } from "react";
 import styles from "./SeeHistory.module.css";
 import arrow from "../../assets/arrow.svg";
 import pdfIcon from "../../assets/pdfmask.svg";
-import optionDots from "../../assets/optionDots.svg";
-import HeaderCard from "../HeaderCard/HeaderCard";
+// import optionDots from "../../assets/optionDots.svg";
+// import HeaderCard from "../HeaderCard/HeaderCard";
 import { useTranslation } from "react-i18next";
 
 const historyData = [

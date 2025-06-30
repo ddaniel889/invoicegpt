@@ -4,16 +4,16 @@ import Button from "../../Button/Button";
 import { useTranslation } from "react-i18next";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
-import KIcon from "../../../assets/KIcon.svg";
+// import KIcon from "../../../assets/KIcon.svg";
 import lIcon from "../../../assets/lIcon.svg";
-import { ReactComponent as RedTrash } from "../../../assets/redTrash.svg";
+// import { ReactComponent as RedTrash } from "../../../assets/redTrash.svg";
 import { ReactComponent as PlayIcon } from "../../../assets/PlayIcon.svg";
 import { ReactComponent as ArrowDown } from "../../../assets/arrowDownGray.svg";
 import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
 import ItemNavigation from "../ItemNavigation/ItemNavigation";
 
-import QRCodeGenerator from "../../QRCodeGenerator/QRCodeGenerator";
-import { useLocation, useParams } from "react-router-dom";
+// import QRCodeGenerator from "../../QRCodeGenerator/QRCodeGenerator";
+import { useLocation } from "react-router-dom";
 
 import { useDispatch, useSelector } from "react-redux";
 import { createVariable,getVariable } from "../../../../../actions/user";
@@ -26,9 +26,9 @@ import ProfileModalTemplate from '../../ProfileModalTemplate/ProfileModalTemplat
 const AgentNavigation = ({  type,
     setParameters,
     parameters,
-    newContact,
-    handleDelete,
-    text,
+    // newContact,
+    // handleDelete,
+    // text,
     setShowCreateParameter,
     showCreateParameter,
     data,

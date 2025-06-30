@@ -10,15 +10,30 @@ const chatSlice = createSlice({
   name: "chat",
   initialState: {
     chatList: [], 
+    selectedAgent: null,  
     currentChat: {
       id: null,
       messages: [], 
     },
+    messages: [],
     loading: false,
     error: null,
     searchTerm: "",
+    chatAgentId: null,
   },
   reducers: {
+    setSelectedAgent: (state, action) => {
+      state.selectedAgent = action.payload;
+    },
+    setMessages: (state, action) => {
+      state.messages = action.payload;
+    },
+    setChatAgentId: (state, action) => {
+      state.chatAgentId = action.payload;
+    },
+    setChatList: (state, action) => {
+      state.chatList = action.payload;
+    },
     setSearchTerm: (state, action) => {
       state.searchTerm = action.payload;
     },
@@ -95,6 +110,14 @@ const chatSlice = createSlice({
   },
 });
 
-export const { setSearchTerm, addMessage, clearCurrentChat } = chatSlice.actions;
+export const { 
+  setSearchTerm, 
+  addMessage, 
+  clearCurrentChat,
+  setSelectedAgent,
+  setMessages,
+  setChatAgentId,
+  setChatList 
+} = chatSlice.actions;
 
 export default chatSlice.reducer;

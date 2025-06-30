@@ -402,7 +402,7 @@
 		transition: all 0.2s ease-in-out;
 
 		&:hover {
-			background-color: var(--_16c0982e-background);
+			background-color: var(--fa-background);
 		}
 
 		svg {
@@ -463,12 +463,12 @@
 				cursor: pointer;
 				user-select: none;
 				padding: 3px;
-				background: var(--_16c0982e-background);
+				/* background: var(--_16c0982e-background); */
 				color: var(--_10a37f-background);
 				border-radius: 6px;
 
 				&:hover {
-					background: var(--_16c0982e-background);
+					background: var(--fa-background);
 					transform: scale(1.05);
 				}
 
@@ -525,7 +525,7 @@
 				min-width: 13px;
 				min-height: 13px;
 				width: 13px;
-				border-radius: 50%;
+				border-radius: 3px;
 				background: var(--_10a37f-background);
 			}
 		}
@@ -660,7 +660,8 @@
 		}
 
 		svg {
-			width: 18px;
+			width: 26px;
+			height: 26px;
 		}
 	}
 
@@ -687,6 +688,11 @@
 				font-size: 14px;
 				font-weight: 500;
 			}
+
+			svg {
+				width: 26px;
+				height: 26px;
+			}
 		}
 	}
 }
@@ -711,10 +717,10 @@
 	border-radius: 50%;
 	color: var(--_3c3a3a-color);
 	cursor: pointer;
-	    width: 20px !important;
-    height: 20px !important;
-    min-width: 20px !important;
-    min-height: 20px !important;
+	width: 20px !important;
+	height: 20px !important;
+	min-width: 20px !important;
+	min-height: 20px !important;
 	padding: 3px !important;
 	display: flex;
 	user-select: none;
@@ -737,10 +743,10 @@
 }
 
 .selectedDayCell {
-	background: var(--_16c0982e-background);
+	background: var(--_16c098-background);
 	border-radius: 5px;
 	cursor: pointer;
-	color: var(--_16c098-background);
+	color: var(--white-color);
 	width: 25px !important;
 	height: 25px !important;
 	min-width: 25px !important;
@@ -750,9 +756,11 @@
 	align-items: center;
 	justify-content: center;
 	font-size: 12px;
+	font-weight: 600;
 
 	&:hover {
-		background: var(--_16c0982e-background);
+		opacity: 0.8;
+		background: var(--_16c098-background);
 	}
 }
 
@@ -791,14 +799,14 @@
 }
 
 .eventDot {
-	width: 10px;
-	margin-left: -3px;
+	width: 8px;
+	height: 8px;
+	margin-top: 2px;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	padding-top: 1px;
+	padding-top: 0px;
 	font-size: 7px;
 	color: var(--white-color);
-	height: 10px;
-	border-radius: 50%;
+	border-radius: 2px;
 }

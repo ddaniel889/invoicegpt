@@ -2,7 +2,7 @@ import React from 'react'
 import styles from './SaaS.module.css'
 
 
-import { ReactComponent as SolutionsDevelopmentIcon } from "../../../assets/SolutionsDevelopmentIcon.svg";
+// import { ReactComponent as SolutionsDevelopmentIcon } from "../../../assets/SolutionsDevelopmentIcon.svg";
 import { ReactComponent as Automation } from "../../../assets/AutomateGreenIcon.svg";
 import { ReactComponent as ChatIcon } from "../../../assets/ChatGreenIcon.svg";
 import { ReactComponent as Orchestrators } from "../../../assets/OrchestratorsIcon.svg";

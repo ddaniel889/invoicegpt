@@ -16,7 +16,11 @@ import AutomateDataComponent from "../Automate/utils/automatesJson";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
-import { deleteObject, duplicateFiles, getUserFiles } from "../../../../actions/scaleway";
+import { 
+  deleteObject, 
+  // duplicateFiles, 
+  // getUserFiles 
+} from "../../../../actions/scaleway";
 import { setUserFiles } from "../../../../slices/scalewaySlices";
 import { selectDocument } from "../../../../slices/userSlices";
 

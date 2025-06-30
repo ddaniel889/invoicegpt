@@ -8,7 +8,7 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 
 export const attachCustomPaymentMethod = createAsyncThunk(
   "stripe/attachCustomPaymentMethod",
-  async (paymentMethodId) => {
+  async (payMethod) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -16,7 +16,7 @@ export const attachCustomPaymentMethod = createAsyncThunk(
 
       const res = await apiBackend.post(
         `/stripe/attach-custom-payment-method`,
-        { paymentMethodId },
+        { payMethod },
         {
           headers: {
             Authorization: `Bearer ${token}`,

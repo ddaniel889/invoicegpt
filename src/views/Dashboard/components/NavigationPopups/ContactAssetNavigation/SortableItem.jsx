@@ -1,23 +1,23 @@
-import React , {useState} from "react";
+import React  from "react";
 import styles from './ContactAssetNavigation.module.css'
-import { FaChevronDown, FaChevronUp } from "react-icons/fa";
+import { FaChevronUp } from "react-icons/fa";
 
+// import {
+//   DndContext,
+//   closestCenter,
+//   useSensor,
+//   useSensors,
+//   PointerSensor,
+// } from "@dnd-kit/core";
 import {
-  DndContext,
-  closestCenter,
-  useSensor,
-  useSensors,
-  PointerSensor,
-} from "@dnd-kit/core";
-import {
-  arrayMove,
-  SortableContext,
+  // arrayMove,
+  // SortableContext,
   useSortable,
-  verticalListSortingStrategy,
+  // verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import {CSS} from '@dnd-kit/utilities';
-import Button from "../../Button/Button";
-import CustomDropdown from "../../CustomDropdown/CustomDropdown";
+// import Button from "../../Button/Button";
+// import CustomDropdown from "../../CustomDropdown/CustomDropdown";
 import { ReactComponent as PencilForPopup } from "../../../assets/pencilForPopup.svg";
 import { ReactComponent as EyePassword } from "../../../assets/eyePassword.svg";
 import { ReactComponent as GrabIcon } from "../../../assets/grabIcon.svg";
@@ -65,7 +65,8 @@ const SortableItem = ({ parameter,
   handleHidden, 
   addParameterColumn, 
   deleteParameter,
-  type}) => {
+  type
+}) => {
     const {
       attributes,
       listeners,

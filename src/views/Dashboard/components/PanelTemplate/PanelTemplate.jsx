@@ -6,18 +6,20 @@ import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
 import NavbarAdmin from "../../components/NavbarAdmin/NavbarAdmin.jsx";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
-import { ReactComponent as ChatIcon } from "../../assets/chatIcon.svg";
-import { ReactComponent as PanelMobileIcon } from "../../assets/panelMobileIcon.svg";
-import { ReactComponent as FileMobileIcon } from "../../assets/fileIcon.svg";
-import { ReactComponent as BoxIcon } from "../../assets/boxIcon.svg";
-import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
-import { ReactComponent as ClientIcon } from "../../assets/clientsIcon.svg";
+// import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
+// import { ReactComponent as ChatIcon } from "../../assets/chatIcon.svg";
+// import { ReactComponent as PanelMobileIcon } from "../../assets/panelMobileIcon.svg";
+// import { ReactComponent as FileMobileIcon } from "../../assets/fileIcon.svg";
+// import { ReactComponent as BoxIcon } from "../../assets/boxIcon.svg";
+// import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
+// import { ReactComponent as ClientIcon } from "../../assets/clientsIcon.svg";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useEffect } from "react";
-import GetPlusButton from "../GetPlusButton/GetPlusButton.jsx";
-import { setSearchPath } from "../../../../slices/userSlices.js";
+// import GetPlusButton from "../GetPlusButton/GetPlusButton.jsx";
+// import { setSearchPath } from "../../../../slices/userSlices.js";
+
+import ChatExplorer from "../ChatExplorer/ChatExplorer.jsx";
 
 const PanelTemplate = ({
   isOpenChat,
@@ -28,7 +30,7 @@ const PanelTemplate = ({
   setSwiped,
   swiped,
   setSelectedPdf,
-  customContentTemplate ={},
+  customContentTemplate = {},
 }) => {
 
 
@@ -59,11 +61,11 @@ const PanelTemplate = ({
       if (clickCount === 0) {
         setShowSidebar(!showSidebar);
       } else {
-         console.log('esto es el handleProfileClick');
+        console.log('esto es el handleProfileClick');
         navigate("/admin/home");
       }
       setClickCount(0);
-    }, 300); 
+    }, 300);
 
     setClickTimer(timer);
   };
@@ -83,18 +85,18 @@ const PanelTemplate = ({
       ? currentPath
       : savedPath || "chat";
   });
- 
+
   useEffect(() => {
     const savedPath = localStorage.getItem("lastPath");
     const currentPath = location.pathname.split("/admin/")[1];
-    
+
     const newPath = currentPath && currentPath !== savedPath
       ? currentPath
       : savedPath || "chat";
-  
+
     setFromPath(newPath);
   }, [location.pathname]);
-  
+
 
   const [pagePath, setPagePath] = useState(() => {
     const path = window.location.pathname.split("/")[2];
@@ -107,46 +109,46 @@ const PanelTemplate = ({
   // const cameFromInside = sessionStorage.getItem("internalNavigation")
   // console.log("cameFromInside", cameFromInside);
 
-// const navEntries = performance.getEntriesByType("navigation");
-// if (navEntries.length > 0 && navEntries[0].type === "reload") {
-//   console.log("Refrescaste la página");
-// } else if (navEntries[0].type === "navigate") {
-//   console.log("Es una navegación normal (desde otro link)");
-// } else if (navEntries[0].type === "back_forward") {
-//   console.log("Viniste con el botón atrás o adelante");
-// } else if (navEntries[0].type === "prerender") {
-//   console.log("Estaba prerenderizada");
-// }
+  // const navEntries = performance.getEntriesByType("navigation");
+  // if (navEntries.length > 0 && navEntries[0].type === "reload") {
+  //   console.log("Refrescaste la página");
+  // } else if (navEntries[0].type === "navigate") {
+  //   console.log("Es una navegación normal (desde otro link)");
+  // } else if (navEntries[0].type === "back_forward") {
+  //   console.log("Viniste con el botón atrás o adelante");
+  // } else if (navEntries[0].type === "prerender") {
+  //   console.log("Estaba prerenderizada");
+  // }
 
-// if(cameFromInside === "true"){
+  // if(cameFromInside === "true"){
   // console.log("esto es el use Effecyt de cameFromInside");
-useEffect(() => {
-  const handleBeforeUnload = () => {
- navigate(`/admin/${fromPath}${location?.search}`);
-      
-  };
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      navigate(`/admin/${fromPath}${location?.search}`);
 
-  window.addEventListener("beforeunload", handleBeforeUnload);
+    };
 
-  return () => {
-    window.removeEventListener("beforeunload", handleBeforeUnload);
-  };
-}, []);
+    window.addEventListener("beforeunload", handleBeforeUnload);
 
-// }
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, []);
+
+  // }
 
   useEffect(() => {
     // console.log('esto es fromPath', fromPath)
     localStorage.setItem("lastPath", fromPath);
     // console.log('esto es params', params)
     // console.log('esto es location', location)
-    
+
     if (agentId && chatId && fromPath == 'chat') {
-      navigate(`/admin/${fromPath}/${agentId}/${chatId}${location?.search}`,{ state: location?.state});
-    }else if(agentId && fromPath == 'chat') {
-      navigate(`/admin/${fromPath}/${agentId}${location?.search}`,{ state: location?.state});
+      navigate(`/admin/${fromPath}/${agentId}/${chatId}${location?.search}`, { state: location?.state });
+    } else if (agentId && fromPath == 'chat') {
+      navigate(`/admin/${fromPath}/${agentId}${location?.search}`, { state: location?.state });
     } else {
-      navigate(`/admin/${fromPath}${location?.search}`,{ state: location?.state});
+      navigate(`/admin/${fromPath}${location?.search}`, { state: location?.state });
     }
     // else if(cameFromInside === "false" || cameFromInside === null) {
     //   console.log("esto es el valor de cameFromInside false");
@@ -159,18 +161,18 @@ useEffect(() => {
   }, [fromPath]);
 
   useEffect(() => {
-  const path = window.location.pathname;
-  if (path === '/admin' || path === '/admin/') {
-    if (agentId && chatId && fromPath === 'chat') {
-      navigate(`/admin/${fromPath}/${agentId}/${chatId}`);
-    } else if (agentId && fromPath === 'chat') {
-      navigate(`/admin/${fromPath}/${agentId}`);
-    } else {
-      console.log('esto es el else del useEffect de path');
-      navigate(`/admin/${fromPath}`);
+    const path = window.location.pathname;
+    if (path === '/admin' || path === '/admin/') {
+      if (agentId && chatId && fromPath === 'chat') {
+        navigate(`/admin/${fromPath}/${agentId}/${chatId}`);
+      } else if (agentId && fromPath === 'chat') {
+        navigate(`/admin/${fromPath}/${agentId}`);
+      } else {
+        console.log('esto es el else del useEffect de path');
+        navigate(`/admin/${fromPath}`);
+      }
     }
-  }
-}, []); 
+  }, []);
 
 
   useEffect(() => {
@@ -184,9 +186,9 @@ useEffect(() => {
     };
   }, []);
 
-  const [leftWidth, setLeftWidth] = useState(200); 
-  const isResizing = useRef(false); 
-  const startX = useRef(0); 
+  const [leftWidth, setLeftWidth] = useState(200);
+  const isResizing = useRef(false);
+  const startX = useRef(0);
 
   const handleMouseDown = (e) => {
     isResizing.current = true;
@@ -201,11 +203,11 @@ useEffect(() => {
   const handleMouseMove = (e) => {
     if (!isResizing.current) return;
 
-    const offset = e.clientX - startX.current; 
-    const newWidth = leftWidth + (offset / window.innerWidth) * 2000; 
+    const offset = e.clientX - startX.current;
+    const newWidth = leftWidth + (offset / window.innerWidth) * 2000;
 
     if (newWidth > 200 && newWidth < 700) {
-      setLeftWidth(newWidth); 
+      setLeftWidth(newWidth);
     }
   };
 
@@ -229,7 +231,7 @@ useEffect(() => {
     return () => {
       window.removeEventListener("resize", handleResize);
     };
-  }, []); 
+  }, []);
 
   const isMobile = windowWidth <= 768;
 
@@ -239,135 +241,52 @@ useEffect(() => {
       <NavbarAdmin fromPath={fromPath} setFromPath={setFromPath} />
       <div className={styles.container}>
 
-            <FileExplorer
-              isOpen={!isOpenChat}
-              toggleMenu={toggleMenu}
-              setMobileSelectedDocument={setMobileSelectedDocument}
-              mobileSelectedDocument={mobileSelectedDocument}
-              pagePath={pagePath}
-              setSwiped={setSwiped}
-              swiped={swiped}
-              setSelectedPdf={setSelectedPdf}
-              leftWidth={leftWidth}
-              setSelectedFileS3={setSelectedFileS3}
-              setFileNameS3={setFileNameS3}
-            />
+
+        <FileExplorer
+          isOpen={!isOpenChat}
+          toggleMenu={toggleMenu}
+          setMobileSelectedDocument={setMobileSelectedDocument}
+          mobileSelectedDocument={mobileSelectedDocument}
+          pagePath={pagePath}
+          setSwiped={setSwiped}
+          swiped={swiped}
+          setSelectedPdf={setSelectedPdf}
+          leftWidth={leftWidth}
+          setSelectedFileS3={setSelectedFileS3}
+          setFileNameS3={setFileNameS3}
+        />
+        <ChatExplorer
+        />
+
+
         <>
-        {!isMobile && pagePath !== "accounts" && (
-          <div
-            style={{
-              height: "100%",
-              minWidth: "8px",
-              cursor: "ew-resize",
-              marginLeft: "-8px",
-              zIndex: "9",
-            }}
-            onMouseDown={handleMouseDown}
-          ></div>
-        )}
+          {!isMobile && pagePath !== "accounts" && (
+            <div
+              style={{
+                height: "100%",
+                minWidth: "8px",
+                cursor: "ew-resize",
+                marginLeft: "-8px",
+                zIndex: "9",
+              }}
+              onMouseDown={handleMouseDown}
+            />
+          )}
           <div
             className={`${styles.mobileMenuOverlay} ${(menuOpen && styles.activeMenuOverlay) || (menuOpen && styles.activeMenuOverlay)} `}
             onClick={() => {
               setMenuOpen(false);
-              
             }}
-          ></div>
-          <div
-            className={`${styles.mobileMenu} ${(menuOpen && styles.activeMobileMenu) || (menuOpen && styles.activeMobileMenu)}`}
-          >
-            <ul>
-              <li>
-                <a
-                  className={fromPath == "chat" ? styles.active : ""}
-                >
-                  <ChatIcon />
-                  {t('chat')}
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/admin/panel"
-                  className={fromPath == "panel" ? styles.active : ""}
-                >
-                  <PanelMobileIcon />
-                  {t('panel')}
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/admin/documents"
-                  className={fromPath == "documents" ? styles.active : ""}
-                >
-                  <FileMobileIcon />
-                  {t('documents')}
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/admin/contacts"
-                  className={fromPath == "contacts" ? styles.active : ""}
-                >
-                  <ClientIcon />
-                  {t('contacts')}
-                </a>
-              </li>{" "}
-              <li>
-                <a
-                  href="/admin/products"
-                  className={fromPath == "products" ? styles.active : ""}
-                >
-                  <BoxIcon />
-                  {t('assets')}
-                </a>
-              </li>{" "}
-              <li>
-                <a
-                  href="/admin/notification"
-                  className={`${styles.number} 
-                ${fromPath == "notification" ? styles.active : ""}`}
-                >
-                  <DotsNotification />
-                  {t('notification')}
-                  {numNotification !== 0 && <span>{numNotification}</span>}
-                </a>
-              </li>
-              <li>
-                {" "}
-                <div
-                  onClick={handleProfileClick}
-                  className={styles.profileContainer}
-                >
-                  {user?.profileImage ? (
-                    <img
-                      className={styles.profileImage}
-                      src={user?.profileImage}
-                      alt=""
-                    />
-                  ) : (
-                    <div className={styles.initials}>
-                      {user?.nombre
-                        ?.split(" ")
-                        .map((letter) => letter?.[0] || "U")}
-                    </div>
-                  )}{" "}
-                  <div className={styles.profileText}>
-                    <p>{user?.nombre || t('noFound')}</p>
-                    <span>{user?.role || t('noFound')}</span>
-                  </div>
-                </div>
-              </li>
-              <li>
-                {" "}
-                <GetPlusButton />
-              </li>
-            </ul>
-          </div>
+          />
+          {/* <ChatExplorer
+
+          /> */}
         </>
 
 
-        <div className={styles.contentTemplate} style={ customContentTemplate}>
- {children}
-          </div>
+        <div className={styles.contentTemplate} style={customContentTemplate}>
+          {children}
+        </div>
       </div>
     </div>
   );
