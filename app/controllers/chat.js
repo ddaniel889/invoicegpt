@@ -707,7 +707,10 @@ const getAgentsController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
 
-  const { search } = req.params; 
+  const { limit = 999999, skip, search } = req.query;
+  // const { search } = req.params; 
+
+  console.log('esto es search', search)
 
   try {
     const dbAgent = await connectDB(`db_${id}_agents`);
@@ -774,7 +777,6 @@ const getAgentsController = async (req, res) => {
     });
   }
 };
-
 
 const getAgentsByIdsController = async (req, res) => {
   const user = req.user;

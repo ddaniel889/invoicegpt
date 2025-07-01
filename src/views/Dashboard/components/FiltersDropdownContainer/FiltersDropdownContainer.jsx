@@ -4,7 +4,7 @@ import { FaChevronDown } from "react-icons/fa";
 import { ReactComponent as BlackCircleChecked } from "../../assets/blackCircleChecked.svg";
 import { ReactComponent as GrayArrow } from "../../assets/grayArrow2.svg";
 import { useTranslation } from "react-i18next";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate,useParams } from "react-router-dom";
 import { ReactComponent as FilterIcon } from "../../assets/S3/filterIconBars.svg";
 
 const FiltersDropdownContainer = ({
@@ -16,6 +16,7 @@ const FiltersDropdownContainer = ({
   const [t] = useTranslation('Contacts')
   const location = useLocation()
   const navigate = useNavigate()
+  const params = useParams()
   const [isOpen, setIsOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [customDate, setCustomDate] = useState(""); 
@@ -23,8 +24,6 @@ const FiltersDropdownContainer = ({
   const dropdownRef = useRef(null);
   const [currentOptionSelected, setCurrentOptionSelected] = useState(null)
 
-
-  if(!(father == 'panelAutomate')){
   useEffect(() => {
     if(location.search){
           let path = location.search.slice(1,)
@@ -65,7 +64,7 @@ const FiltersDropdownContainer = ({
   
     }
   },[location.search])
-}
+
 
   const handleDropdownToggle = () => {
     setIsOpen(!isOpen);

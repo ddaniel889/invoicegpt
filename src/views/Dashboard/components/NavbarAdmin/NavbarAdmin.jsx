@@ -101,6 +101,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const settingsOptions = [
     "general",
     "account",
+    "speech",
     "team",
     "getPlus",
     "workspace",
@@ -404,10 +405,15 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const handleCloseNewClient = () => {
     setHideAutomate(false);
     window.history.pushState({}, "", `${window.location.pathname}`);
+ 
     setTimeout(() => {
       setTypeContentAutomate(false);
       setIsAnimating(false);
     }, 300);
+       navigate({
+  pathname: location.pathname,
+  search: '',
+}, { replace: true });
   };
   const handleCloseSetting = () => {
     setIsAnimating(true);

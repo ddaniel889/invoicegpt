@@ -345,7 +345,12 @@ const PanelAutomate = ({
         <div className={styles.content}>
           <HeaderCard
             title={title || t("addAutomation")}
-            setState={close}
+            setState={() => {close()
+              setTimeout(() => {
+                  setIsModalAutomate(true);
+                  setHideAutomate(false)
+                }, 300);
+            }}
             setIsModalAutomate={setIsModalAutomate}
             setHideAutomate={setHideAutomate}
             childrenLeft={<Button headerStyle={{ all: "unset" }}
@@ -428,7 +433,7 @@ const PanelAutomate = ({
                      {`(${categoryInput})`}
                      {" "}
                     {t("inputAutomations")}
-                     {filterCategory && categoryInput > 0 && <p>{filterCategory}</p>}
+                     {/* {filterCategory && categoryInput > 0 && <p>{filterCategory}</p>} */}
                   </p>
                   <div className={styles.cardsContainer}>
                     {dataFilter.filter((card) => card.role === "input")
@@ -545,14 +550,14 @@ const PanelAutomate = ({
                         {`(${categoryInput})`}
                         {" "}
                         {t("inputAutomations")}
-                        {filterCategory && categoryInput > 0 &&  <p>{filterCategory}</p>}
+                        {/* {filterCategory && categoryInput > 0 &&  <p>{filterCategory}</p>} */}
                       </p>
                     ) : (
                       <p style={{ fontWeight: "bold", fontSize: "14px" }}>
                         {`(${categoryOutput})`}
                         {" "}
                         {t("outputAutomations")}
-                        {filterCategory && categoryOutput > 0 &&  <p>{filterCategory}</p>}
+                        {/* {filterCategory && categoryOutput > 0 &&  <p>{filterCategory}</p>} */}
                       </p>
                     )}
                   </p>

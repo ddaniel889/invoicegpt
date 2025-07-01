@@ -181,6 +181,13 @@
   "invitationEmail": "Email de invitación" ,
   "changeDefault": "Cambiar por defecto",
   "selectAccessType": "Selecciona un tipo de acceso",
-  "rol": "Rol"
+  "rol": "Rol",
+  "speech":"Discurso",
+  "voice":"Voz",
+  "lenguage":"Idioma",
+  "woman":"Mujer",
+  "man":"Hombre",
+  "auto":"Auto",
+  "detect":"Detectar"
 }
 

@@ -27,8 +27,7 @@ const {
   restartLastMessageController,
   getPublicAgentsController,
   searchInWebController,
-  duplicateAgent,
-
+  duplicateAgent
 } = require("../controllers/chat");
 
 const chatByClientRouter = Router();

@@ -367,7 +367,7 @@ const LeftPanel = () => {
 
     
     useEffect(() => {
-        dispatch(fetchByMenu({ query: "" }));
+        dispatch(fetchByMenu({ query: searchQuery }));
         dispatch(getAgents({ search: searchQuery }))
         dispatch(getAllContacts({ userId: user?.id, search: searchQuery }));
         dispatch(getAllAssets({ search: searchQuery }));
@@ -384,10 +384,10 @@ const LeftPanel = () => {
     const agentsChats = useMemo(() => {
         const filteredAgents = agents?.agents || [];
         const filteredChats = chatList || [];
-        
-        return [
-            ...filteredAgents.map(agent => ({ ...agent, type: 'agent' })),
-            ...filteredChats.map(chat => ({ ...chat, type: 'chat' }))
+
+         return [
+            ...filteredAgents.map(agent => ({ ...agent, type: 'agent' })).slice(0,1),
+            ...filteredChats.map(chat => ({ ...chat, type: 'chat' })).slice(0,1)
         ];
     }, [agents, chatList]);
 
