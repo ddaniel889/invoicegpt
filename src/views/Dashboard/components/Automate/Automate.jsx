@@ -36,9 +36,9 @@ const Automate = ({
   close,
   newData,
   typeContent,
-  // isModalAutomate,
+  isModalAutomate,
   setIsModalAutomate,
-  // isAnimating,
+  isAnimating,
   setIsAnimating,
   type,
   showDeletePopup, setShowDeletePopup,
@@ -57,7 +57,7 @@ const Automate = ({
   const dispatch = useDispatch();
   const [searchTerm, setSearchTerm] = useState("");
   const [showIniAutomate, setShowIniAutomate] = useState(false);
-  // const [hovered, setHovered] = useState(false)
+  const [hovered, setHovered] = useState(false)
   const [animationDirection, setAnimationDirection] = useState("in");
   const [visible, setVisible] = useState(true)
   const [animate, setAnimate] = useState(false);
@@ -73,9 +73,10 @@ const Automate = ({
     }
   }, [showModal]);
 
+
   // const triggerAnimation = () => {
   //   setAnimate(false);
-  //   setTimeout(() => setAnimate(true), 300); 
+  //   setTimeout(() => setAnimate(true), 300);
   // };
 
   useEffect(() => {
@@ -256,7 +257,7 @@ const Automate = ({
     setShowIniAutomate(false)
   }
 
-  console.log('filteredData', filteredData)
+
 
   return (
     <>
@@ -392,7 +393,7 @@ const Automate = ({
                     })
                     .slice(page * limit, (page + 1) * limit)
                     .map((card, i) => {
-                      console.log(i)
+                      // console.log(i)
                       const filteredAutomation = data.find(
                         (automation) => automation?.type === card?.type
                       );

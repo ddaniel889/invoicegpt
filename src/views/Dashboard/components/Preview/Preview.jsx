@@ -86,6 +86,15 @@ import {
 } from '../../../../redux/slices/qrCodeSlice';
 let documentoPDF;
 
+
+
+import * as pdfjsLib from 'pdfjs-dist/build/pdf';
+
+const workerUrl = new URL(
+  'pdfjs-dist/build/pdf.worker.min.mjs',
+  import.meta.url
+).toString();
+
 try {
   documentoPDF = require('../../assets/pdfs/document.pdf');
 } catch (error) {
@@ -168,6 +177,7 @@ const DocumentPreview = ({
     useSelector((state) => state.scaleway);
 
   const [showSelectLocation, setShowSelectLocation] = useState(false);
+ 
 
   useEffect(() => {
     if (user && !currentPath) {
@@ -653,6 +663,14 @@ const DocumentPreview = ({
       fn();
     }, []);
 
+
+
+
+
+
+
+
+
     const renderRow = (row, index) => (
       <tr key={index}>
         <td>{icons[row.logo]}</td>
@@ -1025,6 +1043,65 @@ const DocumentPreview = ({
     }
   };
 
+
+
+
+
+
+
+   const embedRef = useRef(null);
+   const containerRef = useRef(null);
+  const [dimensions, setDimensions] = useState(null);
+
+
+  useEffect(() => {
+      if (!file && !pdfUrl) return;
+  
+      pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+  
+      let loadingTask;
+      (async () => {
+        try {
+          const src = file ? URL.createObjectURL(file) : pdfUrl;
+          loadingTask = pdfjsLib.getDocument(src);
+          const pdf = await loadingTask.promise;
+          const page = await pdf.getPage(1);
+          const vp = page.getViewport({ scale: 1 });
+          setDimensions({ width: vp.width, height: vp.height });
+        } catch (e) {
+          console.error('Error midiendo PDF:', e);
+        }
+      })();
+  
+      return () => {
+        if (loadingTask) loadingTask.destroy();
+        if (file) URL.revokeObjectURL(pdfUrl);
+      };
+    }, [file, pdfUrl]);
+
+
+  useEffect(() => {
+  const embed = embedRef.current;
+  const container = containerRef.current;
+  if (!embed || !dimensions || !container) return;
+  const w = embed.clientWidth;
+  const realH = embed.clientHeight
+  const wc = container.clientWidth
+  const scale = w / wc;
+  const h = realH * scale;
+  const maxH = container.clientHeight;
+  const maxW = container.clientWidth;
+  const heightDiference = dimensions.height -maxH
+  const widthDiderence = dimensions.width - maxW
+  const porcentWidthDiference = 100 - (widthDiderence*100/dimensions.width)
+  embed.style.height = `${Math.min(dimensions.height*porcentWidthDiference/100)}px`;
+  embed.style.width = `${Math.min(dimensions.width*porcentWidthDiference/100)}px`;
+
+}, [dimensions]);
+
+
+
+
   return (
     <div className={styles.container} style={customStyles}>
       {isMobile && (
@@ -1162,12 +1239,19 @@ const DocumentPreview = ({
       <>
         {' '}
         {pdfUrl ? (
-          <div className={styles.seeBillContainer}>
-            <embed
+          <div ref={containerRef} className={styles.seeBillContainer} style={{
+  display: 'flex',
+  justifyContent: 'center',     // opcional, para centrar horizontalmente
+  alignItems: 'center',         // centra verticalmente
+  height: '100vh',              // o el alto que tengas disponible
+  width: '100%',
+}} >
+            <embed 
+            ref={embedRef}
               src={`${pdfUrl}#toolbar=0`}
               type='application/pdf'
-              height='100%'
-              width='100%'
+              // height='100%'
+              // width='100%'
             />
             <div
               className={styles.seeBillContent}

@@ -46,7 +46,7 @@
   }
 }
 .limit{
-  margin-left: auto;
+  margin-left: auto !important;
   width: fit-content;
   font-size: 11px;
   color: var(--_75-color);

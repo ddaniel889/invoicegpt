@@ -14,6 +14,10 @@ import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
 import KIcon from "../../../../assets/KIcon.svg";
 import { ReactComponent as LittleCopy } from "../../../../assets/littleCopy.svg";
 import { ReactComponent as LittleCopyCheck } from "../../../../assets/littleCopyCheck.svg";
+import { ReactComponent as TokenDeepSeek } from "../../../../assets/tokenDeepSeek.svg";
+import { ReactComponent as TokenOpenAI } from "../../../../assets/tokenOpenAI.svg";
+import { ReactComponent as CheckCircleToken } from "../../../../assets/checkCircleToken.svg";
+
 import TokenModal from "./tokenModal/tokenModal.jsx";
 
 const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
@@ -157,18 +161,27 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
   };
 
   const enmascararTexto = (txt) => {
-    if (txt.length <= 8) return txt; 
-    const inicio = txt.slice(0, 4);
-    const fin = txt.slice(-4);
+    if (txt?.length <= 8) return txt; 
+    else if (txt?.length > 8){
+    const inicio = txt?.slice(0, 4);
+    const fin = txt?.slice(-4);
     const medio = "•".repeat(10);
     return `${inicio}${medio}${fin}`;
+    }
   };
+
+  const [typeSelected, setTypeSelected] = useState(1)
+  console.log(typeSelected)
+
+  const selectType = (e) => {
+    setTypeSelected(e.target.id)
+  }
 
 
   return (
     <div>
       <div className={styles.headerConnectedApps}>
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+        {/* <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           <p>{t('tokens')}</p>
 
           <Button
@@ -177,7 +190,7 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
           >
             +
           </Button>
-        </div>
+        </div> */}
         {totalAutomations > 20 && (
 
           <div  >
@@ -213,13 +226,73 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
           </SearchIconWithIcon>
 
         </div>
+         <div className={styles.buttonContainer}>
+      <button className={typeSelected == 1 && styles.buttonActive} id={1} onClick={(e)=> selectType(e)} >{t('all')}</button>
+      <button className={typeSelected == 2 && styles.buttonActive} id={2} onClick={(e)=> selectType(e)} >{t('apps')}</button>
+      <button className={typeSelected == 3 && styles.buttonActive} id={3} onClick={(e)=> selectType(e)} >{t('tokens')}</button>
+    </div>
       </div>
-      {filteredData.length == 0 ? (
+      {typeSelected != 2 && 
+      <div>
+        <div>
+          <h4 style={{margin:"5px 0px"}}>{t('tokens')} </h4>
+        <p style={{color:"#717171", fontSize:"12px"}}>{t('connectYourAccountWithYourLanguageModels')}</p>
+        <div className={styles.automatesConnectedApps} >
+              <div className={styles.automateConnectedApps}>
+                <div className={styles.container}>
+                  <TokenOpenAI/>
+                  <div className={styles.automateConnectedAppsInfo}>
+                    <div>
+                      <p style={{color:"#222222",fontSize:"12px"}}>Token OpenAI</p>
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                       <Button headerStyle={{all:"unset", color:"#71717a"}}>
+                        <span style={{display:"flex", justifyContent:"center", alignItems:"center", gap:"5px",fontSize:"12px"}}>
+                        {t('conected')}<CheckCircleToken/>
+                        </span>
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+                <div className={styles.inputTokenContainer} style={{width:"fitContent"}}>
+              <input  style={{width:"fitContent", color:"#757575", background:"#f4f4f4", border:"none"}} type="text" placeholder={"wn83yd7r894urjqnwh97"} />
+                </div>
+              </div>
+        </div>
+        <div className={styles.automatesConnectedApps} >
+              <div className={styles.automateConnectedApps}>
+                <div className={styles.container}>
+                  <TokenDeepSeek/>
+                  <div className={styles.automateConnectedAppsInfo}>
+                    <div>
+                      <p style={{color:"#222222"}}>Token Deek Seek</p>
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                       <Button headerStyle={{all:"unset", color:"#71717a"}}>
+                        <span style={{display:"flex", justifyContent:"center", alignItems:"center", gap:"5px",fontSize:"12px"}}>
+                        {t('conected')}<CheckCircleToken/>
+                        </span>
+                      </Button>
+
+                    </div>
+                  </div>
+                </div>
+                <div className={styles.inputTokenContainer} style={{width:"fitContent"}}>
+              <input  style={{width:"fitContent", color:"#757575", background:"#f4f4f4", border:"none"}} type="text" placeholder={"wn83yd7r894urjqnwh97"} />
+                </div>
+              </div>
+        </div>
+        </div>
+      </div>
+}
+  
+      {typeSelected != 3  ? (filteredData.length == 0 ? (
         <span className={styles.noFoundAutomate} style={{ color: "#666666", fontSize: "14px", marginBottom: "5%" }} >
           {t('noActiveAutomationsFound')}
         </span>
       ) : (
         <div className={styles.automatesConnectedApps}>
+          <h4 style={{margin:"5px 0px", fontSize:"16px"}}>{t('apps')} </h4>
           {filteredData.map((card, index) => {
             const filteredAutomation = data.find(
               (automation) => automation?.type === card?.type
@@ -231,10 +304,10 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
                   <img src={filteredAutomation?.image} alt="" />
                   <div className={styles.automateConnectedAppsInfo}>
                     <div>
-                      <p>{filteredAutomation?.type}</p>
-                      <Button headerStyle={{ fontSize: "9px", padding: "3px" }}>
+                      <p style={{color:"#222222"}}>{filteredAutomation?.type}</p>
+                      {/* <Button headerStyle={{ fontSize: "9px", padding: "3px" }}>
                         {t('conected')}
-                      </Button>
+                      </Button> */}
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
                       {copiado == index ? <button
@@ -262,7 +335,7 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
                           <LittleCopy />
                         </button>}
 
-                      <p style={{ fontFamily: "monospace", margin: 0, fontSize: "18px" }}>
+                      <p style={{ fontFamily: "monospace", margin: 0}}>
                         {enmascararTexto(card.id)}
                       </p>
 
@@ -275,17 +348,18 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
                     borderRadius: "999px",
                     fontSize: "10px",
                     padding: "5px",
-                    color: "#666666"
+                    color: "#666666",
+                    border:"none"
                   }}
                   action={() => handleDelete(card)}
                 >
-                  {t('diconnect')}
+                  {t('diconnect')} <CheckCircleToken/>
                 </Button>
               </div>
             );
           })}
         </div>
-      )}
+      )):""}
     </div>
   );
 };

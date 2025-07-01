@@ -3,7 +3,9 @@ import {
   createContact,
   deleteContacts,
   getAllContacts,
+  getContactsStatusViewed,
   getOneContact,
+  markContactAsSeen,
   updateContact,
 } from "../actions/contacts";
 
@@ -13,6 +15,7 @@ const contactsSlices = createSlice({
     contacts: [],
     contact: null,
     loading: false,
+    unseenCount: 0,
     error: false,
     totalContacts:0,
     sliceNewContactProp:false,
@@ -93,8 +96,43 @@ const contactsSlices = createSlice({
       })
       .addCase(getOneContact.fulfilled, (state, action) => {
         state.loading = false;
+        state.contact = action.payload
+        console.log('action',action.payload)
       })
       .addCase(getOneContact.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loading = false;
+      })
+      
+
+      .addCase(getContactsStatusViewed.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(getContactsStatusViewed.fulfilled, (state, action) => {
+        state.loading = false;
+        state.unseenCount = action.payload.totalUnseenContacts
+        console.log('action contactos visto',action.payload.totalUnseenContacts)
+      })
+      .addCase(getContactsStatusViewed.rejected, (state, action) => {
+        state.error = action.payload;
+        state.loading = false;
+      })
+
+      .addCase(markContactAsSeen.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(markContactAsSeen.fulfilled, (state, action) => {
+        state.loading = false;
+      
+        const { alreadySeen } = action.payload;
+      
+        if (!alreadySeen && typeof state.unseenCount === "number" && state.unseenCount > 0) {
+          state.unseenCount -= 1;
+        }
+      })
+      
+      
+      .addCase(markContactAsSeen.rejected, (state, action) => {
         state.error = action.payload;
         state.loading = false;
       })

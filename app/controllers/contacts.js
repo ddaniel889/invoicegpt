@@ -414,6 +414,74 @@ const getContactImageController = async (req, res) => {
   }
 };
 
+const getContactsStatusViewed = async (req, res) => {
+  try {
+    const { user } = req;
+    const extractedId = user._id.split("_").pop();
+    const dbClients = await connectDB(`db_${extractedId}_contacts`);
+
+    // Buscar contactos con seen === false o sin el campo seen
+    const result = await dbClients.find({
+      selector: {
+        $or: [
+          { seen: false },
+          { seen: { $exists: false } },
+        ],
+      },
+      fields: ["_id"],
+    });
+
+    return res.status(200).json({
+      totalUnseenContacts: result.docs.length,
+    });
+  } catch (err) {
+    console.error("Error al obtener contactos no vistos:", err);
+    return res.status(500).json({
+      message: "Error al obtener el estado de los contactos.",
+    });
+  }
+};
+const markContactAsSeen = async (req, res) => {
+  try {
+    const { user } = req;
+    const { _id } = req.params;
+
+    const extractedId = user._id.split("_").pop();
+    const dbClients = await connectDB(`db_${extractedId}_contacts`);
+
+    const contactDoc = await dbClients.get(_id);
+
+    if (contactDoc.seen === true) {
+      return res.status(200).json({
+        message: "El contacto ya estaba marcado como visto.",
+        alreadySeen: true,
+        updatedId: contactDoc._id,
+      });
+    }
+
+    const updatedDoc = {
+      ...contactDoc,
+      seen: true,
+    };
+
+    const response = await dbClients.insert(updatedDoc);
+
+    return res.status(200).json({
+      message: "Contacto marcado como visto.",
+      alreadySeen: false,
+      updatedId: response.id,
+    });
+  } catch (err) {
+    console.error(`Error al marcar contacto como visto:`, err);
+    return res.status(500).json({
+      message: "Error al actualizar el estado del contacto.",
+    });
+  }
+};
+
+
+
+
 module.exports = {
   createContactController: catchedAsync(createContactController),
   getAllContactsController: catchedAsync(getAllContactsController),
@@ -422,4 +490,6 @@ module.exports = {
   updateContactController: catchedAsync(updateContactController),
   getOneContactController: catchedAsync(getOneContactController),
   getContactImageController: catchedAsync(getContactImageController),
+  getContactsStatusViewed: catchedAsync(getContactsStatusViewed),
+  markContactAsSeen: catchedAsync(markContactAsSeen),
 };

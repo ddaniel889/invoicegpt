@@ -5,6 +5,9 @@ import pdfIcon from "../../assets/pdfmask.svg";
 // import optionDots from "../../assets/optionDots.svg";
 // import HeaderCard from "../HeaderCard/HeaderCard";
 import { useTranslation } from "react-i18next";
+import { useDispatch, useSelector } from "react-redux";
+import { getAllInvoices } from "../../../../actions/user";
+import Button from "../Button/Button";
 
 const historyData = [
   {
@@ -77,9 +80,25 @@ const SeeHistory = ({
   seeHistory,
   isAnimating,
   setIsAnimating,
-  setSeeBill
+  setSeeBill,
 }) => {
-  const { t } = useTranslation("navbarAdmin");
+  const { t,i18n  } = useTranslation("navbarAdmin");
+  const dispatch = useDispatch()
+   const { user} = useSelector((state) => state.user);
+  const [invoices,setInvoices] = useState([])
+  useEffect(() => {
+    const fetchInvoices = async () => {
+      const res = await dispatch(getAllInvoices());
+      console.log('test',res)
+      setInvoices(res?.payload?.invoices)
+    };
+  
+    fetchInvoices();
+  }, []); // opcional incluir 'dispatch' en dependencias
+  
+  
+
+
 
   const handleCloseNewClient = () => {
     setIsAnimating(true);
@@ -93,6 +112,7 @@ const SeeHistory = ({
     const handleKeyDown = (event) => {
       if (event.key === "Escape" && seeHistory) {
         setIsAnimating(true);
+
         setTimeout(() => {
           setSeeHistory(false);
           setIsAnimating(false);
@@ -106,6 +126,27 @@ const SeeHistory = ({
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [seeHistory]);
+  const languageMap = {
+    Español: "es",
+    English: "en",
+    日本語: "ja",
+    普通话: "zh",
+    Deutsch: "de",
+    Français: "fr",
+    Italiano: "it",
+    Português: "pt",
+  };
+  
+  const langCode = languageMap[i18n.language] || "es"; // por defecto en inglés
+
+  const getDocumentsRange = (tokenMonth) => {
+    if (tokenMonth > 100 && tokenMonth < 500) return "20-50";
+    if (tokenMonth >= 1000 && tokenMonth < 2000) return "100-300";
+    if (tokenMonth >= 2000 && tokenMonth < 4000) return "500-2000";
+    // Puedes agregar más condiciones aquí si quieres
+    return "0"; // valor por defecto
+  };
+  
 
   return (
     <>
@@ -116,15 +157,24 @@ const SeeHistory = ({
         <header className={styles.headerHistory}>
           <img src={arrow} onClick={handleCloseNewClient} />
           <p>
-            {t('historySavedIn')} /<strong>{t('accountName')}</strong>
+            {t('historySavedIn')} /<strong>{user.nombre}</strong>
           </p>
         </header>
         <div className={styles.contentHistory}>
-          {historyData.map((item, index) => (
-            <div key={index} className={styles.content}>
+          {invoices.map((item, index) =>{
+                const dateToFormat = item?.date;
+                const formattedDate = dateToFormat
+                  ? new Intl.DateTimeFormat(langCode, {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    }).format(new Date(dateToFormat))
+                  : "";
+            return(
+              <div key={index} className={styles.content}>
               <div className={styles.plan}>
                 <p className={styles.planType}>
-                  {t('plan')} <strong>{item.planType}</strong>
+                  {t('plan')} <strong>{t('Plus')}</strong>
                 </p>
                 <div className={styles.btns}>
                   <button onClick={() => setSeeBill(true)}>
@@ -137,34 +187,34 @@ const SeeHistory = ({
               <div className={styles.section}>
                 <div className={styles.row}>
                   <p className={styles.docs}>
-                    {item.invoice.number} {t('documents')}
+                  {getDocumentsRange(item.tokenMonth)}  {t('documents')}
                   </p>
                   <p className={styles.payAt}>
-                    {t('paidOn')} {item.invoice.paymentDate}
+                  {t('paidOn')} {formattedDate}
                   </p>
                 </div>
                 <div className={`${styles.row} ${styles.title}`}>
                   {t('payMethod')}
                 </div>
-                <div className={styles.row}>{item.invoice.paymentMethod}</div>
+                <div className={styles.row}>{t('endedIn')} {item?.paymentMethod.last4}</div>
               </div>
 
               <div className={styles.section}>
                 <div className={styles.row}>
                   <p className={styles.title}>
-                  {t('plan')} {item.planType} {t('vatExcluded')}
+                  {t('plan')} {t('plus')} {t('vatExcluded')}
                   </p>
-                  <p className={styles.price}>{item.breakdown.basePlan} $</p>
+                  <p className={styles.price}>{item.tokenMonth} $</p>
                 </div>
                 <div className={styles.row}>
                   <p>
                     {t('discount')}{" "}
                     <span className={styles.txtTransparent}>
-                      {item.breakdown.discount.percentage} %
+                      {item.discount} %
                     </span>
                   </p>
                   <p className={styles.txtTransparent}>
-                    -{item.breakdown.discount.amount}$
+                    -{item.discountAmount}$
                   </p>
                 </div>
               </div>
@@ -172,27 +222,34 @@ const SeeHistory = ({
               <div className={styles.section}>
                 <div className={styles.row}>
                   <p className={styles.title}>{t('subtotal')}</p>
-                  <p className={styles.price}>{item.breakdown.subtotal}$</p>
+                  <p className={styles.price}>{item.subtotal}$</p>
                 </div>
                 <div className={styles.row}>
                   <p>
                     {t('vat')}<sup>*</sup>
                     <span className={styles.txtTransparent}>
-                      {item.breakdown.vat.percentage} %
+                      21 %
                     </span>
                   </p>
-                  <p>{item.breakdown.vat.amount}$</p>
+                  <p>{item.vat}$</p>
                 </div>
               </div>
 
               <div className={styles.section}>
                 <div className={styles.row}>
                   <p className={styles.totalIVA}>{t('total')} {t('vatExcluded')}</p>
-                  <p className={styles.priceTotal}>{item.breakdown.total}$</p>
+                  <p className={styles.priceTotal}>{item.total}$</p>
                 </div>
               </div>
+              {/* {item.status == 'failed' && (
+                <div className={styles.section}>
+                  {t('thisInvoiceHasNotBeenPaid')}
+                <Button>{t('payBill')}</Button>
+              </div>
+              )} */}
             </div>
-          ))}
+            )
+          })}
         </div>
       </div>
     </>

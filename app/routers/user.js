@@ -66,6 +66,8 @@ const {
   getUpgradeNotes,
   deleteUpgradeNote,
   verifyRecoveryCodeController,
+  getAllInvoices,
+  getAllInvoicesById,
 
 } = require("../controllers/user");
 
@@ -145,5 +147,10 @@ userManagerRouter
   .post("/upgradeNote", authenticateToken, upgradeNote)
   .get("/getUpgradeNotes", authenticateToken, getUpgradeNotes)
   .post("/deleteUpgradeNote", authenticateToken, deleteUpgradeNote)
+  
+
+  .get("/get-all-invoices", authenticateToken, getAllInvoices)
+  .get("/get-all-invoices-by-id/:id", authenticateToken, getAllInvoicesById)
+
 
 module.exports = userManagerRouter;

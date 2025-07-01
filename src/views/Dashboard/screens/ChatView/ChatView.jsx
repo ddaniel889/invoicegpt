@@ -1781,7 +1781,12 @@ export const ChatBody = ({
                 )}
               </div>
             ) : !chatId ? (
-              <div className={`${styles.initialMessage}`}>no hay mensajes</div>
+              // <div className={`${styles.initialMessage}`}>no hay mensajes</div>
+              <div className={`${styles.initialMessage}`}>
+          
+                  <h2>{t("howCanHelpYou")}</h2>
+                 
+              </div>
             ) : (
               Object.entries(messages).map((messagesForDay) => {
                 let dateObj;

@@ -17,6 +17,7 @@ const Button = ({
     green: styles.buttonTemplateGreen,
     white: styles.buttonTemplateWhite,
     gray: styles.buttonTemplateGray,
+    lightGray: styles.buttonTemplateLightGray,
     discard: styles.buttonTemplateDiscard,
     button: styles.buttonTemplateButton,
     border: styles.buttonTemplateBorder,

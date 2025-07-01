@@ -67,6 +67,15 @@ const dispatch = useDispatch()
       );
     }
   };
+
+  const handleReply = (item) => {
+    const destinatario = "ejemplo@correo.com"; // dirección fija
+    const subject = encodeURIComponent("Respuesta");
+    const body = encodeURIComponent(JSON.stringify(item, null, 2)); // conviertes el objeto a texto legible
+  
+    window.location.href = `mailto:${destinatario}?subject=${subject}&body=${body}`;
+  };
+  
   return (
     <>
     {!data.title && 
@@ -145,9 +154,9 @@ const dispatch = useDispatch()
           </>
            </div>
         ) : data.title && (
-          <>
+          <div className={styles.activity}>
           
-            {/* <div
+            <div
               className={styles.activityHeader}
               style={{
                 height: isActive ? "auto" : "0px",
@@ -165,22 +174,41 @@ const dispatch = useDispatch()
               </span>
 
               <p
-                className={styles.green}
+                className={styles.gray}
                 onClick={(e) => {
-                  handleShare(e);
+                  handleReply(data);
+                }}
+              >
+                {t('reply')}
+              </p>
+              <p
+                className={styles.gray}
+                onClick={(e) => {
+                  handleShare(data);
                 }}
               >
                 {t('share')}
               </p>
-
               <p
+                className={styles.gray}
+                style={{
+                  textDecoration:"underline"
+                }}
+                onClick={(e) => {
+                  // handleShare(e);
+                }}
+              >
+                {t('seeEmail')}
+              </p>
+
+              {/* <p
                 className={styles.delete}
                 onClick={(e) => {
                   e.stopPropagation(alert("Opcion seleccionada Eliminar"));
                 }}
               >
                 {t('delete')}
-              </p>
+              </p> */}
             </div>
             <div className={styles.info}>
               <img src={data.icon} alt="Icon" />
@@ -188,12 +216,12 @@ const dispatch = useDispatch()
                 <strong>{data.email}</strong> {t('hasCreated')}{" "}
                 <strong>{data.title}</strong> {t('in')} <strong>{data.folder}</strong>
               </p>
-            </div> */}
-            {/* <div className={styles.date}>
+            </div>
+            <div className={styles.date}>
               <p>{data.date}</p>
               <p>{data.time}</p>
-            </div> */}
-          </>
+            </div>
+          </div>
         )}
      
       {showSendEmailPopup && (

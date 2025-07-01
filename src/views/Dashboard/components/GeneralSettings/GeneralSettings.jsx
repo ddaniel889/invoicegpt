@@ -8,12 +8,14 @@ import { ReactComponent as DataControlsSettingIcon } from "../../assets/DataCont
 import { ReactComponent as ConnectedAppsSettingIcon } from "../../assets/ConnectedAppsSettingIcon.svg";
 import { ReactComponent as WorkspaceIcon } from "../../assets/WorkspaceIcon.svg";
 import { ReactComponent as SecuritySettingIcon } from "../../assets/SecuritySettingIcon.svg";
+import { ReactComponent as SpeechIcon } from "../../assets/speechIcon.svg";
 import General from "./components/General";
 import Team from "./components/Team/Team";
 import AccountSettings from "../AccountSettings/AccountSettings";
 import DataControls from "./components/DataControls/DataControls";
 import ConnectedApps from "./components/ConnectedApps/ConnectedApps";
 import Security from "./components/Security/Security";
+import Speech from "./components/Speech/Speech"
 import Button from "../Button/Button";
 import { updateAccount } from "../../../../actions/user";
 import { useDispatch, useSelector } from "react-redux";
@@ -102,6 +104,11 @@ const GeneralSettings = ({
   const settingsOptions = [
     { id: "general", icon: <GeneralIcon />, label: t("general") },
     { id: "account", icon: <AccountSettingIcon />, label: t("account") },
+     {
+     id: "speech",
+     icon: <SpeechIcon />,
+     label: t("speech"),
+   },
     { id: "team", icon: <TeamSettingIcon />, label: t("team") },
     { id: "getPlus", icon: <TeamSettingIcon />, label: t("getPlus") },
     {
@@ -109,6 +116,7 @@ const GeneralSettings = ({
       icon: <WorkspaceIcon />,
       label: t("Workspace"),
     },
+   
     {
       id: "dataControls",
       icon: <DataControlsSettingIcon />,
@@ -150,6 +158,7 @@ const GeneralSettings = ({
         setDefaultPayMethod={setDefaultPayMethod}
       />
     ),
+    speech:() => <Speech/>,
     team: () => <Team />,
     getPlus: () => <GetPlus />,
     workspace: () => <Workspace showWorkspace={showWorkspace} setShowWorkspace={setShowWorkspace} setShowInviteToWorkspace={setShowInviteToWorkspace} />,

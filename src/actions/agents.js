@@ -65,13 +65,13 @@ export const getAgents = createAsyncThunk(
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
-
+//  console.log('esto es search', search)
     try {
 
-      const res = await apiBackend.get(`/chat/get-agents`, {
-        params: {
-          search
-        },
+      const res = await apiBackend.get(`/chat/get-agents?search=${search}`, {
+        // params: {
+        //   search
+        // },
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -86,6 +86,7 @@ export const getAgents = createAsyncThunk(
     }
   }
 );
+
 export const duplicateAgent = createAsyncThunk(
   "/chat/duplicate-agent",
   async ({agent},{ rejectWithValue }) => {
@@ -110,3 +111,4 @@ export const duplicateAgent = createAsyncThunk(
     }
   }
 );
+

@@ -139,6 +139,60 @@ export const getOneContact = createAsyncThunk(
     }
   }
 );
+export const getContactsStatusViewed = createAsyncThunk(
+  "/getContactsStatusViewed/contacts",
+  async ({}) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+
+      const res = await apiBackend.get(
+        `/contacts/get-contacts-status-viewed`,
+
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error get client:", error);
+
+      if (error.response.status === 501) logout();
+      throw error;
+    }
+  }
+);
+export const markContactAsSeen = createAsyncThunk(
+  "/markContactAsSeen/contacts",
+  async ({id}) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+
+      const res = await apiBackend.get(
+        `/contacts/mark-contact-as-seen/${id}`,
+
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error get client:", error);
+
+      if (error.response.status === 501) logout();
+      throw error;
+    }
+  }
+);
 export const deleteContacts = createAsyncThunk(
   "contacts/deleteContacts",
   async ({ contactsSelected }) => {

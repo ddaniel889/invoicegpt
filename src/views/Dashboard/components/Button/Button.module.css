@@ -4,7 +4,7 @@
   outline: none;
   padding: 8px 16px;
   border-radius: 6px;
-  font-size: 16px;
+  font-size: 14px;
   font-family: "Inter", sans-serif;
   -webkit-border-radius: 6px;
   -moz-border-radius: 6px;
@@ -94,4 +94,10 @@
   border: 1px solid var(--cb-border);
   background-color: var(--white-background);
   padding: 8px;
+}
+
+
+.buttonTemplateLightGray{
+  background-color: var(--ececf1-background);
+  color: var(--_6e6e80-background);
 }

@@ -34,7 +34,31 @@
     padding: 0;
     margin: 0;
   }
+  .labelName{
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 5px;
+    margin-top: 0;
+    color: var(--_18181b-color) !important;
+    /* background-color: red; */
+  }
+  .textareaEditableInput::placeholder{
+    color: var(--_75-color); 
+    /* color: red ; */
+    font-weight: 500;
+    
+  }
+  .textareaEditableInput{
+    display: flex
+    ;
+        gap: 5px;
+        color: var(--black-color);
+        user-select: none;
+        font-family: "Inter", sans-serif;
+        
 
+        
+  }
   .leftSide {
     height: 100%;
     width: 100%;

@@ -74,7 +74,9 @@ import ConfirmationWithPasswordPopup from "../ConfirmationWithPasswordPopup/Conf
 import { createVariable, getAllNotifications, getVariable, updateAccount } from "../../../../actions/user";
 import AudioWaves from "../AudioWaves/AudioWaves";
 import { getAgentById } from "../../../../actions/chat";
-// import { FaMoneyCheck } from "react-icons/fa";
+import { FaMoneyCheck } from "react-icons/fa";
+import { getContactsStatusViewed } from "../../../../actions/contacts";
+import { getAssetsStatusViewed } from "../../../../actions/assets";
 
 import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx"
 import { setShowModal } from "../../../../slices/userSlices";
@@ -107,6 +109,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const settingsOptions = [
     "general",
     "account",
+    "speech",
     "team",
     "getPlus",
     "workspace",
@@ -114,6 +117,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     "connectedApps",
     "security",
   ];
+
+  const { unseenCount:unseenCountContact } = useSelector((state) => state.contacts);
+  const { unseenCount:unseenCountAsset } = useSelector((state) => state.assets);
+
+  const { unseenCount } = useSelector((state) => state.notifications)
 
   const [elapsedTime, setElapsedTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -129,6 +137,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       })
     );
 
+    await dispatch(getContactsStatusViewed({}))
+    await dispatch(getAssetsStatusViewed({}))
   };
   useEffect(() => {
     getAllNotificationsFn();
@@ -408,10 +418,15 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const handleCloseNewClient = () => {
     setHideAutomate(false);
     window.history.pushState({}, "", `${window.location.pathname}`);
+ 
     setTimeout(() => {
       setTypeContentAutomate(false);
       setIsAnimating(false);
     }, 300);
+       navigate({
+  pathname: location.pathname,
+  search: '',
+}, { replace: true });
   };
   const handleCloseSetting = () => {
     setIsAnimating(true);
@@ -750,6 +765,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         fiscalNumber: user?.fiscalNumber || "",
         currency: user?.currency || "EUR",
         maxAccount: user?.maxAccount || 0,
+        typePlan: user?.typePlan || 0,
+        lastPayment: user?.lastPayment || 0,
         language: user?.language || "Español",
         selectedCurrency: user?.selectedCurrency || "Español",
         tokenGPT: user?.tokenGPT || "",
@@ -1039,6 +1056,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               }}
               className={fromPath?.startsWith("contacts") ? styles.active : ""}
             >
+              {unseenCountContact > 0 && <span className={styles.notificationTotal}>{unseenCountContact >= 100 ? '+99' : unseenCountContact}</span>}
               <ClientIcon />
             </a> */}
             {/* <a
@@ -1050,10 +1068,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     }, { replace: true }); 
 
                 setFromPath("assets");
-
+                
               }}
               className={fromPath == "assets" ? styles.active : ""}
-            >
+              >
+              {unseenCountAsset > 0 && <span className={styles.notificationTotal}>{unseenCountAsset >= 100 ? '+99' : unseenCountAsset}</span>}
               <BoxIcon />
             </a> */}
             <a

@@ -230,3 +230,59 @@ export const getAllAssets = createAsyncThunk(
     }
   }
 );
+
+
+export const getAssetsStatusViewed = createAsyncThunk(
+  "/getAssetsStatusViewed/assets",
+  async ({}) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+
+      const res = await apiBackend.get(
+        `/assets/get-assets-status-viewed`,
+
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error get client:", error);
+
+      if (error.response.status === 501) logout();
+      throw error;
+    }
+  }
+);
+export const markAssetAsSeen = createAsyncThunk(
+  "/markAssetAsSeen/assets",
+  async ({id}) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+
+      const res = await apiBackend.get(
+        `/assets/mark-asset-as-seen/${id}`,
+
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error get client:", error);
+
+      if (error.response.status === 501) logout();
+      throw error;
+    }
+  }
+);
