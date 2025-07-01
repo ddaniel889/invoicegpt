@@ -5,7 +5,8 @@ import {
   getAllAccounts,
   deleteAccount,
   getVariable,
-  createVariable
+  createVariable,
+  getAllInvoices
 } from "../actions/user";
 
 const userSlices = createSlice({
@@ -38,7 +39,8 @@ const userSlices = createSlice({
     docsTableLength: 0,
     firstTimeDocs: false,
     category: {},
-    countNotificationNoViewed: 0
+    countNotificationNoViewed: 0,
+    invoices:[]
   },
   reducers: {
     setuser: (state, action) => {
@@ -106,6 +108,15 @@ const userSlices = createSlice({
       .addCase(getAllAccounts.rejected, (state, action) => {
         state.error = action.payload;
       })
+      // .addCase(getAllInvoices.pending, (state) => {
+      // })
+      // .addCase(getAllInvoices.fulfilled, (state, action) => {
+      //   console.log('action.payload',action.payload)
+      //   state.invoices = action.payload.invoices;
+      // })
+      // .addCase(getAllInvoices.rejected, (state, action) => {
+      //   state.error = action.payload;
+      // })
 
 
       .addCase(updateAccount.pending, (state) => {

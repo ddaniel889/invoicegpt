@@ -23,7 +23,6 @@ const FiltersDropdownContainer = ({
   const dropdownRef = useRef(null);
   const [currentOptionSelected, setCurrentOptionSelected] = useState(null)
 
-  console.log('location', location)
 
   if(!(father == 'panelAutomate')){
   useEffect(() => {

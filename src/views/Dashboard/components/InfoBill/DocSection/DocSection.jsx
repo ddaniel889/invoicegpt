@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useContext, useEffect, useRef, useState } from 'react'
 import styles from './DocSection.module.css'
 import LogoSelector from '../../LogoSelector/LogoSelector'
 import { uploadFiles } from '@src/actions/scaleway';
@@ -12,6 +12,8 @@ import { saveQRConfig, selectQRConfig } from '@src/slices/qrCodeSlice';
 import { saveQRConfigToDb, saveSelectedQRConfigToDoc } from '@src/actions/docs';
 // import { testEmails } from '../../../../../actions/user';
 import { updateDoc } from '../../../../../actions/docs';
+import { InputCalendar } from '../../../screens/CalendarView/Calendar/components/InputCalendar';
+import { CalendarContext, CalendarContextProvider } from '../../../screens/CalendarView/CalendarContext';
 
 const DocSection = ({ stateDoc, setStateDoc }) => {
   const [t] = useTranslation("InfoBill");
@@ -190,6 +192,22 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
   
    
   };
+  const handleDateTask=()=>{
+
+  }
+
+  const {
+		selectedDate,
+	} = useContext(CalendarContext)
+  console.log('selectedDate',selectedDate )
+  useEffect(() => {
+    
+    setStateDoc((prev) => ({
+      ...prev,
+      expirationDate: selectedDate,
+    }));
+   
+  }, [selectedDate])
   
   return (
     <div className={styles.DocSection}>
@@ -221,7 +239,14 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
   <div className={styles.expirationDateContainer}>
   <p className={styles.expirationDateContent}><span>{t("expirationDate")}</span> </p>
 
-<DateInput
+  {/* selectedDate */}
+	<InputCalendar
+						// taskDate={task?.date}
+						handleDateTask={handleDateTask}
+						fromKanban={false}
+            
+            />
+{/* <DateInput
   value={stateDoc?.expirationDate}
   onChange={(date) => {
     setStateDoc((prev) => ({
@@ -230,7 +255,7 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
     }));
   }}
   language={'es'}
-/>
+/> */}
 {/* <div onClick={async() => {
       const resp = await dispatch(testEmails({
         nombre:user?.nombre,

@@ -1063,3 +1063,52 @@ export const deleteUpgradeNote = createAsyncThunk(
     }
   }
 );
+
+export const getAllInvoices = createAsyncThunk(
+  "user/get-all-invoices",
+  async (_, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.get(`/user/get-all-invoices`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+      return rejectWithValue(
+        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
+      );
+    }
+  }
+);
+export const getAllInvoicesById = createAsyncThunk(
+  "user/get-all-invoices-by-id/:id",
+  async ({id}, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.get(`/user/get-all-invoices-by-id/${id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+      return rejectWithValue(
+        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
+      );
+    }
+  }
+);

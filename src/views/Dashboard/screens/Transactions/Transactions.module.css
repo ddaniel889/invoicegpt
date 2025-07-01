@@ -24,6 +24,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   width: 100%;
+  margin: 20px 0;
 
 
   @media (width<=768px) {
@@ -45,12 +46,17 @@
 }
 .leftSideTransactions{
   display: flex;
-  align-items: center;
+  /* align-items: center; */
   gap: 10px;
   flex-wrap: wrap;
   height: fit-content;
+  img{
+    height: 130px;
+    width: 130px;
+    border-radius: 999px;
+  }
   .arrowContainer{
-    height: 100%;
+    /* height: 100%; */
   }
 }
 .contactInfo{
@@ -87,11 +93,15 @@
 }
 .rightSideTransactions{
   display: flex;
-  width: 100%;
-  align-items: end;
+  align-items: center;
   flex-direction: column;
+  gap: 10px;
+  .btnsContainer{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
 }
-
 .tags {
   display: flex;
   gap: 5px;
@@ -1026,4 +1036,55 @@ grid-template-columns: 3fr 350px;
 .popupContainerVisible  {
   transform: translateX(0);
   opacity: 1;
+}
+
+
+.btnContactInfoContainer{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  justify-content: center;
+  pointer-events: auto;
+  button{
+    border-radius: 999px;
+    svg{
+      color: var(--969595-fill);
+      fill: var(--969595-fill);
+    }
+    .activeBtn{
+      color: var(--_10a37f-border);
+      fill: var(--_10a37f-border);
+    }
+  }
+  svg{
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.selectedTagsContainer{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.selectedTags{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  width: fit-content;
+  border-radius: 8px;
+  gap: 15px;
+  font-size: 18px;
+}
+
+.searchPaginationContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 10px 0;
 }

@@ -834,6 +834,7 @@ const AccountsDashboard = () => {
           handleDeleteCategory={handlePay}
           deleteCategory={""}
           type={'accounts'}
+          setVariant={()=>{}}
         />}
 
       {showDeleteAccounts && (

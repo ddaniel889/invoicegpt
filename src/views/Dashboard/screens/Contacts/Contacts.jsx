@@ -30,7 +30,7 @@ import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
-import { getContactImage } from "../../../../actions/contacts";
+import { getContactImage, markContactAsSeen } from "../../../../actions/contacts";
 import NewBIll from "../../components/NewBIll/NewBIll";
 import {
   setFatherNewContact,
@@ -480,6 +480,7 @@ const Contacts = () => {
     setShowPopupNewContact(true)
     dispatch(setFatherNewContact("contacts"));
   }
+  dispatch(markContactAsSeen({id:row._id}))
   };
   const handleDoubleClick = (row) => {
     dispatch(setContact(row));

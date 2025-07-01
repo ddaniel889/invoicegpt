@@ -7,7 +7,8 @@ import KIcon from "../../assets/KIcon.svg";
 import emptyimage from "../../assets/ImageEmpty.svg";
 import { useDispatch, useSelector } from "react-redux";
 import { deleteDocs, getAllDocsByContact } from "../../../../actions/docs";
-import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.svg";
+import { ReactComponent as Dots } from "../../assets/S3/horizontalDots.svg";
+import { ReactComponent as PencilEdit } from "../../assets/pencilEdit.svg";
 import { useNavigate, useParams } from "react-router-dom";
 import { clearContact } from "../../../../slices/contactsSlices";
 import NewBIll from "../../components/NewBIll/NewBIll";
@@ -17,15 +18,34 @@ import DynamicTable from "../../components/DynamicTable/DynamicTable";
 import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import NewContact from "../../components/NewContact/NewContact";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
+import { ReactComponent as GreenMailIcon } from "../../assets/greenMailIcon.svg";
+import { ReactComponent as GreenWebIcon } from "../../assets/greenWebIcon.svg";
+import { ReactComponent as GreenPhoneIcon } from "../../assets/greenPhoneIcon.svg";
+import { ReactComponent as GrayTagIcon } from "../../assets/tagNewIcon.svg";
+import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg";
+import { ReactComponent as LocationParamIcon } from "../../assets/LocationParamIcon.svg";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import ImportContactsAndProducts from "../../components/ImportContactsAndProducts/ImportContactsAndProducts";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import { useTranslation } from "react-i18next";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
-import { selectDocument, setDocsTableLength, setFirstTimeDocs } from "../../../../slices/userSlices";
-import { createVariable, getVariable, updateAccount } from "../../../../actions/user";
-import {formatAgoDate} from "../../../../utils/agoDateUtil";
+import {
+  selectDocument,
+  setDocsTableLength,
+  setFirstTimeDocs,
+} from "../../../../slices/userSlices";
+import {
+  createVariable,
+  getVariable,
+  updateAccount,
+} from "../../../../actions/user";
+import { formatAgoDate } from "../../../../utils/agoDateUtil";
+import { getOneContact } from "../../../../actions/contacts";
+import Button from "../../components/Button/Button";
+import NewTag from "../../components/NewTag/NewTag";
+import DeleteButton from "../../components/DeleteButton/DeleteButton";
+import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon";
 
 const Docs = () => {
   const [t] = useTranslation("Transctions");
@@ -34,11 +54,21 @@ const Docs = () => {
   const [showEditContact, setShowEditContact] = useState(false);
   const [selectedTransactionIds, setSelectedTransactionIds] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
-  // const [selectedFileS3, setSelectedFileS3] = useState(null);
-
+  const [selectedFileS3, setSelectedFileS3] = useState(null);
+  const [showAddTags, setShowAddTags] = useState(false);
+  const [selectedTags, setSelectedTags] = useState([]);
+  const [tags, setTags] = useState([]);
   const { id } = useParams();
-  const { user, tableView, docsTableLength, firstTimeDocs } = useSelector((state) => state.user);
-  const { contact } = useSelector((state) => state.contacts);
+  const { user, tableView, docsTableLength, firstTimeDocs } = useSelector(
+    (state) => state.user
+  );
+  const { contact:ConctactSlice } = useSelector((state) => state.contacts);
+  const [contact,setContact] = useState(ConctactSlice)
+useEffect(() => {
+  
+  setContact(ConctactSlice)
+
+}, [id,ConctactSlice])
 
   const dispatch = useDispatch();
   const { docsByContact, loading } = useSelector((state) => state.docs);
@@ -56,14 +86,13 @@ const Docs = () => {
 
   const [allTransactionsInfo, setAllTransactionsInfo] = useState([]);
   const selectAllContacts = () => {
-
     if (transactionSelected.length === mockDocs.length) {
       setTransactionSelected([]);
       setSelectedIds(false);
       setAllTransactionsInfo([]);
     } else {
       setSelectedIds(true);
-      const allContactIndexes = mockDocs.map((transaction) => transaction._id); 
+      const allContactIndexes = mockDocs.map((transaction) => transaction._id);
       setAllTransactionsInfo(mockDocs);
 
       setTransactionSelected(allContactIndexes);
@@ -144,9 +173,6 @@ const Docs = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [totalTransactions, setTotalTransactions] = useState(null);
 
-
-
-
   const [selectedOption, setSelectedOption] = useState({
     Categoria: "Gastos Operativos",
     "Moneda Preferida": "USD",
@@ -156,41 +182,67 @@ const Docs = () => {
     Activos: "Todos",
   });
 
-  const fnTableView = async () => { await dispatch(getVariable({ type: 'tableView' })) }
+  const fnTableView = async () => {
+    await dispatch(getVariable({ type: "tableView" }));
+  };
 
   const setOrderedTable = async (orderedColumns) => {
     if (tableView) {
-      await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", docs: orderedColumns } }))
-      fnTableView()
+      await dispatch(
+        createVariable({
+          variableData: {
+            title: "tableView",
+            type: "tableView",
+            docs: orderedColumns,
+          },
+        })
+      );
+      fnTableView();
     }
-  }
+  };
 
   const setWidthColumn = async (columnWidths) => {
-    await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", docsWidth: columnWidths } }))
-    fnTableView()
-  }
-
-
+    await dispatch(
+      createVariable({
+        variableData: {
+          title: "tableView",
+          type: "tableView",
+          docsWidth: columnWidths,
+        },
+      })
+    );
+    fnTableView();
+  };
 
   useEffect(() => {
-    if (tableView?.docs?.length > 0 && tableView?.docs?.length != docsTableLength) {
+    if (
+      tableView?.docs?.length > 0 &&
+      tableView?.docs?.length != docsTableLength
+    ) {
       if (docsTableLength !== 0) {
-        if (tableView?.docs?.length > docsTableLength) dispatch(setFirstTimeDocs(true))
-      } else dispatch(setFirstTimeDocs(false))
-      dispatch(setDocsTableLength(tableView?.docs?.length))
+        if (tableView?.docs?.length > docsTableLength)
+          dispatch(setFirstTimeDocs(true));
+      } else dispatch(setFirstTimeDocs(false));
+      dispatch(setDocsTableLength(tableView?.docs?.length));
     }
-  }, [tableView])
-
+  }, [tableView]);
 
   useEffect(() => {
     if (!tableView || tableView.length === 0) fnTableView();
   }, []);
 
+  useEffect(() => {
+    const getOneContactFn = async () => {
+      const response = await dispatch(getOneContact({ clientId: id }));
+      console.log('getOneContactFn',response)
+    };
+    getOneContactFn();
+  }, [id]);
 
   const getDocuments = async () => {
     const response = await dispatch(
       getAllDocsByContact({
-        contactId: id,
+        contactId: id || "allDocs",
         search: searchTerm,
         limit,
         skip: page * limit,
@@ -198,7 +250,7 @@ const Docs = () => {
         statusFilter: selectedOption.Estado,
         sortQuantity: selectedOption.Generado,
         sortDate: selectedOption.dateFilter,
-        dateOrder:selectedOption.dateOrder
+        dateOrder: selectedOption.dateOrder,
       })
     );
 
@@ -212,8 +264,8 @@ const Docs = () => {
   }, [loading, searchTerm, page, limit, selectedOption]);
 
   useEffect(() => {
-    setPage(0)
-  }, [limit, searchTerm, selectedOption])
+    setPage(0);
+  }, [limit, searchTerm, selectedOption]);
 
   const toggleSelection = (id) => {
     setSelectedIds((prev) =>
@@ -221,16 +273,16 @@ const Docs = () => {
     );
   };
 
-    const [showPopupNewTransaction, setShowPopupNewTransaction] = useState(false)
-    const longPressTriggeredRef = useRef(false);
-    const timerRef = useRef(null);
-    const [docSelected, setDocSelected] = useState(false)
+  const [showPopupNewTransaction, setShowPopupNewTransaction] = useState(false);
+  const longPressTriggeredRef = useRef(false);
+  const timerRef = useRef(null);
+  const [docSelected, setDocSelected] = useState(false);
 
   const handleClick = (row) => {
-  if (!(longPressTriggeredRef.current)) {
-    setShowPopupNewTransaction(true)
+    if (!longPressTriggeredRef.current) {
+      setShowPopupNewTransaction(true);
       dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
-      setDocSelected(row)
+      setDocSelected(row);
     }
   };
   const popupButtonRef = useRef([]);
@@ -244,43 +296,35 @@ const Docs = () => {
   };
 
   const handleDoubleClick = (row) => {
-   setShowPopupNewTransaction(false)
+    setShowPopupNewTransaction(false);
     setShowNewContact(true);
     dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
     navigate(`/admin/docs/${id}/${row._id}`);
-  }
+  };
 
   const handleMouseDown = (row) => {
     longPressTriggeredRef.current = false;
     timerRef.current = setTimeout(() => {
       longPressTriggeredRef.current = true;
-      inputRef.current?.click()
-      toggleTransactionSelection(row._id)
+      inputRef.current?.click();
+      toggleTransactionSelection(row._id);
       selectContact(row._id);
-              setAllTransactionsInfo((prevState) => {
-                const exists = prevState.some(
-                  (asset) => asset._id === row._id
-                );
+      setAllTransactionsInfo((prevState) => {
+        const exists = prevState.some((asset) => asset._id === row._id);
 
-                if (exists) {
-                  return prevState.filter((asset) => asset._id !== row._id);
-                } else {
-                  return [...prevState, row];
-                }
-              });
-              handleDivClick()
-
-
+        if (exists) {
+          return prevState.filter((asset) => asset._id !== row._id);
+        } else {
+          return [...prevState, row];
+        }
+      });
+      handleDivClick();
     }, 600);
   };
 
   const handleMouseUp = () => {
     clearTimeout(timerRef.current);
   };
-
-
-
-
 
   const renderRow = (row, index, onSelect, orderedColumns) => (
     <tr
@@ -298,30 +342,32 @@ const Docs = () => {
               ref={inputRef}
               type="checkbox"
               name="transactionSelected"
-              onChange={() => { }}
+              onChange={() => {}}
               onClick={(e) => {
                 e.stopPropagation();
-
               }}
               checked={transactionSelected.includes(row._id)}
             />
-            <div className={styles.inputContainer} onClick={(e) => {
-              e.stopPropagation();
-              toggleTransactionSelection(row._id)
-              selectContact(row._id);
-              setAllTransactionsInfo((prevState) => {
-                const exists = prevState.some(
-                  (asset) => asset._id === row._id
-                );
+            <div
+              className={styles.inputContainer}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleTransactionSelection(row._id);
+                selectContact(row._id);
+                setAllTransactionsInfo((prevState) => {
+                  const exists = prevState.some(
+                    (asset) => asset._id === row._id
+                  );
 
-                if (exists) {
-                  return prevState.filter((asset) => asset._id !== row._id);
-                } else {
-                  return [...prevState, row];
-                }
-              });
-              handleDivClick()
-            }}></div>
+                  if (exists) {
+                    return prevState.filter((asset) => asset._id !== row._id);
+                  } else {
+                    return [...prevState, row];
+                  }
+                });
+                handleDivClick();
+              }}
+            ></div>
           </div>
 
           <div className={styles.edit}>
@@ -341,9 +387,10 @@ const Docs = () => {
                   style={{
                     position: "fixed",
                     top:
-                      popupButtonRef.current[index].getBoundingClientRect().top +
-                      popupButtonRef.current[index].offsetHeight,
-                    left: popupButtonRef.current[index].getBoundingClientRect().left,
+                      popupButtonRef.current[index].getBoundingClientRect()
+                        .top + popupButtonRef.current[index].offsetHeight,
+                    left: popupButtonRef.current[index].getBoundingClientRect()
+                      .left,
                   }}
                   close={() => setSelectedRowIndex(null)}
                   options={[
@@ -370,90 +417,113 @@ const Docs = () => {
       </td>
 
       {orderedColumns.map(({ key }, index) => {
-        const value = key === "id"
-          ? <div className={styles.idContainer}><img src={pdf} className={styles.pdfIcon} />
-            <p> {row._id}</p></div>
-          : key === "createdAt"
-            ? row.createdAt ? formatAgoDate({dateString: row.createdAt,t}) : ""
-            : key === "description"
-              ? <p
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "start",
-                }}
-              >
-                {row?.description
-                  ? row?.description.map((item, index) => (
+        const value =
+          key === "id" ? (
+            <div className={styles.idContainer}>
+              <img src={pdf} className={styles.pdfIcon} />
+              <p> {row._id}</p>
+            </div>
+          ) : key === "createdAt" ? (
+            row.createdAt ? (
+              formatAgoDate({ dateString: row.createdAt, t })
+            ) : (
+              ""
+            )
+          ) : key === "description" ? (
+            <p
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "start",
+              }}
+            >
+              {row?.description
+                ? row?.description.map((item, index) => (
                     <span key={index}>{item}</span>
                   ))
-                  : t("noDescription")}
-              </p>
-              : key === "tag"
-                ? <div className={styles.tags}>
-                  <span className={`${styles.tag} ${styles[row?.tag]}`}></span>
-                </div>
-                : key === "total"
-                  ? <>{row?.total} {""} {user?.currency || "EUR"}</>
-                  : key === "payMethod"
-                    ? <>{row?.payMethod ? row?.payMethod : t("unspecified")}</>
-                    : key === "state"
-                      ? <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "5px",
-                        }}
-                      >
-                        <span className={getStateClass(row.state?.[0] || "default")}>
-                          &bull;
-                        </span>
+                : t("noDescription")}
+            </p>
+          ) : key === "tag" ? (
+            <div className={styles.tags}>
+              <span className={`${styles.tag} ${styles[row?.tag]}`}></span>
+            </div>
+          ) : key === "total" ? (
+            <>
+              {row?.total} {""} {user?.currency || "EUR"}
+            </>
+          ) : key === "payMethod" ? (
+            <>{row?.payMethod ? row?.payMethod : t("unspecified")}</>
+          ) : key === "state" ? (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "5px",
+              }}
+            >
+              <span className={getStateClass(row.state?.[0] || "default")}>
+                &bull;
+              </span>
 
-                        <div
-                          style={{
-                            display: "flex",
-                            flexDirection: "column-reverse",
-                          }}
-                        >
-                          {Array.isArray(row.state) ? (
-                            row.state.map((item, itemIndex) => (
-                              <p
-                                key={itemIndex}
-                                style={{
-                                  color: itemIndex === 1 ? "blue" : "",
-                                  fontWeight: itemIndex === 1 ? "600" : "inherit",
-                                  margin: "0",
-                                }}
-                                className={getStateClass(row.state[0])}
-                              >
-                                {item}
-                              </p>
-                            ))
-                          ) : (
-                            <p>{row.state}</p>
-                          )}
-                        </div>
-                      </div>
-                      : key === "items"
-                        ? <div className={styles.actions}>        <div className={styles.transacciones}>
-                          <a
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              navigate(`/admin/panel/${row._id}`);
-                            }}
-                            href="#"
-                          >
-                            {t("seeArticles")}
-                          </a>
-                          <span>(2.345)</span>
-                        </div> </div>
-                        : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column-reverse",
+                }}
+              >
+                {Array.isArray(row.state) ? (
+                  row.state.map((item, itemIndex) => (
+                    <p
+                      key={itemIndex}
+                      style={{
+                        color: itemIndex === 1 ? "blue" : "",
+                        fontWeight: itemIndex === 1 ? "600" : "inherit",
+                        margin: "0",
+                      }}
+                      className={getStateClass(row.state[0])}
+                    >
+                      {item}
+                    </p>
+                  ))
+                ) : (
+                  <p>{row.state}</p>
+                )}
+              </div>
+            </div>
+          ) : key === "items" ? (
+            <div className={styles.actions}>
+              {" "}
+              <div className={styles.transacciones}>
+                <a
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/admin/panel/${row._id}`);
+                  }}
+                  href="#"
+                >
+                  {t("seeArticles")}
+                </a>
+                <span>(2.345)</span>
+              </div>{" "}
+            </div>
+          ) : (
+            key.split(".").reduce((acc, part) => acc?.[part], row) || ""
+          );
 
-        return <td key={key} style={{ background: firstTimeDocs && index === 0 ? "var(--e4fff9-background)" : "transparent" }}>{value}</td>;
+        return (
+          <td
+            key={key}
+            style={{
+              background:
+                firstTimeDocs && index === 0
+                  ? "var(--e4fff9-background)"
+                  : "transparent",
+            }}
+          >
+            {value}
+          </td>
+        );
       })}
-
-
-    
     </tr>
   );
   const tableHeaders = [
@@ -468,14 +538,12 @@ const Docs = () => {
     { label: t("articles"), key: "items" },
   ];
 
-
   const [showImportContacts, setShowImportContacts] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 
   const searchInputRef = useRef(null);
 
   useFocusShortcut(searchInputRef, "k");
-
 
   const [swiped, setSwiped] = useState(false);
 
@@ -525,7 +593,7 @@ const Docs = () => {
         { value: "Última semana", display: t("lastWeek") },
         { value: "Último mes", display: t("lastMonth") },
         { value: "Últimos 6 meses", display: t("last6Months") },
-        { value: "Último año", display: t('lastYear') },
+        { value: "Último año", display: t("lastYear") },
         { value: "Custom", display: t("Custom") },
       ],
     },
@@ -539,7 +607,7 @@ const Docs = () => {
         { value: "Última semana", display: t("lastWeek") },
         { value: "Último mes", display: t("lastMonth") },
         { value: "Últimos 6 meses", display: t("last6Months") },
-        { value: "Último año", display: t('lastYear') },
+        { value: "Último año", display: t("lastYear") },
         { value: "Custom", display: t("Custom") },
       ],
     },
@@ -555,19 +623,18 @@ const Docs = () => {
       name: "dateFilter",
       label: t("dateFilter"),
       subOptions: [
-        { display: t('1month'), value: "1month" },
-        { display: t('3month'), value: "3month" },
-        { display: t('6month'), value: "6month" },
-        { display: t('1year'), value: "1year" },
-
+        { display: t("1month"), value: "1month" },
+        { display: t("3month"), value: "3month" },
+        { display: t("6month"), value: "6month" },
+        { display: t("1year"), value: "1year" },
       ],
     },
     {
       name: "dateOrder",
       label: t("dateOrder"),
       subOptions: [
-        { display: t('ascendant'), value: "ascendant" },
-        { display: t('falling'), value: "falling" },
+        { display: t("ascendant"), value: "ascendant" },
+        { display: t("falling"), value: "falling" },
       ],
     },
   ];
@@ -583,13 +650,257 @@ const Docs = () => {
 
   const [fileNameS3, setFileNameS3] = useState(null);
 
+  const defaultPhone =
+    contact?.companyPhoneNumber?.find((p) => p.default) ||
+    contact?.companyPhoneNumber?.[0];
+
+  const defaultBill =
+    contact?.infoBill?.find((bill) => bill.default) || contact?.infoBill?.[0];
+
+    
+  const [copyClipboard,setCopyclipboard] = useState(false)
+  const [editingFileTitle,setEditingFileTitle] = useState(false)
+  const inputTitleFile = useRef(null)
+
+  useEffect(() => {
+    if (editingFileTitle && inputTitleFile.current) {
+      inputTitleFile.current.focus();
+    }
+  }, [editingFileTitle]);
+
+  useEffect(() => {
+    setContact((prev) => {
+      const prevSelectedTags = Array.isArray(prev?.selectedtags) ? prev.selectedtags : [];
+      const prevTags = Array.isArray(prev?.tags) ? prev.tags : [];
+  
+      const mergedSelectedTags = [
+        ...prevSelectedTags.filter(
+          (existing) => !selectedTags.some((tag) => tag.id === existing.id)
+        ),
+        ...selectedTags,
+      ];
+  
+      const mergedTags = [
+        ...prevTags.filter(
+          (existing) => !tags.some((tag) => tag.id === existing.id)
+        ),
+        ...tags,
+      ];
+  
+      return {
+        ...prev,
+        selectedtags: mergedSelectedTags,
+        tags: mergedTags,
+      };
+    });
+  }, [selectedTags, tags]);
+  
+  
+
+  const handleBtnsActions = (type) => {
+    if (!contact) return;
+
+    const { companyPhoneNumber, webSite, companyEmail } = contact;
+
+    switch (type) {
+      case 'clipboard':
+        navigator.clipboard.writeText(window.location.href)
+          .then(() => console.log('URL copiada al portapapeles'))
+          .catch((err) => console.error('Error al copiar al portapapeles:', err));
+          setCopyclipboard(true)
+          setTimeout(() => {
+            setCopyclipboard(false)
+          }, 5000);
+        break;
+
+      case 'callPhoneNumber':
+        if (companyPhoneNumber?.length > 0) {
+          const { code, number } = companyPhoneNumber[0];
+          window.location.href = `tel:${code}${number}`;
+        }
+        break;
+
+      case 'website':
+        if (webSite) {
+          const formattedWebsite = webSite.startsWith('http://') || webSite.startsWith('https://')
+            ? webSite
+            : `https://${webSite}`;
+          window.open(formattedWebsite, '_blank');
+        }
+        break;
+
+      case 'email':
+        if (companyEmail) {
+          window.location.href = `mailto:${companyEmail}`;
+        }
+        break;
+
+        case "inputFileTitle":
+          setEditingFileTitle((prev) => !prev)
+        break;
+      default:
+        console.warn('Tipo de acción no reconocido:', type);
+    }
+
+  };
+
 
   return (
     <>
-    <div className={`${styles.mainContainer} ${showPopupNewTransaction ? styles.sectionTableMore : ""}`}>
+      <div
+        className={`${styles.mainContainer} ${showPopupNewTransaction ? styles.sectionTableMore : ""}`}
+      >
+        <div className={styles.container}>
+          <div className={styles.infoContact}>
+            <div className={styles.leftSideTransactions}>
+              <div className={styles.arrowContainer}>
+                <div
+                  className={styles.iconContainer}
+                  onClick={() => navigate("/admin/contacts")}
+                >
+                  <Arrow />
+                </div>
+              </div>
+              <img src={contact?.image || emptyimage} alt="" />
+              <div className={styles.contactInfo}>
+                <div>
+                  <h3>{contact?.contactName || "Aythen"}</h3>
+                </div>
+                <div className={styles.info}>
+                  <span>{contact?.type}</span>
+                  <span>{contact?.taxNumber || "Desconocido"}</span>
+                </div>
+                <div className={styles.info}>
+                  <span>{contact?.companyEmail || "info@aythen.com"}</span>
+                  <span>
+                    {defaultPhone?.code || "+34"}{" "}
+                    {defaultPhone?.number || "600 798 012"}
+                  </span>
+                  <span>
+                    {defaultBill?.zipCode || "00000"},{" "}
+                    {defaultBill?.country || "España"}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div className={styles.rightSideTransactions}>
+             <div className={styles.btnsContainer}>
+             <Button
+                action={() => {
+                  dispatch(selectDocument({ item: null }));
+                  setShowNewContact(true);
+                }}
+                headerStyle={{padding:"12px 16px"}}
+              >
+                {t("newTransaction")}
+              </Button>
 
-      <div className={styles.container}>
-        <ClientsHeader father={'docs'}
+              <Button
+                action={() => {
+                  setShowEditContact(true);
+                }}
+                type="lightGray"
+                headerStyle={{borderRadius:"999px",padding:"12px 16px"}}
+              >
+                <PencilEdit height={15} width={15}/>
+                {t("edit")}
+              </Button>
+              <Button
+                action={() => {
+                  // setShowEditContact(true);
+                }}
+                type="lightGray"
+                headerStyle={{borderRadius:"12px",padding:"16px 4px"}}
+              >
+               <Dots style={{transform:'rotate(90deg)'}}/>
+              </Button>
+             </div>
+             <div className={styles.btnContactInfoContainer}>
+        <Button
+          type="border"
+          action={() => handleBtnsActions("clipboard")}
+        >
+          <GreenCopyIcon
+            className={copyClipboard && styles.activeBtn}
+          />
+        </Button>
+        {contact?.companyPhoneNumber?.length > 0 && (
+          <Button
+          type="border"
+          action={() => handleBtnsActions("callPhoneNumber")}
+          >
+            <GreenPhoneIcon />
+          </Button>
+        )}
+        {contact?.companyEmail && (
+          <Button
+            type="border"
+            action={() => handleBtnsActions("email")}
+          >
+            <GreenMailIcon />
+          </Button>
+        )}
+          {contact?.webSite && (
+            <Button
+              type="border"
+              action={() => handleBtnsActions("website")}
+            >
+              <GreenWebIcon />
+            </Button>
+          )}
+        <Button
+          type="border"
+          action={() => {
+            setShowAddTags(true);
+          }}
+        >
+          <GrayTagIcon
+            className={showAddTags && styles.activeBtn}
+          />
+        </Button>
+      </div>
+   <div className={styles.selectedTagsContainer}>
+   {contact?.selectedtags?.map((tag, i) => (
+  <div key={tag.id || i} style={{ background: tag.color }} className={styles.selectedTags}>
+    {tag.name}
+    <DeleteButton action={() => {
+       setContactData((prev) => ({
+        ...prev,
+        selectedtags: prev.selectedtags.filter((tag) => tag.id !== tag.id),
+      }));
+    }}/>
+  </div>
+))}
+   </div>
+
+            </div>
+          
+          </div>
+          <div className={styles.searchPaginationContainer}><SearchIconWithIcon searchTerm={searchTerm}setSearchTerm={setSearchTerm} ref={searchInputRef}>
+          <>
+              <div
+                style={{ marginLeft: "5px" }}
+                className={styles.searchIconsWrappers}
+              >
+                <img src={KIcon} alt="kIcon" />
+              </div>
+              <FiltersDropdownContainer
+                setSelectedFilters={setSelectedOption}
+                selectedFilters={selectedOption}
+                options={options}
+              />
+            </>
+        </SearchIconWithIcon>
+        {totalTransactions > 20 && (
+              <PaginationTables
+                totalData={totalTransactions}
+                limit={limit}
+                page={page}
+                setPage={setPage}
+                setLimit={setLimit}
+              />
+            )}</div>
+          {/* <ClientsHeader
           ref={searchInputRef}
           additionalInfoStyles={{
             maxWidth: "100%",
@@ -606,20 +917,20 @@ const Docs = () => {
                       <Arrow />
                     </div>
                   </div>
-                  <img src={emptyimage} alt="" />
+                  <img src={contact?.image || emptyimage} alt="" />
                   <div className={styles.contactInfo}>
                     <div>
-                      <h3>{contact?.contactData?.contactName || "Aythen"}</h3>
+                      <h3>{contact?.contactName || "Aythen"}</h3>
                       <span>{contact?.email || "info@aythen.com"}</span>
                       <span>
-                        {contact?.contactData?.codeCountry || "+34"}{" "}
-                        {contact?.contactData?.numberPhone || "600 798 012"}
+                        {contact?.codeCountry || "+34"}{" "}
+                        {contact?.numberPhone || "600 798 012"}
                       </span>
                     </div>
                     <div className={styles.info}>
                       <p>{t("taxNumber")}</p>
                       <span>
-                        {contact?.contactData?.taxNumber || "Desconocido"}
+                        {contact?.taxNumber || "Desconocido"}
                       </span>
                     </div>
                     <div className={styles.info}>
@@ -705,63 +1016,75 @@ const Docs = () => {
             searchTerm: searchTerm,
             setSearchTerm: setSearchTerm,
           }}
-        />
+        /> */}
 
-        {mockDocs.length == 0 ? (
-          <SkeletonScreen
-            labelText={t("noDocumentsFound")}
-            helperText={t("allTransactionsListedHere")}
-            showInput={true}
-            enableLabelClick={false}
-          />
-        ) : (
-          <DynamicTable
-            columns={tableHeaders}
-            data={mockDocs}
-            renderRow={renderRow}
-            selectedIds={transactionSelected}
-            onSelectAll={selectAllContacts}
-            onSelect={toggleSelection}
-            path="doc.totalData."
-            setOrderedTable={setOrderedTable}
-            fatherOrder={'docs'}
-            orderedColumnsInitial={tableView?.docs}
-            setWidthColumn={setWidthColumn}
-            fatherWidth={'docsWidth'}
-
-          />
-        )}
-      </div>
-      
-  
-
-          <div className={`${styles.popupContainer} ${showPopupNewTransaction ? styles.popupContainerVisible : ""}`} style={{ height: "91vh" }}>
-            <NewBIll 
-            typeContainer='popup'
-              customStyleOverlay={{ width: "100%", height: "100%" }}
-              customStyleNewContactContainer={{ position: "relative", height: "100%" }}
-              customStylePopupNewContaier={{ flexDirection: "column", alignItems: "center" }}
-              customStyleContactinfo={{ flexDirection: "column", alignItems: "center" }}
-              customStyleModalTemplate={{ height: "100%" }}
-              customStyleModalTemplateHeader={{ padding: "15px 38px 15px 25px" }}
-              customStyleLeftSide={{width: "100%",height: "auto",display: "flex",
-              justifyContent: "center",maxWidth: "86%" }}
-              customStyleContentContainer={{ padding: "0px", height: "90%" }}
-              customStyleColumnRightContactInfo={{padding:"0px"}}
-              customStyleButtonContainer={{ width: "100%" }}
-              customStyleButtonHeader={{ width: "100%", margin: "10px" }}
-              customStyleColumnDirection={{ flexDirection: "column" }}
-              customStyleNavigationPopupsContainer={{overflow: "visible", height:"100%"}}
-      
-            fatherDoc={docSelected}
-            setShowNewBill={setShowPopupNewTransaction} 
-            getDocuments={getDocuments} />
+          {mockDocs.length == 0 ? (
+            <SkeletonScreen
+              labelText={t("noDocumentsFound")}
+              helperText={t("allTransactionsListedHere")}
+              showInput={true}
+              enableLabelClick={false}
+            />
+          ) : (
+            <DynamicTable
+              columns={tableHeaders}
+              data={mockDocs}
+              renderRow={renderRow}
+              selectedIds={transactionSelected}
+              onSelectAll={selectAllContacts}
+              onSelect={toggleSelection}
+              path="doc.totalData."
+              setOrderedTable={setOrderedTable}
+              fatherOrder={"docs"}
+              orderedColumnsInitial={tableView?.docs}
+              setWidthColumn={setWidthColumn}
+              fatherWidth={"docsWidth"}
+            />
+          )}
         </div>
-      
 
-
-
-
+        <div
+          className={`${styles.popupContainer} ${showPopupNewTransaction ? styles.popupContainerVisible : ""}`}
+          style={{ height: "91vh" }}
+        >
+          <NewBIll
+            typeContainer="popup"
+            customStyleOverlay={{ width: "100%", height: "100%" }}
+            customStyleNewContactContainer={{
+              position: "relative",
+              height: "100%",
+            }}
+            customStylePopupNewContaier={{
+              flexDirection: "column",
+              alignItems: "center",
+            }}
+            customStyleContactinfo={{
+              flexDirection: "column",
+              alignItems: "center",
+            }}
+            customStyleModalTemplate={{ height: "100%" }}
+            customStyleModalTemplateHeader={{ padding: "15px 38px 15px 25px" }}
+            customStyleLeftSide={{
+              width: "100%",
+              height: "auto",
+              display: "flex",
+              justifyContent: "center",
+              maxWidth: "86%",
+            }}
+            customStyleContentContainer={{ padding: "0px", height: "90%" }}
+            customStyleColumnRightContactInfo={{ padding: "0px" }}
+            customStyleButtonContainer={{ width: "100%" }}
+            customStyleButtonHeader={{ width: "100%", margin: "10px" }}
+            customStyleColumnDirection={{ flexDirection: "column" }}
+            customStyleNavigationPopupsContainer={{
+              overflow: "visible",
+              height: "100%",
+            }}
+            fatherDoc={docSelected}
+            setShowNewBill={setShowPopupNewTransaction}
+            getDocuments={getDocuments}
+          />
+        </div>
 
         {showImportContacts && (
           <ImportContactsAndProducts
@@ -783,14 +1106,29 @@ const Docs = () => {
           <NewContact
             setShowNewContact={setShowEditContact}
             typeTextHeader={t("edit")}
+            selectedContact={contact}
+
           />
         )}
-        {showNewContact && <NewBIll setShowNewBill={setShowNewContact} getDocuments={getDocuments} />}
+        {showNewContact && (
+          <NewBIll
+            setShowNewBill={setShowNewContact}
+            getDocuments={getDocuments}
+          />
+        )}
+
+{showAddTags && (
+          <NewTag
+            setShowNewTagModal={setShowAddTags}
+            setSelectedTags={setSelectedTags}
+            selectedTags={selectedTags}
+            setTags={setTags}
+            tags={tags}
+          />
+        )}
+
       </div>
-
-     
     </>
-
   );
 };
 

@@ -21,7 +21,8 @@ const EditableInput = ({
   oneRow=false,
   limit = 10000000000,
   showLimit,
-  labelClassName
+  labelClassName,
+  textareaInputClassname
 }) => {
   const { t } = useTranslation("accountSetting");
   const [sectionSelected, setSectionSelected] = useState(0);
@@ -122,7 +123,7 @@ const EditableInput = ({
               }
             }}
             readOnly={readOnly !== undefined ? readOnly : !editable}
-            className={styles.textarea} 
+            className={`${styles.textarea} ${textareaInputClassname}`} 
           />
         ) : (
           <div style={{ display: "flex", gap: "20px" }}>
@@ -141,7 +142,7 @@ const EditableInput = ({
                 }
               }}
               readOnly={readOnly !== undefined ? readOnly : !editable}
-              className={styles.inputTypeClient}
+              className={`${styles.inputTypeClient} ${textareaInputClassname}`}
             />
             {typeclient && (
               <div
