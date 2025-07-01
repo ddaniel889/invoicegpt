@@ -235,50 +235,75 @@ const PanelTemplate = ({
 
   const isMobile = windowWidth <= 768;
 
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(() => {
+    const isOpen = localStorage.getItem("isOpen") || "false";
+    return isOpen === "true";
+  });
+
+
+  useEffect(() => {
+    localStorage.setItem("isOpen", `${isOpen}`);
+  }, [isOpen]);
+
+  console.log("PanelTemplate render, isOpen:", isOpen);
 
   // const { showModal } = useSelector((state) => state.user);
 
-  const [path, setPath] = useState(window.location.pathname.split("/")[1]);
+  const [path, setPath] = useState(window.location.pathname.split("/")[2]);
 
-  const activeFileExplore = ['chat', 'home', 'docs', 'assets', 'contacts', 'tables', 'bots', 'chats', 'calendar', 'workflows', 'events', 'settings', 'plus', 'exploreCommunity'];
+  const activeFileExplore = ['accounts', 'chat', 'docs', 'assets', 'contacts', 'tables', 'bots', 'chats', 'calendar', 'workflows', 'events', 'settings', 'plus', 'exploreCommunity'];
   const activeChatExplorer = ['chat', 'chats'];
-  const activeExpand = ['home', 'docs']
+  const activeExpand = ['home', 'docs', 'contacts', 'assets', 'tables', 'calendar']
+
+  useEffect(() => {
+    console.log("path", path);
+    setPath(window.location.pathname.split("/")[2]);
+  }, [window.location.pathname]);
+
+
 
   return (
     <div style={{ display: "flex", flexDirection: "column", width: "100%" }}>
       <NavbarAdmin fromPath={fromPath} setFromPath={setFromPath} />
       <div className={styles.container}>
-
+        {/* {JSON.stringify(isOpen)} */}
         {/* {JSON.stringify(path)} */}
+        {/* {JSON.stringify(path)}
+        {JSON.stringify(isOpen && activeExpand.includes(path))}
+        {JSON.stringify(isOpen)}
+        {JSON.stringify(activeExpand.includes(path))} */}
         <HomeExplorer
-          isOpen={!activeExpand.includes(path)}
-        // isOpen={isOpen}
-        // setIsOpen={setIsOpen}
+          isOpen={isOpen}
+          setIsOpen={setIsOpen}
+          isTransparent={activeExpand.includes(path) || !isOpen &&  (activeFileExplore.includes(path) || activeChatExplorer.includes(path))}
         />
 
+        {isOpen && (
+          <>
+            {(activeFileExplore.includes(path)) && (
+              <FileExplorer
+                // isOpen={!isOpenChat}
+                toggleMenu={toggleMenu}
+                setMobileSelectedDocument={setMobileSelectedDocument}
+                mobileSelectedDocument={mobileSelectedDocument}
+                pagePath={pagePath}
+                setSwiped={setSwiped}
+                swiped={swiped}
+                setSelectedPdf={setSelectedPdf}
+                leftWidth={leftWidth}
+                setSelectedFileS3={setSelectedFileS3}
+                setFileNameS3={setFileNameS3}
+              />
+            )}
 
-        {activeFileExplore.includes(path) && (
-          <FileExplorer
-            // isOpen={!isOpenChat}
-            toggleMenu={toggleMenu}
-            setMobileSelectedDocument={setMobileSelectedDocument}
-            mobileSelectedDocument={mobileSelectedDocument}
-            pagePath={pagePath}
-            setSwiped={setSwiped}
-            swiped={swiped}
-            setSelectedPdf={setSelectedPdf}
-            leftWidth={leftWidth}
-            setSelectedFileS3={setSelectedFileS3}
-            setFileNameS3={setFileNameS3}
-          />
+            {/* {(isOpen && false) && ( */}
+            {(activeChatExplorer.includes(path)) && (
+              <ChatExplorer
+              />
+            )}
+          </>
         )}
 
-        {/* {(isOpen && false) && ( */}
-        {activeChatExplorer.includes(path) && (
-          <ChatExplorer
-          />
-        )}
 
 
         <>

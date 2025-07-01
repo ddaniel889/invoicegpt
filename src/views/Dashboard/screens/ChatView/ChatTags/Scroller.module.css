@@ -17,7 +17,7 @@
   flex-wrap: nowrap;
   width: max-content;
   svg{
-    fill: var(--white-border);
+    fill: var(--black-border);
   }
 }
 

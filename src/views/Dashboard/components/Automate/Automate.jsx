@@ -41,7 +41,8 @@ const Automate = ({
   isAnimating,
   setIsAnimating,
   type,
-  showDeletePopup, setShowDeletePopup,
+  showDeletePopup, 
+  setShowDeletePopup,
   setSelectedAutomateToDelete,
   search,
   setHideAutomate,
@@ -66,12 +67,12 @@ const Automate = ({
   const [filteredDate, setFilteredDate] = useState(null);
 
 
-  useEffect(() => {
-    console.log('showModal', showModal)
-    if (showModal == 'automate') {
-      setShowIniAutomate(true)
-    }
-  }, [showModal]);
+  // useEffect(() => {
+  //   console.log('showModal', showModal)
+  //   if (showModal == 'automate') {
+  //     setShowIniAutomate(true)
+  //   }
+  // }, [showModal]);
 
 
   // const triggerAnimation = () => {
@@ -127,6 +128,7 @@ const Automate = ({
     setTimeout(() => {
       setIsModalAutomate(false);
       setIsAnimating(false);
+      close()
     }, 300);
   };
 
@@ -302,12 +304,9 @@ const Automate = ({
             (userAutomations?.length <= 0 && searchTerm.length) === 0 ? "" : (
             <>
               <Button headerStyle={{ all: 'unset' }}
-
                 action={() => setShowIniAutomate((prev) => !prev)}
               >
-
                 <div className={styles.automationIconContainer}>
-
                   <AutomationIconGrey />
                 </div>
               </Button>
@@ -318,6 +317,7 @@ const Automate = ({
             </>
           )}
         </HeaderCard>
+
         {showIniAutomate ||
           (userAutomations?.length <= 0 && searchTerm.length) === 0 ? (
           <div className={styles.iniContainer}>
@@ -413,7 +413,8 @@ const Automate = ({
                           fromWhere={"selectedAutomate"}
                           searchTerm={searchTerm}
                           handleCloseNewClient={handleCloseNewClient}
-                          showDeletePopup={showDeletePopup} setShowDeletePopup={setShowDeletePopup}
+                          showDeletePopup={showDeletePopup} 
+                          setShowDeletePopup={setShowDeletePopup}
                           setSelectedAutomateToDelete={setSelectedAutomateToDelete}
                           close={close}
                           setHideAutomate={setHideAutomate}

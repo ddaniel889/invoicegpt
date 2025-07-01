@@ -36,7 +36,7 @@ const CardAutomate = ({
   searchTerm,
   description,
   // handleCloseNewClient,
-  // showDeletePopup, 
+  showDeletePopup = () => {}, 
   setShowDeletePopup,
   setSelectedAutomateToDelete,
   close,
@@ -292,9 +292,11 @@ const CardAutomate = ({
             <div
               onClick={(e) => {
                 e.stopPropagation();
-                setShowDeletePopup(true);
-                close()
+                // setShowDeletePopup(true);
                 setSelectedAutomateToDelete(automationData)
+                showDeletePopup()
+                // dispatch(setShowModal('deleteAutomate'))
+                // close()
               }}
             >
               <CircleDeleteSVG />

@@ -118,10 +118,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     "security",
   ];
 
-  const { unseenCount:unseenCountContact } = useSelector((state) => state.contacts);
-  const { unseenCount:unseenCountAsset } = useSelector((state) => state.assets);
+  const { unseenCount: unseenCountContact } = useSelector((state) => state.contacts);
+  const { unseenCount: unseenCountAsset } = useSelector((state) => state.assets);
 
-  const { unseenCount } = useSelector((state) => state.notifications)
+  // const { unseenCount } = useSelector((state) => state.notifications)
 
   const [elapsedTime, setElapsedTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -401,6 +401,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     // alert('edrefuj')
     if (showAutomation) {
       openModalAutomate(true)
+      // dispatch(setShowModal('automate'))
     }
   }, [showAutomation])
 
@@ -418,15 +419,15 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const handleCloseNewClient = () => {
     setHideAutomate(false);
     window.history.pushState({}, "", `${window.location.pathname}`);
- 
+
     setTimeout(() => {
       setTypeContentAutomate(false);
       setIsAnimating(false);
     }, 300);
-       navigate({
-  pathname: location.pathname,
-  search: '',
-}, { replace: true });
+    navigate({
+      pathname: location.pathname,
+      search: '',
+    }, { replace: true });
   };
   const handleCloseSetting = () => {
     setIsAnimating(true);
@@ -469,13 +470,17 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
 
   const openModalAutomate = () => {
-    setIsModalAutomate(true);
-    setIsOpen(false);
+    // setIsModalAutomate(true);
+    // setIsOpen(false);
+    dispatch(setShowModal('automate'))
   };
 
   const closeModalAutomate = () => {
+    console.log("closeModalAutomate");
+
     setTypeContentAutomate("");
     setIsModalAutomate(false);
+    // dispatch(setShowModal(false))
   };
 
   const handleShowContentAutomate = (
@@ -503,9 +508,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const [isLoading, setIsLoading] = useState(false);
 
-  const close = () => {
-    setDeleteChats(false);
-  };
+  // const close = () => {
+  //   setDeleteChats(false);
+  // };
 
   const [colors, setColors] = useState({
     color1: user?.colorPrimary || "#000000",
@@ -521,7 +526,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       [key]: newColor,
     }));
   };
-  const [showCorporativeModal, setShowCorporativeModal] = useState(false);
+  // const [showCorporativeModal, setShowCorporativeModal] = useState(false);
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
   const [logout, setLogout] = useState(false);
@@ -536,7 +541,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const handleLogOut = () => {
 
-    setShowCorporativeModal(true);
+    // setShowCorporativeModal(true);
+    dispatch(setShowModal('logout'))
     setCorporativeTitle(t("logout"));
     setCorporativeMessage(t("areYouSureLogout"));
   };
@@ -562,7 +568,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [voiceChat, setVoiceChat] = useState(false);
   const [finalTranscript, setFinalTranscript] = useState("");
   const [countdownNumber, setCountdownNumber] = useState(null);
-  const [shouldSendTranscript, setShouldSendTranscript] = useState(false);
+  // const [shouldSendTranscript, setShouldSendTranscript] = useState(false);
   const finalTranscriptRef = useRef("");
   const countdownNumberRef = useRef(5);
 
@@ -712,12 +718,14 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   };
 
   const handleDelete = async () => {
+    console.log("handleDelete", selectedAutomateToDelete);
     const res = await dispatch(
       deleteAutomation({
-        automationId: selectedAutomateToDelete.id,
+        automationId: selectedAutomateToDelete._id,
         userId: selectedAutomateToDelete.userId,
       })
     );
+    console.log("res", res);
     return res;
   };
 
@@ -787,8 +795,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       icon: <SettingBlackIcon />,
       text: t("setting"),
       action: () => {
-        setShowOptions(false);
-        setShowSidebar(true);
+        dispatch(setShowModal('settings'))
+        // setShowOptions(false);
+        // setShowSidebar(true);
         let basePath = location.pathname;
         basePath = basePath.replace(/\/settings\/[^\/]+/, "");
         basePath = basePath.replace(/\/$/, "");
@@ -800,17 +809,22 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     {
       icon: <DashboardBlackIcon />,
       text: t("dashboard"),
-      action: () => navigate("/admin/home"),
+      action: () => {
+        navigate("/admin/home");
+        setShowOptions(false);
+      },
       shortCut: "Alt + H",
 
     },
     {
       icon: <GptsBlackIcon />,
       text: t("orchestrators"),
-      action: () =>
+      action: () => {
         navigate(`/admin/agent`, {
           state: { backgroundLocation: location },
-        }),
+        })
+        setShowOptions(false)
+      },
       shortCut: "Alt + O",
     },
     {
@@ -818,7 +832,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       text: t("upgradePlan"),
       action: () => {
         setShowOptions(false);
-        setShowPlusModal(true);
+        dispatch(setShowModal('plus'))
+        // setShowPlusModal(true);
       },
       className: styles.upgradePlan,
     },
@@ -838,7 +853,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     {
       icon: <LogoutBlackIcon style={{ marginLeft: "4px" }} />,
       text: t("LogOut"),
-      action: handleLogOut,
+      action: () => {
+        handleLogOut()
+        setShowOptions(false)
+      },
     },
   ];
 
@@ -1305,11 +1323,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       <NewUserInformation />
 
       {/* {showCorporativeModal && ( */}
-      {showModal == 'corporative' && (
+      {showModal == 'logout' && (
         <CorporativeModalText
           title={corporativeTitle}
           message={corporativeMessage}
-          setState={setShowCorporativeModal}
+          // setState={setShowCorporativeModal}
+          setState={() => dispatch(setShowModal(false))}
           action={true}
           setAction={setLogout}
           father={"logout"}
@@ -1411,7 +1430,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           ref={popupRef}
           isOpen={isOpen}
           setIsOpen={() => dispatch(setShowModal(false))}
-          // openModalAutomate={openModalAutomate}
+          openModalAutomate={openModalAutomate}
           // closeModalAutomate={closeModalAutomate}
           showCreateFolder={showCreateFolder}
           setShowCreateFolder={setShowCreateFolder}
@@ -1427,27 +1446,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         />
       )}
 
-      {/* {isModalAutomate && ( */}
-      {showModal == 'automate' && (
-        <Automate
-          typeContent={handleShowContentAutomate}
-          close={closeModalAutomate}
-          isModalAutomate={isModalAutomate}
-          setIsModalAutomate={setIsModalAutomate}
-          isAnimating={isAnimating}
-          setIsAnimating={setIsAnimating}
-          type={typeContentAutomate}
-          showDeletePopup={showDeletePopup}
-          setShowDeletePopup={setShowDeletePopup}
-          setSelectedAutomateToDelete={setSelectedAutomateToDelete}
-          search={searchAutomate}
-          setHideAutomate={setHideAutomate}
-          hideAutomate={hideAutomate}
-        />
-      )}
 
       {/* {showDeletePopup && ( */}
-      {showModal == 'deletePopup' && (
+      {showModal == 'deleteAutomate' && (
         <ConfirmationPopup
           onClose={() => setShowDeletePopup(false)}
           message={t("wantToDeleteAutomation")}
@@ -1472,7 +1473,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       {/* {showCreateFolder && ( */}
       {showModal == 'createFolder' && (
         <CreateFolderModal
-          onClose={() => setShowCreateFolder(false)}
+          // onClose={() => setShowCreateFolder(false)}
+          onClose={() => dispatch(setShowModal(false))}
           location={selectedLocationNew}
           setShowLocationModal={setShowLocationModal}
           existCreateFolder={existCreateFolder}
@@ -1482,7 +1484,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       {/* {showLocationModal && ( */}
       {showModal == 'location' && (
         <SelectLocation
-          onClose={() => setShowLocationModal(false)}
+          // onClose={() => setShowLocationModal(false)}
+          onClose={() => dispatch(setShowModal(false))}
           setSelectedLocationNew={setSelectedLocationNew}
           selectedLocationNew={selectedLocationNew}
           showNewFolder={false}
@@ -1491,8 +1494,31 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         />
       )}
 
-      {/* {typeContentAutomate && ( */}
+
+      {/* {isModalAutomate && ( */}
       {showModal == 'automate' && (
+        <Automate
+          typeContent={handleShowContentAutomate}
+          // close={closeModalAutomate}
+          close={() => dispatch(setShowModal(false))}
+          isModalAutomate={isModalAutomate}
+          setIsModalAutomate={setIsModalAutomate}
+          isAnimating={isAnimating}
+          setIsAnimating={setIsAnimating}
+          type={typeContentAutomate}
+          // showDeletePopup={showDeletePopup}
+          showDeletePopup={() => dispatch(setShowModal('deleteAutomate'))}
+          setShowDeletePopup={setShowDeletePopup}
+          setSelectedAutomateToDelete={setSelectedAutomateToDelete}
+          search={searchAutomate}
+          setHideAutomate={setHideAutomate}
+          hideAutomate={hideAutomate}
+        />
+      )}
+
+
+      {/* {showModal == 'automate' && ( */}
+      {showModal == 'automate' && typeContentAutomate && (
         <PanelAutomate
           automationData={selectedAutomationData}
           typeContent={handleShowContentAutomate}
@@ -1516,21 +1542,22 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
       {/* {seeBill && ( */}
       {showModal == 'seeBill' && (
-        <SeeBill 
-        setSeeBill={() => dispatch(setShowModal(false))} 
+        <SeeBill
+          setSeeBill={() => dispatch(setShowModal(false))}
         />
       )}
 
       {/* {showNewContact && ( */}
       {showModal == 'newContact' && (
         <NewContact
-          setShowNewContact={setShowNewContact}
+          // setShowNewContact={setShowNewContact}
+          setShowNewContact={() => dispatch(setShowModal(false))}
           newContactProp={showNewContact}
         />
       )}
 
       {/* {showNewProduct && ( */}
-      {showModal == 'newProduct' && (
+      {showModal == 'newAsset' && (
         <NewAsset
           // setShowNewAsset={setShowNewProduct}
           setShowNewAsset={() => dispatch(setShowModal(false))}
@@ -1540,9 +1567,18 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         />
       )}
 
+      {/* {showNewBill && ( */}
+      {showModal == 'newBill' && (
+        <NewBIll 
+        // setShowNewBill={setShowNewBill} 
+        setShowNewBill={() => dispatch(setShowModal(false))}
+        />
+      )}
+
       {/* {showSelectAgent && ( */}
       {showModal == 'selectAgent' && (
         <SelectAgentModal
+          close={() => dispatch(setShowModal(false))}
           setState={setShowSelectAgent}
           setSelectedAgent={setSelectedAgent}
         />
@@ -1558,18 +1594,15 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         />
       )}
 
-      {/* {showNewBill && ( */}
-      {showModal == 'newBill' && (
-        <NewBIll setShowNewBill={setShowNewBill} />
-      )}
+
 
       {showNotification.id && (
         <Notification />
       )}
 
       {showModal == 'exploreCommunity' && (
-        <ExploreCommuniti 
-          setShowExplore={() => dispatch(setShowModal(false))}
+        <ExploreCommuniti
+          close={() => dispatch(setShowModal(false))}
         />
       )}
     </>

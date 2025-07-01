@@ -87,6 +87,9 @@ const SelectLocation = ({
   };
   useCloseOnEsc(onClose)
 
+
+
+
   const renderFolders = (folders, path = "", depth = 0) => {
     if (!folderStructure || Object.keys(folderStructure).length === 0 && !showNewFolder) {
       return (<div
@@ -98,6 +101,13 @@ const SelectLocation = ({
       >
         {t('newFolder')}
       </div>)
+    }
+
+    const renderFolderName = (folderName) => {
+      if(folderName == "S3"){
+        return "S3"
+      }
+      return folderName
     }
 
 
@@ -169,7 +179,9 @@ const SelectLocation = ({
               )}
 
               <span>
-                {folderName === `${user?.id}` ? "/Inicio" : `/${folderName}`}
+                {/* {folderName === `${user?.id}` ? "/Inicio" : `/${renderFolderName(folderName)}`} */}
+                {/* {folderName === `${user?.id}` ? "/Inicio" : `/${currentPath}`} */}
+                {folderName === `${user?.id}` ? "/Inicio" : `/${path.split("/").pop() || "Not found"}`}
               </span>
             </div>
           </div>

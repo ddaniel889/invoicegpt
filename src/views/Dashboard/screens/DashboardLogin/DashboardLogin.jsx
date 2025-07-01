@@ -442,7 +442,7 @@ const DashboardLogin = () => {
   );
 
   const renderForm = () => (
-    <form className={styles.form}>
+    <div className={styles.form}>
       {mode === "signup" && (
         <label className={styles.label}>
           {t('fullName')}
@@ -545,7 +545,7 @@ const DashboardLogin = () => {
           setPassword={setPassword}
         />
       </GoogleOAuthProvider>
-    </form>
+    </div>
   );
 
 
@@ -566,7 +566,7 @@ const DashboardLogin = () => {
             ? email
             : t("solution")}
       </p>
-      <form className={styles.form}>
+      <div className={styles.form}>
         {forgotPasswordStep === 1 && (
           <label className={styles.label}>
             {t("label1")}
@@ -643,7 +643,7 @@ const DashboardLogin = () => {
         )}
         {error && <p className={styles.error}>{error}</p>}
 
-      </form>
+      </div>
       <p className={styles.securityNote}>
         <span className={styles.lockIcon}>
           <FaLock color="#000000" />
