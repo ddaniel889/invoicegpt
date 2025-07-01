@@ -745,6 +745,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         fiscalNumber: user?.fiscalNumber || "",
         currency: user?.currency || "EUR",
         maxAccount: user?.maxAccount || 0,
+        typePlan: user?.typePlan || 0,
+        lastPayment: user?.lastPayment || 0,
         language: user?.language || "Español",
         selectedCurrency: user?.selectedCurrency || "Español",
         tokenGPT: user?.tokenGPT || "",

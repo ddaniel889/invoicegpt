@@ -665,7 +665,7 @@ const UsersDashboard = () => {
         {showAccountSettings && (
           <AccountSettings
             showUserSettings={showAccountSettings}
-            setShowUserSettings={setShowAccountSettings}
+            setShowAccountSettings={setShowAccountSettings}
           />
         )}
       </div>

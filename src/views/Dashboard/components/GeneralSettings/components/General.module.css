@@ -30,7 +30,9 @@
     width: 100%;
 
 
-
+.typePlan{
+  text-transform: capitalize;
+}
     p {
       margin: 0;
     }

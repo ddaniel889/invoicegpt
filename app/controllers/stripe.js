@@ -1,43 +1,15 @@
 
 const { connectDB } = require("./utils");
 const { catchedAsync } = require("../utils/err");
+const { sendInvoiceEmail } = require("../services/email");
 
-const stripe = require("stripe")(
-  
-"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"
-);
+// const stripe = require("stripe")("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");
+const stripe = require("stripe")("sk_test_51RN35zQ4aaP8AJy7lQ2w0c8ZGr4hsI1q7S8ERbq68OegYNLUxz9xH2izcT6X4xV3Nb1CChQj4lxXJ969QKY1FBnD00227UTR9F");
 
 
 const createSetupIntentController = async (req, res) => {
   try {
 
-    if (false) {
-      
-      const customers = await stripe.customers.list({ limit: 100 });
-      const totalCustomers = customers.data.length;
-      let deletedCount = 0;
-
-
-      for (const customer of customers.data) {
-        try {
-          await stripe.customers.del(customer.id);
-          deletedCount++;
-          
-          const progress = Math.round((deletedCount / totalCustomers) * 100);
-          const barLength = 30;
-          const filledLength = Math.round((progress / 100) * barLength);
-          const bar = '█'.repeat(filledLength) + '░'.repeat(barLength - filledLength);
-          
-          
-          process.stdout.write('\r');
-          process.stdout.write(`Progreso: [${bar}] ${progress}% (${deletedCount}/${totalCustomers})`);
-          
-        } catch (err) {
-        }
-      }
-
-      return;
-    }
 
     const dbAccounts = await connectDB('db_accounts')
     let allAccounts = [];
@@ -84,9 +56,9 @@ const createSetupIntentController = async (req, res) => {
         const filledLength = Math.round((progress / 100) * barLength);
         const bar = '█'.repeat(filledLength) + '░'.repeat(barLength - filledLength);
         
-        process.stdout.write('\r');
-        process.stdout.write(`Progreso: [${bar}] ${progress}% (${processedCount}/${totalAccounts})`);
-        process.stdout.write(` | Pagos exitosos: ${successfulPayments} | Total: ${totalAmount.toFixed(2)}€`);
+        // process.stdout.write('\r');
+        // process.stdout.write(`Progreso: [${bar}] ${progress}% (${processedCount}/${totalAccounts})`);
+        // process.stdout.write(` | Pagos exitosos: ${successfulPayments} | Total: ${totalAmount.toFixed(2)}€`);
 
 
         let customer;
@@ -101,6 +73,7 @@ const createSetupIntentController = async (req, res) => {
               email: account.email,
               metadata: { accountId: id }
             });
+
           } else {
             customer = customer.data[0];
             
@@ -115,6 +88,7 @@ const createSetupIntentController = async (req, res) => {
                 const currentMonth = (currentDate.getMonth() + 1).toString().padStart(2, '0');
 
                 if (lastYear === currentYear.toString() && lastMonth === currentMonth) {
+                  console.log(`Cuenta ${account.email} ya tiene pago este mes, saltando.`);
                   continue;
                 }
               }
@@ -144,6 +118,7 @@ const createSetupIntentController = async (req, res) => {
         let defaultPaymentMethodId;
 
         if (paymentMethods.data.length > 0) {
+
           defaultPaymentMethodId = paymentMethods.data[0].id;
 
           const customerDetails = await stripe.customers.retrieve(customer.id);
@@ -155,31 +130,37 @@ const createSetupIntentController = async (req, res) => {
             });
           }
         } else {
-          const paymentMethod = await stripe.paymentMethods.create({
-            type: 'card',
-            card: {
-              token: 'tok_visa'
-            },
-          });
+// SI EL USUARIO NO TENIA METODO DE PAGO, ENTONCES SE LE CREA UNO
+          // const paymentMethod = await stripe.paymentMethods.create({
+          //   type: 'card',
+          //   card: {
+          //     token: 'tok_visa'
+          //   },
+          // });
 
-          await stripe.paymentMethods.attach(paymentMethod.id, {
-            customer: customer.id,
-          });
+          // await stripe.paymentMethods.attach(paymentMethod.id, {
+          //   customer: customer.id,
+          // });
 
-          await stripe.customers.update(customer.id, {
-            invoice_settings: {
-              default_payment_method: paymentMethod.id
-            }
-          });
+          // await stripe.customers.update(customer.id, {
+          //   invoice_settings: {
+          //     default_payment_method: paymentMethod.id
+          //   }
+          // });
 
-          const updatedPaymentMethods = await stripe.paymentMethods.list({
-            customer: customer.id,
-            type: 'card'
-          });
+          // const updatedPaymentMethods = await stripe.paymentMethods.list({
+          //   customer: customer.id,
+          //   type: 'card'
+          // });
 
-          defaultPaymentMethodId = updatedPaymentMethods.data[0].id;
+          // defaultPaymentMethodId = updatedPaymentMethods.data[0].id;
         }
-
+        if (!defaultPaymentMethodId) {
+          // Si no hay método de pago, crear factura con status "failed"
+          await createInvoice(account, "failed", null);
+          console.log(`No payment method for ${account.email}, invoice marcada como fallida.`);
+          continue; // pasa al siguiente usuario
+        }
         try {
           const paymentIntent = await stripe.paymentIntents.create({
             amount: Math.round(account.tokenMonth * 100), 
@@ -189,6 +170,11 @@ const createSetupIntentController = async (req, res) => {
             off_session: true,
             confirm: true
           });
+
+          const paymentMethod = paymentMethods.data[0]; // el método usado
+
+          const invoiceResult = await createInvoice(account, paymentIntent.status, paymentMethod);
+
 
           const today = new Date().toISOString().split('T')[0]; 
           const amount = account.tokenMonth.toFixed(2).replace('.', ',');
@@ -204,6 +190,8 @@ const createSetupIntentController = async (req, res) => {
 
 
           account.lastPayment = new Date().toISOString();
+          account.typePlan = "plus";
+
           await dbAccounts.insert(account);
 
 
@@ -211,24 +199,103 @@ const createSetupIntentController = async (req, res) => {
           totalAmount += account.tokenMonth;
 
 
-          process.stdout.write('\r');
-          process.stdout.write(`Progreso: [${bar}] ${progress}% (${processedCount}/${totalAccounts})`);
-          process.stdout.write(` | Pagos exitosos: ${successfulPayments} | Total: ${totalAmount.toFixed(2)}€`);
-
+          // process.stdout.write('\r');
+          // process.stdout.write(`Progreso: [${bar}] ${progress}% (${processedCount}/${totalAccounts})`);
+          // process.stdout.write(` | Pagos exitosos: ${successfulPayments} | Total: ${totalAmount.toFixed(2)}€`);
+          
         } catch (err) {
           console.error(`\n\x1b[31mPayment failed for ${account.email}: ${err.message}\x1b[0m`);
+          return res.status(500).json({ error: 'Error interno del servidor', details: err.message });
         }
-
+        
       } catch (err) {
         console.error(`\n\x1b[31mError processing account ${account.email}: ${err.message}\x1b[0m`);
+        return res.status(500).json({ error: 'Error interno del servidor', details: err.message });
       }
     }
+    return res.status(200).json({
+      message: 'Proceso completado correctamente',
+      totalAccounts,
+      processedCount,
+      successfulPayments,
+      totalAmount: Number(totalAmount.toFixed(2))
+    });
 
   } catch (err) {
     console.error(`\x1b[31mError in createSetupIntentController: ${err.message}\x1b[0m`);
+    return res.status(500).json({ error: 'Error interno del servidor', details: err.message });
         
   }
 };
+
+
+const createInvoice = async (account, status,paymentMethod) => {
+  try {
+    console.log('creando invoice')
+    if (!paymentMethod || !paymentMethod.card) {
+      status = "failed";
+      sendInvoiceEmail(account.nombre,account.email,account.language)
+    }
+    const id = account._id.split('_').pop();
+    const invoicesDB = await connectDB(`db_${id}_invoice`);
+    // const invoicesDBGeneral = await connectDB(`db_invoice`);
+    const db = await connectDB("db_accounts");
+
+
+    // Asegúrate de que sean números
+    const tokenMonth = Number(account.tokenMonth);
+    const discountPercent = Number(account.discount) || 0;
+    // Calcular monto del descuento
+    const discountAmount = tokenMonth * discountPercent / 100;
+
+    // Subtotal con descuento aplicado
+    const subtotal = tokenMonth - discountAmount;
+
+    // IVA del 21%
+    const vat = subtotal * 0.21;
+
+    // Total final
+    const total = subtotal + vat;
+
+    const newInvoice = {
+      contactId: account._id,
+      date: new Date().toISOString(),
+      tokenMonth: tokenMonth,
+      discount: discountPercent,           // porcentaje (%)
+      discountAmount: parseFloat(discountAmount.toFixed(2)), // monto real ($)
+      subtotal: parseFloat(subtotal.toFixed(2)),
+      vat: parseFloat(vat.toFixed(2)),
+      total: parseFloat(total.toFixed(2)),
+      status,
+      paymentMethod: {
+        id: paymentMethod?.id,
+        brand: paymentMethod?.card.brand,
+        last4: paymentMethod?.card.last4,
+        exp_month: paymentMethod?.card.exp_month,
+        exp_year: paymentMethod?.card.exp_year
+      }
+    };
+// console.log('newInvoice',newInvoice)
+    await invoicesDB.insert(newInvoice);
+    // await invoicesDBGeneral.insert(newInvoice);
+
+
+    return {
+      success: true,
+      message: 'Invoice creado correctamente',
+      invoice: newInvoice
+    };
+
+  } catch (error) {
+    console.error('Error al crear invoice:', error);
+    return {
+      success: false,
+      message: 'Error al crear invoice',
+      error: error.message || error
+    };
+  }
+};
+
 
 const attachCustomPaymentMethodController = async (req, res) => {
   try {
