@@ -1,8 +1,8 @@
 import styles from "./PanelTemplate.module.css";
 import FileExplorer from "../../components/FileExplorer/FileExplorer.jsx";
-import InvoiceForm from "../../components/InvoiceForm/InvoiceForm.jsx";
-import Preview from "../../components/Preview/Preview.jsx";
-import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
+// import InvoiceForm from "../../components/InvoiceForm/InvoiceForm.jsx";
+// import Preview from "../../components/Preview/Preview.jsx";
+// import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
 import NavbarAdmin from "../../components/NavbarAdmin/NavbarAdmin.jsx";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -18,7 +18,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useEffect } from "react";
 // import GetPlusButton from "../GetPlusButton/GetPlusButton.jsx";
 // import { setSearchPath } from "../../../../slices/userSlices.js";
-
+import HomeExplorer from "../HomeExplorer/HomeExplorer.jsx";
 import ChatExplorer from "../ChatExplorer/ChatExplorer.jsx";
 
 const PanelTemplate = ({
@@ -41,7 +41,7 @@ const PanelTemplate = ({
   const { t } = useTranslation("PanelTemplate");
   const navigate = useNavigate();
   const dispatch = useDispatch()
-  const [isOpen, setIsOpen] = useState(false);
+  // const [isOpen, setIsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { user } = useSelector((state) => state.user);
   const [clickCount, setClickCount] = useState(0);
@@ -235,28 +235,39 @@ const PanelTemplate = ({
 
   const isMobile = windowWidth <= 768;
 
+  const [isOpen, setIsOpen] = useState(true);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", width: "100%" }}>
       <NavbarAdmin fromPath={fromPath} setFromPath={setFromPath} />
       <div className={styles.container}>
 
+        <HomeExplorer 
+          isOpen={isOpen}
+          setIsOpen={setIsOpen}
+        />
 
-        <FileExplorer
-          isOpen={!isOpenChat}
-          toggleMenu={toggleMenu}
-          setMobileSelectedDocument={setMobileSelectedDocument}
-          mobileSelectedDocument={mobileSelectedDocument}
-          pagePath={pagePath}
-          setSwiped={setSwiped}
-          swiped={swiped}
-          setSelectedPdf={setSelectedPdf}
-          leftWidth={leftWidth}
-          setSelectedFileS3={setSelectedFileS3}
-          setFileNameS3={setFileNameS3}
-        />
-        <ChatExplorer
-        />
+
+        {isOpen && (
+          <FileExplorer
+            isOpen={!isOpenChat}
+            toggleMenu={toggleMenu}
+            setMobileSelectedDocument={setMobileSelectedDocument}
+            mobileSelectedDocument={mobileSelectedDocument}
+            pagePath={pagePath}
+            setSwiped={setSwiped}
+            swiped={swiped}
+            setSelectedPdf={setSelectedPdf}
+            leftWidth={leftWidth}
+            setSelectedFileS3={setSelectedFileS3}
+            setFileNameS3={setFileNameS3}
+          />
+        )}
+
+        {(isOpen && false) && (
+          <ChatExplorer
+          />
+        )}
 
 
         <>

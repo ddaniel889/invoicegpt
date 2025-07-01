@@ -8,21 +8,22 @@ import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.sv
 import horizontalDots from "../../assets/S3/horizontalDots.svg";
 import filterIcon from "../../assets/S3/filterIconBars.svg";
 import filterIconGreen from "../../assets/filtersIconBarGreen.svg";
-import Image from "../../assets/image-icon.svg";
+// import Image from "../../assets/image-icon.svg";
+
 import { MutatingDots } from "react-loader-spinner";
-import pdfIcon from "../../assets/PdfCircle.svg";
-import xmlIcon from "../../assets/XmlsCircle.svg";
-import htmlIcon from "../../assets/htmlIcon.svg";
-import jsonIcon from "../../assets/jsonIcon.svg";
-import pngIcon from "../../assets/pngIcon.svg";
+// import pdfIcon from "../../assets/PdfCircle.svg";
+// import xmlIcon from "../../assets/XmlsCircle.svg";
+// import htmlIcon from "../../assets/htmlIcon.svg";
+// import jsonIcon from "../../assets/jsonIcon.svg";
+// import pngIcon from "../../assets/pngIcon.svg";
 import { ReactComponent as HouseIcon } from "../../assets/HouseIcon.svg";
 import { ReactComponent as ArrowRightText } from "../../assets/arrowRightText.svg";
 import pdfIcon2 from "../../assets/pdfIcon2.svg";
 import imageIcon2 from "../../assets/imageIcon2.svg";
-import menuIcon from "../../assets/menuIconBlack.svg";
-import ImageEmpty from "../../assets/ImageEmpty.svg";
-import { FaRegFilePdf } from "react-icons/fa";
-import { TbFileTypeXml, TbFileTypeHtml } from "react-icons/tb";
+// import menuIcon from "../../assets/menuIconBlack.svg";
+// import ImageEmpty from "../../assets/ImageEmpty.svg";
+// import { FaRegFilePdf } from "react-icons/fa";
+// import { TbFileTypeXml, TbFileTypeHtml } from "react-icons/tb";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -30,16 +31,16 @@ import {
   setUserFiles,
 } from "../../../../slices/scalewaySlices";
 import l from "../../assets/lIcon.svg";
-import cmd from "../../assets/cmd.svg";
+// import cmd from "../../assets/cmd.svg";
 import {
-  createFolder,
+  // createFolder,
   deleteObject,
   duplicateFolderFiles,
-  getUserFiles,
+  // getUserFiles,
   moveObject,
-  updateNameFileS3,
+  // updateNameFileS3,
   updateNameFolderS3,
-  updateObjectNameInS3,
+  // updateObjectNameInS3,
   uploadFiles,
 } from "../../../../actions/scaleway";
 import SelectLocation from "../SelectLocation/SelectLocation";
@@ -49,8 +50,8 @@ import FilesFilterModal from "../FilesFilterModal/FilesFilterModal";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
-import GetPlusButton from "../GetPlusButton/GetPlusButton";
-import useSwipe from "../../../../utils/useSwipe";
+// import GetPlusButton from "../GetPlusButton/GetPlusButton";
+// import useSwipe from "../../../../utils/useSwipe";
 import { deletePDF, handleFileUpload } from "../../../../utils/pdfUtils";
 import { useTranslation } from "react-i18next";
 import { selectDocument } from "../../../../slices/userSlices";
@@ -59,21 +60,21 @@ import { getAssetsByTags } from "../../../../actions/assets";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 export default function FileExplorer({
   isOpen,
-  setIsOpen,
-  toggleMenu,
-  setMobileSelectedDocument,
-  mobileSelectedDocument,
-  pagePath,
-  setSwiped,
+  // setIsOpen,
+  // toggleMenu,
+  // setMobileSelectedDocument,
+  // mobileSelectedDocument,
+  // pagePath,
+  // setSwiped,
   swiped,
-  setSelectedPdf,
+  // setSelectedPdf,
   leftWidth,
   setSelectedFileS3,
   setFileNameS3,
 }) {
   const { t } = useTranslation("PanelTemplate");
-  const dispatch = useDispatch();
   const { user } = useSelector((state) => state.user);
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading } =
     useSelector((state) => state.scaleway);

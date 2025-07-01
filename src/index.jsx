@@ -49,6 +49,7 @@ import UpgradePage from "./views/Dashboard/screens/UpgradePage/UpgradePage.jsx";
 import SharePDF from "./views/Dashboard/screens/SharePDF/SharePDF.jsx";
 import NewBIll from "./views/Dashboard/components/NewBIll/NewBIll.jsx";
 import NewAgentComponent from "./views/Dashboard/components/NewAgentComponent/NewAgentComponent.jsx";
+import Tables from "./views/Dashboard/screens/Tables/Tables.jsx";
 
 import CalendarView from "./views/Dashboard/screens/CalendarView/CalendarView.jsx";
 
@@ -141,9 +142,10 @@ const Layout = () => {
 
     return (
       <>
-
-
         <Routes location={backgroundLocation || location}>
+          <Route path="/tables" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
+
+
           <Route path="/home/*" element={<PanelTemplateWrapper><Dashboard /></PanelTemplateWrapper>}></Route>
           <Route path="/contacts/*" element={<PanelTemplateWrapper><Contacts /></PanelTemplateWrapper>}></Route>
           <Route path="/contacts/:contactId" element={<PanelTemplateWrapper><NewContact /></PanelTemplateWrapper>}></Route>
