@@ -19,7 +19,7 @@ const CardAutomate = ({
   type,
   fullContent,
   isActive,
-  // onCardClick,
+  onCardClick,
   last,
   fromPanel,
   automationData,

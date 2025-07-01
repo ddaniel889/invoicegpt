@@ -198,7 +198,7 @@ const Layout = () => {
                 <BrowserRouter>
                   <Routes >
                     <Route path="/home" element={<LandingPage />} />
-                    <Route path="/:referralCode" element={<LandingPage />} />
+                    
                     <Route path="/go/:id" element={<LandingPage />} />
                     <Route path="/contact" element={<ContactForm />} />
                     <Route path="/pricing" element={<Pricing />} />
@@ -220,6 +220,7 @@ const Layout = () => {
                     <Route path="/admin/*" element={<ComponentPrivate />} />
 
                     <Route path="*" element={<ComponentPrivate />} />
+                    <Route path="/:referralCode" element={<LandingPage />} />                    
                   </Routes>
                 </BrowserRouter>
               </AuthProvider>
