@@ -39,19 +39,19 @@ import {
   updateAgent,
 } from "../../../../actions/chat";
 import { useTranslation } from "react-i18next";
-import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
+// import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
 import { setSelectedAgentSlice } from "../../../../slices/agentSlices";
 import CheckboxWithText from "../CheckboxWithText/CheckboxWithText";
 import InputWithTitle from "../InputWithTitle/InputWithTitle";
-import ItemNavigation from "../NavigationPopups/ItemNavigation/ItemNavigation";
-import { ParametersLabel } from "../ParametersLabel/ParametersLabel";
-import VolumeSlider from "../VolumeSlider/VolumeSlider";
-import Formulario from "./Formulario";
+// import ItemNavigation from "../NavigationPopups/ItemNavigation/ItemNavigation";
+// import { ParametersLabel } from "../ParametersLabel/ParametersLabel";
+// import VolumeSlider from "../VolumeSlider/VolumeSlider";
+// import Formulario from "./Formulario";
 import Title from "./Ttitle";
 import Tab from "./Tab";
 import SliderRangeControl, { SliderRangeControlWithoutButtons } from "./SliderRangeControl/SliderRangeControl";
-import DeleteButton from "../DeleteButton/DeleteButton";
-import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
+// import DeleteButton from "../DeleteButton/DeleteButton";
+// import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
 import NavigationPopups from "../NavigationPopups/NavigationPopups";
 import KnowledgeAndSkills from "./KnowledgeAndSkills/KnowledgeAndSkills";
 import Instructions from "./Instructions/Instructions";
@@ -59,30 +59,30 @@ import { languageFlags } from "../../../../utils/flags";
 import { getVariable } from "../../../../actions/user";
 import AddDiscount from "../AddDiscount/AddDiscount";
 
-const fileTypes = ["PDF", "PNG", "JPEG", "SVG", "XLS"];
+// const fileTypes = ["PDF", "PNG", "JPEG", "SVG", "XLS"];
 
-const AgentTypes = [
-  {
-    name: "Agante de resumen",
-    type: "summary",
-  },
-  {
-    name: "Agente de detección de objetos",
-    type: "object_detection",
-  },
-  {
-    name: "Agente redactor",
-    type: "redactor",
-  },
-  {
-    name: "Agente de transcripción",
-    type: "transcription",
-  },
-  {
-    name: "Agente de clasificación y etiquetado",
-    type: "classification",
-  },
-];
+// const AgentTypes = [
+//   {
+//     name: "Agante de resumen",
+//     type: "summary",
+//   },
+//   {
+//     name: "Agente de detección de objetos",
+//     type: "object_detection",
+//   },
+//   {
+//     name: "Agente redactor",
+//     type: "redactor",
+//   },
+//   {
+//     name: "Agente de transcripción",
+//     type: "transcription",
+//   },
+//   {
+//     name: "Agente de clasificación y etiquetado",
+//     type: "classification",
+//   },
+// ];
 
 const NewAgentComponent = ({
   setShowNewAgent,
@@ -120,9 +120,17 @@ const NewAgentComponent = ({
         typePay: "singlePayment"
       }
   );
-  const { agents, fatherNewAgent, idFatherNewAgent } = useSelector(
+  const { selectedAgent, agents, fatherNewAgent, idFatherNewAgent } = useSelector(
     (state) => state.agents
   );
+
+
+  const [ idSelectedAgent, setIdSelectedAgent] = useState(null);
+  
+  useEffect(() => {
+    console.log('selectedAgent', selectedAgent)
+  }, [selectedAgent])
+  
   const [allFiles, setAllFiles] = useState(false);
 
   const [contactData, setContactData] = useState({

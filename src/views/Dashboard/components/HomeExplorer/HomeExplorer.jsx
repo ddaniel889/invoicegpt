@@ -1,5 +1,7 @@
 import styles from "./HomeExplorer.module.css";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
 
 import { ReactComponent as IconAddAsset } from "./assets/icon-add-asset.svg";
 import { ReactComponent as IconAddBot } from "./assets/icon-add-bot.svg";
@@ -29,16 +31,19 @@ import { ReactComponent as IconWorkflows } from "./assets/icon-workflows.svg";
 import { ReactComponent as IconAddTransaction } from "./assets/icon-add-transaction.svg";
 import { ReactComponent as IconWorkspace } from "./assets/icon-workspace.svg";
 
+import { setShowModal } from "../../../../slices/userSlices";
 
 const HomeExplorer = ({ isOpen, setIsOpen }) => {
+
+    const navigate = useNavigate();
+    const dispatch = useDispatch();
 
     const [menuSections, setMenuSections] = useState([{
         name: "Panel",
         label: "Panle",
         icon: <IconPanel />,
         action: () => {
-            console.log("Panel");
-            navigate("/admin/panel");
+            navigate("/admin/home");
         }
     }, {
         name: "Workflows",
@@ -46,16 +51,14 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
         icon: <IconWorkflows />,
         label: 200,
         action: () => {
-            console.log("Workflows");
-            navigate("/admin/workflows");
+            dispatch(setShowModal('automate'));
         }
     }, {
         name: "Bots",
         label: "Bots",
         icon: <IconBots />,
         action: () => {
-            console.log("Bots");
-            navigate("/admin/chats");
+            navigate("/admin/agent");
         }
     }, {
         name: "Conversations",
@@ -63,7 +66,6 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
         icon: <IconChats />,
         label: 200,
         action: () => {
-            console.log("Conversations");
             navigate("/admin/chats");
         }
     }, {
@@ -72,7 +74,6 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
         icon: <IconCalendar />,
         label: 200,
         action: () => {
-            console.log("Calendar");
             navigate("/admin/calendar");
         }
     }])
@@ -81,22 +82,52 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
         name: "Nueva Transacción",
         icon: <IconAddTransaction />,
         action: () => {
-            console.log("Tables");
-            navigate("/admin/transactions");
+            // navigate("/admin/bill");
+            dispatch(setShowModal('seeBill'));
         }
     }, {
         name: "Subir Archivo/s",
         icon: <IconUpload />,
         action: () => {
-            console.log("Upload");
-            navigate("/admin/assets");
+            // console.log("Upload");
+            // navigate("/admin/assets");
+            dispatch(setShowModal('newProduct'));
+            
         }
     }, {
         name: "Más",
         icon: <IconMore />,
         action: () => {
             console.log("More");
-            setActiveTab(true);
+            // setActiveTab(true);
+            // dispatch(setShowModal('more'));
+
+
+            setMenuPoints(prevMenuPoints => {
+                const arr = prevMenuPoints.filter(item => item.disabled == false);
+                
+                if (arr.length == 0) {
+                    return [
+                        prevMenuPoints[0],
+                        prevMenuPoints[1],
+                        prevMenuPoints[2],
+                        ...prevMenuPoints.slice(3).map(item => ({
+                            ...item,
+                            disabled: false
+                        }))
+                    ];
+                } else {    
+                    return [
+                        prevMenuPoints[0],
+                        prevMenuPoints[1],
+                        prevMenuPoints[2],
+                        ...prevMenuPoints.slice(3).map(item => ({
+                            ...item,
+                            disabled: true
+                        }))
+                    ];
+                }
+            });
         }
     }, {
         name: "Nueva tabla",
@@ -112,7 +143,8 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
         disabled: true,
         action: () => {
             console.log("Tables");
-            alert(1)
+            // alert(1)
+            dispatch(setShowModal('createFolder'));
         }
     }, {
         name: "Nuevo contacto",
@@ -120,7 +152,8 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
         disabled: true,
         action: () => {
             console.log("Tables");
-            navigate("/admin/contacts");
+            // navigate("/admin/contacts");
+            dispatch(setShowModal('newContact'));
         }
     }, {
         name: "Nuevo activo",
@@ -128,7 +161,8 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
         disabled: true,
         action: () => {
             console.log("Tables");
-            navigate("/admin/assets");
+            // navigate("/admin/assets");
+            dispatch(setShowModal('newAsset'));
         }
     }, {
         name: "Nuevo bot",
@@ -136,7 +170,8 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
         disabled: true,
         action: () => {
             console.log("Tables");
-            navigate("/admin/bots");
+            // navigate("/admin/bots");
+            dispatch(setShowModal('newBot'));
         }
     }, {
         name: "Nueva chat",
@@ -144,7 +179,9 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
         disabled: true,
         action: () => {
             console.log("Tables");
-            alert(2)
+            // alert(2)
+            navigate("/admin/chats");
+            // dispatch(setShowModal('newChat'));
         }
     }, {
         name: "Nueva Workflow",
@@ -152,7 +189,8 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
         disabled: true,
         action: () => {
             console.log("Tables");
-            alert(3)
+            // alert(3)
+            dispatch(setShowModal('automate'));
         }
     }, {
         name: "Nuevo evento",
@@ -160,7 +198,9 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
         disabled: true,
         action: () => {
             console.log("Tables");
-            alert(5)
+            // alert(5)
+            // dispatch(setShowModal('newEvent'));
+            navigate("/admin/calendar/week");
         }
     }])
 
@@ -169,7 +209,8 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
         icon: <IconTables />,
         action: () => {
             console.log("Tables");
-            setActiveTab(true);
+            // setActiveTab(true);
+            navigate("/admin/tables");
         }
     }, {
         name: "Documentos",
@@ -177,7 +218,8 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
         disabled: false,
         label: 200,
         action: () => {
-            console.log("Tables");
+            // console.log("Tables");
+            navigate("/admin/docs/allDocs");
         }
     }, {
         name: "Activos",
@@ -186,6 +228,7 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
         label: 300,
         action: () => {
             console.log("Tables");
+            navigate("/admin/assets");
         }
     }, {
         name: "Contactos",
@@ -194,6 +237,7 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
         label: 400,
         action: () => {
             console.log("Tables");
+            navigate("/admin/contacts");
         }
     }, {
         name: "Tabla",
@@ -202,6 +246,7 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
         label: 500,
         action: () => {
             console.log("Tables");
+            navigate("/admin/tables");
         }
     }])
 
@@ -210,39 +255,41 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
         icon: <IconExploreCommunity />,
         action: () => {
             console.log("Tables");
+            dispatch(setShowModal('exploreCommunity'));
         }
     }, {
         name: "Obtener Plus",
         icon: <IconStar />,
         action: () => {
-            console.log("Tables");
+            dispatch(setShowModal('plus'));
         }
     }, {
         name: "Plan Plus",
         icon: <IconTransaction />,
         label: 600,
         action: () => {
-            console.log("Tables");
+            dispatch(setShowModal('plus'));
         }
     }, {
         name: "Configuración",
         icon: <IconConf />,
         action: () => {
-            console.log("Tables");
-            navigate("/admin/settings/general");
+            // console.log("Tables");
+            // navigate("/admin/settings/general");
+            dispatch(setShowModal('settings'));
         }
     }, {
         name: "Centro de Ayuda",
         icon: <IconHelp />,
         action: () => {
-            console.log("Tables");
+            // console.log("Tables");
             navigate("/help");
         }
     }, {
         name: "Enviar sugerencia",
         icon: <IconSuggestion />,
         action: () => {
-            console.log("Tables");
+            // console.log("Tables");
             navigate("/contacts");
         }
     }

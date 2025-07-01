@@ -18,7 +18,7 @@ const userSlices = createSlice({
     loginLoading: false,
     error: false,
     showNotification: {},
-    showAutomation: false,
+    // showAutomation: false,
     isWorkBackend: false,
     loading: false,
     totalAccounts: 0,
@@ -38,9 +38,15 @@ const userSlices = createSlice({
     docsTableLength: 0,
     firstTimeDocs: false,
     category: {},
-    countNotificationNoViewed: 0
+    countNotificationNoViewed: 0,
+
+
+    showModal: false,
   },
   reducers: {
+    setShowModal: (state, action) => {
+      state.showModal = action.payload;
+    },
     setuser: (state, action) => {
       state.user = action.payload;
       state.profileImage = action.payload.profileImage
@@ -156,7 +162,8 @@ export const { setuser,
   setFirstTimeAssets,
   setDocsTableLength,
   setFirstTimeDocs,
-  setNotificationNotViewed
+  setNotificationNotViewed,
+  setShowModal
 } = userSlices.actions;
 
 export default userSlices.reducer;

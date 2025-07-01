@@ -49,6 +49,7 @@ const Automate = ({
 }) => {
   const data = AutomateDataComponent();
   const [t] = useTranslation("Automate");
+  const { showModal } = useSelector((state) => state.user);
   const { userAutomations } = useSelector((state) => state.automate);
   const { user } = useSelector((state) => state.user);
   const [selectedType, setSelectedType] = useState(t("all"));
@@ -61,9 +62,16 @@ const Automate = ({
   const [visible, setVisible] = useState(true)
   const [animate, setAnimate] = useState(false);
   const [animateState, setAnimateState] = useState(null);
-   const [filterCategory, setfilterCategory] = useState(null);
+  const [filterCategory, setfilterCategory] = useState(null);
   const [filteredDate, setFilteredDate] = useState(null);
 
+
+  useEffect(() => {
+    console.log('showModal', showModal)
+    if (showModal == 'automate') {
+      setShowIniAutomate(true)
+    }
+  }, [showModal]);
 
   // const triggerAnimation = () => {
   //   setAnimate(false);
@@ -149,17 +157,17 @@ const Automate = ({
     // return true;
   });
 
-   const now = new Date();
-      let limitDate = new Date();
-      switch (filteredDate) {
-        case "1month": limitDate.setMonth(now.getMonth() - 1); break;
-        case "3month": limitDate.setMonth(now.getMonth() - 3); break;
-        case "6month": limitDate.setMonth(now.getMonth() - 6); break;
-        case "1year": limitDate.setFullYear(now.getFullYear() - 1); break;
-        default: limitDate = null;
-      }
+  const now = new Date();
+  let limitDate = new Date();
+  switch (filteredDate) {
+    case "1month": limitDate.setMonth(now.getMonth() - 1); break;
+    case "3month": limitDate.setMonth(now.getMonth() - 3); break;
+    case "6month": limitDate.setMonth(now.getMonth() - 6); break;
+    case "1year": limitDate.setFullYear(now.getFullYear() - 1); break;
+    default: limitDate = null;
+  }
 
-  if(filterCategory) filteredData = filteredData?.filter((item) => item.category == filterCategory );
+  if (filterCategory) filteredData = filteredData?.filter((item) => item.category == filterCategory);
   if (filteredDate) { filteredData = filteredData?.filter((item) => item.createdAt && new Date(item.createdAt) >= limitDate); }
 
 
@@ -178,7 +186,7 @@ const Automate = ({
 
   const [limit, setLimit] = useState(20);
   const [page, setPage] = useState(0);
- 
+
   const [selectedOption, setSelectedOption] = useState({
     [t("alphabeticOrder")]: "A-Z",
     [t("orderByType")]: t("all"),
@@ -201,7 +209,7 @@ const Automate = ({
         { display: t('output'), value: t('output') },
       ],
     },
-      {
+    {
       name: t("orderByCategory"),
       label: t("orderByCategory"),
       subOptions: [
@@ -217,7 +225,7 @@ const Automate = ({
         { display: t('Logistics'), value: t('Logistics') },
         { display: t('Fintech'), value: t('Fintech') },
         { display: t('Ecommerce'), value: t('Ecommerce') },
-        
+
       ],
     },
     {
@@ -234,21 +242,21 @@ const Automate = ({
   ];
   useEffect(() => {
     setSelectedType(selectedOption[t("orderByType")]);
-  } , [selectedOption[t("orderByType")]]);
+  }, [selectedOption[t("orderByType")]]);
 
-      useEffect(() => {
-        setfilterCategory(selectedOption[t("orderByCategory")]);
-      }, [selectedOption[t("orderByCategory")]]);
+  useEffect(() => {
+    setfilterCategory(selectedOption[t("orderByCategory")]);
+  }, [selectedOption[t("orderByCategory")]]);
 
-            useEffect(() => {
-        setFilteredDate(selectedOption[t("date")]);
-      }, [selectedOption[t("date")]]);
+  useEffect(() => {
+    setFilteredDate(selectedOption[t("date")]);
+  }, [selectedOption[t("date")]]);
 
   const handleIniAutomate = () => {
     setShowIniAutomate(false)
   }
 
-console.log('filteredData',filteredData)
+  console.log('filteredData', filteredData)
 
   return (
     <>
