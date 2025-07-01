@@ -24,6 +24,9 @@ const FiltersDropdownContainer = ({
   const dropdownRef = useRef(null);
   const [currentOptionSelected, setCurrentOptionSelected] = useState(null)
 
+
+  if(!(father == 'panelAutomate')){
+
   useEffect(() => {
     if(location.search){
           let path = location.search.slice(1,)

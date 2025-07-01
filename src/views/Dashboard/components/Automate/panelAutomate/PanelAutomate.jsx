@@ -50,6 +50,7 @@ const PanelAutomate = ({
     automateNameTitleOut,
     filteredAutomateSelected,
   } = useSelector((state) => state.automate);
+  
   const data = AutomateDataComponent();
   const [t] = useTranslation("Panelautomate");
   const automate = useSelector((state) => state.automate);
@@ -330,7 +331,6 @@ const PanelAutomate = ({
   }
 
 
-  console.log('dataFilter', dataFilter)
 
 
 

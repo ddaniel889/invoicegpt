@@ -1,0 +1,16 @@
+[36m
+🔄 Inicializando 2 procesos...[0m
+[32m✨ Procesos activos: 1[0m
+[32m✨ Procesos activos: 2[0m
+
+[1m[36m┌────────────────────────────────────────────────────────────┐
+│                    📊 ESTADO INICIAL                       │
+├────────────────────────────────────────────────────────────┤
+│ 🔄 Procesos Activos:                                     2 │
+│ 💾 Memoria por Proceso:                              200MB │
+│ 📈 Memoria Total:                                    8.0GB │
+│ ⏱️  Intervalo de Monitoreo:                              5s │
+└────────────────────────────────────────────────────────────┘[0m
+
+[32m🚀 Sistema de Procesamiento Distribuido Iniciado[0m
+[32m🚀 Outlook polling system started (checking every 10s)[0m

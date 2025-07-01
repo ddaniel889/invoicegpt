@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo, useRef, useLayoutEffect } from "react";
 import styles from "./NavbarAdmin.module.css";
-import {ReactComponent as Star} from "../../assets/starPlus.svg";
+import { ReactComponent as Star } from "../../assets/starPlus.svg";
 import { ReactComponent as FacturaGPTSVG } from "../../assets/facturaGPTBlackIcon.svg";
 import { useTranslation } from "react-i18next";
 import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
@@ -78,10 +78,18 @@ import { FaMoneyCheck } from "react-icons/fa";
 import { getContactsStatusViewed } from "../../../../actions/contacts";
 import { getAssetsStatusViewed } from "../../../../actions/assets";
 
+import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx"
+import { setShowModal } from "../../../../slices/userSlices";
+
+
 const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
+
+  const { unseenCount } = useSelector((state) => state.notifications)
+  const { showModal } = useSelector((state) => state.user)
+
   const [themeStyles, setThemeStyles] = useState(
     document.documentElement?.getAttribute("data-theme")
   );
@@ -89,7 +97,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [showSelectAgent, setShowSelectAgent] = useState(false);
   const [searchAutomate, setSearchAutomate] = useState();
   const [editingCurrency, setEditingCurrency] = useState(false);
-  const [currentSetting, setCurrentSetting] = useState(null); 
+  const [currentSetting, setCurrentSetting] = useState(null);
   const [showWorkspace, setShowWorkspace] = useState(false);
   const [showInviteToWorkspace, setShowInviteToWorkspace] = useState(false);
   const [userToInvite, setUserToInvite] = useState({
@@ -109,10 +117,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     "connectedApps",
     "security",
   ];
+
   const { unseenCount:unseenCountContact } = useSelector((state) => state.contacts);
   const { unseenCount:unseenCountAsset } = useSelector((state) => state.assets);
 
   const { unseenCount } = useSelector((state) => state.notifications)
+
   const [elapsedTime, setElapsedTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -121,9 +131,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     const response = await dispatch(
       getAllNotifications({
         search: '',
-        limit:100,
+        limit: 100,
         skip: 0,
-     
+
       })
     );
 
@@ -197,7 +207,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     const currentPath = location.pathname;
 
     if (currentPath.includes("settings")) {
-      const lastSegment = currentPath.split("/").filter(Boolean).pop(); 
+      const lastSegment = currentPath.split("/").filter(Boolean).pop();
 
       const matchedOption = settingsOptions.find(
         (option) => option === lastSegment
@@ -282,12 +292,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     };
     getNews();
     const theme = localStorage.getItem("theme");
-    dispatch(setTheme(theme || "light")); 
+    dispatch(setTheme(theme || "light"));
   }, []);
 
   const addFilterPath = (nuevoFiltro) => {
     const searchParams = new URLSearchParams(location.search);
-    searchParams.set("automation", nuevoFiltro); 
+    searchParams.set("automation", nuevoFiltro);
 
     navigate(
       {
@@ -295,7 +305,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         search: `?${searchParams.toString()}`,
       },
       { replace: true }
-    ); 
+    );
   };
 
   useEffect(() => {
@@ -343,9 +353,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   );
 
   const { theme } = useSelector((state) => state.theme);
+  const { t } = useTranslation("navbarAdmin");
+
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const { t } = useTranslation("navbarAdmin");
   const [imageError, setImageError] = useState(false);
   const [showCreateFolder, setShowCreateFolder] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
@@ -387,6 +398,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
 
   useEffect(() => {
+    // alert('edrefuj')
     if (showAutomation) {
       openModalAutomate(true)
     }
@@ -395,12 +407,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
 
   useLayoutEffect(() => {
-    if (isOpen && buttonRef.current) {
+    // if (isOpen && buttonRef.current) {
+    if (showModal == 'floatingMenu' && buttonRef.current) {
 
       const rect = buttonRef.current.getBoundingClientRect();
       setCoords({ top: rect.bottom, left: rect.left, width: rect.width, right: rect.right });
     }
-  }, [isOpen]);
+  }, [showModal]);
 
   const handleCloseNewClient = () => {
     setHideAutomate(false);
@@ -433,13 +446,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     }
 
     const timer = setTimeout(() => {
-      if (clickCount === 0) { 
+      if (clickCount === 0) {
         setShowOptions(true);
       } else {
         navigate("/admin/home");
       }
       setClickCount(0);
-    }, 300); 
+    }, 300);
 
     setClickTimer(timer);
   };
@@ -459,6 +472,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     setIsModalAutomate(true);
     setIsOpen(false);
   };
+
   const closeModalAutomate = () => {
     setTypeContentAutomate("");
     setIsModalAutomate(false);
@@ -494,8 +508,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   };
 
   const [colors, setColors] = useState({
-    color1: user?.colorPrimary || "#000000", 
-    color2: user?.colorSecundary || "#10A37F", 
+    color1: user?.colorPrimary || "#000000",
+    color2: user?.colorSecundary || "#10A37F",
   });
 
   const [presetColors, setPresetColors] = useState([]);
@@ -545,157 +559,157 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
 
 
-    const [voiceChat, setVoiceChat] = useState(false);       
-    const [finalTranscript, setFinalTranscript] = useState(""); 
-    const [countdownNumber, setCountdownNumber] = useState(null); 
-    const [shouldSendTranscript, setShouldSendTranscript] = useState(false);
-    const finalTranscriptRef = useRef("");
-    const countdownNumberRef = useRef(5);
+  const [voiceChat, setVoiceChat] = useState(false);
+  const [finalTranscript, setFinalTranscript] = useState("");
+  const [countdownNumber, setCountdownNumber] = useState(null);
+  const [shouldSendTranscript, setShouldSendTranscript] = useState(false);
+  const finalTranscriptRef = useRef("");
+  const countdownNumberRef = useRef(5);
 
-    const { agentId, chatId } = useParams();
-    useEffect(() => {
-      dispatch(
-        getAgentById({
-          idSelectedAgent: agentId,
-          setUserData: setSelectedAgent,
-          setlanguage:() => {},
-        })
-      );
-  
-  
-    }, [agentId]);
+  const { agentId, chatId } = useParams();
+  useEffect(() => {
+    dispatch(
+      getAgentById({
+        idSelectedAgent: agentId,
+        setUserData: setSelectedAgent,
+        setlanguage: () => { },
+      })
+    );
 
 
-    const recognitionRef = useRef(null);
-    const countdownRef = useRef(null);
+  }, [agentId]);
 
-    useEffect(() => {
-      if (!("webkitSpeechRecognition" in window) && !("SpeechRecognition" in window)) {
-        alert("Tu navegador no soporta reconocimiento de voz");
-        return;
-      }
 
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const recognition = new SpeechRecognition();
-      recognition.lang = "es-ES";
-      recognition.interimResults = true; 
-      recognition.continuous = true;     
+  const recognitionRef = useRef(null);
+  const countdownRef = useRef(null);
 
-      recognition.onresult = (event) => {
-        let interimTranscript = "";
-        let final = "";
-        for (let i = event.resultIndex; i < event.results.length; ++i) {
-          if (event.results[i].isFinal) {
-            final += event.results[i][0].transcript;
-          } else {
-            interimTranscript += event.results[i][0].transcript;
-          }
+  useEffect(() => {
+    if (!("webkitSpeechRecognition" in window) && !("SpeechRecognition" in window)) {
+      alert("Tu navegador no soporta reconocimiento de voz");
+      return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.lang = "es-ES";
+    recognition.interimResults = true;
+    recognition.continuous = true;
+
+    recognition.onresult = (event) => {
+      let interimTranscript = "";
+      let final = "";
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        if (event.results[i].isFinal) {
+          final += event.results[i][0].transcript;
+        } else {
+          interimTranscript += event.results[i][0].transcript;
         }
-        if (final) {
-          setFinalTranscript((prev) => {
-            const updated = prev + final;
-            finalTranscriptRef.current = updated; 
-            return updated;
-          });
+      }
+      if (final) {
+        setFinalTranscript((prev) => {
+          const updated = prev + final;
+          finalTranscriptRef.current = updated;
+          return updated;
+        });
 
+      }
+
+    };
+
+    recognition.onerror = (event) => {
+      console.error("Speech recognition error", event.error);
+    };
+
+    recognition.onend = () => {
+      sendTranscriptIfReady();
+    };
+
+    recognitionRef.current = recognition;
+
+    if (selectedAgent?._id) {
+      sendTranscriptIfReady()
+    }
+
+    return () => {
+      recognition.stop();
+
+    };
+
+  }, [selectedAgent]);
+
+  const sendTranscriptIfReady = () => {
+    const transcript = finalTranscriptRef.current.trim();
+    if (!transcript) {
+      return
+    }
+
+    if (selectedAgent?._id) {
+      navigate(`/admin/chat/${selectedAgent._id}`, {
+        state: {
+          rowId: transcript,
+          selectedAgentState: selectedAgent,
+        },
+      });
+      setFinalTranscript("");
+      finalTranscriptRef.current = "";
+    } else {
+      setShowSelectAgent(true);
+    }
+  };
+
+
+  const startCountdown = () => {
+    if (countdownRef.current) return;
+    setCountdownNumber(5);
+
+    countdownRef.current = setInterval(() => {
+      setCountdownNumber((prev) => {
+        if (prev === 1) {
+          clearInterval(countdownRef.current);
+          countdownRef.current = null;
+          setCountdownNumber(null);
+          stopRecordingAndSend();
+          return null;
         }
 
-      };
 
-      recognition.onerror = (event) => {
-        console.error("Speech recognition error", event.error);
-      };
+        return prev - 1;
+      });
+    }, 1000);
 
-      recognition.onend = () => {
-        sendTranscriptIfReady(); 
-      };
-
-      recognitionRef.current = recognition;
-
-      if(selectedAgent?._id) {
-        sendTranscriptIfReady()
-       }
-       
-      return () => {
-        recognition.stop();
-
-      };
-      
-    }, [selectedAgent]);
-
-    const sendTranscriptIfReady = () => {
-      const transcript = finalTranscriptRef.current.trim();
-      if (!transcript) {
-        return
-      }
-
-      if (selectedAgent?._id) {
-        navigate(`/admin/chat/${selectedAgent._id}`, {
-          state: {
-            rowId: transcript,
-            selectedAgentState: selectedAgent,
-          },
-        });
-        setFinalTranscript("");
-        finalTranscriptRef.current = "";
-      } else {
-        setShowSelectAgent(true);
-      }
-    };
-
-
-    const startCountdown = () => {
-      if (countdownRef.current) return; 
-      setCountdownNumber(5);
-
-      countdownRef.current = setInterval(() => {
-        setCountdownNumber((prev) => {
-          if (prev === 1) {
-            clearInterval(countdownRef.current);
-            countdownRef.current = null;
-            setCountdownNumber(null);
-            stopRecordingAndSend(); 
-            return null;
-          }
-
-
-          return prev - 1;
-        });
-      }, 1000);
-
-    };
+  };
 
 
 
-    const stopRecordingAndSend = () => {
-      if (voiceChat) {
-        recognitionRef.current?.stop();
-        setVoiceChat(false);
-      }
-    };
+  const stopRecordingAndSend = () => {
+    if (voiceChat) {
+      recognitionRef.current?.stop();
+      setVoiceChat(false);
+    }
+  };
 
 
 
-    const cancelCountdown = () => {
-      if (countdownRef.current) {
-        clearInterval(countdownRef.current);
-        countdownRef.current = null;
-      }
-      setCountdownNumber(null);
-    };
-    const handleClick = (e) => {
-      e.preventDefault();
+  const cancelCountdown = () => {
+    if (countdownRef.current) {
+      clearInterval(countdownRef.current);
+      countdownRef.current = null;
+    }
+    setCountdownNumber(null);
+  };
+  const handleClick = (e) => {
+    e.preventDefault();
 
-      cancelCountdown(); 
+    cancelCountdown();
 
-      if (!voiceChat) {
-        setFinalTranscript(""); 
-        setVoiceChat(true);
-        recognitionRef.current?.start();
-      } else {
-        stopRecordingAndSend();
-      }
-    };
+    if (!voiceChat) {
+      setFinalTranscript("");
+      setVoiceChat(true);
+      recognitionRef.current?.start();
+    } else {
+      stopRecordingAndSend();
+    }
+  };
 
   const handleDelete = async () => {
     const res = await dispatch(
@@ -761,7 +775,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         billingDetails: user?.billingDetails || "",
       };
       setUserData(newUserData);
-      setInitialUserData(newUserData); 
+      setInitialUserData(newUserData);
       getTheme().then()
     }
   }, [user]);
@@ -910,7 +924,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         <div className={styles.navbarAdminIcons}>
           <a className={styles.noTooltip} href={user ? "/admin/chat" : "/"}>
             <div className={styles.name}>
-         
+
               <FacturaGPTSVG />
               {variant == 'Factura' ? variant : variant?.slice(0, -3) || 'Factura'}
               <span><strong>Gpt</strong></span>
@@ -976,7 +990,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               onClick={() => setShowPlusModal(true)}
               className={styles.plus}
             >
-              {t("buttonGetPlus")} <Star/>
+              {t("buttonGetPlus")} <Star />
             </button>
           </div>
         ) : (
@@ -989,19 +1003,19 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             <a
               ref={buttonRef}
               data-tooltip={t("deployOptions")}
-              onClick={() => setIsOpen((prev) => !prev)}
+              // onClick={() => setIsOpen((prev) => !prev)}
+              onClick={() => dispatch(setShowModal('floatingMenu'))}
               className={`${styles.addIcon} ${isOpen ? styles.active : ""}`}
               style={{ marginBottom: "3px" }}
             >
               <AddPlus />
             </a>
-            
+
             <a
               onClick={() => {
                 setFromPath("chat");
               }}
               className={fromPath.includes("chat") ? styles.active : ""}
-
               data-tooltip={t("chat")}
             >
               <ChatIcon />
@@ -1017,7 +1031,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             <a
               href="#!"
               onClick={handleClick}
-        
+
               onMouseLeave={() => {
                 if (voiceChat) startCountdown();
               }}
@@ -1066,10 +1080,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               className={`${styles.number} 
                 ${fromPath == "notification" ? styles.active : ""}`}
               onClick={() => {
-                 navigate({
-      pathname: location.pathname,
-      search: "",
-    }, { replace: true }); 
+                navigate({
+                  pathname: location.pathname,
+                  search: "",
+                }, { replace: true });
                 setFromPath("notification");
               }}
             >
@@ -1091,7 +1105,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 <span onClick={(e) => handleClickRole(e)}>
                   {(user?.role === "superadmin" && isWorkBackend) && (
                     <>
-                    👑
+                      👑
                     </>
                   )}
 
@@ -1099,7 +1113,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 </span>
               </div>
 
-      
               <div>
                 {user?.profileImage && !imageError ? (
                   <img
@@ -1109,7 +1122,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                   />
                 ) : (
                   <div className={styles.initials}>
-                    {user?.nombre?.split(" ").map((word) => word[0] || "U").slice(0,2)}
+                    {user?.nombre?.split(" ").map((word) => word[0] || "U").slice(0, 2)}
 
                     {elapsedTime > 0 && location.pathname !== '/admin/home' && (
                       <span className={`${styles.timeHour} ${isPlaying ? styles.playing : styles.paused}`}>
@@ -1130,6 +1143,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           ></div>
         </div>
       </div>
+
       {(showOptions || settingMenuIsVisible) && (
         <div className={styles.options}>
           <ul>
@@ -1148,10 +1162,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       )}
 
 
-      {showSidebar && (
+      {/* {showSidebar && ( */}
+      {showModal == 'settings' && (
         <ModalBlackBgTemplate
           close={() => {
-            setShowSidebar(false);
+            // setShowSidebar(false);
+            dispatch(setShowModal(false))
             const path = location.pathname;
 
             const cleanedPath = path.replace(/\/settings\/[^\/]+$/, "");
@@ -1167,12 +1183,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         >
           <div className={`${styles.sidebar}`}>
             <GeneralSettings
-              showSidebar={showSidebar}
-              setShowSidebar={setShowSidebar}
+              // showSidebar={showSidebar}
+              // setShowSidebar={setShowSidebar}
+              setShowSidebar={() => dispatch(setShowModal(false))}
               setDeleteChats={setDeleteChats}
               setShowColorPicker={setShowColorPicker}
               colors={colors}
-              openModalAutomate={openModalAutomate}
+              // openModalAutomate={openModalAutomate}
               setSeeBill={setSeeBill}
               setTypeDelete={setTypeDelete}
               setShowTokenModal={setShowTokenModal}
@@ -1194,6 +1211,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           </div>
         </ModalBlackBgTemplate>
       )}
+
       {showWorkspace && (
         <NewWorkspace
           setShowWorkspace={setShowWorkspace}
@@ -1228,6 +1246,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           setShowAddPayMethodPopup={setShowAddPayMethodPopup}
         />
       )}
+
       {showTokenModal && (
         <ModalBlackBgTemplate
           close={() => setShowTokenModal(false)}
@@ -1268,9 +1287,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         setShowOptions={setShowOptions}
         setShowSidebar={setShowSidebar}
       />
-      {showPlusModal && (
+
+      {/* {showPlusModal && ( */}
+      {showModal == 'plus' && (
         <UpgradePlanWrapper
-          onClose={() => setShowPlusModal(false)}
+          onClose={() => dispatch(setShowModal(false))}
           setShowSelectCurrencyPopup={setEditingCurrency}
           setSelectedCurrency={setSelectedCurrency}
           selectedCurrency={selectedCurrency}
@@ -1280,8 +1301,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           setIsAnimating={setIsAnimating}
         />
       )}
+
       <NewUserInformation />
-      {showCorporativeModal && (
+
+      {/* {showCorporativeModal && ( */}
+      {showModal == 'corporative' && (
         <CorporativeModalText
           title={corporativeTitle}
           message={corporativeMessage}
@@ -1291,7 +1315,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           father={"logout"}
         />
       )}
-      {deleteChats && (
+
+      {/* {deleteChats && ( */}
+      {showModal == 'deleteChats' && (
         <DeleteChatAgents
           user={user}
           setDeleteChats={setDeleteChats}
@@ -1299,16 +1325,19 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         />
       )}
 
-      {showColorPicker && (
+      {/* {showColorPicker && ( */}
+      {showModal == 'colorPicker' && (
         <ColorPicker
           setShowColorPicker={() => setShowColorPicker(null)}
-          color={colors[showColorPicker]} 
-          setColor={(newColor) => handleSetColor(showColorPicker, newColor)} 
+          color={colors[showColorPicker]}
+          setColor={(newColor) => handleSetColor(showColorPicker, newColor)}
           presetColors={presetColors}
           setPresetColors={setPresetColors}
         />
       )}
-      {seeHistory && (
+
+      {/* {seeHistory && ( */}
+      {showModal == 'seeHistory' && (
         <div className={styles.seeHistoryContainer}>
           <SeeHistory
             setSeeHistory={setSeeHistory}
@@ -1319,20 +1348,22 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         </div>
       )}
 
-      {showChangeCurrencyPopup && (
+      {/* {showChangeCurrencyPopup && ( */}
+      {showModal == 'changeCurrency' && (
         <SelectCurrencyPopup
-          setShowSelectCurrencyPopup={setShowChangeCurrencyPopup}
+          setShowSelectCurrencyPopup={() => dispatch(setShowModal(false))}
           setSelectedCurrency={setSelectedCurrency}
           selectedCurrency={selectedCurrency}
         />
       )}
 
-      {editingCurrency && (
+      {/* {editingCurrency && ( */}
+      {showModal == 'changeCurrency' && (
         <>
           <div
             className={styles.bgCurrency}
-            onClick={() => setEditingCurrency(false)}
-          ></div>
+            onClick={() => dispatch(setShowModal(false))}
+          />
           <div className={styles.newCurrencyPopup}>
             {currenciesOptions.map((currency, subIndex) => {
               const subOption = `${currency.name} (${currency.code}) - ${currency.symbol}`;
@@ -1342,12 +1373,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                   className={styles.dropdownOption}
                   onClick={async () => {
                     const newCurrency = currency.code;
-                  
+
                     setUserData((prev) => ({
                       ...prev,
                       selectedCurrency: newCurrency,
                     }));
-                  
+
                     await dispatch(updateAccount({
                       data: {
                         ...userData,
@@ -1355,7 +1386,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                       },
                     }));
                   }}
-                  
+
                 >
                   {subOption}
                   {userData.selectedCurrency === currency.code && (
@@ -1368,7 +1399,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         </>
       )}
 
-      {isOpen && (
+      {/* {isOpen && ( */}
+      {showModal == 'floatingMenu' && (
         <FloatingMenu
           customStyle={{
             positioin: "absolute",
@@ -1378,9 +1410,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           }}
           ref={popupRef}
           isOpen={isOpen}
-          setIsOpen={setIsOpen}
-          openModalAutomate={openModalAutomate}
-          closeModalAutomate={closeModalAutomate}
+          setIsOpen={() => dispatch(setShowModal(false))}
+          // openModalAutomate={openModalAutomate}
+          // closeModalAutomate={closeModalAutomate}
           showCreateFolder={showCreateFolder}
           setShowCreateFolder={setShowCreateFolder}
           showNewTagModal={showNewTagModal}
@@ -1395,8 +1427,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         />
       )}
 
-
-      {isModalAutomate && (
+      {/* {isModalAutomate && ( */}
+      {showModal == 'automate' && (
         <Automate
           typeContent={handleShowContentAutomate}
           close={closeModalAutomate}
@@ -1414,7 +1446,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         />
       )}
 
-      {showDeletePopup && (
+      {/* {showDeletePopup && ( */}
+      {showModal == 'deletePopup' && (
         <ConfirmationPopup
           onClose={() => setShowDeletePopup(false)}
           message={t("wantToDeleteAutomation")}
@@ -1430,8 +1463,14 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           openModalAutomate={openModalAutomate}
         />
       )}
-      {showNewTagModal && <NewTag setShowNewTagModal={setShowNewTagModal} />}
-      {showCreateFolder && (
+
+      {/* {showNewTagModal && ( */}
+      {showModal == 'newTag' && (
+        <NewTag setShowNewTagModal={setShowNewTagModal} />
+      )}
+
+      {/* {showCreateFolder && ( */}
+      {showModal == 'createFolder' && (
         <CreateFolderModal
           onClose={() => setShowCreateFolder(false)}
           location={selectedLocationNew}
@@ -1439,7 +1478,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           existCreateFolder={existCreateFolder}
         />
       )}
-      {showLocationModal && (
+
+      {/* {showLocationModal && ( */}
+      {showModal == 'location' && (
         <SelectLocation
           onClose={() => setShowLocationModal(false)}
           setSelectedLocationNew={setSelectedLocationNew}
@@ -1449,7 +1490,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           existCreateFolder={existCreateFolder}
         />
       )}
-      {typeContentAutomate && (
+
+      {/* {typeContentAutomate && ( */}
+      {showModal == 'automate' && (
         <PanelAutomate
           automationData={selectedAutomationData}
           typeContent={handleShowContentAutomate}
@@ -1470,32 +1513,43 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           setHideAutomate={setHideAutomate}
         />
       )}
-      {seeBill && <SeeBill setSeeBill={setSeeBill} />}
-      {showNewContact && (
+
+      {/* {seeBill && ( */}
+      {showModal == 'seeBill' && (
+        <SeeBill 
+        setSeeBill={() => dispatch(setShowModal(false))} 
+        />
+      )}
+
+      {/* {showNewContact && ( */}
+      {showModal == 'newContact' && (
         <NewContact
           setShowNewContact={setShowNewContact}
           newContactProp={showNewContact}
         />
       )}
-      {showNewProduct && (
+
+      {/* {showNewProduct && ( */}
+      {showModal == 'newProduct' && (
         <NewAsset
-        setShowNewAsset={setShowNewProduct}
+          // setShowNewAsset={setShowNewProduct}
+          setShowNewAsset={() => dispatch(setShowModal(false))}
           showNewProduct={showNewProduct}
           setShowNewContact={setShowNewContact}
           showNewContact={showNewContact}
         />
       )}
 
-
-
-      {showSelectAgent && (
+      {/* {showSelectAgent && ( */}
+      {showModal == 'selectAgent' && (
         <SelectAgentModal
           setState={setShowSelectAgent}
           setSelectedAgent={setSelectedAgent}
         />
       )}
 
-      {showVariableModal && (
+      {/* {showVariableModal && ( */}
+      {showModal == 'variable' && (
         <VariableModal
           setShowVariableModal={setShowVariableModal}
           VariableModal={showVariableModal}
@@ -1503,8 +1557,21 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           fromAutomateOut={"SelectCategoryAndConcept"}
         />
       )}
-      {showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}
-      {showNotification.id && <Notification />}
+
+      {/* {showNewBill && ( */}
+      {showModal == 'newBill' && (
+        <NewBIll setShowNewBill={setShowNewBill} />
+      )}
+
+      {showNotification.id && (
+        <Notification />
+      )}
+
+      {showModal == 'exploreCommunity' && (
+        <ExploreCommuniti 
+          setShowExplore={() => dispatch(setShowModal(false))}
+        />
+      )}
     </>
   );
 };

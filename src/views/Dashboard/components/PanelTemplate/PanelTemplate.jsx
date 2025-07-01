@@ -237,20 +237,30 @@ const PanelTemplate = ({
 
   const [isOpen, setIsOpen] = useState(true);
 
+  // const { showModal } = useSelector((state) => state.user);
+
+  const [path, setPath] = useState(window.location.pathname.split("/")[1]);
+
+  const activeFileExplore = ['chat', 'home', 'docs', 'assets', 'contacts', 'tables', 'bots', 'chats', 'calendar', 'workflows', 'events', 'settings', 'plus', 'exploreCommunity'];
+  const activeChatExplorer = ['chat', 'chats'];
+  const activeExpand = ['home', 'docs']
+
   return (
     <div style={{ display: "flex", flexDirection: "column", width: "100%" }}>
       <NavbarAdmin fromPath={fromPath} setFromPath={setFromPath} />
       <div className={styles.container}>
 
-        <HomeExplorer 
-          isOpen={isOpen}
-          setIsOpen={setIsOpen}
+        {/* {JSON.stringify(path)} */}
+        <HomeExplorer
+          isOpen={!activeExpand.includes(path)}
+        // isOpen={isOpen}
+        // setIsOpen={setIsOpen}
         />
 
 
-        {isOpen && (
+        {activeFileExplore.includes(path) && (
           <FileExplorer
-            isOpen={!isOpenChat}
+            // isOpen={!isOpenChat}
             toggleMenu={toggleMenu}
             setMobileSelectedDocument={setMobileSelectedDocument}
             mobileSelectedDocument={mobileSelectedDocument}
@@ -264,7 +274,8 @@ const PanelTemplate = ({
           />
         )}
 
-        {(isOpen && false) && (
+        {/* {(isOpen && false) && ( */}
+        {activeChatExplorer.includes(path) && (
           <ChatExplorer
           />
         )}

@@ -17,7 +17,7 @@ import { setMessages, setSelectedAgent, clearCurrentChat, setChatList } from '..
 
 import Button from "../../components/Button/Button.jsx";
 import { ReactComponent as ArrowLeft } from "../../assets/ArrowLeftWhite.svg";
-import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx"
+// import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx"
 
 
 import useFocusShortcut from "../../../../utils/useFocusShortcut.js";
@@ -39,7 +39,7 @@ import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
 import horizontalDots from "../../assets/S3/horizontalDots.svg";
 
 
-
+import { setShowModal } from "../../../../slices/userSlices";
 
 
 
@@ -823,15 +823,16 @@ const ChatExplorer = ({
           <div className={styles.communitiContainer}>
             <button onClick={(e) => {
               e.stopPropagation()
-              setShowExplore(true)
+              // setShowExplore(true)
+              dispatch(setShowModal('exploreCommunity'))
             }} className={styles.communiti}>
               <ExploreCommunitiIcon /> {t("exploreCommunity")}
             </button>
           </div>
         </div>
-        {showExplore && (
+        {/* {showExplore && (
           <ExploreCommuniti setShowExplore={setShowExplore} />
-        )}
+        )} */}
       </div>
     );
   };

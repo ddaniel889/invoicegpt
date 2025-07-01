@@ -13,6 +13,8 @@ import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import { useTranslation } from "react-i18next";
+import { setShowModal } from "../../../../slices/userSlices";
+
 
 export default function FloatingMenu({
   openModalAutomate,
@@ -96,7 +98,8 @@ export default function FloatingMenu({
       icon: <PaperClipWhite />,
       text: t('uploadDocument'),
       action: () => {
-        setShowLocationModal(true);
+        // setShowLocationModal(true);
+        dispatch(setShowModal('uploadDocument'))
         setIsOpen(false);
         setExistCreateFolder(false)
       },
@@ -105,7 +108,8 @@ export default function FloatingMenu({
       icon: <FolderIcon />,
       text: t('newFolder'),
       action: () => {
-        setShowCreateFolder(true);
+        // setShowCreateFolder(true);
+        dispatch(setShowModal('newFolder'))
         setIsOpen(false);
         setExistCreateFolder(true)
       },
@@ -114,9 +118,10 @@ export default function FloatingMenu({
       icon: <NewBill />,
       text: t('newInvoice'),
       action: () => {
-        setShowNewBill(true);
-        setShowNewContact(false);
-        setShowNewProduct(false);
+        // setShowNewBill(true);
+        dispatch(setShowModal('newInvoice'))
+        // setShowNewContact(false);
+        // setShowNewProduct(false);
         setIsOpen(false);
       },
       shortCut: "Ctrl + D"
@@ -125,9 +130,10 @@ export default function FloatingMenu({
       icon: <NewActive />,
       text: t('newAsset'),
       action: () => {
-        setShowNewProduct(true);
-         setShowNewContact(false);
-         setShowNewBill(false);
+        // setShowNewProduct(true);
+        //  setShowNewContact(false);
+        //  setShowNewBill(false);
+        dispatch(setShowModal('newAsset'))
         setIsOpen(false);
       },
       shortCut: "Ctrl + A"
@@ -136,9 +142,10 @@ export default function FloatingMenu({
       icon: <NewContact />,
       text: t('newContact'),
       action: () => {
-        setShowNewContact(true);
-         setShowNewProduct(false);
-         setShowNewBill(false);
+        // setShowNewContact(true);
+        //  setShowNewProduct(false);
+        //  setShowNewBill(false);
+        dispatch(setShowModal('newContact'))
         setIsOpen(false);
       },
       shortCut: "Ctrl + C",
@@ -229,7 +236,8 @@ export default function FloatingMenu({
   return (
     <>
       <div style={customStyle} ref={ref} className={styles.fabContainer}>
-        {(isOpen || isVisible) && (
+        {/* {(isOpen || isVisible) && ( */}
+        ekdiifi
           <div className={styles.overlay} onClick={handleClickOutside}>
             <div
               className={`${styles.menuContainer} ${styles.menuOpen}`}
@@ -258,7 +266,7 @@ export default function FloatingMenu({
               ))}
             </div>
           </div>
-        )}
+        {/* )} */}
       </div>
       {isCameraActive && (
         <>

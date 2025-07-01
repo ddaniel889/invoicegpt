@@ -82,16 +82,16 @@ server.listen(PORT, () => {
   
   const isProduction = process.argv.includes('-pro');
   
-  if (isProduction) {
+  if (true) {
     const { exec } = require('child_process');
     
     validAutomate();
 
-    exec('pm2 start backend -f', (error, stdout, stderr) => {
-      if (error) {
-        console.error(`Error starting frontend: ${error}`);
-      }
-    });
+    // exec('pm2 start backend -f', (error, stdout, stderr) => {
+    //   if (error) {
+    //     console.error(`Error starting frontend: ${error}`);
+    //   }
+    // });
 
     exec('pm2 list | grep monitor', (error, stdout, stderr) => {
       if (stdout.includes('online')) {
