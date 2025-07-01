@@ -133,7 +133,8 @@ const [width, setWidth] = useState(window.innerWidth);
       >
         <div className={styles.navFlex}>
           <div className={styles.nav}>
-            {["product","SaaS","solutions", "contact", "pricing",  "language"].map(
+            {/* {["product","SaaS","solutions", "contact", "pricing",  "language"].map( */}
+            {["product","SaaS","solutions", "pricing",  "language"].map(
               (link, index) => (
                 <div
                   key={index}

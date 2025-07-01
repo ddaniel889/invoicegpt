@@ -91,7 +91,7 @@
 .automate_content {
   display: flex;
   flex-direction: column;
-  padding: 20px;
+  padding: 10px;
   padding-top: 0;
   gap: 10px;
   overflow: hidden;
@@ -358,6 +358,7 @@
   border: 2px dashed var(--ececf1-background);
   border-radius: 8px;
   max-height: 60vh;
+  overflow: hidden;
 }
 
 .contentContainer::-webkit-scrollbar {

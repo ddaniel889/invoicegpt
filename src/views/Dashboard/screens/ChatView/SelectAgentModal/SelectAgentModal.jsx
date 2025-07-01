@@ -11,19 +11,22 @@ import { useNavigate } from "react-router-dom";
 import {formatAgoDate} from "../../../../../utils/agoDateUtil";
 import { getAgents } from "../../../../../actions/agents";
 
-const SelectAgentModal = ({ setState, setSelectedAgent }) => {
+const SelectAgentModal = ({ close, setState, setSelectedAgent }) => {
   const {
     agents,
     loading: loadingAgent,
     error,
   } = useSelector((state) => state.agents);
+
   const [filteredAgents, setFilteredAgents] = useState([]);
   const [t] = useTranslation("ChatView");
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const close = () => {
-    setState(false);
-  };
+
+  // const close = () => {
+  //   setState(false);
+  // };
+
   const fetchImages = async (agentIds) => {
     try {
       const response = await dispatch(getImagesAgents({ agentIds }));

@@ -25,7 +25,7 @@ const FiltersDropdownContainer = ({
   const [currentOptionSelected, setCurrentOptionSelected] = useState(null)
 
 
-  if(!(father == 'panelAutomate')){
+  // if(!(father == 'panelAutomate')){
 
   useEffect(() => {
     if(location.search){

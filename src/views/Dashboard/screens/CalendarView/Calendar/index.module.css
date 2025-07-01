@@ -43,7 +43,7 @@
 	/* width: calc(100% - 200px); */
 	justify-content: space-between;
 	background: var(--white-color);
-	padding: 2px 8px;
+	padding: 2px 0px;
 
 	&::-webkit-scrollbar {
 		display: none;
@@ -96,11 +96,12 @@
 			border: none;
 			outline: none;
 			width: 77px;
-			min-width: 77px;
+			min-width: 60px;
 			cursor: pointer;
 			font-family: inherit;
 			width: max-content;
 			font-size: 18px;
+			text-align: left;
 		}
 
 		.actualToday {

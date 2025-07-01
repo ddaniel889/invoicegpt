@@ -19,7 +19,7 @@
   flex-direction: column;
   background-color: var(--f5-background);
   border-radius: 8px;
-  box-shadow: 0 2px 10px var(--_0000001a-shadow);
+  /* box-shadow: 0 2px 10px var(--_0000001a-shadow); */
   width: 515px;
   gap: 0px;
   transform: scale(1);
@@ -134,7 +134,7 @@
 .contentContainer {
   display: flex;
   flex-direction: column;
-  padding: 10px 23px;
+  padding: 0px 10px 10px;
   max-height: 55vh;
   overflow-y: auto;
 

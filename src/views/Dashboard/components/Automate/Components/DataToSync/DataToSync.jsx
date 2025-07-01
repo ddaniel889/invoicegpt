@@ -7,7 +7,7 @@ import { ReactComponent as WhiteTable } from "../../../../assets/WhiteTable.svg"
 // import { ReactComponent as GreenArrow } from "../../../../assets/GreenArrowSquare.svg";
 // import { ReactComponent as WhiteArrow } from "../../../../assets/WhiteArrowSquare.svg";
 import { ReactComponent as SearchIcon } from "../../../../assets/searchGray.svg";
-// import { IoIosArrowDown, IoIosArrowBack } from "react-icons/io";
+import { IoIosArrowDown, IoIosArrowBack } from "react-icons/io";
 // import Button from "../../../Button/Button";
 import CardAutomate from "../CardAutomate/CardAutomate";
 
@@ -324,7 +324,7 @@ const DataToSync = ({
                             setShowSelectorModule((prev) => !prev);
                           }}
                         >
-                          {moduleSelected} <IoIosArrowDown />
+                          {moduleSelected} <c />
                         </button>
                       </>
                     ) : (

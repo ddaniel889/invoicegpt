@@ -421,14 +421,13 @@ const deleteAutomationController = async (req, res) => {
     const { automationId } = req.params;
     const { userId } = req.body;
 
-
-
     try {
       const dbAutomations = await connectDB("db_automations");
       const dbAccounts = await connectDB("db_accounts");
 
       const automationDoc = await dbAutomations.get(automationId);
 
+      console.log("automationDoc", automationDoc);
       await dbAutomations.destroy(automationDoc._id, automationDoc._rev);
 
       let userDoc = await dbAccounts.get(automationDoc.userId);

@@ -3,6 +3,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 
+import { ReactComponent as IconExpand } from "./assets/icon-expand.svg";
+import { ReactComponent as IconCollapse } from "./assets/icon-expand.svg";
+
 import { ReactComponent as IconAddAsset } from "./assets/icon-add-asset.svg";
 import { ReactComponent as IconAddBot } from "./assets/icon-add-bot.svg";
 import { ReactComponent as IconAddContact } from "./assets/icon-add-contact.svg";
@@ -33,16 +36,31 @@ import { ReactComponent as IconWorkspace } from "./assets/icon-workspace.svg";
 
 import { setShowModal } from "../../../../slices/userSlices";
 
-const HomeExplorer = ({ isOpen, setIsOpen }) => {
+const HomeExplorer = ({ isOpen, setIsOpen, isTransparent}) => {
 
     const navigate = useNavigate();
     const dispatch = useDispatch();
 
+    let isExpanded = isOpen;
+    
     const [menuSections, setMenuSections] = useState([{
+        name: "Expandir",
+        icon: <IconExpand />,
+        action: () => {
+            if(isExpanded){
+                setIsOpen(false);
+                isExpanded = false;
+            }else{
+                setIsOpen(true);
+                isExpanded = true;
+            }
+        }
+    },{
         name: "Panel",
-        label: "Panle",
+        label: "Panel",
         icon: <IconPanel />,
         action: () => {
+            // setIsOpen(false);
             navigate("/admin/home");
         }
     }, {
@@ -58,7 +76,8 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
         label: "Bots",
         icon: <IconBots />,
         action: () => {
-            navigate("/admin/agent");
+            // navigate("/admin/agent");
+            dispatch(setShowModal('selectAgent'));
         }
     }, {
         name: "Conversations",
@@ -66,6 +85,7 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
         icon: <IconChats />,
         label: 200,
         action: () => {
+            setIsOpen(true);
             navigate("/admin/chats");
         }
     }, {
@@ -91,8 +111,8 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
         action: () => {
             // console.log("Upload");
             // navigate("/admin/assets");
-            dispatch(setShowModal('newProduct'));
-            
+            dispatch(setShowModal('location'));
+
         }
     }, {
         name: "Más",
@@ -105,7 +125,7 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
 
             setMenuPoints(prevMenuPoints => {
                 const arr = prevMenuPoints.filter(item => item.disabled == false);
-                
+
                 if (arr.length == 0) {
                     return [
                         prevMenuPoints[0],
@@ -116,7 +136,7 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
                             disabled: false
                         }))
                     ];
-                } else {    
+                } else {
                     return [
                         prevMenuPoints[0],
                         prevMenuPoints[1],
@@ -283,14 +303,16 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
         icon: <IconHelp />,
         action: () => {
             // console.log("Tables");
-            navigate("/help");
+            // navigate("/help");
+            window.open('/help', '_blank');
         }
     }, {
         name: "Enviar sugerencia",
         icon: <IconSuggestion />,
         action: () => {
             // console.log("Tables");
-            navigate("/contacts");
+            // navigate("/contacts");
+            window.open('/contacts', '_blank');
         }
     }
     ]);
@@ -307,7 +329,7 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
 
     return (
         <>
-            <div className={`${styles.container} ${isOpen ? styles.activeTab : ""} ${true ? styles.isTransparent : ""}`}>
+            <div className={`${styles.container} ${isOpen ? styles.activeTab : ""} ${isTransparent ? styles.isTransparent : ""}`} >
                 <div className={styles.workspaceContainer}>
                     <div>
                         <IconWorkspace />
@@ -410,7 +432,7 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
             {/* {isHoverPoint && ( */}
             {isHoverPoint && (
                 <div
-                    className={styles.tooltip}
+                    className={`${styles.tooltip} ${isOpen ? styles.active : ""}`}
                     style={{
                         position: "absolute",
                         top: isHoverPoint?.y || 100,

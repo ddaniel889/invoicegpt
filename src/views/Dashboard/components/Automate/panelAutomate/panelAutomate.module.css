@@ -33,7 +33,7 @@
 .formAutomateContainer {
   overflow-x: hidden;
   border: 1px solid var(--ececf1-border);
-  padding: 8px 20px;
+  padding: 0px 12px;
   border-radius: 8px;
   background: var(--white-background);
   overflow-y: auto;

@@ -30,13 +30,16 @@ export default function FloatingMenu({
   ref,
   customStyle
 }) {
+
+  const dispatch = useDispatch();
+
   const { t } = useTranslation("navbarAdmin");
   const { user } = useSelector(
     (state) => state.user,
     shallowEqual
   );
   const [activeModal, setActiveModal] = useState(null);
-  const dispach = useDispatch();
+  // const dispach = useDispatch();
   const navigate =useNavigate()
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [isVisible, setIsVisible] = useState(false);
@@ -98,10 +101,12 @@ export default function FloatingMenu({
       icon: <PaperClipWhite />,
       text: t('uploadDocument'),
       action: () => {
+
         // setShowLocationModal(true);
-        dispatch(setShowModal('uploadDocument'))
-        setIsOpen(false);
-        setExistCreateFolder(false)
+        // dispatch(setShowModal('uploadDocument'))
+        dispatch(setShowModal('location'))
+        // setIsOpen(false);
+        // setExistCreateFolder(false)
       },
     },
     {
@@ -109,8 +114,8 @@ export default function FloatingMenu({
       text: t('newFolder'),
       action: () => {
         // setShowCreateFolder(true);
-        dispatch(setShowModal('newFolder'))
-        setIsOpen(false);
+        dispatch(setShowModal('createFolder'))
+        // setIsOpen(false);
         setExistCreateFolder(true)
       },
     },
@@ -119,10 +124,10 @@ export default function FloatingMenu({
       text: t('newInvoice'),
       action: () => {
         // setShowNewBill(true);
-        dispatch(setShowModal('newInvoice'))
+        dispatch(setShowModal('newBill'))
         // setShowNewContact(false);
         // setShowNewProduct(false);
-        setIsOpen(false);
+        // setIsOpen(false);
       },
       shortCut: "Ctrl + D"
     },
@@ -134,7 +139,7 @@ export default function FloatingMenu({
         //  setShowNewContact(false);
         //  setShowNewBill(false);
         dispatch(setShowModal('newAsset'))
-        setIsOpen(false);
+        // setIsOpen(false);
       },
       shortCut: "Ctrl + A"
     },
@@ -146,7 +151,7 @@ export default function FloatingMenu({
         //  setShowNewProduct(false);
         //  setShowNewBill(false);
         dispatch(setShowModal('newContact'))
-        setIsOpen(false);
+        // setIsOpen(false);
       },
       shortCut: "Ctrl + C",
     },
