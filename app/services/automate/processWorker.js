@@ -168,6 +168,8 @@ parentPort.on('message', async (message) => {
               }
             });
 
+            console.log("\n\nTELEMATEL", telematel)
+
 
             await saveNotificationData({
               userId: userId

@@ -12,6 +12,7 @@ import { setColorCustom, setTheme } from "../../../../../slices/themeSlices";
 import { useDispatch, useSelector } from "react-redux";
 import { use } from "i18next";
 import { color } from "d3";
+import { getAllInvoices } from "../../../../../actions/user";
 
 const General = ({
   setDeleteChats,
@@ -26,7 +27,7 @@ const General = ({
   maxAccount
 }) => {
   const [showSelectCurrency, setShowSelectCurrency] = useState(false);
-  const { t } = useTranslation("accountSetting");
+  const { t,i18n } = useTranslation("accountSetting");
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [seeHistory, setSeeHistory] = useState(false);
@@ -156,7 +157,43 @@ const General = ({
   setTempMaxAccount(maxAccount)
   
   }, [maxAccount])
+
+  const languageMap = {
+    Español: "es",
+    English: "en",
+    日本語: "ja",
+    普通话: "zh",
+    Deutsch: "de",
+    Français: "fr",
+    Italiano: "it",
+    Português: "pt",
+  };
   
+  const langCode = languageMap[i18n.language] || "es"; // por defecto en inglés
+
+
+  const dateToFormat = userData?.lastPayment;
+  const formattedDate = dateToFormat
+    ? new Intl.DateTimeFormat(langCode, {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }).format(new Date(dateToFormat))
+    : "";
+
+
+    const [invoices,setInvoices] = useState([])
+    useEffect(() => {
+      const fetchInvoices = async () => {
+        const res = await dispatch(getAllInvoices());
+        console.log('test',res)
+        setInvoices(res?.payload?.invoices)
+      };
+    
+      fetchInvoices();
+    }, []); // opcional incluir 'dispatch' en dependencias
+    
+    
   return (
     <div className={styles.generalContainer}>
       <div className={styles.labelGeneral}>
@@ -173,12 +210,18 @@ const General = ({
         </div>
         <div className={styles.row}>
           <p>
-            {t('plan')} <strong>Pro</strong>
+            {t('plan')} <strong className={styles.typePlan}>{userData?.typePlan || "Basic"}</strong>
           </p>
-          <p>1 Agosto 2025</p>
+          <p>{formattedDate}</p>
         </div>
-      </div>
+        {invoices?.some(inv => inv.status !== "succeeded") && (
+  <div className={styles.row}>
+    {t('youHaveBillsToPay')}
+    <Button>{t('payBill')}</Button>
+  </div>
+)}
 
+      </div>
       <div className={styles.labelGeneral}>
         <div className={`${styles.row} ${styles.editButton}`}>
 

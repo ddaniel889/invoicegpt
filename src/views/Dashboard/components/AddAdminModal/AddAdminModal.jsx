@@ -29,6 +29,7 @@ const AddAdminModal = ({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [PIN, setPIN] = useState("");
+  const [discount, setDiscount] = useState("");
   const [role, setRole] = useState("admin");
 
 
@@ -40,6 +41,7 @@ const AddAdminModal = ({
       setEmail(account.email)
       setPassword(account.password)
       setPIN(account.PIN)
+      setDiscount(account.discount)
       setRole(account.role)
     }
   }, [account])
@@ -74,6 +76,7 @@ const AddAdminModal = ({
           email,
           password,
           PIN,
+          discount,
           role: "admin"
         }));
       } else{
@@ -83,6 +86,7 @@ const AddAdminModal = ({
             email,
             password,
             PIN,
+            discount,
             role: role
           }
         }));
@@ -192,6 +196,20 @@ const AddAdminModal = ({
             <span className={styles.passwordRequirements}>
               {t('4Characters')}
             </span>
+          </label>
+          <label className={styles.label}>
+            {t('discount')}
+    
+            <input
+              value={discount}
+              type="number"
+              onChange={(e) => {
+                setDiscount(e.target.value)
+              }}
+              placeholder={t('enterDiscount')}
+              className={`${styles.input} `}
+            />
+         
           </label>
      
           <div

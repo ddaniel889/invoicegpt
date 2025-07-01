@@ -260,7 +260,7 @@ const HomeExplorer = ({ isOpen, setIsOpen }) => {
 
     return (
         <>
-            <div className={`${styles.container} ${isOpen ? styles.activeTab : ""}`}>
+            <div className={`${styles.container} ${isOpen ? styles.activeTab : ""} ${true ? styles.isTransparent : ""}`}>
                 <div className={styles.workspaceContainer}>
                     <div>
                         <IconWorkspace />

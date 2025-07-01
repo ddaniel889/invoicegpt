@@ -52,7 +52,7 @@ const Kanban = ({ isShowGPT, barKanban, setBarKanban, creatingKanban }) => {
 
 	const { kanban, kanbans } = useSelector((state) => state.kanban)
 
-
+console.log('kanban',kanban)
 	useEffect(() => {
 		if (kanbans && kanbanId && kanbanId !== 'undefined' && !taskId) {
 			const selectedKanban = kanbans.filter((k) => k?._id === kanbanId)[0]

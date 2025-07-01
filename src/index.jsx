@@ -154,6 +154,7 @@ const Layout = () => {
           <Route path="/notification/*" element={<PanelTemplateWrapper><NotificationsView /></PanelTemplateWrapper>}></Route>
           <Route path="/accounts" element={<PanelTemplateWrapper><AccountsDashboard /></PanelTemplateWrapper>} />
           <Route path="/users/*" element={<PanelTemplateWrapper><UsersDashboard /></PanelTemplateWrapper>} />
+          <Route path="/docs" element={<PanelTemplateWrapper><Transactions /></PanelTemplateWrapper>} />
           <Route path="/docs/:id/settings/*" element={<PanelTemplateWrapper><Transactions /></PanelTemplateWrapper>} />
           <Route path="/docs/:id" element={<PanelTemplateWrapper><Transactions /></PanelTemplateWrapper>} />
           <Route path="/docs/:contactId/:docsId/*" element={<PanelTemplateWrapper><NewBIll /></PanelTemplateWrapper>} />
@@ -198,7 +199,7 @@ const Layout = () => {
                 <BrowserRouter>
                   <Routes >
                     <Route path="/home" element={<LandingPage />} />
-                    <Route path="/:referralCode" element={<LandingPage />} />
+                    
                     <Route path="/go/:id" element={<LandingPage />} />
                     <Route path="/contact" element={<ContactForm />} />
                     <Route path="/pricing" element={<Pricing />} />
@@ -220,6 +221,7 @@ const Layout = () => {
                     <Route path="/admin/*" element={<ComponentPrivate />} />
 
                     <Route path="*" element={<ComponentPrivate />} />
+                    <Route path="/:referralCode" element={<LandingPage />} />                    
                   </Routes>
                 </BrowserRouter>
               </AuthProvider>

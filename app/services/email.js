@@ -193,6 +193,56 @@ async function sendOtpEmail(nombre, email, otp, language = "Español",type="send
     throw new Error("No se pudo enviar el OTP.");
   }
 }
+async function sendInvoiceEmail(nombre, email, language = "Español") {
+  console.log('enviando correo invoice')
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: "info@aythen.com",
+      pass: "fyin lnvb fapo ezfp",
+    },
+    tls: {
+      rejectUnauthorized: false, 
+  },
+  });
+  
+  const templatePath = path.join(__dirname, `translations/${language||'Español'}`, `impago.html`);
+  let htmlTemplate = fs.readFileSync(templatePath, "utf8");
+
+  const htmlContent = htmlTemplate
+    .replace(/{{\s*nombre\s*}}/g, nombre)
+    .replace(/{{\s*yourLicense\s*}}/g, 'tu licencia')
+    .replace(/{{\s*date\s*}}/g, 'fecha actual')
+    const subjects = {
+    
+      impago: {
+        Español: "Impago",
+      },
+    };
+    const subjectMap = subjects['impago'] || subjects["impago"];
+    const subject = subjectMap[language] || subjectMap["Español"]; 
+
+  const mailOptions = {
+    from: "info@aythen.com",
+    to: email,
+    subject:  subject,
+    html: htmlContent,
+    attachments: [
+      {
+        filename: "GreenLogo.png",
+        path: path.join(__dirname, "assets/GreenLogo.png"),
+        cid: "logo",
+      },
+    ],
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+  } catch (error) {
+    console.error("Error al enviar el OTP:", error);
+    throw new Error("No se pudo enviar el OTP.");
+  }
+}
 
 const sendRecoveryCode = async (email, recoveryCode, language = "es", name) => {
   const defaultNames = {
@@ -269,5 +319,6 @@ module.exports = {
   getEmail: getEmail,
   sendEmail: sendEmail,
   sendOtpEmail: sendOtpEmail,
+  sendInvoiceEmail: sendInvoiceEmail,
   sendRecoveryCode: sendRecoveryCode,
 };

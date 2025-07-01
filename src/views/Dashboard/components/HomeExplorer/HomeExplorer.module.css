@@ -152,6 +152,11 @@
             }
         }
     }
+
+    &.isTransparent {
+        background: transparent;
+        border: none;
+    }
 }
 
 
