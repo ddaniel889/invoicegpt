@@ -50,7 +50,7 @@ const SeeBill = ({ pdfUrl, file, setSeeBill ,setMailModal}) => {
     const embed = embedRef.current;
     if (!embed || !dimensions) return;
     const w = embed.clientWidth;
-    const scale = (((w / dimensions.width)*20)/100) + (w / dimensions.width);
+    const scale = (w / dimensions.width);
     const h = dimensions.height * scale;
     
     const maxH = window.innerHeight * 0.9;
