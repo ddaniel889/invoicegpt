@@ -8,6 +8,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { setAutomateSelected } from "../../../../../../slices/automateSlices";
 import { useTranslation } from "react-i18next";
 import { formatAgoDate } from "../../../../../../utils/agoDateUtil";
+import { useLocation, useNavigate } from "react-router-dom";
 // import { useLocation, useParams } from "react-router-dom";
 
 const CardAutomate = ({
@@ -19,7 +20,7 @@ const CardAutomate = ({
   type,
   fullContent,
   isActive,
-  // onCardClick,
+  onCardClick,
   last,
   fromPanel,
   automationData,
@@ -51,6 +52,8 @@ const CardAutomate = ({
   const [variables, setVariables] = useState([]);
   const { automateSelected } = useSelector((state) => state.automate);
   const [iconSkeleton, setIconSkeleton] = useState(false);
+  const navigate = useNavigate()
+  const location = useLocation()
   // const handleDelete = async () => {
   //   const res = await dispatch(
   //     deleteAutomation({
@@ -60,6 +63,21 @@ const CardAutomate = ({
   //   );
   //   return res;
   // };
+
+
+  const addFilterPath = (nuevoFiltro) => {
+    const searchParams = new URLSearchParams(location.search);
+    // searchParams.delete('search');
+    searchParams.delete('filter');
+    // searchParams.delete('page');
+    // searchParams.delete('search');
+
+
+    // navigate({
+    //   pathname: location.pathname,
+    //   search: `?automation=${nuevoFiltro}`,
+    // }, { replace: true }); 
+  }
 
   useEffect(() => {
     if (labelsNames) {
@@ -131,11 +149,15 @@ const CardAutomate = ({
             available && typeContent(type, automateSelected);
             if(automationData.id && window.location.search){
 
-              window.history.pushState(
-                {},
-                "",
-                `${window.location.pathname}?automation=${automationData.id}`
-              );
+              addFilterPath()
+              setTimeout(() => {
+
+                window.history.pushState(
+                  {},
+                  "",
+                  `${window.location.pathname}?automation=${automationData.id}`
+                );
+              },300)
             }else{
               window.history.pushState(
                 {},
@@ -154,11 +176,17 @@ const CardAutomate = ({
 
             if (fromWhere === "selectedAutomate") {
               dispatch(setAutomateSelected(automationData));
-              window.history.pushState(
-                {},
-                "",
-                `${window.location.pathname}?automation=${automationData.id}`
-              );
+              addFilterPath()
+
+               setTimeout(() => {
+
+                window.history.pushState(
+                  {},
+                  "",
+                  `${window.location.pathname}?automation=${automationData.id}`
+                );
+              },300)
+
             }
           }
         }}
