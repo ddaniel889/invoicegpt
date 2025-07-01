@@ -506,7 +506,7 @@ const updateAccountController = async (req, res) => {
   try {
     const { data } = req.body;
     const db = await connectDB("db_accounts");
-
+console.log('data',data)
     let updatedDoc;
 
     if (data?.id) {
@@ -2766,6 +2766,59 @@ const deleteUpgradeNote = async (req, res) => {
 }
 
 
+const getAllInvoices = async (req, res) => {
+  try {
+    if (!req.user || !req.user._id) {
+      return res.status(401).json({ error: "Usuario no autenticado correctamente" });
+    }
+
+    const id = req.user._id.split("_").pop();
+    const db = await connectDB(`db_${id}_invoice`);
+
+    const response = await db.find({
+      selector: {},
+    });
+
+    const invoices = response.docs.filter(doc => !doc._deleted);
+
+    return res.status(200).json({ invoices });
+
+  } catch (error) {
+    console.error('Error al obtener invoices:', error.message, error.stack);
+    return res.status(500).json({ 
+      error: 'Error al obtener invoices',
+      details: error.message || error
+    });
+  }
+};
+
+const getAllInvoicesById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const idFormated = id.split("_").pop();
+    if (!idFormated) {
+      return res.status(400).json({ error: "ID de usuario no proporcionado en los parámetros" });
+    }
+
+    const db = await connectDB(`db_${idFormated}_invoice`);
+
+    const response = await db.find({
+      selector: {},
+    });
+
+    const invoices = response.docs.filter(doc => !doc._deleted);
+
+    return res.status(200).json({ invoices });
+
+  } catch (error) {
+    console.error('Error al obtener invoices por ID:', error.message, error.stack);
+    return res.status(500).json({ 
+      error: 'Error al obtener invoices',
+      details: error.message || error
+    });
+  }
+};
+
 
 module.exports = {
 
@@ -2830,5 +2883,7 @@ module.exports = {
 
   upgradeNote: catchedAsync(upgradeNote),
   getUpgradeNotes: catchedAsync(getUpgradeNotes),
-  deleteUpgradeNote: catchedAsync(deleteUpgradeNote)
+  deleteUpgradeNote: catchedAsync(deleteUpgradeNote),
+  getAllInvoices: catchedAsync(getAllInvoices),
+  getAllInvoicesById: catchedAsync(getAllInvoicesById)
 };

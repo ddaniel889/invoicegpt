@@ -19,14 +19,15 @@ const InputWithTitle = ({
   },
   inputHeight = "44px",
   onKeyDownProp,
+  inputClassname
 }) => {
-  const placeholderStyle = `
-  input::placeholder {
-      font-size: ${textStyles.fontSize};
-      font-weight: ${textStyles.fontWeight};
-      color: ${textStyles.color};
-  }
-`;
+//   const placeholderStyle = `
+//   input::placeholder {
+//       font-size: ${textStyles.fontSize};
+//       font-weight: ${textStyles.fontWeight};
+//       color: ${textStyles.color};
+//   }
+// `;
   return (
     <div style={{ width }} className={styles.inputWithTitleContainer}>
       {title && (
@@ -38,15 +39,15 @@ const InputWithTitle = ({
         style={{ backgroundColor: bgColor, height: inputHeight }}
         className={styles.inputContainer}
       >
-        <style>{placeholderStyle}</style>
+        {/* <style>{placeholderStyle}</style> */}
         <input
-          style={textStyles}
+          // style={textStyles}
           type={type}
           placeholder={placeholder}
           value={value}
           maxLength={maxLength}
           onChange={onChange}
-          className={styles.inputWithTitle}
+          className={`${styles.inputWithTitle} ${inputClassname}`}
           onKeyDown={onKeyDownProp}
         />
         {rightElement && rightElement}

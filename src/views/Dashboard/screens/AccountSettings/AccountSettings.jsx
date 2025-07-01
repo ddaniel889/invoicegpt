@@ -22,6 +22,7 @@ import { ReactComponent as IconGmail } from "../../assets/gmailwithoutbg.svg";
 import { updateAccount, deleteAccount } from "@src/actions/user";
 import { getAllUserAutomations } from "@src/actions/automate";
 import DynamicTable from "../../components/DynamicTable/DynamicTable";
+import { getAllInvoices, getAllInvoicesById } from "../../../../actions/user";
 
 const AccountSettings = ({
   showAccountSettings,
@@ -32,6 +33,18 @@ const AccountSettings = ({
   const [selectedOption, setSelectedOption] = useState("0,20€ / 20.000");
   const [showStripeModal, setShowStripeModal] = useState(false);
   const [paymentId, setPaymentId] = useState(null);
+  const [invoices,setInvoices] = useState([])
+  useEffect(() => {
+    const fetchInvoices = async () => {
+      const res = await dispatch(getAllInvoicesById({id:showAccountSettings._id}));
+      console.log('test',res)
+      setInvoices(res?.payload?.invoices)
+    };
+  
+    fetchInvoices();
+  }, []); // opcional incluir 'dispatch' en dependencias
+  
+  
 
   const [editFields, setEditFields] = useState({
     companyName: false,
@@ -248,15 +261,15 @@ const AccountSettings = ({
                           key: 'label'
                         }
                       ]}
-                    data={[{
-                      label: 'Estado',
-                      value: 'Estado'
-                    }]}
-                    renderRow={() => {
+                    data={invoices}
+                    renderRow={(invoice) => {
                       return (
-                        <div>
-                          <span>Estado</span>
-                        </div>
+                        <tr>
+<td></td>
+                        <td>
+                          <span>{invoice.status}</span>
+                        </td>
+                        </tr>
                       )
                     }}
                   />

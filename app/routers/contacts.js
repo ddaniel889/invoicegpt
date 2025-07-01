@@ -11,6 +11,8 @@ const {
   getOneContactController,
   getContactImageController,
   deleteAllContactsController,
+  getContactsStatusViewed,
+  markContactAsSeen,
 } = require("../controllers/contacts");
 
 clientsRouter
@@ -20,6 +22,8 @@ clientsRouter
   .delete("/deleteContacts", authenticateToken, deleteContactController)
   .delete("/deleteAllContacts", authenticateToken, deleteAllContactsController)
   .get("/getContact/:clientId/:userId", authenticateToken, getOneContactController)
-  .get("/getContactImage/:contactId/", authenticateToken, getContactImageController);
+  .get("/getContactImage/:contactId/", authenticateToken, getContactImageController)
+  .get("/get-contacts-status-viewed", authenticateToken, getContactsStatusViewed)
+  .get("/mark-contact-as-seen/:_id", authenticateToken, markContactAsSeen)
 
 module.exports = clientsRouter;
