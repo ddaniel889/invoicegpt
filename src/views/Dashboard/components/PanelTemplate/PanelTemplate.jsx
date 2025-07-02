@@ -251,12 +251,15 @@ const PanelTemplate = ({
 
   const [path, setPath] = useState(window.location.pathname.split("/")[2]);
 
-  const activeFileExplore = ['accounts', 'chat', 'docs', 'assets', 'contacts', 'tables', 'bots', 'chats', 'calendar', 'workflows', 'events', 'settings', 'plus', 'exploreCommunity'];
+  // const activeFileExplore = ['accounts', 'chat', 'docs', 'assets', 'contacts', 'tables', 'bots', 'chats', 'calendar', 'workflows', 'events', 'settings', 'plus', 'exploreCommunity'];
   const activeChatExplorer = ['chat', 'chats'];
   const activeExpand = ['home', 'docs', 'contacts', 'assets', 'tables', 'calendar']
+  const [activeFileExplore, setActiveFileExplore] = useState(false);
+
 
   useEffect(() => {
     console.log("path", path);
+    setActiveFileExplore(false);
     setPath(window.location.pathname.split("/")[2]);
   }, [window.location.pathname]);
 
@@ -275,32 +278,38 @@ const PanelTemplate = ({
         <HomeExplorer
           isOpen={isOpen}
           setIsOpen={setIsOpen}
-          isTransparent={activeExpand.includes(path) || !isOpen &&  (activeFileExplore.includes(path) || activeChatExplorer.includes(path))}
+          isTransparent={!activeFileExplore && (activeExpand.includes(path) || !isOpen && activeChatExplorer.includes(path))}
+          setActiveFileExplore={setActiveFileExplore}
         />
 
-        {isOpen && (
-          <>
-            {(activeFileExplore.includes(path)) && (
-              <FileExplorer
-                // isOpen={!isOpenChat}
-                toggleMenu={toggleMenu}
-                setMobileSelectedDocument={setMobileSelectedDocument}
-                mobileSelectedDocument={mobileSelectedDocument}
-                pagePath={pagePath}
-                setSwiped={setSwiped}
-                swiped={swiped}
-                setSelectedPdf={setSelectedPdf}
-                leftWidth={leftWidth}
-                setSelectedFileS3={setSelectedFileS3}
-                setFileNameS3={setFileNameS3}
-              />
-            )}
+        <FileExplorer
+          isOpen={isOpen && activeFileExplore}
+          toggleMenu={toggleMenu}
+          setMobileSelectedDocument={setMobileSelectedDocument}
+          mobileSelectedDocument={mobileSelectedDocument}
+          pagePath={pagePath}
+          setSwiped={setSwiped}
+          swiped={swiped}
+          setSelectedPdf={setSelectedPdf}
+          leftWidth={leftWidth}
+          setSelectedFileS3={setSelectedFileS3}
+          setFileNameS3={setFileNameS3}
+        />
 
-            {/* {(isOpen && false) && ( */}
-            {(activeChatExplorer.includes(path)) && (
+        
+        {isOpen && !activeFileExplore && activeChatExplorer.includes(path) && (
+          <>
+            <ChatExplorer
+            />
+            {/* {JSON.stringify(activeFileExplore)}d.lwcrm */}
+            {/* {activeFileExplore ? (
+            ) : activeChatExplorer.includes(path) && (
               <ChatExplorer
               />
-            )}
+            )} */}
+
+            {/* {(isOpen && false) && ( */}
+            {/* {} */}
           </>
         )}
 

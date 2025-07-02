@@ -490,7 +490,7 @@ const sendMessageController = async (req, res) => {
       type: 'automate',
       conf: {
         userId: id,
-        agentId: agentID,
+        agentId: agent._id,
         chatId: chatId,
       }
     })
@@ -716,7 +716,8 @@ const getAgentsController = async (req, res) => {
     const dbAgent = await connectDB(`db_${id}_agents`);
 
     let selector = {}
-    if (search) {
+
+    if (search !== "undefined") {
       selector = {
         name: {
           $regex: `(?i)${search}`,
@@ -729,6 +730,7 @@ const getAgentsController = async (req, res) => {
     });
 
 
+    // console.log('result', result.docs)
     const dbChat = await connectDB(`db_${id}_chat`);
 
     const agentsWithTimestamps = await Promise.all(

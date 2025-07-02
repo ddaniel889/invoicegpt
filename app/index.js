@@ -82,7 +82,8 @@ server.listen(PORT, () => {
   
   const isProduction = process.argv.includes('-pro');
   
-  if (true) {
+  // if (isProduction) {
+    if (true) {
     const { exec } = require('child_process');
     
     validAutomate();

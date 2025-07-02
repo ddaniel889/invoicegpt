@@ -33,6 +33,8 @@ const meetGPT = async ({
           id: id,
           tokenGPT: prompt
         }
+
+        // updateAccount
         const text = `El token ha sido ingresado correctamente. ¡Acceso autorizado! 🎉`
 
         sendTextData({
@@ -1187,8 +1189,6 @@ const sendRealTime = async ({
 
 const validateToken = async (token) => {
   try {
-
-
 
     await axios.get("https://api.openai.com/v1/models", {
       headers: {

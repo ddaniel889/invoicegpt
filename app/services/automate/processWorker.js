@@ -115,49 +115,50 @@ parentPort.on('message', async (message) => {
               })
             }
 
-            if (processedData.documentType !== 'factura' && processedData.documentType !== 'albarán') {
-              await db_doc.insert({
-                _id: db._id,
-                _rev: db._rev,
-                status: 'processed',
-                statusAt: new Date().toISOString(),
-                name: result.name,
-                size: result.size,
-                cost: processedData.pages * pageCost,
-                mimeType: result.contentType
-              })
+            // if (processedData.documentType !== 'factura' && processedData.documentType !== 'albarán') {
+            //   await db_doc.insert({
+            //     _id: db._id,
+            //     _rev: db._rev,
+            //     status: 'processed',
+            //     statusAt: new Date().toISOString(),
+            //     name: result.name,
+            //     size: result.size,
+            //     cost: processedData.pages * pageCost,
+            //     mimeType: result.contentType
+            //   })
               
-              processedData = await getGPTData({
-                attach: file,
-                token: tokenGPT
-              });
+            //   processedData = await getGPTData({
+            //     attach: file,
+            //     token: tokenGPT
+            //   });
 
            
               
-              const spreadsheetId = "18ObbzTc5g-SzvFjw78PjOtwmZKdayqJcVr7_rwd4z5Q"
+            //   const spreadsheetId = "18ObbzTc5g-SzvFjw78PjOtwmZKdayqJcVr7_rwd4z5Q"
 
-              let { sheetName = 'spam', ...sheetData } = processedData;
-              const processedSheetData = Object.entries(sheetData).reduce((acc, [key, value]) => {
-                acc[key] = typeof value === 'object' && value !== null ? JSON.stringify(value) : value;
-                return acc;
-              }, {});
+            //   let { sheetName = 'spam', ...sheetData } = processedData;
+            //   const processedSheetData = Object.entries(sheetData).reduce((acc, [key, value]) => {
+            //     acc[key] = typeof value === 'object' && value !== null ? JSON.stringify(value) : value;
+            //     return acc;
+            //   }, {});
 
-              const result_sheet = await filterGoogleSheet(spreadsheetId, sheetName, [{
-                processedData: processedSheetData
-              }])
+            //   const result_sheet = await filterGoogleSheet(spreadsheetId, sheetName, [{
+            //     processedData: processedSheetData
+            //   }])
 
-              console.log('❌ Document skipped - Invalid invoice date or total amount');
+            //   console.log('❌ Document skipped - Invalid invoice date or total amount');
 
-              return parentPort.postMessage({
-                type: 'TASK_COMPLETED',
-                taskId: task.id,
-                metrics: {
-                  cost: processedData.pages * pageCost,
-                  googleSheets: result_sheet
-                }
-              });
-            }
+            //   return parentPort.postMessage({
+            //     type: 'TASK_COMPLETED',
+            //     taskId: task.id,
+            //     metrics: {
+            //       cost: processedData.pages * pageCost,
+            //       googleSheets: result_sheet
+            //     }
+            //   });
+            // }
 
+            console.log('process', processedData)
             telematel = await telematelFilter({
               processedData: processedData,
               config: {
@@ -248,7 +249,6 @@ const telematelFilter = async ({
   try {
     const { host, port, username, password } = config
 
-  
 
     let xmlFile;
     let xmlData;
@@ -340,13 +340,13 @@ const telematelFilter = async ({
           token: tokenResponse.data.access_token,
           host: host,
           port: port,
-          reference: supplier?.supplier?.user_character4
+          reference: supplier?.supplier?.user_character5
         }).catch(error => {
           throw new Error(`Error getting product: ${error.message}`);
         });
 
         objFlatten.invoice.lines = [{
-          product_id: supplier?.supplier?.user_character4,
+          product_id: supplier?.supplier?.user_character5,
           description: product?.product?.description_short,
           supplier_delivery_note_id: '',
           quantity: parseFloat(1.00),
@@ -382,7 +382,7 @@ const telematelFilter = async ({
         }
 
         const newLines = Object.entries(summedPrices).map(([noteId, totalPrice], index) => ({
-          product_id: supplier.supplier.user_character4,
+          product_id: supplier.supplier.user_character5,
           supplier_delivery_note_id: noteId,
           quantity: 1.00,
           price_quantity: 1.00,
@@ -447,7 +447,7 @@ const telematelFilter = async ({
 
       for (let line of objFlatten.delivery.lines) {
         if (!line.product_reference) {
-          line.product_id = supplier?.supplier?.user_character4
+          line.product_id = supplier?.supplier?.user_character5
         } else {
           const product = await getProduct({
             token: tokenResponse.data.access_token,
@@ -460,7 +460,7 @@ const telematelFilter = async ({
           });
 
           if (!product.success) {
-            line.product_id = supplier?.supplier?.user_character4
+            line.product_id = supplier?.supplier?.user_character5
           } else {
             line.product_id = product.product.product_id
             line.product_reference = product.product.product_reference
@@ -516,7 +516,7 @@ const getSupplier = async ({
               tax_identification_number
               code
               supplier_type
-              user_character4
+              user_character5
             }
           }
         }

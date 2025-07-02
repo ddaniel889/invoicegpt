@@ -70,6 +70,11 @@
     display: flex;
     flex-direction: column;
 
+    .agentsContainer {
+        height: 100%;
+        box-sizing: border-box;
+    }
+
     .chatsContainer {
         height: calc(100% - 76px);
         overflow-y: auto;
@@ -384,7 +389,6 @@
     justify-content: center;
     flex-direction: column;
     border: 2px dashed var(--d9d9e3-border);
-
     color: var(--_67-color);
     gap: 10px;
     font-weight: 600;

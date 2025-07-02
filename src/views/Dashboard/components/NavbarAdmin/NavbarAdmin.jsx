@@ -87,7 +87,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // const { unseenCount } = useSelector((state) => state.notifications)
+  const { unseenCount } = useSelector((state) => state.notifications)
   const { showModal } = useSelector((state) => state.user)
 
   const [themeStyles, setThemeStyles] = useState(

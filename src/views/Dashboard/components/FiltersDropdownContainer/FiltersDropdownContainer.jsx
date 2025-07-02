@@ -4,13 +4,13 @@ import { FaChevronDown } from "react-icons/fa";
 import { ReactComponent as BlackCircleChecked } from "../../assets/blackCircleChecked.svg";
 import { ReactComponent as GrayArrow } from "../../assets/grayArrow2.svg";
 import { useTranslation } from "react-i18next";
-import { useLocation, useNavigate,useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ReactComponent as FilterIcon } from "../../assets/S3/filterIconBars.svg";
 
 const FiltersDropdownContainer = ({
   selectedFilters = {},
   setSelectedFilters,
-  options = [], 
+  options = [],
   father
 }) => {
   const [t] = useTranslation('Contacts')
@@ -19,7 +19,7 @@ const FiltersDropdownContainer = ({
   const params = useParams()
   const [isOpen, setIsOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
-  const [customDate, setCustomDate] = useState(""); 
+  const [customDate, setCustomDate] = useState("");
   const [showCustomInput, setShowCustomInput] = useState(false);
   const dropdownRef = useRef(null);
   const [currentOptionSelected, setCurrentOptionSelected] = useState(null)
@@ -28,47 +28,47 @@ const FiltersDropdownContainer = ({
   // if(!(father == 'panelAutomate')){
 
   useEffect(() => {
-    if(location.search){
-          let path = location.search.slice(1,)
-            if(path.includes("&")){
-            path =  path.split("&").filter(filter => {
-             let type =  filter.split("=").slice(0,1)
-             if(type == "filter") return true
-             else return false
-            })
-           const [type, filter] = path.join("").split("=")
+    if (location.search) {
+      let path = location.search.slice(1,)
+      if (path.includes("&")) {
+        path = path.split("&").filter(filter => {
+          let type = filter.split("=").slice(0, 1)
+          if (type == "filter") return true
+          else return false
+        })
+        const [type, filter] = path.join("").split("=")
 
-            const searchParams = new URLSearchParams(location.search);
-           const valorOriginal = decodeURIComponent(searchParams.get('filter') || '');
-           let [category, subOption] = valorOriginal.split("_")
-            if(currentOptionSelected !== `${category} ${subOption}` && filter) {
-          setTimeout(()=>{
-            addFilterPath(`${category}_${subOption}`)
-          },50)
-          handleSubOptionClick(category,subOption)
-        }
-
-            } else {
-              if(location.search.split("=")[0] == "?filter"){
-         const searchParams = new URLSearchParams(location.search);
+        const searchParams = new URLSearchParams(location.search);
         const valorOriginal = decodeURIComponent(searchParams.get('filter') || '');
         let [category, subOption] = valorOriginal.split("_")
-        if(currentOptionSelected !== `${category} ${subOption}`) {
-          setTimeout(()=>{
+        if (currentOptionSelected !== `${category} ${subOption}` && filter) {
+          setTimeout(() => {
             addFilterPath(`${category}_${subOption}`)
-          },50)
-          handleSubOptionClick(category,subOption)
+          }, 50)
+          handleSubOptionClick(category, subOption)
+        }
+
+      } else {
+        if (location.search.split("=")[0] == "?filter") {
+          const searchParams = new URLSearchParams(location.search);
+          const valorOriginal = decodeURIComponent(searchParams.get('filter') || '');
+          let [category, subOption] = valorOriginal.split("_")
+          if (currentOptionSelected !== `${category} ${subOption}`) {
+            setTimeout(() => {
+              addFilterPath(`${category}_${subOption}`)
+            }, 50)
+            handleSubOptionClick(category, subOption)
+          }
         }
       }
-            }
 
 
 
-  
+
     }
-  },[location.search])
+  }, [location.search])
 
-  }
+
   const handleDropdownToggle = () => {
     setIsOpen(!isOpen);
     setSelectedCategory(null);
@@ -134,34 +134,35 @@ const FiltersDropdownContainer = ({
 
     setSelectedFilters((prevFilters) => ({
       ...prevFilters,
-      Fecha: selectedDate, 
+      Fecha: selectedDate,
     }));
   };
 
- const addFilterPath = (nuevoFiltro) => {
+  const addFilterPath = (nuevoFiltro) => {
     const searchParams = new URLSearchParams(location.search);
     searchParams.set('filter', nuevoFiltro);
 
     navigate({
       pathname: location.pathname,
       search: `?${searchParams.toString()}`,
-    }, { replace: true }); 
+    }, { replace: true });
   }
- const [width, setWidth] = useState(window.innerWidth);
+  const [width, setWidth] = useState(window.innerWidth);
 
   useEffect(() => {
     const handleResize = () => setWidth(window.innerWidth);
 
     window.addEventListener("resize", handleResize);
-    
+
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
   return (
     <>
       {isOpen && (
         <div className={styles.bg} onClick={handleDropdownToggle}></div>
       )}
-      <div className={styles.dropdownContainer} style={{minWidth:width<=768 && 'fit-content'}}>
+      <div className={styles.dropdownContainer} style={{ minWidth: width <= 768 && 'fit-content' }}>
         <div
           className={styles.filterSort}
           onClick={handleDropdownToggle}
@@ -169,9 +170,9 @@ const FiltersDropdownContainer = ({
         >
           {width <= 768 ? (
             <>
-            <div className={styles.searchIconsWrappers}>
-              <FilterIcon/>
-            </div>
+              <div className={styles.searchIconsWrappers}>
+                <FilterIcon />
+              </div>
             </>
           ) : (
             <>
@@ -179,15 +180,15 @@ const FiltersDropdownContainer = ({
                 {t('sortBy')}:
               </span>
               <b>
-                {currentOptionSelected 
-                  ? t(`${currentOptionSelected}`) 
-                  : selectedFilters && Object.keys(selectedFilters).length 
-                    ? t('filtersApplied') 
+                {currentOptionSelected
+                  ? t(`${currentOptionSelected}`)
+                  : selectedFilters && Object.keys(selectedFilters).length
+                    ? t('filtersApplied')
                     : t('select')}
               </b>
               <FaChevronDown className={styles.chevronIcon} />
             </>
-            
+
           )}
         </div>
 
@@ -202,7 +203,7 @@ const FiltersDropdownContainer = ({
                     setCurrentOptionSelected(null)
                     setIsOpen(false);
                     setSelectedCategory(null);
-                  }} 
+                  }}
                 >
                   {t('restartFilters')}
                 </div>
@@ -223,41 +224,41 @@ const FiltersDropdownContainer = ({
                 {options.find((opt) => opt.name === selectedCategory)
                   ?.subOptions === "currencies"
                   ? currenciesOptions.map((currency, subIndex) => {
-                      const subOption = `${currency.name} (${currency.code}) - ${currency.symbol}`;
-                      return (
-                        <div
-                          key={subIndex}
-                          className={styles.dropdownOption}
-                          onClick={() =>
-                            handleSubOptionClick(
-                              selectedCategory,
-                              currency.code
-                            )
-                          }
-                        >
-                          {subOption}
-                          {selectedFilters[selectedCategory] === subOption && (
-                            <BlackCircleChecked />
-                          )}
-                        </div>
-                      );
-                    })
+                    const subOption = `${currency.name} (${currency.code}) - ${currency.symbol}`;
+                    return (
+                      <div
+                        key={subIndex}
+                        className={styles.dropdownOption}
+                        onClick={() =>
+                          handleSubOptionClick(
+                            selectedCategory,
+                            currency.code
+                          )
+                        }
+                      >
+                        {subOption}
+                        {selectedFilters[selectedCategory] === subOption && (
+                          <BlackCircleChecked />
+                        )}
+                      </div>
+                    );
+                  })
                   : options
-                      .find((opt) => opt.name === selectedCategory)
-                      ?.subOptions.map((subOption, subIndex) => (
-                        <div
-                          key={subIndex}
-                          className={styles.dropdownOption}
-                          onClick={() =>
-                            handleSubOptionClick(selectedCategory, subOption.value)
-                          }
-                        >
-                          {subOption.display}{" "}
-                          {selectedFilters[selectedCategory] === subOption.value && (
-                            <BlackCircleChecked />
-                          )}
-                        </div>
-                      ))}
+                    .find((opt) => opt.name === selectedCategory)
+                    ?.subOptions.map((subOption, subIndex) => (
+                      <div
+                        key={subIndex}
+                        className={styles.dropdownOption}
+                        onClick={() =>
+                          handleSubOptionClick(selectedCategory, subOption.value)
+                        }
+                      >
+                        {subOption.display}{" "}
+                        {selectedFilters[selectedCategory] === subOption.value && (
+                          <BlackCircleChecked />
+                        )}
+                      </div>
+                    ))}
               </div>
             )}
 

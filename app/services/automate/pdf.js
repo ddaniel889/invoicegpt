@@ -72,6 +72,8 @@ const ini_document = `**INSTRUCCIONES**
       searchCifCompany = false,
       imageSize = "1536x2048",
     }) => {
+
+      console.log('image gpt telematel', image)
       let systemPrompt = '';
     
       if (searchCif) {
@@ -255,7 +257,7 @@ const ini_document = `**INSTRUCCIONES**
     
         return { ...parsedResponse, totalTokens, totalPrice: totalCost };
       } catch (e) {
-        console.error("Error in documentGPT:", e.response.data);
+        console.error("Error in documentGPT pdf:", e.response.data);
         return {
           error: e.message || "An error occurred in documentGPT",
           totalTokens: 0,

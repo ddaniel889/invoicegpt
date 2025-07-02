@@ -122,6 +122,7 @@
     }
 
     &.activeTab {
+        border-left: none;
         background: var(--fa-background);
         min-width: 32px;
         max-width: 32px;
