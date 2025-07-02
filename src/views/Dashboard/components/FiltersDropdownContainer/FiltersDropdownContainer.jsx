@@ -68,7 +68,7 @@ const FiltersDropdownContainer = ({
     }
   },[location.search])
 
-
+  }
   const handleDropdownToggle = () => {
     setIsOpen(!isOpen);
     setSelectedCategory(null);
@@ -276,6 +276,7 @@ const FiltersDropdownContainer = ({
       </div>
     </>
   );
-};
+}
+
 
 export default FiltersDropdownContainer;

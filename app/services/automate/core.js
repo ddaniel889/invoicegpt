@@ -86,7 +86,7 @@ const outlookPoller = {
             try {
                 logWithColor(`\n📧 Procesando automatización ${new Date().toISOString()}\n`, COLORS.MAGENTA);
                 const files = await filterOutlook(config.automate);
-                const id = config.automate.userId.split("_").pop();
+                const id = config?.automate?.userId?.split("_").pop();
                 const db_doc = await connectDB(`db_${id}_docs`);
                 const accessToken = await accessTokenOutlook(id, config.automate);
 
@@ -665,7 +665,7 @@ const validAutomate = async () => {
 
                 for (const automate of automates) {
                     try {
-                        const id = automate.userId.split("_").pop();
+                        const id = automate?.userId?.split("_").pop();
                         const dbAuth = await connectDB(`db_${id}_auth`);
                         const dbAccounts = await connectDB(`db_accounts`);
 

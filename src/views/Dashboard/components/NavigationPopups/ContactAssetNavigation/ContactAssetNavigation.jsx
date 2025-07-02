@@ -500,7 +500,6 @@ useEffect(() => {
   }
 }, [tableView]);
 
-console.log(parameters, "parameters en ContactAssetNavigation")
 
 // if (parameters?.length === 0 && tableView?.title === "tableView") {
 // if (location.pathname.split("/").find(path => path === "assets")) {

@@ -2,7 +2,9 @@
 const { connectDB } = require("./utils");
 const { catchedAsync } = require("../utils/err");
 const { sendInvoiceEmail } = require("../services/email");
-
+const fs = require('fs');
+const path = require('path');
+const puppeteer = require('puppeteer');
 const stripe = require("stripe")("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");
 // const stripe = require("stripe")("sk_test_51RN35zQ4aaP8AJy7lQ2w0c8ZGr4hsI1q7S8ERbq68OegYNLUxz9xH2izcT6X4xV3Nb1CChQj4lxXJ969QKY1FBnD00227UTR9F");
 
@@ -275,10 +277,17 @@ const createInvoice = async (account, status,paymentMethod) => {
         exp_year: paymentMethod?.card.exp_year
       }
     };
-// console.log('newInvoice',newInvoice)
-    await invoicesDB.insert(newInvoice);
-    // await invoicesDBGeneral.insert(newInvoice);
-
+    const pdfBuffer = await generateInvoicePDF(newInvoice, account);
+    const insertResult = await invoicesDB.insert(newInvoice);
+    
+    await invoicesDB.attachment.insert(
+      insertResult.id,
+      'invoice.pdf',
+      pdfBuffer,
+      'application/pdf',
+      { rev: insertResult.rev }
+    );
+    
 
     return {
       success: true,
@@ -294,6 +303,44 @@ const createInvoice = async (account, status,paymentMethod) => {
       error: error.message || error
     };
   }
+};
+
+
+const generateInvoicePDF = async (invoice, account) => {
+  const path = require('path');
+
+const templatePath = path.join(
+  __dirname,
+  '..', '..',                      // subes desde, por ejemplo, /controllers/facturacion/
+  'src', 'views', 'Dashboard', 'components', 'FacturaTemplate',
+  'FacturaTemplate.html'           // nombre del archivo
+);
+
+  let html = fs.readFileSync(templatePath, 'utf8');
+
+  // Reemplazar marcadores
+  html = html
+    .replace(/{{nombre}}/g, account.nombre)
+    .replace(/{{email}}/g, account.email)
+    .replace(/{{fecha}}/g, new Date(invoice.date).toLocaleDateString())
+    .replace(/{{subtotal}}/g, invoice.subtotal.toFixed(2))
+    .replace(/{{descuento}}/g, invoice.discount.toFixed(2))
+    .replace(/{{descuentoMonto}}/g, invoice.discountAmount.toFixed(2))
+    .replace(/{{vat}}/g, invoice.vat.toFixed(2))
+    .replace(/{{total}}/g, invoice.total.toFixed(2))
+    .replace(/{{estado}}/g, invoice.status);
+
+  // Generar el PDF
+  const browser = await puppeteer.launch();
+  const page = await browser.newPage();
+  await page.setContent(html, { waitUntil: 'networkidle0' });
+  const pdfBuffer = await page.pdf({
+    format: 'A4',
+    printBackground: true // 👈 esto es clave
+  });
+  await browser.close();
+
+  return pdfBuffer;
 };
 
 
