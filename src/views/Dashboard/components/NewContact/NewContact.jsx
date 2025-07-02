@@ -65,7 +65,9 @@ const NewContact = ({
   customStyleColumnDirection,
   customStyleModalTemplate,
   customStyleNavigationPopupsContainer,
-  customStyleSectionContact
+  customStyleSectionContact,
+  isGlobalTables,
+  createData, tableId, headers 
 }) => {
   const [t] = useTranslation("Contacts");
   const [showCreateParameter, setShowCreateParameter] = useState(false)
@@ -319,80 +321,86 @@ console.log('contactData',contactData)
 
   const handleCreateContact = (e) => {
     e.preventDefault();
+    if(isGlobalTables) {
+      createData(tableId, headers,contactData,'contacts');
+      setShowNewContact(false);
+    }else{
 
-    if (contact || contactId) {
-      const id = contact?._id || contactId;
-
-      dispatch(updateContact({ id, contactData }))
-        .then((result) => {
-          if (result.meta.requestStatus === "fulfilled") {
-
-            if (setNewContact) setNewContact(false);
-
-            if (fatherNewContact === "home") {
-              navigate("/admin/home");
-            } else if (fatherNewContact === "contacts") {
-              navigate("/admin/contacts");
-            } else if (fatherNewContact === "panel") {
-              setNewContact && setNewContact(false);
-            } else if (fatherNewContact === "chat") {
-              navigate("/admin/chat");
-              } else if (fatherNewContact === "chatId") {
-              navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`);
-              } else if (fatherNewContact === "agentId") {
-              navigate(`/admin/chat/${fatherIdNewcontact}`);
-            } else if(setShowNewContact){
-              setShowNewContact(false);
-            } else{
-              navigate("/admin/contacts");
+      if (contact || contactId) {
+        const id = contact?._id || contactId;
+  
+        dispatch(updateContact({ id, contactData }))
+          .then((result) => {
+            if (result.meta.requestStatus === "fulfilled") {
+  
+              if (setNewContact) setNewContact(false);
+  
+              if (fatherNewContact === "home") {
+                navigate("/admin/home");
+              } else if (fatherNewContact === "contacts") {
+                navigate("/admin/contacts");
+              } else if (fatherNewContact === "panel") {
+                setNewContact && setNewContact(false);
+              } else if (fatherNewContact === "chat") {
+                navigate("/admin/chat");
+                } else if (fatherNewContact === "chatId") {
+                navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`);
+                } else if (fatherNewContact === "agentId") {
+                navigate(`/admin/chat/${fatherIdNewcontact}`);
+              } else if(setShowNewContact){
+                setShowNewContact(false);
+              } else{
+                navigate("/admin/contacts");
+              }
+  
+              dispatch(setFatherNewContact(""));
+            } else {
+              console.error("Error actualizando el contacto:", result.error);
             }
-
-            dispatch(setFatherNewContact(""));
-          } else {
-            console.error("Error actualizando el contacto:", result.error);
-          }
-        })
-        .catch((error) => {
-          console.error("Error inesperado:", error);
-        });
-    } else {
-      dispatch(
-        createContact({
-          data: {
-            ...contactData,
-            seen: true,
-          },
-        })
-      )
-      
-        .then((result) => {
-          if (result.meta.requestStatus === "fulfilled") {
-            setNewContact && setNewContact(false);
-            fatherNewContact === "home"
-              ? navigate("/admin/home")
-              : fatherNewContact === "contacts"
-              ? navigate("/admin/contacts")
-              : fatherNewContact === "panel"
-              ? setNewContact && setNewContact(false)
-              : fatherNewContact === "chat"
-              ? navigate("/admin/chat")
-              : fatherNewContact === "chatId"
-              ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
-              : fatherNewContact === "agentId"
-              ? navigate(`/admin/chat/${fatherIdNewcontact}`)
-              : setShowNewContact ? setShowNewContact(false)
-              : navigate("/admin/contacts")
-            dispatch(setFatherNewContact(""));
-
-            dispatch(setContact(null));
-          } else {
-            console.error("Error creating contact:", result.error);
-          }
-        })
-        .catch((error) => {
-          console.error("Unexpected error:", error);
-        });
+          })
+          .catch((error) => {
+            console.error("Error inesperado:", error);
+          });
+      } else {
+        dispatch(
+          createContact({
+            data: {
+              ...contactData,
+              seen: true,
+            },
+          })
+        )
+        
+          .then((result) => {
+            if (result.meta.requestStatus === "fulfilled") {
+              setNewContact && setNewContact(false);
+              fatherNewContact === "home"
+                ? navigate("/admin/home")
+                : fatherNewContact === "contacts"
+                ? navigate("/admin/contacts")
+                : fatherNewContact === "panel"
+                ? setNewContact && setNewContact(false)
+                : fatherNewContact === "chat"
+                ? navigate("/admin/chat")
+                : fatherNewContact === "chatId"
+                ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
+                : fatherNewContact === "agentId"
+                ? navigate(`/admin/chat/${fatherIdNewcontact}`)
+                : setShowNewContact ? setShowNewContact(false)
+                : navigate("/admin/contacts")
+              dispatch(setFatherNewContact(""));
+  
+              dispatch(setContact(null));
+            } else {
+              console.error("Error creating contact:", result.error);
+            }
+          })
+          .catch((error) => {
+            console.error("Unexpected error:", error);
+          });
+      }
     }
+
   };
 
   const handleCloseNewContact = () => {

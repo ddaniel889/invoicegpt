@@ -68,6 +68,12 @@ const {
   verifyRecoveryCodeController,
   getAllInvoices,
   getAllInvoicesById,
+  getInvoicePdf,
+  createTableController,
+  getTablesController,
+  createTableDataController,
+  getTableData,
+  updateTableTypeController,
 
 } = require("../controllers/user");
 
@@ -151,6 +157,14 @@ userManagerRouter
 
   .get("/get-all-invoices", authenticateToken, getAllInvoices)
   .get("/get-all-invoices-by-id/:id", authenticateToken, getAllInvoicesById)
+  .get("/get-invoice-pdf/:invoiceId", authenticateToken, getInvoicePdf)
+  
+  
+  .post("/create-table", authenticateToken, createTableController)
+  .get("/get-tables", authenticateToken, getTablesController)
+  .post("/create-table-data", authenticateToken, createTableDataController)
+  .get("/get-table-data/:tableId", authenticateToken, getTableData )
+  .post("/update-table-type", authenticateToken, updateTableTypeController )
 
 
 module.exports = userManagerRouter;

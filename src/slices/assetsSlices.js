@@ -44,7 +44,6 @@ const assetsSlices = createSlice({
       .addCase(getAssetsStatusViewed.fulfilled, (state, action) => {
         state.loading = false;
         state.unseenCount = action.payload.totalUnseenAssets
-        console.log('action assets visto',action.payload.totalUnseenAssets)
       })
       .addCase(getAssetsStatusViewed.rejected, (state, action) => {
         state.error = action.payload;
