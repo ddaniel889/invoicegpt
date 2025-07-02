@@ -2820,6 +2820,194 @@ const getAllInvoicesById = async (req, res) => {
 };
 
 
+const getInvoicePdf = async (req, res) => {
+  try {
+    const { invoiceId } = req.params;
+    const idFormated = req.user._id.split("_").pop();
+    const dbName = `db_${idFormated}_invoice`;
+    const db = await connectDB(dbName);
+
+    let invoice;
+    try {
+      invoice = await db.get(invoiceId, { attachments: true });
+    } catch (err) {
+      if (err.statusCode === 404) {
+        return res.status(404).json({
+          message: "La factura no existe en la base de datos",
+          error: err.reason || "Factura no encontrada"
+        });
+      }
+
+      throw err;
+    }
+
+    console.log('invoice',invoice)
+    if (!invoice._attachments || !invoice._attachments["invoice.pdf"]) {
+      return res.status(404).json({ message: "El PDF no está adjunto a esta factura." });
+    }
+
+    const attachment = invoice._attachments["invoice.pdf"];
+
+    if (!attachment.data) {
+      return res.status(404).json({ message: "Adjunto no encontrado o sin datos." });
+    }
+
+    const base64 = `data:${attachment.content_type};base64,${attachment.data}`;
+
+    return res.status(200).json({
+      filename: "invoice.pdf",
+      pdfBase64: base64,
+    });
+
+  } catch (err) {
+    console.error("Error al obtener la factura:", err);
+    return res.status(500).json({
+      message: "Error interno al obtener el archivo",
+      error: err.message || "Error desconocido"
+    });
+  }
+};
+
+
+
+const createTableController = async (req, res) => {
+  try {
+    const { headers,name } = req.body;
+    const idFormated = req.user._id.split("_").pop();
+console.log('creando tabla',headers)
+    if (!Array.isArray(headers) || headers.length === 0) {
+      return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos con label y key' });
+    }
+
+    const isValid = headers.every(item =>
+      typeof item === 'object' &&
+      typeof item.label === 'string' &&
+      typeof item.key === 'string'
+    );
+
+    if (!isValid) {
+      return res.status(400).json({ error: 'Cada elemento debe tener un label y un key como strings' });
+    }
+
+    const db = await connectDB(`db_${idFormated}_table`);
+
+    const newTable = {
+      _id: uuidv4(),
+      createdAt: new Date().toISOString(),
+      name,
+      headers: headers
+    };
+
+    await db.insert(newTable);
+
+    return res.status(201).json({ message: 'Tabla creada con éxito', tableId: newTable._id });
+  } catch (error) {
+    console.error('Error creando tabla:', error);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+
+
+const getTablesController = async (req, res) => {
+  try {
+    const idFormated = req.user._id.split("_").pop();
+
+    const db = await connectDB(`db_${idFormated}_table`);
+
+    const result = await db.find({
+      selector: {}
+    });
+    
+
+    return res.status(200).json({
+      tables: result.docs
+    });
+  } catch (error) {
+    console.error('Error obteniendo tablas:', error);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+
+const createTableDataController = async (req, res) => {
+  try {
+    const { tableId, headers,data,type } = req.body;
+    const idFormated = req.user._id.split('_').pop(); // suponiendo formato "user_xxxx"
+console.log('type',type)
+    // Validación básica
+    if (!Array.isArray(headers) || headers.length === 0 || !tableId) {
+      return res.status(400).json({ error: 'Faltan datos requeridos: tableId o headers' });
+    }
+
+    // Crear el objeto vacío basado en los keys de los headers
+    const emptyData = headers.reduce((acc, header) => {
+      if (header.key) {
+        acc[header.key] = ''; // puedes usar null si prefieres
+      }
+      return acc;
+    }, {});
+
+    // Crear el documento
+    const newData = {
+      _id: uuidv4(),
+      tableId,
+      createdAt: new Date().toISOString(),
+      ...emptyData,
+      ...data,
+      type:type || 'blank'
+    };
+
+    // Conexión a la base de datos específica de esa tabla
+    const db = await connectDB(`db_${idFormated}_table_${tableId}`);
+    await db.insert(newData);
+
+    return res.status(201).json({ message: 'Fila vacía creada exitosamente', data: newData });
+  } catch (error) {
+    console.error('Error al crear fila vacía de tabla:', error);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+
+
+const getTableData = async (req, res) => {
+  try {
+    const { tableId } = req.params;
+    const idFormated = req.user._id.split("_").pop();
+
+    const db = await connectDB(`db_${idFormated}_table_${tableId}`);
+    const result = await db.find({
+      selector: { },
+    });
+
+    return res.status(200).json({ rows: result.docs });
+  } catch (err) {
+    console.error("Error al obtener datos de la tabla:", err);
+    return res.status(500).json({ error: "Error interno del servidor" });
+  }
+};
+
+const updateTableTypeController = async (req, res) => {
+  try {
+    const { tableId, newType, newHeaders } = req.body;
+    const idFormated = req.user._id.split("_").pop();
+    const db = await connectDB(`db_${idFormated}_table`);
+
+    const table = await db.get(tableId);
+    table.type = newType;
+
+    if (Array.isArray(newHeaders)) {
+      table.headers = newHeaders; // ← agrega esta línea para actualizar headers si vienen en la request
+    }
+
+    const result = await db.insert(table);
+    return res.status(200).json({ success: true, result });
+  } catch (error) {
+    console.error("Error updating table type:", error);
+    return res.status(500).json({ success: false, message: "Error actualizando tipo de tabla." });
+  }
+};
+
+
+
 module.exports = {
 
 
@@ -2885,5 +3073,11 @@ module.exports = {
   getUpgradeNotes: catchedAsync(getUpgradeNotes),
   deleteUpgradeNote: catchedAsync(deleteUpgradeNote),
   getAllInvoices: catchedAsync(getAllInvoices),
-  getAllInvoicesById: catchedAsync(getAllInvoicesById)
+  getAllInvoicesById: catchedAsync(getAllInvoicesById),
+  getInvoicePdf: catchedAsync(getInvoicePdf),
+  createTableController: catchedAsync(createTableController),
+  getTablesController: catchedAsync(getTablesController),
+  createTableDataController: catchedAsync(createTableDataController),
+  getTableData: catchedAsync(getTableData),
+  updateTableTypeController: catchedAsync(updateTableTypeController),
 };

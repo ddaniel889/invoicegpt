@@ -240,7 +240,9 @@ const NewProduct = ({
   customStyleButtonHeader,
   customStyleColumnDirection,
   customStyleModalTemplate,
-  customStyleNavigationPopupsContainer
+  customStyleNavigationPopupsContainer,
+  isGlobalTables,
+  createData, tableId, headers 
 }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
   const [showCreateParameter, setShowCreateParameter] = useState(false)
@@ -563,6 +565,10 @@ fn()
 
   const handleCreateAsset = async () => {
 
+   if(isGlobalTables){
+    createData(tableId, headers,userData,'assets');
+    setShowNewContact(false);
+   }else{
     let action;
     if (asset && Object.keys(asset).length > 0) {
       action = updateAsset({
@@ -582,6 +588,7 @@ fn()
       console.error("Error en la operación del asset:", error);
     }
 
+   }
     handleCloseNewClient();
   };
   const handleDelete = async () => {

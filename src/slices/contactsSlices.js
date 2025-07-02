@@ -111,7 +111,6 @@ const contactsSlices = createSlice({
       .addCase(getContactsStatusViewed.fulfilled, (state, action) => {
         state.loading = false;
         state.unseenCount = action.payload.totalUnseenContacts
-        console.log('action contactos visto',action.payload.totalUnseenContacts)
       })
       .addCase(getContactsStatusViewed.rejected, (state, action) => {
         state.error = action.payload;

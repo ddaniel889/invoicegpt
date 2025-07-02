@@ -1112,3 +1112,157 @@ export const getAllInvoicesById = createAsyncThunk(
     }
   }
 );
+export const getInvoicePdf = createAsyncThunk(
+  "user/get-invoice-pdf",
+  async ({invoiceId}, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.get(`/user/get-invoice-pdf/${invoiceId}`, {
+        // responseType: 'blob',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+      return rejectWithValue(
+        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
+      );
+    }
+  }
+);
+export const createTable = createAsyncThunk(
+  "user/create-table",
+  async ({headers,name}, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.post(`/user/create-table`,{
+       headers,name
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+      return rejectWithValue(
+        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
+      );
+    }
+  }
+);
+export const createTableData = createAsyncThunk(
+  "user/create-table-data",
+  async ({tableId, headers,data,type }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.post(`/user/create-table-data`,{
+       tableId, headers,data,type 
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+      return rejectWithValue(
+        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
+      );
+    }
+  }
+);
+export const getTables = createAsyncThunk(
+  "user/get-tables",
+  async (_, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.get(`/user/get-tables`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+      return rejectWithValue(
+        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
+      );
+    }
+  }
+);
+
+
+// actions/user.js
+export const getTableData = createAsyncThunk(
+  "user/get-table-data",
+  async (tableId, { rejectWithValue }) => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      const token = user.accessToken;
+
+      const response = await apiBackend.get(`/user/get-table-data/${tableId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+
+      return {
+        tableId,
+        data: response.data.rows // <-- este es el array con los documentos tipo "row"
+      };
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.error || "Error al obtener datos de la tabla");
+    }
+  }
+);
+
+
+export const updateTableType = createAsyncThunk(
+  "user/update-table-type",
+  async ({ tableId, newType,newHeaders }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.post(`/user/update-table-type`,{
+        tableId, newType,newHeaders 
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+      return rejectWithValue(
+        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
+      );
+    }
+  }
+);

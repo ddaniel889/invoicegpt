@@ -83,7 +83,10 @@ const NewBIll = ({ setShowNewBill,
   customStyleColumnDirection,
   customStyleModalTemplate,
   customStyleNavigationPopupsContainer,
-  fatherDoc 
+  fatherDoc ,
+
+  isGlobalTables,
+  createData, tableId, headers 
 }) => {
   const dispatch = useDispatch();
   const { t } = useTranslation("navbarAdmin");
@@ -475,65 +478,72 @@ const NewBIll = ({ setShowNewBill,
   const fileInputRef = useRef(null);
   const [selectedAssetLine, setSelectedAssetLine] = useState();
   const saveDocument = async () => {
-    if (!infoBill.documentTitle ) {
-      setShowCorporativeModal(true);
-      setCorporativeTitle(t("nameAndFileIsRequired"));
-      setCorporativeMessage(t("nameFileRequiredCreateTransaction"));
-      return;
-    }
+    
+   if(isGlobalTables){
+    createData(tableId, headers,infoBill,'docs');
+    setShowNewBill(false);
+   }else{
 
-    setIsLoading(true);
-
-    try {
-
-      // let response;
-
-      // if (updatingDoc) {
-      //   response = await dispatch(
-      //     updateDoc({
-      //       docId: infoBill._id,
-      //       updates: infoBill,
-      //     })
-      //   );
-      // } else {
-      //   response = await dispatch(
-      //     addDoc({ doc: infoBill, files: [infoBill.pdfFile] })
-      //   );
-      //   const etag = response?.payload?.etag?.replace(/"/g, "");
-
-      //   setInfoBill((prev) => ({
-      //     ...prev,
-      //     ETag: etag,
-      //     uploaded: true,
-      //   }));
-      // }
-
-      // // Si no hay archivo en pdfFile, se asume que ya fue subido
-      // if (!infoBill.pdfFile) {
-      //   const userLocalStorage = localStorage.getItem("user");
-      //   const parsedUser = userLocalStorage
-      //     ? JSON.parse(userLocalStorage)
-      //     : null;
-
-      //   if (parsedUser) {
-      //     await dispatch(
-      //       getUserFiles({ userId: user.id, token: parsedUser.accessToken })
-      //     ).unwrap();
-      //   }
-      // }
-      handleUploadFile(infoBill.documentTitle,id)
-
-    } catch (error) {
-      console.error("Error en saveDocument:", error);
-    } finally {
-      setIsLoading(false);
-      if (setShowNewBill) {
-        getDocuments();
-        setShowNewBill(false);
-      } else {
-        navigate(`/admin/docs/${contactId}`);
-      }
-    }
+     if (!infoBill.documentTitle ) {
+       setShowCorporativeModal(true);
+       setCorporativeTitle(t("nameAndFileIsRequired"));
+       setCorporativeMessage(t("nameFileRequiredCreateTransaction"));
+       return;
+     }
+ 
+     setIsLoading(true);
+ 
+     try {
+ 
+       // let response;
+ 
+       // if (updatingDoc) {
+       //   response = await dispatch(
+       //     updateDoc({
+       //       docId: infoBill._id,
+       //       updates: infoBill,
+       //     })
+       //   );
+       // } else {
+       //   response = await dispatch(
+       //     addDoc({ doc: infoBill, files: [infoBill.pdfFile] })
+       //   );
+       //   const etag = response?.payload?.etag?.replace(/"/g, "");
+ 
+       //   setInfoBill((prev) => ({
+       //     ...prev,
+       //     ETag: etag,
+       //     uploaded: true,
+       //   }));
+       // }
+ 
+       // // Si no hay archivo en pdfFile, se asume que ya fue subido
+       // if (!infoBill.pdfFile) {
+       //   const userLocalStorage = localStorage.getItem("user");
+       //   const parsedUser = userLocalStorage
+       //     ? JSON.parse(userLocalStorage)
+       //     : null;
+ 
+       //   if (parsedUser) {
+       //     await dispatch(
+       //       getUserFiles({ userId: user.id, token: parsedUser.accessToken })
+       //     ).unwrap();
+       //   }
+       // }
+       handleUploadFile(infoBill.documentTitle,id)
+ 
+     } catch (error) {
+       console.error("Error en saveDocument:", error);
+     } finally {
+       setIsLoading(false);
+       if (setShowNewBill) {
+         getDocuments();
+         setShowNewBill(false);
+       } else {
+         navigate(`/admin/docs/${contactId}`);
+       }
+     }
+   }
 
   };
 

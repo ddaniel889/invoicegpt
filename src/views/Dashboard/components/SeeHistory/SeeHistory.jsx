@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { getAllInvoices } from "../../../../actions/user";
 import Button from "../Button/Button";
+import { useNavigate } from "react-router-dom";
 
 const historyData = [
   {
@@ -85,6 +86,7 @@ const SeeHistory = ({
   const { t,i18n  } = useTranslation("navbarAdmin");
   const dispatch = useDispatch()
    const { user} = useSelector((state) => state.user);
+   const navigate = useNavigate()
   const [invoices,setInvoices] = useState([])
   useEffect(() => {
     const fetchInvoices = async () => {
@@ -177,7 +179,7 @@ const SeeHistory = ({
                   {t('plan')} <strong>{t('Plus')}</strong>
                 </p>
                 <div className={styles.btns}>
-                  <button onClick={() => setSeeBill(true)}>
+                  <button onClick={() => navigate(`/admin/invoice/${item._id}`)}>
                     <img src={pdfIcon} alt="" />
                     {t('seePdf')}
                   </button>
