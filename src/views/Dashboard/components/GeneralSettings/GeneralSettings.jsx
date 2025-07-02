@@ -158,7 +158,8 @@ const GeneralSettings = ({
         setDefaultPayMethod={setDefaultPayMethod}
       />
     ),
-    speech:() => <Speech/>,
+    speech:() => <Speech 
+        userData={userData} setUserData={setUserData}/>,
     team: () => <Team />,
     getPlus: () => <GetPlus />,
     workspace: () => <Workspace showWorkspace={showWorkspace} setShowWorkspace={setShowWorkspace} setShowInviteToWorkspace={setShowInviteToWorkspace} />,
@@ -189,6 +190,7 @@ const GeneralSettings = ({
     : null;
 
   const handleSave = async () => {
+    console.log('esto es userData',userData)
     const userDataToSave = {
       ...userData,
 
@@ -196,6 +198,7 @@ const GeneralSettings = ({
     };
     i18n.changeLanguage(userData?.language);
     localStorage.setItem("language", userData?.language);
+    console.log('esto es userDataToSave',userDataToSave)
     dispatch(updateAccount({ data: userDataToSave }));
     setInitialUserData(userData); 
     setHasChanges(false);

@@ -1,14 +1,48 @@
 .card {
   background: var(--white-color);
-  border-radius: 8px;
+  /* border-radius: 8px; */
   padding: 8px;
   display: flex;
   flex-direction: column;
+  border-bottom: 1px solid #d9d9d9;
 }
 
 .row1 {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  .left{
+    display: flex;
+  }
+  .right{
+    .firstLine{
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      span{
+        display: flex;
+      align-items: center;
+      gap: 3px;
+      }
+    }
+    .secondLine{
+      display: flex;
+      justify-content: end;
+      gap: 5px;
+      button{
+        display:flex;
+        align-items: center;
+        gap:5px;
+        border-radius: 8px;
+        color:#4F5660;
+        border: none;
+        padding: 5px;
+        font-size:11px;
+      }
+    }
+  }
 }
 
 .avatar {
@@ -28,9 +62,11 @@
 }
 
 .title {
-  font-weight: bold;
   font-size: 14px;
   color: var(--black-color);
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .subtitles {
@@ -51,15 +87,32 @@
 .description {
   color: var(--_6-color);
   font-size: 0.9rem;
-  margin: 12px 0;
-  margin-bottom: 24px;
+  /* margin: 12px 0;
+  margin-bottom: 24px; */
 }
 
-.row3 {
+.row2 {
     position: relative;
   display: flex;
-  justify-content: end;
+  justify-content: space-between;
+  
   margin-top: auto;
+  .left{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    .textContainer{
+      display: flex;
+      align-items: center;
+      gap:5px;
+      .colorGrey{
+        color:#9F9595;
+      }
+    }
+    span{
+      font-size: 12px;
+    }
+  }
 }
 
 .circleButton {
@@ -80,4 +133,7 @@
     border:none;
     background-color: var(--ececf1-background);;
     width: 65px;
+}
+.inputInButton::placeholder{
+  font-size: 11px;
 }

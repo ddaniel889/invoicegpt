@@ -180,6 +180,7 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
 
   return (
     <div>
+ {totalAutomations > 20 && (
       <div className={styles.headerConnectedApps}>
         {/* <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           <p>{t('tokens')}</p>
@@ -191,7 +192,7 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
             +
           </Button>
         </div> */}
-        {totalAutomations > 20 && (
+       
 
           <div  >
             <PaginationTables totalData={totalAutomations}
@@ -201,8 +202,9 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
               setLimit={setLimit}
               father={"connectedApps"} />
           </div>
-        )}
+        
       </div>
+      )}
       <div style={{ color: "#666666", fontSize: "14px", marginBottom: "5%" }}>
         <div>
           <SearchIconWithIcon
