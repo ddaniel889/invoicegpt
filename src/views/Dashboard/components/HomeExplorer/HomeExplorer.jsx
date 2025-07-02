@@ -33,10 +33,11 @@ import { ReactComponent as IconUpload } from "./assets/icon-upload.svg";
 import { ReactComponent as IconWorkflows } from "./assets/icon-workflows.svg";
 import { ReactComponent as IconAddTransaction } from "./assets/icon-add-transaction.svg";
 import { ReactComponent as IconWorkspace } from "./assets/icon-workspace.svg";
+import { ReactComponent as IconDoc } from "./assets/icon-doc.svg";
 
 import { setShowModal } from "../../../../slices/userSlices";
 
-const HomeExplorer = ({ isOpen, setIsOpen, isTransparent}) => {
+const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore}) => {
 
     const navigate = useNavigate();
     const dispatch = useDispatch();
@@ -89,10 +90,22 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent}) => {
             navigate("/admin/chats");
         }
     }, {
+        name: "Documentos",
+        label: "Documentos",
+        icon: <IconDoc />,
+        label: 10,
+        action: () => {
+            setIsOpen(true);
+            setActiveFileExplore(true);
+            // setIsOpen(true);
+            // navigate("/admin/chats");
+            // setIsOpen(true);
+        }
+    }, {
         name: "Calendario",
         label: "Calendar",
         icon: <IconCalendar />,
-        label: 200,
+        // label: 0,
         action: () => {
             navigate("/admin/calendar");
         }

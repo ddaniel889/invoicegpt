@@ -2,6 +2,7 @@
   display: flex;
   width: 100%;
   box-sizing: border-box;
+  align-items: center;
 }
 .searchInputWrapper {
   display: flex;

@@ -694,7 +694,6 @@ const ChatExplorer = ({
                     <h3>{t("noAgentsfound")}</h3>
                   </div>
                 )}
-  
               </div>
             )}
           </div>
@@ -713,15 +712,17 @@ const ChatExplorer = ({
                     <li
                       onClick={() => {
                         if (selectedAgent) {
-                          setIdSelectedAgent(selectedAgent._id);
-                          setChatAgentId(selectedAgent._id);
+                          dispatch(setSelectedAgent(selectedAgent));
+                          // setIdSelectedAgent(selectedAgent._id);
+                          // setChatAgentId(selectedAgent._id);
                           navigate(`/admin/agent/${selectedAgent._id}`);
-                          dispatch(setFatherNewAgent("agent"));
+                          // dispatch(setFatherNewAgent("agent"));
                         } else {
-                          setIdSelectedAgent(selectedOption.agent._id);
-                          setChatAgentId(selectedOption.agent._id);
+                          dispatch(setSelectedAgent(selectedOption.agent));
+                          // setIdSelectedAgent(selectedOption.agent._id);
+                          // setChatAgentId(selectedOption.agent._id);
                           navigate(`/admin/agent/${selectedOption.agent._id}`);
-                          dispatch(setFatherNewAgent("chat"));
+                          // dispatch(setFatherNewAgent("chat"));
                         }
                         setSelectedOption(null);
                       }}
@@ -781,7 +782,6 @@ const ChatExplorer = ({
                         dispatch(getAgents({}));
                       }}
                     >
-                        --
                       {t("deleteAgent")}
                     </li>
                   )}
