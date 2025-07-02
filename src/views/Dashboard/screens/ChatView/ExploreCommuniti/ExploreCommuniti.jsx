@@ -7,6 +7,10 @@ import CardExplore from "./CardExplore/CardExplore";
 import { ReactComponent as StarExploreWhite } from "../../../assets/starExploreWhite.svg"
 import { ReactComponent as FilterIcon1InExplore } from "../../../assets/filterIcon1InExplore.svg"
 import { ReactComponent as FilterIcon2InExplore } from "../../../assets/filterIcon2InExplore.svg"
+import { ReactComponent as AgentMarketplace } from "../../../assets/agentMarketplace.svg"
+import { ReactComponent as CubeMarketplace } from "../../../assets/cubeMarketplace.svg"
+import { ReactComponent as CircleInternetIcon } from "../../../assets/InternetWhiteMarketplace.svg"
+import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import searchMagnify from "../../../assets/searchMagnify.svg";
 import k from "../../../assets/k.svg";
 import FiltersDropdownContainer from "../../../components/FiltersDropdownContainer/FiltersDropdownContainer";
@@ -18,13 +22,42 @@ const ExploreCommuniti = ({
   const [selected, setSelected] = useState(false)
   const [inputValue, setInputValue] = useState("")
   const searchInputRef = useRef(null);
-
+  const [botsOpen, setBotsOpen] = useState(false)
+  const [animationBots, setAnimationBots] = useState(false)
+  const [workspacesOpen, setWorkspacesOpen] = useState(false)
+  const [animationWorkspaces, setAnimationWorkspaces] = useState(false)
   const [limit, setLimit] = useState(20);
   const [page, setPage] = useState(0);
   const [selectedOption, setSelectedOption] = useState({
     [t("alphabeticOrder")]: "A-Z",
     "# Transacciones": "Mayor a menos",
   });
+
+  useEffect(() => {
+    if(botsOpen){
+    setTimeout(()=>{
+      setAnimationBots(true)
+    },200)
+  } else {
+     setTimeout(()=>{
+      setAnimationBots(false)
+    },200)
+  }
+  },[botsOpen])
+   useEffect(() => {
+    if(workspacesOpen){
+    setTimeout(()=>{
+      setAnimationWorkspaces(true)
+    },200)
+  } else {
+     setTimeout(()=>{
+      setAnimationWorkspaces(false)
+    },200)
+  }
+  },[workspacesOpen])
+
+
+
 
 
   const options = [
@@ -73,15 +106,12 @@ const ExploreCommuniti = ({
 
   return (
     <>
-      <div
-        className={styles.container}
-        onClick={() => close()}
-      >
+ 
         <div
           onClick={(e) => e.stopPropagation()}
         className={`${styles.exploreContainer} ${styles.iniAutomateContainer}`}
         >
-          <HeaderCard
+          {/* <HeaderCard
             headerStyle={{ padding: "4px 8px" }}
             title={"Marketplace de Orquestadores"}
             setState={close}
@@ -96,7 +126,51 @@ const ExploreCommuniti = ({
               </Button>
             </>
 
-          </HeaderCard>
+          </HeaderCard> */}
+          <div className={styles.boxContainer} >
+
+            <div className={styles.box}>
+            <div className={styles.firstLine}>
+              <div className={styles.left}>
+                <span>{t('publishedBots')}</span>
+              </div>
+              <div className={styles.right}>
+                <span className={styles.colorGreen}>0,00 €</span>
+                <span  className={styles.colorGrey}> {t('incredits')} </span>
+              </div>
+            </div>
+            <div className={styles.secondLine}>
+              <div className={styles.left}>
+                <AgentMarketplace/>
+              </div>
+
+              <div className={styles.right}>
+                00
+              </div>
+            </div>
+            </div>
+            <div className={styles.box}>
+            <div className={styles.firstLine}>
+              <div className={styles.left}>
+                <span>{t('publishedWorkspaces')}</span>
+              </div>
+              <div className={styles.right}>
+                <span className={styles.colorGreen}>0,00 €</span>
+                <span  className={styles.colorGrey}> {t('incredits')} </span>
+              </div>
+            </div>
+            <div className={styles.secondLine}>
+              <div className={styles.left}>
+                <CubeMarketplace/>
+              </div>
+
+              <div className={styles.right}>
+                00
+              </div>
+            </div>
+            </div>
+           
+          </div>
           <div className={styles.searchContainer}>
             <div className={styles.searchInputWrapper}>
               <div className={styles.searchIcon}>
@@ -105,16 +179,18 @@ const ExploreCommuniti = ({
               <input
                 ref={searchInputRef}
                 type="text"
-                placeholder={"Busca tus automatizaciones o crea una nueva"}
+                placeholder={t('searchForBotsAndWorkspaces')}
                 className={styles.searchInput}
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
               />
+              <div>
               <FiltersDropdownContainer
                 setSelectedFilters={setSelectedOption}
                 selectedFilters={selectedOption}
                 options={options}
               />
+              </div>
               <FilterIcon1InExplore />
               <div onClick={() => searchInputRef.current.focus()}
                 style={{ marginLeft: "7px" }}
@@ -125,6 +201,7 @@ const ExploreCommuniti = ({
             </div>
             <FilterIcon2InExplore style={{ paddingRight: "15px" }} />
           </div>
+          <div className={styles.buttonsContainer}>
           <div id="typeContact" className={`${styles.typeContact}`}>
 
             <React.Fragment >
@@ -133,7 +210,7 @@ const ExploreCommuniti = ({
                 onClick={() => setSelected(1)}
                 type="button"
               >
-                {"Todos"}
+                {t('allSingular')}
               </button>
             </React.Fragment>
             <React.Fragment >
@@ -142,7 +219,7 @@ const ExploreCommuniti = ({
                 onClick={() => setSelected(2)}
                 type="button"
               >
-                {"Orquestadores"}
+                {t('categoryAZ')}
               </button>
             </React.Fragment>
             <React.Fragment >
@@ -151,21 +228,126 @@ const ExploreCommuniti = ({
                 onClick={() => setSelected(3)}
                 type="button"
               >
-                {"agentes"}
+                {t('popularCategory')}
               </button>
             </React.Fragment>
 
           </div>
-          <div className={styles.cardsContainer}>
-            <CardExplore buttonText={"Try Orchestrator"} />
-            <CardExplore buttonText={"Try Chat"} />
-            <CardExplore buttonType={"white"} buttonText={"Buy Orchestrator"} />
-            <CardExplore buttonText={"Try Orchestrator"} />
-            <CardExplore buttonType={"white"} buttonText={"Buy Orchestrator"} />
-            <CardExplore buttonText={"Try Chat"} />
-
+          <div className={styles.buttonsRight}>
+            <Button type='white'  headerStyle={{borderRadius:"40px", zIndex:"1",fontWeight: "bold",
+    fontSize: "12px", padding:"5px"}} action={() => console.log()}>
+                        {" "}
+                       <CircleInternetIcon fill={"#030303"}/> {t('published')} 
+                      </Button>
+                      <Button type='white'  headerStyle={{borderRadius:"40px", zIndex:"1",fontWeight: "bold",
+    fontSize: "12px", background:"#4F5660",padding:"5px"}} action={() => console.log()}>
+                        {" "}
+                     <CircleInternetIcon fill={"white"}/>  {t('published')}
+                      </Button>
           </div>
-          <div className={styles.paginationTableContainer}>
+          </div>
+          <div>
+            <div className={styles.subTitleContainer}>
+          <div className={styles.subTitle}>
+            <AgentMarketplace width={15} height={15}/> <h5>{t('bots')}</h5>
+          </div>
+          <div>
+            <div className={styles.searchContainer}>
+            <div className={styles.searchInputWrapper}>
+              <div className={styles.searchIcon}>
+                <img src={searchMagnify} alt="searchMagnify" />
+              </div>
+              <input
+                ref={searchInputRef}
+                type="text"
+                placeholder={t('search')}
+                className={styles.searchInput}
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+              />
+              <div>
+              <FiltersDropdownContainer
+                setSelectedFilters={setSelectedOption}
+                selectedFilters={selectedOption}
+                options={options}
+              />
+              </div>
+              <FilterIcon1InExplore />
+              <div onClick={() => searchInputRef.current.focus()}
+                style={{ marginLeft: "7px" }}
+                className={styles.searchIconsWrappers}
+              >
+                <span className={styles.IconA} >A</span>
+                {/* <img src={k} alt="kIcon" /> */}
+              </div>
+            </div>
+            {/* <FilterIcon2InExplore style={{ paddingRight: "15px" }} /> */}
+          </div>
+          </div>
+            </div>
+          <div className={`${styles.cardsContainer} ${botsOpen && styles.cardContainerOpen} ${animationBots && styles.animation}`}>
+            <CardExplore review={4.5}  />
+            <CardExplore shield={true} />
+          </div>
+
+          <div onClick={() => setBotsOpen(!botsOpen)} className={styles.showMoreContainer}>
+            <div className={styles.linea}></div>
+          <div className={styles.showMore}>{t('showMore')} <FaChevronDown size={16} fill={"#10A37F"} className={`${styles.chevronIcon} ${botsOpen && styles.rotated}`} style={{ opacity: 1 }} /></div>
+            <div className={styles.linea}></div>
+        </div>
+
+
+          <div className={styles.subTitleContainer}>
+        <div className={styles.subTitle}>
+            <CubeMarketplace width={15} height={15}/> <h5>{t('workspaces')}</h5>
+          </div>
+          <div>
+            <div className={styles.searchContainer}>
+            <div className={styles.searchInputWrapper}>
+              <div className={styles.searchIcon}>
+                <img src={searchMagnify} alt="searchMagnify" />
+              </div>
+              <input
+                ref={searchInputRef}
+                type="text"
+                placeholder={t('search')}
+                className={styles.searchInput}
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+              />
+              <div>
+              <FiltersDropdownContainer
+                setSelectedFilters={setSelectedOption}
+                selectedFilters={selectedOption}
+                options={options}
+              />
+              </div>
+              <FilterIcon1InExplore />
+              <div onClick={() => searchInputRef.current.focus()}
+                style={{ marginLeft: "7px" }}
+                className={styles.searchIconsWrappers}
+              >
+                <span className={styles.IconA} >A</span>
+                {/* <img src={k} alt="kIcon" /> */}
+              </div>
+            </div>
+            {/* <FilterIcon2InExplore style={{ paddingRight: "15px" }} /> */}
+          </div>
+          </div>
+            </div>
+          <div className={`${styles.cardsContainer} ${workspacesOpen && styles.cardContainerOpen} ${animationWorkspaces && styles.animation}`}>
+            <CardExplore father={'workspace'} review={4.5}  />
+          </div>
+
+          <div onClick={() => setWorkspacesOpen(!workspacesOpen)} className={styles.showMoreContainer}>
+  <div className={styles.linea}></div>
+          <div className={styles.showMore}>{t('showMore')} <FaChevronDown size={16} fill={"#10A37F"} className={`${styles.chevronIcon} ${workspacesOpen && styles.rotated}`} style={{ opacity: 1 }} /></div>
+  <div className={styles.linea}></div>
+</div>
+
+                          
+          </div>
+          {/* <div className={styles.paginationTableContainer}>
             <PaginationTables
               totalData={100}
               limit={limit}
@@ -175,9 +357,9 @@ const ExploreCommuniti = ({
               father={'automate'}
               customStyleExplore={{ padding: "0px 15px 15px 15px" }}
             />
-          </div>
+          </div> */}
         </div>
-      </div>
+
     </>
   );
 };

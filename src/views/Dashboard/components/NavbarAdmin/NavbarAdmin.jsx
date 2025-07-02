@@ -781,6 +781,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         colorPrimary: user?.colorPrimary || colors?.color1,
         colorSecundary: user?.colorSecundary || colors?.color2,
         billingDetails: user?.billingDetails || "",
+        speechVoice: user?.speechVoice ||"",
+        speechLenguage: user?.speechLenguage || ""
       };
       setUserData(newUserData);
       setInitialUserData(newUserData);

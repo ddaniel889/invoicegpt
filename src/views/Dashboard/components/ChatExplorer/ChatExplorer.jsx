@@ -824,7 +824,8 @@ const ChatExplorer = ({
             <button onClick={(e) => {
               e.stopPropagation()
               // setShowExplore(true)
-              dispatch(setShowModal('exploreCommunity'))
+              // dispatch(setShowModal('exploreCommunity'))
+              navigate('/admin/marketplace')
             }} className={styles.communiti}>
               <ExploreCommunitiIcon /> {t("exploreCommunity")}
             </button>

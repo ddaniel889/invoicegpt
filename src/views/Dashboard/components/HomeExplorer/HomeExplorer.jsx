@@ -275,7 +275,8 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent}) => {
         icon: <IconExploreCommunity />,
         action: () => {
             console.log("Tables");
-            dispatch(setShowModal('exploreCommunity'));
+              navigate('/admin/marketplace')
+            // dispatch(setShowModal('exploreCommunity'));
         }
     }, {
         name: "Obtener Plus",
