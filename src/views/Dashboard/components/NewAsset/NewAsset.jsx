@@ -158,6 +158,7 @@ const CheckedInput = ({
   const contactsRef = useRef(null);
 
 
+
   useEffect(() => {
     setIsChecked(valueChecked);
   }, [valueChecked]);
@@ -241,8 +242,13 @@ const NewProduct = ({
   customStyleColumnDirection,
   customStyleModalTemplate,
   customStyleNavigationPopupsContainer,
+  customStyleSectionContact,
   isGlobalTables,
-  createData, tableId, headers
+
+  createData, tableId, headers,
+  setShowPopupNewAsset,
+  setShowCreateParameterFromPopup
+
 }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
   const [showCreateParameter, setShowCreateParameter] = useState(false)
@@ -268,10 +274,16 @@ const NewProduct = ({
   const [inputValueAssetPopup2, setInputValueAssetPopup2] = useState("")
   const [focused, setFocused] = useState(false)
   const [focused2, setFocused2] = useState(false)
-  const contactsRef = useRef(null);
-  const contactsRef2 = useRef(null);
-  const [deleteCategory, setDeleteCategory] = useState(false)
-  const { tableView } = useSelector(state => state.user)
+
+   const contactsRef = useRef(null);
+   const contactsRef2 = useRef(null);
+    const [deleteCategory, setDeleteCategory] = useState(false)
+    const {tableView} = useSelector(state => state.user)
+      const assetRef = useRef(null)
+  const financialRef = useRef(null)
+  const complementaryRef = useRef(null)
+  const parameterAssetRef = useRef(null)
+
 
 
 
@@ -1043,6 +1055,8 @@ const NewProduct = ({
   }
 
 
+            console.log('esto es asset', asset)
+
   return (
     <div className={typeContainer !== "popup" && styles.overlay} style={customStyleOverlay}>
       <div className={typeContainer !== "popup" && styles.bg} onClick={() => { typeContainer !== "popup" && handleCloseNewClient() }}></div>
@@ -1067,6 +1081,10 @@ const NewProduct = ({
           customStyleButtonContainer={customStyleButtonContainer}
           customStyleButtonHeader={customStyleButtonHeader}
           customStyleModalTemplate={customStyleModalTemplate}
+          assetId={asset?._id}
+          fn={fn}
+          setShowPopupNewAsset={setShowPopupNewAsset}
+
         >
           <div className={styles.popupNewContaier} style={customStylePopupNewContaier}>
             <div className={styles.leftSide} style={customStyleLeftSide}>
@@ -1091,6 +1109,12 @@ const NewProduct = ({
                 typeContainer={typeContainer}
                 customStyleNavigationPopupsContainer={customStyleNavigationPopupsContainer}
                 father={'asset'}
+                assetRef={assetRef}
+                financialRef={financialRef}
+                complementaryRef={complementaryRef}
+                parameterAssetRef={parameterAssetRef}
+                setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+                
               />
             </div>
             {/* {typeContainer !== "popup" &&  */}
@@ -1238,7 +1262,7 @@ const NewProduct = ({
                   </div>
                 </div>
 
-                <div className={styles.sectionContact}>
+                <div ref={assetRef} className={styles.sectionContact} style={customStyleSectionContact}>
                   <h3 id="assetIdentification">{t("assetIdentification")}</h3>
                   <div className={styles.infoLabelIdentification}>
                     <div className={styles.label}>
@@ -1393,7 +1417,7 @@ const NewProduct = ({
                   </div>
                 </div>
 
-                <div className={styles.sectionContact}>
+                <div ref={financialRef} className={styles.sectionContact} style={customStyleSectionContact}>
                   <h3 id="financialInformation">{t("financialInformation")}</h3>
                   <div className={styles.infoLabelIdentification}>
                     <div className={styles.row}>
@@ -1606,7 +1630,7 @@ const NewProduct = ({
                   </div>
                 </div>
 
-                <div className={styles.sectionContact}>
+                <div ref={complementaryRef} className={styles.sectionContact} style={customStyleSectionContact}>
                   <h3 id="complementaryAndSubstitute">
                     {t("complementaryAndSubstitute")}
                   </h3>
@@ -1740,7 +1764,9 @@ const NewProduct = ({
                 </div>
                 <div className={styles.infoContact}>
 
-                  <div className={styles.label}>
+                 
+                  <div ref={parameterAssetRef} className={styles.label} >
+
                     {" "}
                     <ParametersLabel
                       parameters={userData?.parameters}

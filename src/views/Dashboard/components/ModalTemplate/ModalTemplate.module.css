@@ -198,3 +198,8 @@
     background: var(--ed-background);
   }
 }
+
+.dotsContainer{
+  position: relative;
+  cursor: pointer;
+}
