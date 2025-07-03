@@ -1352,9 +1352,13 @@ const getTelematelTokenController = async (req, res) => {
       selector: {
         j_username,
         j_password,
+        host,
+        port,
+        type: "Telematel",
       },
     });
 
+    console.log("→ existingAuth for telematel", existingAuth)
     if (existingAuth.docs.length > 0) {
       return res.status(400).send({
         success: false,
@@ -1373,8 +1377,11 @@ const getTelematelTokenController = async (req, res) => {
           Accept: "application/json",
           "Content-Type": "application/x-www-form-urlencoded",
         },
+        timeout: 3000, // 3 seconds timeout
       }
     );
+
+    console.log("→ response for telematel", response)
 
     const authData = {
       j_username,
@@ -1390,6 +1397,10 @@ const getTelematelTokenController = async (req, res) => {
 
     const authDataTelametel = await dbAuth.find({
       selector: {
+        j_username,
+        j_password,
+        host,
+        port,
         type: "Telematel",
         userId: id,
       },
@@ -1402,7 +1413,7 @@ const getTelematelTokenController = async (req, res) => {
       type: "Telematel",
     });
   } catch (error) {
-    console.error("error", error);
+    // console.error("error", error);
     return res
       .status(500)
       .send({ message: "Error al obtener el token", success: false });
@@ -1413,12 +1424,12 @@ const telematelIsAuthenticatedController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
 
-
   try {
     const dbAuth = await connectDB(`db_${id}_auth`);
     const result = await dbAuth.find({
       selector: { userId: id, type: "Telematel" },
     });
+    
 
 
     if (result.docs.length > 0) {

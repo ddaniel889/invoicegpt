@@ -85,6 +85,7 @@ const ModalAddConnection = ({
       dispatch(setAddConnectionAutomationsByGmail(connection));
       const resp = await dispatch(addAuth(connection));
     } else if (type === "Telematel") {
+      console.log(' telematel 123455')
       if (!isAppPasswordProvided) {
         setErrorPopup(t("appPasswordRequired"));
         return;
@@ -101,12 +102,20 @@ const ModalAddConnection = ({
       setLoaderTelematel(true);
       dispatch(setAddConnectionAutomationsByGmail(connection));
       const resp = await dispatch(getTelematelToken(connection)).unwrap();
+     
+     console.log(' resp for telematel', resp)
+     if(resp && resp.success){
+       setLoaderTelematel(false);
+       setCheckTelematel(true);
+       setTimeout(() => {
+         setCheckTelematel(false);
+         close();
+       }, 1000);
+     }else {
+      setErrorPopup(resp.message);
       setLoaderTelematel(false);
-      setCheckTelematel(true);
-      setTimeout(() => {
-        setCheckTelematel(false);
-        close();
-      }, 1000);
+      setCheckTelematel(false);
+     }
     } else {
     }
   };
