@@ -233,7 +233,8 @@ const extractCodeBlocks = (fullCode) => {
 
 const saveNotificationData = async ({ userId }) => {
   try {
-    const dbNotifications = await connectDB(`db_${userId}_notifications`);
+    const id = userId?.split("_").pop();
+    const dbNotifications = await connectDB(`db_${id}_notifications`);
 
     let price = 0
     let dataCategory = []
@@ -352,9 +353,11 @@ const saveNotificationData = async ({ userId }) => {
 
 const saveAttachmentData = async ({ userId, docId, dovRev, data }) => {
   try {
-    const dbDocs = await connectDB(`db_${userId}_docs`);
-    const dbContacts = await connectDB(`db_${userId}_contacts`);
-    const dbAssets = await connectDB(`db_${userId}_assets`);
+    const id = userId?.split("_").pop();
+
+    const dbDocs = await connectDB(`db_${id}_docs`);
+    const dbContacts = await connectDB(`db_${id}_contacts`);
+    const dbAssets = await connectDB(`db_${id}_assets`);
 
 
 

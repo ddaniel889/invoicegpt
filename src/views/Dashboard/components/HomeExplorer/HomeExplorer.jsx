@@ -40,33 +40,33 @@ import { ReactComponent as IconAddChat } from "./assets/icon-add-chat.svg";
 import { setShowModal } from "../../../../slices/userSlices";
 import { getTablesWithCounts } from "../../../../actions/user";
 
-const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore}) => {
+const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore }) => {
 
     const navigate = useNavigate();
     const dispatch = useDispatch();
 
-  
+
     const {
         user,
         tablesSidebar
-      } = useSelector((state) => state.user);
+    } = useSelector((state) => state.user);
 
-  
+
     let isExpanded = isOpen;
-    
+
     const [menuSections, setMenuSections] = useState([{
         name: "Expandir",
         icon: <IconExpand />,
         action: () => {
-            if(isExpanded){
+            if (isExpanded) {
                 setIsOpen(false);
                 isExpanded = false;
-            }else{
+            } else {
                 setIsOpen(true);
                 isExpanded = true;
             }
         }
-    },{
+    }, {
         name: "Panel",
         // label: "Panel",
         icon: <IconPanel />,
@@ -247,51 +247,51 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
             navigate("/admin/tables");
         }
     },
-    //  {
-    //     name: "Documentos",
-    //     icon: <IconDocument />,
-    //     disabled: false,
-    //     label: 200,
-    //     action: () => {
-    //         // console.log("Tables");
-    //         navigate("/admin/docs/allDocs");
-    //     }
-    // }, {
-    //     name: "Activos",
-    //     icon: <IconAsset />,
-    //     disabled: false,
-    //     label: 300,
-    //     action: () => {
-    //         console.log("Tables");
-    //         navigate("/admin/assets");
-    //     }
-    // }, {
-    //     name: "Contactos",
-    //     icon: <IconContact />,
-    //     disabled: false,
-    //     label: 400,
-    //     action: () => {
-    //         console.log("Tables");
-    //         navigate("/admin/contacts");
-    //     }
-    // }, {
-    //     name: "Tabla",
-    //     icon: <IconAddFolder />,
-    //     disabled: false,
-    //     label: 500,
-    //     action: () => {
-    //         console.log("Tables");
-    //         navigate("/admin/tables");
-    //     }
-    // }
-])
+        //  {
+        //     name: "Documentos",
+        //     icon: <IconDocument />,
+        //     disabled: false,
+        //     label: 200,
+        //     action: () => {
+        //         // console.log("Tables");
+        //         navigate("/admin/docs/allDocs");
+        //     }
+        // }, {
+        //     name: "Activos",
+        //     icon: <IconAsset />,
+        //     disabled: false,
+        //     label: 300,
+        //     action: () => {
+        //         console.log("Tables");
+        //         navigate("/admin/assets");
+        //     }
+        // }, {
+        //     name: "Contactos",
+        //     icon: <IconContact />,
+        //     disabled: false,
+        //     label: 400,
+        //     action: () => {
+        //         console.log("Tables");
+        //         navigate("/admin/contacts");
+        //     }
+        // }, {
+        //     name: "Tabla",
+        //     icon: <IconAddFolder />,
+        //     disabled: false,
+        //     label: 500,
+        //     action: () => {
+        //         console.log("Tables");
+        //         navigate("/admin/tables");
+        //     }
+        // }
+    ])
 
     const [menuMore, setMenuMore] = useState([{
         name: "Explorar Community",
         icon: <IconExploreCommunity />,
         action: () => {
             console.log("Tables");
-              navigate('/admin/marketplace')
+            navigate('/admin/marketplace')
             // dispatch(setShowModal('exploreCommunity'));
         }
     }, {
@@ -308,7 +308,7 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
             let path = location.pathname.split("/");
 
             console.log('path', path)
-            if(path[2]){
+            if (path[2]) {
                 path = '/' + path[2]
             }
 
@@ -349,33 +349,31 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
         docs: <IconDocument />,
         assets: <IconAsset />,
         blank: <IconTables />,
-      };
+    };
 
     useEffect(() => {
-    const getTables = async () => {
-    const res = await dispatch(getTablesWithCounts())
-    console.log('respuesta del getTables',res)
-    }
-    getTables()
+        const getTables = async () => {
+            const res = await dispatch(getTablesWithCounts())
+            console.log('respuesta del getTables', res)
+        }
+        getTables()
     }, [])
-    
+
 
     return (
         <>
             <div className={`${styles.container} ${isOpen ? styles.activeTab : ""} ${isTransparent ? styles.isTransparent : ""}`} >
-                
-                {user.payMethod.length == 0 && (
 
-
-                <div className={styles.workspaceContainer}>
-                    <div>
-                        <IconWorkspace />
+                {user?.payMethod?.length == 0 && (
+                    <div className={styles.workspaceContainer}>
+                        <div>
+                            <IconWorkspace />
+                        </div>
+                        <b>
+                            Workspace 1
+                        </b>
+                        <IconStar />
                     </div>
-                    <b>
-                        Workspace 1
-                    </b>
-                    <IconStar />
-                </div>
                 )}
 
                 <div className={styles.menuSections}>
@@ -444,7 +442,7 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
                         </div>
                     ))}
                     {tablesSidebar.map((item) => (
-                            <div
+                        <div
                             key={item._id}
                             className={styles.menuItem}
                             onClick={() => navigate(`/admin/tables/${item._id}`)}
@@ -455,12 +453,12 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
                             onMouseLeave={(e) => isHover(null)}
                         >
                             <div className={`${styles.menuItemIcon} ${styles.tablesIcon}`}>
-                            {typeIcons[item.type] || typeIcons['contacts']}
+                                {typeIcons[item.type] || typeIcons['contacts']}
                                 {/* {item.icon} */}
                             </div>
                             <span>{item.name || item.type}</span>
                             {item.rowCount > 0 && (
-                            <label>{item.rowCount}</label>
+                                <label>{item.rowCount}</label>
                             )}
                         </div>
                     ))}

@@ -54,6 +54,8 @@ import Tables from "./views/Dashboard/screens/Tables/Tables.jsx";
 import CalendarView from "./views/Dashboard/screens/CalendarView/CalendarView.jsx";
 
 
+// import NotificationDemo from "./components/NotificationDemo.jsx";
+
 import "./index.css";
 import tinycolor from 'tinycolor2';
 
@@ -151,6 +153,7 @@ const Layout = () => {
           <Route path="/tables" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
           <Route path="/tables/:id" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
 
+          {/* <Route path="/demo" element={<PanelTemplateWrapper><NotificationDemo /></PanelTemplateWrapper>}></Route> */}
 
           <Route path="/home/*" element={<PanelTemplateWrapper><Dashboard /></PanelTemplateWrapper>}></Route>
           <Route path="/contacts/*" element={<PanelTemplateWrapper><Contacts /></PanelTemplateWrapper>}></Route>

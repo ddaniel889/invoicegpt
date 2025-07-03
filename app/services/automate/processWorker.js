@@ -4,8 +4,12 @@ const { getGPTDataTelematel } = require('./pdf');
 const { getGPTData } = require('./gpt')
 const { saveNotificationData, saveAttachmentData } = require("./utils");
 
+const { v4: uuidv4 } = require('uuid');
+
+
 const { filterGoogleSheet } = require('./api/googlesheet')
 
+const { createFolder, putFile } = require('../../controllers/scaleway')
 
 const { processItems } = require('./pdf')
 const { flattenTextNodes } = require('../../controllers/utils')
@@ -21,8 +25,6 @@ const facturaXML = fs.readFileSync(facturaXMLPath, "utf-8");
 const albaranXML = fs.readFileSync(albaranXMLPath, "utf-8"); 
 
 const convert = require("xml-js");
-
-
 
 
 
@@ -81,9 +83,8 @@ parentPort.on('message', async (message) => {
           if (task.type === 'AUTOMATION') {
             const { result,tokenGPT, userId, db, auth, pageCost = 0.20 } = task.data;
             
-            const db_doc = await connectDB(`db_${userId}_docs`);
-
-
+            // const id = userId?.split("_").pop();
+            // const db_doc = await connectDB(`db_${userId}_docs`);
 
             const file = {
               buffer: result.buffer,
@@ -97,10 +98,13 @@ parentPort.on('message', async (message) => {
             let telematel = null;
 
 
+            // console.log('\n\neeeeeeeeeeeeeeeeeeee', tokenGPT)
             processedData = await getGPTDataTelematel({
               attach: file,
               token: tokenGPT
             });
+
+            console.log('\n\nprocessedData', processedData)
 
 
 
@@ -158,7 +162,7 @@ parentPort.on('message', async (message) => {
             //   });
             // }
 
-            console.log('process', processedData)
+            console.log('\n\nprocess', processedData)
             telematel = await telematelFilter({
               processedData: processedData,
               config: {
@@ -171,6 +175,42 @@ parentPort.on('message', async (message) => {
 
             console.log("\n\nTELEMATEL", telematel)
 
+
+            // save
+            console.log('\n\nguardando datos en el S3')
+
+            // const params = {
+            //   Bucket: "factura-gpt",
+            //   Key: `FILE-${uuidv4()}_${file_xml}`,
+            //   Body: xmlFile.buffer,
+            //   ContentType: 'application/xml',
+            // };
+        
+            // await s3.upload(params).promise();
+
+            const today = new Date();
+            const dateFolder = `${String(today.getDate()).padStart(2, '0')}-${String(today.getMonth() + 1).padStart(2, '0')}-${today.getFullYear()}`;
+            const nameFolder = processedData.clientCif || 'default';
+            const folderPath = `${userId}/${dateFolder}/${nameFolder}/`;
+
+            const responseFolder = await createFolder(
+              'factura-gpt',
+              folderPath
+            )
+            // const responseFolder = await createFolder('factura-gpt')
+
+            console.log('\n\nresponseFolder', folderPath, responseFolder)
+
+            const responseFile = await putFile(
+              'factura-gpt', 
+              // `${folderPath}FILE-${uuidv4()}_${result.name}`, 
+              `${userId}/FILE-${uuidv4()}_${result.name}`, 
+              result.buffer, 
+              result.contentType
+            )
+
+            console.log('\n\nresponseFile', responseFile)
+            //
 
             await saveNotificationData({
               userId: userId
@@ -249,7 +289,6 @@ const telematelFilter = async ({
   try {
     const { host, port, username, password } = config
 
-
     let xmlFile;
     let xmlData;
 
@@ -295,10 +334,12 @@ const telematelFilter = async ({
       token: tokenResponse.data.access_token,
       host: host,
       port: port,
-      id: processedData.clientCif.replace(/[\s-]/g,'')
+      id: processedData?.clientCif?.replace(/[\s-]/g,'')
     }).catch(error => {
       throw new Error(`Error getting supplier: ${error.message}`);
     });
+
+    console.log('\n\nsupplier', supplier)
 
     if (!supplier.success) {
       supplier = await getSupplier({
@@ -434,8 +475,10 @@ const telematelFilter = async ({
         }
       }).catch(error => {
         console.log("\n\nERROR INVOICE", error);
-        throw new Error(error);
+        // throw new Error(error);
       });
+      console.log('\n\napi_factura', api_factura)
+
 
       return {
         success: true,
@@ -471,7 +514,7 @@ const telematelFilter = async ({
       }
       objFlatten.delivery.lines = products
 
-      console.log("\n\nobjFlatten.delivery", objFlatten.delivery)
+      // console.log("\n\nobjFlatten.delivery", objFlatten.delivery)
       const api_albaran = await axios.post(`http://${host}:${port}/gomanage/web/data/apitmt-purchases-deliverynotifications/`, {
         ...objFlatten.delivery
       }, {
@@ -480,8 +523,12 @@ const telematelFilter = async ({
           'Authorization': `OECP ${tokenResponse.data.access_token}`
         }
       }).catch(error => {
-        throw new Error(`Error posting delivery: ${error}`);
+        console.log("\n\nERROR ALBARAN", error);
+        // throw new Error(error);
+        // throw new Error(`Error posting delivery: ${error}`);
       });
+
+      console.log('\n\napi_albaran', api_albaran)
 
       return {
         success: true,

@@ -19,7 +19,7 @@ import NewTag from "../NewTag/NewTag";
 // import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg";
 // import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
-import {ReactComponent as Lupa} from "../../assets/searchGray.svg"
+import { ReactComponent as Lupa } from "../../assets/searchGray.svg"
 import ImageEmpty from "../../assets/ImageEmpty.svg";
 // import { ReactComponent as BlackCheckboxIcon } from "../../assets/blackCheckboxIcon.svg";
 import { getOneContact } from "../../../../actions/contacts";
@@ -156,7 +156,7 @@ const CheckedInput = ({
   const [isFocused, setIsFocused] = useState(false);
   const [selectedContact, setSelectedContact] = useState(null);
   const contactsRef = useRef(null);
-    
+
 
   useEffect(() => {
     setIsChecked(valueChecked);
@@ -165,7 +165,7 @@ const CheckedInput = ({
   const handleContactClick = (contact) => {
     setSelectedContact(contact);
     setValueState(fieldName, contact?.contactName);
-    setIsFocused(false); 
+    setIsFocused(false);
   };
 
 
@@ -218,13 +218,13 @@ const CheckedInput = ({
 };
 
 const NewProduct = ({
-  setShowNewAsset, 
-  showNewProduct, 
-  setShowNewClient, 
-  creatingBill, 
-  setShowNewContact, 
-  showNewContact, 
-  fn, 
+  setShowNewAsset,
+  showNewProduct,
+  setShowNewClient,
+  creatingBill,
+  setShowNewContact,
+  showNewContact,
+  fn,
   setNewAsset,
   typeContainer,
   customStyleOverlay,
@@ -242,7 +242,7 @@ const NewProduct = ({
   customStyleModalTemplate,
   customStyleNavigationPopupsContainer,
   isGlobalTables,
-  createData, tableId, headers 
+  createData, tableId, headers
 }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
   const [showCreateParameter, setShowCreateParameter] = useState(false)
@@ -252,11 +252,11 @@ const NewProduct = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const [isAnimatingModal, setIsAnimatingModal] = useState(false);
   const { asset, fatherNewAsset, idFatherNewAsset } = useSelector((state) => state.assets);
-  const {category,user} = useSelector(state => state.user)
+  const { category, user } = useSelector(state => state.user)
   const [billingDetails, setBillingDetails] = useState([]);
   const [assetState, setAssetState] = useState();
-  const [typeLocation,setTypeLocation] = useState(null)
-  const [locationParameter,setLocationParameter] = useState(null)
+  const [typeLocation, setTypeLocation] = useState(null)
+  const [locationParameter, setLocationParameter] = useState(null)
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
@@ -268,51 +268,51 @@ const NewProduct = ({
   const [inputValueAssetPopup2, setInputValueAssetPopup2] = useState("")
   const [focused, setFocused] = useState(false)
   const [focused2, setFocused2] = useState(false)
-   const contactsRef = useRef(null);
-   const contactsRef2 = useRef(null);
-    const [deleteCategory, setDeleteCategory] = useState(false)
-    const {tableView} = useSelector(state => state.user)
+  const contactsRef = useRef(null);
+  const contactsRef2 = useRef(null);
+  const [deleteCategory, setDeleteCategory] = useState(false)
+  const { tableView } = useSelector(state => state.user)
 
 
 
-   const handleAssetInsumoClick = (asset) => {
-                            setUserData((prev) => ({
-                          ...prev,
-                          insumo: [
-                            ...(Array.isArray(prev.insumo) ? prev.insumo : []),
-                            {
-                              id: asset._id,
-                              img: asset.image,
-                              name: asset.name,
-                              description: asset.description,
-                              unitPrice: asset.baseImport || 0,
-                              sku: 0,
-                              tax: asset.taxQuantity || 0,
-                            },
-                          ],
-                        }));
+  const handleAssetInsumoClick = (asset) => {
+    setUserData((prev) => ({
+      ...prev,
+      insumo: [
+        ...(Array.isArray(prev.insumo) ? prev.insumo : []),
+        {
+          id: asset._id,
+          img: asset.image,
+          name: asset.name,
+          description: asset.description,
+          unitPrice: asset.baseImport || 0,
+          sku: 0,
+          tax: asset.taxQuantity || 0,
+        },
+      ],
+    }));
 
-   }
-   const handleAssetSubstituteClick = (asset) => {
-                            setUserData((prev) => ({
-                          ...prev,
-                          substitute: [
-                            ...(Array.isArray(prev.substitute) ? prev.substitute : []),
-                            {
-                              id: asset._id,
-                              img: asset.image,
-                              name: asset.name,
-                              description: asset.description,
-                              unitPrice: asset.baseImport || 0,
-                              sku: 0,
-                              tax: asset.taxQuantity || 0,
-                            },
-                          ],
-                        }));
+  }
+  const handleAssetSubstituteClick = (asset) => {
+    setUserData((prev) => ({
+      ...prev,
+      substitute: [
+        ...(Array.isArray(prev.substitute) ? prev.substitute : []),
+        {
+          id: asset._id,
+          img: asset.image,
+          name: asset.name,
+          description: asset.description,
+          unitPrice: asset.baseImport || 0,
+          sku: 0,
+          tax: asset.taxQuantity || 0,
+        },
+      ],
+    }));
 
-   }
+  }
 
-   
+
   const handleBlur = (event) => {
     setTimeout(() => {
       if (
@@ -323,7 +323,7 @@ const NewProduct = ({
       }
     }, 100);
   };
-    const handleBlur2 = (event) => {
+  const handleBlur2 = (event) => {
     setTimeout(() => {
       if (
         contactsRef2.current &&
@@ -371,16 +371,16 @@ const NewProduct = ({
   useEffect(() => {
     if (!asset && assetId) {
       const fn = async () => {
-        const response = await dispatch(getAsset({ id:assetId }));
-  const responseDoc = await dispatch(
-    getAllDocsByContact({
-      contactId: response?.payload?.data?.contactId,
-      search: "",
-      limit: 10,
-      skip: 0,
-    })
-  );
- 
+        const response = await dispatch(getAsset({ id: assetId }));
+        const responseDoc = await dispatch(
+          getAllDocsByContact({
+            contactId: response?.payload?.data?.contactId,
+            search: "",
+            limit: 10,
+            skip: 0,
+          })
+        );
+
 
 
 
@@ -388,7 +388,7 @@ const NewProduct = ({
         setUserData(response.payload.data);
         setUserData((prev) => ({
           ...prev,
-          docs:responseDoc.payload.docs
+          docs: responseDoc.payload.docs
         }))
         response.payload.data &&
           response.payload.data.selectedTags &&
@@ -404,28 +404,28 @@ const NewProduct = ({
 
   useEffect(() => {
     if (asset && Object.keys(asset).length > 0) {
-   const fn = async () => {
-    setUserData(asset);
+      const fn = async () => {
+        setUserData(asset);
 
-    const responseDoc = await dispatch(
-      getAllDocsByContact({
-        contactId: asset?.contactId,
-        search: "",
-        limit: 10,
-        skip: 0,
-      })
-    );
-    setUserData((prev) => ({
-      ...prev,
-      docs:responseDoc.payload.docs
-    }))
-   }
-fn()
+        const responseDoc = await dispatch(
+          getAllDocsByContact({
+            contactId: asset?.contactId,
+            search: "",
+            limit: 10,
+            skip: 0,
+          })
+        );
+        setUserData((prev) => ({
+          ...prev,
+          docs: responseDoc.payload.docs
+        }))
+      }
+      fn()
     }
 
     asset && asset.tags && setTags([...asset.tags]);
     asset && asset.selectedtags && setSelectedTags([...asset.selectedtags]);
-  }, [asset]); 
+  }, [asset]);
 
 
   const [editingIndices, setEditingIndices] = useState([]);
@@ -481,7 +481,7 @@ fn()
                   : fatherNewAsset === "agentId"
                     ? navigate(`/admin/chat/${idFatherNewAsset}`)
                     : setShowNewAsset ? setShowNewAsset(false)
-                    : navigate(`/admin/assets`)
+                      : navigate(`/admin/assets`)
       dispatch(setFatherNewAsset(""));
       setIsAnimating(false);
     }, 300);
@@ -501,18 +501,18 @@ fn()
             ? navigate(`/admin/home`)
             : fatherNewAsset === "assets"
               ? navigate(`/admin/assets`)
-          : fatherNewAsset === "panel"
-            ? setNewAsset && setNewAsset(false)
-             : fatherNewAsset === "panelWithAsset"
-            ? navigate(`/admin/panel/${idFatherNewAsset}`)
-              : fatherNewAsset === "chat"
-                ? navigate(`/admin/chat`)
-                : fatherNewAsset === "chatId"
-                  ? navigate(`/admin/chat/${idFatherNewAsset.agentId}/${idFatherNewAsset.chatId}`)
-                  : fatherNewAsset === "agentId"
-                    ? navigate(`/admin/chat/${idFatherNewAsset}`)
-                : setShowNewAsset ? setShowNewAsset(false)
-                : navigate(`/admin/assets`)
+              : fatherNewAsset === "panel"
+                ? setNewAsset && setNewAsset(false)
+                : fatherNewAsset === "panelWithAsset"
+                  ? navigate(`/admin/panel/${idFatherNewAsset}`)
+                  : fatherNewAsset === "chat"
+                    ? navigate(`/admin/chat`)
+                    : fatherNewAsset === "chatId"
+                      ? navigate(`/admin/chat/${idFatherNewAsset.agentId}/${idFatherNewAsset.chatId}`)
+                      : fatherNewAsset === "agentId"
+                        ? navigate(`/admin/chat/${idFatherNewAsset}`)
+                        : setShowNewAsset ? setShowNewAsset(false)
+                          : navigate(`/admin/assets`)
           dispatch(setFatherNewAsset(""));
         }, 250);
       }
@@ -565,43 +565,43 @@ fn()
 
   const handleCreateAsset = async () => {
 
-   if(isGlobalTables){
-    createData(tableId, headers,userData,'assets');
-    setShowNewContact(false);
-   }else{
-    let action;
-    if (asset && Object.keys(asset).length > 0) {
-      action = updateAsset({
-        id: userData?._id,
-        assetData: userData,
-      });
+    if (isGlobalTables) {
+      createData(tableId, headers, userData, 'assets');
+      setShowNewContact(false);
     } else {
-      action = createAsset({
-        assetData: userData,
-      });
-    }
+      let action;
+      if (asset && Object.keys(asset).length > 0) {
+        action = updateAsset({
+          id: userData?._id,
+          assetData: userData,
+        });
+      } else {
+        action = createAsset({
+          assetData: userData,
+        });
+      }
 
-    try {
-      await dispatch(action).unwrap();
-      fn(); 
-    } catch (error) {
-      console.error("Error en la operación del asset:", error);
-    }
+      try {
+        await dispatch(action).unwrap();
+        fn();
+      } catch (error) {
+        console.error("Error en la operación del asset:", error);
+      }
 
-   }
+    }
     handleCloseNewClient();
   };
   const handleDelete = async () => {
     try {
-      await dispatch(deleteAssets({ clientSelected: userData._id })).unwrap(); 
-      fn(); 
+      await dispatch(deleteAssets({ clientSelected: userData._id })).unwrap();
+      fn();
       handleCloseNewClient();
     } catch (error) {
       console.error("Error eliminando assets:", error);
     }
   };
   const [mockDocs, setMockDocs] = useState([
- 
+
   ]);
 
   useCloseOnEsc(handleCloseNewClient);
@@ -623,8 +623,8 @@ fn()
     searchDocsByAsset();
   }, [asset]);
 
-  const [selectedInsumo,setSelectedInsumo] = useState('')
-  const [selectedSubtitute,setSelectedSubtitute] = useState('')
+  const [selectedInsumo, setSelectedInsumo] = useState('')
+  const [selectedSubtitute, setSelectedSubtitute] = useState('')
 
 
   const handleDeleteInsumo = (id) => {
@@ -863,14 +863,14 @@ fn()
         </td>
 
         <td>
-            {row.total}
+          {row.total}
         </td>
         <td>
-            {row.date}
+          {row.date}
         </td>
 
 
-     
+
       </tr>
     );
   };
@@ -914,8 +914,8 @@ fn()
       });
   }, [selectedRowIndex]);
 
-  const [copyClipboard,setCopyclipboard] = useState(false)
-  const [editingFileTitle,setEditingFileTitle] = useState(false)
+  const [copyClipboard, setCopyclipboard] = useState(false)
+  const [editingFileTitle, setEditingFileTitle] = useState(false)
   const inputTitleFile = useRef(null)
 
 
@@ -935,10 +935,10 @@ fn()
         navigator.clipboard.writeText(window.location.href)
           .then(() => console.log('URL copiada al portapapeles'))
           .catch((err) => console.error('Error al copiar al portapapeles:', err));
-          setCopyclipboard(true)
-          setTimeout(() => {
-            setCopyclipboard(false)
-          }, 5000);
+        setCopyclipboard(true)
+        setTimeout(() => {
+          setCopyclipboard(false)
+        }, 5000);
         break;
 
       case 'callPhoneNumber':
@@ -963,8 +963,8 @@ fn()
         }
         break;
 
-        case "inputFileTitle":
-          setEditingFileTitle((prev) => !prev)
+      case "inputFileTitle":
+        setEditingFileTitle((prev) => !prev)
         break;
       default:
         console.warn('Tipo de acción no reconocido:', type);
@@ -972,81 +972,81 @@ fn()
   };
 
 
- const [localCategory, setLocalCategory] = useState(false)
+  const [localCategory, setLocalCategory] = useState(false)
 
-      const fnCategoryFind = async () => {
-        const {payload} = await dispatch(getVariable({type:'category'}))
-        if(payload?.data[0]?.assets?.length > 0){}
-        else{
-          dispatch(
-            createVariable({
-              variableData: {
-                title: "category",
-                type: "category",
-                assets: [
-                  "other",
-                  "service",
-                  "product",
-                ],
-              },
-            })
-          );
+  const fnCategoryFind = async () => {
+    const { payload } = await dispatch(getVariable({ type: 'category' }))
+    if (payload?.data[0]?.assets?.length > 0) { }
+    else {
+      dispatch(
+        createVariable({
+          variableData: {
+            title: "category",
+            type: "category",
+            assets: [
+              "other",
+              "service",
+              "product",
+            ],
+          },
+        })
+      );
+    }
+  }
+  useEffect(() => {
+    if (!localCategory) {
+      fnCategoryFind()
+      setLocalCategory(true)
+    }
+  }, [])
+
+
+  const handleCategory = () => {
+    const fn = async () => {
+      let { payload } = await dispatch(getVariable({ type: 'category' }))
+      if (payload?.data[0]?.assets?.length > 0) {
+        if (payload?.data[0]?.assets?.find(cat => cat == inputValue)) {
+          let newCategory = payload?.data[0]?.assets?.filter(cat => cat != inputValue)
+          await dispatch(createVariable({ variableData: { title: "category", type: "category", assets: newCategory } }))
+        } else {
+          await dispatch(createVariable({ variableData: { title: "category", type: "category", assets: [...category.assets, inputValue] } }))
         }
+        await dispatch(getVariable({ type: 'category' }))
       }
-    useEffect(() => {
-      if(!localCategory) {
-        fnCategoryFind()
-       setLocalCategory(true)
+    }
+
+
+    fn()
+    setInputValue(null)
+    setShowInput(false);
+  }
+
+
+  const handleDeleteCategory = (category) => {
+    const fn = async () => {
+      let { payload } = await dispatch(getVariable({ type: 'category' }))
+      if (payload?.data[0]?.assets?.length > 0) {
+        let newCategory = payload?.data[0]?.assets?.filter(cat => cat != category)
+        await dispatch(createVariable({ variableData: { title: "category", type: "category", assets: newCategory } }))
       }
-    },[])
-
-
-    const handleCategory = () => {
-      const fn = async () => {
-       let {payload} = await dispatch(getVariable({type:'category'}))
-       if(payload?.data[0]?.assets?.length > 0){
-        if(payload?.data[0]?.assets?.find(cat => cat == inputValue)){
-        let newCategory = payload?.data[0]?.assets?.filter(cat => cat != inputValue)
-        await dispatch(createVariable({variableData:{title:"category", type:"category", assets:newCategory}}))
-        } else{
-        await dispatch(createVariable({variableData:{title:"category", type:"category", assets:[...category.assets, inputValue ]}}))
-      }
-      await dispatch(getVariable({type:'category'}))
-        }
-       }
-
-
-      fn()
-      setInputValue(null)
-      setShowInput(false);
-      }
-
-
-      const handleDeleteCategory = (category) => {
-        const fn = async () => {
-         let {payload} = await dispatch(getVariable({type:'category'}))
-          if(payload?.data[0]?.assets?.length > 0){
-          let newCategory = payload?.data[0]?.assets?.filter(cat => cat != category)
-          await dispatch(createVariable({variableData:{title:"category", type:"category", assets:newCategory}}))
-          }
-        await dispatch(getVariable({type:'category'}))
-         }
-        fn()
-        }
+      await dispatch(getVariable({ type: 'category' }))
+    }
+    fn()
+  }
 
 
 
-        const saveParameter = async(parameter) => {
-             if(tableView?.parametersAssets?.length > 0 )  await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersAssets:[parameter,...tableView.parametersAssets ]}}))
-                else await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersAssets:[parameter ]}}))
-              await dispatch(getVariable({type:'tableView'}))
-            }
+  const saveParameter = async (parameter) => {
+    if (tableView?.parametersAssets?.length > 0) await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", parametersAssets: [parameter, ...tableView.parametersAssets] } }))
+    else await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", parametersAssets: [parameter] } }))
+    await dispatch(getVariable({ type: 'tableView' }))
+  }
 
 
   return (
     <div className={typeContainer !== "popup" && styles.overlay} style={customStyleOverlay}>
-      <div className={typeContainer !== "popup" && styles.bg} onClick={() => {typeContainer !== "popup" && handleCloseNewClient()}}></div>
-      <div className={typeContainer !== "popup" ? styles.newProductContainer : styles.newProductContainerPopup} style={ customStyleNewContactContainer}>
+      <div className={typeContainer !== "popup" && styles.bg} onClick={() => { typeContainer !== "popup" && handleCloseNewClient() }}></div>
+      <div className={typeContainer !== "popup" ? styles.newProductContainer : styles.newProductContainerPopup} style={customStyleNewContactContainer}>
         <ModalTemplate
           text={t("asset")}
           typeTextHeader={
@@ -1060,8 +1060,8 @@ fn()
           actionSave={handleCreateAsset}
           handleDelete={handleDelete}
           assets={true}
-           type={typeContainer}
-           father={"asset"}
+          type={typeContainer}
+          father={"asset"}
           customStyleModalTemplateHeader={customStyleModalTemplateHeader}
           customStyleContentContainer={customStyleContentContainer}
           customStyleButtonContainer={customStyleButtonContainer}
@@ -1093,8 +1093,8 @@ fn()
                 father={'asset'}
               />
             </div>
-           {/* {typeContainer !== "popup" &&  */}
-            <div style={{pointerEvents: "auto"}}
+            {/* {typeContainer !== "popup" &&  */}
+            <div style={{ pointerEvents: "auto" }}
               className={`${styles.newClientContainer} ${isAnimating ? styles.scaleDown : styles.scaleUp}`}
             >
               <form className={styles.formNewProduct} id="scrollContainer" style={customStyleFormNewProduct}>
@@ -1127,14 +1127,14 @@ fn()
                         <FileIcon />
                       </div>
                     </div> */}
-   
+
 
                     <div className={`${styles.typeClient}`}>
                       {category?.assets ? (
                         category?.assets?.map((cat, index) => (
                           <React.Fragment key={cat}>
                             <button
-                              className={ `${styles.categoryButton} ${type == cat && styles.selected}`}
+                              className={`${styles.categoryButton} ${type == cat && styles.selected}`}
                               onClick={() => {
                                 setUserData((prev) => ({
                                   ...prev,
@@ -1142,9 +1142,9 @@ fn()
                                 }));
                                 setType(cat);
                                 if (cat === "other") {
-                                  setShowInput(true); 
+                                  setShowInput(true);
                                 } else {
-                                  setShowInput(false); 
+                                  setShowInput(false);
                                 }
                               }}
                               type="button"
@@ -1264,7 +1264,7 @@ fn()
                           }
                           newFormat={true}
                         ></EditableInput>
-                       
+
                       </div>
                     </div>
                     <div className={styles.label}>
@@ -1350,30 +1350,30 @@ fn()
                               {t("addLocation")}
                             </Button>
                             <div className={styles.infoCustomLabel}>
-                            {!editingLocation ? (
-                              <span>
-                                {typeof userData?.name_store === "object"
-                                  ? userData?.name_store?.email
-                                  : userData?.name_store || t("nameStore")}
-                              </span>
-                            ) : (
-                              <input
-                                type="text"
-                                value={
-                                  typeof userData?.name_store === "object"
-                                    ? userData.name_store.email
-                                    : userData.name_store
-                                }
-                                placeholder={t("nameStore")}
-                                onChange={(e) => {
-                                  setUserData({
-                                    ...userData,
-                                    name_store: e.target.value, 
-                                  });
-                                }}
-                                disabled={!editingLocation}
-                              />
-                            )}
+                              {!editingLocation ? (
+                                <span>
+                                  {typeof userData?.name_store === "object"
+                                    ? userData?.name_store?.email
+                                    : userData?.name_store || t("nameStore")}
+                                </span>
+                              ) : (
+                                <input
+                                  type="text"
+                                  value={
+                                    typeof userData?.name_store === "object"
+                                      ? userData.name_store.email
+                                      : userData.name_store
+                                  }
+                                  placeholder={t("nameStore")}
+                                  onChange={(e) => {
+                                    setUserData({
+                                      ...userData,
+                                      name_store: e.target.value,
+                                    });
+                                  }}
+                                  disabled={!editingLocation}
+                                />
+                              )}
 
                               <div className={styles.btnContainer}>
                                 <Button
@@ -1724,10 +1724,10 @@ fn()
                     </Button>
 
                     {userData?.substitute?.length == 0 ||
-                    !userData?.substitute ? (
+                      !userData?.substitute ? (
                       ""
                     ) : (
-                     
+
                       <DynamicTable
                         columns={tableHeaders}
                         ref={dynamicTableRef}
@@ -1739,7 +1739,7 @@ fn()
                   </div>
                 </div>
                 <div className={styles.infoContact}>
-                 
+
                   <div className={styles.label}>
                     {" "}
                     <ParametersLabel
@@ -1752,7 +1752,7 @@ fn()
                       customStyleColumnDirection={customStyleColumnDirection}
                     />
                   </div>
-                
+
                 </div>
                 <div className={styles.sectionContact}>
                   <h3 id="transactions">
@@ -1801,11 +1801,11 @@ fn()
           isAnimating={isAnimatingModal}
           setIsAnimating={setIsAnimatingModal}
           setLocation={(location) => {
-            typeLocation == 'parameter' ?setLocationParameter(location) :
-            setUserData((prev) => ({
-              ...prev,
-              name_store: location,
-            }))
+            typeLocation == 'parameter' ? setLocationParameter(location) :
+              setUserData((prev) => ({
+                ...prev,
+                name_store: location,
+              }))
           }}
           setBillingDetails={setBillingDetails}
           billingDetails={billingDetails}
@@ -1814,14 +1814,14 @@ fn()
         />
       )}
 
-        {deleteCategory &&
-         <DeleteChatAgents
+      {deleteCategory &&
+        <DeleteChatAgents
           user={user}
           setDeleteChats={setDeleteCategory}
           handleDeleteCategory={handleDeleteCategory}
           deleteCategory={deleteCategory}
           type={'newAsset'}
-           /> }
+        />}
 
       {showAddTags && (
         <NewTag
@@ -1854,7 +1854,7 @@ fn()
 
       {showCreateParameter && (
         <CreateParameterPopup
-        saveParameter={saveParameter}
+          saveParameter={saveParameter}
           setShowCreateParameter={setShowCreateParameter}
           setState={setUserData}
           setLocationState={setLocationState}

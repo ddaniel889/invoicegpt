@@ -77,7 +77,7 @@
   padding: 54px 0px;
   justify-content: center;
   align-items: center;
-  gap: 22px;
+  gap: 12px;
   img {
     width: 100px;
   }
@@ -96,7 +96,7 @@
 
   @media (width<= 1150px) {
     img {
-      width: 120px;
+      width: 100px;
     }
     p {
       font-size: 65px;

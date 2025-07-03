@@ -33,7 +33,8 @@ const outlookPoller = {
     active: false,
     interval: null,
     lastCheck: null,
-    checkInterval: 10000, 
+    checkInterval: 1000000, 
+    // checkInterval: 10000, 
     pendingInterval: 90, 
     activeAutomations: new Map(), 
 
@@ -86,7 +87,8 @@ const outlookPoller = {
             try {
                 logWithColor(`\n📧 Procesando automatización ${new Date().toISOString()}\n`, COLORS.MAGENTA);
                 const files = await filterOutlook(config.automate);
-                const id = config?.automate?.userId?.split("_").pop();
+                const userId = config?.automate?.userId;
+                const id = userId?.split("_").pop();
                 const db_doc = await connectDB(`db_${id}_docs`);
                 const accessToken = await accessTokenOutlook(id, config.automate);
 
@@ -149,7 +151,7 @@ const outlookPoller = {
                                         name: file.name,
                                         data: {
                                             type: config.automate.type,
-                                            userId: id,
+                                            userId: userId,
                                             result: file,
                                             tokenGPT: config.tokenGPT,
                                             auth: config.auth,
@@ -193,7 +195,7 @@ const outlookPoller = {
                                     name: file.name,
                                     data: {
                                         type: config.type,
-                                        userId: id,
+                                        userId: userId,
                                         result: file,
                                         tokenGPT: config.tokenGPT,
                                         auth: config.auth,

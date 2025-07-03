@@ -88,8 +88,8 @@ export default function FileExplorer({
   const [selectedTags, setSelectedTags] = useState([]);
   const [showDeleteChatsAgents, setShowDeleteChatsAgents] = useState(false);
   const [typeDeleteChatsAgents, setSTypeDeleteChatsAgents] = useState(null);
-  const [varianteDeleteChatsAgent,setVarianteDeleteChatsAgent] = useState('simple')
-  const [selectedOptionToDelete,setSelectedOptionToDelete] = useState(null)
+  const [varianteDeleteChatsAgent, setVarianteDeleteChatsAgent] = useState('simple')
+  const [selectedOptionToDelete, setSelectedOptionToDelete] = useState(null)
   const optionsButtonRefs = useRef([]);
   const fileExplorerRef = useRef(null);
   const breadCrumbsRef = useRef(null);
@@ -400,58 +400,62 @@ export default function FileExplorer({
       const matchingIds = res?.payload?.data || [];
       setFilteredAssetIds(matchingIds);
     };
-  
+
     getAssetsByTagsFn();
   }, [selectedTags]);
-  
+
 
   const filteredFiles = useMemo(() => {
     if (!userFiles) return [];
 
-    if (!userFilters) {
-      const lowerSearchTerm = searchTerm.trim().toLowerCase();
-      const result = userFiles.filter((item) => {
-        const isFolder = item.Key.endsWith("/");
-        const fileName = isFolder
-          ? item.Key.split("/").slice(-2, -1)[0]
-          : item.Key.split("/").pop();
+    return userFiles;
+    
+    console.log('\n\nuserFiles', userFiles)
+    console.log('\n\nuserFilters', userFilters)
+    // if (!userFilters) {
+    //   const lowerSearchTerm = searchTerm.trim().toLowerCase();
+    //   const result = userFiles.filter((item) => {
+    //     const isFolder = item.Key.endsWith("/");
+    //     const fileName = isFolder
+    //       ? item.Key.split("/").slice(-2, -1)[0]
+    //       : item.Key.split("/").pop();
 
-        const normalizedCurrentPath = currentPath?.replace(/\/$/, "");
-        const normalizedItemPath = item?.Key?.replace(/\/$/, "");
+    //     const normalizedCurrentPath = currentPath?.replace(/\/$/, "");
+    //     const normalizedItemPath = item?.Key?.replace(/\/$/, "");
 
-        const currentSegments = normalizedCurrentPath?.split("/");
-        const itemSegments = normalizedItemPath?.split("/");
+    //     const currentSegments = normalizedCurrentPath?.split("/");
+    //     const itemSegments = normalizedItemPath?.split("/");
 
-        const isChildOfCurrent =
-          itemSegments?.slice(0, currentSegments?.length).join("/") ===
-          currentSegments?.join("/");
+    //     const isChildOfCurrent =
+    //       itemSegments?.slice(0, currentSegments?.length).join("/") ===
+    //       currentSegments?.join("/");
 
-        const isOneLevelDeeper =
-          itemSegments?.length === currentSegments?.length + 1;
+    //     const isOneLevelDeeper =
+    //       itemSegments?.length === currentSegments?.length + 1;
 
-        const isNotSameAsCurrent = normalizedItemPath !== normalizedCurrentPath;
+    //     const isNotSameAsCurrent = normalizedItemPath !== normalizedCurrentPath;
 
-        const nameMatches =
-          !lowerSearchTerm || fileName?.toLowerCase().includes(lowerSearchTerm);
+    //     const nameMatches =
+    //       !lowerSearchTerm || fileName?.toLowerCase().includes(lowerSearchTerm);
 
-        return (
-          isChildOfCurrent &&
-          isOneLevelDeeper &&
-          isNotSameAsCurrent &&
-          nameMatches
-        );
-      });
+    //     return (
+    //       isChildOfCurrent &&
+    //       isOneLevelDeeper &&
+    //       isNotSameAsCurrent &&
+    //       nameMatches
+    //     );
+    //   });
 
-      result.sort((a, b) => {
-        const isFolderA = a.Key.endsWith("/");
-        const isFolderB = b.Key.endsWith("/");
-        if (isFolderA && !isFolderB) return -1;
-        if (!isFolderA && isFolderB) return 1;
-        return 0;
-      });
+    //   result.sort((a, b) => {
+    //     const isFolderA = a.Key.endsWith("/");
+    //     const isFolderB = b.Key.endsWith("/");
+    //     if (isFolderA && !isFolderB) return -1;
+    //     if (!isFolderA && isFolderB) return 1;
+    //     return 0;
+    //   });
 
-      return result;
-    }
+    //   return result;
+    // }
 
     const {
       keyWord = "",
@@ -473,8 +477,8 @@ export default function FileExplorer({
         : item.Key.split("/").pop().split("_").slice(1).join("_");
       return { ...item, fileName: fileName }
     })
-// Después del mapeo
-console.log("→ filesWithNames", filesWithNames.length);
+    // Después del mapeo
+    console.log("→ filesWithNames", filesWithNames.length);
     let baseFiltered = filesWithNames.filter((item) => {
       const isFolder = item.Key.endsWith("/");
       const fileName = isFolder
@@ -489,7 +493,7 @@ console.log("→ filesWithNames", filesWithNames.length);
     });
 
     // Después del filtro por `searchTerm`
-console.log("→ baseFiltered", baseFiltered.length);
+    console.log("→ baseFiltered", baseFiltered.length);
     const finalFiltered = baseFiltered.filter((item) => {
       const isFolder = item.Key.endsWith("/");
       const fileName = isFolder
@@ -513,13 +517,13 @@ console.log("→ baseFiltered", baseFiltered.length);
       //     return false;
       //   }
       // }
-    // ✅ Filtrar por IDs si hay resultados de getAssetsByTags
-    if (Array.isArray(filteredAssetIds)) {
-      if (filteredAssetIds.length === 0) return true; // si hay filtro pero está vacío
-      const fileKeyName = item.Key.split("/").pop(); // ej: FILE-uuid_nombre.pdf
-      const matchesAssetId = filteredAssetIds.some(id => fileKeyName.includes(id));
-      if (!matchesAssetId) return false;
-    }
+      // ✅ Filtrar por IDs si hay resultados de getAssetsByTags
+      if (Array.isArray(filteredAssetIds)) {
+        if (filteredAssetIds.length === 0) return true; // si hay filtro pero está vacío
+        const fileKeyName = item.Key.split("/").pop(); // ej: FILE-uuid_nombre.pdf
+        const matchesAssetId = filteredAssetIds.some(id => fileKeyName.includes(id));
+        if (!matchesAssetId) return false;
+      }
 
       if (allFiles) {
         return true;
@@ -570,8 +574,8 @@ console.log("→ baseFiltered", baseFiltered.length);
 
       return true;
     });
-// Después del filtro principal
-console.log("→ finalFiltered", finalFiltered.length);
+    // Después del filtro principal
+    console.log("→ finalFiltered", finalFiltered.length);
 
     finalFiltered.sort((a, b) => {
       const isFolderA = a.Key.endsWith("/");
@@ -622,13 +626,13 @@ console.log("→ finalFiltered", finalFiltered.length);
     }
 
     console.log("→ definitiveFiltered", definitiveFiltered)
-if (selectedOption.date && definitiveFiltered) {
-  return definitiveFiltered;
-} else {
-  return finalFiltered;
-}
+    if (selectedOption.date && definitiveFiltered) {
+      return definitiveFiltered;
+    } else {
+      return finalFiltered;
+    }
 
-  }, [userFiles, currentPath, searchTerm, userFilters,filteredAssetIds]);
+  }, [userFiles, currentPath, searchTerm, userFilters, filteredAssetIds]);
   const handleDropFiles = async (event) => {
     event.preventDefault();
     if (!draggedItem) {
@@ -671,7 +675,7 @@ if (selectedOption.date && definitiveFiltered) {
   };
   const { id } = useParams();
   const handleDelete = (item) => {
-
+    console.log("→ item for delete", item)
     const oldUserFiles = userFiles;
     const newUserFiles = removeItemLocally(oldUserFiles, item);
 
@@ -913,7 +917,7 @@ if (selectedOption.date && definitiveFiltered) {
                     <h4>{t("toAddDocumentDragHere")}</h4>
                   </div>
                 )) ||
-              (filteredFiles?.length === 0  && (
+              (filteredFiles?.length === 0 && (
                 <div onClick={() => setShowLocationModal(true)}
                   style={{ background: dragingOverContainer && "#ECECF1" }}
                   className={styles.noFilesContainer}
@@ -924,193 +928,193 @@ if (selectedOption.date && definitiveFiltered) {
 
               )) ||
               filteredFiles
-              ?.filter((item) => {
-                if (!filteredAssetIds || filteredAssetIds.length === 0) return true;
+                ?.filter((item) => {
+                  if (!filteredAssetIds || filteredAssetIds.length === 0) return true;
 
-                const fileName = item.Key.split("/").pop(); // ej: FILE-uuid-nombre.pdf
-                return filteredAssetIds.some(id => fileName.includes(id));
-              }).map((item, index) => {
-                const isFolder = item.Key.endsWith("/");
-                let fileName = isFolder
-                  ? item.Key.split("/").slice(-2, -1)[0]
-                  : item.Key.split("/").pop();
-                const filePrefix = /^FILE-([^_]+)/;
-                const match = fileName.match(filePrefix);
-                const uuid = match ? match[1] : null;
-                if (id === uuid) {
-                  setSelectedFileS3(item);
-                }
+                  const fileName = item.Key.split("/").pop(); // ej: FILE-uuid-nombre.pdf
+                  return filteredAssetIds.some(id => fileName.includes(id));
+                }).map((item, index) => {
+                  const isFolder = item.Key.endsWith("/");
+                  let fileName = isFolder
+                    ? item.Key.split("/").slice(-2, -1)[0]
+                    : item.Key.split("/").pop();
+                  const filePrefix = /^FILE-([^_]+)/;
+                  const match = fileName.match(filePrefix);
+                  const uuid = match ? match[1] : null;
+                  if (id === uuid) {
+                    setSelectedFileS3(item);
+                  }
 
-                fileName = fileName.replace(/^FILE-[^_]+_/, "");
-                const tempFileName = tempFileNames[item.Key] || fileName;
-                return (
-                  <div
+                  fileName = fileName.replace(/^FILE-[^_]+_/, "");
+                  const tempFileName = tempFileNames[item.Key] || fileName;
+                  return (
+                    <div
 
-                    key={index}
-                    draggable
-                    onDragStart={(e) => handleDragStart(e, item)}
-                    onDragOver={(e) => handleDragOver(e, item)}
-                    onDrop={(e) => {
-                      handleDrop(e, item);
-                    }}
-                    onDragEnd={handleDragEnd}
-                    className={styles.fileItem}
-                  >
-                    <div onMouseEnter={() => setTruncateActive(index)}
-                      onMouseLeave={() => setTruncateActive(false)}
-                      className={styles.itemInner}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (isFolder) {
-                          dispatch(setCurrentPath(item.Key));
-                        }
-
-                        if (isFolder) {
-                        } else if (uuid) {
-                          if (typeof setSelectedFileS3 === "function") {
-                            setSelectedFileS3(item);
-                          }
-                          setFileNameS3(item.Key.split("/").pop());
-                          dispatch(selectDocument({ item }));
-                          navigate("/admin/panel/" + uuid);
-                        } else {
-                          navigate(
-                            "/admin/panel/" + item.ETag.replace(/"/g, "")
-                          );
-                          setSelectedFileS3(item);
-                          dispatch(selectDocument({ item }));
-                          setFileNameS3(item.Key.split("/").pop());
-                        }
+                      key={index}
+                      draggable
+                      onDragStart={(e) => handleDragStart(e, item)}
+                      onDragOver={(e) => handleDragOver(e, item)}
+                      onDrop={(e) => {
+                        handleDrop(e, item);
                       }}
+                      onDragEnd={handleDragEnd}
+                      className={styles.fileItem}
                     >
-                      {iconToUserFiles(item.Key)}
-                      {renameFolder == item.Key ? (
-                        <input
-                          ref={(el) => {
-                            if (el) inputRefs.current[item.Key] = el;
-                          }}
-                          value={tempFileNames[item.Key]}
-                          onChange={(e) => {
-                            setTempFileNames((prev) => ({
-                              ...prev,
-                              [item.Key]: e.target.value,
-                            }));
-                          }}
-                          onKeyDown={async (e) => {
-                            if (e.key === "Enter") {
-                              const keyParts = item.Key.split("/");
+                      <div onMouseEnter={() => setTruncateActive(index)}
+                        onMouseLeave={() => setTruncateActive(false)}
+                        className={styles.itemInner}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (isFolder) {
+                            dispatch(setCurrentPath(item.Key));
+                          }
 
+                          if (isFolder) {
+                          } else if (uuid) {
+                            if (typeof setSelectedFileS3 === "function") {
+                              setSelectedFileS3(item);
+                            }
+                            setFileNameS3(item.Key.split("/").pop());
+                            dispatch(selectDocument({ item }));
+                            navigate("/admin/panel/" + uuid);
+                          } else {
+                            navigate(
+                              "/admin/panel/" + item.ETag.replace(/"/g, "")
+                            );
+                            setSelectedFileS3(item);
+                            dispatch(selectDocument({ item }));
+                            setFileNameS3(item.Key.split("/").pop());
+                          }
+                        }}
+                      >
+                        {iconToUserFiles(item.Key)}
+                        {renameFolder == item.Key ? (
+                          <input
+                            ref={(el) => {
+                              if (el) inputRefs.current[item.Key] = el;
+                            }}
+                            value={tempFileNames[item.Key]}
+                            onChange={(e) => {
+                              setTempFileNames((prev) => ({
+                                ...prev,
+                                [item.Key]: e.target.value,
+                              }));
+                            }}
+                            onKeyDown={async (e) => {
+                              if (e.key === "Enter") {
+                                const keyParts = item.Key.split("/");
+
+                                const userId = keyParts[0];
+                                const oldFolder = keyParts[1];
+                                const newFolder = tempFileNames[item.Key];
+
+                                setRenameFolder(null);
+
+                                await dispatch(
+                                  updateNameFolderS3({
+                                    userId,
+                                    oldFolder,
+                                    newFolder,
+                                  })
+                                );
+                              }
+                            }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                            }}
+                            onBlur={() => {
+                              const keyParts = item.Key.split("/");
                               const userId = keyParts[0];
                               const oldFolder = keyParts[1];
                               const newFolder = tempFileNames[item.Key];
 
                               setRenameFolder(null);
 
-                              await dispatch(
+                              dispatch(
                                 updateNameFolderS3({
                                   userId,
                                   oldFolder,
                                   newFolder,
                                 })
                               );
-                            }
-                          }}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                          }}
-                          onBlur={() => {
-                            const keyParts = item.Key.split("/");
-                            const userId = keyParts[0];
-                            const oldFolder = keyParts[1];
-                            const newFolder = tempFileNames[item.Key];
+                            }}
+                          />
+                        ) : (
+                          <span className={styles.itemText}>
+                            {truncateActive === index ? <TruncatedText style={{ width: "100%" }} text={tempFileNames[item.Key] || fileName} /> : (tempFileNames[item.Key] || fileName)}
+                          </span>
+                        )}
+                        <button
+                          ref={(el) => (optionsButtonRefs.current[index] = el)}
+                          className={styles.moreButton}
+                          aria-label="More options"
+                          onClick={(e) => handleOptionsClick(index, e)}
+                        >
+                          <div className={styles.dotsWrapperHoverHorizontal}>
+                            <div
+                              className={styles.shadowContainerHorizontal}
+                            ></div>
+                            <img src={horizontalDots} alt="horizontalDots" />{" "}
+                          </div>
+                        </button>
+                      </div>
+                      {activePopup === index &&
+                        (isFolder ? (
+                          <FolderOptionsPopup
+                            parentRef={optionsButtonRefs.current[index]}
+                            onClose={() => setActivePopup(null)}
+                            onRename={() => {
+                              setRenameFolder(item.Key);
+                              setTempFileNames((prev) => ({
+                                ...prev,
+                                [item.Key]: tempFileNames[item.Key] || fileName,
+                              }));
+                            }}
+                            onDuplicate={(e) => handleDuplicateFolder(e, item)}
+                            onDelete={() => {
+                              setShowDeleteChatsAgents(true)
+                              setSTypeDeleteChatsAgents("folder");
+                              setVarianteDeleteChatsAgent('simple')
+                              setSelectedOptionToDelete(item)
+                              // handleDelete(item)
+                            }}
+                            style={{
+                              position: "fixed",
+                              top: `${popupPosition.top}px`,
+                              left: `${popupPosition.left}px`,
 
-                            setRenameFolder(null);
+                            }}
+                          />
+                        ) : (
+                          <FileOptionsPopup
+                            parentRef={optionsButtonRefs.current[index]}
+                            onDownload={() => handleDownload(item)}
+                            onShare={() => handleShare(item)}
+                            onDelete={() => {
+                              setShowDeleteChatsAgents(true)
+                              setSTypeDeleteChatsAgents("fileS3");
+                              setVarianteDeleteChatsAgent('simple')
+                              setSelectedOptionToDelete(item)
+                            }}
+                            onEdit={() => {
+                              navigate(`/admin/panel/${item.ETag.replace(/^"|"$/g, "")}`);
+                              setSelectedFileS3(item);
+                              dispatch(selectDocument({ item }));
+                              setFileNameS3(item.Key.split("/").pop());
+                            }}
+                            onClose={() => setActivePopup(null)}
+                            style={{
+                              position: "fixed",
+                              top: `${popupPosition.top}px`,
+                              left: `${popupPosition.left}px`,
 
-                            dispatch(
-                              updateNameFolderS3({
-                                userId,
-                                oldFolder,
-                                newFolder,
-                              })
-                            );
-                          }}
-                        />
-                      ) : (
-                        <span className={styles.itemText}>
-                          {truncateActive === index ? <TruncatedText style={{ width: "100%" }} text={tempFileNames[item.Key] || fileName} /> : (tempFileNames[item.Key] || fileName)}
-                        </span>
-                      )}
-                      <button
-                        ref={(el) => (optionsButtonRefs.current[index] = el)}
-                        className={styles.moreButton}
-                        aria-label="More options"
-                        onClick={(e) => handleOptionsClick(index, e)}
-                      >
-                        <div className={styles.dotsWrapperHoverHorizontal}>
-                          <div
-                            className={styles.shadowContainerHorizontal}
-                          ></div>
-                          <img src={horizontalDots} alt="horizontalDots" />{" "}
-                        </div>
-                      </button>
+                            }}
+                          />
+                        ))}
                     </div>
-                    {activePopup === index &&
-                      (isFolder ? (
-                        <FolderOptionsPopup
-                          parentRef={optionsButtonRefs.current[index]}
-                          onClose={() => setActivePopup(null)}
-                          onRename={() => {
-                            setRenameFolder(item.Key);
-                            setTempFileNames((prev) => ({
-                              ...prev,
-                              [item.Key]: tempFileNames[item.Key] || fileName,
-                            }));
-                          }}
-                          onDuplicate={(e) => handleDuplicateFolder(e, item)}
-                          onDelete={() => {
-                            setShowDeleteChatsAgents(true)
-                            setSTypeDeleteChatsAgents("folder");
-                            setVarianteDeleteChatsAgent('simple')
-                            setSelectedOptionToDelete(item)
-                            // handleDelete(item)
-                          }}
-                          style={{
-                            position: "fixed",
-                            top: `${popupPosition.top}px`,
-                            left: `${popupPosition.left}px`,
+                  );
 
-                          }}
-                        />
-                      ) : (
-                        <FileOptionsPopup
-                          parentRef={optionsButtonRefs.current[index]}
-                          onDownload={() => handleDownload(item)}
-                          onShare={() => handleShare(item)}
-                          onDelete={() => {
-                            setShowDeleteChatsAgents(true)
-                            setSTypeDeleteChatsAgents("fileS3");
-                            setVarianteDeleteChatsAgent('simple')
-                        setSelectedOptionToDelete(item)
-                          }}
-                          onEdit={() => {
-                            navigate(`/admin/panel/${item.ETag.replace(/^"|"$/g, "")}`);
-                            setSelectedFileS3(item);
-                            dispatch(selectDocument({ item }));
-                            setFileNameS3(item.Key.split("/").pop());
-                          }}
-                          onClose={() => setActivePopup(null)}
-                          style={{
-                            position: "fixed",
-                            top: `${popupPosition.top}px`,
-                            left: `${popupPosition.left}px`,
-
-                          }}
-                        />
-                      ))}
-                  </div>
-                );
-
-              })
+                })
             )}
 
             {uploadingFilesLoading && (
@@ -1187,34 +1191,34 @@ if (selectedOption.date && definitiveFiltered) {
           />
         )}
 
-{showDeleteChatsAgents && (
-        <DeleteChatAgents
-          user={user}
-          setDeleteChats={setShowDeleteChatsAgents}
-          type={typeDeleteChatsAgents}
-          // selectedOption={selectedOptionToDelete}
-          deleteFileS3={() => {
-            const key = selectedOptionToDelete.Key.split("/").pop(); // obtiene "FILE-uuid_nombre.ext"
-            const match = key.match(/^FILE-([a-f0-9\-]+)/i);
+        {showDeleteChatsAgents && (
+          <DeleteChatAgents
+            user={user}
+            setDeleteChats={setShowDeleteChatsAgents}
+            type={typeDeleteChatsAgents}
+            // selectedOption={selectedOptionToDelete}
+            deleteFileS3={() => {
+              const key = selectedOptionToDelete.Key.split("/").pop(); // obtiene "FILE-uuid_nombre.ext"
+              const match = key.match(/^FILE-([a-f0-9\-]+)/i);
 
-            if (match && match[1]) {
-              const cleanId = match[1];
-              deletePDF(cleanId); // ← aquí lo pasas limpio
-            } else {
-              console.error("No se pudo extraer el ID desde el key:", selectedOptionToDelete.Key);
-            }
+              if (match && match[1]) {
+                const cleanId = match[1];
+                deletePDF(cleanId); // ← aquí lo pasas limpio
+              } else {
+                console.error("No se pudo extraer el ID desde el key:", selectedOptionToDelete.Key);
+              }
 
               handleDelete(selectedOptionToDelete);
-              navigate("/admin/panel");
-          }}
-          deleteFolder={() => {
-            handleDelete(selectedOptionToDelete)
-          }}
+              // navigate("/admin/panel");
+            }}
+            deleteFolder={() => {
+              handleDelete(selectedOptionToDelete)
+            }}
 
-          variant={varianteDeleteChatsAgent}
-          setVariant={setVarianteDeleteChatsAgent}
-        />
-      )}
+            variant={varianteDeleteChatsAgent}
+            setVariant={setVarianteDeleteChatsAgent}
+          />
+        )}
       </div>
     </>
   );
