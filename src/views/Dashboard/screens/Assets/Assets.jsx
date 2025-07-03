@@ -26,6 +26,7 @@ import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
 import DynamicTable from "../../components/DynamicTable/DynamicTable";
 import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
+import CreateParameterPopup from "../../components/CreateParameterPopup/CreateParameterPopup";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import NewContact from "../../components/NewContact/NewContact";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -60,7 +61,8 @@ const Assets = () => {
   const { user, tableView, assetsTableLength, firstTimeAssets } = useSelector((state) => state.user);
   const [newAssetModal, setNewAssetModal] = useState(false);
   const [selectTypeClient, setSelectTypeClient] = useState(0);
-
+  const [showCreateParameterFromPopup, setShowCreateParameterFromPopup] = useState(false)
+  const [state, setState] = useState({})
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
@@ -672,6 +674,16 @@ const Assets = () => {
 
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [fileNameS3, setFileNameS3] = useState(null);
+
+
+
+  const saveParameter = async(parameter) => {
+          if(tableView?.parametersAssets?.length > 0 )  await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersAssets:[parameter,...tableView.parametersAssets ]}}))
+            else await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersAssets:[parameter ]}}))
+          await dispatch(getVariable({type:'tableView'}))
+        }
+
+
   return (
     <div className={`${styles.mainContainer} ${showPopupNewAsset ? styles.sectionTableMore : ""}`}
     // className={[showPopupNewAsset ? styles.sectionTableMore : styles.mainContainer]} 
@@ -852,8 +864,11 @@ const Assets = () => {
             customStyleButtonHeader={{ width: "100%", margin: "10px" }}
             customStyleColumnDirection={{ flexDirection: "column" }}
             customStyleNavigationPopupsContainer={{overflow: "visible", height:"100%"}}
+            customStyleFormNewProduct={{overflow:"unset"}}
+             customStyleSectionContact={{padding:"10px"}}
 
             setShowNewClient={setShowPopupNewAsset}
+            setShowPopupNewAsset={setShowPopupNewAsset}
             setShowAddTags={setShowAddTags}
             setSelectedTags={setSelectedTags}
             selectedTags={selectedTags}
@@ -868,6 +883,7 @@ const Assets = () => {
             page={page}
             searchTerm={searchTerm}
             fn={fn}
+            setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
           />
         </div>
       
@@ -885,6 +901,14 @@ const Assets = () => {
           showNewContact={showNewContact}
         />
       )}
+
+      {showCreateParameterFromPopup && (
+                        <CreateParameterPopup
+                        saveParameter={saveParameter}
+                          setShowCreateParameter={setShowCreateParameterFromPopup}
+                          setState={setState}
+                        />
+                      )}
     </div>
   );
 };

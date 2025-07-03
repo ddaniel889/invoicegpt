@@ -27,6 +27,7 @@ import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
 import ContactsHeader from "../../components/ClientsHeader/ClientsHeader";
 import NewContact from "../../components/NewContact/NewContact";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
+import CreateParameterPopup from "../../components/CreateParameterPopup/CreateParameterPopup";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
@@ -63,6 +64,7 @@ const Contacts = () => {
   const [orderedColumns, setOrderedColumns] = useState([])
   const [selectedContact, setSelectedContact] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
+  const [showCreateParameterFromPopup, setShowCreateParameterFromPopup] = useState(false)
 
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -242,6 +244,22 @@ const Contacts = () => {
     const diffMs = Date.now() - fechaObj.getTime();
     return diffMs >= 0 && diffMs < 5 * 60 * 1000;
   }
+
+  const fn = async () => {
+        await dispatch(
+        getAllContacts({
+          search: searchTerm,
+          limit,
+          skip: page * limit,
+          sortAlpha: selectedOption["Orden Alfabético"], 
+          statusFilter: selectedOption.Estado,
+          sortDate: selectedOption.dateFilter,
+          sortQuantity: selectedOption.Generado,
+          dateOrder: selectedOption.dateOrder
+        })
+      );
+
+    };
 
 
   useEffect(() => {
@@ -730,6 +748,14 @@ const Contacts = () => {
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [fileNameS3, setFileNameS3] = useState(null);
   {/* className={[showPopupNewContact ? styles.sectionTableMore : styles.containerMain]}  */}
+
+
+
+  const saveParameter = async(parameter) => {
+        if(tableView?.parametersContacts?.length > 0 )  await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersContacts:[parameter,...tableView.parametersContacts ]}}))
+          else await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersContacts:[parameter ]}}))
+        await dispatch(getVariable({type:'tableView'}))
+      }
   return (
     <>
       <div className={`${styles.containerMain} ${showPopupNewContact ? styles.sectionTableMore : ""}`}
@@ -885,11 +911,13 @@ const Contacts = () => {
                 customStyleNavigationPopupsContainer={{overflow: "visible", height:"100%"}}
                 customStyleSectionContact={{display:"flex",flexDirection:"column",justifyContent: "start",alignItems: "start"}}
 
+                fnContact={fn}
                 setShowNewContact={setShowPopupNewContact}
                 newContactProp={newContactProp}
                 selectedContact={selectedContact}
                 setShowNewBill={setShowNewBill}
                 setShowPopupNewContact={setShowPopupNewContact}
+                setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
               />
             </div>
 
@@ -910,6 +938,14 @@ const Contacts = () => {
           />
         )}
         {showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}
+
+        {showCreateParameterFromPopup && (
+                  <CreateParameterPopup
+                  saveParameter={saveParameter}
+                    setShowCreateParameter={setShowCreateParameterFromPopup}
+                    setState={setContactData}
+                  />
+                )}
       </div>
     </>
   );

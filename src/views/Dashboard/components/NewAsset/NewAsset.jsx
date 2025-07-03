@@ -156,6 +156,7 @@ const CheckedInput = ({
   const [isFocused, setIsFocused] = useState(false);
   const [selectedContact, setSelectedContact] = useState(null);
   const contactsRef = useRef(null);
+
     
 
   useEffect(() => {
@@ -241,8 +242,11 @@ const NewProduct = ({
   customStyleColumnDirection,
   customStyleModalTemplate,
   customStyleNavigationPopupsContainer,
+  customStyleSectionContact,
   isGlobalTables,
-  createData, tableId, headers 
+  createData, tableId, headers,
+  setShowPopupNewAsset,
+  setShowCreateParameterFromPopup
 }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
   const [showCreateParameter, setShowCreateParameter] = useState(false)
@@ -272,6 +276,10 @@ const NewProduct = ({
    const contactsRef2 = useRef(null);
     const [deleteCategory, setDeleteCategory] = useState(false)
     const {tableView} = useSelector(state => state.user)
+      const assetRef = useRef(null)
+  const financialRef = useRef(null)
+  const complementaryRef = useRef(null)
+  const parameterAssetRef = useRef(null)
 
 
 
@@ -1043,6 +1051,8 @@ fn()
             }
 
 
+            console.log('esto es asset', asset)
+
   return (
     <div className={typeContainer !== "popup" && styles.overlay} style={customStyleOverlay}>
       <div className={typeContainer !== "popup" && styles.bg} onClick={() => {typeContainer !== "popup" && handleCloseNewClient()}}></div>
@@ -1067,6 +1077,10 @@ fn()
           customStyleButtonContainer={customStyleButtonContainer}
           customStyleButtonHeader={customStyleButtonHeader}
           customStyleModalTemplate={customStyleModalTemplate}
+          assetId={asset?._id}
+          fn={fn}
+          setShowPopupNewAsset={setShowPopupNewAsset}
+
         >
           <div className={styles.popupNewContaier} style={customStylePopupNewContaier}>
             <div className={styles.leftSide} style={customStyleLeftSide}>
@@ -1091,6 +1105,12 @@ fn()
                 typeContainer={typeContainer}
                 customStyleNavigationPopupsContainer={customStyleNavigationPopupsContainer}
                 father={'asset'}
+                assetRef={assetRef}
+                financialRef={financialRef}
+                complementaryRef={complementaryRef}
+                parameterAssetRef={parameterAssetRef}
+                setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+                
               />
             </div>
            {/* {typeContainer !== "popup" &&  */}
@@ -1238,7 +1258,7 @@ fn()
                   </div>
                 </div>
 
-                <div className={styles.sectionContact}>
+                <div ref={assetRef} className={styles.sectionContact} style={customStyleSectionContact}>
                   <h3 id="assetIdentification">{t("assetIdentification")}</h3>
                   <div className={styles.infoLabelIdentification}>
                     <div className={styles.label}>
@@ -1393,7 +1413,7 @@ fn()
                   </div>
                 </div>
 
-                <div className={styles.sectionContact}>
+                <div ref={financialRef} className={styles.sectionContact} style={customStyleSectionContact}>
                   <h3 id="financialInformation">{t("financialInformation")}</h3>
                   <div className={styles.infoLabelIdentification}>
                     <div className={styles.row}>
@@ -1606,7 +1626,7 @@ fn()
                   </div>
                 </div>
 
-                <div className={styles.sectionContact}>
+                <div ref={complementaryRef} className={styles.sectionContact} style={customStyleSectionContact}>
                   <h3 id="complementaryAndSubstitute">
                     {t("complementaryAndSubstitute")}
                   </h3>
@@ -1740,7 +1760,7 @@ fn()
                 </div>
                 <div className={styles.infoContact}>
                  
-                  <div className={styles.label}>
+                  <div ref={parameterAssetRef} className={styles.label} >
                     {" "}
                     <ParametersLabel
                       parameters={userData?.parameters}

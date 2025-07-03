@@ -18,6 +18,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { useTranslation } from "react-i18next";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
+import { clearDoc } from "@src/slices/docsSlices";
 // import KIcon from "../../../assets/KIcon.svg";
 import lIcon from "../../../assets/lIcon.svg";
 import { ReactComponent as RedTrash } from "../../../assets/redTrash.svg";
@@ -46,12 +47,12 @@ import k from "../../../assets/k.svg";
 import { ReactComponent as ComplementaryAndSubstitute } from "../../../assets/complementaryAndSubstituteIcon.svg";
 import SortableItem from './SortableItem.jsx'
 import QRCodeGenerator from "../../QRCodeGenerator/QRCodeGenerator";
-import { useLocation } from "react-router-dom";
+import { useLocation,useNavigate } from "react-router-dom";
 
 import { useDispatch, useSelector } from "react-redux";
 import { createVariable, getVariable } from "../../../../../actions/user";
 import ProfileModalTemplate from "../../ProfileModalTemplate/ProfileModalTemplate";
-// import DeleteButton from "../../DeleteButton/DeleteButton";
+import DeleteButton from "../../DeleteButton/DeleteButton";
 
 const ContactAssetNavigation = ({
   type,
@@ -73,14 +74,23 @@ const ContactAssetNavigation = ({
   setTypeLocation,
   setLocationState,
   typeContainer,
-  father
+  father,
+  parametersRef,
+  billingRef,
+  contactRef,
+  assetRef,
+  financialRef,
+  complementaryRef,
+  parameterAssetRef,
+  contactId,
+  setShowCreateParameterFromPopup
 }) => {
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParameterVisible] = useState(true);
   const [activeId, setActiveId] = useState(null);
 
   const location = useLocation()
-
+  const navigate = useNavigate()
   const [showButtonAdd, setShowButtonAdd] = useState(false)
   const { tableView } = useSelector(state => state.user)
   const [showEye, setShowEye] = useState(false)
@@ -227,23 +237,26 @@ const renderLinks = (items) =>
     </li>
   ));
 
+
+
 const contactItems = [
-  { id: "contactIdentification", label: t('contactIdentification'), Icon: ContactIdentification },
-  { id: "billingDetails", label: t('billingDetails'), Icon: BillingDetailIcon },
-  { id: "parameters", label: t('parameters'), Icon: ParametersIcon },
+  { id: "contactIdentification", label: t('contactIdentification'), Icon: ContactIdentification, ref:contactRef },
+  { id: "billingDetails", label: t('billingDetails'), Icon: BillingDetailIcon, ref:billingRef },
+  { id: "parameters", label: t('parameters'), Icon: ParametersIcon, ref:parametersRef },
 ];
 
 const assetItems = [
-  { id: "assetIdentification", label: t('assetIdentification'), Icon: ContactIdentification },
-  { id: "financialInformation", label: t('financialInformation'), Icon: BillingDetailIcon },
-  { id: "complementaryAndSubstitute", label: t('complementaryAndSubstitute'), Icon: ComplementaryAndSubstitute },
-  { id: "parameters", label: t('parameters'), Icon: ParametersIcon },
+  { id: "assetIdentification", label: t('assetIdentification'), Icon: ContactIdentification, ref:assetRef },
+  { id: "financialInformation", label: t('financialInformation'), Icon: BillingDetailIcon, ref:financialRef },
+  { id: "complementaryAndSubstitute", label: t('complementaryAndSubstitute'), Icon: ComplementaryAndSubstitute, ref:complementaryRef },
+  { id: "parameters", label: t('parameters'), Icon: ParametersIcon, ref:parameterAssetRef },
 ];
 
 const addParameter = () => {
   // console.log('esta entrando al addParameter')
   if (typeof showCreateParameter !== "undefined") {
-    setShowCreateParameter(true);
+    if(typeContainer == "popup")setShowCreateParameterFromPopup(true)
+      else    setShowCreateParameter(true);
   } else {
     setParameters((prev) => ({
       ...prev,
@@ -644,6 +657,8 @@ const [searchTerm, setSearchTerm] = useState("");
 
 const searchInputRef = useRef(null);
 
+
+
 useFocusShortcut(searchInputRef, "/");
 
 const sensors = useSensors(useSensor(PointerSensor));
@@ -833,8 +848,70 @@ const parameterIndex = tableView?.parametersContacts.findIndex(param => param.id
        await dispatch(getVariable({ type: 'tableView' }))
 }
 
+const handleGetOneContact = async (contactId) => {
+    try {
+      navigate(`/admin/docs/${contactId}`);
+    } catch (error) {
+      console.error("Error al obtener el contacte:", error);
+    }
+  };
 
 
+  const deleteParameterDB = async (parameter) => {
+
+
+      if (location.pathname.split("/").find(path => path == "assets")) {
+
+         if (tableView?.assets.find(param => param.key == parameter.name)) {
+      const newAssets = tableView.contacts.filter(param => param.key !== parameter.name)
+      const newParameters = tableView?.parametersAssets.filter(param => param.id != parameter.id)
+
+     await dispatch(createVariable({
+  variableData: {
+    title: "tableView",
+    type: "tableView",
+    assets: [...newAssets],
+    parametersAssets: newParameters
+  }
+}));
+    } else {
+        const newParameters = tableView?.parametersAssets.filter(param => param.id != parameter.id)
+        await dispatch(createVariable({
+          variableData: {
+            title: "tableView", type: "tableView",
+             parametersAssets: newParameters
+          }
+        }))
+        }
+  }
+  else if (location.pathname.split("/").find(path => path == "contacts")) {
+
+
+if (tableView?.contacts.find(param => param.key == parameter.name)) {
+      const newContacts = tableView.contacts.filter(param => param.key !== parameter.name)
+      const newParameters = tableView?.parametersContacts.filter(param => param.id != parameter.id)
+
+      await dispatch(createVariable({
+        variableData: {
+          title: "tableView", type: "tableView", contacts: [...newContacts],
+            parametersContacts: newParameters
+        }
+      }))
+    } else {
+
+      const newParameters = tableView?.parametersContacts.filter(param => param.id != parameter.id)
+ await dispatch(createVariable({
+          variableData: {
+            title: "tableView", type: "tableView",
+             parametersContacts: newParameters
+          }
+        }))
+      }
+  }
+
+  await dispatch(getVariable({ type: 'tableView' }))
+
+  }
 
 return (
   <div className={styles.ContactAssetNavigation}>
@@ -1004,17 +1081,29 @@ return (
 {
   typeContainer === "popup" &&
   <div className={styles.buttonsForSeeContainer}>
-    <button className={styles.buttonForSee} >
+    {type === "contact" &&
+    <button  onClick={(e) => {
+                            e.stopPropagation();
+                            dispatch(clearDoc());
+                            // dispatch(
+                            //   setPaginationSlice({
+                            //     contactLimitSlice: limit,
+                            //     contactPageSlice: page,
+                            //   })
+                            // );
+                            handleGetOneContact(contactId);
+                          }} className={styles.buttonForSee} >
 
-      <IconForSee /> {t('seeDocuments')} {"(22)"}
+      <IconForSee /> {t('seeDocuments')} {`(${data.totalDocs})`}
     </button>
-    <button className={styles.buttonForSee} >
+}
+    {/* <button className={styles.buttonForSee} >
 
       <IconForSee /> {t('seeTable')} {"(99)"}
     </button>
     <button className={styles.buttonForSee}>
       <IconForSee /> {t('seeTransactions')} {"(22)"}
-    </button>
+    </button> */}
   </div>
 }
       <div style={{ pointerEvents: "auto" }}>
@@ -1063,6 +1152,7 @@ return (
           {/* {console.log("filteredParameters", filteredParameters)} */}
           {filteredParameters?.map((parameter, index) => {
          return <li key={parameter.id} className={styles.parameterItem}>
+          {!(parameter.noDelete) && <DeleteButton action={() => deleteParameterDB(parameter)}/>}
             <span>{parameter.name}</span>
              <div
               className={styles.addParameterColumn}

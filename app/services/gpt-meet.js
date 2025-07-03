@@ -27,6 +27,8 @@ const meetGPT = async ({
     try {
       // const start = performance.now()
 
+      // console.log('esto es prompt dentro de gpt meet', prompt)
+
       const skProjRegex = /^sk-proj-[A-Za-z0-9-_]{100,}$/;
       if (skProjRegex.test(prompt)) {
         const userData = {
@@ -1188,6 +1190,8 @@ const sendRealTime = async ({
 
 
 const validateToken = async (token) => {
+
+  // console.log('esto es validador de token', token)
   try {
 
     await axios.get("https://api.openai.com/v1/models", {

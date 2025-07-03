@@ -3,11 +3,15 @@ import styles from "./ModalTemplate.module.css";
 import Button from "../Button/Button";
 import { ReactComponent as ArrowDown } from "../../assets/ArrowLeftWhite.svg";
 // import { ReactComponent as RedTrash } from "../../assets/redTrash.svg";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
-import { sliceSetShowNewBill } from "../../../../slices/contactsSlices";
+import { setFatherNewContact, sliceSetShowNewBill } from "../../../../slices/contactsSlices";
 import { ReactComponent as HorizontalDots } from "../../assets/S3/horizontalDots.svg";
+import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
+import { setFatherNewAsset } from "../../../../slices/assetsSlices";
+import { deleteAssets } from "../../../../actions/assets";
+import {deleteContacts} from "@src/actions/contacts";
 
 const ModalTemplate = ({
   children,
@@ -33,13 +37,22 @@ const ModalTemplate = ({
   // customStyleButtonContainer,
   customStyleButtonHeader,
   customStyleModalTemplate,
-  // father
+  father,
+  assetId,
+  fn,
+  contactId,
+  fnContact,
+  setShowPopupNewContact,
+  setShowPopupNewAsset
 }) => {
   const [t] = useTranslation("Contacts");
   const navigate = useNavigate();
+  const location = useLocation()
   const dispatch = useDispatch()
   const {sliceNewContactProp} = useSelector(state => state.contacts)
   const [currentScroll, setCurrentScroll] = useState()
+  const [showOptionsPopup, setShowOptionsPopup] = useState(false)
+  const popupButtonRef = useRef(null)
 
 
    const scrollRef = useRef();
@@ -65,6 +78,26 @@ const ModalTemplate = ({
     actionSave(e)
 
   };
+
+    const handleDelete = async (clientSelected) => {
+      try {
+        if(father == "contact"){
+          console.log('esto es clientSelected',clientSelected)
+            await dispatch(
+            deleteContacts({contactsSelected: clientSelected })
+          ).unwrap(); 
+         fnContact(); 
+        }else{
+
+          await dispatch(
+            deleteAssets({ clientSelected })
+          ).unwrap(); 
+          fn(); 
+        }
+      } catch (error) {
+        console.error("Error eliminando assets:", error);
+      }
+    }
   
 
   return (
@@ -134,7 +167,53 @@ type !== "popup" &&
            </Button>
          )}
  
-           {type === "popup" && <HorizontalDots/>}
+           {type === "popup" &&
+           <div ref={popupButtonRef} className={styles.dotsContainer} onClick={() => setShowOptionsPopup(!showOptionsPopup)}>
+             <HorizontalDots  />
+           </div>
+           }
+
+           {showOptionsPopup && type === "popup" &&
+           
+           <OptionsPopup
+                         style={{position: "fixed",width: "fit-content"}}
+                         close={() => setShowOptionsPopup(false) }
+                         options={[    
+                           {
+                             label: t("edit"),
+                             onClick: (e) => {
+                               e.stopPropagation();
+                               if(father == "contact"){
+                                dispatch(setFatherNewContact("contacts"));
+                                    navigate(`/admin/contacts/${contactId}`,{ state: { backgroundLocation: location } });
+                                    setShowPopupNewContact(false)
+                               }
+                               else{
+                                 dispatch(setFatherNewAsset('assets'))
+                                 navigate(`/admin/assets/${assetId}`, { state: { backgroundLocation: location } });
+                                 setShowPopupNewAsset(false)
+                               }
+                               setShowOptionsPopup(false)
+                             },
+                           },
+                           {
+                             label: t("delete"),
+                             onClick: (e) => {
+                               e.stopPropagation();
+                               if(father == "contact"){
+                                handleDelete(contactId)
+                                 setShowOptionsPopup(false)
+                                 setShowPopupNewContact(false)
+                               }else {
+                                 handleDelete(assetId)
+                                 setShowOptionsPopup(false)
+                                  setShowPopupNewAsset(false)
+                               }
+                             },
+                           },
+                         ]}
+                       />
+           }
 
 
           </div>
