@@ -7,8 +7,10 @@ const s3 = new AWS.S3({
   secretAccessKey: "cd4ea464-15e8-4baf-848d-8db28cd880cf",
   endpoint: "https://s3.fr-par.scw.cloud",
   s3ForcePathStyle: true,
+  signatureVersion: 'v4',
+  region: 'fr-par'
 });
-const path = require("path");
+// const path = require("path");
 
 
 const doesFolderExist = async (bucketName, folderKey) => {
@@ -63,10 +65,12 @@ const copyObject = async (bucketName, sourceKey, destinationKey) => {
   try {
     const params = {
       Bucket: bucketName,
-      CopySource: `${bucketName}/${sourceKey}`,
+      CopySource: `${bucketName}/${encodeURIComponent(sourceKey)}`,
       Key: destinationKey,
     };
-    await s3.copyObject(params).promise();
+    const response = await s3.copyObject(params).promise();
+    console.log("→ response for copy", response)
+    return response
   } catch (error) {
     console.error("Error copying object:", error);
     throw error;
@@ -77,14 +81,51 @@ const deleteObject = async (bucketName, key) => {
   try {
     const params = {
       Bucket: bucketName,
-      Key: key,
+      Key: key,///${encodeURIComponent(oldKey)}`, 
     };
-    await s3.deleteObject(params).promise();
+
+    console.log("→ params for delete", params)
+
+    const response = await s3.deleteObject(params).promise();
+    console.log("→ response for delete 2", response)
+    return response
   } catch (error) {
     console.error("Error deleting object:", error);
     throw error;
   }
 };
+
+
+const createFolder = async (bucketName, folderKey) => {
+  try {
+    const params = {
+      Bucket: bucketName,
+      Key: folderKey,
+      Body: "",
+    };
+    await s3.putObject(params).promise();
+  } catch (error) {
+    console.error(`Error creando la carpeta ${folderKey}:`, error);
+  }
+};
+
+
+const putFile = async (bucketName, key, body, contentType) => {
+  try {
+    const params = {
+      Bucket: bucketName,
+      Key: key,
+      Body: body,
+      ContentType: contentType,
+    };
+    const response = await s3.upload(params).promise();
+    return response
+  } catch (error) {
+    console.error("Error uploading file:", error);
+    throw error;
+  }
+}
+
 
 const checkOrCreateUserBucketController = async (req, res) => {
   try {
@@ -115,18 +156,7 @@ const checkOrCreateUserBucketController = async (req, res) => {
       }
     };
 
-    const createFolder = async (folderKey) => {
-      try {
-        const params = {
-          Bucket: bucketName,
-          Key: folderKey,
-          Body: "",
-        };
-        await s3.putObject(params).promise();
-      } catch (error) {
-        console.error(`Error creando la carpeta ${folderKey}:`, error);
-      }
-    };
+
 
 
     if (!(await folderExists(userFolder))) {
@@ -152,6 +182,8 @@ const getUserFilesController = async (req, res) => {
 
     const bucketName = "factura-gpt";
     const userPrefix = `${userId}/`;
+
+    console.log('\n\nuserPrefix', userPrefix)
 
     const params = {
       Bucket: bucketName,
@@ -180,12 +212,12 @@ const updateNameFileController = async (req, res) => {
 
     const bucket = "factura-gpt";
 
-    
+
     const newKey = path.includes("FILE-")
-  ? `${path}${newName}`
-  : path.endsWith("/")
-    ? `${path}${newName}`
-    : `${path}/${newName}`;
+      ? `${path}${newName}`
+      : path.endsWith("/")
+        ? `${path}${newName}`
+        : `${path}/${newName}`;
 
 
 
@@ -355,7 +387,6 @@ const moveObjectController = async (req, res) => {
   try {
     const { sourceKey, destinationKey, isFolder } = req.body;
 
-
     if (!sourceKey || !destinationKey) {
       return res.status(400).json({
         success: false,
@@ -373,7 +404,10 @@ const moveObjectController = async (req, res) => {
       const fileName = sourceKey.split("/").pop();
       const newKey = `${destinationKey}${fileName}`;
 
+      // console.log("→ newKey for move 1234564334565")
       await copyObject(bucketName, sourceKey, newKey);
+
+      // console.log("→ sourceKey for move 1234564334565")
       await deleteObject(bucketName, sourceKey);
 
       return { success: true, message: "File moved", newKey };
@@ -438,6 +472,8 @@ const deleteObjectController = async (req, res) => {
   try {
     const { key, isFolder } = req.body;
 
+    console.log("→ key for delete", key)
+    console.log("→ isFolder for delete", isFolder)
     if (!key) {
       return res
         .status(400)
@@ -447,7 +483,7 @@ const deleteObjectController = async (req, res) => {
     const bucketName = "factura-gpt";
 
     if (!isFolder) {
-      await deleteObject(bucketName, key);
+      const response = await deleteObject(bucketName, key);
       return { success: true, message: "File deleted", deletedKey: key };
     } else {
       let folderKey = key;
@@ -493,7 +529,7 @@ const changeLocation = async (req, res) => {
   await s3
     .copyObject({
       Bucket: "factura-gpt",
-        CopySource: `${"factura-gpt"}/${oldKey}`, 
+      CopySource: `${"factura-gpt"}/${oldKey}`,
       Key: newKey,
     })
     .promise();
@@ -524,7 +560,7 @@ const uploadUserFileController = async (req, res) => {
       return res.status(400).send("No file provided");
     }
 
-      
+
 
     const path = `${userId}/${folder}/`;
 
@@ -613,7 +649,7 @@ const duplicateUserFolderController = async (req, res) => {
 
     const listParams = {
       Bucket: bucketName,
-      Prefix: sourcePath,  
+      Prefix: sourcePath,
     };
 
     const data = await s3.listObjectsV2(listParams).promise();
@@ -626,18 +662,18 @@ const duplicateUserFolderController = async (req, res) => {
       try {
         const getObjectParams = {
           Bucket: bucketName,
-          Key: file.Key,  
+          Key: file.Key,
         };
-    
+
         const fileData = await s3.getObject(getObjectParams).promise();
-    
+
         const uploadParams = {
           Bucket: bucketName,
-          Key: file.Key.replace(sourcePath, destinationPath),  
-          Body: Buffer.from(fileData.Body),  
-          ContentType: fileData.ContentType,  
+          Key: file.Key.replace(sourcePath, destinationPath),
+          Body: Buffer.from(fileData.Body),
+          ContentType: fileData.ContentType,
         };
-    
+
         return s3.upload(uploadParams).promise();
       } catch (error) {
         console.error("Error duplicating file:", error);
@@ -721,7 +757,7 @@ const duplicateFileController = async (req, res) => {
     //     ? `${baseNameWithUuid}${extension}`
     //     : `${baseNameWithUuid} (${newCopyNumber})${extension}`;
     const newFilename = `${baseNameWithUuid}${extension}`
-        
+
 
     const destinationKey = `${targetPath}/${newFilename}`;
 
@@ -827,14 +863,16 @@ const duplicateDocDB = async (docId, s3File, id, nameDoc) => {
 
 
 module.exports = {
+  createFolder,
+  putFile,
+
+  //
   uploadUserFileController: catchedAsync(uploadUserFileController),
   deleteObjectController: catchedAsync(deleteObjectController),
   moveObjectController: catchedAsync(moveObjectController),
   createFolderController: catchedAsync(createFolderController),
   getUserFilesController: catchedAsync(getUserFilesController),
-  checkOrCreateUserBucketController: catchedAsync(
-    checkOrCreateUserBucketController
-  ),
+  checkOrCreateUserBucketController: catchedAsync(checkOrCreateUserBucketController),
   uploadFilesController: catchedAsync(uploadFilesController),
   changeLocation: catchedAsync(changeLocation),
   updateNameFileController: catchedAsync(updateNameFileController),

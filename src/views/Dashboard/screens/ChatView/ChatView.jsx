@@ -1798,9 +1798,9 @@ export const ChatBody = ({
             ) : !chatId ? (
               // <div className={`${styles.initialMessage}`}>no hay mensajes</div>
               <div className={`${styles.initialMessage}`}>
-          
-                  <h2>{t("howCanHelpYou")}</h2>
-                 
+
+                <h2>{t("howCanHelpYou")}</h2>
+
               </div>
             ) : (
               Object.entries(messages).map((messagesForDay) => {
@@ -2400,7 +2400,7 @@ export const ChatBody = ({
                       setIsPaused(false);
                       setTokenInput(inputValue?.length);
 
-                      if(itemsSelected.length > 0){
+                      if (itemsSelected.length > 0) {
 
                         // text = [{
                         //   text: 'part1',
@@ -2411,7 +2411,7 @@ export const ChatBody = ({
                         // }]
 
                         const items = itemsSelected.map(item => {
-                          if(item.contactName){
+                          if (item.contactName) {
                             return {
                               id: item._id,
                               type: 'contact',
@@ -2430,7 +2430,7 @@ export const ChatBody = ({
                           agentId: selectedAgent?._id,
                           isRAG: items
                         });
-                      }else {
+                      } else {
                         handleChat({
                           text: inputValue,
                           agent: selectedAgent?.name,
@@ -2821,7 +2821,7 @@ const ChatView = ({ }) => {
   const [menuOpenChat, setMenuOpenChat] = useState(false);
   const [showDeleteChatsAgents, setShowDeleteChatsAgents] = useState(false);
   const [typeDeleteChatsAgents, setSTypeDeleteChatsAgents] = useState(null);
-  const [varianteDeleteChatsAgent,setVarianteDeleteChatsAgent] = useState('confirm')
+  const [varianteDeleteChatsAgent, setVarianteDeleteChatsAgent] = useState('confirm')
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState(``);
   const [selectedAgent, setSelectedAgent] = useState(null);
@@ -4121,12 +4121,32 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
   };
 
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "12px 0" }}>
-      {playing ? (
-        <button onClick={handlePause} title="Pausar" style={{ background: 'none', border: 'none', outline: 'none', cursor: 'pointer' }}>⏸️</button>
-      ) : (
-        <button onClick={handlePlay} title="Reproducir" style={{ background: 'none', border: 'none', outline: 'none', cursor: 'pointer' }}>▶️</button>
-      )}
+    <div className={styles.voiceMessageBubble} >
+      <div>
+
+        {playing ? (
+          <button
+            onClick={handlePause}
+            title="Pausar"
+            className={styles.voiceMessageBubbleButton}
+          // style={{ background: 'none', border: 'none', outline: 'none', cursor: 'pointer' }}
+          >
+            ⏸️
+          </button>
+        ) : (
+          <button
+            onClick={handlePlay}
+            title="Reproducir"
+            className={styles.voiceMessageBubbleButton}
+          // style={{ background: 'none', border: 'none', outline: 'none', cursor: 'pointer' }}
+          >
+            ▶️
+          </button>
+        )}
+        <span>
+          {formatTime(currentTime)} / {formatTime(duration)}
+        </span>
+      </div>
       <div style={{ display: "flex", alignItems: "flex-end", height: 32, gap: 2, cursor: 'pointer', userSelect: 'none' }}>
         {samples.map((amp, i) => {
           let color = "#bbb";
@@ -4149,9 +4169,7 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
           );
         })}
       </div>
-      <span style={{ fontSize: 12, color: "#888", minWidth: 70, textAlign: 'right' }}>
-        {formatTime(currentTime)} / {formatTime(duration)}
-      </span>
+
       <audio ref={audioRef} src={audioUrl.current || undefined} style={{ display: "none" }} />
     </div>
   );

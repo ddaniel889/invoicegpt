@@ -1,6 +1,7 @@
 const path = require("path");
 const fs = require("fs");
 
+const webpush = require("web-push");
 
 const AWS = require("aws-sdk");
 
@@ -506,7 +507,7 @@ const updateAccountController = async (req, res) => {
   try {
     const { data } = req.body;
     const db = await connectDB("db_accounts");
-console.log('data',data)
+    console.log('data', data)
     let updatedDoc;
 
     if (data?.id) {
@@ -2000,13 +2001,13 @@ const deleteFileController = async (req, res) => {
         type: "pdf",
       },
     });
-    
+
     if (doc.docs.length === 0) {
       return res.status(404).json({ message: "Archivo no encontrado" });
     }
-    
+
     const fileDoc = doc.docs[0];
-    
+
 
 
     const latestDoc = await db.get(fileDoc._id);
@@ -2491,7 +2492,7 @@ const deleteBillingDetailController = async (req, res) => {
 
 const generateAndSendRecoveryCodeController = async (req, res) => {
 
-  const { email , language = "Español", name } = req.body;
+  const { email, language = "Español", name } = req.body;
 
 
   const db = await connectDB(`db_emailmanager_recovery_codes`);
@@ -2519,15 +2520,15 @@ const generateAndSendRecoveryCodeController = async (req, res) => {
       success: true,
       message: "Recovery code generated and sent successfully.",
     });
-    
-  }catch (error) {
+
+  } catch (error) {
     console.error("Error generating or sending recovery code:", error);
     res.status(500).json({
       success: false,
       message: "Could not generate or send the recovery code.",
     });
   }
-  
+
 };
 
 
@@ -2651,14 +2652,14 @@ const upgradeNote = async (req, res) => {
     for (const language of languages) {
       const text = await languageToLan({ text: data.description, language: language, token: token });
 
-      if(language === data.lan){
+      if (language === data.lan) {
 
         textOriginal = data.description;
       }
 
       dataToInsert.lan = language;
       dataToInsert.description = text;
-  
+
       const response = await db.insert(dataToInsert);
     }
 
@@ -2721,8 +2722,8 @@ const deleteUpgradeNote = async (req, res) => {
 
     console.log('id', id, lan);
     const db = await connectDB(`db_upgrade_notes`);
-    
-    if(id === 'all' && lan !== null){
+
+    if (id === 'all' && lan !== null) {
       const list = await db.find({
         selector: {
           lan: lan,
@@ -2733,7 +2734,7 @@ const deleteUpgradeNote = async (req, res) => {
       for (const doc of list.docs) {
         await db.destroy(doc._id, doc._rev);
       }
- 
+
       return res.status(200).json({
         success: true,
         message: "All notes deleted successfully",
@@ -2747,9 +2748,9 @@ const deleteUpgradeNote = async (req, res) => {
           message: "Note not found",
         });
       }
-    
+
       const response = await db.destroy(doc._id, doc._rev);
-  
+
       return res.status(200).json({
         success: true,
         message: "Note deleted successfully",
@@ -2785,7 +2786,7 @@ const getAllInvoices = async (req, res) => {
 
   } catch (error) {
     console.error('Error al obtener invoices:', error.message, error.stack);
-    return res.status(500).json({ 
+    return res.status(500).json({
       error: 'Error al obtener invoices',
       details: error.message || error
     });
@@ -2812,7 +2813,7 @@ const getAllInvoicesById = async (req, res) => {
 
   } catch (error) {
     console.error('Error al obtener invoices por ID:', error.message, error.stack);
-    return res.status(500).json({ 
+    return res.status(500).json({
       error: 'Error al obtener invoices',
       details: error.message || error
     });
@@ -2841,7 +2842,7 @@ const getInvoicePdf = async (req, res) => {
       throw err;
     }
 
-    console.log('invoice',invoice)
+    console.log('invoice', invoice)
     if (!invoice._attachments || !invoice._attachments["invoice.pdf"]) {
       return res.status(404).json({ message: "El PDF no está adjunto a esta factura." });
     }
@@ -2872,7 +2873,7 @@ const getInvoicePdf = async (req, res) => {
 
 const createTableController = async (req, res) => {
   try {
-    const { headers,name,type } = req.body;
+    const { headers, name, type } = req.body;
     const idFormated = req.user._id.split("_").pop();
     if (!Array.isArray(headers) || headers.length === 0) {
       return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos con label y key' });
@@ -2895,7 +2896,7 @@ const createTableController = async (req, res) => {
       createdAt: new Date().toISOString(),
       name,
       headers: headers,
-      type:type||'contacts'
+      type: type || 'contacts'
     };
 
     await db.insert(newTable);
@@ -2911,8 +2912,8 @@ const updateTableNameController = async (req, res) => {
   try {
     const { tableId, newName } = req.body;
     const idFormated = req.user._id.split("_").pop();
-console.log('tableId',tableId)
-console.log('newName',newName)
+    console.log('tableId', tableId)
+    console.log('newName', newName)
     if (!tableId || typeof newName !== 'string' || newName.trim() === "") {
       return res.status(400).json({ error: 'Se requiere un tableId y un nuevo nombre válido' });
     }
@@ -2947,7 +2948,7 @@ const getTablesController = async (req, res) => {
     const result = await db.find({
       selector: {}
     });
-    
+
 
     return res.status(200).json({
       tables: result.docs
@@ -2989,7 +2990,7 @@ const getTableByIdController = async (req, res) => {
 
 const createTableDataController = async (req, res) => {
   try {
-    const { tableId, headers,data,type } = req.body;
+    const { tableId, headers, data, type } = req.body;
     const idFormated = req.user._id.split('_').pop(); // suponiendo formato "user_xxxx"
     // Validación básica
     if (!Array.isArray(headers) || headers.length === 0 || !tableId) {
@@ -3011,7 +3012,7 @@ const createTableDataController = async (req, res) => {
       createdAt: new Date().toISOString(),
       ...emptyData,
       ...data,
-      type:type || 'blank'
+      type: type || 'blank'
     };
 
     // Conexión a la base de datos específica de esa tabla
@@ -3033,7 +3034,7 @@ const getTableData = async (req, res) => {
 
     const db = await connectDB(`db_${idFormated}_table_${tableId}`);
     const result = await db.find({
-      selector: { },
+      selector: {},
     });
 
     return res.status(200).json({ rows: result.docs });
@@ -3190,6 +3191,7 @@ const deleteTableController = async (req, res) => {
 
 
 
+
 module.exports = {
 
 
@@ -3267,4 +3269,5 @@ module.exports = {
   refreshTableInfoController: catchedAsync(refreshTableInfoController),
   deleteTableController: catchedAsync(deleteTableController),
   getTableByIdController: catchedAsync(getTableByIdController),
+
 };

@@ -80,6 +80,7 @@ const {
   deleteTableController,
   getTableByIdController,
 
+
 } = require("../controllers/user");
 
 
@@ -174,7 +175,8 @@ userManagerRouter
   .post("/update-table-type", authenticateToken, updateTableTypeController )
   .get("/get-tables-with-counts", authenticateToken, getTablesWithCountsController )
   .post("/refresh-table-info", authenticateToken, refreshTableInfoController )
-  .post("/delete-table", authenticateToken, deleteTableController )
+  .post("/delete-table", authenticateToken, deleteTableController );
 
 
+ 
 module.exports = userManagerRouter;

@@ -784,7 +784,7 @@ export const getTelematelToken = createAsyncThunk(
       console.error("Error getTelematelToken:", error);
 
       if (error.response.data) {
-        return [error.response.data];
+        return error.response.data;
       }
       if (error.response.status === 501) logout();
       return ["Error on getTelematelToken"];

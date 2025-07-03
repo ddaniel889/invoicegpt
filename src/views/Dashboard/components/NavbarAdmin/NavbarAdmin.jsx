@@ -117,6 +117,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const settingsOptions = [
     "general",
     "account",
+    "devices",
     "speech",
     "team",
     "getPlus",
@@ -1381,13 +1382,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       )}
 
       {/* {deleteChats && ( */}
-      {showModal == 'deleteChats' && (
+      {/* {showModal == 'deleteChats' && (
         <DeleteChatAgents
           user={user}
           setDeleteChats={setDeleteChats}
           type={typeDelete}
         />
-      )}
+      )} */}
 
       {/* {showColorPicker && ( */}
       {showModal == 'colorPicker' && (
