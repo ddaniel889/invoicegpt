@@ -866,3 +866,46 @@
   right: -5px;
   font-size: 7px;
 }
+
+
+
+
+
+
+
+
+.workspaceContainer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  /* padding: 10px; */
+  /* border-bottom: 1px solid #e0e0e0; */
+  >div {
+      width: 32px;
+      height: 32px;
+      min-width: 32px;
+      display: flex;
+      align-items: center;
+      /* margin-left: 6px; */
+      border-radius: 8px;
+      overflow: hidden;
+
+      svg {
+          width: 32px;
+          height: 32px;
+      }
+  }
+
+  b {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--black-color);
+  }
+
+  svg {
+      width: 18px;
+      height: 18px;
+  }
+}

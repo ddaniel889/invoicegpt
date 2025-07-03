@@ -21,6 +21,10 @@ import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
 import { ReactComponent as IconArrowDown } from "../PopUpNews/asset/icon-arrow-down.svg";
 import { ReactComponent as IconArrowUp } from "../PopUpNews/asset/icon-arrow-up.svg";
 // import { ReactComponent as VoiceIcon } from "../../assets/voiceIcon.svg";
+import { ReactComponent as IconStar } from "../../assets/icon-star.svg";
+import { ReactComponent as IconWorkspace } from "../../assets/icon-workspace.svg";
+
+
 
 import FloatingMenu from "../FloatingMenu/FloatingMenu";
 import Automate from "../Automate/Automate";
@@ -82,13 +86,17 @@ import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCom
 import { setShowModal } from "../../../../slices/userSlices";
 
 
+
+
+// import { setShowModal } from "../../../../slices/userSlices";
+
 const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
 
   const { unseenCount } = useSelector((state) => state.notifications)
-  const { showModal } = useSelector((state) => state.user)
+  // const { showModal } = useSelector((state) => state.user)
 
   const [themeStyles, setThemeStyles] = useState(
     document.documentElement?.getAttribute("data-theme")
@@ -325,12 +333,32 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   useEffect(() => {
     let path = location.pathname.split("/");
-    if (path?.length == 3) {
-      dispatch(setFatherNewAgent(path[2]));
-    } else if (path?.length == 4) {
-      dispatch(setFatherNewAgent(path[2]));
-      path[3] !== "undefined" && dispatch(setIdFatherNewAgent(path[3]));
+    console.log('pa667777!', path)
+
+
+    if (path[3] == 'settings') {
+      dispatch(setShowModal('settings'))
+      // switch(path[4]){
+      //   case 'general':
+      //     dispatch(setShowModal('settings'))
+      //     break;
+      //   case 'account':
+      //     dispatch(setShowModal('account'))
+      //     break;
+      // }
     }
+
+
+    // if (path?.length == 3) {
+    //   console.log('path!!!!!!!1!', path)
+    //   dispatch(setShowModal('marketplace'))
+    //   // dispatch(setFatherNewAgent(path[2]));
+    // } else if (path?.length == 4) {
+    //   console.log('ppppppp!!!!!!!1!', path)
+    //   dispatch(setShowModal('marketplace'))
+    //   // dispatch(setFatherNewAgent(path[2]));
+    //   path[3] !== "undefined" && dispatch(setIdFatherNewAgent(path[3]));
+    // }
   }, [location.pathname]);
 
   useEffect(() => {
@@ -347,7 +375,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const [seeHistory, setSeeHistory] = useState(false);
 
-  const { user, showNotification, showAutomation, isWorkBackend } = useSelector(
+  const { showModal, user, showNotification, showAutomation, isWorkBackend } = useSelector(
     (state) => state.user,
     shallowEqual
   );
@@ -414,7 +442,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       const rect = buttonRef.current.getBoundingClientRect();
       setCoords({ top: rect.bottom, left: rect.left, width: rect.width, right: rect.right });
     }
-  }, [showModal]);
+  }, [showModal, isOpen]);
 
   const handleCloseNewClient = () => {
     setHideAutomate(false);
@@ -781,7 +809,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         colorPrimary: user?.colorPrimary || colors?.color1,
         colorSecundary: user?.colorSecundary || colors?.color2,
         billingDetails: user?.billingDetails || "",
-        speechVoice: user?.speechVoice ||"",
+        speechVoice: user?.speechVoice || "",
         speechLenguage: user?.speechLenguage || ""
       };
       setUserData(newUserData);
@@ -914,7 +942,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   useEffect(() => {
     const handleKeyPress = (e) => {
       if (e.key === 'Control') {
+        console.log('Control')
         setIsOpen(true);
+        // dispatch(setShowModal('marketplace'))
         return;
       }
     };
@@ -922,6 +952,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     const handleKeyUp = (e) => {
       if (e.key === 'Control') {
         setIsOpen(false);
+        // dispatch(setShowModal(false))
       }
     };
 
@@ -943,12 +974,24 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         />
         <div className={styles.navbarAdminIcons}>
           <a className={styles.noTooltip} href={user ? "/admin/chat" : "/"}>
-            <div className={styles.name}>
 
-              <FacturaGPTSVG />
-              {variant == 'Factura' ? variant : variant?.slice(0, -3) || 'Factura'}
-              <span><strong>Gpt</strong></span>
-            </div>
+            {user.methodPlan ? (
+              <div className={styles.name}>
+                <FacturaGPTSVG />
+                {variant == 'Factura' ? variant : variant?.slice(0, -3) || 'Factura'}
+                <span><strong>Gpt</strong></span>
+              </div>
+            ) : (
+              <div className={styles.workspaceContainer}>
+                <div>
+                  <IconWorkspace />
+                </div>
+                <b>
+                  Workspace 1
+                </b>
+                <IconStar />
+              </div>
+            )}
 
           </a>
           <div
@@ -1421,7 +1464,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       )}
 
       {/* {isOpen && ( */}
-      {showModal == 'floatingMenu' && (
+      {(showModal == 'floatingMenu' || isOpen) && (
         <FloatingMenu
           customStyle={{
             positioin: "absolute",
@@ -1430,8 +1473,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             transform: 'translateX(-50%)'
           }}
           ref={popupRef}
-          isOpen={isOpen}
-          setIsOpen={() => dispatch(setShowModal(false))}
+          // isOpen={isOpen}
+          setIsOpen={() => {
+            setIsOpen(false)
+            dispatch(setShowModal(false))
+          }}
           openModalAutomate={openModalAutomate}
           // closeModalAutomate={closeModalAutomate}
           showCreateFolder={showCreateFolder}
@@ -1571,9 +1617,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
       {/* {showNewBill && ( */}
       {showModal == 'newBill' && (
-        <NewBIll 
-        // setShowNewBill={setShowNewBill} 
-        setShowNewBill={() => dispatch(setShowModal(false))}
+        <NewBIll
+          // setShowNewBill={setShowNewBill} 
+          setShowNewBill={() => dispatch(setShowModal(false))}
         />
       )}
 

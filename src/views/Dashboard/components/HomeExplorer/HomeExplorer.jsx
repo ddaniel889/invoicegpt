@@ -1,7 +1,7 @@
 import styles from "./HomeExplorer.module.css";
-import { useState } from "react";
+import { useState, } from "react";
 import { useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 import { ReactComponent as IconExpand } from "./assets/icon-expand.svg";
 import { ReactComponent as IconCollapse } from "./assets/icon-expand.svg";
@@ -34,6 +34,7 @@ import { ReactComponent as IconWorkflows } from "./assets/icon-workflows.svg";
 import { ReactComponent as IconAddTransaction } from "./assets/icon-add-transaction.svg";
 import { ReactComponent as IconWorkspace } from "./assets/icon-workspace.svg";
 import { ReactComponent as IconDoc } from "./assets/icon-doc.svg";
+import { ReactComponent as IconAddChat } from "./assets/icon-add-chat.svg";
 
 import { setShowModal } from "../../../../slices/userSlices";
 
@@ -41,7 +42,9 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
 
     const navigate = useNavigate();
     const dispatch = useDispatch();
+    const {user} = useSelector(state => state.user);
 
+    console.log('user&&&&&&', user)
     let isExpanded = isOpen;
     
     const [menuSections, setMenuSections] = useState([{
@@ -58,7 +61,7 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
         }
     },{
         name: "Panel",
-        label: "Panel",
+        // label: "Panel",
         icon: <IconPanel />,
         action: () => {
             // setIsOpen(false);
@@ -66,7 +69,7 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
         }
     }, {
         name: "Workflows",
-        label: "Workflows",
+        // label: "Workflows",
         icon: <IconWorkflows />,
         label: 200,
         action: () => {
@@ -74,7 +77,7 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
         }
     }, {
         name: "Bots",
-        label: "Bots",
+        // label: "Bots",
         icon: <IconBots />,
         action: () => {
             // navigate("/admin/agent");
@@ -105,21 +108,21 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
         name: "Calendario",
         label: "Calendar",
         icon: <IconCalendar />,
-        // label: 0,
+        label: 2,
         action: () => {
             navigate("/admin/calendar");
         }
     }])
 
     const [menuPoints, setMenuPoints] = useState([{
-        name: "Nueva Transacción",
+        name: "Nuevo Documento",
         icon: <IconAddTransaction />,
         action: () => {
             // navigate("/admin/bill");
-            dispatch(setShowModal('seeBill'));
+            dispatch(setShowModal('newBill'));
         }
     }, {
-        name: "Subir Archivo/s",
+        name: "Subir Archivo",
         icon: <IconUpload />,
         action: () => {
             // console.log("Upload");
@@ -163,7 +166,7 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
             });
         }
     }, {
-        name: "Nueva tabla",
+        name: "Nueva Tabla",
         icon: <IconAddTable />,
         disabled: true,
         action: () => {
@@ -171,7 +174,7 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
             navigate("/admin/tables");
         }
     }, {
-        name: "Nueva carpeta",
+        name: "Nueva Carpeta",
         icon: <IconAddFolder />,
         disabled: true,
         action: () => {
@@ -180,7 +183,7 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
             dispatch(setShowModal('createFolder'));
         }
     }, {
-        name: "Nuevo contacto",
+        name: "Nuevo Contacto",
         icon: <IconAddContact />,
         disabled: true,
         action: () => {
@@ -189,7 +192,7 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
             dispatch(setShowModal('newContact'));
         }
     }, {
-        name: "Nuevo activo",
+        name: "Nuevo Activo",
         icon: <IconAddAsset />,
         disabled: true,
         action: () => {
@@ -198,17 +201,8 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
             dispatch(setShowModal('newAsset'));
         }
     }, {
-        name: "Nuevo bot",
-        icon: <IconAddBot />,
-        disabled: true,
-        action: () => {
-            console.log("Tables");
-            // navigate("/admin/bots");
-            dispatch(setShowModal('newBot'));
-        }
-    }, {
-        name: "Nueva chat",
-        icon: <IconChats />,
+        name: "Nuevo Chat",
+        icon: <IconAddChat />,
         disabled: true,
         action: () => {
             console.log("Tables");
@@ -217,7 +211,7 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
             // dispatch(setShowModal('newChat'));
         }
     }, {
-        name: "Nueva Workflow",
+        name: "Nuevo Workflow",
         icon: <IconAddWorkflow />,
         disabled: true,
         action: () => {
@@ -226,7 +220,7 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
             dispatch(setShowModal('automate'));
         }
     }, {
-        name: "Nuevo evento",
+        name: "Nuevo Evento",
         icon: <IconAddEvent />,
         disabled: true,
         action: () => {
@@ -292,15 +286,8 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
             // dispatch(setShowModal('exploreCommunity'));
         }
     }, {
-        name: "Obtener Plus",
+        name: "Obtener Plus", // Plan Plus
         icon: <IconStar />,
-        action: () => {
-            dispatch(setShowModal('plus'));
-        }
-    }, {
-        name: "Plan Plus",
-        icon: <IconTransaction />,
-        label: 600,
         action: () => {
             dispatch(setShowModal('plus'));
         }
@@ -309,7 +296,14 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
         icon: <IconConf />,
         action: () => {
             // console.log("Tables");
-            // navigate("/admin/settings/general");
+            let path = location.pathname.split("/");
+
+            console.log('path', path)
+            if(path[2]){
+                path = '/' + path[2]
+            }
+
+            navigate(`/admin${path}/settings/general`);
             dispatch(setShowModal('settings'));
         }
     }, {
@@ -344,6 +338,10 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
     return (
         <>
             <div className={`${styles.container} ${isOpen ? styles.activeTab : ""} ${isTransparent ? styles.isTransparent : ""}`} >
+                
+                {user.payMethod.length == 0 && (
+
+
                 <div className={styles.workspaceContainer}>
                     <div>
                         <IconWorkspace />
@@ -353,6 +351,7 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
                     </b>
                     <IconStar />
                 </div>
+                )}
 
                 <div className={styles.menuSections}>
                     {menuSections.map((item) => (
