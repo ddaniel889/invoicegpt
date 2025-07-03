@@ -74,6 +74,11 @@ const {
   createTableDataController,
   getTableData,
   updateTableTypeController,
+  updateTableNameController,
+  getTablesWithCountsController,
+  refreshTableInfoController,
+  deleteTableController,
+  getTableByIdController,
 
 } = require("../controllers/user");
 
@@ -161,10 +166,15 @@ userManagerRouter
   
   
   .post("/create-table", authenticateToken, createTableController)
+  .put("/update-table-name", authenticateToken, updateTableNameController)
   .get("/get-tables", authenticateToken, getTablesController)
+  .get("/get-table-by-id/:tableId", authenticateToken, getTableByIdController)
   .post("/create-table-data", authenticateToken, createTableDataController)
   .get("/get-table-data/:tableId", authenticateToken, getTableData )
   .post("/update-table-type", authenticateToken, updateTableTypeController )
+  .get("/get-tables-with-counts", authenticateToken, getTablesWithCountsController )
+  .post("/refresh-table-info", authenticateToken, refreshTableInfoController )
+  .post("/delete-table", authenticateToken, deleteTableController )
 
 
 module.exports = userManagerRouter;

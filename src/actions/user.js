@@ -1139,14 +1139,14 @@ export const getInvoicePdf = createAsyncThunk(
 );
 export const createTable = createAsyncThunk(
   "user/create-table",
-  async ({headers,name}, { rejectWithValue }) => {
+  async ({headers,name,type}, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const response = await apiBackend.post(`/user/create-table`,{
-       headers,name
+       headers,name,type
       }, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -1189,6 +1189,32 @@ export const createTableData = createAsyncThunk(
     }
   }
 );
+export const updateTableName = createAsyncThunk(
+  "user/update-table-name",
+  async ({tableId, newName }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.put(`/user/update-table-name`,{
+       tableId, newName 
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+      return rejectWithValue(
+        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
+      );
+    }
+  }
+);
 export const getTables = createAsyncThunk(
   "user/get-tables",
   async (_, { rejectWithValue }) => {
@@ -1198,6 +1224,54 @@ export const getTables = createAsyncThunk(
       const token = userJson.accessToken;
 
       const response = await apiBackend.get(`/user/get-tables`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+      return rejectWithValue(
+        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
+      );
+    }
+  }
+);
+export const getTableById = createAsyncThunk(
+  "user/get-table-by-id/:tableId",
+  async ({tableId}, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.get(`/user/get-table-by-id/${tableId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+      return rejectWithValue(
+        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
+      );
+    }
+  }
+);
+export const getTablesWithCounts = createAsyncThunk(
+  "user/get-tables-with-counts",
+  async (_, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.get(`/user/get-tables-with-counts`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -1250,6 +1324,59 @@ export const updateTableType = createAsyncThunk(
 
       const response = await apiBackend.post(`/user/update-table-type`,{
         tableId, newType,newHeaders 
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+      return rejectWithValue(
+        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
+      );
+    }
+  }
+);
+
+export const refreshTableInfo = createAsyncThunk(
+  "user/refresh-table-info",
+  async ({ tableId }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.post(`/user/refresh-table-info`,{
+        tableId 
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+      return rejectWithValue(
+        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
+      );
+    }
+  }
+);
+export const deleteTable = createAsyncThunk(
+  "user/delete-table",
+  async ({ tableId }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.post(`/user/delete-table`,{
+        tableId 
       }, {
         headers: {
           Authorization: `Bearer ${token}`,

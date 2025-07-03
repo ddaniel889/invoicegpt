@@ -6,7 +6,13 @@ import {
   deleteAccount,
   getVariable,
   createVariable,
-  getAllInvoices
+  getAllInvoices,
+  getTablesWithCounts,
+  refreshTableInfo,
+  deleteTable,
+  getTableData,
+  getTables,
+  getTableById
 } from "../actions/user";
 
 const userSlices = createSlice({
@@ -40,11 +46,14 @@ const userSlices = createSlice({
     firstTimeDocs: false,
     category: {},
     countNotificationNoViewed: 0,
-
+    
     showModal: false,
-
-    invoices:[]
-
+    
+    invoices:[],
+    
+    tablesSidebar:[],
+    tables: [],
+    tableDataMap: {},
   },
   reducers: {
     setShowModal: (state, action) => {
@@ -148,13 +157,89 @@ const userSlices = createSlice({
       })
 
       
+      .addCase(getTablesWithCounts.pending, (state,action) => {
+        state.error = action.payload;
+      })
+      .addCase(getTablesWithCounts.fulfilled, (state, action) => {
+        state.tablesSidebar = action.payload.tables
+      })
+      .addCase(getTablesWithCounts.rejected, (state, action) => {
+        state.error = action.payload;
+      })
+
+
+
+      .addCase(refreshTableInfo.fulfilled, (state, action) => {
+        const updatedTable = action.payload.table;
+        const index = state.tablesSidebar.findIndex(
+          (t) => t._id === updatedTable._id
+        );
+        if (index !== -1) {
+          state.tablesSidebar[index] = {
+            ...state.tablesSidebar[index],
+            ...updatedTable
+          };
+        }
+      })
+      .addCase(refreshTableInfo.rejected, (state, action) => {
+        state.error = action.payload;
+      })
+
+      
+      .addCase(deleteTable.fulfilled, (state, action) => {
+        const deletedId = action.payload.tableId;
+        console.log('deletedId',deletedId)
+        state.tablesSidebar = state.tablesSidebar.filter((table) => table._id !== deletedId);
+
+          // Eliminar de tables
+  state.tables = state.tables.filter(table => table._id !== deletedId);
+
+  // Eliminar de tableDataMap
+  delete state.tableDataMap[deletedId];
+      })
+      .addCase(deleteTable.rejected, (state, action) => {
+        state.error = action.payload?.error || "Error al eliminar tabla";
+      })
+      
+      .addCase(getTableData.fulfilled, (state, action) => {
+        const { tableId, data } = action.payload;
+        if (tableId && data) {
+          state.tableDataMap[tableId] = data;
+        }
+      })
+      .addCase(getTableData.rejected, (state, action) => {
+        state.error = action.payload?.error || "Error al eliminar tabla";
+      })
+
+      .addCase(getTables.fulfilled, (state, action) => {
+        const rawTables = action.payload.tables || [];
+        state.tables = rawTables.map((t) => ({
+          ...t,
+          headers: [...t.headers], // mantener referencia segura
+        }));
+      })
+      .addCase(getTables.rejected, (state, action) => {
+        state.error = action.payload?.error || "Error al eliminar tabla";
+      })
+
+      .addCase(getTableById.fulfilled, (state, action) => {
+        const table = action.payload.table;
+        if (table) {
+          state.tables = [{
+            ...table,
+            headers: [...table.headers], // misma lógica que en getTables
+          }];
+        }
+      })
+      .addCase(getTableById.rejected, (state, action) => {
+        state.error = action.payload?.error || "Error al eliminar tabla";
+      })
 
       .addCase(deleteAccount.fulfilled, (state, action) => {
         state.accounts = state.accounts.filter(account => account.id !== action.payload.id)
       })
 
       .addCase(getVariable.fulfilled, (state, action) => {
-
         if (action.meta.arg.type === 'category') state.category = { contacts: action.payload.data[0]?.contacts, assets: action.payload.data[0]?.assets }
 
         else if (action.meta.arg.type === 'tableView') state.tableView = action.payload.data[0]

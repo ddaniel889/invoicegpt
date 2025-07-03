@@ -46,7 +46,39 @@ import Button from "../../components/Button/Button";
 import NewTag from "../../components/NewTag/NewTag";
 import DeleteButton from "../../components/DeleteButton/DeleteButton";
 import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon";
-
+import { ReactComponent as EyePassword } from "../../assets/eyePassword.svg";
+import { ReactComponent as GrabIcon } from "../../assets/grabIcon.svg";
+import { ReactComponent as Icon1OfText } from "../../assets/icon1OfText.svg";
+import { ReactComponent as Icon2OfText } from "../../assets/icon2OfText.svg";
+import { ReactComponent as Icon3OfText } from "../../assets/icon3OfText.svg";
+import { ReactComponent as Icon4OfText } from "../../assets/icon4OfText.svg";
+import { ReactComponent as EyePasswordSlash } from "../../assets/eyePasswordSlash.svg";
+import { ReactComponent as ContactIdentification } from "../../assets/contactIdentificationIcon.svg";
+import { ReactComponent as TextBoxIcon } from "../../assets/TextBoxIcon.svg";
+import { ReactComponent as NumberIcon } from "../../assets/NumberIcon.svg";
+import { ReactComponent as UnitOfMeasurementIcon } from "../../assets/UnitOfMeasurementIcon.svg";
+import { ReactComponent as AmountIcon } from "../../assets/AmountIcon.svg";
+import { ReactComponent as DiscountIcon } from "../../assets/DiscountIcon.svg";
+import { ReactComponent as PercentageIcon } from "../../assets/PercentageIcon.svg";
+import { ReactComponent as DateIcon } from "../../assets/DateIcon.svg";
+import { ReactComponent as DateRangesIcon } from "../../assets/DateRangesIcon.svg";
+import { ReactComponent as LocationIcon } from "../../assets/LocationIcon.svg";
+import { ReactComponent as FilesMediaIcon } from "../../assets/FilesMediaIcon.svg";
+import { ReactComponent as listIcon } from "../../assets/ListIconNew.svg";
+import { ReactComponent as CategoryIcon } from "../../assets/CategoryIcon.svg";
+import { ReactComponent as TagIcon } from "../../assets/TagIconNew.svg";
+import { ReactComponent as StatusIcon } from "../../assets/StatusIcon.svg";
+import { ReactComponent as ChecklistIcon } from "../../assets/ChecklistIcon.svg";
+import { ReactComponent as EmailIcon } from "../../assets/EmailIconNew.svg";
+import { ReactComponent as PhoneIcon } from "../../assets/phoneIcon.svg";
+import { ReactComponent as ContactIcon } from "../../assets/ContactIcon.svg";
+import { ReactComponent as AssetIcon } from "../../assets/AssetIcon.svg";
+import { ReactComponent as UrlIcon } from "../../assets/UrlIcon.svg";
+import { ReactComponent as ChronometerIcon } from "../../assets/ChronometerIcon.svg";
+import { ReactComponent as VoiceRecorderIcon } from "../../assets/VoiceRecorderIcon.svg";
+import { ReactComponent as LanguageIcon } from "../../assets/LanguageIcon.svg";
+import { ReactComponent as FormulaIcon } from "../../assets/FormulaIcon.svg";
+import { ReactComponent as AssessmentIcon } from "../../assets/AssessmentIcon.svg";
 const Docs = () => {
   const [t] = useTranslation("Transctions");
   const [transactionSelected, setTransactionSelected] = useState([]);
@@ -745,6 +777,39 @@ useEffect(() => {
   };
 
 
+  const agentItems = [
+    { id: "textBox", label: t('textBox'),Icon:TextBoxIcon },
+    { id: "number", label: t('number'),Icon:NumberIcon },
+    { id: "unitOfMeasurement", label: t('unitOfMeasurement'),Icon:UnitOfMeasurementIcon },
+    { id: "amount", label: t('amount'),Icon:AmountIcon },
+    { id: "discount", label: t('discount'),Icon:DiscountIcon },
+    { id: "percentage", label: t('percentage'),Icon:PercentageIcon },
+    { id: "date", label: t('date'),Icon:DateIcon },
+    { id: "dateRanges", label: t('dateRanges'),Icon:DateRangesIcon },
+    { id: "location", label: t('location'),Icon:LocationIcon },
+    { id: "filesMedia", label: t('filesMedia'),Icon:FilesMediaIcon },
+    { id: "list", label: t('list'),Icon:listIcon },
+    { id: "category", label: t('category'),Icon:CategoryIcon },
+    { id: "colorList", label: t('colorList'),Icon:ContactIdentification },
+    { id: "tag", label: t('tag'),Icon:TagIcon },
+    { id: "status", label: t('status'),Icon:StatusIcon },
+    { id: "checklist", label: t('checklist'),Icon:ChecklistIcon },
+    { id: "email", label: t('email'),Icon:EmailIcon },
+    { id: "phone", label: t('phone'),Icon:PhoneIcon },
+    { id: "contact", label: t('contact'),Icon:ContactIcon },
+    { id: "asset", label: t('asset'),Icon:AssetIcon },
+    { id: "url", label: t('Url'),Icon:UrlIcon },
+    { id: "chronometer", label: t('chronometer'),Icon:ChronometerIcon },
+    { id: "voiceRecorder", label: t('voiceRecorder'),Icon:VoiceRecorderIcon },
+    { id: "language", label: t('language'),Icon:LanguageIcon },
+    { id: "formula", label: t('formula'),Icon:FormulaIcon },
+    { id: "assessment", label: t('assessment'),Icon:AssessmentIcon },
+  ];
+  const parameterTypes = [...new Set(contact?.parameters?.map(p => p.type))];
+  const iconsToRender = agentItems.filter(item => parameterTypes.includes(item.id));
+
+  console.log('contact',contact)
+
   return (
     <>
       <div
@@ -764,22 +829,32 @@ useEffect(() => {
               <img src={contact?.image || emptyimage} alt="" />
               <div className={styles.contactInfo}>
                 <div>
-                  <h3>{contact?.contactName || "Aythen"}</h3>
+                  <h3>{contact?.contactName || t('contactName')}</h3>
                 </div>
                 <div className={styles.info}>
-                  <span>{contact?.type}</span>
-                  <span>{contact?.taxNumber || "Desconocido"}</span>
+                  <span>{contact?.type || t('typeContact')}</span>
+                  <span>{contact?.taxNumber || t('taxNumber')}</span>
                 </div>
                 <div className={styles.info}>
-                  <span>{contact?.companyEmail || "info@aythen.com"}</span>
+                  <span>{contact?.companyEmail || t('emailAddress')}</span>
                   <span>
-                    {defaultPhone?.code || "+34"}{" "}
-                    {defaultPhone?.number || "600 798 012"}
+                    {defaultPhone?.code || t('phone')}{" "}
+                    {defaultPhone?.number || t('number')}
                   </span>
                   <span>
-                    {defaultBill?.zipCode || "00000"},{" "}
-                    {defaultBill?.country || "España"}
+                    {defaultBill?.zipCode || t('zipCode')},{" "}
+                    {defaultBill?.country || t('countryOfResidence')}
                   </span>
+                </div>
+                <div className={styles.info}>
+                <div className={styles.iconsContainer}>
+  {iconsToRender.map(({ id, label, Icon }) => (
+    <div key={id} className={styles.iconWrapper} title={label}>
+      <Icon />
+    </div>
+  ))}
+</div>
+
                 </div>
               </div>
             </div>

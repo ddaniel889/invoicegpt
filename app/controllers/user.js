@@ -2872,9 +2872,8 @@ const getInvoicePdf = async (req, res) => {
 
 const createTableController = async (req, res) => {
   try {
-    const { headers,name } = req.body;
+    const { headers,name,type } = req.body;
     const idFormated = req.user._id.split("_").pop();
-console.log('creando tabla',headers)
     if (!Array.isArray(headers) || headers.length === 0) {
       return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos con label y key' });
     }
@@ -2895,7 +2894,8 @@ console.log('creando tabla',headers)
       _id: uuidv4(),
       createdAt: new Date().toISOString(),
       name,
-      headers: headers
+      headers: headers,
+      type:type||'contacts'
     };
 
     await db.insert(newTable);
@@ -2903,6 +2903,36 @@ console.log('creando tabla',headers)
     return res.status(201).json({ message: 'Tabla creada con éxito', tableId: newTable._id });
   } catch (error) {
     console.error('Error creando tabla:', error);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+
+const updateTableNameController = async (req, res) => {
+  try {
+    const { tableId, newName } = req.body;
+    const idFormated = req.user._id.split("_").pop();
+console.log('tableId',tableId)
+console.log('newName',newName)
+    if (!tableId || typeof newName !== 'string' || newName.trim() === "") {
+      return res.status(400).json({ error: 'Se requiere un tableId y un nuevo nombre válido' });
+    }
+
+    const db = await connectDB(`db_${idFormated}_table`);
+
+    const existingDoc = await db.get(tableId);
+
+    if (!existingDoc) {
+      return res.status(404).json({ error: 'Tabla no encontrada' });
+    }
+
+    // Actualizar solo el campo `name`
+    existingDoc.name = newName.trim();
+
+    await db.insert(existingDoc);
+
+    return res.status(200).json({ message: 'Nombre de la tabla actualizado con éxito' });
+  } catch (error) {
+    console.error('Error actualizando nombre de tabla:', error);
     return res.status(500).json({ error: 'Error interno del servidor' });
   }
 };
@@ -2928,11 +2958,39 @@ const getTablesController = async (req, res) => {
   }
 };
 
+const getTableByIdController = async (req, res) => {
+  try {
+    const { tableId } = req.params; // También podrías usar req.body.tableId
+    const idFormated = req.user._id.split("_").pop();
+
+    if (!tableId) {
+      return res.status(400).json({ error: "Se requiere el ID de la tabla" });
+    }
+
+    const db = await connectDB(`db_${idFormated}_table`);
+
+    let table;
+    try {
+      table = await db.get(tableId);
+    } catch (err) {
+      if (err.statusCode === 404) {
+        return res.status(404).json({ error: "Tabla no encontrada" });
+      }
+      throw err;
+    }
+
+    return res.status(200).json({ table });
+  } catch (error) {
+    console.error("Error obteniendo tabla:", error.message);
+    return res.status(500).json({ error: "Error interno del servidor" });
+  }
+};
+
+
 const createTableDataController = async (req, res) => {
   try {
     const { tableId, headers,data,type } = req.body;
     const idFormated = req.user._id.split('_').pop(); // suponiendo formato "user_xxxx"
-console.log('type',type)
     // Validación básica
     if (!Array.isArray(headers) || headers.length === 0 || !tableId) {
       return res.status(400).json({ error: 'Faltan datos requeridos: tableId o headers' });
@@ -3006,6 +3064,130 @@ const updateTableTypeController = async (req, res) => {
   }
 };
 
+const getTablesWithCountsController = async (req, res) => {
+  try {
+    const idFormated = req.user._id.split("_").pop();
+    const dbTables = await connectDB(`db_${idFormated}_table`);
+
+    // Obtener todas las tablas (documentos de la DB principal)
+    const allTables = await dbTables.list({ include_docs: true });
+
+    const results = await Promise.all(
+      allTables.rows.map(async (row) => {
+        const table = row.doc;
+
+        let rowCount = 0;
+        try {
+          const dbTableData = await connectDB(`db_${idFormated}_table_${table._id}`);
+
+          const info = await dbTableData.info(); // más eficiente que list si solo quieres contar
+          rowCount = info.doc_count;
+        } catch (err) {
+          console.warn(`No se pudo acceder a la base de datos de la tabla ${table._id}:`, err.message);
+        }
+
+        return {
+          _id: table._id,
+          name: table.name,
+          type: table.type,
+          rowCount: rowCount,
+        };
+      })
+    );
+
+    return res.status(200).json({ success: true, tables: results });
+  } catch (error) {
+    console.error("Error al obtener las tablas con cantidad de filas:", error);
+    return res.status(500).json({ success: false, error: "Error interno del servidor" });
+  }
+};
+
+
+const refreshTableInfoController = async (req, res) => {
+  try {
+    const { tableId } = req.body;
+    const idFormated = req.user._id.split("_").pop();
+
+    if (!tableId) {
+      return res.status(400).json({ error: "Se requiere el ID de la tabla" });
+    }
+
+    const dbTables = await connectDB(`db_${idFormated}_table`);
+
+    // Obtener la tabla (documento individual)
+    const tableDoc = await dbTables.get(tableId);
+
+    // Obtener la cantidad de filas de su base de datos
+    const dbTableData = await connectDB(`db_${idFormated}_table_${tableId}`);
+    const info = await dbTableData.info();
+
+    return res.status(200).json({
+      success: true,
+      table: {
+        _id: tableDoc._id,
+        name: tableDoc.name,
+        type: tableDoc.type,
+        rowCount: info.doc_count,
+      },
+    });
+  } catch (error) {
+    console.error("Error actualizando la tabla:", error);
+    return res.status(500).json({ error: "Error interno del servidor" });
+  }
+};
+
+
+const deleteTableController = async (req, res) => {
+  try {
+    const { tableId } = req.body;
+    const idFormated = req.user._id.split("_").pop();
+
+    if (!tableId) {
+      return res.status(400).json({ error: "Se requiere el ID de la tabla" });
+    }
+
+    // Conexión a la DB de definiciones
+    const db = await connectDB(`db_${idFormated}_table`);
+    const tableDoc = await db.get(tableId);
+
+    if (!tableDoc) {
+      return res.status(404).json({ error: "Tabla no encontrada" });
+    }
+
+    // Eliminar el documento
+    await db.destroy(tableDoc._id, tableDoc._rev);
+
+    // Intentar eliminar la base de datos específica
+    const dbNameToDelete = `db_${idFormated}_table_${tableId}`;
+    try {
+      await nano.db.destroy(dbNameToDelete);
+    } catch (err) {
+      console.warn(`⚠️ No se pudo eliminar la base '${dbNameToDelete}':`, err.message);
+      // En caso de error, eliminar manualmente todos los documentos dentro
+      const tableDataDb = await connectDB(dbNameToDelete);
+      const docs = await tableDataDb.list({ include_docs: true });
+      const bulkDelete = docs.rows.map(row => ({
+        _id: row.doc._id,
+        _rev: row.doc._rev,
+        _deleted: true
+      }));
+
+      if (bulkDelete.length > 0) {
+        await tableDataDb.bulk({ docs: bulkDelete });
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      tableId: tableId,
+      message: "Tabla eliminada correctamente"
+    });
+  } catch (error) {
+    console.error("❌ Error al eliminar la tabla:", error.message);
+    return res.status(500).json({ success: false, error: "Error al eliminar la tabla" });
+  }
+};
+
 
 
 module.exports = {
@@ -3076,8 +3258,13 @@ module.exports = {
   getAllInvoicesById: catchedAsync(getAllInvoicesById),
   getInvoicePdf: catchedAsync(getInvoicePdf),
   createTableController: catchedAsync(createTableController),
+  updateTableNameController: catchedAsync(updateTableNameController),
   getTablesController: catchedAsync(getTablesController),
   createTableDataController: catchedAsync(createTableDataController),
   getTableData: catchedAsync(getTableData),
   updateTableTypeController: catchedAsync(updateTableTypeController),
+  getTablesWithCountsController: catchedAsync(getTablesWithCountsController),
+  refreshTableInfoController: catchedAsync(refreshTableInfoController),
+  deleteTableController: catchedAsync(deleteTableController),
+  getTableByIdController: catchedAsync(getTableByIdController),
 };
