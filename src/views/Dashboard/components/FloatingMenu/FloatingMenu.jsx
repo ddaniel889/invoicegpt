@@ -18,7 +18,7 @@ import { setShowModal } from "../../../../slices/userSlices";
 
 export default function FloatingMenu({
   openModalAutomate,
-  isOpen,
+  // isOpen,
   setIsOpen,
   setShowLocationModal,
   setShowCreateFolder,
@@ -242,7 +242,7 @@ export default function FloatingMenu({
     <>
       <div style={customStyle} ref={ref} className={styles.fabContainer}>
         {/* {(isOpen || isVisible) && ( */}
-        ekdiifi
+        {/* ekdiifi */}
           <div className={styles.overlay} onClick={handleClickOutside}>
             <div
               className={`${styles.menuContainer} ${styles.menuOpen}`}

@@ -12,8 +12,8 @@
     background: var(--white-background);
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    padding: 10px;
+    /* box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); */
 }
 
 .chartHeader {
@@ -28,6 +28,7 @@
     font-weight: 700;
     color: var(--1e293b-color);
     margin-bottom: 4px;
+    margin-top: 0px;
 }
 
 .chartSubtitle {
@@ -105,7 +106,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin: 14px 0px;
+    margin: 0px;
 }
 
 
@@ -195,7 +196,7 @@
 .mediaControls {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
     gap: 12px;
     padding: 16px;
 

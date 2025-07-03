@@ -447,7 +447,7 @@
 
 .exploreContainer{
   background-color: var(--white-background);
-  /* border-radius: 8px; */
+  border-radius: 20px 0px 0px 0px;
   overflow: scroll;
   width: 100%;
 }

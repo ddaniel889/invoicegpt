@@ -252,7 +252,7 @@ const PanelTemplate = ({
   const [path, setPath] = useState(window.location.pathname.split("/")[2]);
 
   // const activeFileExplore = ['accounts', 'chat', 'docs', 'assets', 'contacts', 'tables', 'bots', 'chats', 'calendar', 'workflows', 'events', 'settings', 'plus', 'exploreCommunity'];
-  const activeChatExplorer = ['chat', 'chats'];
+  const activeChatExplorer = ['chat', 'chats', 'marketplace'];
   const activeExpand = ['home', 'docs', 'contacts', 'assets', 'tables', 'calendar']
   const [activeFileExplore, setActiveFileExplore] = useState(false);
 
