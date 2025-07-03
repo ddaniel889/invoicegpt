@@ -275,6 +275,8 @@ const searchInWebController = async (req, res) => {
 const validateTokenGPT = async (req, res) => {
   const user = req?.user;
 
+  // console.log('entra en validateTokenGPT')
+
   if (!res?.send) {
     return true;
   }
@@ -297,6 +299,8 @@ const sendMessageController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
   const { agentId, chatId } = req.params;
+
+  // console.log('esto es sendMessageController')
 
   const {
     isDoc,
@@ -578,6 +582,8 @@ const sendMessageController = async (req, res) => {
     replyId: replyId,
     isRAG: isRAG,
   });
+
+  // console.log('esto es result_meet ',result_meet)
 };
 
 
@@ -710,7 +716,7 @@ const getAgentsController = async (req, res) => {
   const { limit = 999999, skip, search } = req.query;
   // const { search } = req.params; 
 
-  console.log('esto es search', search)
+  // console.log('esto es search', search)
 
   try {
     const dbAgent = await connectDB(`db_${id}_agents`);

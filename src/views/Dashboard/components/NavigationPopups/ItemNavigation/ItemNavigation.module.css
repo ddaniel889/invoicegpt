@@ -72,10 +72,20 @@
         width: 15px;
         color: #0D0D0D;
         fill: #0D0D0D;
+       
+      }
+      .iconStoke{
+        color: #0D0D0D;
+         stroke:#0D0D0D
       }
       .activeIcon {
         color: #10a37f;
         fill: #10a37f;
+        /* stroke:#10a37f; */
+      }
+      .activeIconStoke{
+         color: #10a37f;
+          stroke:#10a37f; 
       }
     
     }
