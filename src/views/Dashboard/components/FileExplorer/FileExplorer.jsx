@@ -841,6 +841,7 @@ if (selectedOption.date && definitiveFiltered) {
     </>)
   };
 
+  console.log('filteredFiles',filteredFiles)
   return (
     <>
       <div
