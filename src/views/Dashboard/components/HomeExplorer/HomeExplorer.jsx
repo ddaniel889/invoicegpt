@@ -1,7 +1,7 @@
 import styles from "./HomeExplorer.module.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 import { ReactComponent as IconExpand } from "./assets/icon-expand.svg";
 import { ReactComponent as IconCollapse } from "./assets/icon-expand.svg";
@@ -36,12 +36,15 @@ import { ReactComponent as IconWorkspace } from "./assets/icon-workspace.svg";
 import { ReactComponent as IconDoc } from "./assets/icon-doc.svg";
 
 import { setShowModal } from "../../../../slices/userSlices";
+import { getTablesWithCounts } from "../../../../actions/user";
 
 const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore}) => {
 
     const navigate = useNavigate();
     const dispatch = useDispatch();
-
+    const {
+        tablesSidebar
+      } = useSelector((state) => state.user);
     let isExpanded = isOpen;
     
     const [menuSections, setMenuSections] = useState([{
@@ -245,43 +248,45 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
             // setActiveTab(true);
             navigate("/admin/tables");
         }
-    }, {
-        name: "Documentos",
-        icon: <IconDocument />,
-        disabled: false,
-        label: 200,
-        action: () => {
-            // console.log("Tables");
-            navigate("/admin/docs/allDocs");
-        }
-    }, {
-        name: "Activos",
-        icon: <IconAsset />,
-        disabled: false,
-        label: 300,
-        action: () => {
-            console.log("Tables");
-            navigate("/admin/assets");
-        }
-    }, {
-        name: "Contactos",
-        icon: <IconContact />,
-        disabled: false,
-        label: 400,
-        action: () => {
-            console.log("Tables");
-            navigate("/admin/contacts");
-        }
-    }, {
-        name: "Tabla",
-        icon: <IconAddFolder />,
-        disabled: false,
-        label: 500,
-        action: () => {
-            console.log("Tables");
-            navigate("/admin/tables");
-        }
-    }])
+    },
+    //  {
+    //     name: "Documentos",
+    //     icon: <IconDocument />,
+    //     disabled: false,
+    //     label: 200,
+    //     action: () => {
+    //         // console.log("Tables");
+    //         navigate("/admin/docs/allDocs");
+    //     }
+    // }, {
+    //     name: "Activos",
+    //     icon: <IconAsset />,
+    //     disabled: false,
+    //     label: 300,
+    //     action: () => {
+    //         console.log("Tables");
+    //         navigate("/admin/assets");
+    //     }
+    // }, {
+    //     name: "Contactos",
+    //     icon: <IconContact />,
+    //     disabled: false,
+    //     label: 400,
+    //     action: () => {
+    //         console.log("Tables");
+    //         navigate("/admin/contacts");
+    //     }
+    // }, {
+    //     name: "Tabla",
+    //     icon: <IconAddFolder />,
+    //     disabled: false,
+    //     label: 500,
+    //     action: () => {
+    //         console.log("Tables");
+    //         navigate("/admin/tables");
+    //     }
+    // }
+])
 
     const [menuMore, setMenuMore] = useState([{
         name: "Explorar Community",
@@ -340,6 +345,22 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
         const y = e.target.getBoundingClientRect().y;
         setIsHoverPoint({ x, y, name });
     }
+
+    const typeIcons = {
+        contacts: <IconContact />,
+        docs: <IconDocument />,
+        assets: <IconAsset />,
+        blank: <IconTables />,
+      };
+
+    useEffect(() => {
+    const getTables = async () => {
+    const res = await dispatch(getTablesWithCounts())
+    console.log('respuesta del getTables',res)
+    }
+    getTables()
+    }, [])
+    
 
     return (
         <>
@@ -416,6 +437,27 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore})
                             <span>{item.name}</span>
                             {item.label && (
                                 <label>{item.label}</label>
+                            )}
+                        </div>
+                    ))}
+                    {tablesSidebar.map((item) => (
+                            <div
+                            key={item._id}
+                            className={styles.menuItem}
+                            onClick={() => navigate(`/admin/tables/${item._id}`)}
+                            // style={{
+                            //     display: item.disabled ? "none" : "flex"
+                            // }}
+                            onMouseEnter={(e) => isHover(e, item.name)}
+                            onMouseLeave={(e) => isHover(null)}
+                        >
+                            <div className={`${styles.menuItemIcon} ${styles.tablesIcon}`}>
+                            {typeIcons[item.type] || typeIcons['contacts']}
+                                {/* {item.icon} */}
+                            </div>
+                            <span>{item.name || item.type}</span>
+                            {item.rowCount > 0 && (
+                            <label>{item.rowCount}</label>
                             )}
                         </div>
                     ))}

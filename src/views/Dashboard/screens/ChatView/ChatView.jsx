@@ -2226,12 +2226,12 @@ export const ChatBody = ({
                     key={index}
                     onClick={() =>
                       handleChat({
-                        text: instruction,
+                        text: instruction.title,
                         agent: selectedAgent?.name,
                       })
                     }
                   >
-                    {instruction}
+                    {instruction.title}
                   </button>
                 ))}
               </div>
@@ -2242,7 +2242,7 @@ export const ChatBody = ({
             messages?.length === 0 && (
               <div className={styles.buttonContainer}>
                 {userData?.instructions.map((instruction, index) => (
-                  <button key={index}>{instruction}</button>
+                  <button key={index}>{instruction.title}</button>
                 ))}
               </div>
             )

@@ -1,13 +1,18 @@
 import React, { useState, useEffect, useRef } from "react";
 import styles from "./Tables.module.css";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import {
   createTable,
   createTableData,
   createVariable,
+  deleteTable,
+  getTableById,
   getTableData,
   getTables,
+  getTablesWithCounts,
   getVariable,
+  refreshTableInfo,
+  updateTableName,
   updateTableType,
 } from "../../../../actions/user";
 import Button from "../../components/Button/Button";
@@ -15,12 +20,17 @@ import DynamicTable from "../../components/DynamicTable/DynamicTable";
 import NewContact from "../../components/NewContact/NewContact";
 import NewAsset from "../../components/NewAsset/NewAsset";
 import NewBIll from "../../components/NewBIll/NewBIll";
-import {ReactComponent as HorizontalDots} from "../../assets/S3/horizontalDots.svg";
-
+import { ReactComponent as PencilEdit } from "../../assets/pencilEdit.svg";
+import { ReactComponent as HorizontalDots } from "../../assets/S3/horizontalDots.svg";
+import { ReactComponent as IconContact } from "../../components/HomeExplorer/assets/icon-contact.svg";
+import { ReactComponent as IconDocument } from "../../components/HomeExplorer/assets/icon-document.svg";
+import { ReactComponent as IconTables } from "../../components/HomeExplorer/assets/icon-tables.svg";
+import { ReactComponent as IconAsset } from "../../components/HomeExplorer/assets/icon-asset.svg";
+import { useNavigate, useParams } from "react-router-dom";
 const Tables = () => {
   const dispatch = useDispatch();
-  const [tables, setTables] = useState([]);
-  const [tableDataMap, setTableDataMap] = useState({});
+  // const [tables, setTables] = useState([]);
+  // const [tableDataMap, setTableDataMap] = useState({});
   const dynamicTableRef = useRef(null);
   const [contactSelected, setContactSelected] = useState([]);
   const [activeSelectIndex, setActiveSelectIndex] = useState(null);
@@ -31,6 +41,14 @@ const Tables = () => {
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
   const [showNewBill, setShowNewBill] = useState(false);
+  const [editingTableId, setEditingTableId] = useState(null);
+  const [editedTableName, setEditedTableName] = useState("");
+  const selectRef = useRef(null);
+  const {tables,tableDataMap} = useSelector((state) => state.user);
+  const navigate = useNavigate()
+const {id} = useParams()
+console.log('id',id)
+
   const headersTable = [
     {
       label: "Nombre",
@@ -192,32 +210,39 @@ const Tables = () => {
   };
 
   const fetchTableData = async (tableId) => {
+    console.log('recogiendo data de: ',tableId)
     const res = await dispatch(getTableData(tableId));
-    if (res.payload?.data) {
-      setTableDataMap((prev) => ({
-        ...prev,
-        [tableId]: res.payload.data,
-      }));
-    }
+    // if (res.payload?.data) {
+    //   setTableDataMap((prev) => ({
+    //     ...prev,
+    //     [tableId]: res.payload.data,
+    //   }));
+    // }
   };
 
   const getAllTables = async () => {
-    const res = await dispatch(getTables());
-    if (res.payload?.tables) {
-      console.log("test", res.payload);
-      setTables(
-        res.payload.tables.map((t) => ({
-          ...t,
-          headers: [...t.headers], // nueva referencia
-        }))
-      );
-
-      for (let table of res.payload.tables) {
-        await fetchTableData(table._id); // <--- cargar datos de cada tabla
+    let res;
+    let tables = [];
+  
+    if (id) {
+      res = await dispatch(getTableById({ tableId: id }));
+      if (res.payload?.table) {
+        tables = [res.payload.table]; // Convertimos en array para iterar igual
+      }
+    } else {
+      res = await dispatch(getTables());
+      if (res.payload?.tables) {
+        tables = res.payload.tables;
+      }
+    }
+  
+    if (tables.length > 0) {
+      for (let table of tables) {
+        await fetchTableData(table._id);
       }
     }
   };
-
+  
   const [stats, setStats] = useState([
     { title: "Activos", total: 0 },
     { title: "Contactos", total: 0 },
@@ -228,9 +253,15 @@ const Tables = () => {
       title: "Nueva tabla",
       action: async () => {
         const response = await dispatch(
-          createTable({ headers: headersTable, name: "Nueva tabla" })
+          createTable({ headers: headersTable, name: "", type: "contacts" })
         );
         getAllTables();
+       const res= await dispatch(getTablesWithCounts())
+       console.log('res',res)
+       if(id){
+        navigate('/admin/tables')
+       }
+       
       },
     },
   ]);
@@ -242,16 +273,15 @@ const Tables = () => {
   //   }, []);
   useEffect(() => {
     getAllTables();
-  }, []);
+  }, [id]);
 
   const createData = async (tableId, headers, data, type) => {
-    console.log("tableId", tableId);
-    console.log("headers", headers);
-    console.log("data", data);
     const res = await dispatch(
       createTableData({ tableId, headers, data, type })
     );
     await fetchTableData(tableId);
+    const response =  await dispatch(refreshTableInfo({tableId:tableId}))
+    console.log('ress',response)
   };
 
   const renderRow = (row, index, onSelect, orderedColumns) => {
@@ -333,6 +363,38 @@ const Tables = () => {
     return diffMs >= 0 && diffMs < 5 * 60 * 1000;
   };
 
+  const handleSaveName = async (table) => {
+    await dispatch(
+      updateTableName({ tableId: table._id, newName: editedTableName })
+    );
+    getAllTables();
+    setEditingTableId(null);
+    const response =  await dispatch(refreshTableInfo({tableId:table._id}))
+  };
+  const typeIcons = {
+    contacts: <IconContact />,
+    docs: <IconDocument />,
+    assets: <IconAsset />,
+    blank: <IconTables />,
+  };
+  
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        selectRef.current &&
+        !selectRef.current.contains(event.target)
+      ) {
+        setActiveSelectIndex(null);
+      }
+    };
+  
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+  
+  const inputRefs = useRef({});
   return (
     <div className={styles.tablesContainer}>
       <div className={styles.headerInfoAccount}>
@@ -353,85 +415,132 @@ const Tables = () => {
       </div>
       {/* tablas */}
 
+      <div className={styles.tablesContent}>
       {tables.map((table, index) => {
         return (
           <div key={index} className={styles.tableWrapper}>
-            {/* <h4>{table.name}</h4> */}
-        <div className={styles.tableHeader}>
-         <h4>{table.type}</h4>
+            <div className={styles.tableHeader}>
+              <div className={styles.tableNameEditContainer}>
+            <div className={styles.iconsTypeTable}>{typeIcons[table.type] || null}</div>
+                <input
+                 ref={(el) => (inputRefs.current[table._id] = el)}
+                  className={styles.editInput}
+                  value={
+                    editingTableId === table._id
+                      ? editedTableName
+                      : table.name || ""
+                  }
+                  disabled={editingTableId !== table._id}
+                  onChange={(e) => setEditedTableName(e.target.value)}
+                  onBlur={handleSaveName}
+                  placeholder={table.type}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleSaveName(table);
+                    }
+                  }}
+                />
 
+                <PencilEdit
+                  onClick={() => {
+                    if (editingTableId === table._id) {
+                      setEditingTableId(null);
+                      // dispatch(updateTableName(table._id, editedTableName));
+                    } else {
+                      setEditingTableId(table._id);
+                      setEditedTableName(table.name || "");
+                    }
+                    setTimeout(() => {
+                      inputRefs.current[table._id]?.focus();
+                    }, 0);
+                  }}
+                  className={styles.editButton}
+                />
+              </div>
 
-            <div className={styles.editContainer}>
-        <Button
-              action={() => {
-                if (table.type === "contacts") {
-                  setActiveTable(table); // Guarda la tabla actual
-                  setShowNewContact(true);
-                } else if (table.type === "assets") {
-                  setShowNewAsset(true);
-                  setActiveTable(table); // Guarda la tabla actual
-                } else if (table.type === "docs") {
-                  setShowNewBill(true);
-                  setActiveTable(table); // Guarda la tabla actual
-                } else {
-                  createData(table._id, table.headers);
-                }
-              }}
-            >
-              Nuevo Elemento
-            </Button>
-              <Button
-                type="white"
-                action={() => {
-                  setActiveSelectIndex(
-                    index === activeSelectIndex ? null : index
-                  );
-                }}
-                headerStyle={{
-                    padding:"12px 0px",
-                    background:"#ECECF1",
-                    borderRadius:"12px"
-                }}
-              >
-                <HorizontalDots className={styles.dotsEdit}/>
-              </Button>
+              <div className={styles.editContainer}>
+              <select
+              value={table.type}
+                      onChange={async (e) => {
+                        const newType = e.target.value;
 
-              {activeSelectIndex === index && (
-                <div className={styles.selectContainer}>
-                  <select
-                    onChange={async (e) => {
-                      const newType = e.target.value;
+                        // Si no seleccionó nada, no hagas nada
+                        if (!newType) return;
 
-                      // Si no seleccionó nada, no hagas nada
-                      if (!newType) return;
+                        // Si hay headers definidos para ese tipo, los pasamos
+                        const newHeaders =
+                          headersByType[newType] || headersTable;
 
-                      // Si hay headers definidos para ese tipo, los pasamos
-                      const newHeaders = headersByType[newType] || headersTable;
+                        const resUpdate = await dispatch(
+                          updateTableType({
+                            tableId: table._id,
+                            newType,
+                            ...(newHeaders ? { newHeaders } : {}),
+                          })
+                        );
 
-                      const resUpdate = await dispatch(
-                        updateTableType({
-                          tableId: table._id,
-                          newType,
-                          ...(newHeaders ? { newHeaders } : {}),
-                        })
-                      );
+                        if (resUpdate?.payload?.success) {
+                          console.log("ya se actualizo");
+                          await getAllTables(); // refrescar datos
+                        }
+                      }}
+                    >
+                      <option value="">Selecciona una categoría</option>
+                      <option value="contacts">Contactos</option>
+                      <option value="assets">Activos</option>
+                      <option value="docs">Documentos</option>
+                      <option value="blank">Tabla</option>
+                    </select>
+                <Button
+                  action={async() => {
+                    if (table.type === "contacts") {
+                      setActiveTable(table); // Guarda la tabla actual
+                      setShowNewContact(true);
+                    } else if (table.type === "assets") {
+                      setShowNewAsset(true);
+                      setActiveTable(table); // Guarda la tabla actual
+                    } else if (table.type === "docs") {
+                      setShowNewBill(true);
+                      setActiveTable(table); // Guarda la tabla actual
+                    } else {
+                      createData(table._id, table.headers);
+                    }
+               
+                  }}
+                >
+                  Nuevo Elemento
+                </Button>
+                <Button
+                  type="white"
+                  action={() => {
+                    setActiveSelectIndex(
+                      index === activeSelectIndex ? null : index
+                    );
+                  }}
+                  headerStyle={{
+                    padding: "12px 0px",
+                    background: "#ECECF1",
+                    borderRadius: "12px",
+                  }}
+                >
+                  <HorizontalDots className={styles.dotsEdit} />
+                </Button>
 
-                      if (resUpdate?.payload?.success) {
-                        console.log("ya se actualizo");
-                        await getAllTables(); // refrescar datos
-                      }
-                    }}
-                  >
-                    <option value="">Selecciona una categoría</option>
-                    <option value="contacts">Contactos</option>
-                    <option value="assets">Activos</option>
-                    <option value="docs">Documentos</option>
-                    <option value="blank">Tabla</option>
-                  </select>
-                </div>
-              )}
+                {activeSelectIndex === index && (
+                  <div className={styles.selectContainer} ref={selectRef}>
+                    <div onClick={async() => {
+                      const res = await dispatch(deleteTable({tableId:table._id}))
+                      console.log('eliminando',res)
+                      setActiveSelectIndex(null)
+                      if(id){
+                        navigate('/admin/tables')
+                       }
+                    }}>eliminar</div>
+                  </div>
+                )}
+              </div>
             </div>
-        </div>
 
             <table className={styles.table}>
               <thead>
@@ -447,30 +556,31 @@ const Tables = () => {
                 </tr>
               </thead>
               <tbody>
-                  {(tableDataMap[table._id] || [])
-                    .filter((row) => row.type === table.type) // <-- filtro agregado
-                    .map((row, rowIndex) => (
-                      <tr key={rowIndex}>
-                        <td>
-                          <input type="checkbox" />
+                {(tableDataMap[table._id] || [])
+                  .filter((row) => row.type === table.type) // <-- filtro agregado
+                  .map((row, rowIndex) => (
+                    <tr key={rowIndex}>
+                      <td>
+                        <input type="checkbox" />
+                      </td>
+                      {table.headers.map((col, colIndex) => (
+                        <td key={colIndex}>
+                          {row[col.key] || (
+                            <span className={styles.placeholderTable}>
+                              {row[col.key]}
+                            </span>
+                          )}
                         </td>
-                        {table.headers.map((col, colIndex) => (
-                          <td key={colIndex}>
-                            {row[col.key] || (
-                              <span className={styles.placeholderTable}>
-                                {row[col.key]}
-                              </span>
-                            )}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
+                      ))}
+                    </tr>
+                  ))}
               </tbody>
             </table>
           </div>
         );
       })}
 
+      </div>
       {showNewContact && (
         <>
           <NewContact

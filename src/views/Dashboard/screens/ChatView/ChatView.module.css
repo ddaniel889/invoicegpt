@@ -3263,7 +3263,7 @@
 .stickyDateSeparator{
   position: fixed;
   top: 55px;
-  left: calc(50% + 95px); /* desplazamiento horizontal */
+  left: calc(50% + 138px); /* desplazamiento horizontal */
   transform: translateX(-50%); /* centrado basado en ancho real */
   /* width: 150px; */
   /* background-color: red; */

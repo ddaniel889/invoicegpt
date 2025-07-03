@@ -115,7 +115,16 @@
                 svg {
                     width: 18px;
                     height: 18px;
+                    fill: #030303;
+                    color: #030303;
                     position: relative;
+                }
+
+            }
+            .tablesIcon{
+                svg{
+                fill: var(--_0b745a-background);
+                color: var(--_0b745a-background);
                 }
             }
         }
