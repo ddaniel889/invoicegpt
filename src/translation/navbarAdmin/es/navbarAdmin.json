@@ -240,6 +240,9 @@
   "addSectionTitle":"Añadir Título de sección",
   "description":"Descripción",
   "article":"Artículo",
-  "accountDefault": "Cuenta predeterminada" 
- 
+  "accountDefault": "Cuenta predeterminada" ,
+  "fileS3Title": "¿Estás seguro de que deseas eliminar este documento?" ,
+  "fileS3Description": "Si lo eliminas, se borrará toda la información del documento, incluyendo su contenido y datos asociados.",
+  "folderTitle": "¿Estás seguro de que deseas eliminar esta carpeta?",
+  "folderDescription": "Al eliminarla, también se borrarán todos los documentos y datos que contiene."
 }

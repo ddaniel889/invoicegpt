@@ -226,5 +226,9 @@
   "deleteAllInfoTitle": "Do you want to delete all your account information?",
   "mergePlan": "Merge Plan",
   "mergePlanDesc": "When merging the plan, this account will be responsible for the cost of the documents processed by the users of:",
-  "accountDefault": "Account default"
+  "accountDefault": "Account default",
+  "fileS3Title": "Are you sure you want to delete this document?",
+  "fileS3Description": "If you delete it, all information of the document, including its content and associated data, will be permanently removed." ,
+  "folderTitle": "Are you sure you want to delete this folder?",
+  "folderDescription": "By deleting it, all documents and data it contains will also be deleted." 
 }

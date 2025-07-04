@@ -29,5 +29,8 @@
     "min": "Min",
     "max": "Max",
     "searchByTag": "Search by tag",
-    "searchTag": "Search tag"
+    "searchTag": "Search tag",
+    "duplicateFolder": "Duplicate folder" ,
+    "edit": "Edit" ,
+    "new": "New" 
 }

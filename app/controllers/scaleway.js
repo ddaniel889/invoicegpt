@@ -179,21 +179,179 @@ const checkOrCreateUserBucketController = async (req, res) => {
 const getUserFilesController = async (req, res) => {
   try {
     const { userId } = req.params;
-
+    const { filters,currentPath } = req.body;
+    const id =userId.split("_").pop()
+console.log('filters',filters)
     const bucketName = "factura-gpt";
     const userPrefix = `${userId}/`;
 
-    console.log('\n\nuserPrefix', userPrefix)
+const dbDocs = await connectDB(`db_${id}_docs`);
+
+
 
     const params = {
       Bucket: bucketName,
       Prefix: userPrefix,
     };
 
+        // ✅ Función para obtener el nombre legible
+        const getCleanName = (key) => {
+          const parts = key.split("/");
+          if (key.endsWith("/")) {
+            // Es carpeta => obtener penúltimo segmento
+            return parts[parts.length - 2] || "";
+          } else {
+            // Es archivo => obtener último segmento sin prefijo FILE-xxx_
+            const fileName = parts[parts.length - 1];
+            return fileName.replace(/^FILE-[^_]+_/, "");
+          }
+        };
+    
+
     try {
       const data = await s3.listObjectsV2(params).promise();
-      const userData = data.Contents.filter((item) => item.Key !== userPrefix);
+      let userData = data.Contents.filter((item) => item.Key !== userPrefix);
+// 📁 Si hay un currentPath (una carpeta seleccionada), filtrar solo su contenido
+if (currentPath) {
+  userData = userData.filter((item) => {
+    // Solo archivos que estén dentro de la carpeta actual
+    return item.Key.startsWith(currentPath) && item.Key !== currentPath;
+  });
+}
 
+
+// 📁 Identificar carpetas (terminan en "/")
+const folderKeys = userData
+  .filter((item) => item.Key.endsWith("/"))
+  .map((folder) => folder.Key); // ej: 'userId/folderName/'
+
+// 📂 Excluir archivos dentro de esas carpetas
+userData = userData.filter((item) => {
+  // Si es una carpeta, mantenerla
+  if (item.Key.endsWith("/")) return true;
+
+  // Si su Key empieza con alguna carpeta, excluir
+  return !folderKeys.some((folderKey) => item.Key.startsWith(folderKey));
+});
+
+      // === Aplicar filtros ===
+      const selectedOption = filters?.selectedOption || {};
+      const dateFilter = selectedOption?.date;
+      const alphaFilter = selectedOption?.["Orden Alfabético"];
+
+      // 1️⃣ FILTRO POR FECHA
+      if (dateFilter) {
+        const now = new Date();
+        let dateLimit = new Date();
+
+        switch (dateFilter) {
+          case "1month":
+            dateLimit.setMonth(now.getMonth() - 1);
+            break;
+          case "3month":
+            dateLimit.setMonth(now.getMonth() - 3);
+            break;
+          case "6month":
+            dateLimit.setMonth(now.getMonth() - 6);
+            break;
+          case "1year":
+            dateLimit.setFullYear(now.getFullYear() - 1);
+            break;
+          default:
+            break;
+        }
+
+        userData = userData.filter((file) => {
+          return new Date(file.LastModified) >= dateLimit;
+        });
+      }
+
+      // 3️⃣ FILTRO POR PALABRAS CLAVE EN EL NOMBRE LIMPIO
+const keyWordsList = filters?.keyWordsList || [];
+
+if (Array.isArray(keyWordsList) && keyWordsList.length > 0) {
+  const loweredKeywords = keyWordsList.map((kw) => kw.toLowerCase());
+
+  userData = userData.filter((file) => {
+    const cleanName = getCleanName(file.Key).toLowerCase();
+    return loweredKeywords.some((kw) => cleanName.includes(kw));
+  });
+}
+
+
+// 4️⃣ FILTRO POR CATEGORÍAS USANDO COUCHDB
+const selectedCategories = filters?.selectedCategories || [];
+
+if (Array.isArray(selectedCategories) && selectedCategories.length > 0) {
+  try {
+    // Buscar en dbDocs todos los documentos cuya categoría coincida
+    const result = await dbDocs.find({
+      selector: {
+        "category.title": { "$in": selectedCategories }
+      },
+      fields: ["_id"]
+    });
+
+    const matchingIds = result.docs.map((doc) => doc._id);
+
+    // Filtrar los archivos de S3 cuyo Key contenga alguno de esos IDs
+    userData = userData.filter((file) =>
+      matchingIds.some((id) => file.Key.includes(id))
+    );
+  } catch (err) {
+    console.error("Error filtering by selectedCategories:", err);
+  }
+}
+
+// 5️⃣ FILTRO POR TIPO DE ARCHIVO (EXTENSIÓN)
+const selectedTypes = filters?.selectedTypes || [];
+
+if (Array.isArray(selectedTypes) && selectedTypes.length > 0) {
+  const loweredTypes = selectedTypes.map((type) => type.toLowerCase());
+
+  userData = userData.filter((file) => {
+    const extensionMatch = file.Key.match(/\.(\w+)$/); // Busca la extensión al final
+    const fileExt = extensionMatch ? extensionMatch[1].toLowerCase() : null;
+    return fileExt && loweredTypes.includes(fileExt);
+  });
+}
+
+// 6️⃣ FILTRO POR TAGS (selectedTagsFilters)
+const selectedTagsFilters = filters?.selectedTagsFilters || [];
+
+if (Array.isArray(selectedTagsFilters) && selectedTagsFilters.length > 0) {
+  try {
+    const dbAssets = await connectDB(`db_${id}_assets`);
+
+    const tagFilteredDocs = await dbAssets.find({
+      selector: {
+        selectedtags: {
+          $elemMatch: {
+            name: { $in: selectedTagsFilters }
+          }
+        }
+      }
+    });
+
+    const validAssetIds = tagFilteredDocs.docs.map((doc) => doc.docId);
+    userData = userData.filter((file) =>
+      validAssetIds.some((docId) => file.Key.includes(docId))
+    );
+  } catch (err) {
+    console.error("Error filtering by tags:", err);
+  }
+}
+
+      // 2️⃣ ORDEN ALFABÉTICO USANDO NOMBRE LIMPIO
+      if (alphaFilter === "A-Z" || alphaFilter === "Z-A") {
+        userData.sort((a, b) => {
+          const nameA = getCleanName(a.Key).toLowerCase();
+          const nameB = getCleanName(b.Key).toLowerCase();
+          return alphaFilter === "A-Z"
+            ? nameA.localeCompare(nameB)
+            : nameB.localeCompare(nameA);
+        });
+      }
       return res.status(200).send(userData);
     } catch (error) {
       console.error("Error fetching user data:", error);
@@ -634,10 +792,11 @@ const uploadFilesController = async (req, res) => {
 
 
 
+
 const duplicateUserFolderController = async (req, res) => {
   try {
     const { userId } = req.params;
-    const { sourceFolder, destinationFolder } = req.body;
+    const { sourceFolder, destinationFolder,newText } = req.body;
 
     if (!sourceFolder || !destinationFolder) {
       return res.status(400).send("Both source and destination folders are required");
@@ -645,7 +804,9 @@ const duplicateUserFolderController = async (req, res) => {
 
     const bucketName = "factura-gpt";
     const sourcePath = `${userId}/${sourceFolder}`;
-    const destinationPath = `${userId}/${destinationFolder}Nuevo`;
+    let destinationBase = `${userId}/${destinationFolder}`.replace(/\/?$/, '');
+
+
 
     const listParams = {
       Bucket: bucketName,
@@ -657,6 +818,21 @@ const duplicateUserFolderController = async (req, res) => {
     if (!data.Contents || data.Contents.length === 0) {
       return res.status(404).send("No files found in the source folder");
     }
+    // Detectar si el *Key* original de carpeta existe y endsWith("/")
+    const isFolder = data.Contents.some(item => item.Key.endsWith("/"));
+    
+    if (isFolder) {
+      destinationBase += ' ' + newText;
+    }
+    
+    const destinationPath = `${destinationBase}/`; // Siempre con /
+    
+    // ✂️ Función para limpiar el nombre después del UUID
+    const cleanAfterUUID = (filename) => {
+      return filename.replace(/^(FILE-[a-f0-9\-]+_)+/, "");
+    };
+    
+    
 
     const copyPromises = data.Contents.map(async (file) => {
       try {
@@ -664,31 +840,120 @@ const duplicateUserFolderController = async (req, res) => {
           Bucket: bucketName,
           Key: file.Key,
         };
-
+    
         const fileData = await s3.getObject(getObjectParams).promise();
-
+    
+        const newUUID = uuidv4();
+    
+        let relativePath = file.Key.replace(sourcePath, "");
+        relativePath = relativePath.replace(/^\/+/, "");
+    
+        const pathParts = relativePath.split("/");
+        const fileNameOriginal = pathParts.pop();
+        const subfolders = pathParts.length > 0 ? pathParts.join("/") + "/" : "";
+    
+        // ✂️ Limpiar y renombrar archivo
+        const cleanAfterUUID = (filename) => {
+          return filename.replace(/^(FILE-[a-f0-9\-]+_)+/, "");
+        };
+    
+        let fileNameNew;
+        if (fileNameOriginal.startsWith("FILE-")) {
+          const cleanedName = cleanAfterUUID(fileNameOriginal);
+          fileNameNew = `FILE-${newUUID}_${cleanedName}`;
+        } else {
+          fileNameNew = fileNameOriginal;
+        }
+    
+        const finalPath = `${destinationPath}${subfolders}${fileNameNew}`;
+    
         const uploadParams = {
           Bucket: bucketName,
-          Key: file.Key.replace(sourcePath, destinationPath),
+          Key: finalPath,
           Body: Buffer.from(fileData.Body),
           ContentType: fileData.ContentType,
         };
+    
+        // 📤 Subir archivo duplicado
+        const uploadResult = await s3.upload(uploadParams).promise();
+    
+        // 📌 Obtener ID del archivo original
+        console.log('file.Key',file.Key)
+       
 
-        return s3.upload(uploadParams).promise();
+        if (!file.Key.endsWith("/")) {
+          const originalKey = file.Key.split("/").pop();
+          const match = originalKey.match(/^FILE-([a-f0-9\-]+)/i);
+          if (!match || !match[1]) {
+            console.error("No se pudo extraer el ID del archivo original:", originalKey);
+            return;
+          }
+        
+          const originalDocId = match[1];
+          const newDocId = newUUID;
+          const id = userId.split("_").pop();
+          const db = await connectDB(`db_${id}_docs`);
+        
+          let originalDoc;
+          try {
+            originalDoc = await db.get(originalDocId, { attachments: true });
+          } catch (err) {
+            console.error("No se encontró el documento en DB para ID:", originalDocId);
+            return;
+          }
+        
+          const {
+            _id, _rev, _attachments, ...docCopy
+          } = originalDoc;
+        
+          const newDoc = {
+            ...docCopy,
+            _id: newDocId,
+            type: "pdf",
+            filename: cleanAfterUUID(fileNameOriginal),
+            ETag: uploadResult.ETag.replace(/^"|"$/g, ""),
+          };
+        
+          const insertResponse = await db.insert(newDoc);
+        
+          const attachmentNames = Object.keys(originalDoc._attachments || {});
+          if (attachmentNames.length === 0) {
+            console.warn("No se encontró ningún attachment en el documento original");
+            return;
+          }
+        
+          const attachmentName = attachmentNames[0];
+          const attachmentData = originalDoc._attachments[attachmentName];
+        
+          await db.attachment.insert(
+            newDocId,
+            attachmentName,
+            Buffer.from(attachmentData.data, "base64"),
+            attachmentData.content_type,
+            { rev: insertResponse.rev }
+          );
+          return { key: finalPath, newDocId };
+        }
+        
+
+    
       } catch (error) {
-        console.error("Error duplicating file:", error);
+        console.error("Error duplicating file and document:", error);
         throw error;
       }
     });
-
-    const results = await Promise.all(copyPromises);
-
+    
+    const resultsRaw = await Promise.all(copyPromises);
+    const results = resultsRaw.filter(Boolean); // elimina null/undefined
+    
     return res.status(200).send(results);
+    
   } catch (err) {
     console.error("Error duplicating folder:", err);
     return res.status(500).send("Error duplicating folder");
   }
 };
+
 
 
 

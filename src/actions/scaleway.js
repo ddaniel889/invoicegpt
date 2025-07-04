@@ -26,12 +26,14 @@ export const checkOrCreateUserBucket = createAsyncThunk(
 
 export const getUserFiles = createAsyncThunk(
   "scaleway/getUserFiles",
-  async ({ userId,token }) => {
+  async ({ userId,token,filters,currentPath }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
 
-      const res = await apiBackend.get(`/scaleway/get-user-files/${userId}`, {
+      const res = await apiBackend.post(`/scaleway/get-user-files/${userId}`,{
+        filters,currentPath
+      }, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -224,14 +226,14 @@ export const deleteObject = createAsyncThunk(
 
 export const duplicateFolderFiles = createAsyncThunk(
   "scaleway/duplicateFolderFiles",
-  async ({userId,sourceFolder, destinationFolder, files }, { rejectWithValue }) => {
+  async ({userId,sourceFolder, destinationFolder, files,newText }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
       const res = await apiBackend.post(
         `/scaleway/duplicate-folder-files/${userId}`,
-        {sourceFolder, destinationFolder, files },
+        {sourceFolder, destinationFolder, files,newText },
         {
           headers: {
             Authorization: `Bearer ${token}`,

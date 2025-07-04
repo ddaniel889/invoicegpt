@@ -38,5 +38,12 @@
   "actions": "Actions",
   "expirationDate": "Expiration Date",
   "termsAndMethodsPayment": "Terms and Methods of Payment",
-  "exampleTermsAndMethod": "e.g. Payment is due within 15 days"
+  "exampleTermsAndMethod": "e.g. Payment is due within 15 days",
+  "share": "Share" ,
+  "duplicate": "Duplicate" ,
+  "sendMail": "Send Email",
+  "download": "Download",
+  "moveFolder": "Move Folder" ,
+  "print": "Print",
+  "delete": "Delete"
 }

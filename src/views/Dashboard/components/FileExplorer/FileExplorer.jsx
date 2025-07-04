@@ -36,6 +36,7 @@ import {
   // createFolder,
   deleteObject,
   duplicateFolderFiles,
+  getUserFiles,
   // getUserFiles,
   moveObject,
   // updateNameFileS3,
@@ -78,7 +79,7 @@ export default function FileExplorer({
   const navigate = useNavigate();
   const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading } =
     useSelector((state) => state.scaleway);
-
+console.log('currentPath',currentPath)
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [activePopup, setActivePopup] = useState(null);
@@ -404,6 +405,21 @@ export default function FileExplorer({
     getAssetsByTagsFn();
   }, [selectedTags]);
 
+
+  
+  useEffect(() => {
+    const getFilesS3 = async () => {
+      console.log('userFilters',userFilters)
+      const userLocalStorage = localStorage.getItem("user");
+      const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
+     await dispatch(
+        getUserFiles({ userId: user.id, token: parsedUser.accessToken,filters: userFilters,currentPath })
+      );
+    }
+
+    getFilesS3()
+  }, [userFilters,currentPath])
+  
 
   const filteredFiles = useMemo(() => {
     if (!userFiles) return [];
@@ -735,9 +751,15 @@ export default function FileExplorer({
         userId: user?.id,
         sourceFolder: cleaned,
         destinationFolder: cleaned,
+        newText:t('new')
       })
     );
 
+    const userLocalStorage = localStorage.getItem("user");
+    const parsedUser = userLocalStorage
+      ? JSON.parse(userLocalStorage)
+      : null;
+    await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
   };
   function removeItemLocally(userFiles, item) {
 
@@ -780,6 +802,7 @@ export default function FileExplorer({
     }
   };
   const handleApplyFilters = (filters) => {
+    console.log('aplicando',filters)
     setUserFilters(filters);
   };
 
@@ -911,14 +934,14 @@ export default function FileExplorer({
                 />
               </div>
             ) : (
-              ((filteredFiles?.length === 0 || !filteredFiles) &&
+              ((userFiles?.length === 0 || !userFiles) &&
                 (hasActiveFilters || searchTerm !== "") && (
                   <div className={styles.noFilesContainerMessage}>
                     <h4>{t("noResultsFound")}</h4>
                     <h4>{t("toAddDocumentDragHere")}</h4>
                   </div>
                 )) ||
-              (filteredFiles?.length === 0 && (
+              (userFiles?.length === 0 && (
                 <div onClick={() => setShowLocationModal(true)}
                   style={{ background: dragingOverContainer && "#ECECF1" }}
                   className={styles.noFilesContainer}
@@ -928,14 +951,14 @@ export default function FileExplorer({
                 </div>
 
               )) ||
-              filteredFiles
+              userFiles
                 ?.filter((item) => {
                   if (!filteredAssetIds || filteredAssetIds.length === 0) return true;
 
                   const fileName = item.Key.split("/").pop(); // ej: FILE-uuid-nombre.pdf
                   return filteredAssetIds.some(id => fileName.includes(id));
                 }).map((item, index) => {
-                  const isFolder = item.Key.endsWith("/");
+                  const isFolder = item?.Key?.endsWith("/");
                   let fileName = isFolder
                     ? item.Key.split("/").slice(-2, -1)[0]
                     : item.Key.split("/").pop();

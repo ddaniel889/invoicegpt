@@ -29,5 +29,8 @@
     "min": "Min",
     "max": "Max",
     "searchByTag": "Rechercher par étiquette",
-    "searchTag": "Rechercher une étiquette"
+    "searchTag": "Rechercher une étiquette",
+    "duplicateFolder": "Dupliquer le dossier" ,
+    "edit": "Éditer" ,
+    "new": "Nouveau" 
 }

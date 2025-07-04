@@ -226,5 +226,9 @@
   "deleteAllInfoTitle": "Você deseja excluir todas as informações da sua conta?",
   "mergePlan": "Fundir Plano",
   "mergePlanDesc": "Ao fundir o plano, esta conta será responsável pelos gastos dos documentos processados pelos usuários de:",
-  "accountDefault": "Conta padrão" 
+  "accountDefault": "Conta padrão" ,
+  "fileS3Title": "Tem certeza de que deseja excluir este documento?" ,
+  "fileS3Description": "Se você excluir, todas as informações do documento, incluindo seu conteúdo e dados associados, serão apagadas." ,
+  "folderTitle": "Tem certeza de que deseja excluir esta pasta?",
+  "folderDescription": "Ao excluí-la, todos os documentos e dados que ela contém também serão apagados." 
 }

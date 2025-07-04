@@ -38,5 +38,12 @@
   "actions": "Azioni",
   "expirationDate": "Data di scadenza",
   "termsAndMethodsPayment": "Condizioni e metodi di pagamento",
-  "exampleTermsAndMethod": "es. Il pagamento è dovuto entro 15 giorni"
+  "exampleTermsAndMethod": "es. Il pagamento è dovuto entro 15 giorni",
+  "share": "Condividi",
+  "duplicate": "Duplicare",
+  "sendMail": "Invia email" ,
+  "download": "Scaricare",
+  "moveFolder": "Sposta cartella",
+  "print": "Stampa",
+  "delete": "Elimina"
 }

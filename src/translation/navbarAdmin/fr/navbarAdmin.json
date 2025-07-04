@@ -226,5 +226,9 @@
   "deleteAllInfoTitle": "Êtes-vous sûr de vouloir supprimer toutes les informations de votre compte ?",
   "mergePlan": "Fusionner le plan",
   "mergePlanDesc": "En fusionnant le plan, ce compte sera responsable des dépenses des documents traités par les utilisateurs de :",
-  "accountDefault": "Compte par défaut" 
+  "accountDefault": "Compte par défaut" ,
+  "fileS3Title": "Êtes-vous sûr de vouloir supprimer ce document ?" ,
+  "fileS3Description": "Si vous le supprimez, toutes les informations du document, y compris son contenu et ses données associées, seront effacées.",
+  "folderTitle": "Êtes-vous sûr de vouloir supprimer ce dossier ?",
+  "folderDescription": "En la supprimant, tous les documents et données qu'elle contient seront également supprimés."
 }
