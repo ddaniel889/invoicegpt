@@ -160,31 +160,6 @@
 .leftContainer::-webkit-scrollbar-track {
   background: transparent;
 }
-.fullWidth {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 16px;
-}
-.emailContainer {
-  gap: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  span {
-    color: var(--27272a-color);
-    font-size: 15px;
-    font-weight: 400;
-  }
-}
-.changeEmail {
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: underline;
-  color: var(--_2-color);
-  cursor: pointer;
-  user-select: none;
-}
 
 
 .rightContainer {
@@ -231,11 +206,6 @@
       display: flex;
     }
   }
-}
-.planPlusTitle {
-  color: var(--_2-color);
-  font-size: 13px;
-  font-weight: 600;
 }
 
 .spacedBetween {
@@ -373,30 +343,9 @@
   margin-top: 5px;
 }
 
-.paymentDetailsItem {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 33px;
-}
-.paymentDetailsContainer {
-  max-height: 45px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  div {
-    color: var(--27272a-color);
-    font-size: 15px;
-    font-weight: 400;
-  }
-}
 
-.iconInfoContainer {
-  background-color: var(--_10a37f-background);
-  padding: 3px 4px 1px 4px;
-  cursor: pointer;
-  border-radius: 6px;
-}
+
+
 .stripeContainerFlex {
   display: flex;
   gap: 4px;
@@ -422,13 +371,7 @@
   background-color: var(--f0-border);
 }
 
-.detailsBillContainer{
-  p{
-    font-size: 13px;
-    color: var(--8C90A2-color);
-    font-weight: 300;
-  }
-}
+
 
 .moreInfoContainer{
   background-color: var(--f5-background);

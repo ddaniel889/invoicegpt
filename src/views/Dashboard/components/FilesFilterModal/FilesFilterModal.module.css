@@ -62,13 +62,7 @@
   opacity: 0;
   pointer-events: none;
 }
-.headerContainer {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  height: 50px;
-}
+
 .headerLeft {
   display: flex;
   align-items: center;
@@ -201,9 +195,7 @@
   align-items: center;
   justify-content: center;
 }
-.minusBlackIcon {
-  background: var(--_46-background);
-}
+
 
 .filterSection {
   display: flex;
@@ -297,15 +289,7 @@
     background-color: transparent;
   }
 }
-.leftAmount {
-  display: flex;
-  width: 50%;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--_1e0045-color);
-  font-size: 13px;
-  font-weight: 300;
-}
+
 
 .amountInput input {
   border: none;

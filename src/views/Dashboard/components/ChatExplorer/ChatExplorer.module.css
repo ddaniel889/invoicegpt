@@ -26,33 +26,6 @@
             background-color: var(--f5-background);
         }
 
-        .chatMenuSettingsIcon {
-            position: relative;
-
-            button {
-                width: 16px;
-                height: 16px;
-                color: var(--black-color);
-                cursor: pointer;
-
-
-            }
-
-            ul {
-                display: none;
-                flex-direction: column;
-                gap: 10px;
-                list-style: none;
-
-                li {
-                    padding: 10px;
-                    border-radius: 10px;
-                    background: var(--white-background);
-                    cursor: pointer;
-                    cursor: pointer;
-                }
-            }
-        }
     }
 }
 

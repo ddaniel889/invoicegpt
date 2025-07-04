@@ -1,4 +1,4 @@
-.kanban-lines {
+.kanbanLines {
   width: 100%;
   display: inline-flex;
   flex-direction: row;
@@ -12,7 +12,7 @@
   }
 }
 
-.kanban-lines .kanban-line {
+.kanbanLines .kanbanLine {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -21,7 +21,7 @@
   height: 16px;
   min-width: 50px;
 }
-.kanban-lines .kanban-line::before {
+.kanbanLines .kanbanLine::before {
   content: attr(data-percentage) "%";
   display: block;
   color: var(--_10a37f-background);
@@ -29,10 +29,10 @@
   font-weight: 700;
   font-size: 12px;
 }
-.kanban-lines .kanban-line--done::before{
+.kanbanLines .kanbanLineDone::before{
   color: var(--_16c0982e-background);
 }
-.kanban-lines .kanban-line__info {
+.kanbanLines .kanbanLineInfo {
   display: inline-flex;
   flex-direction: row;
   align-items: center;
@@ -45,10 +45,10 @@
   padding: 5px;
   display: none;
 }
-.kanban-lines:hover .kanban-line__info {
+.kanbanLines:hover .kanbanLineInfo {
   display: inline-flex;
 }
-.kanban-lines .kanban-line__count {
+.kanbanLines .kanbanLineCount {
   background-color: var(--border-color);
   border-radius: 3px;
   padding: 1px 3px;
@@ -57,10 +57,10 @@
   font-size: 8px;
   font-weight: 700;
 }
-.kanban-lines .kanban-line__title {
+.kanbanLines .kanbanLineTitle {
   font-size: 10px;
 }
-.kanban-lines .kanban-line::after {
+.kanbanLines .kanbanLine::after {
   display: block;
   width: auto;
   margin: 0;
@@ -71,325 +71,325 @@
   bottom: 0;
   content: " ";
 }
-.kanban-lines .kanban-line--todo::after {
+.kanbanLines .kanbanLineTodo::after {
   background: repeating-linear-gradient(45deg, var(--_16c0982e-background), var(--_16c0982e-background) 10px, var(--_16c0982e-background) 10px, var(--_16c0982e-background) 20px);
   border-top-left-radius: 3px;
   border-bottom-left-radius: 3px;
 }
-.kanban-lines .kanban-line--inprogress::after {
+.kanbanLines .kanbanLineInProgress::after {
   background: repeating-linear-gradient(45deg, var(--_16c098-color), var(--_16c098-color) 10px, var(--_16c09821-background) 10px, var(--_16c09821-background) 20px);
 }
-.kanban-lines .kanban-line--done::after {
+.kanbanLines .kanbanLineDone::after {
   background: repeating-linear-gradient(45deg, var(--_10a37f-background), var(--_10a37f-background) 10px, var(--_16c098-background) 10px, var(--_16c098-background) 20px);
   border-top-right-radius: 3px;
   border-bottom-right-radius: 3px;
   right: 4px;
 }
-.kanban-lines [data-percentage="0"] .kanban-line__count {
+.kanbanLines [data-percentage="0"] .kanbanLineCount {
   margin: 0;
 }
-.kanban-lines [data-percentage="0"]::after {
+.kanbanLines [data-percentage="0"]::after {
   opacity: 0.5;
   background: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1) 10px, rgba(0, 0, 0, 0.2) 10px, rgba(0, 0, 0, 0.2) 20px);
 }
-.kanban-lines [data-percentage="1"] {
+.kanbanLines [data-percentage="1"] {
   width: 1%;
 }
-.kanban-lines [data-percentage="2"] {
+.kanbanLines [data-percentage="2"] {
   width: 2%;
 }
-.kanban-lines [data-percentage="3"] {
+.kanbanLines [data-percentage="3"] {
   width: 3%;
 }
-.kanban-lines [data-percentage="4"] {
+.kanbanLines [data-percentage="4"] {
   width: 4%;
 }
-.kanban-lines [data-percentage="5"] {
+.kanbanLines [data-percentage="5"] {
   width: 5%;
 }
-.kanban-lines [data-percentage="6"] {
+.kanbanLines [data-percentage="6"] {
   width: 6%;
 }
-.kanban-lines [data-percentage="7"] {
+.kanbanLines [data-percentage="7"] {
   width: 7%;
 }
-.kanban-lines [data-percentage="8"] {
+.kanbanLines [data-percentage="8"] {
   width: 8%;
 }
-.kanban-lines [data-percentage="9"] {
+.kanbanLines [data-percentage="9"] {
   width: 9%;
 }
-.kanban-lines [data-percentage="10"] {
+.kanbanLines [data-percentage="10"] {
   width: 10%;
 }
-.kanban-lines [data-percentage="11"] {
+.kanbanLines [data-percentage="11"] {
   width: 11%;
 }
-.kanban-lines [data-percentage="12"] {
+.kanbanLines [data-percentage="12"] {
   width: 12%;
 }
-.kanban-lines [data-percentage="13"] {
+.kanbanLines [data-percentage="13"] {
   width: 13%;
 }
-.kanban-lines [data-percentage="14"] {
+.kanbanLines [data-percentage="14"] {
   width: 14%;
 }
-.kanban-lines [data-percentage="15"] {
+.kanbanLines [data-percentage="15"] {
   width: 15%;
 }
-.kanban-lines [data-percentage="16"] {
+.kanbanLines [data-percentage="16"] {
   width: 16%;
 }
-.kanban-lines [data-percentage="17"] {
+.kanbanLines [data-percentage="17"] {
   width: 17%;
 }
-.kanban-lines [data-percentage="18"] {
+.kanbanLines [data-percentage="18"] {
   width: 18%;
 }
-.kanban-lines [data-percentage="19"] {
+.kanbanLines [data-percentage="19"] {
   width: 19%;
 }
-.kanban-lines [data-percentage="20"] {
+.kanbanLines [data-percentage="20"] {
   width: 20%;
 }
-.kanban-lines [data-percentage="21"] {
+.kanbanLines [data-percentage="21"] {
   width: 21%;
 }
-.kanban-lines [data-percentage="22"] {
+.kanbanLines [data-percentage="22"] {
   width: 22%;
 }
-.kanban-lines [data-percentage="23"] {
+.kanbanLines [data-percentage="23"] {
   width: 23%;
 }
-.kanban-lines [data-percentage="24"] {
+.kanbanLines [data-percentage="24"] {
   width: 24%;
 }
-.kanban-lines [data-percentage="25"] {
+.kanbanLines [data-percentage="25"] {
   width: 25%;
 }
-.kanban-lines [data-percentage="26"] {
+.kanbanLines [data-percentage="26"] {
   width: 26%;
 }
-.kanban-lines [data-percentage="27"] {
+.kanbanLines [data-percentage="27"] {
   width: 27%;
 }
-.kanban-lines [data-percentage="28"] {
+.kanbanLines [data-percentage="28"] {
   width: 28%;
 }
-.kanban-lines [data-percentage="29"] {
+.kanbanLines [data-percentage="29"] {
   width: 29%;
 }
-.kanban-lines [data-percentage="30"] {
+.kanbanLines [data-percentage="30"] {
   width: 30%;
 }
-.kanban-lines [data-percentage="31"] {
+.kanbanLines [data-percentage="31"] {
   width: 31%;
 }
-.kanban-lines [data-percentage="32"] {
+.kanbanLines [data-percentage="32"] {
   width: 32%;
 }
-.kanban-lines [data-percentage="33"] {
+.kanbanLines [data-percentage="33"] {
   width: 33%;
 }
-.kanban-lines [data-percentage="34"] {
+.kanbanLines [data-percentage="34"] {
   width: 34%;
 }
-.kanban-lines [data-percentage="35"] {
+.kanbanLines [data-percentage="35"] {
   width: 35%;
 }
-.kanban-lines [data-percentage="36"] {
+.kanbanLines [data-percentage="36"] {
   width: 36%;
 }
-.kanban-lines [data-percentage="37"] {
+.kanbanLines [data-percentage="37"] {
   width: 37%;
 }
-.kanban-lines [data-percentage="38"] {
+.kanbanLines [data-percentage="38"] {
   width: 38%;
 }
-.kanban-lines [data-percentage="39"] {
+.kanbanLines [data-percentage="39"] {
   width: 39%;
 }
-.kanban-lines [data-percentage="40"] {
+.kanbanLines [data-percentage="40"] {
   width: 40%;
 }
-.kanban-lines [data-percentage="41"] {
+.kanbanLines [data-percentage="41"] {
   width: 41%;
 }
-.kanban-lines [data-percentage="42"] {
+.kanbanLines [data-percentage="42"] {
   width: 42%;
 }
-.kanban-lines [data-percentage="43"] {
+.kanbanLines [data-percentage="43"] {
   width: 43%;
 }
-.kanban-lines [data-percentage="44"] {
+.kanbanLines [data-percentage="44"] {
   width: 44%;
 }
-.kanban-lines [data-percentage="45"] {
+.kanbanLines [data-percentage="45"] {
   width: 45%;
 }
-.kanban-lines [data-percentage="46"] {
+.kanbanLines [data-percentage="46"] {
   width: 46%;
 }
-.kanban-lines [data-percentage="47"] {
+.kanbanLines [data-percentage="47"] {
   width: 47%;
 }
-.kanban-lines [data-percentage="48"] {
+.kanbanLines [data-percentage="48"] {
   width: 48%;
 }
-.kanban-lines [data-percentage="49"] {
+.kanbanLines [data-percentage="49"] {
   width: 49%;
 }
-.kanban-lines [data-percentage="50"] {
+.kanbanLines [data-percentage="50"] {
   width: 50%;
 }
-.kanban-lines [data-percentage="51"] {
+.kanbanLines [data-percentage="51"] {
   width: 51%;
 }
-.kanban-lines [data-percentage="52"] {
+.kanbanLines [data-percentage="52"] {
   width: 52%;
 }
-.kanban-lines [data-percentage="53"] {
+.kanbanLines [data-percentage="53"] {
   width: 53%;
 }
-.kanban-lines [data-percentage="54"] {
+.kanbanLines [data-percentage="54"] {
   width: 54%;
 }
-.kanban-lines [data-percentage="55"] {
+.kanbanLines [data-percentage="55"] {
   width: 55%;
 }
-.kanban-lines [data-percentage="56"] {
+.kanbanLines [data-percentage="56"] {
   width: 56%;
 }
-.kanban-lines [data-percentage="57"] {
+.kanbanLines [data-percentage="57"] {
   width: 57%;
 }
-.kanban-lines [data-percentage="58"] {
+.kanbanLines [data-percentage="58"] {
   width: 58%;
 }
-.kanban-lines [data-percentage="59"] {
+.kanbanLines [data-percentage="59"] {
   width: 59%;
 }
-.kanban-lines [data-percentage="60"] {
+.kanbanLines [data-percentage="60"] {
   width: 60%;
 }
-.kanban-lines [data-percentage="61"] {
+.kanbanLines [data-percentage="61"] {
   width: 61%;
 }
-.kanban-lines [data-percentage="62"] {
+.kanbanLines [data-percentage="62"] {
   width: 62%;
 }
-.kanban-lines [data-percentage="63"] {
+.kanbanLines [data-percentage="63"] {
   width: 63%;
 }
-.kanban-lines [data-percentage="64"] {
+.kanbanLines [data-percentage="64"] {
   width: 64%;
 }
-.kanban-lines [data-percentage="65"] {
+.kanbanLines [data-percentage="65"] {
   width: 65%;
 }
-.kanban-lines [data-percentage="66"] {
+.kanbanLines [data-percentage="66"] {
   width: 66%;
 }
-.kanban-lines [data-percentage="67"] {
+.kanbanLines [data-percentage="67"] {
   width: 67%;
 }
-.kanban-lines [data-percentage="68"] {
+.kanbanLines [data-percentage="68"] {
   width: 68%;
 }
-.kanban-lines [data-percentage="69"] {
+.kanbanLines [data-percentage="69"] {
   width: 69%;
 }
-.kanban-lines [data-percentage="70"] {
+.kanbanLines [data-percentage="70"] {
   width: 70%;
 }
-.kanban-lines [data-percentage="71"] {
+.kanbanLines [data-percentage="71"] {
   width: 71%;
 }
-.kanban-lines [data-percentage="72"] {
+.kanbanLines [data-percentage="72"] {
   width: 72%;
 }
-.kanban-lines [data-percentage="73"] {
+.kanbanLines [data-percentage="73"] {
   width: 73%;
 }
-.kanban-lines [data-percentage="74"] {
+.kanbanLines [data-percentage="74"] {
   width: 74%;
 }
-.kanban-lines [data-percentage="75"] {
+.kanbanLines [data-percentage="75"] {
   width: 75%;
 }
-.kanban-lines [data-percentage="76"] {
+.kanbanLines [data-percentage="76"] {
   width: 76%;
 }
-.kanban-lines [data-percentage="77"] {
+.kanbanLines [data-percentage="77"] {
   width: 77%;
 }
-.kanban-lines [data-percentage="78"] {
+.kanbanLines [data-percentage="78"] {
   width: 78%;
 }
-.kanban-lines [data-percentage="79"] {
+.kanbanLines [data-percentage="79"] {
   width: 79%;
 }
-.kanban-lines [data-percentage="80"] {
+.kanbanLines [data-percentage="80"] {
   width: 80%;
 }
-.kanban-lines [data-percentage="81"] {
+.kanbanLines [data-percentage="81"] {
   width: 81%;
 }
-.kanban-lines [data-percentage="82"] {
+.kanbanLines [data-percentage="82"] {
   width: 82%;
 }
-.kanban-lines [data-percentage="83"] {
+.kanbanLines [data-percentage="83"] {
   width: 83%;
 }
-.kanban-lines [data-percentage="84"] {
+.kanbanLines [data-percentage="84"] {
   width: 84%;
 }
-.kanban-lines [data-percentage="85"] {
+.kanbanLines [data-percentage="85"] {
   width: 85%;
 }
-.kanban-lines [data-percentage="86"] {
+.kanbanLines [data-percentage="86"] {
   width: 86%;
 }
-.kanban-lines [data-percentage="87"] {
+.kanbanLines [data-percentage="87"] {
   width: 87%;
 }
-.kanban-lines [data-percentage="88"] {
+.kanbanLines [data-percentage="88"] {
   width: 88%;
 }
-.kanban-lines [data-percentage="89"] {
+.kanbanLines [data-percentage="89"] {
   width: 89%;
 }
-.kanban-lines [data-percentage="90"] {
+.kanbanLines [data-percentage="90"] {
   width: 90%;
 }
-.kanban-lines [data-percentage="91"] {
+.kanbanLines [data-percentage="91"] {
   width: 91%;
 }
-.kanban-lines [data-percentage="92"] {
+.kanbanLines [data-percentage="92"] {
   width: 92%;
 }
-.kanban-lines [data-percentage="93"] {
+.kanbanLines [data-percentage="93"] {
   width: 93%;
 }
-.kanban-lines [data-percentage="94"] {
+.kanbanLines [data-percentage="94"] {
   width: 94%;
 }
-.kanban-lines [data-percentage="95"] {
+.kanbanLines [data-percentage="95"] {
   width: 95%;
 }
-.kanban-lines [data-percentage="96"] {
+.kanbanLines [data-percentage="96"] {
   width: 96%;
 }
-.kanban-lines [data-percentage="97"] {
+.kanbanLines [data-percentage="97"] {
   width: 97%;
 }
-.kanban-lines [data-percentage="98"] {
+.kanbanLines [data-percentage="98"] {
   width: 98%;
 }
-.kanban-lines [data-percentage="99"] {
+.kanbanLines [data-percentage="99"] {
   width: 99%;
 }
-.kanban-lines [data-percentage="100"] {
+.kanbanLines [data-percentage="100"] {
   width: 100%;
 }
 

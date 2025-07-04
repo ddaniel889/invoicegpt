@@ -55,12 +55,6 @@
   overflow: hidden;
 }
 
-.slide_track {
-  position: absolute;
-  top: 0;
-  display: flex;
-}
-
 .slide {
   width: var(--slider-width);
   height: var(--slider-height);

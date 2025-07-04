@@ -79,23 +79,7 @@
 		}
 	}
 
-	.buttonAddKanban {
-		background: var(--_10a37f-background);
-		color: var(--_16c0982e-background);
-		padding: 0px;
 
-		button {
-			padding: 2px 20px;
-		}
-
-		input {
-			background: var(--_16c0982e-background);
-			color: var(--e6fff9-background);
-			outline: none;
-			border: none;
-			padding: 6px 7px;
-		}
-	}
 
 	.buttons {
 		display: inline-flex;
@@ -671,11 +655,6 @@
 	}
 }
 
-.saveButtonWrapper {
-	position: relative;
-	display: inline-block;
-	margin-right: auto;
-}
 
 .saveButton {
 	width: 28px;
@@ -723,56 +702,6 @@
 		visibility 0.3s ease;
 }
 
-.saveTicketWrapper {
-	position: relative;
-	display: inline-block;
-}
-
-.saveTicket {
-	width: 28px;
-	height: 28px;
-	background: var(--_16c0982e-background);
-	border-radius: 5px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	cursor: pointer;
-	user-select: none;
-	transition: background 0.3s ease-in-out;
-}
-
-.saveTicket:hover {
-	background: var(--_16c0982e-background);
-}
-
-.saveTicket:hover svg {
-	color: var(--_10a37f-background) !important;
-}
-
-.saveTicket:hover .tooltipBot {
-	opacity: 1;
-	visibility: visible;
-	transform: translateY(6px);
-}
-
-.tooltipBot {
-	position: absolute;
-	top: 100%;
-	right: 0;
-	transform: translateX(0) translateY(-5px);
-	padding: 3px 6px;
-	background: var(--_10a37f-background);
-	border-radius: 3px;
-	color: var(--_16c0982e-background);
-	font-size: 12px;
-	white-space: nowrap;
-	opacity: 0;
-	visibility: hidden;
-	transition:
-		opacity 0.3s ease,
-		transform 0.3s ease,
-		visibility 0.3s ease;
-}
 
 .containerKanban {
 	left: 0px;

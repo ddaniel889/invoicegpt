@@ -49,16 +49,6 @@
 	}
 }
 
-.customArrow {
-	width: 0;
-	height: 0;
-	border-left: 4px solid transparent;
-	border-right: 4px solid transparent;
-	border-top: 4px solid #666;
-	margin-left: auto; 
-	align-self: center; 
-	transition: transform 0.2s ease-in-out;
-}
 
 .dropdownButton:hover {
 	background-color: var(--_16c0982e-background);

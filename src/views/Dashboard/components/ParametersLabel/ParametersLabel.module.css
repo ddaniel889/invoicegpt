@@ -46,23 +46,7 @@ input {
   justify-content: space-between;
   margin: 10px 0;
 }
-.addParameter {
-  background-color: var(--fa-background);
-  border: 1px solid var(--ced4da-border);
-  border-radius: 6px;
-  -webkit-border-radius: 6px;
-  -moz-border-radius: 6px;
-  -ms-border-radius: 6px;
-  -o-border-radius: 6px;
-  padding: 12px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  box-sizing: border-box;
-  cursor: pointer;
-  color: var(--_2222226d-color);
-  font-weight: 500;
-}
+
 .parameterNameValue{
   display: flex;
   flex-direction: column;
@@ -112,19 +96,7 @@ input {
     -o-transform: rotate(180deg);
   }
 }
-.parametersHeader {
-  display: flex;
-  justify-content: end;
-  p {
-    color: var(--_92959858-color);
-    margin: 0;
-  }
 
-  .icon {
-    height: 10px;
-    width: 10px;
-  }
-}
 
 .editPencilContainer{
   border: 1px solid var(--cb-border);

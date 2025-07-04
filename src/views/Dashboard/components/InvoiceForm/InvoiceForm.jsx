@@ -289,8 +289,7 @@ export default function InvoiceForm({
       })
     );
   }
-  console.log('stateAsset',stateAsset)
-
+console.log('statedoc',stateDoc)
   return (
     <div ref={scrollContainerRef}
       className={`${styles.container} ${showInfoMobileBill && styles.showInfoMobileBill}`}
@@ -437,7 +436,8 @@ export default function InvoiceForm({
                   setShowVariableListModal(true);
                 }}
               >
-                {t("selectCategory")}{" "}
+                {stateDoc?.category?.title || t("selectCategory")}{" "}
+                
                 <img src={AiIcon2} alt="Icono" height={"15px"} />{" "}
                 <FaChevronDown className={styles.chevronIcon} />
               </div>
@@ -448,7 +448,7 @@ export default function InvoiceForm({
                   setShowVariableListModal(true);
                 }}
               >
-                {t("concept")}
+                {stateDoc?.concept?.title  || t("concept")}
                 <FaChevronDown className={styles.chevronIcon} />
               </div>
             </div>
@@ -461,6 +461,7 @@ export default function InvoiceForm({
               type={typeVariableModal}
               setShowVariableListModal={setShowVariableListModal}
               setShowVariableModal={setShowVariableModal}
+              setSelectedVariable={setStateDoc}
             />
           )}
           {showVariableModal && (
@@ -664,6 +665,7 @@ export default function InvoiceForm({
               ? JSON.parse(userLocalStorage)
               : null;
             const res = await dispatch(duplicateFiles({sourceKey:selectedFile?.Key,location:location,docId:id}))
+            console.log('res',res)
         await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
           }}
      

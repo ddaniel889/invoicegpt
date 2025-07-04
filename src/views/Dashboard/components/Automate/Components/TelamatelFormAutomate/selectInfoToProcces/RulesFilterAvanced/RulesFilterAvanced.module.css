@@ -103,20 +103,6 @@
   }
 }
 
-.conditionButton {
-  display: flex;
-  align-items: center;
-  padding: 0.25rem 0.75rem;
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  background-color: #f3f4f6;
-  color: #4b5563;
-}
-
-.conditionButton.selected {
-  background-color: #fee2e2;
-  color: var(--dc2626-color);
-}
 
 .icon {
   margin-left: 0.25rem;
@@ -142,48 +128,7 @@
   gap: 0.5rem;
 }
 
-.detectButton {
-  display: flex;
-  align-items: center;
-  padding: 0.5rem 1rem;
-  background-color: var(--_10a37f-background);
-  color: var(--white-color);
-  border-radius: 0.375rem;
-  border: none;
-  cursor: pointer;
-}
 
-.detectButton:hover {
-  background-color: #0d9488;
-}
-
-.retryButton {
-  display: flex;
-  align-items: center;
-  padding: 0.5rem 1rem;
-  background-color: rgba(255, 255, 255, 0);
-  border: 0px solid #d1d5db;
-  border-radius: 0.375rem;
-  cursor: pointer;
-}
-
-.retryButton:hover {
-  background-color: var(--f9fafb-background);
-}
-
-.buttonIcon {
-  margin-right: 0.5rem;
-}
-
-
-
-.containerElements {
-  background-color: var(--f4-background);
-  width: 370px;
-  padding: 5px 9px;
-  border-radius: 5px;
-  height: auto;
-}
 
 .infoContainerWrapper {
   display: flex;
@@ -219,16 +164,6 @@
   }
 }
 
-.buttonsTypeCondition {
-  display: flex;
-  align-items: center;
-  justify-content: end;
-  gap: 10px;
-  width: 100%;
-  min-height: fit-content;
-  box-sizing: border-box;
-  margin-top: 15px;
-}
 
 .contentInput {
   margin-top: 5px;

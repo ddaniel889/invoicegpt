@@ -226,5 +226,9 @@
   "deleteAllInfoTitle": "Vuoi eliminare tutte le informazioni del tuo account?",
   "mergePlan": "Unisci Piano",
   "mergePlanDesc": "Unendo il piano, questo account sarà responsabile della spesa dei documenti processati dagli utenti di:",
-  "accountDefault": "Account predefinito" 
+  "accountDefault": "Account predefinito" ,
+  "fileS3Title": "Sei sicuro di voler eliminare questo documento?",
+  "fileS3Description": "Se lo elimini, tutte le informazioni del documento, incluso il contenuto e i dati associati, verranno cancellate.",
+  "folderTitle": "Sei sicuro di voler eliminare questa cartella?",
+  "folderDescription": "Eliminandola, verranno cancellati anche tutti i documenti e i dati che contiene." 
 }

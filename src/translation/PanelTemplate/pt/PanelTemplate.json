@@ -29,5 +29,8 @@
     "min":"Mín",
     "max":"Máx",
     "searchByTag":"Buscar por etiqueta",
-    "searchTag":"Buscar etiqueta"
+    "searchTag":"Buscar etiqueta",
+    "duplicateFolder": "Duplicar pasta",
+    "edit": "Editar" ,
+    "new": "Novo"
 }

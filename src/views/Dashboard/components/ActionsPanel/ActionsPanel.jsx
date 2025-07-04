@@ -3,13 +3,13 @@ import styles from "./ActionsPanel.module.css";
 import { useNavigate, useParams } from "react-router-dom";
 import { fetchMetadataPDF, fetchPDF, getPdfBase64 } from "../../../../utils/pdfUtils";
 import KIcon from "../../assets/KIcon.svg";
-import sendMail from "../../assets/sendMail.svg";
-import moveToFolder from "../../assets/moveToFolderIcon.svg";
-import printIcon from "../../assets/printIcon.svg";
-import addNoteGray from "../../assets/addNoteBlack.svg";
-import downloadIconUpdated from "../../assets/downloadIconUpdated.svg";
-import doubleIcon from "../../assets/doubleIcon.svg";
-import shareDiagonalIcon from "../../assets/shareDiagonalIcon.svg";
+import {ReactComponent as SendMail} from "../../assets/sendMail.svg";
+import {ReactComponent as MoveToFolder} from "../../assets/moveToFolderIcon.svg";
+import {ReactComponent as PrintIcon} from "../../assets/printIcon.svg";
+import {ReactComponent as AddNoteGray} from "../../assets/addNoteBlack.svg";
+import {ReactComponent as DownloadIconUpdated} from "../../assets/downloadIconUpdated.svg";
+import {ReactComponent as DoubleIcon} from "../../assets/doubleIcon.svg";
+import {ReactComponent as ShareDiagonalIcon} from "../../assets/shareDiagonalIcon.svg";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import AutomateDataComponent from "../Automate/utils/automatesJson";
@@ -174,14 +174,14 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
   const actions = [
     {
       text: t("share"),
-      icon: shareDiagonalIcon,
+      icon: ShareDiagonalIcon,
       click: () => {
         handleShare();
       },
     },
     {
       text: t("duplicate"),
-      icon: doubleIcon,
+      icon: DoubleIcon,
       click: async() => {
         setShowSelectLocation(true);
         // const res = await dispatch(duplicateFiles({sourceKey:selectedFile?.Key}))
@@ -190,14 +190,14 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
     },
     {
       text: t("sendMail"),
-      icon: sendMail,
+      icon: SendMail,
       click: () => {
         setMailModal(true);
       },
     },
     {
       text: t("download"),
-      icon: downloadIconUpdated,
+      icon: DownloadIconUpdated,
       click: () => {
         const link = document.createElement("a"); 
         link.href = documentoPDF; 
@@ -207,7 +207,7 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
     },
     {
       text: t("addNote"),
-      icon: addNoteGray,
+      icon: AddNoteGray,
       click: () => {
         handleAddNote();
         setEditingNote(false);
@@ -215,7 +215,7 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
     },
     {
       text: t("moveFolder"),
-      icon: moveToFolder,
+      icon: MoveToFolder,
       type: "default",
       click: () => {
         setShowMovetoFolder(true);
@@ -224,7 +224,7 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
     {
       text: t("print"),
       action: "Descargar",
-      icon: printIcon,
+      icon: PrintIcon,
       type: "small",
       click: () => {
         const printWindow = window.open(documentoPDF, "_blank"); 
@@ -235,7 +235,7 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
     },
     {
       text: t("delete"),
-      icon: printIcon,
+      icon: PrintIcon,
       type: "small",
       click: () => {
         const cleanedId = id.trim(); 
@@ -296,7 +296,8 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
           } else if (action.action === 'Descargar') {
             return (
               <a href={pdfUrl && documentoPDF} download="Factura" key={action.text} className={!pdfUrl && styles.linkDisabled}>
-                <img src={action.icon} alt="icon" />
+                <action.icon/>
+                {/* <img src={action.icon} alt="icon" /> */}
                 {action.text}
               </a>
             );
@@ -310,7 +311,21 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
 
                 type={action.type}
               >
-                <img
+              <action.icon  style={{
+                    width:
+                      action.type === "small"
+                        ? "25px"
+                        : action.type !== "default"
+                          ? "15px"
+                          : undefined,
+                    height:
+                      action.type === "small"
+                        ? "25px"
+                        : action.type !== "default"
+                          ? "15px"
+                          : undefined,
+                  }}/>
+                {/* <img
                   src={action.icon}
                   alt="icon"
                   style={{
@@ -327,7 +342,7 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
                           ? "15px"
                           : undefined,
                   }}
-                />
+                /> */}
                 {action.text}
               </ButtonActionsWithText>
             );

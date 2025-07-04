@@ -4,13 +4,6 @@
   position: relative;
 }
 
-.dateText {
-  padding: 5px 10px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  background-color: var(--f9-background);
-}
-
 .input {
   padding: 5px;
   border: 1px solid #ccc;

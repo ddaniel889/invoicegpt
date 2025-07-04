@@ -115,19 +115,6 @@
   }
 }
 
-.circleButton {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: none;
-  background: #eee;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.circleButton:hover {
-  background: var(--dddddd-border);
-}
 
 .inputInButton{
     border:none;

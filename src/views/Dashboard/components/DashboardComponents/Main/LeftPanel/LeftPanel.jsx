@@ -132,7 +132,7 @@ const IncomeItem = ({ income }) => {
             </div>
             <div className={style.documentInfo}>
                 <span className={style.documentId}>{income.id}</span>
-                <span className={`${style.statusBadge} status-${income.statusColor}`}>
+                <span className={`${style.statusBadge} ${style[`status-${income.statusColor}`]}`}>
                     {income.status}
                 </span>
                 <div className={style.statusDots}>
@@ -361,7 +361,8 @@ const LeftPanel = () => {
         } else if (type === "agent") {
             navigate(`/admin/chat/${team._id}`)
         } else if (type === "chat") {
-            navigate(`/admin/chat/${agents.agents.filter(agent => agent.name === team.agent)[0]._id}/${team.id}`)
+            const agentId = agents.agents.filter(agent => agent.name === team.agent)[0]._id
+            navigate(`/admin/chat/${agentId}/${team.id}`)
         }
     };
 

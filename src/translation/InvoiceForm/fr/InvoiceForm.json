@@ -38,5 +38,12 @@
   "actions": "Actions",
   "expirationDate": "Date d'expiration",
   "termsAndMethodsPayment": "Conditions et modes de paiement",
-  "exampleTermsAndMethod": "ex. Le paiement est dû dans un délai de 15 jours"
+  "exampleTermsAndMethod": "ex. Le paiement est dû dans un délai de 15 jours",
+  "share": "Partager" ,
+  "duplicate": "Dupliquer" ,
+  "sendMail": "Envoyer un e-mail" ,
+  "download": "Télécharger" ,
+  "moveFolder": "Déplacer le dossier" ,
+  "print": "Imprimer" ,
+  "delete": "Supprimer" 
 }

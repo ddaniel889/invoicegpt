@@ -13,9 +13,7 @@
 	color: var(--_3c3a3a-color);
 	font-weight: 600;
 }
-.timeZoneOption {
-	color: var(--white-color);
-}
+
 
 .inputContainer {
 	display: flex;
@@ -23,8 +21,7 @@
 }
 
 .inputField,
-.textArea,
-.selectField {
+.textArea{
 	width: 100%;
 	padding: 10px;
 	border-radius: 4px;
@@ -39,10 +36,6 @@
 	resize: none;
 	background: var(--f5-background);
 	border: none !important;
-}
-
-.selectField {
-	appearance: none;
 }
 
 .ownerInfo {

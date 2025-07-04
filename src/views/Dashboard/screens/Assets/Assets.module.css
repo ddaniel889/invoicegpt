@@ -48,30 +48,7 @@
   }
 }
 
-.inputIconOutsideContainer {
-  height: 100%;
-  display: flex;
 
-  align-items: center;
-  justify-content: center;
-  padding: 10px 15px;
-  box-sizing: border-box;
-  background-color: var(--_233f39-background);
-  position: absolute;
-  right: 0px;
-  border-radius: 0 10px 10px 0;
-  -webkit-border-radius: 0 10px 10px 0;
-  -moz-border-radius: 0 10px 10px 0;
-  -ms-border-radius: 0 10px 10px 0;
-  -o-border-radius: 0 10px 10px 0;
-
-  .inputIconInside {
-    position: absolute;
-    left: 10px; 
-    font-size: 16px;
-    color: var(--aaa-color);
-  }
-}
 
 .infoBtn {
   display: flex;
@@ -123,10 +100,7 @@
     background-color: var(--_122521-background);
   }
 }
-.btnNewClient {
-  width: auto;
-  min-width: fit-content;
-}
+
 .addIconOutside {
   font-size: 18px; 
 }
@@ -409,11 +383,6 @@ input[type="checkbox"] {
       -moz-border-radius: 8px;
       -ms-border-radius: 8px;
       -o-border-radius: 8px;
-    }
-    .view {
-      background-color: var(--white-background);
-      border: 1px solid var(--cb-border);
-      color: var(--_232222-color);
     }
     .new {
       background-color: var(--_233f39-background);

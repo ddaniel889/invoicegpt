@@ -30,23 +30,7 @@
     color: var(--1e293b-color);
 }
 
-.searchSection {
-    display: flex;
-    align-items: center;
-    gap: 10px;
 
-    button {
-        width: 35px;
-        height: 35px;
-        min-width: 35px;
-        border-radius: 4px;
-        border: none;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-    }
-}
 
 .searchBar {
     position: relative;
@@ -115,35 +99,8 @@
     color: #828589;
 }
 
-.documentItem,
-.contactItem {
-    display: flex;
-    align-items: center;
-    padding: 12px 10px;
-    border-bottom: 1px solid #e5e5e5;
-    transition: background-color 0.2s ease;
 
-    &:last-child {
-        border-bottom: none;
-    }
-}
 
-.documentItem:hover,
-.contactItem:hover {
-    background-color: var(--fafbfc-background);
-
-}
-
-.documentItem:last-child,
-.contactItem:last-child {
-    border-bottom: none;
-}
-
-.documentItem button {
-    background-color: transparent;
-    border: none;
-    cursor: pointer;
-}
 
 .checkbox {
     margin-right: 12px;
@@ -170,15 +127,7 @@
     flex: 1 1;
 }
 
-.documentInfo {
-    flex: 1 1;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-}
-
-.documentId,
-.contactName {
+.documentId{
     font-weight: 600;
     margin-right: 8px;
     color: var(--1e293b-color);

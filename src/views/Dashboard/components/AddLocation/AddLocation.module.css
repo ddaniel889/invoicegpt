@@ -43,9 +43,7 @@
       max-width: 100vw;
     }
   }
-  .opacity {
-    display: none;
-  }
+
   .addLocationContent {
     padding: 20px;
     max-height: 300px;
@@ -53,38 +51,7 @@
     input[type="checkbox"] {
       accent-color: var(--_10a37f-background);
     }
-    .Locationes {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      .row{
-        flex-wrap: wrap;
-        gap: 10px;
-        box-sizing: border-box;
-        display: flex;
-        align-items: center;
-        width: 100%;
-      }
-      .column{
-        flex: 1;
-
-      }
-  
-      input {
-        background-color: var(--f5-background);
-        border: none;
-        outline: none;
-        padding: 8px 10px;
-        box-sizing: border-box;
-      }
-      .compuesto {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-    }
+    
     table {
       border-collapse: collapse; 
     }
@@ -99,52 +66,7 @@
     .selectedRow {
       background-color: var(--eeeeef-background);
     }
-    .tableLocationes {
-      border-bottom: 1px solid var(--e3-border);
-      padding-bottom: 30px;
-      overflow: auto;
-      table{
-        width: 100%;
-      }
-      .LocationName{
-        max-width:fit-content;
-        min-width: fit-content;
 
-      }
-      button {
-        background-color: transparent;
-        border: none;
-        outline: none;
-        text-decoration: underline;
-        font-weight: 700;
-        margin-top: 10px;
-        cursor: pointer;
-      }
-    }
-
-    .LocationesBtnContainer {
-      padding: 10px;
-      display: flex;
-      justify-content: end;
-      gap: 10px;
-
-      button {
-        background-color: var(--white-color);
-        border: 1px solid var(--e3-border);
-        padding: 10px 13px;
-        border-radius: 7px;
-        -webkit-border-radius: 7px;
-        -moz-border-radius: 7px;
-        -ms-border-radius: 7px;
-        -o-border-radius: 7px;
-        cursor: pointer;
-      }
-
-      .btnSelect {
-        background-color: var(--_233f39-background);
-        color: var(--white-color);
-      }
-    }
   }
 
   .scaleDown {

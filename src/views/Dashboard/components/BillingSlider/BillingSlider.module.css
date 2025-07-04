@@ -14,11 +14,6 @@
   font-weight: 300;
 }
 
-.star {
-  width: 30px;
-  height: 30px;
-  margin-right: 10px;
-}
 
 .subtitle {
   font-size: clamp(15px, 3vw, 21px) !important;
@@ -86,24 +81,12 @@
   transform: translateX(-50%);
 }
 
-.connector {
-  width: 2px;
-  height: 17px;
-  background-color: var(--_16c098-color);
-  margin-bottom: 5px;
-}
 
 .label {
   color: #555;
   white-space: nowrap;
   font-size: 8px;
   margin-top: -20px;
-}
-
-.output {
-  margin-top: 20px;
-  font-size: 16px;
-  color: #333;
 }
 
 .infoContainer {

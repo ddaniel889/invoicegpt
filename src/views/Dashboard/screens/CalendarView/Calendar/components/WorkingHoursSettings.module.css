@@ -208,22 +208,11 @@
 	font-size: 14px;
 }
 
-.copyButtonDisabled {
-	display: flex;
-	align-items: center;
-	cursor: pointer;
-	color: var(--text-secondary);
-	font-size: 14px;
-}
 
 .copyButton:hover {
 	text-decoration: underline;
 }
 
-.disabledCopyButton {
-	pointer-events: none;
-	opacity: 0.5;
-}
 
 .hoursWrapper {
 	display: flex;

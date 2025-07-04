@@ -35,11 +35,7 @@
     color: var(--_2-color);
     opacity: 0;
   }
-  .headerLabel {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
+
   label:hover,
   .label:hover {
     .button,

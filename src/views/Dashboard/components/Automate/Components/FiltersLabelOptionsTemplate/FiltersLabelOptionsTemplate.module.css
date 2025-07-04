@@ -41,52 +41,14 @@
     left: 0;
     z-index: 1;
   }
-  .carouselSelector {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    width: 100%;
-    border: 1px solid var(--d9-background);
-    border-radius: 4px;
-    background-color: var(--f4-background);
-  }
-  .carouselButton {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    height: 30px;
-    border: 0px solid var(--d9-background);
-    border-radius: 4px;
-    background-color: transparent;
-    color: #787878;
-    cursor: pointer;
-    padding: 0px 10px;
-  }
+
+
   .chevronIcon {
     color: var(--_71717a-color);
     padding: 0px 6px;
   }
-  .editableDiv {
-    min-height: 38px;
-    padding: 6px 10px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    background: var(--white-background);
-    outline: none;
-    font-size: 14px;
-    position: relative;
-    width: 100%;
-    box-sizing: border-box;
-  }
 
-  .editableDiv:empty:before {
-    content: attr(data-placeholder);
-    color: #aaa;
-    position: absolute;
-    pointer-events: none;
-  }
+
   .inputWrapper{
     display: flex;
     align-items: center;

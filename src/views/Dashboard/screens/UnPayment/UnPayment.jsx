@@ -46,20 +46,20 @@ const UnPayment = () => {
 
             {!isActivePay && (
 
-                <div className={styles["progress-container"]}>
-                    <div className={styles["progress-bar"]}>
+                <div className={styles.progressContainer}>
+                    <div className={styles.progressBar}>
                         {months.map((month, index) => (
                             <div 
                                 key={index}
-                                className={`${styles["progress-step"]} ${currentMonth >= month.value ? styles["active"] : ''}`}
+                                className={`${styles.progressStep} ${currentMonth >= month.value ? styles.active : ''}`}
                             >
-                                <div className={styles["step-indicator"]}></div>
-                                <div className={styles["step-label"]}>{month.label}</div>
+                                <div className={styles.stepIndicator}></div>
+                                <div className={styles.stepLabel}>{month.label}</div>
                             </div>
                         ))}
                     </div>
                     <div 
-                        className={styles["progress-line"]}
+                        className={styles.progressLine}
                         style={{ width: `${(currentMonth / 6) * 100}%` }}
                     ></div>
                 </div>

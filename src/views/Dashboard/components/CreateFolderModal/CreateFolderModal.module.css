@@ -66,15 +66,7 @@
 .fadeOut {
   opacity: 0;
 }
-.headerContainer {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 24px;
-  height: 64px;
-  border-bottom: 1px solid var(--e3-border);
-}
+
 .headerLeft {
   display: flex;
   align-items: center;
@@ -136,11 +128,7 @@
   user-select: none;
   min-width: 80px;
 }
-.disabledButton {
-  background: var(--_c9-background);
-  border: 1px solid var(--_c9-border);
-  cursor: not-allowed;
-}
+
 .contentContainer {
   display: flex;
   flex-direction: column;
@@ -173,11 +161,7 @@
     color: var(--_2-color);
   }
 }
-.location {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--_2-color);
-}
+
 
 .label {
   font-size: 14px;

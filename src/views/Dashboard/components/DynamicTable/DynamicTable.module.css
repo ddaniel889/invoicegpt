@@ -112,54 +112,8 @@
   }
 }
 
-.inputIconInside {
-  position: absolute;
-  left: 10px;
-  font-size: 16px;
-  color: var(--aaa-color);
-}
 
-.inputIconOutsideContainer {
-  height: 100%;
-  display: flex;
 
-  align-items: center;
-  justify-content: center;
-  padding: 10px 15px;
-  box-sizing: border-box;
-  background-color: var(--_233f39-background);
-  position: absolute;
-  right: 0px;
-  border-radius: 0 10px 10px 0;
-  -webkit-border-radius: 0 10px 10px 0;
-  -moz-border-radius: 0 10px 10px 0;
-  -ms-border-radius: 0 10px 10px 0;
-  -o-border-radius: 0 10px 10px 0;
-}
-
-.infoBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  background-color: var(--_233f39-background);
-  color: var(--white-color);
-  ;
-  border: none;
-  padding: 10px;
-  cursor: pointer;
-  font-size: 16px;
-  border-radius: 15px;
-  -webkit-border-radius: 15px;
-  -moz-border-radius: 15px;
-  -ms-border-radius: 15px;
-  -o-border-radius: 15px;
-
-  img {
-    width: 15px;
-    height: 15px;
-  }
-}
 
 .addButton {
   display: flex;
@@ -189,14 +143,7 @@
   }
 }
 
-.btnNewClient {
-  width: auto;
-  min-width: fit-content;
-}
 
-.addIconOutside {
-  font-size: 18px;
-}
 
 .name {
   color: var(--_3-color);
@@ -327,14 +274,7 @@
     padding-left: 4px;
   }
 
-  .columnTh {
-    display: flex;
-    flex-direction: column;
 
-    .smallColumn {
-      font-size: 10px;
-    }
-  }
 
   td p:first-of-type {
     margin-bottom: 0;
@@ -382,25 +322,6 @@
   }
 }
 
-.content_menu_actions {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 8px;
-  align-items: center;
-  border-radius: 12px;
-  background-color: var(--_073f31-background);
-  position: absolute;
-  padding: 15px;
-  bottom: 20px;
-  right: 0;
-}
-
-.item_menu_actions {
-  list-style-type: none;
-  color: var(--white-color);
-  cursor: pointer;
-}
 
 .transacciones {
   display: flex;
@@ -451,45 +372,9 @@ input[type="checkbox"] {
     display: none;
   }
 
-  .newClientForm {
-    width: 90%;
-    margin: 0 auto;
-    height: 100%;
-    overflow: scroll;
-    padding-bottom: 100px;
-    box-sizing: border-box;
 
-    &::-webkit-scrollbar {
-      display: none;
-    }
-  }
 
-  .containerHeader {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 30px;
-    border-bottom: 1px solid var(--eb-border);
 
-    h3 {
-      color: var(--_2-color);
-    }
-
-    span {
-      background-color: var(--ed-background);
-      width: 25px;
-      height: 25px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      border-radius: 5px;
-      -webkit-border-radius: 5px;
-      -moz-border-radius: 5px;
-      -ms-border-radius: 5px;
-      -o-border-radius: 5px;
-      cursor: pointer;
-    }
-  }
 }
 
 .typeClient {
@@ -542,365 +427,7 @@ input[type="checkbox"] {
   font-size: 14px;
 }
 
-.newClientForm {
-  label {
-    border-bottom: 1px solid var(--_11a3812c-border);
-    padding: 10px 0;
 
-    p {
-      color: var(--_2-color);
-      font-weight: 400;
-    }
-  }
-
-  .detailsBill {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-
-    button {
-      background-color: transparent;
-      border: none;
-      outline: none;
-      text-decoration: underline;
-      cursor: pointer;
-    }
-
-    .optionsDetailsBill {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-align: end;
-    }
-  }
-
-  .billInfoInputs {
-    display: flex;
-    flex-direction: column;
-
-    >div {
-      display: flex;
-      flex: 1;
-      gap: 10px;
-      box-sizing: border-box;
-
-      .info {
-        width: 100%;
-      }
-    }
-  }
-
-  .infoBillContainer {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-
-  .infoBill {
-    display: flex;
-    flex-direction: column;
-    align-items: start;
-    gap: 5px;
-
-    span {
-      color: var(--_71-color);
-    }
-
-    .infoBillContainer {
-      width: 100%;
-      display: flex;
-      align-items: center;
-
-      .info {
-        flex-direction: column;
-        align-items: start;
-      }
-    }
-
-    .info {
-      display: flex;
-      width: 100%;
-
-      span {
-        width: fit-content;
-        color: var(--_71-color);
-      }
-    }
-
-    .button {
-      width: fit-content;
-      background-color: transparent;
-      outline: none;
-      border: none;
-      text-decoration: underline;
-      cursor: pointer;
-      padding: 0;
-    }
-  }
-
-  .info1 {
-    margin-top: 20px;
-  }
-
-  .info {
-    display: flex;
-    margin-top: 20px;
-    align-items: center;
-    justify-content: space-between;
-
-    span {
-      color: var(--_71-color);
-      font-weight: bold;
-    }
-  }
-
-  .billInfoInputs .info {
-    flex-direction: column;
-    align-items: start;
-    flex-wrap: wrap;
-  }
-
-  .row {
-    display: flex;
-    gap: 10px;
-
-    .info {
-      flex: 1;
-    }
-  }
-
-  button[disabled],
-  input[disabled],
-  select[disabled],
-  option[disabled],
-  textarea[disabled] {
-    background-color: transparent;
-  }
-
-  button,
-  input,
-  select,
-  option,
-  textarea {
-    border: none;
-    outline: none;
-    background-color: var(--f4-background);
-    padding: 12px;
-    box-sizing: border-box;
-  }
-
-  button::placeholder,
-  input::placeholder,
-  select::placeholder,
-  option::placeholder,
-  textarea::placeholder {
-    color: var(--_75-color);
-  }
-
-  input {
-    width: 100%;
-
-    border-radius: 4px;
-    -webkit-border-radius: 4px;
-    -moz-border-radius: 4px;
-    -ms-border-radius: 4px;
-    -o-border-radius: 4px;
-  }
-
-  input[type="checkbox"] {
-    width: fit-content;
-  }
-
-  .squareContainer {
-    display: flex;
-
-    .square {
-      background-color: var(--f4-background);
-      border: 1px solid var(--df-border);
-      flex: 2;
-      display: flex;
-      flex-direction: column;
-      align-items: start;
-      justify-content: center;
-      gap: 10px;
-      padding-left: 10px;
-
-      span {
-        color: var(--_82-color);
-        font-weight: bold;
-      }
-
-      p {
-        margin: 0;
-        color: var(--black-color);
-        font-weight: 600;
-      }
-    }
-
-    .square.arrow {
-      align-items: center;
-      flex: 1;
-      padding: 0;
-
-      .icon {
-
-        height: 20px;
-        width: 20px;
-      }
-    }
-
-    .accountNumber {
-      flex: 3;
-    }
-  }
-
-  .payMethodContainer {
-    display: flex;
-    gap: 10px;
-    flex-direction: column;
-    border: 1px solid var(--_11a3812c-border);
-    color: var(--_1e0045-color);
-    border-radius: 4px;
-    -webkit-border-radius: 4px;
-    -moz-border-radius: 4px;
-    -ms-border-radius: 4px;
-    -o-border-radius: 4px;
-
-    span {
-      font-weight: 600;
-    }
-  }
-
-  .payInfo {
-    display: flex;
-    gap: 10px;
-  }
-
-  .defaultBank {
-    display: flex;
-    justify-content: end;
-    align-items: center;
-    padding: 20px;
-    gap: 30px;
-
-    div {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    p {
-      margin: 0;
-      color: var(--_2ebc89-color);
-    }
-
-    input {
-      width: fit-content;
-    }
-  }
-
-  .delete {
-    background-color: var(--dc3545-background);
-    height: 20px;
-    min-width: 20px;
-    max-width: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    -webkit-border-radius: 50%;
-    -moz-border-radius: 50%;
-    -ms-border-radius: 50%;
-    -o-border-radius: 50%;
-    cursor: pointer;
-
-    .icon {
-      height: 13px;
-      width: 13px;
-    }
-  }
-
-  .addParameter {
-    width: 100%;
-    background-color: var(--fa-background);
-    border: 1px solid var(--ced4da-border);
-    border-radius: 6px;
-    -webkit-border-radius: 6px;
-    -moz-border-radius: 6px;
-    -ms-border-radius: 6px;
-    -o-border-radius: 6px;
-    padding: 12px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    box-sizing: border-box;
-    cursor: pointer;
-  }
-
-  .parametersCounter {
-    margin: 10px 0;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-
-    .icon {
-      height: 10px;
-      width: 10px;
-      -webkit-transition: all 300ms;
-      transform: rotate(0deg);
-      -webkit-transform: rotate(0deg);
-      -moz-transform: rotate(0deg);
-      -ms-transform: rotate(0deg);
-      -o-transform: rotate(0deg);
-    }
-
-    .rotated {
-      transform: rotate(180deg);
-      -webkit-transform: rotate(180deg);
-      -moz-transform: rotate(180deg);
-      -ms-transform: rotate(180deg);
-      -o-transform: rotate(180deg);
-    }
-  }
-
-  .parametersHeader {
-    display: flex;
-    justify-content: space-between;
-
-    p {
-      color: var(--_92959858-color);
-      margin: 0;
-    }
-
-    .button {
-      background-color: transparent;
-      border: none;
-      outline: none;
-      text-decoration: underline;
-    }
-  }
-
-  .parameter {
-    display: flex;
-    gap: 10px;
-    border-bottom: 1px solid var(--_11a3812c-border);
-
-    div {
-      flex: 1;
-    }
-  }
-
-  .parametersContainer {
-    transition: all 300ms;
-    -webkit-transition: all 300ms;
-    -moz-transition: all 300ms;
-    -ms-transition: all 300ms;
-    -o-transition: all 300ms;
-    overflow: hidden;
-    interpolate-size: allow-keywords;
-  }
-}
 
 .headerPhoneNumer {
   display: flex;
@@ -1011,17 +538,6 @@ input[type="checkbox"] {
   min-height: 12px;
 }
 
-.chevronIconDesc {
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  transform: rotate(0deg);
-  -webkit-transform: rotate(0deg);
-  -moz-transform: rotate(0deg);
-  -ms-transform: rotate(0deg);
-  -o-transform: rotate(0deg);
-  min-width: 13px;
-  min-height: 13px;
-}
 
 .thPointer:hover .chevronIcon {
   opacity: 1;
@@ -1034,14 +550,7 @@ input[type="checkbox"] {
 
 
 
-.ascendTh {
-  min-width: 50px;
-  max-width: 50px;
-  width: 50px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
+
 
 
 .seeMoreContainer {
