@@ -39,6 +39,15 @@ const NavigationPopups = ({
   fileInputRef,
   father,
   setParameterType,
+  parametersRef,
+  billingRef,
+  contactRef,
+  assetRef,
+  financialRef,
+  complementaryRef,
+  parameterAssetRef,
+  contactId,
+  setShowCreateParameterFromPopup
   // customStyleNavigationPopupsContainer
 }) => {
   const components = [
@@ -66,6 +75,15 @@ const NavigationPopups = ({
           setLocationState={setLocationState}
           typeContainer={typeContainer}
           father={father}
+          parametersRef={parametersRef}
+          billingRef={billingRef}
+          contactRef={contactRef}
+          assetRef={assetRef}
+          financialRef={financialRef}
+          complementaryRef={complementaryRef}
+          parameterAssetRef={parameterAssetRef}
+          contactId={contactId}
+          setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
         />
       ),
     },

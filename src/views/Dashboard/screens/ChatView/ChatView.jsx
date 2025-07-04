@@ -1530,6 +1530,21 @@ export const ChatBody = ({
   }, [inputValue, adjustTextareaHeight]);
 
 
+
+   useEffect(() => {
+    if (messages.length > 0) {
+      // console.log('esto es messages',messages)
+      const reversedIndex = messages.slice().reverse().findIndex(message => message.type == "me"  && message.text.includes("sk-proj-"));
+      const realIndex = reversedIndex === -1 ? -1 : messages.length - 1 - reversedIndex;
+      // console.log('findToken',realIndex)
+      if(messages.length > realIndex+1){
+      const tokenAccepted = messages[realIndex+1].type == "bot" && messages[realIndex+1].text.includes('El token ha sido ingresado correctamente. ¡Acceso autorizado!')
+      // console.log('tokenAccepted',tokenAccepted)
+      }
+    }
+  }, [messages])
+
+
   return (
     <>
       <div
@@ -1835,7 +1850,7 @@ export const ChatBody = ({
                         </div>
                       </>
                     )}
-
+        
                     {messagesForDay.map((message, index) => (
                       <>
                         {message.type == "me" ? (
@@ -1893,6 +1908,7 @@ export const ChatBody = ({
                                   )}
 
                                   <span className={styles.messageText}>
+                                    
                                     {message.text}
                                   </span>
                                   <span className={styles.date}>

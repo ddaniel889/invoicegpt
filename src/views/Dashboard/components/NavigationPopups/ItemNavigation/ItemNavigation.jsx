@@ -60,15 +60,20 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState }) => {
     };
   }, [items, activeId]);
 
+
+  const handleScroll = (sectionRef) => {
+    sectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <ul className={styles.ItemNavigation}>
-      {items.map(({ id, label,Icon },index) => (
+      {items.map(({ id, label,Icon,ref },index) => (
         <li
           key={id}
           onClick={() => handleClick(id,index)}
           className={activeId === id && father !== "asset" ? styles.active : ""}
         >
-          <button type="button"> {Icon && <Icon className={activeId === id && father !== "asset" ? styles.activeIcon : ''}/>} {label}</button>
+          <button onClick={() => {ref && handleScroll(ref) } } type="button"> {Icon && id == "parameters" ? <Icon className={`${activeId === id && father !== "asset" ? styles.activeIconStoke : styles.iconStoke}` }/> :  <Icon className={activeId === id && father !== "asset" ? styles.activeIcon : ''}/>} {label}</button>
         {typeContainer === "popup" && father === "asset" && 
            <input type="checkbox" checked={checkedItems === index} style={{opacity: checkedItems === index ? 1 : 0 }}/>
            }

@@ -101,7 +101,7 @@ export const ParametersLabel = ({
           {t("parameters")} (
           {
             parameters?.filter((item) =>
-              item.name.toLowerCase().includes(searchTerm.toLowerCase())
+              (item.name.toLowerCase().includes(searchTerm.toLowerCase()) && item.delete == false)
             ).length
           }
           )
@@ -147,7 +147,7 @@ export const ParametersLabel = ({
               <div className={styles.parametersContainer}>
                 {parameters
                   ?.filter((item) =>
-                    item.name.toLowerCase().includes(searchTerm.toLowerCase())
+                    (item.name.toLowerCase().includes(searchTerm.toLowerCase()) && (item.delete == false))
                   )
                   .map((item, index) => (
                     <SortableItem

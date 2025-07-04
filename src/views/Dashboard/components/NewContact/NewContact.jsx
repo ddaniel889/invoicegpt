@@ -67,7 +67,10 @@ const NewContact = ({
   customStyleNavigationPopupsContainer,
   customStyleSectionContact,
   isGlobalTables,
-  createData, tableId, headers 
+  createData, tableId, headers,
+  setShowCreateParameterFromPopup,
+  fnContact,
+  setShowPopupNewContact
 }) => {
   const [t] = useTranslation("Contacts");
   const [showCreateParameter, setShowCreateParameter] = useState(false)
@@ -85,6 +88,9 @@ const NewContact = ({
   const inputRef = useRef(null);
   const [inputValue, setInputValue] = useState("")
   const {tableView} = useSelector(state => state.user)
+  const parametersRef = useRef(null)
+  const billingRef = useRef(null)
+  const contactRef = useRef(null)
 
   
 
@@ -153,6 +159,7 @@ const { contact, fatherNewContact,fatherIdNewcontact } = useSelector((state) => 
           infoBill: response.payload.infoBill,
           paymethod: response.payload.paymethod,
           parameters: response.payload.parameters || [],
+          totalDocs: response.totalDocs || 0,
           image: response.payload.image, 
         });
         setTags(response.payload.tags || []);
@@ -283,6 +290,7 @@ const { contact, fatherNewContact,fatherIdNewcontact } = useSelector((state) => 
         infoBill: contact.infoBill || [],
         paymethod: contact.paymethod || [],
         parameters: contact.parameters || [],
+        totalDocs: contact.totalDocs || 0,
         image: "", 
       });
       setTags(contact.tags || []);
@@ -824,7 +832,8 @@ scrollToEnd(contenedor);
    }
   fn()
   }
-console.log('contactData.infoBill',contactData.infoBill)
+// console.log('contactData.infoBill',contactData.infoBill)
+
   return (
     <div className={type !== "popup" && styles.overlay} style={customStyleOverlay}>
       <div className={type !== "popup" && styles.bg} onClick={() => {type !== "popup" && handleCloseNewContact()}}></div>
@@ -849,6 +858,10 @@ console.log('contactData.infoBill',contactData.infoBill)
           customStyleButtonContainer={customStyleButtonContainer}
           customStyleButtonHeader={customStyleButtonHeader}
           customStyleModalTemplate={customStyleModalTemplate}
+          contactId={contactId ? contactId: contact?._id}
+          fnContact={fnContact}
+          father={'contact'}
+          setShowPopupNewContact={setShowPopupNewContact}
         >
           <div className={styles.popupNewContaier} style={customStylePopupNewContaier}>
             <div className={styles.leftSide} style={customStyleLeftSide}>
@@ -872,6 +885,12 @@ console.log('contactData.infoBill',contactData.infoBill)
                 typeContainer={type}
                 father={'contact'}
                 customStyleNavigationPopupsContainer={customStyleNavigationPopupsContainer}
+                parametersRef={parametersRef}
+                billingRef={billingRef}
+                contactRef={contactRef}
+                contactId={contactId ? contactId: contact?._id}
+                setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+
               />
             </div>
             {/* {type !== "popup" &&  */}
@@ -1061,7 +1080,7 @@ console.log('contactData.infoBill',contactData.infoBill)
                 </div>
                     }
 
-                <div style={customStyleSectionContact} className={styles.sectionContact}>
+                <div ref={contactRef} style={customStyleSectionContact} className={styles.sectionContact}>
                   {type === "popup" ? 
                   
                   <h5 id="contactIdentification">
@@ -1618,7 +1637,7 @@ console.log('contactData.infoBill',contactData.infoBill)
                 </div>
                   {type === 'popup' ? 
                   
-                   <div style={customStyleSectionContact} className={styles.sectionContactPopup}>
+                   <div ref={billingRef} style={customStyleSectionContact} className={styles.sectionContactPopup}>
                   <h5 id="billingDetails">{t("billingDetails")}</h5>
                   <div className={styles.infoLabel}>
                     <div>
@@ -1901,7 +1920,7 @@ console.log('contactData.infoBill',contactData.infoBill)
                   
                   :
                   
-                    <div style={customStyleSectionContact} className={styles.sectionContact}>
+                    <div ref={billingRef} style={customStyleSectionContact} className={styles.sectionContact}>
                   <h3 id="billingDetails">{t("billingDetails")}</h3>
                   <div className={styles.infoLabel}>
                     <div>
@@ -2159,7 +2178,7 @@ console.log('contactData.infoBill',contactData.infoBill)
                   
                   }
               
-
+                  <div ref={parametersRef}>
                 <ParametersLabel
                   parameters={contactData.parameters}
                   setContactDataInputs={setContactData}
@@ -2169,6 +2188,7 @@ console.log('contactData.infoBill',contactData.infoBill)
                   setShowCreateParameter={setShowCreateParameter}
                   customStyleColumnDirection={customStyleColumnDirection}
                 />
+                </div>
               </form>
             </div>
             {/* } */}
