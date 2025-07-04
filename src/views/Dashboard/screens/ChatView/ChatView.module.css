@@ -186,11 +186,7 @@
     }
   }
 
-  .messageContainerEnd {
-    justify-content: end;
-    padding-bottom: 50px;
-    box-sizing: border-box;
-  }
+
 }
 
 .chatContainerAgent {
@@ -297,18 +293,7 @@
   }
 }
 
-.chatContainerBorder {
-  width: fit-content;
-  position: relative;
-  height: fit-content;
-  width: 65%;
-  height: fit-content;
-  padding: 2px;
-  overflow: hidden;
-  margin: 0 auto;
-  border-radius: 20px;
-  margin: 0 auto;
-}
+
 
 .chatContainerBorderAnimation {
   border: 4px solid rgba(0, 255, 0, 1);
@@ -1228,11 +1213,7 @@
   }
 } */
 
-.noChat {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 6px;
-}
+
 
 /* .noChats {
   flex: 1 1;
@@ -1334,110 +1315,9 @@
   }
 }
 
-.typesChatsBtn {
-  width: 100%;
-  display: flex;
-  align-items: center;
 
-  >button {
-    background-color: transparent;
-    outline: none;
-    border: 1px solid transparent;
-    flex: 1;
-    padding: 4px 8px;
-    box-sizing: border-box;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    cursor: pointer;
-    box-shadow:
-      0px 0px 2px 0px var(--_00000008-shadow),
-      0px 0px 0px 0px var(--_00000000-shadow),
-      0px 0px 0px 0px var(--_00000000-shadow);
-    border-radius: 8px;
-    -webkit-border-radius: 8px;
-    -moz-border-radius: 8px;
-    -ms-border-radius: 8px;
-    -o-border-radius: 8px;
-    color: var(--_b4-color);
-    font-family: Inter;
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: 24px;
-  }
 
-  .selectedTypeChat {
-    border-radius: 8px;
-    border: 1px solid var(--_0000001a-border);
-    background: var(--white-background);
-    box-shadow:
-      0px 0px 2px 0px var(--_00000008-border),
-      0px 0px 0px 0px var(--_00000000-border),
-      0px 0px 0px 0px var(--_00000000-border);
-    color: var(--_0d-color);
-    font-family: Inter;
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: 24px;
-  }
-}
 
-.chatTags {
-  width: 70%;
-  margin: 80px auto;
-
-  >div {
-    display: grid;
-    align-items: center;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    width: 100%;
-    height: 100%;
-
-    .tag {
-      display: flex;
-      justify-content: center;
-      padding: 10px;
-      text-align: center;
-      background-color: var(--white-background);
-      border-radius: 5px;
-      background: var(--_0000000a-background);
-      text-align: start;
-      align-items: end;
-      color: var(--black-color);
-      font-family: Inter;
-      font-size: 14px;
-      font-style: normal;
-      font-weight: 400;
-      line-height: 22.96px;
-      letter-spacing: -0.14px;
-      cursor: pointer;
-
-      svg {
-        height: 20px;
-        width: 20px;
-      }
-
-      &:hover {
-        background: var(--_00000001-background);
-      }
-    }
-  }
-
-  @media (max-width: 768px) {
-    >div {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (max-width: 480px) {
-    >div {
-      grid-template-columns: repeat(1, 1fr);
-    }
-  }
-}
 
 .chatContainerPage {
   overflow-y: auto;
@@ -1636,26 +1516,7 @@
   }
 } */
 
-.dateSeparator {
-  position: sticky;
-  top: 0px;
-  padding: 20px 0;
-  background-color: transparent;
-  z-index: 1;
-  font-weight: bold;
-  text-align: center;
 
-  span {
-    background-color: var(--f5-background);
-    padding: 5px 8px;
-    border-radius: 8px;
-    -webkit-border-radius: 8px;
-    -moz-border-radius: 8px;
-    -ms-border-radius: 8px;
-    -o-border-radius: 8px;
-    font-weight: 400;
-  }
-}
 
 .dateSeparatorContainer {
   display: flex;
@@ -3303,11 +3164,32 @@
   border-radius: 12px;
   padding: 4px 16px;
   max-width: 600px;
+  min-width: 100px;
   margin: 0px;
   position: relative;
 
-  >div {
-    left: -8px;
-    bottom: -24px;
+  .voiceMessageBubbleTime {
+    position: absolute;
+    left: -15px;
+    bottom: -20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    button {
+      background: none;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      border: 0;
+      padding: 0px;
+    }
+
+    span {
+      font-size: 10px;
+      color: #575757;
+      min-width: 80px;
+      text-align: left;
+    }
   }
 }

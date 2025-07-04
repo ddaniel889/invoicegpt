@@ -245,9 +245,6 @@
   margin-top: 20px;
 }
 
-.mailIcon {
-  color: #162d3a;
-}
 
 .timer {
   color: #162d3a;
@@ -342,12 +339,6 @@
   margin-right: auto;
 }
 
-.recaptchaContainer {
-  margin-top: 20px;
-  margin-bottom: 20px;
-  display: flex;
-  justify-content: center;
-}
 
 .continueButton {
   width: 100%;

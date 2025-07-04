@@ -39,53 +39,19 @@
   -o-border-radius: 20px 20px 20px 0;
 }
 
-.Arrow {
-  position: absolute;
-}
 
-.arrow1 {
-  left: -225px;
-  top: 80px;
-}
-.arrow2 {
-  left: -220px;
-  top: 0px;
-}
-.arrow3 {
-  left: -235px;
-  top: 40px;
-}
-.arrow4 {
-  left: 160px;
-  top: -30px;
-}
 
 @media (width <= 1062px) {
   .stepsContainer {
     gap: 100px;
   }
-  .Arrow {
-    width: 200px;
-  }
 
-  .arrow1,
-  .arrow2,
-  .arrow3 {
-    left: -150px;
-  }
 }
 @media (width <= 820px) {
   .stepsContainer {
     gap: 50px;
   }
-  .Arrow {
-    width: 145px;
-  }
-  .arrow1,
-  .arrow2,
-  .arrow3 {
-    left: -95px;
-  }
+
 }
 @media (width <= 680px) {
   .stepsContainer {
@@ -94,23 +60,7 @@
       font-size: 12px;
     }
   }
-  .Arrow {
-    width: 120px;
-  }
 
-  .arrow1 {
-    top: 50px;
-  }
-
-  .arrow1,
-  .arrow2,
-  .arrow3 {
-    left: -83px;
-  }
-  .arrow4 {
-    left: 100px;
-    top: -20px;
-  }
   .steps {
     width: 145px;
   }
@@ -132,9 +82,6 @@
   }
   .steps {
     width: 100%;
-  }
-  .Arrow {
-    display: none;
   }
   .iconContainer {
     width: fit-content;

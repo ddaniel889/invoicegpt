@@ -44,32 +44,8 @@
   }
 }
 
-.cvcInput ,.paymentExpirationDate{
-  border: none;
-  outline: none;
-  font-size: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  color: var(--_75-color);
-  background-color: var(--f5-background);
-  border-radius: 3px;
-  height: 32px;
-  width: 73px;
-  min-height: 32px;
-  min-width: 73px;
-  font-weight: 400;
-  margin-left: auto;
-}
-.cvcInput::placeholder {
-  color: var(--_75-color);
-}
-.cvcInput::-webkit-inner-spin-button,
-.cvcInput::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
+
+
 .radioInputDisabled{
   cursor: initial !important;
 }

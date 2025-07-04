@@ -98,19 +98,7 @@
         @media (width<=350px) {
           margin:  0 auto;
         }
-        .icon_path {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          position: absolute;
-          top: -5px;
-          right: -5px;
-          width: 24px;
-          height: 24px;
-          border-radius: 50%;
-          background: var(--white-background);
-          border: 1px solid var(--ca-border);
-        }
+ 
       }
 
       .info {

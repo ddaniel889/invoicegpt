@@ -443,29 +443,6 @@
 					margin-top: 7px;
 				}
 
-				.headerEvent {
-					display: inline-flex;
-					align-items: center;
-					width: 100%;
-					justify-content: space-between;
-					background: var(--white-color);
-					padding: 4px 10px;
-
-					div {
-						display: flex;
-						align-items: center;
-						gap: 8px;
-
-						label {
-							background: var(--_10a37f-background);
-							color: var(--_16c0982e-background);
-							padding: 2px 8px;
-							border-radius: 4px;
-							font-size: 10px;
-							font-weight: 700;
-						}
-					}
-				}
 			}
 		}
 

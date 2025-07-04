@@ -72,15 +72,6 @@
 .automateContainer {
   width: 530px;
 }
-.automate_header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 24px;
-  box-sizing: border-box;
-  border-bottom: 1px solid var(--e3-border);
-}
 
 .iniContainer {
   padding: 0 22px;
@@ -119,41 +110,8 @@
   }
 }
 
-.container_buttons_footer {
-  display: flex;
-  gap: 16px;
-  padding: 14px 24px;
-  background-color: var(--f5-background);
-  justify-content: flex-end;
-  align-items: center;
-}
 
-.buttons_footer {
-  height: 44px;
-  padding: 0 24px;
-  border-radius: 8px;
-  cursor: pointer;
-}
 
-.button_back {
-  border: 1px solid var(--cb-border);
-  background-color: var(--white-background);
-  font-size: 16;
-  font-weight: bold;
-}
-
-.button_add {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  background-color: var(--_10a37f-background);
-  color: var(--white-color);
-  display: flex;
-  gap: 22px;
-  font-size: 16px;
-  font-weight: bold;
-}
 
 .scaleDown {
   animation: scaleDown 300ms ease-in forwards;
@@ -197,15 +155,6 @@
   opacity: 0;
 }
 
-.headerContainer {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--f5-background);
-  height: 54px;
-  padding: 0px 20px;
-}
 
 .headerLeft {
   display: flex;
@@ -315,41 +264,7 @@
   color: var(--_6-color);
 }
 
-.buttonsTypeContainer {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  gap: 25px;
-  box-sizing: border-box;
 
-  > button {
-    box-sizing: border-box;
-    flex: 1;
-    border: none;
-    outline: none;
-    background-color: transparent;
-    color: var(--_b4-color);
-    padding: 8px;
-    border-radius: 8px;
-    -webkit-border-radius: 8px;
-    -moz-border-radius: 8px;
-    -ms-border-radius: 8px;
-    -o-border-radius: 8px;
-    cursor: pointer;
-    color: var(--_b4-color);
-
-    font-family: Inter;
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: 24px;
-  }
-
-  .selectedType {
-    background-color: var(--white-background);
-    color: var(--_0d-color);
-  }
-}
 .contentContainerScroll {
   overflow: hidden;
   overflow-y: auto;
@@ -385,14 +300,6 @@
   background-color: var(--white-background);
 }
 
-.automationIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 10px;
-  width: 50px;
-  height: 50px;
-}
 
 .paginationTableContainer{
   display: flex;
@@ -423,10 +330,5 @@
   transform: scale(0.08); 
   opacity: 0;
   transition: transform 0.3s ease, opacity 0.3s ease;
-}
-
-.scaleUpActive {
-  transform: scale(1); 
-  opacity: 1;
 }
 

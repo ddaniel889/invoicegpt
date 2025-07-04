@@ -43,19 +43,7 @@
   color: #333;
 }
 
-.headerClose {
-  background: none;
-  border: none;
-  cursor: pointer;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #f44336;
-  color: var(--white-color);
-}
+
 
 .closeIcon {
   font-size: 18px;
@@ -73,38 +61,6 @@
   flex-direction: column;
 }
 
-.fieldSelect,
-.operatorSelect {
-  position: relative;
-  width: auto;
-  min-width: 120px;
-}
-
-.valueInput {
-  flex-grow: 1;
-}
-
-.fieldSelect select,
-.operatorSelect select,
-.valueInput input {
-  width: 100%;
-  padding: 0px 0px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 14px;
-  background-color: var(--f5-background);
-  appearance: none;
-}
-
-.dropdownArrow {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-  font-size: 10px;
-  color: var(--_6-color);
-}
 
 .actionButtons {
   display: flex;
@@ -153,10 +109,7 @@
   align-items: center;
 }
 
-.filterName {
-  font-size: 14px;
-  margin-right: 8px;
-}
+
 
 .nameInput {
   font-size: 14px;
@@ -167,8 +120,7 @@
   width: 200px;
 }
 
-.editButton,
-.deleteButton {
+.editButton {
   background: none;
   border: none;
   cursor: pointer;
@@ -184,11 +136,6 @@
   color: var(--_6-color);
 }
 
-.deleteButton {
-  color: var(--white-color);
-  background-color: #f44336;
-  margin-left: 8px;
-}
 
 .saveButton {
   background-color: #00a884;

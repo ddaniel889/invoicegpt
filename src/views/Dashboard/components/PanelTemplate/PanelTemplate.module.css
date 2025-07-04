@@ -154,10 +154,6 @@
   .hiddenMobile {
     display: none;
   }
-
-  .showMobile {
-    display: flex;
-  }
 }
 .activeMenuOverlay {
   position: fixed;

@@ -111,16 +111,6 @@ body {
 }
 
 
-.about {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  p {
-    color: var(--white-color);
-    margin: 0;
-  }
-}
-
 @media (max-width: 500px) {
   .cookiePopup {
     width: 80vw;

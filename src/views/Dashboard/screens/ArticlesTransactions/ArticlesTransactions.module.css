@@ -147,34 +147,8 @@
   }
 }
 
-.inputIconInside {
-  position: absolute;
-  left: 10px;
-  font-size: 16px;
-  color: #aaa;
-}
 
-.inputIconOutsideContainer {
-  height: 100%;
-  display: flex;
 
-  align-items: center;
-  justify-content: center;
-  padding: 10px 15px;
-  box-sizing: border-box;
-  background-color: #233f39;
-  position: absolute;
-  right: 0px;
-  border-radius: 0 10px 10px 0;
-  -webkit-border-radius: 0 10px 10px 0;
-  -moz-border-radius: 0 10px 10px 0;
-  -ms-border-radius: 0 10px 10px 0;
-  -o-border-radius: 0 10px 10px 0;
-}
-
-.addIconOutside {
-  font-size: 18px;
-}
 .searchIconsWrappers {
   display: flex;
   align-items: center;
@@ -187,28 +161,7 @@
   border-radius: 3px;
 }
 
-.infoBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  background-color: #233f39;
-  color: var(--white-color);
-  border: none;
-  padding: 10px;
-  cursor: pointer;
-  font-size: 16px;
-  border-radius: 15px;
-  -webkit-border-radius: 15px;
-  -moz-border-radius: 15px;
-  -ms-border-radius: 15px;
-  -o-border-radius: 15px;
 
-  img {
-    width: 15px;
-    height: 15px;
-  }
-}
 
 .addButton {
   display: flex;
@@ -340,46 +293,10 @@ input[type="checkbox"] {
   -ms-border-radius: 10px;
   -o-border-radius: 10px;
 
-  .newClientForm {
-    width: 90%;
-    margin: 0 auto;
-  }
 
-  .containerHeader {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 30px;
-    border-bottom: 1px solid #ebebeb;
 
-    h3 {
-      color: var(--_2-color);
-    }
 
-    span {
-      background-color: #ededed;
-      width: 25px;
-      height: 25px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      border-radius: 5px;
-      -webkit-border-radius: 5px;
-      -moz-border-radius: 5px;
-      -ms-border-radius: 5px;
-      -o-border-radius: 5px;
-      cursor: pointer;
-    }
-  }
 
-  .phoneInputs {
-    width: 100%;
-    display: flex;
-
-    input {
-      flex: 1;
-    }
-  }
 
   .row {
     display: flex;
@@ -452,11 +369,7 @@ input[type="checkbox"] {
     }
   }
 
-  .details {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
+
 
   .btnOptionsContainer {
     display: flex;
@@ -475,16 +388,6 @@ input[type="checkbox"] {
       -o-border-radius: 8px;
     }
 
-    .view {
-      background-color: var(--white-color);
-      border: 1px solid #cbcbcb;
-      color: #232222;
-    }
-
-    .new {
-      background-color: #233f39;
-      color: var(--white-color);
-    }
   }
 
   button {

@@ -119,27 +119,3 @@
   padding: 2px 6px;
   box-sizing: border-box;
 }
-.newTagBtnContainer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px;
-  gap: 20px;
-  button {
-    background-color: var(--white-color);
-    border: 1px solid var(--e3-border);
-    flex: 1;
-    padding: 10px 0;
-    border-radius: 7px;
-    -webkit-border-radius: 7px;
-    -moz-border-radius: 7px;
-    -ms-border-radius: 7px;
-    -o-border-radius: 7px;
-    cursor: pointer;
-  }
-
-  button:not(:first-child) {
-    background-color: #11a380;
-    color: var(--white-color);
-  }
-}

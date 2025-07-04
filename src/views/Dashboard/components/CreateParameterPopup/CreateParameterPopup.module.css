@@ -69,38 +69,7 @@
         margin: 0px 0px 10px;
       }
 
-      .types {
-        display: flex;
-        button {
-          flex: 1;
-          display: flex;
-          border: none;
-          outline: none;
-          flex-direction: column;
-          text-align: center;
-          background-color: transparent;
-          align-items: center;
-          div {
-            background-color: var(--f4-background);
-            height: 40px;
-            width: 40px;
-            border-radius: 999px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 1px solid transparent;
-            svg{
-              height: 20px;
-              width: 20px;
-            }
-            
-          }
-          .selected{
-            
-            border: 1px solid var(--_10a37f-background);
-          }
-        }
-      }
+
       .unitMeasure {
         display: flex;
         align-items: center;
@@ -438,18 +407,7 @@
 .paid{
 background-color: rgb(0, 159, 122);
 }
-.pending{
-background-color: rgb(255, 157, 0);
-}
-.defaulted{
-background-color: rgb(255, 85, 0);
-}
-.expired{
-background-color: rgb(197, 34, 31);
-}
-.cancelled{
-background-color: rgb(138, 3, 0);
-}
+
 
 .statusPopup {
   position: absolute;

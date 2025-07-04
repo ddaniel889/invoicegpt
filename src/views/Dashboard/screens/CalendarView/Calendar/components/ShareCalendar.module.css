@@ -132,10 +132,6 @@
 	margin-right: 8px;
 }
 
-.guestText {
-	font-size: 14px;
-	color: var(--_3c3a3a-color);
-}
 
 .categoryDropdownButton {
 	display: flex;
@@ -176,9 +172,7 @@
 	background: var(--_16c0982e-background);
 }
 
-.selectedRole {
-	font-weight: bold;
-}
+
 
 .categoryDropdownButton {
 	display: flex;

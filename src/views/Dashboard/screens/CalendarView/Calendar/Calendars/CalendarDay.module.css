@@ -252,14 +252,3 @@
 	}
 }
 
-.task-pending {
-	background-color: #ef4444;
-}
-
-.task-inProgress {
-	background-color: #3b82f6;
-}
-
-.task-completed {
-	background-color: #28a745;
-}

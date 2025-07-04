@@ -151,14 +151,7 @@ textarea:disabled{
   padding-top: 0;
 }
 
-.arrowToggle {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  display: flex;
-  align-items: center;
-}
+
 .ArrowDown{
   transition: transform 0.3s ease;
   cursor: pointer;

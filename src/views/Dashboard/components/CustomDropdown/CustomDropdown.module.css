@@ -42,9 +42,7 @@
   gap: 10px;
   border-left: none;
 }
-.transparent {
-  background-color: transparent;
-}
+
 .chevronIcon {
   margin-top: 1px;
   margin-left: auto;
@@ -178,34 +176,8 @@
   word-wrap: break-word;
 }
 
-.scrollDropdown {
-  overflow: scroll;
-  scrollbar-width: none; 
-  -ms-overflow-style: none; 
-}
 
-.scrollDropdown::-webkit-scrollbar {
-  display: none;
-}
 
-.disabledOptionAI {
-  font-weight: 300;
-  color: var(--_8e8eb7-color) !important;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: default;
-  -webkit-user-select: none;
-  user-select: none;
-  transition: background-color 0.2s;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  justify-content: space-between;
-}
-
-.disabledOptionAI:hover {
-  background-color: transparent;
-}
 
 .deleteEmailFormHeader {
   background-color: transparent;

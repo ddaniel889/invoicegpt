@@ -24,88 +24,11 @@
   }
 }
 
-.previewSection {
-  border: 2px dashed var(--e5e7eb-border);
-  border-radius: 12px;
-  height: 300px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--f9fafb-background);
-  margin-bottom: 20px;
-  position: relative;
-  
-}
 
-.billContainerPreview {
-  height: 300px;
-}
 
-.documentWrapper {
-  width: 100%;
-  height: 100%;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border-radius: 10px 10px 20px 20px;
-  -webkit-border-radius: 10px 10px 20px 20px;
-  -moz-border-radius: 10px 10px 20px 20px;
-  -ms-border-radius: 10px 10px 20px 20px;
-  -o-border-radius: 10px 10px 20px 20px;
-}
 
-.visualizar {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  background-color: var(--9e9e9e-background);
-  text-align: center;
-  padding: 10px;
-  color: var(--white-color);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  justify-content: center;
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 100ms;
-  -webkit-transition: opacity 100ms;
-  -moz-transition: opacity 100ms;
-  -ms-transition: opacity 100ms;
-  -o-transition: opacity 100ms;
-}
 
-.previewSection:hover {
-  .visualizar {
-    opacity: 1;
-  }
-}
 
-.documentImage {
-  max-width: 100%;
-  max-height: 100%;
-  border-radius: 12px;
-  object-fit: contain;
-}
-
-.menuButton {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  background: var(--white-color);
-  border: none;
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 2px 4px var(--_0000001a-shadow);
-  z-index: 10;
-}
 
 .menuIcon {
   width: 20px;
@@ -113,30 +36,9 @@
   color: var(--6b7280-color);
 }
 
-.emptyPreview {
-  color: var(--9ca3af-color);
-  font-size: 0.875rem;
-  text-align: center;
-  height: 100%;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 40px 0;
-  cursor: pointer;
-}
 
-.labelsWrapper {
-  width: 100%;
-  overflow-x: auto;
-  margin-bottom: 24px;
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
 
-.labelsWrapper::-webkit-scrollbar {
-  display: none;
-}
+
 
 .labelsContainer {
   display: flex;
@@ -144,54 +46,9 @@
   padding-bottom: 8px;
 }
 
-.labelDark,
-.labelBlue,
-.labelRed,
-.labelGreen,
-.labelPurple {
-  display: flex;
-  align-items: center;
-  padding: 4px 12px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  margin-bottom: 4px;
-  width: 81px;
-  height: 31px;
-  text-align: center;
-}
 
-.labelDark {
-  background-color: var(--111827-background);
-  color: var(--_71-color);
-}
 
-.labelBlue {
-  background-color: var(--2563eb-background);
-  color: var(--_71-color);
-}
 
-.labelRed {
-  background-color: var(--dc2626-color);
-  color: var(--_71-color);
-}
-
-.labelGreen {
-  background-color: var(--059669-color);
-  color: var(--_71-color);
-}
-
-.labelPurple {
-  background-color: var(--7c3aed-background);
-  color: var(--_71-color);
-}
-
-.actionsSection {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  align-items: center;
-}
 
 .buttonActionsContainer {
   display: flex;
@@ -256,56 +113,6 @@
     }
   }
 
-  .bgStripe {
-    background: linear-gradient(45deg, var(--5f64f8-background) 0%, var(--5054d9-background) 100%);
-    transition: filter 0.3s ease;
-  }
-
-  .hubspot {
-    background: var(--ff7a59-background); 
-  }
-
-  .bgGestiona {
-    background: linear-gradient(45deg, var(--ee7a01-background) 43%, var(--ffa927-background) 100%);
-
-  }
-
-  .bgExcel {
-    background: linear-gradient(90deg, var(--27a768-background) 42.5%, var(--3cb077-background) 100%);
-   
-  }
-
-  .bgAgencia,
-  .bgXml,
-  .bgPdf,
-  .bgTelematel,
-  .bgA3 {
-    background: linear-gradient(90deg, var(--white-background) 42.5%, var(--f4-background) 100%);
-
-  }
-
-  .bgOdoo {
-    background: linear-gradient(90deg, var(--a14689-background) 42.5%, var(--a24689-background) 100%);
-    position: relative;
-
-    img {
-      height: 38px;
-      position: absolute;
-    }
-
-
-  }
-
-  .bgWs {
-    background: linear-gradient(90deg, var(--2ad348-background) 42.5%, var(--5df978-background) 100%);
-    position: relative;
-
-
-    img {
-      height: 30px;
-      position: absolute;
-    }
-  }
 }
 
 .dragOver {
@@ -313,41 +120,7 @@
   background-color: var(--e0f2fe-background);
 }
 
-.actionsContainer {
-  width: 100%;
-  background-color: var(--f9-background);
-  padding: 5px;
-  border-radius: 12px;
-  -webkit-border-radius: 12px;
-  -moz-border-radius: 12px;
-  -ms-border-radius: 12px;
-  -o-border-radius: 12px;
-  display: flex;
-  align-items: center;
 
-  button {
-    flex: 1;
-    background-color: transparent;
-    border: none;
-    outline: none;
-    color: var(--_b4-color);
-    cursor: pointer;
-    font-weight: bold;
-    border: 1px solid transparent;
-    padding: 8px;
-    border-radius: 8px;
-    -webkit-border-radius: 8px;
-    -moz-border-radius: 8px;
-    -ms-border-radius: 8px;
-    -o-border-radius: 8px;
-  }
-
-  .btnActionSelected {
-    background-color: var(--white-background);
-    color: var(--black-color);
-    border: 1px solid var(--00000052-border);
-  }
-}
 
 .detailsContainer {
   width: 100%;
@@ -541,9 +314,6 @@
   background-color: var(--c2d8f2-background);
 }
 
-.tagViolet {
-  background-color: var(--d7c5f6-background);
-}
 
 .tagPink {
   background-color: var(--f0c2f2-background);
@@ -666,24 +436,9 @@
       color: var(--c5221f-color);
     }
 
-    &:hover {
-      .optionDots {
-        display: block;
-      }
-    }
 
-    .optionDots {
-      display: none;
-      cursor: pointer;
 
-      svg {
-        transform: rotate(90deg);
-        -webkit-transform: rotate(90deg);
-        -moz-transform: rotate(90deg);
-        -ms-transform: rotate(90deg);
-        -o-transform: rotate(90deg);
-      }
-    }
+ 
   }
 
   .optionsPopupContainer {
@@ -714,39 +469,8 @@
   line-height: 150%;
 }
 
-.accountingEntryContainer {
-  width: 100%;
-}
 
-.accountingEntryText {
-  display: flex;
-  align-items: center;
-  padding: 0 20px 0 0;
-  box-sizing: border-box;
 
-  .entries {
-    flex: 1;
-    margin: 20px 0;
-
-    p {
-      margin: 0;
-      color: var(--_71717a-color);
-      font-family: Inter;
-      font-size: 14px;
-      font-style: normal;
-      font-weight: 500;
-      line-height: 150%;
-    }
-  }
-
-  .btnContainer {
-    display: none;
-  }
-
-  &:hover .btnContainer {
-    display: block;
-  }
-}
 
 .logoSelectorContainer {
   display: flex;

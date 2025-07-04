@@ -18,45 +18,11 @@
     gap: 10px;
     align-items: center;
   }
-  .paginationButton {
-    background-color: var(--_10a37f-background);
-    color: var(--white-color);
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 22px;
-    min-width: 22px;
-    svg{
-      height: 10px;
-      width: 10px;
-    }
-  }
+ 
   .active{
     background-color: var(--_10a37e6a-background);
   }
-  .paginationButton:disabled {
-    background-color: var(--c-background);
-    cursor: not-allowed;
-  }
-  
-  .paginationButton:hover:not(:disabled) {
-    background-color: var(--_10a37e6a-background);;
-  }
-  
-  .paginationInfo {
-    font-weight: bold;
-  }
-  
-  .limitSelector {
-    margin-left: 15px;
-    padding: 6px;
-    border-radius: 5px;
-    border: 1px solid var(--ccc-border);
-    background-color: var(--white-background);
-    cursor: pointer;
-  }
+
+
+
   

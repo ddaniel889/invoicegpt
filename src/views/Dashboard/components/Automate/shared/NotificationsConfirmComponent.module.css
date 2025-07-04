@@ -3,10 +3,6 @@
   gap: 24px;
 }
 
-.marginTop {
-  margin-top: 10px;
-}
-
 .row {
   display: flex;
   align-items: center;

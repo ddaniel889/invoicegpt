@@ -98,20 +98,7 @@
     align-items: center;
   }
 }
-.optionsDocumentsNotification{
-  display: flex;
-  width: 100%;
-  justify-content: end;
-  align-items: center;
-  padding: 0 10px;
-  box-sizing: border-box;
-}
-.seeMail {
-  background-color: transparent;
-  outline: none;
-  border: none;
-  text-decoration: underline;
-}
+
 
 .gray {
   color: var(--7b7575-color);
@@ -120,7 +107,6 @@
 }
 
 .green,
-.seeMail,
 .delete {
   color: var(--_084437-color);
   font-weight: 600;

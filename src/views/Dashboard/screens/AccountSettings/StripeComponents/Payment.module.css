@@ -11,15 +11,6 @@
   z-index: 1000;
 }
 
-.modalBg {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px 30px;
-  border-radius: 10px;
-  background: var(--white-background);
-  max-width: 352px;
-}
 
 .setPaymentModalBg {
   display: flex;

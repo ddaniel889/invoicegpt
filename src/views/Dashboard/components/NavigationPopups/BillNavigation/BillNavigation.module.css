@@ -3,13 +3,7 @@
   flex-direction: column;
   gap: 20px;
 
-  .btnTemplate {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    margin: 10px 0;
-  }
+
 
   .state {
     display: flex;

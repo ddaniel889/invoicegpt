@@ -36,30 +36,7 @@
     background: red;
 }
 
-.verified {
-    color: #10a37f;
-    margin-left: 4px;
-}
 
-.entry {
-    margin-bottom: 8px;
-    font-size: 14px;
-    color: #333;
-}
-
-.subEntry {
-    margin-left: 24px;
-    margin-bottom: 8px;
-    font-size: 14px;
-    color: #333;
-}
-
-.checkboxItem {
-    display: flex;
-    align-items: center;
-    margin-left: 24px;
-    margin-bottom: 4px;
-}
 
 .checkbox {
     margin-right: 8px;

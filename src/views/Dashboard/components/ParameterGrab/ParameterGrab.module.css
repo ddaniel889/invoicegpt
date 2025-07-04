@@ -43,70 +43,7 @@
   .light {
     color: var(--_71717a-color);
   }
-  .articleTaxs {
-    display: flex;
-    width: 100%;
-    gap: 10px;
-    box-sizing: border-box;
-    .column {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      input {
-        background-color: var(--f4-background);
-        color: #75757575;
-        border: none;
-        outline: none;
-        border-radius: 8px;
-        -webkit-border-radius: 8px;
-        -moz-border-radius: 8px;
-        -ms-border-radius: 8px;
-        -o-border-radius: 8px;
-        div,
-        span {
-          height: 40px;
-          background-color: red;
-        }
-      }
-      P {
-        font-size: 13px;
-      }
-      span {
-        font-size: 13px;
-      }
-    }
 
-    .unitPrice {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      button {
-        color: black;
-        background-color: var(--white-color);
-        border: none;
-        outline: none;
-        text-decoration: underline;
-      }
-      input {
-        width: 60%;
-      }
-    }
-    .addTax {
-      border: 1px solid #ced4da;
-      padding: 6px 10px;
-      background-color: var(--fa-background);
-      border-radius: 7px;
-      -webkit-border-radius: 7px;
-      -moz-border-radius: 7px;
-      -ms-border-radius: 7px;
-      -o-border-radius: 7px;
-      display: flex;
-      width: 120px;
-      white-space: nowrap; 
-        overflow: hidden; 
-      cursor: pointer;
-    }
-  }
   .delete {
     background-color: #dc3545;
     width: 15px;

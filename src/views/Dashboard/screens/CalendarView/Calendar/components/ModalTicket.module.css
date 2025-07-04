@@ -355,12 +355,7 @@
 			border-radius: 20px;
 			font-size: 12px;
 		}
-		.me {
-			background: var(--_16c098-color);
-			color: var(--_10a37f-background);
-			border-top-left-radius: 0px;
-			margin-right: auto;
-		}
+	
 		.you {
 			background: var(--_16c098-background);
 			color: var(--_16c098-color);

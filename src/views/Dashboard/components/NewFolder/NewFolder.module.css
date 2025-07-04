@@ -241,46 +241,8 @@ input {
   border: 4px solid #c3c3c3;
 }
 
-.circleBlack {
-  background-color: var(--_2-color);
-}
-.circleViolet {
-  background-color: #7329a5;
-}
-.circleLilac {
-  background-color: #c075ee;
-}
-.circleBlue {
-  background-color: #0b06ff;
-}
-.circleLightBlue {
-  background-color: #7086fd;
-}
-.circleRed {
-  background-color: #ff0000;
-}
-.circleOrange {
-  background-color: #ff8c00;
-}
-.circleGreen {
-  background-color: #12a27f;
-}
-.circleLightGreen {
-  background-color: var(--_16c098-color);
-}
-.circleYellow {
-  background-color: #eeff00;
-}
-.circlePickColor {
-  background: conic-gradient(
-    #ff9e3d 13%,
-    #eeff00 34%,
-    #7bff79 50%,
-    #1400cc 68%,
-    #b30095 85%,
-    #990003 100%
-  );
-}
+
+
 
 .newFolderBtnContainer {
   padding: 10px;
