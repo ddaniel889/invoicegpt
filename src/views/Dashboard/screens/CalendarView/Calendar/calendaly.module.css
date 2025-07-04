@@ -223,36 +223,7 @@
 	opacity: 0.5;
 }
 
-.minCalendar {
-	th {
-		text-align: center;
-	}
-	th,
-	td {
-		border: 1px solid var(--border-color);
-		height: 50px;
-		width: calc(100% / 7);
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-	}
-	th {
-		border-top: none !important;
-	}
-	th:nth-child(1),
-	td:nth-child(1) {
-		border-left: none;
-	}
-	th:last-child,
-	td:last-child {
-		border-right: none;
-	}
-	tr:last-child {
-		td {
-			border-bottom: none;
-		}
-	}
-}
+
 
 .modalConfirm {
 	z-index: 999;
@@ -352,23 +323,7 @@
 	}
 }
 
-.miniCalendar {
-	width: 100%;
-	background: transparent;
-	border-radius: 10px;
-	padding: 4px;
-	padding-bottom: 6px;
-	table {
-		width: 100%;
-		td,
-		th {
-			width: calc(100vh / 7);
-			text-align: center;
-			font-size: 12px;
-			height: 40px;
-		}
-	}
-}
+
 .date {
 	display: flex;
 	align-items: center;

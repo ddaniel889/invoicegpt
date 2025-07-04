@@ -66,10 +66,7 @@ body {
       width: 20px;
     }
 
-    .openaiLogo {
-      width: 30px;
-      height: 30px;
-    }
+
   }
   button:hover {
     background-color: var(--fa-background);

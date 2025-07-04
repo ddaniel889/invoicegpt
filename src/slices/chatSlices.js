@@ -23,6 +23,7 @@ const chatSlice = createSlice({
   },
   reducers: {
     setSelectedAgent: (state, action) => {
+      console.log("action.payload", action.payload);
       state.selectedAgent = action.payload;
     },
     setMessages: (state, action) => {

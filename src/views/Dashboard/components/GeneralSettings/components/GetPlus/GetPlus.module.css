@@ -22,10 +22,6 @@
   border-bottom: 1px solid var(--ccc-border);
 }
 
-.amount {
-  font-weight: 600;
-  color: var(--2e7d32-color);
-}
 
 .labelBold {
   font-weight: bold;
@@ -41,13 +37,6 @@
   font-weight: 500;
 }
 
-.historyButton {
-  background: none;
-  border: none;
-  color: var(--0070f3-color);
-  font-weight: 500;
-  cursor: pointer;
-}
 
 .blockGroup {
   background: var(--white-background);

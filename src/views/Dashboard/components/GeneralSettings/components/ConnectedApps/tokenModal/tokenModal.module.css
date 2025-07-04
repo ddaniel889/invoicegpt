@@ -60,11 +60,6 @@
   color: var(--_6-color);
 }
 
-.bold {
-  font-weight: bold;
-  color: var(--_3-color);
-}
-
 .input {
   margin-top: 4px;
   padding: 8px;

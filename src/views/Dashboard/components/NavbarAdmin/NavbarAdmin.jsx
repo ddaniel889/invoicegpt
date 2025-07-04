@@ -376,7 +376,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const [seeHistory, setSeeHistory] = useState(false);
 
-  const { showModal, user, showNotification, showAutomation, isWorkBackend } = useSelector(
+  const { showModal, paramModal, user, showNotification, showAutomation, isWorkBackend } = useSelector(
     (state) => state.user,
     shallowEqual
   );
@@ -1382,13 +1382,18 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       )}
 
       {/* {deleteChats && ( */}
-      {/* {showModal == 'deleteChats' && (
+      {showModal == 'deleteChats' && (
         <DeleteChatAgents
           user={user}
-          setDeleteChats={setDeleteChats}
-          type={typeDelete}
+          variant={paramModal.variant}
+          // setDeleteChats={setDeleteChats}
+          type={paramModal.type}
+          selectedOption={paramModal.selectedOption}
+          // chats={paramModal.chats}
+          // variant={paramModal.type}
+          // setVariant={paramModal.variant}
         />
-      )} */}
+      )}
 
       {/* {showColorPicker && ( */}
       {showModal == 'colorPicker' && (

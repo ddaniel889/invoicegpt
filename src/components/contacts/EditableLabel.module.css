@@ -63,10 +63,6 @@
     transition: all 0.15s ease;
 }
 
-.comboboxButtonFocus {
-    border-color: var(--3b82f6-background);
-    box-shadow: 0 0 0 2px var(--black-12902-shadow);
-}
 
 .buttonText {
     color: var(--888-contacts-color);
@@ -173,6 +169,3 @@
     color: var(--1d4ed8-background);
 }
 
-.customCombobox {
-    min-width: 16rem;
-}

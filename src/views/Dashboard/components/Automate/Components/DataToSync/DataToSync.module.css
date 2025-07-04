@@ -62,15 +62,6 @@
   min-height: 50px;
 }
 
-.addManualMapping {
-  border: 1px solid #656b74;
-  border-radius: 15px;
-  color: #656b74;
-  padding: 3px 10px;
-  font-size: 10px;
-  background-color: var(--white-color);
-  height: 25px;
-}
 
 .cardContainer {
   border: 1px solid var(--e0-border);
@@ -219,29 +210,7 @@
   cursor: pointer;
 }
 
-.selectorHeader {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  background-color: var(--white-background);
-  border: 1px solid var(--e0-border);
-  border-radius: 4px;
-  font-size: 14px;
-}
 
-.selectorOptions {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  width: 200px;
-  max-height: 300px;
-  background-color: var(--white-background);
-  border: 1px solid var(--e0-border);
-  border-radius: 4px;
-  z-index: 10;
-  box-shadow: 0 2px 8px var(--_0000001a-shadow);
-}
 
 .selectorOption {
   display: flex;

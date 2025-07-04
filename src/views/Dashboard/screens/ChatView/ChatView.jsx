@@ -582,6 +582,8 @@ export const ChatBody = ({
         setLastMessageText(lastMessage.text)
         setLastMessageTime(Date.now())
       }
+
+      messageContainerRef.current.scrollIntoView({ behavior: 'smooth' })
     }
   }, [messages])
 
@@ -1417,10 +1419,12 @@ export const ChatBody = ({
 
   const scrollContainerRef = useRef(null);
 
-  const combinedRef = (el) => {
-    messageContainerRef.current = el;
-    scrollContainerRef.current = el;
-  };
+  // const combinedRef = (el) => {
+  //   messageContainerRef.current = el;
+  //   scrollContainerRef.current = el;
+  // };
+
+  // const messageContainerRef = useRef(null);
 
 
   const [activeDateLabel, setActiveDateLabel] = useState(null);
@@ -1759,7 +1763,7 @@ export const ChatBody = ({
         >
           <div
             className={`${styles.messageContainer} `}
-            ref={combinedRef}
+            ref={messageContainerRef}
           >
             {activeDateLabel && (
               <div className={styles.stickyDateSeparator}>
@@ -3355,22 +3359,19 @@ const ChatView = ({ }) => {
     }
   }, [inputValue])
 
-  useEffect(() => {
-    dispatch(
-      getAgentById({
-        idSelectedAgent: agentId,
-        setUserData: setSelectedAgent,
-        setlanguage,
-      })
-    );
-
-
-  }, [agentId]);
+  // useEffect(() => {
+  //   dispatch(
+  //     getAgentById({
+  //       idSelectedAgent: agentId,
+  //       setUserData: setSelectedAgent,
+  //       setlanguage,
+  //     })
+  //   );
+  // }, [agentId]);
 
 
   useEffect(() => {
     if (currentChat.messages?.length > 0) {
-
       setMessages(currentChat.messages);
     }
 
@@ -3554,7 +3555,7 @@ const ChatView = ({ }) => {
 
         />
       )}
-      {showDeleteChatsAgents && (
+      {/* {showDeleteChatsAgents && (
         <DeleteChatAgents
           user={user}
           setDeleteChats={setShowDeleteChatsAgents}
@@ -3565,8 +3566,8 @@ const ChatView = ({ }) => {
           variant={varianteDeleteChatsAgent}
           setVariant={setVarianteDeleteChatsAgent}
         />
-      )}
-      {showNewContact && <NewBIll setShowNewBill={setShowNewContact} />}
+      )} */}
+      {/* {showNewContact && <NewBIll setShowNewBill={setShowNewContact} />} */}
     </div>
   );
 };
@@ -4095,7 +4096,7 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
   const formatTime = (s) => {
     const m = Math.floor(s / 60);
     const sec = Math.floor(s % 60);
-    return `${m.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+    return `${m.toString().padStart(1, '0')}:${sec.toString().padStart(2, '0')}`;
   };
 
 
@@ -4122,7 +4123,7 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
 
   return (
     <div className={styles.voiceMessageBubble} >
-      <div>
+      <div className={styles.voiceMessageBubbleTime}>
 
         {playing ? (
           <button
@@ -4150,8 +4151,8 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
       <div style={{ display: "flex", alignItems: "flex-end", height: 32, gap: 2, cursor: 'pointer', userSelect: 'none' }}>
         {samples.map((amp, i) => {
           let color = "#bbb";
-          if (i <= currentBar) color = "#4caf50";
-          if (hoverBar === i) color = "#81c784";
+          if (i <= currentBar) color = "var(--_16c098-background)";
+          if (hoverBar === i) color = "var(--f5_secondary)";
           return (
             <div
               key={i}

@@ -126,25 +126,7 @@
     letter-spacing: 1px;
 }
 
-.transitionIndicator {
-    font-size: 0.6rem;
-    color: #16c098;
-    margin-top: 2px;
-    animation: blink 1s ease-in-out infinite;
-}
 
-@keyframes blink {
-
-    0%,
-    50% {
-        opacity: 1;
-    }
-
-    51%,
-    100% {
-        opacity: 0.3;
-    }
-}
 
 .controls {
     position: absolute;
@@ -161,31 +143,6 @@
     opacity: 1;
 }
 
-.controlBtn {
-    width: 32px;
-    height: 32px;
-    border: none;
-    border-radius: 50%;
-    background: #16c098;
-    color: white;
-    font-size: 14px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.controlBtn:hover {
-    background: #14a085;
-    transform: scale(1.1);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-}
-
-.controlBtn:active {
-    transform: scale(0.95);
-}
 
 .donutContainer.small {
     transform: scale(0.7);
@@ -231,11 +188,7 @@
         bottom: -35px;
     }
 
-    .controlBtn {
-        width: 28px;
-        height: 28px;
-        font-size: 12px;
-    }
+
 }
 
 @media (prefers-color-scheme: dark) {
@@ -247,11 +200,5 @@
         color: #ccc;
     }
 
-    .controlBtn {
-        background: #14a085;
-    }
 
-    .controlBtn:hover {
-        background: #16c098;
-    }
 }

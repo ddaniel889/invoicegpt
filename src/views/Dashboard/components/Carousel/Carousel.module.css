@@ -56,7 +56,6 @@
   font-weight: 300;
 }
 .activeCard .clientName,
-.activeCard .profession,
 .activeCard .text {
   color: var(--_2-color);
 }
@@ -99,11 +98,7 @@
   color: var(--_2-color);
 }
 
-.profession {
-  font-size: 16px;
-  color: #18181b;
-  margin: 5px 0;
-}
+
 
 .stars {
   display: flex;

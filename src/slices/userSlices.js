@@ -48,6 +48,7 @@ const userSlices = createSlice({
     countNotificationNoViewed: 0,
     
     showModal: false,
+    paramModal: {},
     
     invoices:[],
     
@@ -57,7 +58,17 @@ const userSlices = createSlice({
   },
   reducers: {
     setShowModal: (state, action) => {
-      state.showModal = action.payload;
+      console.log("action.payload···", action.payload);
+      if(typeof action.payload === 'object'){
+        state.showModal = action.payload.modal;
+        state.paramModal = {
+          type: action.payload.type,
+          variant: action.payload.variant,
+          selectedOption: action.payload.selectedOption
+        }
+      }else{
+        state.showModal = action.payload;
+      }
     },
     setuser: (state, action) => {
       state.user = action.payload;

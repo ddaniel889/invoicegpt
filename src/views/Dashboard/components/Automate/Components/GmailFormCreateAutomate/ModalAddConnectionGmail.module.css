@@ -30,36 +30,14 @@
   font-weight: 700;
 }
 
-.addConnectionButton {
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  background: var(--f1-background);
-  border-radius: 6px;
-  border: none;
-  gap: 6px;
-  cursor: pointer;
-  user-select: none;
-  height: 33px;
-  color: var(--black-color);
-  span {
-    height: 33px;
-    border-left: 1px solid var(--white-background);
-    display: flex;
-    padding-left: 22px;
-    align-items: center;
-  }
-}
+
 
 .eye {
   width: 20px;
   height: 20px;
 }
-.errorPopup {
-  color: red;
-}
 
-.scaleInCenter {
+/* .scaleInCenter {
 	animation: scaleInCenter 0.3s cubic-bezier(0.250, 0.460, 0.450, 0.940) both;
   bottom: 37%;
   right: 38%;
@@ -84,7 +62,7 @@
     transform: scale(1);
     opacity: 1;
   }
-}
+} */
 
 .checkOk {
   font-size: 15px;

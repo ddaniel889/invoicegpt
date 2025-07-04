@@ -92,9 +92,7 @@
   align-items: center;
   justify-content: center;
 }
-.minusBlackIcon {
-  background: #464646;
-}
+
 
 .subtitleContentInput {
   font-weight: 300;
@@ -278,30 +276,4 @@
   background: var(--white-background);
   cursor: pointer;
 }
-.newCategory {
-  color: #18181b;
-  font-family: Inter;
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 22.4px; 
-  span {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-  }
-}
-.columnCategory {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-.newCategoryRowDropdown {
-  display: flex;
-  gap: 20px;
-}
-.stateCategoryRow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
+

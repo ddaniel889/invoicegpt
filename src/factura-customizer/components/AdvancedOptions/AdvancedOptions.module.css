@@ -85,16 +85,8 @@
   flex: 1;
 }
 
-.gradientAndBackground {
-  display: flex;
-  width: 100%;
-  gap: 20px;
-  align-items: flex-end;
-}
 
-.gradientAndBackground > .optionGroup {
-  flex: 1;
-}
+
 
 @media (max-width: 1200px) {
   .shapeButton {
@@ -180,11 +172,6 @@
     margin-bottom: 12px;
   }
 
-  .gradientAndBackground {
-    flex-direction: column;
-    gap: 16px;
-    align-items: stretch;
-  }
 }
   
 @media (max-width: 480px) {

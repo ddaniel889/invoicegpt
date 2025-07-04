@@ -217,9 +217,7 @@
   }
 }
 
-.addIconGreen {
-  background-color: var(--_10a37f-background);
-}
+
 
 .profile {
   display: flex;
@@ -261,10 +259,7 @@
     border-radius: 50%;
   }
 
-  .imgProfile {
-    width: 40px;
-    height: 40px;
-  }
+
 }
 
 .profileImage {
@@ -396,9 +391,7 @@
   right: 25%;
 }
 
-.sidebarContent {
-  padding: 20px;
-}
+
 
 .hiddenMobile {
   display: flex;
@@ -406,10 +399,6 @@
   align-items: center;
   flex: 1;
   justify-content: center;
-}
-
-.showMobile {
-  display: none;
 }
 
 .scaleDown {

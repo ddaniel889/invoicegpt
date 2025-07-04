@@ -125,18 +125,14 @@
 
 
 
-.unpayment-container {
-    padding: 2rem;
-    max-width: 800px;
-    margin: 0 auto;
-}
 
-.progress-container {
+
+.progressContainer {
     position: relative;
     margin: 10px 0px 20px;
 }
 
-.progress-bar {
+.progressBar {
     display: flex;
     justify-content: space-between;
     position: relative;
@@ -144,14 +140,14 @@
     gap: 40px;
 }
 
-.progress-step {
+.progressStep {
     display: flex;
     flex-direction: column;
     align-items: center;
     position: relative;
 }
 
-.step-indicator {
+.stepIndicator {
     width: 30px;
     height: 30px;
     border-radius: 50%;
@@ -161,25 +157,25 @@
     transition: all 0.3s ease;
 }
 
-.step-label {
+.stepLabel {
     margin-top: 20px;
     font-size: 10px;
     color: var(--_6-color);
     transition: all 0.3s ease;
 }
 
-.progress-step.active .step-indicator {
+.progressStep.active .stepIndicator {
     background-color: var(--_16c098-background);
     transform: scale(1.1);
     box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.2);
 }
 
-.progress-step.active .step-label {
+.progressStep.active .stepLabel {
     color: var(--_16c098-background);
     font-weight: bold;
 }
 
-.progress-line {
+.progressLine {
     position: absolute;
     top: 15px;
     left: 0;
@@ -201,25 +197,25 @@
     }
 }
 
-.progress-step.active .step-indicator {
+.progressStep.active .stepIndicator {
     animation: pulse 2s infinite;
 }
 
-.progress-step:hover .step-indicator {
+.progressStep:hover .stepIndicator {
     transform: scale(1.1);
     cursor: pointer;
 }
 
-.progress-step:hover .step-label {
+.progressStep:hover .stepLabel {
     color: #4CAF50;
 }
 
 @media (max-width: 600px) {
-    .step-label {
+    .stepLabel {
         font-size: 0.8rem;
     }
 
-    .step-indicator {
+    .stepIndicator {
         width: 25px;
         height: 25px;
     }

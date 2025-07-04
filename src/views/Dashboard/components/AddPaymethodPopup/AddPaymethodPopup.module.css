@@ -23,14 +23,6 @@
     background-color: var(--f0-border);
   }
 
-  .detailsBillContainer{
-    p{
-      font-size: 13px;
-      color: var(--8C90A2-color);
-      font-weight: 300;
-    }
-  }
-
   .moreInfoContainer{
     background-color: var(--f5-background);
     transition: background-color 0.3s ease;

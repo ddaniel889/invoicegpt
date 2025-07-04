@@ -94,13 +94,13 @@ const Docs = () => {
   const { user, tableView, docsTableLength, firstTimeDocs } = useSelector(
     (state) => state.user
   );
-  const { contact:ConctactSlice } = useSelector((state) => state.contacts);
-  const [contact,setContact] = useState(ConctactSlice)
-useEffect(() => {
-  
-  setContact(ConctactSlice)
+  const { contact: ConctactSlice } = useSelector((state) => state.contacts);
+  const [contact, setContact] = useState(ConctactSlice)
+  useEffect(() => {
 
-}, [id,ConctactSlice])
+    setContact(ConctactSlice)
+
+  }, [id, ConctactSlice])
 
   const dispatch = useDispatch();
   const { docsByContact, loading } = useSelector((state) => state.docs);
@@ -266,7 +266,7 @@ useEffect(() => {
   useEffect(() => {
     const getOneContactFn = async () => {
       const response = await dispatch(getOneContact({ clientId: id }));
-      console.log('getOneContactFn',response)
+      console.log('getOneContactFn', response)
     };
     getOneContactFn();
   }, [id]);
@@ -374,7 +374,7 @@ useEffect(() => {
               ref={inputRef}
               type="checkbox"
               name="transactionSelected"
-              onChange={() => {}}
+              onChange={() => { }}
               onClick={(e) => {
                 e.stopPropagation();
               }}
@@ -471,8 +471,8 @@ useEffect(() => {
             >
               {row?.description
                 ? row?.description.map((item, index) => (
-                    <span key={index}>{item}</span>
-                  ))
+                  <span key={index}>{item}</span>
+                ))
                 : t("noDescription")}
             </p>
           ) : key === "tag" ? (
@@ -689,9 +689,9 @@ useEffect(() => {
   const defaultBill =
     contact?.infoBill?.find((bill) => bill.default) || contact?.infoBill?.[0];
 
-    
-  const [copyClipboard,setCopyclipboard] = useState(false)
-  const [editingFileTitle,setEditingFileTitle] = useState(false)
+
+  const [copyClipboard, setCopyclipboard] = useState(false)
+  const [editingFileTitle, setEditingFileTitle] = useState(false)
   const inputTitleFile = useRef(null)
 
   useEffect(() => {
@@ -704,21 +704,21 @@ useEffect(() => {
     setContact((prev) => {
       const prevSelectedTags = Array.isArray(prev?.selectedtags) ? prev.selectedtags : [];
       const prevTags = Array.isArray(prev?.tags) ? prev.tags : [];
-  
+
       const mergedSelectedTags = [
         ...prevSelectedTags.filter(
           (existing) => !selectedTags.some((tag) => tag.id === existing.id)
         ),
         ...selectedTags,
       ];
-  
+
       const mergedTags = [
         ...prevTags.filter(
           (existing) => !tags.some((tag) => tag.id === existing.id)
         ),
         ...tags,
       ];
-  
+
       return {
         ...prev,
         selectedtags: mergedSelectedTags,
@@ -726,8 +726,8 @@ useEffect(() => {
       };
     });
   }, [selectedTags, tags]);
-  
-  
+
+
 
   const handleBtnsActions = (type) => {
     if (!contact) return;
@@ -739,10 +739,10 @@ useEffect(() => {
         navigator.clipboard.writeText(window.location.href)
           .then(() => console.log('URL copiada al portapapeles'))
           .catch((err) => console.error('Error al copiar al portapapeles:', err));
-          setCopyclipboard(true)
-          setTimeout(() => {
-            setCopyclipboard(false)
-          }, 5000);
+        setCopyclipboard(true)
+        setTimeout(() => {
+          setCopyclipboard(false)
+        }, 5000);
         break;
 
       case 'callPhoneNumber':
@@ -767,8 +767,8 @@ useEffect(() => {
         }
         break;
 
-        case "inputFileTitle":
-          setEditingFileTitle((prev) => !prev)
+      case "inputFileTitle":
+        setEditingFileTitle((prev) => !prev)
         break;
       default:
         console.warn('Tipo de acción no reconocido:', type);
@@ -778,37 +778,37 @@ useEffect(() => {
 
 
   const agentItems = [
-    { id: "textBox", label: t('textBox'),Icon:TextBoxIcon },
-    { id: "number", label: t('number'),Icon:NumberIcon },
-    { id: "unitOfMeasurement", label: t('unitOfMeasurement'),Icon:UnitOfMeasurementIcon },
-    { id: "amount", label: t('amount'),Icon:AmountIcon },
-    { id: "discount", label: t('discount'),Icon:DiscountIcon },
-    { id: "percentage", label: t('percentage'),Icon:PercentageIcon },
-    { id: "date", label: t('date'),Icon:DateIcon },
-    { id: "dateRanges", label: t('dateRanges'),Icon:DateRangesIcon },
-    { id: "location", label: t('location'),Icon:LocationIcon },
-    { id: "filesMedia", label: t('filesMedia'),Icon:FilesMediaIcon },
-    { id: "list", label: t('list'),Icon:listIcon },
-    { id: "category", label: t('category'),Icon:CategoryIcon },
-    { id: "colorList", label: t('colorList'),Icon:ContactIdentification },
-    { id: "tag", label: t('tag'),Icon:TagIcon },
-    { id: "status", label: t('status'),Icon:StatusIcon },
-    { id: "checklist", label: t('checklist'),Icon:ChecklistIcon },
-    { id: "email", label: t('email'),Icon:EmailIcon },
-    { id: "phone", label: t('phone'),Icon:PhoneIcon },
-    { id: "contact", label: t('contact'),Icon:ContactIcon },
-    { id: "asset", label: t('asset'),Icon:AssetIcon },
-    { id: "url", label: t('Url'),Icon:UrlIcon },
-    { id: "chronometer", label: t('chronometer'),Icon:ChronometerIcon },
-    { id: "voiceRecorder", label: t('voiceRecorder'),Icon:VoiceRecorderIcon },
-    { id: "language", label: t('language'),Icon:LanguageIcon },
-    { id: "formula", label: t('formula'),Icon:FormulaIcon },
-    { id: "assessment", label: t('assessment'),Icon:AssessmentIcon },
+    { id: "textBox", label: t('textBox'), Icon: TextBoxIcon },
+    { id: "number", label: t('number'), Icon: NumberIcon },
+    { id: "unitOfMeasurement", label: t('unitOfMeasurement'), Icon: UnitOfMeasurementIcon },
+    { id: "amount", label: t('amount'), Icon: AmountIcon },
+    { id: "discount", label: t('discount'), Icon: DiscountIcon },
+    { id: "percentage", label: t('percentage'), Icon: PercentageIcon },
+    { id: "date", label: t('date'), Icon: DateIcon },
+    { id: "dateRanges", label: t('dateRanges'), Icon: DateRangesIcon },
+    { id: "location", label: t('location'), Icon: LocationIcon },
+    { id: "filesMedia", label: t('filesMedia'), Icon: FilesMediaIcon },
+    { id: "list", label: t('list'), Icon: listIcon },
+    { id: "category", label: t('category'), Icon: CategoryIcon },
+    { id: "colorList", label: t('colorList'), Icon: ContactIdentification },
+    { id: "tag", label: t('tag'), Icon: TagIcon },
+    { id: "status", label: t('status'), Icon: StatusIcon },
+    { id: "checklist", label: t('checklist'), Icon: ChecklistIcon },
+    { id: "email", label: t('email'), Icon: EmailIcon },
+    { id: "phone", label: t('phone'), Icon: PhoneIcon },
+    { id: "contact", label: t('contact'), Icon: ContactIcon },
+    { id: "asset", label: t('asset'), Icon: AssetIcon },
+    { id: "url", label: t('Url'), Icon: UrlIcon },
+    { id: "chronometer", label: t('chronometer'), Icon: ChronometerIcon },
+    { id: "voiceRecorder", label: t('voiceRecorder'), Icon: VoiceRecorderIcon },
+    { id: "language", label: t('language'), Icon: LanguageIcon },
+    { id: "formula", label: t('formula'), Icon: FormulaIcon },
+    { id: "assessment", label: t('assessment'), Icon: AssessmentIcon },
   ];
   const parameterTypes = [...new Set(contact?.parameters?.map(p => p.type))];
   const iconsToRender = agentItems.filter(item => parameterTypes.includes(item.id));
 
-  console.log('contact',contact)
+  console.log('contact', contact)
 
   return (
     <>
@@ -847,112 +847,112 @@ useEffect(() => {
                   </span>
                 </div>
                 <div className={styles.info}>
-                <div className={styles.iconsContainer}>
-  {iconsToRender.map(({ id, label, Icon }) => (
-    <div key={id} className={styles.iconWrapper} title={label}>
-      <Icon />
-    </div>
-  ))}
-</div>
+                  <div className={styles.iconsContainer}>
+                    {iconsToRender.map(({ id, label, Icon }) => (
+                      <div key={id} className={styles.iconWrapper} title={label}>
+                        <Icon />
+                      </div>
+                    ))}
+                  </div>
 
                 </div>
               </div>
             </div>
             <div className={styles.rightSideTransactions}>
-             <div className={styles.btnsContainer}>
-             <Button
-                action={() => {
-                  dispatch(selectDocument({ item: null }));
-                  setShowNewContact(true);
-                }}
-                headerStyle={{padding:"12px 16px"}}
-              >
-                {t("newTransaction")}
-              </Button>
+              <div className={styles.btnsContainer}>
+                <Button
+                  action={() => {
+                    dispatch(selectDocument({ item: null }));
+                    setShowNewContact(true);
+                  }}
+                  headerStyle={{ padding: "12px 16px" }}
+                >
+                  {t("newTransaction")}
+                </Button>
 
-              <Button
-                action={() => {
-                  setShowEditContact(true);
-                }}
-                type="lightGray"
-                headerStyle={{borderRadius:"999px",padding:"12px 16px"}}
-              >
-                <PencilEdit height={15} width={15}/>
-                {t("edit")}
-              </Button>
-              <Button
-                action={() => {
-                  // setShowEditContact(true);
-                }}
-                type="lightGray"
-                headerStyle={{borderRadius:"12px",padding:"16px 4px"}}
-              >
-               <Dots style={{transform:'rotate(90deg)'}}/>
-              </Button>
-             </div>
-             <div className={styles.btnContactInfoContainer}>
-        <Button
-          type="border"
-          action={() => handleBtnsActions("clipboard")}
-        >
-          <GreenCopyIcon
-            className={copyClipboard && styles.activeBtn}
-          />
-        </Button>
-        {contact?.companyPhoneNumber?.length > 0 && (
-          <Button
-          type="border"
-          action={() => handleBtnsActions("callPhoneNumber")}
-          >
-            <GreenPhoneIcon />
-          </Button>
-        )}
-        {contact?.companyEmail && (
-          <Button
-            type="border"
-            action={() => handleBtnsActions("email")}
-          >
-            <GreenMailIcon />
-          </Button>
-        )}
-          {contact?.webSite && (
-            <Button
-              type="border"
-              action={() => handleBtnsActions("website")}
-            >
-              <GreenWebIcon />
-            </Button>
-          )}
-        <Button
-          type="border"
-          action={() => {
-            setShowAddTags(true);
-          }}
-        >
-          <GrayTagIcon
-            className={showAddTags && styles.activeBtn}
-          />
-        </Button>
-      </div>
-   <div className={styles.selectedTagsContainer}>
-   {contact?.selectedtags?.map((tag, i) => (
-  <div key={tag.id || i} style={{ background: tag.color }} className={styles.selectedTags}>
-    {tag.name}
-    <DeleteButton action={() => {
-       setContactData((prev) => ({
-        ...prev,
-        selectedtags: prev.selectedtags.filter((tag) => tag.id !== tag.id),
-      }));
-    }}/>
-  </div>
-))}
-   </div>
+                <Button
+                  action={() => {
+                    setShowEditContact(true);
+                  }}
+                  type="lightGray"
+                  headerStyle={{ borderRadius: "999px", padding: "12px 16px" }}
+                >
+                  <PencilEdit height={15} width={15} />
+                  {t("edit")}
+                </Button>
+                <Button
+                  action={() => {
+                    // setShowEditContact(true);
+                  }}
+                  type="lightGray"
+                  headerStyle={{ borderRadius: "12px", padding: "16px 4px" }}
+                >
+                  <Dots style={{ transform: 'rotate(90deg)' }} />
+                </Button>
+              </div>
+              <div className={styles.btnContactInfoContainer}>
+                <Button
+                  type="border"
+                  action={() => handleBtnsActions("clipboard")}
+                >
+                  <GreenCopyIcon
+                    className={copyClipboard && styles.activeBtn}
+                  />
+                </Button>
+                {contact?.companyPhoneNumber?.length > 0 && (
+                  <Button
+                    type="border"
+                    action={() => handleBtnsActions("callPhoneNumber")}
+                  >
+                    <GreenPhoneIcon />
+                  </Button>
+                )}
+                {contact?.companyEmail && (
+                  <Button
+                    type="border"
+                    action={() => handleBtnsActions("email")}
+                  >
+                    <GreenMailIcon />
+                  </Button>
+                )}
+                {contact?.webSite && (
+                  <Button
+                    type="border"
+                    action={() => handleBtnsActions("website")}
+                  >
+                    <GreenWebIcon />
+                  </Button>
+                )}
+                <Button
+                  type="border"
+                  action={() => {
+                    setShowAddTags(true);
+                  }}
+                >
+                  <GrayTagIcon
+                    className={showAddTags && styles.activeBtn}
+                  />
+                </Button>
+              </div>
+              <div className={styles.selectedTagsContainer}>
+                {contact?.selectedtags?.map((tag, i) => (
+                  <div key={tag.id || i} style={{ background: tag.color }} className={styles.selectedTags}>
+                    {tag.name}
+                    <DeleteButton action={() => {
+                      setContactData((prev) => ({
+                        ...prev,
+                        selectedtags: prev.selectedtags.filter((tag) => tag.id !== tag.id),
+                      }));
+                    }} />
+                  </div>
+                ))}
+              </div>
 
             </div>
-          
+
           </div>
-          <div className={styles.searchPaginationContainer}><SearchIconWithIcon searchTerm={searchTerm}setSearchTerm={setSearchTerm} ref={searchInputRef}>
-          <>
+          <div className={styles.searchPaginationContainer}><SearchIconWithIcon searchTerm={searchTerm} setSearchTerm={setSearchTerm} ref={searchInputRef}>
+            <>
               <div
                 style={{ marginLeft: "5px" }}
                 className={styles.searchIconsWrappers}
@@ -965,8 +965,8 @@ useEffect(() => {
                 options={options}
               />
             </>
-        </SearchIconWithIcon>
-        {totalTransactions > 20 && (
+          </SearchIconWithIcon>
+            {totalTransactions > 20 && (
               <PaginationTables
                 totalData={totalTransactions}
                 limit={limit}
@@ -1192,7 +1192,7 @@ useEffect(() => {
           />
         )}
 
-{showAddTags && (
+        {showAddTags && (
           <NewTag
             setShowNewTagModal={setShowAddTags}
             setSelectedTags={setSelectedTags}

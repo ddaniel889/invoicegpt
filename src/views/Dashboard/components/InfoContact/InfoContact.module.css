@@ -58,53 +58,16 @@
   border-bottom: 1px solid #ebebeb;
   padding: 24px 0px;
 }
-.detailTitle {
-  font-size: 16px;
-  font-weight: 400;
-  color: #222;
-}
-.rowSpaced {
-  display: flex;
-  width: 100%;
-  justify-content: space-between;
-  align-items: center;
-}
+
+
 .optionsContainer {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.detailEdit {
-  font-size: 16px;
-  font-weight: 400;
-  color: #222;
-  text-decoration: underline;
-  cursor: pointer;
-  user-select: none;
-}
-.fieldSpan {
-  padding: 4px 0px;
-  text-transform: capitalize;
-}
-.detailContent {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 4px;
-  span {
-    font-size: 14px;
-    font-weight: 400;
-    color: #717171;
-  }
-  input {
-    background-color: var(--f4-background);
-  }
-}
 
-.detailContentColumn {
-  flex-direction: column;
-}
+
 
 .phoneRow,
 .phoneContainer {
@@ -119,22 +82,7 @@
   width: 100%;
 }
 
-.phoneDisplayContainer {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  gap: 10px;
-  .fieldSpan {
-    padding: 12px;
-    align-items: center;
-    display: flex;
-    gap: 5px;
-    svg {
-      height: 20px;
-      width: 20px;
-    }
-  }
-}
+
 
 .editButton,
 .addButton {
@@ -154,16 +102,6 @@
   width: 100%;
   padding: 12px;
 }
-.tagInput {
-  border: none;
-  border-bottom: 1px solid #e9e9e9;
-  outline: none;
-  background: transparent;
-  font-size: 14px;
-  font-weight: 400;
-  color: #717171;
-  padding: 4px 0;
-}
 
 .input::placeholder {
   color: #c4c4c4;
@@ -171,17 +109,8 @@
 .inputEdit::placeholder {
   color: #c4c4c4;
 }
-.invoiceContainer {
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
-  width: 100%;
-  .invoiceDeleteRow {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-}
+
+
 .typeClient {
   display: flex;
   align-items: end;
@@ -194,25 +123,7 @@
   gap: 30px;
   width: 100%;
 }
-.paymethodContent {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-}
 
-.paymentMethodRow {
-  border-bottom: 1px solid #ebebeb;
-  padding-bottom: 12px;
-  width: 100%;
-}
-
-.deleteRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-}
 
 .btnSectionsSelector {
   background-color: var(--f9-background);
@@ -414,19 +325,7 @@ label {
   }
   }
 }
-.billInfoInputs {
-  display: flex;
-  flex-direction: column;
-  > div {
-    display: flex;
-    flex: 1;
-    gap: 10px;
-    box-sizing: border-box;
-    .info {
-      width: 100%;
-    }
-  }
-}
+
 .infoBillContainer {
   display: flex;
   flex-direction: column;
@@ -478,9 +377,6 @@ label {
   }
 }
 
-.info1 {
-  margin-top: 20px;
-}
 .info {
   display: flex;
   margin-top: 20px;
@@ -492,11 +388,7 @@ label {
     font-weight: bold;
   }
 }
-.billInfoInputs .info {
-  flex-direction: column;
-  align-items: start;
-  flex-wrap: wrap;
-}
+
 .row {
   display: flex;
   gap: 10px;

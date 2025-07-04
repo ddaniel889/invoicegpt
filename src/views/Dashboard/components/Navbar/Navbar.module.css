@@ -65,11 +65,7 @@
   gap: 15px;
 }
 
-.flagContainer {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
+
 
 .navLinks li {
   cursor: pointer;
@@ -180,14 +176,8 @@
   }
 }
 
-.display {
-  display: block;
-}
-.showGrid {
-  gap: 20px;
-  overflow-y: auto;
-  max-height: calc(100vh - 50px);
-}
+
+
 .buttonContainer {
   width: 100%;
   display: flex;
@@ -217,17 +207,7 @@
   }
 }
 
-@media (max-width: 768px) {
-  .showGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
 
-@media (max-width: 480px) {
-  .showGrid {
-    grid-template-columns: repeat(1, 1fr);
-  }
-}
 .solucionesHover + .none,
 .solucionesWrapper .none {
   display: none !important;
@@ -238,27 +218,8 @@
 .solucionesWrapper:hover .solutionsContainer {
   display: grid;
 }
-.solutionTextHeader {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.iconSolutions {
-  height: 20px;
-  width: 20px;
-}
-.iconContainerSolutions {
-  display: flex;
-  width: 20px;
-  height: 20px;
-  padding: 10px;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  border-radius: 5px 0px 0px 5px;
-  border: 1px solid var(--_10a37f-border);
-  background: var(--_10a37f-background);
-}
+
+
 @media (max-width: 1000px) {
   .navFlex {
     flex-direction: column-reverse;
@@ -320,11 +281,7 @@
     left: 0;
     background-color: transparent;
   }
-  .chevDownIcon {
-    filter: brightness(100%);
 
-    -webkit-filter: brightness(100%);
-  }
   .navLinksOpen {
     left: 0;
     top: 0;

@@ -2,11 +2,6 @@
     display: flex;
     gap: 20px;
   }
-  .ProfileImageContainer {
-    width: 150px;
-    height: 150px;
-    padding: 40px;
-  }
   .infoAgentSection {
     display: flex;
     flex-direction: column;
@@ -63,9 +58,7 @@
   }
 
 
-  .typeContactDisabled {
-    background-color: transparent;
-  }
+
   .infoAgentSection,
   .chatSection {
     flex: 1;
@@ -257,10 +250,7 @@
     gap: 10px;
     padding: 5px;
     justify-content: space-between;
-    .connect {
-      height: 10px;
-      width: 10px;
-    }
+
     .container {
       display: flex;
       align-items: center;

@@ -133,50 +133,7 @@
   }
 }
 
-.whatsappConfiguration {
-  background-color: var(--f4-background);
-  display: flex;
-  align-items: center;
-  padding: 0px 16px;
-  flex-wrap: wrap;
-  max-height: 90px;
-  border-radius: 4px;
-}
 
-.labelWhatsappConfiguration {
-  display: flex;
-  width: auto;
-  align-items: center;
-  margin: 0px;
-}
-
-.inputEmailConfiguration {
-  background: transparent;
-  border: 0px;
-  padding: 0px 8px;
-  outline: 0px;
-  width: 150px;
-  height: 31px;
-  max-width: 400px;
-}
-
-.subjectEmailContainer {
-  background-color: var(--f4-background);
-  display: flex;
-  height: 31px;
-  align-items: center;
-  padding: 0px 16px;
-  border-radius: 4px;
-}
-
-.inputEmailConfiguration {
-  background: transparent;
-  border: 0px;
-  padding: 0px 8px;
-  outline: 0px;
-  width: 100%;
-  height: 31px;
-}
 
 .iconContainer2 {
   border: 1px solid var(--f4-background);

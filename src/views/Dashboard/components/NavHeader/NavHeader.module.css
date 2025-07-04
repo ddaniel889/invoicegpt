@@ -118,63 +118,6 @@
   }
 }
 
-.ayFolderImage {
-  margin-top: 5px;
-  width: clamp(
-    240px,
-    23vw,
-    180px
-  ); 
-  height: auto; 
-  object-fit: contain; 
-}
-
-.navHeaderDescription {
-  font-size: clamp(12px, 2vw, 18px);
-  color: #676767;
-  display: block;
-  width: 100%;
-  margin: 0 auto;
-  margin-bottom: 20px;
-  text-align: center;
-  padding: 0 20px;
-}
-
-.spacedFullDiv {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 0px 92px;
-}
-.nextSteps {
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  font-size: 25px;
-  gap: 10px;
-  margin-bottom: 10px;
-  color: var(--_16c098-color);
-  display: flex;
-  flex-direction: column;
-}
-
-.invoiceGPT {
-  font-weight: 700;
-  width: 210px;
-  font-size: 36px;
-  background: linear-gradient(90deg, #16c098 0%, #5c6f37 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.invisibleDiv {
-  width: 210px;
-}
-
-@media (max-width: 549px) {
-}
 
 .videoPopupOverlay {
   position: fixed;

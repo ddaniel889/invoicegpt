@@ -19,7 +19,7 @@
   background-color: var(--white-background);
   border-radius: 12px;
   z-index: 999;
-  overflow: hidden;
+  overflow:buttons_header hidden;
 }
 
 .cardsContainer {
@@ -90,22 +90,11 @@
   background: transparent;
 }
 
-.content_header {
-  background-color: var(--white-background);
-  border-bottom: 1px solid var(--e3-border);
-}
 
 .header {
   display: flex;
   justify-content: space-between;
   padding: 24px;
-}
-
-.buttons_header {
-  margin-top: 15px;
-  display: flex;
-  justify-content: center;
-  gap: 2%;
 }
 
 @media screen and (max-width: 900px) {
@@ -114,16 +103,6 @@
   }
 
   .leftContainer {
-    .buttons_header {
-      button {
-        display: inline-block;
-        width: 1ch;
-        overflow: hidden;
-        flex: 1;
-        font-size: 13px;
-        padding: 0;
-      }
-    }
 
     [class^="data_contain"] {
       [class^="icon"]{
@@ -155,57 +134,8 @@
   }
 }
 
-.button_header {
-  border-radius: 8px;
-  border: none;
-  height: 38px;
-  width: 32%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--_b4-color);
-  background-color: transparent;
-  font-size: 16px;
-  font-weight: 500 !important;
-  cursor: pointer;
-}
 
-.button_header_active {
-  background-color: var(--white-background);
-  border: 1px solid  var();
-  color: var(--_0d-color);
-}
 
-.container_buttons_footer {
-  display: flex;
-  justify-content: end;
-  height: 52px;
-  display: flex;
-}
-
-.buttons_footer {
-  height: 44px;
-  border-radius: 10px;
-  cursor: pointer;
-}
-
-.button_back {
-  border: 1px solid var(--cb-border);
-  background-color: var(--white-background);
-  font-size: 16px;
-  font-weight: bold;
-  font-weight: 500;
-}
-
-.button_add {
-  border: none;
-  background-color: var(--_233f39-background);
-  color: var(--white-color);
-  display: flex;
-  gap: 10px;
-  font-size: 16px;
-  font-weight: bold;
-}
 
 .buttonsContainer {
   display: flex;
@@ -215,43 +145,6 @@
   align-items: center;
 }
 
-.buttons_footer {
-  height: 44px;
-  border-radius: 8px;
-  cursor: pointer;
-  padding: 0px 24px;
-}
-
-.button_back {
-  border: 1px solid var(--cb-border);
-  background-color: var(--white-background);
-  font-size: 16px;
-  font-weight: bold;
-}
-
-.button_add {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  background-color: var(--_10a37f var(--_10a37f-border)-background);
-  color: var(--white-color);
-  display: flex;
-  gap: 22px;
-  font-size: 16px;
-  font-weight: bold;
-}
-
-.headerContainer {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--f5-background);
-  height: 64px;
-  min-height: 64px;
-  padding: 0px 20px;
-}
 
 .headerLeft {
   display: flex;

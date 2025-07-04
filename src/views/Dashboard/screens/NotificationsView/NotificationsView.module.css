@@ -44,14 +44,6 @@
   border-radius: 3px;
 }
 
-.noNotifications {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  text-align: center;
-  font-size: 14px;
-}
 
 .notification {
   display: flex;
@@ -77,27 +69,3 @@
     cursor: pointer;
   }
 }
-
-.notificationHeader {
-  display: flex;
-  justify-content: space-between;
-}
-
-.notificationHeader div {
-  display: flex;
-  gap: 10px;
-}
-
-.notificationContent {
-  display: flex;
-  gap: 10px;
-  padding-left: 20px;
-  margin-top: 20px;
-}
-
-.notificationDate {
-  display: flex;
-  justify-content: end;
-  gap: 10px;
-}
-

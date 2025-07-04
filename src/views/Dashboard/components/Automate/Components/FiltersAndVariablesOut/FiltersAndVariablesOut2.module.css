@@ -125,9 +125,6 @@
   justify-content: center;
 }
 
-.minusBlackIcon {
-  background: var(--_46-background);
-}
 
 .subtitleContentInput {
   font-weight: 300;
@@ -410,16 +407,7 @@
   }
 }
 
-.buttonsTypeCondition {
-  display: flex;
-  align-items: center;
-  justify-content: end;
-  gap: 10px;
-  width: 100%;
-  min-height: fit-content;
-  box-sizing: border-box;
-  margin-top: 15px;
-}
+
 
 .changeTypeContainerButton {
   display: flex;
@@ -486,37 +474,7 @@
   width: 100%;
 }
 
-.newCategory {
-  color: var(--_18181b-color);
-  font-family: Inter;
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 22.4px;
 
-  span {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-  }
-}
-
-.columnCategory {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.newCategoryRowDropdown {
-  display: flex;
-  gap: 20px;
-}
-
-.stateCategoryRow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
 
 .keywordContainer {
   display: flex;
@@ -552,17 +510,7 @@
   background-color: var(--white-background);
 }
 
-.saveFilterButton {
-  background-color: var(--e7-background);
-  border: none;
-  cursor: pointer;
-  padding: 8px;
-  border-radius: 8px;
-  border: 0px solid var(--cb-border);
-  justify-content: center;
-  align-items: center;
-  color: var(--_808487-color);
-}
+
 
 .labelNameFromRulesFilter {
   width: 100%;
@@ -709,28 +657,7 @@
   background: var(--f8f9fa-background);
 }
 
-.labelHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
 
-.labelHeader span {
-  font-weight: bold;
-}
-
-.labelHeader button {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 16px;
-}
-
-.droppableContainer {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
 
 .loaderGenerar {
   width: 30px;

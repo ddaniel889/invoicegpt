@@ -40,17 +40,7 @@
   overflow: visible;
 }
 
-.colorPaletteSection {
-  min-height: 200px;
-}
 
-.advancedSection {
-  min-height: fit-content;
-}
-
-.downloadSection {
-  min-height: 60px;
-}
 
 @media (max-width: 1200px) {
   .settingsPanel {
@@ -82,9 +72,7 @@
     overflow: visible;
   }
 
-  .colorPaletteSection {
-    min-height: 180px;
-  }
+
 }
 
 @media (max-width: 768px) {
@@ -115,17 +103,9 @@
     overflow: visible;
   }
 
-  .colorPaletteSection {
-    min-height: auto;
-  }
 
-  .advancedSection {
-    min-height: auto;
-  }
 
-  .downloadSection {
-    min-height: auto;
-  }
+
 }
 
 @media (max-width: 600px) {
@@ -138,10 +118,7 @@
   }
 
   .qrStyleSection,
-  .logoSection,
-  .colorPaletteSection,
-  .advancedSection,
-  .downloadSection {
+  .logoSection{
     width: 100%;
     overflow: visible;
   }
@@ -157,10 +134,7 @@
   }
 
   .qrStyleSection,
-  .logoSection,
-  .colorPaletteSection,
-  .advancedSection,
-  .downloadSection {
+  .logoSection{
     min-height: auto;
     overflow: visible;
   }

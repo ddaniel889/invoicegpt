@@ -4,23 +4,23 @@ import styles from "./Progress.module.css"
 
 const Progress = ({ resume }) => {
   return (
-    <div className={styles["kanban-lines"]}>
-      <div className={`${styles["kanban-line"]} ${styles["kanban-line--todo"]}`} data-percentage={resume.deny}>
-        <div className={styles["kanban-line__info"]}>
-          <span className={styles["kanban-line__title"]}>To Do</span>
-          <span className={styles["kanban-line__count"]}>{'10/100'}</span>
+    <div className={styles.kanbanLines}>
+      <div className={`${styles.kanbanLine} ${styles.kanbanLineTodo}`} data-percentage={resume.deny}>
+        <div className={styles.kanbanLineInfo}>
+          <span className={styles.kanbanLineTitle}>To Do</span>
+          <span className={styles.kanbanLineCount}>{'10/100'}</span>
         </div>
       </div>
-      <div className={`${styles["kanban-line"]} ${styles["kanban-line--inprogress"]}`} data-percentage={resume.pendent}>
-        <div className={styles["kanban-line__info"]}>
-          <span className={styles["kanban-line__title"]}>In Progress</span>
-          <span className={styles["kanban-line__count"]}>{'20/100'}</span>
+      <div className={`${styles.kanbanLine} ${styles.kanbanLineInProgress}`} data-percentage={resume.pendent}>
+        <div className={styles.kanbanLineInfo}>
+          <span className={styles.kanbanLineTitle}>In Progress</span>
+          <span className={styles.kanbanLineCount}>{'20/100'}</span>
         </div>
       </div>
-      <div className={`${styles["kanban-line"]} ${styles["kanban-line--done"]}`} data-percentage={resume.success}>
-        <div className={styles["kanban-line__info"]}>
-          <span className={styles["kanban-line__title"]}>Done</span>
-          <span className={styles["kanban-line__count"]}>{'70/100'}</span>
+      <div className={`${styles.kanbanLine} ${styles.kanbanLineDone}`} data-percentage={resume.success}>
+        <div className={styles.kanbanLineInfo}>
+          <span className={styles.kanbanLineTitle}>Done</span>
+          <span className={styles.kanbanLineCount}>{'70/100'}</span>
         </div>
       </div>
     </div>
