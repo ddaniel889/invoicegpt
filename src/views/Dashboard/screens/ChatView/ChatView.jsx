@@ -25,7 +25,7 @@ import { ReactComponent as Pinned } from "../../assets/PinnedIcon.svg";
 import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
 import { ReactComponent as ExploreCommunitiIcon } from "../../assets/exploreCommunitiIcon.svg";
 import { ReactComponent as IconClose } from "../../assets/closeGray.svg";
-
+import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 // import ExploreCommuniti from "./ExploreCommuniti/ExploreCommuniti.jsx"
 // import horizontalDots from "../../assets/S3/horizontalDots.svg";
 import * as XLSX from "xlsx";
@@ -107,7 +107,7 @@ import {
   restartLastMessage,
   searchInWebAction,
 } from "../../../../actions/chat.js";
-import {updateAccount } from "../../../../actions/user";
+import {getTokens, updateAccount, updateTokens } from "../../../../actions/user";
 
 import { apiUrl } from "../../../../apiBackend.js";
 // import Button from "../../components/Button/Button.jsx";
@@ -182,7 +182,8 @@ export const ChatBody = ({
   finishedResponseBot,
   setIsPaused,
   setItemsSelected,
-  itemsSelected
+  itemsSelected,
+  tokens
 }) => {
   useEffect(() => {
     if (!inputValue && proptText) {
@@ -1535,25 +1536,30 @@ export const ChatBody = ({
 
 
    useEffect(() => {
-    if (messages.length > 0) {
+    if (messages?.length > 0) {
       // console.log('esto es messages',messages)
       const reversedIndex = messages.slice().reverse().findIndex(message => message.type == "me"  && message.text.includes("sk-proj-"));
-      const realIndex = reversedIndex === -1 ? -1 : messages.length - 1 - reversedIndex;
+      const realIndex = reversedIndex === -1 ? -1 : messages?.length - 1 - reversedIndex;
       // console.log('findToken',realIndex)
-      if(messages.length > realIndex+1){
+      if(messages?.length > realIndex+1){
       const tokenAccepted = messages[realIndex+1].type == "bot" && messages[realIndex+1].text.includes('El token ha sido ingresado correctamente. ¡Acceso autorizado!')
       // console.log('tokenAccepted',tokenAccepted)
       if(tokenAccepted){
        const token = messages[realIndex].text
-       const fined = user?.tokens?.find(tok => tok.token == token)
+       const fined = tokens?.tokens?.find(tok => tok.token == token)
        const fn = async () => {
         await dispatch(updateAccount({
                               data: {
                                 ...user,
-                                tokens: [{token:token, active: true},...(user?.tokens?.map(tok => {return {token:tok.token, active:false}}) || [])],
                                 tokenGPT: token
                               },
                             }));
+         await dispatch(updateTokens({
+                              data: {...tokens,
+                                tokens: [{token:token, active: true},...(tokens?.tokens?.map(tok => {return {token:tok.token, active:false}}) || [])],
+                              },
+                              id: user?.id?.split("_").pop()
+                            }));                           
        }
        if(!fined)fn()
       
@@ -1562,22 +1568,63 @@ export const ChatBody = ({
     }
   }, [messages])
 
-  const options = user?.tokens?.map(tok => {return {icon: TokenOpenAI, text:tok.token}})
-  // const options = user?.tokens?.map(tok => tok.token.slice(0,10))
+  // const options = user?.tokens?.map(tok => {return {icon: TokenOpenAI, text:tok.token}})
 
-  let selectedOption = user?.tokens?.find(tok => tok.active)
   
 
+   let options = [
+    {
+      name:  t('tokenOpenAI'),
+      label: <> <TokenOpenAI height={20} width={20}/> {t("tokenOpenAI")}</>,
+      subOptions: tokens?.tokens?.map(tok => {return { display: tok.token.slice(0,23), value:tok.token}})
+      
+    },
+    {
+      name: t('tokenDeekSeek'),
+      label: t("tokenDeekSeek"),
+      subOptions: []
+      
+    },
+  ];
+
+  let optionsFiltered = options.filter(option => option?.subOptions?.length > 0)  
+
+  // let selectedOption = user?.tokens?.find(tok => tok.active)
+  const currentToken  = tokens?.tokens?.find(tok => tok.active)?.token
+
+  const [selectedOption, setSelectedOption] = useState({[t('tokenOpenAI')]: currentToken});
+
+ useEffect(() => {
+    tokenSelected(selectedOption[t("tokenOpenAI")]);
+  }, [selectedOption[t("tokenOpenAI")]]);
+
+  console.log('esto es tokens', tokens)
+
   const tokenSelected = async (tokenText) => {
-           await dispatch(updateAccount({
+
+      if(tokens?.tokens?.find(tok => tok.token == tokenText)){
+
+         await dispatch(updateAccount({
                                     data: {
                                       ...user,
-                                      tokens: [...user?.tokens?.map(tok => {
-                                        if(tok.token === tokenText.text) return {token:tok.token, active:true}
-                                        else return {token:tok.token, active:false}})],
-                                      tokenGPT: tokenText.text
-                                    },
+                                      tokenGPT: tokenText
+                                      }
                                   }));
+
+    
+           await dispatch(updateTokens({
+                                    data: {...tokens,
+                                      tokens: [...tokens?.tokens?.map(tok => {
+                                        if(tok.token === tokenText) return {token:tok.token, active:true}
+                                        else return {token:tok.token, active:false}}).sort((a, b) => {
+                                    if (a.active === b.active) return 0;
+                                   return a.active ? -1 : 1;
+                                    })],
+                                      tokenGPT: tokenText
+                                      },
+                                    id: user?.id?.split("_").pop()
+                                  }));
+                                }
     }
 
 
@@ -2784,11 +2831,18 @@ export const ChatBody = ({
                       </div>
                     </div>
                   )}
-                  {user?.tokens?.length > 0 &&
+                  {tokens?.tokens?.length > 0 &&
               <div style={{position:"relative"}}>
-                <div style={{position:"absolute", right:"-15px"}}>
+                <div style={{position:"absolute", right:"-15px", top:"3px"}}>
+
+                    <FiltersDropdownContainer
+                                    setSelectedFilters={setSelectedOption}
+                                    selectedFilters={selectedOption}
+                                    options={optionsFiltered}
+                                    father={"chatToken"}
+                                  />
                   
-                <CustomDropdown
+                {/* <CustomDropdown
                 height="25px"
         options={options}
         selectedOption={<>
@@ -2797,7 +2851,7 @@ export const ChatBody = ({
         setSelectedOption={(option) => tokenSelected(option)}
         father={"ChatToken"}
         type={'token'}
-                />
+                /> */}
                 </div>
               </div>}
               </div>
@@ -2805,7 +2859,7 @@ export const ChatBody = ({
             {!isAgentPopup && renderMessage()}
           </div>
 
-         {user?.tokens?.length > 0 && <div style={{height:"25px"}}></div>}
+         {tokens?.tokens?.length > 0 && <div style={{height:"25px"}}></div>}
 
           {shouldRenderActions &&
             (windowWidth >= 768 ? (
@@ -2889,7 +2943,7 @@ const ChatView = ({ }) => {
   const { currentChat, loading, chatList, setChatList } = useSelector((state) => state.chat);
   const [chatAgentId, setChatAgentId] = useState(null);
   // const [chats, setChats] = useState([]);
-  const { user, totalNotification, showAutomation } = useSelector((state) => state.user, shallowEqual);
+  const { user, totalNotification, showAutomation,tokens } = useSelector((state) => state.user, shallowEqual);
   const location = useLocation();
   const [newChat, setNewChat] = useState()
   const [containsArroba, setContainsArroba] = useState(null)
@@ -3484,6 +3538,10 @@ const ChatView = ({ }) => {
     };
   }, []);
 
+  useEffect(() => {
+    dispatch(getTokens({id: user?.id?.split("_").pop()}))
+  },[])
+
 
   return (
     <div className={styles.chatSection}>
@@ -3525,6 +3583,7 @@ const ChatView = ({ }) => {
       <ChatBody
         handleSendMessage={handleSendMessage}
         user={user}
+        tokens={tokens}
         isLoadBot={isLoadBot}
         windowWidth={windowWidth}
         showReply={showReply}

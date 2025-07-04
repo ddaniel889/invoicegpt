@@ -6,7 +6,7 @@ import { AutomateDataComponent } from "../../../Automate/utils/automatesJson";
 import { useDispatch, useSelector } from "react-redux";
 import CardAutomate from "../../../Automate/Components/CardAutomate/CardAutomate";
 import { deleteAutomation, getAllUserAutomationsWithFilter } from "../../../../../../actions/automate";
-import {updateAccount } from "../../../../../../actions/user";
+import {updateAccount,updateTokens,getTokens } from "../../../../../../actions/user";
 import { useTranslation } from "react-i18next";
 import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
 import PaginationTables from "../../../PaginationTables/PaginationTables";
@@ -36,7 +36,7 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
   const [limit, setLimit] = useState(20);
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState(0);
-  const { user } = useSelector((state) => state.user);
+  const { user, tokens } = useSelector((state) => state.user);
   const [userId, setUserId] = useState()
   const [localAutomations, setLocalAutomations] = useState([])
 
@@ -179,16 +179,27 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
   }
 
   const tokenSelected = async (tokenText) => {
+      await dispatch(updateAccount({
+                                    data: {
+                                      ...user,
+                                      tokenGPT: tokenText
+                                      }
+                                  }));
 
-         await dispatch(updateAccount({
-                                  data: {
-                                    ...user,
-                                    tokens: [...user?.tokens?.map(tok => {
-                                      if(tok.token === tokenText) return {token:tok.token, active:true}
-                                      else return {token:tok.token, active:false}})],
-                                    tokenGPT: tokenText
-                                  },
-                                }));
+    
+           await dispatch(updateTokens({
+                                    data: {...tokens,
+                                      tokens: [...tokens?.tokens?.map(tok => {
+                                        if(tok.token === tokenText) return {token:tok.token, active:true}
+                                        else return {token:tok.token, active:false}}).sort((a, b) => {
+                                    if (a.active === b.active) return 0;
+                                   return a.active ? -1 : 1;
+                                    })],
+                                      tokenGPT: tokenText
+                                      },
+                                    id: user?.id?.split("_").pop()
+                                  }));
+
   }
 
 
@@ -252,9 +263,9 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
       <div>
         <div>
           <h4 style={{margin:"5px 0px"}}>{t('tokens')} </h4>
-          {user?.tokens?.length > 0 ?
+          {tokens?.tokens?.length > 0 ?
       
-        user?.tokens.map(token => {
+        tokens?.tokens.map(token => {
          return  <div  className={styles.automatesConnectedApps} >
               <div className={styles.automateConnectedApps}>
                 <div onClick={() => tokenSelected(token.token)} className={styles.container} style={{cursor:"pointer"}}>

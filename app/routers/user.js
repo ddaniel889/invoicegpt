@@ -22,7 +22,8 @@ const {
 
   loginToManagerController,
 
-
+updateTokensController,
+getTokensController,
   updateAccountController,
   generateAndSendOtpController,
   verifyOTPController,
@@ -112,6 +113,10 @@ userManagerRouter
   .post("/getAllAccounts", authenticateToken, getAllAccountsController)
   .post(`/getImageAccount/:id/avatar`, authenticateToken, getProfileImageById)
   .put("/updateAccount", authenticateToken, updateAccountController)
+  .put("/updateTokens", authenticateToken, updateTokensController)
+    .post("/getTokens", authenticateToken, getTokensController)
+  
+  
   .put("/finishTutorial", authenticateToken, setFinishTutorialTrueController)
   .post("/deleteAccount", authenticateToken, deleteAccountController)
   .delete("/deleteBillingDetail/:email/:billingDetailId", authenticateToken, deleteBillingDetailController)

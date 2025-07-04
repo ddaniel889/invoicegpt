@@ -2,6 +2,8 @@ import { createSlice } from "@reduxjs/toolkit";
 import {
   loginToManager,
   updateAccount,
+  updateTokens,
+  getTokens,
   getAllAccounts,
   deleteAccount,
   getVariable,
@@ -55,6 +57,7 @@ const userSlices = createSlice({
     tablesSidebar:[],
     tables: [],
     tableDataMap: {},
+    tokens:[]
   },
   reducers: {
     setShowModal: (state, action) => {
@@ -166,6 +169,19 @@ const userSlices = createSlice({
         state.error = action.payload;
         state.updatingAccountLoading = false;
       })
+      // .addCase(updateTokens.pending, (state) => {
+      //   state.updatingAccountLoading = true;
+      // })
+      .addCase(updateTokens.fulfilled, (state, action) => {
+        state.tokens = action.payload;
+      })
+       .addCase(getTokens.fulfilled, (state, action) => {
+        state.tokens = action.payload;
+      })
+      // .addCase(updateTokens.rejected, (state, action) => {
+      //   state.error = action.payload;
+      //   state.updatingAccountLoading = false;
+      // })
 
       
       .addCase(getTablesWithCounts.pending, (state,action) => {
