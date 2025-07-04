@@ -20,11 +20,12 @@ import { ReactComponent as ImageIcon } from "../../assets/imageIcon.svg";
 import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
 import { ReactComponent as SoundOnIcon } from "../../assets/SoundOnIcon.svg";
 import { ReactComponent as SoundOffIcon } from "../../assets/SoundOffIcon.svg";
+import { ReactComponent as TokenOpenAI } from "../../assets/tokenOpenAI.svg";
 import { ReactComponent as Pinned } from "../../assets/PinnedIcon.svg";
 import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
 import { ReactComponent as ExploreCommunitiIcon } from "../../assets/exploreCommunitiIcon.svg";
 import { ReactComponent as IconClose } from "../../assets/closeGray.svg";
-
+import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 // import ExploreCommuniti from "./ExploreCommuniti/ExploreCommuniti.jsx"
 // import horizontalDots from "../../assets/S3/horizontalDots.svg";
 import * as XLSX from "xlsx";
@@ -103,6 +104,7 @@ import {
   deleteChat,
   validateTokenGPT,
 } from "../../../../actions/chat.js";
+import {getTokens, updateAccount, updateTokens } from "../../../../actions/user";
 
 // import {
 // } from "@src/actions/chat";
@@ -131,6 +133,7 @@ import AudioWaves from "../../components/AudioWaves/AudioWaves.jsx";
 
 
 import DonutTimer from "./DonutTimer/DonutTimer.jsx";
+import CustomDropdown from "../../components/CustomDropdown/CustomDropdown.jsx";
 
 
 export const ChatBody = ({
@@ -183,6 +186,7 @@ export const ChatBody = ({
   finishedResponseBot,
   setIsPaused,
   isPaused
+  tokens
 }) => {
 
   useEffect(() => {
@@ -1559,18 +1563,99 @@ export const ChatBody = ({
 
 
 
-  useEffect(() => {
-    if (messages.length > 0) {
+
+   useEffect(() => {
+    if (messages?.length > 0) {
       // console.log('esto es messages',messages)
-      const reversedIndex = messages.slice().reverse().findIndex(message => message.type == "me" && message.text.includes("sk-proj-"));
-      const realIndex = reversedIndex === -1 ? -1 : messages.length - 1 - reversedIndex;
+      const reversedIndex = messages.slice().reverse().findIndex(message => message.type == "me"  && message.text.includes("sk-proj-"));
+      const realIndex = reversedIndex === -1 ? -1 : messages?.length - 1 - reversedIndex;
       // console.log('findToken',realIndex)
-      if (messages.length > realIndex + 1) {
-        const tokenAccepted = messages[realIndex + 1].type == "bot" && messages[realIndex + 1].text.includes('El token ha sido ingresado correctamente. ¡Acceso autorizado!')
-        // console.log('tokenAccepted',tokenAccepted)
+      if(messages?.length > realIndex+1){
+      const tokenAccepted = messages[realIndex+1].type == "bot" && messages[realIndex+1].text.includes('El token ha sido ingresado correctamente. ¡Acceso autorizado!')
+      // console.log('tokenAccepted',tokenAccepted)
+      if(tokenAccepted){
+       const token = messages[realIndex].text
+       const fined = tokens?.tokens?.find(tok => tok.token == token)
+       const fn = async () => {
+        await dispatch(updateAccount({
+                              data: {
+                                ...user,
+                                tokenGPT: token
+                              },
+                            }));
+         await dispatch(updateTokens({
+                              data: {...tokens,
+                                tokens: [{token:token, active: true},...(tokens?.tokens?.map(tok => {return {token:tok.token, active:false}}) || [])],
+                              },
+                              id: user?.id?.split("_").pop()
+                            }));                           
+       }
+       if(!fined)fn()
+      
+      }
+
       }
     }
   }, [messages])
+
+  // const options = user?.tokens?.map(tok => {return {icon: TokenOpenAI, text:tok.token}})
+
+  
+
+   let options = [
+    {
+      name:  t('tokenOpenAI'),
+      label: <> <TokenOpenAI height={20} width={20}/> {t("tokenOpenAI")}</>,
+      subOptions: tokens?.tokens?.map(tok => {return { display: tok.token.slice(0,23), value:tok.token}})
+      
+    },
+    {
+      name: t('tokenDeekSeek'),
+      label: t("tokenDeekSeek"),
+      subOptions: []
+      
+    },
+  ];
+
+  let optionsFiltered = options.filter(option => option?.subOptions?.length > 0)  
+
+  // let selectedOption = user?.tokens?.find(tok => tok.active)
+  const currentToken  = tokens?.tokens?.find(tok => tok.active)?.token
+
+  const [selectedOption, setSelectedOption] = useState({[t('tokenOpenAI')]: currentToken});
+
+ useEffect(() => {
+    tokenSelected(selectedOption[t("tokenOpenAI")]);
+  }, [selectedOption[t("tokenOpenAI")]]);
+
+  console.log('esto es tokens', tokens)
+
+  const tokenSelected = async (tokenText) => {
+
+      if(tokens?.tokens?.find(tok => tok.token == tokenText)){
+
+         await dispatch(updateAccount({
+                                    data: {
+                                      ...user,
+                                      tokenGPT: tokenText
+                                      }
+                                  }));
+
+    
+           await dispatch(updateTokens({
+                                    data: {...tokens,
+                                      tokens: [...tokens?.tokens?.map(tok => {
+                                        if(tok.token === tokenText) return {token:tok.token, active:true}
+                                        else return {token:tok.token, active:false}}).sort((a, b) => {
+                                    if (a.active === b.active) return 0;
+                                   return a.active ? -1 : 1;
+                                    })],
+                                      tokenGPT: tokenText
+                                      },
+                                    id: user?.id?.split("_").pop()
+                                  }));
+                                }
+    }
 
 
   return (
@@ -2775,10 +2860,35 @@ export const ChatBody = ({
                       </div>
                     </div>
                   )}
+                  {tokens?.tokens?.length > 0 &&
+              <div style={{position:"relative"}}>
+                <div style={{position:"absolute", right:"-15px", top:"3px"}}>
+
+                    <FiltersDropdownContainer
+                                    setSelectedFilters={setSelectedOption}
+                                    selectedFilters={selectedOption}
+                                    options={optionsFiltered}
+                                    father={"chatToken"}
+                                  />
+                  
+                {/* <CustomDropdown
+                height="25px"
+        options={options}
+        selectedOption={<>
+  <TokenOpenAI/> {selectedOption?.token.slice(0,15)}
+  </>}
+        setSelectedOption={(option) => tokenSelected(option)}
+        father={"ChatToken"}
+        type={'token'}
+                /> */}
+                </div>
+              </div>}
               </div>
             </div>
             {!isAgentPopup && renderMessage()}
           </div>
+
+         {tokens?.tokens?.length > 0 && <div style={{height:"25px"}}></div>}
 
           {shouldRenderActions &&
             (windowWidth >= 768 ? (
@@ -2864,7 +2974,7 @@ const ChatView = ({ }) => {
 
   const [chatAgentId, setChatAgentId] = useState(null);
   // const [chats, setChats] = useState([]);
-  const { user, totalNotification, showAutomation } = useSelector((state) => state.user, shallowEqual);
+  const { user, totalNotification, showAutomation,tokens } = useSelector((state) => state.user, shallowEqual);
   const location = useLocation();
   const [newChat, setNewChat] = useState()
   const [containsArroba, setContainsArroba] = useState(null)
@@ -3456,6 +3566,10 @@ const ChatView = ({ }) => {
     };
   }, []);
 
+  useEffect(() => {
+    dispatch(getTokens({id: user?.id?.split("_").pop()}))
+  },[])
+
 
   return (
     <div className={styles.chatSection}>
@@ -3499,6 +3613,7 @@ const ChatView = ({ }) => {
         setItemsSelected={setItemsSelected}
         handleSendMessage={handleSendMessage}
         user={user}
+        tokens={tokens}
         isLoadBot={isLoadBot}
         windowWidth={windowWidth}
         showReply={showReply}

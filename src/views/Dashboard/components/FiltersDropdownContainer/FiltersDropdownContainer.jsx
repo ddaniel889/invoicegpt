@@ -180,7 +180,7 @@ const FiltersDropdownContainer = ({
                 {t('sortBy')}:
               </span>
               <b>
-                {currentOptionSelected
+                {currentOptionSelected && father == "chatToken" ?t(`${currentOptionSelected.slice(0,13)} ${currentOptionSelected.slice(20,25)}`) :currentOptionSelected 
                   ? t(`${currentOptionSelected}`)
                   : selectedFilters && Object.keys(selectedFilters).length
                     ? t('filtersApplied')

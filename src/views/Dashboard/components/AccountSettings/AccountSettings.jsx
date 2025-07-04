@@ -406,14 +406,14 @@ const AccountSettings = ({ userData, setUserData, initialUserData, token,setShow
            
 
            
-            <EditableInput
+            {/* <EditableInput
               label={t("tokenGpt")}
               value={userData?.tokenGPT}
               name="tokenGPT"
               onSave={handleChange}
               placeholder={t("tokenGpt")}
               customStyles={styles.noPadding}
-            />
+            /> */}
            
           </div>
         </div>
