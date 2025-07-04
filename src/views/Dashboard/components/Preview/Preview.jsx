@@ -78,11 +78,11 @@ import { getOneDocsById, updateDoc } from '../../../../actions/docs.js';
 import { useTranslation } from 'react-i18next';
 import { setCurrentPath } from '../../../../slices/scalewaySlices.js';
 import ModalStatesDoc from '../modalStatesDoc/ModalStatesDoc.jsx';
-import { 
-  saveQRConfig, 
+import {
+  saveQRConfig,
   selectQRConfig,
   saveQRConfigToDb,
-  saveSelectedQRConfigToDb 
+  saveSelectedQRConfigToDb
 } from '../../../../redux/slices/qrCodeSlice';
 let documentoPDF;
 
@@ -99,7 +99,7 @@ try {
   documentoPDF = require('../../assets/pdfs/document.pdf');
 } catch (error) {
   console.warn('El archivo document.pdf no existe:', error.message);
-  documentoPDF = null; 
+  documentoPDF = null;
 }
 
 const ButtonActionsWithText = ({
@@ -177,7 +177,7 @@ const DocumentPreview = ({
     useSelector((state) => state.scaleway);
 
   const [showSelectLocation, setShowSelectLocation] = useState(false);
- 
+
 
   useEffect(() => {
     if (user && !currentPath) {
@@ -190,12 +190,12 @@ const DocumentPreview = ({
     if (!key) return;
 
     const parts = key.split('/');
-    const fileName = parts[parts.length - 1]; 
+    const fileName = parts[parts.length - 1];
 
     await dispatch(
       changeLocation({
         oldKey: selectedFileS3?.Key,
-        newKey: XMLConfiguration?.filesSource + fileName, 
+        newKey: XMLConfiguration?.filesSource + fileName,
       })
     ).unwrap();
     // await dispatch(getUserFiles({ userId: user.id })).unwrap();
@@ -247,7 +247,7 @@ const DocumentPreview = ({
     }
   };
   const searchInputRef = useRef(null);
-  
+
   useFocusShortcut(searchInputRef, 'k');
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -278,10 +278,10 @@ const DocumentPreview = ({
       text: t('download'),
       icon: downloadIconUpdated,
       click: () => {
-        const link = document.createElement('a'); 
-        link.href = documentoPDF; 
-        link.download = 'archivo.pdf'; 
-        link.click(); 
+        const link = document.createElement('a');
+        link.href = documentoPDF;
+        link.download = 'archivo.pdf';
+        link.click();
       },
     },
     {
@@ -306,9 +306,9 @@ const DocumentPreview = ({
       icon: printIcon,
       type: 'small',
       click: () => {
-        const printWindow = window.open(documentoPDF, '_blank'); 
+        const printWindow = window.open(documentoPDF, '_blank');
         printWindow.onload = () => {
-          printWindow.print(); 
+          printWindow.print();
         };
       },
     },
@@ -333,13 +333,13 @@ const DocumentPreview = ({
       }
     }, [searchTerm]);
 
- 
+
 
     return (
       <div className={styles.buttonActionsContainer}>
         {actions.map((action) => {
           if (action.componente) {
-           
+
             return action.componente;
           } else if (action.action === 'Descargar') {
             return (
@@ -406,7 +406,7 @@ const DocumentPreview = ({
         </SearchIconWithIcon>
 
         {dataFilter
-          .sort((a, b) => b.available - a.available) 
+          .sort((a, b) => b.available - a.available)
           .filter((card) => card.role === 'output')
           .map((card) => (
             <CardAutomate
@@ -536,13 +536,13 @@ const DocumentPreview = ({
         let computedPercentage;
 
         if (isPercentage) {
-          computedValue = Number(((parsedValue / 100) * subtotal).toFixed(2)); 
-          computedPercentage = Number(parsedValue.toFixed(2)); 
+          computedValue = Number(((parsedValue / 100) * subtotal).toFixed(2));
+          computedPercentage = Number(parsedValue.toFixed(2));
         } else {
-          computedValue = Number(parsedValue.toFixed(2)); 
+          computedValue = Number(parsedValue.toFixed(2));
           computedPercentage = Number(
             ((parsedValue / subtotal) * 100).toFixed(2)
-          ); 
+          );
         }
         updatedDoc[field] = computedValue;
 
@@ -608,7 +608,7 @@ const DocumentPreview = ({
 
     const colorsIndex = ['#009F7A', '#FF9D00', '#FF5500', '#C5221F', '#8A0300'];
 
- 
+
     const fnUpDateDoc = async (index) => {
       const response = await dispatch(getOneDocsById({ docId: id }));
       const state = response?.payload?.doc?.statesDoc || [];
@@ -675,9 +675,9 @@ const DocumentPreview = ({
       <tr key={index}>
         <td>{icons[row.logo]}</td>
         <td style={{ color: `${colorsIndex[row.state]}` }}>{optionsName[row.state]}</td>
-        <td>{row.createdAt ? formatAgoDate({dateString: row.createdAt,t}) : ""}
+        <td>{row.createdAt ? formatAgoDate({ dateString: row.createdAt, t }) : ""}
         </td>
-        <td>{row.createdAt ? formatAgoDate({dateString: row.createdAt,t}) : ''}</td>
+        <td>{row.createdAt ? formatAgoDate({ dateString: row.createdAt, t }) : ''}</td>
       </tr>
     );
 
@@ -940,7 +940,7 @@ const DocumentPreview = ({
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
   const [showNotesOptions, setShowNotesOptions] = useState(false);
 
-  const [currentId, setCurrentId] = useState(id?.replace(/^"|"$/g, '')); 
+  const [currentId, setCurrentId] = useState(id?.replace(/^"|"$/g, ''));
   const [pdfUrl, setPdfUrl] = useState(null);
   const [pdfName, setPdfName] = useState(null);
   const [pdfType, setPdfType] = useState(null);
@@ -964,10 +964,10 @@ const DocumentPreview = ({
     setPdfName(null);
     setPdfType(null);
     if (currentId) {
-      const cleanId = currentId.replace(/^"|"$/g, ''); 
+      const cleanId = currentId.replace(/^"|"$/g, '');
       const pdf = await getPdfBase64(cleanId);
-      const url = await fetchPDF(cleanId); 
-      const metadataFiles = await fetchMetadataPDF(cleanId); 
+      const url = await fetchPDF(cleanId);
+      const metadataFiles = await fetchMetadataPDF(cleanId);
       const originalFilename = metadataFiles?.filename;
       const parts = originalFilename?.split('-');
       const realFilename = parts?.slice(1).join('-');
@@ -1011,12 +1011,12 @@ const DocumentPreview = ({
   };
 
   const handleDragOver = (event) => {
-    event.preventDefault(); 
+    event.preventDefault();
   };
 
   const handleDrop = (event) => {
     event.preventDefault();
-    handleDropFiles(event, currentId); 
+    handleDropFiles(event, currentId);
   };
 
   const { selectedConfig } = useSelector((state) => state.qrCode);
@@ -1027,8 +1027,8 @@ const DocumentPreview = ({
 
   const handleSelectQRConfig = async (config) => {
     dispatch(selectQRConfig(config));
-    
-      
+
+
     if (id) {
       try {
         await dispatch(updateDoc({
@@ -1049,55 +1049,56 @@ const DocumentPreview = ({
 
 
 
-   const embedRef = useRef(null);
-   const containerRef = useRef(null);
+  const embedRef = useRef(null);
+  const containerRef = useRef(null);
   const [dimensions, setDimensions] = useState(null);
 
 
   useEffect(() => {
-      if (!file && !pdfUrl) return;
-  
-      pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
-  
-      let loadingTask;
-      (async () => {
-        try {
-          const src = file ? URL.createObjectURL(file) : pdfUrl;
-          loadingTask = pdfjsLib.getDocument(src);
-          const pdf = await loadingTask.promise;
-          const page = await pdf.getPage(1);
-          const vp = page.getViewport({ scale: 1 });
-          setDimensions({ width: vp.width, height: vp.height });
-        } catch (e) {
-          console.error('Error midiendo PDF:', e);
-        }
-      })();
-  
-      return () => {
-        if (loadingTask) loadingTask.destroy();
-        if (file) URL.revokeObjectURL(pdfUrl);
-      };
-    }, [file, pdfUrl]);
+    if (!file && !pdfUrl) return;
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+
+    let loadingTask;
+    (async () => {
+      try {
+        const src = file ? URL.createObjectURL(file) : pdfUrl;
+        loadingTask = pdfjsLib.getDocument(src);
+        const pdf = await loadingTask.promise;
+        const page = await pdf.getPage(1);
+        const vp = page.getViewport({ scale: 1 });
+        setDimensions({ width: vp.width, height: vp.height });
+      } catch (e) {
+        console.error('Error midiendo PDF:', e);
+      }
+    })();
+
+    return () => {
+      if (loadingTask) loadingTask.destroy();
+      if (file) URL.revokeObjectURL(pdfUrl);
+    };
+  }, [file, pdfUrl]);
 
 
   useEffect(() => {
-  const embed = embedRef.current;
-  const container = containerRef.current;
-  if (!embed || !dimensions || !container) return;
-  const w = embed.clientWidth;
-  const realH = embed.clientHeight
-  const wc = container.clientWidth
-  const scale = w / wc;
-  const h = realH * scale;
-  const maxH = container.clientHeight;
-  const maxW = container.clientWidth;
-  const heightDiference = dimensions.height -maxH
-  const widthDiderence = dimensions.width - maxW
-  const porcentWidthDiference = 100 - (widthDiderence*100/dimensions.width)
-  embed.style.height = `${Math.min(dimensions.height*porcentWidthDiference/100)}px`;
-  embed.style.width = `${Math.min(dimensions.width*porcentWidthDiference/100)}px`;
+    const embed = embedRef.current;
+    const container = containerRef.current;
+    if (!embed || !dimensions || !container) return;
+    const w = embed.clientWidth;
+    const realH = embed.clientHeight
+    const wc = container.clientWidth
+    const scale = w / wc;
+    const h = realH * scale;
+    const maxH = container.clientHeight;
+    const maxW = container.clientWidth;
+    const heightDiference = dimensions.height - maxH
+    const widthDiderence = dimensions.width - maxW
+    const porcentWidthDiference = 100 - (widthDiderence * 100 / dimensions.width)
+    embed.style.height = `${Math.min(dimensions.height * porcentWidthDiference / 100)}px`;
+    // embed.style.width = `${Math.min(dimensions.width * porcentWidthDiference / 100)}px`;
+    embed.style.width = `${Math.min((dimensions.width * porcentWidthDiference / 100) + 16)}px`;
 
-}, [dimensions]);
+  }, [dimensions]);
 
 
 
@@ -1240,18 +1241,18 @@ const DocumentPreview = ({
         {' '}
         {pdfUrl ? (
           <div ref={containerRef} className={styles.seeBillContainer} style={{
-  display: 'flex',
-  justifyContent: 'center',     // opcional, para centrar horizontalmente
-  alignItems: 'center',         // centra verticalmente
-  height: '100vh',              // o el alto que tengas disponible
-  width: '100%',
-}} >
-            <embed 
-            ref={embedRef}
+            display: 'flex',
+            justifyContent: 'center',     // opcional, para centrar horizontalmente
+            alignItems: 'center',         // centra verticalmente
+            height: '100vh',              // o el alto que tengas disponible
+            width: '100%',
+          }} >
+            <embed
+              ref={embedRef}
               src={`${pdfUrl}#toolbar=0`}
               type='application/pdf'
-              // height='100%'
-              // width='100%'
+            // height='100%'
+            // width='100%'
             />
             <div
               className={styles.seeBillContent}
@@ -1279,7 +1280,7 @@ const DocumentPreview = ({
               }}
             >
               <span style={{ maxWidth: '280px' }}>
-              {t('invoiceDoesntContainFile')}
+                {t('invoiceDoesntContainFile')}
               </span>
               <input
                 type='file'
@@ -1307,7 +1308,7 @@ const DocumentPreview = ({
         />
       )}
 
-   
+
       {mailModal && (
         <SendEmailModal
           setMailModal={setMailModal}

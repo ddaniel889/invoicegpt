@@ -37,9 +37,7 @@
     height: 100%;
     width: 100%;
     min-width: 200px;
-
     z-index: 1;
-
     display: flex;
     flex-direction: column;
 
@@ -401,7 +399,7 @@
     position: initial;
     left: 0;
     flex: 20;
-    padding: 0px 6px;
+    padding: 4px 6px 0px;
 }
 
 .mobileMenu {

@@ -41,6 +41,33 @@
   }
 }
 
+.editableInput{
+
+ .textareaContainer{
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 93%;
+
+  textarea{
+    resize: none;
+  }
+
+  >div{
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    span{
+      font-size: 12px;
+      font-weight: 300;
+      color: var(--_1f184b-color);
+    }
+  }
+ } 
+}
+
+
 .contentContainer {
   >div >p{
     

@@ -14,7 +14,9 @@ const HeaderFormsComponent = ({
   emailConnectionsId = [],
   handleConfigurationChange,
   CustomDropdownOptionStyles,
-  type  
+  type,
+  setIsOpenAutomate,
+  isOpenAutomate
 }) => {
   const {t} = useTranslation('Preview')
 
@@ -39,9 +41,15 @@ const HeaderFormsComponent = ({
           type={type}
         />
       </div>
-      {<p className={styles.addConnection} onClick={() => type !== "XML" && action()}>
+      <div className={styles.addConnection} >
+      <p className={isOpenAutomate ? styles.active : ''} onClick={() => setIsOpenAutomate(prev => !prev)}>
+        Ver stats
+      </p>
+      {<p className={styles.active} onClick={() => type !== "XML" && action()}>
         {type !== "XML" ? t('addConnection') : ""}
       </p>}
+      </div>
+        
     </div>
   );
 };

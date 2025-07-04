@@ -535,21 +535,24 @@
 
 .seeBillContainer {
   position: relative;
-  border-radius: 8px;
-  overflow: hidden;
+  /* border-radius: 8px; */
+  /* overflow: hidden; */
   scrollbar-width: none;
   -ms-overflow-style: none;
   scroll-behavior: smooth;
   height: 100%;
 
   embed {
-    border-radius: 8px;
+    height: calc(100vh - 50px) !important;
+    /* border-radius: 8px; */
     overflow: visible !important;
     overflow-clip-margin: unset !important;
     scrollbar-width: none;
     -ms-overflow-style: none;
 
-    embed::-webkit-scrollbar {
+    
+
+    &::-webkit-scrollbar {
       display: none;
     }
 

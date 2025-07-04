@@ -188,6 +188,193 @@ const documentGPT = async ({
 };
 
 
+const automateGPT = async ({
+  token,
+  prompt,
+}) => {
+
+  console.log('prompt', prompt) 
+  console.log('token', token)
+ 
+  let systemPrompt = `Tu tarea es crear una configuración de automatización basada en el prompt del usuario. Debes generar un objeto JSON completo con todos los campos necesarios para configurar una automatización en el sistema.
+
+**INSTRUCCIONES ESPECÍFICAS:**
+
+**Título de la Automatización** (inputValue): 
+- "inputValue" Genera un título descriptivo basado en el prompt del usuario "Automatización para procesar facturas de Gmail".
+
+**Email de destino**:
+- "filesArrayEmails": ["destinatario@email.com"], es un array []
+
+**Palabras Clave del Asunto**:
+- "filesArrayKeyWords": ["subject"], es un array []
+
+**Palabras Clave del Cuerpo**:
+- "bodyArrayKeyWords": Array con palabras clave relevantes al prompt ["factura", "billing", "invoice"]
+
+**Configuración de Exportación**:
+- "selectStandardExport" true (siempre true para exportaciones estándar)
+
+**Configuración de Fechas**:
+- "date": Una opción de los siguientes valores, Ejemplos:"1 Day", "2 Days", "3 Days", "4 Days", "5 Days", "6 Days", "7 Days", "1 Week"]
+
+**Frecuencia de Acción**:
+- "selectedActionFrequency": Array con opciones ["Default", "30 Minutes", "1 Hour", "6 Hours", "12 Hours"]
+
+**Ruta de la carpeta**:
+- "folderLocation": ruta de la carpeta donde se guardarán los archivos ["/Users/juan/Desktop/test"]
+
+**Formato de Archivo**:
+- "fileFormat": Array con formatos relevantes ["XML", "PDF", "JSON", "CSV"]
+  
+**Renombrado de Archivos**:
+- "renameFile": "nombre_archivo_automatico"
+
+**Configuración de Notas**:
+- "noteEnabled": true/false
+- "noteText": "Texto de la nota personalizada"
+  
+**Nombre de la Automatización**:
+- "automateName": "Nombre descriptivo de la automatización"
+  
+**Configuración de Outlook**:
+- "mailBoxOutlook": true/false según el tipo de automatización
+- "outlookBody": "Mensaje personalizado para Outlook"
+- "outlookSubject": "Asunto del email de Outlook"
+- "outlookTo": ["destinatario@email.com"], es un array []
+
+**Configuración de Gmail**:
+- "mailBoxGmail": true/false según el tipo de automatización
+- "gmailBody": "Mensaje personalizado para Gmail"
+- "gmailSubject": "Asunto del email de Gmail"
+- "gmailTo": ["destinatario@email.com"], es un array []
+
+**Errroes**:
+- "notificateErrors": true/false según el tipo de automatización
+
+**phoneListNotificate**:
+- "phoneListNotificate": ["+34666666666"], es un array []
+- "whatsAppMessage": "whatsapp00458<div><br></div>"
+
+
+
+
+
+**PROMPT DEL USUARIO:**
+${prompt}
+
+
+**FORMATO DE RESPUESTA:**
+Devuelve ÚNICAMENTE un objeto JSON válido con todos los campos mencionados, adaptados al contexto del prompt del usuario. No incluyas explicaciones adicionales, solo el JSON.`;
+
+
+  const conversation0 = [
+    {
+      role: "user",
+      content: [
+        {
+          type: "text",
+          text: systemPrompt,
+        },
+      ],
+    },
+  ];
+
+
+
+  systemPrompt = `**Filtros y Condiciones**:
+- "labels": Es un array de etiquetas que contiene información sobre las variables que va a filtrar []
+  - "labels[].name": Titulo de la etiqueta
+  **Parametros de la etiqueta aquí viene un array de variables, "conditionCurrency" es un array []**
+    - "labels[].conditionCurrency[].title": "Nombre de la etiqueta"
+    - "labels[].conditionCurrency[].value": "Valor en camelcase como variable"
+    - "labels[].conditionCurrency[].description": "Descripción de la etiqueta"
+  **Condiciones de la etiqueta, son unos prompts que permtien dar operaciones logicas a las variables "conditions" es un array []**
+    - "labels[].conditions[].title": "Nombre de la etiqueta"
+    - "labels[].conditions[].value": "Nombre de la etiqueta"
+    - "labels[].conditions[].description": "Nombre de la etiqueta"
+  **Condiciones de la etiqueta, "filters" es un array []**
+    - "labels[].filters[]": "SQL para filtrar los emails"`
+
+
+
+  const conversation1 = [{
+      role: "user",
+      content: [
+        {
+          type: "text",
+          text: systemPrompt,
+        },
+      ],
+    }];
+
+
+  try {
+    const response0 = await axios.post( "https://api.openai.com/v1/chat/completions", {
+        model: "gpt-4o-mini",
+        temperature: 0.7,
+        max_tokens: 12096,
+        messages: conversation0,
+      }, {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const response1 = await axios.post( "https://api.openai.com/v1/chat/completions", {
+        model: "gpt-4o-mini",
+        temperature: 0.7,
+        max_tokens: 12096,
+        messages: conversation1,
+      }, {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+  
+
+    // 
+
+
+
+
+  let [codeType0, cleanedCode0] = await extractCodeBlocks(response0.data.choices[0].message.content);
+  let [codeType1, cleanedCode1] = await extractCodeBlocks(response1.data.choices[0].message.content);
+
+    let parsedResponse;
+    try {
+      parsedResponse = {
+        ...JSON.parse(cleanedCode0),
+        ...JSON.parse(cleanedCode1),
+      }
+    } catch (parseError) {
+      return { error: 'Failed to parse JSON response' };
+    }
+
+    if (parsedResponse.error) {
+      return {
+        error: parsedResponse?.error,
+        // totalTokens,
+        // totalPrice: totalCost
+      };
+    }
+
+    return { ...parsedResponse };
+  } catch (e) {
+    console.error("Error in documentGPT:", e);
+    return {
+      error: e.message || "An error occurred in documentGPT",
+      totalTokens: 0,
+      totalPrice: 0,
+    };
+  }
+};
+
+
 
 
 
@@ -586,8 +773,9 @@ const filterImageGpt = async ({
 
 module.exports = {
   calculateCost,
-  documentGPT,
   getGPTData,
+  documentGPT,
+  automateGPT,
   
   filterGpt,
   filterImageGpt

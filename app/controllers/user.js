@@ -791,8 +791,6 @@ const updateAccountPasswordController = async (req, res) => {
   try {
     const { email, newPassword } = req.body;
 
-
-
     try {
       const db = await connectDB("db_accounts");
 
@@ -807,6 +805,7 @@ const updateAccountPasswordController = async (req, res) => {
       const userDoc = queryResponse.docs[0];
       const hashedPassword = Buffer.from(newPassword).toString("base64");
 
+      console.log('hashedPassword!!!!', newPassword, hashedPassword)
       const updatedDoc = {
         ...userDoc,
         password: hashedPassword,
@@ -870,6 +869,8 @@ const loginToManagerController = async (req, res) => {
           selector: { email },
         });
 
+        console.log('queryResponse', queryResponse)
+
         if (queryResponse.docs.length === 0) {
           return res.status(402).send("Invalid email or password.");
         }
@@ -877,6 +878,7 @@ const loginToManagerController = async (req, res) => {
         account = queryResponse.docs[0];
         const hashedPassword = Buffer.from(password).toString("base64");
 
+        console.log('account', password, hashedPassword, '-',  account.password)
         if (
           account.password !== hashedPassword
         ) {

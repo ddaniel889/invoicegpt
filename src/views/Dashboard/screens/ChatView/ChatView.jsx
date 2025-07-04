@@ -45,15 +45,7 @@ import askHelp from "../../assets/askHelp.svg";
 import orangeAgentIcon from "../../assets/orangeAgentIcon.svg";
 // import l from "../../assets/lIcon.svg";
 import ModalConnectionGoogle from "../../components/Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail.jsx";
-import {
-  fetchByMenu,
-  fetchByChat,
-  deleteChat,
-  validateTokenGPT,
-} from "@src/actions/chat";
 
-import { setShowAutomation, } from "@src/slices/userSlices";
-import { clearCurrentChat } from "@src/slices/chatSlices";
 
 import ChatTags from "./ChatTags/ChatTags.jsx";
 import mermaid from "mermaid";
@@ -93,6 +85,7 @@ mermaid.initialize({
   theme: "default",
   securityLevel: "loose",
 });
+
 import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
 import NewAgentComponent from "../../components/NewAgentComponent/NewAgentComponent.jsx";
 // import { duplicateAgent, getAgents } from "../../../../actions/agents.js";
@@ -106,8 +99,19 @@ import {
   getPublicAgents,
   restartLastMessage,
   searchInWebAction,
+  fetchByMenu,
+  fetchByChat,
+  deleteChat,
+  validateTokenGPT,
 } from "../../../../actions/chat.js";
 import {getTokens, updateAccount, updateTokens } from "../../../../actions/user";
+
+// import {
+// } from "@src/actions/chat";
+
+
+import { setShowAutomation, } from "@src/slices/userSlices";
+import { clearCurrentChat, setSelectedAgent } from "@src/slices/chatSlices";
 
 import { apiUrl } from "../../../../apiBackend.js";
 // import Button from "../../components/Button/Button.jsx";
@@ -118,7 +122,7 @@ import BtnOPtionsMessage from "./BtnOptionsMessage/BtnOPtionsMessage.jsx";
 import DeleteChatAgents from "../../components/DeleteChatAgents/DeleteChatAgents.jsx";
 import {
   setFatherNewAgent,
-  setSelectedAgentSlice,
+  // setSelectedAgent,
 } from "../../../../slices/agentSlices.js";
 import { languageFlags } from "../../../../utils/flags.js";
 import i18n from "../../../../i18.js";
@@ -132,9 +136,9 @@ import DonutTimer from "./DonutTimer/DonutTimer.jsx";
 import CustomDropdown from "../../components/CustomDropdown/CustomDropdown.jsx";
 
 
-
-
 export const ChatBody = ({
+  itemsSelected,
+  setItemsSelected,
   handleSendMessage,
   showReply,
   setShowReply,
@@ -181,15 +185,16 @@ export const ChatBody = ({
   user,
   finishedResponseBot,
   setIsPaused,
-  setItemsSelected,
-  itemsSelected,
+  isPaused
   tokens
 }) => {
+
   useEffect(() => {
     if (!inputValue && proptText) {
       setInputValue(proptText);
     }
   }, [proptText]);
+
   const [t] = useTranslation("ChatView");
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -430,9 +435,6 @@ export const ChatBody = ({
       extension: fileExtension,
     };
 
-
-
-
     try {
       if (fileExtension === "xlsx") {
         fileInfo.content = await handleExcelFile(file);
@@ -587,35 +589,59 @@ export const ChatBody = ({
         setLastMessageTime(Date.now())
       }
 
-      messageContainerRef.current.scrollIntoView({ behavior: 'smooth' })
+      // Scroll automático hacia abajo cuando hay nuevos mensajes
+      if (messageContainerRef.current) {
+        setTimeout(() => {
+          messageContainerRef.current.scrollTop = messageContainerRef.current.scrollHeight;
+        }, 100);
+      }
     }
   }, [messages])
 
+
+
+  const [iniVoice, setIniVoice] = useState(false)
+  
   useEffect(() => {
-    let timeoutId
-    if (lastMessageText && !muted) {
-      timeoutId = setTimeout(() => {
+    // Cancelar cualquier síntesis de voz en curso si está silenciado
+    if (muted) {
+      window.speechSynthesis.cancel();
+      return;
+    }
+
+    // Solo reproducir si hay un mensaje nuevo y no está silenciado
+    if (lastMessageText && !muted && iniVoice) {
+      const timeoutId = setTimeout(() => {
         const currentTime = Date.now()
         if (currentTime - lastMessageTime >= 3000) {
-          const utterance = new SpeechSynthesisUtterance(lastMessageText)
+          const currentMessage = lastMessageText.replaceAll('\n', ' ')
+          const utterance = new SpeechSynthesisUtterance(currentMessage)
           utterance.lang = 'es-ES'
           window.speechSynthesis.speak(utterance)
         }
       }, 3000)
-    }
-    return () => {
-      if (timeoutId) {
+
+      return () => {
         clearTimeout(timeoutId)
       }
     }
-  }, [lastMessageText, lastMessageTime, muted])
 
-
+    // Inicializar el estado de voz solo una vez
+    if (!iniVoice) {
+      setIniVoice(true)
+    }
+  }, [lastMessageText, lastMessageTime, muted, iniVoice])
 
 
   const handleToggleSound = () => {
     setMuted(prevMuted => {
       const newMuted = !prevMuted;
+
+      console.log('newMuted', newMuted)
+      if (!newMuted) {
+        window.speechSynthesis.cancel();
+      }
+
       localStorage.setItem("mutedSound", newMuted.toString());
       return newMuted;
     });
@@ -903,7 +929,9 @@ export const ChatBody = ({
 
     }).then((response) => {
       if (response.ok) {
+        // const reader = response.body.getReader();
         const reader = response.body.getReader();
+
         const decoder = new TextDecoder();
         let accumulatedChunks = "";
         let accumulatedText = "";
@@ -1535,6 +1563,7 @@ export const ChatBody = ({
 
 
 
+
    useEffect(() => {
     if (messages?.length > 0) {
       // console.log('esto es messages',messages)
@@ -1564,6 +1593,7 @@ export const ChatBody = ({
        if(!fined)fn()
       
       }
+
       }
     }
   }, [messages])
@@ -1841,12 +1871,10 @@ export const ChatBody = ({
         onDragEnter={handleDragEnter}
         onDragOver={handleDragOver}
       >
-        <div
-          className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}`}
-        >
+        <div className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}`} >
           <div
-            className={`${styles.messageContainer} `}
             ref={messageContainerRef}
+            className={`${styles.messageContainer} `}
           >
             {activeDateLabel && (
               <div className={styles.stickyDateSeparator}>
@@ -1933,7 +1961,7 @@ export const ChatBody = ({
                         </div>
                       </>
                     )}
-        
+
                     {messagesForDay.map((message, index) => (
                       <>
                         {message.type == "me" ? (
@@ -1991,7 +2019,7 @@ export const ChatBody = ({
                                   )}
 
                                   <span className={styles.messageText}>
-                                    
+
                                     {message.text}
                                   </span>
                                   <span className={styles.date}>
@@ -2487,7 +2515,7 @@ export const ChatBody = ({
                       setIsPaused(false);
                       setTokenInput(inputValue?.length);
 
-                      if (itemsSelected.length > 0) {
+                      if (itemsSelected?.length > 0) {
 
                         // text = [{
                         //   text: 'part1',
@@ -2737,10 +2765,11 @@ export const ChatBody = ({
                       (isLoadBot && !finishedResponseBot)) && (
                         <button
                           data-tooltip={
-                            !isLoadBot ? t("sendMessage") : t("pauseChat")
+                            !isLoadBot ? t("sendMessage") : isPaused ? t("resumeChat") : t("pauseChat")
                           }
                           className={`${styles.sendMessageBtn}`}
                           onClick={() => {
+                            console.log('isLoadBotisLoadBot', isLoadBot)
                             if (!isLoadBot) {
                               handleChat({
                                 text: inputValue,
@@ -2748,14 +2777,14 @@ export const ChatBody = ({
                                 agentId: selectedAgent?._id,
                                 file: filePayload,
                               });
-                              setFilePayload(null);
-                              setFileInfo(null);
+                              // setFilePayload(null);
+                              // setFileInfo(null);
                             } else {
                               setIsPaused((prev) => !prev);
                             }
                           }}
                         >
-                          {!isLoadBot ? (
+                          {(!isLoadBot || isPaused) ? (
                             <ArrowUp className={styles.ArrowUp} />
                           ) : (
                             <PauseIcon className={styles.PauseIcon} />
@@ -2896,7 +2925,8 @@ export const ChatBody = ({
             messages?.length === 0 &&
             !isAgentPopup &&
             shouldRenderActions && <ChatTags handleChat={handleChat} />}
-          {!isAgentPopup && (
+         
+          {isAgentPopup && (
             <div className={styles.footerChat}>
               <div className={styles.languageContainer}>
                 {languageFlags.map((item) => (
@@ -2936,11 +2966,12 @@ const ChatView = ({ }) => {
   const [varianteDeleteChatsAgent, setVarianteDeleteChatsAgent] = useState('confirm')
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState(``);
-  const [selectedAgent, setSelectedAgent] = useState(null);
+  // const [selectedAgent, setSelectedAgent] = useState(null);
   const [selectedLanguage, setlanguage] = useState(null);
   const [selectedChatAgentToDelete, setSelectedChatAgentToDelete] =
     useState(null);
-  const { currentChat, loading, chatList, setChatList } = useSelector((state) => state.chat);
+  const { selectedAgent, currentChat, loading, chatList, setChatList } = useSelector((state) => state.chat);
+
   const [chatAgentId, setChatAgentId] = useState(null);
   // const [chats, setChats] = useState([]);
   const { user, totalNotification, showAutomation,tokens } = useSelector((state) => state.user, shallowEqual);
@@ -3011,15 +3042,16 @@ const ChatView = ({ }) => {
   }, [isPaused]);
 
 
-  const waitWhilePaused = async () => {
-    while (isPausedRef.current) {
-      await new Promise(resolve => setTimeout(resolve, 200));
-    }
-  };
+  // const waitWhilePaused = async () => {
+  //   while (isPausedRef.current) {
+  //     await new Promise(resolve => setTimeout(resolve, 200));
+  //   }
+  // };
 
 
   const [showReply, setShowReply] = useState({});
 
+  const readerMessageRef = useRef(null);
 
 
   const handleSendMessage = async ({
@@ -3032,11 +3064,17 @@ const ChatView = ({ }) => {
     file,
     newChat,
   }) => {
+
+    if (readerMessageRef.current) {
+      readerMessageRef.current.cancel();
+      readerMessageRef.current = null;
+    }
+
+
     if (agentName == "" || agentName == undefined) {
       setShowCorporativeModal(true);
       setCorporativeTitle(t("itIsNecessarySelectAgent"));
       setCorporativeMessage(t("selectAgentToEnableMessage"));
-
       return;
     }
     try {
@@ -3049,6 +3087,9 @@ const ChatView = ({ }) => {
       if (autoClear && !lastMessage?.threadId) {
         setMessages([])
       }
+
+
+
       if (text || showReply?.timestamp || record) {
         setMessages((prevMessages) => {
           const newMessages = [
@@ -3065,21 +3106,6 @@ const ChatView = ({ }) => {
             },
           ];
 
-          // const groupedMessages = newMessages.reduce((acc, message) => {
-          //   let date = new Date(message.timestamp);
-          //   if (isNaN(date.getTime())) {
-          //     date = new Date();
-          //   }
-          //   const dayKey = date.toDateString();
-
-          //   if (!acc[dayKey]) {
-          //     acc[dayKey] = [];
-          //   }
-          //   acc[dayKey].push(message);
-          //   return acc;
-          // }, {});
-
-
           return newMessages;
         });
 
@@ -3095,6 +3121,7 @@ const ChatView = ({ }) => {
       const token = userJson.accessToken;
       const new_id = uuidv4();
       let selectedChat;
+
       if (!chatId) selectedChat = new_id;
       else selectedChat = chatId;
 
@@ -3110,7 +3137,6 @@ const ChatView = ({ }) => {
       }
 
       const startTime = Date.now();
-      let timeAlreadySet = false;
 
       await fetch(`${apiUrl}/api/chat/${selectedAgent._id}/${selectedChat}/messages`, {
         method: "POST",
@@ -3128,10 +3154,10 @@ const ChatView = ({ }) => {
         },
       }).then((response) => {
 
-
-
         if (response.ok) {
-          const reader = response.body.getReader();
+          // const reader = response.body.getReader();
+          readerMessageRef.current = response.body.getReader();
+
           const decoder = new TextDecoder();
           let accumulatedChunks = "";
           let accumulatedText = "";
@@ -3208,12 +3234,16 @@ const ChatView = ({ }) => {
           }
 
 
+
           const processStream = async () => {
-
             while (true) {
-              await waitWhilePaused();
+              // Verificar si está pausado antes de leer
+              if (isPausedRef.current) {
+                await new Promise(resolve => setTimeout(resolve, 100));
+                continue;
+              }
 
-              const { done, value } = await reader.read();
+              const { done, value } = await readerMessageRef.current.read();
               if (done) {
                 setFinishedResponseBot(true)
                 setIsLoadBot(false);
@@ -3234,6 +3264,7 @@ const ChatView = ({ }) => {
                     const { text, type, threadId } = chunk.data;
                     setTokenOutput((prev) => Number(prev || 0) + Number(chunk?.data?.output.token));
 
+                    console.log("chunk", text)
 
                     setShowInfoMessage(true)
 
@@ -3241,8 +3272,6 @@ const ChatView = ({ }) => {
                     const timeDiffMs = firstBackendResponseTime - startTime;
 
                     setTimeToFinishResponse(timeDiffMs);
-
-
 
                     if (type === "graph") {
                       let mermaidCode = '';
@@ -3373,7 +3402,7 @@ const ChatView = ({ }) => {
 
 
   const handleChat = (action) => {
-    setIsLoadBot(true);
+    // setIsLoadBot(true);
     if (action.id == 0) {
       navigate(`/admin/agent`, { state: { backgroundLocation: location } });
       setUserData({
@@ -3482,7 +3511,6 @@ const ChatView = ({ }) => {
     if (currentChat.messages?.length > 0) {
       setMessages(currentChat.messages);
     }
-
   }, [currentChat]);
 
   useEffect(() => {
@@ -3581,6 +3609,8 @@ const ChatView = ({ }) => {
         ></div>
       )} */}
       <ChatBody
+        itemsSelected={itemsSelected}
+        setItemsSelected={setItemsSelected}
         handleSendMessage={handleSendMessage}
         user={user}
         tokens={tokens}
@@ -3596,7 +3626,7 @@ const ChatView = ({ }) => {
         setShowNewAgent={setShowNewAgent}
         setUserData={setUserData}
         setIdSelectedAgent={setIdSelectedAgent}
-        setSelectedAgent={setSelectedAgent}
+        // setSelectedAgent={setSelectedAgent}
         selectedAgent={selectedAgent}
         userData={userData}
         setChatAgentId={setChatAgentId}
@@ -3621,11 +3651,9 @@ const ChatView = ({ }) => {
         containsArroba={containsArroba}
         handleSelectItem={handleSelectItem}
         agentId={agentId}
-        setIsPaused={setIsPaused}
         currentChat={currentChat}
-        setItemsSelected={setItemsSelected}
-        itemsSelected={itemsSelected}
-
+        setIsPaused={setIsPaused}
+        isPaused={isPaused}
       />
       {showNewAgent && (
         <NewAgentComponent
@@ -3634,14 +3662,14 @@ const ChatView = ({ }) => {
           setUserData={setUserData}
           userData={userData}
           chatAgentId={chatAgentId}
-          setSelectedAgent={setSelectedAgent}
+        // setSelectedAgent={setSelectedAgent}
         />
       )}
 
       {showCorporativeModal && (
         <SelectAgentModal
           setState={setShowCorporativeModal}
-          setSelectedAgent={setSelectedAgent}
+          // setSelectedAgent={setSelectedAgent}
 
           selectedAgent={selectedAgent}
           userData={userData}

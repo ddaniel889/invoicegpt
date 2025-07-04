@@ -668,7 +668,6 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
       ${responses}
       `
 
-
         systemPrompt = [{
           role: 'user',
           content: systemPrompt
@@ -1121,26 +1120,53 @@ const sendRealTime = async ({
       });
 
       let text = ''
+      let buffer = ''
+      const MIN_CHUNK_SIZE = 50
+      
       response.data.on('data', chunk => {
         const lines = chunk.toString().split('\n').filter(line => line.trim() !== '');
 
         for (const line of lines) {
           if (line.startsWith('data: ')) {
             const jsonStr = line.replace('data: ', '');
-            if (jsonStr === '[DONE]') return;
+            if (jsonStr === '[DONE]') {
+              // Send any remaining buffer content
+              if (buffer.length > 0) {
+                sendTextData({
+                  res,
+                  text: buffer,
+                  type: 'text',
+                  conf: {
+                    threadId: threadId
+                  }
+                })
+                text += buffer
+                buffer = ''
+              }
+              return;
+            }
 
             try {
               const json = JSON.parse(jsonStr);
               const content = json.choices?.[0]?.delta?.content;
-              sendTextData({
-                res,
-                text: content,
-                type: 'text',
-                conf: {
-                  threadId: threadId
+              
+              if (content) {
+                buffer += content
+                
+                // Send chunk when it reaches minimum size
+                if (buffer.length >= MIN_CHUNK_SIZE) {
+                  sendTextData({
+                    res,
+                    text: buffer,
+                    type: 'text',
+                    conf: {
+                      threadId: threadId
+                    }
+                  })
+                  text += buffer
+                  buffer = ''
                 }
-              })
-              text += content
+              }
             } catch (err) {
               console.error('Error al parsear JSON:', err.message);
             }

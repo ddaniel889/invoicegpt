@@ -398,7 +398,10 @@ const Automate = ({
                         (automation) => automation?.type === card?.type
                       );
                       return (
+                        <>
+                        {/* {JSON.stringify(card.selectedActionFrequency)} */}
                         <CardAutomate
+                          loadingTime={card.selectedActionFrequency}
                           fullContent={true}
                           type={filteredAutomation?.type}
                           typeContent={typeContent}
@@ -419,6 +422,7 @@ const Automate = ({
                           close={close}
                           setHideAutomate={setHideAutomate}
                         />
+                        </>
                       );
                     })}
               </div>
@@ -433,7 +437,6 @@ const Automate = ({
                 father={'automate'}
               />
             </div>}
-
           </div>
         )}
 

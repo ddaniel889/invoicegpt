@@ -5,10 +5,12 @@ import SelectLocation from "../../../SelectLocation/SelectLocation";
 import { useDispatch, useSelector } from "react-redux";
 
 import EditableInput from "../FileInput/Input";
+// import EditableInput from '../../AccountSettings/EditableInput/EditableInput';
+
 import FileInputNotification from "../FileInput/Notification";
 import FileInputImport from "../FileInput/Import";
 import SelectInfoToProcess from "../FileInput/selectInfoToProcces/SelectInfoToProcess";
-// import { getAuth } from "@src/actions/automate";
+import { promptAutomate } from "@src/actions/automate";
 import {
   cleanTryConnectionAutomate,
   setAutomateNameTitleIn,
@@ -16,6 +18,8 @@ import {
 } from "../../../../../../slices/automateSlices";
 
 import ModalAddConnection from "../ModalsAddConnection/ModalAddConnection";
+
+import { ReactComponent as IconMagic } from "../../../../assets/icon-magic.svg";
 import { ReactComponent as Gmail } from "../../../../assets/gmailCircle.svg";
 import { ReactComponent as GmailEnG } from "../../../../assets/GmailEnG.svg";
 import { ReactComponent as MicrosoftLogo } from "../../../../assets/MicrosoftLogo.svg";
@@ -28,6 +32,7 @@ import { ReactComponent as OneDrive } from "../../../../assets/oneDriveCircle.sv
 import AttachmentNotification from "../AttachmentNotification/AttachmentNotification";
 import { useTranslation } from "react-i18next";
 import FilterInfoDateKey from "../FilterInfoDateKey/FilterInfoDateKey";
+import StatsAutomate from "../StatsAutomate/StatsAutomate";
 
 const AutomateCreateIn = ({
   type,
@@ -64,43 +69,43 @@ const AutomateCreateIn = ({
   const [showGmailModalAddConnection, setShowGmailModalAddConnection] =
     useState(false);
 
-    
 
-    const handleConfigurationChange = (field, value, index = null, filterIndex = null) => {
-      setConfiguration(prev => {
-        const updatedLabels = Array.isArray(prev.labels) ? [...prev.labels] : [];
-    
-        if (index !== null && updatedLabels[index]) {
-          const label = { ...updatedLabels[index] };
-    
-          if (filterIndex !== null && Array.isArray(label.filters)) {
-            const updatedFilters = [...label.filters];
-            const filter = { ...updatedFilters[filterIndex] };
-    
-            filter[field] = value;
-    
-            updatedFilters[filterIndex] = filter;
-            label.filters = updatedFilters;
-          } 
-          else if (field === 'plainTextLabels' || field === 'labels') {
-            label[field] = value;
-          }
-    
-          updatedLabels[index] = label;
-    
-          return {
-            ...prev,
-            labels: updatedLabels
-          };
+
+  const handleConfigurationChange = (field, value, index = null, filterIndex = null) => {
+    setConfiguration(prev => {
+      const updatedLabels = Array.isArray(prev.labels) ? [...prev.labels] : [];
+
+      if (index !== null && updatedLabels[index]) {
+        const label = { ...updatedLabels[index] };
+
+        if (filterIndex !== null && Array.isArray(label.filters)) {
+          const updatedFilters = [...label.filters];
+          const filter = { ...updatedFilters[filterIndex] };
+
+          filter[field] = value;
+
+          updatedFilters[filterIndex] = filter;
+          label.filters = updatedFilters;
         }
-    
+        else if (field === 'plainTextLabels' || field === 'labels') {
+          label[field] = value;
+        }
+
+        updatedLabels[index] = label;
+
         return {
           ...prev,
-          [field]: value
+          labels: updatedLabels
         };
-      });
-    };
-    
+      }
+
+      return {
+        ...prev,
+        [field]: value
+      };
+    });
+  };
+
   const OutlookAddConnection = (connection) => {
     const updatedConnections = [
       ...(configuration?.emailConnectionData || []),
@@ -233,6 +238,49 @@ const AutomateCreateIn = ({
     }
   };
 
+
+  const handlePromptAutomateAI = async () => {
+    console.log('456543456')
+    const response = await dispatch(promptAutomate({
+      prompt: configuration.inputValue,
+    }))
+
+    console.log('response', response)
+
+    if (response.payload && response.payload.success) {
+      console.log('configuration', configuration)
+
+      setConfiguration({
+        ...configuration,
+        ...response.payload.data,
+        showContentFilterInfoDateKey: {
+          info9: true,
+        },
+        showContentSelectInfoToProcess: {
+          info9: true,
+        },
+        showContentImport: {
+          info1: true,
+        },
+        showContentCustomNotify: {
+          info4: true
+        },
+        actionExtractionFrequency: true,
+        // allowAllFileTypes: true,
+      })
+      // setConfiguration
+
+
+      // handleConfigurationChange("title", response.payload.data.title)
+      // handleConfigurationChange("description", response.payload.data.description)
+      // handleConfigurationChange("value", response.payload.data.value)
+    }
+  }
+
+
+  const [isOpenAutomate, setIsOpenAutomate] = useState(false);
+
+
   return (
     <div >
       {automate.tryConnectionAutomate.success && (
@@ -281,13 +329,38 @@ const AutomateCreateIn = ({
           maxWidth: "250px",
           width: "unset",
         }}
+        setIsOpenAutomate={setIsOpenAutomate}
+        isOpenAutomate={isOpenAutomate}
       />
       <div className={styles.automateContainer}>
-        <EditableInput
-          configuration={configuration}
-          handleConfigurationChange={handleConfigurationChange}
-          formAutomateContainerRef={formAutomateContainerRef}
+
+        {isOpenAutomate && (
+        <StatsAutomate
         />
+        )}
+
+        <div className={styles.inputContainer}>
+          <EditableInput
+            isTextarea={true}
+            configuration={configuration}
+            handleConfigurationChange={handleConfigurationChange}
+            formAutomateContainerRef={formAutomateContainerRef}
+            limit={500}
+            showLimit={true}
+            editable={true}
+            placeholder={'Inserta el titulo de la automatización'}
+          />
+          {configuration?.inputValue?.split(' ').length > 3 && (
+            <button
+              className={styles.iconMagic}
+              onClick={handlePromptAutomateAI}>
+              <IconMagic />
+            </button>
+          )}
+        </div>
+
+
+
 
         <FilterInfoDateKey
           configuration={configuration}
@@ -318,7 +391,7 @@ const AutomateCreateIn = ({
           setShowVariableListModal={setShowVariableListModal}
           showVariableModal={showVariableModal}
           setShowVariableModal={setShowVariableModal}
-          
+
         />
 
         <FileInputNotification

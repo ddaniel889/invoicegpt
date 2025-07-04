@@ -73,7 +73,10 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState }) => {
           onClick={() => handleClick(id,index)}
           className={activeId === id && father !== "asset" ? styles.active : ""}
         >
-          <button onClick={() => {ref && handleScroll(ref) } } type="button"> {Icon && id == "parameters" ? <Icon className={`${activeId === id && father !== "asset" ? styles.activeIconStoke : styles.iconStoke}` }/> :  <Icon className={activeId === id && father !== "asset" ? styles.activeIcon : ''}/>} {label}</button>
+          <button onClick={() => {ref && handleScroll(ref) } } type="button"> 
+            {/* {Icon && id == "parameters" ? <Icon className={`${activeId === id && father !== "asset" ? styles.activeIconStoke : styles.iconStoke}` }/> :  <Icon className={activeId === id && father !== "asset" ? styles.activeIcon : ''}/>} {label} */}
+            {label}
+          </button>
         {typeContainer === "popup" && father === "asset" && 
            <input type="checkbox" checked={checkedItems === index} style={{opacity: checkedItems === index ? 1 : 0 }}/>
            }

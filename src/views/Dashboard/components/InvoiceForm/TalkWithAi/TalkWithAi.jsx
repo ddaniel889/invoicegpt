@@ -19,19 +19,19 @@ const TalkWithAi = ({ stateDoc }) => {
   const dispatch = useDispatch();
   const [isLoadBot, setIsLoadBot] = useState(false);
   const { id } = useParams();
-  const [finishedResponseBot,setFinishedResponseBot] = useState(false)
+  const [finishedResponseBot, setFinishedResponseBot] = useState(false)
   const [localAgentId, setLocalAgentId] = useState(stateDoc._id);
   const [autoClear, setAutoClear] = useState(false)
   const [localAgent, setLocalAgent] = useState(
-   {
-          Capabilities: [],
-          pinned: false,
-          tone: 50,
-          answer: 50,
-          workspaces:[],
-          type:"private",
-          typePay:"singlePayment"
-        }
+    {
+      Capabilities: [],
+      pinned: false,
+      tone: 50,
+      answer: 50,
+      workspaces: [],
+      type: "private",
+      typePay: "singlePayment"
+    }
   );
   const { agents, fatherNewAgent, idFatherNewAgent } = useSelector(
     (state) => state.agents
@@ -53,8 +53,8 @@ const TalkWithAi = ({ stateDoc }) => {
           if (stateDoc._id || id) {
             const selectedAgent = stateDoc._id
               ? agents.payload.agents.find(
-                  (agent) => agent._id === stateDoc._id
-                )
+                (agent) => agent._id === stateDoc._id
+              )
               : agents.payload.agents.find((agent) => agent._id === id);
 
             if (selectedAgent) {
@@ -82,13 +82,13 @@ const TalkWithAi = ({ stateDoc }) => {
   const [searchStatus, setSearchStatus] = useState(null);
 
   useEffect(() => {
-if(stateDoc._id ) {
-  dispatch(fetchByChat({ chatId: stateDoc._id }));
-}
-}, [ dispatch,stateDoc._id]);
+    if (stateDoc._id) {
+      dispatch(fetchByChat({ chatId: stateDoc._id }));
+    }
+  }, [dispatch, stateDoc._id]);
 
 
- 
+
 
 
 
@@ -96,8 +96,9 @@ if(stateDoc._id ) {
   const [tokenOutput, setTokenOutput] = useState(0)
   const [timeToFinishResponse, setTimeToFinishResponse] = useState(0)
   const [showInfoMessage, setShowInfoMessage] = useState(false)
+  // const [itemsSelected, setItemsSelected] = useState([])
   const [messages, setMessages] = useState([]);
-  
+
   const [isPaused, setIsPaused] = useState(false);
 
   const isPausedRef = useRef(false);
@@ -105,7 +106,7 @@ if(stateDoc._id ) {
   useEffect(() => {
     isPausedRef.current = isPaused;
   }, [isPaused]);
-  
+
 
   const waitWhilePaused = async () => {
     while (isPausedRef.current) {
@@ -142,9 +143,9 @@ if(stateDoc._id ) {
           const groupedMessages = newMessages.reduce((acc, message) => {
             let date = new Date(message.timestamp);
             if (isNaN(date.getTime())) {
-              date = new Date(); 
+              date = new Date();
             }
-            const dayKey = date.toDateString(); 
+            const dayKey = date.toDateString();
 
             if (!acc[dayKey]) {
               acc[dayKey] = [];
@@ -154,7 +155,7 @@ if(stateDoc._id ) {
           }, {});
 
 
-          return newMessages; 
+          return newMessages;
         });
 
         setInputValue("");
@@ -166,7 +167,7 @@ if(stateDoc._id ) {
       const token = userJson.accessToken;
       const new_id = uuidv4();
       let selectedChat;
-       selectedChat = new_id;
+      selectedChat = new_id;
 
       if (newChat) {
         setIsLoadBot(false);
@@ -177,8 +178,8 @@ if(stateDoc._id ) {
         await fetch(`${apiUrl}/api/chat/${stateDoc._id}/messages`, {
           method: "POST",
           body: JSON.stringify({
-            text: text, 
-            agent: agentName, 
+            text: text,
+            agent: agentName,
             tone: agentInfo.tone,
             answer: agentInfo.answer,
             description: agentInfo.description,
@@ -186,7 +187,7 @@ if(stateDoc._id ) {
             docId: agentInfo._id,
             file: file,
             language: user?.language,
-            typeChat:'docConfiguration'
+            typeChat: 'docConfiguration'
 
           }),
           headers: {
@@ -194,7 +195,7 @@ if(stateDoc._id ) {
             Authorization: `Bearer ${token}`,
           },
         }).then((response) => {
-          
+
           if (response.ok) {
             const reader = response.body.getReader();
             const decoder = new TextDecoder();
@@ -244,7 +245,7 @@ if(stateDoc._id ) {
             };
 
             const processStream = async () => {
-             
+
               while (true) {
                 await waitWhilePaused();
 
@@ -256,7 +257,7 @@ if(stateDoc._id ) {
                 }
 
                 const chunk = decoder.decode(value, { stream: true });
-          
+
                 accumulatedChunks += chunk;
 
                 let lines = accumulatedChunks.split("\n");
@@ -269,24 +270,24 @@ if(stateDoc._id ) {
                       const { text, type } = chunk.data;
                       setTokenOutput(chunk?.data?.output.token)
                       setShowInfoMessage(true)
-            
+
                       const firstBackendResponseTime = Date.now();
                       const timeDiffMs = firstBackendResponseTime - startTime;
-            
+
                       setTimeToFinishResponse(timeDiffMs);
-            
+
 
 
                       if (type === "graph") {
                         let mermaidCode = '';
 
                         const corporateColors = {
-                          primary: 'green',      
-                          secondary: 'teal',     
-                          accent: 'darkgreen',   
-                          light: 'lightgreen',   
-                          dark: 'darkgreen',     
-                          neutral: 'grey'        
+                          primary: 'green',
+                          secondary: 'teal',
+                          accent: 'darkgreen',
+                          light: 'lightgreen',
+                          dark: 'darkgreen',
+                          neutral: 'grey'
                         };
 
                         switch (text.style) {
@@ -405,7 +406,7 @@ if(stateDoc._id ) {
 
   const handleChat = (action) => {
 
-      handleSendMessage(action.text, stateDoc, stateDoc.documentTitle,action.file);
+    handleSendMessage(action.text, stateDoc, stateDoc.documentTitle, action.file);
   };
 
   const navigate = useNavigate();
@@ -432,7 +433,7 @@ if(stateDoc._id ) {
     () => {
       const search = async () => {
         const res = await dispatch(
-          getChatAgents({ agentName: stateDoc.documentTitle ,type:'docConfiguration'})
+          getChatAgents({ agentName: stateDoc.documentTitle, type: 'docConfiguration' })
         );
         setMessages(res.payload.messages || []);
         setAutoClear(res.payload.autoClear)
@@ -448,7 +449,7 @@ if(stateDoc._id ) {
   const [showMiniProfileModal, setShowMiniProfileModal] = useState()
   const [itemsSelected, setItemsSelected] = useState([])
 
-  const { rowId, selectedAgentState } = location.state || {}; 
+  const { rowId, selectedAgentState } = location.state || {};
 
   useEffect(() => {
     if (inputValue.includes("@")) {
@@ -520,27 +521,29 @@ if(stateDoc._id ) {
 
 
 
-        <ChatBody
-                  handleChat={handleChat}
-                  messages={messages}
-                  inputValue={inputValue}
-                  setInputValue={setInputValue}
-                  isTokenValid={isTokenValid}
-                  userData={localAgent}
-                  isAgentModal={true}
-                  setShowInfoMessage={() =>{}}
-                  parseText={parseText}
-                  filePayload={filePayload} setFilePayload={setFilePayload}
-                  setIsPaused={setIsPaused}
-                  setTokenInput={setTokenInput}
-                  tokenInput={tokenInput}
-                  tokenOutput={tokenOutput}
-                  timeToFinishResponse={timeToFinishResponse}
-                  showInfoMessage={showInfoMessage}
-                  isAgentPopup={false}
-                  agentId={stateDoc._id}
-                  chatId={id}
-                />
+      <ChatBody
+        handleChat={handleChat}
+        messages={messages}
+        inputValue={inputValue}
+        setInputValue={setInputValue}
+        isTokenValid={isTokenValid}
+        userData={localAgent}
+        isAgentModal={true}
+        setShowInfoMessage={() => { }}
+        parseText={parseText}
+        filePayload={filePayload} setFilePayload={setFilePayload}
+        setIsPaused={setIsPaused}
+        setTokenInput={setTokenInput}
+        tokenInput={tokenInput}
+        tokenOutput={tokenOutput}
+        timeToFinishResponse={timeToFinishResponse}
+        showInfoMessage={showInfoMessage}
+        isAgentPopup={false}
+        agentId={stateDoc._id}
+        chatId={id}
+        itemsSelected={itemsSelected}
+        setItemsSelected={setItemsSelected}
+      />
       {showCorporativeModal && (
         <CorporativeModalText
           title={corporativeTitle}

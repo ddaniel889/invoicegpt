@@ -3,11 +3,35 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 
 
 
+export const promptAutomate = createAsyncThunk(
+  "automate/promptAutomate",
+  async ({ prompt }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+
+      const res = await apiBackend.post("/automate/promptAutomate",
+        { prompt },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      return res.data;
+    } catch (error) {
+      console.error("Error in importData action:", error);
+      return rejectWithValue(error.response?.data || "Failed to import data");
+    }
+  }
+)
+
+
+
 export const importData = createAsyncThunk(
   "automate/importData",
   async ({ data }, { rejectWithValue }) => {
     try {
-      const user = localStorage.getItem("user");  
+      const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
@@ -494,7 +518,7 @@ export const filterImageGpt = createAsyncThunk(
       });
 
 
-      return res.data; 
+      return res.data;
     } catch (error) {
       console.error("Error in getEmailsByQuery action:", error);
       return rejectWithValue(error.response?.data || "Failed to fetch emails");

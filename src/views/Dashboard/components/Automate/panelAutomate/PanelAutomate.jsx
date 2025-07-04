@@ -409,6 +409,7 @@ const PanelAutomate = ({
               {t("save")}
             </Button>
           </HeaderCard>
+
           <div className={styles.body}>
             <div className={styles.leftContainer}>
               <CustomSearchbar
@@ -425,7 +426,6 @@ const PanelAutomate = ({
                 options={options}
                 father={"panelAutomate"}
               />
-
 
               {filterType === t("all") ? (
                 <React.Fragment key={renderKey}>
@@ -445,6 +445,7 @@ const PanelAutomate = ({
                         .map((card, index) => (
                           <React.Fragment key={card.id}>
                             <CardAutomate
+                              loadingTime={100}
                               fromPanel={true}
                               key={card.id}
                               type={card.type}
@@ -562,8 +563,8 @@ const PanelAutomate = ({
                     )}
                   </p>
                   <div className={styles.cardsContainer}>
-                      {filterCategory && filterType == t("output") && categoryOutput == 0 &&  <p>{`${t("thereNoAutomationsAvailableType")} ${filterType}`}</p>}
-                     {filterCategory && filterType == t("input")  && categoryInput == 0 &&  <p>{`${t("thereNoAutomationsAvailableType")} ${filterType}`}</p>}
+                    {filterCategory && filterType == t("output") && categoryOutput == 0 &&  <p>{`${t("thereNoAutomationsAvailableType")} ${filterType}`}</p>}
+                    {filterCategory && filterType == t("input")  && categoryInput == 0 &&  <p>{`${t("thereNoAutomationsAvailableType")} ${filterType}`}</p>}
                     {filterCategory && filterType == t("output") && categoryOutput > 0 && dataFilter.filter(
                           (cardFilter) =>
                             cardFilter.role ===
@@ -649,18 +650,32 @@ const PanelAutomate = ({
                          })}
 
                          {!filterCategory && dataFilter.length <= 0 && `${t("thereNoAutomationsAvailableType")} ${filterType}`}
-
-
-
                   </div>
                 </React.Fragment>
               )}
             </div>
-
             <div
               className={styles.formAutomateContainer}
               ref={formAutomateContainerRef}
             >
+              <AutomatesComponentIn
+                type={type}
+                cardSelected={cardSelected}
+                typeContent={typeContent}
+                isAnimating={isAnimating}
+                automationData={automationData}
+                formAutomateContainerRef={formAutomateContainerRef}
+                saveConfiguration={saveConfiguration}
+                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                setSelectedCurrency={setSelectedCurrency}
+                selectedCurrency={selectedCurrency}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModalIn={showVariableModal}
+                setShowVariableModalIn={setShowVariableModal}
+              />
               <AutomatesComponentOut
                 type={type}
                 typeContent={typeContent}
@@ -684,24 +699,7 @@ const PanelAutomate = ({
                 showVariableModal={showVariableModal}
                 setShowVariableModal={setShowVariableModal}
               />
-              <AutomatesComponentIn
-                type={type}
-                cardSelected={cardSelected}
-                typeContent={typeContent}
-                isAnimating={isAnimating}
-                automationData={automationData}
-                formAutomateContainerRef={formAutomateContainerRef}
-                saveConfiguration={saveConfiguration}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
-                typeVariableModal={typeVariableModal}
-                setTypeVariableModal={setTypeVariableModal}
-                showVariableListModal={showVariableListModal}
-                setShowVariableListModal={setShowVariableListModal}
-                showVariableModalIn={showVariableModal}
-                setShowVariableModalIn={setShowVariableModal}
-              />
+              
               <div className={styles.footer}>
                 <IconLock />
                 <span>{t("facturaWillAnalyzeData")}</span>
