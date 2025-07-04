@@ -191,6 +191,7 @@
   "detect":"Detectar",
   "connectYourAccountWithYourLanguageModels":"Conecta tu cuenta con tus modelos de lenguaje",
   "apps":"Apps",
-  "all":"Todo"
+  "all":"Todo",
+  "TokenOpenAI":"Token OpenAI"
 }
 

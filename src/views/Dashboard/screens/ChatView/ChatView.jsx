@@ -20,6 +20,7 @@ import { ReactComponent as ImageIcon } from "../../assets/imageIcon.svg";
 import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
 import { ReactComponent as SoundOnIcon } from "../../assets/SoundOnIcon.svg";
 import { ReactComponent as SoundOffIcon } from "../../assets/SoundOffIcon.svg";
+import { ReactComponent as TokenOpenAI } from "../../assets/tokenOpenAI.svg";
 import { ReactComponent as Pinned } from "../../assets/PinnedIcon.svg";
 import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
 import { ReactComponent as ExploreCommunitiIcon } from "../../assets/exploreCommunitiIcon.svg";
@@ -106,6 +107,7 @@ import {
   restartLastMessage,
   searchInWebAction,
 } from "../../../../actions/chat.js";
+import {updateAccount } from "../../../../actions/user";
 
 import { apiUrl } from "../../../../apiBackend.js";
 // import Button from "../../components/Button/Button.jsx";
@@ -127,6 +129,7 @@ import AudioWaves from "../../components/AudioWaves/AudioWaves.jsx";
 
 
 import DonutTimer from "./DonutTimer/DonutTimer.jsx";
+import CustomDropdown from "../../components/CustomDropdown/CustomDropdown.jsx";
 
 
 
@@ -1536,9 +1539,42 @@ export const ChatBody = ({
       if(messages.length > realIndex+1){
       const tokenAccepted = messages[realIndex+1].type == "bot" && messages[realIndex+1].text.includes('El token ha sido ingresado correctamente. ¡Acceso autorizado!')
       // console.log('tokenAccepted',tokenAccepted)
+      if(tokenAccepted){
+       const token = messages[realIndex].text
+       const fined = user?.tokens?.find(tok => tok.token == token)
+       const fn = async () => {
+        await dispatch(updateAccount({
+                              data: {
+                                ...user,
+                                tokens: [{token:token, active: true},...(user?.tokens?.map(tok => {return {token:tok.token, active:false}}) || [])],
+                                tokenGPT: token
+                              },
+                            }));
+       }
+       if(!fined)fn()
+      
+      }
       }
     }
   }, [messages])
+
+  const options = user?.tokens?.map(tok => {return {icon: TokenOpenAI, text:tok.token}})
+  // const options = user?.tokens?.map(tok => tok.token.slice(0,10))
+
+  let selectedOption = user?.tokens?.find(tok => tok.active)
+  
+
+  const tokenSelected = async (tokenText) => {
+           await dispatch(updateAccount({
+                                    data: {
+                                      ...user,
+                                      tokens: [...user?.tokens?.map(tok => {
+                                        if(tok.token === tokenText.text) return {token:tok.token, active:true}
+                                        else return {token:tok.token, active:false}})],
+                                      tokenGPT: tokenText.text
+                                    },
+                                  }));
+    }
 
 
   return (
@@ -2744,10 +2780,28 @@ export const ChatBody = ({
                       </div>
                     </div>
                   )}
+                  {user?.tokens?.length > 0 &&
+              <div style={{position:"relative"}}>
+                <div style={{position:"absolute", right:"-15px"}}>
+                  
+                <CustomDropdown
+                height="25px"
+        options={options}
+        selectedOption={<>
+  <TokenOpenAI/> {selectedOption?.token.slice(0,15)}
+  </>}
+        setSelectedOption={(option) => tokenSelected(option)}
+        father={"ChatToken"}
+        type={'token'}
+                />
+                </div>
+              </div>}
               </div>
             </div>
             {!isAgentPopup && renderMessage()}
           </div>
+
+         {user?.tokens?.length > 0 && <div style={{height:"25px"}}></div>}
 
           {shouldRenderActions &&
             (windowWidth >= 768 ? (
