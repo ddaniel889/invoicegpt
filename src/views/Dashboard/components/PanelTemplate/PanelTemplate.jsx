@@ -259,9 +259,12 @@ const PanelTemplate = ({
 
   useEffect(() => {
     console.log("path", path);
-    if (path.includes('panel')) {
+    if (path && path.includes('panel')) {
       setActiveFileExplore(true);
-    }
+    } 
+    // else {
+    //   setActiveFileExplore(false);
+    // }
     
     setPath(window.location.pathname.split("/")[2]);
   }, [window.location.pathname]);
@@ -282,6 +285,7 @@ const PanelTemplate = ({
           isOpen={isOpen}
           setIsOpen={setIsOpen}
           isTransparent={!activeFileExplore && (activeExpand.includes(path) || !isOpen && activeChatExplorer.includes(path))}
+          activeFileExplore={activeFileExplore}
           setActiveFileExplore={setActiveFileExplore}
         />
 
@@ -299,7 +303,6 @@ const PanelTemplate = ({
           setFileNameS3={setFileNameS3}
         />
 
-        
         {isOpen && !activeFileExplore && activeChatExplorer.includes(path) && (
           <>
             <ChatExplorer

@@ -2,11 +2,21 @@ import React, { useState, useRef, useEffect } from "react";
 import styles from "./FileInput.module.css";
 import { useTranslation } from "react-i18next";
 
-const EditableInput = ({ configuration, handleConfigurationChange }) => {
+const EditableInput = ({ 
+  configuration, 
+  handleConfigurationChange,
+  isTextarea = false,
+  limit = 500,
+  showLimit = true,
+  label = 'Nombre de la Automatización',
+  placeholder = 'Nombre de la Automatización',
+  labelClassName = '',
+  editable: _editable = false
+ }) => {
   const { t } = useTranslation("accountSetting");
   const [sectionSelected, setSectionSelected] = useState(0);
 
-  const [editable, setEditable] = useState(false);
+  const [editable, setEditable] = useState(_editable);
   const [newValue, setNewValue] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [emailError, setEmailError] = useState("");
@@ -60,14 +70,14 @@ const EditableInput = ({ configuration, handleConfigurationChange }) => {
     setEditable(!editable);
   };
 
-  const label = "Nombre de la Automatización";
-  const placeholder = `${t('automation')} 1`;
+  // const label = "Nombre de la Automatización";
+  // const placeholder = `${t('automation')} 1`;
   const options = true;
   const readOnly = false;
   const labelOptions = false;
   const type = "text";
   const initialValue = configuration?.inputValue || "";
-  const isTextarea = false;
+  // const isTextarea = false;
   const typeclient = false;
   const verify = false;
   const name = t('automation');
@@ -87,18 +97,26 @@ const EditableInput = ({ configuration, handleConfigurationChange }) => {
 
       <div className={styles.editableInput}>
         {isTextarea ? (
-          <textarea
-            ref={inputRef}
-            placeholder={placeholder}
-            name={name}
-            value={newValue}
-            onChange={(e) => {
-              setNewValue(e.target.value);
-              handleConfigurationChange("inputValue", e.target.value);
-            }}
-            readOnly={readOnly !== undefined ? readOnly : !editable}
-            className={`${styles.textarea} ${styles.inputTypeClient}`} 
-          />
+          <div className={styles.textareaContainer}>
+            <textarea
+              resize="none"
+              ref={inputRef}
+              placeholder={placeholder}
+              name={name}
+              value={newValue}
+              onChange={(e) => {
+                setNewValue(e.target.value);
+                handleConfigurationChange("inputValue", e.target.value);
+              }}
+              readOnly={readOnly !== undefined ? readOnly : !editable}
+              className={`${styles.textarea} ${styles.inputTypeClient}`} 
+            />
+            <div>
+              {showLimit && (
+                <span>{newValue.length}/{limit}</span>
+              )}
+            </div>
+          </div>
         ) : (
           <div style={{ display: "flex", gap: "20px" }}>
             {" "}

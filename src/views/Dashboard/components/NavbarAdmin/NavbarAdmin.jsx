@@ -319,14 +319,16 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   useEffect(() => {
     if (location.search) {
-      if (location.search.split("=")[0] == "?automation") {
+      if (location.search.includes("automation")) {
         const searchParams = new URLSearchParams(location.search);
         const valorOriginal = decodeURIComponent(
           searchParams.get("automation") || ""
         );
+
         setSearchAutomate(valorOriginal);
         setTimeout(() => {
-          addFilterPath(valorOriginal);
+          dispatch(setShowModal('automate'))
+          // addFilterPath(valorOriginal);
         }, 0);
       }
     }

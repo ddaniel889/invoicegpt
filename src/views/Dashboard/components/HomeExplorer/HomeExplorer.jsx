@@ -40,7 +40,13 @@ import { ReactComponent as IconAddChat } from "./assets/icon-add-chat.svg";
 import { setShowModal } from "../../../../slices/userSlices";
 import { getTablesWithCounts } from "../../../../actions/user";
 
-const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore }) => {
+const HomeExplorer = ({ 
+    isOpen, 
+    setIsOpen, 
+    isTransparent, 
+    setActiveFileExplore,
+    activeFileExplore
+}) => {
 
     const navigate = useNavigate();
     const dispatch = useDispatch();
@@ -97,6 +103,7 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore }
         label: 200,
         action: () => {
             setIsOpen(true);
+            setActiveFileExplore(false);
             navigate("/admin/chats");
         }
     }, {
@@ -106,7 +113,13 @@ const HomeExplorer = ({ isOpen, setIsOpen, isTransparent, setActiveFileExplore }
         label: 10,
         action: () => {
             setIsOpen(true);
-            setActiveFileExplore(true);
+
+            console.log('activeFileExplore', activeFileExplore)
+            setActiveFileExplore(prev => !prev);
+            // if(activeFileExplore) {
+            //     setActiveFileExplore(false);
+            // } else {
+            // }
             // setIsOpen(true);
             // navigate("/admin/chats");
             // setIsOpen(true);

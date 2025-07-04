@@ -1,6 +1,7 @@
 .header {
   display: flex;
   justify-content: space-between;
+  width: 94%;
 }
 
 .headerMail {
@@ -21,7 +22,18 @@
 }
 
 .addConnection {
-  color: #159b7c;
-  cursor: pointer;
-  min-height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+
+  p {
+    color: var(--9ca3af-color);
+    cursor: pointer;
+    min-height: 20px;
+    &.active {
+
+      color: #159b7c;
+    }
+  }
 }

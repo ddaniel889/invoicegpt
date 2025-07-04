@@ -42,6 +42,7 @@ const CardAutomate = ({
   close,
   data_contain_styles={},
   setHideAutomate,
+  loadingTime: _loadingTime = 0, // Nuevo prop para el tiempo de carga en segundos
   // handleAnimationEffect
 }) => {
   // const params = useLocation()
@@ -54,6 +55,38 @@ const CardAutomate = ({
   const [iconSkeleton, setIconSkeleton] = useState(false);
   const navigate = useNavigate()
   const location = useLocation()
+  
+  // Estados para el contador circular
+  const [currentTime, setCurrentTime] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadingTime, setLoadingTime] = useState(0)
+  
+  // Función para formatear el tiempo en formato [m]:[ss]
+  const formatTime = (seconds) => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+  };
+  
+  useEffect(() => {
+    console.log('_loadingTime', _loadingTime)
+    switch (_loadingTime) {
+      case "Default":
+        setLoadingTime(150)
+        break;
+      case "15 minutes":
+        setLoadingTime(150)
+        break;
+      case "30 minutes":
+        setLoadingTime(300)
+        break;
+      case "1 hour":
+        setLoadingTime(600)
+      default:
+        break;
+    }
+  }, [_loadingTime])
+  
   // const handleDelete = async () => {
   //   const res = await dispatch(
   //     deleteAutomation({
@@ -64,6 +97,28 @@ const CardAutomate = ({
   //   return res;
   // };
 
+  // Efecto para manejar el contador
+  useEffect(() => {
+    if (loadingTime > 0) {
+      setCurrentTime(loadingTime);
+      setIsLoading(true);
+      
+      const interval = setInterval(() => {
+        setCurrentTime((prevTime) => {
+          if (prevTime <= 1) {
+            // Reiniciar el contador en lugar de pararlo
+            return loadingTime;
+          }
+          return prevTime - 1;
+        });
+      }, 1000);
+      
+      return () => clearInterval(interval);
+    } else {
+      setIsLoading(false);
+      setCurrentTime(0);
+    }
+  }, [loadingTime]);
 
   const addFilterPath = (nuevoFiltro) => {
     const searchParams = new URLSearchParams(location.search);
@@ -202,8 +257,28 @@ const CardAutomate = ({
         }}
       >
         <div className={styles.data_contain} style={data_contain_styles}>
+          
           <div className={`${styles.icon} ${contentTelematel && `${styles.boxShadow}`}`}>
-           
+            {isLoading && (
+              <div className={styles.progressContainer}>
+                <svg className={styles.progressSvg} viewBox="0 0 36 36">
+                  <path
+                    className={styles.progressBackground}
+                    d="M18 2.0845
+                      a 15.9155 15.9155 0 0 1 0 31.831
+                      a 15.9155 15.9155 0 0 1 0 -31.831"
+                  />
+                  <path
+                    className={styles.progressBar}
+                    strokeDasharray={`${(currentTime / loadingTime) * 100}, 100`}
+                    d="M18 2.0845
+                      a 15.9155 15.9155 0 0 1 0 31.831
+                      a 15.9155 15.9155 0 0 1 0 -31.831"
+                  />
+                </svg>
+                <div className={styles.timerText}>{formatTime(currentTime)}</div>
+              </div>
+            )}
             <img
               className={styles.image}
               src={image}

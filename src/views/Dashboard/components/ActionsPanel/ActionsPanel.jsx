@@ -3,21 +3,21 @@ import styles from "./ActionsPanel.module.css";
 import { useNavigate, useParams } from "react-router-dom";
 import { fetchMetadataPDF, fetchPDF, getPdfBase64 } from "../../../../utils/pdfUtils";
 import KIcon from "../../assets/KIcon.svg";
-import {ReactComponent as SendMail} from "../../assets/sendMail.svg";
-import {ReactComponent as MoveToFolder} from "../../assets/moveToFolderIcon.svg";
-import {ReactComponent as PrintIcon} from "../../assets/printIcon.svg";
-import {ReactComponent as AddNoteGray} from "../../assets/addNoteBlack.svg";
-import {ReactComponent as DownloadIconUpdated} from "../../assets/downloadIconUpdated.svg";
-import {ReactComponent as DoubleIcon} from "../../assets/doubleIcon.svg";
-import {ReactComponent as ShareDiagonalIcon} from "../../assets/shareDiagonalIcon.svg";
+import { ReactComponent as SendMail } from "../../assets/sendMail.svg";
+import { ReactComponent as MoveToFolder } from "../../assets/moveToFolderIcon.svg";
+import { ReactComponent as PrintIcon } from "../../assets/printIcon.svg";
+import { ReactComponent as AddNoteGray } from "../../assets/addNoteBlack.svg";
+import { ReactComponent as DownloadIconUpdated } from "../../assets/downloadIconUpdated.svg";
+import { ReactComponent as DoubleIcon } from "../../assets/doubleIcon.svg";
+import { ReactComponent as ShareDiagonalIcon } from "../../assets/shareDiagonalIcon.svg";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import AutomateDataComponent from "../Automate/utils/automatesJson";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
-import { 
-  deleteObject, 
+import {
+  deleteObject,
   // duplicateFiles, 
   // getUserFiles 
 } from "../../../../actions/scaleway";
@@ -37,11 +37,11 @@ const ButtonActionsWithText = ({
   );
 };
 
-const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
+const ActionsPanel = ({ selectedFile, setShowSelectLocation }) => {
   const { id } = useParams();
   // const [showSelectLocation, setShowSelectLocation] = useState(false);
   const [pdfUrl, setPdfUrl] = useState(null);
-  const [currentId, setCurrentId] = useState(id?.replace(/^"|"$/g, "")); 
+  const [currentId, setCurrentId] = useState(id?.replace(/^"|"$/g, ""));
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const [t] = useTranslation("InvoiceForm");
@@ -66,7 +66,7 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
     documentoPDF = require("../../assets/pdfs/document.pdf");
   } catch (error) {
     console.warn("El archivo document.pdf no existe:", error.message);
-    documentoPDF = null; 
+    documentoPDF = null;
   }
 
   const fetchPdfAndSetId = async () => {
@@ -78,8 +78,8 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
     if (currentId) {
       const cleanId = currentId.replace(/^"|"$/g, "");
       const pdf = await getPdfBase64(cleanId);
-      const url = await fetchPDF(cleanId); 
-      const metadataFiles = await fetchMetadataPDF(cleanId); 
+      const url = await fetchPDF(cleanId);
+      const metadataFiles = await fetchMetadataPDF(cleanId);
       const originalFilename = metadataFiles?.filename;
       const parts = originalFilename?.split("-");
       const realFilename = parts?.slice(1).join("-");
@@ -127,7 +127,7 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
   };
 
   const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading } =
-  useSelector((state) => state.scaleway);
+    useSelector((state) => state.scaleway);
 
   function removeItemLocally(userFiles, item) {
 
@@ -144,10 +144,10 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
       return userFiles.filter((f) => !f.Key.startsWith(folderKey));
     }
   }
-  
+
 
   const handleDelete = (item) => {
-  
+
 
 
     const oldUserFiles = userFiles;
@@ -163,12 +163,12 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
       });
 
 
-      if (id === item.ETag?.replace(/^"|"$/g, '')) {
-        dispatch(selectDocument(null));
+    if (id === item.ETag?.replace(/^"|"$/g, '')) {
+      dispatch(selectDocument(null));
 
-        navigate("/admin/panel");
-      }
-      
+      navigate("/admin/panel");
+    }
+
 
   };
   const actions = [
@@ -182,7 +182,7 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
     {
       text: t("duplicate"),
       icon: DoubleIcon,
-      click: async() => {
+      click: async () => {
         setShowSelectLocation(true);
         // const res = await dispatch(duplicateFiles({sourceKey:selectedFile?.Key}))
         // await dispatch(getUserFiles({ userId: user.id })).unwrap();
@@ -199,10 +199,10 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
       text: t("download"),
       icon: DownloadIconUpdated,
       click: () => {
-        const link = document.createElement("a"); 
-        link.href = documentoPDF; 
-        link.download = "archivo.pdf"; 
-        link.click(); 
+        const link = document.createElement("a");
+        link.href = documentoPDF;
+        link.download = "archivo.pdf";
+        link.click();
       },
     },
     {
@@ -227,9 +227,9 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
       icon: PrintIcon,
       type: "small",
       click: () => {
-        const printWindow = window.open(documentoPDF, "_blank"); 
+        const printWindow = window.open(documentoPDF, "_blank");
         printWindow.onload = () => {
-          printWindow.print(); 
+          printWindow.print();
         };
       },
     },
@@ -238,20 +238,20 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
       icon: PrintIcon,
       type: "small",
       click: () => {
-        const cleanedId = id.trim(); 
-      
+        const cleanedId = id.trim();
+
         const matchedFile = userFiles.find(file => {
-          const cleanedETag = file.ETag?.replace(/^"|"$/g, ''); 
+          const cleanedETag = file.ETag?.replace(/^"|"$/g, '');
           return cleanedETag === cleanedId;
         });
-      
+
         if (matchedFile) {
-          handleDelete(matchedFile); 
+          handleDelete(matchedFile);
         } else {
           console.warn('No se encontró el archivo con ETag igual a id:', id);
         }
       }
-      
+
     },
   ];
 
@@ -296,7 +296,7 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
           } else if (action.action === 'Descargar') {
             return (
               <a href={pdfUrl && documentoPDF} download="Factura" key={action.text} className={!pdfUrl && styles.linkDisabled}>
-                <action.icon/>
+                <action.icon />
                 {/* <img src={action.icon} alt="icon" /> */}
                 {action.text}
               </a>
@@ -311,20 +311,20 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
 
                 type={action.type}
               >
-              <action.icon  style={{
-                    width:
-                      action.type === "small"
-                        ? "25px"
-                        : action.type !== "default"
-                          ? "15px"
-                          : undefined,
-                    height:
-                      action.type === "small"
-                        ? "25px"
-                        : action.type !== "default"
-                          ? "15px"
-                          : undefined,
-                  }}/>
+                <action.icon style={{
+                  width:
+                    action.type === "small"
+                      ? "25px"
+                      : action.type !== "default"
+                        ? "15px"
+                        : undefined,
+                  height:
+                    action.type === "small"
+                      ? "25px"
+                      : action.type !== "default"
+                        ? "15px"
+                        : undefined,
+                }} />
                 {/* <img
                   src={action.icon}
                   alt="icon"
@@ -348,12 +348,12 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
             );
           }
         })}
-     
-   
+
+
       </div>
 
       <div className={styles.searchContainer}>
-      <SearchIconWithIcon
+        <SearchIconWithIcon
           ref={searchInputRef}
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
@@ -373,24 +373,26 @@ const ActionsPanel = ({selectedFile,setShowSelectLocation}) => {
         </SearchIconWithIcon>
       </div>
 
-        {dataFilter
-          .sort((a, b) => b.available - a.available) 
-          .filter((card) => card.role === "output")
-          .map((card) => (
-            <CardAutomate
-              fromPanel={true}
-              key={card.id}
-              type={card.type}
-              name={card.automateName}
-              image={card.image}
-              available={card.available}
-              contactType={card.contactType}
-              typeContent={handleShowContentAutomate}
-              description={card.description}
-            />
-          ))}
+      {/* {JSON.stringify(dataFilter)} */}
 
-    
+      {dataFilter
+        .sort((a, b) => b.available - a.available)
+        .filter((card) => card.role === "output")
+        .map((card) => (
+          <CardAutomate
+            fromPanel={true}
+            key={card.id}
+            type={card.type}
+            name={card.automateName}
+            image={card.image}
+            available={card.available}
+            contactType={card.contactType}
+            typeContent={handleShowContentAutomate}
+            description={card.description}
+          />
+        ))}
+
+
     </div>
   );
 };

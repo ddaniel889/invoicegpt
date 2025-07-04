@@ -7,9 +7,10 @@ const nodemailer = require("nodemailer");
 const msal = require("@azure/msal-node");
 const { Client } = require("@microsoft/microsoft-graph-client");
 const axios = require("axios");
+
 require("isomorphic-fetch");
 
-const { filterGpt, filterImageGpt } = require("../services/automate/gpt");
+const { filterGpt, filterImageGpt, automateGPT } = require("../services/automate/gpt");
 
 const {
   searchGmail,
@@ -1488,6 +1489,42 @@ const telematelFilesController = async (req, res) => {
 };
 
 
+const promptAutomateController = async (req, res) => {
+  try {
+    const { prompt } = req.body;
+    const user = req.user;
+    const id = user._id.split("_").pop();
+    
+    console.log('ert', prompt)
+
+
+    const response = await automateGPT({
+      prompt,
+      token: user.tokenGPT,
+    })
+
+    console.log('response', response)
+
+    return res.status(200).send({
+      success: true,
+      data: response
+    });
+  } catch (error) {
+    console.error("error", error);
+    return res
+      .status(500)
+      .send({ message: "Error al obtener el token", success: false });
+  }
+}
+
+
+
+
+
+
+
+
+
 module.exports = {
   importDataController: catchedAsync(importDataController),
   
@@ -1530,4 +1567,6 @@ module.exports = {
   getTelematelTokenController: catchedAsync(getTelematelTokenController),
   telematelIsAuthenticatedController: catchedAsync( telematelIsAuthenticatedController ),
   telematelFilesController: catchedAsync(telematelFilesController),
+
+  promptAutomateController: catchedAsync(promptAutomateController),
 };

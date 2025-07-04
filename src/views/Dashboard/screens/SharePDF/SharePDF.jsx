@@ -41,7 +41,7 @@ const SharePDF = () => {
           setTimeout(() => {
             setPdfUrl(pdf?.data?.pdfBase64);
             setPdfName(realFilename);
-            setPdfType(metadataFiles.type);
+            setPdfType(metadataFiles?.type);
             setLoadingPdf(false);
           }, 3000);
         }
