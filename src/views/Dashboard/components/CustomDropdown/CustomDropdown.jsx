@@ -283,7 +283,7 @@ const CustomDropdown = ({
     <div
       onClick={(e) => e.stopPropagation()}
       className={ pagination ? `${styles.dropdownContainer} ` : `${styles.dropdownContainer}`}
-      style={father === 'automate' ? pagination ? {width:"auto", flex:"none"}: father === 'automate' ? {width:"auto", flex:"none"}: {}: {}}
+      style={father === 'automate' && pagination ? {width:"auto", flex:"none"}: father === 'automate' ? {width:"auto", flex:"none"}: father == "ChatToken" ?{width:"auto", flex:"none", margin:"5px"} :{}}
       ref={dropdownRef}
     >
       <div
@@ -552,7 +552,6 @@ const CustomDropdown = ({
                     );
                   })
                 : options.map((option, index) => {
-
                     return (
                       <div
                         key={index}
@@ -603,6 +602,11 @@ const CustomDropdown = ({
                           </>
                         ) : option.email && fromHeader ? (
                           option.email
+                        ) : father == "ChatToken" ? (
+                          <>
+                          <option.icon/>
+                         {option.text.slice(0,15)}
+                          </>
                         ) : (
                           <>
                             {option}

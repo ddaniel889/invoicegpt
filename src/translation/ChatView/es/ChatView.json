@@ -242,6 +242,8 @@
   "buyWorkspace":"Comprar Workspace",
   "availableRoles":"Roles disponibles",
   "published":"Publicado",
-  "search":"Buscar"
+  "search":"Buscar",
+  "tokenOpenAI":"Token OpenAI",
+  "tokenDeekSeek":"Token Deek Seek"
 }
 
