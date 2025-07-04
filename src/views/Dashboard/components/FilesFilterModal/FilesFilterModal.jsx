@@ -56,7 +56,7 @@ const FilesFilterModal = ({
 
     const [selectedOption, setSelectedOption] = useState({
       "Orden Alfabético": "A-Z",
-      "date": t('1year'),
+      "date": '1year',
 
     });
 
@@ -119,10 +119,13 @@ const FilesFilterModal = ({
     handleApplyFilters({});
   };
 
+  const [keyWordsList, setKeyWordsList] = useState([]);
+
   const handleApplyFiltering = () => {
     const filters = {
       keyWord,
-      selectedCategory,
+      keyWordsList,
+      selectedCategories,
       allFiles,
       selectedTypes,
       minValue,
@@ -131,6 +134,7 @@ const FilesFilterModal = ({
       selectedTagsFilters,
       selectedOption
     };
+    console.log('filtrosss',filters)
     handleApplyFilters(filters);
     setSelectedTags(selectedTagsFilters)
 
@@ -151,7 +155,6 @@ const FilesFilterModal = ({
     }
   }, [allFiles]);
 
-  const [keyWordsList, setKeyWordsList] = useState([]);
 
   useCloseOnEsc(onClose);
   return (

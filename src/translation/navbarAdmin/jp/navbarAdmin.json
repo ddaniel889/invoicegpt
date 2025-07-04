@@ -226,5 +226,9 @@
   "deleteAllInfoTitle": "アカウントの全情報を削除しますか？",
   "mergePlan": "プランを統合",
   "mergePlanDesc": "プランを統合すると、このアカウントが下記ユーザーによって処理された書類の費用を負担します：",
-  "accountDefault": "デフォルトアカウント" 
+  "accountDefault": "デフォルトアカウント" ,
+  "fileS3Title": "このドキュメントを削除してもよろしいですか？",
+  "fileS3Description": "削除すると、ドキュメントのコンテンツや関連データを含むすべての情報が削除されます。" ,
+  "folderTitle": "このフォルダーを削除してもよろしいですか？" ,
+  "folderDescription": "削除すると、含まれているすべてのドキュメントやデータも削除されます。"
 }

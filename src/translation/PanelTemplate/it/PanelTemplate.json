@@ -29,5 +29,8 @@
     "min": "Min",
     "max": "Max",
     "searchByTag": "Cerca per etichetta",
-    "searchTag": "Cerca etichetta"
+    "searchTag": "Cerca etichetta",
+    "duplicateFolder": "Duplica cartella",
+    "edit": "Modificare",
+    "new": "Nuovo" 
 }

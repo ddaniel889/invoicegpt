@@ -38,5 +38,12 @@
   "actions": "操作",
   "expirationDate": "到期日" ,
   "termsAndMethodsPayment": "支付条款和方式" ,
-  "exampleTermsAndMethod": "例如，付款期限为15天" 
+  "exampleTermsAndMethod": "例如，付款期限为15天" ,
+  "share": "分享",
+  "duplicate": "复制" ,
+  "sendMail": "发送邮件" ,
+  "download": "下载",
+  "moveFolder": "移动文件夹" ,
+  "print": "打印",
+  "delete": "删除" 
 }

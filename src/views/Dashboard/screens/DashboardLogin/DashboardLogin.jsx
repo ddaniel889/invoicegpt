@@ -99,6 +99,10 @@ const DashboardLogin = () => {
 
   const handleResetPassword = async () => {
     setIsLoading(true);
+    if(error) {
+      setIsLoading(false)
+      return
+    }
     if (email.length > 1) {
 
       if (confirmPassword.length > 1 && password.length > 1) {
@@ -302,7 +306,7 @@ const DashboardLogin = () => {
     }
   };
 
-
+  
   const handleVerifyRecoveryCode = (receivedCode) => {
     if (receivedCode.length === 6) {
       setIsLoading(true);
@@ -605,6 +609,7 @@ const DashboardLogin = () => {
             {isLoading ? t('verifying') : t('verifyCode')}
           </button>
         )}
+        {/* renover contraseña */}
         {forgotPasswordStep === 3 && (
           <label className={styles.label}>
             <input
@@ -612,7 +617,11 @@ const DashboardLogin = () => {
               onChange={handlePasswordChange}
               type="password"
               placeholder={t('newPassword')}
-              onKeyDown={handleKeyDown}
+              onKeyDown={(e) => {
+                  if (e.key === "Enter" && !isLoading) {
+                      handleResetPassword();
+                    }
+              }}
               className={styles.input}
             />
             <span className={styles.passwordRequirements}>
@@ -627,7 +636,11 @@ const DashboardLogin = () => {
               onChange={handleConfirmPasswordChange}
               type="password"
               placeholder={t('confirmPassword')}
-              onKeyDown={handleKeyDown}
+              onKeyDown={(e) => {
+                  if (e.key === "Enter" && !isLoading) {
+                      handleResetPassword();
+                    }
+              }}
               className={styles.input}
             />
           </label>

@@ -29,5 +29,8 @@
     "min": "最小",
     "max": "最大",
     "searchByTag": "タグで検索",
-    "searchTag": "タグ検索"
+    "searchTag": "タグ検索",
+    "duplicateFolder": "フォルダーを複製する" ,
+    "edit": "編集する",
+    "new": "新規" 
 }

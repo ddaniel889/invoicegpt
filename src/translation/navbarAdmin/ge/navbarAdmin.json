@@ -226,5 +226,9 @@
   "deleteAllInfoTitle": "Möchten Sie alle Informationen Ihres Kontos löschen?" ,
   "mergePlan": "Plan zusammenführen",
   "mergePlanDesc": "Durch die Zusammenführung des Plans ist dieses Konto für die Kosten der von folgenden Benutzern verarbeiteten Dokumente verantwortlich:",
-  "accountDefault": "Standardkonto"
+  "accountDefault": "Standardkonto",
+  "fileS3Title": "Möchtest du dieses Dokument wirklich löschen?",
+  "fileS3Description": "Wenn du es löschst, werden alle Informationen des Dokuments, einschließlich des Inhalts und zugehörigen Daten, gelöscht.",
+  "folderTitle": "Möchtest du diesen Ordner wirklich löschen?",
+  "folderDescription": "Beim Löschen werden auch alle Dokumente und Daten gelöscht, die sie enthält."
 }

@@ -40,24 +40,24 @@ const scalewaySlices = createSlice({
         state.error = action.payload;
         state.uploadingFilesLoading = false;
       })
-      .addCase(duplicateFolderFiles.pending, (state) => {
-        state.uploadingFilesLoading = true;
-      })
-      .addCase(duplicateFolderFiles.fulfilled, (state, action) => {
-        const newFiles = action.payload;
-        newFiles.forEach((file) => {
-          const exists = state.userFiles?.some(
-            (existingFile) => existingFile.Key === file.Key
-          );
+      // .addCase(duplicateFolderFiles.pending, (state) => {
+      //   state.uploadingFilesLoading = true;
+      // })
+      // .addCase(duplicateFolderFiles.fulfilled, (state, action) => {
+      //   const newFiles = action.payload;
+      //   newFiles.forEach((file) => {
+      //     const exists = state.userFiles?.some(
+      //       (existingFile) => existingFile.Key === file.Key
+      //     );
      
-          state.userFiles.push(file);
-        });
-        state.uploadingFilesLoading = false;
-      })
-      .addCase(duplicateFolderFiles.rejected, (state, action) => {
-        state.error = action.payload;
-        state.uploadingFilesLoading = false;
-      })
+      //     state.userFiles.push(file);
+      //   });
+      //   state.uploadingFilesLoading = false;
+      // })
+      // .addCase(duplicateFolderFiles.rejected, (state, action) => {
+      //   state.error = action.payload;
+      //   state.uploadingFilesLoading = false;
+      // })
 
 
       .addCase(getUserFiles.pending, (state) => {

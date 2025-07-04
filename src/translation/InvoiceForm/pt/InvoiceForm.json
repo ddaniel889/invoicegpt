@@ -38,5 +38,12 @@
   "actions": "Ações",
   "expirationDate": "Data de Vencimento",
   "termsAndMethodsPayment": "Condições e métodos de pagamento",
-  "exampleTermsAndMethod": "ex. O pagamento vence em até 15 dias"
+  "exampleTermsAndMethod": "ex. O pagamento vence em até 15 dias",
+  "share": "Compartilhar" ,
+  "duplicate": "Duplicar" ,
+  "sendMail": "Enviar e-mail" ,
+  "download": "Baixar",
+  "moveFolder": "Mover pasta" ,
+  "print": "Imprimir" ,
+  "delete": "Excluir" 
 }

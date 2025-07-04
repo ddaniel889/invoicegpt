@@ -38,5 +38,12 @@
   "actions": "Aktionen",
   "expirationDate": "Ablaufdatum",
   "termsAndMethodsPayment": "Zahlungsbedingungen und -methoden" ,
-  "exampleTermsAndMethod": "z.B. Die Zahlung ist innerhalb von 15 Tagen fällig"
+  "exampleTermsAndMethod": "z.B. Die Zahlung ist innerhalb von 15 Tagen fällig",
+  "share": "Teilen",
+  "duplicate": "Duplizieren",
+  "sendMail": "E-Mail senden",
+  "download": "Herunterladen" ,
+  "moveFolder": "Ordner verschieben",
+  "print": "Drucken",
+  "delete": "Löschen"
 }

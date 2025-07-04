@@ -38,5 +38,12 @@
   "actions": "操作",
   "expirationDate": "有効期限" ,
   "termsAndMethodsPayment": "支払い条件と方法",
-  "exampleTermsAndMethod": "例：支払い期限は15日以内です"
+  "exampleTermsAndMethod": "例：支払い期限は15日以内です",
+  "share": "共有",
+  "duplicate": "複製" ,
+  "sendMail": "メールを送信",
+  "download": "ダウンロード",
+  "moveFolder": "フォルダーを移動" ,
+  "print": "印刷",
+  "delete": "削除"
 }

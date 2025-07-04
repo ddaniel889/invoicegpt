@@ -231,6 +231,12 @@
       height: 22px;
       width: 22px;
     }
+    svg{
+      height: 22px;
+      width: 22px;
+      color: #292929;
+      fill: #292929;
+    }
   }
 
   .btnWithText {

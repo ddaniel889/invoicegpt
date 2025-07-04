@@ -259,7 +259,10 @@ const PanelTemplate = ({
 
   useEffect(() => {
     console.log("path", path);
-    setActiveFileExplore(false);
+    if (path.includes('panel')) {
+      setActiveFileExplore(true);
+    }
+    
     setPath(window.location.pathname.split("/")[2]);
   }, [window.location.pathname]);
 
@@ -283,7 +286,7 @@ const PanelTemplate = ({
         />
 
         <FileExplorer
-          isOpen={isOpen && activeFileExplore}
+          isOpen={activeFileExplore}
           toggleMenu={toggleMenu}
           setMobileSelectedDocument={setMobileSelectedDocument}
           mobileSelectedDocument={mobileSelectedDocument}

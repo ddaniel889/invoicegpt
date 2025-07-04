@@ -29,5 +29,8 @@
     "min": "Min",
     "max": "Max",
     "searchByTag": "Nach Schlagwort suchen",
-    "searchTag": "Schlagwort suchen"
+    "searchTag": "Schlagwort suchen",
+    "duplicateFolder": "Ordner duplizieren" ,
+    "edit": "Bearbeiten",
+    "new": "Neu" 
 }
