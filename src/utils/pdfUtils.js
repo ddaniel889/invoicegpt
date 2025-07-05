@@ -1,7 +1,7 @@
 import apiBackend from "../apiBackend"; 
 
 
-export const handleFileUpload = async (file, location,nameDoc,id) => {
+export const handleFileUpload = async (file, location,nameDoc,id,type) => {
 
   const formData = new FormData();
   formData.append("pdf", file);
@@ -9,6 +9,7 @@ export const handleFileUpload = async (file, location,nameDoc,id) => {
   formData.append("nameDoc", nameDoc);
 
   formData.append("contactId", id);
+  formData.append("type", type);
 
 
   try {

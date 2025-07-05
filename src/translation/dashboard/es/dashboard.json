@@ -97,5 +97,7 @@
   "alphabeticOrder": "Orden alfabético"  ,
   "gbPlatform": "GB de la plataforma",
   "noDataInTheSelectedRange":"Sin datos en el rango seleccionado",
-  "NoResultsHaveBeenFoundWithTheseSpecifications":"No se han encontrado resultados con estas especificaciones."
+  "NoResultsHaveBeenFoundWithTheseSpecifications":"No se han encontrado resultados con estas especificaciones.",
+  "succeeded": "Exitoso" ,
+  "failed": "Fallido" 
 }

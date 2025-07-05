@@ -98,3 +98,15 @@
   pointer-events: none;
 }
 
+
+
+.count{
+  position: absolute;
+  background-color: var(--_2-color);
+  color: var(--white-background);
+  padding: 2px 3px;
+  border-radius: 6px;
+  top: -2px;
+  right: 0px;
+  font-size: 7px;
+}

@@ -104,6 +104,8 @@ const NewBIll = ({ setShowNewBill,
   const [typeVariableModal, setTypeVariableModal] = useState("category");
   const [showVariableListModal, setShowVariableListModal] = useState(false);
   const [beforeApproveDocument,setBeforeApproveDocument] = useState(false)
+  const [seeBill, setSeeBill] = useState(false);
+
   // const [showSelectLocation, setShowSelectLocation] = useState(false);
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
@@ -477,7 +479,7 @@ const NewBIll = ({ setShowNewBill,
 
   const fileInputRef = useRef(null);
   const [selectedAssetLine, setSelectedAssetLine] = useState();
-  const saveDocument = async () => {
+  const saveDocument = async (type) => {
     
    if(isGlobalTables){
     createData(tableId, headers,infoBill,'docs');
@@ -530,14 +532,16 @@ const NewBIll = ({ setShowNewBill,
        //     ).unwrap();
        //   }
        // }
-       handleUploadFile(infoBill.documentTitle,id)
+       handleUploadFile(infoBill.documentTitle,id,type || 'approved')
  
      } catch (error) {
        console.error("Error en saveDocument:", error);
      } finally {
        setIsLoading(false);
        if (setShowNewBill) {
-         getDocuments();
+        if(getDocuments) {
+          getDocuments();
+        }
          setShowNewBill(false);
        } else {
          navigate(`/admin/docs/${contactId}`);
@@ -546,6 +550,11 @@ const NewBIll = ({ setShowNewBill,
    }
 
   };
+
+  const saveDraft = () => {
+    saveDocument('pending')
+  }
+
 
   const handlePercentageChange = async (value, field, isPercentage = false) => {
     setInfoBill((prev) => {
@@ -609,18 +618,21 @@ const NewBIll = ({ setShowNewBill,
   }, [selectedTags, tags]);
 
 
-  const handleUploadFile = async(nameDoc,id) => {
+  const handleUploadFile = async(nameDoc,id,type) => {
     const userLocalStorage = localStorage.getItem("user");
     const parsedUser = userLocalStorage
       ? JSON.parse(userLocalStorage)
       : null;
+      console.log('type en handle',type)
 
 
       if (parsedUser) {
-        const res = await handleFileUpload(infoBill.pdfFile, user?.id + "/", nameDoc, id);
+        const res = await handleFileUpload(infoBill.pdfFile, user?.id + "/", nameDoc, id,type);
       
         if (res && !res.error && res.status === 200) {
-          getDocuments()
+          if(getDocuments){
+            getDocuments()
+          }
       const response = await dispatch(
             getUserFiles({ userId: user.id, token: parsedUser.accessToken })
           ).unwrap();
@@ -668,7 +680,7 @@ const NewBIll = ({ setShowNewBill,
           setShowNewBill={setShowNewBill}
           bill={true}
           saveDocument={saveDocument}
-          
+          saveDraft={saveDraft}
           type={typeContainer}
            father={"transaction"}
           customStyleModalTemplateHeader={customStyleModalTemplateHeader}
@@ -676,7 +688,7 @@ const NewBIll = ({ setShowNewBill,
           customStyleButtonContainer={customStyleButtonContainer}
           customStyleButtonHeader={customStyleButtonHeader}
           customStyleModalTemplate={customStyleModalTemplate}
-          
+          setSeeBill={setSeeBill}
         >
           <div
             className={`${styles.loading} ${isLoading ? styles.active : ""}`}
@@ -706,6 +718,8 @@ const NewBIll = ({ setShowNewBill,
                 fileInputRef={fileInputRef}
                 typeContainer={typeContainer}
                 customStyleNavigationPopupsContainer={customStyleNavigationPopupsContainer}
+                setSeeBill={setSeeBill}
+                seeBill={seeBill}
               />
             </div>
             <div className={styles.containerNewContactForm} style={customStyleColumnRightContactInfo}>

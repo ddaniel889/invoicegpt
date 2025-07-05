@@ -15,19 +15,26 @@ import searchMagnify from "../../../assets/searchMagnify.svg";
 import k from "../../../assets/k.svg";
 import FiltersDropdownContainer from "../../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import PaginationTables from "../../../components/PaginationTables/PaginationTables";
+import { useDispatch, useSelector } from "react-redux";
+import { getAllAgentsWithCreator } from "../../../../../actions/chat";
 const ExploreCommuniti = ({
   close,
 }) => {
   const [t] = useTranslation("ChatView");
   const [selected, setSelected] = useState(false)
   const [inputValue, setInputValue] = useState("")
+  const [inputValueBots, setInputValueBots] = useState("")
   const searchInputRef = useRef(null);
-  const [botsOpen, setBotsOpen] = useState(false)
+  const searchInputBotsRef = useRef(null);
+  const [botsOpen, setBotsOpen] = useState(true)
   const [animationBots, setAnimationBots] = useState(false)
-  const [workspacesOpen, setWorkspacesOpen] = useState(false)
+  const [workspacesOpen, setWorkspacesOpen] = useState(true)
   const [animationWorkspaces, setAnimationWorkspaces] = useState(false)
   const [limit, setLimit] = useState(20);
   const [page, setPage] = useState(0);
+  const dispatch = useDispatch()
+  
+  const { publicAgents} = useSelector((state) => state.chat);
   const [selectedOption, setSelectedOption] = useState({
     [t("alphabeticOrder")]: "A-Z",
     "# Transacciones": "Mayor a menos",
@@ -103,6 +110,16 @@ const ExploreCommuniti = ({
   // const close = () => {
   //     setShowExplore(false)
   // }
+
+  useEffect(() => {
+    const getPublicAgents = async () => {
+     const res = await dispatch(getAllAgentsWithCreator({search: inputValueBots}))
+    }
+    getPublicAgents()
+  
+  }, [inputValueBots])
+  
+  console.log('publicAgents',publicAgents)
 
   return (
     <>
@@ -258,12 +275,12 @@ const ExploreCommuniti = ({
                 <img src={searchMagnify} alt="searchMagnify" />
               </div>
               <input
-                ref={searchInputRef}
+                ref={searchInputBotsRef}
                 type="text"
                 placeholder={t('search')}
                 className={styles.searchInput}
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
+                value={inputValueBots}
+                onChange={(e) => setInputValueBots(e.target.value)}
               />
               <div>
               <FiltersDropdownContainer
@@ -286,8 +303,10 @@ const ExploreCommuniti = ({
           </div>
             </div>
           <div className={`${styles.cardsContainer} ${botsOpen && styles.cardContainerOpen} ${animationBots && styles.animation}`}>
-            <CardExplore review={4.5}  />
-            <CardExplore shield={true} />
+            {publicAgents.map((agent) => (
+              <CardExplore review={4.5}  name={agent?.name} imageUrl={agent.image} creator={agent.creator}/>
+            ))}
+            {/* <CardExplore shield={true} /> */}
           </div>
 
           <div onClick={() => setBotsOpen(!botsOpen)} className={styles.showMoreContainer}>

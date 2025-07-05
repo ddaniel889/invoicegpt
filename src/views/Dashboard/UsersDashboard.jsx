@@ -456,9 +456,8 @@ const UsersDashboard = () => {
         </div>
       </div></td>
 
-      <td> {row?.pin || "-"}</td>
+      <td> {row?.PIN || "-"}</td>
       <td>{row?.email || "-"}</td>
-      <td>{row?.password || "-"}</td>
       <PasswordCell password={row?.password} />
       <td className={style.columnContact}>{row.email || "-"}</td>
       <td>{row?.role || "-"}</td>

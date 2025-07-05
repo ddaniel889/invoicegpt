@@ -74,7 +74,19 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState }) => {
           className={activeId === id && father !== "asset" ? styles.active : ""}
         >
           <button onClick={() => {ref && handleScroll(ref) } } type="button"> 
-            {/* {Icon && id == "parameters" ? <Icon className={`${activeId === id && father !== "asset" ? styles.activeIconStoke : styles.iconStoke}` }/> :  <Icon className={activeId === id && father !== "asset" ? styles.activeIcon : ''}/>} {label} */}
+          {Icon && (
+        <Icon
+          className={
+            activeId === id && father !== "asset"
+              ? id === "parameters"
+                ? styles.activeIconStoke
+                : styles.activeIcon
+              : id === "parameters"
+              ? styles.iconStoke
+              : styles.icon
+          }
+        />
+      )}
             {label}
           </button>
         {typeContainer === "popup" && father === "asset" && 

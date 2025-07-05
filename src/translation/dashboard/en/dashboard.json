@@ -93,5 +93,7 @@
   "delete": "Delete" ,
   "role": "Role" ,
   "alphabeticOrder": "Alphabetical order",
-  "gbPlatform": "Platform GB"
+  "gbPlatform": "Platform GB",
+  "succeeded": "Succeeded",
+  "failed": "Failed" 
 }

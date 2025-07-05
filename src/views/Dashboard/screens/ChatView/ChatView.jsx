@@ -185,7 +185,7 @@ export const ChatBody = ({
   user,
   finishedResponseBot,
   setIsPaused,
-  isPaused
+  isPaused,
   tokens
 }) => {
 

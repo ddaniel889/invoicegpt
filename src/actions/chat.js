@@ -483,3 +483,29 @@ export const getImagesAgents = createAsyncThunk(
     }
   }
 );
+
+export const getAllAgentsWithCreator = createAsyncThunk(
+  "/chat/get-public-agents-with-creator", 
+  async ({ search }, { rejectWithValue }) => {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+
+    try {
+   
+   const res = await apiBackend.post(`/chat/get-public-agents-with-creator`,
+    { search }, 
+    {
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+      return res.data;
+    } catch (error) {
+      console.error("Error en la petición:", error.response?.data || error);
+      return rejectWithValue(error.response?.data || "Failed to update agent");
+    }
+  }
+);

@@ -181,7 +181,6 @@ const getUserFilesController = async (req, res) => {
     const { userId } = req.params;
     const { filters,currentPath } = req.body;
     const id =userId.split("_").pop()
-console.log('filters',filters)
     const bucketName = "factura-gpt";
     const userPrefix = `${userId}/`;
 

@@ -43,7 +43,9 @@ const ModalTemplate = ({
   contactId,
   fnContact,
   setShowPopupNewContact,
-  setShowPopupNewAsset
+  setShowPopupNewAsset,
+  saveDraft,
+  setSeeBill
 }) => {
   const [t] = useTranslation("Contacts");
   const navigate = useNavigate();
@@ -138,13 +140,13 @@ const ModalTemplate = ({
             )}
 {type !== "popup" && bill ? (
 <>
-<Button type="white">
+<Button type="white" action={saveDraft}>
   {t('saveDraft')}
 </Button>
-<Button>
+<Button action={() => setSeeBill(true)}>
   {t('previewData')}
 </Button>
-<Button action={saveDocument}>
+<Button action={() => saveDocument('approved')}>
   {t('saveAndSend')}
 </Button>
 </>

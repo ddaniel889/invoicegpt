@@ -24,7 +24,14 @@ import IconProcess from "./assets/icon-process.svg";
 import IconTask from "./assets/icon-tasks.svg";
 import IconPerformance from "./assets/icon-performance.svg";
 
-
+import visa from "./assets/visaPayment.png";
+import mastercard from "./assets/mastercardPayment.png";
+import americanexpress from "./assets/americanExpressPayment.png";
+import paypal from "./assets/paypalPayment.png";
+import gpay from "./assets/gPayment.png";
+import metamask from "./assets/metamaskPayment.png";
+import coinbase from "./assets/coinbasePayment.png";
+import creditCard from "./assets/creditCardIcon.png";
 import {
   deleteAccount,
   getAllAccounts,
@@ -77,7 +84,7 @@ const AccountsDashboard = () => {
   const [localAccounts, setLocalAccounts] = useState([]);
   const [localTotalAccounts, setLocalTotalAccounts] = useState();
   const [showPopupCharge, setShowPopupCharge] = useState(false)
-
+console.log('filteredAccounts',filteredAccounts)
 
   useEffect(() => {
     setLocalTotalAccounts(totalAccounts);
@@ -85,12 +92,13 @@ const AccountsDashboard = () => {
 
   const [selectedOption, setSelectedOption] = useState({
     "Orden Alfabético": "A-Z",
-    documents: "Mayor a menor",
-    contacts: "Mayor a menor",
-    assets: "Mayor a menor",
-    monthly: "Mayor a menor",
-    total: "Mayor a menor",
+    statusLastInvoice:"all",
+    tokenPaid:'Mayor a menor'
+
   });
+
+  const [lastSelectedOption,setLastSelectedOption] = useState(null)
+  console.log('lastSelectedOption',lastSelectedOption)
 
   const options = [
     {
@@ -102,29 +110,24 @@ const AccountsDashboard = () => {
       ],
     },
     {
-      name: "documents",
-      label: t("documents"),
+      name: "statusLastInvoice",
+      label: t("statusLastInvoice"),
       subOptions: [
-        { display: t("higherToLower"), value: "Mayor a menor" },
-        { display: t("lowerToHigher"), value: "Menor a mayor" },
+        { display: t("all"), value: "all" },
+        { display: t("succeeded"), value: "succeeded" },
+        { display: t("failed"), value: "failed" },
       ],
     },
+  
     {
-      name: "contacts",
-      label: t("contacts"),
+      name: "tokenPaid",
+      label: t("tokenPaid"),
       subOptions: [
         { display: t("higherToLower"), value: "Mayor a menor" },
         { display: t("lowerToHigher"), value: "Menor a mayor" },
       ],
     },
-    {
-      name: "assets",
-      label: t("assets"),
-      subOptions: [
-        { display: t("higherToLower"), value: "Mayor a menor" },
-        { display: t("lowerToHigher"), value: "Menor a mayor" },
-      ],
-    },
+  
     
   ];
 
@@ -162,11 +165,9 @@ const AccountsDashboard = () => {
         limit,
         skip: page * limit,
         sortAlpha: selectedOption["Orden Alfabético"], 
-        sortDocuments: selectedOption.documents,
-        sortContacts: selectedOption.contacts,
-        sortAssets: selectedOption.assets,
-        sortMontly: selectedOption.monthly,
-        sortTotal: selectedOption.total,
+        sortStatusLastInvoice: selectedOption.statusLastInvoice,
+        sortTokenPaid: selectedOption.tokenPaid,
+        lastSelectedOption
       })
     );
 
@@ -340,16 +341,20 @@ const AccountsDashboard = () => {
   }, [userRedux]);
 
   const handlePay = async () => {
-    dispatch(createSetupIntent())
+    await dispatch(createSetupIntent())
+    fn()
   };
 
   const tableHeaders = [
     { label: t("tableCol1"), key: "tableCol1" },
+    { label: t("pin"), key: "pin" },
     { label: t("tableCol4"), key: "monthly" },
     { label: t("referenceCode"), key: "referenceCode" },
-    { label: t("documents"), key: "documents" },
-    { label: t("contacts"), key: "contacts" },
-    { label: t("assets"), key: "assets" },
+    { label: t("paymethod"), key: "paymethod" },
+    { label: t("statusLastInvoice"), key: "statusLastInvoice" },
+    // { label: t("documents"), key: "documents" },
+    // { label: t("contacts"), key: "contacts" },
+    // { label: t("assets"), key: "assets" },
     { label: t("monthly"), key: "monthly" },
     { label: t("total"), key: "total" },
   ];
@@ -426,6 +431,26 @@ const AccountsDashboard = () => {
 
   const [imageError, setImageError] = useState(false);
 
+
+const paymentMethodIcons = {
+  visa: <div className={styles.paymentMethodIconsContainer}>
+   <img src={visa} alt="Visa" />
+   <img src={mastercard} alt="Mastercard" />
+   <img src={americanexpress} alt="American Express" />
+  </div>,
+  creditCard: <div className={styles.paymentMethodIconsContainer}>
+   <img src={visa} alt="Visa" />
+   <img src={mastercard} alt="Mastercard" />
+   <img src={americanexpress} alt="American Express" />
+  </div>,
+  paypal: <div className={styles.paymentMethodIconsContainer}><img src={paypal} alt="Paypal" /></div>,
+  gPay: <div className={styles.paymentMethodIconsContainer}><img src={gpay} alt="GPay" /></div>,
+  crypto:<div className={styles.paymentMethodIconsContainer}>
+   <img src={metamask} alt="Metamask" />
+   <img src={coinbase} alt="Coinbase" />
+  </div>,
+  // Agrega más según necesites
+};
 
   const renderRow = (row, index, onSelect) => (
     <tr
@@ -513,6 +538,9 @@ const AccountsDashboard = () => {
         </div>
       </td>
       <td>
+        {row?.PIN}
+      </td>
+      <td>
         <div className={styles.gapDiv}>
           <img src={openEmail} alt="Email" className={styles.icon} />
           {row.tokenEmail}
@@ -523,11 +551,46 @@ const AccountsDashboard = () => {
         </div>
       </td>
 
-      <td onClick={() => resetProcessedEmails(row)}>
+      {/* <td onClick={() => resetProcessedEmails(row)}> */}
+      <td >
         {" "}
         {row?.referralCode || ""}
       </td>
-      <td onClick={() => resetProcessedEmails(row)}>
+      <td className={styles.paymentMethodCell}>
+  {(() => {
+    const defaultMethod = row.payMethod?.find(
+      (method) => method.default === true
+    );
+    const methodToUse = defaultMethod || row.payMethod?.[0];
+
+    if (!methodToUse) return null;
+
+    // Selecciona el icono basado en el tipo de tarjeta
+    const Icon =
+      paymentMethodIcons[methodToUse.type] || <DefaultCardIcon />;
+
+    return (
+      <div className={styles.paymentMethodInfo}>
+        <div className={styles.iconAndType}>
+          <span className={styles.icon}>{Icon}</span>
+          {/* <span className={styles.type}>{methodToUse.type}</span> */}
+        </div>
+
+        <div className={styles.cardInfo}>
+          <span className={styles.last4}>•••••••• {methodToUse.last4}</span>
+          <span className={styles.expiry}>
+            {methodToUse.exp_month}/{methodToUse.exp_year}
+          </span>
+        </div>
+      </div>
+    );
+  })()}
+</td>
+
+<td>
+  <span className={`${styles[row?.statusLastInvoice]} ${styles.statusLastInvoice}`}>{t(row?.statusLastInvoice)}</span>
+</td>
+      {/* <td onClick={() => resetProcessedEmails(row)}>
         {" "}
         {row?.docs?.length || "0"}
       </td>
@@ -538,7 +601,7 @@ const AccountsDashboard = () => {
       <td onClick={() => resetProcessedEmails(row)}>
         {" "}
         {row?.contacts?.length || "0"}
-      </td>
+      </td> */}
       <td>{parseFloat(row?.tokenTotal || 0).toFixed(2)}€</td>
       <td>{parseFloat(row?.tokenMonth || 0).toFixed(2)}€</td>
 
@@ -728,6 +791,7 @@ const AccountsDashboard = () => {
                     setSelectedFilters={setSelectedOption}
                     selectedFilters={selectedOption}
                     options={options}
+                    setLastSelectedOption={setLastSelectedOption}
                   />
                 </>
               </SearchIconWithIcon>

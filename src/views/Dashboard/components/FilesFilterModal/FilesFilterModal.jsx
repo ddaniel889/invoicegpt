@@ -27,7 +27,8 @@ const FilesFilterModal = ({
   selectedCurrency,
   // symbolSelected,
   // selectedTags,
-   setSelectedTags
+   setSelectedTags,
+   setFiltersCount
 }) => {
   const colors = [
     "#0B06FF",
@@ -114,12 +115,13 @@ const FilesFilterModal = ({
     setSelectedTagsFilters([]);
     setTag("");
     setSelectedTags([])
-
+setFiltersCount(0)
     handleClose();
     handleApplyFilters({});
   };
 
   const [keyWordsList, setKeyWordsList] = useState([]);
+  let count = 0
 
   const handleApplyFiltering = () => {
     const filters = {
@@ -134,6 +136,11 @@ const FilesFilterModal = ({
       selectedTagsFilters,
       selectedOption
     };
+    if(keyWordsList.length > 0) count++
+    if(selectedCategories.length > 0) count++
+    if(selectedTagsFilters.length > 0) count++
+    if(selectedTypes.length > 0) count++
+    setFiltersCount(count)
     console.log('filtrosss',filters)
     handleApplyFilters(filters);
     setSelectedTags(selectedTagsFilters)

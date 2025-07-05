@@ -15,18 +15,28 @@ const ScheduledResponses = ({ userData, setUserData,seeResponses,setSeeResponses
 
   const debouncedScheduledResponses = useDebounce(userData.scheduledResponses, 500);
 
-  useEffect(() => {
-    const total = (debouncedScheduledResponses || []).reduce((acc, item) => {
-      const questionLength = item.whenuseraskabout?.length || 0;
-      const responsesLength = (item.responses || []).reduce(
-        (sum, resp) => sum + (resp?.length || 0),
+useEffect(() => {
+  const total = (debouncedScheduledResponses || []).reduce((acc, item) => {
+    // Aseguramos que 'entries' exista
+    const entries = item.entries || [];
+
+    // Recorremos cada entry y sumamos caracteres de question + responses
+    let totalChars = 0;
+
+    for (const entry of entries) {
+      const questionLength = entry.question?.length || 0;
+      const responsesLength = (entry.responses || []).reduce(
+        (sum, response) => sum + (response?.length || 0),
         0
       );
-      return acc + questionLength + responsesLength;
-    }, 0);
-    setCurrentTotal(total);
-  }, [debouncedScheduledResponses]);
+      totalChars += questionLength + responsesLength;
+    }
 
+    return acc + totalChars;
+  }, 0);
+
+  setCurrentTotal(total);
+}, [debouncedScheduledResponses]);
 
   const progressPercent = Math.min((currentTotal / maxCharacters) * 100, 100);
 

@@ -802,8 +802,12 @@ const NewAgentComponent = ({
     const newEntry = {
       id: Date.now(),
       title: "",
-      whenuseraskabout: "",
-      responses: [""],
+      entries: [
+        {
+          question: "",
+          responses: [""]
+        }
+      ],
       frequency: ''
     };
     setLocalAgent((prev) => ({

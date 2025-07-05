@@ -47,8 +47,10 @@ const NavigationPopups = ({
   complementaryRef,
   parameterAssetRef,
   contactId,
-  setShowCreateParameterFromPopup
+  setShowCreateParameterFromPopup,
   // customStyleNavigationPopupsContainer
+  setSeeBill,
+  seeBill
 }) => {
   const components = [
     {
@@ -107,7 +109,8 @@ const NavigationPopups = ({
           setSelectedTags={setSelectedTags}
           fileInputRef={fileInputRef}
           typeContainer={typeContainer}
-
+          setSeeBill={setSeeBill}
+          seeBill={seeBill}
         />
       ),
     },

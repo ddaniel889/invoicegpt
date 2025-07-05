@@ -160,3 +160,15 @@ textarea:disabled{
 .rotatedArrow {
   transform: rotate(180deg);
 }
+
+.EntryContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px;
+}
+.questionGroup{
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}

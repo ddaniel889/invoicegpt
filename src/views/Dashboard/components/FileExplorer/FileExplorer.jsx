@@ -96,6 +96,7 @@ export default function FileExplorer({
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [symbolSelected, setSymbolSelected] = useState("$");
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
+  const [filtersCount,setFiltersCount] = useState(0)
   const [iconSkeleton, setIconSkeleton] = useState(false);
   const handleMouseDown = (e) => {
     const element = breadCrumbsRef.current;
@@ -891,6 +892,7 @@ export default function FileExplorer({
             ref={searchInputRef}
             searchTerm={searchTerm}
             setSearchTerm={setSearchTerm}
+            count={filtersCount}
             iconRight={
               userFilters &&
                 Object.keys(userFilters).length > 0 &&
@@ -1192,6 +1194,7 @@ export default function FileExplorer({
           selectedCurrency={selectedCurrency}
           symbolSelected={symbolSelected}
           selectedTags={selectedTags} setSelectedTags={setSelectedTags}
+          setFiltersCount={setFiltersCount}
         />{" "}
         {showSelectCurrencyPopup && (
           <SelectCurrencyPopup
