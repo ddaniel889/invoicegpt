@@ -3,8 +3,10 @@
 }
 
 .mainGrid {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
+    /* display: grid; */
+    /* grid-template-columns: 2fr 1fr; */
+    display: flex;
+    flex-direction: column;
     gap: 24px;
     margin-bottom: 20px;
     padding: 0px 20px;
@@ -13,8 +15,8 @@
 }
 
 
-@media (max-width: 1024px) {
+/* @media (max-width: 1024px) {
     .mainGrid {
         grid-template-columns: 1fr;
     }
-}
+} */

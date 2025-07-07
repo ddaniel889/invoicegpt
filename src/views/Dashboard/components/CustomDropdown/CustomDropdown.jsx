@@ -64,7 +64,9 @@ const CustomDropdown = ({
   father,
   fnUpDateDoc,
   generalStyleFilterSort,
-  generalDropdownHeader
+  generalDropdownHeader,
+  arrowColorCustom,
+  arrowSizeCustom
 }) => {
   const [t] = useTranslation("Preview");
   const data = AutomateDataComponent();
@@ -365,11 +367,12 @@ const CustomDropdown = ({
         ) : fromHeader && options.length === 0 ? null : (
           editable && (
             <FaChevronDown
-              size={16}
+              size={arrowSizeCustom ? arrowSizeCustom :16}
               width={16}
               height={16}
+              fill={arrowColorCustom && arrowColorCustom}
               className={styles.chevronIcon}
-              color={stateStripe ? selectedColor : generalDropdownHeader ? "black" : "#71717A"}
+              color={stateStripe ? selectedColor : generalDropdownHeader ? "black" : arrowColorCustom ? arrowColorCustom : "#71717A"}
               style={{
                 transform: isOpen ? "rotate(180deg)" : "",
                 transition: "transform 0.3s ease-in-out",

@@ -19,6 +19,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { setAsset, setFatherNewAsset } from "../../../../../../slices/assetsSlices";
 import { setTab } from "../../../../../../slices/dashboardSlices";
 import { setContact, setFatherNewContact } from "../../../../../../slices/contactsSlices";
+import PaginationTables from "../../..//PaginationTables/PaginationTables";
+import FiltersDropdownContainer from "../../../FiltersDropdownContainer/FiltersDropdownContainer";
 import { getAgents } from "../../../../../../actions/agents.js";
 import { clearCurrentChat } from "@src/slices/chatSlices";
 import {
@@ -37,9 +39,12 @@ import {
     validateTokenGPT,
 } from "@src/actions/chat";
 
-const NavigationTabs = ({ tabs, activeTab, onTabChange }) => {
+const NavigationTabs = ({ tabs, activeTab, onTabChange, totalPagination,limit,page,setPage,setLimit }) => {
+    console.log('esto es totalPagination',totalPagination)
+    console.log('esto es limit',limit)
     return (
         <div className={style.navTabs}>
+            <div className={style.buttonsContainer}>
             {tabs.map((tab) => (
                 <button
                     key={tab.value}
@@ -49,12 +54,23 @@ const NavigationTabs = ({ tabs, activeTab, onTabChange }) => {
                     {tab.title}
                 </button>
             ))}
+            </div>
+            <div>
+                            <PaginationTables
+                                totalData={totalPagination}
+                                limit={limit}
+                                page={page}
+                                setPage={setPage}
+                                setLimit={setLimit}
+                                father={""}
+                              />
+                              </div>
         </div>
     );
 };
 
 
-const SearchBar = ({ searchQuery, onSearchChange }) => {
+const SearchBar = ({ searchQuery, onSearchChange, setSelectedOption, selectedOption,options }) => {
     return (
         <div className={style.searchSection}>
             <div className={style.searchBar}>
@@ -66,13 +82,18 @@ const SearchBar = ({ searchQuery, onSearchChange }) => {
                     value={searchQuery}
                     onChange={(e) => onSearchChange(e.target.value)}
                 />
+                <FiltersDropdownContainer
+                                  setSelectedFilters={setSelectedOption}
+                                  selectedFilters={selectedOption}
+                                  options={options}
+                                />
                 <span className={style.searchIcon}>
                     K
                 </span>
             </div>
-            <button className={style.filterButton}>
+            {/* <button className={style.filterButton}>
                 <IconFilter />
-            </button>
+            </button> */}
         </div>
     );
 };
@@ -86,6 +107,7 @@ const IncomeSection = ({ incomes, t }) => {
 
     return (
         <div className={style.contentSection}>
+            
             <div className={style.sectionHeader}>
                 <span className={style.sectionTitle}>
                     Ingresos y Gastos
@@ -104,7 +126,7 @@ const IncomeSection = ({ incomes, t }) => {
 
 
 const DocumentsSection = ({  documents, t }) => {
-   
+
     return (
         <div className={style.contentSection}>
             <div className={style.sectionHeader}>
@@ -200,15 +222,128 @@ const DocumentItem = ({ document }) => {
 };
 
 
-const ContactsSection = ({ contacts, t, handleSelectCard }) => {
- 
+const ContactsSection = ({ contacts, t, handleSelectCard,tabs, activeTab, onTabChange, totalContacts }) => {
+const dispatch = useDispatch()
+// dispatch(getAllContacts({  search: searchQuery,statusFilter:"Todos" })); 
+
+
+const [searchQuery, setSearchQuery] = useState('');
+const [limit, setLimit] = useState(2);
+  const [page, setPage] = useState(0);
+    console.log('esto es pagination', totalContacts)
+
+     const [selectedOption, setSelectedOption] = useState({
+    "Orden Alfabético": "A-Z", 
+    Estado: "Todos", 
+    "Moneda Preferida": "USD", 
+    "# Transacciones": "Mayor a menos", 
+    "Ingresos/Costes": "Ingresos de mayor a menor", 
+  });
+
+  const options = [
+    {
+      name: "Orden Alfabético",
+      label: t("alphabeticOrder"),
+      subOptions: [
+        { display: "A-Z", value: "A-Z" },
+        { display: "Z-A", value: "Z-A" },
+      ],
+    },
+    {
+      name: "Estado",
+      label: t("status"),
+      subOptions: [
+        { display: t("all"), value: "Todos" },
+        { display: t("approved"), value: "Aprobados" },
+        { display: t("notApproved"), value: "No aprobados" },
+        { display: t("paid"), value: "Pagados" },
+        { display: t("pending"), value: "Pendiente" },
+        { display: t("defaulted"), value: "Incumplidos" },
+        { display: t("expired"), value: "Vencido" },
+        { display: t("cancelled"), value: "Anulados" },
+      ],
+    },
+    {
+      name: "Moneda Preferida",
+      label: t("preferredCurrency"),
+      subOptions: "currencies",
+    },
+    {
+      name: "# Transacciones",
+      label: t("transactions"),
+      subOptions: [
+        { display: t("higherToLower"), value: "Mayor a menos" },
+        { display: t("lowerToHigher"), value: "Menor a mayor" },
+      ],
+    },
+    {
+      name: "Ingresos/Costes",
+      label: t("incomeCosts"),
+      subOptions: [
+        {
+          display: t("incomeHigherToLower"),
+          value: "Ingresos de mayor a menor",
+        },
+        {
+          display: t("incomeLowerToHigher"),
+          value: "Ingresos de menor a mayor",
+        },
+        { display: t("costsHigherToLower"), value: "Costes de mayor a menor" },
+        { display: t("costsLowerToHigher"), value: "Costes de menor a mayor" },
+      ],
+    },
+    {
+      name: "dateFilter",
+      label: t("dateFilter"),
+      subOptions: [
+        { display: t('1month'), value: "1month" },
+        { display: t('3month'), value: "3month" },
+        { display: t('6month'), value: "6month" },
+        { display: t('1year'), value: "1year" },
+
+      ],
+    },
+    {
+      name: "dateOrder",
+      label: t("dateOrder"),
+      subOptions: [
+        { display: t('ascendant'), value: "ascendant" },
+        { display: t('falling'), value: "falling" },
+      ],
+    },
+  ];
+
+  useEffect(() => {
+      dispatch(
+            getAllContacts({
+              search: searchQuery,
+              limit,
+              skip: page * limit,
+              sortAlpha: selectedOption["Orden Alfabético"], 
+              statusFilter: selectedOption.Estado,
+              sortDate: selectedOption.dateFilter,
+              sortQuantity: selectedOption.Generado,
+              dateOrder: selectedOption.dateOrder
+            })
+          );
+  },[searchQuery,limit, page, selectedOption])
+
+      console.log('esto es contacts',contacts)
+
     return (
         <div className={style.contentSection}>
+            <div className={style.sectionHeaderContainer}>
+                <NavigationTabs tabs={tabs} activeTab={activeTab} onTabChange={onTabChange} totalPagination={totalContacts}
+                limit={limit} setLimit={setLimit} page={page} setPage={setPage}    />
+                <div className={style.searchContainer}>
+                <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} options={options} selectedOption={selectedOption} setSelectedOption={setSelectedOption}     />
+                </div>
+                </div>
             <div className={style.sectionHeader}>
                 <span className={style.sectionTitle}>Contacto</span>
                 <span className={style.sectionTitle}>Importe</span>
             </div>
-            {contacts?.length > 0 ? contacts.slice(0, 2).map((contact, index) => (
+            {contacts?.length > 0 ? contacts.map((contact, index) => (
                 <ContactItem key={index} contact={contact} t={t} handleSelectCard={handleSelectCard} />
             )) : null}
         </div>
@@ -324,8 +459,8 @@ const ChatItem = ({ agent, t, handleSelectCard }) => {
 
 const LeftPanel = () => {
     const { user } = useSelector((state) => state.user);
-    const { contacts } = useSelector((state) => state.contacts);
-    const { assets } = useSelector((state) => state.assets);
+    const { contacts, totalContacts } = useSelector((state) => state.contacts);
+    const { assets,totalAssetsSlice } = useSelector((state) => state.assets);
     const [activeTab, setActiveTab] = useState('transactions');
     const [searchQuery, setSearchQuery] = useState('');
     const {
@@ -366,11 +501,11 @@ const LeftPanel = () => {
         }
     };
 
-    
+
     useEffect(() => {
         dispatch(fetchByMenu({ query: searchQuery }));
         dispatch(getAgents({ search: searchQuery }))
-        dispatch(getAllContacts({ userId: user?.id, search: searchQuery }));
+        
         dispatch(getAllAssets({ search: searchQuery }));
     }, [user, searchQuery]);
 
@@ -534,46 +669,74 @@ const LeftPanel = () => {
 
     const getTabsWithData = () => {
         const tabsWithData = [];
-        
-        if (filteredIncomes.length > 0) {
+
+        if (filteredDocuments.length > 0) {
             tabsWithData.push({
-                title: 'Ingresos',
-                value: 'income'
+                title: t('documents'),
+                value: 'documents'
             });
         }
-        
+
+        if (filteredIncomes.length > 0) {
+            tabsWithData.push({
+                title: t('incomeAndExpenses'),
+                value: 'incomeAndExpenses'
+            });
+        }
+
         if (filteredDocuments.length > 0) {
             tabsWithData.push({
                 title: 'Transacciones',
                 value: 'transactions'
             });
         }
-        
+
         if (filteredContacts.length > 0) {
             tabsWithData.push({
                 title: 'Contactos',
                 value: 'contacts'
             });
         }
-        
+
         if (filteredAssets.length > 0) {
             tabsWithData.push({
                 title: 'Activos',
                 value: 'assets'
             });
         }
-        
-        if (agentsChats.length > 0) {
+
+        // if (agentsChats.length > 0) {
+        //     tabsWithData.push({
+        //         title: 'Chats',
+        //         value: 'chat'
+        //     });
+              if (agentsChats.length > 0) {
             tabsWithData.push({
-                title: 'Chats',
-                value: 'chat'
+                title: t('team'),
+                value: 'team'
             });
         }
-        
+
         return tabsWithData;
     };
 
     const tabs = getTabsWithData();
+
+    const totalPagination = {
+        documents:5,
+        incomeAndExpenses:5,
+        transactions:5,
+        contacts:totalContacts,
+        assets:totalAssetsSlice,
+        team:5
+    }
+    console.log('esto es totalContacts',contacts)
+    console.log('esto es totalContacts',totalContacts)
+    console.log('esto es totalAssetsSlice',totalAssetsSlice)
+
+  const [limit, setLimit] = useState(2);
+  const [page, setPage] = useState(0);
+
 
 
     useEffect(() => {
@@ -586,7 +749,8 @@ const LeftPanel = () => {
         const sections = [
             { id: 'income', component: <IncomeSection incomes={filteredIncomes} t={t} />, hasData: filteredIncomes.length > 0 },
             { id: 'transactions', component: <DocumentsSection documents={filteredDocuments} t={t} />, hasData: filteredDocuments.length > 0 },
-            { id: 'contacts', component: <ContactsSection contacts={filteredContacts} t={t} handleSelectCard={handleSelectCard} />, hasData: filteredContacts.length > 0 },
+            { id: 'contacts', component: <ContactsSection tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} totalContacts={totalContacts}
+             searchQuery={searchQuery} onSearchChange={setSearchQuery} contacts={filteredContacts} t={t} handleSelectCard={handleSelectCard} />, hasData: filteredContacts.length > 0 },
             { id: 'assets', component: <AssetsSection assets={filteredAssets} t={t} handleSelectCard={handleSelectCard} />, hasData: filteredAssets.length > 0 },
             { id: 'chat', component: <ChatSection t={t} handleSelectCard={handleSelectCard} agentsChats={agentsChats} />, hasData: agentsChats.length > 0 }
         ];
@@ -621,28 +785,29 @@ const LeftPanel = () => {
     const hasAnyData = () => {
 
         const hasIncomeData = filteredIncomes.length > 0;
-        
+
         const hasDocumentData = filteredDocuments.length > 0;
-        
+
         const hasContactData = filteredContacts.length > 0;
-        
+
         const hasAssetData = filteredAssets.length > 0;
-        
+
         const hasChatData = agentsChats.length > 0;
-        
+
 
         return hasIncomeData || hasDocumentData || hasContactData || hasAssetData || hasChatData;
     };
 
     return (
-        <div style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '8px'
-        }}>
+        <div className={style.LeftPanelContainer}>
             <div className={style.leftPanel}>
-                <NavigationTabs tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
+                {/* <div>
+                <NavigationTabs tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} totalPagination={totalPagination[activeTab]}
+                limit={limit} setLimit={setLimit} page={page} setPage={setPage}    />
+                <div className={style.searchContainer}>
                 <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+                </div>
+                </div> */}
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                     {getOrderedSections()}
