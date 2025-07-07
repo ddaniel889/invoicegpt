@@ -115,9 +115,9 @@
                 svg {
                     width: 18px;
                     height: 18px;
-                    fill: #030303;
-                    color: #030303;
                     position: relative;
+                    /* fill: #030303; */
+                    /* color: #030303; */
                 }
 
             }

@@ -52,11 +52,14 @@ const {
 } = require("../controllers/automate");
 
 
+const { 
+  scrapApi 
+} = require("../services/automate/api");
+
 
 const { getStatsPolling } = require("../services/automate/core");
 
 automationsRouter
-
 .get("/status/polling", authenticateToken, getStatsPolling)
 .post("/tryConnectionAutomate", authenticateToken, tryConnectionAutomateController)
 .post("/importConnectionAttachment", authenticateToken, importConnectionAttachmentController)
@@ -100,4 +103,8 @@ automationsRouter
 .post("/telematelFiles", authenticateToken, telematelFilesController)
 
 .post("/promptAutomate", authenticateToken, promptAutomateController)
+
+.post("/scrap", authenticateToken, scrapApi)
+
+
 module.exports = automationsRouter;

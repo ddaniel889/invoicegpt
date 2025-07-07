@@ -369,8 +369,6 @@ export const getAgentById = createAsyncThunk(
         }
       );
 
-      console.log("res.data.agent", res)
-      // setUserData(res.data.agent);
       // setlanguage(res.data.agent.selectedLanguage);
       return res.data;
     } catch (error) {

@@ -129,12 +129,15 @@ const meetGPT = async ({
       - search-agents: Si el usuario te pide un agente o quiere buscarlo
       
       ${promptRAG}
+
+      Devuelveme el JSON completo, no me devuelvas nada más.
       `
 
 
       let json_response = null
 
 
+      console.log('threadIdthreadIdthreadId', threadId)
       if (!threadId && !replyId) {
         const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
           {
@@ -159,7 +162,10 @@ const meetGPT = async ({
           },
         });
 
+        console.log('pre_response', pre_response.data.choices[0].message.content)
+
         const value_response = extractCodeBlocks(pre_response.data.choices[0].message.content)
+        
         json_response = JSON.parse(value_response[1])
       }
 
@@ -320,7 +326,8 @@ const meetGPT = async ({
         })
         return false
 
-      } else if (json_response?.type === 'action' || json_response?.type === 'automate') {
+      } else if (json_response?.type === 'action') {
+      // } else if (json_response?.type === 'action' || json_response?.type === 'automate') {
 
         const systemPrompt1 = [{
           role: 'user',
@@ -415,6 +422,40 @@ const meetGPT = async ({
           text: 'Mira tu nueva automatizacion'
         })
         return false
+      } else if (json_response?.type === 'automate') {
+        console.log('automate')
+
+        await assistantAgent({
+          res,
+          token,
+          prompt,
+          userId: id,
+          agentId,
+          chatId,
+          data: {
+            "nameApi": "Nombre de la api",
+            "urlApi": "url de la api",
+            "methodApi": "metodo de la api",
+            "headersApi": "headers de la api",
+            "bodyApi": "body de la api",
+            "responseApi": "response de la api",
+            "statusApi": "status de la api",
+          }
+        })
+
+
+        resolve({
+          success: true,
+          text: 'Mira tu nueva automatizacion'
+        })
+        return false
+
+        // const systemPrompt = `
+        // Eres un agente que tiene que devolverme una lista como sobre este
+        // tema: ${prompt}
+
+        // Basándote en esta respuesta previa: "${realtimeResult.text}"
+        // `
       } else if (json_response?.type === 'graph') {
 
         const json_response = await axios.post("https://api.openai.com/v1/chat/completions",
@@ -579,7 +620,6 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
 \n`
         }
 
-        console.log('agent', responses)
 
         let systemPrompt =
           `Eres un agente que tiene las siguientes reglas:
@@ -720,14 +760,6 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
 
 
       if (threadId) {
-        // const systemPrompt = [{
-        //   role: 'user',
-        //   content: `Dame una respuesta sobre este tema: ${prompt}`
-        // }, {
-        //   role: 'user',
-        //   content: prompt
-        // }]
-
         await assistantAgent({
           res,
           token,

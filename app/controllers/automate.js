@@ -10,7 +10,11 @@ const axios = require("axios");
 
 require("isomorphic-fetch");
 
-const { filterGpt, filterImageGpt, automateGPT } = require("../services/automate/gpt");
+const {
+  filterGpt, 
+  filterImageGpt, 
+  automateGPT 
+} = require("../services/automate/gpt");
 
 const {
   searchGmail,
