@@ -17,7 +17,7 @@ import ConnectedApps from "./components/ConnectedApps/ConnectedApps";
 import Security from "./components/Security/Security";
 import Speech from "./components/Speech/Speech"
 import Button from "../Button/Button";
-import { updateAccount } from "../../../../actions/user";
+import { updateAccount, getTokens } from "../../../../actions/user";
 import { useDispatch, useSelector } from "react-redux";
 import i18n from "../../../../i18";
 import { useTranslation } from "react-i18next";
@@ -83,6 +83,10 @@ const GeneralSettings = ({
 
     navigate(newPath);
   }, [location, navigate]);
+
+  useEffect(()=> {
+    dispatch(getTokens({id: user?.id?.split("_").pop()}))
+  },[])
 
 
   useEffect(() => {
