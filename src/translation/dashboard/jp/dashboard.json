@@ -93,5 +93,7 @@
   "delete": "削除"  ,
   "role": "役割",
   "alphabeticOrder": "アルファベット順"  ,
-  "gbPlatform": "プラットフォームのGB"
+  "gbPlatform": "プラットフォームのGB",
+  "succeeded": "成功",
+  "failed": "失敗" 
 }

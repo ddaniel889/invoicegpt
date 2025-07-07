@@ -14,7 +14,8 @@ import {
   deleteTable,
   getTableData,
   getTables,
-  getTableById
+  getTableById,
+  getLastPayment
 } from "../actions/user";
 
 const userSlices = createSlice({
@@ -57,7 +58,8 @@ const userSlices = createSlice({
     tablesSidebar:[],
     tables: [],
     tableDataMap: {},
-    tokens:[]
+    tokens:[],
+    lastPayment:''
   },
   reducers: {
     setShowModal: (state, action) => {
@@ -259,6 +261,13 @@ const userSlices = createSlice({
         }
       })
       .addCase(getTableById.rejected, (state, action) => {
+        state.error = action.payload?.error || "Error al eliminar tabla";
+      })
+      .addCase(getLastPayment.fulfilled, (state, action) => {
+      console.log('action getLastPayment',action)
+      state.lastPayment = action.payload.lastPayment
+      })
+      .addCase(getLastPayment.rejected, (state, action) => {
         state.error = action.payload?.error || "Error al eliminar tabla";
       })
 

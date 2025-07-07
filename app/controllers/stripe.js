@@ -1,7 +1,7 @@
 
 const { connectDB } = require("./utils");
 const { catchedAsync } = require("../utils/err");
-const { sendInvoiceEmail } = require("../services/email");
+const { sendInvoiceEmail, sendBillEmail } = require("../services/email");
 const fs = require('fs');
 const path = require('path');
 const puppeteer = require('puppeteer');
@@ -47,8 +47,8 @@ const createSetupIntentController = async (req, res) => {
     let totalAmount = 0;
 
     for (let account of accounts) {
-      if (!account.tokenMonth) account.tokenMonth = 1000
-      if (!account.tokenUse) account.tokenUse = 1000
+      if (!account.tokenMonth) continue
+      // if (!account.tokenUse) account.tokenUse = 1000
 
       try {
         
@@ -65,6 +65,7 @@ const createSetupIntentController = async (req, res) => {
 
         let customer;
         try {
+          console.log('test',account.email)
           customer = await stripe.customers.search({
             query: `email:'${account.email}'`,
           });
@@ -161,6 +162,10 @@ const createSetupIntentController = async (req, res) => {
           // Si no hay método de pago, crear factura con status "failed"
           await createInvoice(account, "failed", null);
           console.log(`No payment method for ${account.email}, invoice marcada como fallida.`);
+        
+          account.statusLastInvoice = 'failed'; // Actualizar estado
+          await dbAccounts.insert(account);
+
           continue; // pasa al siguiente usuario
         }
         try {
@@ -193,7 +198,11 @@ const createSetupIntentController = async (req, res) => {
 
           account.lastPayment = new Date().toISOString();
           account.typePlan = "plus";
-
+          account.tokenMonth = 0;           // Reiniciar tokenMonth
+        
+        if (paymentMethod) {
+          account.statusLastInvoice = paymentIntent.status; // Actualizar estado
+        }    
           await dbAccounts.insert(account);
 
 
@@ -237,11 +246,12 @@ const createInvoice = async (account, status,paymentMethod) => {
     if (!paymentMethod || !paymentMethod.card) {
       status = "failed";
       sendInvoiceEmail(account.nombre,account.email,account.language)
+    }else{
+      sendBillEmail(account.nombre,account.email,account.language)
     }
     const id = account._id.split('_').pop();
     const invoicesDB = await connectDB(`db_${id}_invoice`);
     // const invoicesDBGeneral = await connectDB(`db_invoice`);
-    const db = await connectDB("db_accounts");
 
 
     // Asegúrate de que sean números
@@ -288,6 +298,7 @@ const createInvoice = async (account, status,paymentMethod) => {
       { rev: insertResult.rev }
     );
     
+
 
     return {
       success: true,

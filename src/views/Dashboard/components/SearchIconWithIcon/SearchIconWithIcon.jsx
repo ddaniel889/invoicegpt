@@ -25,6 +25,7 @@ const SearchIconWithIcon = memo(
         handleSendMessage,
         setNewChat,
         father,
+        count
       },
       ref
     ) => {
@@ -110,11 +111,18 @@ useEffect(() => {
           <div className={styles.imageHover}>
           {selectedAgent ?  <img onClick={(e) => { e.stopPropagation();
             onClicNewChat(e)}} className={classNameIconRight} src={newChatWithAgent} alt="newChatIcon" />
-            : <img
+            : <>
+            <img
             src={iconRight}
             className={classNameIconRight}
             onClick={onClickIconRight}
             />
+            {count > 0 && (
+                <div className={styles.count}>
+                  {count}
+                </div>
+              )}
+            </>
           }
           <div className={styles.shadowContainer} ></div>
           </div>

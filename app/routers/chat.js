@@ -27,7 +27,8 @@ const {
   restartLastMessageController,
   getPublicAgentsController,
   searchInWebController,
-  duplicateAgent
+  duplicateAgent,
+  getAllAgentsWithCreatorController
 } = require("../controllers/chat");
 
 const chatByClientRouter = Router();
@@ -62,6 +63,7 @@ chatByClientRouter
   .delete("/delete-all-chats-agents/:type", authenticateToken, deleteAllChatsAgentsController)
   .post("/get-images-agents", authenticateToken, getAgentImagesController)
   .post("/duplicate-agent", authenticateToken, duplicateAgent)
+  .post("/get-public-agents-with-creator", authenticateToken, getAllAgentsWithCreatorController)
   
 
 module.exports = chatByClientRouter;

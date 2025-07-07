@@ -26,16 +26,22 @@ export default function CardExplore({
   buttonType,
   review,
   shield,
-  father
+  father,
+  name,
+  creator
 }) {
     const [t] = useTranslation("ChatView");
   return (
     <div className={styles.card}>
       <div className={styles.row1}>
         <div className={styles.left}>
-        <div className={styles.avatar}>{father == 'workspace' &&  <ImageDefaultMarketplace/>}</div>
+          {imageUrl ? (
+            <img src={imageUrl}  className={styles.avatar} />
+          ) : (
+            <div className={styles.avatar}>{father == 'workspace' &&  <ImageDefaultMarketplace/>}</div>
+          )}
         <div className={styles.texts}>
-          <div className={styles.title}>{father == 'workspace' ? t('workspaceName') : t('agentName')}<StarExplore/></div>
+          <div className={styles.title}>{father == 'workspace' ? t('workspaceName') :name|| t('agentName')}<StarExplore/></div>
           <div className={styles.subtitles}>
       <div className={styles.description}>{father == 'workspace' ? t('availableRoles') : t('description')}</div>
             
@@ -44,7 +50,7 @@ export default function CardExplore({
         </div>
         <div className={styles.right}>
           <div className={styles.firstLine}>
-            <span>{'Aythen'} <StarExplore width={10} height={10} /> {shield && <ShieldExplore  width={11} height={11}/>}</span>
+            <span>{creator?.nombre} <StarExplore width={10} height={10} /> {shield && <ShieldExplore  width={11} height={11}/>}</span>
             <span className={styles.rightSubtitle}>{t('aYearAgo')} <PadlockMarketplace width={10} height={10} /> </span>
           </div>
           <div className={styles.secondLine}>

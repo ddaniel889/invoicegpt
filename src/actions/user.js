@@ -168,11 +168,9 @@ export const getAllAccounts = createAsyncThunk(
     limit = 20,
     skip = 0,
     sortAlpha,
-    sortDocuments,
-    sortContacts,
-    sortAssets,
-    sortMontly,
-    sortTotal,
+    sortStatusLastInvoice,
+    sortTokenPaid,
+    lastSelectedOption
   }) => {
     try {
       const user = localStorage.getItem("user");
@@ -180,14 +178,12 @@ export const getAllAccounts = createAsyncThunk(
       const token = userJson.accessToken;
 
       const res = await apiBackend.post(
-        `/user/getAllAccounts?searssch=${search}&limit=${limit}&skip=${skip}`,
+        `/user/getAllAccounts?search=${search}&limit=${limit}&skip=${skip}`,
         {
           sortAlpha,
-          sortDocuments,
-          sortContacts,
-          sortAssets,
-          sortMontly,
-          sortTotal,
+          sortStatusLastInvoice,
+          sortTokenPaid,
+          lastSelectedOption
         },
         {
           headers: {
@@ -1521,6 +1517,30 @@ export const deleteTable = createAsyncThunk(
       const response = await apiBackend.post(`/user/delete-table`, {
         tableId
       }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+      return rejectWithValue(
+        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
+      );
+    }
+  }
+);
+export const getLastPayment = createAsyncThunk(
+  "user/get-lastPayment",
+  async (_, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.get(`/user/get-lastPayment`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

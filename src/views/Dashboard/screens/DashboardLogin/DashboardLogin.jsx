@@ -348,7 +348,8 @@ const DashboardLogin = () => {
           email: storedEmail,
           password: storedPassword,
           PIN: localStorage.getItem('PIN') || undefined,
-          referralCode:localStorage.getItem('referralCode') || undefined
+          referralCode:localStorage.getItem('referralCode') || undefined,
+          language: i18n.language
         })
       );
 

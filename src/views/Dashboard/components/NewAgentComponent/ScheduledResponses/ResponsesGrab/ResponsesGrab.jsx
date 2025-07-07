@@ -29,30 +29,32 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
     transition,
   };
 
-  const handleChangeQuestion = (id, value) => {
-    const updated = [...userData.scheduledResponses];
-    const index = updated.findIndex((item) => item.id === id);
-    if (index === -1) return; 
-
-    updated[index].whenuseraskabout = value;
-    setUserData((prev) => ({
-      ...prev,
-      scheduledResponses: updated,
-    }));
-  };
-
-  const handleChangeResponse = (id, responseIndex, value) => {
+  const handleChangeQuestion = (id, entryIndex, value) => {
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((item) => item.id === id);
     if (index === -1) return;
-
-    updated[index].responses[responseIndex] = value;
+  
+    updated[index].entries[entryIndex].question = value;
+  
+    setUserData((prev) => ({
+      ...prev,
+      scheduledResponses: updated,
+    }));
+  };
+  const handleChangeResponse = (id, entryIndex, responseIndex, value) => {
+    const updated = [...userData.scheduledResponses];
+    const index = updated.findIndex((item) => item.id === id);
+    if (index === -1) return;
+  
+    updated[index].entries[entryIndex].responses[responseIndex] = value;
+  
     setUserData((prev) => ({
       ...prev,
       scheduledResponses: updated,
     }));
   };
 
+  console.log('userData.scheduledResponses',userData.scheduledResponses)
   const handleAddResponse = (id) => {
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((item) => item.id === id);
@@ -86,6 +88,73 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
     }));
   };
 
+
+  const handleAddNewEntry = (id) => {
+    const updated = [...userData.scheduledResponses];
+    const index = updated.findIndex((item) => item.id === id);
+    if (index === -1) return;
+  
+    // Si entries no existe, la creamos como un array vacío
+    if (!updated[index].entries) {
+      updated[index].entries = [];
+    }
+  
+    // Ahora sí podemos agregar un nuevo entry
+    updated[index].entries.push({
+      question: "",
+      responses: [""],
+    });
+  
+    setUserData((prev) => ({
+      ...prev,
+      scheduledResponses: updated,
+    }));
+  };
+
+  const handleRemoveEntry = (id, entryIndex) => {
+    const updated = [...userData.scheduledResponses];
+    const index = updated.findIndex((item) => item.id === id);
+    if (index === -1) return;
+  
+    updated[index].entries.splice(entryIndex, 1);
+  
+    setUserData((prev) => ({
+      ...prev,
+      scheduledResponses: updated,
+    }));
+  };
+  const handleAddAnswer = (id, entryIndex) => {
+    const updated = [...userData.scheduledResponses];
+    const index = updated.findIndex((item) => item.id === id);
+    if (index === -1) return;
+  
+    // Asegurarse que el entry existe
+    if (!updated[index].entries || !updated[index].entries[entryIndex]) return;
+  
+    // Agregar una nueva respuesta vacía
+    updated[index].entries[entryIndex].responses.push("");
+  
+    setUserData((prev) => ({
+      ...prev,
+      scheduledResponses: updated,
+    }));
+  };
+
+  const handleRemoveAnswer = (id, entryIndex, responseIdx) => {
+    const updated = [...userData.scheduledResponses];
+    const index = updated.findIndex((item) => item.id === id);
+    if (index === -1) return;
+  
+    // Eliminar solo si hay más de una respuesta
+    if (updated[index].entries[entryIndex].responses.length > 1) {
+      updated[index].entries[entryIndex].responses.splice(responseIdx, 1);
+  
+      setUserData((prev) => ({
+        ...prev,
+        scheduledResponses: updated,
+      }));
+    }
+  };
   return (
     <div
       key={item.id}
@@ -204,38 +273,82 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
         </div>
       </div>
 
-      <div   className={`${styles.responsesBlock} ${
-    showResponses ? styles.expand : styles.collapse
-  }`}>
-        <textarea
-          type="text"
-          placeholder={t("whenUserAsks")}
-          value={item.whenuseraskabout}
-          disabled={!editing}
-          onChange={(e) => handleChangeQuestion(item.id, e.target.value)}
-        />
-        {item?.responses?.map((resp, respIdx) => (
-          <div key={respIdx} className={styles.responseItem}>
-            <button className={styles.addResponse} onClick={() => handleAddResponse(item.id)}>
-              <AddGreen  />
-            </button>
-
-            <input
-              type="text"
-              placeholder={t("botAnswerAbout")}
-              disabled={!editing}
-              value={resp}
-              onChange={(e) =>
-                handleChangeResponse(item.id, respIdx, e.target.value)
-              }
+     <div className={styles.responsesBlock}>
+      {item?.entries.length == 0 && (
+          <button className={styles.addResponse} onClick={() => handleAddNewEntry(item.id)}>
+          <AddGreen /> 
+        </button>
+      )}
+  {item?.entries?.map((entry, entryIndex) => (
+    <div key={entryIndex} className={styles.questionGroup}>
+      {/* Pregunta */}
+       {/* Botón para agregar nueva pregunta */}
+  <div className={styles.EntryContainer}>
+  <button className={styles.addResponse} onClick={() => handleAddNewEntry(item.id)}>
+    <AddGreen /> 
+  </button>
+      <textarea
+        type="text"
+        placeholder={t("whenUserAsks")}
+        disabled={!editing}
+        value={entry.question}
+        onChange={(e) => handleChangeQuestion(item.id, entryIndex, e.target.value)}
+      />
+ <DeleteButton
+              action={() => {
+                handleRemoveEntry(item.id, entryIndex)
+              }}
             />
+  </div>
+      {/* Respuestas */}
+      {entry.responses.map((resp, respIdx) => (
+        <div key={respIdx} className={styles.responseItem}>
+          <input
+            type="text"
+            placeholder={t("botAnswerAbout")}
+            disabled={!editing}
+            value={resp}
+            onChange={(e) =>
+              handleChangeResponse(item.id, entryIndex, respIdx, e.target.value)
+            }
+          />
             <BlackDeleteButton
               className={styles.deleteButtonBlack}
-              onClick={() => handleRemoveResponse(item.id, respIdx)}
+              onClick={() => {
+                const updated = [...userData.scheduledResponses];
+                const index = updated.findIndex((el) => el.id === item.id);
+                if (index !== -1) {
+                  updated[index].entries[entryIndex].responses.splice(respIdx, 1);
+                  setUserData({ ...userData, scheduledResponses: updated });
+                }
+              }}
             />
-          </div>
-        ))}
-      </div>
+        </div>
+      ))}
+
+      {/* Botón para agregar más respuestas */}
+      <button
+        className={styles.addResponse}
+        onClick={() => handleAddAnswer(item.id, entryIndex)}
+      >
+        <AddGreen />
+      </button>
+
+      {/* Botón para eliminar pregunta completa */}
+      {/* {item.entries.length > 1 && (
+        <button
+          onClick={() => handleRemoveEntry(item.id, entryIndex)}
+          style={{ color: "red" }}
+        >
+          Eliminar pregunta
+        </button>
+      )} */}
+    </div>
+  ))}
+
+ 
+    {/* {t("addNewQuestion")} */}
+</div>
     </div>
   );
 };

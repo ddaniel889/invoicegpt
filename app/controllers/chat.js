@@ -645,7 +645,6 @@ const updateChatsAgentsController = async (req, res) => {
     });
   }
 };
-
 const createAgentController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
@@ -657,43 +656,77 @@ const createAgentController = async (req, res) => {
 
     const newAgent = {
       _id: uuidv4(),
-      createdBy:id,
-      ...agent, 
+      createdBy: user._id,
+      ...agent,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
 
-    await dbAgent.insert(newAgent);
-    if (agent.type === 'public' || agent.type === 'key') {
-      await dbPlubicAgent.insert(newAgent);
-    }
-    if (agent.image && agent.image.startsWith("data:image")) {
-      const matches = agent.image.match(/^data:(.+);base64,(.+)$/);
-      if (matches) {
-        const contentType = matches[1];
-        const base64Data = matches[2];
-        const buffer = Buffer.from(base64Data, "base64");
+    const result = await dbAgent.insert(newAgent);
 
-        try {
-          await dbAgent.attachment.insert(
-            result.id,
-            "profile.jpg",
-            buffer,
-            contentType,
-            { rev: result.rev }
-          );
-          await dbPlubicAgent.attachment.insert(
-            result.id,
-            "profile.jpg",
-            buffer,
-            contentType,
-            { rev: result.rev }
-          );
-        } catch (err) {
-          console.error("Error al guardar la imagen como adjunto:", err);
+    let resultPublic = null;
+
+    if (agent.type === 'public' || agent.type === 'key') {
+      resultPublic = await dbPlubicAgent.insert(newAgent);
+
+      // Guardar imagen solo si es pública y tenemos resultPublic
+      if (agent.image && agent.image.startsWith("data:image")) {
+        const matches = agent.image.match(/^data:(.+);base64,(.+)$/);
+
+        if (matches && matches.length === 3) {
+          const contentType = matches[1];
+          const base64Data = matches[2];
+          const buffer = Buffer.from(base64Data, "base64");
+
+          try {
+            // Guardar en dbAgent
+            await dbAgent.attachment.insert(
+              result.id,
+              "profile.jpg",
+              buffer,
+              contentType,
+              { rev: result.rev }
+            );
+
+            // Guardar en dbPlubicAgent
+            await dbPlubicAgent.attachment.insert(
+              resultPublic.id,
+              "profile.jpg",
+              buffer,
+              contentType,
+              { rev: resultPublic.rev }
+            );
+
+          } catch (err) {
+            console.error("Error al guardar la imagen como adjunto:", err);
+          }
         }
       }
-    }   
+    } else {
+      // Si no es público y tiene imagen, guárdala solo en dbAgent
+      if (agent.image && agent.image.startsWith("data:image")) {
+        const matches = agent.image.match(/^data:(.+);base64,(.+)$/);
+
+        if (matches && matches.length === 3) {
+          const contentType = matches[1];
+          const base64Data = matches[2];
+          const buffer = Buffer.from(base64Data, "base64");
+
+          try {
+            await dbAgent.attachment.insert(
+              result.id,
+              "profile.jpg",
+              buffer,
+              contentType,
+              { rev: result.rev }
+            );
+          } catch (err) {
+            console.error("Error al guardar la imagen como adjunto:", err);
+          }
+        }
+      }
+    }
+
     res.status(201).json({
       success: true,
       message: "Agente creado exitosamente",
@@ -701,14 +734,12 @@ const createAgentController = async (req, res) => {
     });
   } catch (error) {
     console.error("Error en createAgentController:", error);
-
     res.status(500).json({
       success: false,
       error: "Error al crear el agente",
     });
   }
 };
-
 const getAgentsController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
@@ -1442,7 +1473,7 @@ const duplicateAgent = async (req, res) => {
       _id: uuidv4(),
       createdAt: new Date().toISOString(),
       type: "private",                      
-      createdBy: id, 
+      createdBy: user._id, 
       pinned:true,
       duplicated:true
     };
@@ -1457,6 +1488,89 @@ const duplicateAgent = async (req, res) => {
   } catch (error) {
     console.error("Error duplicando agente:", error);
     return res.status(500).json({ error: "Error al duplicar agente" });
+  }
+};
+
+
+const getAllAgentsWithCreatorController = async (req, res) => {
+  try {
+    const dbAgents = await connectDB("db_agents");
+    const dbAccounts = await connectDB("db_accounts");
+
+    const { search } = req.body;
+
+    // Obtener todos los agentes
+    const agentsResponse = await dbAgents.find({ selector: {} });
+    const agents = agentsResponse.docs;
+
+    // Extraer todos los createdBy IDs para hacer una única consulta a db_accounts
+    const creatorIds = agents
+      .filter((agent) => agent.createdBy)
+      .map((agent) => agent.createdBy);
+
+    let creatorsMap = {};
+
+    if (creatorIds.length > 0) {
+      // Buscar todas las cuentas correspondientes en una sola llamada
+      const accountsResponse = await dbAccounts.find({
+        selector: {
+          _id: {
+            $in: creatorIds,
+          },
+        },
+      });
+
+      const accountDocs = accountsResponse.docs;
+
+      // Mapear por _id para acceso rápido
+      creatorsMap = accountDocs.reduce((map, account) => {
+        map[account._id] = {
+          _id: account._id,
+          nombre: account.nombre || "",
+          email: account.email || "",
+          companyName: account.companyName || "",
+        };
+        return map;
+      }, {});
+    }
+
+    // Construir respuesta final y aplicar filtro
+    let agentsWithCreators = agents.map((agent) => {
+      const creator = agent.createdBy ? creatorsMap[agent.createdBy] : null;
+
+      return {
+        ...agent,
+        creator: creator || {
+          _id: null,
+          nombre: "Desconocido",
+          email: "",
+          companyName: "",
+        },
+      };
+    });
+
+    // Aplicar filtro de búsqueda si existe
+    if (search && typeof search === "string" && search.trim() !== "") {
+      const searchTerm = search.trim().toLowerCase();
+
+      agentsWithCreators = agentsWithCreators.filter((agent) => {
+        const matchAgentName = agent.name?.toLowerCase().includes(searchTerm);
+        const matchCreatorName = agent.creator?.nombre?.toLowerCase().includes(searchTerm);
+
+        return matchAgentName || matchCreatorName;
+      });
+    }
+
+    return res.status(200).send({
+      success: true,
+      agents: agentsWithCreators,
+    });
+  } catch (error) {
+    console.error("Error al obtener agentes con creadores:", error);
+    return res.status(500).send({
+      success: false,
+      message: "Error al obtener los agentes",
+    });
   }
 };
 
@@ -1485,7 +1599,8 @@ module.exports = {
   getAgentImagesController,
   restartLastMessageController,
   searchInWebController,
-  duplicateAgent
+  duplicateAgent,
+  getAllAgentsWithCreatorController
 };
 
 

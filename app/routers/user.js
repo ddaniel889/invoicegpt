@@ -80,6 +80,7 @@ getTokensController,
   refreshTableInfoController,
   deleteTableController,
   getTableByIdController,
+  getAccountLastPaymentController,
 
 
 } = require("../controllers/user");
@@ -180,8 +181,9 @@ userManagerRouter
   .post("/update-table-type", authenticateToken, updateTableTypeController )
   .get("/get-tables-with-counts", authenticateToken, getTablesWithCountsController )
   .post("/refresh-table-info", authenticateToken, refreshTableInfoController )
-  .post("/delete-table", authenticateToken, deleteTableController );
-
+  .post("/delete-table", authenticateToken, deleteTableController )
+  
+  .get("/get-lastPayment", authenticateToken, getAccountLastPaymentController );
 
  
 module.exports = userManagerRouter;

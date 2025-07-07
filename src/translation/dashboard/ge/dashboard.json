@@ -93,5 +93,7 @@
   "delete": "Löschen"  ,
   "role": "Rolle" ,
   "alphabeticOrder": "Alphabetische Reihenfolge",
-  "gbPlatform": "GB der Plattform"
+  "gbPlatform": "GB der Plattform",
+  "succeeded": "Erfolgreich" ,
+  "failed": "Gescheitert" 
 }

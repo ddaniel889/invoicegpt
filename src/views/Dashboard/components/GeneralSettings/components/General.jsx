@@ -12,7 +12,7 @@ import { setColorCustom, setTheme } from "../../../../../slices/themeSlices";
 import { useDispatch, useSelector } from "react-redux";
 import { use } from "i18next";
 import { color } from "d3";
-import { getAllInvoices } from "../../../../../actions/user";
+import { getAllInvoices, getLastPayment } from "../../../../../actions/user";
 
 const General = ({
   setDeleteChats,
@@ -35,6 +35,7 @@ const General = ({
   const [colorActive, setColorActive] = useState(2);
   const [editingMaxAccount,setEditingMaxAccount] = useState(0)
   const {theme,colorCustom} = useSelector((state) => state.theme);
+  const {lastPayment} = useSelector((state) => state.user);
 
   const currenciesOptions = [
     { name: "United States Dollar", code: "USD", symbol: "US$" },
@@ -171,13 +172,21 @@ const General = ({
   
   const langCode = languageMap[i18n.language] || "es"; // por defecto en inglés
 
+  useEffect(() => {
+ const getLastPay = async () => {
+ await dispatch(getLastPayment())
+ }
+ getLastPay()
+  }, [])
+  
 
-  const dateToFormat = userData?.lastPayment;
+  const dateToFormat = lastPayment;
   const formattedDate = dateToFormat
     ? new Intl.DateTimeFormat(langCode, {
         day: "numeric",
         month: "long",
         year: "numeric",
+        timeZone: "UTC",
       }).format(new Date(dateToFormat))
     : "";
 

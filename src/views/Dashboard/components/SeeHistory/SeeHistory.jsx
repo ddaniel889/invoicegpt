@@ -170,6 +170,7 @@ const SeeHistory = ({
                       day: "numeric",
                       month: "long",
                       year: "numeric",
+                      timeZone: "UTC",
                     }).format(new Date(dateToFormat))
                   : "";
             return(

@@ -101,3 +101,10 @@
   cursor: pointer;
   transition: background-color 0.2s;
 }
+
+
+.eyeButton{
+  background-color: transparent;
+  border: none;
+  outline: none;
+}

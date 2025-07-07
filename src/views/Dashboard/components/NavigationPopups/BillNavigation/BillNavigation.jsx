@@ -39,6 +39,7 @@ import Button from "../../Button/Button";
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
 import EditableRow from "../../Preview/EditableRow/EditableRow";
 import AddDiscount from "../../AddDiscount/AddDiscount";
+import SeeBill from '../../Preview/SeeBill/SeeBill'
 import AddTax from "../../AddTax/AddTax";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
@@ -79,7 +80,9 @@ const BillNavigation = ({
   // showAddTags,
   setSelectedTags,
   fileInputRef,
-  typeContainer
+  typeContainer,
+  setSeeBill,
+  seeBill
 }) => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.user);
@@ -99,7 +102,6 @@ const BillNavigation = ({
   const [showTaxModal, setShowTaxModal] = useState(false);
   const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [file, setFile] = useState(null);
-  const [seeBill, setSeeBill] = useState(false);
   const [mailModal, setMailModal] = useState(false);
 
   const colorMap = {
@@ -123,12 +125,12 @@ const BillNavigation = ({
   const [localIcon, setIcon] = useState(0);
 
   const billItems = [
-    { id: "generalInformation", label: t("generalInformation"), Icon: null },
-    { id: "invoiceHeader", label: t("invoiceHeader"), Icon: null },
-    { id: "invoiceFooter", label: t("invoiceFooter"), Icon: null },
-    { id: "concepts", label: t("concepts"), Icon: null },
-    { id: "advanceOptions", label: t("advanceOptions"), Icon: null },
-    { id: "paymentMethods", label: t("paymentMethods"), Icon: null },
+    { id: "generalInformation", label: t("generalInformation"),  Icon: null},
+    { id: "invoiceHeader", label: t("invoiceHeader"),  Icon: null},
+    { id: "invoiceFooter", label: t("invoiceFooter"),  Icon: null},
+    { id: "concepts", label: t("concepts"),  Icon: null},
+    { id: "advanceOptions", label: t("advanceOptions"),  Icon: null},
+    { id: "paymentMethods", label: t("paymentMethods"),  Icon: null},
   ];
 
   const handleClick = () => {

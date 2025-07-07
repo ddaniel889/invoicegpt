@@ -16,7 +16,7 @@ const s3 = new AWS.S3({
 const nodemailer = require("nodemailer");
 const nano = require("nano")("http://admin:1234@127.0.0.1:5984");
 
-const { sendOtpEmail } = require("../services/email");
+const { sendOtpEmail, sendWelcomeEmail } = require("../services/email");
 const { v4: uuidv4 } = require("uuid");
 
 const { connectDB } = require("./utils");
@@ -438,11 +438,10 @@ const processBackupImport = async (req, res) => {
 const createAccountController = async (req, res) => {
   try {
     const clientData = req.body;
-
-
+    console.log('clientData',clientData)
     try {
       const dbAccounts = await connectDB("db_accounts");
-
+      
       const account = await dbAccounts.find({
         selector: {
           email: clientData.email,
@@ -452,6 +451,8 @@ const createAccountController = async (req, res) => {
       if (account.docs.length > 0) {
         return { success: false, message: "Account already exists." };
       }
+      sendWelcomeEmail(clientData.nombre,clientData.email,clientData.language)
+      console.log('cuenta creada exitosamente')
 
       const accountId = uuidv4();
 
@@ -1004,13 +1005,12 @@ const getAllAccountsController = async (req, res) => {
     const { limit, skip, search } = req.query;
     const {
       sortAlpha,
-      sortDocuments,
-      sortContacts,
-      sortAssets,
-      sortMontly,
-      sortTotal,
+      sortStatusLastInvoice,
+      sortTokenPaid,
+      lastSelectedOption
     } = req.body;
 
+    
     try {
       const dbAccounts = await connectDB("db_accounts");
 
@@ -1018,11 +1018,29 @@ const getAllAccountsController = async (req, res) => {
 
       if (search) {
         selector = {
-          email: {
-            $regex: `(?i)${search}`,
-          },
+          $or: [
+            {
+              email: {
+                $regex: `(?i)${search}`,
+              },
+            },
+            {
+              PIN: {
+                $regex: `(?i)${search}`,
+              },
+            },
+          ],
         };
       }
+             // Aplicar filtro por statusLastInvoice solo si no es "all"
+      if (
+        sortStatusLastInvoice !== undefined &&
+        sortStatusLastInvoice !== null &&
+        sortStatusLastInvoice !== "all"
+      ) {
+        selector.statusLastInvoice = sortStatusLastInvoice;
+      }
+
 
       const [accountsResponse, totalResponse] = await Promise.all([
         dbAccounts.find({
@@ -1076,36 +1094,32 @@ const getAllAccountsController = async (req, res) => {
         }
       }
 
-      if (sortAlpha) {
-        filteredAccounts.sort((a, b) => {
-          const fieldA = a.email?.toLowerCase() || "";
-          const fieldB = b.email?.toLowerCase() || "";
-          return sortAlpha === "A-Z"
-            ? fieldA.localeCompare(fieldB)
-            : fieldB.localeCompare(fieldA);
-        });
-      }
-      if (sortContacts) {
-        filteredAccounts.sort((a, b) => {
-          const valA = a.contacts.length;
-          const valB = b.contacts.length;
-          return sortContacts === "Menor a mayor" ? valA - valB : valB - valA;
-        });
-      }
-      if (sortAssets) {
-        filteredAccounts.sort((a, b) => {
-          const valA = a.assets.length;
-          const valB = b.assets.length;
-          return sortAssets === "Menor a mayor" ? valA - valB : valB - valA;
-        });
-      }
-      if (sortDocuments) {
-        filteredAccounts.sort((a, b) => {
-          const valA = a.docs.length;
-          const valB = b.docs.length;
-          return sortDocuments === "Menor a mayor" ? valA - valB : valB - valA;
-        });
-      }
+   
+      // Aplicar ordenamiento según lastSelectedOption
+if (lastSelectedOption === "Orden Alfabético" && sortAlpha) {
+  // Ordenar alfabéticamente por email
+  filteredAccounts.sort((a, b) => {
+    const fieldA = a.email?.toLowerCase() || "";
+    const fieldB = b.email?.toLowerCase() || "";
+    return sortAlpha === "A-Z"
+      ? fieldA.localeCompare(fieldB)
+      : fieldB.localeCompare(fieldA);
+  });
+}
+
+if (lastSelectedOption === "tokenPaid" && sortTokenPaid) {
+  // Ordenar por tokenTotal según el valor de sortTokenPaid
+  filteredAccounts.sort((a, b) => {
+    const tokenA = a.tokenTotal || 0;
+    const tokenB = b.tokenTotal || 0;
+
+    if (sortTokenPaid === "Mayor a menor") {
+      return tokenB - tokenA; // Descendente
+    } else {
+      return tokenA - tokenB; // Ascendente
+    }
+  });
+}
 
       const totalTokenValue = totalDocs.reduce(
         (acc, doc) => acc + (doc.tokenMonth || 0),
@@ -1875,8 +1889,8 @@ const uploadFileController = async (req, res) => {
     const { user } = req;
     const id = user._id.split("_").pop();
 
-    const { location, nameDoc, contactId } = req.body;
-
+    const { location, nameDoc, contactId,type } = req.body;
+console.log('este es el type:',type)
 
     const docId = uuidv4();
 
@@ -1911,6 +1925,7 @@ const uploadFileController = async (req, res) => {
     const doc = {
       _id: docId,
       type: "pdf",
+      status:type,
       filename: nameDoc && nameDoc !== 'undefined' ? nameDoc : modifiedFilename,
       content_type: req?.file?.mimetype,
       ETag: cleanETag,
@@ -3271,7 +3286,43 @@ const deleteTableController = async (req, res) => {
   }
 };
 
+const getAccountLastPaymentController = async (req, res) => {
+  try {
+    // Obtener el ID de la cuenta (puede venir por params o por body)
+    const id = req.user._id.split("_").pop();
+    if (!id) {
+      return res.status(400).send({
+        success: false,
+        message: "Falta el ID de la cuenta",
+      });
+    }
 
+    const dbAccounts = await connectDB("db_accounts");
+
+    // Buscar la cuenta por su _id
+    const account = await dbAccounts.get(req.user._id);
+
+    if (!account) {
+      return res.status(404).send({
+        success: false,
+        message: "Cuenta no encontrada",
+      });
+    }
+
+    // Retornar solo el campo lastPayment
+    return res.status(200).send({
+      success: true,
+      lastPayment: account.lastPayment || null,
+    });
+
+  } catch (error) {
+    console.error("Error al obtener lastPayment:", error);
+    return res.status(500).send({
+      success: false,
+      message: "Error al obtener el último pago",
+    });
+  }
+};
 
 
 module.exports = {
@@ -3353,5 +3404,6 @@ module.exports = {
   refreshTableInfoController: catchedAsync(refreshTableInfoController),
   deleteTableController: catchedAsync(deleteTableController),
   getTableByIdController: catchedAsync(getTableByIdController),
+  getAccountLastPaymentController: catchedAsync(getAccountLastPaymentController),
 
 };

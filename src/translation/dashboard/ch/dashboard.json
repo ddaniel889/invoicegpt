@@ -93,5 +93,7 @@
   "delete": "删除",
   "role": "角色" ,
   "alphabeticOrder": "字母顺序" ,
-  "gbPlatform": "平台的GB" 
+  "gbPlatform": "平台的GB" ,
+  "succeeded": "成功",
+  "failed": "失败"
 }

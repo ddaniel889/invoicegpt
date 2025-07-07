@@ -969,3 +969,25 @@ input:checked+.slider:before {
   justify-content: flex-end;
   margin-top: 24px;
 }
+
+.paymentMethodInfo{
+  display: flex;
+  align-items: center;
+  object-fit: contain;
+  gap: 5px;
+  img{
+    height: 10px;
+    width: 20px;
+  }
+  .cardInfo{
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.succeeded{
+  color: rgb(0, 159, 122);
+}
+.failed{
+  color: rgb(197, 34, 31);
+}

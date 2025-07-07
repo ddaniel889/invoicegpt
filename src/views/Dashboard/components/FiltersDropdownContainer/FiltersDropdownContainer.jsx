@@ -11,7 +11,8 @@ const FiltersDropdownContainer = ({
   selectedFilters = {},
   setSelectedFilters,
   options = [],
-  father
+  father,
+  setLastSelectedOption
 }) => {
   const [t] = useTranslation('Contacts')
   const location = useLocation()
@@ -107,6 +108,9 @@ const FiltersDropdownContainer = ({
 
   const handleSubOptionClick = (category, subOption) => {
     addFilterPath(`${category}_${subOption}`)
+    if(setLastSelectedOption) {
+      setLastSelectedOption(`${category}`)
+    }
     setCurrentOptionSelected(`${category} ${subOption}`)
     setSelectedFilters((prevFilters) => {
       const updatedFilters = { ...prevFilters };

@@ -94,5 +94,7 @@
   "delete": "Excluir" ,
   "role": "Função",
   "alphabeticOrder": "Ordem alfabética" ,
-  "gbPlatform": "GB da plataforma" 
+  "gbPlatform": "GB da plataforma" ,
+  "succeeded": "Bem-sucedido" ,
+  "failed": "Falhado"
 }
