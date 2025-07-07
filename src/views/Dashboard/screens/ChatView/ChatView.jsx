@@ -3129,6 +3129,7 @@ const ChatView = ({ }) => {
 
       let threadId = null
 
+      console.log('last message', messages[messages.length - 1])
       if (newChat) {
         setMessages("");
       } else {

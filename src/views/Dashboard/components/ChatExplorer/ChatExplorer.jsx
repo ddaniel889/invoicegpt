@@ -89,7 +89,7 @@ const ChatExplorer = ({
   // }, [selectedAgent]);
 
   useEffect(() => {
-    console.log("agentIdParam", agentIdParam);
+    // console.log("agentIdParam", agentIdParam);
     const fn = async () => {
       if (agentIdParam) {
         const response = await dispatch(

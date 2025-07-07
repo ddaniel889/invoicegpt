@@ -868,3 +868,37 @@ export const telematelFiles = createAsyncThunk("automate/telematelFiles", async 
     return ["Error on telematelFiles"];
   }
 });
+
+
+
+
+/***********************************/
+
+export const scrapApi = 
+createAsyncThunk("automate/scrapApi", async (data, { rejectWithValue }) => {
+  try {
+    const user = localStorage.getItem("user");
+    const userJson = JSON.parse(user);
+    const token = userJson.accessToken;
+
+    const res = await apiBackend.post("/automate/api/scrap", 
+    data,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    console.log("res", res);
+
+    return res.data;
+  } catch (error) {
+    console.error("Error telematelFiles:", error);
+
+    if (error.response.data) {
+      return [error.response.data];
+    }
+    if (error.response.status === 501) logout();
+    return ["Error on telematelFiles"];
+  }
+});

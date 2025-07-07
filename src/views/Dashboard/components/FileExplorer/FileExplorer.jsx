@@ -868,7 +868,6 @@ export default function FileExplorer({
     </>)
   };
 
-  console.log('filteredFiles',filteredFiles)
   return (
     <>
       <div

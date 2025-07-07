@@ -333,7 +333,6 @@ const sendMessageController = async (req, res) => {
 
   agent = agent.docs[0];
 
-  console.log('agent',agent)
   // const {
   //   _id: agentID,
   //   name: agentName,

@@ -367,7 +367,6 @@ const HomeExplorer = ({
     useEffect(() => {
         const getTables = async () => {
             const res = await dispatch(getTablesWithCounts())
-            console.log('respuesta del getTables', res)
         }
         getTables()
     }, [])

@@ -43,6 +43,7 @@ import NotificationsView from "./views/Dashboard/screens/NotificationsView/Notif
 import Loading from "./views/Dashboard/components/Loading/Loading.jsx";
 import ErrorPage from "./views/Dashboard/screens/ErrorPage/ErrorPage.jsx";
 
+import ApiPage from "./views/Dashboard/screens/ApiPage/ApiPage.jsx";
 
 import HelpPage from "./views/Dashboard/screens/HelpPage/HelpPage.jsx";
 import UpgradePage from "./views/Dashboard/screens/UpgradePage/UpgradePage.jsx";
@@ -153,7 +154,7 @@ const Layout = () => {
           <Route path="/tables" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
           <Route path="/tables/:id" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
 
-          {/* <Route path="/demo" element={<PanelTemplateWrapper><NotificationDemo /></PanelTemplateWrapper>}></Route> */}
+          <Route path="/api" element={<PanelTemplateWrapper><ApiPage /></PanelTemplateWrapper>}></Route>
 
           <Route path="/home/*" element={<PanelTemplateWrapper><Dashboard /></PanelTemplateWrapper>}></Route>
           <Route path="/contacts/*" element={<PanelTemplateWrapper><Contacts /></PanelTemplateWrapper>}></Route>

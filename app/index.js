@@ -94,17 +94,17 @@ server.listen(PORT, () => {
     //   }
     // });
 
-    exec('pm2 list | grep monitor', (error, stdout, stderr) => {
-      if (stdout.includes('online')) {
-        return;
-      }
+    // exec('pm2 list | grep monitor', (error, stdout, stderr) => {
+    //   if (stdout.includes('online')) {
+    //     return;
+    //   }
           
-      exec('pm2 start monitor.js -f --name monitor', (error, stdout, stderr) => {
-        if (error) {
-          console.error(`Error starting monitor: ${error}`);
-          return;
-        }
-      });
-    });
+    //   exec('pm2 start monitor.js -f --name monitor', (error, stdout, stderr) => {
+    //     if (error) {
+    //       console.error(`Error starting monitor: ${error}`);
+    //       return;
+    //     }
+    //   });
+    // });
   }
 });

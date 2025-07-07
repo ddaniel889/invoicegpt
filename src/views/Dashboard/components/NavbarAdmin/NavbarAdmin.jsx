@@ -336,7 +336,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   useEffect(() => {
     let path = location.pathname.split("/");
-    console.log('pa667777!', path)
+    // console.log('pa667777!', path)
 
 
     if (path[3] == 'settings') {

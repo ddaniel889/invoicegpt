@@ -1,11 +1,12 @@
 .selectAgentContainer {
   display: flex;
   flex-direction: column;
-  width: 90%;
-  margin: 20px auto;
+  width: 95%;
+  margin: 0px 10px 10px;
   background: var(--f9-background);
   padding: 0px auto 10px;
   border-radius: 10px;
+
   .agentInfo {
     cursor: pointer;
     border-radius: 8px;
@@ -22,11 +23,13 @@
       background-color: var(--f5-background);
     }
   }
-  .leftSideSelectAgent{
+
+  .leftSideSelectAgent {
     display: flex;
     align-items: center;
     gap: 10px;
   }
+
   .selectAgent {
     display: flex;
     flex-direction: column;
@@ -34,19 +37,21 @@
     max-height: 30vh;
     overflow-y: auto;
     overflow-x: hidden;
-    p{
+
+    p {
       margin: 0;
       display: flex;
       flex-direction: column;
 
     }
-    span{
+
+    span {
       font-weight: 600;
-            margin: 0;
-            font-size: 10px;
-            color: var(--_8a-color);
-            padding: 0px 0;
-            text-align: center;
+      margin: 0;
+      font-size: 10px;
+      color: var(--_8a-color);
+      padding: 0px 0;
+      text-align: center;
     }
   }
 
