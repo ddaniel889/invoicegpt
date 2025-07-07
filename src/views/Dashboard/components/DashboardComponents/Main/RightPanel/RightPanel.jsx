@@ -1,17 +1,22 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from "react-router-dom";
 import styles from './RightPanel.module.css';
-
-
+import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
+import { useTranslation } from "react-i18next";
 import { ReactComponent as IconOpenAi } from '../assets/icon-openai.svg';
 import { ReactComponent as IconChat } from '../assets/icon-chat.svg';
 import { ReactComponent as IconPlay } from '../assets/icon-play.svg';
 import { ReactComponent as IconPause } from '../assets/icon-pause.svg';
 import { ReactComponent as IconStop } from '../assets/icon-stop.svg';
+import { ReactComponent as HomeClock } from '../../../../assets/homeClock.svg';
 
 
 const ChartCard = () => {
+    const { t } = useTranslation("dashboard");
     const [showIncome, setShowIncome] = useState(true);
+    const [typeYear, setTypeYear] = useState("Año completo")
+    const [year, setYear] = useState("2025")
+
 
     const incomeData = [60, 80, 40, 90, 70, 85, 55, 75, 95, 65, 85];
     const expenseData = [50, 70, 30, 80, 60, 75, 45, 65, 85, 55, 75];
@@ -21,48 +26,90 @@ const ChartCard = () => {
         <div className={styles.chartCard}>
             <div className={styles.chartHeader}>
                 <div>
-                    <h3 className={styles.chartTitle}>Tu Evolución</h3>
+                    <h3 className={styles.chartTitle}>{t('yourEvolution')}</h3>
                     <div className={styles.chartSubtitle}>
-                        <button
+                        <button style={{paddingLeft:"0px"}}
                             className={showIncome ? styles.active : ''}
                             onClick={() => setShowIncome(true)}
                         >
-                            Ingresos
+                            {t('incomeAndExpenses')}
                         </button>
-                        /
-                        <button
+                        {/* y */}
+                        {/* <button
                             className={!showIncome ? styles.active : ''}
                             onClick={() => setShowIncome(false)}
                         >
                             Gastos
+                        </button> */}
+                        <button
+                            className={!showIncome ? styles.active : ''}
+                            onClick={() => setShowIncome(false)}
+                        >
+                           {t('creditHistory')}
                         </button>
+
+
                     </div>
                 </div>
                 <div className={styles.chartControls}>
-                    🗓 Año completo ▼ 2025 ▼
+                     <CustomDropdown
+        height="25px"
+        options={[1,2]}
+        selectedOption={<><HomeClock/><span >{typeYear}</span></>}
+        setSelectedOption={(option) => setTypeYear(option)}
+        generalDropdownHeader={{color:"#6E6E80"}}
+        generalStyleFilterSort={{whiteSpace: "nowrap", padding:"0px 6px 0px 0px"}}
+        arrowColorCustom={"#6E6E80"}
+        arrowSizeCustom={12}
+        
+        
+        // father={father}
+        // type={'pagination'}
+      />
+       <CustomDropdown
+        height="25px"
+        options={[1,2]}
+        selectedOption={year}
+        setSelectedOption={(option) => setYear(option)}
+        backgroundColor={"transparent"}
+        generalDropdownHeader={{color:"#6E6E80"}}
+        generalStyleFilterSort={{justifyContent:"end"}}
+        arrowColorCustom={"#6E6E80"}
+        arrowSizeCustom={12}
+        // father={father}
+        type={'pagination'}
+      />
+                    {/* 🗓 Año completo ▼ 2025 ▼ */}
                 </div>
             </div>
             <div className={styles.chartValue}>0,00€</div>
-            <BarChart data={showIncome ? incomeData : expenseData} labels={labels} />
+            <BarChart incomeData={incomeData} data={showIncome ? incomeData : expenseData} expenseData={expenseData}  labels={labels} />
         </div>
     );
 };
 
-const BarChart = ({ data, labels }) => {
+const BarChart = ({ data, labels,incomeData,expenseData }) => {
     return (
         <>
             <div className={styles.barChart}>
                 {data.map((value, index) => (
+                    <>
                     <div
-                        key={index}
+                        key={index+value}
                         className={styles.bar}
                         style={{ height: `${value}%` }}
                     />
+                    <div
+                        key={index}
+                        className={styles.bar}
+                        style={{ height: `${expenseData[index]}%` }}
+                    />
+                    </>
                 ))}
             </div>
             <div className={styles.chartLabels}>
                 {labels.map((label, index) => (
-                    <span key={index}>{label}</span>
+                    <span className={styles.month} key={index}>{label}</span>
                 ))}
             </div>
         </>
@@ -257,9 +304,9 @@ const RightPanel = () => {
     return (
         <div className={styles.rightPanel}>
             <ChartCard />
-            <PanelsSection />
+            {/* <PanelsSection />
             <ChatPanel />
-            <MediaControls />
+            <MediaControls /> */}
         </div>
     );
 };

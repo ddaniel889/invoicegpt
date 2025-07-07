@@ -8,14 +8,24 @@
 .navTabs {
     display: flex;
     gap: 10px;
+    .buttonsContainer{
+    overflow: scroll;
+    white-space: nowrap;
+      /* scrollbar-width: none; 
+  -ms-overflow-style: none;  */
+    }
+
+    /* .buttonsContainer::-webkit-scrollbar {
+  display: none; 
+} */
 }
 
 .navTab {
     border: none;
     background: none;
     color: #d0d0d0;
-    font-size: 24px;
-
+    font-size: 20px;
+    white-space: nowrap;
     cursor: pointer;
     border-bottom: 3px solid transparent;
     font-weight: bold;
@@ -30,14 +40,19 @@
     color: var(--1e293b-color);
 }
 
+.searchContainer{
+    display: flex;
+}
 
-
+.searchSection{
+    width: 100%;
+}
 .searchBar {
     position: relative;
     height: 36px;
     display: flex;
     align-items: center;
-    padding: 0 10px;
+    /* padding: 0 10px; */
     border: 1px solid #e2e8f0;
     border-radius: 6px;
     width: 100%;
@@ -89,6 +104,7 @@
     padding: 8px;
     background: var(--f5-background);
     border-bottom: 1px solid var(--f1f5f9-border);
+    margin-top: 10px;
 
 }
 
@@ -288,4 +304,21 @@
         margin: 10px 0px;
         font-size: 15px;
     }
+}
+
+.LeftPanelContainer{
+     display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width:100%;
+}
+
+.sectionHeaderContainer{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.contactItem{
+    display: flex;
 }

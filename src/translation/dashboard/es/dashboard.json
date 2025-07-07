@@ -99,5 +99,9 @@
   "noDataInTheSelectedRange":"Sin datos en el rango seleccionado",
   "NoResultsHaveBeenFoundWithTheseSpecifications":"No se han encontrado resultados con estas especificaciones.",
   "succeeded": "Exitoso" ,
-  "failed": "Fallido" 
+  "failed": "Fallido",
+  "yourEvolution":"Tu Evolución",
+  "creditHistory":"Historial de Crédito",
+  "team":"Equipo"
+
 }

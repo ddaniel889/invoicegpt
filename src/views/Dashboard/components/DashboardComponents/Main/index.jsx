@@ -10,8 +10,8 @@ const NewDashboard = ({ statistics }) => {
         <div className={styles.container}>
             <StatsHeader statistics={statistics} />
             <div className={styles.mainGrid}>
-                <LeftPanel />
                 <RightPanel />
+                <LeftPanel />
             </div>
         </div>
     );

@@ -11,13 +11,18 @@
   background: var(--white-background);
   padding: 8px 14px 0px;
   border-radius: 12px;
-
+  height: -webkit-fill-available;
+  height: -moz-available;
   position: relative;
   overflow: hidden;
   display: flex;
   justify-content: center;
   flex-direction: column;
   gap: 4px;
+
+  .title{
+    color:var(--black-color)
+  }
 
   &.default {
     border: 1px solid var(--e2e8f0-border);
@@ -84,10 +89,14 @@
   align-items: center;
   gap: 4px;
   justify-content: flex-end;
+ 
 
   .statSubtitleValue {
     font-weight: 600;
     color: var(--059669-background);
+  }
+   .grey{
+    color:var(--94a3b8-color);
   }
   .statSubtitleText{
     font-weight: 500;
