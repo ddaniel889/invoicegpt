@@ -102,6 +102,8 @@
   "failed": "Fallido",
   "yourEvolution":"Tu Evolución",
   "creditHistory":"Historial de Crédito",
-  "team":"Equipo"
+  "team":"Equipo",
+  "contactName":"Nombre Contacto",
+  "assetTitle":"Titulo Activo"
 
 }
