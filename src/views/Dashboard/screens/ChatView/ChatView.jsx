@@ -104,7 +104,7 @@ import {
   deleteChat,
   validateTokenGPT,
 } from "../../../../actions/chat.js";
-import {getTokens, updateAccount, updateTokens } from "../../../../actions/user";
+import { getTokens, updateAccount, updateTokens } from "../../../../actions/user";
 
 // import {
 // } from "@src/actions/chat";
@@ -216,10 +216,47 @@ export const ChatBody = ({
   } = useSelector((state) => state.agents);
 
 
+  // Función para formatear texto similar a WhatsApp
+  const formatWhatsAppText = (text) => {
+    if (!text) return '';
+    
+    // Patrones de formateo similares a WhatsApp
+    const patterns = [
+      // **texto** -> negrita
+      { regex: /\*\*(.*?)\*\*/g, replacement: '<b>$1</b>' },
+      // *texto* -> cursiva
+      { regex: /\*(.*?)\*/g, replacement: '<i>$1</i>' },
+      // __texto__ -> subrayado
+      { regex: /__(.*?)__/g, replacement: '<u>$1</u>' },
+      // ~~texto~~ -> tachado
+      { regex: /~~(.*?)~~/g, replacement: '<s>$1</s>' },
+      // `texto` -> código inline
+      { regex: /`(.*?)`/g, replacement: '<code>$1</code>' },
+      // ```texto``` -> bloque de código
+      { regex: /```(.*?)```/gs, replacement: '<pre><code>$1</code></pre>' },
+      // # texto -> h1
+      { regex: /^# (.*?)$/gm, replacement: '<h1>$1</h1>' },
+      // ## texto -> h2
+      { regex: /^## (.*?)$/gm, replacement: '<h2>$1</h2>' },
+      // ### texto -> h3
+      { regex: /^### (.*?)$/gm, replacement: '<h3>$1</h3>' },
+      // Saltos de línea
+      { regex: /\n/g, replacement: '<br />' }
+    ];
+
+    let formattedText = text;
+    
+    // Aplicar cada patrón de formateo
+    patterns.forEach(pattern => {
+      formattedText = formattedText.replace(pattern.regex, pattern.replacement);
+    });
+
+    return formattedText;
+  };
+
   const parseText = (text) => {
     const regex = /(@\w+)/g;
     const parts = text.split(regex);
-
 
     return parts.map((part, index) => {
       if (part.startsWith('@')) {
@@ -257,8 +294,8 @@ export const ChatBody = ({
                 item={itemsSelected[((index + 1) / 2) - 1]}
                 showMiniProfileModal={showMiniProfileModal}
                 index={((index + 1) / 2) - 1}
-                name={itemsSelected[((index + 1) / 2) - 1]?.name ? itemsSelected[((index + 1) / 2) - 1].name : itemsSelected[((index + 1) / 2) - 1]?.contactName ? itemsSelected[((index + 1) / 2) - 1].contactName : ""}
-                email={itemsSelected[((index + 1) / 2) - 1]?.companyEmail ? itemsSelected[((index + 1) / 2) - 1].companyEmail : itemsSelected[((index + 1) / 2) - 1]?.description ? itemsSelected[((index + 1) / 2) - 1].description : ""}
+                name={itemsSelected[((index + 1) / 2) - 1]?.name ? itemsSelected[((index + 1) / 2) - 1].name : itemsSelected[((index + 1) / 2) - 1].contactName ? itemsSelected[((index + 1) / 2) - 1].contactName : ""}
+                email={itemsSelected[((index + 1) / 2) - 1]?.companyEmail ? itemsSelected[((index + 1) / 2) - 1].companyEmail : itemsSelected[((index + 1) / 2) - 1].description ? itemsSelected[((index + 1) / 2) - 1].description : ""}
                 imageUrl={itemsSelected[((index + 1) / 2) - 1]?.image ? itemsSelected[((index + 1) / 2) - 1].image : emptyImage}
               />
             )
@@ -601,7 +638,7 @@ export const ChatBody = ({
 
 
   const [iniVoice, setIniVoice] = useState(false)
-  
+
   useEffect(() => {
     // Cancelar cualquier síntesis de voz en curso si está silenciado
     if (muted) {
@@ -1564,35 +1601,37 @@ export const ChatBody = ({
 
 
 
-   useEffect(() => {
+  useEffect(() => {
     if (messages?.length > 0) {
       // console.log('esto es messages',messages)
-      const reversedIndex = messages.slice().reverse().findIndex(message => message.type == "me"  && message.text.includes("sk-proj-"));
+      const reversedIndex = messages.slice().reverse().findIndex(message => message.type == "me" && message.text.includes("sk-proj-"));
       const realIndex = reversedIndex === -1 ? -1 : messages?.length - 1 - reversedIndex;
       // console.log('findToken',realIndex)
-      if(messages?.length > realIndex+1){
-      const tokenAccepted = messages[realIndex+1].type == "bot" && messages[realIndex+1].text.includes('El token ha sido ingresado correctamente. ¡Acceso autorizado!')
-      // console.log('tokenAccepted',tokenAccepted)
-      if(tokenAccepted){
-       const token = messages[realIndex].text
-       const fined = tokens?.tokens?.find(tok => tok.token == token)
-       const fn = async () => {
-        await dispatch(updateAccount({
-                              data: {
-                                ...user,
-                                tokenGPT: token
-                              },
-                            }));
-         await dispatch(updateTokens({
-                              data: {...tokens,
-                                tokens: [{token:token, active: true},...(tokens?.tokens?.map(tok => {return {token:tok.token, active:false}}) || [])],
-                              },
-                              id: user?.id?.split("_").pop()
-                            }));                           
-       }
-       if(!fined)fn()
-      
-      }
+      if (messages?.length > realIndex + 1) {
+        // const tokenAccepted = messages[realIndex+1].type == "bot" && messages[realIndex+1].text.includes('El token ha sido ingresado correctamente. ¡Acceso autorizado!')
+        const tokenAccepted = false
+        // console.log('tokenAccepted',tokenAccepted)
+        if (tokenAccepted) {
+          const token = messages[realIndex].text
+          const fined = tokens?.tokens?.find(tok => tok.token == token)
+          const fn = async () => {
+            await dispatch(updateAccount({
+              data: {
+                ...user,
+                tokenGPT: token
+              },
+            }));
+            await dispatch(updateTokens({
+              data: {
+                ...tokens,
+                tokens: [{ token: token, active: true }, ...(tokens?.tokens?.map(tok => { return { token: tok.token, active: false } }) || [])],
+              },
+              id: user?.id?.split("_").pop()
+            }));
+          }
+          if (!fined) fn()
+
+        }
 
       }
     }
@@ -1600,62 +1639,63 @@ export const ChatBody = ({
 
   // const options = user?.tokens?.map(tok => {return {icon: TokenOpenAI, text:tok.token}})
 
-  
 
-   let options = [
+
+  let options = [
     {
-      name:  t('tokenOpenAI'),
-      label: <> <TokenOpenAI height={20} width={20}/> {t("tokenOpenAI")}</>,
-      subOptions: tokens?.tokens?.map(tok => {return { display: tok.token.slice(0,23), value:tok.token}})
-      
+      name: t('tokenOpenAI'),
+      label: <> <TokenOpenAI height={20} width={20} /> {t("tokenOpenAI")}</>,
+      subOptions: tokens?.tokens?.map(tok => { return { display: tok.token.slice(0, 23), value: tok.token } })
+
     },
     {
       name: t('tokenDeekSeek'),
       label: t("tokenDeekSeek"),
       subOptions: []
-      
+
     },
   ];
 
-  let optionsFiltered = options.filter(option => option?.subOptions?.length > 0)  
+  let optionsFiltered = options.filter(option => option?.subOptions?.length > 0)
 
   // let selectedOption = user?.tokens?.find(tok => tok.active)
-  const currentToken  = tokens?.tokens?.find(tok => tok.active)?.token
+  const currentToken = tokens?.tokens?.find(tok => tok.active)?.token
 
-  const [selectedOption, setSelectedOption] = useState({[t('tokenOpenAI')]: currentToken});
+  const [selectedOption, setSelectedOption] = useState({ [t('tokenOpenAI')]: currentToken });
 
- useEffect(() => {
+  useEffect(() => {
     tokenSelected(selectedOption[t("tokenOpenAI")]);
   }, [selectedOption[t("tokenOpenAI")]]);
 
-  console.log('esto es tokens', tokens)
 
   const tokenSelected = async (tokenText) => {
 
-      if(tokens?.tokens?.find(tok => tok.token == tokenText)){
+    if (tokens?.tokens?.find(tok => tok.token == tokenText)) {
 
-         await dispatch(updateAccount({
-                                    data: {
-                                      ...user,
-                                      tokenGPT: tokenText
-                                      }
-                                  }));
+      await dispatch(updateAccount({
+        data: {
+          ...user,
+          tokenGPT: tokenText
+        }
+      }));
 
-    
-           await dispatch(updateTokens({
-                                    data: {...tokens,
-                                      tokens: [...tokens?.tokens?.map(tok => {
-                                        if(tok.token === tokenText) return {token:tok.token, active:true}
-                                        else return {token:tok.token, active:false}}).sort((a, b) => {
-                                    if (a.active === b.active) return 0;
-                                   return a.active ? -1 : 1;
-                                    })],
-                                      tokenGPT: tokenText
-                                      },
-                                    id: user?.id?.split("_").pop()
-                                  }));
-                                }
+
+      await dispatch(updateTokens({
+        data: {
+          ...tokens,
+          tokens: [...tokens?.tokens?.map(tok => {
+            if (tok.token === tokenText) return { token: tok.token, active: true }
+            else return { token: tok.token, active: false }
+          }).sort((a, b) => {
+            if (a.active === b.active) return 0;
+            return a.active ? -1 : 1;
+          })],
+          tokenGPT: tokenText
+        },
+        id: user?.id?.split("_").pop()
+      }));
     }
+  }
 
 
   return (
@@ -2295,9 +2335,9 @@ export const ChatBody = ({
                               ) : message.isViewer ? (
                                 <ViewerContainer message={message} />
                               ) : (
-                                <p
+                                <div
                                   dangerouslySetInnerHTML={{
-                                    __html: message.text,
+                                    __html: formatWhatsAppText(message.text),
                                   }}
                                 />
                               )}
@@ -2860,18 +2900,18 @@ export const ChatBody = ({
                       </div>
                     </div>
                   )}
-                  {tokens?.tokens?.length > 0 &&
-              <div style={{position:"relative"}}>
-                <div style={{position:"absolute", right:"-15px", top:"3px"}}>
+                {tokens?.tokens?.length > 0 &&
+                  <div style={{ position: "relative" }}>
+                    <div style={{ position: "absolute", right: "-15px", top: "3px" }}>
 
-                    <FiltersDropdownContainer
-                                    setSelectedFilters={setSelectedOption}
-                                    selectedFilters={selectedOption}
-                                    options={optionsFiltered}
-                                    father={"chatToken"}
-                                  />
-                  
-                {/* <CustomDropdown
+                      <FiltersDropdownContainer
+                        setSelectedFilters={setSelectedOption}
+                        selectedFilters={selectedOption}
+                        options={optionsFiltered}
+                        father={"chatToken"}
+                      />
+
+                      {/* <CustomDropdown
                 height="25px"
         options={options}
         selectedOption={<>
@@ -2881,14 +2921,14 @@ export const ChatBody = ({
         father={"ChatToken"}
         type={'token'}
                 /> */}
-                </div>
-              </div>}
+                    </div>
+                  </div>}
               </div>
             </div>
             {!isAgentPopup && renderMessage()}
           </div>
 
-         {tokens?.tokens?.length > 0 && <div style={{height:"25px"}}></div>}
+          {tokens?.tokens?.length > 0 && <div style={{ height: "25px" }}></div>}
 
           {shouldRenderActions &&
             (windowWidth >= 768 ? (
@@ -2925,7 +2965,7 @@ export const ChatBody = ({
             messages?.length === 0 &&
             !isAgentPopup &&
             shouldRenderActions && <ChatTags handleChat={handleChat} />}
-         
+
           {isAgentPopup && (
             <div className={styles.footerChat}>
               <div className={styles.languageContainer}>
@@ -2974,7 +3014,7 @@ const ChatView = ({ }) => {
 
   const [chatAgentId, setChatAgentId] = useState(null);
   // const [chats, setChats] = useState([]);
-  const { user, totalNotification, showAutomation,tokens } = useSelector((state) => state.user, shallowEqual);
+  const { user, totalNotification, showAutomation, tokens } = useSelector((state) => state.user, shallowEqual);
   const location = useLocation();
   const [newChat, setNewChat] = useState()
   const [containsArroba, setContainsArroba] = useState(null)
@@ -3084,7 +3124,14 @@ const ChatView = ({ }) => {
 
       const lastMessage = messages[messages.length - 1]
 
-      if (autoClear && !lastMessage?.threadId) {
+      // const lastMessage = messages.pop()
+      const lastBotMessage = messages.filter(message => message.type === 'bot').pop()
+
+      console.log("lastMessage", lastMessage)
+      console.log("lastBotMessage", lastBotMessage)
+
+      // if (autoClear && !lastMessage?.threadId) {
+      if (autoClear) {
         setMessages([])
       }
 
@@ -3266,6 +3313,7 @@ const ChatView = ({ }) => {
                     setTokenOutput((prev) => Number(prev || 0) + Number(chunk?.data?.output.token));
 
                     console.log("chunk", text)
+                    console.log("threadId", threadId)
 
                     setShowInfoMessage(true)
 
@@ -3339,6 +3387,7 @@ const ChatView = ({ }) => {
                         insertMessage({
                           text: `<div class="${styles.mermaidGraph}">${svg}</div>`,
                           isGraph: true,
+                          threadId,
                         });
                       } catch (mermaidError) {
                         console.error(
@@ -3347,21 +3396,22 @@ const ChatView = ({ }) => {
                         );
                         insertMessage({
                           text: `Error en el gráfico`,
+                          threadId,
                         });
                       }
                     } else if (type == "table") {
-                      insertMessage({ text, isTable: true });
+                      insertMessage({ text, isTable: true, threadId });
                     } else if (type === "automate") {
-                      insertMessage({ text, isAutomate: true });
+                      insertMessage({ text, isAutomate: true, threadId });
                     } else if (type === "api") {
-                      insertMessage({ text, isApi: true });
+                      insertMessage({ text, isApi: true, threadId });
                     } else if (type == "voice") {
-                      insertMessage({ text, isVoice: true });
+                      insertMessage({ text, isVoice: true, threadId });
                       const texto = new SpeechSynthesisUtterance(text);
                       texto.lang = "es-ES";
                       window.speechSynthesis.speak(texto);
                     } else if (type == "action") {
-                      insertMessage({ text, isAction: true });
+                      insertMessage({ text, isAction: true, threadId });
                     } else if (type == "pause") {
                       setMessages((prevMessages) => {
                         const newMessages = [...prevMessages];
@@ -3369,17 +3419,17 @@ const ChatView = ({ }) => {
                         return newMessages;
                       });
                     } else if (type == "image") {
-                      insertMessage({ text, isImage: true });
+                      insertMessage({ text, isImage: true, threadId });
                     } else if (type == "audio") {
-                      insertMessage({ text, isAudio: true });
+                      insertMessage({ text, isAudio: true, threadId });
                     } else if (type == "online") {
-                      insertMessage({ text, isOnline: true });
+                      insertMessage({ text, isOnline: true, threadId });
                     } else if (type == "asset") {
-                      insertMessage({ text, isAsset: true });
+                      insertMessage({ text, isAsset: true, threadId });
                     } else if (type == "viewer") {
-                      insertMessage({ text, isViewer: true });
+                      insertMessage({ text, isViewer: true, threadId });
                     } else {
-                      insertMessage({ text });
+                      insertMessage({ text, threadId });
                     }
                   } catch (error) {
                     console.error("Failed to parse JSON:", error);
@@ -3568,8 +3618,8 @@ const ChatView = ({ }) => {
   }, []);
 
   useEffect(() => {
-    dispatch(getTokens({id: user?.id?.split("_").pop()}))
-  },[])
+    dispatch(getTokens({ id: user?.id?.split("_").pop() }))
+  }, [])
 
 
   return (

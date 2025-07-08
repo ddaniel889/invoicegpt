@@ -23,8 +23,6 @@ const sendTextData = async ({
         record,
       } = conf
 
-
-
       let prompt = ""
       if(type == "text"){
         prompt = text
@@ -38,14 +36,19 @@ const sendTextData = async ({
       if (userId && agentId && chatId) {
         const dbChat = await connectDB(`db_${userId}_chat`);
   
-        let chat = await dbChat.find({
-          selector: {
-            _id: chatId,
-          },
-        });
+        // let chat = await dbChat.find({
+        //   selector: {
+        //     _id: chatId,
+        //   },
+        // });
+
+        let chat = await dbChat.get(chatId)
+
+        // console.log("chat hola", chat)
       
           
-        if (chat.docs.length === 0) {
+        // if (chat.docs.length === 0) {
+        if (!chat) {
             chat = {
               _id: chatId,
               agent: agentId,
@@ -54,17 +57,22 @@ const sendTextData = async ({
               createdAt: new Date().toISOString(),
               updatedAt: new Date().toISOString(),
             }
+            console.log('11', chat)
       
             const newChat = await dbChat.insert(chat);
 
             chat._rev = newChat.rev
-        } else{
-          chat = chat.docs[0];
-        }
+            // chat = await dbChat.get(chatId)
+        } 
+        // else{
+        //   // chat = chat.docs[0];
+        // }
 
       
-        if (type == "me" && chat?.autoClear && !threadId) chat.messages = []
+        // if (type == "me" && chat?.autoClear && !threadId) chat.messages = []
+        if (type == "me" && chat?.autoClear) chat.messages = []
 
+        console.log("type threadId", threadId)
         const message = {
           type: type == "me" ? "me" : "bot",
           userId: "1234",
@@ -87,17 +95,18 @@ const sendTextData = async ({
         chat.messages.push(message)
     
 
-       const result = await dbChat.insert({
-          ...chat,
-          updatedAt: new Date().toISOString(),
-        })
+        chat.updatedAt = new Date().toISOString()
 
+        console.log('3i44u8848888888')
+       const result = await dbChat.insert(chat)
 
+       console.log('44444444444444')
+        // console.log('11111222233344455', result)
       }
   
   
       let textChunk = ''
-      if (type === 'me') {
+      if (type === 'me' || type === 'bot-end') {
         return false
       } else if (type === 'automate') {
         textChunk = text

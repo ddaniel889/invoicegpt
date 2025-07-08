@@ -567,7 +567,8 @@ const paymentMethodIcons = {
 
     // Selecciona el icono basado en el tipo de tarjeta
     const Icon =
-      paymentMethodIcons[methodToUse.type] || <DefaultCardIcon />;
+      // paymentMethodIcons[methodToUse.type] || <DefaultCardIcon />;
+      paymentMethodIcons[methodToUse.type] || null;
 
     return (
       <div className={styles.paymentMethodInfo}>

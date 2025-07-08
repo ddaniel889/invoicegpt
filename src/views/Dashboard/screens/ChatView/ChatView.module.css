@@ -764,8 +764,6 @@
 
 .messageUserContainer,
 .botMessage {
-
-
   .optionsBtnMessage {
     padding-right: 40px;
     opacity: 0;
@@ -853,7 +851,7 @@
   align-items: start;
 
   .message {
-    >p {
+    >div {
       font-size: 14px;
       background: var(--f9-background);
       padding: 20px 10px;
@@ -3191,5 +3189,81 @@
       min-width: 80px;
       text-align: left;
     }
+  }
+}
+
+/* Estilos para el formateo de texto similar a WhatsApp */
+.botMessage .message div {
+  /* Estilos para títulos */
+  h1 {
+    font-size: 1.5em;
+    font-weight: bold;
+    margin: 0.5em 0;
+    color: var(--_2-color);
+  }
+
+  h2 {
+    font-size: 1.3em;
+    font-weight: bold;
+    margin: 0.4em 0;
+    color: var(--_2-color);
+  }
+
+  h3 {
+    font-size: 1.1em;
+    font-weight: bold;
+    margin: 0.3em 0;
+    color: var(--_2-color);
+  }
+
+  /* Estilos para negrita */
+  b {
+    font-weight: bold;
+  }
+
+  /* Estilos para cursiva */
+  i {
+    font-style: italic;
+  }
+
+  /* Estilos para subrayado */
+  u {
+    text-decoration: underline;
+  }
+
+  /* Estilos para tachado */
+  s {
+    text-decoration: line-through;
+  }
+
+  /* Estilos para código inline */
+  code {
+    background-color: #f1f1f1;
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9em;
+  }
+
+  /* Estilos para bloques de código */
+  pre {
+    background-color: #f8f8f8;
+    border: 1px solid #e1e1e1;
+    border-radius: 5px;
+    padding: 10px;
+    margin: 10px 0;
+    overflow-x: auto;
+
+    code {
+      background: none;
+      padding: 0;
+      border-radius: 0;
+    }
+  }
+
+  /* Saltos de línea */
+  br {
+    display: block;
+    margin: 2px 0;
   }
 }
