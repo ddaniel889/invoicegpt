@@ -13,13 +13,16 @@ const PaginationTables = ({
   setPage,
   setLimit,
   father,
-  customStyleExplore
+  customStyleExplore,
+  customPaginationContainer,
+  customPaginationNumbers
 }) => {
 
   const location = useLocation()
   const navigate = useNavigate()
 
    const addFilterPath = (nuevoFiltro) => {
+    if(father != "home"){
     const searchParams = new URLSearchParams(location.search);
     searchParams.set('page', nuevoFiltro); 
 
@@ -28,7 +31,9 @@ const PaginationTables = ({
       search: `?${searchParams.toString()}`,
     }, { replace: true }); 
   }
+  }
 
+  if(father != "home"){
   useEffect(() => {
     if(location.search){
     let path = location.search.slice(1,)
@@ -58,7 +63,7 @@ const PaginationTables = ({
       }
     }
   },[location.search])
-
+}
   const totalPages = Math.ceil(totalData / limit);
 
   const { pageSlice, limitSlice, contactLimitSlice, contactPageSlice } =
@@ -106,7 +111,7 @@ const PaginationTables = ({
   return (
     <div className={`${styles.paginationContainer} ${styles.pagination}`}  style={father === 'automate' ? {width:"100%", maxWidth:"100%", justifyContent:"space-between",...customStyleExplore}:{}}>
       {totalData > limit && (
-        <div className={styles.paginationContainer}>
+        <div className={styles.paginationContainer} style={customPaginationContainer}>
           <Button
             action={() => {
               setPage((prev) => Math.max(prev - 1, 0));
@@ -142,7 +147,7 @@ const PaginationTables = ({
             </>
           )}
 
-          <div className={styles.paginationNumbers}>
+          <div className={styles.paginationNumbers} style={customPaginationNumbers}>
             {getPageNumbers().map((pageNum) => (
               <Button
                 key={pageNum}

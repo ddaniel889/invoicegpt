@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo,useRef } from "react";
 import style from "./LeftPanel.module.css";
 import ActionButtons from "../ActionButtons/ActionButtons";
 import { useTranslation } from "react-i18next";
@@ -10,9 +10,24 @@ import { ReactComponent as IconDots } from '../assets/icon-dots.svg';
 import { ReactComponent as IconImage } from '../assets/icon-avatar.svg';
 import { ReactComponent as IconFilter } from '../assets/icon-filter.svg';
 import { ReactComponent as IconDocument } from '../assets/icon-doc.svg';
+import { ReactComponent as WebIcon } from '../assets/webIcon.svg';
+import { ReactComponent as PhoneIcon } from '../assets/phoneIcon.svg';
+import { ReactComponent as EmailIcon } from '../assets/emailIcon.svg';
+import { ReactComponent as TagIcon } from '../assets/tagIcon.svg';
+import { ReactComponent as ImageDefaultAsset } from '../assets/imageDefaultAsset.svg';
+import imageDefaultAsset from '../assets/imageDefaultAsset.svg';
+import { ReactComponent as ThreeVerticalPoints } from '../assets/threeVerticalPoints.svg';
+import { ReactComponent as MapIcon } from '../assets/mapIcon.svg';
+import { ReactComponent as FilterIcon1InExplore } from "../../../../assets/filterIcon1InExplore.svg"
+import { ReactComponent as ImageDefaultContact } from "../../../../assets/imageDefaultContact.svg"
+import { ReactComponent as GreenMailIcon } from "../../../../assets/greenMailIcon.svg";
+import { ReactComponent as GreenWebIcon } from "../../../../assets/greenWebIcon.svg";
+import { ReactComponent as GreenPhoneIcon } from "../../../../assets/greenPhoneIcon.svg";
+import { ReactComponent as GrayTagIcon } from "../../../../assets/tagNewIcon.svg";
 import { ReactComponent as IconPending } from '../assets/icon-status-pendent.svg';
 import { ReactComponent as NoData } from '../../../../assets/noData.svg';
 import imageEmpty from "../../../../assets/ImageEmpty.svg";
+import  imageDefaultContact from "../../../../assets/imageDefaultContact.svg"
 import { useSelector, useDispatch } from "react-redux";
 import AmountTransaction from "../../../AmountTransaction/AmountTransaction";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -38,10 +53,13 @@ import {
     deleteChat,
     validateTokenGPT,
 } from "@src/actions/chat";
+import Button from "../../../Button/Button";
+import NewTag from "../../../NewTag/NewTag";
+import { updateContact } from "../../../../../../actions/contacts.js";
+import { updateAsset } from "../../../../../../actions/assets.js";
 
 const NavigationTabs = ({ tabs, activeTab, onTabChange, totalPagination,limit,page,setPage,setLimit }) => {
-    console.log('esto es totalPagination',totalPagination)
-    console.log('esto es limit',limit)
+
     return (
         <div className={style.navTabs}>
             <div className={style.buttonsContainer}>
@@ -56,13 +74,15 @@ const NavigationTabs = ({ tabs, activeTab, onTabChange, totalPagination,limit,pa
             ))}
             </div>
             <div>
-                            <PaginationTables
+                            <PaginationTables 
+                            customPaginationNumbers={{gap:"2px"}}
+                            customPaginationContainer={{gap:"2px"}}
                                 totalData={totalPagination}
                                 limit={limit}
                                 page={page}
                                 setPage={setPage}
                                 setLimit={setLimit}
-                                father={""}
+                                father={"home"}
                               />
                               </div>
         </div>
@@ -71,23 +91,27 @@ const NavigationTabs = ({ tabs, activeTab, onTabChange, totalPagination,limit,pa
 
 
 const SearchBar = ({ searchQuery, onSearchChange, setSelectedOption, selectedOption,options }) => {
+
+    const searchInputRef = useRef(null)
     return (
         <div className={style.searchSection}>
             <div className={style.searchBar}>
                 <IconSearch />
-                <input
+                <input ref={searchInputRef}
                     type="text"
                     className={style.searchInput}
                     placeholder="Buscar por nombre, número fiscal, número de factura o referencia"
                     value={searchQuery}
                     onChange={(e) => onSearchChange(e.target.value)}
                 />
-                <FiltersDropdownContainer
+                <FiltersDropdownContainer customFilterSort={{whiteSpace:"nowrap"}} customDropdownContainer={{minWidth:"auto"}}
                                   setSelectedFilters={setSelectedOption}
                                   selectedFilters={selectedOption}
                                   options={options}
+                                  father={"home"}
                                 />
-                <span className={style.searchIcon}>
+                                <FilterIcon1InExplore style={{width:"28px", height:"28px"}}/>
+                <span onClick={() => searchInputRef.current.focus()} className={style.searchIcon} >
                     K
                 </span>
             </div>
@@ -107,7 +131,7 @@ const IncomeSection = ({ incomes, t }) => {
 
     return (
         <div className={style.contentSection}>
-            
+
             <div className={style.sectionHeader}>
                 <span className={style.sectionTitle}>
                     Ingresos y Gastos
@@ -222,22 +246,25 @@ const DocumentItem = ({ document }) => {
 };
 
 
-const ContactsSection = ({ contacts, t, handleSelectCard,tabs, activeTab, onTabChange, totalContacts }) => {
+const ContactsSection = ({ contacts, 
+    t, handleSelectCard,tabs, 
+    activeTab, onTabChange, totalContacts}) => {
 const dispatch = useDispatch()
-// dispatch(getAllContacts({  search: searchQuery,statusFilter:"Todos" })); 
+
+// dispatch(getAllContacts({  search: searchQuery,statusFilter:"Todos" }));
 
 
 const [searchQuery, setSearchQuery] = useState('');
 const [limit, setLimit] = useState(2);
   const [page, setPage] = useState(0);
-    console.log('esto es pagination', totalContacts)
+  const [result, setResult] = useState("")
 
      const [selectedOption, setSelectedOption] = useState({
-    "Orden Alfabético": "A-Z", 
-    Estado: "Todos", 
-    "Moneda Preferida": "USD", 
-    "# Transacciones": "Mayor a menos", 
-    "Ingresos/Costes": "Ingresos de mayor a menor", 
+    "Orden Alfabético": "A-Z",
+    Estado: "Todos",
+    "Moneda Preferida": "USD",
+    "# Transacciones": "Mayor a menos",
+    "Ingresos/Costes": "Ingresos de mayor a menor",
   });
 
   const options = [
@@ -314,81 +341,303 @@ const [limit, setLimit] = useState(2);
   ];
 
   useEffect(() => {
-      dispatch(
+     const fn = async () => {
+       const result = await dispatch(
             getAllContacts({
               search: searchQuery,
               limit,
               skip: page * limit,
-              sortAlpha: selectedOption["Orden Alfabético"], 
+              sortAlpha: selectedOption["Orden Alfabético"],
               statusFilter: selectedOption.Estado,
               sortDate: selectedOption.dateFilter,
               sortQuantity: selectedOption.Generado,
               dateOrder: selectedOption.dateOrder
             })
           );
+          setResult(result.payload)
+     }
+     fn()
+      
   },[searchQuery,limit, page, selectedOption])
 
-      console.log('esto es contacts',contacts)
 
     return (
         <div className={style.contentSection}>
             <div className={style.sectionHeaderContainer}>
-                <NavigationTabs tabs={tabs} activeTab={activeTab} onTabChange={onTabChange} totalPagination={totalContacts}
+                <NavigationTabs tabs={tabs} activeTab={activeTab} onTabChange={onTabChange} totalPagination={result.total}
                 limit={limit} setLimit={setLimit} page={page} setPage={setPage}    />
                 <div className={style.searchContainer}>
                 <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} options={options} selectedOption={selectedOption} setSelectedOption={setSelectedOption}     />
                 </div>
                 </div>
-            <div className={style.sectionHeader}>
+            {/* <div className={style.sectionHeader}>
                 <span className={style.sectionTitle}>Contacto</span>
                 <span className={style.sectionTitle}>Importe</span>
-            </div>
-            {contacts?.length > 0 ? contacts.map((contact, index) => (
-                <ContactItem key={index} contact={contact} t={t} handleSelectCard={handleSelectCard} />
+            </div> */}
+            {result?.contacts?.length > 0 ? result.contacts.map((contact, index) => (
+                <ContactItem key={index} contact={contact} t={t} handleSelectCard={handleSelectCard}
+               />
             )) : null}
         </div>
     );
 };
 
 
-const ContactItem = ({ contact, t, handleSelectCard }) => {
+const ContactItem = ({ contact, t, handleSelectCard}) => {
+    const dispatch = useDispatch()
+    const max = 100
+    const currentTotal = 30
+    const progressPercent = Math.min((currentTotal / max) * 100, 100);
+    let {_id, _rev , ...contactData} = contact
+
+        const [showAddTagsContact, setShowAddTagsContact] = useState(false);
+      const [selectedTagsContact, setSelectedTagsContact] = useState(contactData?.selectedtags?.length > 0 ? contactData?.selectedtags : []);
+      const [tagsContact, setTagsContact] = useState(contactData?.tags?.length > 0 ? contactData?.tags: []);
+    const [saveTime, setSaveTime] = useState(false)
+
+       useEffect(()=> {
+        if(saveTime){
+            dispatch(updateContact({ id:_id, contactData:{...contactData, selectedtags: [...selectedTagsContact] , tags: [...tagsContact]} }))
+            setSaveTime(false)
+        }
+    },[tagsContact,selectedTagsContact])
+
+     const handleBtnsActions = (type) => {
+    if (!contact) return;
+
+    const { companyPhoneNumber, webSite, companyEmail } = contact;
+
+    switch (type) {
+
+      case 'callPhoneNumber':
+        if (companyPhoneNumber?.length > 0) {
+          const { code, number } = companyPhoneNumber[0];
+          window.location.href = `tel:${code}${number}`;
+        }
+        break;
+
+      case 'website':
+        if (webSite) {
+          const formattedWebsite = webSite.startsWith('http://') || webSite.startsWith('https://')
+            ? webSite
+            : `https://${webSite}`;
+          window.open(formattedWebsite, '_blank');
+        }
+        break;
+
+      case 'email':
+        if (companyEmail) {
+          window.location.href = `mailto:${companyEmail}`;
+        }
+        break;
+      default:
+        console.warn('Tipo de acción no reconocido:', type);
+    }
+
+  };
+
     return (
-        <div className={style.contactItem} onClick={() => handleSelectCard(contact, "contact")}>
+        <div className={style.contactItem}
+        //  onClick={() => handleSelectCard(contact, "contact")}
+         >
             <div className={style.contactAvatar}>
                 <img onError={(e) => {
                     e.target.onerror = null;
-                    e.target.src = imageEmpty;
+                    e.target.src = imageDefaultContact;
                 }}
-                    src={contact.image || <IconImage />}
-                    alt="Asset"
+                    src={contact.image || <ImageDefaultContact/>}
+                    alt="Contact"
                     width="30"
                     height="30"
                 />
             </div>
             <div className={style.contactInfo}>
-                <div className={style.contactName}>{contact.contactName}</div>
+                <div className={style.contactName}>{contact.contactName || t('contactName')}</div>
                 <div className={style.contactStats}>
                     {"# Transacciones "}    <div style={{ marginLeft: "5px", marginRight: "5px" }}><AmountTransaction row={contact} /></div> {` Total 0  (${formatAgoDate({ dateString: contact.createdAt, t })}) `}
                 </div>
             </div>
-            <div className={style.contactAmount}>
-                {'0,00€ ~ 0,00€ (0%)'}
+            <div className={style.contactRightColumn}>
+                <div className={style.btnContactInfoContainer}>
+                      {/* {contact?.companyPhoneNumber?.length > 0 && ( */}
+                            {true && (               
+                         <PhoneIcon style={{width:"34px", height:"34px", cursor:"pointer"}}  onClick={(e) => {
+                                e.stopPropagation()
+                                handleBtnsActions("callPhoneNumber")}} />
+                        )}
+
+
+                         {/* {contact?.companyEmail && ( */}
+                            {true && (
+                            <EmailIcon style={{width:"34px", height:"34px", cursor:"pointer"}} onClick={(e) => {
+                                e.stopPropagation()
+                                handleBtnsActions("email")}} />
+                        )}
+
+
+                      {/* {contact?.webSite && ( */}
+                        {true && (
+                            <WebIcon style={{width:"34px", height:"34px", cursor:"pointer"}}  onClick={(e) => {
+                                e.stopPropagation()
+                                handleBtnsActions("website")}} />
+                        )}
+
+
+                          <TagIcon style={{width:"34px", height:"34px", cursor:"pointer"}} onClick={(e) => {
+                            e.stopPropagation()
+                            setShowAddTagsContact(true);
+                          }}
+                            className={showAddTagsContact && style.activeBtn}
+                          />
+                      </div>
+                          <div className={style.contactAmount} >
+                            <span>{'0,00€ ~ 0,00€ (0%)'}</span>
+                            
+                               <div className={style.progressWrapper}>
+                                  {currentTotal > 0 &&
+                                    <div className={style.progressBar}>
+                                      <div
+                                        className={style.progressFill}
+                                        style={{ width: `${progressPercent}%` }}
+                                      />
+                                    </div>
+                                  }
+                                </div>
+                          </div>
+
+                          <div>
+                            <ThreeVerticalPoints/>
+                          </div>
             </div>
+             {showAddTagsContact && (
+                      <NewTag
+                        customoBg={{background:"#00000008"}}
+                        setShowNewTagModal={setShowAddTagsContact}
+                        setSelectedTags={setSelectedTagsContact}
+                        selectedTags={selectedTagsContact}
+                        setTags={setTagsContact}
+                        tags={tagsContact}
+                        setSaveTime={setSaveTime}
+                      />
+                    )}
         </div>
     );
 };
 
 
-const AssetsSection = ({ assets, t, handleSelectCard }) => {
+const AssetsSection = ({ assets, t, handleSelectCard,tabs, 
+    activeTab, onTabChange,totalAssetsSlice}) => {
+        const dispatch = useDispatch()
 
+        const [searchQuery, setSearchQuery] = useState('');
+const [limit, setLimit] = useState(2);
+  const [page, setPage] = useState(0);
+  const [result, setResult] = useState({})
+
+     const [selectedOption, setSelectedOption] = useState({
+         "Orden Alfabético": "A-Z", 
+         Estado: "Todos", 
+         Generado: "A-Z", 
+         Contacto: "Contacto 1", 
+       });
+     
+       const options = [
+         {
+           name: "Orden Alfabético",
+           label: t("alphabeticOrder"),
+           subOptions: [
+             { display: "A-Z", value: "A-Z" },
+             { display: "Z-A", value: "Z-A" },
+           ],
+         },
+         {
+           name: "Estado",
+           label: t("status"),
+           subOptions: [
+             { display: t("all"), value: "Todos" },
+             { display: t("approved"), value: "Aprobados" },
+             { display: t("notApproved"), value: "No aprobados" },
+             { display: t("paid"), value: "Pagados" },
+             { display: t("pending"), value: "Pendiente" },
+             { display: t("defaulted"), value: "Incumplidos" },
+             { display: t("expired"), value: "Vencido" },
+             { display: t("cancelled"), value: "Anulados" },
+           ],
+         },
+         {
+           name: "Generado",
+           label: t("generated"),
+           subOptions: [
+             { display: t("higherToLower"), value: "Mayor a menos" },
+             { display: t("lowerToHigher"), value: "Menor a mayor" },
+           ],
+         },
+         {
+           name: "Contacto",
+           label: t("contact"),
+           subOptions: [
+             {
+               display: "Contacto 1",
+               value: "Contacto 1",
+             },
+             {
+               display: "Contacto 2",
+               value: "Contacto 2",
+             },
+     
+           ],
+         },
+         {
+           name: "dateFilter",
+           label: t("dateFilter"),
+           subOptions: [
+             { display: t('1month'), value: "1month" },
+             { display: t('3month'), value: "3month" },
+             { display: t('6month'), value: "6month" },
+             { display: t('1year'), value: "1year" },
+     
+           ],
+         },
+         {
+           name: "dateOrder",
+           label: t("dateOrder"),
+           subOptions: [
+             { display: t('ascendant'), value: "ascendant" },
+             { display: t('falling'), value: "falling" },
+           ],
+         },
+       ];
+
+  useEffect(()=> {
+    const fn = async () => {
+       const result = await dispatch(getAllAssets({
+                   search: searchQuery,
+                   limit,
+                   skip: page * limit,
+                   sortAlpha: selectedOption["Orden Alfabético"], 
+                   statusFilter: selectedOption.Estado,
+                   sortDate: selectedOption.dateFilter,
+                   sortQuantity: selectedOption.Generado,
+                   dateOrder: selectedOption.dateOrder
+                 }));
+                 setResult(result.payload)
+    }
+    fn()
+  },[searchQuery,limit, page, selectedOption])
 
     return (
         <div className={style.contentSection}>
-            <div className={style.sectionHeader}>
+            <div className={style.sectionHeaderContainer}>
+                <NavigationTabs tabs={tabs} activeTab={activeTab} onTabChange={onTabChange} totalPagination={result.total}
+                limit={limit} setLimit={setLimit} page={page} setPage={setPage}    />
+                <div className={style.searchContainer}>
+                <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} options={options} selectedOption={selectedOption} setSelectedOption={setSelectedOption}     />
+                </div></div>
+            {/* <div className={style.sectionHeader}>
                 <span className={style.sectionTitle}>Activos</span>
                 <span className={style.sectionTitle}>Importe</span>
-            </div>
-            {assets?.length > 0 ? assets?.slice(0, 2).map((asset, index) => (
+            </div> */}
+            {result?.assets?.length > 0 ? result?.assets?.map((asset, index) => (
                 <AssetItem key={index} asset={asset} t={t} handleSelectCard={handleSelectCard} />
             )) : null}
         </div>
@@ -398,27 +647,145 @@ const AssetsSection = ({ assets, t, handleSelectCard }) => {
 
 const AssetItem = ({ asset, t, handleSelectCard }) => {
 
+    const dispatch = useDispatch()
+    const max = 100
+    const currentTotal = 30
+    const progressPercent = Math.min((currentTotal / max) * 100, 100);
+
+    let {_id, _rev , ...assetData} = asset
+
+    const [showAddTags, setShowAddTags] = useState(false);
+      const [selectedTags, setSelectedTags] = useState(assetData?.selectedtags.length > 0 ?assetData?.selectedtags:[]);
+      const [tags, setTags] = useState(assetData?.tags.length > 0 ? assetData.tags : []);
+       const [saveTime, setSaveTime] = useState(false)
+
+       useEffect(()=> {
+        if(saveTime){
+            dispatch(updateAsset({ id:_id, assetData:{...assetData, selectedtags: [...selectedTags] , tags: [...tags]} }))
+            setSaveTime(false)
+        }
+    },[tags,selectedTags])
+
+   const handleBtnsActions = (type) => {
+    if (!asset) return;
+
+    const { companyPhoneNumber, webSite, companyEmail } = userData;
+    switch (type) {
+      case 'clipboard':
+        navigator.clipboard.writeText(window.location.href)
+          .then(() => console.log('URL copiada al portapapeles'))
+          .catch((err) => console.error('Error al copiar al portapapeles:', err));
+        setCopyclipboard(true)
+        setTimeout(() => {
+          setCopyclipboard(false)
+        }, 5000);
+        break;
+
+      case 'callPhoneNumber':
+        if (companyPhoneNumber?.length > 0) {
+          const { code, number } = companyPhoneNumber[0];
+          window.location.href = `tel:${code}${number}`;
+        }
+        break;
+
+      case 'website':
+        if (webSite) {
+          const formattedWebsite = webSite.startsWith('http://') || webSite.startsWith('https://')
+            ? webSite
+            : `https://${webSite}`;
+          window.open(formattedWebsite, '_blank');
+        }
+        break;
+
+      case 'email':
+        if (companyEmail) {
+          window.location.href = `mailto:${companyEmail}`;
+        }
+        break;
+
+      case "inputFileTitle":
+        setEditingFileTitle((prev) => !prev)
+        break;
+      default:
+        console.warn('Tipo de acción no reconocido:', type);
+    }
+  };
+
     return (
-        <div className={style.contactItem} onClick={() => handleSelectCard(asset, "asset")}>
-            <div className={style.contactAvatar}>
-                <img onError={(e) => {
+        <div className={style.contactItem}
+        //  onClick={() => handleSelectCard(asset, "asset")}
+         >
+            <div className={style.contactAvatar} style={{borderRadius:"4px"}}>
+                <img style={{borderRadius:"0px"}} onError={(e) => {
                     e.target.onerror = null;
-                    e.target.src = imageEmpty;
+                    e.target.src = imageDefaultAsset;
                 }}
-                    src={asset.image || <IconImage />}
+                    src={asset.image || <ImageDefaultAsset />}
                     alt="Asset"
                 />
 
             </div>
             <div className={style.contactInfo}>
-                <div className={style.contactName}>{asset.name}</div>
+                <div className={style.contactName}>{asset.name || t('assetTitle')}</div>
                 <div className={style.contactStats}>
                     {"# Transacciones "}    <div style={{ marginLeft: "5px", marginRight: "5px" }}><AmountTransaction row={asset} /></div> {` Total 0  (${formatAgoDate({ dateString: asset.createdAt, t })}) `}
                 </div>
             </div>
-            <div className={style.contactAmount}>
-                {asset.baseImport ? asset.baseImport : '0,00€ ~ 0,00€ (0%)'}
+                <div className={style.contactRightColumn}>
+                <div className={style.btnContactInfoContainer}>
+                      {/* {contact?.companyPhoneNumber?.length > 0 && ( */}
+                            {true && (               
+                         <MapIcon style={{width:"34px", height:"34px", cursor:"pointer"}}  onClick={(e) => {
+                                e.stopPropagation()
+                                handleBtnsActions("map")}} />
+                        )}
+
+
+                      {/* {contact?.webSite && ( */}
+                        {true && (
+                            <WebIcon style={{width:"34px", height:"34px", cursor:"pointer"}}  onClick={(e) => {
+                                e.stopPropagation()
+                                handleBtnsActions("website")}} />
+                        )}
+
+
+                          <TagIcon style={{width:"34px", height:"34px", cursor:"pointer"}} onClick={(e) => {
+                            e.stopPropagation()
+                            setShowAddTags(true);
+                          }}
+                            // className={showAddTagsContact && style.activeBtn}
+                          />
+                      </div>
+                          <div className={style.contactAmount} >
+                            <span>{'0,00€ ~ 0,00€ (0%)'}</span>
+                            
+                               <div className={style.progressWrapper}>
+                                  {currentTotal > 0 &&
+                                    <div className={style.progressBar}>
+                                      <div
+                                        className={style.progressFill}
+                                        style={{ width: `${progressPercent}%` }}
+                                      />
+                                    </div>
+                                  }
+                                </div>
+                          </div>
+
+                          <div>
+                            <ThreeVerticalPoints/>
+                          </div>
             </div>
+{showAddTags && (
+                      <NewTag
+                      customoBg={{background:"#00000008"}}
+                        setShowNewTagModal={setShowAddTags}
+                        setSelectedTags={setSelectedTags}
+                        selectedTags={selectedTags}
+                        setTags={setTags}
+                        tags={tags}
+                        setSaveTime={setSaveTime}
+                      />
+                    )}
         </div>
     );
 };
@@ -460,9 +827,10 @@ const ChatItem = ({ agent, t, handleSelectCard }) => {
 const LeftPanel = () => {
     const { user } = useSelector((state) => state.user);
     const { contacts, totalContacts } = useSelector((state) => state.contacts);
-    const { assets,totalAssetsSlice } = useSelector((state) => state.assets);
+    const { assets,totalAssets: totalAssetsSlice } = useSelector((state) => state.assets);
     const [activeTab, setActiveTab] = useState('transactions');
     const [searchQuery, setSearchQuery] = useState('');
+
     const {
         agents,
         loading: loadingAgent,
@@ -505,8 +873,6 @@ const LeftPanel = () => {
     useEffect(() => {
         dispatch(fetchByMenu({ query: searchQuery }));
         dispatch(getAgents({ search: searchQuery }))
-        
-        dispatch(getAllAssets({ search: searchQuery }));
     }, [user, searchQuery]);
 
     const filteredContacts = useMemo(() => {
@@ -722,22 +1088,6 @@ const LeftPanel = () => {
 
     const tabs = getTabsWithData();
 
-    const totalPagination = {
-        documents:5,
-        incomeAndExpenses:5,
-        transactions:5,
-        contacts:totalContacts,
-        assets:totalAssetsSlice,
-        team:5
-    }
-    console.log('esto es totalContacts',contacts)
-    console.log('esto es totalContacts',totalContacts)
-    console.log('esto es totalAssetsSlice',totalAssetsSlice)
-
-  const [limit, setLimit] = useState(2);
-  const [page, setPage] = useState(0);
-
-
 
     useEffect(() => {
         if (tabs.length > 0 && !tabs.find(tab => tab.value === activeTab)) {
@@ -750,8 +1100,10 @@ const LeftPanel = () => {
             { id: 'income', component: <IncomeSection incomes={filteredIncomes} t={t} />, hasData: filteredIncomes.length > 0 },
             { id: 'transactions', component: <DocumentsSection documents={filteredDocuments} t={t} />, hasData: filteredDocuments.length > 0 },
             { id: 'contacts', component: <ContactsSection tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} totalContacts={totalContacts}
-             searchQuery={searchQuery} onSearchChange={setSearchQuery} contacts={filteredContacts} t={t} handleSelectCard={handleSelectCard} />, hasData: filteredContacts.length > 0 },
-            { id: 'assets', component: <AssetsSection assets={filteredAssets} t={t} handleSelectCard={handleSelectCard} />, hasData: filteredAssets.length > 0 },
+             contacts={filteredContacts} t={t} handleSelectCard={handleSelectCard} />/*, hasData: filteredContacts.length > 0 */, hasData:true},
+            { id: 'assets', component: <AssetsSection  tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab}
+            totalAssetsSlice={totalAssetsSlice}
+             assets={filteredAssets} t={t} handleSelectCard={handleSelectCard} /> /*, hasData: filteredAssets.length > 0 */ , hasData:true },
             { id: 'chat', component: <ChatSection t={t} handleSelectCard={handleSelectCard} agentsChats={agentsChats} />, hasData: agentsChats.length > 0 }
         ];
 
@@ -822,6 +1174,7 @@ const LeftPanel = () => {
                     <p className={style.descriptionMessage} >{t('NoResultsHaveBeenFoundWithTheseSpecifications')}</p>
                 </div>
             )}
+           
         </div>
     );
 };

@@ -27,7 +27,9 @@ const NewTag = ({
   setTags,
   tags,
   setShowAddTags,
-  customStyleAssetLine
+  customStyleAssetLine,
+  customoBg,
+  setSaveTime
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const [selectedColor, setSelectedColor] = useState("");
@@ -65,6 +67,7 @@ const NewTag = ({
   const handleSelectTag = (tags) => {
     setSelectedTags(tags);
     setShowNewTagModal(false);
+    setSaveTime && setSaveTime(true)
   };
   
   
@@ -108,8 +111,10 @@ const NewTag = ({
   return (
     <div className={styles.tagsContent}>
       <div
-        className={styles.bg}
-        onClick={() => setShowNewTagModal(false)}
+        className={styles.bg} style={customoBg}
+        onClick={(e) => {
+          e.stopPropagation()
+          setShowNewTagModal(false)}}
       ></div>
 
       <div className={styles.newTagContainer}>

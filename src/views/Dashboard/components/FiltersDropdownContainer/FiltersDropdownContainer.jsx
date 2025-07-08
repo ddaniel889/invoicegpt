@@ -12,7 +12,9 @@ const FiltersDropdownContainer = ({
   setSelectedFilters,
   options = [],
   father,
-  setLastSelectedOption
+  setLastSelectedOption,
+  customFilterSort,
+  customDropdownContainer
 }) => {
   const [t] = useTranslation('Contacts')
   const location = useLocation()
@@ -26,8 +28,8 @@ const FiltersDropdownContainer = ({
   const [currentOptionSelected, setCurrentOptionSelected] = useState(null)
 
 
-  // if(!(father == 'panelAutomate')){
 
+  if(father != "home"){
   useEffect(() => {
     if (location.search) {
       let path = location.search.slice(1,)
@@ -68,7 +70,7 @@ const FiltersDropdownContainer = ({
 
     }
   }, [location.search])
-
+}
 
   const handleDropdownToggle = () => {
     setIsOpen(!isOpen);
@@ -143,6 +145,7 @@ const FiltersDropdownContainer = ({
   };
 
   const addFilterPath = (nuevoFiltro) => {
+    if(father != "home"){
     const searchParams = new URLSearchParams(location.search);
     searchParams.set('filter', nuevoFiltro);
 
@@ -150,6 +153,7 @@ const FiltersDropdownContainer = ({
       pathname: location.pathname,
       search: `?${searchParams.toString()}`,
     }, { replace: true });
+  }
   }
   const [width, setWidth] = useState(window.innerWidth);
 
@@ -166,8 +170,8 @@ const FiltersDropdownContainer = ({
       {isOpen && (
         <div className={styles.bg} onClick={handleDropdownToggle}></div>
       )}
-      <div className={styles.dropdownContainer} style={{ minWidth: width <= 768 && 'fit-content' }}>
-        <div
+      <div className={styles.dropdownContainer} style={{ minWidth: width <= 768 && 'fit-content',...customDropdownContainer} }>
+        <div style={customFilterSort}
           className={styles.filterSort}
           onClick={handleDropdownToggle}
           ref={dropdownRef}
