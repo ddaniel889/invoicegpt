@@ -647,6 +647,77 @@
   }
 }
 
+.isAutomate {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+
+  >div {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--_67-color);
+  }
+
+  ul {
+    list-style-type: disc;
+    padding: 0px 10px;
+    display: inline-flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0px;
+  }
+
+  .automateItem {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 5px;
+    border-radius: 10px;
+    cursor: pointer;
+    background: var(--white-background);
+
+    .automateItemIcon {
+      width: 30px;
+      height: 30px;
+      min-width: 30px;
+      border-radius: 6px;
+      background-color: var(--_0000000a-background);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      margin-left: -20px;
+      margin-top: 6px;
+    }
+
+    .automateItemContent {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+
+      b {
+        font-size: 14px;
+        line-height: 10px;
+        margin-top: 8px;
+      }
+
+      p {
+        font-size: 12px;
+        color: var(--_67-color);
+      }
+    }
+
+
+    &:hover {
+      background: var(--f5-background);
+      .automateItemIcon {
+        background: var(--f5-background);
+      }
+    }
+
+  }
+}
 
 .isAction {
   display: flex;
@@ -1671,6 +1742,7 @@
     flex-direction: column;
 
     p {
+      line-height: 16px;
       font-size: 14px;
       font-weight: 600;
       color: var(--_71-color);
@@ -1979,12 +2051,12 @@
   cursor: default !important;
 }
 
-.groupTitle {
+/* .groupTitle {
   font-size: 12px;
   padding: 8px;
   color: var(--black-color);
   background-color: var(--f4-background);
-}
+} */
 
 
 
@@ -3194,6 +3266,7 @@
 
 /* Estilos para el formateo de texto similar a WhatsApp */
 .botMessage .message div {
+
   /* Estilos para títulos */
   h1 {
     font-size: 1.5em;

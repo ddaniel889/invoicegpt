@@ -31,6 +31,14 @@
 
 
 
+.groupTitle {
+    font-size: 12px;
+    padding: 8px;
+    color: var(--black-color);
+    background-color: var(--f4-background);
+  }
+
+
 
 .chatMenu {
     background: var(--white-background);

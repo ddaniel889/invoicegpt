@@ -413,7 +413,7 @@ export default function FileExplorer({
       const userLocalStorage = localStorage.getItem("user");
       const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
      await dispatch(
-        getUserFiles({ userId: user.id, token: parsedUser.accessToken,filters: userFilters,currentPath })
+        getUserFiles({ userId: user?.id, token: parsedUser?.accessToken,filters: userFilters,currentPath })
       );
     }
 

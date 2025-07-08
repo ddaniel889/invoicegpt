@@ -42,7 +42,7 @@ const CardAutomate = ({
   close,
   data_contain_styles={},
   setHideAutomate,
-  loadingTime: _loadingTime = 0, // Nuevo prop para el tiempo de carga en segundos
+  loadingTime: _loadingTime = null, // Nuevo prop para el tiempo de carga en segundos
   // handleAnimationEffect
 }) => {
   // const params = useLocation()
@@ -69,19 +69,25 @@ const CardAutomate = ({
   };
   
   useEffect(() => {
-    console.log('_loadingTime', _loadingTime)
+    // console.log('_loadingTime', _loadingTime)
     switch (_loadingTime) {
       case "Default":
         setLoadingTime(150)
         break;
-      case "15 minutes":
+      case "15 Minutes":
         setLoadingTime(150)
         break;
-      case "30 minutes":
+      case "30 Minutes":
         setLoadingTime(300)
         break;
-      case "1 hour":
+      case "1 Hour":
         setLoadingTime(600)
+        break;
+      case "6 Hours":
+        setLoadingTime(3600)
+        break;
+      case "12 Hours":
+        setLoadingTime(7200)
       default:
         break;
     }
@@ -259,8 +265,7 @@ const CardAutomate = ({
         }}
       >
         <div className={styles.data_contain} style={data_contain_styles}>
-          
-          <div className={`${styles.icon} ${contentTelematel && `${styles.boxShadow}`}`}>
+          <div className={`${styles.icon} ${_loadingTime !== null ? styles.panelAutomate : ''} ${contentTelematel && `${styles.boxShadow}`}`}>
             {isLoading && (
               <div className={styles.progressContainer}>
                 <svg className={styles.progressSvg} viewBox="0 0 36 36">

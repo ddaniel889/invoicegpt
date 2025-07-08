@@ -75,32 +75,47 @@
     }
   }
 
+
+  .boxShadow {
+    border: 1px solid var(--ef-border);
+    height: 35px;
+    width: 35px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+  }
+  
+
+  
   .icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 54px;
-    height: 54px;
+    width: 34px;
+    height: 34px;
     background: var(--f5-background);
     border-radius: 100px;
     position: relative;
+
+    .image {
+      width: 34px;
+      height: 34px;
+    }
+
+    &.panelAutomate {
+      width: 54px;
+      height: 54px;
+      /* background: var(--f5-background); */
+      .image {
+        width: 64px;
+        height: 64px;
+      }
+    }
   }
+  
 }
 
-.boxShadow {
-  border: 1px solid var(--ef-border);
-  height: 35px;
-  width: 35px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border-radius: 50%;
-}
-
-.image {
-  width: 64px;
-  height: 64px;
-}
 
 .automate_name {
   font-size: 14px;

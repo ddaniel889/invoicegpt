@@ -48,7 +48,7 @@ const AutomateCreateIn = ({
   setShowVariableListModal,
   showVariableModal,
   setShowVariableModal,
-  setQuestion,
+  // setQuestion,
   selectedAgent
 }) => {
   const dispatch = useDispatch();
@@ -427,7 +427,7 @@ const AutomateCreateIn = ({
                   IconLogin={GmailEnG}
                   textLogin={t("signinWithGoogle")}
                   close={() => setShowAddConnection(false)}
-                  setQuestion={setQuestion}
+                  // setQuestion={setQuestion}
                   selectedAgent={selectedAgent}
                 />
               );
@@ -438,7 +438,7 @@ const AutomateCreateIn = ({
                   IconHeader={CircleOutlook}
                   close={() => setShowAddConnection(false)}
                   addType={t("imapSmtp")}
-                  setQuestion={setQuestion}
+                  // setQuestion={setQuestion}
                   selectedAgent={selectedAgent}
                 />
               );
@@ -453,7 +453,7 @@ const AutomateCreateIn = ({
                   TextLogin2={t("emailConnectionImapSmtp")}
                   close={() => setShowAddConnection(false)}
                   addType={t("imapSmtp")}
-                  setQuestion={setQuestion}
+                  // setQuestion={setQuestion}
                   selectedAgent={selectedAgent}
                 />
               );
@@ -466,7 +466,7 @@ const AutomateCreateIn = ({
                   textLogin={t("signinWithMicrosoft")}
                   close={() => setShowAddConnection(false)}
                   addType={t("imapSmtp")}
-                  setQuestion={setQuestion}
+                  // setQuestion={setQuestion}
                   selectedAgent={selectedAgent}
                 />
               );
@@ -478,7 +478,7 @@ const AutomateCreateIn = ({
                   IconLogin={GoogleDrive}
                   textLogin={t("signinWithGoogleDrive")}
                   close={() => setShowAddConnection(false)}
-                  setQuestion={setQuestion}
+                  // setQuestion={setQuestion}
                   selectedAgent={selectedAgent}
                 />
               );
@@ -489,7 +489,7 @@ const AutomateCreateIn = ({
                   IconHeader={DropBox}
                   textLogin={t("signinWithDropbox")}
                   close={() => setShowAddConnection(false)}
-                  setQuestion={setQuestion}
+                  // setQuestion={setQuestion}
                   selectedAgent={selectedAgent}
                 />
               );
@@ -500,7 +500,7 @@ const AutomateCreateIn = ({
                   IconHeader={IconHeaderModAddConnection}
                   textLogin={t("signinWithDropbox")}
                   close={() => setShowAddConnection(false)}
-                  setQuestion={setQuestion}
+                  // setQuestion={setQuestion}
                   selectedAgent={selectedAgent}
                 />
               );
@@ -514,7 +514,7 @@ const AutomateCreateIn = ({
           IconLogin={GmailEnG}
           textLogin={t("signinWithGoogle")}
           close={() => setShowGmailModalAddConnection(false)}
-          setQuestion={setQuestion}
+          // setQuestion={setQuestion}
           selectedAgent={selectedAgent}
         />
       )}
@@ -528,7 +528,7 @@ const AutomateCreateIn = ({
           TextLogin2={t("emailConnectionImapSmtp")}
           close={() => setShowOutlookModalAddConnection(false)}
           addType={t("imapSmtp")}
-          setQuestion={setQuestion}
+          // setQuestion={setQuestion}
           selectedAgent={selectedAgent}
         />
       )}

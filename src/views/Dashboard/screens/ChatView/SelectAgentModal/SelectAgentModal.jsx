@@ -1,17 +1,19 @@
 import React, { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import styles from "./SelectAgentModal.module.css";
-import ModalBlackBgTemplate from "../../../components/ModalBlackBgTemplate/ModalBlackBgTemplate";
-import HeaderCard from "../../../components/HeaderCard/HeaderCard";
-import Button from "../../../components/Button/Button";
 import { useTranslation } from "react-i18next";
-import ImageEmpty from "../../../assets/ImageEmpty.svg";
-import { getImagesAgents } from "../../../../../actions/chat";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import {formatAgoDate} from "../../../../../utils/agoDateUtil";
 import { getAgents } from "../../../../../actions/agents";
+import { getImagesAgents } from "../../../../../actions/chat";
+import { formatAgoDate } from "../../../../../utils/agoDateUtil";
+import ImageEmpty from "../../../assets/ImageEmpty.svg";
+import Button from "../../../components/Button/Button";
+import HeaderCard from "../../../components/HeaderCard/HeaderCard";
+import ModalBlackBgTemplate from "../../../components/ModalBlackBgTemplate/ModalBlackBgTemplate";
+import styles from "./SelectAgentModal.module.css";
 
-const SelectAgentModal = ({ close, setState, setSelectedAgent,question }) => {
+import { v4 as uuidv4 } from 'uuid';
+
+const SelectAgentModal = ({ close, setState, setSelectedAgent  }) => {
   const {
     agents,
     loading: loadingAgent,
@@ -83,10 +85,10 @@ const SelectAgentModal = ({ close, setState, setSelectedAgent,question }) => {
                   pinned: agent.pinned,
                   instructions: agent.instructions,
                 });
-                navigate(`/admin/chat/${agent._id}`, {
+                navigate(`/admin/chat/${agent._id}/${uuidv4()}`, {
                   state: {
-                    rowId: question,
-                    selectedAgentState: agent
+                    // rowId: question,
+                    typeAutomate: true,
                   },
                 });
                 setState(false);

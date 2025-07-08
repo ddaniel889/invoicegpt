@@ -1,13 +1,13 @@
 import React, { useRef, useState } from "react";
-import LabelParameters from "../LabelParameters";
-import ContactsPopup from "../../ContactsPopup/ContactsPopup";
 import { useTranslation } from "react-i18next";
-import styles from "../CreateParameterPopup.module.css";
-import imageEmpty from '../../../assets/ImageEmpty.svg'
-import {ReactComponent as SearchGray} from '../../../assets/searchGray.svg'
 import { FaChevronDown } from "react-icons/fa";
+import imageEmpty from '../../../assets/ImageEmpty.svg';
+import { ReactComponent as SearchGray } from '../../../assets/searchGray.svg';
 import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
+import ContactsPopup from "../../ContactsPopup/ContactsPopup";
 import DeleteButton from "../../DeleteButton/DeleteButton";
+import styles from "../CreateParameterPopup.module.css";
+import LabelParameters from "../LabelParameters";
 
 
 const Contact = ({

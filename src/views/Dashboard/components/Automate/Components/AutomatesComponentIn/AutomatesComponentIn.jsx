@@ -30,7 +30,7 @@ const AutomatesComponentIn = ({
   setShowVariableListModal,
   showVariableModalIn,
   setShowVariableModalIn,cardSelected,
-  setQuestion,
+  // setQuestion,
   selectedAgent
 }) => {
   const [t] = useTranslation("AutomatesComponent");
@@ -603,7 +603,7 @@ const AutomatesComponentIn = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModalIn}
                 setShowVariableModal={setShowVariableModalIn}
-                setQuestion={setQuestion}
+                // setQuestion={setQuestion}
                 selectedAgent={selectedAgent}
               />
             );
@@ -623,7 +623,7 @@ const AutomatesComponentIn = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModalIn}
                 setShowVariableModal={setShowVariableModalIn}
-                setQuestion={setQuestion}
+                // setQuestion={setQuestion}
                 selectedAgent={selectedAgent}
               />
             );
@@ -643,7 +643,7 @@ const AutomatesComponentIn = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModalIn}
                 setShowVariableModal={setShowVariableModalIn}
-                setQuestion={setQuestion}
+                // setQuestion={setQuestion}
                 selectedAgent={selectedAgent}
               />
             );
@@ -663,7 +663,7 @@ const AutomatesComponentIn = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModalIn}
                 setShowVariableModal={setShowVariableModalIn}
-                setQuestion={setQuestion}
+                // setQuestion={setQuestion}
                 selectedAgent={selectedAgent}
               />
             );
@@ -683,7 +683,7 @@ const AutomatesComponentIn = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModalIn}
                 setShowVariableModal={setShowVariableModalIn}
-                setQuestion={setQuestion}
+                // setQuestion={setQuestion}
                 selectedAgent={selectedAgent}
               />
             );
@@ -703,7 +703,7 @@ const AutomatesComponentIn = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModalIn}
                 setShowVariableModal={setShowVariableModalIn}
-                setQuestion={setQuestion}
+                // setQuestion={setQuestion}
                 selectedAgent={selectedAgent}
               />
             );
@@ -723,7 +723,7 @@ const AutomatesComponentIn = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModalIn}
                 setShowVariableModal={setShowVariableModalIn}
-                setQuestion={setQuestion}
+                // setQuestion={setQuestion}
                 selectedAgent={selectedAgent}
               />
             );
@@ -743,7 +743,7 @@ const AutomatesComponentIn = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModalIn}
                 setShowVariableModal={setShowVariableModalIn}
-                setQuestion={setQuestion}
+                // setQuestion={setQuestion}
                 selectedAgent={selectedAgent}
               />
             );
@@ -843,7 +843,7 @@ const AutomatesComponentIn = ({
           IconHeader={<WhatsAppIcon height={"30px"} width={"30px"} />}
           custonHeight="auto"
           customCss={"customCss"}
-          setQuestion={setQuestion}
+          // setQuestion={setQuestion}
           selectedAgent={selectedAgent}
         >
           {qr ? (

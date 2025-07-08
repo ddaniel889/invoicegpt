@@ -1,23 +1,20 @@
-import React, { useEffect, useState, useMemo, useRef, useLayoutEffect } from "react";
-import styles from "./NavbarAdmin.module.css";
-import { ReactComponent as Star } from "../../assets/starPlus.svg";
-import { ReactComponent as FacturaGPTSVG } from "../../assets/facturaGPTBlackIcon.svg";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
+import { ReactComponent as FacturaGPTSVG } from "../../assets/facturaGPTBlackIcon.svg";
+import { ReactComponent as Star } from "../../assets/starPlus.svg";
+import styles from "./NavbarAdmin.module.css";
 // import { ReactComponent as AddPlusWhite } from "../../assets/addPlusWhite.svg";
 import { ReactComponent as ChatIcon } from "../../assets/chatIcon.svg";
-import { ReactComponent as CalendarIcon } from "../../assets/calendarIcon.svg";
-import { ReactComponent as BoxIcon } from "../../assets/boxIcon.svg";
-import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
-import { ReactComponent as SettingBlackIcon } from "../../assets/SettingBlackIcon.svg";
 import { ReactComponent as DashboardBlackIcon } from "../../assets/DashboardBlackIcon.svg";
-import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
-import { ReactComponent as LogoutBlackIcon } from "../../assets/LogoutBlackIcon.svg";
+import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
 import { ReactComponent as GptsBlackIcon } from "../../assets/GptsBlackIcon.svg";
-import { ReactComponent as ClientIcon } from "../../assets/clientsIconGray.svg";
+import { ReactComponent as LogoutBlackIcon } from "../../assets/LogoutBlackIcon.svg";
+import { ReactComponent as SettingBlackIcon } from "../../assets/SettingBlackIcon.svg";
+import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
 // import { ReactComponent as PaperMicrophone } from "../../assets/paperMicrophone.svg";
-import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg";
 import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
+import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg";
 import { ReactComponent as IconArrowDown } from "../PopUpNews/asset/icon-arrow-down.svg";
 import { ReactComponent as IconArrowUp } from "../PopUpNews/asset/icon-arrow-up.svg";
 // import { ReactComponent as VoiceIcon } from "../../assets/voiceIcon.svg";
@@ -26,64 +23,59 @@ import { ReactComponent as IconWorkspace } from "../../assets/icon-workspace.svg
 
 
 
-import FloatingMenu from "../FloatingMenu/FloatingMenu";
+import { setNotification } from "@src/actions/user";
+import { MdLightMode } from "react-icons/md";
+import { shallowEqual, useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { ReactComponent as BlackCircleChecked } from "../../assets/blackCircleChecked.svg";
+import UpgradePlanWrapper from "../../screens/UpgradePlan/UpgradePlan";
 import Automate from "../Automate/Automate";
 import PanelAutomate from "../Automate/panelAutomate/PanelAutomate";
-import { useSelector, useDispatch, shallowEqual } from "react-redux";
-import { useNavigate, useLocation, useParams } from "react-router-dom";
-import UpgradePlanWrapper from "../../screens/UpgradePlan/UpgradePlan";
-import NewTag from "../NewTag/NewTag";
-import SelectLocation from "../SelectLocation/SelectLocation";
-import { ReactComponent as BlackCircleChecked } from "../../assets/blackCircleChecked.svg";
-import { setNotification } from "@src/actions/user";
-import NewContact from "../NewContact/NewContact";
-import NewAsset from "../NewAsset/NewAsset";
-import NewBIll from "../NewBIll/NewBIll";
-import Notification from "../Notification/Notification";
+import ColorPicker from "../ColorPicker/ColorPicker";
+import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
 import CreateFolderModal from "../CreateFolderModal/CreateFolderModal";
-import PopUpNews from "../PopUpNews/PopUpNews";
-import MobileAsidebarNavigation from "./MobileAsidebarNavigation/MobileAsidebarNavigation";
-import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
-import SeeHistory from "../SeeHistory/SeeHistory";
+import FloatingMenu from "../FloatingMenu/FloatingMenu";
 import GeneralSettings from "../GeneralSettings/GeneralSettings";
 import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import ColorPicker from "../ColorPicker/ColorPicker";
+import NewAsset from "../NewAsset/NewAsset";
+import NewBIll from "../NewBIll/NewBIll";
+import NewContact from "../NewContact/NewContact";
+import NewTag from "../NewTag/NewTag";
+import Notification from "../Notification/Notification";
+import PopUpNews from "../PopUpNews/PopUpNews";
 import SeeBill from "../Preview/SeeBill/SeeBill";
-import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
-import { MdLightMode } from "react-icons/md";
+import SeeHistory from "../SeeHistory/SeeHistory";
+import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
+import SelectLocation from "../SelectLocation/SelectLocation";
+import MobileAsidebarNavigation from "./MobileAsidebarNavigation/MobileAsidebarNavigation";
 
-import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
+import { deleteAutomation } from "../../../../actions/automate";
 import { setTheme } from "../../../../slices/themeSlices";
 import ConfirmationPopup from "../ConfirmationPopup/ConfirmationPopup";
-import { deleteAutomation } from "../../../../actions/automate";
+import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 // import ChatVoice from "./ChatVoice/ChatVoice";
 // import VariableListModal from "../VariableListModal/VariableListModal";
-import VariableModal from "../VariableModal/VariableModal";
 import SelectAgentModal from "../../screens/ChatView/SelectAgentModal/SelectAgentModal";
-import {
-  setFatherNewAgent,
-  setIdFatherNewAgent,
-} from "../../../../slices/agentSlices";
 import NewUserInformation from "../NewUserInformation/NewUserInformation";
+import VariableModal from "../VariableModal/VariableModal";
 
 import { syncNews } from "../../../../actions/news";
 
-import TokenModal from "../GeneralSettings/components/ConnectedApps/tokenModal/tokenModal";
 import AddPaymethodPopup from "../AddPaymethodPopup/AddPaymethodPopup";
+import TokenModal from "../GeneralSettings/components/ConnectedApps/tokenModal/tokenModal";
 // import { reinitI18n } from "../../../../i18";
-import NewWorkspace from "../NewWorkspace/NewWorkspace";
-import InviteToWorkspace from "../NewWorkspace/InviteToWorkspace/InviteToWorkspace";
 import ConfirmationWithPasswordPopup from "../ConfirmationWithPasswordPopup/ConfirmationWithPasswordPopup";
+import InviteToWorkspace from "../NewWorkspace/InviteToWorkspace/InviteToWorkspace";
+import NewWorkspace from "../NewWorkspace/NewWorkspace";
 // import { apiUrl } from "../../../../apiBackend";
+import { getAssetsStatusViewed } from "../../../../actions/assets";
+import { getAgentById } from "../../../../actions/chat";
+import { getContactsStatusViewed } from "../../../../actions/contacts";
 import { createVariable, getAllNotifications, getVariable, updateAccount } from "../../../../actions/user";
 import AudioWaves from "../AudioWaves/AudioWaves";
-import { getAgentById } from "../../../../actions/chat";
-import { FaMoneyCheck } from "react-icons/fa";
-import { getContactsStatusViewed } from "../../../../actions/contacts";
-import { getAssetsStatusViewed } from "../../../../actions/assets";
 
-import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx"
 import { setShowModal } from "../../../../slices/userSlices";
+import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
 
 
 
@@ -108,7 +100,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [currentSetting, setCurrentSetting] = useState(null);
   const [showWorkspace, setShowWorkspace] = useState(false);
   const [showInviteToWorkspace, setShowInviteToWorkspace] = useState(false);
-  const [question,setQuestion] = useState('')
+  // const [question,setQuestion] = useState('')
   const [userToInvite, setUserToInvite] = useState({
     mergePlanChecked: false,
   });
@@ -979,7 +971,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         <div className={styles.navbarAdminIcons}>
           <a className={styles.noTooltip} href={user ? "/admin/chat" : "/"}>
 
-            {user.methodPlan ? (
+            {user?.methodPlan ? (
               <div className={styles.name}>
                 <FacturaGPTSVG />
                 {variant == 'Factura' ? variant : variant?.slice(0, -3) || 'Factura'}
@@ -1151,7 +1143,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                   pathname: location.pathname,
                   search: "",
                 }, { replace: true });
-                setFromPath("notification");
+                // setFromPath("notification");
+                setFromPath("calendar/schedule");
               }}
             >
               <DotsNotification />
@@ -1595,8 +1588,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           setShowVariableModal={setShowVariableModal}
           setHideAutomate={setHideAutomate}
           setShowModal={setShowModal}
-          setQuestion={setQuestion}
-          question={question}
+          // setQuestion={setQuestion}
+          // question={question}
         />
       )}
 
@@ -1641,7 +1634,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           close={() => dispatch(setShowModal(false))}
           setState={() => dispatch(setShowModal(false))}
           setSelectedAgent={setSelectedAgent}
-          question={question}
+          // question={question}
         />
       )}
 

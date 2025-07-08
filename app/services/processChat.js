@@ -12,8 +12,8 @@ const sendTextData = async ({
   }) => {
     try {
       const {
-        tokenInput = 0,
-        tokenInputCost = 0,
+        // tokenInput = 0,
+        // tokenInputCost = 0,
         tokenOutputCost = 0,
         userId,
         agentId,
@@ -35,19 +35,8 @@ const sendTextData = async ({
       
       if (userId && agentId && chatId) {
         const dbChat = await connectDB(`db_${userId}_chat`);
-  
-        // let chat = await dbChat.find({
-        //   selector: {
-        //     _id: chatId,
-        //   },
-        // });
-
         let chat = await dbChat.get(chatId)
 
-        // console.log("chat hola", chat)
-      
-          
-        // if (chat.docs.length === 0) {
         if (!chat) {
             chat = {
               _id: chatId,
@@ -109,7 +98,7 @@ const sendTextData = async ({
       if (type === 'me' || type === 'bot-end') {
         return false
       } else if (type === 'automate') {
-        textChunk = text
+        textChunk = data
       } else if (type === 'action' || type === 'table' || type === 'graph' || type === 'image' || type === 'audio' || type === 'online' || type === 'viewer') {
         textChunk = data 
       } else {
