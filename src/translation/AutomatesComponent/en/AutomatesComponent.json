@@ -184,5 +184,9 @@
     "moreVariables": "Variables",
     "IncorrectPromptSent": "Incorrect prompt sent",
     "firtsDayMonth": "On the first day of each month, the created invoice will be saved with the updated date in the selected location." ,
-    "addNote": "Add Note" 
+    "addNote": "Add Note" ,
+    "automationQuestion": "What is {{type}} automation useful for?",
+    "addYourInvoices": "Add your invoices to" ,
+    "modifyYourInvoices": "Modify your invoices from" ,
+    "conditionalHere": "Write a conditional here" 
 }

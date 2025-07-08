@@ -183,5 +183,9 @@
     "5Days": "5 Dias",
     "moreVariables": "Variáveis",
     "firtsDayMonth": "No primeiro dia de cada mês, a fatura criada será salva com a data atualizada no local selecionado." ,
-    "addNote": "Adicionar nota"
+    "addNote": "Adicionar nota",
+    "automationQuestion": "Para que serve a automação de {{type}}?" ,
+    "addYourInvoices": "Adicione suas faturas em",
+    "modifyYourInvoices": "Modifique suas faturas de",
+    "conditionalHere": "Escreva uma condição aqui" 
 }

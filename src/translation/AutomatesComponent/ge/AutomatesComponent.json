@@ -183,5 +183,9 @@
     "5Days": "5 Tage",
     "moreVariables": "Variablen"  ,
     "firtsDayMonth": "Am ersten Tag jedes Monats wird die erstellte Rechnung mit dem aktualisierten Datum am ausgewählten Ort gespeichert." ,
-    "addNote": "Notiz hinzufügen" 
+    "addNote": "Notiz hinzufügen" ,
+    "automationQuestion": "Wofür ist die Automatisierung von {{type}} nützlich?",
+    "addYourInvoices": "Fügen Sie Ihre Rechnungen zu hinzu",
+    "modifyYourInvoices": "Ändern Sie Ihre Rechnungen von",
+    "conditionalHere": "Schreibe hier eine Bedingung" 
 }

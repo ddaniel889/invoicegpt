@@ -9,6 +9,8 @@ const OutDefaultModalAddConnection = ({
   addConnection,
   type,
   iconType,
+  setQuestion,
+  selectedAgent
 }) => {
   const [t] = useTranslation("AutomatesComponent");
   const [host, setHost] = useState("");
@@ -30,6 +32,8 @@ const OutDefaultModalAddConnection = ({
       type={type}
       icon={iconType}
       IconHeader={iconType}
+      setQuestion={setQuestion}
+      selectedAgent={selectedAgent}
     >
       <div
         className={styles.formContainer}

@@ -69,5 +69,10 @@
     "addYourInvoices": "請求書を追加する",
     "selectAnAccount": "アカウントを選択する",
     "notYetAdded": "まだ追加されていません",
-    "alphabeticOrder": "アルファベット順"
+    "alphabeticOrder": "アルファベット順",
+    "date": "日付" ,
+    "1month": "1か月",
+    "3month": "3か月",
+    "6month": "6か月",
+    "1year": "1年"   
 }

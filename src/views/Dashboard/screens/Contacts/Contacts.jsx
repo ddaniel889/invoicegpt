@@ -48,7 +48,7 @@ import ViewContactLeft from "../../../../components/contacts/viewContactLeft";
 
 
 const Contacts = () => {
-  const { t } = useTranslation("Contacts");
+  const { t } = useTranslation(["Contacts","Preview"]);
   const location = useLocation();
   const [showSidebar, setShowSidebar] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");

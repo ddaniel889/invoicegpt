@@ -46,7 +46,9 @@ const AutomateCreateOut = ({
   setShowVariableListModal,
   showVariableModal,
   setShowVariableModal,
-  setHideAutomate
+  setHideAutomate,
+  setQuestion,
+  selectedAgent
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
@@ -287,6 +289,8 @@ const AutomateCreateOut = ({
                   addConnection={addConnection}
                   type={type}
                   iconType={iconType}
+                  setQuestion={setQuestion}
+                  selectedAgent={selectedAgent}
                 />
               );
             case "Google Sheets":
@@ -299,6 +303,8 @@ const AutomateCreateOut = ({
                   textLogin={t("signinWithGoogle")}
                   iconType={iconType}
                   IconHeader={IconHeaderModAddConnection}
+                  setQuestion={setQuestion}
+                  selectedAgent={selectedAgent}
                 />
               );
             case "XML":
@@ -308,6 +314,8 @@ const AutomateCreateOut = ({
                   addConnection={addConnection}
                   type={type}
                   iconType={iconType}
+                  setQuestion={setQuestion}
+                  selectedAgent={selectedAgent}
                 />
               );
             case "Odoo":
@@ -317,6 +325,8 @@ const AutomateCreateOut = ({
                   addConnection={addConnection}
                   type={type}
                   iconType={iconType}
+                  setQuestion={setQuestion}
+                  selectedAgent={selectedAgent}
                 />
               );
             case "Wolters":
@@ -326,6 +336,8 @@ const AutomateCreateOut = ({
                   addConnection={addConnection}
                   type={type}
                   iconType={iconType}
+                  setQuestion={setQuestion}
+                  selectedAgent={selectedAgent}
                 />
               );
             case "Agencia Tributaria":
@@ -336,6 +348,8 @@ const AutomateCreateOut = ({
                   type={type}
                   iconType={iconType}
                   IconHeader={IconHeaderModAddConnection}
+                  setQuestion={setQuestion}
+                  selectedAgent={selectedAgent}
                 />
               );
             case "Notificaciones Whatsapp":
@@ -345,6 +359,8 @@ const AutomateCreateOut = ({
                   addConnection={addConnection}
                   type={type}
                   iconType={iconType}
+                  setQuestion={setQuestion}
+                  selectedAgent={selectedAgent}
                 />
               );
             case "Holded":
@@ -354,6 +370,8 @@ const AutomateCreateOut = ({
                   addConnection={addConnection}
                   type={type}
                   iconType={iconType}
+                  setQuestion={setQuestion}
+                  selectedAgent={selectedAgent}
                 />
               );
             case "FTP":
@@ -363,6 +381,8 @@ const AutomateCreateOut = ({
                   addConnection={addConnection}
                   type={type}
                   IconType={iconType}
+                  setQuestion={setQuestion}
+                  selectedAgent={selectedAgent}
                 />
               );
             case "Telematel":
@@ -371,6 +391,8 @@ const AutomateCreateOut = ({
                   type={type}
                   IconHeader={IconHeaderModAddConnection}
                   close={() => setShowAddConnection(false)}
+                  setQuestion={setQuestion}
+                  selectedAgent={selectedAgent}
                 />
               );
             default:
@@ -385,6 +407,8 @@ const AutomateCreateOut = ({
           customCss={"customCss"}
           showTitle={false}
           customCssChildernContent={{ padding: "20px 12px" }}
+          setQuestion={setQuestion}
+          selectedAgent={selectedAgent}
         >
           <div
             style={{ display: "flex", flexDirection: "column", gap: "25px" }}
@@ -423,6 +447,8 @@ const AutomateCreateOut = ({
           IconLogin={GmailEnG}
           textLogin={t("signinWithGoogle")}
           close={() => setShowGmailModalAddConnection(false)}
+          setQuestion={setQuestion}
+          selectedAgent={selectedAgent}
         />
       )}
       {showOutlookModalAddConnection && (
@@ -435,6 +461,8 @@ const AutomateCreateOut = ({
           TextLogin2={t("emailConnectionImapSmtp")}
           close={() => setShowOutlookModalAddConnection(false)}
           addType={t("imapSmtp")}
+          setQuestion={setQuestion}
+          selectedAgent={selectedAgent}
         />
       )}
     </div>

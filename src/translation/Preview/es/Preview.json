@@ -96,5 +96,15 @@
   "selectOneMoreFlows":"Selecciona uno o varios fliujos",
   "selectAnOption":"Selecciona una opcion",
   "logo": "Logo",
-  "stateHistory": "Historial de estados"
+  "stateHistory": "Historial de estados",
+  "just_now": "justo ahora",
+  "minutes_ago_one": "hace {{count}} minuto",
+  "minutes_ago_other": "hace {{count}} minutos",
+  "hours_ago_one": "Hace una hora",
+  "hours_ago_other": "Hace {{count}} horas",
+  "days_ago_one": "Ayer",
+  "days_ago_other": "Hace {{count}} días",
+  "months_ago_one": "Hace un mes",
+  "months_ago_other": "Hace {{count}} meses",
+  "automationQuestion": "¿Para qué es útil la automatización de {{type}}?"
 }

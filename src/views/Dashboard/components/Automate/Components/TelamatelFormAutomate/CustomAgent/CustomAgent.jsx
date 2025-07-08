@@ -35,7 +35,7 @@ const CustomAgent = ({
   setShowCategory,
   setShowGmailModalAddConnection,
 }) => {
-  const [t] = useTranslation("AutomatesComponent");
+  const [t] = useTranslation(["AutomatesComponent","Preview"]);
   const dispatch = useDispatch();
   const [searchValue, setSearchValue] = useState("");
   const [filteredAgents, setFilteredAgents] = useState([]);

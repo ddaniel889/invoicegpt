@@ -23,6 +23,7 @@ function MiniWordDocs({
   icon,
   whatsappConfiguration,
   initialContent,
+  autoResize
 }) {
   const [formatState, setFormatState] = useState({
     bold: false,
@@ -274,7 +275,7 @@ function MiniWordDocs({
   }, [initialContent, oneClickToStopReRender]);
   
   return (
-    <div className={styles.wordApp} style={{ position: "relative" }}>
+    <div className={styles.wordApp} style={{ position: "relative", height:autoResize && 'fit-content' }}>
       <div className={styles.toolbar}>
         <div
           className={styles.toolGroup}
@@ -547,7 +548,7 @@ function MiniWordDocs({
 
       <div
         ref={editorRef}
-        className={styles.editor}
+        className={`${styles.editor} ${autoResize && styles.autoResize}`}
         contentEditable={true}
         onInput={checkFormatState}
         suppressContentEditableWarning={true}

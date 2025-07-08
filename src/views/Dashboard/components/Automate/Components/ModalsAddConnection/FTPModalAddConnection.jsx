@@ -11,6 +11,8 @@ const FTPModalAddConnection = ({
   title,
   Icon,
   IconType,
+  setQuestion,
+  selectedAgent
 }) => {
   const [t] = useTranslation("AutomatesComponent");
   const [host, setHost] = useState("");
@@ -32,6 +34,8 @@ const FTPModalAddConnection = ({
       type={title ? title : "FTP"}
       icon={Icon ? Icon : <FTPIcon />}
       IconHeader={IconType ? IconType : <FTPIcon />}
+      setQuestion={setQuestion}
+      selectedAgent={selectedAgent}
     >
       <div
         className={styles.formContainer}

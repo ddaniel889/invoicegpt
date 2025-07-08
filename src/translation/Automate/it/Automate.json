@@ -69,5 +69,10 @@
     "addYourInvoices": "Aggiungi le tue fatture di",
     "selectAnAccount": "Seleziona un account",
     "notYetAdded": "Non ancora aggiunto",
-    "alphabeticOrder": "Ordine alfabetico"
+    "alphabeticOrder": "Ordine alfabetico",
+    "date": "Data",
+    "1month": "1 Mese" ,
+    "3month": "3 Mesi" ,
+    "6month": "6 Mesi" ,
+    "1year": "1 Anno" 
 }

@@ -70,7 +70,7 @@ export default function InvoiceForm({
   setSelectedFile
 }) {
   const [sectionSelected, setSectionSelected] = useState(0);
-  const [t] = useTranslation("InvoiceForm");
+  const [t] = useTranslation(["InvoiceForm","Preview"]);
   const dispatch = useDispatch();
   const { id, docsId } = useParams();
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);

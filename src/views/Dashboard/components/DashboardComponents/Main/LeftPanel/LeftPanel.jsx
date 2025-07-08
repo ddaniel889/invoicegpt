@@ -342,7 +342,7 @@ const LeftPanel = () => {
     const location = useLocation();
     const navigate = useNavigate()
     const dispatch = useDispatch()
-    const { t } = useTranslation("dashboard");
+    const { t } = useTranslation(["dashboard","Preview"]);
 
     const handleSelectCard = (team, type) => {
         if (type === 'asset') {

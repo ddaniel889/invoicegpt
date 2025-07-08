@@ -433,6 +433,7 @@ const EmailConfiguration = ({
             setMessage={setForToMessage}
             whatsappConfiguration={whatsappConfiguration}
             icon={icon}
+            autoResize={true}
           />
         </>
       )}

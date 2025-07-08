@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import MiniWordDocs from '../TelamatelFormAutomate/MiniWordDocs/MiniWordDocs';
 import CircleTagsComponent from '../../../CircleTagsComponent/CircleTagsComponent';
 
-const CreateNote = ({ configuration, handleConfigurationChange }) => {
+const CreateNote = ({ configuration, handleConfigurationChange,showCirclesColor=true }) => {
   const [t] = useTranslation("AutomatesComponent");
 
   const isChecked = configuration?.noteEnabled || false;
@@ -51,7 +51,7 @@ const CreateNote = ({ configuration, handleConfigurationChange }) => {
         </div>
       </div>
 
-      {isChecked && (
+      {isChecked  && (
         <div className={styles.noteInfo}>
           <div className={styles.containerCreateNotepopup}>
             <div className={styles.contentCreateNotePopup}>
@@ -62,14 +62,17 @@ const CreateNote = ({ configuration, handleConfigurationChange }) => {
                 }
                 initialContent={editorContent} 
               />
-              <CircleTagsComponent
+              {showCirclesColor && (
+                
+                <CircleTagsComponent
                 renderAllTags={true}
                 selectedTag={noteColor}
                 setSelectedTag={(tag) =>
                   handleConfigurationChangeNote('noteColor', tag)
                 }
                 noteColor={noteColor}
-              />
+                />
+              )}
             </div>
           </div>
         </div>

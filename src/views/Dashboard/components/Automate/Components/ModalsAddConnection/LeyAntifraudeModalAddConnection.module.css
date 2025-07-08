@@ -79,9 +79,10 @@
     padding: 22px 22px;
     margin-left: 15px;
     margin-right: 15px;
-    width: "100%";
     background-color: var(--white-background);
     border-radius: 8px;
+    max-height: 50vh;
+    overflow: scroll;
   }
 
 

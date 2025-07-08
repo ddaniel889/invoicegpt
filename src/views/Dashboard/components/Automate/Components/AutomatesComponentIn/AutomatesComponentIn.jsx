@@ -29,7 +29,9 @@ const AutomatesComponentIn = ({
   showVariableListModal,
   setShowVariableListModal,
   showVariableModalIn,
-  setShowVariableModalIn,cardSelected
+  setShowVariableModalIn,cardSelected,
+  setQuestion,
+  selectedAgent
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
@@ -527,14 +529,16 @@ const AutomatesComponentIn = ({
           type === "Sharepoint"
         ) {
           if (user && selectedAutomationData?.id) {
+            console.log('actualizando automatizacoin',selectedAutomationData)
             dispatch(
               updateAutomation({
-                automationId: selectedAutomationData?.id,
+                automationId: selectedAutomationData?._id,
                 toUpdate: {...cardSelected,...selectedAutomationData},
                 userId: user?.id,
               })
             );
           } else if (user) {
+            console.log('creando automatizacion')
             dispatch(
               createAutomation({
                 userId: user?.id,
@@ -599,6 +603,8 @@ const AutomatesComponentIn = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModalIn}
                 setShowVariableModal={setShowVariableModalIn}
+                setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
               />
             );
           case "Outlook":
@@ -617,6 +623,8 @@ const AutomatesComponentIn = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModalIn}
                 setShowVariableModal={setShowVariableModalIn}
+                setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
               />
             );
           case "SMTP":
@@ -635,6 +643,8 @@ const AutomatesComponentIn = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModalIn}
                 setShowVariableModal={setShowVariableModalIn}
+                setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
               />
             );
           case "Google Drive":
@@ -653,6 +663,8 @@ const AutomatesComponentIn = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModalIn}
                 setShowVariableModal={setShowVariableModalIn}
+                setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
               />
             );
           case "Dropbox":
@@ -671,6 +683,8 @@ const AutomatesComponentIn = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModalIn}
                 setShowVariableModal={setShowVariableModalIn}
+                setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
               />
             );
           case "WhatsApp":
@@ -689,6 +703,8 @@ const AutomatesComponentIn = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModalIn}
                 setShowVariableModal={setShowVariableModalIn}
+                setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
               />
             );
           case "One Drive":
@@ -707,6 +723,8 @@ const AutomatesComponentIn = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModalIn}
                 setShowVariableModal={setShowVariableModalIn}
+                setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
               />
             );
           case "Sharepoint":
@@ -725,6 +743,8 @@ const AutomatesComponentIn = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModalIn}
                 setShowVariableModal={setShowVariableModalIn}
+                setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
               />
             );
           default:
@@ -823,6 +843,8 @@ const AutomatesComponentIn = ({
           IconHeader={<WhatsAppIcon height={"30px"} width={"30px"} />}
           custonHeight="auto"
           customCss={"customCss"}
+          setQuestion={setQuestion}
+          selectedAgent={selectedAgent}
         >
           {qr ? (
             <div className={styles.qrContainer}>

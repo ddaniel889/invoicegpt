@@ -73,6 +73,13 @@ export const reinitI18n = () => {
     lng: language,
     fallbackLng: "Español", 
     resources: getLanguageResources(specificId),
+    pluralSeparator: "_",
+    pluralRules: {
+        Español: function(count) {
+          return count === 1 ? "one" : "other";
+        }
+      }
+      
   });
 };
 

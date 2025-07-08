@@ -36,7 +36,9 @@ const AutomatesComponentOut = ({
   setIsModalAutomate,
   typeVariableModal, setTypeVariableModal,
   showVariableListModal, setShowVariableListModal,
-  showVariableModal, setShowVariableModal,setHideAutomate,cardSelected
+  showVariableModal, setShowVariableModal,setHideAutomate,cardSelected,
+  setQuestion,
+  selectedAgent
 }) => {
   const [t] = useTranslation("AutomatesComponent");
   const { user } = useSelector((state) => state.user);
@@ -503,6 +505,8 @@ const AutomatesComponentOut = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModal}
                 setShowVariableModal={setShowVariableModal}
+                setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
               />
             );
           case "Google Sheets":
@@ -525,6 +529,8 @@ const AutomatesComponentOut = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModal}
                 setShowVariableModal={setShowVariableModal}
+                setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
               />
             );
           case "XML":
@@ -547,6 +553,8 @@ const AutomatesComponentOut = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModal}
                 setShowVariableModal={setShowVariableModal}
+                setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
               />
             );
           case "Odoo":
@@ -569,6 +577,8 @@ const AutomatesComponentOut = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModal}
                 setShowVariableModal={setShowVariableModal}
+                setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
               />
             );
           case "Wolters":
@@ -591,6 +601,8 @@ const AutomatesComponentOut = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModal}
                 setShowVariableModal={setShowVariableModal}
+                setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
               />
             );
           case "Agencia Tributaria":
@@ -613,6 +625,8 @@ const AutomatesComponentOut = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModal}
                 setShowVariableModal={setShowVariableModal}
+                setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
               />
             );
           case "Notificaciones Whatsapp":
@@ -635,6 +649,8 @@ const AutomatesComponentOut = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModal}
                 setShowVariableModal={setShowVariableModal}
+                setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
               />
             );
           case "Holded":
@@ -657,6 +673,8 @@ const AutomatesComponentOut = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModal}
                 setShowVariableModal={setShowVariableModal}
+                setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
               />
             );
           case "FTP":
@@ -679,6 +697,8 @@ const AutomatesComponentOut = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModal}
                 setShowVariableModal={setShowVariableModal}
+                setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
               />
             );
           case "Telematel":
@@ -701,6 +721,8 @@ const AutomatesComponentOut = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModal}
                 setShowVariableModal={setShowVariableModal}
+                setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
               />
             );
           default:

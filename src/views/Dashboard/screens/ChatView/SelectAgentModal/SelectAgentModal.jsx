@@ -11,7 +11,7 @@ import { useNavigate } from "react-router-dom";
 import {formatAgoDate} from "../../../../../utils/agoDateUtil";
 import { getAgents } from "../../../../../actions/agents";
 
-const SelectAgentModal = ({ close, setState, setSelectedAgent }) => {
+const SelectAgentModal = ({ close, setState, setSelectedAgent,question }) => {
   const {
     agents,
     loading: loadingAgent,
@@ -19,7 +19,7 @@ const SelectAgentModal = ({ close, setState, setSelectedAgent }) => {
   } = useSelector((state) => state.agents);
 
   const [filteredAgents, setFilteredAgents] = useState([]);
-  const [t] = useTranslation("ChatView");
+  const [t] = useTranslation(["ChatView","Preview"]);
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -75,12 +75,19 @@ const SelectAgentModal = ({ close, setState, setSelectedAgent }) => {
             <div
               className={styles.agentInfo}
               onClick={() => {
+                console.log('seleccionando este agente:',agent)
                 setSelectedAgent({
                   _id: agent._id,
                   ImageEmpty: agent.image,
                   name: agent.name,
                   pinned: agent.pinned,
                   instructions: agent.instructions,
+                });
+                navigate(`/admin/chat/${agent._id}`, {
+                  state: {
+                    rowId: question,
+                    selectedAgentState: agent
+                  },
                 });
                 setState(false);
               }}

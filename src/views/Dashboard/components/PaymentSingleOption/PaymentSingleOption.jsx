@@ -32,7 +32,7 @@ const PaymentSingleOption = ({
   onSaveUser,
   showDate = true
 }) => {
-  const { t } = useTranslation()
+  const { t } = useTranslation("Preview")
   const dispatch = useDispatch()
 
 

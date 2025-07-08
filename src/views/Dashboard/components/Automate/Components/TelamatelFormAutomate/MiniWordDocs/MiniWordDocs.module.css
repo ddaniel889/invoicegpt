@@ -114,7 +114,10 @@
   max-width: 480px;
 }
 
-
+.autoResize{
+  flex: none;
+  max-height: 300px;
+}
 
 .emojiPickerPopup {
   position: absolute;

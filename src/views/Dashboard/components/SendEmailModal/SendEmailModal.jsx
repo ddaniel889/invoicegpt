@@ -271,6 +271,7 @@ const SendEmailModal = ({
             <MiniWordDocs
               configuration={configuration}
               handleConfigurationChange={handleConfigurationChange}
+              autoResize={true}
             />
           </div>
         </div>

@@ -41,7 +41,10 @@ const PanelAutomate = ({
   showVariableModal, setShowVariableModal,
   setShowSelectAgent,
   selectedAgent,
-  setHideAutomate
+  setHideAutomate,
+  setShowModal,
+  setQuestion,
+  question
 }) => {
   const {
     selectedEmailConnection,
@@ -203,6 +206,8 @@ const PanelAutomate = ({
     title = automateNameTitleIn;
   } else if (type === "Sharepoint") {
     title = automateNameTitleIn;
+  } else if (type === "SMTP") {
+    title = automateNameTitleIn;
   } else {
     title = automateNameTitleOut;
   }
@@ -281,19 +286,21 @@ const PanelAutomate = ({
     }
   };
 
-  const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQuestion', { type })}?`;
-  useEffect(() => {
-    if (selectedAgent._id) {
-      navigate(`/admin/chat/${selectedAgent._id}`, {
-        state: {
-          rowId: question,
-          selectedAgentState: selectedAgent
-        },
-      });
-    }
+  // const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQuestion', { type })}?`;
+
+  // useEffect(() => {
+  //   console.log('agente chat',selectedAgent)
+  //   if (selectedAgent._id) {
+  //     navigate(`/admin/chat/${selectedAgent._id}`, {
+  //       state: {
+  //         rowId: question,
+  //         selectedAgentState: selectedAgent
+  //       },
+  //     });
+  //   }
 
 
-  }, [selectedAgent])
+  // }, [selectedAgent])
 
   const handleShowTestConnection = () => {
     if (type === "Gmail") {
@@ -355,9 +362,22 @@ const PanelAutomate = ({
             setHideAutomate={setHideAutomate}
             childrenLeft={<Button headerStyle={{ all: "unset" }}
               action={() => {
-                setShowSelectAgent(true)
+                setQuestion(`${t('automationQuestion', { type })}`)
+                if (selectedAgent._id) {
+                  navigate(`/admin/chat/${selectedAgent._id}`, {
+                    state: {
+                      rowId: `${t('automationQuestion', { type })}`,
+                      selectedAgentState: selectedAgent
+                    },
+                  });
+                  dispatch(setShowModal(false))
+                }else{
+                  dispatch(setShowModal('selectAgent'))
+                }
+                // setShowSelectAgent(true)
 
               }}>
+                
               <MoreInfoIcon className={styles.moreInfoContainer} />
 
             </Button>}
@@ -674,6 +694,8 @@ const PanelAutomate = ({
                 showVariableListModal={showVariableListModal}
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModalIn={showVariableModal}
+                setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
                 setShowVariableModalIn={setShowVariableModal}
               />
               <AutomatesComponentOut
@@ -690,6 +712,8 @@ const PanelAutomate = ({
                 setIsModalAutomate={setIsModalAutomate}
                 setHideAutomate={setHideAutomate}
                 cardSelected={cardSelected}
+                setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
 
 
                 typeVariableModal={typeVariableModal}

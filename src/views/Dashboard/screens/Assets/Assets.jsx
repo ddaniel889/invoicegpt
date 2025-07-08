@@ -41,7 +41,7 @@ import { setAssetsTableLength, setFirstTimeAssets } from "../../../../slices/use
 import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
 
 const Assets = () => {
-  const { t } = useTranslation("Assets");
+  const { t } = useTranslation(["Assets","Preview"]);
   const dispatch = useDispatch();
   const location = useLocation();
   const navigate = useNavigate();
