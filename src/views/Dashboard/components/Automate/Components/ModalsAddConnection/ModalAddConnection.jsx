@@ -368,7 +368,7 @@ const ModalAddConnection = ({
                 {(type !== "Telematel" && type !== "SMTP" && type !== "Outlook") && (
                   <Button
                     action={handleAddConnection}
-                    headerStyle={{ marginTop: "20px" }}
+                    // headerStyle={{ marginTop: "20px" }}
                   >
                     {!globalState.loading &&
                       !globalState.addConnectionAutomationsByGmail?.email ? (
@@ -383,7 +383,7 @@ const ModalAddConnection = ({
                 {(type === "Telematel") && (
                   <Button
                     action={handleAddConnection}
-                    headerStyle={{ marginTop: "20px" }}
+                    // headerStyle={{ marginTop: "20px" }}
                     disabledOption={loaderTelematel || checkTelematel}
                   >
                     {!loaderTelematel && !checkTelematel ? (

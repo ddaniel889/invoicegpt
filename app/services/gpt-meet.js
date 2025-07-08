@@ -137,8 +137,10 @@ const meetGPT = async ({
       let json_response = null
 
 
+
       console.log('threadIdthreadIdthreadId', threadId)
-      if (!threadId && !replyId) {
+      // if (!threadId && !replyId) {
+      if (!replyId) {
         const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
           {
             model: "gpt-4o-mini",
@@ -165,10 +167,40 @@ const meetGPT = async ({
         console.log('pre_response', pre_response.data.choices[0].message.content)
 
         const value_response = extractCodeBlocks(pre_response.data.choices[0].message.content)
-        
+
         json_response = JSON.parse(value_response[1])
       }
 
+
+
+      if (replyId) {
+        const systemPrompt = [{
+          role: 'user',
+          content: `Quiero saber más sobre esta pregunta: ${replyId.text}, ademas de eso quiero que me des una respuesta sobre el tema del usuario.	`
+        }, {
+          role: 'user',
+          content: prompt
+        }]
+
+        const response = await sendRealTime({
+          res,
+          token,
+          systemPrompt: systemPrompt,
+          userId: id,
+          agentId,
+          chatId,
+        })
+
+        resolve({
+          success: true,
+          text: response.text
+        })
+        return false
+      }
+
+
+      // if (threadId && false) {
+    
 
       if (json_response?.type == 'api') {
         sendTextData({
@@ -327,7 +359,7 @@ const meetGPT = async ({
         return false
 
       } else if (json_response?.type === 'action') {
-      // } else if (json_response?.type === 'action' || json_response?.type === 'automate') {
+        // } else if (json_response?.type === 'action' || json_response?.type === 'automate') {
 
         const systemPrompt1 = [{
           role: 'user',
@@ -432,14 +464,40 @@ const meetGPT = async ({
           userId: id,
           agentId,
           chatId,
+          // threadId,
           data: {
-            "nameApi": "Nombre de la api",
-            "urlApi": "url de la api",
-            "methodApi": "metodo de la api",
-            "headersApi": "headers de la api",
-            "bodyApi": "body de la api",
-            "responseApi": "response de la api",
-            "statusApi": "status de la api",
+            "salaryLife": {
+              "description": "El salario de por vida del empleado",
+              "type": "number",
+              // "verified": false,
+              // "timestamp": null
+            },
+            // "salaryYear": {
+            //   "description": "El salario year del empleado",
+            //   "type": "number",
+            //   // "verified": false,
+            //   // "timestamp": null
+            // },
+            // "salaryMonth": {
+            //   "description": "El salario mensual del empleado",
+            //   "type": "number",
+            // },
+            // "salaryDay": {
+            //   "description": "El salario diario del empleado",
+            //   "type": "number",
+            // },
+
+            // "nameApi": "Nombre de la api",
+            // "urlApi": "url de la api",
+            // "methodApi": "metodo de la api",
+            // "headersApi": "headers de la api",
+            // "bodyApi": "body de la api",
+            // "responseApi": "response de la api",
+            // "statusApi": "status de la api",
+            // "statusApi": "status de la api",
+            // "statusApi": "status de la api",
+
+            // "statusApi": "status de la api",
           }
         })
 
@@ -579,7 +637,50 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         })
 
         return false
-      } else if (json_response?.type === 'other') {
+      }
+      else if (threadId && json_response?.type === 'other' ) {
+
+        // await assistantAgent({
+        //   res,
+        //   token,
+        //   prompt,
+        //   userId: id,
+        //   agentId,
+        //   chatId,
+        //   threadId,
+        // })
+        // if (threadId) {
+          await assistantAgent({
+            res,
+            token,
+            prompt,
+            userId: id,
+            agentId,
+            chatId,
+            threadId,
+            // data: {
+            //   // "nombre": "Nombre de la persona",
+            //   // "email": "email de la persona",
+            //   // "telefono": "telefono de la persona",
+            //   // "empresa": "nombre de la empresa",
+            //   // "cargo": "cargo de la persona",
+            //   // "descripcion": "descripcion de la persona",
+            //   "coloreyes": "color de ojos"
+            //   // "imagen": "imagen de la persona"
+            // }
+          })
+  
+  
+          resolve({
+            success: true,
+            text: 'Mira tu nueva tabla'
+          })
+          return false
+  
+        // }
+
+      } 
+      else if (json_response?.type === 'other') {
 
         const {
           name,
@@ -599,10 +700,10 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         } = agent
 
         let responses = ''
-        if(scheduledResponses){
+        if (scheduledResponses) {
           responses += `Si el usuario te habla sobre algun tema que está en el listado, vas a hablar sobre ellos teniendo en cuenta todos los puntos que te indico para cada uno de ellos:\n`
 
-           scheduledResponses.map((resp0) => {
+          scheduledResponses.map((resp0) => {
             // console.log('resp0', resp0)
             responses += `\n Tema ${resp0.whenuseraskabout}:\n`
             // responses += `\n Lo que vas a hacer es hablar sobre estas ${resp0.responses.length} temas\n`
@@ -612,7 +713,7 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
             })
           })
 
-          
+
           responses += `\n**Reglas**
 - Solo puedes hablar sobre los puntos del tema, no mezcles temas con puntos.
 - Habla solo sobre los temas que te indico, no hablés sobre otros temas.
@@ -733,60 +834,62 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
       }
 
 
-      if (replyId) {
-        const systemPrompt = [{
-          role: 'user',
-          content: `Quiero saber más sobre esta pregunta: ${replyId.text}, ademas de eso quiero que me des una respuesta sobre el tema del usuario.	`
-        }, {
-          role: 'user',
-          content: prompt
-        }]
+      // if (replyId) {
+      //   const systemPrompt = [{
+      //     role: 'user',
+      //     content: `Quiero saber más sobre esta pregunta: ${replyId.text}, ademas de eso quiero que me des una respuesta sobre el tema del usuario.	`
+      //   }, {
+      //     role: 'user',
+      //     content: prompt
+      //   }]
 
-        const response = await sendRealTime({
-          res,
-          token,
-          systemPrompt: systemPrompt,
-          userId: id,
-          agentId,
-          chatId,
-        })
+      //   const response = await sendRealTime({
+      //     res,
+      //     token,
+      //     systemPrompt: systemPrompt,
+      //     userId: id,
+      //     agentId,
+      //     chatId,
+      //   })
 
-        resolve({
-          success: true,
-          text: response.text
-        })
-        return false
-      }
-
-
-      if (threadId) {
-        await assistantAgent({
-          res,
-          token,
-          prompt,
-          userId: id,
-          agentId,
-          chatId,
-          data: {
-            // "nombre": "Nombre de la persona",
-            // "email": "email de la persona",
-            // "telefono": "telefono de la persona",
-            // "empresa": "nombre de la empresa",
-            // "cargo": "cargo de la persona",
-            // "descripcion": "descripcion de la persona",
-            "coloreyes": "color de ojos"
-            // "imagen": "imagen de la persona"
-          }
-        })
+      //   resolve({
+      //     success: true,
+      //     text: response.text
+      //   })
+      //   return false
+      // }
 
 
-        resolve({
-          success: true,
-          text: 'Mira tu nueva tabla'
-        })
-        return false
+      // // if (threadId && false) {
+      // if (threadId) {
+      //   await assistantAgent({
+      //     res,
+      //     token,
+      //     prompt,
+      //     userId: id,
+      //     agentId,
+      //     chatId,
+      //     threadId,
+      //     // data: {
+      //     //   // "nombre": "Nombre de la persona",
+      //     //   // "email": "email de la persona",
+      //     //   // "telefono": "telefono de la persona",
+      //     //   // "empresa": "nombre de la empresa",
+      //     //   // "cargo": "cargo de la persona",
+      //     //   // "descripcion": "descripcion de la persona",
+      //     //   "coloreyes": "color de ojos"
+      //     //   // "imagen": "imagen de la persona"
+      //     // }
+      //   })
 
-      }
+
+      //   resolve({
+      //     success: true,
+      //     text: 'Mira tu nueva tabla'
+      //   })
+      //   return false
+
+      // }
 
       console.log('json_response', json_response)
 
@@ -794,13 +897,13 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         const type = json_response?.type.split('-')[1]
 
         let db = null
-        if(type === 'docs'){
+        if (type === 'docs') {
           db = await connectDB(`db_${id}_docs`)
-        } else if(type === 'assets'){
+        } else if (type === 'assets') {
           db = await connectDB(`db_${id}_assets`)
-        } else if(type === 'contacts'){
+        } else if (type === 'contacts') {
           db = await connectDB(`db_${id}_contacts`)
-        } else if(type === 'agents'){
+        } else if (type === 'agents') {
           db = await connectDB(`db_${id}_agents`)
         } else {
           sendTextData({
@@ -829,14 +932,10 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         }
 
 
-        console.log('json_response', json_response)
-        console.log('data', data)
-
         await db.insert(data)
 
         const responseRAG = cleanDataObject(data);
 
-        console.log('responseRAG', responseRAG)
         await sendTextData({
           res,
           text: `Se ha añadido ${type} correctamente con los siguientes datos: \n 
@@ -950,11 +1049,11 @@ ${Object.entries(responseRAG).map(([key, value]) => `${key}: ${value}`).join('\n
 
           const data = {
             ...result.docs[0],
-            ...(json_response?.data?.removeFiled ? {}: json_response.data),
+            ...(json_response?.data?.removeFiled ? {} : json_response.data),
             updatedAt: new Date().toISOString(),
           }
 
-          if(json_response.data?.removeField){
+          if (json_response.data?.removeField) {
             delete data[json_response.data.removeField]
             delete data.removeField
           }
@@ -983,47 +1082,21 @@ ${Object.entries(responseRAG).map(([key, value]) => `${key}: ${value}`).join('\n
         return false
 
       } else if (isRAG && (json_response?.type === 'delete-docs' || json_response?.type === 'delete-assets' || json_response?.type === 'delete-contacts' || json_response?.type === 'delete-agents')) {
-        // await sendTextData({
-        //   res,
-        //   data: {
-        //   },
-        //   type: 'assistant',
-        //   conf: {
-        //     userId: id,
-        //     agentId: agentId,
-        //     chatId: chatId
-        //   }
-        // })
-        // const systemPrompt = [{
-        //   role: 'user',
-        //   content: `Dame una respuesta sobre este tema: ${prompt}`
-        // }, {
-        //   role: 'user',
-        //   content: prompt
-        // }]
-        // await sendRealTime({
-        //   res,
-        //   token,
-        //   systemPrompt,
-        //   userId: id,
-        //   agentId,
-        //   chatId
-        // })
 
         const type = json_response?.type.split('-')[1]
 
-        let db = null 
+        let db = null
 
-        if(type === 'docs'){
+        if (type === 'docs') {
           db = await connectDB(`db_${id}_docs`)
-        } else if(type === 'assets'){
+        } else if (type === 'assets') {
           db = await connectDB(`db_${id}_assets`)
-        } else if(type === 'contacts'){
+        } else if (type === 'contacts') {
           db = await connectDB(`db_${id}_contacts`)
-        } else if(type === 'agents'){
+        } else if (type === 'agents') {
           db = await connectDB(`db_${id}_agents`)
         } else {
-          sendTextData({
+          await sendTextData({
             res,
             text: `No se encontró el ${type}`,
             type: 'stream',
@@ -1051,8 +1124,8 @@ ${Object.entries(responseRAG).map(([key, value]) => `${key}: ${value}`).join('\n
         })
 
 
-        if(result.docs.length == 0){
-          sendTextData({
+        if (result.docs.length == 0) {
+          await sendTextData({
             res,
             text: `No se encontró el ${type} #${isRAG[0].id}`,
             type: 'stream',
@@ -1154,8 +1227,8 @@ const sendRealTime = async ({
       let text = ''
       let buffer = ''
       const MIN_CHUNK_SIZE = 50
-      
-      response.data.on('data', chunk => {
+
+      response.data.on('data', async chunk => {
         const lines = chunk.toString().split('\n').filter(line => line.trim() !== '');
 
         for (const line of lines) {
@@ -1164,11 +1237,15 @@ const sendRealTime = async ({
             if (jsonStr === '[DONE]') {
               // Send any remaining buffer content
               if (buffer.length > 0) {
-                sendTextData({
+                await sendTextData({
                   res,
                   text: buffer,
                   type: 'text',
                   conf: {
+                    // userId: userId,
+                    // agentId: agentId,
+                    // chatId: chatId,
+
                     threadId: threadId
                   }
                 })
@@ -1181,13 +1258,13 @@ const sendRealTime = async ({
             try {
               const json = JSON.parse(jsonStr);
               const content = json.choices?.[0]?.delta?.content;
-              
+
               if (content) {
                 buffer += content
-                
+
                 // Send chunk when it reaches minimum size
                 if (buffer.length >= MIN_CHUNK_SIZE) {
-                  sendTextData({
+                  await sendTextData({
                     res,
                     text: buffer,
                     type: 'text',
@@ -1206,12 +1283,13 @@ const sendRealTime = async ({
         }
       });
 
-      response.data.on('end', () => {
+      response.data.on('end', async () => {
+        console.log('step6', text)
         if (userId && agentId && chatId) {
-          sendTextData({
+          await sendTextData({
             res,
             text: text,
-            type: 'text',
+            type: 'bot-end',
             conf: {
               userId: userId,
               agentId: agentId,
@@ -1270,41 +1348,41 @@ const assistantAgent = async ({
   userId,
   agentId,
   chatId,
-  data,
+  threadId = null,
+  data = null,
 }) => {
+
+
 
   const fnAgent = async ({
     res,
     token,
-    data,
+    // data,
+    prompt,
     userId,
     agentId,
     chatId,
+    threadId
   }) => {
     try {
+
       const systemPrompt = [{
         role: 'user',
         content: `
-      Actúa como un asistente amigable y profesional.
+Actúa como un asistente amigable y profesional.
 
-      Tengo esta información pendiente por recolectar:
-      ${JSON.stringify(data)}
+Genera una pregunta natural y conversacional para obtener el dato:
+${prompt}
 
-      Y esta es la información que ya tengo:
-      ${JSON.stringify({ ...data, info: data.info })}
+La pregunta debe:
+- Ser corta y directa (máximo 10 palabras)
+- Usar un tono amable y profesional
+- Enfocarse en obtener un solo dato específico
+- Aprovechar el contexto de la información ya recolectada
+- No usar lenguaje técnico ni mencionar variables
 
-      Genera una pregunta natural y conversacional para obtener UNO de los datos faltantes.
-      La pregunta debe:
-      - Ser corta y directa (máximo 10 palabras)
-      - Usar un tono amable y profesional
-      - Enfocarse en obtener un solo dato específico
-      - Aprovechar el contexto de la información ya recolectada
-      - No usar lenguaje técnico ni mencionar variables
-
-      Devuelve únicamente la pregunta, sin ningún texto adicional.
-      `
+Devuelve únicamente la pregunta, sin ningún texto adicional.`
       }]
-
 
       await sendRealTime({
         res,
@@ -1315,82 +1393,127 @@ const assistantAgent = async ({
         chatId,
         threadId
       })
+      console.log('step5')
     } catch (error) {
       console.error('Error in fnAgent:', error);
     }
   }
 
+  const dbChat = await connectDB(`db_${userId}_chat`)
+  let chat = await dbChat.get(chatId)
+
+  if (!chat) {
+    return false
+  }
+
+
+  console.log('chat uuu', chat)
+
+
+
   return new Promise(async (resolve, reject) => {
     try {
-      const dbChat = await connectDB(`db_${userId}_chat`)
 
-      const result = await dbChat.find({
-        selector: {
-          _id: chatId,
-        },
-      });
-
-      if (!result.docs || result.docs.length === 0) {
-        return false
-      }
-
-      let chat = result.docs[0]
-      const lastMessage = chat.messages[chat.messages.length - 1]
-
-      if (!lastMessage?.threadId) {
+      // Find the last message sent by the bo
+      if (!threadId && typeof data === 'object') {
         threadId = uuidv4()
+        
+
+        let iniData = {}
+
+        Object.keys(data || {}).map((item) => {
+          iniData[item] = {
+            ...data[item],
+            verified: false,
+            timestamp: null
+          }
+        })
+
+
+        
+        
+        const keys = Object.keys(iniData || {}).filter((key) => iniData[key].timestamp === null)
+        const key = keys[Math.floor(Math.random() * keys.length)]
+
+
         chat.data = {
-          info: data
+          // ...chat.data,
+          info: {
+            ...iniData,
+            [key]: {
+              ...iniData[key],
+              verified: false,
+              timestamp: new Date().toISOString()
+            }
+          }
         }
+
+        
+
+        // console.log('chat.data[key]', data[key])
+        const answerPrompt = () => {
+          return ` - "${key}" (${chat.data.info[key]?.type}): ${chat.data.info[key]?.description}`
+        }
+
+        console.log('iniData', chat.data)
 
         await dbChat.insert(chat)
 
-
+        // console.log('step1')
         await fnAgent({
           res,
           token,
-          data: chat.data,
+          prompt: answerPrompt(),
+          // data: chat.data,
           userId,
           agentId,
           chatId,
+          threadId
         })
+
+        console.log('step3')
 
         resolve({
           success: true,
           threadId
         })
       } else {
-        threadId = lastMessage.threadId
+     
+
+        const info = Object.values(chat.data.info || {})
+          .map(item => item.timestamp).filter(Boolean)
+          .sort().pop()
+        const key = Object.keys(chat.data.info || {}).find(key => chat.data.info[key].timestamp === info)
+
+        console.log('key', key)
+        // const lastMessage = chat.messages.filter(message => message.type === 'bot').pop().text
 
         const systemPrompt = [{
           role: 'user',
           content: `
-          Actúa como un asistente experto en procesamiento de datos.
+Actúa como un asistente experto en procesamiento de datos.     
+      
+Devuelve un JSON con un solo par key-value, donde:
+- El key siempre será value
+- El contenido debe ser el valor del tipo del campo pendiente con el formato de tipo correspondiente.
 
-          Tengo esta información guardada:
-          ${JSON.stringify(chat.data.info)}
+Formato del tipo: 
+ - ${chat.data.info[key].type}
 
-          El usuario me ha dado esta respuesta:
-          {lastMessage.text}
+Descripción del campo pendiente:	
+ - ${chat.data.info[key].description}
+      
+Ejemplo:
+{"value": "contenido"}
 
-          Analiza la respuesta y extrae:
-          1. Qué campo/key está respondiendo el usuario
-          2. El valor correspondiente
-
-          Devuelve un JSON con un solo par key-value, donde:
-          - La key debe coincidir con uno de los campos pendientes
-          - El value debe ser el dato extraído de la respuesta
-
-          Ejemplo:
-          {"nombre": "Juan Pérez"}
-          {"email": "juan@email.com"}
-
-          Devuelve ÚNICAMENTE el JSON, sin texto adicional.
-          `
+Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
         }, {
           role: 'user',
           content: prompt
         }]
+
+        // ${chat.messages.filter(message => message.type === 'bot').pop().text}
+        console.log('systemPrompt', systemPrompt)
 
         const response = await axios.post("https://api.openai.com/v1/chat/completions", {
           model: "gpt-4o-mini",
@@ -1407,52 +1530,92 @@ const assistantAgent = async ({
         const value_response = extractCodeBlocks(response.data.choices[0].message.content)
         const json_response = JSON.parse(value_response[1])
 
-
         chat = await dbChat.get(chat._id)
+        
+        console.log('agggente respuesta json_response', json_response)
+        // chat.data = {
+        //   ...chat.data,
+        //   // ...[json_response]
+        //   [key]: json_response.value,
+        //   info: {
+        //     ...chat.data.info,
+        //     [key]: {
+        //       ...chat.data.info[key],
+        //       timestamp: new Date().toISOString()
+        //     }
+        //   }
+        // }
+        // console.log("chat.data", key, chat)
 
+        // console.log('chat.data', chat)
+
+        const keys = Object.keys(chat.data.info || {}).filter((key) => chat.data.info[key].timestamp === null && chat.data.info[key].verified === false)
+        const keyPrompt = keys[Math.floor(Math.random() * keys.length)]
+        
+        
+        const answerPrompt = () => {
+          return ` - "${keyPrompt}" (${chat?.data?.info[keyPrompt]?.type}): ${chat?.data?.info[keyPrompt]?.description}`
+        }
+        
         chat.data = {
           ...chat.data,
-          ...json_response
+          [key]: json_response.value,
+          info: {
+            ...chat.data.info,
+            [key]: {
+              ...chat.data.info[key],
+              verified: true
+            },
+            [keyPrompt]: {
+              ...chat.data.info[keyPrompt],
+              verified: false,
+              timestamp: new Date().toISOString()
+            }
+          }
         }
 
-        await dbChat.insert({
-          ...chat,
-        })
+        console.log('chat.data nuevo', chat)
+
+        await dbChat.insert(chat)
 
 
-        let keys = Object.keys(chat.data.info || {})
+        let _keys = Object.keys(chat.data.info || {})
 
         let isAllData = true
-        for (const key of keys) {
-          if (!chat.data[key]) {
+        for (const key of _keys) {
+          if (!chat.data[key] && key !== "undefined") {
             isAllData = false
           }
         }
 
+        console.log('isAllData', isAllData)
         if (!isAllData) {
+          console.log('chat.data.info', chat.data)
+       
           await fnAgent({
             res,
             token,
-            data: chat.data,
+            prompt: answerPrompt(),
+            // data: chat.data,
             userId,
             agentId,
             chatId,
+            threadId
           })
         } else {
           await sendTextData({
             res,
-            text: `Gracias por tu ayuda, ya tengo toda la información que necesito:
-  ${Object.entries(chat.data || {}).filter(([key]) => key !== 'info').map(([key, value]) => `${key}: ${value}`).join('\n')}`,
+            text: `**Gracias por tu ayuda, ya tengo toda la información que necesito:**
+${Object.entries(chat.data || {}).filter(([key]) => key !== 'info').map(([key, value]) => ` -> ${key}: ${value}`).join('\n')}`,
             type: 'stream',
             conf: {
               userId: userId,
               agentId: agentId,
               chatId: chatId,
+              threadId: threadId
             }
           })
         }
-
-
 
         resolve({
           success: true,
@@ -1525,22 +1688,22 @@ const cleanDataObject = (obj) => {
   }
 
   const cleaned = {};
-  
+
   for (const [key, value] of Object.entries(obj)) {
     if (key === '_id' || key === '_rev') {
       continue;
     }
-    
+
     if (value === undefined || value === null || value === '') {
       continue;
     }
-    
+
     if (typeof value === 'object') {
       continue;
     }
-    
+
     cleaned[key] = value;
   }
-  
+
   return cleaned;
 };

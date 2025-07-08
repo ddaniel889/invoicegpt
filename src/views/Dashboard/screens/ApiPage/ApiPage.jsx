@@ -4,27 +4,8 @@ import styles from "./ApiPage.module.css";
 
 import { useDispatch } from "react-redux";
 
-// Importar el contenido del archivo read.json
 import readmeData from './read.js';
 
-// Función para cargar el archivo read.txt usando fetch (alternativa)
-// const loadReadmeContent = async () => {
-//     try {
-//         const response = await fetch('/src/views/Dashboard/screens/ApiPage/read.txt');
-//         const content = await response.text();
-//         return content;
-//     } catch (error) {
-//         console.error('Error loading readme content:', error);
-//         return 'hello worldd';
-//     }
-// };
-
-// Removed Node.js fs import - not available in browser
-// const readmeContent = readFileSync('read.md', 'utf8');
-
-// import {
-//     scrapApi
-// } from "../../../../actions/automate";
 
 import { apiUrl } from "../../../../apiBackend";
 
@@ -46,7 +27,7 @@ const ApiPage = ({
     const dispatch = useDispatch();
 
 
-    const [step, setStep] = useState(2)
+    const [step, setStep] = useState(0)
     // --------------------------------------------------------
     const [web, setWeb] = useState("");
     const [scrapingText, setScrapingText] = useState("");
@@ -262,7 +243,6 @@ const ApiPage = ({
                         const { done, value } = await readerMessageRef.read();
 
                         if (done) {
-                            console.log("Stream completado correctamente");
                             clearTimeout(generalTimeout);
                             clearInterval(scrollCheckInterval);
                             setIsWaitingForChunks(false);
@@ -291,7 +271,7 @@ const ApiPage = ({
                             if (line.trim()) {
                                 try {
                                     const parsedChunk = JSON.parse(line);
-                                    const { text } = parsedChunk.data;
+                                    const { text, daa } = parsedChunk.data;
                                     console.log("parsed chunk text:", text)
 
                                     setScrapingText(prev => prev + text)

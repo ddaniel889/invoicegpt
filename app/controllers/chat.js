@@ -344,7 +344,7 @@ const sendMessageController = async (req, res) => {
   // } = agent;
 
 
-  sendTextData({
+  await sendTextData({
     res,
     text: text,
     type: 'me',
@@ -352,12 +352,14 @@ const sendMessageController = async (req, res) => {
       userId: id,
       agentId: agent._id,
       chatId: chatId,
-      ...(isRAG && { isRAG: isRAG }),
       ...(threadId && { threadId: threadId }),
+      ...(isRAG && { isRAG: isRAG }),
       ...(replyId && { replyId: replyId }),
       ...(record && { record: record }),
     }
   })
+
+  console.log('step1111111')
 
 
 
@@ -563,6 +565,7 @@ const sendMessageController = async (req, res) => {
   }
 
 
+  console.log('aaaaaa')
 
   const result_meet = await meetGPT({
     res,
@@ -581,6 +584,8 @@ const sendMessageController = async (req, res) => {
     replyId: replyId,
     isRAG: isRAG,
   });
+
+  console.log('eeeeee')
 
   // console.log('esto es result_meet ',result_meet)
 };
