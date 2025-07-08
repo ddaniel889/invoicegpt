@@ -30,7 +30,7 @@
   flex-direction: column;
   gap: 20px;
   background-color: var(--f5-background);
-  padding: 20px;
+  padding: 0px 8px 8px;
   .content {
     margin: 0 auto;
     width: 90%;

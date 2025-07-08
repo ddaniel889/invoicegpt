@@ -1,24 +1,7 @@
-import React, { useState, useEffect } from "react";
-import { apiUrl } from "../../../../apiBackend";
-import HeaderCard from "../HeaderCard/HeaderCard";
-import dataCodes from "./codes.json";
-import Button from "../Button/Button";
-import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
-import ProfileImage from "../ProfileImage/ProfileImage";
-import styles from "./NewAgentComponent.module.css";
-import EditableInput from "../AccountSettings/EditableInput/EditableInput";
-import DropdownFlags from "../GeneralSettings/components/DropdownFlags/DropdownFlags";
-import { AutomateDataComponent } from "../Automate/utils/automatesJson";
-import { ReactComponent as RedTrash } from "../../assets/redTrash.svg";
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
-import { ReactComponent as MoreCasualGreenIcon } from "../../assets/MoreCasualGreenIcon.svg";
-import { ReactComponent as MoreFormalGreenIcon } from "../../assets/MoreFormalGreenIcon.svg";
-import { ReactComponent as ResumeGreenIcon } from "../../assets/ResumeGreenIcon.svg";
-import { ReactComponent as DetailGreenIcon } from "../../assets/DetailGreenIcon.svg";
-import { ReactComponent as ConnectedAppsSettingIcon } from "../../assets/ConnectedAppsSettingIcon.svg";
-import { ChatBody } from "../../screens/ChatView/ChatView";
-import { useNavigate, useParams } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate, useParams } from "react-router-dom";
 import { getAgents } from "../../../../actions/agents";
 import {
   createAgent,
@@ -29,13 +12,29 @@ import {
   getImagesAgents,
   updateAgent,
 } from "../../../../actions/chat";
-import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
-import { useTranslation } from "react-i18next";
-import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
-import ScheduledResponses from "./ScheduledResponses/ScheduledResponses";
+import { apiUrl } from "../../../../apiBackend";
 import { setSelectedAgentSlice } from "../../../../slices/agentSlices";
+import { ReactComponent as ConnectedAppsSettingIcon } from "../../assets/ConnectedAppsSettingIcon.svg";
+import { ReactComponent as DetailGreenIcon } from "../../assets/DetailGreenIcon.svg";
+import { ReactComponent as MoreCasualGreenIcon } from "../../assets/MoreCasualGreenIcon.svg";
+import { ReactComponent as MoreFormalGreenIcon } from "../../assets/MoreFormalGreenIcon.svg";
+import { ReactComponent as RedTrash } from "../../assets/redTrash.svg";
+import { ReactComponent as ResumeGreenIcon } from "../../assets/ResumeGreenIcon.svg";
+import { ChatBody } from "../../screens/ChatView/ChatView";
+import EditableInput from "../AccountSettings/EditableInput/EditableInput";
+import { AutomateDataComponent } from "../Automate/utils/automatesJson";
+import Button from "../Button/Button";
 import CheckboxWithText from "../CheckboxWithText/CheckboxWithText";
+import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
 import DeleteButton from "../DeleteButton/DeleteButton";
+import DropdownFlags from "../GeneralSettings/components/DropdownFlags/DropdownFlags";
+import HeaderCard from "../HeaderCard/HeaderCard";
+import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
+import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
+import dataCodes from "./codes.json";
+import styles from "./NewAgentComponent.module.css";
+import ScheduledResponses from "./ScheduledResponses/ScheduledResponses";
 
 
 const NewAgentComponent = ({

@@ -200,7 +200,7 @@ const meetGPT = async ({
 
 
       // if (threadId && false) {
-    
+
 
       if (json_response?.type == 'api') {
         sendTextData({
@@ -465,6 +465,43 @@ const meetGPT = async ({
           agentId,
           chatId,
           // threadId,
+          action: [{
+            id: "salary-calculator",
+            icon: "💰",
+            title: "Calculadora de Salarios",
+            description: "Herramienta para calcular diferentes tipos de salarios y compensaciones",
+            prompt: `Necesito calcular el salario de un empleado al dia será salaryLige/200`
+          }, {
+            id: "bonus-calculator",
+            icon: "🎁",
+            title: "Calculadora de Bonificaciones",
+            description: "Herramienta para calcular bonificaciones y incentivos salariales",
+            prompt: `Necesito calcular la bonificación de un empleado será salaryLife * 0.10`
+          }, {
+            id: "overtime-calculator",
+            icon: "⏰",
+            title: "Calculadora de Horas Extras",
+            description: "Herramienta para calcular el pago por horas extraordinarias",
+            prompt: `Necesito calcular las horas extras de un empleado será salaryLife * 0.25`
+          }, {
+            id: "commission-calculator",
+            icon: "📈",
+            title: "Calculadora de Comisiones",
+            description: "Herramienta para calcular comisiones por ventas",
+            prompt: `Necesito calcular la comisión de un empleado será salaryLife * 0.20`
+          }, {
+            id: "holiday-pay-calculator",
+            icon: "🏖️",
+            title: "Calculadora de Vacaciones",
+            description: "Herramienta para calcular el pago de vacaciones",
+            prompt: `Necesito calcular el pago de vacaciones de un empleado será salaryLife * 0.12`
+          }, {
+            id: "severance-calculator",
+            icon: "📋",
+            title: "Calculadora de Indemnización",
+            description: "Herramienta para calcular indemnizaciones por despido",
+            prompt: `Necesito calcular la indemnización de un empleado será salaryLife * 0.30`
+          }],
           data: {
             "salaryLife": {
               "description": "El salario de por vida del empleado",
@@ -638,7 +675,7 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
 
         return false
       }
-      else if (threadId && json_response?.type === 'other' ) {
+      else if (threadId && json_response?.type === 'other') {
 
         // await assistantAgent({
         //   res,
@@ -650,36 +687,36 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         //   threadId,
         // })
         // if (threadId) {
-          await assistantAgent({
-            res,
-            token,
-            prompt,
-            userId: id,
-            agentId,
-            chatId,
-            threadId,
-            // data: {
-            //   // "nombre": "Nombre de la persona",
-            //   // "email": "email de la persona",
-            //   // "telefono": "telefono de la persona",
-            //   // "empresa": "nombre de la empresa",
-            //   // "cargo": "cargo de la persona",
-            //   // "descripcion": "descripcion de la persona",
-            //   "coloreyes": "color de ojos"
-            //   // "imagen": "imagen de la persona"
-            // }
-          })
-  
-  
-          resolve({
-            success: true,
-            text: 'Mira tu nueva tabla'
-          })
-          return false
-  
+        await assistantAgent({
+          res,
+          token,
+          prompt,
+          userId: id,
+          agentId,
+          chatId,
+          threadId,
+          // data: {
+          //   // "nombre": "Nombre de la persona",
+          //   // "email": "email de la persona",
+          //   // "telefono": "telefono de la persona",
+          //   // "empresa": "nombre de la empresa",
+          //   // "cargo": "cargo de la persona",
+          //   // "descripcion": "descripcion de la persona",
+          //   "coloreyes": "color de ojos"
+          //   // "imagen": "imagen de la persona"
+          // }
+        })
+
+
+        resolve({
+          success: true,
+          text: 'Mira tu nueva tabla'
+        })
+        return false
+
         // }
 
-      } 
+      }
       else if (json_response?.type === 'other') {
 
         const {
@@ -1349,6 +1386,7 @@ const assistantAgent = async ({
   agentId,
   chatId,
   threadId = null,
+  action = [],
   data = null,
 }) => {
 
@@ -1417,7 +1455,7 @@ Devuelve únicamente la pregunta, sin ningún texto adicional.`
       // Find the last message sent by the bo
       if (!threadId && typeof data === 'object') {
         threadId = uuidv4()
-        
+
 
         let iniData = {}
 
@@ -1430,11 +1468,10 @@ Devuelve únicamente la pregunta, sin ningún texto adicional.`
         })
 
 
-        
-        
         const keys = Object.keys(iniData || {}).filter((key) => iniData[key].timestamp === null)
         const key = keys[Math.floor(Math.random() * keys.length)]
 
+        chat.action = action || []
 
         chat.data = {
           // ...chat.data,
@@ -1448,14 +1485,14 @@ Devuelve únicamente la pregunta, sin ningún texto adicional.`
           }
         }
 
-        
+
 
         // console.log('chat.data[key]', data[key])
         const answerPrompt = () => {
           return ` - "${key}" (${chat.data.info[key]?.type}): ${chat.data.info[key]?.description}`
         }
 
-        console.log('iniData', chat.data)
+        // console.log('iniData', chat.data)
 
         await dbChat.insert(chat)
 
@@ -1478,7 +1515,7 @@ Devuelve únicamente la pregunta, sin ningún texto adicional.`
           threadId
         })
       } else {
-     
+
 
         const info = Object.values(chat.data.info || {})
           .map(item => item.timestamp).filter(Boolean)
@@ -1531,7 +1568,7 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
         const json_response = JSON.parse(value_response[1])
 
         chat = await dbChat.get(chat._id)
-        
+
         console.log('agggente respuesta json_response', json_response)
         // chat.data = {
         //   ...chat.data,
@@ -1551,12 +1588,12 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
 
         const keys = Object.keys(chat.data.info || {}).filter((key) => chat.data.info[key].timestamp === null && chat.data.info[key].verified === false)
         const keyPrompt = keys[Math.floor(Math.random() * keys.length)]
-        
-        
+
+
         const answerPrompt = () => {
           return ` - "${keyPrompt}" (${chat?.data?.info[keyPrompt]?.type}): ${chat?.data?.info[keyPrompt]?.description}`
         }
-        
+
         chat.data = {
           ...chat.data,
           [key]: json_response.value,
@@ -1591,7 +1628,7 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
         console.log('isAllData', isAllData)
         if (!isAllData) {
           console.log('chat.data.info', chat.data)
-       
+
           await fnAgent({
             res,
             token,
@@ -1603,11 +1640,15 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
             threadId
           })
         } else {
+          console.log('!!action', action)
           await sendTextData({
             res,
-            text: `**Gracias por tu ayuda, ya tengo toda la información que necesito:**
+            data: {
+              text: `**Gracias por tu ayuda, ya tengo toda la información que necesito para crear la automatización:**\n
 ${Object.entries(chat.data || {}).filter(([key]) => key !== 'info').map(([key, value]) => ` -> ${key}: ${value}`).join('\n')}`,
-            type: 'stream',
+              action: chat.action || []
+            },
+            type: 'automate',
             conf: {
               userId: userId,
               agentId: agentId,

@@ -36,15 +36,18 @@ const PanelAutomate = ({
   isAnimating,
   automationData,
   setIsModalAutomate,
-  typeVariableModal, setTypeVariableModal,
-  showVariableListModal, setShowVariableListModal,
-  showVariableModal, setShowVariableModal,
+  typeVariableModal, 
+  setTypeVariableModal,
+  showVariableListModal, 
+  setShowVariableListModal,
+  showVariableModal, 
+  setShowVariableModal,
   setShowSelectAgent,
   selectedAgent,
   setHideAutomate,
   setShowModal,
-  setQuestion,
-  question
+  // setQuestion,
+  // question
 }) => {
   const {
     selectedEmailConnection,
@@ -362,7 +365,7 @@ const PanelAutomate = ({
             setHideAutomate={setHideAutomate}
             childrenLeft={<Button headerStyle={{ all: "unset" }}
               action={() => {
-                setQuestion(`${t('automationQuestion', { type })}`)
+                // setQuestion(`${t('automationQuestion', { type })}`)
                 if (selectedAgent._id) {
                   navigate(`/admin/chat/${selectedAgent._id}`, {
                     state: {
@@ -694,7 +697,7 @@ const PanelAutomate = ({
                 showVariableListModal={showVariableListModal}
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModalIn={showVariableModal}
-                setQuestion={setQuestion}
+                // setQuestion={setQuestion}
                 selectedAgent={selectedAgent}
                 setShowVariableModalIn={setShowVariableModal}
               />
@@ -712,7 +715,7 @@ const PanelAutomate = ({
                 setIsModalAutomate={setIsModalAutomate}
                 setHideAutomate={setHideAutomate}
                 cardSelected={cardSelected}
-                setQuestion={setQuestion}
+                // setQuestion={setQuestion}
                 selectedAgent={selectedAgent}
 
 

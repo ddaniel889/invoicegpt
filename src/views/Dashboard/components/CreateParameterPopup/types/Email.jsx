@@ -1,6 +1,6 @@
 import React from "react";
-import LabelParameters from "../LabelParameters";
 import styles from "../CreateParameterPopup.module.css";
+import LabelParameters from "../LabelParameters";
 const Email = ({
   parameterData,
   handleChange,

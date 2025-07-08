@@ -1,5 +1,21 @@
 {
+  "plugins": ["react-hooks-order"],
   "rules": {
-    "react/jsx-one-expression-per-line": "off"
+    "react/jsx-one-expression-per-line": "off",
+    "hooks/sort": [
+      "error",
+      {
+        "groups": [
+          "useState",
+          "useReducer",
+          "useContext",
+          "useRef",
+          "useCallback",
+          "useMemo",
+          "useEffect",
+          "useLayoutEffect"
+        ]
+      }
+    ]
   }
 }

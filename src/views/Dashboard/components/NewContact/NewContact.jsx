@@ -1,31 +1,20 @@
 import React, { useEffect, useRef, useState } from "react";
-import styles from "./NewContact.module.css";
-import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
-import ModalTemplate from "../ModalTemplate/ModalTemplate";
-import CustomDropdown from "../CustomDropdown/CustomDropdown";
-import { ParametersLabel } from "../ParametersLabel/ParametersLabel";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
-import DeleteButton from "../DeleteButton/DeleteButton";
 import { ReactComponent as Phone } from "../../assets/phoneIcon.svg";
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
+import DeleteButton from "../DeleteButton/DeleteButton";
+import ModalTemplate from "../ModalTemplate/ModalTemplate";
+import { ParametersLabel } from "../ParametersLabel/ParametersLabel";
+import styles from "./NewContact.module.css";
 // import { ReactComponent as GreenMailIcon } from "../../assets/greenMailIcon.svg";
 // import { ReactComponent as GreenWebIcon } from "../../assets/greenWebIcon.svg";
 // import { ReactComponent as GreenPhoneIcon } from "../../assets/greenPhoneIcon.svg";
 // import { ReactComponent as GrayTagIcon } from "../../assets/grayTagIcon.svg";
 // import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg";
 // import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
-import { ReactComponent as AddBlack } from "../../assets/addBlack.svg";
-import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
-import { ReactComponent as CheckCircleBlack } from "../../assets/checkCircleBlack.svg";
-import { ReactComponent as BlackCheckboxIcon} from "../../assets/blackCheckboxIcon.svg";
-import PayMethod from "../PayMethod/PayMethod";
-import {
-  clearContact,
-  setContact,
-  setFatherNewContact,
-} from "../../../../slices/contactsSlices";
-import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
+import { useTranslation } from "react-i18next";
 import {
   createContact,
   deleteContacts,
@@ -33,16 +22,26 @@ import {
   getOneContact,
   updateContact,
 } from "../../../../actions/contacts";
-import DetailsBillInputs from "../InfoContact/DetailsBillInputs/DetailsBillInputs";
-import FlagPhoneDropdown from "../FlagPhoneDropdown/FlagPhoneDropdown";
-import useCloseOnEsc from "../../../../utils/useClose";
-import { useTranslation } from "react-i18next";
-import Button, { ButtonDiferentContentScreen } from "../Button/Button";
-import NewTag from "../NewTag/NewTag";
-import NavigationPopups from "../NavigationPopups/NavigationPopups";
-import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
 import { createVariable, getVariable } from "../../../../actions/user";
+import {
+  clearContact,
+  setContact,
+  setFatherNewContact,
+} from "../../../../slices/contactsSlices";
+import useCloseOnEsc from "../../../../utils/useClose";
+import { ReactComponent as AddBlack } from "../../assets/addBlack.svg";
+import { ReactComponent as BlackCheckboxIcon } from "../../assets/blackCheckboxIcon.svg";
+import { ReactComponent as CheckCircleBlack } from "../../assets/checkCircleBlack.svg";
+import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
+import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
+import Button, { ButtonDiferentContentScreen } from "../Button/Button";
+import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
+import FlagPhoneDropdown from "../FlagPhoneDropdown/FlagPhoneDropdown";
+import DetailsBillInputs from "../InfoContact/DetailsBillInputs/DetailsBillInputs";
+import NavigationPopups from "../NavigationPopups/NavigationPopups";
+import NewTag from "../NewTag/NewTag";
+import PayMethod from "../PayMethod/PayMethod";
 
 const NewContact = ({
   setShowNewContact,

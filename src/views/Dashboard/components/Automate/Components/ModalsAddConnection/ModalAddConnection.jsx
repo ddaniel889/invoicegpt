@@ -1,21 +1,25 @@
 import React, { useEffect, useRef, useState } from "react";
-import styles from "./ModalAddConnection.module.css";
+import { useDispatch, useSelector } from "react-redux";
 import { ReactComponent as GrayIconLock } from "../../../../assets/GrayIconLock.svg";
 import { ReactComponent as EyePassword } from "../../../../assets/eyePassword.svg";
 import { ReactComponent as EyePasswordSlash } from "../../../../assets/eyePasswordSlash.svg";
-import Button from "../../../Button/Button";
-import { useDispatch, useSelector } from "react-redux";
 import { ReactComponent as MoreInfoIcon } from "../../../../assets/moreInfoIcon.svg";
+import Button from "../../../Button/Button";
+import styles from "./ModalAddConnection.module.css";
 
 import { addAuth } from "@src/actions/automate";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import { getTelematelToken } from "../../../../../../actions/automate";
 import { setAddConnectionAutomationsByGmail } from "../../../../../../slices/automateSlices";
+import { setShowModal } from "../../../../../../slices/userSlices";
 import HeaderCard from "../../../HeaderCard/HeaderCard";
 import WrongAlert from "../WrongAlert/WrongAlert";
 import SMTPModalAddConnection from "./SMTPModalAddConnection";
-import { useTranslation } from "react-i18next";
-import { getTelematelToken } from "../../../../../../actions/automate";
-import { useNavigate } from "react-router-dom";
-import { setShowModal } from "../../../../../../slices/userSlices";
+
+import { setQuestion } from "../../../../../../slices/userSlices";
+
+
 const ModalAddConnection = ({
   close,
   IconHeader,
@@ -26,7 +30,7 @@ const ModalAddConnection = ({
   TextLogin2,
   customCss,
   addType,
-  setQuestion,
+  // setQuestion,
   selectedAgent
 }) => {
   const dispatch = useDispatch();
@@ -38,7 +42,7 @@ const ModalAddConnection = ({
   const [loaderTelematel, setLoaderTelematel] = useState(false);
   const [checkTelematel, setCheckTelematel] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [errorPopup, setErrorPopup] = useState(""); 
+  const [errorPopup, setErrorPopup] = useState("");
   const globalState = useSelector((state) => state.automate);
   const [connectionSuccefull, setConnectionSuccefull] = useState(false);
   const [showOutlookModal, setShowOutlookModal] = useState(false);
@@ -106,26 +110,26 @@ const ModalAddConnection = ({
       setLoaderTelematel(true);
       dispatch(setAddConnectionAutomationsByGmail(connection));
       const resp = await dispatch(getTelematelToken(connection)).unwrap();
-     
-     console.log(' resp for telematel', resp)
-     if(resp && resp.success){
-       setLoaderTelematel(false);
-       setCheckTelematel(true);
-       setTimeout(() => {
-         setCheckTelematel(false);
-         close();
-       }, 1000);
-     }else {
-      setErrorPopup(resp.message);
-      setLoaderTelematel(false);
-      setCheckTelematel(false);
-     }
+
+      console.log(' resp for telematel', resp)
+      if (resp && resp.success) {
+        setLoaderTelematel(false);
+        setCheckTelematel(true);
+        setTimeout(() => {
+          setCheckTelematel(false);
+          close();
+        }, 1000);
+      } else {
+        setErrorPopup(resp.message);
+        setLoaderTelematel(false);
+        setCheckTelematel(false);
+      }
     } else {
     }
   };
 
   const handleAuth = async () => {
-    const currentHost = window.location.origin; 
+    const currentHost = window.location.origin;
     if (type === "Outlook") {
       window.location.href = `${currentHost === "http://localhost:3005" ? "http://localhost:3006" : "https://facturagpt.com"}/api/automate/outlookAuth/${userId}/${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
     } else if (type === "Google Drive") {
@@ -177,27 +181,37 @@ const ModalAddConnection = ({
               headerStyle={{ padding: "8px 0px" }}
               buttonHeaderStyle={{ padding: "6px 8px", marginRight: "10px" }}
               childrenLeft={
-              <Button headerStyle={{ all: "unset" }}
-              action={() => {
-                setQuestion(`${t('automationQuestion', { type })}`)
-                if (selectedAgent._id) {
-                  navigate(`/admin/chat/${selectedAgent._id}`, {
-                    state: {
-                      rowId: `${t('automationQuestion', { type })}`,
-                      selectedAgentState: selectedAgent
-                    },
-                  });
-                  dispatch(setShowModal(false))
-                }else{
-                  dispatch(setShowModal('selectAgent'))
-                }
-                // setShowSelectAgent(true)
+                <Button headerStyle={{ all: "unset" }}
+                  action={() => {
+                    console.log('type1234', type)
+                    dispatch(setQuestion({
+                      type: 'automationQuestion',
+                      typeAutomate: type,
+                    }))
 
-              }}>
-                
-              <MoreInfoIcon className={styles.moreInfoContainer} />
+                    
+                    // if (selectedAgent._id) {
+                    console.log('qqqq', type)
+                    // navigate(`/admin/chat/${selectedAgent._id}/${uuidv4()}`, {
+                    // navigate(`/admin/chat/undefined`, {
+                    //   state: {
+                    //     // rowId: `${t('automationQuestion', { type })}`,
+                    //     typeAutomate: type,
+                    //     // selectedAgentState: selectedAgent
+                    //   },
+                    // });
 
-            </Button>}
+                    dispatch(setShowModal('selectAgent'))
+                    // }else{
+                    //   dispatch(setShowModal('selectAgent'))
+                    // }
+                    // setShowSelectAgent(true)
+
+                  }}>
+
+                  <MoreInfoIcon className={styles.moreInfoContainer} />
+
+                </Button>}
             >
               <button
                 className={styles.cancelButton}
@@ -213,26 +227,26 @@ const ModalAddConnection = ({
               <div className={styles.gridContainer}>
                 {type !== "Outlook" && type !== "One Drive" && type !== "SMTP" && (
                   <div>
-                      <label htmlFor="email" className={styles.labelInput}>
-                        {t("user")}
-                      </label>
-                      <div className={styles.inputContainer}>
-                        <input
-                          type={"email"}
-                          value={email}
-                          onChange={(e) => {
-                            setEmail(e.target.value);
-                          }}
-                          placeholder={t("yourEmailAddress")}
-                          className={styles.input}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              handleAddConnection();
-                            }
-                          }}
-                          id="email"
-                        />
-                      </div>
+                    <label htmlFor="email" className={styles.labelInput}>
+                      {t("user")}
+                    </label>
+                    <div className={styles.inputContainer}>
+                      <input
+                        type={"email"}
+                        value={email}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                        }}
+                        placeholder={t("yourEmailAddress")}
+                        className={styles.input}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            handleAddConnection();
+                          }
+                        }}
+                        id="email"
+                      />
+                    </div>
                   </div>
                 )}
                 {type !== "Outlook" && type !== "SMTP" && type !== "One Drive" && (
@@ -368,7 +382,7 @@ const ModalAddConnection = ({
                 {(type !== "Telematel" && type !== "SMTP" && type !== "Outlook") && (
                   <Button
                     action={handleAddConnection}
-                    // headerStyle={{ marginTop: "20px" }}
+                  // headerStyle={{ marginTop: "20px" }}
                   >
                     {!globalState.loading &&
                       !globalState.addConnectionAutomationsByGmail?.email ? (

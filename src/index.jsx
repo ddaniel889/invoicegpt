@@ -100,6 +100,8 @@ const Layout = () => {
       };
     }
 
+    let component = <Loading />;
+
     useEffect(() => {
       setInit(true);
 
@@ -107,8 +109,10 @@ const Layout = () => {
         setIsLoading(false);
         if (user && user.success == false) {
           navigate(`/login`);
+        } else {
+          component = <Loading />;
         }
-      }, 200);
+      }, 666);
 
       return () => clearTimeout(timer);
     }, [user]);
@@ -136,17 +140,22 @@ const Layout = () => {
       }
     }, [theme, colorCustom]);
 
+    // const [isLoading, setIsLoading] = useState(true);
+
     if (!init || isLoading || loading) {
-      return <Loading />;
+      return component;
+      // if(isLoading) {
+      //   return <Loading />;
+      // } 
     }
 
-    if (!user) {
-      return (
-        <Routes>
-          <Route path="*" element={<LandingPage />} />
-        </Routes>
-      );
-    }
+    // if (!user) {
+    //   return (
+    //     <Routes>
+    //       <Route path="*" element={<LandingPage />} />
+    //     </Routes>
+    //   );
+    // }
 
     return (
       <>

@@ -1,27 +1,26 @@
-import React, { useEffect, useRef, useState } from "react";
 import {
   DndContext,
-  useSensor,
-  useSensors,
   PointerSensor,
   closestCenter,
+  useSensor,
+  useSensors,
 } from "@dnd-kit/core";
 import {
   SortableContext,
   arrayMove,
-  verticalListSortingStrategy,
   useSortable,
+  verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import styles from "../CreateParameterPopup.module.css";
-import { v4 as uuidv4 } from "uuid";
-import LabelParameters from "../LabelParameters";
-import Button from "../../Button/Button"; 
+import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CSS } from "@dnd-kit/utilities";
+import { v4 as uuidv4 } from "uuid";
+import { ReactComponent as GrabIcon } from "../../../assets/grabIcon.svg";
 import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
 import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
-import { ReactComponent as GrabIcon } from "../../../assets/grabIcon.svg";
+import Button from "../../Button/Button";
 import DeleteButton from "../../DeleteButton/DeleteButton";
+import styles from "../CreateParameterPopup.module.css";
+import LabelParameters from "../LabelParameters";
 
 const ColorList = ({
   parameterData,

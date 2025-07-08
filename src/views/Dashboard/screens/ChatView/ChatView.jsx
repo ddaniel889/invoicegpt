@@ -1,56 +1,53 @@
-import styles from "./ChatView.module.css";
-import { useRef, useEffect, forwardRef, useImperativeHandle, useCallback } from "react";
 import { format, isToday, isYesterday } from "date-fns";
-import { enUS, es, fr, pt, de, it, ja, zhCN } from "date-fns/locale";
+import { de, enUS, es, fr, it, ja, pt, zhCN } from "date-fns/locale";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from "react";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import ContactsPopup from "../../components/ContactsPopup/ContactsPopup";
+import styles from "./ChatView.module.css";
 import MiniProfileModal from "./MiniProfileModal/MiniProfileModal.jsx";
 // import apiBackend from "@src/apiBackend.js";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
+import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
 import emptyImage from "../../assets/ImageEmpty.svg";
+import { ReactComponent as InternetIconChat } from "../../assets/InternetIconChat.svg";
 import { ReactComponent as BlackClip } from "../../assets/paperClipBlack.svg";
 import { ReactComponent as BlackMicrophone } from "../../assets/paperMicrophone.svg";
 import { ReactComponent as AddPlus } from "../../assets/Plus Icon Black.svg";
-import { ReactComponent as InternetIconChat } from "../../assets/InternetIconChat.svg";
-import { useParams, useNavigate, useLocation } from "react-router-dom";
-import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
 // import { ReactComponent as ArrowLeft } from "../../assets/ArrowLeftWhite.svg";
+import { ReactComponent as IconClose } from "../../assets/closeGray.svg";
+import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
 import { ReactComponent as GrayDiagonalArrow } from "../../assets/GrayDiagonalArrow.svg";
 import { ReactComponent as ImageIcon } from "../../assets/imageIcon.svg";
-import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
-import { ReactComponent as SoundOnIcon } from "../../assets/SoundOnIcon.svg";
 import { ReactComponent as SoundOffIcon } from "../../assets/SoundOffIcon.svg";
+import { ReactComponent as SoundOnIcon } from "../../assets/SoundOnIcon.svg";
 import { ReactComponent as TokenOpenAI } from "../../assets/tokenOpenAI.svg";
-import { ReactComponent as Pinned } from "../../assets/PinnedIcon.svg";
-import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
-import { ReactComponent as ExploreCommunitiIcon } from "../../assets/exploreCommunitiIcon.svg";
-import { ReactComponent as IconClose } from "../../assets/closeGray.svg";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 // import ExploreCommuniti from "./ExploreCommuniti/ExploreCommuniti.jsx"
 // import horizontalDots from "../../assets/S3/horizontalDots.svg";
 import * as XLSX from "xlsx";
 // import ImageEmpty from "../../assets/ImageEmpty.svg";
 import React, { useState } from "react";
-import { ReactComponent as ArrowUp } from "../../assets/arrowUp.svg";
-import { ReactComponent as PauseIcon } from "../../assets/PauseIcon.svg";
-import { ReactComponent as IconFacturaGPT } from "../../assets/FacturaLogoIconGreen.svg";
-import facturaGPTWhite from "../../assets/FacturaGPTW.svg";
-import facturaGPTBlack from "../../assets/facturaGPTBlackIcon.svg";
 import analizeBill from "../../assets/analizeBill.svg";
-import askDocument from "../../assets/askDocument.svg";
-import askClient from "../../assets/askClient.svg";
+import { ReactComponent as ArrowUp } from "../../assets/arrowUp.svg";
 import askAssets from "../../assets/askAssets.svg";
+import askClient from "../../assets/askClient.svg";
+import askDocument from "../../assets/askDocument.svg";
 import askHelp from "../../assets/askHelp.svg";
+import facturaGPTBlack from "../../assets/facturaGPTBlackIcon.svg";
+import facturaGPTWhite from "../../assets/FacturaGPTW.svg";
+import { ReactComponent as IconFacturaGPT } from "../../assets/FacturaLogoIconGreen.svg";
+import { ReactComponent as PauseIcon } from "../../assets/PauseIcon.svg";
 
 import orangeAgentIcon from "../../assets/orangeAgentIcon.svg";
 // import l from "../../assets/lIcon.svg";
 import ModalConnectionGoogle from "../../components/Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail.jsx";
 
 
-import ChatTags from "./ChatTags/ChatTags.jsx";
 import mermaid from "mermaid";
 import { formatAgoDate } from "../../../../utils/agoDateUtil.js";
 import AutomateDataComponent from "../../components/Automate/utils/automatesJson.js";
+import ChatTags from "./ChatTags/ChatTags.jsx";
 
 import { ReactComponent as IconVerify } from "./assets/icon-tag.svg";
 
@@ -59,25 +56,27 @@ import { ReactComponent as IconAttach } from "./assets/icon-attach.svg";
 import { ReactComponent as IconAutomate } from "./assets/icon-automate.svg";
 import { ReactComponent as IconChat } from "./assets/icon-chat.svg";
 import { ReactComponent as IconClock } from "./assets/icon-clock.svg";
+import { ReactComponent as IconCopy } from "./assets/icon-copy.svg";
 import { ReactComponent as IconDelete } from "./assets/icon-delete.svg";
+import { ReactComponent as IconDownload } from "./assets/icon-download.svg";
 import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
 import { ReactComponent as IconEmail } from "./assets/icon-email.svg";
 import { ReactComponent as IconField } from "./assets/icon-field.svg";
 import { ReactComponent as IconLocation } from "./assets/icon-location.svg";
+import { ReactComponent as IconLock } from "./assets/icon-lock.svg";
 import { ReactComponent as IconPhone } from "./assets/icon-phone.svg";
 import { ReactComponent as IconPlus } from "./assets/icon-plus.svg";
+import { ReactComponent as IconPrint } from "./assets/icon-print.svg";
 import { ReactComponent as IconSearch } from "./assets/icon-search.svg";
+import { ReactComponent as IconSend } from "./assets/icon-send.svg";
+import { ReactComponent as IconShare } from "./assets/icon-share.svg";
 import { ReactComponent as IconStar } from "./assets/icon-star.svg";
 import { ReactComponent as IconTag } from "./assets/icon-tag.svg";
 import { ReactComponent as IconView } from "./assets/icon-view.svg";
 import { ReactComponent as IconWorld } from "./assets/icon-world.svg";
-import { ReactComponent as IconLock } from "./assets/icon-lock.svg";
-import { ReactComponent as IconShare } from "./assets/icon-share.svg";
-import { ReactComponent as IconCopy } from "./assets/icon-copy.svg";
-import { ReactComponent as IconPrint } from "./assets/icon-print.svg";
-import { ReactComponent as IconSend } from "./assets/icon-send.svg";
-import { ReactComponent as IconDownload } from "./assets/icon-download.svg";
 
+
+import Google from "../../../../translation/AutomatesComponent/ch/google.js";
 
 import DynamicTable from "../../components/DynamicTable/DynamicTable.jsx";
 mermaid.initialize({
@@ -93,47 +92,36 @@ import { getAutomatesByIds, importData } from "../../../../actions/automate.js";
 
 
 import {
-  deleteAgent,
-  getAgentById,
-  getImagesAgents,
-  getPublicAgents,
+  fetchByChat,
   restartLastMessage,
   searchInWebAction,
-  fetchByMenu,
-  fetchByChat,
-  deleteChat,
-  validateTokenGPT,
+  validateTokenGPT
 } from "../../../../actions/chat.js";
+
+
 import { getTokens, updateAccount, updateTokens } from "../../../../actions/user";
 
 // import {
 // } from "@src/actions/chat";
 
 
+import { setSelectedAgent } from "@src/slices/chatSlices";
 import { setShowAutomation, } from "@src/slices/userSlices";
-import { clearCurrentChat, setSelectedAgent } from "@src/slices/chatSlices";
 
 import { apiUrl } from "../../../../apiBackend.js";
 // import Button from "../../components/Button/Button.jsx";
 import { useTranslation } from "react-i18next";
-import NewBIll from "../../components/NewBIll/NewBIll.jsx";
-import SelectAgentModal from "./SelectAgentModal/SelectAgentModal.jsx";
-import BtnOPtionsMessage from "./BtnOptionsMessage/BtnOPtionsMessage.jsx";
-import DeleteChatAgents from "../../components/DeleteChatAgents/DeleteChatAgents.jsx";
-import {
-  setFatherNewAgent,
-  // setSelectedAgent,
-} from "../../../../slices/agentSlices.js";
-import { languageFlags } from "../../../../utils/flags.js";
 import i18n from "../../../../i18.js";
-import Scroller from "./ChatTags/Scroller.jsx";
-import { setContact, setFatherIdNewContact, setFatherNewContact } from "../../../../slices/contactsSlices.js";
 import { setAsset, setFatherNewAsset, setIdFatherNewAsset } from "../../../../slices/assetsSlices.js";
+import { setContact, setFatherIdNewContact, setFatherNewContact } from "../../../../slices/contactsSlices.js";
+import { languageFlags } from "../../../../utils/flags.js";
 import AudioWaves from "../../components/AudioWaves/AudioWaves.jsx";
+import BtnOPtionsMessage from "./BtnOptionsMessage/BtnOPtionsMessage.jsx";
+import Scroller from "./ChatTags/Scroller.jsx";
+import SelectAgentModal from "./SelectAgentModal/SelectAgentModal.jsx";
 
 
 import DonutTimer from "./DonutTimer/DonutTimer.jsx";
-import CustomDropdown from "../../components/CustomDropdown/CustomDropdown.jsx";
 
 
 export const ChatBody = ({
@@ -149,13 +137,15 @@ export const ChatBody = ({
   inputValue,
   setInputValue,
   userData,
+  //  stateAutomate,
+  // setStateAutomate,
   showNewAgent,
   setShowNewAgent,
   isAgentPopup,
   setUserData,
   // setIdSelectedAgent,
-  setSelectedAgent,
-  selectedAgent,
+  // setSelectedAgent,
+  // selectedAgent,
   chatId,
   setChatAgentId,
   isAgentModal,
@@ -195,7 +185,7 @@ export const ChatBody = ({
     }
   }, [proptText]);
 
-  const [t] = useTranslation(["ChatView","Preview"]);
+  const [t] = useTranslation(["ChatView", "Preview"]);
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const location = useLocation()
@@ -208,18 +198,20 @@ export const ChatBody = ({
   const [showMiniProfileModal, setShowMiniProfileModal] = useState()
   const recorderRef = useRef();
 
+
+
   const {
     agents,
     loading: loadingAgent,
     error,
-    selectedAgentSlice,
+    selectedAgent,
   } = useSelector((state) => state.agents);
 
 
   // Función para formatear texto similar a WhatsApp
   const formatWhatsAppText = (text) => {
     if (!text) return '';
-    
+
     // Patrones de formateo similares a WhatsApp
     const patterns = [
       // **texto** -> negrita
@@ -245,7 +237,7 @@ export const ChatBody = ({
     ];
 
     let formattedText = text;
-    
+
     // Aplicar cada patrón de formateo
     patterns.forEach(pattern => {
       formattedText = formattedText.replace(pattern.regex, pattern.replacement);
@@ -1388,6 +1380,8 @@ export const ChatBody = ({
       sendTranscriptIfReady()
     }
 
+    // ----------------------------
+
     return () => {
       recognition.stop();
 
@@ -1499,46 +1493,46 @@ export const ChatBody = ({
   const [activeDateLabel, setActiveDateLabel] = useState(null);
   const observerRefs = useRef({});
   const dateLabelRefs = useRef({});
-  
+
   useEffect(() => {
     const container = messageContainerRef.current;
     if (!container) return;
-  
+
     const handleScroll = () => {
       const entries = Object.entries(dateLabelRefs.current);
       if (!entries.length) return;
-  
+
       const containerRect = container.getBoundingClientRect();
       const containerTop = containerRect.top;
       let closestIndex = -1;
       let smallestDistance = Infinity;
-  
+
       // Umbral para la distancia mínima al tope del contenedor
       const threshold = 25; // Pixeles adicionales antes de hacer el cambio
-  
+
       for (let i = 0; i < entries.length; i++) {
         const [label, el] = entries[i];
         if (!el) continue;
-  
+
         const rect = el.getBoundingClientRect();
-  
+
         // Distancia entre el top del elemento y el top del contenedor
         const distanceFromTop = rect.top - containerTop;
-  
+
         // Consideramos solo los elementos que están dentro del umbral
         if (distanceFromTop <= -threshold) {
           const absDistance = Math.abs(distanceFromTop);
-  
+
           if (absDistance < smallestDistance) {
             smallestDistance = absDistance;
             closestIndex = i;
           }
         }
       }
-  
+
       if (closestIndex !== -1) {
         const [newLabel] = entries[closestIndex];
-  
+
         if (newLabel !== activeDateLabel) {
           setActiveDateLabel(newLabel);
         }
@@ -1550,10 +1544,10 @@ export const ChatBody = ({
         }
       }
     };
-  
+
     container.addEventListener("scroll", handleScroll);
     handleScroll(); // Ejecutar inicialmente
-  
+
     return () => container.removeEventListener("scroll", handleScroll);
   }, [messages]);
   const handleKeyDown = (e) => {
@@ -2167,6 +2161,46 @@ export const ChatBody = ({
                                   {renderApi(message.text)}
                                 </div>
                               ) : message.isAutomate ? (
+                                <div className={styles.isAutomate}>
+                                  {/* <p>
+                                    {message?.text?.text}
+                                  </p> */}
+                                  <div
+                                    dangerouslySetInnerHTML={{
+                                      __html: formatWhatsAppText(message?.text?.text),
+                                    }}
+                                  />
+
+                                  <ul>
+                                    {message?.text?.action?.map((item, index) => (
+                                      <li
+                                        key={index}
+                                        className={styles.automateItem}
+                                        onClick={() => {
+                                          // dispatch(setShowAutomation(true));
+                                          // navigate(
+                                          //   `/admin/chat/${selectedAgent._id}/${chatId}?automation=${message?.text?.find((item) => item.type === "automate")?.data?.id}`,
+                                          //   "_blank"
+                                          // );
+                                        }}
+                                      >
+                                        <div className={styles.automateItemIcon} >
+                                          {item.icon}
+                                        </div>
+                                        <div className={styles.automateItemContent} >
+                                          <b>
+                                            {item.title}
+                                          </b>
+                                          <p>
+                                            {item.description}
+                                          </p>
+                                        </div>
+                                        {/* {item.prompt} */}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              ) : message.isAutomate1 ? (
                                 <div
                                   className={styles.messageAutomateItem}
                                   onClick={() => {
@@ -3019,7 +3053,7 @@ export const ChatBody = ({
 };
 
 const ChatView = ({ }) => {
-  const [t] = useTranslation(["ChatView","Preview"]);
+  const [t] = useTranslation(["ChatView", "Preview"]);
   const { agentId, chatId } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -3037,7 +3071,7 @@ const ChatView = ({ }) => {
 
   const [chatAgentId, setChatAgentId] = useState(null);
   // const [chats, setChats] = useState([]);
-  const { user, totalNotification, showAutomation, tokens } = useSelector((state) => state.user, shallowEqual);
+  const { question, user, totalNotification, showAutomation, tokens } = useSelector((state) => state.user, shallowEqual);
   const location = useLocation();
   const [newChat, setNewChat] = useState()
   const [containsArroba, setContainsArroba] = useState(null)
@@ -3096,6 +3130,7 @@ const ChatView = ({ }) => {
   }
 
   const [isPaused, setIsPaused] = useState(false);
+  // const [stateAutomate, setStateAutomate] = useState(null)
 
 
   const isPausedRef = useRef(false);
@@ -3614,20 +3649,47 @@ const ChatView = ({ }) => {
     setTimeToFinishResponse(0)
   }, [chatId])
 
-  useEffect(() => {
-    if (location?.state?.rowId && location?.state?.selectedAgentState) {
-      setInputValue(location.state.rowId);
-      setSelectedAgent(location.state.selectedAgentState);
-      setInitialChatTriggered(true);
-    }
-  }, [location.state]);
+
 
   useEffect(() => {
-    if (inputValue && selectedAgent && initialChatTriggered) {
+    // if (location?.state?.rowId && location?.state?.selectedAgentState) {
+    //   setInputValue(location.state.rowId);
+    //   setSelectedAgent(location.state.selectedAgentState);
+    //   setInitialChatTriggered(true);
+    // }
+    console.log('134543451111qqqq', question, location?.state?.typeAutomate)
 
-      setInitialChatTriggered(false);
+    // if(question && location?.state?.typeAutomate && location?.state?.selectedAgentState){
+    if (question && location?.state?.typeAutomate) {
+
+      console.log('134543451111qqqq', question, location.state.typeAutomate)
+      // setInputValue(location.state.typeAutomate);
+      // setSelectedAgent(location.state.selectedAgentState);
+      // setStateAutomate(location.state.typeAutomate)
+      // setInitialChatTriggered(true)
+      setMessages(prev => [
+        ...prev,
+        {
+          type: 'bot',
+          text: Google['help-automate'],
+        }
+      ])
+      // handleSendMessage({
+      //   // text: location.state.typeAutomate,
+      //   text: Google['help-automate'],
+      //   agentName: location.state.selectedAgentState.name,
+      //   agentId: location.state.selectedAgentState._id,
+      // });
     }
-  }, [location?.state]);
+  }, [location.state, question]);
+
+
+
+  // useEffect(() => {
+  //   if (inputValue && selectedAgent && initialChatTriggered) {
+  //     setInitialChatTriggered(false);
+  //   }
+  // }, [location?.state]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -3686,6 +3748,8 @@ const ChatView = ({ }) => {
         itemsSelected={itemsSelected}
         setItemsSelected={setItemsSelected}
         handleSendMessage={handleSendMessage}
+        // stateAutomate={stateAutomate} 
+        // setStateAutomate={setStateAutomate}
         user={user}
         tokens={tokens}
         isLoadBot={isLoadBot}

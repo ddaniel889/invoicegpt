@@ -1,9 +1,8 @@
-import React, { useCallback } from "react";
+import React from "react";
+import { useTranslation } from "react-i18next";
+import CustomDropdown from "../../CustomDropdown/CustomDropdown";
 import styles from "../CreateParameterPopup.module.css";
 import LabelParameters from "../LabelParameters";
-import DropdownFlags from "../../GeneralSettings/components/DropdownFlags/DropdownFlags";
-import CustomDropdown from "../../CustomDropdown/CustomDropdown";
-import { useTranslation } from "react-i18next";
 
 const Phone = ({
   parameterData,
@@ -26,7 +25,7 @@ const Phone = ({
   ];
 
   return (
-    <div>
+    <>
       <LabelParameters
         value={parameterData.countryCode}
         text={"phone"}
@@ -61,7 +60,7 @@ const Phone = ({
           className={styles.inputParameter}
         />
       </LabelParameters>
-    </div>
+    </>
   );
 };
 

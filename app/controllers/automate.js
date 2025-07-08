@@ -4,8 +4,8 @@ const { v4: uuidv4 } = require("uuid");
 const Imap = require("imap");
 const { google } = require("googleapis");
 const nodemailer = require("nodemailer");
-const msal = require("@azure/msal-node");
-const { Client } = require("@microsoft/microsoft-graph-client");
+// const msal = require("@azure/msal-node");
+// const { Client } = require("@microsoft/microsoft-graph-client");
 const axios = require("axios");
 
 require("isomorphic-fetch");
@@ -76,11 +76,11 @@ const addAuthController = async (req, res) => {
 
     const auth = req.body;
 
-    if (!auth.type) {
+    if (!auth?.type) {
       return res.status(400).send("Type is required");
     }
 
-    if (auth.type === "Telematel") {
+    if (auth?.type === "Telematel") {
       const existingAuth = await dbAuth.find({
         selector: {
           email: auth.email,

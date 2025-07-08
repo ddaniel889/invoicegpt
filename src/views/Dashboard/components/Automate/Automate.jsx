@@ -404,7 +404,7 @@ const Automate = ({
                         <>
                         {/* {JSON.stringify(card.selectedActionFrequency)} */}
                         <CardAutomate
-                          loadingTime={card.selectedActionFrequency}
+                          loadingTime={card.selectedActionFrequency || 0}
                           fullContent={true}
                           type={filteredAutomation?.type}
                           typeContent={typeContent}

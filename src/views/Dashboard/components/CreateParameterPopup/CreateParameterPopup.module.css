@@ -32,7 +32,7 @@
   -moz-border-radius: 10px;
   -ms-border-radius: 10px;
   -o-border-radius: 10px;
-  background-color: var(--white-color);
+  background-color: var(--f5-background);
   overflow: hidden;
   position: fixed;
   top: 50%;

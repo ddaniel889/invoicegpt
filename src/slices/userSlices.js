@@ -59,7 +59,8 @@ const userSlices = createSlice({
     tables: [],
     tableDataMap: {},
     tokens:[],
-    lastPayment:''
+    lastPayment:'',
+    question:''
   },
   reducers: {
     setShowModal: (state, action) => {
@@ -113,6 +114,9 @@ const userSlices = createSlice({
     setFirstTimeDocs: (state, action) => {
       state.firstTimeAssets = action.payload;
     },
+    setQuestion: (state, action) => {
+      state.question = action.payload;
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -296,7 +300,8 @@ export const { setuser,
   setDocsTableLength,
   setFirstTimeDocs,
   setNotificationNotViewed,
-  setShowModal
+  setShowModal,
+  setQuestion
 } = userSlices.actions;
 
 export default userSlices.reducer;

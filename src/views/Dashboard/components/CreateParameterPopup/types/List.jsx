@@ -71,7 +71,7 @@ const List = ({
     }
   };
   return (
-    <div>
+    <>
       <LabelParameters
         text={"list"}
         editingInput={editingInput}
@@ -111,7 +111,7 @@ const List = ({
         </SortableContext>
       </DndContext>
      </div>
-    </div>
+    </>
   );
 };
 

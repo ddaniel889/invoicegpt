@@ -1,19 +1,17 @@
-import React, { useState, useRef, useEffect } from "react";
-import PanelTemplate from "../../components/PanelTemplate/PanelTemplate";
-import styles from "./NotificationsView.module.css";
-import NotificationComponent from "../../components/NotificationComponent/NotificationComponent";
-import { useDispatch, useSelector } from "react-redux";
 import { getAllNotifications } from "@src/actions/user";
-import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
-import KIcon from "../../assets/KIcon.svg";
-import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
+import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useDispatch, useSelector } from "react-redux";
+import { deleteNotification } from "../../../../actions/user";
+import { updateNotificationDB } from "../../../../utils/notification";
+import useFocusShortcut from "../../../../utils/useFocusShortcut";
+import Button from "../../components/Button/Button";
+import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
+import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
+import NotificationComponent from "../../components/NotificationComponent/NotificationComponent";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import SkeletonScreen from "../../components/SkeletonScreen/SkeletonScreen";
-import { deleteNotification, seenNotification } from "../../../../actions/user";
-import Button from "../../components/Button/Button";
-import useFocusShortcut from "../../../../utils/useFocusShortcut";
-import { updateNotificationDB } from "../../../../utils/notification";
+import styles from "./NotificationsView.module.css";
 
 const ButtonsOptions = ({ option, index }) => {
   const { t } = useTranslation("ArticlesTransactions");

@@ -1,16 +1,16 @@
 import React, { useRef } from "react";
-import LabelParameters from "../LabelParameters";
-import Button from "../../Button/Button";
-import styles from "../CreateParameterPopup.module.css";
 import { useTranslation } from "react-i18next";
 import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
-import DeleteButton from "../../DeleteButton/DeleteButton";
-import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
 import { ReactComponent as AdobeAcrobatIcon } from "../../../assets/AdobeAcrobatIcon.svg";
-import { ReactComponent as ExcelIconGreen } from "../../../assets/ExcelIconGreen.svg";
 import { ReactComponent as CodeIconGreen } from "../../../assets/CodeIconGreen2.svg";
-import { ReactComponent as WordIconBlue } from "../../../assets/WordIconBlue.svg";
+import { ReactComponent as ExcelIconGreen } from "../../../assets/ExcelIconGreen.svg";
 import { ReactComponent as ImageIconOrange } from "../../../assets/ImageIconOrange.svg";
+import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
+import { ReactComponent as WordIconBlue } from "../../../assets/WordIconBlue.svg";
+import Button from "../../Button/Button";
+import DeleteButton from "../../DeleteButton/DeleteButton";
+import styles from "../CreateParameterPopup.module.css";
+import LabelParameters from "../LabelParameters";
 const FilesMedia = ({
   parameterData,
   setParameterData,

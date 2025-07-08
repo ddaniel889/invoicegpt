@@ -1,21 +1,23 @@
-import React, { useRef, useState, useEffect } from "react";
-import styles from "./CustomDropdown.module.css";
+import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FaChevronDown } from "react-icons/fa";
-import Deletebutton from "../DeleteButton/DeleteButton";
-import spanish_flag from "../../assets/spain_flag.svg";
-import english_flag from "../../assets/english_flag.svg";
-import { AutomateDataComponent } from "../../../Dashboard/components/Automate/utils/automatesJson";
-import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
 import { useDispatch, useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
+
+
 import { deleteAuth, deleteAutomation } from "../../../../actions/automate";
 import {
   setDeleteAuthData,
   setDeleteAuthDrive,
   setSelectedEmailConnection,
 } from "../../../../slices/automateSlices";
+import { AutomateDataComponent } from "../../../Dashboard/components/Automate/utils/automatesJson";
+import english_flag from "../../assets/english_flag.svg";
+import spanish_flag from "../../assets/spain_flag.svg";
+import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
+import Deletebutton from "../DeleteButton/DeleteButton";
+import styles from "./CustomDropdown.module.css";
 // import FlexApi from "twilio/lib/rest/FlexApi";
-import { useLocation, useNavigate } from "react-router-dom";
 
 const CustomDropdown = ({
   // editing = true,
@@ -83,47 +85,47 @@ const CustomDropdown = ({
 
 
   const dispatch = useDispatch();
-  const userId = useSelector((state) => state.user.user.id);
+  const userId = useSelector((state) => state.user?.user?.id);
 
   const addFilterPath = (nuevoFiltro) => {
     const searchParams = new URLSearchParams(location.search);
-    searchParams.set('limit', nuevoFiltro); 
+    searchParams.set('limit', nuevoFiltro);
 
     navigate({
       pathname: location.pathname,
       search: `?${searchParams.toString()}`,
-    }, { replace: true }); 
+    }, { replace: true });
   }
 
-   useEffect(() => {
-         if(location.search){
-    let path = location.search.slice(1,)
-      if(path.includes("&")){
-      path =  path.split("&").filter(filter => {
-       let type =  filter.split("=").slice(0,1)
-       if(type == "limit") return true
-       else return false
-      })
-     const [type, limi] = path.join("").split("=")
-      if(limi && limi != selectedOption){
-        setTimeout(()=>{
-                  addFilterPath(limi)
-                },150)
-             setSelectedOption(limi)
-      }
-      } else {
-        if(path.split("=")[0] == "limit"){
-          const [type, limi] = path.split("=")
-          if(limi && limi != selectedOption){
-            setTimeout(()=>{
-              addFilterPath(limi)
-            },150)
+  useEffect(() => {
+    if (location.search) {
+      let path = location.search.slice(1,)
+      if (path.includes("&")) {
+        path = path.split("&").filter(filter => {
+          let type = filter.split("=").slice(0, 1)
+          if (type == "limit") return true
+          else return false
+        })
+        const [type, limi] = path.join("").split("=")
+        if (limi && limi != selectedOption) {
+          setTimeout(() => {
+            addFilterPath(limi)
+          }, 150)
           setSelectedOption(limi)
+        }
+      } else {
+        if (path.split("=")[0] == "limit") {
+          const [type, limi] = path.split("=")
+          if (limi && limi != selectedOption) {
+            setTimeout(() => {
+              addFilterPath(limi)
+            }, 150)
+            setSelectedOption(limi)
           }
-      }
+        }
       }
     }
-    },[location.search])
+  }, [location.search])
 
 
   const handleToggle = (e) => {
@@ -133,13 +135,13 @@ const CustomDropdown = ({
     }
   };
 
-  const handleOptionClick = (option,index) => {
+  const handleOptionClick = (option, index) => {
 
-    if(type == "pagination"){
+    if (type == "pagination") {
       addFilterPath(option)
     }
 
-   fnUpDateDoc && fnUpDateDoc(index)
+    fnUpDateDoc && fnUpDateDoc(index)
 
     if (fromHeader && option.email) {
       setSelectedOption(option);
@@ -158,7 +160,7 @@ const CustomDropdown = ({
         setMarkRender(telematel);
       }
     }
-    if(type === "pagination"){setPagination(true)}
+    if (type === "pagination") { setPagination(true) }
   }, []);
 
   useEffect(() => {
@@ -182,7 +184,7 @@ const CustomDropdown = ({
     if (
       configuration?.automateSelected &&
       JSON.stringify(configuration?.automateSelected) !==
-        JSON.stringify(selectedAutomations)
+      JSON.stringify(selectedAutomations)
     ) {
       setSelectedAutomations(configuration?.automateSelected);
     }
@@ -195,25 +197,27 @@ const CustomDropdown = ({
       return data
         .filter((ele) => ele.type === automate.type)
         .map((ele) => (
-          <CardAutomate
-            fullContent={true}
-            type={type}
-            typeContent={typeContent}
-            key={`${automate.id}-${ele.id}`}
-            name={ele?.automateName}
-            nameTitle={automate.inputValue || t("automationName")}
-            image={ele.image}
-            automationData={automate}
-            isBorders={true}
-            last={
-              index === data.length - 1 &&
-              ele.id ===
+          <>
+            <CardAutomate
+              fullContent={true}
+              type={type}
+              typeContent={typeContent}
+              key={`${automate.id}-${ele.id}`}
+              name={ele?.automateName}
+              nameTitle={automate.inputValue || t("automationName")}
+              image={ele.image}
+              automationData={automate}
+              isBorders={true}
+              last={
+                index === data.length - 1 &&
+                ele.id ===
                 data.filter((e) => e.type === automate.type).slice(-1)[0]?.id
-            }
-            contentTelematel={contentTelematel || "contentTelematel"}
-            id={ele.id}
-            prueba="elementoPrueba"
-          />
+              }
+              contentTelematel={contentTelematel || "contentTelematel"}
+              id={ele.id}
+              prueba="elementoPrueba"
+            />
+          </>
         ));
     });
   }
@@ -222,7 +226,7 @@ const CustomDropdown = ({
 
   const updatePopupPosition = () => {
 
-    if(father === 'automate') setPopupPosition("top");
+    if (father === 'automate') setPopupPosition("top");
     if (
       isOpen &&
       selectorRef.current &&
@@ -243,11 +247,11 @@ const CustomDropdown = ({
         selectorRect.top,
         parentRect.bottom - parentRect.top
       );
-      if(father === 'automate') setPopupPosition("top");
+      if (father === 'automate') setPopupPosition("top");
       else if (spaceBelow >= popupRect.height) {
         setPopupPosition("bottom");
       } else if (spaceAbove >= popupRect.height) {
-       setPopupPosition("top");
+        setPopupPosition("top");
       } else {
         setPopupPosition("bottom");
       }
@@ -284,8 +288,8 @@ const CustomDropdown = ({
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className={ pagination ? `${styles.dropdownContainer} ` : `${styles.dropdownContainer}`}
-      style={father === 'automate' && pagination ? {width:"auto", flex:"none"}: father === 'automate' ? {width:"auto", flex:"none"}: father == "ChatToken" ?{width:"auto", flex:"none", margin:"5px"} :{}}
+      className={pagination ? `${styles.dropdownContainer} ` : `${styles.dropdownContainer}`}
+      style={father === 'automate' && pagination ? { width: "auto", flex: "none" } : father === 'automate' ? { width: "auto", flex: "none" } : father == "ChatToken" ? { width: "auto", flex: "none", margin: "5px" } : {}}
       ref={dropdownRef}
     >
       <div
@@ -297,7 +301,7 @@ const CustomDropdown = ({
           minWidth: pagination ? "30px" : "100px",
           padding: pagination ? "0px 6px 0px 0px" : "0px 12px",
           ...generalStyleFilterSort
-        } }
+        }}
         className={`${emailsDropdown ? styles.emailsFilterSort : styles.filterSort} ${!editable && styles.disabledBtn} ${customStyles}`}
         onClick={(e) => {
           e.stopPropagation();
@@ -367,7 +371,7 @@ const CustomDropdown = ({
         ) : fromHeader && options.length === 0 ? null : (
           editable && (
             <FaChevronDown
-              size={arrowSizeCustom ? arrowSizeCustom :16}
+              size={arrowSizeCustom ? arrowSizeCustom : 16}
               width={16}
               height={16}
               fill={arrowColorCustom && arrowColorCustom}
@@ -376,8 +380,8 @@ const CustomDropdown = ({
               style={{
                 transform: isOpen ? "rotate(180deg)" : "",
                 transition: "transform 0.3s ease-in-out",
-                marginLeft: "0" ,
-                height:typeContent === "popup" &&  "12px",
+                marginLeft: "0",
+                height: typeContent === "popup" && "12px",
                 width: typeContent === "popup" && "12px",
 
 
@@ -397,7 +401,7 @@ const CustomDropdown = ({
               : styles.dropdownOptions
           }
           style={{
-            width: biggerWidth ? "150%": pagination ?  "auto" :"",
+            width: biggerWidth ? "150%" : pagination ? "auto" : "",
             top: popupPosition === "bottom" ? "100%" : "auto",
             bottom: popupPosition === "top" ? "100%" : "auto",
             ...customStylesOptions
@@ -408,231 +412,231 @@ const CustomDropdown = ({
           {multioption
             ? options.map((category, index) => (
 
-                <div key={index}>
-                  <div className={styles.subcategoryTitle}>
-                    {category.title}
-                  </div>
-                  {category.items.map((item, subIndex) => (
-                    <div
-
-                      key={subIndex}
-                      style={{
-                        color: textStyles.color,
-                        fontWeight: textStyles.fontWeight,
-                      }}
-                      className={`${styles.dropdownOption} `}
-                      onClick={() => {
-                        setSelectedOption && handleOptionClick(item.value);
-                      }}
-                    >
-                      {item.label}
-                    </div>
-                  ))}
+              <div key={index}>
+                <div className={styles.subcategoryTitle}>
+                  {category.title}
                 </div>
-              ))
-            : JSON.stringify(options) ===
-                JSON.stringify(["XML", "JSON", "PDF", "PNG", "JPG", "HTML"])
-              ? options.map((option, index) => (
+                {category.items.map((item, subIndex) => (
                   <div
-                    key={index}
+
+                    key={subIndex}
                     style={{
+                      color: textStyles.color,
                       fontWeight: textStyles.fontWeight,
-                      color:
-                        option == "HTML"
-                          ? "var(--_8e8eb7-color)"
-                          : textStyles.color,
                     }}
-                    className={
-                      option == "HTML"
-                        ? styles.dropdownOptionHover
-                        : styles.dropdownOption
-                    }
+                    className={`${styles.dropdownOption} `}
                     onClick={() => {
-                      if (option !== "HTML" ) {
-                        setSelectedOption &&
-                          handleOptionClick(hasObject ? option.value : option);
-                          setSelectedColor && setSelectedColor(colorMap[option]);
-                          setIcon && setIcon(index)
-                      }
+                      setSelectedOption && handleOptionClick(item.value);
                     }}
                   >
-                    {hasObject ? (
-                      option.label
-                    ) : option == "es" ? (
-                      <>
-                        <img src={spanish_flag} />
-                        Español
-                      </>
-                    ) : option == "en" ? (
-                      <>
-                        <img src={english_flag} />
-                        Inglés
-                      </>
-                    ) : (
-                      <>
-                        {option}
-                      </>
-                    )}
-                    {emailsDropdown && (
-                      <Deletebutton action={() => console.log("eliminando")} />
-                    )}
+                    {item.label}
                   </div>
-                ))
+                ))}
+              </div>
+            ))
+            : JSON.stringify(options) ===
+              JSON.stringify(["XML", "JSON", "PDF", "PNG", "JPG", "HTML"])
+              ? options.map((option, index) => (
+                <div
+                  key={index}
+                  style={{
+                    fontWeight: textStyles.fontWeight,
+                    color:
+                      option == "HTML"
+                        ? "var(--_8e8eb7-color)"
+                        : textStyles.color,
+                  }}
+                  className={
+                    option == "HTML"
+                      ? styles.dropdownOptionHover
+                      : styles.dropdownOption
+                  }
+                  onClick={() => {
+                    if (option !== "HTML") {
+                      setSelectedOption &&
+                        handleOptionClick(hasObject ? option.value : option);
+                      setSelectedColor && setSelectedColor(colorMap[option]);
+                      setIcon && setIcon(index)
+                    }
+                  }}
+                >
+                  {hasObject ? (
+                    option.label
+                  ) : option == "es" ? (
+                    <>
+                      <img src={spanish_flag} />
+                      Español
+                    </>
+                  ) : option == "en" ? (
+                    <>
+                      <img src={english_flag} />
+                      Inglés
+                    </>
+                  ) : (
+                    <>
+                      {option}
+                    </>
+                  )}
+                  {emailsDropdown && (
+                    <Deletebutton action={() => console.log("eliminando")} />
+                  )}
+                </div>
+              ))
               : customOptions
                 ? content.map((option, index) => {
-                    return (
-                      <div
-                        key={index}
-                        style={{
-                          fontWeight: textStyles.fontWeight,
-                          color: stateStripe
-                            ? colorMap[option]
-                            : textStyles.color,
-                          backgroundColor: "var(--white-background)",
-                        }}
-                        className={styles.dropdownOption}
-                        onClick={(e) => {
+                  return (
+                    <div
+                      key={index}
+                      style={{
+                        fontWeight: textStyles.fontWeight,
+                        color: stateStripe
+                          ? colorMap[option]
+                          : textStyles.color,
+                        backgroundColor: "var(--white-background)",
+                      }}
+                      className={styles.dropdownOption}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedOption &&
+                          handleOptionClick(
+                            hasObject ? option.value : option
+                          );
+                        setSelectedColor && setSelectedColor(colorMap[option]);
+                        setIcon && setIcon(index)
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        style={{ marginLeft: "10px" }}
+                        checked={selectedAutomations.find(
+                          (ele) => ele.id === options[index].id
+                        )}
+                        onChange={(e) => {
                           e.stopPropagation();
+                          setSelectedAutomations((prev) => {
+                            const findAutomate = selectedAutomations.find(
+                              (ele) => ele.id === options[index].id
+                            );
+                            if (findAutomate) {
+                              const newSelectedAutomations = prev.filter(
+                                (automationId) =>
+                                  automationId.id !== options[index].id
+                              );
+                              handleConfigurationChange(
+                                "automateSelected",
+                                newSelectedAutomations
+                              );
+                              return newSelectedAutomations;
+                            } else {
+                              const newSelectedAutomations = [
+                                ...prev,
+                                options[index],
+                              ];
+                              handleConfigurationChange(
+                                "automateSelected",
+                                newSelectedAutomations
+                              );
+                              return newSelectedAutomations;
+                            }
+                          });
+
+                        }}
+                      />
+                      {option}
+                      {emailsDropdown && (
+                        <Deletebutton
+                          action={() =>
+                            dispatch(
+                              deleteAutomation({
+                                automationId: options[index].id,
+                                userId: userId,
+                              })
+                            )
+                          }
+                        />
+                      )}
+                    </div>
+                  );
+                })
+                : options.map((option, index) => {
+                  return (
+                    <div
+                      key={index}
+                      style={{
+                        fontWeight: textStyles.fontWeight,
+                        color: stateStripe
+                          ? colorMap[option]
+                          : textStyles.color,
+                        backgroundColor: pagination && option == selectedOption ? "var(--e4fff9-background)" : "",
+                        width: pagination && "auto"
+                      }}
+                      className={`${styles.dropdownOption} ${CustomDropdownOptionStyles} 
+                        `}
+                      onClick={() => {
+                        if (!AIModels) {
                           setSelectedOption &&
+                            handleOptionClick(
+                              hasObject ? option.value : option, index
+                            );
+                          setSelectedColor &&
+                            setSelectedColor(colorMap[option]);
+                          setIcon && setIcon(index)
+                        } else {
+                          setSelectedOption &&
+                            AIModels &&
                             handleOptionClick(
                               hasObject ? option.value : option
                             );
                           setSelectedColor && setSelectedColor(colorMap[option]);
                           setIcon && setIcon(index)
-                        }}
-                      >
-                        <input
-                          type="checkbox"
-                          style={{ marginLeft: "10px" }}
-                          checked={selectedAutomations.find(
-                            (ele) => ele.id === options[index].id
-                          )}
-                          onChange={(e) => {
+                        }
+                      }}
+                    >
+                      {hasObject ? (
+                        <>
+                          {option.label}
+                          {option?.value}
+                        </>
+                      ) : option == "es" ? (
+                        <>
+                          <img src={spanish_flag} />
+                          Español
+                        </>
+                      ) : option == "en" ? (
+                        <>
+                          <img src={english_flag} />
+                          Inglés
+                        </>
+                      ) : option.email && fromHeader ? (
+                        option.email
+                      ) : father == "ChatToken" ? (
+                        <>
+                          <option.icon />
+                          {option.text.slice(0, 15)}
+                        </>
+                      ) : (
+                        <>
+                          {option}
+                        </>
+                      )}
+                      {emailsDropdown && (
+                        <Deletebutton
+                          action={(e) => {
                             e.stopPropagation();
-                            setSelectedAutomations((prev) => {
-                              const findAutomate = selectedAutomations.find(
-                                (ele) => ele.id === options[index].id
-                              );
-                              if (findAutomate) {
-                                const newSelectedAutomations = prev.filter(
-                                  (automationId) =>
-                                    automationId.id !== options[index].id
-                                );
-                                handleConfigurationChange(
-                                  "automateSelected",
-                                  newSelectedAutomations
-                                );
-                                return newSelectedAutomations;
-                              } else {
-                                const newSelectedAutomations = [
-                                  ...prev,
-                                  options[index],
-                                ];
-                                handleConfigurationChange(
-                                  "automateSelected",
-                                  newSelectedAutomations
-                                );
-                                return newSelectedAutomations;
-                              }
-                            });
-
+                            dispatch(deleteAuth(option._id || option.id));
+                            type === "Gmail" &&
+                              dispatch(setDeleteAuthData(option._id));
+                            type === "Google Drive" &&
+                              dispatch(setDeleteAuthDrive(option.id));
+                            dispatch(setSelectedEmailConnection(""));
+                            handleConfigurationChange(deleteSelectedEmail || "selectedEmailConnection", null);
+                            setIsOpen(false);
                           }}
                         />
-                        {option}
-                        {emailsDropdown && (
-                          <Deletebutton
-                            action={() =>
-                              dispatch(
-                                deleteAutomation({
-                                  automationId: options[index].id,
-                                  userId: userId,
-                                })
-                              )
-                            }
-                          />
-                        )}
-                      </div>
-                    );
-                  })
-                : options.map((option, index) => {
-                    return (
-                      <div
-                        key={index}
-                        style={{
-                          fontWeight: textStyles.fontWeight,
-                          color: stateStripe
-                            ? colorMap[option]
-                            : textStyles.color,
-                            backgroundColor: pagination && option == selectedOption ? "var(--e4fff9-background)" :"",
-                            width: pagination &&  "auto"
-                        }}
-                        className={`${styles.dropdownOption} ${CustomDropdownOptionStyles} 
-                        `}
-                        onClick={() => {
-                          if (!AIModels) {
-                            setSelectedOption &&
-                              handleOptionClick(
-                                hasObject ? option.value : option,index
-                              );
-                            setSelectedColor &&
-                              setSelectedColor(colorMap[option]);
-                              setIcon && setIcon(index)
-                          } else {
-                            setSelectedOption &&
-                              AIModels &&
-                              handleOptionClick(
-                                hasObject ? option.value : option
-                              );
-                            setSelectedColor && setSelectedColor(colorMap[option]);
-                            setIcon && setIcon(index)
-                          }
-                        }}
-                      >
-                        {hasObject ? (
-                          <>
-                            {option.label}
-                            {option?.value}
-                          </>
-                        ) : option == "es" ? (
-                          <>
-                            <img src={spanish_flag} />
-                            Español
-                          </>
-                        ) : option == "en" ? (
-                          <>
-                            <img src={english_flag} />
-                            Inglés
-                          </>
-                        ) : option.email && fromHeader ? (
-                          option.email
-                        ) : father == "ChatToken" ? (
-                          <>
-                          <option.icon/>
-                         {option.text.slice(0,15)}
-                          </>
-                        ) : (
-                          <>
-                            {option}
-                          </>
-                        )}
-                        {emailsDropdown && (
-                          <Deletebutton
-                            action={(e) => {
-                              e.stopPropagation();
-                              dispatch(deleteAuth(option._id || option.id));
-                              type === "Gmail" &&
-                                dispatch(setDeleteAuthData(option._id));
-                              type === "Google Drive" &&
-                                dispatch(setDeleteAuthDrive(option.id));
-                              dispatch(setSelectedEmailConnection(""));
-                              handleConfigurationChange(deleteSelectedEmail || "selectedEmailConnection", null);
-                              setIsOpen(false);
-                            }}
-                          />
-                        )}
-                      </div>
-                    );
-                  })}
+                      )}
+                    </div>
+                  );
+                })}
         </div>
       )}
     </div>
