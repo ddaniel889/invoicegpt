@@ -3117,7 +3117,7 @@
   background: white;
   padding: 6px 12px;
   margin: 0 auto;
-  z-index: 100;
+  z-index: 3;
   /* border-bottom: 1px solid #eee; */
   width: fit-content;
 
@@ -3136,7 +3136,7 @@
 
 .staticDateLabel {
   position: initial;
-  z-index: 80;
+  z-index: 2;
 }
 
 .invisibleDateSeparator {

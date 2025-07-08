@@ -96,5 +96,15 @@
   "selectOneMoreFlows": "Seleziona uno o più flussi",
     "logo": "Logo",
   "stateHistory": "Cronologia degli stati",
-  "selectAnOption": "Seleziona un'opzione"
+  "selectAnOption": "Seleziona un'opzione",
+  "just_now": "Proprio adesso",
+  "minutes_ago_one": "Un minuto fa",
+  "minutes_ago_other": "{{count}} minuti fa",
+  "hours_ago_one": "Un'ora fa",
+  "hours_ago_other": "{{count}} ore fa",
+  "days_ago_one": "Ieri",
+  "days_ago_other": "{{count}} giorni fa",
+  "months_ago_one": "Lo scorso mese",
+  "months_ago_other": "{{count}} mesi fa",
+  "automationQuestion": "A cosa serve l'automazione di {{type}}?" 
 }

@@ -1,15 +1,4 @@
-import React from "react";
-
-const AgoDateComponent = ({ dateString }) => {
-  const date = new Date(dateString);
-  const day = String(date.getDate()).padStart(2, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const year = date.getFullYear();
-  return <span>{`${day}/${month}/${year}`}</span>;
-};
-
-export const formatAgoDate= ({dateString=1746125310828,t}) => {
-
+export const formatAgoDate = ({ dateString, t }) => {
   const date = new Date(dateString);
   const now = new Date();
 
@@ -20,28 +9,17 @@ export const formatAgoDate= ({dateString=1746125310828,t}) => {
   const diffInMonths = Math.floor(diffInDays / 30);
 
   let result = "";
+
   if (diffInSeconds < 60) {
-    result = t("time.just_now", "Hace un momento");
+    result = t("just_now");
   } else if (diffInMinutes < 60) {
-    result = t("time.minutes_ago", {
-      count: diffInMinutes,
-      defaultValue: `Hace ${diffInMinutes} minuto${diffInMinutes !== 1 ? "s" : ""}`
-    });
+    result = t(diffInMinutes === 1 ? "minutes_ago_one" : "minutes_ago_other", { ns: "Preview",count: diffInMinutes });
   } else if (diffInHours < 24) {
-    result = t("time.hours_ago", {
-      count: diffInHours,
-      defaultValue: `Hace ${diffInHours} hora${diffInHours !== 1 ? "s" : ""}`
-    });
+    result = t(diffInHours === 1 ? "hours_ago_one" : "hours_ago_other", { ns: "Preview",count: diffInHours });
   } else if (diffInDays < 30) {
-    result = t("time.days_ago", {
-      count: diffInDays,
-      defaultValue: `Hace ${diffInDays} día${diffInDays !== 1 ? "s" : ""}`
-    });
+    result = t(diffInDays === 1 ? "days_ago_one" : "days_ago_other", { ns: "Preview",count: diffInDays });
   } else if (diffInMonths < 12) {
-    result = t("time.months_ago", {
-      count: diffInMonths,
-      defaultValue: `Hace ${diffInMonths} mes${diffInMonths !== 1 ? "es" : ""}`
-    });
+    result = t(diffInMonths === 1 ? "months_ago_one" : "months_ago_other", { ns: "Preview",count: diffInMonths });
   } else {
     const day = String(date.getDate()).padStart(2, "0");
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -51,5 +29,3 @@ export const formatAgoDate= ({dateString=1746125310828,t}) => {
 
   return result;
 };
-
-

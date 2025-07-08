@@ -183,5 +183,9 @@
     "5Days":"5日",
     "moreVariables": "変数" ,
     "firtsDayMonth": "毎月1日に、作成された請求書は更新された日付で選択した場所に保存されます。" ,
-    "addNote": "メモを追加"
+    "addNote": "メモを追加",
+    "automationQuestion": "{{type}} の自動化は何に役立ちますか？",
+    "addYourInvoices": "請求書を追加する先：",
+    "modifyYourInvoices": "請求書を編集：",
+    "conditionalHere": "ここに条件を書いてください"
 }

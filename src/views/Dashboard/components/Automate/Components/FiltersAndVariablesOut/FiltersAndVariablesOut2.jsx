@@ -26,7 +26,7 @@ const FiltersAndVariablesOut2 = ({
   type,
   buttonValue = "Generar"
 }) => {
-  const [t] = useTranslation("AutomatesComponent");
+  const [t] = useTranslation(["AutomatesComponent","Preview"]);
   const { user } = useSelector((state) => state.user)
   const [fileKeywords, setFileKeywords] = useState([]);
   const [labels, setLabels] = useState([]);

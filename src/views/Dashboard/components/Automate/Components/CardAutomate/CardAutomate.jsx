@@ -196,6 +196,8 @@ const CardAutomate = ({
     <React.Fragment key={id}>
       <div
         onClick={(e) => {
+          console.log('type',type)
+          console.log('automateSelected',automateSelected)
           e.preventDefault();
           e.stopPropagation();
          setHideAutomate &&  setHideAutomate(true)
@@ -301,7 +303,7 @@ const CardAutomate = ({
                 {searchTerm ? findTerm(nameTitle, searchTerm) : nameTitle}{" "}
                 <span className={styles.dateAutomate}>
                   {" "}
-                  {formatAgoDate({dateString: automationData?.updatedAt,t})}
+                  {formatAgoDate({dateString: automationData?.updatedAt || automationData?.createdAt,t})}
 
                 </span>
               </div>
@@ -310,7 +312,7 @@ const CardAutomate = ({
                 {t("noTitleIn")} {automationData?.type}{" "}
                 <span className={styles.dateAutomate}>
                
-                {formatAgoDate({dateString: automationData?.updatedAt,t})}
+                {formatAgoDate({dateString: automationData?.updatedAt || automationData?.createdAt,t})}
  
                 </span>
               </div>

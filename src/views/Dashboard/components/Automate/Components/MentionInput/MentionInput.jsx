@@ -25,6 +25,7 @@ import  EntreFechas from "../../../../assets/EntreFechas.svg";
 import  DiaDeLaSemana from "../../../../assets/DiaDeLaSemana.svg";
 import  EsNulo from "../../../../assets/EsNulo.svg";
 import  NoEsNulo from "../../../../assets/NoEsNulo.svg";
+import { useTranslation } from 'react-i18next';
 
 
 const MentionInput = ({
@@ -35,6 +36,7 @@ const MentionInput = ({
   textConfiguration,
   showConditionals = true,
 }) => {
+  const [t] = useTranslation('AutomatesComponent')
   const [htmlContent, setHtmlContent] = useState('');
   const [plainText,setPlainText] = useState('')
   const editableRef = useRef(null);
@@ -56,8 +58,22 @@ useEffect(() => {
   setHtmlContent(textConfiguration);
   if (editableRef.current) {
     editableRef.current.innerHTML = textConfiguration;
+
+    // Asignar el evento de eliminar a todos los operadores existentes
+    const operatorElements = editableRef.current.querySelectorAll('.operator');
+    operatorElements.forEach(operator => {
+      const deleteBtn = operator.querySelector('div');
+      if (deleteBtn) {
+        deleteBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          operator.remove();
+          setHtmlContent(editableRef.current.innerHTML);
+        });
+      }
+    });
   }
-}, []); 
+}, []);
+
 
 
 useEffect(() => {
@@ -84,7 +100,8 @@ const handleInput = () => {
   const caretOffsetLocal = preCaretRange.toString().length;
   setCaretOffset(caretOffsetLocal);
 
-  const content = element.innerText;
+  const content = element.textContent;
+
 
 
   const textBeforeCaret = content.slice(0, caretOffsetLocal);
@@ -114,46 +131,47 @@ const handleInput = () => {
     setOperatorSearch('');
   }
 
-
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, null);
-  const nodesToReplace = [];
 
   while (walker.nextNode()) {
     const node = walker.currentNode;
-
-
+  
+    // Evitar duplicados y reemplazos dentro de otros elementos marcados
     if (
-      node.parentElement.closest('.mention') ||
-      node.parentElement.closest('.operator')
+      node.parentElement?.closest('.mention') ||
+      node.parentElement?.closest('.operator')
     ) {
       continue;
     }
-
+  
     mentionOptions.forEach(({ title }) => {
       const regex = new RegExp(`@${title}(?!\\S)`, 'g');
       if (regex.test(node.nodeValue)) {
-        nodesToReplace.push({ node, title });
+        // Verificamos que el nodo siga en el DOM
+        if (node.parentNode) {
+          const span = document.createElement('span');
+          span.className = 'mention';
+          span.textContent = `@${title}`;
+          span.contentEditable = 'false';
+  
+          const parts = node.nodeValue.split(new RegExp(`@${title}(?!\\S)`));
+          const frag = document.createDocumentFragment();
+  
+          parts.forEach((part, index) => {
+            if (part) frag.appendChild(document.createTextNode(part));
+            if (index < parts.length - 1) frag.appendChild(span.cloneNode(true));
+          });
+  
+          try {
+            node.parentNode.replaceChild(frag, node);
+          } catch (error) {
+            console.warn('Error reemplazando nodo:', error);
+          }
+        }
       }
     });
   }
-
-
-  nodesToReplace.forEach(({ node, title }) => {
-    const span = document.createElement('span');
-    span.className = 'mention';
-    span.textContent = `@${title}`;
-    span.contentEditable = 'false';
-
-    const parts = node.nodeValue.split(new RegExp(`@${title}(?!\\S)`));
-    const frag = document.createDocumentFragment();
-
-    parts.forEach((part, index) => {
-      if (part) frag.appendChild(document.createTextNode(part));
-      if (index < parts.length - 1) frag.appendChild(span.cloneNode(true));
-    });
-
-    node.parentNode.replaceChild(frag, node);
-  });
+  
 
 
   let charIndex = 0;
@@ -184,31 +202,85 @@ const handleInput = () => {
 };
 
 
-
 const handleMentionSelect = (title) => {
   const element = editableRef.current;
   if (!element || mentionTriggerIndex === null) return;
 
+  const sel = window.getSelection();
+  if (!sel.rangeCount) return;
 
+  const range = sel.getRangeAt(0);
+
+  // Borrar el texto de @trigger
+  const content = element.textContent;
   const currentCaretOffset = caretOffset;
 
-  const content = element.innerText;
-  const before = content.slice(0, mentionTriggerIndex);
-  const after = content.slice(currentCaretOffset);
+  const mentionStart = mentionTriggerIndex;
+  const mentionEnd = currentCaretOffset;
 
-  const updatedText = `${before}@${title} ${after}`;
+  // Recorrer nodos de texto para borrar el contenido entre mentionStart y mentionEnd
+  let charIndex = 0;
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, null);
+  let startNode = null, endNode = null;
+  let startOffset = 0, endOffset = 0;
 
-  element.innerText = updatedText;
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const nextCharIndex = charIndex + node.length;
+
+    if (!startNode && mentionStart >= charIndex && mentionStart <= nextCharIndex) {
+      startNode = node;
+      startOffset = mentionStart - charIndex;
+    }
+
+    if (!endNode && mentionEnd >= charIndex && mentionEnd <= nextCharIndex) {
+      endNode = node;
+      endOffset = mentionEnd - charIndex;
+    }
+
+    charIndex = nextCharIndex;
+
+    if (startNode && endNode) break;
+  }
+
+  if (startNode && endNode) {
+    const deleteRange = document.createRange();
+    deleteRange.setStart(startNode, startOffset);
+    deleteRange.setEnd(endNode, endOffset);
+    deleteRange.deleteContents();
+  }
+
+  // Crear span para la mención
+  const span = document.createElement('span');
+  span.className = 'mention';
+  span.setAttribute('contenteditable', 'false');
+  span.textContent = `@${title}`;
+
+  // Insertar la mención
+  const newRange = window.getSelection().getRangeAt(0);
+  newRange.insertNode(span);
+
+  // Insertar espacio después
+  const space = document.createTextNode(' ');
+  newRange.setStartAfter(span);
+  newRange.collapse(true);
+  newRange.insertNode(space);
+
+  // Reposicionar caret después del espacio
+  const finalRange = document.createRange();
+  finalRange.setStartAfter(space);
+  finalRange.collapse(true);
+
+  sel.removeAllRanges();
+  sel.addRange(finalRange);
 
   setShowMentionMenu(false);
   setMentionTriggerIndex(null);
   setMentionSearch('');
 
-  const pos = before.length + title.length + 2;
-  placeCaretAtPosition(element, pos);
-
-  handleInput();
+  setHtmlContent(element.innerHTML); // actualiza el contenido sin perder nodos
 };
+
 
 
 const placeCaretAtPosition = (el, chars) => {
@@ -260,6 +332,45 @@ const handleOperatorSelect = (operatorObj) => {
   if (!sel.rangeCount) return;
   const range = sel.getRangeAt(0);
 
+  // Eliminar el texto "#trigger" antes de insertar el operador
+  const content = element.textContent;
+  const currentCaretOffset = caretOffset;
+
+  const operatorStart = operatorTriggerIndex;
+  const operatorEnd = currentCaretOffset;
+
+  let charIndex = 0;
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, null);
+  let startNode = null, endNode = null;
+  let startOffset = 0, endOffset = 0;
+
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const nextCharIndex = charIndex + node.length;
+
+    if (!startNode && operatorStart >= charIndex && operatorStart <= nextCharIndex) {
+      startNode = node;
+      startOffset = operatorStart - charIndex;
+    }
+
+    if (!endNode && operatorEnd >= charIndex && operatorEnd <= nextCharIndex) {
+      endNode = node;
+      endOffset = operatorEnd - charIndex;
+    }
+
+    charIndex = nextCharIndex;
+
+    if (startNode && endNode) break;
+  }
+
+  if (startNode && endNode) {
+    const deleteRange = document.createRange();
+    deleteRange.setStart(startNode, startOffset);
+    deleteRange.setEnd(endNode, endOffset);
+    deleteRange.deleteContents();
+  }
+
+  // Crear el span del operador
   const span = document.createElement('span');
   span.className = 'operator';
   span.setAttribute('contenteditable', 'false');
@@ -267,21 +378,43 @@ const handleOperatorSelect = (operatorObj) => {
   span.style.display = 'inline-flex';
   span.style.alignItems = 'center';
   span.style.marginRight = '4px';
+  span.style.gap = '4px';
 
+  // Agregar ícono si hay
   if (iconSrc) {
     const img = document.createElement('img');
     img.src = iconSrc;
     img.alt = title;
     img.style.width = '16px';
     img.style.height = '16px';
-    img.style.marginRight = '4px';
     span.appendChild(img);
   }
 
-  span.appendChild(document.createTextNode(description));
+  // Texto del operador
+  const textNode = document.createTextNode(description);
+  span.appendChild(textNode);
 
+  // Botón de eliminar (❌)
+  const deleteBtn = document.createElement('div');
+  deleteBtn.textContent = '-';
+  deleteBtn.style.cursor = 'pointer';
+  deleteBtn.style.color = 'white';
+  // deleteBtn.style.marginLeft = '4px';
+  deleteBtn.style.fontSize = '23px';
+  deleteBtn.title = 'Eliminar operador';
+  deleteBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    span.remove();
+    setHtmlContent(element.innerHTML);
+  });
+
+  span.appendChild(deleteBtn);
+
+  // Insertar el operador en el rango actual
   range.deleteContents();
   range.insertNode(span);
+
+  // Insertar un espacio después del operador
   const space = document.createTextNode(' ');
   range.setStartAfter(span);
   range.collapse(true);
@@ -293,27 +426,46 @@ const handleOperatorSelect = (operatorObj) => {
   setShowCarouselSelector(false);
   setOperatorTriggerIndex(null);
   setOperatorSearch('');
-
-  handleInput();
+  setHtmlContent(element.innerHTML);
 };
+
+
 
 
   return (
     <div style={{ width: '100%' }}>
       
-      <div
-        ref={editableRef}
-        contentEditable
-        onInput={handleInput}
-        style={{
-          border: '1px solid #ccc',
-          padding: '8px',
-          minHeight: '100px',
-          borderRadius: '4px',
-          width: '100%',
-        }}
-        suppressContentEditableWarning={true}
-      />
+      <div style={{ position: 'relative', width: '100%' }}>
+  {plainText.trim() === "" && (
+    <span
+      style={{
+        position: 'absolute',
+        left: 8,
+        top: 10,
+        color: '#999',
+        pointerEvents: 'none',
+        fontSize: 14,
+      }}
+    >
+      {t('conditionalHere')}
+    </span>
+  )}
+  <div
+    ref={editableRef}
+    contentEditable
+    onInput={handleInput}
+    style={{
+      border: '1px solid #ccc',
+      padding: '8px',
+      minHeight: '100px',
+      borderRadius: '4px',
+      width: '100%',
+      background: "#F4F4F4",
+      outline:'none'
+    }}
+    suppressContentEditableWarning={true}
+  />
+</div>
 
 {showCarouselSelector && (
   <div
@@ -347,7 +499,7 @@ const handleOperatorSelect = (operatorObj) => {
       minWidth: '150px'
     }}
   >
-    {mentionOptions
+    {mentionOptions.length >0 ? mentionOptions
       .filter(option =>
         option.title.toLowerCase().startsWith(mentionSearch.toLowerCase())
       )
@@ -359,7 +511,9 @@ const handleOperatorSelect = (operatorObj) => {
         >
           @{option.title}
         </div>
-      ))}
+      )):(
+        <div>{t('noFilters')}</div>
+      )}
   </div>
 )}
 
@@ -367,12 +521,29 @@ const handleOperatorSelect = (operatorObj) => {
 
       <style>{`
         .mention {
-          background-color: #e0f3ff;
-          color: #007acc;
+             background:white;
           padding: 2px 4px;
-          border-radius: 4px;
+    border-radius: 10px;
+    color:#4F5660;
           white-space: pre;
         }
+          .operator{
+          background:white;
+          padding: 2px 4px;
+    border-radius: 10px;
+    color:#4F5660;
+          }
+    .operator div{
+    background:#6E6E80;
+    height:16px;
+    width:16px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    border-radius:999px;
+    color:white;
+    }
+    
       `}</style>
     </div>
   );

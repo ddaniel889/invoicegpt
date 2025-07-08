@@ -80,7 +80,7 @@ import { ReactComponent as LanguageIcon } from "../../assets/LanguageIcon.svg";
 import { ReactComponent as FormulaIcon } from "../../assets/FormulaIcon.svg";
 import { ReactComponent as AssessmentIcon } from "../../assets/AssessmentIcon.svg";
 const Docs = () => {
-  const [t] = useTranslation("Transctions");
+  const [t] = useTranslation(["Transctions","Preview"]);
   const [transactionSelected, setTransactionSelected] = useState([]);
   const [showNewContact, setShowNewContact] = useState(false);
   const [showEditContact, setShowEditContact] = useState(false);

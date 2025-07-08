@@ -316,7 +316,7 @@ const FileInputImport = ({
                 setShowVariableModal={setShowVariableModal}
               />
             </div>
-            <CreateNote configuration={configuration} handleConfigurationChange={handleConfigurationChange}/>
+            <CreateNote configuration={configuration} handleConfigurationChange={handleConfigurationChange} showCirclesColor={false}/>
             
           
           </div>

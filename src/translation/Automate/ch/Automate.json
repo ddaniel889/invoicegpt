@@ -69,6 +69,11 @@
     "addYourInvoices": "添加您的发票",
     "selectAnAccount": "选择一个账户",
     "notYetAdded": "尚未添加",
-    "alphabeticOrder": "字母顺序"
+    "alphabeticOrder": "字母顺序",
+    "date": "日期",
+    "1month": "1个月",
+    "3month": "3个月" ,
+    "6month": "6个月" ,
+    "1year": "1年"  
   }
   

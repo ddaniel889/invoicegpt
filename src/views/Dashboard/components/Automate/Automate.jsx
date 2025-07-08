@@ -299,6 +299,9 @@ const Automate = ({
             fontWeight: "500",
             lineHeight: "130%",
           }}
+          headerStyle={{
+            zIndex:"1"
+          }}
         >
           {showIniAutomate ||
             (userAutomations?.length <= 0 && searchTerm.length) === 0 ? "" : (

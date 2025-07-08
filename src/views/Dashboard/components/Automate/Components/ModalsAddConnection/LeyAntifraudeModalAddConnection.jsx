@@ -10,8 +10,12 @@ import HeaderCard from "../../../HeaderCard/HeaderCard";
 import { useTranslation } from "react-i18next";
 import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 import InputWithTitle from "../../../InputWithTitle/InputWithTitle";
+import { ReactComponent as MoreInfoIcon } from "../../../../assets/moreInfoIcon.svg";
+import { setShowModal } from "../../../../../../slices/userSlices";
+import Button from "../../../Button/Button";
+import { useNavigate } from "react-router-dom";
 
-const LeyAntifraudeModalAddConnection = ({ close }) => {
+const LeyAntifraudeModalAddConnection = ({ close,setQuestion,selectedAgent,type }) => {
   const dispatch = useDispatch();
   const [t] = useTranslation("AutomatesComponent");
   const [email, setEmail] = useState("");
@@ -19,7 +23,7 @@ const LeyAntifraudeModalAddConnection = ({ close }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [errorPopup, setErrorPopup] = useState(""); 
   const userId = useSelector((state) => state.user.user.id);
-
+const navigate = useNavigate()
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -48,6 +52,28 @@ const LeyAntifraudeModalAddConnection = ({ close }) => {
             headerStyle={{ padding: "4px 0px" }}
             titleStyle={{ fontSize: "14px", fontWeight: "550" }}
             buttonHeaderStyle={{ padding: "4px 6px" }}
+            childrenLeft={
+              <Button headerStyle={{ all: "unset" }}
+              action={() => {
+                setQuestion(`${t('automationQuestion', { type })}`)
+                if (selectedAgent._id) {
+                  navigate(`/admin/chat/${selectedAgent._id}`, {
+                    state: {
+                      rowId: `${t('automationQuestion', { type })}`,
+                      selectedAgentState: selectedAgent
+                    },
+                  });
+                  dispatch(setShowModal(false))
+                }else{
+                  dispatch(setShowModal('selectAgent'))
+                }
+                // setShowSelectAgent(true)
+
+              }}>
+                
+              <MoreInfoIcon className={styles.moreInfoContainer} />
+
+            </Button>}
           >
             <div className={styles.buttonContainer}>
               <button

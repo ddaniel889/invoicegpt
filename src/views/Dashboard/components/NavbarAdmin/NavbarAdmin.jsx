@@ -108,6 +108,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [currentSetting, setCurrentSetting] = useState(null);
   const [showWorkspace, setShowWorkspace] = useState(false);
   const [showInviteToWorkspace, setShowInviteToWorkspace] = useState(false);
+  const [question,setQuestion] = useState('')
   const [userToInvite, setUserToInvite] = useState({
     mergePlanChecked: false,
   });
@@ -1593,6 +1594,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           showVariableModal={showVariableModal}
           setShowVariableModal={setShowVariableModal}
           setHideAutomate={setHideAutomate}
+          setShowModal={setShowModal}
+          setQuestion={setQuestion}
+          question={question}
         />
       )}
 
@@ -1635,8 +1639,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       {showModal == 'selectAgent' && (
         <SelectAgentModal
           close={() => dispatch(setShowModal(false))}
-          setState={setShowSelectAgent}
+          setState={() => dispatch(setShowModal(false))}
           setSelectedAgent={setSelectedAgent}
+          question={question}
         />
       )}
 

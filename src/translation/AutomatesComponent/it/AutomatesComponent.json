@@ -183,5 +183,9 @@
     "5Days": "5 Giorni",
     "moreVariables": "Variabili" ,
     "firtsDayMonth": "Il primo giorno di ogni mese, la fattura creata verrà salvata con la data aggiornata nella posizione selezionata.",
-    "addNote": "Aggiungi nota" 
+    "addNote": "Aggiungi nota" ,
+    "automationQuestion": "A cosa serve l'automazione di {{type}}?" ,
+    "addYourInvoices": "Aggiungi le tue fatture a",
+    "modifyYourInvoices": "Modifica le tue fatture di" ,
+    "conditionalHere": "Scrivi una condizione qui" 
 }

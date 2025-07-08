@@ -186,5 +186,9 @@
     "moreVariables": "Variables",
     "IncorrectPromptSent":"Prompt enviado incorrecto",
     "firtsDayMonth": "El primer día de cada mes se guardará la factura creada con la fecha actualizada en la ubicación seleccionada" ,
-    "addNote": "Añadir Nota" 
+    "addNote": "Añadir Nota" ,
+    "automationQuestion": "¿Para qué es útil la automatización de {{type}}?",
+    "addYourInvoices": "Añade tus facturas de" ,
+    "modifyYourInvoices": "Modifica tus facturas de" ,
+    "conditionalHere": "Escribe un condicional aqui" 
 }

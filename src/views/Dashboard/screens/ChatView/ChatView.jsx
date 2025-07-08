@@ -195,7 +195,7 @@ export const ChatBody = ({
     }
   }, [proptText]);
 
-  const [t] = useTranslation("ChatView");
+  const [t] = useTranslation(["ChatView","Preview"]);
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const location = useLocation()
@@ -1451,10 +1451,10 @@ export const ChatBody = ({
 
   const scrollContainerRef = useRef(null);
 
-  // const combinedRef = (el) => {
-  //   messageContainerRef.current = el;
-  //   scrollContainerRef.current = el;
-  // };
+  const combinedRef = (el) => {
+    messageContainerRef.current = el;
+    scrollContainerRef.current = el;
+  };
 
   // const messageContainerRef = useRef(null);
 
@@ -1462,40 +1462,63 @@ export const ChatBody = ({
   const [activeDateLabel, setActiveDateLabel] = useState(null);
   const observerRefs = useRef({});
   const dateLabelRefs = useRef({});
-
+  
   useEffect(() => {
-    const container = scrollContainerRef.current;
+    const container = messageContainerRef.current;
     if (!container) return;
-
+  
     const handleScroll = () => {
       const entries = Object.entries(dateLabelRefs.current);
-      let currentLabel = activeDateLabel;
-
+      if (!entries.length) return;
+  
+      const containerRect = container.getBoundingClientRect();
+      const containerTop = containerRect.top;
+      let closestIndex = -1;
+      let smallestDistance = Infinity;
+  
+      // Umbral para la distancia mínima al tope del contenedor
+      const threshold = 25; // Pixeles adicionales antes de hacer el cambio
+  
       for (let i = 0; i < entries.length; i++) {
         const [label, el] = entries[i];
         if (!el) continue;
-
+  
         const rect = el.getBoundingClientRect();
-        const containerTop = container.getBoundingClientRect().top;
-
-        if (rect.top - containerTop <= 0) {
-          currentLabel = label;
+  
+        // Distancia entre el top del elemento y el top del contenedor
+        const distanceFromTop = rect.top - containerTop;
+  
+        // Consideramos solo los elementos que están dentro del umbral
+        if (distanceFromTop <= -threshold) {
+          const absDistance = Math.abs(distanceFromTop);
+  
+          if (absDistance < smallestDistance) {
+            smallestDistance = absDistance;
+            closestIndex = i;
+          }
         }
       }
-
-      if (currentLabel !== activeDateLabel) {
-        setActiveDateLabel(currentLabel);
+  
+      if (closestIndex !== -1) {
+        const [newLabel] = entries[closestIndex];
+  
+        if (newLabel !== activeDateLabel) {
+          setActiveDateLabel(newLabel);
+        }
+      } else if (entries.length > 0) {
+        // Fallback: si ninguno ha pasado el top, usa el primero
+        const [firstLabel] = entries[0];
+        if (firstLabel !== activeDateLabel) {
+          setActiveDateLabel(firstLabel);
+        }
       }
     };
-
+  
     container.addEventListener("scroll", handleScroll);
-    handleScroll();
-
+    handleScroll(); // Ejecutar inicialmente
+  
     return () => container.removeEventListener("scroll", handleScroll);
   }, [messages]);
-
-
-
   const handleKeyDown = (e) => {
     if (e.key === 'y') {
       setIsDropping(false);
@@ -1628,7 +1651,6 @@ export const ChatBody = ({
     tokenSelected(selectedOption[t("tokenOpenAI")]);
   }, [selectedOption[t("tokenOpenAI")]]);
 
-  console.log('esto es tokens', tokens)
 
   const tokenSelected = async (tokenText) => {
 
@@ -2956,7 +2978,7 @@ export const ChatBody = ({
 };
 
 const ChatView = ({ }) => {
-  const [t] = useTranslation("ChatView");
+  const [t] = useTranslation(["ChatView","Preview"]);
   const { agentId, chatId } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();

@@ -96,5 +96,15 @@
   "selectOneMoreFlows": "1つまたは複数のフローを選択",
     "logo": "ロゴ",
   "stateHistory": "ステータス履歴",
-  "selectAnOption": "オプションを選択"
+  "selectAnOption": "オプションを選択",
+  "just_now": "たった今",
+  "minutes_ago_one": "1分前",
+  "minutes_ago_other": "{{count}}分前",
+  "hours_ago_one": "1時間前",
+  "hours_ago_other": "{{count}}時間前",
+  "days_ago_one": "昨日",
+  "days_ago_other": "{{count}}日前",
+  "months_ago_one": "先月",
+  "months_ago_other": "{{count}}ヶ月前",
+  "automationQuestion": "{{type}} の自動化は何に役立ちますか？"
 }

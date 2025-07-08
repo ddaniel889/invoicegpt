@@ -39,7 +39,7 @@ const SelectInfoToProcess = ({
   setShowVariableModal,
   setTypeVariableModal
 }) => {
-  const [t] = useTranslation("AutomatesComponent");
+  const [t] = useTranslation(["AutomatesComponent",'Preview']);
   const { user } = useSelector((state) => state.user)
   const [fileKeywords, setFileKeywords] = useState([]);
   const [labels, setLabels] = useState([]);

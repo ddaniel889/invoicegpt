@@ -69,5 +69,10 @@
     "addYourInvoices": "Add your invoices from",
     "selectAnAccount": "Select an account",
     "notYetAdded": "Not added yet",
-    "alphabeticOrder": "Alphabetical Order"
+    "alphabeticOrder": "Alphabetical Order",
+    "date": "Date",
+    "1month": "1 Month",
+    "3month": "3 Months" ,
+    "6month": "6 Months",
+    "1year": "1 Year"  
 }

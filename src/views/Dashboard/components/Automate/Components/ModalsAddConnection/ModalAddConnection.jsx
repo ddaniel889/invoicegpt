@@ -5,6 +5,7 @@ import { ReactComponent as EyePassword } from "../../../../assets/eyePassword.sv
 import { ReactComponent as EyePasswordSlash } from "../../../../assets/eyePasswordSlash.svg";
 import Button from "../../../Button/Button";
 import { useDispatch, useSelector } from "react-redux";
+import { ReactComponent as MoreInfoIcon } from "../../../../assets/moreInfoIcon.svg";
 
 import { addAuth } from "@src/actions/automate";
 import { setAddConnectionAutomationsByGmail } from "../../../../../../slices/automateSlices";
@@ -13,7 +14,8 @@ import WrongAlert from "../WrongAlert/WrongAlert";
 import SMTPModalAddConnection from "./SMTPModalAddConnection";
 import { useTranslation } from "react-i18next";
 import { getTelematelToken } from "../../../../../../actions/automate";
-
+import { useNavigate } from "react-router-dom";
+import { setShowModal } from "../../../../../../slices/userSlices";
 const ModalAddConnection = ({
   close,
   IconHeader,
@@ -24,6 +26,8 @@ const ModalAddConnection = ({
   TextLogin2,
   customCss,
   addType,
+  setQuestion,
+  selectedAgent
 }) => {
   const dispatch = useDispatch();
   const [t] = useTranslation("AutomatesComponent");
@@ -39,7 +43,7 @@ const ModalAddConnection = ({
   const [connectionSuccefull, setConnectionSuccefull] = useState(false);
   const [showOutlookModal, setShowOutlookModal] = useState(false);
   const userId = useSelector((state) => state.user.user.id);
-
+  const navigate = useNavigate()
   const { authOutlook, authDrive } = globalState;
 
   useEffect(() => {
@@ -172,6 +176,28 @@ const ModalAddConnection = ({
               }}
               headerStyle={{ padding: "8px 0px" }}
               buttonHeaderStyle={{ padding: "6px 8px", marginRight: "10px" }}
+              childrenLeft={
+              <Button headerStyle={{ all: "unset" }}
+              action={() => {
+                setQuestion(`${t('automationQuestion', { type })}`)
+                if (selectedAgent._id) {
+                  navigate(`/admin/chat/${selectedAgent._id}`, {
+                    state: {
+                      rowId: `${t('automationQuestion', { type })}`,
+                      selectedAgentState: selectedAgent
+                    },
+                  });
+                  dispatch(setShowModal(false))
+                }else{
+                  dispatch(setShowModal('selectAgent'))
+                }
+                // setShowSelectAgent(true)
+
+              }}>
+                
+              <MoreInfoIcon className={styles.moreInfoContainer} />
+
+            </Button>}
             >
               <button
                 className={styles.cancelButton}

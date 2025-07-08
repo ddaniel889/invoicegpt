@@ -113,6 +113,10 @@
   "Logistics":"Logística",
   "Fintech":"Fintech",
     "orderByCategory":"Ordenar por categoria",
-  "Ecommerce":"E-commerce"
-
+  "Ecommerce":"E-commerce",
+  "date": "Fecha",
+  "1month": "1 Mes" ,
+  "3month": "3 Meses" ,
+  "6month": "6 Meses" ,
+  "1year": "1 Año" 
 }

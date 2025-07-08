@@ -69,6 +69,11 @@
     "addYourInvoices": "Fügen Sie Ihre Rechnungen hinzu von",
     "selectAnAccount": "Wählen Sie ein Konto",
     "notYetAdded": "Noch nicht hinzugefügt",
-    "alphabeticOrder": "Alphabetische Reihenfolge"
+    "alphabeticOrder": "Alphabetische Reihenfolge",
+    "date": "Datum" ,
+    "1month": "1 Monat",
+    "3month": "3 Monate" ,
+    "6month": "6 Monate" ,
+    "1year": "1 Jahr" 
   }
   

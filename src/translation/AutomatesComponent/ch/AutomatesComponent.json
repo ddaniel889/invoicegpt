@@ -183,5 +183,9 @@
     "5Days": "5天",
     "moreVariables": "变量",
     "firtsDayMonth": "每月的第一天，创建的发票将以更新的日期保存在所选位置。"  ,
-    "addNote": "添加备注"
+    "addNote": "添加备注",
+    "automationQuestion": "自动化 {{type}} 有什么用？" ,
+    "addYourInvoices": "添加您的发票到" ,
+    "modifyYourInvoices": "修改您的发票来源：",
+    "conditionalHere": "在这里写条件语句"
 }
