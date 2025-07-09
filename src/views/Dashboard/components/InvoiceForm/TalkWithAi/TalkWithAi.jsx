@@ -10,7 +10,6 @@ import { getAgents } from "../../../../../actions/agents.js";
 import { v4 as uuidv4 } from "uuid";
 const TalkWithAi = ({ stateDoc }) => {
   const [t] = useTranslation("ChatView");
-
   const [tempInstruction, setTempInstruction] = useState("");
   const [language, setlanguage] = useState("");
   const [filePayload, setFilePayload] = useState(null);
@@ -175,7 +174,8 @@ const TalkWithAi = ({ stateDoc }) => {
       } else {
         const startTime = Date.now();
         const frontendTime = Date.now();
-        await fetch(`${apiUrl}/api/chat/${stateDoc._id}/messages`, {
+        // `${apiUrl}/api/chat/${selectedAgent._id}/${selectedChat}/messages
+        await fetch(`${apiUrl}/api/chat/${agentName}/${selectedChat}/messages`, {
           method: "POST",
           body: JSON.stringify({
             text: text,
@@ -406,7 +406,7 @@ const TalkWithAi = ({ stateDoc }) => {
 
   const handleChat = (action) => {
 
-    handleSendMessage(action.text, stateDoc, stateDoc.documentTitle, action.file);
+    handleSendMessage(action.text, stateDoc, stateDoc.filename, action.file);
   };
 
   const navigate = useNavigate();
@@ -433,7 +433,7 @@ const TalkWithAi = ({ stateDoc }) => {
     () => {
       const search = async () => {
         const res = await dispatch(
-          getChatAgents({ agentName: stateDoc.documentTitle, type: 'docConfiguration' })
+          getChatAgents({ agentName: stateDoc.filename, type: 'docConfiguration' })
         );
         setMessages(res.payload.messages || []);
         setAutoClear(res.payload.autoClear)
@@ -543,6 +543,7 @@ const TalkWithAi = ({ stateDoc }) => {
         chatId={id}
         itemsSelected={itemsSelected}
         setItemsSelected={setItemsSelected}
+        hiddeCarousel={true}
       />
       {showCorporativeModal && (
         <CorporativeModalText

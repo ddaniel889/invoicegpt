@@ -8,6 +8,7 @@ import {ReactComponent as SearchGray} from '../../../../assets/searchGray.svg'
 import MentionInput from "../MentionInput/MentionInput";
 import { getVariable } from "../../../../../../actions/user";
 import { useDispatch, useSelector } from "react-redux";
+import { setShowModal } from "../../../../../../slices/userSlices";
 
 const FiltersLabelOptionsTemplate = ({
   // conditionCurrency,
@@ -218,6 +219,7 @@ const FiltersLabelOptionsTemplate = ({
         <button
         className={styles.btnNewVariable}
              onClick={() => {
+              dispatch(setShowModal('variable'))
                setShowVariableModal(true);
                setTypeVariableModal('automate');
              }}

@@ -21,6 +21,7 @@ const sendTextData = async ({
         threadId,
         replyId,
         record,
+        typeChat
       } = conf
 
       let prompt = ""
@@ -33,26 +34,34 @@ const sendTextData = async ({
       const tokensOutput = Array.from(tokenOutput1);
 
       
-      if (userId && agentId && chatId) {
+      if (userId  && chatId) {
         const dbChat = await connectDB(`db_${userId}_chat`);
-        let chat = await dbChat.get(chatId)
+        let chat;
 
-        if (!chat) {
+        try {
+          chat = await dbChat.get(chatId);
+        } catch (err) {
+          if (err.statusCode === 404) {
+            // No existe, lo creamos
             chat = {
               _id: chatId,
-              agent: agentId,
+              agent: agentId || 'default',
               name: "Nuevo Chat",
               messages: [],
+              typeChat,
               createdAt: new Date().toISOString(),
               updatedAt: new Date().toISOString(),
-            }
-            console.log('11', chat)
-      
+            };
+        
+            console.log('Creando nuevo chat:', chat);
             const newChat = await dbChat.insert(chat);
-
-            chat._rev = newChat.rev
-            // chat = await dbChat.get(chatId)
-        } 
+            chat._rev = newChat.rev;
+          } else {
+            console.error("Error inesperado al buscar el chat:", err);
+            throw err; // Re-lanza si no es un error 404
+          }
+        }
+        
         // else{
         //   // chat = chat.docs[0];
         // }

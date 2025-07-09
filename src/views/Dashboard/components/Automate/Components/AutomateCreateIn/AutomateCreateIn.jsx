@@ -28,11 +28,19 @@ import { ReactComponent as EmailGray } from "../../../../assets/EmailGray.svg";
 import { ReactComponent as GoogleDrive } from "../../../../assets/driveCircle.svg";
 import { ReactComponent as DropBox } from "../../../../assets/dropboxCircle.svg";
 import { ReactComponent as OneDrive } from "../../../../assets/oneDriveCircle.svg";
-
+import { ReactComponent as GmailIcon } from "../../../../assets/gmailwithoutbg.svg";
+import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
+import { ReactComponent as EmailIcon } from "../../../../assets/email.svg";
+import { ReactComponent as DriveIcon } from "../../../../assets/driveCircle.svg";
+import { ReactComponent as DropboxIcon } from "../../../../assets/dropbox-icon.svg";
+import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
+import { ReactComponent as SharepointIcon } from "../../../../assets/sharePointCircle.svg";
+import { ReactComponent as OneDriveIcon } from "../../../../assets/oneDriveCircle.svg";
 import AttachmentNotification from "../AttachmentNotification/AttachmentNotification";
 import { useTranslation } from "react-i18next";
 import FilterInfoDateKey from "../FilterInfoDateKey/FilterInfoDateKey";
 import StatsAutomate from "../StatsAutomate/StatsAutomate";
+import ChatAutomate from "./ChatAutomate/ChatAutomate";
 
 const AutomateCreateIn = ({
   type,
@@ -59,7 +67,20 @@ const AutomateCreateIn = ({
   const [authDrive, setAuthDrive] = useState([]);
   const [userDevices, setUserDevices] = useState([]);
   const [authOneDrive, setAuthOneDrive] = useState([]);
+  const [toggleChatSettings,setToggleChatSettings] = useState('setting')
 
+  const iconComponents = {
+    "Gmail": <GmailIcon/>,
+    "Outlook": <OutlookIcon/>,
+    "SMTP": <EmailIcon/>,
+    "Google Drive": <DriveIcon/>,
+    "Dropbox": <DropboxIcon/>,
+    "WhatsApp": <WhatsAppIcon/>,
+    "Sharepoint": <SharepointIcon/>,
+    "One Drive": <OneDriveIcon/>,
+  };
+  
+  console.log('configurationconfigurationconfiguration',configuration)
 
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
@@ -295,6 +316,8 @@ const AutomateCreateIn = ({
         selectedEmailConnection={
           configuration?.selectedEmailConnection?.email || ""
         }
+        setToggleChatSettings={setToggleChatSettings}
+        toggleChatSettings={toggleChatSettings}
         setSelectedEmailConnection={(value) =>
           handleConfigurationChange("selectedEmailConnection", value)
         }
@@ -318,7 +341,7 @@ const AutomateCreateIn = ({
             setShowAddConnection(true);
           }
         }}
-        icon={iconType}
+        icon={iconComponents[type]}
         handleConfigurationChange={handleConfigurationChange}
         placeholder={
           authData?.length > 0 || authOutlook?.length > 0
@@ -333,6 +356,7 @@ const AutomateCreateIn = ({
         setIsOpenAutomate={setIsOpenAutomate}
         isOpenAutomate={isOpenAutomate}
       />
+      {toggleChatSettings  == 'setting' ? (
       <div className={styles.automateContainer}>
 
         {isOpenAutomate && (
@@ -403,6 +427,9 @@ const AutomateCreateIn = ({
           setShowGmailModalAddConnection={handleModalAddConnection}
         />
       </div>
+      ) : (
+        <ChatAutomate type={type}/>
+      )}
 
       {showSelectOutputLocation && (
         <SelectLocation
