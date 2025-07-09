@@ -1062,11 +1062,13 @@ const DocumentPreview = ({
     let loadingTask;
     (async () => {
       try {
+        console.log('esto es pdfUrl ',pdfUrl)
         const src = file ? URL.createObjectURL(file) : pdfUrl;
         loadingTask = pdfjsLib.getDocument(src);
         const pdf = await loadingTask.promise;
         const page = await pdf.getPage(1);
         const vp = page.getViewport({ scale: 1 });
+        console.log('esto es vp ',vp)
         setDimensions({ width: vp.width, height: vp.height });
       } catch (e) {
         console.error('Error midiendo PDF:', e);
@@ -1098,7 +1100,12 @@ const DocumentPreview = ({
     // embed.style.width = `${Math.min(dimensions.width * porcentWidthDiference / 100)}px`;
     embed.style.width = `${Math.min((dimensions.width * porcentWidthDiference / 100) + 16)}px`;
 
+    // console.log('esto es maxH',maxH)
+    //  console.log('esto es maxW',maxW)
+    //   console.log('esto es widthDiderence',widthDiderence)
   }, [dimensions]);
+
+  console.log('esto es dimension',dimensions)
 
 
 

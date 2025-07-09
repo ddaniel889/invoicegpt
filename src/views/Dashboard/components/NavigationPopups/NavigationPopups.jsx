@@ -50,7 +50,10 @@ const NavigationPopups = ({
   setShowCreateParameterFromPopup,
   // customStyleNavigationPopupsContainer
   setSeeBill,
-  seeBill
+  seeBill,
+  tableType,
+  contactTableId
+  
 }) => {
   const components = [
     {
@@ -86,6 +89,8 @@ const NavigationPopups = ({
           parameterAssetRef={parameterAssetRef}
           contactId={contactId}
           setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+          tableType={tableType}
+          contactTableId={contactTableId}
         />
       ),
     },
@@ -111,6 +116,7 @@ const NavigationPopups = ({
           typeContainer={typeContainer}
           setSeeBill={setSeeBill}
           seeBill={seeBill}
+          tableType={tableType}
         />
       ),
     },

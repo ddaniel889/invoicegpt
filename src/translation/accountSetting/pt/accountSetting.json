@@ -10,6 +10,7 @@
   "name": "Nome",
   "email": "Email",
   "code": "Código",
+   "seeMore": "Ver mais",
   "password": "Senha",
   "change": "Alterar",
   "verify": "Verificar",

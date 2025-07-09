@@ -1,6 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import styles from "./Tables.module.css";
 import { useDispatch, useSelector } from "react-redux";
+import optionDots from "../../assets/optionDots.svg";
+import emptyImage from "../../assets/ImageEmpty.svg";
+import AmountTransaction from "../../components/AmountTransaction/AmountTransaction";
+import { useTranslation } from "react-i18next";
 import {
   createTable,
   createTableData,
@@ -26,11 +30,15 @@ import { ReactComponent as IconContact } from "../../components/HomeExplorer/ass
 import { ReactComponent as IconDocument } from "../../components/HomeExplorer/assets/icon-document.svg";
 import { ReactComponent as IconTables } from "../../components/HomeExplorer/assets/icon-tables.svg";
 import { ReactComponent as IconAsset } from "../../components/HomeExplorer/assets/icon-asset.svg";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { setContact, setContactTableId, setFatherNewContact } from "../../../../slices/contactsSlices";
+import { setPaginationSlice } from "../../../../slices/paginationSlices";
+import { setContactsTableLength, setFirstTimeContacts } from "../../../../slices/userSlices";
 const Tables = () => {
   const dispatch = useDispatch();
   // const [tables, setTables] = useState([]);
   // const [tableDataMap, setTableDataMap] = useState({});
+  const { t } = useTranslation(["Contacts","Assets"]);
   const dynamicTableRef = useRef(null);
   const [contactSelected, setContactSelected] = useState([]);
   const [activeSelectIndex, setActiveSelectIndex] = useState(null);
@@ -45,8 +53,22 @@ const Tables = () => {
   const [editedTableName, setEditedTableName] = useState("");
   const selectRef = useRef(null);
   const { tables, tableDataMap } = useSelector((state) => state.user);
+  const { user, tableView, contactsTableLength, firstTimeContact } = useSelector((state) => state.user);
   const navigate = useNavigate()
   const { id } = useParams()
+    const [selectedRowIndex, setSelectedRowIndex] = useState(null);
+     const popupButtonRef = useRef([]);
+     const longPressTriggeredRef = useRef(false);
+     const timerRef = useRef(null);
+   const { contactLimitSlice, contactPageSlice } = useSelector(
+    (state) => state.pagination
+  );
+
+    const [limit, setLimit] = useState(
+      (contactLimitSlice && contactLimitSlice) || 20
+    );
+    const [page, setPage] = useState((contactPageSlice && contactPageSlice) || 0);
+    const location = useLocation()
 
   console.log('id', id)
 
@@ -298,54 +320,12 @@ const Tables = () => {
     );
   };
 
-  const fnTableView = async () => {
-    await dispatch(getVariable({ type: "tableView" }));
-  };
-
-  const setOrderedTable = async (orderedColumns, key) => {
-    if (key) {
-      await dispatch(
-        createVariable({
-          variableData: {
-            title: "tableView",
-            type: "tableView",
-            contacts: orderedColumns,
-            parametersContacts: tableView.parametersContacts.map((item, i) =>
-              item.name === key
-                ? (() => {
-                  const { hidden, ...rest } = item;
-                  return { ...rest, delete: false };
-                })()
-                : item
-            ),
-          },
-        })
-      );
-      fnTableView();
-    } else {
-      await dispatch(
-        createVariable({
-          variableData: {
-            title: "tableView",
-            type: "tableView",
-            contacts: orderedColumns,
-          },
-        })
-      );
-      fnTableView();
-    }
-  };
-  const setWidthColumn = async (columnWidths) => {
-    await dispatch(
-      createVariable({
-        variableData: {
-          title: "tableView",
-          type: "tableView",
-          contactsWidth: columnWidths,
-        },
-      })
+   const toggleContactSelection = async (contactId) => {
+    setSelectedContactIds((prev) =>
+      prev.includes(contactId)
+        ? prev.filter((id) => id !== contactId)
+        : [...prev, contactId]
     );
-    fnTableView();
   };
 
   const recient = (fecha) => {
@@ -396,6 +376,275 @@ const Tables = () => {
   }, []);
 
   const inputRefs = useRef({});
+
+
+   const [allAssetsInfo, setAllAssetsInfo] = useState([]);
+   const [selectedIds, setSelectedIds] = useState([]);
+  const selectAllContacts = (data) => {
+    if (contactSelected.length === data.length) {
+      setContactSelected([]);
+      setSelectedIds(false);
+      setAllAssetsInfo([]);
+    } else {
+      setSelectedIds(true);
+      const allContactIndexes = data.map((contact) => contact._id); 
+      setAllAssetsInfo(data);
+      setContactSelected(allContactIndexes);
+    }
+  };
+  const selectContact = (rowIndex, contact) => {
+    setContactSelected((prevItem) => {
+      if (prevItem.includes(contact._id)) {
+        return prevItem.filter((i) => i !== contact._id);
+      } else {
+        return [...prevItem, contact._id];
+      }
+    });
+  };
+
+   const inputRef = useRef(null);
+
+const handleMouseDown = (index,row) => {
+     longPressTriggeredRef.current = false;
+    timerRef.current = setTimeout(() => {
+      longPressTriggeredRef.current = true;
+      inputRef.current?.click()
+      selectContact(index, row);
+    }, 600); 
+  };
+
+  const handleMouseUp = () => {
+    clearTimeout(timerRef.current);
+  };
+
+  const contactRenderRow = (row, index, onSelect, orderedColumns, tableId) => (
+    <tr
+      key={index}
+      className={styles.optionsTr}
+      onClick={() => handleClick(row)}
+      onDoubleClick={() => handleDoubleClick(row,tableId)}
+      onMouseDown={() => handleMouseDown(index,row)}
+      onMouseUp={handleMouseUp}
+    >
+      <td style={{
+        position: selectedRowIndex === index && 'static'
+      }}>
+        <div className={styles.optionsTd}>
+          <div className={styles.inputWrapperHover}>
+            <input
+              ref={inputRef}
+              type="checkbox"
+              name="contactSelected"
+              onChange={() => { }}
+              onClick={(e) => {
+                e.stopPropagation(); 
+              }}
+              checked={contactSelected.includes(row._id) ? true : false}
+            />
+            <div className={styles.inputContainer} onClick={(e) => {
+              e.stopPropagation();
+              console.log('esto es el onclick del ')
+              // toggleContactSelection(row?._id)
+              selectContact(index, row);
+              // setAllAssetsInfo((prevState) => {
+              //   const exists = prevState.some(
+              //     (asset) => asset._id === row._id
+              //   );
+
+              //   if (exists) {
+              //     return prevState.filter((asset) => asset._id !== row._id);
+              //   } else {
+              //     return [...prevState, row];
+              //   }
+              // });
+              // handleDivClick()
+            }}></div>
+          </div>
+          <div className={styles.edit}>
+            <div
+              ref={(el) => (popupButtonRef.current[index] = el)}
+              onClick={(e) => handleActions(e, index, row)}
+              className={styles.dotsOptions}
+            >
+              <img src={optionDots} />
+            </div>
+          </div>
+        </div>
+        {selectedRowIndex === index && (
+          <div className={styles.optionsPopupContainer}>
+            <OptionsPopup
+              style={{
+                position: "fixed",
+                top:
+                  popupButtonRef.current[index].getBoundingClientRect().top +
+                  popupButtonRef.current[index].offsetHeight,
+                left: popupButtonRef.current[index].getBoundingClientRect().left,
+              }}
+              close={() => {
+                setSelectedRowIndex(null);
+              }}
+              options={[
+                {
+                  label: t("edit"),
+                  onClick: () => {
+                    handleEditContact();
+                    setSelectedRowIndex(null);
+                    setSelectedContact(row?.id);
+                    setNewContact(true);
+
+                  },
+                },
+                {
+                  label: t("delete"),
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    handleDeleteContact(e, row?._id);
+                    setSelectedRowIndex(null);
+                  },
+                },
+                {
+                  label: (
+                    <>
+                      <StarPlus /> {t("askAi")}
+                    </>
+                  ),
+                  askAi: true,
+                  onClick: (e) => {
+                    e.stopPropagation();
+                    talkToAi()
+                    setTalkToAIContactInfo(row)
+                    setSelectedRowIndex(null);
+                  },
+                },
+              ]}
+            />
+          </div>
+        )}
+      </td>
+      {orderedColumns.filter(col => !col.hidden).map(({ key, createdAt }, index) => {
+        const value = key === "paymethod"
+          ? row.paymethod?.map((method, i) =>
+            <span key={i}>{method.bank} - {method.accountNumber} ({method.currency})</span>
+          )
+          : key === "createdAt"
+            ? row.createdAt ? formatAgoDate({ dateString: row.createdAt, t }) : ""
+            : key === "companyPhoneNumber"
+              ? `${row?.companyPhoneNumber?.[0]?.code || ""}${row?.companyPhoneNumber?.[0]?.number || ""}`
+              : key === "contactName"
+                ? <div className={styles.name}>
+                  <img src={row.image || emptyImage} alt="" />
+                  <div>
+                    <span>{row?.contactName}</span>
+                    <span>{row?.type}</span>
+                  </div>
+                </div>
+                : key === "transactions"
+                  ? <div className={styles.transacciones}>
+                    <a
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        dispatch(clearDoc());
+                        dispatch(
+                          setPaginationSlice({
+                            contactLimitSlice: limit,
+                            contactPageSlice: page,
+                          })
+                        );
+                        handleGetOneContact(row);
+                      }}
+                    >
+                      {t("see")}
+                    </a>
+                    <AmountTransaction
+                      row={row}
+                    />
+                  </div>
+                  : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
+        return <td key={key} style={{ background: recient(createdAt) && firstTimeContact ? "#e4fff9" : "transparent" }}>{value}</td>;
+      })}
+      
+    </tr>
+  );
+
+   const toggleSelection = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+    );
+  };
+
+
+  const fnTableView = async () => { await dispatch(getVariable({ type: 'tableView' })) }
+
+  const setOrderedTable = async (orderedColumns,key,id) => {
+
+    console.log('esto es  orderedColumns entra en setOrderedTable',orderedColumns)
+    console.log('esto es id entra en setOrderedTable',id)
+    if(key){
+      await dispatch(createVariable({
+                  variableData: {
+                    title: "tableView", type: "tableView",tables :{...tableView.tables,[id]: orderedColumns},
+                   parametersTables: { ...tableView.parametersTables, [`parameters_${id}`]: tableView?.parametersTables?.[`parameters_${id}`]?.map((item, i) =>
+                   item.name === key
+              ? (() => {
+                  const { hidden, ...rest } = item;
+                  return { ...rest, delete: false };
+                })()
+              : item
+          )}
+        
+                  }
+                }))
+                 fnTableView()
+    } else    {
+      await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", tables :{...tableView.tables,[id]: orderedColumns} } }))
+     fnTableView()
+    }
+
+   
+  }
+  const setWidthColumn = async (columnWidths, id) => {
+    await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", widthTables:  { ...tableView?.widthTables, [id]: columnWidths} } }))
+    fnTableView()
+  }
+
+  useEffect(() => {
+    if (tableView?.contacts?.length > 0 && tableView?.contacts?.length != contactsTableLength) {
+      if (contactsTableLength !== 0) {
+        if (tableView?.contacts?.length > contactsTableLength) dispatch(setFirstTimeContacts(true))
+      } else dispatch(setFirstTimeContacts(false))
+      dispatch(setContactsTableLength(tableView?.contacts?.length))
+    }
+  }, [tableView])
+
+
+  useEffect(() => {
+    if (!tableView || tableView.length === 0) fnTableView();
+  }, []);
+
+  const handleClick = (row) => {
+      if(!(longPressTriggeredRef.current)){
+      dispatch(setContact(row));
+      dispatch(
+        setPaginationSlice({ contactLimitSlice: limit, contactPageSlice: page })
+      );
+      // setNewContact(false);
+      // setShowPopupNewContact(true)
+      dispatch(setFatherNewContact("contacts"));
+    }
+    // dispatch(markContactAsSeen({id:row._id}))
+    };
+    const handleDoubleClick = (row, tableId) => {
+      dispatch(setContact(row));
+      dispatch(
+          setPaginationSlice({ contactLimitSlice: limit, contactPageSlice: page })
+      );
+      // setShowPopupNewContact(false)
+      // setNewContact(false);
+      dispatch(setContactTableId(tableId))
+      dispatch(setFatherNewContact("tables"));
+      navigate(`/admin/contacts/${row._id}`,{ state: { backgroundLocation: location } });
+    };
+
   return (
     <div className={styles.tablesContainer}>
 
@@ -502,6 +751,7 @@ const Tables = () => {
                       if (table.type === "contacts") {
                         setActiveTable(table); // Guarda la tabla actual
                         setShowNewContact(true);
+                        dispatch(setContactTableId(table._id))
                       } else if (table.type === "assets") {
                         setShowNewAsset(true);
                         setActiveTable(table); // Guarda la tabla actual
@@ -546,8 +796,27 @@ const Tables = () => {
                   )}
                 </div>
               </div>
+                  {/* {console.log('esto es tableDataMap',tableDataMap)}
+                  {console.log('esto es table._id',table._id)} */}
+                   <DynamicTable
+                                    columns={table.headers}
+                                    ref={dynamicTableRef}
+                                    data={tableDataMap[table._id] || []}
+                                    renderRow={contactRenderRow}
+                                    selectedIds={contactSelected}
+                                    onSelectAll={selectAllContacts}
+                                    onSelect={toggleSelection}
+                                    setOrderedTable={setOrderedTable}
+                                    fatherOrder={`${table._id}`}
+                                    orderedColumnsInitial={tableView?.[table._id]}
+                                    setWidthColumn={setWidthColumn}
+                                    fatherWidth={`${table._id}`}
+                                    tables={true}
+                                    recient={recient}
+                                    tableId={table._id}
+                                  />
 
-              <table className={styles.table}>
+              {/* <table className={styles.table}>
                 <thead>
                   <tr>
                     <th></th>
@@ -580,7 +849,7 @@ const Tables = () => {
                       </tr>
                     ))}
                 </tbody>
-              </table>
+              </table> */}
             </div>
           );
         })}
@@ -588,6 +857,7 @@ const Tables = () => {
       </div>
       {showNewContact && (
         <>
+        {console.log('esto es activeTable',activeTable)}
           <NewContact
             setShowNewContact={setShowNewContact}
             newContactProp={true}
@@ -595,6 +865,7 @@ const Tables = () => {
             //   setShowNewBill={setShowNewBill}
             isGlobalTables={true}
             createData={createData}
+            tableType={activeTable.type}
             tableId={activeTable._id}
             headers={activeTable.headers}
           />
@@ -615,6 +886,7 @@ const Tables = () => {
           showAddTags={showAddTags}
           isGlobalTables={true}
           createData={createData}
+          tableType={activeTable.type}
           tableId={activeTable._id}
           headers={activeTable.headers}
           fn={() => { }}
@@ -627,6 +899,7 @@ const Tables = () => {
           getDocuments={() => { }}
           isGlobalTables={true}
           createData={createData}
+          tableType={activeTable.type}
           tableId={activeTable._id}
           headers={activeTable.headers}
         />

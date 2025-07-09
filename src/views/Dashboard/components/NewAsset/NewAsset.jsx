@@ -247,7 +247,8 @@ const NewProduct = ({
 
   createData, tableId, headers,
   setShowPopupNewAsset,
-  setShowCreateParameterFromPopup
+  setShowCreateParameterFromPopup,
+  tableType
 
 }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
@@ -1114,6 +1115,7 @@ const NewProduct = ({
                 complementaryRef={complementaryRef}
                 parameterAssetRef={parameterAssetRef}
                 setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+                tableType={tableType}
                 
               />
             </div>

@@ -458,6 +458,7 @@ const ContactItem = ({ contact, t, handleSelectCard}) => {
                 </div>
             </div>
             <div className={style.contactRightColumn}>
+              <div className={style.firstPart}>
                 <div className={style.btnContactInfoContainer}>
                       {/* {contact?.companyPhoneNumber?.length > 0 && ( */}
                             {true && (               
@@ -504,7 +505,7 @@ const ContactItem = ({ contact, t, handleSelectCard}) => {
                                   }
                                 </div>
                           </div>
-
+                        </div>
                           <div>
                             <ThreeVerticalPoints/>
                           </div>
@@ -732,6 +733,7 @@ const AssetItem = ({ asset, t, handleSelectCard }) => {
                 </div>
             </div>
                 <div className={style.contactRightColumn}>
+                   <div className={style.firstPart}>
                 <div className={style.btnContactInfoContainer}>
                       {/* {contact?.companyPhoneNumber?.length > 0 && ( */}
                             {true && (               
@@ -770,7 +772,7 @@ const AssetItem = ({ asset, t, handleSelectCard }) => {
                                   }
                                 </div>
                           </div>
-
+                    </div>
                           <div>
                             <ThreeVerticalPoints/>
                           </div>

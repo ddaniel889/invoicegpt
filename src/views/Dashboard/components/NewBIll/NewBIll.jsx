@@ -86,7 +86,8 @@ const NewBIll = ({ setShowNewBill,
   fatherDoc ,
 
   isGlobalTables,
-  createData, tableId, headers 
+  createData, tableId, headers ,
+  tableType
 }) => {
   const dispatch = useDispatch();
   const { t } = useTranslation("navbarAdmin");
@@ -720,6 +721,7 @@ const NewBIll = ({ setShowNewBill,
                 customStyleNavigationPopupsContainer={customStyleNavigationPopupsContainer}
                 setSeeBill={setSeeBill}
                 seeBill={seeBill}
+                tableType={tableType}
               />
             </div>
             <div className={styles.containerNewContactForm} style={customStyleColumnRightContactInfo}>

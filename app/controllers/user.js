@@ -2222,6 +2222,9 @@ const createVariable = async (req, res) => {
       parametersContacts,
       parametersAssets,
       parametersDocs,
+      tables,
+      parametersTables,
+      widthTables
     } = variableData;
 
     const user = req.user;
@@ -2274,6 +2277,9 @@ const createVariable = async (req, res) => {
         ...(parametersContacts && { parametersContacts }),
         ...(parametersAssets && { parametersAssets }),
         ...(parametersDocs && { parametersDocs }),
+        ...(tables && { tables }),
+        ...(parametersTables && { parametersTables }),
+        ...(widthTables && { widthTables }),
       };
 
       result = await dbVariables.insert(updatedVariable);
@@ -2306,6 +2312,9 @@ const createVariable = async (req, res) => {
         ...(parametersContacts && { parametersContacts }),
         ...(parametersAssets && { parametersAssets }),
         ...(parametersDocs && { parametersDocs }),
+        ...(tables && { tables }),
+        ...(parametersTables && { parametersTables }),
+        ...(widthTables && { widthTables }),
         userId: user._id,
       };
 

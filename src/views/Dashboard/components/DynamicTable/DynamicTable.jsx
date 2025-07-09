@@ -35,7 +35,9 @@ import { getVariable, updateAccount } from "../../../../actions/user";
   showThead,
   fatherWidth,
   setWidthColumn,
-  recient
+  recient,
+  tableId,
+  tables
 }, forwardedRef) => {
   const [t] = useTranslation('Contacts')
   const [sortConfig, setSortConfig] = useState({
@@ -46,16 +48,18 @@ import { getVariable, updateAccount } from "../../../../actions/user";
   const [localLimit, setLocalLimit] = useState(limit)
   const {user, tableView} = useSelector(state => state.user)
   const [columnSave, setColumnSave] = useState(false)
-  const [columnWidths, setColumnWidths] = useState(tableView?.[fatherWidth] || {});
+  const [columnWidths, setColumnWidths] = useState( (tableView?.[fatherWidth] && typeof tableView?.[fatherWidth] === "object" && Object.keys(tableView?.[fatherWidth]).length > 0 )? tableView?.[fatherWidth] :
+  ( tableView?.widthTables?.[fatherWidth] && typeof tableView?.widthTables?.[fatherWidth] === "object" &&  Object.keys(tableView?.widthTables?.[fatherWidth]).length > 0) ?  tableView?.widthTables?.[fatherWidth] : {});
+  
   const dispatch = useDispatch()
 
     const initialOrder = tableView?.[fatherOrder]?.length
   ? tableView[fatherOrder].map((col) => col.key):
+  tableView?.tables?.[fatherOrder]?.length
+  ? tableView?.tables?.[fatherOrder].map((col) => col.key):
      orderedColumnsInitial?.length
   ? orderedColumnsInitial.map((col) => col.key)
   : columns?.map((c) => c.key);
-
-
 
 const [columnOrder, setColumnOrder] = useState(initialOrder);
 
@@ -87,6 +91,9 @@ let orderedColumns = columnOrder.map((key) => {
  if(tableView?.[fatherOrder]?.length){
   newColumn = tableView?.[fatherOrder].find(col => col.key == key)
    return newColumn || { key, label: key };
+ } else if (tableView?.tables?.[fatherOrder]?.length){
+  newColumn = tableView?.tables?.[fatherOrder].find(col => col.key == key)
+   return newColumn || { key, label: key };
  } else  return found || { key, label: key };
 });
 
@@ -104,26 +111,53 @@ useEffect(() => {
     if (JSON.stringify(newOrder) !== JSON.stringify(columnOrder)) {
       setColumnOrder(newOrder);
     }
+  } else {
+    const docs = tableView?.tables?.[fatherOrder];
+    if (docs?.length) {
+    const newOrder = docs.map((col) => col.key);
+
+
+    if (JSON.stringify(newOrder) !== JSON.stringify(columnOrder)) {
+      setColumnOrder(newOrder);
+    }
   }
+  }
+
+  if(Object.keys(columnWidths).length === 0){
+   const candidate1 = tableView[fatherWidth];
+  const candidate2 = tableView?.widthTables?.[fatherWidth];
+
+  if (candidate1 && typeof candidate1 === "object" && Object.keys(candidate1).length > 0) {
+    setColumnWidths(candidate1);
+  } else if (candidate2 && typeof candidate2 === "object" && Object.keys(candidate2).length > 0) {
+    setColumnWidths(candidate2);
+  }
+}
+
+
+
+
 }, [tableView]);
 
   useEffect(()=> {
     if(tableView){
-      setOrderedTable && setOrderedTable(orderedColumns)
+      setOrderedTable && setOrderedTable(orderedColumns,"",tableId )
     }
   },[columnOrder])
 
-    useEffect(()=> {
-    if (!tableView) return;
+  //   useEffect(()=> {
+  //   if (!tableView) return;
 
-  const handler = setTimeout(() => {
-    setWidthColumn && setWidthColumn(columnWidths);
-  }, 500);
+  // const handler = setTimeout(() => {
+  //   console.log('esto es el seteador de anchos',columnWidths )
+    
+  //   setWidthColumn && setWidthColumn(columnWidths,tableId);
+  // }, 500);
 
-  return () => {
-    clearTimeout(handler); 
-  };
-  },[columnWidths])
+  // return () => {
+  //   clearTimeout(handler); 
+  // };
+  // },[columnWidths])
 
 
 
@@ -225,7 +259,7 @@ useEffect(() => {
                     ref={inputRef}
                     type="checkbox"
                     checked={selectedIds && selectedIds.length === data.length}
-                    onChange={onSelectAll}
+                    onChange={tables ?() => onSelectAll(data) : onSelectAll}
                   />
               <div className={styles.inputContainer} onClick={(e) => {
               e.stopPropagation();
@@ -239,6 +273,7 @@ useEffect(() => {
           recient={recient}
           columnWidths={columnWidths}
           setColumnWidths={setColumnWidths}
+          setWidthColumn={setWidthColumn}
           setOrderedTable={setOrderedTable}
           orderedColumns={orderedColumns}
             sortConfig={sortConfig}
@@ -247,6 +282,7 @@ useEffect(() => {
             index={index}
             path={path}
             fatherOrder={fatherOrder}
+            tableId={tableId}
             onClick={() => {
               const sortKey =
                 col.key === "id" || col.key === "state"
@@ -263,8 +299,8 @@ useEffect(() => {
           </tr>
         </thead>
         <tbody>
-          {localLimit ? sortedData.slice(0,localLimit).map((item, index) => renderRow(item, index, onSelect,orderedColumns)) :
-          sortedData.map((item, index) => renderRow(item, index, onSelect,orderedColumns))}
+          {localLimit ? sortedData.slice(0,localLimit).map((item, index) => renderRow(item, index, onSelect,orderedColumns, tableId)) :
+          sortedData.map((item, index) => renderRow(item, index, onSelect,orderedColumns,tableId))}
         </tbody>
       </table>
           </SortableContext>
