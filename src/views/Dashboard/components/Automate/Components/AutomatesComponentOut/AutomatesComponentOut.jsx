@@ -38,7 +38,9 @@ const AutomatesComponentOut = ({
   showVariableListModal, setShowVariableListModal,
   showVariableModal, setShowVariableModal,setHideAutomate,cardSelected,
   setQuestion,
-  selectedAgent
+  selectedAgent,
+  configuration,
+  setConfiguration
 }) => {
   const [t] = useTranslation("AutomatesComponent");
   const { user } = useSelector((state) => state.user);
@@ -291,71 +293,76 @@ const AutomatesComponentOut = ({
       return "";
     }
 
-    setAgenciaConfiguration((prev) => {
+    setConfiguration((prev) => {
       const newConfigurationData = clearObject(prev);
       return newConfigurationData;
     });
-    setEsPublicoGestionaConfiguration((prev) => {
-      const newConfigurationData = clearObject(prev);
-      return newConfigurationData;
-    });
-    setFtpConfiguration((prev) => {
-      const newConfigurationData = clearObject(prev);
-      return newConfigurationData;
-    });
-    setGoogleSheetsConfiguration((prev) => {
-      const newConfigurationData = clearObject(prev);
-      return newConfigurationData;
-    });
-    setHoldedConfiguration((prev) => {
-      const newConfigurationData = clearObject(prev);
-      return newConfigurationData;
-    });
-    setOdooConfiguration((prev) => {
-      const newConfigurationData = clearObject(prev);
-      return newConfigurationData;
-    });
-    setTelematelConfiguration((prev) => {
-      const newConfigurationData = clearObject(prev);
-      return newConfigurationData;
-    });
-    setWhatsAppNotificationsConfiguration((prev) => {
-      const newConfigurationData = clearObject(prev);
-      return newConfigurationData;
-    });
-    setWoltersConfiguration((prev) => {
-      const newConfigurationData = clearObject(prev);
-      return newConfigurationData;
-    });
-    setXMLConfiguration((prev) => {
-      const newConfigurationData = clearObject(prev);
-      return newConfigurationData;
-    });
+    // setAgenciaConfiguration((prev) => {
+    //   const newConfigurationData = clearObject(prev);
+    //   return newConfigurationData;
+    // });
+    // setEsPublicoGestionaConfiguration((prev) => {
+    //   const newConfigurationData = clearObject(prev);
+    //   return newConfigurationData;
+    // });
+    // setFtpConfiguration((prev) => {
+    //   const newConfigurationData = clearObject(prev);
+    //   return newConfigurationData;
+    // });
+    // setGoogleSheetsConfiguration((prev) => {
+    //   const newConfigurationData = clearObject(prev);
+    //   return newConfigurationData;
+    // });
+    // setHoldedConfiguration((prev) => {
+    //   const newConfigurationData = clearObject(prev);
+    //   return newConfigurationData;
+    // });
+    // setOdooConfiguration((prev) => {
+    //   const newConfigurationData = clearObject(prev);
+    //   return newConfigurationData;
+    // });
+    // setTelematelConfiguration((prev) => {
+    //   const newConfigurationData = clearObject(prev);
+    //   return newConfigurationData;
+    // });
+    // setWhatsAppNotificationsConfiguration((prev) => {
+    //   const newConfigurationData = clearObject(prev);
+    //   return newConfigurationData;
+    // });
+    // setWoltersConfiguration((prev) => {
+    //   const newConfigurationData = clearObject(prev);
+    //   return newConfigurationData;
+    // });
+    // setXMLConfiguration((prev) => {
+    //   const newConfigurationData = clearObject(prev);
+    //   return newConfigurationData;
+    // });
   }, [type]);
 
   useEffect(() => {
     if (automationData) {
-      if (automationData.type === "esPúblico Gestiona") {
-        setEsPublicoGestionaConfiguration(automationData);
-      } else if (automationData.type === "Google Sheets") {
-        setGoogleSheetsConfiguration(automationData);
-      } else if (automationData.type === "XML") {
-        setXMLConfiguration(automationData);
-      } else if (automationData.type === "Odoo") {
-        setOdooConfiguration(automationData);
-      } else if (automationData.type === "Wolters") {
-        setWoltersConfiguration(automationData);
-      } else if (
-        automationData.automationData?.type === "whatsApp notifications"
-      ) {
-        setWhatsAppNotificationsConfiguration(automationData);
-      } else if (automationData.type === "Agencia Tributaria") {
-        setAgenciaConfiguration(automationData);
-      } else if (automationData.type === "FTP") {
-        setFtpConfiguration(automationData);
-      } else if (automationData.type === "Telematel") {
-        setTelematelConfiguration(automationData);
-      }
+      setConfiguration(automationData);
+      // if (automationData.type === "esPúblico Gestiona") {
+      //   setEsPublicoGestionaConfiguration(automationData);
+      // } else if (automationData.type === "Google Sheets") {
+      //   setGoogleSheetsConfiguration(automationData);
+      // } else if (automationData.type === "XML") {
+      //   setXMLConfiguration(automationData);
+      // } else if (automationData.type === "Odoo") {
+      //   setOdooConfiguration(automationData);
+      // } else if (automationData.type === "Wolters") {
+      //   setWoltersConfiguration(automationData);
+      // } else if (
+      //   automationData.automationData?.type === "whatsApp notifications"
+      // ) {
+      //   setWhatsAppNotificationsConfiguration(automationData);
+      // } else if (automationData.type === "Agencia Tributaria") {
+      //   setAgenciaConfiguration(automationData);
+      // } else if (automationData.type === "FTP") {
+      //   setFtpConfiguration(automationData);
+      // } else if (automationData.type === "Telematel") {
+      //   setTelematelConfiguration(automationData);
+      // }
     }
   }, [automationData]);
 
@@ -365,62 +372,66 @@ const AutomatesComponentOut = ({
 
         let selectedAutomationData;
 
-        if (type === "Telematel") {
-          selectedAutomationData = {
-            ...telematelConfiguration,
-            type: type,
-          };
-        } else if (type === "esPúblico Gestiona") {
-          selectedAutomationData = {
-            ...esPublicoGestionaConfiguration,
-            type: type,
-          };
-        } else if (type === "Google Sheets") {
-          selectedAutomationData = {
-            ...googleSheetsConfiguration,
-            type: type,
-          };
-        } else if (type === "XML") {
-          selectedAutomationData = {
-            ...XMLConfiguration,
-            type: "XML",
-          };
-        } else if (type === "Odoo") {
-          selectedAutomationData = {
-            ...odooConfiguration,
-            type: "Odoo",
-          };
-        } else if (type === "Wolters") {
-          selectedAutomationData = {
-            ...woltersConfiguration,
-            type: "Wolters",
-          };
-        } else if (type === "Agencia Tributaria") {
-          selectedAutomationData = {
-            ...agenciaConfiguration,
-            type: "Agencia Tributaria",
-          };
-        } else if (type === "whatsApp notifications") {
-          selectedAutomationData = {
-            ...whatsAppNotificationsConfiguration,
-            type: "whatsApp notifications",
-          };
-        } else if (type === "Holded") {
-          selectedAutomationData = {
-            ...holdedConfiguration,
-            type: "Holded",
-          };
-        } else if (type === "FTP") {
-          selectedAutomationData = {
-            ...ftpConfiguration,
-            type: "FTP",
-          };
-        } else if (type === "Acrobat") {
-          selectedAutomationData = {
-            ...acrobatConfiguration,
-            type: "Acrobat",
-          };
-        }
+        selectedAutomationData = {
+          ...configuration,
+          type: type,
+        };
+        // if (type === "Telematel") {
+        //   selectedAutomationData = {
+        //     ...telematelConfiguration,
+        //     type: type,
+        //   };
+        // } else if (type === "esPúblico Gestiona") {
+        //   selectedAutomationData = {
+        //     ...esPublicoGestionaConfiguration,
+        //     type: type,
+        //   };
+        // } else if (type === "Google Sheets") {
+        //   selectedAutomationData = {
+        //     ...googleSheetsConfiguration,
+        //     type: type,
+        //   };
+        // } else if (type === "XML") {
+        //   selectedAutomationData = {
+        //     ...XMLConfiguration,
+        //     type: "XML",
+        //   };
+        // } else if (type === "Odoo") {
+        //   selectedAutomationData = {
+        //     ...odooConfiguration,
+        //     type: "Odoo",
+        //   };
+        // } else if (type === "Wolters") {
+        //   selectedAutomationData = {
+        //     ...woltersConfiguration,
+        //     type: "Wolters",
+        //   };
+        // } else if (type === "Agencia Tributaria") {
+        //   selectedAutomationData = {
+        //     ...agenciaConfiguration,
+        //     type: "Agencia Tributaria",
+        //   };
+        // } else if (type === "whatsApp notifications") {
+        //   selectedAutomationData = {
+        //     ...whatsAppNotificationsConfiguration,
+        //     type: "whatsApp notifications",
+        //   };
+        // } else if (type === "Holded") {
+        //   selectedAutomationData = {
+        //     ...holdedConfiguration,
+        //     type: "Holded",
+        //   };
+        // } else if (type === "FTP") {
+        //   selectedAutomationData = {
+        //     ...ftpConfiguration,
+        //     type: "FTP",
+        //   };
+        // } else if (type === "Acrobat") {
+        //   selectedAutomationData = {
+        //     ...acrobatConfiguration,
+        //     type: "Acrobat",
+        //   };
+        // }
 
         if (
           type === "Telematel" ||
@@ -483,7 +494,28 @@ const AutomatesComponentOut = ({
 
   return (
     <>
-      {(() => {
+     <AutomateCreateOut
+                type={type}
+                configuration={configuration}
+                setConfiguration={setConfiguration}
+                typeContent={typeContent}
+                setShowCategory={handlePopUps}
+                formAutomateContainerRef={formAutomateContainerRef}
+                iconType={<EsPublico height={25} width={25} />}
+                IconHeaderModAddConnection={EsPublico}
+                close={close}
+                setIsModalAutomate={setIsModalAutomate}
+                setHideAutomate={setHideAutomate}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModal}
+                setShowVariableModal={setShowVariableModal}
+                setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
+              />
+      {/* {(() => {
         switch (type) {
           case "esPúblico Gestiona":
             return (
@@ -728,8 +760,15 @@ const AutomatesComponentOut = ({
           default:
             return <></>;
         }
-      })()}
-      {(() => {
+      })()} */}
+           <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={"category"}
+                configuration={configuration}
+                setConfiguration={setConfiguration}
+              />
+      {/* {(() => {
         switch (type) {
           case "esPúblico Gestiona":
             return (
@@ -835,7 +874,7 @@ const AutomatesComponentOut = ({
           default:
             return null;
         }
-      })()}
+      })()} */}
 
       {showQrWhatsApp && (
         <AddConnectionModal

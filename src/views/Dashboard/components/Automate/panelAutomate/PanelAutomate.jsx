@@ -47,7 +47,9 @@ const PanelAutomate = ({
   setHideAutomate,
   setShowModal,
   // setQuestion,
-  // question
+  // question,
+  configuration,
+  setConfiguration
 }) => {
   const {
     selectedEmailConnection,
@@ -181,7 +183,7 @@ const PanelAutomate = ({
 
   const [activeCard, setActiveCard] = useState(null);
   const [cardSelected, setCardSelected] = useState(dataFilter.find((card) => card.id === 1));
-
+console.log('cardSelected',cardSelected)
   const handleCardClick = (cardId) => {
     setActiveCard(cardId);
     const {id,...rest}  = dataFilter.find((card) => card.id === cardId)
@@ -339,7 +341,6 @@ const PanelAutomate = ({
       return 0;
     })
   }
-
 
 
 
@@ -681,51 +682,56 @@ const PanelAutomate = ({
               className={styles.formAutomateContainer}
               ref={formAutomateContainerRef}
             >
-              <AutomatesComponentIn
-                type={type}
-                cardSelected={cardSelected}
-                typeContent={typeContent}
-                isAnimating={isAnimating}
-                automationData={automationData}
-                formAutomateContainerRef={formAutomateContainerRef}
-                saveConfiguration={saveConfiguration}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
-                typeVariableModal={typeVariableModal}
-                setTypeVariableModal={setTypeVariableModal}
-                showVariableListModal={showVariableListModal}
-                setShowVariableListModal={setShowVariableListModal}
-                showVariableModalIn={showVariableModal}
-                // setQuestion={setQuestion}
-                selectedAgent={selectedAgent}
-                setShowVariableModalIn={setShowVariableModal}
-              />
-              <AutomatesComponentOut
-                type={type}
-                typeContent={typeContent}
-                isAnimating={isAnimating}
-                automationData={automationData}
-                formAutomateContainerRef={formAutomateContainerRef}
-                saveConfiguration={saveConfiguration}
-                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-                setSelectedCurrency={setSelectedCurrency}
-                selectedCurrency={selectedCurrency}
-                close={close}
-                setIsModalAutomate={setIsModalAutomate}
-                setHideAutomate={setHideAutomate}
-                cardSelected={cardSelected}
-                // setQuestion={setQuestion}
-                selectedAgent={selectedAgent}
-
-
-                typeVariableModal={typeVariableModal}
-                setTypeVariableModal={setTypeVariableModal}
-                showVariableListModal={showVariableListModal}
-                setShowVariableListModal={setShowVariableListModal}
-                showVariableModal={showVariableModal}
-                setShowVariableModal={setShowVariableModal}
-              />
+              {cardSelected.role == 'input' ? (
+                <AutomatesComponentIn
+                  type={type}
+                  cardSelected={cardSelected}
+                  typeContent={typeContent}
+                  isAnimating={isAnimating}
+                  automationData={automationData}
+                  formAutomateContainerRef={formAutomateContainerRef}
+                  saveConfiguration={saveConfiguration}
+                  setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                  setSelectedCurrency={setSelectedCurrency}
+                  selectedCurrency={selectedCurrency}
+                  typeVariableModal={typeVariableModal}
+                  setTypeVariableModal={setTypeVariableModal}
+                  showVariableListModal={showVariableListModal}
+                  setShowVariableListModal={setShowVariableListModal}
+                  showVariableModalIn={showVariableModal}
+                  configuration={configuration} 
+                  setConfiguration={setConfiguration}
+                  // setQuestion={setQuestion}
+                  selectedAgent={selectedAgent}
+                  setShowVariableModalIn={setShowVariableModal}
+                />
+              ) : (
+                <AutomatesComponentOut
+                  type={type}
+                  typeContent={typeContent}
+                  isAnimating={isAnimating}
+                  automationData={automationData}
+                  formAutomateContainerRef={formAutomateContainerRef}
+                  saveConfiguration={saveConfiguration}
+                  setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                  setSelectedCurrency={setSelectedCurrency}
+                  selectedCurrency={selectedCurrency}
+                  close={close}
+                  setIsModalAutomate={setIsModalAutomate}
+                  setHideAutomate={setHideAutomate}
+                  cardSelected={cardSelected}
+                  // setQuestion={setQuestion}
+                  selectedAgent={selectedAgent}
+                  typeVariableModal={typeVariableModal}
+                  setTypeVariableModal={setTypeVariableModal}
+                  showVariableListModal={showVariableListModal}
+                  setShowVariableListModal={setShowVariableListModal}
+                  showVariableModal={showVariableModal}
+                  setShowVariableModal={setShowVariableModal}
+                  configuration={configuration} 
+                  setConfiguration={setConfiguration}
+                />
+              )}
               
               <div className={styles.footer}>
                 <IconLock />

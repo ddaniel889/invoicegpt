@@ -2198,49 +2198,22 @@ const sendEmailUser = async (req, res) => {
 const createVariable = async (req, res) => {
   try {
     const { variableData } = req.body;
-    const {
-      title,
-      type,
-      description,
-      quantity,
-      compound,
-      selected,
-      population,
-      zipCode,
-      dni,
-      email,
-      province,
-      country,
-      taxNumber,
-      contacts,
-      assets,
-      docs,
-      contactsWidth,
-      assetsWidth,
-      docsWidth,
-      panelWidth,
-      parametersContacts,
-      parametersAssets,
-      parametersDocs,
-    } = variableData;
 
     const user = req.user;
 
 
-
-    if (!title || !type) {
+    if (!variableData?.title || !variableData?.type) {
       return res.status(400).json({ error: "El título y el tipo son obligatorios." });
     }
-
     const id = user._id.split("_").pop();
     const dbVariables = await connectDB(`db_${id}_variables`);
 
 
     const existing = await dbVariables.find({
       selector: {
-        title,
-        type,
-        ...(email && { email }),
+        title: variableData.title,
+        type: variableData.type,
+        ...(variableData.email && { email: variableData.email }),
         userId: user._id,
       },
       limit: 1,
@@ -2254,26 +2227,7 @@ const createVariable = async (req, res) => {
 
       const updatedVariable = {
         ...existingDoc,
-        ...(description && { description }),
-        ...(quantity !== undefined && { quantity }),
-        ...(selected !== undefined && { selected }),
-        ...(compound !== undefined && { compound }),
-        ...(population !== undefined && { population }),
-        ...(zipCode !== undefined && { zipCode }),
-        ...(dni !== undefined && { dni }),
-        ...(province !== undefined && { province }),
-        ...(taxNumber !== undefined && { taxNumber }),
-        ...(country !== undefined && { country }),
-        ...(contacts !== undefined && { contacts }),
-        ...(contactsWidth !== undefined && { contactsWidth }),
-        ...(assets !== undefined && { assets }),
-        ...(assetsWidth !== undefined && { assetsWidth }),
-        ...(docs !== undefined && { docs }),
-        ...(docsWidth !== undefined && { docsWidth }),
-        ...(panelWidth !== undefined && { panelWidth }),
-        ...(parametersContacts && { parametersContacts }),
-        ...(parametersAssets && { parametersAssets }),
-        ...(parametersDocs && { parametersDocs }),
+        ...variableData, // sobrescribe con los nuevos campos
       };
 
       result = await dbVariables.insert(updatedVariable);
@@ -2283,32 +2237,9 @@ const createVariable = async (req, res) => {
 
       const newVariable = {
         _id: uuidv4(),
-        title,
-        type,
-        ...(description && { description }),
-        ...(quantity !== undefined && { quantity }),
-        ...(selected !== undefined && { selected }),
-        ...(compound !== undefined && { compound }),
-        ...(population !== undefined && { population }),
-        ...(zipCode !== undefined && { zipCode }),
-        ...(dni !== undefined && { dni }),
-        ...(email !== undefined && { email }),
-        ...(province !== undefined && { province }),
-        ...(taxNumber !== undefined && { taxNumber }),
-        ...(country !== undefined && { country }),
-        ...(contacts !== undefined && { contacts }),
-        ...(contactsWidth !== undefined && { contactsWidth }),
-        ...(assets !== undefined && { assets }),
-        ...(assetsWidth !== undefined && { assetsWidth }),
-        ...(docs !== undefined && { docs }),
-        ...(docsWidth !== undefined && { docsWidth }),
-        ...(panelWidth !== undefined && { panelWidth }),
-        ...(parametersContacts && { parametersContacts }),
-        ...(parametersAssets && { parametersAssets }),
-        ...(parametersDocs && { parametersDocs }),
+        ...variableData,
         userId: user._id,
       };
-
       result = await dbVariables.insert(newVariable);
 
       return res.status(201).json({ message: "Variable creada exitosamente", data: result });

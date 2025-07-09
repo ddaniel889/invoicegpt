@@ -29,6 +29,18 @@ import { useTranslation } from "react-i18next";
 import LeyAntifraudeModalAddConnection from "../ModalsAddConnection/LeyAntifraudeModalAddConnection";
 import AttachmentNotificationOut from "../AttachmentNotificationOut/AttachmentNotificationOut";
 
+import { ReactComponent as TelematelIcon } from "../../../../assets/telematel.svg";
+import { ReactComponent as GoogleSheetsIcon } from "../../../../assets/excelCircle.svg";
+import { ReactComponent as XMLIcon } from "../../../../assets/XMLBig.svg";
+
+import { ReactComponent as OdooIcon } from "../../../../assets/OdooCircleNew.svg";
+import { ReactComponent as WoltersIcon } from "../../../../assets/wolters-icon.svg";
+import { ReactComponent as AgencyIcon } from "../../../../assets/agenciaTributariaCircle.svg";
+import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
+import { ReactComponent as FTPIcon } from "../../../../assets/WhiteFTPCircle.svg";
+import { ReactComponent as HoldedIcon } from "../../../../assets/WhiteHoldedCircle.svg";
+import { ReactComponent as EsPublico } from "../../../../assets/gestionaEsPubliconNewLogoCircle.svg";
+import VariableModal from "../../../VariableModal/VariableModal";
 const AutomateCreateOut = ({
   type,
   configuration,
@@ -40,12 +52,6 @@ const AutomateCreateOut = ({
   IconHeaderModAddConnection,
   close,
   setIsModalAutomate,
-  typeVariableModal,
-  setTypeVariableModal,
-  showVariableListModal,
-  setShowVariableListModal,
-  showVariableModal,
-  setShowVariableModal,
   setHideAutomate,
   setQuestion,
   selectedAgent
@@ -53,6 +59,9 @@ const AutomateCreateOut = ({
   const [t] = useTranslation("AutomatesComponent");
 
   const [showAddConnection, setShowAddConnection] = useState(false);
+  const [typeVariableModal, setTypeVariableModal] = useState("category");
+  const [showVariableListModal, setShowVariableListModal] = useState(false);
+  const [showVariableModal, setShowVariableModal] = useState(false);
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
   const [dataAddConnection, setDataAddConnection] = useState(null);
@@ -68,6 +77,19 @@ const AutomateCreateOut = ({
     info8: false,
     info9: false,
   });
+
+  const iconComponents = {
+    "Telematel": <TelematelIcon/>,
+    "Google Sheets": <GoogleSheetsIcon/>,
+    "XML": <XMLIcon/>,
+    "Odoo": <OdooIcon/>,
+    "Wolters": <WoltersIcon/>,
+    "Notificaciones Whatsapp": <WhatsAppIcon/>,
+    "Agencia Tributaria": <AgencyIcon/>,
+    "FTP": <FTPIcon/>,
+    "Holded": <HoldedIcon/>,
+    "esPúblico Gestiona": <EsPublico/>,
+  };
 
   const [allVariablesFromEnPoint, setAllVariablesFromEnPoint] = useState([]);
   const [showGmailModalAddConnection, setShowGmailModalAddConnection] =
@@ -199,7 +221,7 @@ const AutomateCreateOut = ({
           []
         ).map((connection) => connection.email)}
         action={() => setShowAddConnection(true)}
-        icon={iconType}
+        icon={iconComponents[type]}
         type={type}
         handleConfigurationChange={handleConfigurationChange}
         CustomDropdownOptionStyles={{
@@ -216,7 +238,6 @@ const AutomateCreateOut = ({
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
       />
-
       <ConfigDataKey
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}
@@ -240,6 +261,8 @@ const AutomateCreateOut = ({
         formAutomateContainerRef={formAutomateContainerRef}
         typeContent={typeContent}
         type={type}
+        setShowVariableModal={setShowVariableModal}
+        setTypeVariableModal={setTypeVariableModal}
       />
       <SaveProcessDocument
         configuration={configuration}
@@ -438,6 +461,20 @@ const AutomateCreateOut = ({
             )}
           </div>
         </AddConnectionModal>
+      )}
+
+{showVariableModal && (
+        <VariableModal
+          setShowVariableModal={setShowVariableModal}
+          VariableModal={showVariableModal}
+          type={typeVariableModal}
+          fromAutomateOut={"SelectCategoryAndConcept"}
+          bgCustom={{
+            transform: 'translate(-21%, -14%)',
+            height:'102vh',
+            width: '102vw'
+          }}
+          />
       )}
 
       {showGmailModalAddConnection && (

@@ -13,12 +13,14 @@ import {
 import DeleteButton from "../DeleteButton/DeleteButton";
 import { useTranslation } from "react-i18next";
 
-const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,setConfiguration,uniqueVariable }) => {
+const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,setConfiguration,uniqueVariable,bgCustom={} }) => {
   const dispatch = useDispatch();
   const [t] = useTranslation("InvoiceForm");
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [typeInput,setTypeInput] = useState('')
+  const [required,setRequired] = useState(false)
   const variables = useSelector((state) => state.variables.variables);
   const [showVariables, setShowVariables] = useState([]);
   const [selectedVariables, setSelectedVariables] = useState([]);
@@ -48,6 +50,8 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
       type,
       selected: false,
       isLocal: true,
+      typeAutomate:typeInput,
+      required
     };
 
     setLocalVariables((prev) => [...prev, newLocal]);
@@ -105,6 +109,8 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
             description: v.description,
             type: v.type,
             selected: selectedIds.has(v._id),
+            typeAutomate:v.typeAutomate,
+            required:v.required
           },
         })
       )
@@ -137,6 +143,7 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
     <div className={styles.overlay}>
       <div
          className={styles.bg}
+         style={bgCustom}
         onClick={() => setShowVariableModal(false)}
       ></div>
 
@@ -180,6 +187,20 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
                 onChange={(e) => setDescription(e.target.value)}
               />
             )}
+                {type === 'automate'  &&(
+                    <input type="text" placeholder={t('type')} onChange={(e) => setTypeInput(e.target.value)} value={typeInput}/>
+                )}
+            {type === 'automate'  && (
+              <div className={styles.requiredContainer}>
+                <input
+                  type="checkbox"
+                  checked={required}
+                  onChange={(e) => setRequired(e.target.checked)}
+                />
+                <span>{t('required')}</span>
+              </div>
+            )}
+
 
             <Button
               type="white"
@@ -204,11 +225,13 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
                 {allVariables.map((variable) => (
                   <label key={variable._id} className={styles.variableItem}>
                     <div className={styles.leftSideVariableItem}>
-                      <input
+                      {type !== 'automate' && (
+                        <input
                         type="checkbox"
                         checked={selectedIds.has(variable._id)}
                         onChange={() => toggleSelected(variable._id, variable)}
-                      />
+                        />
+                      )}
                       <div className={styles.infoVariable}>
                         <p>{variable.title}</p>
                         <span>{variable?.description}</span>
