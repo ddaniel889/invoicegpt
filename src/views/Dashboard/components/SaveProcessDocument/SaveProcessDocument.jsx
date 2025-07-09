@@ -22,6 +22,7 @@ import { useTranslation } from "react-i18next";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import SelectCategoryAndConcept from "../Automate/Components/SelectCategoryAndConcept/SelectCategoryAndConcept";
 import CreateNote from "../Automate/Components/CreateNote/CreateNote";
+import ColorPicker from "../ColorPicker/ColorPicker";
 
 const SaveProcessDocument = ({
   configuration,
@@ -38,6 +39,9 @@ const SaveProcessDocument = ({
   const [t] = useTranslation("AutomatesComponent");
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
+    const [showColorPicker,setShowColorPicker] = useState(false)
+    const [presetColors, setPresetColors] = useState([]);
+  
   const [dataCategoryConcept, setDataCategoryConcept] = useState([]);
   const [showContent, setShowContent] = useState({
     info1: false,
@@ -289,8 +293,17 @@ const SaveProcessDocument = ({
                 setShowVariableModal={setShowVariableModal}
               />
             </div>
-            <CreateNote configuration={configuration} handleConfigurationChange={handleConfigurationChange} showCirclesColor={false}/>
-        
+            <CreateNote configuration={configuration} handleConfigurationChange={handleConfigurationChange} showCirclesColor={false} setShowColorPicker={setShowColorPicker} colorNote={configuration.colorNote}/>
+          
+            {showColorPicker && (
+        <ColorPicker
+          setShowColorPicker={() => setShowColorPicker(null)}
+          color={configuration.colorNote}
+          setColor={(newColor) => handleConfigurationChange('colorNote', newColor)}
+          presetColors={presetColors}
+          setPresetColors={setPresetColors}
+        />
+      )}
            
           </div>
         </CustomAutomationsWrapper>

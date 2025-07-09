@@ -31,7 +31,9 @@ const AutomatesComponentIn = ({
   showVariableModalIn,
   setShowVariableModalIn,cardSelected,
   // setQuestion,
-  selectedAgent
+  selectedAgent,
+  configuration,
+  setConfiguration
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
@@ -56,365 +58,366 @@ const AutomatesComponentIn = ({
     };
   }, [whatsappQr]);
 
-  const [gmailConfiguration, setGmailConfiguration] = useState({
-    type: "Gmail",
-    folderLocation: "/Inicio/",
-    includeAllRemitents: true,
-    subjectExactMatch: true,
-    bodyExactMatch: true,
-    attachmentExactMatch: true,
-    selectedTypes: [],
-    addedRemitents: [],
-    subjectKeyWords: [],
-    bodyKeyWords: [],
-    emailConnectionData: [],
-    selectedEmailConnection: "",
-    fileName: "",
-    tags: "",
-    notificateAfterExport: false,
-    notificateGmail: false,
-    notificateWhatsApp: false,
-    gmailTo: "",
-    gmailSubject: "",
-    gmailBody: "",
-    whatsAppToNotificate: "",
-    whatsAppMessage: "",
-    totalAmount: {
-      currency: "USD",
-      min: 0,
-      max: 0,
-    },
 
-    inputType: true,
+  // const [gmailConfiguration, setGmailConfiguration] = useState({
+  //   type: "Gmail",
+  //   folderLocation: "/Inicio/",
+  //   includeAllRemitents: true,
+  //   subjectExactMatch: true,
+  //   bodyExactMatch: true,
+  //   attachmentExactMatch: true,
+  //   selectedTypes: [],
+  //   addedRemitents: [],
+  //   subjectKeyWords: [],
+  //   bodyKeyWords: [],
+  //   emailConnectionData: [],
+  //   selectedEmailConnection: "",
+  //   fileName: "",
+  //   tags: "",
+  //   notificateAfterExport: false,
+  //   notificateGmail: false,
+  //   notificateWhatsApp: false,
+  //   gmailTo: "",
+  //   gmailSubject: "",
+  //   gmailBody: "",
+  //   whatsAppToNotificate: "",
+  //   whatsAppMessage: "",
+  //   totalAmount: {
+  //     currency: "USD",
+  //     min: 0,
+  //     max: 0,
+  //   },
 
-    labels: null,
-    filesExactMatch: false,
-    phoneListNotificate: [],
-    showContentSelectInfoToProcess: null,
-    showContentImport: null,
-    showContentExport: null,
-    shotContentNotification: null,
-    emailListColab: [],
-    showContent: {
-      info1: false,
-      info2: false,
-      info3: false,
-      info4: false,
-      info5: false,
-      info6: false,
-      info7: false,
-      info8: false,
-      info9: false,
-    },
-    actionFrequency: null,
-  });
+  //   inputType: true,
 
-  const [outlookConfiguration, setOutlookConfiguration] = useState({
-    type: "Outlook",
-    folderLocation: "/Inicio/",
-    includeAllRemitents: true,
-    subjectExactMatch: true,
-    bodyExactMatch: true,
-    attachmentExactMatch: true,
-    selectedTypes: [],
-    addedRemitents: [],
-    subjectKeyWords: [],
-    bodyKeyWords: [],
-    emailConnectionData: [],
-    selectedEmailConnection: "",
-    fileName: "",
-    tags: "",
-    notificateAfterExport: false,
-    notificateGmail: false,
-    notificateWhatsApp: false,
-    gmailTo: "",
-    gmailSubject: "",
-    gmailBody: "",
-    whatsAppToNotificate: "",
-    whatsAppMessage: "",
+  //   labels: null,
+  //   filesExactMatch: false,
+  //   phoneListNotificate: [],
+  //   showContentSelectInfoToProcess: null,
+  //   showContentImport: null,
+  //   showContentExport: null,
+  //   shotContentNotification: null,
+  //   emailListColab: [],
+  //   showContent: {
+  //     info1: false,
+  //     info2: false,
+  //     info3: false,
+  //     info4: false,
+  //     info5: false,
+  //     info6: false,
+  //     info7: false,
+  //     info8: false,
+  //     info9: false,
+  //   },
+  //   actionFrequency: null,
+  // });
 
-    inputType: true,
+  // const [outlookConfiguration, setOutlookConfiguration] = useState({
+  //   type: "Outlook",
+  //   folderLocation: "/Inicio/",
+  //   includeAllRemitents: true,
+  //   subjectExactMatch: true,
+  //   bodyExactMatch: true,
+  //   attachmentExactMatch: true,
+  //   selectedTypes: [],
+  //   addedRemitents: [],
+  //   subjectKeyWords: [],
+  //   bodyKeyWords: [],
+  //   emailConnectionData: [],
+  //   selectedEmailConnection: "",
+  //   fileName: "",
+  //   tags: "",
+  //   notificateAfterExport: false,
+  //   notificateGmail: false,
+  //   notificateWhatsApp: false,
+  //   gmailTo: "",
+  //   gmailSubject: "",
+  //   gmailBody: "",
+  //   whatsAppToNotificate: "",
+  //   whatsAppMessage: "",
 
-    totalAmount: {
-      currency: "USD",
-      min: 0,
-      max: 0,
-    },
-    labels: null,
-    filesExactMatch: false,
-    phoneListNotificate: [],
-    showContentSelectInfoToProcess: null,
-    showContentImport: null,
-    showContentExport: null,
-    shotContentNotification: null,
-    emailListColab: [],
-    showContent: {
-      info1: false,
-      info2: false,
-      info3: false,
-      info4: false,
-      info5: false,
-      info6: false,
-      info7: false,
-      info8: false,
-      info9: false,
-    },
-    actionFrequency: null,
-  });
+  //   inputType: true,
 
-  const [smtpConfiguration, setSmtpConfiguration] = useState({
-    type: "SMTP",
-    folderLocation: "/Inicio/",
-    includeAllRemitents: true,
-    subjectExactMatch: true,
-    bodyExactMatch: true,
-    attachmentExactMatch: true,
-    selectedTypes: [],
-    addedRemitents: [],
-    subjectKeyWords: [],
-    bodyKeyWords: [],
-    emailConnectionData: [],
-    selectedEmailConnection: "",
-    fileName: "",
-    tags: "",
-    notificateAfterExport: false,
-    notificateGmail: false,
-    notificateWhatsApp: false,
-    gmailTo: "",
-    gmailSubject: "",
-    gmailBody: "",
-    whatsAppToNotificate: "",
-    whatsAppMessage: "",
+  //   totalAmount: {
+  //     currency: "USD",
+  //     min: 0,
+  //     max: 0,
+  //   },
+  //   labels: null,
+  //   filesExactMatch: false,
+  //   phoneListNotificate: [],
+  //   showContentSelectInfoToProcess: null,
+  //   showContentImport: null,
+  //   showContentExport: null,
+  //   shotContentNotification: null,
+  //   emailListColab: [],
+  //   showContent: {
+  //     info1: false,
+  //     info2: false,
+  //     info3: false,
+  //     info4: false,
+  //     info5: false,
+  //     info6: false,
+  //     info7: false,
+  //     info8: false,
+  //     info9: false,
+  //   },
+  //   actionFrequency: null,
+  // });
 
-    inputType: true,
+  // const [smtpConfiguration, setSmtpConfiguration] = useState({
+  //   type: "SMTP",
+  //   folderLocation: "/Inicio/",
+  //   includeAllRemitents: true,
+  //   subjectExactMatch: true,
+  //   bodyExactMatch: true,
+  //   attachmentExactMatch: true,
+  //   selectedTypes: [],
+  //   addedRemitents: [],
+  //   subjectKeyWords: [],
+  //   bodyKeyWords: [],
+  //   emailConnectionData: [],
+  //   selectedEmailConnection: "",
+  //   fileName: "",
+  //   tags: "",
+  //   notificateAfterExport: false,
+  //   notificateGmail: false,
+  //   notificateWhatsApp: false,
+  //   gmailTo: "",
+  //   gmailSubject: "",
+  //   gmailBody: "",
+  //   whatsAppToNotificate: "",
+  //   whatsAppMessage: "",
 
-    totalAmount: {
-      currency: "USD",
-      min: 0,
-      max: 0,
-    },
-    labels: null,
-    filesExactMatch: false,
-    phoneListNotificate: [],
-    showContentSelectInfoToProcess: null,
-    showContentImport: null,
-    showContentExport: null,
-    shotContentNotification: null,
-    emailListColab: [],
-    showContent: {
-      info1: false,
-      info2: false,
-      info3: false,
-      info4: false,
-      info5: false,
-      info6: false,
-      info7: false,
-      info8: false,
-      info9: false,
-    },
-    actionFrequency: null,
-  });
+  //   inputType: true,
 
-  const [whatsAppConfiguration, setWhatsAppConfiguration] = useState({
-    type: "WhatsApp",
-    phoneNumber: "",
-    folderLocation: "/Inicio/",
-    selectedWhatsAppConnection: "",
-    whatsAppConnectionData: [],
-    phoneNumbers: [],
-    notificateAfterExport: false,
-    notificateGmail: false,
-    notificateWhatsApp: false,
-    gmailTo: "",
-    gmailSubject: "",
-    gmailBody: "",
-    whatsAppMessage: "",
-    inputType: true,
-    showContent: {
-      info1: false,
-      info2: false,
-      info3: false,
-      info4: false,
-      info5: false,
-      info6: false,
-      info7: false,
-      info8: false,
-      info9: false,
-    },
-    actionFrequency: null,
-  });
+  //   totalAmount: {
+  //     currency: "USD",
+  //     min: 0,
+  //     max: 0,
+  //   },
+  //   labels: null,
+  //   filesExactMatch: false,
+  //   phoneListNotificate: [],
+  //   showContentSelectInfoToProcess: null,
+  //   showContentImport: null,
+  //   showContentExport: null,
+  //   shotContentNotification: null,
+  //   emailListColab: [],
+  //   showContent: {
+  //     info1: false,
+  //     info2: false,
+  //     info3: false,
+  //     info4: false,
+  //     info5: false,
+  //     info6: false,
+  //     info7: false,
+  //     info8: false,
+  //     info9: false,
+  //   },
+  //   actionFrequency: null,
+  // });
 
-  const [googleDriveConfiguration, setGoogleDriveConfiguration] = useState({
-    type: "Google Drive",
-    folderLocation: "/Inicio/",
-    selectedGoogleDriveConnection: "",
-    googleDriveConnectionData: [],
-    filesKeyWords: [],
-    filesKeyWordsExactMatch: true,
-    selectedFileTypes: [],
-    allowAllFileTypes: true,
-    changeFileName: false,
-    fileName: "",
-    notificateAfterExport: true,
-    notificateGmail: false,
-    notificateWhatsApp: false,
-    gmailTo: "",
-    gmailSubject: "",
-    gmailBody: "",
-    whatsAppToNotificate: "",
-    whatsAppMessage: "",
-    inputType: true,
-    showContent: {
-      info1: false,
-      info2: false,
-      info3: false,
-      info4: false,
-      info5: false,
-      info6: false,
-      info7: false,
-      info8: false,
-      info9: false,
-    },
-    actionFrequency: null,
-  });
+  // const [whatsAppConfiguration, setWhatsAppConfiguration] = useState({
+  //   type: "WhatsApp",
+  //   phoneNumber: "",
+  //   folderLocation: "/Inicio/",
+  //   selectedWhatsAppConnection: "",
+  //   whatsAppConnectionData: [],
+  //   phoneNumbers: [],
+  //   notificateAfterExport: false,
+  //   notificateGmail: false,
+  //   notificateWhatsApp: false,
+  //   gmailTo: "",
+  //   gmailSubject: "",
+  //   gmailBody: "",
+  //   whatsAppMessage: "",
+  //   inputType: true,
+  //   showContent: {
+  //     info1: false,
+  //     info2: false,
+  //     info3: false,
+  //     info4: false,
+  //     info5: false,
+  //     info6: false,
+  //     info7: false,
+  //     info8: false,
+  //     info9: false,
+  //   },
+  //   actionFrequency: null,
+  // });
 
-  const [dropBoxConfiguration, setDropBoxConfiguration] = useState({
-    type: "Dropbox",
-    folderLocation: "/Inicio/",
-    selectedDropboxConnection: "",
-    dropboxConnectionData: [],
-    filesKeyWords: [],
-    filesKeyWordsExactMatch: true,
-    selectedFileTypes: [],
-    allowAllFileTypes: true,
-    changeFileName: false,
-    fileName: "",
-    notificateAfterExport: true,
-    notificateGmail: false,
-    notificateWhatsApp: false,
-    gmailTo: "",
-    gmailSubject: "",
-    gmailBody: "",
-    whatsAppToNotificate: "",
-    whatsAppMessage: "",
-    inputType: true,
-    showContent: {
-      info1: false,
-      info2: false,
-      info3: false,
-      info4: false,
-      info5: false,
-      info6: false,
-      info7: false,
-      info8: false,
-      info9: false,
-    },
-    actionFrequency: null,
-  });
+  // const [googleDriveConfiguration, setGoogleDriveConfiguration] = useState({
+  //   type: "Google Drive",
+  //   folderLocation: "/Inicio/",
+  //   selectedGoogleDriveConnection: "",
+  //   googleDriveConnectionData: [],
+  //   filesKeyWords: [],
+  //   filesKeyWordsExactMatch: true,
+  //   selectedFileTypes: [],
+  //   allowAllFileTypes: true,
+  //   changeFileName: false,
+  //   fileName: "",
+  //   notificateAfterExport: true,
+  //   notificateGmail: false,
+  //   notificateWhatsApp: false,
+  //   gmailTo: "",
+  //   gmailSubject: "",
+  //   gmailBody: "",
+  //   whatsAppToNotificate: "",
+  //   whatsAppMessage: "",
+  //   inputType: true,
+  //   showContent: {
+  //     info1: false,
+  //     info2: false,
+  //     info3: false,
+  //     info4: false,
+  //     info5: false,
+  //     info6: false,
+  //     info7: false,
+  //     info8: false,
+  //     info9: false,
+  //   },
+  //   actionFrequency: null,
+  // });
 
-  const [oneDriveConfiguration, setOneDriveConfiguration] = useState({
-    type: "One Drive",
-    folderLocation: "/Inicio/",
-    includeAllRemitents: true,
-    subjectExactMatch: true,
-    bodyExactMatch: true,
-    attachmentExactMatch: true,
-    selectedTypes: [],
-    addedRemitents: [],
-    subjectKeyWords: [],
-    bodyKeyWords: [],
-    emailConnectionData: [],
-    selectedEmailConnection: "",
-    fileName: "",
-    tags: "",
-    notificateAfterExport: false,
-    notificateGmail: false,
-    notificateWhatsApp: false,
-    gmailTo: "",
-    gmailSubject: "",
-    gmailBody: "",
-    whatsAppToNotificate: "",
-    whatsAppMessage: "",
-    totalAmount: {
-      currency: "USD",
-      min: 0,
-      max: 0,
-    },
+  // const [dropBoxConfiguration, setDropBoxConfiguration] = useState({
+  //   type: "Dropbox",
+  //   folderLocation: "/Inicio/",
+  //   selectedDropboxConnection: "",
+  //   dropboxConnectionData: [],
+  //   filesKeyWords: [],
+  //   filesKeyWordsExactMatch: true,
+  //   selectedFileTypes: [],
+  //   allowAllFileTypes: true,
+  //   changeFileName: false,
+  //   fileName: "",
+  //   notificateAfterExport: true,
+  //   notificateGmail: false,
+  //   notificateWhatsApp: false,
+  //   gmailTo: "",
+  //   gmailSubject: "",
+  //   gmailBody: "",
+  //   whatsAppToNotificate: "",
+  //   whatsAppMessage: "",
+  //   inputType: true,
+  //   showContent: {
+  //     info1: false,
+  //     info2: false,
+  //     info3: false,
+  //     info4: false,
+  //     info5: false,
+  //     info6: false,
+  //     info7: false,
+  //     info8: false,
+  //     info9: false,
+  //   },
+  //   actionFrequency: null,
+  // });
 
-    inputType: true,
+  // const [oneDriveConfiguration, setOneDriveConfiguration] = useState({
+  //   type: "One Drive",
+  //   folderLocation: "/Inicio/",
+  //   includeAllRemitents: true,
+  //   subjectExactMatch: true,
+  //   bodyExactMatch: true,
+  //   attachmentExactMatch: true,
+  //   selectedTypes: [],
+  //   addedRemitents: [],
+  //   subjectKeyWords: [],
+  //   bodyKeyWords: [],
+  //   emailConnectionData: [],
+  //   selectedEmailConnection: "",
+  //   fileName: "",
+  //   tags: "",
+  //   notificateAfterExport: false,
+  //   notificateGmail: false,
+  //   notificateWhatsApp: false,
+  //   gmailTo: "",
+  //   gmailSubject: "",
+  //   gmailBody: "",
+  //   whatsAppToNotificate: "",
+  //   whatsAppMessage: "",
+  //   totalAmount: {
+  //     currency: "USD",
+  //     min: 0,
+  //     max: 0,
+  //   },
 
-    labels: null,
-    filesExactMatch: false,
-    phoneListNotificate: [],
-    showContentSelectInfoToProcess: null,
-    showContentImport: null,
-    showContentExport: null,
-    shotContentNotification: null,
-    emailListColab: [],
-    showContent: {
-      info1: false,
-      info2: false,
-      info3: false,
-      info4: false,
-      info5: false,
-      info6: false,
-      info7: false,
-      info8: false,
-      info9: false,
-    },
-    actionFrequency: null,
-  });
+  //   inputType: true,
 
-  const [sharepointConfiguration, setSharepointConfiguration] = useState({
-    type: "Sharepoint",
-    folderLocation: "/Inicio/",
-    includeAllRemitents: true,
-    subjectExactMatch: true,
-    bodyExactMatch: true,
-    attachmentExactMatch: true,
-    selectedTypes: [],
-    addedRemitents: [],
-    subjectKeyWords: [],
-    bodyKeyWords: [],
-    emailConnectionData: [],
-    selectedEmailConnection: "",
-    fileName: "",
-    tags: "",
-    notificateAfterExport: false,
-    notificateGmail: false,
-    notificateWhatsApp: false,
-    gmailTo: "",
-    gmailSubject: "",
-    gmailBody: "",
-    whatsAppToNotificate: "",
-    whatsAppMessage: "",
-    totalAmount: {
-      currency: "USD",
-      min: 0,
-      max: 0,
-    },
-    actionFrequency: null,
-    inputType: true,
-    labels: null,
-    filesExactMatch: false,
-    phoneListNotificate: [],
-    showContentSelectInfoToProcess: null,
-    showContentImport: null,
-    showContentExport: null,
-    shotContentNotification: null,
-    emailListColab: [],
-    showContent: {
-      info1: false,
-      info2: false,
-      info3: false,
-      info4: false,
-      info5: false,
-      info6: false,
-      info7: false,
-      info8: false,
-      info9: false,
-    },
-  });
+  //   labels: null,
+  //   filesExactMatch: false,
+  //   phoneListNotificate: [],
+  //   showContentSelectInfoToProcess: null,
+  //   showContentImport: null,
+  //   showContentExport: null,
+  //   shotContentNotification: null,
+  //   emailListColab: [],
+  //   showContent: {
+  //     info1: false,
+  //     info2: false,
+  //     info3: false,
+  //     info4: false,
+  //     info5: false,
+  //     info6: false,
+  //     info7: false,
+  //     info8: false,
+  //     info9: false,
+  //   },
+  //   actionFrequency: null,
+  // });
+
+  // const [sharepointConfiguration, setSharepointConfiguration] = useState({
+  //   type: "Sharepoint",
+  //   folderLocation: "/Inicio/",
+  //   includeAllRemitents: true,
+  //   subjectExactMatch: true,
+  //   bodyExactMatch: true,
+  //   attachmentExactMatch: true,
+  //   selectedTypes: [],
+  //   addedRemitents: [],
+  //   subjectKeyWords: [],
+  //   bodyKeyWords: [],
+  //   emailConnectionData: [],
+  //   selectedEmailConnection: "",
+  //   fileName: "",
+  //   tags: "",
+  //   notificateAfterExport: false,
+  //   notificateGmail: false,
+  //   notificateWhatsApp: false,
+  //   gmailTo: "",
+  //   gmailSubject: "",
+  //   gmailBody: "",
+  //   whatsAppToNotificate: "",
+  //   whatsAppMessage: "",
+  //   totalAmount: {
+  //     currency: "USD",
+  //     min: 0,
+  //     max: 0,
+  //   },
+  //   actionFrequency: null,
+  //   inputType: true,
+  //   labels: null,
+  //   filesExactMatch: false,
+  //   phoneListNotificate: [],
+  //   showContentSelectInfoToProcess: null,
+  //   showContentImport: null,
+  //   showContentExport: null,
+  //   shotContentNotification: null,
+  //   emailListColab: [],
+  //   showContent: {
+  //     info1: false,
+  //     info2: false,
+  //     info3: false,
+  //     info4: false,
+  //     info5: false,
+  //     info6: false,
+  //     info7: false,
+  //     info8: false,
+  //     info9: false,
+  //   },
+  // });
 
   useEffect(() => {
     function clearObject(obj) {
@@ -426,54 +429,60 @@ const AutomatesComponentIn = ({
       return "";
     }
 
-    setSharepointConfiguration((prev) => {
+    setConfiguration((prev) => {
       const newConfigurationData = clearObject(prev);
       return newConfigurationData;
     });
-    setDropBoxConfiguration((prev) => {
-      const newConfigurationData = clearObject(prev);
-      return newConfigurationData;
-    });
-    setOneDriveConfiguration((prev) => {
-      const newConfigurationData = clearObject(prev);
-      return newConfigurationData;
-    });
-    setGoogleDriveConfiguration((prev) => {
-      const newConfigurationData = clearObject(prev);
-      return newConfigurationData;
-    });
-    setGmailConfiguration((prev) => {
-      const newConfigurationData = clearObject(prev);
-      return newConfigurationData;
-    });
-    setOutlookConfiguration((prev) => {
-      const newConfigurationData = clearObject(prev);
-      return newConfigurationData;
-    });
-    setWhatsAppConfiguration((prev) => {
-      const newConfigurationData = clearObject(prev);
-      return newConfigurationData;
-    });
+
+    // setSharepointConfiguration((prev) => {
+    //   const newConfigurationData = clearObject(prev);
+    //   return newConfigurationData;
+    // });
+    // setDropBoxConfiguration((prev) => {
+    //   const newConfigurationData = clearObject(prev);
+    //   return newConfigurationData;
+    // });
+    // setOneDriveConfiguration((prev) => {
+    //   const newConfigurationData = clearObject(prev);
+    //   return newConfigurationData;
+    // });
+    // setGoogleDriveConfiguration((prev) => {
+    //   const newConfigurationData = clearObject(prev);
+    //   return newConfigurationData;
+    // });
+    // setGmailConfiguration((prev) => {
+    //   const newConfigurationData = clearObject(prev);
+    //   return newConfigurationData;
+    // });
+    // setOutlookConfiguration((prev) => {
+    //   const newConfigurationData = clearObject(prev);
+    //   return newConfigurationData;
+    // });
+    // setWhatsAppConfiguration((prev) => {
+    //   const newConfigurationData = clearObject(prev);
+    //   return newConfigurationData;
+    // });
 
   }, [type]);
 
   useEffect(() => {
     if (automationData) {
-      if (automationData.type === "WhatsApp") {
-        setWhatsAppConfiguration(automationData);
-      } else if (automationData.type === "Gmail") {
-        setGmailConfiguration(automationData);
-      } else if (automationData.type === "Outlook") {
-        setOutlookConfiguration(automationData);
-      } else if (automationData.type === "Google Drive") {
-        setGoogleDriveConfiguration(automationData);
-      } else if (automationData.type === "Dropbox") {
-        setDropBoxConfiguration(automationData);
-      } else if (automationData.type === "One Drive") {
-        setOneDriveConfiguration(automationData);
-      } else if (automationData.type === "Sharepoint") {
-        setSharepointConfiguration(automationData);
-      }
+      setConfiguration(automationData)
+      // if (automationData.type === "WhatsApp") {
+      //   setWhatsAppConfiguration(automationData);
+      // } else if (automationData.type === "Gmail") {
+      //   setGmailConfiguration(automationData);
+      // } else if (automationData.type === "Outlook") {
+      //   setOutlookConfiguration(automationData);
+      // } else if (automationData.type === "Google Drive") {
+      //   setGoogleDriveConfiguration(automationData);
+      // } else if (automationData.type === "Dropbox") {
+      //   setDropBoxConfiguration(automationData);
+      // } else if (automationData.type === "One Drive") {
+      //   setOneDriveConfiguration(automationData);
+      // } else if (automationData.type === "Sharepoint") {
+      //   setSharepointConfiguration(automationData);
+      // }
     }
   }, [automationData]);
 
@@ -482,43 +491,46 @@ const AutomatesComponentIn = ({
       const handleAddAutomation = async () => {
 
         let selectedAutomationData;
-
-        if (type === "Gmail") {
-          selectedAutomationData = {
-            ...gmailConfiguration,
-            type: type,
-          };
-        } else if (type === "Outlook") {
-          selectedAutomationData = {
-            ...outlookConfiguration,
-            type: type,
-          };
-        } else if (type === "WhatsApp") {
-          selectedAutomationData = {
-            ...whatsAppConfiguration,
-            type: type,
-          };
-        } else if (type === "Google Drive") {
-          selectedAutomationData = {
-            ...googleDriveConfiguration,
-            type: type,
-          };
-        } else if (type === "Dropbox") {
-          selectedAutomationData = {
-            ...dropBoxConfiguration,
-            type: type,
-          };
-        } else if (type === "One Drive") {
-          selectedAutomationData = {
-            ...oneDriveConfiguration,
-            type: type,
-          };
-        } else if (type === "Sharepoint") {
-          selectedAutomationData = {
-            ...sharepointConfiguration,
-            type: type,
-          };
+        selectedAutomationData = {
+          ...configuration,
+          type: type,
         }
+        // if (type === "Gmail") {
+        //   selectedAutomationData = {
+        //     ...gmailConfiguration,
+        //     type: type,
+        //   };
+        // } else if (type === "Outlook") {
+        //   selectedAutomationData = {
+        //     ...outlookConfiguration,
+        //     type: type,
+        //   };
+        // } else if (type === "WhatsApp") {
+        //   selectedAutomationData = {
+        //     ...whatsAppConfiguration,
+        //     type: type,
+        //   };
+        // } else if (type === "Google Drive") {
+        //   selectedAutomationData = {
+        //     ...googleDriveConfiguration,
+        //     type: type,
+        //   };
+        // } else if (type === "Dropbox") {
+        //   selectedAutomationData = {
+        //     ...dropBoxConfiguration,
+        //     type: type,
+        //   };
+        // } else if (type === "One Drive") {
+        //   selectedAutomationData = {
+        //     ...oneDriveConfiguration,
+        //     type: type,
+        //   };
+        // } else if (type === "Sharepoint") {
+        //   selectedAutomationData = {
+        //     ...sharepointConfiguration,
+        //     type: type,
+        //   };
+        // }
         if (
           type === "Gmail" ||
           type === "Outlook" ||
@@ -585,7 +597,24 @@ const AutomatesComponentIn = ({
 
   return (
     <>
-      {(() => {
+     <AutomateCreateIn
+                type={type}
+                configuration={configuration}
+                setConfiguration={setConfiguration}
+                setShowCategory={handlePopUps}
+                formAutomateContainerRef={formAutomateContainerRef}
+                iconType={<GmailIcon height={"25px"} width={"25px"} />}
+                IconHeaderModAddConnection={GmailIcon}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModalIn}
+                setShowVariableModal={setShowVariableModalIn}
+                // setQuestion={setQuestion}
+                selectedAgent={selectedAgent}
+              />
+      {/* {(() => {
         switch (type) {
           case "Gmail":
             return (
@@ -750,8 +779,15 @@ const AutomatesComponentIn = ({
           default:
             return <></>;
         }
-      })()}
-      {(() => {
+      })()} */}
+       <VariableModal
+                setShowVariableModal={setShowCategory}
+                VariableModal={showCategory}
+                type={"category"}
+                configuration={configuration}
+                setConfiguration={setConfiguration}
+              />
+      {/* {(() => {
         switch (type) {
           case "Gmail":
             return (
@@ -833,7 +869,7 @@ const AutomatesComponentIn = ({
           default:
             return null;
         }
-      })()}
+      })()} */}
 
       {showQrWhatsApp && (
         <AddConnectionModal
