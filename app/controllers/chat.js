@@ -299,7 +299,7 @@ const sendMessageController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
   const { agentId, chatId } = req.params;
-
+console.log('recibiendo esto:',agentId)
   // console.log('esto es sendMessageController')
 
   const {
@@ -312,7 +312,8 @@ const sendMessageController = async (req, res) => {
     file: filed,
     replyId,
     threadId,
-    docId
+    docId,
+    typeChat
   } = JSON.parse(req.body);
 
 
@@ -324,7 +325,7 @@ const sendMessageController = async (req, res) => {
     },
   });
 
-  if (agent.docs.length === 0) {
+  if (agent.docs.length === 0 && !typeChat) {
     return res.status(404).json({
       success: false,
       error: "Agent no encontrado",
@@ -350,7 +351,8 @@ const sendMessageController = async (req, res) => {
     type: 'me',
     conf: {
       userId: id,
-      agentId: agent._id,
+      agentId: agent?._id || agentId,
+      typeChat,
       chatId: chatId,
       ...(threadId && { threadId: threadId }),
       ...(isRAG && { isRAG: isRAG }),
@@ -495,7 +497,7 @@ const sendMessageController = async (req, res) => {
       type: 'automate',
       conf: {
         userId: id,
-        agentId: agent._id,
+        agentId: agent._id || agentId,
         chatId: chatId,
       }
     })
@@ -572,7 +574,7 @@ const sendMessageController = async (req, res) => {
     prompt: text,
     token: user.tokenGPT,
     id: id,
-    agentId: agent._id,
+    agentId: agent?._id || agentId,
     agent: agent,
     // language: agentLanguage,
     // description: agentDescription,
@@ -583,6 +585,7 @@ const sendMessageController = async (req, res) => {
     threadId: threadId,
     replyId: replyId,
     isRAG: isRAG,
+    typeChat
   });
 
   console.log('eeeeee')

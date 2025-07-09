@@ -289,7 +289,6 @@ export default function InvoiceForm({
       })
     );
   }
-console.log('statedoc',stateDoc)
   return (
     <div ref={scrollContainerRef}
       className={`${styles.container} ${showInfoMobileBill && styles.showInfoMobileBill}`}

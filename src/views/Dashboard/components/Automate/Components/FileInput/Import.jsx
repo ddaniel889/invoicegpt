@@ -28,6 +28,7 @@ import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import SelectCategoryAndConcept from "../SelectCategoryAndConcept/SelectCategoryAndConcept";
 import CreateNote from "../CreateNote/CreateNote";
+import ColorPicker from "../../../ColorPicker/ColorPicker";
 
 const FileInputImport = ({
   configuration,
@@ -46,6 +47,9 @@ const FileInputImport = ({
   const [t] = useTranslation("AutomatesComponent");
 
   const [dataCategoryConcept, setDataCategoryConcept] = useState([]);
+  const [showColorPicker,setShowColorPicker] = useState(false)
+  const [presetColors, setPresetColors] = useState([]);
+
   const [showContent, setShowContent] = useState({
     info1: false,
     info2: false,
@@ -316,9 +320,17 @@ const FileInputImport = ({
                 setShowVariableModal={setShowVariableModal}
               />
             </div>
-            <CreateNote configuration={configuration} handleConfigurationChange={handleConfigurationChange} showCirclesColor={false}/>
+            <CreateNote configuration={configuration} handleConfigurationChange={handleConfigurationChange} showCirclesColor={false} setShowColorPicker={setShowColorPicker} colorNote={configuration.colorNote}/>
             
-          
+            {showColorPicker && (
+        <ColorPicker
+          setShowColorPicker={() => setShowColorPicker(null)}
+          color={configuration.colorNote}
+          setColor={(newColor) => handleConfigurationChange('colorNote', newColor)}
+          presetColors={presetColors}
+          setPresetColors={setPresetColors}
+        />
+      )}
           </div>
         </CustomAutomationsWrapper>
         </>

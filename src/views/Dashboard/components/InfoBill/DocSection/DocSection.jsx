@@ -199,7 +199,6 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
   const {
 		selectedDate,
 	} = useContext(CalendarContext)
-  console.log('selectedDate',selectedDate )
   useEffect(() => {
     
     setStateDoc((prev) => ({

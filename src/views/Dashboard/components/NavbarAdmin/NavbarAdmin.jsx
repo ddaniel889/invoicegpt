@@ -506,16 +506,83 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     setIsModalAutomate(false);
     // dispatch(setShowModal(false))
   };
+  const [configuration,setConfiguration] = useState({
+    type: "Gmail",
+    folderLocation: "/Inicio/",
+    includeAllRemitents: true,
+    subjectExactMatch: true,
+    bodyExactMatch: true,
+    attachmentExactMatch: true,
+    selectedTypes: [],
+    addedRemitents: [],
+    subjectKeyWords: [],
+    bodyKeyWords: [],
+    emailConnectionData: [],
+    selectedEmailConnection: "",
+    fileName: "",
+    tags: "",
+    notificateAfterExport: false,
+    notificateGmail: false,
+    notificateWhatsApp: false,
+    gmailTo: "",
+    gmailSubject: "",
+    gmailBody: "",
+    whatsAppToNotificate: "",
+    whatsAppMessage: "",
+    totalAmount: {
+      currency: "USD",
+      min: 0,
+      max: 0,
+    },
+
+    inputType: true,
+
+    labels: null,
+    filesExactMatch: false,
+    phoneListNotificate: [],
+    showContentSelectInfoToProcess: null,
+    showContentImport: null,
+    showContentExport: null,
+    shotContentNotification: null,
+    emailListColab: [],
+    showContent: {
+      info1: false,
+      info2: false,
+      info3: false,
+      info4: false,
+      info5: false,
+      info6: false,
+      info7: false,
+      info8: false,
+      info9: false,
+    },
+    actionFrequency: null,
+    
+  })
+useEffect(() => {
+  
+
+    // Actualizar el estado
+    setConfiguration((prev) => ({
+      ...prev,
+      type: typeContentAutomate,
+    }));
+  
+}, [typeContentAutomate])
 
   const handleShowContentAutomate = (
     type,
     automationData,
     fromSelectedAutomation
   ) => {
+    console.log('este es el type a actualizar', type);
+  
+  
+    // Usa el `type` directamente en lugar de depender de que se haya actualizado en `configuration`
     if (fromSelectedAutomation) {
       setTypeContentAutomate("");
       setTimeout(() => {
-        setTypeContentAutomate(type);
+        setTypeContentAutomate(type); // ← Usa el `type` recibido como parámetro
         setSelectedAutomationData(automationData);
       }, 300);
     } else {
@@ -523,7 +590,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       setSelectedAutomationData(automationData);
     }
   };
-
+  
 
   const [selectedLocationNew, setSelectedLocationNew] = useState(
     user?.id + "/"
@@ -1588,6 +1655,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           setShowVariableModal={setShowVariableModal}
           setHideAutomate={setHideAutomate}
           setShowModal={setShowModal}
+          configuration={configuration}
+          setConfiguration={setConfiguration}
           // setQuestion={setQuestion}
           // question={question}
         />

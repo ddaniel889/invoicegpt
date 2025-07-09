@@ -2198,52 +2198,22 @@ const sendEmailUser = async (req, res) => {
 const createVariable = async (req, res) => {
   try {
     const { variableData } = req.body;
-    const {
-      title,
-      type,
-      description,
-      quantity,
-      compound,
-      selected,
-      population,
-      zipCode,
-      dni,
-      email,
-      province,
-      country,
-      taxNumber,
-      contacts,
-      assets,
-      docs,
-      contactsWidth,
-      assetsWidth,
-      docsWidth,
-      panelWidth,
-      parametersContacts,
-      parametersAssets,
-      parametersDocs,
-      tables,
-      parametersTables,
-      widthTables
-    } = variableData;
 
     const user = req.user;
 
 
-
-    if (!title || !type) {
+    if (!variableData?.title || !variableData?.type) {
       return res.status(400).json({ error: "El título y el tipo son obligatorios." });
     }
-
     const id = user._id.split("_").pop();
     const dbVariables = await connectDB(`db_${id}_variables`);
 
 
     const existing = await dbVariables.find({
       selector: {
-        title,
-        type,
-        ...(email && { email }),
+        title: variableData.title,
+        type: variableData.type,
+        ...(variableData.email && { email: variableData.email }),
         userId: user._id,
       },
       limit: 1,
@@ -2257,29 +2227,7 @@ const createVariable = async (req, res) => {
 
       const updatedVariable = {
         ...existingDoc,
-        ...(description && { description }),
-        ...(quantity !== undefined && { quantity }),
-        ...(selected !== undefined && { selected }),
-        ...(compound !== undefined && { compound }),
-        ...(population !== undefined && { population }),
-        ...(zipCode !== undefined && { zipCode }),
-        ...(dni !== undefined && { dni }),
-        ...(province !== undefined && { province }),
-        ...(taxNumber !== undefined && { taxNumber }),
-        ...(country !== undefined && { country }),
-        ...(contacts !== undefined && { contacts }),
-        ...(contactsWidth !== undefined && { contactsWidth }),
-        ...(assets !== undefined && { assets }),
-        ...(assetsWidth !== undefined && { assetsWidth }),
-        ...(docs !== undefined && { docs }),
-        ...(docsWidth !== undefined && { docsWidth }),
-        ...(panelWidth !== undefined && { panelWidth }),
-        ...(parametersContacts && { parametersContacts }),
-        ...(parametersAssets && { parametersAssets }),
-        ...(parametersDocs && { parametersDocs }),
-        ...(tables && { tables }),
-        ...(parametersTables && { parametersTables }),
-        ...(widthTables && { widthTables }),
+        ...variableData, // sobrescribe con los nuevos campos
       };
 
       result = await dbVariables.insert(updatedVariable);
@@ -2289,35 +2237,9 @@ const createVariable = async (req, res) => {
 
       const newVariable = {
         _id: uuidv4(),
-        title,
-        type,
-        ...(description && { description }),
-        ...(quantity !== undefined && { quantity }),
-        ...(selected !== undefined && { selected }),
-        ...(compound !== undefined && { compound }),
-        ...(population !== undefined && { population }),
-        ...(zipCode !== undefined && { zipCode }),
-        ...(dni !== undefined && { dni }),
-        ...(email !== undefined && { email }),
-        ...(province !== undefined && { province }),
-        ...(taxNumber !== undefined && { taxNumber }),
-        ...(country !== undefined && { country }),
-        ...(contacts !== undefined && { contacts }),
-        ...(contactsWidth !== undefined && { contactsWidth }),
-        ...(assets !== undefined && { assets }),
-        ...(assetsWidth !== undefined && { assetsWidth }),
-        ...(docs !== undefined && { docs }),
-        ...(docsWidth !== undefined && { docsWidth }),
-        ...(panelWidth !== undefined && { panelWidth }),
-        ...(parametersContacts && { parametersContacts }),
-        ...(parametersAssets && { parametersAssets }),
-        ...(parametersDocs && { parametersDocs }),
-        ...(tables && { tables }),
-        ...(parametersTables && { parametersTables }),
-        ...(widthTables && { widthTables }),
+        ...variableData,
         userId: user._id,
       };
-
       result = await dbVariables.insert(newVariable);
 
       return res.status(201).json({ message: "Variable creada exitosamente", data: result });
@@ -2747,37 +2669,69 @@ const upgradeNote = async (req, res) => {
       "普通话",
     ]
 
+    const { category, ...rest } = data;
 
     let dataToInsert = {
-      ...data,
+      ...rest,
       owner: id,
     }
 
-    let textOriginal = "";
+    let categoryToInsert = {
+      ...category,
+      owner: id,
+    }
+
+    let categoryOriginal = "";
+    let dataOriginal = "";
 
     for (const language of languages) {
-      const text = await languageToLan({ text: data.description, language: language, token: token });
+      const lanCategory = await languageToLan({ text: data.description, language: language, token: token });
+      const lanData = await languageToLan({ text: data.description, language: language, token: token });
 
       if (language === data.lan) {
-
-        textOriginal = data.description;
+        dataOriginal = data.description;
+        categoryOriginal = data.category;
       }
 
       dataToInsert.lan = language;
-      dataToInsert.description = text;
+      dataToInsert.type = "data";
+      dataToInsert.description = lanData;
+      dataToInsert.category = lanCategory;
 
-      const response = await db.insert(dataToInsert);
+      await db.insert(dataToInsert);
+
+
+      const categoryToInsert = await db.find({
+        selector: {
+          category: lanCategory,
+          type: "category",
+          lan: language,
+        },
+      });
+
+      if (categoryToInsert.docs.length === 0) {
+        await db.insert({
+          _id: `category_${language}`,
+          type: "category",
+          lan: language,
+          category: lanCategory,
+        });
+      }
     }
 
     dataToInsert.lan = data.lan;
-    dataToInsert.description = textOriginal;
+    dataToInsert.description = dataOriginal;
 
 
-    console.log('dataToInsert', dataToInsert);
+    categoryToInsert.lan = data.lan;
+    categoryToInsert.category = categoryOriginal;
+
+
 
     return res.status(200).json({
       success: true,
       message: "Note added successfully",
+      category: categoryToInsert,
       data: dataToInsert,
     });
   } catch (error) {
@@ -2800,8 +2754,16 @@ const getUpgradeNotes = async (req, res) => {
     const { lan } = req.query;
 
     console.log('id', id, lan);
-    const response = await db.find({
+    const responseData = await db.find({
       selector: {
+        lan: lan,
+      },
+      limit: 100000,
+    });
+
+    const responseCategory = await db.find({
+      selector: {
+        type: "category",
         lan: lan,
       },
       limit: 100000,
@@ -2809,7 +2771,8 @@ const getUpgradeNotes = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      data: response.docs,
+      data: responseData.docs,
+      category: responseCategory.docs,
     });
   } catch (error) {
     console.error("Error:", error);

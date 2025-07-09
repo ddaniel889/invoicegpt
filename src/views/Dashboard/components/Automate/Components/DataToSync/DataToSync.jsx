@@ -29,6 +29,7 @@ import {
 } from "../../../../../../slices/automateSlices";
 import DeleteButton from "../../../DeleteButton/DeleteButton";
 import { useTranslation } from "react-i18next";
+import { getVariable } from "../../../../../../actions/user";
 
 const endpoints = [
   Telematel,
@@ -48,6 +49,8 @@ const DataToSync = ({
   handleConfigurationChange,
   // formAutomateContainerRef,
   // typeContent,
+  setTypeVariableModal,
+  setShowVariableModal,
   type,
 }) => {
   const [t] = useTranslation("AutomatesComponent");
@@ -70,6 +73,28 @@ const DataToSync = ({
     info8: false,
     info9: false,
   });
+
+  const [showInput, setShowInput] = useState(false);
+  const [wasDoubleClicked, setWasDoubleClicked] = useState(false);
+
+  const lastClickTime = useRef(0);
+  const DOUBLE_CLICK_DELAY =1000; // milisegundos
+
+  const handleClick = () => {
+    const now = Date.now();
+    if (now - lastClickTime.current < DOUBLE_CLICK_DELAY) {
+      // Doble click detectado
+      // setWasDoubleClicked(true);
+      setShowVariableModal(true);
+      setTypeVariableModal('automate');
+      setShowInput(false)
+    } else {
+      // Click simple
+      setShowInput(true);
+    }
+    lastClickTime.current = now;
+  };
+  
   const [showAllInfoFormAutomatel, setShowAllInfoFormAutomatel] =
     useState(null);
   const [showSelectorModule, setShowSelectorModule] = useState(false);
@@ -223,8 +248,14 @@ const DataToSync = ({
       </span>
     );
   };
+  const variables = useSelector((state) => state.variables.variables);
 
+  useEffect(() => {
+    console.log('obteniendo variables')
+    dispatch(getVariable({ type:'automate' }));
+  }, [dispatch,type,showInput]);
 
+  console.log('variables',variables)
 
   return (
         <CustomAutomationsWrapper
@@ -532,7 +563,7 @@ const DataToSync = ({
                                                   gap: "5px",
                                                 }}
                                               >
-                                                <label>{variable.type}</label>
+                                                <label className={styles.typeVariable}>{variable.type}</label>
                                                 {variable.type !== "json" && variable.nameVariable && (
                                                     <span className={styles.title} >
                                                       {variable.nameVariable}
@@ -653,12 +684,47 @@ const DataToSync = ({
   
                                   {
                                     endpoint.editable > 0 && (
-                                      <div className={styles.addVariableButton}>  
-                                        <button>
-                                          <span>Agregar variable</span>
-                                        </button>
+                                      <div className={styles.addVariableButton}>
+                                        {showInput ? (
+                                         <div>
+                                          <input
+                                            type="text"
+                                            placeholder="Nombre variable"
+                                            // onBlur={() => setShowInput(false)}
+                                            autoFocus
+                                          />
+                                           {variables.data.map((variable) => (
+                                          <label key={variable._id} className={styles.variableItem}>
+                                                <input
+                                                type="checkbox"
+                                                // checked={selectedIds.has(variable._id)}
+                                                // onChange={() => toggleSelected(variable._id, variable)}
+                                                />
+                                              <div className={styles.infoVariable}>
+                                                <div className={styles.infoVariableTop}>
+                                                  <p>{variable.title}</p>
+                                                  <span className={styles.typeVariable}>{variable.typeAutomate}</span>
+                                                  {variable.required && (<span className={styles.required}>*</span>)}
+                                                </div>
+                                                <span>{variable?.description}</span>
+                                              </div>
+                                            {/* <DeleteButton
+                                              action={() => handleDeleteVariable(variable)}
+                                            /> */}
+                                          </label>
+                                        ))}
+                                          <button onClick={handleClick}>
+                                            <span>Agregar variable</span>
+                                          </button>
+                                         </div>
+                                        ) : (
+                                          <button onClick={handleClick}>
+                                            <span>Agregar variable</span>
+                                          </button>
+                                        )}
                                       </div>
                                     )
+                                  
                                   }
                                 </div>
                               )}

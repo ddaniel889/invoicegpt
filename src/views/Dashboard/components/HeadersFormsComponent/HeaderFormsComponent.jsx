@@ -16,7 +16,9 @@ const HeaderFormsComponent = ({
   CustomDropdownOptionStyles,
   type,
   setIsOpenAutomate,
-  isOpenAutomate
+  isOpenAutomate,
+  setToggleChatSettings,
+  toggleChatSettings
 }) => {
   const {t} = useTranslation('Preview')
 
@@ -42,6 +44,11 @@ const HeaderFormsComponent = ({
         />
       </div>
       <div className={styles.addConnection} >
+      <p onClick={() => setToggleChatSettings((prev) => 
+        prev === 'setting' ? 'chat' : 'setting'
+      )}>
+        {toggleChatSettings === 'setting' ? 'setting' : 'chat'}
+      </p>
       <p className={isOpenAutomate ? styles.active : ''} onClick={() => setIsOpenAutomate(prev => !prev)}>
         Ver stats
       </p>

@@ -718,23 +718,23 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
 
       }
       else if (json_response?.type === 'other') {
-
         const {
-          name,
-          description,
-          language,
-          tone,
-          answer,
-          ageOfInterlocutor,
-          availability,
-          useOfEmojis,
-          inclusiveLanguage,
-          formality,
-          presicion,
-          coherence,
-          emotionalLanguage,
-          scheduledResponses
-        } = agent
+          name = "Nombre por defecto",
+          description = "",
+          language = "Español",
+          tone = "",
+          answer = "",
+          ageOfInterlocutor = "",
+          availability = true,
+          useOfEmojis = false,
+          inclusiveLanguage = false,
+          formality = "",
+          presicion = "",
+          coherence = "",
+          emotionalLanguage = "",
+          scheduledResponses = []
+        } = agent || {}; // ← esto evita el error si agent es undefined
+        
 
         let responses = ''
         if (scheduledResponses) {

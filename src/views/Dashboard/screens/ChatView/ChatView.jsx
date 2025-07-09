@@ -143,6 +143,7 @@ export const ChatBody = ({
   setShowNewAgent,
   isAgentPopup,
   setUserData,
+  hiddeCarousel,
   // setIdSelectedAgent,
   // setSelectedAgent,
   // selectedAgent,
@@ -2480,7 +2481,6 @@ export const ChatBody = ({
             className={`${styles.chatTextContainer} ${messages?.length >= 1 && styles.chatTextContainerEnd}`}
           >
             <div className={styles.infoChunck}>
-              <div>
                 {showInfoMessage && (
                   <>
                     {!isNaN(timeToFinishResponse) && (
@@ -2500,7 +2500,6 @@ export const ChatBody = ({
                 )}
 
 
-              </div>
             </div>
             <div>
               {showVoiceRecorder && (
@@ -2987,7 +2986,7 @@ export const ChatBody = ({
 
           {tokens?.tokens?.length > 0 && <div style={{ height: "25px" }}></div>}
 
-          {shouldRenderActions &&
+          {shouldRenderActions && !hiddeCarousel &&
             (windowWidth >= 768 ? (
               <div className={styles.buttonContainer}>
                 {actions.map((action, index) => (
@@ -3018,7 +3017,7 @@ export const ChatBody = ({
               />
             ))}
 
-          {!inputValue &&
+          {!inputValue && !hiddeCarousel &&
             messages?.length === 0 &&
             !isAgentPopup &&
             shouldRenderActions && <ChatTags handleChat={handleChat} />}
