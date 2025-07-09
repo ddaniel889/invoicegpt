@@ -2669,37 +2669,69 @@ const upgradeNote = async (req, res) => {
       "普通话",
     ]
 
+    const { category, ...rest } = data;
 
     let dataToInsert = {
-      ...data,
+      ...rest,
       owner: id,
     }
 
-    let textOriginal = "";
+    let categoryToInsert = {
+      ...category,
+      owner: id,
+    }
+
+    let categoryOriginal = "";
+    let dataOriginal = "";
 
     for (const language of languages) {
-      const text = await languageToLan({ text: data.description, language: language, token: token });
+      const lanCategory = await languageToLan({ text: data.description, language: language, token: token });
+      const lanData = await languageToLan({ text: data.description, language: language, token: token });
 
       if (language === data.lan) {
-
-        textOriginal = data.description;
+        dataOriginal = data.description;
+        categoryOriginal = data.category;
       }
 
       dataToInsert.lan = language;
-      dataToInsert.description = text;
+      dataToInsert.type = "data";
+      dataToInsert.description = lanData;
+      dataToInsert.category = lanCategory;
 
-      const response = await db.insert(dataToInsert);
+      await db.insert(dataToInsert);
+
+
+      const categoryToInsert = await db.find({
+        selector: {
+          category: lanCategory,
+          type: "category",
+          lan: language,
+        },
+      });
+
+      if (categoryToInsert.docs.length === 0) {
+        await db.insert({
+          _id: `category_${language}`,
+          type: "category",
+          lan: language,
+          category: lanCategory,
+        });
+      }
     }
 
     dataToInsert.lan = data.lan;
-    dataToInsert.description = textOriginal;
+    dataToInsert.description = dataOriginal;
 
 
-    console.log('dataToInsert', dataToInsert);
+    categoryToInsert.lan = data.lan;
+    categoryToInsert.category = categoryOriginal;
+
+
 
     return res.status(200).json({
       success: true,
       message: "Note added successfully",
+      category: categoryToInsert,
       data: dataToInsert,
     });
   } catch (error) {
@@ -2722,8 +2754,16 @@ const getUpgradeNotes = async (req, res) => {
     const { lan } = req.query;
 
     console.log('id', id, lan);
-    const response = await db.find({
+    const responseData = await db.find({
       selector: {
+        lan: lan,
+      },
+      limit: 100000,
+    });
+
+    const responseCategory = await db.find({
+      selector: {
+        type: "category",
         lan: lan,
       },
       limit: 100000,
@@ -2731,7 +2771,8 @@ const getUpgradeNotes = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      data: response.docs,
+      data: responseData.docs,
+      category: responseCategory.docs,
     });
   } catch (error) {
     console.error("Error:", error);
