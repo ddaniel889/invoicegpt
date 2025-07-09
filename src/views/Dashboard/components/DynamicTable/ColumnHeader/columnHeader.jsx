@@ -22,6 +22,8 @@ const ColumnHeader = ({ column,
   setColumnWidths,
   columnWidths,
   setOrderedTable,
+  tableId,
+  setWidthColumn,
   recient }) => {
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: column.key });
@@ -50,7 +52,7 @@ const ColumnHeader = ({ column,
           return true
         }
       })
-      setOrderedTable && setOrderedTable(newOrderedColumns, column.key);
+      setOrderedTable && setOrderedTable(newOrderedColumns, column.key,tableId);
       hasLogged.current = true;
 
       setWait(true)
@@ -68,6 +70,18 @@ const ColumnHeader = ({ column,
     transition,
   };
 
+  const [db, setDb] = useState(null);
+
+  useEffect(() => {
+    if (db === null) return;
+
+    const timeout = setTimeout(() => {
+      setWidthColumn(db, tableId);
+    }, 300);
+
+    return () => clearTimeout(timeout); 
+  }, [db]);
+
   const handleMouseDown = (e, key) => {
     e.preventDefault();
     const startX = e.clientX;
@@ -75,7 +89,9 @@ const ColumnHeader = ({ column,
 
     const handleMouseMove = (e) => {
       const newWidth = startWidth + (e.clientX - startX);
-      setColumnWidths((prev) => ({ ...prev, [key]: `${newWidth}px` }));
+      setColumnWidths((prev) =>{ 
+        setDb({ ...prev, [key]: `${newWidth}px` })
+        return ({ ...prev, [key]: `${newWidth}px` })});
     };
 
     const handleMouseUp = () => {
@@ -111,7 +127,7 @@ const ColumnHeader = ({ column,
     >
       <div className={styles.columnTitle}>
         <span>
-          {(fatherOrder === "contacts" || fatherOrder === "assets" || fatherOrder === "docs") &&
+          {(fatherOrder === "contacts" || fatherOrder === "assets" || fatherOrder === "docs" ||  tableId ) &&
             <button style={{ padding: "0px" }} {...attributes} {...listeners}>
               <GrabIcon width={8} height={12} className={styles.icon} {...attributes} {...listeners} />
             </button>}

@@ -503,26 +503,78 @@ const ContactItem = ({ contact, t, handleSelectCard }) => {
                   className={style.progressFill}
                   style={{ width: `${progressPercent}%` }}
                 />
-              </div>
-            }
-          </div>
-        </div>
+            </div>
+            <div className={style.contactInfo}>
+                <div className={style.contactName}>{contact.contactName || t('contactName')}</div>
+                <div className={style.contactStats}>
+                    {"# Transacciones "}    <div style={{ marginLeft: "5px", marginRight: "5px" }}><AmountTransaction row={contact} /></div> {` Total 0  (${formatAgoDate({ dateString: contact.createdAt, t })}) `}
+                </div>
+            </div>
+            <div className={style.contactRightColumn}>
+              <div className={style.firstPart}>
+                <div className={style.btnContactInfoContainer}>
+                      {/* {contact?.companyPhoneNumber?.length > 0 && ( */}
+                            {true && (               
+                         <PhoneIcon style={{width:"34px", height:"34px", cursor:"pointer"}}  onClick={(e) => {
+                                e.stopPropagation()
+                                handleBtnsActions("callPhoneNumber")}} />
+                        )}
 
-        <div>
-          <ThreeVerticalPoints />
-        </div>
-      </div>
-      {showAddTagsContact && (
-        <NewTag
-          customoBg={{ background: "#00000008" }}
-          setShowNewTagModal={setShowAddTagsContact}
-          setSelectedTags={setSelectedTagsContact}
-          selectedTags={selectedTagsContact}
-          setTags={setTagsContact}
-          tags={tagsContact}
-          setSaveTime={setSaveTime}
-        />
-      )}
+
+                         {/* {contact?.companyEmail && ( */}
+                            {true && (
+                            <EmailIcon style={{width:"34px", height:"34px", cursor:"pointer"}} onClick={(e) => {
+                                e.stopPropagation()
+                                handleBtnsActions("email")}} />
+                        )}
+
+
+                      {/* {contact?.webSite && ( */}
+                        {true && (
+                            <WebIcon style={{width:"34px", height:"34px", cursor:"pointer"}}  onClick={(e) => {
+                                e.stopPropagation()
+                                handleBtnsActions("website")}} />
+                        )}
+
+
+                          <TagIcon style={{width:"34px", height:"34px", cursor:"pointer"}} onClick={(e) => {
+                            e.stopPropagation()
+                            setShowAddTagsContact(true);
+                          }}
+                            className={showAddTagsContact && style.activeBtn}
+                          />
+                      </div>
+                          <div className={style.contactAmount} >
+                            <span>{'0,00€ ~ 0,00€ (0%)'}</span>
+                            
+                               <div className={style.progressWrapper}>
+                                  {currentTotal > 0 &&
+                                    <div className={style.progressBar}>
+                                      <div
+                                        className={style.progressFill}
+                                        style={{ width: `${progressPercent}%` }}
+                                      />
+                                    </div>
+                                  }
+                                </div>
+                          </div>
+                        </div>
+                          <div>
+                            <ThreeVerticalPoints/>
+                          </div>
+            </div>
+             {showAddTagsContact && (
+                      <NewTag
+                        customoBg={{background:"#00000008"}}
+                        setShowNewTagModal={setShowAddTagsContact}
+                        setSelectedTags={setSelectedTagsContact}
+                        selectedTags={selectedTagsContact}
+                        setTags={setTagsContact}
+                        tags={tagsContact}
+                        setSaveTime={setSaveTime}
+                      />
+                    )}
+
     </div>
   );
 };
@@ -776,21 +828,71 @@ const AssetItem = ({ asset, t, handleSelectCard }) => {
           </div>
         </div>
 
-        <div>
-          <ThreeVerticalPoints />
-        </div>
-      </div>
-      {showAddTags && (
-        <NewTag
-          customoBg={{ background: "#00000008" }}
-          setShowNewTagModal={setShowAddTags}
-          setSelectedTags={setSelectedTags}
-          selectedTags={selectedTags}
-          setTags={setTags}
-          tags={tags}
-          setSaveTime={setSaveTime}
-        />
-      )}
+
+            </div>
+            <div className={style.contactInfo}>
+                <div className={style.contactName}>{asset.name || t('assetTitle')}</div>
+                <div className={style.contactStats}>
+                    {"# Transacciones "}    <div style={{ marginLeft: "5px", marginRight: "5px" }}><AmountTransaction row={asset} /></div> {` Total 0  (${formatAgoDate({ dateString: asset.createdAt, t })}) `}
+                </div>
+            </div>
+                <div className={style.contactRightColumn}>
+                   <div className={style.firstPart}>
+                <div className={style.btnContactInfoContainer}>
+                      {/* {contact?.companyPhoneNumber?.length > 0 && ( */}
+                            {true && (               
+                         <MapIcon style={{width:"34px", height:"34px", cursor:"pointer"}}  onClick={(e) => {
+                                e.stopPropagation()
+                                handleBtnsActions("map")}} />
+                        )}
+
+
+                      {/* {contact?.webSite && ( */}
+                        {true && (
+                            <WebIcon style={{width:"34px", height:"34px", cursor:"pointer"}}  onClick={(e) => {
+                                e.stopPropagation()
+                                handleBtnsActions("website")}} />
+                        )}
+
+
+                          <TagIcon style={{width:"34px", height:"34px", cursor:"pointer"}} onClick={(e) => {
+                            e.stopPropagation()
+                            setShowAddTags(true);
+                          }}
+                            // className={showAddTagsContact && style.activeBtn}
+                          />
+                      </div>
+                          <div className={style.contactAmount} >
+                            <span>{'0,00€ ~ 0,00€ (0%)'}</span>
+                            
+                               <div className={style.progressWrapper}>
+                                  {currentTotal > 0 &&
+                                    <div className={style.progressBar}>
+                                      <div
+                                        className={style.progressFill}
+                                        style={{ width: `${progressPercent}%` }}
+                                      />
+                                    </div>
+                                  }
+                                </div>
+                          </div>
+                    </div>
+                          <div>
+                            <ThreeVerticalPoints/>
+                          </div>
+            </div>
+{showAddTags && (
+                      <NewTag
+                      customoBg={{background:"#00000008"}}
+                        setShowNewTagModal={setShowAddTags}
+                        setSelectedTags={setSelectedTags}
+                        selectedTags={selectedTags}
+                        setTags={setTags}
+                        tags={tags}
+                        setSaveTime={setSaveTime}
+                      />
+                    )}
+
     </div>
   );
 };

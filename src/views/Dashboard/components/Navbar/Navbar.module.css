@@ -271,6 +271,7 @@
   .profileStart{
     @media (width<=1000px) {
       justify-content: start;
+      flex-direction: column-reverse;
     }
   }
   .ScreenOut{
@@ -353,6 +354,17 @@
     height: 40px;
     border-radius: 5px;
   }
+}
+
+@media (width<=1000px) {
+.profileContainer {
+    flex-direction: row-reverse;
+    span{
+      display: flex;
+      justify-content: start;
+    }
+  }
+
 }
 
 @media (max-width: 300px) {

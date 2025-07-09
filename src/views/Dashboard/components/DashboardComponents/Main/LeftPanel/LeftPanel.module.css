@@ -20,6 +20,26 @@
 } */
 }
 
+.firstPart{
+        display: flex;
+        flex-direction: row;
+        gap:5px;
+    }
+
+@media (width<=500px) {
+    .navTabs {
+        flex-direction: column;
+    }
+
+    .firstPart{
+        display: flex;
+        flex-direction: column;
+    }
+    .contactStats {
+        flex-direction: column;
+    }
+}
+
 .navTab {
     border: none;
     background: none;
