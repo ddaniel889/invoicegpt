@@ -45,5 +45,8 @@
   "download": "Scaricare",
   "moveFolder": "Sposta cartella",
   "print": "Stampa",
-  "delete": "Elimina"
+  "delete": "Elimina",
+  "type": "Tipo",
+  "required": "Richiesto",
+  "title": "Titolo"
 }

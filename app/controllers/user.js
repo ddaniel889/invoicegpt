@@ -2251,10 +2251,10 @@ const createVariable = async (req, res) => {
   }
 };
 
-
 const getVariablesByType = async (req, res) => {
   try {
-    const { type } = req.params;
+    const { type} = req.params;
+    const { search = '' } = req.body;
     const user = req.user;
 
     if (!type) {
@@ -2264,9 +2264,22 @@ const getVariablesByType = async (req, res) => {
     const id = user._id.split("_").pop();
     const dbVariables = await connectDB(`db_${id}_variables`);
 
+    // Construimos el selector dinámico
+    const selector = { type };
+
+    // ✅ Condición mejorada para evitar ejecutar búsqueda innecesaria
+    if (search && typeof search === 'string' && search.trim() !== "" && search !== 'undefined') {
+      const searchTerm = search.trim().toLowerCase();
+
+      selector["$or"] = [
+        { title: { $regex: searchTerm } },
+        { description: { $regex: searchTerm } },
+        { typeAutomate: { $regex: searchTerm } }
+      ];
+    }
 
     const response = await dbVariables.find({
-      selector: { type },
+      selector
     });
 
     return res.status(200).json({
@@ -3060,7 +3073,8 @@ const getTableByIdController = async (req, res) => {
 const createTableDataController = async (req, res) => {
   try {
     const { tableId, headers, data, type } = req.body;
-    const idFormated = req.user._id.split('_').pop(); // suponiendo formato "user_xxxx"
+    const idFormated = req.user._id.split('_').pop();
+
     // Validación básica
     if (!Array.isArray(headers) || headers.length === 0 || !tableId) {
       return res.status(400).json({ error: 'Faltan datos requeridos: tableId o headers' });
@@ -3074,7 +3088,7 @@ const createTableDataController = async (req, res) => {
       return acc;
     }, {});
 
-    // Crear el documento
+    // Datos finales del documento
     const newData = {
       _id: uuidv4(),
       tableId,
@@ -3084,11 +3098,17 @@ const createTableDataController = async (req, res) => {
       type: type || 'blank'
     };
 
+    // Nombre de la base de datos
+    const dbName = `db_${idFormated}_table_${tableId}`;
+
     // Conexión a la base de datos específica de esa tabla
-    const db = await connectDB(`db_${idFormated}_table_${tableId}`);
+    const db = await connectDB(dbName); // Esto debe devolver una conexión a la DB
+
+    // OPCIÓN 1: Si `connectDB` ya maneja que la DB exista, simplemente usa:
     await db.insert(newData);
 
-    return res.status(201).json({ message: 'Fila vacía creada exitosamente', data: newData });
+    return res.status(201).json({ message: 'Fila creada exitosamente', data: newData });
+
   } catch (error) {
     console.error('Error al crear fila vacía de tabla:', error);
     return res.status(500).json({ error: 'Error interno del servidor' });
@@ -3113,6 +3133,99 @@ const getTableData = async (req, res) => {
   }
 };
 
+
+const createTableWithInitialDataController = async (req, res) => {
+  try {
+    const { headers, name, type, initialData } = req.body;
+    const idFormated = req.user._id.split("_").pop();
+console.log('creando tabla con informacion')
+    // Validación de headers
+    if (!Array.isArray(headers) || headers.length === 0) {
+      return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos con label y key' });
+    }
+
+    const isValidHeader = headers.every(
+      (item) =>
+        typeof item === 'object' &&
+        typeof item.label === 'string' &&
+        typeof item.key === 'string'
+    );
+
+    if (!isValidHeader) {
+      return res.status(400).json({ error: 'Cada elemento debe tener un label y un key como strings' });
+    }
+
+    // Validación de initialData (opcional pero requerido si se envía)
+    if (initialData && !Array.isArray(initialData)) {
+      return res.status(400).json({ error: 'initialData debe ser un arreglo de objetos' });
+    }
+
+    // --- PASO 1: Crear la tabla ---
+
+    const tableDbName = `db_${idFormated}_table`;
+    const tableDb = await connectDB(tableDbName);
+
+    const newTable = {
+      _id: uuidv4(),
+      createdAt: new Date().toISOString(),
+      name,
+      headers,
+      type: type || 'contacts',
+    };
+
+    await tableDb.insert(newTable);
+
+    // --- PASO 2: Crear la base de datos específica para esta tabla ---
+
+    const dataDbName = `db_${idFormated}_table_${newTable._id}`;
+    const dataDb = await connectDB(dataDbName);
+
+    // Si no hay initialData, solo creamos la tabla sin filas
+    if (!initialData || initialData.length === 0) {
+      return res.status(201).json({
+        message: 'Tabla creada exitosamente, sin datos iniciales',
+        tableId: newTable._id,
+      });
+    }
+
+    // --- PASO 3: Insertar todos los elementos de initialData ---
+
+    // Creamos un array de promesas para insertar todas las filas
+    const inserts = initialData.map(async (dataItem) => {
+      const emptyData = headers.reduce((acc, header) => {
+        if (header.key) {
+          acc[header.key] = '';
+        }
+        return acc;
+      }, {});
+
+      const rowData = {
+        _id: uuidv4(),
+        tableId: newTable._id,
+        createdAt: new Date().toISOString(),
+        ...emptyData,
+        ...dataItem,
+        type: dataItem.type || 'blank',
+      };
+
+      await dataDb.insert(rowData);
+      return rowData;
+    });
+
+    const insertedRows = await Promise.all(inserts);
+
+    // Responder con éxito
+    return res.status(201).json({
+      message: 'Tabla y datos iniciales creados exitosamente',
+      tableId: newTable._id,
+      insertedRows,
+    });
+
+  } catch (error) {
+    console.error('Error creando tabla con datos iniciales:', error);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
 const updateTableTypeController = async (req, res) => {
   try {
     const { tableId, newType, newHeaders } = req.body;
@@ -3377,5 +3490,6 @@ module.exports = {
   deleteTableController: catchedAsync(deleteTableController),
   getTableByIdController: catchedAsync(getTableByIdController),
   getAccountLastPaymentController: catchedAsync(getAccountLastPaymentController),
+  createTableWithInitialDataController: catchedAsync(createTableWithInitialDataController),
 
 };

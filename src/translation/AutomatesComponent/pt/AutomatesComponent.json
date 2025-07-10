@@ -187,5 +187,6 @@
     "automationQuestion": "Para que serve a automação de {{type}}?" ,
     "addYourInvoices": "Adicione suas faturas em",
     "modifyYourInvoices": "Modifique suas faturas de",
-    "conditionalHere": "Escreva uma condição aqui" 
+    "conditionalHere": "Escreva uma condição aqui" ,
+    "addVariable": "Adicionar Variável" 
 }

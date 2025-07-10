@@ -113,5 +113,6 @@
   "transactions": "Transações",
   "thisAssetNotHaveDoc": "Este ativo não contém transações" ,
   "assetsListeredHere": "As transações serão listadas aqui",
-  "IdTransaction": "ID da Transação"
+  "IdTransaction": "ID da Transação",
+  "assets": "Ativos"
 }

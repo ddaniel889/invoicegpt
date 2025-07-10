@@ -34,6 +34,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { setContact, setContactTableId, setFatherNewContact } from "../../../../slices/contactsSlices";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import { setContactsTableLength, setFirstTimeContacts } from "../../../../slices/userSlices";
+import { formatAgoDate } from "../../../../utils/agoDateUtil";
 const Tables = () => {
   const dispatch = useDispatch();
   // const [tables, setTables] = useState([]);
@@ -267,13 +268,12 @@ const Tables = () => {
   };
 
   const [stats, setStats] = useState([
-    { title: "Activos", total: 0 },
-    { title: "Contactos", total: 0 },
-    { title: "Documentos", total: 0 },
-    { title: "Transacciones", total: 0 },
-    { title: "newtable", total: 0 },
+    { title: t('assets'), total: 0 },
+    { title: t('contacts'), total: 0 },
+    { title: t('docs'), total: 0 },
+    { title: t('transactions'), total: 0 },
     {
-      title: "Nueva tabla",
+      title: t('newTable'),
       action: async () => {
         const response = await dispatch(
           createTable({ headers: headersTable, name: "", type: "contacts" })
@@ -687,7 +687,7 @@ const handleMouseDown = (index,row) => {
                     disabled={editingTableId !== table._id}
                     onChange={(e) => setEditedTableName(e.target.value)}
                     onBlur={handleSaveName}
-                    placeholder={table.type}
+                    placeholder={t(table.type)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
                         e.preventDefault();
@@ -740,11 +740,11 @@ const handleMouseDown = (index,row) => {
                       }
                     }}
                   >
-                    <option value="">Selecciona una categoría</option>
-                    <option value="contacts">Contactos</option>
-                    <option value="assets">Activos</option>
-                    <option value="docs">Documentos</option>
-                    <option value="blank">Tabla</option>
+                    <option value="">{t('selectCategory')}</option>
+                    <option value="contacts">{t('contacts')}</option>
+                    <option value="assets">{t('asset')}</option>
+                    <option value="docs">{t('docs')}</option>
+                    <option value="blank">{t('undefined')}</option>
                   </select>
                   <Button
                     action={async () => {
@@ -764,7 +764,7 @@ const handleMouseDown = (index,row) => {
 
                     }}
                   >
-                    Nuevo Elemento
+                     {`${t('new')} ${table.type !== 'blank' ? t(table.type): t('element')} `}
                   </Button>
                   <Button
                     type="white"
@@ -791,7 +791,7 @@ const handleMouseDown = (index,row) => {
                         if (id) {
                           navigate('/admin/tables')
                         }
-                      }}>eliminar</div>
+                      }}>{t('delete')}</div>
                     </div>
                   )}
                 </div>

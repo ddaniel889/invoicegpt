@@ -45,5 +45,8 @@
   "download": "Baixar",
   "moveFolder": "Mover pasta" ,
   "print": "Imprimir" ,
-  "delete": "Excluir" 
+  "delete": "Excluir" ,
+  "type": "Tipo",
+  "required": "Obrigatório",
+  "title": "Título"
 }
