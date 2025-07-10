@@ -199,7 +199,7 @@ const SortableItem = ({ parameter,
           !parameter.hasOwnProperty("hidden") && (
             <div
               className={styles.addParameterColumn}
-              onClick={() => addParameterColumn(parameter.name, parameter.id)}
+              onClick={() => addParameterColumn(parameter.name, parameter.id, parameter.type)}
             >
               +
             </div>

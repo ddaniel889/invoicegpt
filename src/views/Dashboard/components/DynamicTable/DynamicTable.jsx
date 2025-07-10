@@ -37,7 +37,8 @@ import { getVariable, updateAccount } from "../../../../actions/user";
   setWidthColumn,
   recient,
   tableId,
-  tables
+  tables,
+  tableType
 }, forwardedRef) => {
   const [t] = useTranslation('Contacts')
   const [sortConfig, setSortConfig] = useState({
@@ -237,6 +238,8 @@ useEffect(() => {
   }, []);
 
 
+  // console.log('esto es orderedColumns',orderedColumns)
+
   return (
     <div ref={combinedRef} className={styles.clientsTable}
     style={{
@@ -299,8 +302,8 @@ useEffect(() => {
           </tr>
         </thead>
         <tbody>
-          {localLimit ? sortedData.slice(0,localLimit).map((item, index) => renderRow(item, index, onSelect,orderedColumns, tableId)) :
-          sortedData.map((item, index) => renderRow(item, index, onSelect,orderedColumns,tableId))}
+          {localLimit ? sortedData.slice(0,localLimit).map((item, index) => renderRow(item, index, onSelect,orderedColumns, tableId,tableType)) :
+          sortedData.map((item, index) => renderRow(item, index, onSelect,orderedColumns,tableId,tableType))}
         </tbody>
       </table>
           </SortableContext>
