@@ -2251,10 +2251,10 @@ const createVariable = async (req, res) => {
   }
 };
 
-
 const getVariablesByType = async (req, res) => {
   try {
-    const { type } = req.params;
+    const { type} = req.params;
+    const { search = '' } = req.body;
     const user = req.user;
 
     if (!type) {
@@ -2264,9 +2264,22 @@ const getVariablesByType = async (req, res) => {
     const id = user._id.split("_").pop();
     const dbVariables = await connectDB(`db_${id}_variables`);
 
+    // Construimos el selector dinámico
+    const selector = { type };
+
+    // ✅ Condición mejorada para evitar ejecutar búsqueda innecesaria
+    if (search && typeof search === 'string' && search.trim() !== "" && search !== 'undefined') {
+      const searchTerm = search.trim().toLowerCase();
+
+      selector["$or"] = [
+        { title: { $regex: searchTerm } },
+        { description: { $regex: searchTerm } },
+        { typeAutomate: { $regex: searchTerm } }
+      ];
+    }
 
     const response = await dbVariables.find({
-      selector: { type },
+      selector
     });
 
     return res.status(200).json({
@@ -2651,7 +2664,8 @@ const seenNotification = async (req, res) => {
 
 const upgradeNote = async (req, res) => {
   try {
-    const { data } = req.body;
+    const { lan, category, ...data } = req.body;
+
     const user = req.user;
     const token = user.tokenGPT;
     const id = user._id.split("_").pop();
@@ -2669,64 +2683,84 @@ const upgradeNote = async (req, res) => {
       "普通话",
     ]
 
-    const { category, ...rest } = data;
+    console.log('data', data)
+    // const { category, ...rest } = data;
 
     let dataToInsert = {
-      ...rest,
+      ...data,
+      ...(category && { ref: category.ref }),
       owner: id,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     }
 
     let categoryToInsert = {
       ...category,
       owner: id,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     }
 
-    let categoryOriginal = "";
+
+    console.log('categoryToInsert', category)
+    let categoryOriginal = {};
     let dataOriginal = "";
 
     for (const language of languages) {
-      const lanCategory = await languageToLan({ text: data.description, language: language, token: token });
-      const lanData = await languageToLan({ text: data.description, language: language, token: token });
+      console.log(`Cargando el idioma ${language}`)
+      const lanCategory = await languageToLan({ text:category, language: language, token: token });
+      const lanData = await languageToLan({ text: data.data, language: language, token: token });
 
-      if (language === data.lan) {
-        dataOriginal = data.description;
-        categoryOriginal = data.category;
+      console.log('lanCategory', lanCategory)
+      console.log('lanData', lanData)
+      
+      console.log('data.lan', lan, language)
+      if (language === lan) {
+        dataOriginal = data.data;
+        categoryOriginal = category;
       }
 
       dataToInsert.lan = language;
       dataToInsert.type = "data";
-      dataToInsert.description = lanData;
-      dataToInsert.category = lanCategory;
+      dataToInsert.data = lanData;
+      
+      // dataToInsert.description = lanData;
+      // dataToInsert.category = lanCategory;
 
       await db.insert(dataToInsert);
 
-
       const categoryToInsert = await db.find({
         selector: {
-          category: lanCategory,
+          ref: category.ref,
           type: "category",
           lan: language,
         },
       });
 
       if (categoryToInsert.docs.length === 0) {
+        const jsonLanCategory = JSON.parse(lanCategory);
+        console.log('categoryToInsert', jsonLanCategory, jsonLanCategory.name)
         await db.insert({
-          _id: `category_${language}`,
+          // _id: `category_${language}`,
+          ref: category.ref,
           type: "category",
           lan: language,
-          category: lanCategory,
+          name: jsonLanCategory.name,
+          description: jsonLanCategory.description,
         });
       }
+
     }
+    
 
-    dataToInsert.lan = data.lan;
-    dataToInsert.description = dataOriginal;
+    dataToInsert.lan = lan;
+    dataToInsert.data = dataOriginal;
 
-
-    categoryToInsert.lan = data.lan;
-    categoryToInsert.category = categoryOriginal;
-
-
+    categoryToInsert.lan = lan;
+    categoryToInsert.name = categoryOriginal.name;
+    categoryToInsert.description = categoryOriginal.description;
+    // console.log('categoryOriginal', categoryOriginal)
+    // console.log('categoryToInsert', categoryToInsert)
 
     return res.status(200).json({
       success: true,
@@ -2747,32 +2781,55 @@ const upgradeNote = async (req, res) => {
 
 const getUpgradeNotes = async (req, res) => {
   try {
-    const user = req.user;
-    const id = user._id.split("_").pop();
+    console.log('wefriki')
+    // const user = req.user;
+    // const id = user._id.split("_").pop();
     const db = await connectDB(`db_upgrade_notes`);
 
-    const { lan } = req.query;
+    const { lan, category, search } = req.query;
 
-    console.log('id', id, lan);
-    const responseData = await db.find({
-      selector: {
-        lan: lan,
+    // console.log('id', id, lan, category);
+
+    console.log('category', category)
+
+    let selector = {
+      lan: lan,
+      type: {
+        $ne: "category"
       },
+    }
+    if(category){
+      selector.$or = [{ ref: category }, { _id: category }];
+    }
+
+    if(search){
+      selector.$or = [
+        { title: { $regex: `(?i)${search}` } },
+        { data: { $regex: `(?i)${search}` } },
+        { ref: { $regex: `(?i)${search}` } }
+      ];
+    }
+
+    const responseData = await db.find({
+      selector: selector,
       limit: 100000,
     });
+
 
     const responseCategory = await db.find({
       selector: {
-        type: "category",
         lan: lan,
+        // ref: category,
+        type: "category",
       },
       limit: 100000,
     });
 
+
     return res.status(200).json({
       success: true,
-      data: responseData.docs,
-      category: responseCategory.docs,
+      notes: responseData.docs,
+      categories: responseCategory.docs,
     });
   } catch (error) {
     console.error("Error:", error);
@@ -2792,10 +2849,11 @@ const deleteUpgradeNote = async (req, res) => {
     console.log('id', id, lan);
     const db = await connectDB(`db_upgrade_notes`);
 
-    if (id === 'all' && lan !== null) {
+    // if (id === 'all' && lan !== null) {
+      if (id === 'all') {
       const list = await db.find({
         selector: {
-          lan: lan,
+          // lan: lan,
         },
         limit: 100000,
       });
@@ -2806,19 +2864,30 @@ const deleteUpgradeNote = async (req, res) => {
 
       return res.status(200).json({
         success: true,
+        data: 'all',
         message: "All notes deleted successfully",
       });
     } else {
 
-      const doc = await db.get(id);
-      if (!doc) {
+      const doc = await db.find({
+        selector: {
+          $or: [
+            { ref: id },
+            { _id: id }
+          ],
+          type: { $ne: "category" }
+        },
+      })
+      // const doc = await db.get(id);
+      if (!doc.docs.length) {
         return res.status(404).json({
           success: false,
           message: "Note not found",
         });
       }
 
-      const response = await db.destroy(doc._id, doc._rev);
+      console.log('deleteeee')
+      const response = await db.destroy(doc.docs[0]._id, doc.docs[0]._rev);
 
       return res.status(200).json({
         success: true,
@@ -2827,6 +2896,51 @@ const deleteUpgradeNote = async (req, res) => {
       });
     }
   } catch (error) {
+    return res.status(500).json({
+      success: false,
+      error: error.message,
+      code: "256"
+    });
+  }
+}
+
+const deleteCategoryNote = async (req, res) => {
+  try {
+    console.log('deleteCategoryNote')
+    const { id, lan } = req.body;
+
+    const db = await connectDB(`db_upgrade_notes`);
+    console.log('doteee', id, lan)
+
+    const result = await db.find({  
+      selector: { 
+        $or: [
+          { ref: id },
+          { _id: id }
+        ],
+        lan: lan,
+        type: "category",
+      },
+    })
+
+    if(result.docs.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Category not found",
+      });
+    } else { 
+      const response = await db.destroy(result.docs[0]._id, result.docs[0]._rev);
+      
+      return res.status(200).json({
+        success: true,
+        message: "Category deleted successfully",
+        data: response,
+      });
+    }
+
+
+  } catch (error) {
+    console.error("Error:", error);
     return res.status(500).json({
       success: false,
       error: error.message,
@@ -3060,7 +3174,8 @@ const getTableByIdController = async (req, res) => {
 const createTableDataController = async (req, res) => {
   try {
     const { tableId, headers, data, type } = req.body;
-    const idFormated = req.user._id.split('_').pop(); // suponiendo formato "user_xxxx"
+    const idFormated = req.user._id.split('_').pop();
+
     // Validación básica
     if (!Array.isArray(headers) || headers.length === 0 || !tableId) {
       return res.status(400).json({ error: 'Faltan datos requeridos: tableId o headers' });
@@ -3074,7 +3189,7 @@ const createTableDataController = async (req, res) => {
       return acc;
     }, {});
 
-    // Crear el documento
+    // Datos finales del documento
     const newData = {
       _id: uuidv4(),
       tableId,
@@ -3084,11 +3199,17 @@ const createTableDataController = async (req, res) => {
       type: type || 'blank'
     };
 
+    // Nombre de la base de datos
+    const dbName = `db_${idFormated}_table_${tableId}`;
+
     // Conexión a la base de datos específica de esa tabla
-    const db = await connectDB(`db_${idFormated}_table_${tableId}`);
+    const db = await connectDB(dbName); // Esto debe devolver una conexión a la DB
+
+    // OPCIÓN 1: Si `connectDB` ya maneja que la DB exista, simplemente usa:
     await db.insert(newData);
 
-    return res.status(201).json({ message: 'Fila vacía creada exitosamente', data: newData });
+    return res.status(201).json({ message: 'Fila creada exitosamente', data: newData });
+
   } catch (error) {
     console.error('Error al crear fila vacía de tabla:', error);
     return res.status(500).json({ error: 'Error interno del servidor' });
@@ -3113,6 +3234,99 @@ const getTableData = async (req, res) => {
   }
 };
 
+
+const createTableWithInitialDataController = async (req, res) => {
+  try {
+    const { headers, name, type, initialData } = req.body;
+    const idFormated = req.user._id.split("_").pop();
+console.log('creando tabla con informacion')
+    // Validación de headers
+    if (!Array.isArray(headers) || headers.length === 0) {
+      return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos con label y key' });
+    }
+
+    const isValidHeader = headers.every(
+      (item) =>
+        typeof item === 'object' &&
+        typeof item.label === 'string' &&
+        typeof item.key === 'string'
+    );
+
+    if (!isValidHeader) {
+      return res.status(400).json({ error: 'Cada elemento debe tener un label y un key como strings' });
+    }
+
+    // Validación de initialData (opcional pero requerido si se envía)
+    if (initialData && !Array.isArray(initialData)) {
+      return res.status(400).json({ error: 'initialData debe ser un arreglo de objetos' });
+    }
+
+    // --- PASO 1: Crear la tabla ---
+
+    const tableDbName = `db_${idFormated}_table`;
+    const tableDb = await connectDB(tableDbName);
+
+    const newTable = {
+      _id: uuidv4(),
+      createdAt: new Date().toISOString(),
+      name,
+      headers,
+      type: type || 'contacts',
+    };
+
+    await tableDb.insert(newTable);
+
+    // --- PASO 2: Crear la base de datos específica para esta tabla ---
+
+    const dataDbName = `db_${idFormated}_table_${newTable._id}`;
+    const dataDb = await connectDB(dataDbName);
+
+    // Si no hay initialData, solo creamos la tabla sin filas
+    if (!initialData || initialData.length === 0) {
+      return res.status(201).json({
+        message: 'Tabla creada exitosamente, sin datos iniciales',
+        tableId: newTable._id,
+      });
+    }
+
+    // --- PASO 3: Insertar todos los elementos de initialData ---
+
+    // Creamos un array de promesas para insertar todas las filas
+    const inserts = initialData.map(async (dataItem) => {
+      const emptyData = headers.reduce((acc, header) => {
+        if (header.key) {
+          acc[header.key] = '';
+        }
+        return acc;
+      }, {});
+
+      const rowData = {
+        _id: uuidv4(),
+        tableId: newTable._id,
+        createdAt: new Date().toISOString(),
+        ...emptyData,
+        ...dataItem,
+        type: dataItem.type || 'blank',
+      };
+
+      await dataDb.insert(rowData);
+      return rowData;
+    });
+
+    const insertedRows = await Promise.all(inserts);
+
+    // Responder con éxito
+    return res.status(201).json({
+      message: 'Tabla y datos iniciales creados exitosamente',
+      tableId: newTable._id,
+      insertedRows,
+    });
+
+  } catch (error) {
+    console.error('Error creando tabla con datos iniciales:', error);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
 const updateTableTypeController = async (req, res) => {
   try {
     const { tableId, newType, newHeaders } = req.body;
@@ -3363,6 +3577,7 @@ module.exports = {
   upgradeNote: catchedAsync(upgradeNote),
   getUpgradeNotes: catchedAsync(getUpgradeNotes),
   deleteUpgradeNote: catchedAsync(deleteUpgradeNote),
+  deleteCategoryNote: catchedAsync(deleteCategoryNote),
   getAllInvoices: catchedAsync(getAllInvoices),
   getAllInvoicesById: catchedAsync(getAllInvoicesById),
   getInvoicePdf: catchedAsync(getInvoicePdf),
@@ -3377,5 +3592,6 @@ module.exports = {
   deleteTableController: catchedAsync(deleteTableController),
   getTableByIdController: catchedAsync(getTableByIdController),
   getAccountLastPaymentController: catchedAsync(getAccountLastPaymentController),
+  createTableWithInitialDataController: catchedAsync(createTableWithInitialDataController),
 
 };

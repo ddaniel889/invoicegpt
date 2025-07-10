@@ -72,6 +72,7 @@
     align-items: center;
     gap: 8px;
     font-weight: bolder;
+    color: var(--_18181b-color);
   }
 }
 .typeVariable{
@@ -84,7 +85,9 @@
 }
 
 .required{
+  font-size: 14px;
   font-weight: bold;
+  color: var(--_18181b-color);
 }
 .cardContainer {
   border: 1px solid var(--e0-border);
@@ -308,4 +311,25 @@
 .infoDescription {
   font-size: 12px;
   padding-left: 4px;
+}
+
+
+.variableContainer{
+  margin: 10px 0;
+  .searchVariable{
+    border: none;
+    outline: none;
+    font-size: 14px;
+    font-weight: 400;
+    min-height: 21px !important;
+    background-color: var(--f4-background);
+    border-radius: 5px;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px;
+  }
+  .addVariableButton{
+    width: 100%;
+
+  }
 }

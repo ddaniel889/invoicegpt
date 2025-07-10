@@ -188,5 +188,6 @@
     "automationQuestion": "What is {{type}} automation useful for?",
     "addYourInvoices": "Add your invoices to" ,
     "modifyYourInvoices": "Modify your invoices from" ,
-    "conditionalHere": "Write a conditional here" 
+    "conditionalHere": "Write a conditional here" ,
+    "addVariable": "Add Variable"
 }

@@ -45,5 +45,8 @@
   "download": "Download",
   "moveFolder": "Move Folder" ,
   "print": "Print",
-  "delete": "Delete"
+  "delete": "Delete",
+  "type": "Type" ,
+  "required": "Required",
+  "title": "Title" 
 }

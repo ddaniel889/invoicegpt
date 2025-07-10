@@ -30,6 +30,7 @@ import {
 import DeleteButton from "../../../DeleteButton/DeleteButton";
 import { useTranslation } from "react-i18next";
 import { getVariable } from "../../../../../../actions/user";
+import Button from "../../../Button/Button";
 
 const endpoints = [
   Telematel,
@@ -76,24 +77,45 @@ const DataToSync = ({
 
   const [showInput, setShowInput] = useState(false);
   const [wasDoubleClicked, setWasDoubleClicked] = useState(false);
+  const containerRef = useRef(null);
+  const clickTimeout = useRef(null);
+  const [variableValue,setVariableValue] = useState('')
+const DOUBLE_CLICK_DELAY = 250; // en ms
 
-  const lastClickTime = useRef(0);
-  const DOUBLE_CLICK_DELAY =1000; // milisegundos
+const handleClick = () => {
+  if (clickTimeout.current !== null) {
+    // Doble click detectado → cancelar el simple
+    clearTimeout(clickTimeout.current);
+    clickTimeout.current = null;
 
-  const handleClick = () => {
-    const now = Date.now();
-    if (now - lastClickTime.current < DOUBLE_CLICK_DELAY) {
-      // Doble click detectado
-      // setWasDoubleClicked(true);
-      setShowVariableModal(true);
-      setTypeVariableModal('automate');
-      setShowInput(false)
-    } else {
-      // Click simple
-      setShowInput(true);
+    // Acción para doble click
+    setShowVariableModal(true);
+    setTypeVariableModal('automate');
+    setShowInput(false);
+  } else {
+    // Posible click simple, esperar si hay otro click
+    clickTimeout.current = setTimeout(() => {
+      setShowInput(true); // Acción para click simple
+      clickTimeout.current = null;
+    }, DOUBLE_CLICK_DELAY);
+  }
+};
+ // Detectar clic fuera
+ useEffect(() => {
+  const handleClickOutside = (event) => {
+    if (containerRef.current && !containerRef.current.contains(event.target)) {
+      setShowInput(false);
     }
-    lastClickTime.current = now;
   };
+
+  document.addEventListener("mousedown", handleClickOutside);
+
+  return () => {
+    document.removeEventListener("mousedown", handleClickOutside);
+  };
+}, []);
+
+  
   
   const [showAllInfoFormAutomatel, setShowAllInfoFormAutomatel] =
     useState(null);
@@ -250,12 +272,12 @@ const DataToSync = ({
   };
   const variables = useSelector((state) => state.variables.variables);
 
-  useEffect(() => {
-    console.log('obteniendo variables')
-    dispatch(getVariable({ type:'automate' }));
-  }, [dispatch,type,showInput]);
 
-  console.log('variables',variables)
+  useEffect(() => {
+    dispatch(getVariable({ type:'automate',search:variableValue }));
+  }, [dispatch,type,showInput,variableValue]);
+
+  console.log('configuration',configuration)
 
   return (
         <CustomAutomationsWrapper
@@ -684,14 +706,17 @@ const DataToSync = ({
   
                                   {
                                     endpoint.editable > 0 && (
-                                      <div className={styles.addVariableButton}>
+                                      <div ref={containerRef}>
                                         {showInput ? (
-                                         <div>
+                                          <div className={styles.variableContainer}>
                                           <input
                                             type="text"
-                                            placeholder="Nombre variable"
+                                            placeholder={t('variableName')}
                                             // onBlur={() => setShowInput(false)}
+                                            className={styles.searchVariable}
                                             autoFocus
+                                            value={variableValue}
+                                            onChange={(e) => setVariableValue(e.target.value)}
                                           />
                                            {variables.data.map((variable) => (
                                           <label key={variable._id} className={styles.variableItem}>
@@ -713,14 +738,18 @@ const DataToSync = ({
                                             /> */}
                                           </label>
                                         ))}
-                                          <button onClick={handleClick}>
-                                            <span>Agregar variable</span>
-                                          </button>
+                                          <Button type="white" headerStyle={{width:"100%"}} action={() => {
+                                             setShowVariableModal(true);
+                                             setTypeVariableModal('automate');
+                                             setShowInput(false);
+                                          }}>
+                                            <span>{t('addVariable')}</span>
+                                          </Button>
                                          </div>
                                         ) : (
-                                          <button onClick={handleClick}>
-                                            <span>Agregar variable</span>
-                                          </button>
+                                          <Button type="white" headerStyle={{width:"100%"}} action={handleClick}>
+                                            <span>{t('addVariable')}</span>
+                                          </Button>
                                         )}
                                       </div>
                                     )

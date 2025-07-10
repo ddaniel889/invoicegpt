@@ -113,5 +113,6 @@
   "transactions": "交易",
   "thisAssetNotHaveDoc": "该资产不包含交易" ,
   "assetsListeredHere": "交易将在此处列出" ,
-  "IdTransaction": "交易ID"
+  "IdTransaction": "交易ID",
+  "assets": "资产" 
 }

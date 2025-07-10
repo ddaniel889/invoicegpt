@@ -273,7 +273,7 @@ export const updateTokens = createAsyncThunk(
       const res = await apiBackend.put(
         `/user/updateTokens`,
         {
-          data,id
+          data, id
         },
         {
           headers: {
@@ -293,7 +293,7 @@ export const updateTokens = createAsyncThunk(
 
 export const getTokens = createAsyncThunk(
   "user/getTokens",
-  async ({id}) => {
+  async ({ id }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -301,7 +301,7 @@ export const getTokens = createAsyncThunk(
 
       const res = await apiBackend.post(
         `/user/getTokens?`,
-        { id},
+        { id },
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -917,13 +917,15 @@ export const createVariable = createAsyncThunk(
 
 export const getVariable = createAsyncThunk(
   "variables/getVariable",
-  async ({ type }) => {
+  async ({ type,search }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.get(`/user/get-variable/${type}`, {
+      const res = await apiBackend.post(`/user/get-variable/${type}`,
+        {search},
+         {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -1127,15 +1129,15 @@ export const upgradeNote = createAsyncThunk(
 
       const res = await apiBackend.post(
         `/user/upgradeNote`,
-        {
-          data,
-        },
+        data,
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         }
       );
+
+      console.log('res!!', res)
 
       return res.data;
     } catch (error) {
@@ -1149,7 +1151,7 @@ export const upgradeNote = createAsyncThunk(
 
 export const getUpgradeNotes = createAsyncThunk(
   "user/getUpgradeNotes",
-  async ({ lan }, { rejectWithValue }) => {
+  async ({lan, category, search }, { rejectWithValue }) => {
     try {
       console.log('getUpgradeNotes');
       const user = localStorage.getItem("user");
@@ -1159,6 +1161,8 @@ export const getUpgradeNotes = createAsyncThunk(
       const response = await apiBackend.get(`/user/getUpgradeNotes`, {
         params: {
           lan: lan,
+          category: category,
+          search: search,
         },
         headers: {
           Authorization: `Bearer ${token}`,
@@ -1175,11 +1179,40 @@ export const getUpgradeNotes = createAsyncThunk(
 );
 
 
+export const deleteCategoryNote = createAsyncThunk(
+  "user/deleteCategoryNote",
+  async ({ id, lan }, { rejectWithValue }) => {
+    try {
+      console.log('deleteUpgradeNote', id, lan);
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.post(`/user/deleteCategoryNote`, {
+        id,
+        lan
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      console.log('response', response)
+      return response.data;
+
+    } catch (error) {
+      console.error("Error deleting notification:", error);
+      return rejectWithValue(
+        error.response?.data || "Failed to delete notification"
+      );
+    }
+  }
+);
+
 export const deleteUpgradeNote = createAsyncThunk(
   "user/deleteUpgradeNote",
   async ({ id, lan }, { rejectWithValue }) => {
     try {
-      console.log('deleteUpgradeNote', id, lan);
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
@@ -1312,6 +1345,32 @@ export const createTableData = createAsyncThunk(
 
       const response = await apiBackend.post(`/user/create-table-data`, {
         tableId, headers, data, type
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+      return rejectWithValue(
+        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
+      );
+    }
+  }
+);
+export const createTableWithInitialData = createAsyncThunk(
+  "user/create-table-with-initial-data",
+  async ({ headers, name, type, initialData }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.post(`/user/create-table-with-initial-data`, {
+        headers, name, type, initialData
       }, {
         headers: {
           Authorization: `Bearer ${token}`,
