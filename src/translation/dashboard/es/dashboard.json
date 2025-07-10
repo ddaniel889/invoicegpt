@@ -104,6 +104,16 @@
   "creditHistory":"Historial de Crédito",
   "team":"Equipo",
   "contactName":"Nombre Contacto",
-  "assetTitle":"Titulo Activo"
+  "assetTitle":"Titulo Activo",
+  "modifiedLastTimeFor":"Modificado por últ. vez por ",
+  "does":"hace",
+  "createdBy":"Creado por",
+  "approve":"Aprobar",
+    "Paid": "Pagado",
+  "pending": "Pendiente",
+  "defaulted": "Incumplido",
+  "due": "Vencido",
+  "voided": "Anulado",
+  "draft":"Borrador"
 
 }

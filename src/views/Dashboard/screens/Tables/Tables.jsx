@@ -56,7 +56,7 @@ const Tables = () => {
   const [editedTableName, setEditedTableName] = useState("");
   const selectRef = useRef(null);
   const { tables, tableDataMap } = useSelector((state) => state.user);
-  const { user, tableView, contactsTableLength, firstTimeContact } = useSelector((state) => state.user);
+  const { user, tableView, contactsTableLength, firstTimeContact,assetsTableLength, firstTimeAssets } = useSelector((state) => state.user);
   const navigate = useNavigate()
   const { id } = useParams()
     const [selectedRowIndex, setSelectedRowIndex] = useState(null);
