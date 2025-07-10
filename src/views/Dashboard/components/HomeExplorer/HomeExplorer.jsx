@@ -39,6 +39,7 @@ import { ReactComponent as IconAddChat } from "./assets/icon-add-chat.svg";
 
 import { setShowModal } from "../../../../slices/userSlices";
 import { getTablesWithCounts } from "../../../../actions/user";
+import { useTranslation } from "react-i18next";
 
 const HomeExplorer = ({ 
     isOpen, 
@@ -47,6 +48,7 @@ const HomeExplorer = ({
     setActiveFileExplore,
     activeFileExplore
 }) => {
+    const { t } = useTranslation(["Contacts","Assets"]);
 
     const navigate = useNavigate();
     const dispatch = useDispatch();
@@ -61,7 +63,7 @@ const HomeExplorer = ({
     let isExpanded = isOpen;
 
     const [menuSections, setMenuSections] = useState([{
-        name: "Expandir",
+        name: t('expand'),
         icon: <IconExpand />,
         action: () => {
             if (isExpanded) {
@@ -73,7 +75,7 @@ const HomeExplorer = ({
             }
         }
     }, {
-        name: "Panel",
+        name: t('Panel'),
         // label: "Panel",
         icon: <IconPanel />,
         action: () => {
@@ -81,7 +83,7 @@ const HomeExplorer = ({
             navigate("/admin/home");
         }
     }, {
-        name: "Workflows",
+        name: t('Workflows'),
         // label: "Workflows",
         icon: <IconWorkflows />,
         label: 200,
@@ -89,7 +91,7 @@ const HomeExplorer = ({
             dispatch(setShowModal('automate'));
         }
     }, {
-        name: "Bots",
+        name: t('bots'),
         // label: "Bots",
         icon: <IconBots />,
         action: () => {
@@ -97,7 +99,7 @@ const HomeExplorer = ({
             dispatch(setShowModal('selectAgent'));
         }
     }, {
-        name: "Conversations",
+        name: t('conversations'),
         label: "Conversations",
         icon: <IconChats />,
         label: 200,
@@ -107,7 +109,7 @@ const HomeExplorer = ({
             navigate("/admin/chats");
         }
     }, {
-        name: "Documentos",
+        name: t('docs'),
         label: "Documentos",
         icon: <IconDoc />,
         label: 10,
@@ -125,7 +127,7 @@ const HomeExplorer = ({
             // setIsOpen(true);
         }
     }, {
-        name: "Calendario",
+        name: t('calendar'),
         label: "Calendar",
         icon: <IconCalendar />,
         label: 2,
@@ -135,14 +137,14 @@ const HomeExplorer = ({
     }])
 
     const [menuPoints, setMenuPoints] = useState([{
-        name: "Nuevo Documento",
+        name: t('newDocument'),
         icon: <IconAddTransaction />,
         action: () => {
             // navigate("/admin/bill");
             dispatch(setShowModal('newBill'));
         }
     }, {
-        name: "Subir Archivo",
+        name: t('uploadFile'),
         icon: <IconUpload />,
         action: () => {
             // console.log("Upload");
@@ -151,7 +153,7 @@ const HomeExplorer = ({
 
         }
     }, {
-        name: "Más",
+        name: t('more'),
         icon: <IconMore />,
         action: () => {
             console.log("More");
@@ -186,7 +188,7 @@ const HomeExplorer = ({
             });
         }
     }, {
-        name: "Nueva Tabla",
+        name: t('newTable'),
         icon: <IconAddTable />,
         disabled: true,
         action: () => {
@@ -194,7 +196,7 @@ const HomeExplorer = ({
             navigate("/admin/tables");
         }
     }, {
-        name: "Nueva Carpeta",
+        name: t('newFolder'),
         icon: <IconAddFolder />,
         disabled: true,
         action: () => {
@@ -203,7 +205,7 @@ const HomeExplorer = ({
             dispatch(setShowModal('createFolder'));
         }
     }, {
-        name: "Nuevo Contacto",
+        name: t('newContact'),
         icon: <IconAddContact />,
         disabled: true,
         action: () => {
@@ -212,7 +214,7 @@ const HomeExplorer = ({
             dispatch(setShowModal('newContact'));
         }
     }, {
-        name: "Nuevo Activo",
+        name: t('newAsset'),
         icon: <IconAddAsset />,
         disabled: true,
         action: () => {
@@ -221,7 +223,7 @@ const HomeExplorer = ({
             dispatch(setShowModal('newAsset'));
         }
     }, {
-        name: "Nuevo Chat",
+        name: t('newChat'),
         icon: <IconAddChat />,
         disabled: true,
         action: () => {
@@ -231,7 +233,7 @@ const HomeExplorer = ({
             // dispatch(setShowModal('newChat'));
         }
     }, {
-        name: "Nuevo Workflow",
+        name: t('newWorkflow'),
         icon: <IconAddWorkflow />,
         disabled: true,
         action: () => {
@@ -240,7 +242,7 @@ const HomeExplorer = ({
             dispatch(setShowModal('automate'));
         }
     }, {
-        name: "Nuevo Evento",
+        name: t('newEvent'),
         icon: <IconAddEvent />,
         disabled: true,
         action: () => {
@@ -252,7 +254,7 @@ const HomeExplorer = ({
     }])
 
     const [menuTables, setMenuTables] = useState([{
-        name: "Tablas",
+        name: t('tables'),
         icon: <IconTables />,
         action: () => {
             console.log("Tables");
@@ -300,7 +302,7 @@ const HomeExplorer = ({
     ])
 
     const [menuMore, setMenuMore] = useState([{
-        name: "Explorar Community",
+        name: t('explorerCommunity'),
         icon: <IconExploreCommunity />,
         action: () => {
             console.log("Tables");
@@ -308,13 +310,13 @@ const HomeExplorer = ({
             // dispatch(setShowModal('exploreCommunity'));
         }
     }, {
-        name: "Obtener Plus", // Plan Plus
+        name: t('getPlus'), // Plan Plus
         icon: <IconStar />,
         action: () => {
             dispatch(setShowModal('plus'));
         }
     }, {
-        name: "Configuración",
+        name: t('setting'),
         icon: <IconConf />,
         action: () => {
             // console.log("Tables");
@@ -329,7 +331,7 @@ const HomeExplorer = ({
             dispatch(setShowModal('settings'));
         }
     }, {
-        name: "Centro de Ayuda",
+        name: t('helpCenter'),
         icon: <IconHelp />,
         action: () => {
             // console.log("Tables");
@@ -337,7 +339,7 @@ const HomeExplorer = ({
             window.open('/help', '_blank');
         }
     }, {
-        name: "Enviar sugerencia",
+        name: t('sendSuggestion'),
         icon: <IconSuggestion />,
         action: () => {
             // console.log("Tables");
@@ -468,7 +470,7 @@ const HomeExplorer = ({
                                 {typeIcons[item.type] || typeIcons['contacts']}
                                 {/* {item.icon} */}
                             </div>
-                            <span>{item.name || item.type}</span>
+                            <span>{item.name || t(item.type)}</span>
                             {item.rowCount > 0 && (
                                 <label>{item.rowCount}</label>
                             )}

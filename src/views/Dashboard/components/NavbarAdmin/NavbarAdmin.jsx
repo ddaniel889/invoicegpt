@@ -911,7 +911,7 @@ useEffect(() => {
     },
     {
       icon: <GptsBlackIcon />,
-      text: t("orchestrators"),
+      text: t("bots"),
       action: () => {
         navigate(`/admin/agent`, {
           state: { backgroundLocation: location },

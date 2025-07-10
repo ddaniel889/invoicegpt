@@ -45,5 +45,8 @@
   "download": "Télécharger" ,
   "moveFolder": "Déplacer le dossier" ,
   "print": "Imprimer" ,
-  "delete": "Supprimer" 
+  "delete": "Supprimer" ,
+  "type": "Type",
+  "required": "Requis" ,
+  "title": "Titre" 
 }

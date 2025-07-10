@@ -69,7 +69,8 @@ const NewContact = ({
   createData, tableId, headers,
   setShowCreateParameterFromPopup,
   fnContact,
-  setShowPopupNewContact
+  setShowPopupNewContact,
+  tableType
 }) => {
   const [t] = useTranslation("Contacts");
   const [showCreateParameter, setShowCreateParameter] = useState(false)
@@ -111,9 +112,16 @@ const NewContact = ({
 
 
   const saveParameter = async(parameter) => {
-      if(tableView?.parametersContacts?.length > 0 )  await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersContacts:[parameter,...tableView.parametersContacts ]}}))
+    if(contactTableId){
+if(tableView?.parametersTables?.[contactTableId]?.length > 0 )  await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables, [contactTableId]:[parameter,...tableView.parametersTables[contactTableId] ]}}}))
+        else await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables,[contactTableId]:[parameter ]}}}))
+      await dispatch(getVariable({type:'tableView'}))
+    }else{
+if(tableView?.parametersContacts?.length > 0 )  await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersContacts:[parameter,...tableView.parametersContacts ]}}))
         else await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersContacts:[parameter ]}}))
       await dispatch(getVariable({type:'tableView'}))
+    }
+      
     }
 
 
@@ -125,7 +133,7 @@ const NewContact = ({
     inputRef.current.focus();
   }
 }, [showInput]);
-const { contact, fatherNewContact,fatherIdNewcontact } = useSelector((state) => state.contacts);
+const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSelector((state) => state.contacts);
 
 
 
@@ -187,6 +195,8 @@ const { contact, fatherNewContact,fatherIdNewcontact } = useSelector((state) => 
             ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
             : fatherNewContact === "agentId"
             ? navigate(`/admin/chat/${fatherIdNewcontact}`)
+            : fatherNewContact === "tables"
+            ? navigate(`/admin/tables`)
             : setShowNewContact ? setShowNewContact(false)
             : navigate("/admin/contacts")
           dispatch(setFatherNewContact(""));
@@ -354,6 +364,8 @@ console.log('contactData',contactData)
                 navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`);
                 } else if (fatherNewContact === "agentId") {
                 navigate(`/admin/chat/${fatherIdNewcontact}`);
+                } else if (fatherNewContact === "tables") {
+                navigate(`/admin/tables`);
               } else if(setShowNewContact){
                 setShowNewContact(false);
               } else{
@@ -393,6 +405,8 @@ console.log('contactData',contactData)
                 ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
                 : fatherNewContact === "agentId"
                 ? navigate(`/admin/chat/${fatherIdNewcontact}`)
+                : fatherNewContact === "tables"
+                 ? navigate(`/admin/tables`)
                 : setShowNewContact ? setShowNewContact(false)
                 : navigate("/admin/contacts")
               dispatch(setFatherNewContact(""));
@@ -428,6 +442,8 @@ console.log('contactData',contactData)
             ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
             : fatherNewContact === "agentId"
             ? navigate(`/admin/chat/${fatherIdNewcontact}`)
+            : fatherNewContact === "tables"
+            ? navigate(`/admin/tables`)
             :  setShowNewContact ? setShowNewContact(false)
             : navigate("/admin/contacts")
       dispatch(setFatherNewContact(""));
@@ -457,6 +473,8 @@ console.log('contactData',contactData)
             ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
             : fatherNewContact === "agentId"
             ? navigate(`/admin/chat/${fatherIdNewcontact}`)
+            : fatherNewContact === "tables"
+            ? navigate(`/admin/tables`)
             :  setShowNewContact ? setShowNewContact(false)
             : navigate("/admin/contacts")
           dispatch(setFatherNewContact(""));
@@ -889,6 +907,8 @@ scrollToEnd(contenedor);
                 contactRef={contactRef}
                 contactId={contactId ? contactId: contact?._id}
                 setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+                tableType={tableType}
+                contactTableId={contactTableId}
 
               />
             </div>

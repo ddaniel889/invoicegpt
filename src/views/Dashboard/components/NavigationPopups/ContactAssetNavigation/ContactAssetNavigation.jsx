@@ -83,7 +83,9 @@ const ContactAssetNavigation = ({
   complementaryRef,
   parameterAssetRef,
   contactId,
-  setShowCreateParameterFromPopup
+  setShowCreateParameterFromPopup,
+  tableType,
+  contactTableId
 }) => {
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParameterVisible] = useState(true);
@@ -98,10 +100,14 @@ const ContactAssetNavigation = ({
 
   const dispatch = useDispatch()
 
+  // console.log('esto es tableView',tableView)
+
+  // console.log('esto es contactTableId',contactTableId)
+
 
   const addParameterColumn = async (parameter, id) => {
     const now = new Date().toISOString();
-    if (location.pathname.split("/").find(path => path == "assets")) {
+    if (location.pathname.split("/").find(path => path == "assets") || tableType == "assets" ) {
       if (!(tableView?.assets.find(param => param.key == parameter))) {
         const index = tableView?.parametersAssets.findIndex(param => param.id == id)
 
@@ -113,21 +119,22 @@ const ContactAssetNavigation = ({
 
           }
         }))
-        //  let newParameters = [...parameters]
-        //         newParameters = newParameters.map(param => {
-        //           if(param.name === parameter){
-        //             return {...param, hidden:false}
-        //           } else return param
-        //         })
-        //         setParameters((prev) => ({
-        //       ...prev,
-        //       parameters: [...newParameters],
-        //     }));
       }
     }
-    else if (location.pathname.split("/").find(path => path == "contacts")) {
-      // console.log('esta entrado al addParameterColumn')
-      if (!(tableView?.contacts.find(param => param.key == parameter))) {
+    else if (location.pathname.split("/").find(path => path == "contacts") || tableType == "contacts" ) {
+       if (!(tableView?.tables?.[contactTableId].find(param => param.key == parameter))) {
+        const index = tableView?.parametersTables?.[contactTableId].findIndex(param => param.id == id)
+
+        await dispatch(createVariable({
+          variableData: {
+            title: "tableView", type: "tableView", tables:{ ...tableView?.tables, [contactTableId]: [{ label: parameter, key: parameter, createdAt: now, hidden: false }, ...tableView.tables[contactTableId]]},
+            parametersTables: { ...tableView?.parametersTables, [contactTableId] : tableView.parametersTables[contactTableId].map((item, i) =>
+              i === index ? { ...item, hidden: false } : item
+            )}
+          }
+        }))
+      }
+     else if (!(tableView?.contacts.find(param => param.key == parameter))) {
         const index = tableView?.parametersContacts.findIndex(param => param.id == id)
 
         await dispatch(createVariable({
@@ -138,16 +145,6 @@ const ContactAssetNavigation = ({
             )
           }
         }))
-        //  let newParameters = [...parameters]
-        //         newParameters = newParameters.map(param => {
-        //           if(param.name === parameter){
-        //             return {...param, hidden:false}
-        //           } else return param
-        //         })
-        //         setParameters((prev) => ({
-        //       ...prev,
-        //       parameters: [...newParameters],
-        //     }));
       }
     }
     await dispatch(getVariable({ type: 'tableView' }))
@@ -156,7 +153,7 @@ const ContactAssetNavigation = ({
 
 
   const handleHidden = async (boolean, parameter) => {
-    if (location.pathname.split("/").find(path => path == "assets")) {
+    if (location.pathname.split("/").find(path => path == "assets") || tableType == "assets" ) {
       const index = tableView?.assets.findIndex(param => param.key === parameter.name)
 
       let newAssets = [...tableView.assets]
@@ -174,19 +171,31 @@ const ContactAssetNavigation = ({
             )
           }
         }))
-        //    let newParameters = [...parameters]
-        //     newParameters = newParameters.map(param => {
-        //       if(param.name === parameter.name){
-        //         return {...param, hidden:boolean}
-        //       } else return param
-        //     })
-        //     setParameters((prev) => ({
-        //   ...prev,
-        //   parameters: [...newParameters],
-        // }));
       }
     }
-    else if (location.pathname.split("/").find(path => path == "contacts")) {
+    else if (location.pathname.split("/").find(path => path == "contacts") || tableType == "contacts" ) {
+
+      if(tableType == "contacts"){
+
+         const index = tableView?.tables?.[contactTableId].findIndex(param => param.key === parameter.name)
+
+      let newTable = [...tableView.tables?.[contactTableId]]
+      newTable[index] = { ...newTable[index], hidden: boolean }
+
+      const parameterIndex = tableView?.parametersTables[contactTableId].findIndex(param => param.id == parameter.id)
+
+      if (index !== -1) {
+        await dispatch(createVariable({
+          variableData: {
+            title: "tableView", type: "tableView", tables: { ...tableView.tables, [contactTableId]: [...newTable]},
+            parametersTables: { ...tableView.parametersTables,[contactTableId]: tableView.parametersTables[contactTableId].map((item, i) =>
+              i === parameterIndex ? { ...item, hidden: boolean } : item
+            )}
+          }
+        }))
+      }
+
+      }else{
       const index = tableView?.contacts.findIndex(param => param.key === parameter.name)
 
       let newContacts = [...tableView.contacts]
@@ -203,18 +212,8 @@ const ContactAssetNavigation = ({
             )
           }
         }))
-        //     let newParameters = [...parameters]
-        //     newParameters = newParameters.map(param => {
-        //       if(param.name === parameter.name){
-        //         return {...param, hidden:boolean}
-        //       } else return param
-        //     })
-        //     setParameters((prev) => ({
-        //   ...prev,
-        //   parameters: [...newParameters],
-        // }));
       }
-
+    }
 
     }
     await dispatch(getVariable({ type: 'tableView' }))
@@ -268,149 +267,14 @@ const addParameter = () => {
   }
 };
 
-//   useEffect(() => {
-// if(location.pathname.split("/").find(path => path == "assets")) {
-//   let newParameters = tableView?.assets?.filter(contact => contact.label !== t("code") &&
-//     contact.label !== t("nameOrDescription") && contact.label !== t("supplier") && contact.label !== t("category") &&
-//     contact.key !== "quantity" && contact.label !== t("generated") && contact.label !== t("maxPrice") &&
-//     contact.label !== t("minPrice") && contact.label !== t("averagePrice") && contact.label !== t("from")
-//    )
-//    if(newParameters?.length > 0){
-
-//  let newParametersFilteres =  newParameters.filter((parameter => {
-//       if(!parameters || !(parameters.find(param => { return param.name == parameter.label}))){
-//                     return true;
-//     }
-//     }))
-
-//     newParametersFilteres.forEach((parameter => {
-//       setParameters((prev) => ({
-//         ...prev,
-//         parameters: [
-//           ...prev.parameters,
-//           { name:parameter.label, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36),hidden:parameter?.hidden || false },
-//         ],
-//       }));
-//     }))
-
-//     if(newParametersFilteres.length > 0){
-//     let defaultParameters = ["Precio Maximo","Precio Minimo","Precio Medio","Categoria"]
-
-//     defaultParameters = defaultParameters.filter(parameter => {
-//        if(!(newParametersFilteres.find(param => { return param.label == parameter}))){
-//                     return true;
-//     }
-//     })
-
-//     defaultParameters.forEach((parameter => {
-//       setParameters((prev) => ({
-//         ...prev,
-//         parameters: [
-//           ...prev.parameters,
-//           { name:parameter, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) }, 
-//         ],
-//       }));
-//     }))
-//   }
-
-
-//    } else if(newParameters?.length === 0){
-//      setParameters((prev) => ({
-//         ...prev,
-//         parameters: [
-//           ...prev.parameters,
-//           { name: "Precio Maximo", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-//           { name: "Precio Minimo", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-//           { name: "Precio Medio", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-//           { name: "Categoria", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-
-//         ],
-//       }));
-//    }
-
-// }else if(location.pathname.split("/").find(path => path == "contacts")) {
-
-
-
-
-//    let newParameters = tableView?.contacts?.filter(contact => contact.label !== t("name") &&
-//     contact.label !== t("mail") && contact.label !== t("phone") && contact.label !== t("physicalAddress") &&
-//     contact.label !== t("taxNumber") && contact.label !== t("preferredCurrency") && contact.label !== t("from") &&
-//     contact.label !== t("transactions") && contact.label !== t("payMethod")
-//    )
-//    if(newParameters?.length > 0){
-//     let newParametersFilteres =  newParameters.filter((parameter => {
-//       if(!(parameters?.length > 0) || !(parameters?.find(param => { return param.name == parameter.label}))){
-//                     return true;
-//     }
-//     }))
-
-//     setTimeout(() => {
-//       newParametersFilteres.forEach((parameter => {
-//         setParameters((prev) => ({
-//           ...prev,
-//           parameters: [
-//             ...(prev?.parameters || []),
-//             { name:parameter.label, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36), hidden:parameter?.hidden || false },
-//           ],
-//         }));
-//       }))
-//     },300)
-
-
-//     if(newParametersFilteres.length > 0){
-//     let defaultParameters = ["Precio Maximo","Precio Minimo","Precio Medio","Categoria"]
-
-//     defaultParameters = defaultParameters.filter(parameter => {
-//        if(!(newParametersFilteres.find(param => { return param.label == parameter}))){
-//                     return true;
-//     }
-//     })
-
-//     setTimeout(() => {
-//     defaultParameters.forEach((parameter => {
-//       setParameters((prev) => ({
-//         ...prev,
-//         parameters: [
-//           ...prev.parameters,
-//           { name:parameter, value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) }, 
-//         ],
-//       }));
-//     }))
-//      },350)
-//      }
-
-
-//    } else if(newParameters?.length === 0){
-//     setTimeout(() => {
-//      setParameters((prev) => ({
-//         ...prev,
-//         parameters: [
-//           ...(prev?.parameters || []),
-//           { name: "Dirección", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-//           { name: "Teléfono", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-//           { name: "Localidad", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-//           { name: "País", value: "", title: "", id: Date.now().toString(36) +  Math.random().toString(36) },
-//         ],
-//       }));
-//       },300)
-//    }
-// }
-//   },[tableView])
 
 
 useEffect(() => {
 
-
-  // console.log("tableView parametersContacts", tableView.parametersContacts)
-
-  if (location.pathname.split("/").find(path => path == "assets")) {
+  if (location.pathname.split("/").find(path => path == "assets") || tableType == "assets" ) {
     let newParameters = []
     tableView?.parametersAssets?.forEach(parameter => {
       newParameters = [...newParameters, parameter]
-      // const hasHidden = parameter.hasOwnProperty("hidden")
-      // if (hasHidden) newParameters = [...newParameters, { name: parameter.name, value: parameter.value, title: "", id: parameter.id, hidden: parameter.hidden }]
-      // else newParameters = [...newParameters, { name: parameter.name, value: parameter.value, title: "", id: parameter.id }]
     })
 
     const ordenado = newParameters.sort((a, b) => {
@@ -432,15 +296,38 @@ useEffect(() => {
 
 
   }
-  else if (location.pathname.split("/").find(path => path == "contacts")) {
-    // console.log("tableView parametersContacts")
-    // if(parameters.length !== tableView.parametersContacts?.length) {
+  else if (location.pathname.split("/").find(path => path == "contacts") || tableType == "contacts" ) {
+    if(tableType){
+
+      console.log('esto es entra en el useEffect de setear parameters', tableView?.parametersTables?.[contactTableId])
+
+let newParameters = []
+    tableView?.parametersTables?.[contactTableId]?.forEach(parameter => {
+      newParameters = [...newParameters, parameter]
+    })
+
+    console.log('esto es para newParameters',newParameters)
+
+
+    const ordenado = newParameters.sort((a, b) => {
+      const getPriority = (item) => {
+        if (item.hasOwnProperty("hidden")) {
+          return item.hidden ? 1 : 0;
+        }
+        return 2;
+      };
+
+      return getPriority(a) - getPriority(b);
+    });
+      setParameters((prev) => ({
+        ...prev,
+        parameters: ordenado
+      }));
+    } else {
+      console.log("no entra aca o si")
     let newParameters = []
     tableView?.parametersContacts?.forEach(parameter => {
       newParameters = [...newParameters, parameter]
-      // const hasHidden = parameter.hasOwnProperty("hidden")
-      // if (hasHidden) newParameters = [...newParameters, { name: parameter.name, value: parameter.value, title: "", id: parameter.id, hidden: parameter.hidden }]
-      // else newParameters = [...newParameters, { name: parameter.name, value: parameter.value, title: "", id: parameter.id }]
     })
 
     const ordenado = newParameters.sort((a, b) => {
@@ -453,21 +340,29 @@ useEffect(() => {
 
       return getPriority(a) - getPriority(b);
     });
-    // setTimeout(() => {
       setParameters((prev) => ({
         ...prev,
         parameters: ordenado
       }));
-    // }, 50)
-
-    // }
   }
+}
 
+},
+[
+  // ✅ Dependencias seguras:
+  tableView?.parametersContacts,
+  tableView?.parametersAssets,
+  tableView?.parametersTables, // ← Solo hasta el objeto, NO usamos [contactTableId] aquí
+  contactTableId,
+  tableType,
+  location.pathname
+]);
+//  [tableView?.parametersContacts, tableView?.parametersAssets,tableView?.parametersTables[contactTableId]])
 
-}, [tableView.parametersContacts, tableView.parametersAssets])
+console.log('esto es parameters del que viene de newContact', parameters)
 
 useEffect(() => {
-  if (location.pathname.split("/").find(path => path === "assets")) {
+  if (location.pathname.split("/").find(path => path === "assets") || tableType == "assets" ) {
     if (tableView.title === "tableView") {
       if (tableView?.parametersAssets?.length == 0 || tableView?.parametersAssets === undefined) {
         const fnAssets = async () => {
@@ -489,7 +384,7 @@ useEffect(() => {
       }
     }
 
-  } else if (location.pathname.split("/").find(path => path === "contacts")) {
+  } else if (location.pathname.split("/").find(path => path === "contacts") || tableType == "contacts" ) {
     if (tableView.title === "tableView") {
       if (tableView?.parametersContacts?.length == 0 || tableView?.parametersContacts === undefined) {
         const fnContacts = async () => {
@@ -509,91 +404,40 @@ useEffect(() => {
         fnContacts()
 
       }
+       if (tableView?.parametersTables?.[contactTableId]?.length == 0 || tableView?.parametersTables?.[contactTableId] === undefined) {
+        const fnContacts = async () => {
+          await dispatch(createVariable({
+            variableData: {
+              title: "tableView", type: "tableView", parametersTables:
+              {[contactTableId]:
+              [
+                { name: "Dirección",delete:true,noDelete:true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                { name: "Teléfono",delete:true,noDelete:true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                { name: "Localidad",delete:true,noDelete:true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                { name: "País",delete:true,noDelete:true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+              ]}
+            }
+          }))
+
+          await dispatch(getVariable({ type: 'tableView' }))
+        }
+        fnContacts()
+
+      }
     }
   }
 }, [tableView]);
 
 
-// if (parameters?.length === 0 && tableView?.title === "tableView") {
-// if (location.pathname.split("/").find(path => path === "assets")) {
-
-//     if (parameters?.length !== tableView?.parametersAssets?.length) {
-
-//       let newParameters = []
-//       tableView?.parametersAssets?.forEach(parameter => {
-//         newParameters = [...newParameters, parameter]
-//         // const hasHidden = parameter.hasOwnProperty("hidden")
-//         // if (hasHidden) newParameters = [...newParameters, { name: parameter.name, value: parameter.value, title: "", id: parameter.id, hidden: parameter.hidden }]
-//         // else newParameters = [...newParameters, { name: parameter.name, value: parameter.value, title: "", id: parameter.id }]
-//       })
-
-//       const ordenado = newParameters.sort((a, b) => {
-//         const getPriority = (item) => {
-//           if (item.hasOwnProperty("hidden")) {
-//             return item.hidden ? 1 : 0;
-//           }
-//           return 2;
-//         };
-
-//         return getPriority(a) - getPriority(b);
-//       });
-
-//       setParameters((prev) => ({
-//         ...prev,
-//         parameters: ordenado
-//       }));
-
-
-
-//     }
-
-//   } else if (location.pathname.split("/").find(path => path === "contacts")) {
-//     if (parameters?.length !== tableView?.parametersContacts?.length) {
-
-//       let newParameters = []
-//         // newParameters = [...tableView?.parametersContacts]
-//       tableView?.parametersContacts?.forEach(parameter => {
-//         newParameters = [...newParameters, parameter]
-//         // const hasHidden = parameter.hasOwnProperty("hidden")
-//         // if (hasHidden) newParameters = [...newParameters, { name: parameter.name, value: parameter.value, title: "", id: parameter.id, hidden: parameter.hidden }]
-//         // else newParameters = [...newParameters, { name: parameter.name, value: parameter.value, title: "", id: parameter.id }]
-//       })
-
-//       const ordenado = newParameters.sort((a, b) => {
-//         const getPriority = (item) => {
-//           if (item.hasOwnProperty("hidden")) {
-//             return item.hidden ? 1 : 0;
-//           }
-//           return 2;
-//         };
-
-
-//         return getPriority(a) - getPriority(b);
-//       });
-
-//         setParameters((prev) => ({
-//           ...prev,
-//           parameters: ordenado
-//         }));
-
-
-//     }
-//   }
-
-// }
-
 useEffect(() => {
 
-  if (location.pathname.split("/").find(path => path === "assets")) {
+  if (location.pathname.split("/").find(path => path === "assets") || tableType == "assets" ) {
 
     if (parameters?.length !== tableView?.parametersAssets?.length) {
 
       let newParameters = []
       tableView?.parametersAssets?.forEach(parameter => {
         newParameters = [...newParameters, parameter]
-        // const hasHidden = parameter.hasOwnProperty("hidden")
-        // if (hasHidden) newParameters = [...newParameters, { name: parameter.name, value: parameter.value, title: "", id: parameter.id, hidden: parameter.hidden }]
-        // else newParameters = [...newParameters, { name: parameter.name, value: parameter.value, title: "", id: parameter.id }]
       })
 
       const ordenado = newParameters.sort((a, b) => {
@@ -616,17 +460,13 @@ useEffect(() => {
 
     }
 
-  } else if (location.pathname.split("/").find(path => path === "contacts")) {
-    // if(tableView.title !== "tableView"){
-    if (parameters?.length !== tableView?.parametersContacts?.length) {
+  } else if (location.pathname.split("/").find(path => path === "contacts") || tableType == "contacts" ) {
+    if(tableType){
+ if (parameters?.length !== tableView?.parametersTables?.[contactTableId]?.length) {
 
       let newParameters = []
-        // newParameters = [...tableView?.parametersContacts]
-      tableView?.parametersContacts?.forEach(parameter => {
+      tableView?.parametersTables?.[contactTableId]?.forEach(parameter => {
         newParameters = [...newParameters, parameter]
-        // const hasHidden = parameter.hasOwnProperty("hidden")
-        // if (hasHidden) newParameters = [...newParameters, { name: parameter.name, value: parameter.value, title: "", id: parameter.id, hidden: parameter.hidden }]
-        // else newParameters = [...newParameters, { name: parameter.name, value: parameter.value, title: "", id: parameter.id }]
       })
 
       const ordenado = newParameters.sort((a, b) => {
@@ -648,7 +488,36 @@ useEffect(() => {
 
 
     // }
-  }
+  }}
+
+  else{
+    if (parameters?.length !== tableView?.parametersContacts?.length) {
+
+      let newParameters = []
+      tableView?.parametersContacts?.forEach(parameter => {
+        newParameters = [...newParameters, parameter]
+      })
+
+      const ordenado = newParameters.sort((a, b) => {
+        const getPriority = (item) => {
+          if (item.hasOwnProperty("hidden")) {
+            return item.hidden ? 1 : 0;
+          }
+          return 2;
+        };
+
+
+        return getPriority(a) - getPriority(b);
+      });
+
+        setParameters((prev) => ({
+          ...prev,
+          parameters: ordenado
+        }));
+
+
+    // }
+  }}
   }
 
 }, [parameters]);
@@ -681,7 +550,7 @@ const handleDragEnd = (event) => {
       parameters: reordered
     }));
 
-        if (location.pathname.split("/").find(path => path == "assets")) {
+        if (location.pathname.split("/").find(path => path == "assets") || tableType == "assets" ) {
      const fn = async () => {
        await dispatch(createVariable({
       variableData: {
@@ -694,7 +563,7 @@ const handleDragEnd = (event) => {
      }
       fn()
    }
-   else if (location.pathname.split("/").find(path => path == "contacts")) {
+   else if (location.pathname.split("/").find(path => path == "contacts") || tableType == "contacts" ) {
     const fn = async () => {
        await dispatch(createVariable({
       variableData: {
@@ -729,7 +598,7 @@ const handleDragEndText = (event) => {
 
 
 const deleteParameter = async (parameter) => {
-  if (location.pathname.split("/").find(path => path == "assets")) {
+  if (location.pathname.split("/").find(path => path == "assets") || tableType == "assets" ) {
     if (tableView?.assets.find(param => param.key == parameter.name)) {
       const newAssets = tableView.contacts.filter(param => param.key !== parameter.name)
       const parameterIndex = tableView?.parametersAssets.findIndex(param => param.id == parameter.id)
@@ -766,12 +635,49 @@ const deleteParameter = async (parameter) => {
     )
           }
         }))
-      // const newParameters = tableView.parametersAssets.filter(param => param.name !== parameter.name)
-      // await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", parametersAssets: [...newParameters] } }))
     }
 
   }
-  else if (location.pathname.split("/").find(path => path == "contacts")) {
+  else if (location.pathname.split("/").find(path => path == "contacts") || tableType == "contacts" ) {
+    if(tableType){
+
+if (tableView?.tables?.[contactTableId].find(param => param.key == parameter.name)) {
+      const newContacts = tableView.tables?.[contactTableId].filter(param => param.key !== parameter.name)
+      const parameterIndex = tableView?.parametersTables?.[contactTableId].findIndex(param => param.id == parameter.id)
+
+      await dispatch(createVariable({
+        variableData: {
+          title: "tableView", type: "tableView", tables:{ ...tableView.tables, [contactTableId]: [...newContacts]},
+            parametersTables: { ...tableView.parametersTables, [contactTableId]: tableView.parametersTables[contactTableId].map((item, i) =>
+      i === parameterIndex
+        ? (() => {
+            const { hidden, ...rest } = item;
+            return { ...rest, delete: true };
+          })()
+        : item
+    )}
+        }
+      }))
+    } else {
+      const parameterIndex = tableView?.parametersTables?.[contactTableId].findIndex(param => param.id == parameter.id)
+ await dispatch(createVariable({
+          variableData: {
+            title: "tableView", type: "tableView",
+             parametersTables: { ...tableView.parametersTables, [contactTableId]: tableView.parametersTables[contactTableId].map((item, i) =>
+      i === parameterIndex
+        ? (() => {
+            const { hidden, ...rest } = item;
+            return { ...rest, delete: true };
+          })()
+        : item
+    )}
+          }
+        }))
+    }
+
+    }else {
+
+    
     if (tableView?.contacts.find(param => param.key == parameter.name)) {
       const newContacts = tableView.contacts.filter(param => param.key !== parameter.name)
       const parameterIndex = tableView?.parametersContacts.findIndex(param => param.id == parameter.id)
@@ -804,11 +710,8 @@ const deleteParameter = async (parameter) => {
     )
           }
         }))
-
-
-      // const newParameters = tableView.parametersContacts.filter(param => param.name !== parameter.name)
-      // await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", parametersContacts: [...newParameters] } }))
     }
+  }
 
   }
 
@@ -818,7 +721,7 @@ const deleteParameter = async (parameter) => {
 
 const addParameterVisibleList = async (parameter) => {
 
-    if (location.pathname.split("/").find(path => path == "assets")) {
+    if (location.pathname.split("/").find(path => path == "assets") || tableType == "assets" ) {
 const parameterIndex = tableView?.parametersAssets.findIndex(param => param.id == parameter.id)
 
    await dispatch(createVariable({
@@ -831,7 +734,7 @@ const parameterIndex = tableView?.parametersAssets.findIndex(param => param.id =
         }))
 
     }
-      else if (location.pathname.split("/").find(path => path == "contacts")) {
+      else if (location.pathname.split("/").find(path => path == "contacts") || tableType == "contacts" ) {
 
 
 const parameterIndex = tableView?.parametersContacts.findIndex(param => param.id == parameter.id)
@@ -860,7 +763,7 @@ const handleGetOneContact = async (contactId) => {
   const deleteParameterDB = async (parameter) => {
 
 
-      if (location.pathname.split("/").find(path => path == "assets")) {
+      if (location.pathname.split("/").find(path => path == "assets") || tableType == "assets" ) {
 
          if (tableView?.assets.find(param => param.key == parameter.name)) {
       const newAssets = tableView.contacts.filter(param => param.key !== parameter.name)
@@ -884,9 +787,30 @@ const handleGetOneContact = async (contactId) => {
         }))
         }
   }
-  else if (location.pathname.split("/").find(path => path == "contacts")) {
+  else if (location.pathname.split("/").find(path => path == "contacts") || tableType == "contacts" ) {
 
+    if(tableType){
+if (tableView?.tables?.[contactTableId].find(param => param.key == parameter.name)) {
+      const newContacts = tableView.tables?.[contactTableId].filter(param => param.key !== parameter.name)
+      const newParameters = tableView?.parametersTables[contactTableId].filter(param => param.id != parameter.id)
 
+      await dispatch(createVariable({
+        variableData: {
+          title: "tableView", type: "tableView", tables:{ ...tableView.tables, [contactTableId] : [...newContacts]},
+            parametersTables:{ ...tableView.parametersTables, [contactTableId] : newParameters}
+        }
+      }))
+    } else {
+
+      const newParameters = tableView?.parametersTables[contactTableId].filter(param => param.id != parameter.id)
+ await dispatch(createVariable({
+          variableData: {
+            title: "tableView", type: "tableView",
+            parametersTables:{ ...tableView.parametersTables, [contactTableId] : newParameters}
+          }
+        }))
+      }
+    }else{
 if (tableView?.contacts.find(param => param.key == parameter.name)) {
       const newContacts = tableView.contacts.filter(param => param.key !== parameter.name)
       const newParameters = tableView?.parametersContacts.filter(param => param.id != parameter.id)
@@ -907,6 +831,9 @@ if (tableView?.contacts.find(param => param.key == parameter.name)) {
           }
         }))
       }
+    }
+
+
   }
 
   await dispatch(getVariable({ type: 'tableView' }))

@@ -113,5 +113,6 @@
   "transactions": "取引" ,
   "thisAssetNotHaveDoc": "この資産には取引が含まれていません",
   "assetsListeredHere": "取引はここに一覧表示されます",
-  "IdTransaction": "取引ID"
+  "IdTransaction": "取引ID",
+  "assets": "アセット"
 }

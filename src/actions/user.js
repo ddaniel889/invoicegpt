@@ -917,13 +917,15 @@ export const createVariable = createAsyncThunk(
 
 export const getVariable = createAsyncThunk(
   "variables/getVariable",
-  async ({ type }) => {
+  async ({ type,search }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      const res = await apiBackend.get(`/user/get-variable/${type}`, {
+      const res = await apiBackend.post(`/user/get-variable/${type}`,
+        {search},
+         {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -1343,6 +1345,32 @@ export const createTableData = createAsyncThunk(
 
       const response = await apiBackend.post(`/user/create-table-data`, {
         tableId, headers, data, type
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+      return rejectWithValue(
+        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
+      );
+    }
+  }
+);
+export const createTableWithInitialData = createAsyncThunk(
+  "user/create-table-with-initial-data",
+  async ({ headers, name, type, initialData }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.post(`/user/create-table-with-initial-data`, {
+        headers, name, type, initialData
       }, {
         headers: {
           Authorization: `Bearer ${token}`,

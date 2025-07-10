@@ -45,5 +45,8 @@
   "download": "下载",
   "moveFolder": "移动文件夹" ,
   "print": "打印",
-  "delete": "删除" 
+  "delete": "删除" ,
+  "type": "类型",
+  "required": "必填" ,
+  "title": "标题" 
 }

@@ -175,7 +175,7 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
             </p>
             <input
               type="text"
-              placeholder={t('placeholderBillInput')}
+              placeholder={t('title')}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />

@@ -16,7 +16,8 @@ import {
 } from "@dnd-kit/sortable";
 import ColumnHeader from "./ColumnHeader/columnHeader";
 import { useDispatch, useSelector } from "react-redux";
-import { getVariable, updateAccount } from "../../../../actions/user";
+import { createTable, createTableData, createTableWithInitialData, getTableData, getTables, getTablesWithCounts, getVariable, refreshTableInfo, updateAccount } from "../../../../actions/user";
+import Button from "../Button/Button";
 
   const DynamicTable = forwardRef(({
   columns,
@@ -35,7 +36,11 @@ import { getVariable, updateAccount } from "../../../../actions/user";
   showThead,
   fatherWidth,
   setWidthColumn,
-  recient
+  recient,
+  tableId,
+  tables,
+  saveTable,
+  typeTable
 }, forwardedRef) => {
   const [t] = useTranslation('Contacts')
   const [sortConfig, setSortConfig] = useState({
@@ -46,16 +51,18 @@ import { getVariable, updateAccount } from "../../../../actions/user";
   const [localLimit, setLocalLimit] = useState(limit)
   const {user, tableView} = useSelector(state => state.user)
   const [columnSave, setColumnSave] = useState(false)
-  const [columnWidths, setColumnWidths] = useState(tableView?.[fatherWidth] || {});
+  const [columnWidths, setColumnWidths] = useState( (tableView?.[fatherWidth] && typeof tableView?.[fatherWidth] === "object" && Object.keys(tableView?.[fatherWidth]).length > 0 )? tableView?.[fatherWidth] :
+  ( tableView?.widthTables?.[fatherWidth] && typeof tableView?.widthTables?.[fatherWidth] === "object" &&  Object.keys(tableView?.widthTables?.[fatherWidth]).length > 0) ?  tableView?.widthTables?.[fatherWidth] : {});
+  
   const dispatch = useDispatch()
 
     const initialOrder = tableView?.[fatherOrder]?.length
   ? tableView[fatherOrder].map((col) => col.key):
+  tableView?.tables?.[fatherOrder]?.length
+  ? tableView?.tables?.[fatherOrder].map((col) => col.key):
      orderedColumnsInitial?.length
   ? orderedColumnsInitial.map((col) => col.key)
   : columns?.map((c) => c.key);
-
-
 
 const [columnOrder, setColumnOrder] = useState(initialOrder);
 
@@ -87,6 +94,9 @@ let orderedColumns = columnOrder.map((key) => {
  if(tableView?.[fatherOrder]?.length){
   newColumn = tableView?.[fatherOrder].find(col => col.key == key)
    return newColumn || { key, label: key };
+ } else if (tableView?.tables?.[fatherOrder]?.length){
+  newColumn = tableView?.tables?.[fatherOrder].find(col => col.key == key)
+   return newColumn || { key, label: key };
  } else  return found || { key, label: key };
 });
 
@@ -104,26 +114,53 @@ useEffect(() => {
     if (JSON.stringify(newOrder) !== JSON.stringify(columnOrder)) {
       setColumnOrder(newOrder);
     }
+  } else {
+    const docs = tableView?.tables?.[fatherOrder];
+    if (docs?.length) {
+    const newOrder = docs.map((col) => col.key);
+
+
+    if (JSON.stringify(newOrder) !== JSON.stringify(columnOrder)) {
+      setColumnOrder(newOrder);
+    }
   }
+  }
+
+  if(Object.keys(columnWidths).length === 0){
+   const candidate1 = tableView[fatherWidth];
+  const candidate2 = tableView?.widthTables?.[fatherWidth];
+
+  if (candidate1 && typeof candidate1 === "object" && Object.keys(candidate1).length > 0) {
+    setColumnWidths(candidate1);
+  } else if (candidate2 && typeof candidate2 === "object" && Object.keys(candidate2).length > 0) {
+    setColumnWidths(candidate2);
+  }
+}
+
+
+
+
 }, [tableView]);
 
   useEffect(()=> {
     if(tableView){
-      setOrderedTable && setOrderedTable(orderedColumns)
+      setOrderedTable && setOrderedTable(orderedColumns,"",tableId )
     }
   },[columnOrder])
 
-    useEffect(()=> {
-    if (!tableView) return;
+  //   useEffect(()=> {
+  //   if (!tableView) return;
 
-  const handler = setTimeout(() => {
-    setWidthColumn && setWidthColumn(columnWidths);
-  }, 500);
+  // const handler = setTimeout(() => {
+  //   console.log('esto es el seteador de anchos',columnWidths )
+    
+  //   setWidthColumn && setWidthColumn(columnWidths,tableId);
+  // }, 500);
 
-  return () => {
-    clearTimeout(handler); 
-  };
-  },[columnWidths])
+  // return () => {
+  //   clearTimeout(handler); 
+  // };
+  // },[columnWidths])
 
 
 
@@ -203,6 +240,185 @@ useEffect(() => {
   }, []);
 
 
+  const headersByType = {
+    contacts: [
+      {
+        label: "Nombre",
+        key: "contactName",
+      },
+      {
+        label: "Correo",
+        key: "companyEmail",
+      },
+      {
+        label: "Teléfono",
+        key: "companyPhoneNumber",
+      },
+      {
+        label: "Dirección Física",
+        key: "companyAddress",
+      },
+      {
+        label: "Número Fiscal",
+        key: "taxNumber",
+      },
+      {
+        label: "Métodos de Pago",
+        key: "cardNumber",
+      },
+      {
+        label: "Moneda Preferida",
+        key: "preferredCurrency",
+      },
+      {
+        label: "Desde",
+        key: "createdAt",
+      },
+      {
+        label: "transacciones",
+        key: "transactions",
+      },
+    ],
+    assets: [
+      {
+        label: "Código",
+        key: "code",
+      },
+      {
+        label: "Nombre o Descripción",
+        key: "name",
+      },
+      {
+        label: "Proveedor",
+        key: "supplier_name",
+      },
+      {
+        label: "Categoría",
+        key: "category",
+      },
+      {
+        label: ["Cantidad", "(Último mes)"],
+        key: "quantity",
+      },
+      {
+        label: "Generado",
+        key: "generated",
+      },
+      {
+        label: "Precio máximo",
+        key: "maxPrice",
+      },
+      {
+        label: "Precio mínimo",
+        key: "minPrice",
+      },
+      {
+        label: "Precio medio",
+        key: "averagePrice",
+      },
+      {
+        label: "Desde",
+        key: "createdAt",
+      },
+    ],
+    docs: [
+      {
+        label: "ID Transacción",
+        key: "documentTitle",
+      },
+      {
+        label: "Descripción y Categoria",
+        key: "description",
+      },
+      {
+        label: "Notas",
+        key: "tag",
+      },
+      {
+        label: "Total",
+        key: "total",
+      },
+      {
+        label: "Fecha",
+        key: "date",
+      },
+      {
+        label: "Vencimiento",
+        key: "expirationDate",
+      },
+      {
+        label: "Método de Pago",
+        key: "payMethod",
+      },
+      {
+        label: "Estado",
+        key: "state",
+      },
+      {
+        label: "Artículos",
+        key: "items",
+      },
+    ],
+  };
+
+  const fetchTableData = async (tableId) => {
+    console.log('recogiendo data de: ', tableId)
+    const res = await dispatch(getTableData(tableId));
+    // if (res.payload?.data) {
+    //   setTableDataMap((prev) => ({
+    //     ...prev,
+    //     [tableId]: res.payload.data,
+    //   }));
+    // }
+  };
+
+
+  const getAllTables = async () => {
+    let res;
+    let tables = [];
+
+  
+      res = await dispatch(getTables());
+      if (res.payload?.tables) {
+        tables = res.payload.tables;
+      }
+
+    if (tables.length > 0) {
+      for (let table of tables) {
+        await fetchTableData(table._id);
+      }
+    }
+  };
+
+  const createData = async (tableId, headers, data, type) => {
+    // const res = await dispatch(
+    //   createTableData({ tableId, headers, data, type })
+    // );
+    await fetchTableData(tableId);
+    const response = await dispatch(refreshTableInfo({ tableId: tableId }))
+    console.log('ress', response)
+  };
+
+
+  const createTableByData = async () => {
+    const response = await dispatch(createTableWithInitialData({headers:columns, name:'', type:typeTable, initialData:data}))
+    console.log('response',response)
+    // const response = await dispatch(
+    //   createTable({ headers: columns, name: "", type: "contacts" })
+    // );
+    // console.log('response',response)
+    // data.map((dataRow)=> {
+    //   console.log('agregando data de este contacto',dataRow)
+    //   createData(response.payload.tableId, columns,dataRow,'contacts');
+    // })
+    getAllTables();
+    // console.log('response?.payload?.meta',response)
+    if(response?.meta?.requestStatus == "fulfilled"){
+      const res = await dispatch(getTablesWithCounts())
+      console.log('obteniendo total:',res)
+    }
+  }
+
   return (
     <div ref={combinedRef} className={styles.clientsTable}
     style={{
@@ -225,7 +441,7 @@ useEffect(() => {
                     ref={inputRef}
                     type="checkbox"
                     checked={selectedIds && selectedIds.length === data.length}
-                    onChange={onSelectAll}
+                    onChange={tables ?() => onSelectAll(data) : onSelectAll}
                   />
               <div className={styles.inputContainer} onClick={(e) => {
               e.stopPropagation();
@@ -239,6 +455,7 @@ useEffect(() => {
           recient={recient}
           columnWidths={columnWidths}
           setColumnWidths={setColumnWidths}
+          setWidthColumn={setWidthColumn}
           setOrderedTable={setOrderedTable}
           orderedColumns={orderedColumns}
             sortConfig={sortConfig}
@@ -247,6 +464,7 @@ useEffect(() => {
             index={index}
             path={path}
             fatherOrder={fatherOrder}
+            tableId={tableId}
             onClick={() => {
               const sortKey =
                 col.key === "id" || col.key === "state"
@@ -263,8 +481,8 @@ useEffect(() => {
           </tr>
         </thead>
         <tbody>
-          {localLimit ? sortedData.slice(0,localLimit).map((item, index) => renderRow(item, index, onSelect,orderedColumns)) :
-          sortedData.map((item, index) => renderRow(item, index, onSelect,orderedColumns))}
+          {localLimit ? sortedData.slice(0,localLimit).map((item, index) => renderRow(item, index, onSelect,orderedColumns, tableId)) :
+          sortedData.map((item, index) => renderRow(item, index, onSelect,orderedColumns,tableId))}
         </tbody>
       </table>
           </SortableContext>
@@ -279,6 +497,9 @@ useEffect(() => {
              {localLimit === 5 && <div className={styles.seeMoreContainer}>
             <span onClick={() => setShowStatesStripes(true)}>{t('seeMore')}</span>
             </div>}
+            {saveTable && (
+              <Button action={createTableByData}>{t('saveTable')}</Button>
+            )}
     </div>
   );
 });
