@@ -66,6 +66,7 @@ getTokensController,
   upgradeNote,
   getUpgradeNotes,
   deleteUpgradeNote,
+  deleteCategoryNote,
   verifyRecoveryCodeController,
   getAllInvoices,
   getAllInvoicesById,
@@ -163,9 +164,9 @@ userManagerRouter
 
 
   .post("/upgradeNote", authenticateToken, upgradeNote)
-  .get("/getUpgradeNotes", authenticateToken, getUpgradeNotes)
+  .get("/getUpgradeNotes", getUpgradeNotes)
   .post("/deleteUpgradeNote", authenticateToken, deleteUpgradeNote)
-  
+  .post("/deleteCategoryNote", authenticateToken, deleteCategoryNote)
 
   .get("/get-all-invoices", authenticateToken, getAllInvoices)
   .get("/get-all-invoices-by-id/:id", authenticateToken, getAllInvoicesById)
