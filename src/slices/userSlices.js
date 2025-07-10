@@ -15,7 +15,10 @@ import {
   getTableData,
   getTables,
   getTableById,
-  getLastPayment
+  getLastPayment,
+  getUpgradeNotes,
+  upgradeNote,
+  deleteCategoryNote
 } from "../actions/user";
 
 const userSlices = createSlice({
@@ -49,30 +52,38 @@ const userSlices = createSlice({
     firstTimeDocs: false,
     category: {},
     countNotificationNoViewed: 0,
-    
+
     showModal: false,
     paramModal: {},
-    
-    invoices:[],
-    
-    tablesSidebar:[],
+
+    invoices: [],
+
+    tablesSidebar: [],
     tables: [],
     tableDataMap: {},
-    tokens:[],
-    lastPayment:'',
-    question:''
+    tokens: [],
+    lastPayment: '',
+    question: '',
+
+    notes: [],
+    categories: [{
+      ref: "editNote",
+      name: "Editar nota",
+      description: "Añadir una nota",
+  
+    }]
   },
   reducers: {
     setShowModal: (state, action) => {
       console.log("action.payload···", action.payload);
-      if(typeof action.payload === 'object'){
+      if (typeof action.payload === 'object') {
         state.showModal = action.payload.modal;
         state.paramModal = {
           type: action.payload.type,
           variant: action.payload.variant,
           selectedOption: action.payload.selectedOption
         }
-      }else{
+      } else {
         state.showModal = action.payload;
       }
     },
@@ -80,6 +91,12 @@ const userSlices = createSlice({
       state.user = action.payload;
       state.profileImage = action.payload.profileImage
       state.initials = action.payload.name?.split(" ").map((word) => word[0])
+    },
+    setNotes: (state, action) => {
+      state.notes = action.payload;
+    },
+    setCategories: (state, action) => {
+      state.categories = action.payload;
     },
     setNotification: (state, action) => {
       state.showNotification = action.payload;
@@ -181,7 +198,7 @@ const userSlices = createSlice({
       .addCase(updateTokens.fulfilled, (state, action) => {
         state.tokens = action.payload;
       })
-       .addCase(getTokens.fulfilled, (state, action) => {
+      .addCase(getTokens.fulfilled, (state, action) => {
         state.tokens = action.payload;
       })
       // .addCase(updateTokens.rejected, (state, action) => {
@@ -189,8 +206,8 @@ const userSlices = createSlice({
       //   state.updatingAccountLoading = false;
       // })
 
-      
-      .addCase(getTablesWithCounts.pending, (state,action) => {
+
+      .addCase(getTablesWithCounts.pending, (state, action) => {
         state.error = action.payload;
       })
       .addCase(getTablesWithCounts.fulfilled, (state, action) => {
@@ -218,22 +235,22 @@ const userSlices = createSlice({
         state.error = action.payload;
       })
 
-      
+
       .addCase(deleteTable.fulfilled, (state, action) => {
         const deletedId = action.payload.tableId;
-        console.log('deletedId',deletedId)
+        console.log('deletedId', deletedId)
         state.tablesSidebar = state.tablesSidebar.filter((table) => table._id !== deletedId);
 
-          // Eliminar de tables
-  state.tables = state.tables.filter(table => table._id !== deletedId);
+        // Eliminar de tables
+        state.tables = state.tables.filter(table => table._id !== deletedId);
 
-  // Eliminar de tableDataMap
-  delete state.tableDataMap[deletedId];
+        // Eliminar de tableDataMap
+        delete state.tableDataMap[deletedId];
       })
       .addCase(deleteTable.rejected, (state, action) => {
         state.error = action.payload?.error || "Error al eliminar tabla";
       })
-      
+
       .addCase(getTableData.fulfilled, (state, action) => {
         const { tableId, data } = action.payload;
         if (tableId && data) {
@@ -268,22 +285,67 @@ const userSlices = createSlice({
         state.error = action.payload?.error || "Error al eliminar tabla";
       })
       .addCase(getLastPayment.fulfilled, (state, action) => {
-      console.log('action getLastPayment',action)
-      state.lastPayment = action.payload.lastPayment
+        console.log('action getLastPayment', action)
+        state.lastPayment = action.payload.lastPayment
       })
       .addCase(getLastPayment.rejected, (state, action) => {
         state.error = action.payload?.error || "Error al eliminar tabla";
       })
-
+      
       .addCase(deleteAccount.fulfilled, (state, action) => {
         state.accounts = state.accounts.filter(account => account.id !== action.payload.id)
       })
-
+      
       .addCase(getVariable.fulfilled, (state, action) => {
         if (action.meta.arg.type === 'category') state.category = { contacts: action.payload.data[0]?.contacts, assets: action.payload.data[0]?.assets }
-
+        
         else if (action.meta.arg.type === 'tableView') state.tableView = action.payload.data[0]
+      })
 
+      // -------------------------
+      .addCase(upgradeNote.fulfilled, (state, action) => {
+        console.log('upgrade', action)
+        if(action.payload.category){
+          const index = state.categories.findIndex(category => category.ref === action.payload.category.ref)
+          if(index == -1){
+            state.categories.push(action.payload.category)
+          }
+        }
+
+        if(action.payload.data){
+          state.notes.push(action.payload.data) 
+        }
+        // state.notes = action.payload.notes
+        // state.categories = action.payload.categories
+      })
+      .addCase(upgradeNote.rejected, (state, action) => {
+        state.error = action.payload?.error || "Error al actualizar notas";
+      })
+      .addCase(getUpgradeNotes.fulfilled, (state, action) => {
+
+        const updatedCategory = [state.categories[0], ...action.payload.categories]
+        // state.notes = [ iniNote, ...action.payload.notes]
+        state.categories = updatedCategory
+
+
+        state.notes = action.payload.notes
+      })
+      .addCase(getUpgradeNotes.rejected, (state, action) => {
+        state.error = action.payload?.error || "Error al actualizar notas";
+      })
+      .addCase(deleteCategoryNote.fulfilled, (state, action) => {
+        if(action.payload && action.payload.data.id){
+          const index = state.categories.findIndex(category => category._id === action.payload.data.id)
+          if(index !== -1){
+            state.categories.splice(index, 1)
+          }
+        } else if(action.payload && action.payload.data === 'all'){
+          state.categories = []
+          state.notes = []
+        }
+      })
+      .addCase(deleteCategoryNote.rejected, (state, action) => {
+        state.error = action.payload?.error || "Error al actualizar notas";
       })
   },
 });
@@ -301,7 +363,9 @@ export const { setuser,
   setFirstTimeDocs,
   setNotificationNotViewed,
   setShowModal,
-  setQuestion
+  setQuestion,
+  setNotes,
+  setCategories
 } = userSlices.actions;
 
 export default userSlices.reducer;

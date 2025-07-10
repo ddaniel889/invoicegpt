@@ -2664,7 +2664,8 @@ const seenNotification = async (req, res) => {
 
 const upgradeNote = async (req, res) => {
   try {
-    const { data } = req.body;
+    const { lan, category, ...data } = req.body;
+
     const user = req.user;
     const token = user.tokenGPT;
     const id = user._id.split("_").pop();
@@ -2682,64 +2683,84 @@ const upgradeNote = async (req, res) => {
       "普通话",
     ]
 
-    const { category, ...rest } = data;
+    console.log('data', data)
+    // const { category, ...rest } = data;
 
     let dataToInsert = {
-      ...rest,
+      ...data,
+      ...(category && { ref: category.ref }),
       owner: id,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     }
 
     let categoryToInsert = {
       ...category,
       owner: id,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     }
 
-    let categoryOriginal = "";
+
+    console.log('categoryToInsert', category)
+    let categoryOriginal = {};
     let dataOriginal = "";
 
     for (const language of languages) {
-      const lanCategory = await languageToLan({ text: data.description, language: language, token: token });
-      const lanData = await languageToLan({ text: data.description, language: language, token: token });
+      console.log(`Cargando el idioma ${language}`)
+      const lanCategory = await languageToLan({ text:category, language: language, token: token });
+      const lanData = await languageToLan({ text: data.data, language: language, token: token });
 
-      if (language === data.lan) {
-        dataOriginal = data.description;
-        categoryOriginal = data.category;
+      console.log('lanCategory', lanCategory)
+      console.log('lanData', lanData)
+      
+      console.log('data.lan', lan, language)
+      if (language === lan) {
+        dataOriginal = data.data;
+        categoryOriginal = category;
       }
 
       dataToInsert.lan = language;
       dataToInsert.type = "data";
-      dataToInsert.description = lanData;
-      dataToInsert.category = lanCategory;
+      dataToInsert.data = lanData;
+      
+      // dataToInsert.description = lanData;
+      // dataToInsert.category = lanCategory;
 
       await db.insert(dataToInsert);
 
-
       const categoryToInsert = await db.find({
         selector: {
-          category: lanCategory,
+          ref: category.ref,
           type: "category",
           lan: language,
         },
       });
 
       if (categoryToInsert.docs.length === 0) {
+        const jsonLanCategory = JSON.parse(lanCategory);
+        console.log('categoryToInsert', jsonLanCategory, jsonLanCategory.name)
         await db.insert({
-          _id: `category_${language}`,
+          // _id: `category_${language}`,
+          ref: category.ref,
           type: "category",
           lan: language,
-          category: lanCategory,
+          name: jsonLanCategory.name,
+          description: jsonLanCategory.description,
         });
       }
+
     }
+    
 
-    dataToInsert.lan = data.lan;
-    dataToInsert.description = dataOriginal;
+    dataToInsert.lan = lan;
+    dataToInsert.data = dataOriginal;
 
-
-    categoryToInsert.lan = data.lan;
-    categoryToInsert.category = categoryOriginal;
-
-
+    categoryToInsert.lan = lan;
+    categoryToInsert.name = categoryOriginal.name;
+    categoryToInsert.description = categoryOriginal.description;
+    // console.log('categoryOriginal', categoryOriginal)
+    // console.log('categoryToInsert', categoryToInsert)
 
     return res.status(200).json({
       success: true,
@@ -2760,32 +2781,55 @@ const upgradeNote = async (req, res) => {
 
 const getUpgradeNotes = async (req, res) => {
   try {
-    const user = req.user;
-    const id = user._id.split("_").pop();
+    console.log('wefriki')
+    // const user = req.user;
+    // const id = user._id.split("_").pop();
     const db = await connectDB(`db_upgrade_notes`);
 
-    const { lan } = req.query;
+    const { lan, category, search } = req.query;
 
-    console.log('id', id, lan);
-    const responseData = await db.find({
-      selector: {
-        lan: lan,
+    // console.log('id', id, lan, category);
+
+    console.log('category', category)
+
+    let selector = {
+      lan: lan,
+      type: {
+        $ne: "category"
       },
+    }
+    if(category){
+      selector.$or = [{ ref: category }, { _id: category }];
+    }
+
+    if(search){
+      selector.$or = [
+        { title: { $regex: `(?i)${search}` } },
+        { data: { $regex: `(?i)${search}` } },
+        { ref: { $regex: `(?i)${search}` } }
+      ];
+    }
+
+    const responseData = await db.find({
+      selector: selector,
       limit: 100000,
     });
+
 
     const responseCategory = await db.find({
       selector: {
-        type: "category",
         lan: lan,
+        // ref: category,
+        type: "category",
       },
       limit: 100000,
     });
 
+
     return res.status(200).json({
       success: true,
-      data: responseData.docs,
-      category: responseCategory.docs,
+      notes: responseData.docs,
+      categories: responseCategory.docs,
     });
   } catch (error) {
     console.error("Error:", error);
@@ -2805,10 +2849,11 @@ const deleteUpgradeNote = async (req, res) => {
     console.log('id', id, lan);
     const db = await connectDB(`db_upgrade_notes`);
 
-    if (id === 'all' && lan !== null) {
+    // if (id === 'all' && lan !== null) {
+      if (id === 'all') {
       const list = await db.find({
         selector: {
-          lan: lan,
+          // lan: lan,
         },
         limit: 100000,
       });
@@ -2819,19 +2864,30 @@ const deleteUpgradeNote = async (req, res) => {
 
       return res.status(200).json({
         success: true,
+        data: 'all',
         message: "All notes deleted successfully",
       });
     } else {
 
-      const doc = await db.get(id);
-      if (!doc) {
+      const doc = await db.find({
+        selector: {
+          $or: [
+            { ref: id },
+            { _id: id }
+          ],
+          type: { $ne: "category" }
+        },
+      })
+      // const doc = await db.get(id);
+      if (!doc.docs.length) {
         return res.status(404).json({
           success: false,
           message: "Note not found",
         });
       }
 
-      const response = await db.destroy(doc._id, doc._rev);
+      console.log('deleteeee')
+      const response = await db.destroy(doc.docs[0]._id, doc.docs[0]._rev);
 
       return res.status(200).json({
         success: true,
@@ -2840,6 +2896,51 @@ const deleteUpgradeNote = async (req, res) => {
       });
     }
   } catch (error) {
+    return res.status(500).json({
+      success: false,
+      error: error.message,
+      code: "256"
+    });
+  }
+}
+
+const deleteCategoryNote = async (req, res) => {
+  try {
+    console.log('deleteCategoryNote')
+    const { id, lan } = req.body;
+
+    const db = await connectDB(`db_upgrade_notes`);
+    console.log('doteee', id, lan)
+
+    const result = await db.find({  
+      selector: { 
+        $or: [
+          { ref: id },
+          { _id: id }
+        ],
+        lan: lan,
+        type: "category",
+      },
+    })
+
+    if(result.docs.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Category not found",
+      });
+    } else { 
+      const response = await db.destroy(result.docs[0]._id, result.docs[0]._rev);
+      
+      return res.status(200).json({
+        success: true,
+        message: "Category deleted successfully",
+        data: response,
+      });
+    }
+
+
+  } catch (error) {
+    console.error("Error:", error);
     return res.status(500).json({
       success: false,
       error: error.message,
@@ -3476,6 +3577,7 @@ module.exports = {
   upgradeNote: catchedAsync(upgradeNote),
   getUpgradeNotes: catchedAsync(getUpgradeNotes),
   deleteUpgradeNote: catchedAsync(deleteUpgradeNote),
+  deleteCategoryNote: catchedAsync(deleteCategoryNote),
   getAllInvoices: catchedAsync(getAllInvoices),
   getAllInvoicesById: catchedAsync(getAllInvoicesById),
   getInvoicePdf: catchedAsync(getInvoicePdf),

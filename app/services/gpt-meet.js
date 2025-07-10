@@ -70,6 +70,7 @@ const meetGPT = async ({
         return false
       }
 
+
       let promptRAG = ''
       if (isRAG) {
         promptRAG = `
@@ -90,7 +91,7 @@ const meetGPT = async ({
       Eres un agente que tiene que devolverme un JSON con el siguiente formato:
 
       {
-        "type": "table" | "automate" | "action" | "graph" | "api" | "other" | "audio" | "image" | "online" | "edit-docs" | "edit-assets" | "edit-contacts" | "edit-agents" | "add-docs" | "add-assets" | "add-contacts" | "add-agents" | "delete-docs" | "delete-assets" | "delete-contacts" | "delete-agents" | "search-docs" | "search-assets" | "search-contacts" | "search-agents",
+        "type": "table" | "automate" | "action" | "graph" | "api" | "other" | "audio" | "image" | "online" | "edit-docs" | "edit-assets" | "edit-contacts" | "edit-agents" | "add-docs" | "add-assets" | "add-contacts" | "add-agents" | "delete-docs" | "delete-assets" | "delete-contacts" | "delete-agents" | "search-docs" | "search-assets" | "search-contacts" | "search-agents" | "exit-automate" | "continue-automate",
       
         "data": {
           "key": "value"
@@ -127,6 +128,8 @@ const meetGPT = async ({
       - search-assets: Si el usuario te pide un activo, producto, servicio o quiere buscarlo
       - search-contacts: Si el usuario te pide un contacto o quiere buscarlo
       - search-agents: Si el usuario te pide un agente o quiere buscarlo
+      - continue-automate: Si el usuario dice "continuar", "seguir", "proseguir", "resumir", "continuemos", "sigamos", "prosigamos", "retomar", "volver a", "reanudar", "continuar con", "seguir con", "proseguir con", "resumir con", "continuemos con", "sigamos con", "prosigamos con", "retomar con", "volver a con", "reanudar con", "continuar la", "seguir la", "proseguir la", "resumir la", "continuemos la", "sigamos la", "prosigamos la", "retomar la", "volver a la", "reanudar la", "continuar el", "seguir el", "proseguir el", "resumir el", "continuemos el", "sigamos el", "prosigamos el", "retomar el", "volver a el", "reanudar el", "continuar automatización", "seguir automatización", "proseguir automatización", "resumir automatización", "continuemos automatización", "sigamos automatización", "prosigamos automatización", "retomar automatización", "volver a automatización", "reanudar automatización", "continuar con la automatización", "seguir con la automatización", "proseguir con la automatización", "resumir con la automatización", "continuemos con la automatización", "sigamos con la automatización", "prosigamos con la automatización", "retomar con la automatización", "volver a con la automatización", "reanudar con la automatización", "continuar con el proceso", "seguir con el proceso", "proseguir con el proceso", "resumir con el proceso", "continuemos con el proceso", "sigamos con el proceso", "prosigamos con el proceso", "retomar con el proceso", "volver a con el proceso", "reanudar con el proceso" o cualquier palabra similar que indique que quiere continuar con una automatización en progreso
+      - exit-automate: Si el usuario dice "salir", "parar", "desconectar", "terminar", "cancelar", "stop", "exit", "quit", "end", "finish", "no más", "basta", "ya no", "detener", "interrumpir", "abandonar", "dejar", "cesar", "finalizar", "concluir", "acabar", "cerrar", "volver", "regresar", "atrás", "anterior", "salir del modo", "salir de la automatización", "parar la automatización", "terminar la automatización", "cancelar la automatización", "no quiero continuar", "ya no quiero", "me aburro", "es suficiente", "ya está bien", "no más preguntas", "déjame en paz", "quiero salir", "quiero parar", "quiero terminar", "quiero cancelar", "quiero desconectar", "quiero detener", "quiero interrumpir", "quiero abandonar", "quiero dejar", "quiero cesar", "quiero finalizar", "quiero concluir", "quiero acabar", "quiero cerrar", "quiero volver", "quiero regresar", "quiero ir atrás", "quiero ir anterior", "quiero salir del modo", "quiero salir de la automatización", "quiero parar la automatización", "quiero terminar la automatización", "quiero cancelar la automatización", "no quiero continuar", "ya no quiero", "me aburro", "es suficiente", "ya está bien", "no más preguntas", "déjame en paz" o cualquier palabra similar que indique que quiere salir de la automatización actual
       
       ${promptRAG}
 
@@ -135,6 +138,7 @@ const meetGPT = async ({
 
 
       let json_response = null
+
 
 
 
@@ -198,10 +202,286 @@ const meetGPT = async ({
         return false
       }
 
+      // Manejar salida de automatización
+      if (json_response?.type === 'exit-automate') {
+        console.log('User requested to exit automation')
+
+        // Limpiar el chat de automatización
+        if (chatId) {
+          try {
+            const dbChat = await connectDB(`db_${id}_chat`)
+            const chat = await dbChat.get(chatId)
+
+            // Limpiar datos de automatización
+            chat.data = {}
+            chat.action = {}
+            chat.threadId = null
+
+            await dbChat.insert(chat)
+            console.log('Chat automation data cleared')
+          } catch (error) {
+            console.error('Error clearing chat automation data:', error)
+          }
+        }
+
+        console.log('json_response mdriejcvuieh')
+        // Mensajes variados para salir de automatización
+        const exitMessages = [
+          '¡Perfecto! He salido del modo automatización. ¿En qué más puedo ayudarte?',
+          'Entendido, he terminado la automatización. ¿Hay algo más en lo que pueda asistirte?',
+          '¡Listo! Ya no estoy en modo automatización. ¿Qué te gustaría hacer ahora?',
+          'De acuerdo, he cancelado la automatización. ¿En qué puedo ayudarte?',
+          '¡Perfecto! He salido del proceso automatizado. ¿Qué necesitas ahora?',
+          'Entendido, he parado la automatización. ¿Hay algo más que quieras hacer?',
+          '¡Listo! He terminado con la automatización. ¿En qué más puedo ser útil?',
+          'De acuerdo, he desconectado del modo automatización. ¿Qué te gustaría hacer?'
+        ]
+
+        const randomMessage = exitMessages[Math.floor(Math.random() * exitMessages.length)]
+
+        await sendTextData({
+          res,
+          text: randomMessage,
+          type: 'stream',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+
+        resolve({
+          success: true,
+          text: 'Automation exited successfully'
+        })
+        return false
+      }
+
+      // Manejar continuar automatización
+      if (json_response?.type === 'continue-automate') {
+        console.log('User requested to continue automation')
+
+        if (chatId) {
+          try {
+            const dbChat = await connectDB(`db_${id}_chat`)
+            const chat = await dbChat.get(chatId)
+
+            // Verificar si hay una automatización en progreso
+            if (chat.data && chat.data.info && Object.keys(chat.data.info).length > 0) {
+              console.log('Found existing automation in progress, continuing...')
+
+              // Buscar la siguiente pregunta disponible
+              const getAvailableKeysForNext = (info, currentData = {}) => {
+                return Object.keys(info || {}).filter((key) => {
+                  const field = info[key];
+
+                  if (field.timestamp !== null || field.verified === true) {
+                    return false;
+                  }
+
+                  if (field.has) {
+                    const dependencies = field.has.split('|');
+                    return dependencies.every(dep => {
+                      if (typeof currentData[dep] === 'boolean') {
+                        return currentData[dep] === true;
+                      }
+                      return currentData[dep] !== undefined && currentData[dep] !== null && currentData[dep] !== '';
+                    });
+                  }
+
+                  return true;
+                });
+              };
+
+              const availableKeys = getAvailableKeysForNext(chat.data.info, chat.data);
+              const requiredKeys = availableKeys.filter(key => chat.data.info[key].required === true);
+              const nonRequiredKeys = availableKeys.filter(key => !chat.data.info[key].required);
+
+              const keysToUse = requiredKeys.length > 0 ? requiredKeys : nonRequiredKeys;
+
+              if (keysToUse.length > 0) {
+                const nextKey = keysToUse[Math.floor(Math.random() * keysToUse.length)]
+
+                chat.data.info[nextKey] = {
+                  ...chat.data.info[nextKey],
+                  verified: false,
+                  timestamp: new Date().toISOString(),
+                  attempts: 0
+                }
+
+                await dbChat.insert(chat)
+
+                // Mensaje de confirmación de que se está continuando
+                await sendTextData({
+                  res,
+                  text: '¡Perfecto! Continuemos con la automatización...',
+                  type: 'text',
+                  conf: {
+                    userId: id,
+                    agentId: agentId,
+                    chatId: chatId,
+                    threadId: chat.threadId
+                  }
+                })
+
+                const answerPrompt = () => {
+                  return ` - "${nextKey}" (${chat?.data?.info[nextKey]?.type}): ${chat?.data?.info[nextKey]?.description}`
+                }
+
+                await fnAgent({
+                  res,
+                  token,
+                  prompt: answerPrompt(),
+                  userId: id,
+                  agentId: agentId,
+                  chatId: chatId,
+                  threadId: chat.threadId
+                })
+
+                resolve({
+                  success: true,
+                  text: 'Automation continued successfully'
+                })
+                return false
+              } else {
+                // No hay más preguntas, mostrar resumen
+                await sendTextData({
+                  res,
+                  data: {
+                    text: `**Gracias por tu ayuda, ya tengo toda la información que necesito para crear la automatización:**\n
+${Object.entries(chat.data || {}).filter(([key]) => key !== 'info').map(([key, value]) => ` -> ${key}: ${value}`).join('\n')}`,
+                    action: chat.action.automate || []
+                  },
+                  type: 'automate',
+                  conf: {
+                    userId: id,
+                    agentId: agentId,
+                    chatId: chatId,
+                    threadId: chat.threadId
+                  }
+                })
+
+                resolve({
+                  success: true,
+                  text: 'Automation completed successfully'
+                })
+                return false
+              }
+            } else {
+              // No hay automatización en progreso, crear una nueva
+              console.log('No existing automation found, creating new one...')
+              
+              await sendTextData({
+                res,
+                text: 'No hay ninguna automatización en progreso. Puedes decirme "crear automatización" o "nueva automatización" para comenzar una nueva.',
+                type: 'text',
+                conf: {
+                  userId: id,
+                  agentId: agentId,
+                  chatId: chatId
+                }
+              })
+
+              resolve({
+                success: true,
+                text: 'No automation in progress'
+              })
+              return false
+            }
+          } catch (error) {
+            console.error('Error continuing automation:', error)
+            
+            await sendTextData({
+              res,
+              text: 'Hubo un error al continuar con la automatización. Puedes decirme "crear automatización" para comenzar una nueva.',
+              type: 'text',
+              conf: {
+                userId: id,
+                agentId: agentId,
+                chatId: chatId
+              }
+            })
+
+            resolve({
+              success: true,
+              text: 'Error continuing automation'
+            })
+            return false
+          }
+        } else {
+          await sendTextData({
+            res,
+            text: 'No hay ninguna automatización en progreso. Puedes decirme "crear automatización" para comenzar una nueva.',
+            type: 'text',
+            conf: {
+              userId: id,
+              agentId: agentId,
+              chatId: chatId
+            }
+          })
+
+          resolve({
+            success: true,
+            text: 'No chat ID provided'
+          })
+          return false
+        }
+      }
+      // Manejar salida de automatización
+      // if (json_response?.type === 'exit-automate') {
+      //   console.log('User requested to exit automation')
+
+      //   // Limpiar el chat de automatización
+      //   if (chatId) {
+      //     try {
+      //       const dbChat = await connectDB(`db_${id}_chat`)
+      //       const chat = await dbChat.get(chatId)
+
+      //       // Limpiar datos de automatización
+      //       chat.data = {}
+      //       chat.action = {}
+      //       chat.threadId = null
+
+      //       await dbChat.insert(chat)
+      //       console.log('Chat automation data cleared')
+      //     } catch (error) {
+      //       console.error('Error clearing chat automation data:', error)
+      //     }
+      //   }
+
+      //   // Mensajes variados para salir de automatización
+      //   const exitMessages = [
+      //     '¡Perfecto! He salido del modo automatización. ¿En qué más puedo ayudarte?',
+      //     'Entendido, he terminado la automatización. ¿Hay algo más en lo que pueda asistirte?',
+      //     '¡Listo! Ya no estoy en modo automatización. ¿Qué te gustaría hacer ahora?',
+      //     'De acuerdo, he cancelado la automatización. ¿En qué puedo ayudarte?',
+      //     '¡Perfecto! He salido del proceso automatizado. ¿Qué necesitas ahora?',
+      //     'Entendido, he parado la automatización. ¿Hay algo más que quieras hacer?',
+      //     '¡Listo! He terminado con la automatización. ¿En qué más puedo ser útil?',
+      //     'De acuerdo, he desconectado del modo automatización. ¿Qué te gustaría hacer?'
+      //   ]
+
+      //   const randomMessage = exitMessages[Math.floor(Math.random() * exitMessages.length)]
+
+      //   await sendTextData({
+      //     res,
+      //     text: randomMessage,
+      //     type: 'text',
+      //     conf: {
+      //       userId: id,
+      //       agentId: agentId,
+      //       chatId: chatId
+      //     }
+      //   })
+
+      //   resolve({
+      //     success: true,
+      //     text: 'Automation exited successfully'
+      //   })
+      //   return false
+      // }
 
       // if (threadId && false) {
-
-
       if (json_response?.type == 'api') {
         sendTextData({
           res,
@@ -465,50 +745,77 @@ const meetGPT = async ({
           agentId,
           chatId,
           // threadId,
-          action: [{
-            id: "salary-calculator",
-            icon: "💰",
-            title: "Calculadora de Salarios",
-            description: "Herramienta para calcular diferentes tipos de salarios y compensaciones",
-            prompt: `Necesito calcular el salario de un empleado al dia será salaryLige/200`
-          }, {
-            id: "bonus-calculator",
-            icon: "🎁",
-            title: "Calculadora de Bonificaciones",
-            description: "Herramienta para calcular bonificaciones y incentivos salariales",
-            prompt: `Necesito calcular la bonificación de un empleado será salaryLife * 0.10`
-          }, {
-            id: "overtime-calculator",
-            icon: "⏰",
-            title: "Calculadora de Horas Extras",
-            description: "Herramienta para calcular el pago por horas extraordinarias",
-            prompt: `Necesito calcular las horas extras de un empleado será salaryLife * 0.25`
-          }, {
-            id: "commission-calculator",
-            icon: "📈",
-            title: "Calculadora de Comisiones",
-            description: "Herramienta para calcular comisiones por ventas",
-            prompt: `Necesito calcular la comisión de un empleado será salaryLife * 0.20`
-          }, {
-            id: "holiday-pay-calculator",
-            icon: "🏖️",
-            title: "Calculadora de Vacaciones",
-            description: "Herramienta para calcular el pago de vacaciones",
-            prompt: `Necesito calcular el pago de vacaciones de un empleado será salaryLife * 0.12`
-          }, {
-            id: "severance-calculator",
-            icon: "📋",
-            title: "Calculadora de Indemnización",
-            description: "Herramienta para calcular indemnizaciones por despido",
-            prompt: `Necesito calcular la indemnización de un empleado será salaryLife * 0.30`
-          }],
+          action: {
+            text: `Gracias por participar en el proceso`,
+            automate: [{
+              id: "create-automation",
+              icon: "💰",
+              title: "Crear automatización",
+              description: "Crea una automatización con estos datos de forma automatica",
+              prompt: `Necesito calcular el salario de un empleado al dia será salaryLige/200`,
+              fn: 'alerta123'
+            }, {
+              id: "refresh-automation",
+              icon: "🚫",
+              title: "Actualizar automatización",
+              description: "Actualiza una automatización con estos datos de forma automatica",
+              prompt: `Necesito actualizar la automatización con estos datos de forma automatica`,
+              fn: 'refresh123'
+            }],
+          },
           data: {
-            "salaryLife": {
-              "description": "El salario de por vida del empleado",
-              "type": "number",
-              // "verified": false,
-              // "timestamp": null
+            "senders": {
+              "description": "De que personas vas a recibir los emails",
+              "type": "[info@example.com, info2@example.com]"
             },
+            "resume": {
+              "description": "El resumen de estos documentos",
+              "required": true,
+              "type": "string"
+            },
+            "subject": {
+              "description": "El asunto de estos documentos",
+              "type": "string"
+            },
+            "body": {
+              "description": "Qué contenido tiene en comun estos documentos",
+              "type": "string"
+            },
+            "attachment": {
+              "description": "Son pdfs, excels, qué formatos o hay más",
+              "type": "[pdf, excel, word, etc]"
+            },
+            "dates": {
+              "description": "Son fechas especificas o le da igual",
+              "type": "[2025-01-01, 2025-01-02]"
+            },
+            "frequency": {
+              "description": "Son frecuentes o no, si son frecuentes, cuántas veces a la semana",
+              "type": "[Default, 15 Minutes, 30 Minutres, 1 Hours, Hour 4, 6, 7]"
+            },
+            "rule": {
+              "description": "Hay alguna regla que tenga que saber para los documentos",
+              "type": "string"
+            },
+            "saveAttachment": {
+              "description": "Quieres guardar los archivos en la base de datos",
+              "type": "boolean"
+            },
+            "notificationActive": {
+              "description": "Quieres que se notifique al usuario cuando se encuentre un documento",
+              "type": "boolean"
+            },
+            "notificationType": {
+              "description": "Qué tipo de notificación quieres que se envíe",
+              "has": "noficationActive",
+              "type": "[google, telegram, email]"
+            },
+            "notificationSuccess": {
+              "description": "Qué tipo de notificación quieres que se envíe",
+              "has": "noficationActive|notificationType",
+              "type": "[error, success, info]"
+            },
+
             // "salaryYear": {
             //   "description": "El salario year del empleado",
             //   "type": "number",
@@ -675,18 +982,12 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
 
         return false
       }
-      else if (threadId && json_response?.type === 'other') {
-
-        // await assistantAgent({
-        //   res,
-        //   token,
-        //   prompt,
-        //   userId: id,
-        //   agentId,
-        //   chatId,
-        //   threadId,
-        // })
-        // if (threadId) {
+      else if (threadId && (json_response?.type === 'other' ||
+        json_response?.type === 'search-docs' ||
+        json_response?.type === 'search-assets' ||
+        json_response?.type === 'search-contacts' ||
+        json_response?.type === 'search-agents')
+      ) {
         await assistantAgent({
           res,
           token,
@@ -695,27 +996,13 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
           agentId,
           chatId,
           threadId,
-          // data: {
-          //   // "nombre": "Nombre de la persona",
-          //   // "email": "email de la persona",
-          //   // "telefono": "telefono de la persona",
-          //   // "empresa": "nombre de la empresa",
-          //   // "cargo": "cargo de la persona",
-          //   // "descripcion": "descripcion de la persona",
-          //   "coloreyes": "color de ojos"
-          //   // "imagen": "imagen de la persona"
-          // }
         })
-
 
         resolve({
           success: true,
           text: 'Mira tu nueva tabla'
         })
         return false
-
-        // }
-
       }
       else if (json_response?.type === 'other') {
         const {
@@ -734,7 +1021,7 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
           emotionalLanguage = "",
           scheduledResponses = []
         } = agent || {}; // ← esto evita el error si agent es undefined
-        
+
 
         let responses = ''
         if (scheduledResponses) {
@@ -869,67 +1156,6 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         })
 
       }
-
-
-      // if (replyId) {
-      //   const systemPrompt = [{
-      //     role: 'user',
-      //     content: `Quiero saber más sobre esta pregunta: ${replyId.text}, ademas de eso quiero que me des una respuesta sobre el tema del usuario.	`
-      //   }, {
-      //     role: 'user',
-      //     content: prompt
-      //   }]
-
-      //   const response = await sendRealTime({
-      //     res,
-      //     token,
-      //     systemPrompt: systemPrompt,
-      //     userId: id,
-      //     agentId,
-      //     chatId,
-      //   })
-
-      //   resolve({
-      //     success: true,
-      //     text: response.text
-      //   })
-      //   return false
-      // }
-
-
-      // // if (threadId && false) {
-      // if (threadId) {
-      //   await assistantAgent({
-      //     res,
-      //     token,
-      //     prompt,
-      //     userId: id,
-      //     agentId,
-      //     chatId,
-      //     threadId,
-      //     // data: {
-      //     //   // "nombre": "Nombre de la persona",
-      //     //   // "email": "email de la persona",
-      //     //   // "telefono": "telefono de la persona",
-      //     //   // "empresa": "nombre de la empresa",
-      //     //   // "cargo": "cargo de la persona",
-      //     //   // "descripcion": "descripcion de la persona",
-      //     //   "coloreyes": "color de ojos"
-      //     //   // "imagen": "imagen de la persona"
-      //     // }
-      //   })
-
-
-      //   resolve({
-      //     success: true,
-      //     text: 'Mira tu nueva tabla'
-      //   })
-      //   return false
-
-      // }
-
-      console.log('json_response', json_response)
-
       if (json_response?.type === 'add-docs' || json_response?.type === 'add-assets' || json_response?.type === 'add-contacts' || json_response?.type === 'add-agents') {
         const type = json_response?.type.split('-')[1]
 
@@ -1403,6 +1629,7 @@ const assistantAgent = async ({
     threadId
   }) => {
     try {
+      console.log('fnAgent called with prompt:', prompt)
 
       const systemPrompt = [{
         role: 'user',
@@ -1422,6 +1649,7 @@ La pregunta debe:
 Devuelve únicamente la pregunta, sin ningún texto adicional.`
       }]
 
+      console.log('Calling sendRealTime from fnAgent...')
       await sendRealTime({
         res,
         token,
@@ -1431,7 +1659,7 @@ Devuelve únicamente la pregunta, sin ningún texto adicional.`
         chatId,
         threadId
       })
-      console.log('step5')
+      console.log('fnAgent completed successfully')
     } catch (error) {
       console.error('Error in fnAgent:', error);
     }
@@ -1468,8 +1696,47 @@ Devuelve únicamente la pregunta, sin ningún texto adicional.`
         })
 
 
-        const keys = Object.keys(iniData || {}).filter((key) => iniData[key].timestamp === null)
-        const key = keys[Math.floor(Math.random() * keys.length)]
+        // Función para determinar qué campos están disponibles para ser preguntados
+        // Prioriza campos con .required: true y activa campos con .has solo cuando las dependencias estén satisfechas
+        // Ejemplo de uso:
+        // - Campo con .required: true se pregunta primero
+        // - Campo con .has: "notificationActive" se activa solo si notificationActive es true
+        // - Campo con .has: "notificationActive|notificationType" se activa solo si ambos campos tienen valor
+        const getAvailableKeys = (data, currentData = {}) => {
+          return Object.keys(data || {}).filter((key) => {
+            const field = data[key];
+
+            // Si ya tiene timestamp, no está disponible
+            if (field.timestamp !== null) {
+              return false;
+            }
+
+            // Si tiene .has, verificar que las dependencias estén satisfechas
+            if (field.has) {
+              const dependencies = field.has.split('|');
+              return dependencies.every(dep => {
+                // Si la dependencia es un campo booleano, debe ser true
+                if (typeof currentData[dep] === 'boolean') {
+                  return currentData[dep] === true;
+                }
+                // Si es un campo contestado, debe tener valor
+                return currentData[dep] !== undefined && currentData[dep] !== null && currentData[dep] !== '';
+              });
+            }
+
+            // Si no tiene .has, está disponible
+            return true;
+          });
+        };
+
+        // Obtener campos disponibles, priorizando los que tienen .required
+        const availableKeys = getAvailableKeys(iniData, chat.data || {});
+        const requiredKeys = availableKeys.filter(key => iniData[key].required === true);
+        const nonRequiredKeys = availableKeys.filter(key => !iniData[key].required);
+
+        // Priorizar campos requeridos
+        const keysToUse = requiredKeys.length > 0 ? requiredKeys : nonRequiredKeys;
+        const key = keysToUse[Math.floor(Math.random() * keysToUse.length)]
 
         chat.action = action || []
 
@@ -1522,26 +1789,48 @@ Devuelve únicamente la pregunta, sin ningún texto adicional.`
           .sort().pop()
         const key = Object.keys(chat.data.info || {}).find(key => chat.data.info[key].timestamp === info)
 
-        console.log('key', key)
         // const lastMessage = chat.messages.filter(message => message.type === 'bot').pop().text
 
-        const systemPrompt = [{
+        const assistantSystemPrompt = [{
           role: 'user',
           content: `
 Actúa como un asistente experto en procesamiento de datos.     
       
-Devuelve un JSON con un solo par key-value, donde:
-- El key siempre será value
-- El contenido debe ser el valor del tipo del campo pendiente con el formato de tipo correspondiente.
+Devuelve un JSON con la siguiente estructura:
+{
+  "value": "valor del campo si es válido",
+  "accuracy": 8, // Nivel de acierto de 0-10 (0=totalmente incorrecto, 10=perfecto)
+  "confidence": 7, // Nivel de confianza de 0-10 (0=no sabe, 10=totalmente seguro)
+  "feedback": "breve explicación del nivel de acierto"
+}
+
+Formato de la pregunta:
+- ${prompt}
 
 Formato del tipo: 
  - ${chat.data.info[key].type}
 
 Descripción del campo pendiente:	
  - ${chat.data.info[key].description}
-      
-Ejemplo:
-{"value": "contenido"}
+
+CRITERIOS DE EVALUACIÓN:
+- accuracy 0-3: Respuesta completamente incorrecta o irrelevante
+- accuracy 4-6: Respuesta parcialmente correcta pero confusa
+- accuracy 7: Respuesta aceptable pero necesita aclaración
+- accuracy 8-10: Respuesta correcta y clara
+
+- confidence 0-3: Usuario no sabe o está muy confundido
+- confidence 4-6: Usuario está inseguro o necesita ayuda
+- confidence 7-10: Usuario está seguro de su respuesta
+
+IMPORTANTE: Si el usuario dice "salir", "parar", "cancelar", "terminar", "desconectar", "no más", "basta", "ya no", "detener", "interrumpir", "abandonar", "dejar", "cesar", "finalizar", "concluir", "acabar", "cerrar", "volver", "regresar", "atrás", "anterior", "salir del modo", "salir de la automatización", "parar la automatización", "terminar la automatización", "cancelar la automatización", "no quiero continuar", "ya no quiero", "me aburro", "es suficiente", "ya está bien", "no más preguntas", "déjame en paz", "quiero salir", "quiero parar", "quiero terminar", "quiero cancelar", "quiero desconectar", "quiero detener", "quiero interrumpir", "quiero abandonar", "quiero dejar", "quiero cesar", "quiero finalizar", "quiero concluir", "quiero acabar", "quiero cerrar", "quiero volver", "quiero regresar", "quiero ir atrás", "quiero ir anterior", "quiero salir del modo", "quiero salir de la automatización", "quiero parar la automatización", "quiero terminar la automatización", "quiero cancelar la automatización", "no quiero continuar", "ya no quiero", "me aburro", "es suficiente", "ya está bien", "no más preguntas", "déjame en paz" o cualquier palabra similar que indique que quiere salir de la automatización actual, devuelve:
+{
+  "type": "exit-automate",
+  "value": "exit",
+  "accuracy": 10,
+  "confidence": 10,
+  "feedback": "Usuario quiere salir de la automatización"
+}
 
 Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
         }, {
@@ -1550,13 +1839,13 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
         }]
 
         // ${chat.messages.filter(message => message.type === 'bot').pop().text}
-        console.log('systemPrompt', systemPrompt)
+        console.log('assistantSystemPrompt', assistantSystemPrompt)
 
-        const response = await axios.post("https://api.openai.com/v1/chat/completions", {
+        const assistantResponse = await axios.post("https://api.openai.com/v1/chat/completions", {
           model: "gpt-4o-mini",
           temperature: 0.7,
           max_tokens: 2096,
-          messages: systemPrompt
+          messages: assistantSystemPrompt
         }, {
           headers: {
             'Content-Type': 'application/json',
@@ -1564,31 +1853,200 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
           }
         });
 
-        const value_response = extractCodeBlocks(response.data.choices[0].message.content)
-        const json_response = JSON.parse(value_response[1])
+        const value_response = extractCodeBlocks(assistantResponse.data.choices[0].message.content)
 
+        console.log('value_response', value_response)
+        console.log('value_response length', value_response.length)
+
+        let json_response
+        try {
+          if (value_response && value_response.length >= 2) {
+            json_response = JSON.parse(value_response[1])
+          } else {
+            console.error('Invalid value_response structure:', value_response)
+            throw new Error('Invalid response structure')
+          }
+        } catch (parseError) {
+          console.error('Error parsing JSON response:', parseError)
+          console.error('Raw response:', assistantResponse.data.choices[0].message.content)
+          console.error('Extracted value_response:', value_response)
+
+          // Enviar mensaje de error al frontend
+          await sendTextData({
+            res,
+            text: 'Lo siento, hubo un error procesando tu respuesta. Por favor, intenta de nuevo.',
+            type: 'text',
+            conf: {
+              userId: id,
+              agentId: agentId,
+              chatId: chatId,
+              threadId: threadId
+            }
+          })
+
+          resolve({
+            success: false,
+            text: 'Error parsing response'
+          })
+          return
+        }
+
+        console.log('json_response', json_response)
+
+        // Verificar si el usuario quiere salir de la automatización
+        if (json_response?.type === 'exit-automate') {
+          console.log('User requested to exit automation from assistantAgent')
+
+          // Limpiar el chat de automatización
+          try {
+            const dbChat = await connectDB(`db_${userId}_chat`)
+            const chat = await dbChat.get(chatId)
+
+            // Limpiar datos de automatización
+            chat.data = {}
+            chat.action = {}
+            chat.threadId = null
+
+            await dbChat.insert(chat)
+            console.log('Chat automation data cleared from assistantAgent')
+          } catch (error) {
+            console.error('Error clearing chat automation data from assistantAgent:', error)
+          }
+
+          // Mensajes variados para salir de automatización
+          const exitMessages = [
+            '¡Perfecto! He salido del modo automatización. ¿En qué más puedo ayudarte?',
+            'Entendido, he terminado la automatización. ¿Hay algo más en lo que pueda asistirte?',
+            '¡Listo! Ya no estoy en modo automatización. ¿Qué te gustaría hacer ahora?',
+            'De acuerdo, he cancelado la automatización. ¿En qué puedo ayudarte?',
+            '¡Perfecto! He salido del proceso automatizado. ¿Qué necesitas ahora?',
+            'Entendido, he parado la automatización. ¿Hay algo más que quieras hacer?',
+            '¡Listo! He terminado con la automatización. ¿En qué más puedo ser útil?',
+            'De acuerdo, he desconectado del modo automatización. ¿Qué te gustaría hacer?'
+          ]
+
+          const randomMessage = exitMessages[Math.floor(Math.random() * exitMessages.length)]
+
+          await sendTextData({
+            res,
+            text: randomMessage,
+            type: 'text',
+            conf: {
+              userId: userId,
+              agentId: agentId,
+              chatId: chatId,
+              threadId: threadId
+            }
+          })
+
+          resolve({
+            success: true,
+            data: { type: 'exit-automate' }
+          })
+          return
+        }
+
+        // Obtener el número de intentos para esta pregunta
+        const currentAttempts = chat.data.info[key]?.attempts || 0
+        const maxAttempts = 3
+
+        console.log('Current attempts:', currentAttempts, 'Max attempts:', maxAttempts)
+        console.log('Accuracy:', json_response.accuracy)
+
+        // Verificar si la respuesta es válida (accuracy >= 8)
+        if (json_response.accuracy < 7) {
+          console.log('Response accuracy < 7, generating guided question...')
+
+          // Incrementar intentos
+          chat.data.info[key] = {
+            ...chat.data.info[key],
+            attempts: currentAttempts + 1,
+            lastResponse: json_response,
+            timestamp: new Date().toISOString()
+          }
+
+          await dbChat.insert(chat)
+
+          // Si aún no hemos alcanzado el máximo de intentos, repreguntar
+          if (currentAttempts < maxAttempts) {
+            console.log('Calling generateGuidedQuestion...')
+            await generateGuidedQuestion({
+              res,
+              token,
+              key,
+              chat,
+              json_response,
+              userId,
+              agentId,
+              chatId,
+              threadId
+            })
+          } else {
+            console.log('Max attempts reached, moving to next question...')
+            // Máximo de intentos alcanzado, pasar a la siguiente pregunta
+            await moveToNextQuestion({
+              res,
+              token,
+              chat,
+              userId,
+              agentId,
+              chatId,
+              threadId
+            })
+          }
+
+          resolve({
+            success: true,
+            data: json_response
+          })
+          return
+        }
+
+        console.log('Response accuracy >= 8, continuing with normal flow...')
+        // Respuesta válida (accuracy >= 8), continuar con el flujo normal
         chat = await dbChat.get(chat._id)
 
-        console.log('agggente respuesta json_response', json_response)
-        // chat.data = {
-        //   ...chat.data,
-        //   // ...[json_response]
-        //   [key]: json_response.value,
-        //   info: {
-        //     ...chat.data.info,
-        //     [key]: {
-        //       ...chat.data.info[key],
-        //       timestamp: new Date().toISOString()
-        //     }
-        //   }
-        // }
-        // console.log("chat.data", key, chat)
+        // Función para determinar qué campos están disponibles para ser preguntados (versión actualizada)
+        // Prioriza campos con .required: true y activa campos con .has solo cuando las dependencias estén satisfechas
+        // Ejemplo de uso:
+        // - Campo con .required: true se pregunta primero
+        // - Campo con .has: "notificationActive" se activa solo si notificationActive es true
+        // - Campo con .has: "notificationActive|notificationType" se activa solo si ambos campos tienen valor
+        const getAvailableKeysForNext = (info, currentData = {}) => {
+          return Object.keys(info || {}).filter((key) => {
+            const field = info[key];
 
-        // console.log('chat.data', chat)
+            // Si ya tiene timestamp o está verificado, no está disponible
+            if (field.timestamp !== null || field.verified === true) {
+              return false;
+            }
 
-        const keys = Object.keys(chat.data.info || {}).filter((key) => chat.data.info[key].timestamp === null && chat.data.info[key].verified === false)
-        const keyPrompt = keys[Math.floor(Math.random() * keys.length)]
+            // Si tiene .has, verificar que las dependencias estén satisfechas
+            if (field.has) {
+              const dependencies = field.has.split('|');
+              return dependencies.every(dep => {
+                // Si la dependencia es un campo booleano, debe ser true
+                if (typeof currentData[dep] === 'boolean') {
+                  return currentData[dep] === true;
+                }
+                // Si es un campo contestado, debe tener valor
+                return currentData[dep] !== undefined && currentData[dep] !== null && currentData[dep] !== '';
+              });
+            }
 
+            // Si no tiene .has, está disponible
+            return true;
+          });
+        };
+
+        // Obtener campos disponibles, priorizando los que tienen .required
+        const availableKeys = getAvailableKeysForNext(chat.data.info, chat.data);
+        const requiredKeys = availableKeys.filter(key => chat.data.info[key].required === true);
+        const nonRequiredKeys = availableKeys.filter(key => !chat.data.info[key].required);
+
+        // Priorizar campos requeridos
+        const keysToUse = requiredKeys.length > 0 ? requiredKeys : nonRequiredKeys;
+        const keyPrompt = keysToUse[Math.floor(Math.random() * keysToUse.length)]
 
         const answerPrompt = () => {
           return ` - "${keyPrompt}" (${chat?.data?.info[keyPrompt]?.type}): ${chat?.data?.info[keyPrompt]?.description}`
@@ -1601,34 +2059,46 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
             ...chat.data.info,
             [key]: {
               ...chat.data.info[key],
-              verified: true
+              verified: true,
+              attempts: 0,
+              accuracy: json_response.accuracy,
+              confidence: json_response.confidence
             },
             [keyPrompt]: {
               ...chat.data.info[keyPrompt],
               verified: false,
-              timestamp: new Date().toISOString()
+              timestamp: new Date().toISOString(),
+              attempts: 0
             }
           }
         }
 
-        console.log('chat.data nuevo', chat)
-
         await dbChat.insert(chat)
 
-
+        // Verificar si todos los campos necesarios están completos
         let _keys = Object.keys(chat.data.info || {})
-
         let isAllData = true
+
         for (const key of _keys) {
-          if (!chat.data[key] && key !== "undefined") {
-            isAllData = false
+          const field = chat.data.info[key];
+
+          // Si el campo no tiene .has o las dependencias están satisfechas, debe estar contestado
+          if (!field.has || (field.has && field.has.split('|').every(dep => {
+            if (typeof chat.data[dep] === 'boolean') {
+              return chat.data[dep] === true;
+            }
+            return chat.data[dep] !== undefined && chat.data[dep] !== null && chat.data[dep] !== '';
+          }))) {
+            // Si es un campo requerido o no tiene dependencias, debe estar contestado
+            if (field.required === true || !field.has) {
+              if (!chat.data[key] && key !== "undefined") {
+                isAllData = false;
+              }
+            }
           }
         }
 
-        console.log('isAllData', isAllData)
         if (!isAllData) {
-          console.log('chat.data.info', chat.data)
-
           await fnAgent({
             res,
             token,
@@ -1640,13 +2110,12 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
             threadId
           })
         } else {
-          console.log('!!action', action)
           await sendTextData({
             res,
             data: {
               text: `**Gracias por tu ayuda, ya tengo toda la información que necesito para crear la automatización:**\n
 ${Object.entries(chat.data || {}).filter(([key]) => key !== 'info').map(([key, value]) => ` -> ${key}: ${value}`).join('\n')}`,
-              action: chat.action || []
+              action: chat.action.automate || []
             },
             type: 'automate',
             conf: {
@@ -1680,19 +2149,41 @@ ${Object.entries(chat.data || {}).filter(([key]) => key !== 'info').map(([key, v
 const languageToLan = async ({ text, language = "español", token = null }) => {
   try {
 
+    let systemPrompt = []
 
-    const systemPrompt = [{
-      role: 'user',
-      content: `
-    Eres un experto en traducciones.
-    Traduceme el siguiente texto al ${language}:
-    Texto:${text}
+    if (text.name && text.description) {
+      systemPrompt = [{
+        role: 'user',
+        content: `
+      Eres un experto en traducciones.
+      Traduceme el siguiente texto al ${language}:
+      Texto Name:${text.name}
+      Texto Description:${text.description}
+  
+      *Reglas*
+      - Devuelve el texto traducido en el mismo idioma que el texto original
+      
+      Devuelve en el formato: 
+  
+      {
+        "name": "nombre traducido",
+        "description": "descripción traducida"
+      }
+      `}]
+    } else {
+      systemPrompt = [{
+        role: 'user',
+        content: `
+      Eres un experto en traducciones.
+      Traduceme el siguiente texto al ${language}:
+      Texto :${text}
+  
+      *Reglas*
+      - Devuelve el texto traducido en el mismo idioma que el texto original
+      - No devuelvas nada más que el texto traducido
+      `}]
+    }
 
-    *Reglas*
-    - Devuelve el texto traducido en el mismo idioma que el texto original
-    - No devuelvas nada más que el texto traducido
-    `
-    }]
 
     const response = await axios.post("https://api.openai.com/v1/chat/completions", {
       model: "gpt-4o-mini",
@@ -1708,7 +2199,12 @@ const languageToLan = async ({ text, language = "español", token = null }) => {
 
 
     const value_response = extractCodeBlocks(response.data.choices[0].message.content)
-    return value_response[1]
+
+    if (typeof value_response[1] === 'object') {
+      return JSON.parse(value_response[1])
+    } else {
+      return value_response[1]
+    }
 
   } catch (error) {
     console.error('Error in languageToLan:', error);
@@ -1748,3 +2244,230 @@ const cleanDataObject = (obj) => {
 
   return cleaned;
 };
+
+// Función para generar preguntas guiadas según el nivel de acierto
+const generateGuidedQuestion = async ({
+  res,
+  token,
+  key,
+  chat,
+  json_response,
+  userId,
+  agentId,
+  chatId,
+  threadId
+}) => {
+  try {
+    console.log('generateGuidedQuestion called with:', { key, accuracy: json_response.accuracy, confidence: json_response.confidence })
+
+    const currentAttempts = chat.data.info[key]?.attempts || 0
+    const accuracy = json_response.accuracy || 0
+    const confidence = json_response.confidence || 0
+    const feedback = json_response.feedback || ""
+
+    let guidanceLevel = "básico"
+    if (currentAttempts === 2) {
+      guidanceLevel = "muy específico"
+    } else if (currentAttempts === 1) {
+      guidanceLevel = "específico"
+    }
+
+    let toneLevel = "amable"
+    if (accuracy <= 3) {
+      toneLevel = "muy directo"
+    } else if (accuracy <= 6) {
+      toneLevel = "directo"
+    }
+
+    console.log('Generating guided question with:', { guidanceLevel, toneLevel, currentAttempts })
+
+    const systemPrompt = [{
+      role: 'user',
+      content: `
+Eres un asistente experto en ayudar a usuarios que están teniendo dificultades para responder preguntas.
+
+CONTEXTO:
+- Pregunta original: "${chat.data.info[key].description}"
+- Tipo de dato esperado: ${chat.data.info[key].type}
+- Nivel de acierto de la respuesta anterior: ${accuracy}/10
+- Nivel de confianza del usuario: ${confidence}/10
+- Feedback de la respuesta anterior: "${feedback}"
+- Número de intentos: ${currentAttempts}
+- Nivel de guía requerido: ${guidanceLevel}
+- Tono requerido: ${toneLevel}
+
+OBJETIVO:
+Genera una pregunta más específica y guiada que ayude al usuario a responder correctamente.
+
+REGLAS:
+- Si accuracy ≤ 3: El usuario está muy confundido, da ejemplos específicos
+- Si accuracy 4-6: El usuario entiende parcialmente, aclara el formato esperado
+- Si accuracy = 7: El usuario está cerca, solo necesita un pequeño ajuste
+- Si confidence ≤ 3: El usuario no está seguro, ofrece opciones o ejemplos
+- Si confidence 4-6: El usuario está inseguro, confirma que está en el camino correcto
+- Si confidence ≥ 7: El usuario está seguro pero se equivoca, corrige suavemente
+
+La pregunta debe ser:
+- Máximo 2 frases
+- Muy específica sobre qué necesitas
+- Incluir ejemplos si es necesario
+- Usar el tono apropiado según el nivel de acierto
+
+Devuelve ÚNICAMENTE la pregunta, sin texto adicional.`
+    }]
+
+    console.log('Calling OpenAI for guided question...')
+    const response = await axios.post("https://api.openai.com/v1/chat/completions", {
+      model: "gpt-4o-mini",
+      temperature: 0.7,
+      max_tokens: 256,
+      messages: systemPrompt
+    }, {
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      }
+    });
+
+    const guidedQuestion = response.data.choices[0].message.content
+    console.log('Generated guided question:', guidedQuestion)
+
+    console.log('Sending guided question to frontend...')
+    await sendTextData({
+      res,
+      text: guidedQuestion,
+      type: 'stream',
+      conf: {
+        userId: userId,
+        agentId: agentId,
+        chatId: chatId,
+        threadId: threadId
+      }
+    })
+
+    console.log('Guided question sent successfully')
+
+  } catch (error) {
+    console.error('Error in generateGuidedQuestion:', error);
+    // Fallback a pregunta simple
+    console.log('Using fallback question...')
+    await sendTextData({
+      res,
+      text: `Por favor, intenta responder de nuevo: ${chat.data.info[key].description}`,
+      type: 'text',
+      conf: {
+        userId: userId,
+        agentId: agentId,
+        chatId: chatId,
+        threadId: threadId
+      }
+    })
+  }
+}
+
+// Función para pasar a la siguiente pregunta
+const moveToNextQuestion = async ({
+  res,
+  token,
+  chat,
+  userId,
+  agentId,
+  chatId,
+  threadId
+}) => {
+  try {
+    // Marcar la pregunta actual como saltada
+    const currentKey = Object.keys(chat.data.info || {}).find(key =>
+      chat.data.info[key].timestamp && !chat.data.info[key].verified
+    )
+
+    if (currentKey) {
+      chat.data.info[currentKey] = {
+        ...chat.data.info[currentKey],
+        verified: true,
+        skipped: true,
+        attempts: chat.data.info[currentKey].attempts || 0
+      }
+    }
+
+    const dbChat = await connectDB(`db_${userId}_chat`)
+
+    await dbChat.insert(chat)
+
+    // Buscar la siguiente pregunta disponible
+    const getAvailableKeysForNext = (info, currentData = {}) => {
+      return Object.keys(info || {}).filter((key) => {
+        const field = info[key];
+
+        if (field.timestamp !== null || field.verified === true) {
+          return false;
+        }
+
+        if (field.has) {
+          const dependencies = field.has.split('|');
+          return dependencies.every(dep => {
+            if (typeof currentData[dep] === 'boolean') {
+              return currentData[dep] === true;
+            }
+            return currentData[dep] !== undefined && currentData[dep] !== null && currentData[dep] !== '';
+          });
+        }
+
+        return true;
+      });
+    };
+
+    const availableKeys = getAvailableKeysForNext(chat.data.info, chat.data);
+    const requiredKeys = availableKeys.filter(key => chat.data.info[key].required === true);
+    const nonRequiredKeys = availableKeys.filter(key => !chat.data.info[key].required);
+
+    const keysToUse = requiredKeys.length > 0 ? requiredKeys : nonRequiredKeys;
+
+    if (keysToUse.length > 0) {
+      const nextKey = keysToUse[Math.floor(Math.random() * keysToUse.length)]
+
+      chat.data.info[nextKey] = {
+        ...chat.data.info[nextKey],
+        verified: false,
+        timestamp: new Date().toISOString(),
+        attempts: 0
+      }
+
+      await dbChat.insert(chat)
+
+      const answerPrompt = () => {
+        return ` - "${nextKey}" (${chat?.data?.info[nextKey]?.type}): ${chat?.data?.info[nextKey]?.description}`
+      }
+
+      await fnAgent({
+        res,
+        token,
+        prompt: answerPrompt(),
+        userId,
+        agentId,
+        chatId,
+        threadId
+      })
+    } else {
+      // No hay más preguntas, finalizar
+      await sendTextData({
+        res,
+        data: {
+          text: `**Gracias por tu ayuda, ya tengo toda la información que necesito para crear la automatización:**\n
+${Object.entries(chat.data || {}).filter(([key]) => key !== 'info').map(([key, value]) => ` -> ${key}: ${value}`).join('\n')}`,
+          action: chat.action.automate || []
+        },
+        type: 'automate',
+        conf: {
+          userId: userId,
+          agentId: agentId,
+          chatId: chatId,
+          threadId: threadId
+        }
+      })
+    }
+
+  } catch (error) {
+    console.error('Error in moveToNextQuestion:', error);
+  }
+}
