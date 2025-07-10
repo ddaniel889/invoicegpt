@@ -347,7 +347,17 @@ let newParameters = []
   }
 }
 
-}, [tableView.parametersContacts, tableView.parametersAssets,tableView.parametersTables[contactTableId]])
+},
+[
+  // ✅ Dependencias seguras:
+  tableView?.parametersContacts,
+  tableView?.parametersAssets,
+  tableView?.parametersTables, // ← Solo hasta el objeto, NO usamos [contactTableId] aquí
+  contactTableId,
+  tableType,
+  location.pathname
+]);
+//  [tableView?.parametersContacts, tableView?.parametersAssets,tableView?.parametersTables[contactTableId]])
 
 console.log('esto es parameters del que viene de newContact', parameters)
 

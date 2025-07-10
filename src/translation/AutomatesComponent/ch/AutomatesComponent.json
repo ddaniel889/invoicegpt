@@ -187,5 +187,6 @@
     "automationQuestion": "自动化 {{type}} 有什么用？" ,
     "addYourInvoices": "添加您的发票到" ,
     "modifyYourInvoices": "修改您的发票来源：",
-    "conditionalHere": "在这里写条件语句"
+    "conditionalHere": "在这里写条件语句",
+    "addVariable": "添加变量" 
 }

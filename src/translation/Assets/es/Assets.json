@@ -122,5 +122,6 @@
     "dateFilter": "Filtrar de fecha",
   "dateOrder": "Ordenar por fecha",
   "ascendant":"Ascendente",
-  "falling":"Descendente"
+  "falling":"Descendente",
+  "assets": "Activos" 
 }

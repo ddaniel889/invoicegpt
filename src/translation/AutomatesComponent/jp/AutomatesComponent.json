@@ -187,5 +187,6 @@
     "automationQuestion": "{{type}} の自動化は何に役立ちますか？",
     "addYourInvoices": "請求書を追加する先：",
     "modifyYourInvoices": "請求書を編集：",
-    "conditionalHere": "ここに条件を書いてください"
+    "conditionalHere": "ここに条件を書いてください",
+    "addVariable": "変数を追加"
 }

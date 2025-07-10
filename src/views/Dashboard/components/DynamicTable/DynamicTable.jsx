@@ -16,7 +16,8 @@ import {
 } from "@dnd-kit/sortable";
 import ColumnHeader from "./ColumnHeader/columnHeader";
 import { useDispatch, useSelector } from "react-redux";
-import { getVariable, updateAccount } from "../../../../actions/user";
+import { createTable, createTableData, createTableWithInitialData, getTableData, getTables, getTablesWithCounts, getVariable, refreshTableInfo, updateAccount } from "../../../../actions/user";
+import Button from "../Button/Button";
 
   const DynamicTable = forwardRef(({
   columns,
@@ -37,7 +38,9 @@ import { getVariable, updateAccount } from "../../../../actions/user";
   setWidthColumn,
   recient,
   tableId,
-  tables
+  tables,
+  saveTable,
+  typeTable
 }, forwardedRef) => {
   const [t] = useTranslation('Contacts')
   const [sortConfig, setSortConfig] = useState({
@@ -237,6 +240,185 @@ useEffect(() => {
   }, []);
 
 
+  const headersByType = {
+    contacts: [
+      {
+        label: "Nombre",
+        key: "contactName",
+      },
+      {
+        label: "Correo",
+        key: "companyEmail",
+      },
+      {
+        label: "Teléfono",
+        key: "companyPhoneNumber",
+      },
+      {
+        label: "Dirección Física",
+        key: "companyAddress",
+      },
+      {
+        label: "Número Fiscal",
+        key: "taxNumber",
+      },
+      {
+        label: "Métodos de Pago",
+        key: "cardNumber",
+      },
+      {
+        label: "Moneda Preferida",
+        key: "preferredCurrency",
+      },
+      {
+        label: "Desde",
+        key: "createdAt",
+      },
+      {
+        label: "transacciones",
+        key: "transactions",
+      },
+    ],
+    assets: [
+      {
+        label: "Código",
+        key: "code",
+      },
+      {
+        label: "Nombre o Descripción",
+        key: "name",
+      },
+      {
+        label: "Proveedor",
+        key: "supplier_name",
+      },
+      {
+        label: "Categoría",
+        key: "category",
+      },
+      {
+        label: ["Cantidad", "(Último mes)"],
+        key: "quantity",
+      },
+      {
+        label: "Generado",
+        key: "generated",
+      },
+      {
+        label: "Precio máximo",
+        key: "maxPrice",
+      },
+      {
+        label: "Precio mínimo",
+        key: "minPrice",
+      },
+      {
+        label: "Precio medio",
+        key: "averagePrice",
+      },
+      {
+        label: "Desde",
+        key: "createdAt",
+      },
+    ],
+    docs: [
+      {
+        label: "ID Transacción",
+        key: "documentTitle",
+      },
+      {
+        label: "Descripción y Categoria",
+        key: "description",
+      },
+      {
+        label: "Notas",
+        key: "tag",
+      },
+      {
+        label: "Total",
+        key: "total",
+      },
+      {
+        label: "Fecha",
+        key: "date",
+      },
+      {
+        label: "Vencimiento",
+        key: "expirationDate",
+      },
+      {
+        label: "Método de Pago",
+        key: "payMethod",
+      },
+      {
+        label: "Estado",
+        key: "state",
+      },
+      {
+        label: "Artículos",
+        key: "items",
+      },
+    ],
+  };
+
+  const fetchTableData = async (tableId) => {
+    console.log('recogiendo data de: ', tableId)
+    const res = await dispatch(getTableData(tableId));
+    // if (res.payload?.data) {
+    //   setTableDataMap((prev) => ({
+    //     ...prev,
+    //     [tableId]: res.payload.data,
+    //   }));
+    // }
+  };
+
+
+  const getAllTables = async () => {
+    let res;
+    let tables = [];
+
+  
+      res = await dispatch(getTables());
+      if (res.payload?.tables) {
+        tables = res.payload.tables;
+      }
+
+    if (tables.length > 0) {
+      for (let table of tables) {
+        await fetchTableData(table._id);
+      }
+    }
+  };
+
+  const createData = async (tableId, headers, data, type) => {
+    // const res = await dispatch(
+    //   createTableData({ tableId, headers, data, type })
+    // );
+    await fetchTableData(tableId);
+    const response = await dispatch(refreshTableInfo({ tableId: tableId }))
+    console.log('ress', response)
+  };
+
+
+  const createTableByData = async () => {
+    const response = await dispatch(createTableWithInitialData({headers:columns, name:'', type:typeTable, initialData:data}))
+    console.log('response',response)
+    // const response = await dispatch(
+    //   createTable({ headers: columns, name: "", type: "contacts" })
+    // );
+    // console.log('response',response)
+    // data.map((dataRow)=> {
+    //   console.log('agregando data de este contacto',dataRow)
+    //   createData(response.payload.tableId, columns,dataRow,'contacts');
+    // })
+    getAllTables();
+    // console.log('response?.payload?.meta',response)
+    if(response?.meta?.requestStatus == "fulfilled"){
+      const res = await dispatch(getTablesWithCounts())
+      console.log('obteniendo total:',res)
+    }
+  }
+
   return (
     <div ref={combinedRef} className={styles.clientsTable}
     style={{
@@ -315,6 +497,9 @@ useEffect(() => {
              {localLimit === 5 && <div className={styles.seeMoreContainer}>
             <span onClick={() => setShowStatesStripes(true)}>{t('seeMore')}</span>
             </div>}
+            {saveTable && (
+              <Button action={createTableByData}>{t('saveTable')}</Button>
+            )}
     </div>
   );
 });

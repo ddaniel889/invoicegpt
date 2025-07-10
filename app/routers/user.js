@@ -81,6 +81,7 @@ getTokensController,
   deleteTableController,
   getTableByIdController,
   getAccountLastPaymentController,
+  createTableWithInitialDataController,
 
 
 } = require("../controllers/user");
@@ -145,7 +146,7 @@ userManagerRouter
 
 
   .post("/create-variable", authenticateToken, createVariable)
-  .get("/get-variable/:type", authenticateToken, getVariablesByType)
+  .post("/get-variable/:type", authenticateToken, getVariablesByType)
   .put("/update-selectedVariable/:variableId", authenticateToken, updateVariableSelected)
   .delete("/delete-variable/:variableId", authenticateToken, deleteVariable)
 
@@ -178,6 +179,7 @@ userManagerRouter
   .get("/get-table-by-id/:tableId", authenticateToken, getTableByIdController)
   .post("/create-table-data", authenticateToken, createTableDataController)
   .get("/get-table-data/:tableId", authenticateToken, getTableData )
+  .post("/create-table-with-initial-data", authenticateToken, createTableWithInitialDataController )
   .post("/update-table-type", authenticateToken, updateTableTypeController )
   .get("/get-tables-with-counts", authenticateToken, getTablesWithCountsController )
   .post("/refresh-table-info", authenticateToken, refreshTableInfoController )

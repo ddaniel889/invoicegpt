@@ -2327,9 +2327,9 @@ export const ChatBody = ({
                                   ref={dynamicTableRef}
                                   data={[
                                     {
-                                      name: "John Doe",
-                                      email: "john.doe@example.com",
-                                      phone: "123-456-7890",
+                                      name: "aythen",
+                                      email: "aythen@example.com",
+                                      phone: "123-123-123",
                                     },
                                     {
                                       name: "John Doe",
@@ -2337,15 +2337,11 @@ export const ChatBody = ({
                                       phone: "123-456-7890",
                                     },
                                     {
-                                      name: "John Doe",
-                                      email: "john.doe@example.com",
-                                      phone: "123-456-7890",
+                                      name: "facturagpt",
+                                      email: "facturagpt@example.com",
+                                      phone: "666-666-666",
                                     },
-                                    {
-                                      name: "John Doe",
-                                      email: "john.doe@example.com",
-                                      phone: "123-456-7890",
-                                    },
+                                    
                                   ]}
                                   renderRow={(item) => {
                                     return (
@@ -2371,6 +2367,8 @@ export const ChatBody = ({
                                   selectedIds={[]}
                                   onSelectAll={() => { }}
                                   onSelect={() => { }}
+                                  typeTable={'contacts'}
+                                  saveTable={true}
                                 />
                               ) : message.isImage ? (
                                 <div className={styles.isImage}>
@@ -2482,7 +2480,7 @@ export const ChatBody = ({
           >
             <div className={styles.infoChunck}>
                 {showInfoMessage && (
-                  <>
+                  <div>
                     {!isNaN(timeToFinishResponse) && (
                       <span>{(timeToFinishResponse / 1000).toFixed(3)} s</span>
                     )}
@@ -2496,7 +2494,7 @@ export const ChatBody = ({
                       <Arrow className={styles.downArrow} />
                       {tokenOutput}{" "}
                     </span>
-                  </>
+                  </div>
                 )}
 
 
@@ -4249,65 +4247,12 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel }, ref) => {
 
 const VoiceMessageBubble = ({ audioBlob, samples }) => {
 
-  if (!audioBlob || !samples || !Array.isArray(samples) || samples.length === 0) {
-    return (
-      <div style={{ padding: 16, color: '#888', fontStyle: 'italic', background: '#f8f8f8', borderRadius: 8, margin: '12px 0' }}>
-        No hay audio para reproducir o los datos de la onda no están disponibles.
-      </div>
-    );
-  }
+
 
   const [playing, setPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [hoverBar, setHoverBar] = useState(null);
-
-
-  const createBlobFromBase64 = (base64String) => {
-    try {
-
-      if (!base64String || typeof base64String !== 'string') {
-        console.error('Invalid base64 string:', base64String);
-        return null;
-      }
-
-
-      const cleanBase64 = base64String.replace(/^data:audio\/[^;]+;base64,/, '');
-
-
-      if (!/^[A-Za-z0-9+/]*={0,2}$/.test(cleanBase64)) {
-        console.error('Invalid base64 format');
-        return null;
-      }
-
-
-      const byteCharacters = atob(cleanBase64);
-      const byteNumbers = new Array(byteCharacters.length);
-      for (let i = 0; i < byteCharacters.length; i++) {
-        byteNumbers[i] = byteCharacters.charCodeAt(i);
-      }
-      const byteArray = new Uint8Array(byteNumbers);
-
-
-      return new Blob([byteArray], { type: 'audio/webm' });
-    } catch (error) {
-      console.error('Error converting base64 to Blob:', error);
-      return null;
-    }
-  };
-
-  const blob = createBlobFromBase64(audioBlob);
-
-
-
-  if (!blob) {
-    return (
-      <div style={{ padding: 16, color: '#ff6b6b', fontStyle: 'italic', background: '#fff5f5', borderRadius: 8, margin: '12px 0' }}>
-        Error: No se pudo procesar el audio. Verifica que los datos sean válidos.
-      </div>
-    );
-  }
-
   const audioUrl = useRef(blob ? URL.createObjectURL(blob) : null);
   const audioRef = useRef(null);
 
@@ -4359,6 +4304,62 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
     }
     return () => raf && cancelAnimationFrame(raf);
   }, [playing]);
+
+
+  if (!audioBlob || !samples || !Array.isArray(samples) || samples.length === 0) {
+    return (
+      <div style={{ padding: 16, color: '#888', fontStyle: 'italic', background: '#f8f8f8', borderRadius: 8, margin: '12px 0' }}>
+        No hay audio para reproducir o los datos de la onda no están disponibles.
+      </div>
+    );
+  }
+  const createBlobFromBase64 = (base64String) => {
+    try {
+
+      if (!base64String || typeof base64String !== 'string') {
+        console.error('Invalid base64 string:', base64String);
+        return null;
+      }
+
+
+      const cleanBase64 = base64String.replace(/^data:audio\/[^;]+;base64,/, '');
+
+
+      if (!/^[A-Za-z0-9+/]*={0,2}$/.test(cleanBase64)) {
+        console.error('Invalid base64 format');
+        return null;
+      }
+
+
+      const byteCharacters = atob(cleanBase64);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+
+
+      return new Blob([byteArray], { type: 'audio/webm' });
+    } catch (error) {
+      console.error('Error converting base64 to Blob:', error);
+      return null;
+    }
+  };
+
+  const blob = createBlobFromBase64(audioBlob);
+
+
+
+  if (!blob) {
+    return (
+      <div style={{ padding: 16, color: '#ff6b6b', fontStyle: 'italic', background: '#fff5f5', borderRadius: 8, margin: '12px 0' }}>
+        Error: No se pudo procesar el audio. Verifica que los datos sean válidos.
+      </div>
+    );
+  }
+
+
+
 
   const handlePlay = () => {
     setPlaying(true);

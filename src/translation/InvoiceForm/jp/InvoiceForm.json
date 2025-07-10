@@ -45,5 +45,8 @@
   "download": "ダウンロード",
   "moveFolder": "フォルダーを移動" ,
   "print": "印刷",
-  "delete": "削除"
+  "delete": "削除",
+  "type": "タイプ" ,
+  "required": "必須",
+  "title": "タイトル"
 }

@@ -177,13 +177,13 @@ const CardAutomate = ({
   }, []);
 
   const findTerm = (text, highlight) => {
-    if (!highlight.trim()) return <span>{text}</span>;
+    if (!highlight.trim()) return <span style={{fontWeight:"400"}}>{text}</span>;
 
     const regex = new RegExp(`(${highlight})`, "gi");
     const parts = text.split(regex);
 
     return (
-      <span>
+      <span style={{fontWeight:"400"}}>
         {parts.map((part, i) => {
           if (part.toLowerCase() === highlight.toLowerCase()) {
             return (
@@ -308,7 +308,7 @@ const CardAutomate = ({
                 {searchTerm ? findTerm(nameTitle, searchTerm) : nameTitle}{" "}
                 <span className={styles.dateAutomate}>
                   {" "}
-                  {formatAgoDate({dateString: automationData?.updatedAt || automationData?.createdAt,t})}
+                  {automationData?.updatedAt || automationData?.createdAt && formatAgoDate({dateString: automationData?.updatedAt || automationData?.createdAt,t})}
 
                 </span>
               </div>
@@ -345,7 +345,7 @@ const CardAutomate = ({
                   marginBottom: !fromPanel && "4px",
                   marginTop: nameTitle && "4px",
                   ...customStyles,
-                  fontWeight: searchTerm ? "300" : "500",
+                  fontWeight: searchTerm ? "300" : "400",
                   margin: "4px 0px",
                   fontSize: description ? "12px" : "13px",
                 }}
