@@ -567,6 +567,9 @@ input[type="checkbox"] {
 
   span {
     color: var(--black-color);
+    display: flex;
+    align-items: center;
+    gap: 3px;
 
     button {
       background-color: transparent;
@@ -626,4 +629,11 @@ input[type="checkbox"] {
   width: 5px;
   cursor: col-resize;
   z-index: 10;
+}
+
+.iconParameter{
+  width: 20px;
+  height: 20px;
+  fill: var(--_3-color);
+  color: var(--_3-color);
 }

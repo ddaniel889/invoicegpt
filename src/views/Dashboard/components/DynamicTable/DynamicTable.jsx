@@ -39,6 +39,7 @@ import Button from "../Button/Button";
   recient,
   tableId,
   tables,
+  tableType
   saveTable,
   typeTable
 }, forwardedRef) => {
@@ -419,6 +420,7 @@ useEffect(() => {
     }
   }
 
+
   return (
     <div ref={combinedRef} className={styles.clientsTable}
     style={{
@@ -481,8 +483,8 @@ useEffect(() => {
           </tr>
         </thead>
         <tbody>
-          {localLimit ? sortedData.slice(0,localLimit).map((item, index) => renderRow(item, index, onSelect,orderedColumns, tableId)) :
-          sortedData.map((item, index) => renderRow(item, index, onSelect,orderedColumns,tableId))}
+          {localLimit ? sortedData.slice(0,localLimit).map((item, index) => renderRow(item, index, onSelect,orderedColumns, tableId,tableType)) :
+          sortedData.map((item, index) => renderRow(item, index, onSelect,orderedColumns,tableId,tableType))}
         </tbody>
       </table>
           </SortableContext>

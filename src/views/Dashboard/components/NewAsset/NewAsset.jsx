@@ -267,7 +267,7 @@ const NewProduct = ({
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
-
+const {  contactTableId } = useSelector((state) => state.contacts);
   const [showInput, setShowInput] = useState(false);
   const inputRef = useRef(null);
   const [inputValue, setInputValue] = useState("")
@@ -489,6 +489,8 @@ const NewProduct = ({
               ? navigate(`/admin/panel/${idFatherNewAsset}`)
               : fatherNewAsset === "chat"
                 ? navigate(`/admin/chat`)
+                : fatherNewAsset === "tables"
+                ? navigate(`/admin/tables`)
                 : fatherNewAsset === "chatId"
                   ? navigate(`/admin/chat/${idFatherNewAsset.agentId}/${idFatherNewAsset.chatId}`)
                   : fatherNewAsset === "agentId"
@@ -520,6 +522,8 @@ const NewProduct = ({
                   ? navigate(`/admin/panel/${idFatherNewAsset}`)
                   : fatherNewAsset === "chat"
                     ? navigate(`/admin/chat`)
+                    : fatherNewAsset === "tables"
+                ? navigate(`/admin/tables`)
                     : fatherNewAsset === "chatId"
                       ? navigate(`/admin/chat/${idFatherNewAsset.agentId}/${idFatherNewAsset.chatId}`)
                       : fatherNewAsset === "agentId"
@@ -1116,6 +1120,7 @@ const NewProduct = ({
                 parameterAssetRef={parameterAssetRef}
                 setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
                 tableType={tableType}
+               assetTableId={contactTableId}
                 
               />
             </div>
