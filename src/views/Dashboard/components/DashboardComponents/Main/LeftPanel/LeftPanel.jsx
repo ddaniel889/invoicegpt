@@ -4,8 +4,21 @@ import ActionButtons from "../ActionButtons/ActionButtons";
 import { useTranslation } from "react-i18next";
 import { getAllContacts } from "@src/actions/contacts"
 import { getAllAssets } from "@src/actions/assets"
+import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 import { formatAgoDate } from "../../../../../../utils/agoDateUtil"
 import { ReactComponent as IconSearch } from '../assets/icon-search.svg';
+import { ReactComponent as DocumentsDontFound } from '../assets/documentsDontFound.svg';
+import { ReactComponent as Folder } from '../assets/folder.svg';
+import { ReactComponent as Padlock } from '../assets/padlock.svg';
+import { ReactComponent as CheckGreen } from '../assets/checkGreen.svg';
+import { ReactComponent as Defeated } from '../assets/defeated.svg';
+import { ReactComponent as Draft } from '../assets/draft.svg';
+import { ReactComponent as Fail } from '../assets/fail.svg';
+import { ReactComponent as Canceled } from '../assets/canceled.svg';
+import { ReactComponent as Paid } from '../assets/paid.svg';
+import { ReactComponent as DocumentIcon } from '../assets/documentIcon.svg';
+import { ReactComponent as ImageIcon } from '../assets/imageIcon.svg';
+import { ReactComponent as HouseIcon } from '../../../../assets/HouseIcon.svg';
 import { ReactComponent as IconDots } from '../assets/icon-dots.svg';
 import { ReactComponent as IconImage } from '../assets/icon-avatar.svg';
 import { ReactComponent as IconFilter } from '../assets/icon-filter.svg';
@@ -153,13 +166,16 @@ const DocumentsSection = ({ documents, t }) => {
 
   return (
     <div className={style.contentSection}>
-      <div className={style.sectionHeader}>
+      {/* <div className={style.sectionHeader}>
         <span className={style.sectionTitle}>Documento</span>
         <span className={style.sectionTitle}>Importe</span>
+      </div> */}
+      <div className={style.documentsRoutes}>
+       <HouseIcon/> <span className={style.firstSpan}> {`Home`}</span> <span className={style.firstSpan}> {`>`}</span> <span>{`Q1`}</span>
       </div>
       {documents?.length > 0 ? documents?.map((doc) => (
-        <DocumentItem key={doc.id} document={doc} />
-      )) : null}
+        <DocumentItem t={t} key={doc.id} document={doc} />
+      )) : null }
     </div>
   );
 };
@@ -192,184 +208,92 @@ const IncomeItem = ({ income }) => {
 };
 
 
-const DocumentItem = ({ document }) => {
+const DocumentItem = ({t, key, document }) => {
+
+  const options =[
+    {key:"paid",label: <span style={{color:"#009F7A", fontWeight: "bold"}}>{t('Paid')}</span>},
+    {key:"pending",label: <span style={{color:"#FF9D00", fontWeight: "bold"}}>{t('pending')}</span>},
+     {key:"fail",label: <span style={{color:"#FF5500", fontWeight: "bold"}}>{t('defaulted')}</span>},
+      {key:"defeated",label: <span style={{color:"#C5221F", fontWeight: "bold"}}>{t('due')}</span>},
+       {key:"canceled",label: <span style={{color:"#8A0300", fontWeight: "bold"}}>{t('voided')}</span>},
+        {key:"draft",label: <span style={{color:"#4F5660", fontWeight: "bold"}}>{t('draft')}</span>},
+    ]
+    const colors = ["#009F7A",
+    "#FF9D00",
+     "#FF5500",
+      "#C5221F",
+      "#8A0300",
+       "#4F5660",]
+
+       const index = options.findIndex(option => option.key == document?.statusColor)
+
+   console.log('esto es find', index)
+  //  console.log('esto es label',find.label)
+  const [optinoSelected, setOptionSelected] = useState(document?.statusColor ? options.find(option => option.key == document.statusColor)?.label : "")
+
+
   return (
     <div className={style.documentItem}>
-      <button>
-        <IconDots />
-      </button>
-      <input type="checkbox" className={style.checkbox} />
-      <div className={style.documentIcon}>
-        <IconDocument />
+      <div className={style.left}>
+          {document.type == "folder" ? <Folder/> : document.termination == ".jpg"? <ImageIcon/> : 
+         ( document.termination == ".pdf" || document.termination == ".txt") ? <DocumentIcon/> :<></>}
+        {document.type == "folder" && <span>{document.title}</span>}
+        {document.type != "folder" && <div className={style.textContainer}>
+          <span>{document.termination}</span>
+          <div>
+            <span className={style.firstSpan}>{document.category}</span> <span className={style.secondSpan}>{document.concept}</span>
+          </div>
+          </div>}
       </div>
-      <div className={style.documentInfo}>
-        <span className={style.documentId}>{document.id}</span>
-        <span className={`${style.statusBadge} status-${document.statusColor}`}>
-          {document.status}
-        </span>
-        <div className={style.statusDots}>
-          {[1, 2, 3, 4, 5].map((item, index) => (
-            <div key={index} className={style.statusDot} />
-          ))}
+      <div className={style.right}>
+        <div className={style.firstPart}>
+          <div className={style.textContainer}>
+            <span>{`${t('modifiedLastTimeFor')} [${document.username}] ${t('does')}`}</span> 
+            <span className={style.clear}>{`${t('createdBy')} [${document.username}] ${t('does')} [${document.date}]`}</span>
+          </div>
+          <div className={ document.separation == "point" && style.pointSeparator}></div>
+          <span style={{borderRight: document.type == "folder" && "none", paddingRight: document.type == "folder" &&"10px" }} className={ document.separation == "bar" ? style.barSeparator : document.separation == "point" ? style.pointsSeparator : style.lessSeparator }>{document.capacity}</span>
+         {document.type != "folder" &&  <div className={document.separation == "point" && style.pointSeparator}></div>}
         </div>
-      </div>
-      <div className={style.documentMeta}>
-        <div className={style.documentMetaTop}>
-          <span className={style.pendingDot}>
-            <IconPending />
-            {document.pendingStatus}
-          </span>
-          <span className={document.isOverdue ? style.overdueText : ''}>
-            {document.isOverdue ? 'Vencida' : 'Vencimiento'}
-          </span>
-          <span>
-            {document.dueDate}
-          </span>
-          <span>
-            {document.amount}
-          </span>
+      {document.type != "folder" &&   
+      
+      <div className={style.secondPart} style={{display: "flex",    alignItems: "center",    gap: "10px", marginRight:"10px"}}>
+            {document.statusColor == "paid"? <Paid/> : document.statusColor == "fail"? <Fail/> :document.statusColor == "canceled"? <Canceled/> :
+            document.statusColor == "draft"? <Draft/> :document.statusColor == "defeated"? <Defeated/> :document.statusColor == "pending"? <IconPending/>  :<></>}
+          <div>
+             <CustomDropdown
+                    height="25px"
+                    options={options}
+                    selectedOption={optinoSelected}
+                    setSelectedOption={(option) => setOptionSelected(option)}
+                    father={"docHome"}
+                    // type={'pagination'}
+                    generalStyleFilterSort={{background: "transparent",flexDirection: "row-reverse"}}
+                    arrowColorCustom={index && colors[index]}
+                    arrowSizeCustom={12}
+                  />
+          </div>
+          <CheckGreen/>
+          <span></span>
+          <Button> <Padlock/> {t('approve')} </Button>
         </div>
-        <div className={style.documentMetaBottom}>
-          <span>
-            {document.type}
-          </span>
-          <span>
-            {document.category}
-          </span>
-          <span>
-            {document.time}
-          </span>
+        
+        }
+        <div className={style.thirdPart}>
+          <ThreeVerticalPoints/>
         </div>
       </div>
     </div>
+
+   
   );
 };
 
 
-const ContactsSection = ({ contacts,
-  t, handleSelectCard, tabs,
-  activeTab, onTabChange, totalContacts }) => {
-  const dispatch = useDispatch()
-
-  // dispatch(getAllContacts({  search: searchQuery,statusFilter:"Todos" }));
-
-
-  const [searchQuery, setSearchQuery] = useState('');
-  const [limit, setLimit] = useState(2);
-  const [page, setPage] = useState(0);
-  const [result, setResult] = useState("")
-
-  const [selectedOption, setSelectedOption] = useState({
-    "Orden Alfabético": "A-Z",
-    Estado: "Todos",
-    "Moneda Preferida": "USD",
-    "# Transacciones": "Mayor a menos",
-    "Ingresos/Costes": "Ingresos de mayor a menor",
-  });
-
-  const options = [
-    {
-      name: "Orden Alfabético",
-      label: t("alphabeticOrder"),
-      subOptions: [
-        { display: "A-Z", value: "A-Z" },
-        { display: "Z-A", value: "Z-A" },
-      ],
-    },
-    {
-      name: "Estado",
-      label: t("status"),
-      subOptions: [
-        { display: t("all"), value: "Todos" },
-        { display: t("approved"), value: "Aprobados" },
-        { display: t("notApproved"), value: "No aprobados" },
-        { display: t("paid"), value: "Pagados" },
-        { display: t("pending"), value: "Pendiente" },
-        { display: t("defaulted"), value: "Incumplidos" },
-        { display: t("expired"), value: "Vencido" },
-        { display: t("cancelled"), value: "Anulados" },
-      ],
-    },
-    {
-      name: "Moneda Preferida",
-      label: t("preferredCurrency"),
-      subOptions: "currencies",
-    },
-    {
-      name: "# Transacciones",
-      label: t("transactions"),
-      subOptions: [
-        { display: t("higherToLower"), value: "Mayor a menos" },
-        { display: t("lowerToHigher"), value: "Menor a mayor" },
-      ],
-    },
-    {
-      name: "Ingresos/Costes",
-      label: t("incomeCosts"),
-      subOptions: [
-        {
-          display: t("incomeHigherToLower"),
-          value: "Ingresos de mayor a menor",
-        },
-        {
-          display: t("incomeLowerToHigher"),
-          value: "Ingresos de menor a mayor",
-        },
-        { display: t("costsHigherToLower"), value: "Costes de mayor a menor" },
-        { display: t("costsLowerToHigher"), value: "Costes de menor a mayor" },
-      ],
-    },
-    {
-      name: "dateFilter",
-      label: t("dateFilter"),
-      subOptions: [
-        { display: t('1month'), value: "1month" },
-        { display: t('3month'), value: "3month" },
-        { display: t('6month'), value: "6month" },
-        { display: t('1year'), value: "1year" },
-
-      ],
-    },
-    {
-      name: "dateOrder",
-      label: t("dateOrder"),
-      subOptions: [
-        { display: t('ascendant'), value: "ascendant" },
-        { display: t('falling'), value: "falling" },
-      ],
-    },
-  ];
-
-  useEffect(() => {
-    const fn = async () => {
-      const result = await dispatch(
-        getAllContacts({
-          search: searchQuery,
-          limit,
-          skip: page * limit,
-          sortAlpha: selectedOption["Orden Alfabético"],
-          statusFilter: selectedOption.Estado,
-          sortDate: selectedOption.dateFilter,
-          sortQuantity: selectedOption.Generado,
-          dateOrder: selectedOption.dateOrder
-        })
-      );
-      setResult(result.payload)
-    }
-    fn()
-
-  }, [searchQuery, limit, page, selectedOption])
-
+const ContactsSection = ({ contacts,  t, handleSelectCard, result   }) => {
 
   return (
     <div className={style.contentSection}>
-      <div className={style.sectionHeaderContainer}>
-        <NavigationTabs tabs={tabs} activeTab={activeTab} onTabChange={onTabChange} totalPagination={result.total}
-          limit={limit} setLimit={setLimit} page={page} setPage={setPage} />
-        <div className={style.searchContainer}>
-          <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} options={options} selectedOption={selectedOption} setSelectedOption={setSelectedOption} />
-        </div>
-      </div>
       {/* <div className={style.sectionHeader}>
                 <span className={style.sectionTitle}>Contacto</span>
                 <span className={style.sectionTitle}>Importe</span>
@@ -527,114 +451,11 @@ const ContactItem = ({ contact, t, handleSelectCard }) => {
 };
 
 
-const AssetsSection = ({ assets, t, handleSelectCard, tabs,
-  activeTab, onTabChange, totalAssetsSlice }) => {
+const AssetsSection = ({ assets, t, handleSelectCard, result }) => {
   const dispatch = useDispatch()
-
-  const [searchQuery, setSearchQuery] = useState('');
-  const [limit, setLimit] = useState(2);
-  const [page, setPage] = useState(0);
-  const [result, setResult] = useState({})
-
-  const [selectedOption, setSelectedOption] = useState({
-    "Orden Alfabético": "A-Z",
-    Estado: "Todos",
-    Generado: "A-Z",
-    Contacto: "Contacto 1",
-  });
-
-  const options = [
-    {
-      name: "Orden Alfabético",
-      label: t("alphabeticOrder"),
-      subOptions: [
-        { display: "A-Z", value: "A-Z" },
-        { display: "Z-A", value: "Z-A" },
-      ],
-    },
-    {
-      name: "Estado",
-      label: t("status"),
-      subOptions: [
-        { display: t("all"), value: "Todos" },
-        { display: t("approved"), value: "Aprobados" },
-        { display: t("notApproved"), value: "No aprobados" },
-        { display: t("paid"), value: "Pagados" },
-        { display: t("pending"), value: "Pendiente" },
-        { display: t("defaulted"), value: "Incumplidos" },
-        { display: t("expired"), value: "Vencido" },
-        { display: t("cancelled"), value: "Anulados" },
-      ],
-    },
-    {
-      name: "Generado",
-      label: t("generated"),
-      subOptions: [
-        { display: t("higherToLower"), value: "Mayor a menos" },
-        { display: t("lowerToHigher"), value: "Menor a mayor" },
-      ],
-    },
-    {
-      name: "Contacto",
-      label: t("contact"),
-      subOptions: [
-        {
-          display: "Contacto 1",
-          value: "Contacto 1",
-        },
-        {
-          display: "Contacto 2",
-          value: "Contacto 2",
-        },
-
-      ],
-    },
-    {
-      name: "dateFilter",
-      label: t("dateFilter"),
-      subOptions: [
-        { display: t('1month'), value: "1month" },
-        { display: t('3month'), value: "3month" },
-        { display: t('6month'), value: "6month" },
-        { display: t('1year'), value: "1year" },
-
-      ],
-    },
-    {
-      name: "dateOrder",
-      label: t("dateOrder"),
-      subOptions: [
-        { display: t('ascendant'), value: "ascendant" },
-        { display: t('falling'), value: "falling" },
-      ],
-    },
-  ];
-
-  useEffect(() => {
-    const fn = async () => {
-      const result = await dispatch(getAllAssets({
-        search: searchQuery,
-        limit,
-        skip: page * limit,
-        sortAlpha: selectedOption["Orden Alfabético"],
-        statusFilter: selectedOption.Estado,
-        sortDate: selectedOption.dateFilter,
-        sortQuantity: selectedOption.Generado,
-        dateOrder: selectedOption.dateOrder
-      }));
-      setResult(result.payload)
-    }
-    fn()
-  }, [searchQuery, limit, page, selectedOption])
 
   return (
     <div className={style.contentSection}>
-      <div className={style.sectionHeaderContainer}>
-        <NavigationTabs tabs={tabs} activeTab={activeTab} onTabChange={onTabChange} totalPagination={result.total}
-          limit={limit} setLimit={setLimit} page={page} setPage={setPage} />
-        <div className={style.searchContainer}>
-          <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} options={options} selectedOption={selectedOption} setSelectedOption={setSelectedOption} />
-        </div></div>
       {/* <div className={style.sectionHeader}>
                 <span className={style.sectionTitle}>Activos</span>
                 <span className={style.sectionTitle}>Importe</span>
@@ -835,6 +656,9 @@ const LeftPanel = () => {
   const { assets, totalAssets: totalAssetsSlice } = useSelector((state) => state.assets);
   const [activeTab, setActiveTab] = useState('transactions');
   const [searchQuery, setSearchQuery] = useState('');
+  const [limit, setLimit] = useState(2);
+  const [page, setPage] = useState(0);
+  const [totalPagination, setTotalPagination] = useState()
 
   const {
     agents,
@@ -851,6 +675,87 @@ const LeftPanel = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const { t } = useTranslation(["dashboard", "Preview"]);
+
+   const [selectedOption, setSelectedOption] = useState({
+    "Orden Alfabético": "A-Z",
+    Estado: "Todos",
+    "Moneda Preferida": "USD",
+    "# Transacciones": "Mayor a menos",
+    "Ingresos/Costes": "Ingresos de mayor a menor",
+  });
+
+  const options = [
+    {
+      name: "Orden Alfabético",
+      label: t("alphabeticOrder"),
+      subOptions: [
+        { display: "A-Z", value: "A-Z" },
+        { display: "Z-A", value: "Z-A" },
+      ],
+    },
+    {
+      name: "Estado",
+      label: t("status"),
+      subOptions: [
+        { display: t("all"), value: "Todos" },
+        { display: t("approved"), value: "Aprobados" },
+        { display: t("notApproved"), value: "No aprobados" },
+        { display: t("paid"), value: "Pagados" },
+        { display: t("pending"), value: "Pendiente" },
+        { display: t("defaulted"), value: "Incumplidos" },
+        { display: t("expired"), value: "Vencido" },
+        { display: t("cancelled"), value: "Anulados" },
+      ],
+    },
+    {
+      name: "Moneda Preferida",
+      label: t("preferredCurrency"),
+      subOptions: "currencies",
+    },
+    {
+      name: "# Transacciones",
+      label: t("transactions"),
+      subOptions: [
+        { display: t("higherToLower"), value: "Mayor a menos" },
+        { display: t("lowerToHigher"), value: "Menor a mayor" },
+      ],
+    },
+    {
+      name: "Ingresos/Costes",
+      label: t("incomeCosts"),
+      subOptions: [
+        {
+          display: t("incomeHigherToLower"),
+          value: "Ingresos de mayor a menor",
+        },
+        {
+          display: t("incomeLowerToHigher"),
+          value: "Ingresos de menor a mayor",
+        },
+        { display: t("costsHigherToLower"), value: "Costes de mayor a menor" },
+        { display: t("costsLowerToHigher"), value: "Costes de menor a mayor" },
+      ],
+    },
+    {
+      name: "dateFilter",
+      label: t("dateFilter"),
+      subOptions: [
+        { display: t('1month'), value: "1month" },
+        { display: t('3month'), value: "3month" },
+        { display: t('6month'), value: "6month" },
+        { display: t('1year'), value: "1year" },
+
+      ],
+    },
+    {
+      name: "dateOrder",
+      label: t("dateOrder"),
+      subOptions: [
+        { display: t('ascendant'), value: "ascendant" },
+        { display: t('falling'), value: "falling" },
+      ],
+    },
+  ];
 
   const handleSelectCard = (team, type) => {
     if (type === 'asset') {
@@ -880,6 +785,47 @@ const LeftPanel = () => {
     dispatch(getAgents({ search: searchQuery }))
   }, [user, searchQuery]);
 
+  const [resultAssets, setResultAssets] = useState("")
+
+    useEffect(() => {
+    const fn = async () => {
+      const result = await dispatch(getAllAssets({
+        search: searchQuery,
+        limit,
+        skip: page * limit,
+        sortAlpha: selectedOption["Orden Alfabético"],
+        statusFilter: selectedOption.Estado,
+        sortDate: selectedOption.dateFilter,
+        sortQuantity: selectedOption.Generado,
+        dateOrder: selectedOption.dateOrder
+      }));
+      setResultAssets(result.payload)
+    }
+    fn()
+  }, [searchQuery, limit, page, selectedOption])
+
+    const [resultContacts, setResultContacts] = useState({})
+
+  useEffect(() => {
+    const fn = async () => {
+      const result = await dispatch(
+        getAllContacts({
+          search: searchQuery,
+          limit,
+          skip: page * limit,
+          sortAlpha: selectedOption["Orden Alfabético"],
+          statusFilter: selectedOption.Estado,
+          sortDate: selectedOption.dateFilter,
+          sortQuantity: selectedOption.Generado,
+          dateOrder: selectedOption.dateOrder
+        })
+      );
+      setResultContacts(result.payload)
+    }
+    fn()
+
+  }, [searchQuery, limit, page, selectedOption])
+
   const filteredContacts = useMemo(() => {
     return contacts || [];
   }, [contacts]);
@@ -908,11 +854,17 @@ const LeftPanel = () => {
           statusColor: 'approved',
           pendingStatus: 'Pendiente',
           dueDate: '25 Dic 2025',
-          type: 'Factura',
+          type: 'folder',
           category: 'Gastos Operativos',
           time: 'Hace una hora',
           amount: '0,00€',
-          isOverdue: false
+          isOverdue: false,
+          title:"Facturas",
+          separation:"bar",
+          username:"username",
+          capacity:"32GB",
+          date:"date",
+          
         },
         {
           id: 'T002',
@@ -920,12 +872,119 @@ const LeftPanel = () => {
           statusColor: 'approved',
           pendingStatus: 'Pendiente',
           dueDate: '25 Dic 2025',
-          type: 'Presupuesto',
+          type: 'folder',
           category: 'Gastos Operativos',
           time: 'Hace una hora',
           amount: '0,00€',
-          isOverdue: true
-        }
+          isOverdue: true,
+          title:"Recibos",
+          separation:"point",
+          username:"username",
+          date:"date",
+          capacity:"32GB",
+        },
+         {
+          id: 'T003',
+          status: 'Aprobado',
+          statusColor: 'fail',
+          pendingStatus: 'Pendiente',
+          dueDate: '25 Dic 2025',
+          type: 'Factura',
+          time: 'Hace una hora',
+          amount: '0,00€',
+          isOverdue: false,
+          username:"username",
+           capacity:"32GB",
+          date:"date",
+          termination:".txt",
+          concept:"Concepto",
+          category:"Categoría"
+        },
+        {
+          id: 'T004',
+          status: 'Aprobado',
+          statusColor: 'pending',
+          pendingStatus: 'Pendiente',
+          dueDate: '25 Dic 2025',
+          type: 'Presupuesto',
+          concept: 'Gastos Operativos',
+          time: 'Hace una hora',
+          amount: '0,00€',
+          isOverdue: true,
+          username:"username",
+           capacity:"32GB",
+          date:"date",
+          termination:".jpg",
+          category:"Factura",
+        },
+        {
+          id: 'T005',
+          status: 'Aprobado',
+          statusColor: 'defeated',
+          pendingStatus: 'Pendiente',
+          dueDate: '25 Dic 2025',
+          type: 'Presupuesto',
+          concept: 'Gastos Operativos',
+          time: 'Hace una hora',
+          amount: '0,00€',
+          isOverdue: true,
+          username:"username",
+           capacity:"32GB",
+          date:"date",
+          termination:".pdf",
+          category:"Factura",
+        },
+         {
+          id: 'T006',
+          status: 'Aprobado',
+          statusColor: 'paid',
+          pendingStatus: 'Pendiente',
+          dueDate: '25 Dic 2025',
+          type: 'Presupuesto',
+          concept: 'Gastos Operativos',
+          time: 'Hace una hora',
+          amount: '0,00€',
+          isOverdue: true,
+          username:"username",
+           capacity:"32GB",
+          date:"date",
+          termination:".pdf",
+          category:"Factura",
+        },
+         {
+          id: 'T007',
+          status: 'Aprobado',
+          statusColor: 'canceled',
+          pendingStatus: 'Pendiente',
+          dueDate: '25 Dic 2025',
+          type: 'Presupuesto',
+          concept: 'Gastos Operativos',
+          time: 'Hace una hora',
+          amount: '0,00€',
+          isOverdue: true,
+          username:"username",
+           capacity:"32GB",
+          date:"date",
+          termination:".pdf",
+          category:"Factura",
+        },
+         {
+          id: 'T008',
+          status: 'Aprobado',
+          statusColor: 'draft',
+          pendingStatus: 'Pendiente',
+          dueDate: '25 Dic 2025',
+          type: 'Presupuesto',
+          concept: 'Gastos Operativos',
+          time: 'Hace una hora',
+          amount: '0,00€',
+          isOverdue: true,
+          username:"username",
+           capacity:"32GB",
+          date:"date",
+          termination:".pdf",
+          category:"Factura",
+        },
       ];
     } else {
       return [];
@@ -1098,20 +1157,26 @@ const LeftPanel = () => {
     if (tabs.length > 0 && !tabs.find(tab => tab.value === activeTab)) {
       setActiveTab(tabs[0].value);
     }
+    if(activeTab == "contacts") setTotalPagination(resultContacts.total)
+    else if(activeTab == "assets") setTotalPagination(resultAssets.total)
   }, [tabs, activeTab]);
+
+  console.log('esto es activetab', activeTab)
+  console.log('esto es filteredDocuments', filteredDocuments)
+
 
   const getOrderedSections = () => {
     const sections = [
       { id: 'income', component: <IncomeSection incomes={filteredIncomes} t={t} />, hasData: filteredIncomes.length > 0 },
-      { id: 'transactions', component: <DocumentsSection documents={filteredDocuments} t={t} />, hasData: filteredDocuments.length > 0 },
+      { id: 'documents', component: <DocumentsSection documents={filteredDocuments} t={t} />, hasData: filteredDocuments.length > 0 },
       {
         id: 'contacts', component: <ContactsSection tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} totalContacts={totalContacts}
-          contacts={filteredContacts} t={t} handleSelectCard={handleSelectCard} />/*, hasData: filteredContacts.length > 0 */, hasData: true
+          contacts={filteredContacts} t={t} handleSelectCard={handleSelectCard} result={resultContacts} />, hasData: filteredContacts.length > 0 
       },
       {
         id: 'assets', component: <AssetsSection tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab}
-          totalAssetsSlice={totalAssetsSlice}
-          assets={filteredAssets} t={t} handleSelectCard={handleSelectCard} /> /*, hasData: filteredAssets.length > 0 */, hasData: true
+          totalAssetsSlice={totalAssetsSlice} result={resultAssets}
+          assets={filteredAssets} t={t} handleSelectCard={handleSelectCard} /> , hasData: filteredAssets.length > 0 
       },
       { id: 'chat', component: <ChatSection t={t} handleSelectCard={handleSelectCard} agentsChats={agentsChats} />, hasData: agentsChats.length > 0 }
     ];
@@ -1159,9 +1224,20 @@ const LeftPanel = () => {
     return hasIncomeData || hasDocumentData || hasContactData || hasAssetData || hasChatData;
   };
 
+
+  
+
   return (
     <div className={style.LeftPanelContainer}>
       <div className={style.leftPanel}>
+
+         <div className={style.sectionHeaderContainer}>
+        <NavigationTabs tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} totalPagination={totalPagination || 0}
+          limit={limit} setLimit={setLimit} page={page} setPage={setPage} />
+        <div className={style.searchContainer}>
+          <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} options={options} selectedOption={selectedOption} setSelectedOption={setSelectedOption} />
+        </div>
+      </div>
         {/* <div>
                 <NavigationTabs tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} totalPagination={totalPagination[activeTab]}
                 limit={limit} setLimit={setLimit} page={page} setPage={setPage}    />
@@ -1177,10 +1253,14 @@ const LeftPanel = () => {
       <ActionButtons />
 
       {!hasAnyData() && (
-        <div className={style.messageDafault}>
-          <NoData />
-          <p className={style.titleMessage}>{t('noDataInTheSelectedRange')}</p>
-          <p className={style.descriptionMessage} >{t('NoResultsHaveBeenFoundWithTheseSpecifications')}</p>
+        // <div className={style.messageDafault}>
+        //   <NoData />
+        //   <p className={style.titleMessage}>{t('noDataInTheSelectedRange')}</p>
+        //   <p className={style.descriptionMessage} >{t('NoResultsHaveBeenFoundWithTheseSpecifications')}</p>
+        // </div>
+        <div className={style.documentsDontFound}>
+        <DocumentsDontFound/>
+        <span>{t('NoResultsHaveBeenFoundWithTheseSpecifications')}</span>
         </div>
       )}
 

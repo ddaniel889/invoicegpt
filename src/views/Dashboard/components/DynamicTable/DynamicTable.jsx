@@ -39,7 +39,7 @@ import Button from "../Button/Button";
   recient,
   tableId,
   tables,
-  tableType
+  tableType,
   saveTable,
   typeTable
 }, forwardedRef) => {
