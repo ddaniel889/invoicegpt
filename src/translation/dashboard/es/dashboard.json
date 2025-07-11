@@ -114,6 +114,21 @@
   "defaulted": "Incumplido",
   "due": "Vencido",
   "voided": "Anulado",
-  "draft":"Borrador"
+  "draft":"Borrador",
+  "all":"Todo",
+  "expenseAccounts":"Cuentas de gastos",
+  "incomeAccounts":"Cuentas de ingresos",
+  "insurancePremiums":"Primas de seguros",
+  "memberName":"Nombre Integrante",
+  "you":"Tú",
+  "typeOfAccess":"Tipo de Acceso",
+  "memberSince1YearAgo":"Miembro desde hace 1 año",
+  "spent":"gastado",
+  "limit":"límite",
+  "signatures":"Firmas",
+  "estimatedHours":"Horas estimadas",
+  "hoursWorked":"Horas trabajadas",
+  "vacations":"Vacaciones"
+
 
 }
