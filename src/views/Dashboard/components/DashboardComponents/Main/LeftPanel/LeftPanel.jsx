@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from "react";
+import React , { useState, useEffect, useMemo, useRef } from "react";
 import style from "./LeftPanel.module.css";
 import ActionButtons from "../ActionButtons/ActionButtons";
 import { useTranslation } from "react-i18next";
@@ -9,6 +9,8 @@ import { formatAgoDate } from "../../../../../../utils/agoDateUtil"
 import { ReactComponent as IconSearch } from '../assets/icon-search.svg';
 import { ReactComponent as DocumentsDontFound } from '../assets/documentsDontFound.svg';
 import { ReactComponent as Folder } from '../assets/folder.svg';
+import { ReactComponent as LittleClock } from '../assets/littleClock.svg';
+import { ReactComponent as CheckCircleBlack } from '../assets/checkCircleBlack.svg';
 import { ReactComponent as Padlock } from '../assets/padlock.svg';
 import { ReactComponent as CheckGreen } from '../assets/checkGreen.svg';
 import { ReactComponent as Defeated } from '../assets/defeated.svg';
@@ -19,6 +21,7 @@ import { ReactComponent as Paid } from '../assets/paid.svg';
 import { ReactComponent as DocumentIcon } from '../assets/documentIcon.svg';
 import { ReactComponent as ImageIcon } from '../assets/imageIcon.svg';
 import { ReactComponent as HouseIcon } from '../../../../assets/HouseIcon.svg';
+import {ReactComponent as StarExplore} from "../../../../assets/starExplore.svg"
 import { ReactComponent as IconDots } from '../assets/icon-dots.svg';
 import { ReactComponent as IconImage } from '../assets/icon-avatar.svg';
 import { ReactComponent as IconFilter } from '../assets/icon-filter.svg';
@@ -71,7 +74,7 @@ import NewTag from "../../../NewTag/NewTag";
 import { updateContact } from "../../../../../../actions/contacts.js";
 import { updateAsset } from "../../../../../../actions/assets.js";
 
-const NavigationTabs = ({ tabs, activeTab, onTabChange, totalPagination, limit, page, setPage, setLimit }) => {
+const NavigationTabs = ({ tabs, activeTab, onTabChange, totalPagination, limit, page, setPage, setLimit,tabEffect }) => {
 
   return (
     <div className={style.navTabs}>
@@ -79,7 +82,7 @@ const NavigationTabs = ({ tabs, activeTab, onTabChange, totalPagination, limit, 
         {tabs.map((tab) => (
           <button
             key={tab.value}
-            className={`${style.navTab} ${activeTab === tab.value ? style.active : ''}`}
+            className={`${style.navTab} ${tabEffect === tab.value ? style.active : ''}`}
             onClick={() => onTabChange(tab.value)}
           >
             {tab.title}
@@ -136,23 +139,57 @@ const SearchBar = ({ searchQuery, onSearchChange, setSelectedOption, selectedOpt
 };
 
 
-const IncomeSection = ({ incomes, t }) => {
+const IncomeSection = ({ incomes, t , incomeRef}) => {
   // const [t] = useTranslation("Contacts");
 
-
+  const [selected, setSelected] = useState(1)
 
 
   return (
-    <div className={style.contentSection}>
+    <div className={style.contentSection} ref={incomeRef} name={'income'}>
+      <div id="typeContact" className={`${style.typeContact}`}>
+      
+                  <div >
+                    
+                    <button
+                      className={`${style.categoryButton} ${selected == 1 && style.selected}`}
+                      onClick={() => setSelected(1)}
+                      type="button"
+                    > {selected == 1 && <CheckCircleBlack/>}
+                      {t('all')}
+                    </button>
+                  </div>
+                  <div >
+                    
+                    <button
+                      className={`${style.categoryButton} ${selected == 2 && style.selected}`}
+                      onClick={() => setSelected(2)}
+                      type="button"
+                    > {selected == 2 && <CheckCircleBlack/>}
+                      {t('expenseAccounts')}
+                    </button>
+                  </div>
+                  <div >
+                    
+                    <button
+                      className={`${style.categoryButton} ${selected == 3 && style.selected}`}
+                      onClick={() => setSelected(3)}
+                      type="button"
+                    > {selected == 3 && <CheckCircleBlack/>}
+                      {t('incomeAccounts')}
+                    </button>
+                  </div>
+      
+                </div>
 
-      <div className={style.sectionHeader}>
+      {/* <div className={style.sectionHeader}>
         <span className={style.sectionTitle}>
           Ingresos y Gastos
 
           tengo que recuperarlo todo :
 
         </span>
-      </div>
+      </div> */}
       {incomes?.length > 0 ? incomes?.map((income) => (
         <IncomeItem key={income.id} income={income} />
       )) : null}
@@ -162,10 +199,10 @@ const IncomeSection = ({ incomes, t }) => {
 
 
 
-const DocumentsSection = ({ documents, t }) => {
+const DocumentsSection = ({ documents, t, documentsRef }) => {
 
   return (
-    <div className={style.contentSection}>
+    <div className={style.contentSection} ref={documentsRef} name={'documents'}>
       {/* <div className={style.sectionHeader}>
         <span className={style.sectionTitle}>Documento</span>
         <span className={style.sectionTitle}>Importe</span>
@@ -183,9 +220,39 @@ const DocumentsSection = ({ documents, t }) => {
 
 
 const IncomeItem = ({ income }) => {
+  const max = 100
+  const currentTotal = 30
+  const progressPercent = Math.min((currentTotal / max) * 100, 100);
   return (
-    <div className={style.documentItem}>
-      <button>
+    <div className={style.incomeItemContainer}>
+    <div className={style.incomeItem}>
+      <div className={style.left}>
+        <span>{income.title}</span>
+      </div>
+      <div>
+        <div className={style.contactAmount} style={{
+          flexDirection: income.subCategory == "insurance" && "row",
+          gap: income.subCategory == "insurance" && "20px"
+          }} >
+                            <span>{'0,00€ ~ 0,00€ (0%)'}</span>
+                            {income.subCategory == "insurance" ? 
+                             <span>{'0,00€ ~ 0,00€ (0%)'}</span>
+                            : 
+                            <div className={style.progressWrapper}>
+                                  {currentTotal > 0 &&
+                                    <div className={style.progressBar}>
+                                      <div
+                                        className={style.progressFill}
+                                        style={{ width: `${progressPercent}%` }}
+                                      />
+                                    </div>
+                                  }
+                                </div>
+                            }
+                               
+                          </div>
+      </div>
+      {/* <button>
         <IconDots />
       </button>
       <input type="checkbox" className={style.checkbox} />
@@ -202,7 +269,8 @@ const IncomeItem = ({ income }) => {
             <div key={index} className={style.statusDot} />
           ))}
         </div>
-      </div>
+      </div> */}
+    </div>
     </div>
   );
 };
@@ -210,14 +278,17 @@ const IncomeItem = ({ income }) => {
 
 const DocumentItem = ({t, key, document }) => {
 
-  const options =[
-    {key:"paid",label: <span style={{color:"#009F7A", fontWeight: "bold"}}>{t('Paid')}</span>},
-    {key:"pending",label: <span style={{color:"#FF9D00", fontWeight: "bold"}}>{t('pending')}</span>},
-     {key:"fail",label: <span style={{color:"#FF5500", fontWeight: "bold"}}>{t('defaulted')}</span>},
-      {key:"defeated",label: <span style={{color:"#C5221F", fontWeight: "bold"}}>{t('due')}</span>},
-       {key:"canceled",label: <span style={{color:"#8A0300", fontWeight: "bold"}}>{t('voided')}</span>},
-        {key:"draft",label: <span style={{color:"#4F5660", fontWeight: "bold"}}>{t('draft')}</span>},
+  const options =[t('Paid'), t('pending'),t('defaulted'),t('due'),t('voided'),t('draft')]
+
+  const customOptions =[
+    {key:"paid", name: t('Paid'),label: <span style={{color:"#009F7A", fontWeight: "bold"}}>{t('Paid')}</span>},
+    {key:"pending", name: t('pending') ,label: <span style={{color:"#FF9D00", fontWeight: "bold"}}>{t('pending')}</span>},
+     {key:"fail", name: t('defaulted') ,label: <span style={{color:"#FF5500", fontWeight: "bold"}}>{t('defaulted')}</span>},
+      {key:"defeated", name: t('due') ,label: <span style={{color:"#C5221F", fontWeight: "bold"}}>{t('due')}</span>},
+       {key:"canceled", name: t('voided') ,label: <span style={{color:"#8A0300", fontWeight: "bold"}}>{t('voided')}</span>},
+        {key:"draft", name: t('draft') ,label: <span style={{color:"#4F5660", fontWeight: "bold"}}>{t('draft')}</span>},
     ]
+
     const colors = ["#009F7A",
     "#FF9D00",
      "#FF5500",
@@ -225,12 +296,18 @@ const DocumentItem = ({t, key, document }) => {
       "#8A0300",
        "#4F5660",]
 
-       const index = options.findIndex(option => option.key == document?.statusColor)
+      let index = null
+        index = customOptions.findIndex(option => option.key == document?.statusColor)
 
-   console.log('esto es find', index)
   //  console.log('esto es label',find.label)
-  const [optinoSelected, setOptionSelected] = useState(document?.statusColor ? options.find(option => option.key == document.statusColor)?.label : "")
-
+  const [optionSelected, setOptionSelected] = useState(document?.statusColor ? customOptions.find(option => option.key == document.statusColor)?.label : "")
+  const [customOption, setCustomOption] = useState(document?.statusColor ? customOptions.find(option => option.key == document.statusColor)?.label : "")
+  const [selectedColor, setSelectedColor] = useState(colors[index])
+  const [currentIcon, setCurrentIcon] = useState(null)
+  useEffect(()=> {
+    if(optionSelected?.type == "span") return
+    else setCurrentIcon(optionSelected)
+  },[optionSelected])
 
   return (
     <div className={style.documentItem}>
@@ -251,35 +328,42 @@ const DocumentItem = ({t, key, document }) => {
             <span>{`${t('modifiedLastTimeFor')} [${document.username}] ${t('does')}`}</span> 
             <span className={style.clear}>{`${t('createdBy')} [${document.username}] ${t('does')} [${document.date}]`}</span>
           </div>
-          <div className={ document.separation == "point" && style.pointSeparator}></div>
+          <div className={ document.separation == "point" && style.pointSeparator} style={{marginLeft:"5px"}}></div>
           <span style={{borderRight: document.type == "folder" && "none", paddingRight: document.type == "folder" &&"10px" }} className={ document.separation == "bar" ? style.barSeparator : document.separation == "point" ? style.pointsSeparator : style.lessSeparator }>{document.capacity}</span>
-         {document.type != "folder" &&  <div className={document.separation == "point" && style.pointSeparator}></div>}
+         {document.type != "folder" &&  <div className={document.separation == "point" && style.pointSeparator} style={{marginRight:"10px"}}></div>}
         </div>
       {document.type != "folder" &&   
       
-      <div className={style.secondPart} style={{display: "flex",    alignItems: "center",    gap: "10px", marginRight:"10px"}}>
-            {document.statusColor == "paid"? <Paid/> : document.statusColor == "fail"? <Fail/> :document.statusColor == "canceled"? <Canceled/> :
-            document.statusColor == "draft"? <Draft/> :document.statusColor == "defeated"? <Defeated/> :document.statusColor == "pending"? <IconPending/>  :<></>}
+      <div className={style.secondPart} style={{display: "flex",    alignItems: "center",    gap: "5px", marginRight:"20px"}}>
+            {currentIcon == null ? (document.statusColor == "paid"? <Paid/> : document.statusColor == "fail"? <Fail/> :document.statusColor == "canceled"? <Canceled/> :
+            document.statusColor == "draft"? <Draft/> :document.statusColor == "defeated"? <Defeated/> :document.statusColor == "pending"? <IconPending/>  :<></>):
+            (currentIcon == t('Paid')? <Paid/> : currentIcon == t('defaulted')? <Fail/> :currentIcon == t('voided')? <Canceled/> :
+            currentIcon == t('draft')? <Draft/> :currentIcon == t('due')? <Defeated/> :currentIcon == t('pending')? <IconPending/>  :<></>)
+            }
           <div>
              <CustomDropdown
                     height="25px"
                     options={options}
-                    selectedOption={optinoSelected}
-                    setSelectedOption={(option) => setOptionSelected(option)}
+                    selectedOption={optionSelected}
+                    setSelectedOption={(options) => setOptionSelected(options)}
                     father={"docHome"}
                     // type={'pagination'}
-                    generalStyleFilterSort={{background: "transparent",flexDirection: "row-reverse"}}
-                    arrowColorCustom={index && colors[index]}
+                    generalStyleFilterSort={{background: "transparent",flexDirection: "row-reverse", minWidth: "10px"}}
+                    // arrowColorCustom={index != null  && colors[index]}
                     arrowSizeCustom={12}
+                    stateStripe={true}
+                    generalDropdownHeader={{fontWeight: "bold"}}
+                    selectedColor={selectedColor}
+                    setSelectedColor={setSelectedColor}
                   />
           </div>
           <CheckGreen/>
           <span></span>
-          <Button> <Padlock/> {t('approve')} </Button>
+          <Button headerStyle={{padding:"6px 12px"}}> <Padlock  width={9} height={9}/> {t('approve')} </Button>
         </div>
         
         }
-        <div className={style.thirdPart}>
+        <div className={style.thirdPart} style={{width:"10px"}}>
           <ThreeVerticalPoints/>
         </div>
       </div>
@@ -290,10 +374,10 @@ const DocumentItem = ({t, key, document }) => {
 };
 
 
-const ContactsSection = ({ contacts,  t, handleSelectCard, result   }) => {
+const ContactsSection = ({ contacts,  t, handleSelectCard, result, contactsRef  }) => {
 
   return (
-    <div className={style.contentSection}>
+    <div className={style.contentSection} ref={contactsRef} name={'contacts'}>
       {/* <div className={style.sectionHeader}>
                 <span className={style.sectionTitle}>Contacto</span>
                 <span className={style.sectionTitle}>Importe</span>
@@ -430,7 +514,7 @@ const ContactItem = ({ contact, t, handleSelectCard }) => {
                                 </div>
                           </div>
                         </div>
-                          <div>
+                          <div style={{width:"10px"}}>
                             <ThreeVerticalPoints/>
                           </div>
             </div>
@@ -451,11 +535,13 @@ const ContactItem = ({ contact, t, handleSelectCard }) => {
 };
 
 
-const AssetsSection = ({ assets, t, handleSelectCard, result }) => {
+
+
+const AssetsSection = ({ assets, t, handleSelectCard, result, assetsRef }) => {
   const dispatch = useDispatch()
 
   return (
-    <div className={style.contentSection}>
+    <div className={style.contentSection} ref={assetsRef} name={'assets'}>
       {/* <div className={style.sectionHeader}>
                 <span className={style.sectionTitle}>Activos</span>
                 <span className={style.sectionTitle}>Importe</span>
@@ -596,7 +682,7 @@ const AssetItem = ({ asset, t, handleSelectCard }) => {
                                 </div>
                           </div>
                     </div>
-                          <div>
+                          <div style={{width:"10px"}}>
                             <ThreeVerticalPoints/>
                           </div>
             </div>
@@ -612,6 +698,108 @@ const AssetItem = ({ asset, t, handleSelectCard }) => {
                       />
                     )}
 
+    </div>
+  );
+};
+
+const TeamSection = ({t, handleSelectCard, teams, teamRef  }) => {
+
+  return (
+    <div className={style.contentSection} ref={teamRef} name={'team'}>
+      {/* <div className={style.sectionHeader}>
+                <span className={style.sectionTitle}>Contacto</span>
+                <span className={style.sectionTitle}>Importe</span>
+            </div> */}
+      {teams?.length > 0 ? teams.map((team, index) => (
+        <TeamItem key={index} team={team} t={t} handleSelectCard={handleSelectCard}
+        />
+      )) : null}
+    </div>
+  );
+};
+
+
+const TeamItem = ({team, key, t, handleSelectCard }) => {
+  const dispatch = useDispatch()
+  const nada = [
+    {
+          id: 'T001',
+          status: 'Aprobado',
+          my:true
+          
+        },
+        {
+          id: 'T002',
+          status: 'Aprobado',
+          email: 'example@email.com',
+
+        },
+         {
+          id: 'T003',
+          status: 'Aprobado',
+          email: 'example@email.com'          
+        },
+        {
+          id: 'T004',
+          status: 'pending',
+          email: 'example@email.com',
+        },
+  ]
+
+  return (
+    <div className={style.teamItem}
+    //  onClick={() => handleSelectCard(contact, "contact")}
+    >
+      <div className={style.teamLeftColumn}>
+      <div className={style.contactAvatar} style={{position:"relative"}}>
+        {team.my?
+        <div className={style.imageProfileDefault}></div>
+        :
+        
+        <img onError={(e) => {
+          e.target.onerror = null;
+          e.target.src = imageDefaultContact;
+        }}
+          src={team.image || <ImageDefaultContact />}
+          alt="Contact"
+          width="30"
+          height="30"
+        />
+        }
+       { team.statusColor &&  <div className={style.statusColor} style={{background:team.statusColor == "green" ? "#10A37F" : team.statusColor == "grey" ? "#c3c3c3" :""}}></div>}
+      </div>
+            <div className={style.textContainer}>
+                <div className={style.topPart}>{team.my ? t('you') : team.status == "pending" ? team.email : t('memberName')}
+                 {team.status == "pending" ? <button>{t('pending')}</button> : <StarExplore/>} 
+
+                </div>
+                <div className={style.bottomPart}>
+                   <span>{t('typeOfAccess')} </span> <div className={style.littlePoint}></div>  <span>{t('role')} </span> {team.status != "pending" && <div className={style.littlePoint}></div>}   { team.my ? <span className={style.clearColor}>{t('memberSince1YearAgo')} </span> : team.status == "pending" ?"" : <span span className={style.clearColor}>{ team.email} </span> }
+                </div>
+            </div></div>
+            <div className={style.teamRightColumn}>
+              <div className={style.firstPart}>
+                <div className={style.topPart}>
+                  <span> {`0,00€ ${t('spent')}`}</span>
+                  <span> {`0,00€ ${t('limit')}`}</span>
+                </div>
+                <div className={style.bottomPart}>
+                  <span>{`# ${t('signatures')} `}</span>
+                  <span className={style.blackColor}>0</span>
+                  <span>{`# ${t('estimatedHours')} `}</span>
+                  <span className={style.blackColor}>0</span>
+                   <span>{`# ${t('hoursWorked')} `}</span>
+                   <span className={style.blackColor}>0</span>
+                  <div className={style.pointColor}></div>
+                  <span className={style.blackColor}>02:02:02</span>
+                  <LittleClock/>
+                  <button>{t('vacations')}</button>
+                </div>
+                        </div>
+                          <div style={{width:"10px"}}>
+                            <ThreeVerticalPoints/>
+                          </div>
+            </div>
     </div>
   );
 };
@@ -650,7 +838,12 @@ const ChatItem = ({ agent, t, handleSelectCard }) => {
   );
 };
 
-const LeftPanel = () => {
+const LeftPanel = ( {incomeRef,
+      documentsRef,
+      contactsRef,
+      assetsRef,
+      contenedorRef,
+      teamRef}) => {
   const { user } = useSelector((state) => state.user);
   const { contacts, totalContacts } = useSelector((state) => state.contacts);
   const { assets, totalAssets: totalAssetsSlice } = useSelector((state) => state.assets);
@@ -659,6 +852,7 @@ const LeftPanel = () => {
   const [limit, setLimit] = useState(2);
   const [page, setPage] = useState(0);
   const [totalPagination, setTotalPagination] = useState()
+  const [tabEffect, setTabEffect] = useState('document')
 
   const {
     agents,
@@ -675,6 +869,53 @@ const LeftPanel = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const { t } = useTranslation(["dashboard", "Preview"]);
+
+
+//   useEffect(() => {
+//   console.log("incomeRef:", incomeRef?.current);
+//   console.log("documentsRef:", documentsRef?.current);
+//   console.log("contactsRef:", contactsRef?.current);
+//   console.log("assetsRef:", assetsRef?.current);
+//   console.log("teamRef:", teamRef?.current);
+// }, []);
+
+
+  const handleVisible = (nombre) => {
+    // console.log(`${nombre} llegó al tope (con margen)`);
+    // // Llamá a tu función acá
+    setTabEffect(nombre)
+  };
+
+useEffect(() => {
+    if (!contenedorRef?.current) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            // console.log("Elemento visible:", entry.target);
+            const nombre = entry.target.getAttribute("name");
+            handleVisible(nombre);
+          }
+        });
+      },
+      {
+        root: contenedorRef.current,
+        rootMargin: "-20px 0px 0px 0px",
+        threshold: 0.1,
+      }
+    );
+
+    [incomeRef, documentsRef, contactsRef, assetsRef, teamRef].forEach((ref) => {
+      if (ref.current) observer.observe(ref.current);
+    });
+
+    return () => {
+      [incomeRef, documentsRef, contactsRef, assetsRef, teamRef].forEach((ref) => {
+        if (ref.current) observer.unobserve(ref.current);
+      });
+    };
+  }, [contenedorRef]);
 
    const [selectedOption, setSelectedOption] = useState({
     "Orden Alfabético": "A-Z",
@@ -896,9 +1137,11 @@ const LeftPanel = () => {
           username:"username",
            capacity:"32GB",
           date:"date",
+          separation:"bar",
           termination:".txt",
           concept:"Concepto",
           category:"Categoría"
+          
         },
         {
           id: 'T004',
@@ -914,6 +1157,7 @@ const LeftPanel = () => {
           username:"username",
            capacity:"32GB",
           date:"date",
+          separation:"point",
           termination:".jpg",
           category:"Factura",
         },
@@ -931,6 +1175,7 @@ const LeftPanel = () => {
           username:"username",
            capacity:"32GB",
           date:"date",
+          separation:"bar",
           termination:".pdf",
           category:"Factura",
         },
@@ -948,6 +1193,7 @@ const LeftPanel = () => {
           username:"username",
            capacity:"32GB",
           date:"date",
+          separation:"bar",
           termination:".pdf",
           category:"Factura",
         },
@@ -965,6 +1211,7 @@ const LeftPanel = () => {
           username:"username",
            capacity:"32GB",
           date:"date",
+          separation:"bar",
           termination:".pdf",
           category:"Factura",
         },
@@ -982,8 +1229,42 @@ const LeftPanel = () => {
           username:"username",
            capacity:"32GB",
           date:"date",
+          separation:"bar",
           termination:".pdf",
           category:"Factura",
+        },
+      ];
+    } else {
+      return [];
+    }
+  }, [searchQuery]);
+
+    const filteredTeam = useMemo(() => {
+    if (searchQuery.length === 0) {
+      return [
+        {
+          id: 'T001',
+          status: 'Aprobado',
+          my:true
+          
+        },
+        {
+          id: 'T002',
+          status: 'Aprobado',
+          statusColor: 'green',
+          email: 'example@email.com',
+
+        },
+         {
+          id: 'T003',
+          status: 'Aprobado',
+          statusColor: 'grey',
+          email: 'example@email.com'          
+        },
+        {
+          id: 'T004',
+          status: 'pending',
+          email: 'example@email.com',
         },
       ];
     } else {
@@ -1068,29 +1349,37 @@ const LeftPanel = () => {
           category: "expense"
         },
         {
-          title: t('productSales'),
+          title: t('insurancePremiums'),
           amount: "0,00€",
           percentage: "0%",
-          subCategory: "product_sales",
+          subCategory: "insurance",
           type: "pay",
           category: "expense"
         },
-        {
-          title: t('incomeFromServices'),
-          amount: "0,00€",
-          percentage: "0%",
-          subCategory: "service_income",
-          type: "pay",
-          category: "expense"
-        },
-        {
-          title: t('bankInterest'),
-          amount: "0,00€",
-          percentage: "0%",
-          subCategory: "bank_interest",
-          type: "pay",
-          category: "expense"
-        },
+        // {
+        //   title: t('productSales'),
+        //   amount: "0,00€",
+        //   percentage: "0%",
+        //   subCategory: "product_sales",
+        //   type: "pay",
+        //   category: "expense"
+        // },
+        // {
+        //   title: t('incomeFromServices'),
+        //   amount: "0,00€",
+        //   percentage: "0%",
+        //   subCategory: "service_income",
+        //   type: "pay",
+        //   category: "expense"
+        // },
+        // {
+        //   title: t('bankInterest'),
+        //   amount: "0,00€",
+        //   percentage: "0%",
+        //   subCategory: "bank_interest",
+        //   type: "pay",
+        //   category: "expense"
+        // },
       ];
     } else {
       return [];
@@ -1110,7 +1399,7 @@ const LeftPanel = () => {
     if (filteredIncomes.length > 0) {
       tabsWithData.push({
         title: t('incomeAndExpenses'),
-        value: 'incomeAndExpenses'
+        value: 'income'
       });
     }
 
@@ -1161,24 +1450,25 @@ const LeftPanel = () => {
     else if(activeTab == "assets") setTotalPagination(resultAssets.total)
   }, [tabs, activeTab]);
 
-  console.log('esto es activetab', activeTab)
-  console.log('esto es filteredDocuments', filteredDocuments)
+  // console.log('esto es activetab', activeTab)
+  // console.log('esto es filteredDocuments', filteredDocuments)
 
 
   const getOrderedSections = () => {
     const sections = [
-      { id: 'income', component: <IncomeSection incomes={filteredIncomes} t={t} />, hasData: filteredIncomes.length > 0 },
-      { id: 'documents', component: <DocumentsSection documents={filteredDocuments} t={t} />, hasData: filteredDocuments.length > 0 },
+      { id: 'income', component: <IncomeSection incomes={filteredIncomes} t={t} incomeRef={incomeRef} />, hasData: filteredIncomes.length > 0 },
+      { id: 'documents', component: <DocumentsSection documents={filteredDocuments} t={t} documentsRef={documentsRef}/>, hasData: filteredDocuments.length > 0 },
       {
-        id: 'contacts', component: <ContactsSection tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} totalContacts={totalContacts}
+        id: 'contacts', component: <ContactsSection  contactsRef={contactsRef}
           contacts={filteredContacts} t={t} handleSelectCard={handleSelectCard} result={resultContacts} />, hasData: filteredContacts.length > 0 
       },
       {
-        id: 'assets', component: <AssetsSection tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab}
-          totalAssetsSlice={totalAssetsSlice} result={resultAssets}
+        id: 'assets', component: <AssetsSection assetsRef={assetsRef}
+         result={resultAssets}
           assets={filteredAssets} t={t} handleSelectCard={handleSelectCard} /> , hasData: filteredAssets.length > 0 
       },
-      { id: 'chat', component: <ChatSection t={t} handleSelectCard={handleSelectCard} agentsChats={agentsChats} />, hasData: agentsChats.length > 0 }
+       { id: 'team', component: <TeamSection t={t} handleSelectCard={handleSelectCard} teams={filteredTeam} teamRef={teamRef} />, hasData: filteredTeam.length > 0 },
+      // { id: 'chat', component: <ChatSection t={t} handleSelectCard={handleSelectCard} agentsChats={agentsChats} />, hasData: agentsChats.length > 0 }
     ];
 
 
@@ -1232,7 +1522,9 @@ const LeftPanel = () => {
       <div className={style.leftPanel}>
 
          <div className={style.sectionHeaderContainer}>
-        <NavigationTabs tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} totalPagination={totalPagination || 0}
+        <NavigationTabs tabEffect={tabEffect} tabs={tabs} activeTab={activeTab} onTabChange={(value) => {setActiveTab(value)
+        setTabEffect(value)
+        }} totalPagination={totalPagination || 0}
           limit={limit} setLimit={setLimit} page={page} setPage={setPage} />
         <div className={style.searchContainer}>
           <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} options={options} selectedOption={selectedOption} setSelectedOption={setSelectedOption} />
@@ -1246,7 +1538,9 @@ const LeftPanel = () => {
                 </div>
                 </div> */}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
+        //  ref={contenedorRef}
+         >
           {getOrderedSections()}
         </div>
       </div>

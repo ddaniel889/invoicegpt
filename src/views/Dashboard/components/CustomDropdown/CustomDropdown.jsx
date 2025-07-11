@@ -179,6 +179,7 @@ const CustomDropdown = ({
     [t("defaulted")]: "#FF5500",
     [t("due")]: "#C5221F",
     [t("voided")]: "#8A0300",
+    [t('draft')]:"#4F5660"
   };
   useEffect(() => {
     if (
@@ -374,7 +375,7 @@ const CustomDropdown = ({
               size={arrowSizeCustom ? arrowSizeCustom : 16}
               width={16}
               height={16}
-              fill={arrowColorCustom && arrowColorCustom}
+              fill={arrowColorCustom ? arrowColorCustom : selectedColor ? selectedColor : "" }
               className={styles.chevronIcon}
               color={stateStripe ? selectedColor : generalDropdownHeader ? "black" : arrowColorCustom ? arrowColorCustom : "#71717A"}
               style={{
