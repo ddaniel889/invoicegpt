@@ -56,7 +56,7 @@ const Tables = () => {
   const [editedTableName, setEditedTableName] = useState("");
   const selectRef = useRef(null);
   const { tables, tableDataMap } = useSelector((state) => state.user);
-  const { user, tableView, contactsTableLength, firstTimeContact } = useSelector((state) => state.user);
+  const { user, tableView, contactsTableLength, firstTimeContact,assetsTableLength, firstTimeAssets } = useSelector((state) => state.user);
   const navigate = useNavigate()
   const { id } = useParams()
     const [selectedRowIndex, setSelectedRowIndex] = useState(null);
@@ -278,7 +278,7 @@ const Tables = () => {
       title: t('newTable'),
       action: async () => {
         const response = await dispatch(
-          createTable({ headers: headersTable, name: "", type: "contacts" })
+          createTable({ headers: headersTable, name: "", type: "blank" })
         );
         getAllTables();
         const res = await dispatch(getTablesWithCounts())
@@ -759,8 +759,8 @@ const handleMouseDown = (index,row) => {
 
   const setOrderedTable = async (orderedColumns,key,id) => {
 
-    console.log('esto es  orderedColumns entra en setOrderedTable',orderedColumns)
-    console.log('esto es id entra en setOrderedTable',id)
+    // console.log('esto es  orderedColumns entra en setOrderedTable',orderedColumns)
+    // console.log('esto es id entra en setOrderedTable',id)
     if(key){
       await dispatch(createVariable({
                   variableData: {
@@ -856,8 +856,9 @@ const handleMouseDown = (index,row) => {
       )}
       
       {/* tablas */}
-
+      
       <div className={styles.tablesContent}>
+     { console.log('esto es tables',tables)}
         {tables.map((table, index) => {
           return (
             <div key={index} className={styles.tableWrapper}>
@@ -906,10 +907,8 @@ const handleMouseDown = (index,row) => {
                     value={table.type}
                     onChange={async (e) => {
                       const newType = e.target.value;
-
                       // Si no seleccionó nada, no hagas nada
                       if (!newType) return;
-
                       // Si hay headers definidos para ese tipo, los pasamos
                       const newHeaders =
                         headersByType[newType] || headersTable;
@@ -923,6 +922,7 @@ const handleMouseDown = (index,row) => {
                       );
 
                       if (resUpdate?.payload?.success) {
+                       
                         console.log("ya se actualizo");
                         await getAllTables(); // refrescar datos
                       }
@@ -987,7 +987,8 @@ const handleMouseDown = (index,row) => {
               </div>
                   {/* {console.log('esto es tableDataMap',tableDataMap)}
                   {console.log('esto es table._id',table._id)} */}
-                  {table.type === "contacts" &&
+                  { console.log('esto es table', table)}
+                  {table.type === "contacts" ?
                    <DynamicTable
                                     columns={table.headers}
                                     ref={dynamicTableRef}
@@ -998,7 +999,7 @@ const handleMouseDown = (index,row) => {
                                     onSelect={toggleSelection}
                                     setOrderedTable={setOrderedTable}
                                     fatherOrder={`${table._id}`}
-                                    orderedColumnsInitial={tableView?.tables?.[table._id]}
+                                    orderedColumnsInitial={table.headers}
                                     setWidthColumn={setWidthColumn}
                                     fatherWidth={`${table._id}`}
                                     tables={true}
@@ -1006,10 +1007,11 @@ const handleMouseDown = (index,row) => {
                                     tableId={table._id}
                                     tableType={table.type}
                                   />
-                                   }
+                                   
 
-                                   {table.type === "assets" &&
-                   <DynamicTable
+                                   : table.type === "assets" ?
+                                  
+            <DynamicTable
             recient={recient}
             columns={table.headers}
             ref={dynamicTableRef}
@@ -1020,14 +1022,14 @@ const handleMouseDown = (index,row) => {
             onSelect={toggleSelection}
             setOrderedTable={setOrderedTable}
             fatherOrder={`${table._id}`}
-            orderedColumnsInitial={tableView?.tables?.[table._id]}
+            orderedColumnsInitial={table.headers}
             setWidthColumn={setWidthColumn}
             fatherWidth={`${table._id}`}
             tables={true}
             tableId={table._id}
             tableType={table.type}
           />
-                                   }
+                                   :""}
 
 
 
@@ -1072,7 +1074,7 @@ const handleMouseDown = (index,row) => {
       </div>
       {showNewContact && (
         <>
-        {console.log('esto es activeTable',activeTable)}
+        {/* {console.log('esto es activeTable',activeTable)} */}
           <NewContact
             setShowNewContact={setShowNewContact}
             newContactProp={true}
