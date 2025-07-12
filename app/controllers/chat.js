@@ -304,6 +304,8 @@ console.log('recibiendo esto:',agentId)
 
   const {
     isDoc,
+    type,
+    timestamp,
     isAutomate,
     isRAG,
     automate,
@@ -344,26 +346,29 @@ console.log('recibiendo esto:',agentId)
   //   scheduledResponses: agentResponses
   // } = agent;
 
+  console.log('type', type)
 
-  await sendTextData({
-    res,
-    text: text,
-    type: 'me',
-    conf: {
-      userId: id,
-      agentId: agent?._id || agentId,
-      typeChat,
-      chatId: chatId,
-      ...(threadId && { threadId: threadId }),
-      ...(isRAG && { isRAG: isRAG }),
-      ...(replyId && { replyId: replyId }),
-      ...(record && { record: record }),
-    }
-  })
+  if(type !== 'fn'){
+    console.log('4kfjnjfvnjc')
+    
+    await sendTextData({
+      res,
+      text: text,
+      type: type || 'me',
+      conf: {
+        userId: id,
+        agentId: agent?._id || agentId,
+        typeChat,
+        chatId: chatId,
+        ...(threadId && { threadId: threadId }),
+        ...(isRAG && { isRAG: isRAG }),
+        ...(replyId && { replyId: replyId }),
+        ...(record && { record: record }),
+      }
+    })
+  }
 
   console.log('step1111111')
-
-
 
   if (isAutomate) {
     await sendTextData({
@@ -582,6 +587,7 @@ console.log('recibiendo esto:',agentId)
     // answer: agentAnswer,
     // agentId: agentID,
     chatId: chatId,
+    timestamp: timestamp,
     threadId: threadId,
     replyId: replyId,
     isRAG: isRAG,

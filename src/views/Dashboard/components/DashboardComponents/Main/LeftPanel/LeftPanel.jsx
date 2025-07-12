@@ -199,6 +199,7 @@ const IncomeSection = ({ incomes, t , incomeRef}) => {
 
 
 
+
 const DocumentsSection = ({ documents, t, documentsRef }) => {
 
   return (
@@ -216,6 +217,7 @@ const DocumentsSection = ({ documents, t, documentsRef }) => {
     </div>
   );
 };
+
 
 
 
@@ -1456,8 +1458,10 @@ useEffect(() => {
 
   const getOrderedSections = () => {
     const sections = [
+
       { id: 'income', component: <IncomeSection incomes={filteredIncomes} t={t} incomeRef={incomeRef} />, hasData: filteredIncomes.length > 0 },
       { id: 'documents', component: <DocumentsSection documents={filteredDocuments} t={t} documentsRef={documentsRef}/>, hasData: filteredDocuments.length > 0 },
+
       {
         id: 'contacts', component: <ContactsSection  contactsRef={contactsRef}
           contacts={filteredContacts} t={t} handleSelectCard={handleSelectCard} result={resultContacts} />, hasData: filteredContacts.length > 0 

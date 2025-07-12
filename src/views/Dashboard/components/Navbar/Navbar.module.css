@@ -225,6 +225,7 @@
     flex-direction: column-reverse;
     align-items: start;
     margin-bottom: 20px;
+    height: unset;
     .nav {
       flex-direction: column;
     }
@@ -258,10 +259,13 @@
     -webkit-transition: left 0.3s ease-in-out;
     @media (width<=1000px) {
       padding: 15px 10px;
-      justify-content: space-between;
+      /* justify-content: space-between; */
+      justify-content: flex-start;
     }
     .btnContainerNavbar {
       width: 100%;
+      flex-direction: column;
+      align-items: flex-start;
       button {
         width: 100%;
         height: fit-content;

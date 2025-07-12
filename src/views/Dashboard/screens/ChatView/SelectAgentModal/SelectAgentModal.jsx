@@ -11,9 +11,11 @@ import HeaderCard from "../../../components/HeaderCard/HeaderCard";
 import ModalBlackBgTemplate from "../../../components/ModalBlackBgTemplate/ModalBlackBgTemplate";
 import styles from "./SelectAgentModal.module.css";
 
+import { setSelectedAgent } from "../../../../../slices/chatSlices";
+
 import { v4 as uuidv4 } from 'uuid';
 
-const SelectAgentModal = ({ close, setState, setSelectedAgent  }) => {
+const SelectAgentModal = ({ close, setState  }) => {
   const {
     agents,
     loading: loadingAgent,
@@ -78,13 +80,13 @@ const SelectAgentModal = ({ close, setState, setSelectedAgent  }) => {
               className={styles.agentInfo}
               onClick={() => {
                 console.log('seleccionando este agente:',agent)
-                setSelectedAgent({
+                dispatch(setSelectedAgent({
                   _id: agent._id,
                   ImageEmpty: agent.image,
                   name: agent.name,
                   pinned: agent.pinned,
                   instructions: agent.instructions,
-                });
+                }));
                 navigate(`/admin/chat/${agent._id}/${uuidv4()}`, {
                   state: {
                     // rowId: question,

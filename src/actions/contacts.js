@@ -134,7 +134,7 @@ export const getOneContact = createAsyncThunk(
     } catch (error) {
       console.error("Error get client:", error);
 
-      if (error.response.status === 501) logout();
+      if (error.response?.status === 501) logout();
       throw error;
     }
   }
@@ -161,7 +161,7 @@ export const getContactsStatusViewed = createAsyncThunk(
     } catch (error) {
       console.error("Error get client:", error);
 
-      if (error.response.status === 501) logout();
+      if (error.response?.status === 501) logout();
       throw error;
     }
   }
@@ -188,7 +188,7 @@ export const markContactAsSeen = createAsyncThunk(
     } catch (error) {
       console.error("Error get client:", error);
 
-      if (error.response.status === 501) logout();
+      if (error.response?.status === 501) logout();
       throw error;
     }
   }
@@ -267,7 +267,7 @@ export const getContactImage = createAsyncThunk(
     } catch (error) {
       console.error("Error get client:", error);
 
-      if (error.response.status === 501) logout();
+      if (error.response?.status === 501) logout();
       throw error;
     }
   }

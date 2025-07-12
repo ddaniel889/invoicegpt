@@ -23,9 +23,7 @@ export const updateChatsAgents = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error fetching agents:", error);
-      return rejectWithValue(
-        error.response?.data || "Failed to fetch agents"
-      );
+
     }
   }
 )
@@ -53,9 +51,7 @@ export const getAgentsByIds = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error fetching agents:", error);
-      return rejectWithValue(
-        error.response?.data || "Failed to fetch agents"
-      );
+
     }
   }
 )
@@ -80,9 +76,7 @@ export const getAgents = createAsyncThunk(
       return res.data; 
     } catch (error) {
       console.error("Error fetching agents:", error);
-      return rejectWithValue(
-        error.response?.data || "Failed to fetch agents"
-      );
+
     }
   }
 );
@@ -105,9 +99,7 @@ export const duplicateAgent = createAsyncThunk(
       return res.data; 
     } catch (error) {
       console.error("Error fetching agents:", error);
-      return rejectWithValue(
-        error.response?.data || "Failed to fetch agents"
-      );
+
     }
   }
 );

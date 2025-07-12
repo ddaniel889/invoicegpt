@@ -82,9 +82,7 @@ export const createSetupIntent = createAsyncThunk(
         "Error creating setup intent:",
         error.response?.data || error.message
       );
-      return rejectWithValue(
-        error.response?.data || "Failed to create setup intent"
-      );
+
     }
   }
 );

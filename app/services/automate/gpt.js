@@ -257,9 +257,6 @@ const automateGPT = async ({
 - "whatsAppMessage": "whatsapp00458<div><br></div>"
 
 
-
-
-
 **PROMPT DEL USUARIO:**
 ${prompt}
 

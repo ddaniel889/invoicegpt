@@ -33,6 +33,7 @@ const sendTextData = async ({
       const tokenOutput1 = encoder.encode(prompt);
       const tokensOutput = Array.from(tokenOutput1);
 
+      const timestamp = new Date().toISOString()
       
       if (userId  && chatId) {
         const dbChat = await connectDB(`db_${userId}_chat`);
@@ -61,11 +62,6 @@ const sendTextData = async ({
             throw err; // Re-lanza si no es un error 404
           }
         }
-        
-        // else{
-        //   // chat = chat.docs[0];
-        // }
-
       
         // if (type == "me" && chat?.autoClear && !threadId) chat.messages = []
         if (type == "me" && chat?.autoClear) chat.messages = []
@@ -75,19 +71,20 @@ const sendTextData = async ({
           type: type == "me" ? "me" : "bot",
           userId: "1234",
           text: data || text,
+          timestamp: timestamp,
           ...(threadId ? { threadId: threadId } : null),
           ...(replyId ? { replyId: replyId } : null),
           ...(record ? { isRecord: record } : null),
           ...((type == "table" && typeof data == "object") ? { isTable: true   } : {}),
           ...((type == "graph" && typeof data == "object") ? { isGraph: true   } : {}),
           ...((type == "action" && typeof data == "object") ? { isAction: true   } : {}),
+          ...((type == "api" && typeof data == "object") ? { isApi: true   } : {}),
           ...((type == "online" ) ? { isOnline: true   } : {}),
           ...((type == "automate" ) ? { isAutomate: true   } : {}),
           ...((type == "active" ) ? { isActive: true   } : {}),
           ...((type == "image" ) ? { isImage: true   } : {}),
           ...((type == "audio" ) ? { isAudio: true   } : {}),
           ...((type == "viewer" ) ? { isViewer: true   } : {}),
-          timestamp: new Date().toISOString(),
         };
   
         chat.messages.push(message)
@@ -98,7 +95,7 @@ const sendTextData = async ({
         console.log('3i44u8848888888')
        const result = await dbChat.insert(chat)
 
-       console.log('44444444444444')
+       console.log('44444444444444', result)
         // console.log('11111222233344455', result)
       }
   
@@ -108,7 +105,7 @@ const sendTextData = async ({
         return false
       } else if (type === 'automate') {
         textChunk = data
-      } else if (type === 'action' || type === 'table' || type === 'graph' || type === 'image' || type === 'audio' || type === 'online' || type === 'viewer') {
+      } else if (type === 'fn'  || type === 'api' || type === 'action' || type === 'table' || type === 'graph' || type === 'image' || type === 'audio' || type === 'online' || type === 'viewer') {
         textChunk = data 
       } else {
         textChunk = text?.replace(/\n/g, '<br/>') || text;
@@ -117,6 +114,8 @@ const sendTextData = async ({
       let n = 1
 
       if (
+        type == "fn" ||
+        type == "api" ||
         type == "viewer" ||
         type == "stream" ||
         type == "table" || 
@@ -149,6 +148,7 @@ const sendTextData = async ({
               },
               text: textChunk,
               threadId: threadId,
+              timestamp: timestamp,
               finishedAt: new Date().toISOString(),
             },
           }) + '\n'

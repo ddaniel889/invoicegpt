@@ -45,7 +45,8 @@ export const AppProvider = ({ children }) => {
   useEffect(() => {
     const userLocalStorage = localStorage.getItem("user");
     const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
-    if (user && user.id && parsedUser?.accessToken) {
+    
+    if (user && user.id && parsedUser && parsedUser.accessToken) {
       dispatch(
         getAllUserAutomations({
           userId: user.id,

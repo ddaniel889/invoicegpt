@@ -892,7 +892,7 @@ const Assets = () => {
       {showSelectAgent && (
         <SelectAgentModal
           setState={setShowSelectAgent}
-          setSelectedAgent={setSelectedAgent}
+          // setSelectedAgent={setSelectedAgent}
         />
       )}
       {showNewContact && (

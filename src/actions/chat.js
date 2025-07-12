@@ -19,12 +19,10 @@ export const fetchByMenu = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      if (error.response.status === 501) logout();
+      if (error.response?.status === 501 || error.response?.status === 502) logout();
 
       console.error("Error fetching chats:", error);
-      return rejectWithValue(
-        error.response ? error.response.data : error.message
-      );
+
     }
   }
 );
@@ -45,17 +43,13 @@ export const fetchByChat = createAsyncThunk(
     } catch (error) {
       console.error("Error fetching chat messages:", error);
 
-      if (error.response.status === 501) logout();
-
-      return rejectWithValue(
-        error.response ? error.response.data : error.message
-      );
+      if (error.response?.status === 501 || error.response?.status === 502) logout();
     }
   }
 );
 export const getChatAgents = createAsyncThunk(
   "chat/getChatAgents",
-  async ({ agentName,type }, { rejectWithValue }) => {
+  async ({ agentName, type }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -72,11 +66,9 @@ export const getChatAgents = createAsyncThunk(
     } catch (error) {
       console.error("Error fetching chat messages:", error);
 
-      if (error.response.status === 501) logout();
+      if (error.response?.status === 501 || error.response?.status === 502) logout();
 
-      return rejectWithValue(
-        error.response ? error.response.data : error.message
-      );
+
     }
   }
 );
@@ -97,11 +89,8 @@ export const deleteChat = createAsyncThunk(
     } catch (error) {
       console.error("Error deleting chat:", error);
 
-      if (error.response.status === 501) logout();
+      if (error.response?.status === 501 || error.response?.status === 502) logout();
 
-      return rejectWithValue(
-        error.response ? error.response.data : error.message
-      );
     }
   }
 );
@@ -116,23 +105,20 @@ export const restartLastMessage = createAsyncThunk(
 
       const res = await apiBackend.post(
         `/chat/${chatId}/restart-messages`,
-        {  },
+        {},
         {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
 
       return res.data
-        
+
 
     } catch (error) {
       console.error("Error sending message:", error);
 
-      if (error.response.status === 501) logout();
+      if (error.response?.status === 501 || error.response?.status === 502) logout();
 
-      return rejectWithValue(
-        error.response ? error.response.data : error.message
-      );
     }
   }
 );
@@ -147,23 +133,21 @@ export const searchInWebAction = createAsyncThunk(
 
       const res = await apiBackend.post(
         `/chat/${chatId}/search-in-web`,
-        {  },
+        {},
         {
           headers: { Authorization: `Bearer ${token}` },
         }
       );
 
       return res.data
-        
+
 
     } catch (error) {
       console.error("Error sending message:", error);
 
-      if (error.response.status === 501) logout();
+      if (error.response?.status === 501 || error.response?.status === 502) logout();
 
-      return rejectWithValue(
-        error.response ? error.response.data : error.message
-      );
+
     }
   }
 );
@@ -190,11 +174,8 @@ export const validateTokenGPT = createAsyncThunk(
     } catch (error) {
       console.error("Error sending message:", error);
 
-      if (error.response.status === 501) logout();
+      if (error.response?.status === 501 || error.response?.status === 502) logout();
 
-      return rejectWithValue(
-        error.response ? error.response.data : error.message
-      );
     }
   }
 );
@@ -208,10 +189,10 @@ export const createAgent = createAsyncThunk(
     try {
       const res = await apiBackend.post(
         `/chat/create-agent`,
-        { agent: userData }, 
+        { agent: userData },
         {
           headers: {
-            Authorization: `Bearer ${token}`, 
+            Authorization: `Bearer ${token}`,
           },
         }
       );
@@ -229,24 +210,22 @@ export const createAgent = createAsyncThunk(
 
 export const getPublicAgents = createAsyncThunk(
   "/chat/getPublicAgents",
-  async ( {searchTerm},{ rejectWithValue }) => {
+  async ({ searchTerm }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
     try {
       const res = await apiBackend.get(`/chat/get-public-agents/${searchTerm}`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-        
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-      return res.data; 
+
+      return res.data;
     } catch (error) {
       console.error("Error fetching agents:", error);
-      return rejectWithValue(
-        error.response?.data || "Failed to fetch agents"
-      );
+
     }
   }
 );
@@ -266,7 +245,7 @@ export const updateAgent = createAsyncThunk(
     try {
       const res = await apiBackend.put(
         `/chat/update-agent/${agentId}`,
-        { agent: agentData }, 
+        { agent: agentData },
         {
           headers: {
             "Content-Type": "application/json",
@@ -285,7 +264,7 @@ export const updateAgent = createAsyncThunk(
 
 
 export const updateLikePinMessage = createAsyncThunk(
-  "/chat/updateLikePinMessage", 
+  "/chat/updateLikePinMessage",
   async ({ chatId, timestamp, field }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
@@ -299,7 +278,7 @@ export const updateLikePinMessage = createAsyncThunk(
     try {
       const res = await apiBackend.put(
         `/chat/${chatId}/messages/pin-like`,
-        { timestamp, field }, 
+        { timestamp, field },
         {
           headers: {
             "Content-Type": "application/json",
@@ -318,7 +297,7 @@ export const updateLikePinMessage = createAsyncThunk(
 
 
 export const deleteMessage = createAsyncThunk(
-  "/chat/deleteMessage", 
+  "/chat/deleteMessage",
   async ({ chatId, timestamp }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
@@ -332,7 +311,7 @@ export const deleteMessage = createAsyncThunk(
     try {
       const res = await apiBackend.put(
         `/chat/${chatId}/messages/delete`,
-        { timestamp }, 
+        { timestamp },
         {
           headers: {
             "Content-Type": "application/json",
@@ -343,7 +322,7 @@ export const deleteMessage = createAsyncThunk(
 
       return res.data;
     } catch (error) {
-      console.error("Error en la petición PUT:", error.response?.data || error);  
+      console.error("Error en la petición PUT:", error.response?.data || error);
       return rejectWithValue(error.response?.data || "Failed to update agent");
     }
   }
@@ -358,10 +337,10 @@ export const getAgentById = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      if(idSelectedAgent === "undefined"){
+      if (idSelectedAgent === "undefined") {
         return 404
       }
-      
+
       const res = await apiBackend.get(
         `/chat/search-agent/${idSelectedAgent}`,
         {
@@ -373,15 +352,15 @@ export const getAgentById = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error fetching user automations:", error);
-      if (error.response.status === 501) logout();
+      if (error.response?.status === 501 || error.response?.status === 502) logout();
       throw error;
     }
   }
 );
 
 export const deleteAgent = createAsyncThunk(
-  "/chat/deleteAgent", 
-  async ({ agentId,agentName }, { rejectWithValue }) => {
+  "/chat/deleteAgent",
+  async ({ agentId, agentName }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
@@ -392,14 +371,14 @@ export const deleteAgent = createAsyncThunk(
     }
 
     try {
-      const res = await apiBackend.post(`/chat/delete-agent/${agentId}`, 
+      const res = await apiBackend.post(`/chat/delete-agent/${agentId}`,
         { agentName },
         {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      });
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
       return res.data;
     } catch (error) {
@@ -410,7 +389,7 @@ export const deleteAgent = createAsyncThunk(
 );
 
 export const deleteChatAgent = createAsyncThunk(
-  "/chat/deleteChatAgent", 
+  "/chat/deleteChatAgent",
   async ({ name }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
@@ -433,20 +412,20 @@ export const deleteChatAgent = createAsyncThunk(
 );
 
 export const deleteAllChatsAgent = createAsyncThunk(
-  "/chat/deleteChatAgent", 
+  "/chat/deleteChatAgent",
   async ({ type }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
 
     try {
-   
-   const res = await apiBackend.delete(`/chat/delete-all-chats-agents/${type}`, {
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-  });
+
+      const res = await apiBackend.delete(`/chat/delete-all-chats-agents/${type}`, {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       return res.data;
     } catch (error) {
@@ -457,22 +436,22 @@ export const deleteAllChatsAgent = createAsyncThunk(
 );
 
 export const getImagesAgents = createAsyncThunk(
-  "/chat/getImagesAgents", 
+  "/chat/getImagesAgents",
   async ({ agentIds }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
 
     try {
-   
-   const res = await apiBackend.post(`/chat/get-images-agents`,
-    { agentIds }, 
-    {
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-  });
+
+      const res = await apiBackend.post(`/chat/get-images-agents`,
+        { agentIds },
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
       return res.data;
     } catch (error) {
@@ -483,22 +462,22 @@ export const getImagesAgents = createAsyncThunk(
 );
 
 export const getAllAgentsWithCreator = createAsyncThunk(
-  "/chat/get-public-agents-with-creator", 
+  "/chat/get-public-agents-with-creator",
   async ({ search }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
 
     try {
-   
-   const res = await apiBackend.post(`/chat/get-public-agents-with-creator`,
-    { search }, 
-    {
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-  });
+
+      const res = await apiBackend.post(`/chat/get-public-agents-with-creator`,
+        { search },
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
       return res.data;
     } catch (error) {

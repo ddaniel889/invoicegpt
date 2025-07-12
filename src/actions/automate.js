@@ -781,9 +781,7 @@ export const sendEmailNotify = createAsyncThunk(
         "Error enviando correo:",
         error.response?.data || error.message
       );
-      return rejectWithValue(
-        error.response?.data || "Error al enviar el correo"
-      );
+
     }
   }
 );

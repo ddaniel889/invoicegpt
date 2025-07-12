@@ -100,7 +100,7 @@ const ChatExplorer = ({
           })
         );
 
-        if (response.payload.success) {
+        if (response.payload && response.payload.success) {
           dispatch(setSelectedAgent(response.payload.agent));
         }
       }

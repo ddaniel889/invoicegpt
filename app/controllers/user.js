@@ -851,7 +851,6 @@ const loginToManagerController = async (req, res) => {
         account = tokenQuery.docs[0];
       } else {
 
-
         const validEmailsPath = path.join(__dirname, '../config/valid_emails.txt');
         const validEmails = fs.readFileSync(validEmailsPath, 'utf-8')
           .split('\n')
