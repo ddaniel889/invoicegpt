@@ -107,6 +107,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [showMergePlan, setShowMergePlan] = useState(false);
   const [hideAutomate, setHideAutomate] = useState(false);
   const [variant, setVariant] = useState('')
+  const [roleAutomate,setRoleAutomate] = useState('input')
   const settingsOptions = [
     "general",
     "account",
@@ -1630,6 +1631,7 @@ useEffect(() => {
           search={searchAutomate}
           setHideAutomate={setHideAutomate}
           hideAutomate={hideAutomate}
+          setRoleAutomate={setRoleAutomate}
         />
       )}
 
@@ -1657,6 +1659,8 @@ useEffect(() => {
           setShowModal={setShowModal}
           configuration={configuration}
           setConfiguration={setConfiguration}
+          setRoleAutomate={setRoleAutomate}
+          roleAutomate={roleAutomate}
           // setQuestion={setQuestion}
           // question={question}
         />
@@ -1708,7 +1712,7 @@ useEffect(() => {
       )}
 
       {/* {showVariableModal && ( */}
-      {showModal == 'variable' && (
+      {showVariableModal && (
         <VariableModal
           setShowVariableModal={setShowVariableModal}
           VariableModal={showVariableModal}

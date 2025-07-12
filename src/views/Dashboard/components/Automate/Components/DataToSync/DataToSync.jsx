@@ -90,7 +90,7 @@ const handleClick = () => {
 
     // Acción para doble click
     setShowVariableModal(true);
-    setTypeVariableModal('automate');
+    setTypeVariableModal('global');
     setShowInput(false);
   } else {
     // Posible click simple, esperar si hay otro click
@@ -274,7 +274,7 @@ const handleClick = () => {
 
 
   useEffect(() => {
-    dispatch(getVariable({ type:'automate',search:variableValue }));
+    dispatch(getVariable({ type:'global',search:variableValue }));
   }, [dispatch,type,showInput,variableValue]);
 
   console.log('configuration',configuration)
@@ -586,28 +586,32 @@ const handleClick = () => {
                                                 }}
                                               >
                                                 <label className={styles.typeVariable}>{variable.type}</label>
-                                                {variable.type !== "json" && variable.nameVariable && (
-                                                    <span className={styles.title} >
-                                                      {variable.nameVariable}
+                                                {variable.type !== "json" && variable._id && (
                                                       <DeleteButton
                                                         action={() => {
-                                                          setVariablesEnpoints(
-                                                            (prev) => {
-                                                              const updated = JSON.parse( JSON.stringify( prev ) );
-                                                              if (
-                                                                updated[ automateIndex ]?.[ internoIndex ]?.data?.[ varIndex ]
-                                                              ) {
-                                                                updated[ automateIndex ][ internoIndex ].data[ varIndex ].nameVariable = "";
-                                                              }
-                                                              handleConfigurationChange( "variablesEnpoints", updated );
-                                                              return updated;
-                                                            }
-                                                          );
+                                                          setVariablesEnpoints((prev) => {
+                                                            const updated = JSON.parse(JSON.stringify(prev));
+
+                                                            const endpointGroup = updated[automateIndex]?.[internoIndex];
+                                                            if (!endpointGroup || !Array.isArray(endpointGroup.data)) return prev;
+
+                                                            // Eliminar la variable por _id
+                                                            endpointGroup.data = endpointGroup.data.filter((v) => v._id !== variable._id);
+
+                                                            // Actualiza el grupo dentro de la matriz
+                                                            updated[automateIndex][internoIndex] = endpointGroup;
+
+                                                            // Actualiza también configuration
+                                                            handleConfigurationChange("variablesEnpoints", updated);
+
+                                                            return updated;
+                                                          });
+
                                                           setIndexJson(null);
                                                         }}
                                                       />
-                                                    </span>
                                                   )}
+
                                               </div>
                                               {variable.required && !variable.nameVariable && (
                                                   <div
@@ -705,56 +709,81 @@ const handleClick = () => {
                                   })}
   
                                   {
-                                    endpoint.editable > 0 && (
-                                      <div ref={containerRef}>
-                                        {showInput ? (
-                                          <div className={styles.variableContainer}>
-                                          <input
-                                            type="text"
-                                            placeholder={t('variableName')}
-                                            // onBlur={() => setShowInput(false)}
-                                            className={styles.searchVariable}
-                                            autoFocus
-                                            value={variableValue}
-                                            onChange={(e) => setVariableValue(e.target.value)}
-                                          />
-                                           {variables.data.map((variable) => (
-                                          <label key={variable._id} className={styles.variableItem}>
-                                                <input
+                                      endpoint.editable > 0 && (
+                                        <div ref={containerRef}>
+                                          {showInput ? (
+                                            <div className={styles.variableContainer}>
+                                            <input
+                                              type="text"
+                                              placeholder={t('variableName')}
+                                              // onBlur={() => setShowInput(false)}
+                                              className={styles.searchVariable}
+                                              autoFocus
+                                              value={variableValue}
+                                              onChange={(e) => setVariableValue(e.target.value)}
+                                            />
+                                             {variables.data.map((variable) => (
+                                            <label key={variable._id} className={styles.variableItem}>
+                                             <input
+                                             checked={
+                                              variablesEnpoints?.[automateIndex]?.[internoIndex]?.data?.some(
+                                                (v) => v._id === variable._id
+                                              ) || false
+                                            }
+                                            
                                                 type="checkbox"
-                                                // checked={selectedIds.has(variable._id)}
-                                                // onChange={() => toggleSelected(variable._id, variable)}
-                                                />
-                                              <div className={styles.infoVariable}>
-                                                <div className={styles.infoVariableTop}>
-                                                  <p>{variable.title}</p>
-                                                  <span className={styles.typeVariable}>{variable.typeAutomate}</span>
-                                                  {variable.required && (<span className={styles.required}>*</span>)}
+                                                onChange={() => {
+                                                  const updatedEndpoints = [...variablesEnpoints]; // Copia superficial
+                                                  const endpointGroup = [...updatedEndpoints[automateIndex]]; // Copia del grupo dinámico
+  
+                                                  const targetEndpoint = { ...endpointGroup[internoIndex] }; // Copia del endpoint específico
+                                                  const existing = targetEndpoint.data.find(v => v.title === variable.title);
+  
+                                                  if (!existing) {
+                                                    // Agregar variable si no existe
+                                                    targetEndpoint.data = [...targetEndpoint.data, variable];
+                                                  } else {
+                                                    // Alternar: quitar variable si ya está
+                                                    targetEndpoint.data = targetEndpoint.data.filter(v => v.title !== variable.title);
+                                                  }
+  
+                                                  endpointGroup[internoIndex] = targetEndpoint;
+                                                  updatedEndpoints[automateIndex] = endpointGroup;
+                                                  handleConfigurationChange("variablesEnpoints", updatedEndpoints);
+                                                  setVariablesEnpoints(updatedEndpoints); // Actualizar estado global
+                                                }}
+                                              />
+  
+                                                <div className={styles.infoVariable}>
+                                                  <div className={styles.infoVariableTop}>
+                                                    <p>{variable.title}</p>
+                                                    <span className={styles.typeVariable}>{variable.type}</span>
+                                                    {variable.required && (<span className={styles.required}>*</span>)}
+                                                  </div>
+                                                  <span>{variable?.description}</span>
                                                 </div>
-                                                <span>{variable?.description}</span>
-                                              </div>
-                                            {/* <DeleteButton
-                                              action={() => handleDeleteVariable(variable)}
-                                            /> */}
-                                          </label>
-                                        ))}
-                                          <Button type="white" headerStyle={{width:"100%"}} action={() => {
-                                             setShowVariableModal(true);
-                                             setTypeVariableModal('automate');
-                                             setShowInput(false);
-                                          }}>
-                                            <span>{t('addVariable')}</span>
-                                          </Button>
-                                         </div>
-                                        ) : (
-                                          <Button type="white" headerStyle={{width:"100%"}} action={handleClick}>
-                                            <span>{t('addVariable')}</span>
-                                          </Button>
-                                        )}
-                                      </div>
-                                    )
-                                  
-                                  }
+                                              {/* <DeleteButton
+                                                action={() => handleDeleteVariable(variable)}
+                                              /> */}
+                                            </label>
+                                          ))}
+                                            <Button type="white" headerStyle={{width:"100%"}} action={() => {
+                                               setShowVariableModal(true);
+                                               setTypeVariableModal('global');
+                                               setShowInput(false);
+                                            }}>
+                                              <span>{t('addVariable')}</span>
+                                            </Button>
+                                           </div>
+                                          ) : (
+                                            <Button type="white" headerStyle={{width:"100%"}} action={handleClick}>
+                                              <span>{t('addVariable')}</span>
+                                            </Button>
+                                          )}
+                                        </div>
+                                      )
+                                    
+                                    }
                                 </div>
                               )}
                             </div>

@@ -49,7 +49,9 @@ const PanelAutomate = ({
   // setQuestion,
   // question,
   configuration,
-  setConfiguration
+  setConfiguration,
+  roleAutomate,
+  setRoleAutomate
 }) => {
   const {
     selectedEmailConnection,
@@ -74,6 +76,7 @@ const PanelAutomate = ({
   const [filterUserAutomations, setFilterUserAutomations] = useState([]);
   const [categoryInput, setCategoryInput] = useState(null)
   const [categoryOutput, setCategoryOutput] = useState(null)
+  const [toggleChatSettings,setToggleChatSettings] = useState('chat')
 
   const { userAutomations } = useSelector((state) => state.automate);
   const navigate = useNavigate()
@@ -352,7 +355,10 @@ console.log('cardSelected',cardSelected)
       cssToPanelAutomate="cssToPanelAutomate"
       setIsModalAutomate={setIsModalAutomate}
     >
-      <div className={styles.container}>
+      <div className={styles.container} style={{
+        maxWidth:toggleChatSettings == 'setting'  ? '800px' : '80vw',
+        maxHeight:toggleChatSettings == 'setting'  ? '80vh' : '95vh'
+      }}>
         <div className={styles.content}>
           <HeaderCard
             title={title || t("addAutomation")}
@@ -484,6 +490,8 @@ console.log('cardSelected',cardSelected)
                               automationData={automateSelected}
                               searchTerm={searchTerm}
                               description={card.description}
+                              rol={card.role}
+                              setRoleAutomate={setRoleAutomate}
                             />
                           </React.Fragment>
                         )) : dataFilter
@@ -505,6 +513,8 @@ console.log('cardSelected',cardSelected)
                               automationData={automateSelected}
                               searchTerm={searchTerm}
                               description={card.description}
+                              rol={card.role}
+                              setRoleAutomate={setRoleAutomate}
                             />
                           </React.Fragment>
                         ))
@@ -540,6 +550,8 @@ console.log('cardSelected',cardSelected)
                               automationData={automateSelected}
                               searchTerm={searchTerm}
                               description={card.description}
+                              rol={card.role}
+                              setRoleAutomate={setRoleAutomate}
                             />
                           </React.Fragment>
                         )) : dataFilter
@@ -561,6 +573,8 @@ console.log('cardSelected',cardSelected)
                               automationData={automateSelected}
                               searchTerm={searchTerm}
                               description={card.description}
+                              rol={card.role}
+                              setRoleAutomate={setRoleAutomate}
                             />
                           </React.Fragment>
                         ))
@@ -612,6 +626,8 @@ console.log('cardSelected',cardSelected)
                                 automationData={automateSelected}
                                 searchTerm={searchTerm}
                                 description={card.description}
+                                rol={card.role}
+                              setRoleAutomate={setRoleAutomate}
                               />
                             </React.Fragment>
                           );
@@ -640,6 +656,8 @@ console.log('cardSelected',cardSelected)
                                 automationData={automateSelected}
                                 searchTerm={searchTerm}
                                 description={card.description}
+                                rol={card.role}
+                              setRoleAutomate={setRoleAutomate}
                               />
                             </React.Fragment>
                           );
@@ -668,6 +686,8 @@ console.log('cardSelected',cardSelected)
                                 automationData={automateSelected}
                                 searchTerm={searchTerm}
                                 description={card.description}
+                                rol={card.role}
+                              setRoleAutomate={setRoleAutomate}
                               />
                             </React.Fragment>
                           );
@@ -682,7 +702,7 @@ console.log('cardSelected',cardSelected)
               className={styles.formAutomateContainer}
               ref={formAutomateContainerRef}
             >
-              {cardSelected.role == 'input' ? (
+              {roleAutomate == 'input' ? (
                 <AutomatesComponentIn
                   type={type}
                   cardSelected={cardSelected}
@@ -704,6 +724,8 @@ console.log('cardSelected',cardSelected)
                   // setQuestion={setQuestion}
                   selectedAgent={selectedAgent}
                   setShowVariableModalIn={setShowVariableModal}
+                  toggleChatSettings={toggleChatSettings}
+                  setToggleChatSettings={setToggleChatSettings}
                 />
               ) : (
                 <AutomatesComponentOut
@@ -730,6 +752,8 @@ console.log('cardSelected',cardSelected)
                   setShowVariableModal={setShowVariableModal}
                   configuration={configuration} 
                   setConfiguration={setConfiguration}
+                  toggleChatSettings={toggleChatSettings}
+                  setToggleChatSettings={setToggleChatSettings}
                 />
               )}
               

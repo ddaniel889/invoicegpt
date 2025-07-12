@@ -83,7 +83,6 @@
 .cssToPanelAutomate {
   -webkit-animation: scaleUp 300ms ease-out forwards;
   z-index: 2;
-  max-width: 800px;
   background-color: var(--f5-background);
   border-radius: 8px;
   -webkit-border-radius: 8px;

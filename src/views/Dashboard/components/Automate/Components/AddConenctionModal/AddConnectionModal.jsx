@@ -21,7 +21,8 @@ const AddConnectionModal = ({
   customCssChildernContent,
   showTitle = true,
   setQuestion,
-  selectedAgent
+  selectedAgent,
+  showHelpButton = true
 }) => {
   const { t } = useTranslation("Preview");
   const dispatch = useDispatch();
@@ -40,7 +41,7 @@ const navigate = useNavigate()
       className={customCss ? styles.containerCustom : styles.container}
     >
       <div onClick={(e) => e.stopPropagation()} className={styles.content}>
-        {showTitle && (
+        {true && (
           <HeaderCard
             title={
               <div
@@ -51,7 +52,8 @@ const navigate = useNavigate()
              
               </div>
             }
-            childrenLeft={
+            childrenLeft={showHelpButton &&(
+
               <Button headerStyle={{ all: "unset" }}
               action={() => {
                 setQuestion(`${t('automationQuestion', { type })}`)
@@ -67,12 +69,14 @@ const navigate = useNavigate()
                   dispatch(setShowModal('selectAgent'))
                 }
                 // setShowSelectAgent(true)
-
+                
               }}>
                 
               <MoreInfoIcon className={styles.moreInfoContainer} />
 
-            </Button>}
+            </Button>
+              )
+            }
             setState={close}
           >   {IconHeader && (
             <div className={styles.iconTitle}>{IconHeader}</div>

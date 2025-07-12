@@ -33,7 +33,9 @@ const AutomatesComponentIn = ({
   // setQuestion,
   selectedAgent,
   configuration,
-  setConfiguration
+  setConfiguration,
+  toggleChatSettings,
+  setToggleChatSettings
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
@@ -613,6 +615,8 @@ const AutomatesComponentIn = ({
                 setShowVariableModal={setShowVariableModalIn}
                 // setQuestion={setQuestion}
                 selectedAgent={selectedAgent}
+                toggleChatSettings={toggleChatSettings}
+                setToggleChatSettings={setToggleChatSettings}
               />
       {/* {(() => {
         switch (type) {

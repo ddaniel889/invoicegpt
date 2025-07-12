@@ -41,6 +41,7 @@ import { ReactComponent as FTPIcon } from "../../../../assets/WhiteFTPCircle.svg
 import { ReactComponent as HoldedIcon } from "../../../../assets/WhiteHoldedCircle.svg";
 import { ReactComponent as EsPublico } from "../../../../assets/gestionaEsPubliconNewLogoCircle.svg";
 import VariableModal from "../../../VariableModal/VariableModal";
+import ChatAutomate from "../AutomateCreateIn/ChatAutomate/ChatAutomate";
 const AutomateCreateOut = ({
   type,
   configuration,
@@ -54,18 +55,28 @@ const AutomateCreateOut = ({
   setIsModalAutomate,
   setHideAutomate,
   setQuestion,
-  selectedAgent
+  selectedAgent,
+  toggleChatSettings,
+  setToggleChatSettings,
+  showVariableModal,
+  setShowVariableModal,
+  setTypeVariableModal,
+  typeVariableModal
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
   const [showAddConnection, setShowAddConnection] = useState(false);
-  const [typeVariableModal, setTypeVariableModal] = useState("category");
+  // const [typeVariableModal, setTypeVariableModal] = useState("category");
   const [showVariableListModal, setShowVariableListModal] = useState(false);
-  const [showVariableModal, setShowVariableModal] = useState(false);
+  // const [showVariableModal, setShowVariableModal] = useState(false);
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
   const [dataAddConnection, setDataAddConnection] = useState(null);
   const [authDataTelametel, setAuthDataTelametel] = useState([]);
+  const [searchEndpoint,setSearchEndpoint] = useState('')
+
+
+
   const [showContent, setShowContent] = useState({
     info1: false,
     info2: false,
@@ -110,6 +121,11 @@ const AutomateCreateOut = ({
       dispatch(cleanTryConnectionAutomate());
     };
   }, [type]);
+
+    
+const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
+  variable.title.toLowerCase().includes(searchEndpoint.toLowerCase())
+);
 
   useEffect(() => {
     if (type === "Telematel") {
@@ -202,7 +218,9 @@ const AutomateCreateOut = ({
   };
 
   return (
-    <div>
+    <div  style={{
+      height: toggleChatSettings == 'chat' &&'90%',
+    }}>
       {testConnectionFilesOut.success && (
         <AttachmentNotificationOut
           attachments={testConnectionFilesOut.data}
@@ -228,7 +246,12 @@ const AutomateCreateOut = ({
           maxWidth: "250px", 
           width: "unset",
         }}
+        toggleChatSettings={toggleChatSettings}
+        setToggleChatSettings={setToggleChatSettings}
       />
+
+{toggleChatSettings  == 'setting' ? (
+      <>
       <EditableInput
         label={t("automationName")}
         name="automatization"
@@ -294,6 +317,13 @@ const AutomateCreateOut = ({
         setShowGmailModalAddConnection={handleModalAddConnection}
       />
 
+      </>    
+      ) : (
+        <ChatAutomate type={type}/>
+      )}
+
+
+
       {showSelectOutputLocation && (
         <SelectLocation
           onClose={() => setShowSelectOutputLocation(false)}
@@ -302,7 +332,49 @@ const AutomateCreateOut = ({
           }}
         />
       )}
-      {showAddConnection &&
+      {showAddConnection && (() => {
+  const sharedProps = {
+    close: () => setShowAddConnection(false),
+    addConnection,
+    type,
+    iconType,
+    setQuestion,
+    selectedAgent,
+  };
+
+  const componentsMap = {
+    "esPúblico Gestiona": OutDefaultModalAddConnection,
+    "XML": OutDefaultModalAddConnection,
+    "Odoo": OutDefaultModalAddConnection,
+    "Wolters": OutDefaultModalAddConnection,
+    "Notificaciones Whatsapp": OutDefaultModalAddConnection,
+    "Holded": OutDefaultModalAddConnection,
+    "Google Sheets": ModalAddConnection,
+    "Agencia Tributaria": LeyAntifraudeModalAddConnection,
+    "FTP": FTPModalAddConnection,
+    "Telematel": ModalAddConnection,
+  };
+
+  const Component = componentsMap[type];
+
+  if (!Component) return null;
+
+  // Configuración adicional por tipo
+  const extraProps = {};
+  if (type === "Google Sheets") {
+    extraProps.IconLogin = GmailEnG;
+    extraProps.textLogin = t("signinWithGoogle");
+    extraProps.IconHeader = IconHeaderModAddConnection;
+  } else if (type === "Agencia Tributaria" || type === "Telematel") {
+    extraProps.IconHeader = IconHeaderModAddConnection;
+  } else if (type === "FTP") {
+    extraProps.IconType = iconType;
+  }
+
+  return <Component {...sharedProps} {...extraProps} />;
+})()}
+
+      {/* {showAddConnection &&
         (() => {
           switch (type) {
             case "esPúblico Gestiona":
@@ -421,49 +493,65 @@ const AutomateCreateOut = ({
             default:
               return null;
           }
-        })()}
-      {showEndPointVariables && (
-        <AddConnectionModal
-          close={() => dispatch(setShowEndPointVariables(false))}
-          type="Endpoint"
-          custonHeight="auto"
-          customCss={"customCss"}
-          showTitle={false}
-          customCssChildernContent={{ padding: "20px 12px" }}
-          setQuestion={setQuestion}
-          selectedAgent={selectedAgent}
-        >
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "25px" }}
-          >
-            {allVariablesFromEnPoint.length === 0 ? (
-              <div className={styles.variableContainer}>
-                {t("noVariablesAvailable")}
-              </div>
-            ) : (
-              allVariablesFromEnPoint.map((variable) => (
-                <div
-                  key={variable.id}
-                  className={styles.variableContainer}
-                  onClick={() => {
-                    dispatch(setVariableSelectedToEnpoint(variable.title));
-                    dispatch(setShowEndPointVariables(false));
-                  }}
-                >
-                  <div>{variable.title}</div>
-                  <input
-                    type="checkbox"
-                    checked={variable.selected}
-                    onChange={() => { }}
-                  />
-                </div>
-              ))
-            )}
-          </div>
-        </AddConnectionModal>
-      )}
+        })()} */}
+   
+{showEndPointVariables && (
+  <AddConnectionModal
+    close={() => dispatch(setShowEndPointVariables(false))}
+    type="Endpoint"
+    custonHeight="auto"
+    customCss={"customCss"}
+    showTitle={false}
+    customCssChildernContent={{ padding: "0px 12px", maxHeight: "60vh",overflow: 'scroll' }}
+    setQuestion={setQuestion}
+    selectedAgent={selectedAgent}
+    showHelpButton={false}
+  >
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "25px",
+        height: "100%",
+        // overflowY: "auto",
+      }}
+    >
+      <input
+        type="text"
+        placeholder={t("searchVariable")}
+        value={searchEndpoint}
+        onChange={(e) => setSearchEndpoint(e.target.value)}
+        className={styles.searchEndpointInput}
+      />
 
-{showVariableModal && (
+      {filteredVariables.length === 0 ? (
+        <div className={styles.variableContainer}>
+          {t("noVariablesAvailable")}
+        </div>
+      ) : (
+        filteredVariables.map((variable) => (
+          <div
+            key={variable.id}
+            className={styles.variableContainer}
+            onClick={() => {
+              dispatch(setVariableSelectedToEnpoint(variable.title));
+              dispatch(setShowEndPointVariables(false));
+            }}
+          >
+            <div>{variable.title}</div>
+            <input
+              type="checkbox"
+              checked={variable.selected}
+              onChange={() => {}}
+            />
+          </div>
+        ))
+      )}
+    </div>
+  </AddConnectionModal>
+)}
+
+{/* {showVariableModal && (
         <VariableModal
           setShowVariableModal={setShowVariableModal}
           VariableModal={showVariableModal}
@@ -475,7 +563,7 @@ const AutomateCreateOut = ({
             width: '102vw'
           }}
           />
-      )}
+      )} */}
 
       {showGmailModalAddConnection && (
         <ModalAddConnection

@@ -57,7 +57,9 @@ const AutomateCreateIn = ({
   showVariableModal,
   setShowVariableModal,
   // setQuestion,
-  selectedAgent
+  selectedAgent,
+  toggleChatSettings,
+  setToggleChatSettings
 }) => {
   const dispatch = useDispatch();
   const [t] = useTranslation("AutomatesComponent");
@@ -67,7 +69,6 @@ const AutomateCreateIn = ({
   const [authDrive, setAuthDrive] = useState([]);
   const [userDevices, setUserDevices] = useState([]);
   const [authOneDrive, setAuthOneDrive] = useState([]);
-  const [toggleChatSettings,setToggleChatSettings] = useState('setting')
 
   const iconComponents = {
     "Gmail": <GmailIcon/>,
@@ -304,7 +305,9 @@ const AutomateCreateIn = ({
 
 
   return (
-    <div >
+    <div style={{
+      height: toggleChatSettings == 'chat' &&'90%',
+    }}>
       {automate.tryConnectionAutomate.success && (
         <AttachmentNotification
           attachments={automate.tryConnectionAutomate.data}
@@ -359,10 +362,7 @@ const AutomateCreateIn = ({
       {toggleChatSettings  == 'setting' ? (
       <div className={styles.automateContainer}>
 
-        {isOpenAutomate && (
-        <StatsAutomate
-        />
-        )}
+        <StatsAutomate/>
 
         <div className={styles.inputContainer}>
           <EditableInput

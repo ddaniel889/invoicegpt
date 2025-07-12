@@ -35,6 +35,8 @@ const CardAutomate = ({
   fromWhere,
   searchTerm,
   description,
+  rol,
+  setRoleAutomate,
   // handleCloseNewClient,
   showDeletePopup = () => {}, 
   setShowDeletePopup,
@@ -206,6 +208,7 @@ const CardAutomate = ({
           console.log('automateSelected',automateSelected)
           e.preventDefault();
           e.stopPropagation();
+          if(setRoleAutomate) setRoleAutomate(rol);
          setHideAutomate &&  setHideAutomate(true)
          onCardClick && onCardClick(id)
           if (fromPanel) {
