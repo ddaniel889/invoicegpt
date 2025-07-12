@@ -40,7 +40,9 @@ const AutomatesComponentOut = ({
   setQuestion,
   selectedAgent,
   configuration,
-  setConfiguration
+  setConfiguration,
+  toggleChatSettings,
+  setToggleChatSettings
 }) => {
   const [t] = useTranslation("AutomatesComponent");
   const { user } = useSelector((state) => state.user);
@@ -514,6 +516,8 @@ const AutomatesComponentOut = ({
                 setShowVariableModal={setShowVariableModal}
                 setQuestion={setQuestion}
                 selectedAgent={selectedAgent}
+                toggleChatSettings={toggleChatSettings}
+                setToggleChatSettings={setToggleChatSettings}
               />
       {/* {(() => {
         switch (type) {
@@ -527,7 +531,7 @@ const AutomatesComponentOut = ({
                 setShowCategory={handlePopUps}
                 formAutomateContainerRef={formAutomateContainerRef}
                 iconType={<EsPublico height={25} width={25} />}
-                IconHeaderModAddConnection={EsPublico}
+                IconHeaderModvariaConnection={EsPublico}
                 close={close}
                 setIsModalAutomate={setIsModalAutomate}
                 setHideAutomate={setHideAutomate}

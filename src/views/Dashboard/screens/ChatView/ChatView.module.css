@@ -185,7 +185,9 @@
       }
     }
   }
-
+.messageAutomateContainer{
+  height: 100%;
+}
 
 }
 
@@ -1505,6 +1507,12 @@
   &.hidden {
     display: none;
   }
+}
+
+.chatAutomate{
+  /* height: calc(100vh - 290px); */
+  height: 100%;
+  overflow: clip;
 }
 
 /* .goToAgents {

@@ -46,7 +46,8 @@ const Automate = ({
   setSelectedAutomateToDelete,
   search,
   setHideAutomate,
-  hideAutomate
+  hideAutomate,
+  setRoleAutomate
 }) => {
   const data = AutomateDataComponent();
   const [t] = useTranslation("Automate");
@@ -400,6 +401,7 @@ const Automate = ({
                       const filteredAutomation = data.find(
                         (automation) => automation?.type === card?.type
                       );
+                      console.log('filteredAutomation',filteredAutomation)
                       return (
                         <>
                         {/* {JSON.stringify(card.selectedActionFrequency)} */}
@@ -412,6 +414,7 @@ const Automate = ({
                           name={filteredAutomation?.automateName}
                           nameTitle={card.inputValue}
                           image={filteredAutomation?.image}
+                          rol={filteredAutomation?.role}
                           automationData={card}
                           isBorders={true}
                           last={i === dataFilter.length - 1}
@@ -424,6 +427,7 @@ const Automate = ({
                           setSelectedAutomateToDelete={setSelectedAutomateToDelete}
                           close={close}
                           setHideAutomate={setHideAutomate}
+                          setRoleAutomate={setRoleAutomate}
                         />
                         </>
                       );

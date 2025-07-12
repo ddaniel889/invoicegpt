@@ -161,7 +161,8 @@ export const ChatBody = ({
   finishedResponseBot,
   setIsPaused,
   isPaused,
-  tokens
+  tokens,
+  chatAutomate
 }) => {
 
 
@@ -2071,14 +2072,14 @@ export const ChatBody = ({
       </div>
       <div
         ref={containerRef}
-        className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent} ${isDragging && styles.hidden}`}
+        className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent} ${chatAutomate && styles.chatAutomate} ${isDragging && styles.hidden}`}
         onDragEnter={handleDragEnter}
         onDragOver={handleDragOver}
       >
-        <div className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}`} >
+        <div className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}  ${chatAutomate && styles.chatAutomate} `} >
           <div
             ref={messageContainerRef}
-            className={`${styles.messageContainer} `}
+            className={`${styles.messageContainer} ${chatAutomate && styles.messageAutomateContainer}`}
           >
             {activeDateLabel && (
               <div className={styles.stickyDateSeparator}>

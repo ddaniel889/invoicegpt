@@ -514,7 +514,9 @@ const ChatAutomate = ({stateDoc,type}) => {
     };
   
   return (
-    <div>
+    <div style={{
+      height: 'calc(100% - 55px)',
+    }}>
         
       <ChatBody
         handleChat={handleChat}
@@ -535,10 +537,11 @@ const ChatAutomate = ({stateDoc,type}) => {
         showInfoMessage={showInfoMessage}
         isAgentPopup={false}
         agentId={`agent${type}`}
-        chatId={id}
+        chatId={type}
         itemsSelected={itemsSelected}
         setItemsSelected={setItemsSelected}
         hiddeCarousel={true}
+        chatAutomate={true}
       />
       {showCorporativeModal && (
         <CorporativeModalText

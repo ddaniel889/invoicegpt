@@ -12,6 +12,7 @@ import {
 } from "../../../../actions/user";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import { useTranslation } from "react-i18next";
+import CustomDropdown from "../CustomDropdown/CustomDropdown";
 
 const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,setConfiguration,uniqueVariable,bgCustom={} }) => {
   const dispatch = useDispatch();
@@ -47,16 +48,18 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
       _id: `local-${Date.now()}`, 
       title,
       description,
-      type,
+      category:type,
       selected: false,
       isLocal: true,
-      typeAutomate:typeInput,
+      type:typeInput,
       required
     };
 
     setLocalVariables((prev) => [...prev, newLocal]);
     setTitle("");
     setDescription("");
+    setTypeInput('')
+    setRequired(false)
   };
 
   const toggleSelected = (id, variable) => {
@@ -107,9 +110,9 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
           variableData: {
             title: v.title,
             description: v.description,
-            type: v.type,
+            category: v.category,
             selected: selectedIds.has(v._id),
-            typeAutomate:v.typeAutomate,
+            type:v.type,
             required:v.required
           },
         })
@@ -173,24 +176,45 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
                   ? t("selectCategory")
                   : t("selectVariable_generic", { type })}
             </p>
-            <input
+         <div className={styles.titleTypeContainer}>
+         <input
               type="text"
               placeholder={t('title')}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
-            {type === "concept" || type === 'automate' && (
-              <input
+              {type === 'global'  &&(
+             <CustomDropdown
+              options={['uuid','string','inter']}
+              selectedOption={typeInput}
+              height="26px"
+              textStyles={{
+                display: "flex",
+                textWrap:"nowrap",
+                gap: "5px",
+                fontWeight: 500,
+                color: "#3d3c42",
+                colorHeader: "#3d3c42",
+                marginLeft: "6px",
+                userSelect: "none",
+                borderRadius:"8px"
+              }}
+              setSelectedOption={(selected) =>
+                setTypeInput(selected)
+              }
+            />
+                )}
+         </div>
+            {type === "concept" || type === 'global' && (
+              <textarea
                 type="text"
                 placeholder={t("description")}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
             )}
-                {type === 'automate'  &&(
-                    <input type="text" placeholder={t('type')} onChange={(e) => setTypeInput(e.target.value)} value={typeInput}/>
-                )}
-            {type === 'automate'  && (
+             
+            {type === 'global'  && (
               <div className={styles.requiredContainer}>
                 <input
                   type="checkbox"
@@ -225,7 +249,7 @@ const VariableModal = ({ setShowVariableModal, type,VariableModal,configuration,
                 {allVariables.map((variable) => (
                   <label key={variable._id} className={styles.variableItem}>
                     <div className={styles.leftSideVariableItem}>
-                      {type !== 'automate' && (
+                      {type !== 'global' && (
                         <input
                         type="checkbox"
                         checked={selectedIds.has(variable._id)}

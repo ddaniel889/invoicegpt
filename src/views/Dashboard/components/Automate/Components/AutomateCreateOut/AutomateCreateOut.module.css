@@ -316,3 +316,20 @@
 .variableContainer:hover {
   background-color: var(--ececf1-background);
 }
+
+.searchEndpointInput{
+  width: 100%;
+  box-sizing: border-box;
+  border: none;
+    outline: none;
+    font-size: 14px;
+    font-weight: 400;
+    min-height: 45px !important;
+    background-color: var(--f4-background);
+    border-radius: 5px;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px;
+    position: sticky;
+    top: 0px;
+}

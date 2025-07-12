@@ -2201,7 +2201,7 @@ const createVariable = async (req, res) => {
     const user = req.user;
 
 
-    if (!variableData?.title || !variableData?.type) {
+    if (!variableData?.title || !variableData?.category) {
       return res.status(400).json({ error: "El título y el tipo son obligatorios." });
     }
     const id = user._id.split("_").pop();
@@ -2211,7 +2211,7 @@ const createVariable = async (req, res) => {
     const existing = await dbVariables.find({
       selector: {
         title: variableData.title,
-        type: variableData.type,
+        category: variableData.category,
         ...(variableData.email && { email: variableData.email }),
         userId: user._id,
       },
@@ -2264,7 +2264,7 @@ const getVariablesByType = async (req, res) => {
     const dbVariables = await connectDB(`db_${id}_variables`);
 
     // Construimos el selector dinámico
-    const selector = { type };
+    const selector = {category: type };
 
     // ✅ Condición mejorada para evitar ejecutar búsqueda innecesaria
     if (search && typeof search === 'string' && search.trim() !== "" && search !== 'undefined') {
@@ -2273,7 +2273,7 @@ const getVariablesByType = async (req, res) => {
       selector["$or"] = [
         { title: { $regex: searchTerm } },
         { description: { $regex: searchTerm } },
-        { typeAutomate: { $regex: searchTerm } }
+        { type: { $regex: searchTerm } }
       ];
     }
 
