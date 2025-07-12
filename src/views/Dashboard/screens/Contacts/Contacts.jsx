@@ -934,7 +934,7 @@ const Contacts = () => {
         {showSelectAgent && (
           <SelectAgentModal
             setState={setShowSelectAgent}
-            setSelectedAgent={setSelectedAgent}
+            // setSelectedAgent={setSelectedAgent}
           />
         )}
         {showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}

@@ -78,7 +78,7 @@ import { setShowModal } from "../../../../slices/userSlices";
 import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
 
 
-
+import MessageDoc from "../MessageDoc/MessageDoc";
 
 // import { setShowModal } from "../../../../slices/userSlices";
 
@@ -127,6 +127,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const [elapsedTime, setElapsedTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+
+
+  
 
 
   const getAllNotificationsFn = async () => {
@@ -918,7 +921,7 @@ useEffect(() => {
         })
         setShowOptions(false)
       },
-      shortCut: "Alt + O",
+      shortCut: "Alt + B",
     },
     {
       icon: <StarPlus />,
@@ -975,7 +978,7 @@ useEffect(() => {
             break;
           case 'o':
             e.preventDefault();
-            menuItems.find(item => item.shortCut === "Alt + O")?.action();
+            menuItems.find(item => item.shortCut === "Alt + B")?.action();
             setSettingMenuIsVisible(false);
             break;
           case 'j':
@@ -1702,7 +1705,7 @@ useEffect(() => {
         <SelectAgentModal
           close={() => dispatch(setShowModal(false))}
           setState={() => dispatch(setShowModal(false))}
-          setSelectedAgent={setSelectedAgent}
+          // setSelectedAgent={setSelectedAgent}
           // question={question}
         />
       )}
@@ -1715,6 +1718,11 @@ useEffect(() => {
           type={typeVariableModal}
           fromAutomateOut={"SelectCategoryAndConcept"}
         />
+      )}
+
+
+      {true && (
+        <MessageDoc />
       )}
 
 

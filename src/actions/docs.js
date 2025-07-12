@@ -32,9 +32,6 @@ export const addDoc = createAsyncThunk(
 
       if (error.response?.status === 501) logout();
 
-      return rejectWithValue(
-        error.response ? error.response.data : error.message
-      );
     }
   }
 );
@@ -62,9 +59,6 @@ export const updateContactId = createAsyncThunk(
       if (error.response.status === 501) logout()
 
 
-      return rejectWithValue(
-        error.response ? error.response.data : error.message
-      );
     }
   }
 );
@@ -91,9 +85,6 @@ export const updateDoc = createAsyncThunk(
       if (error.response.status === 501) logout()
 
 
-      return rejectWithValue(
-        error.response ? error.response.data : error.message
-      );
     }
   }
 );
@@ -120,10 +111,6 @@ export const getAllDocsByContact = createAsyncThunk(
 
       if (error.response.status === 501) logout()
 
-
-      return rejectWithValue(
-        error.response ? error.response.data : error.message
-      );
     }
   }
 );
@@ -150,9 +137,6 @@ export const deleteDocs = createAsyncThunk(
 
       if (error.response.status === 501) logout()
 
-      return rejectWithValue(
-        error.response ? error.response.data : error.message
-      );
     }
   }
 );
@@ -178,10 +162,6 @@ export const getOneDocsById = createAsyncThunk(
     } catch (error) {
       console.error('error dbd', error)
       if (error.response.status === 501) logout()
-
-      return rejectWithValue(
-        error.response ? error.response.data : error.message
-      );
     }
   }
 );
@@ -209,9 +189,6 @@ export const deleteAssetFromDocs = createAsyncThunk(
 
       if (error.response.status === 501) logout()
 
-      return rejectWithValue(
-        error.response ? error.response.data : error.message
-      );
     }
   }
 );
@@ -236,9 +213,7 @@ export const saveQRConfigToDb = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error('Error saving QR config:', error);
-      return rejectWithValue(
-        error.response ? error.response.data : error.message
-      );
+
     }
   }
 );
@@ -277,9 +252,7 @@ export const saveSelectedQRConfigToDoc = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error saving selected QR config:", error);
-      return rejectWithValue(
-        error.response ? error.response.data : error.message
-      );
+
     }
   }
 );
@@ -304,9 +277,7 @@ export const fetchQRConfigurations = createAsyncThunk(
       return res.data.configurations || [];
     } catch (error) {
       console.error("Error fetching QR configurations:", error);
-      return rejectWithValue(
-        error.response ? error.response.data : error.message
-      );
+
     }
   }
 );

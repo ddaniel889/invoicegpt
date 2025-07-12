@@ -5,7 +5,6 @@ import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import ContactsPopup from "../../components/ContactsPopup/ContactsPopup";
 import styles from "./ChatView.module.css";
 import MiniProfileModal from "./MiniProfileModal/MiniProfileModal.jsx";
-// import apiBackend from "@src/apiBackend.js";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
@@ -14,7 +13,6 @@ import { ReactComponent as InternetIconChat } from "../../assets/InternetIconCha
 import { ReactComponent as BlackClip } from "../../assets/paperClipBlack.svg";
 import { ReactComponent as BlackMicrophone } from "../../assets/paperMicrophone.svg";
 import { ReactComponent as AddPlus } from "../../assets/Plus Icon Black.svg";
-// import { ReactComponent as ArrowLeft } from "../../assets/ArrowLeftWhite.svg";
 import { ReactComponent as IconClose } from "../../assets/closeGray.svg";
 import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
 import { ReactComponent as GrayDiagonalArrow } from "../../assets/GrayDiagonalArrow.svg";
@@ -23,10 +21,7 @@ import { ReactComponent as SoundOffIcon } from "../../assets/SoundOffIcon.svg";
 import { ReactComponent as SoundOnIcon } from "../../assets/SoundOnIcon.svg";
 import { ReactComponent as TokenOpenAI } from "../../assets/tokenOpenAI.svg";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
-// import ExploreCommuniti from "./ExploreCommuniti/ExploreCommuniti.jsx"
-// import horizontalDots from "../../assets/S3/horizontalDots.svg";
 import * as XLSX from "xlsx";
-// import ImageEmpty from "../../assets/ImageEmpty.svg";
 import React, { useState } from "react";
 import analizeBill from "../../assets/analizeBill.svg";
 import { ReactComponent as ArrowUp } from "../../assets/arrowUp.svg";
@@ -40,7 +35,6 @@ import { ReactComponent as IconFacturaGPT } from "../../assets/FacturaLogoIconGr
 import { ReactComponent as PauseIcon } from "../../assets/PauseIcon.svg";
 
 import orangeAgentIcon from "../../assets/orangeAgentIcon.svg";
-// import l from "../../assets/lIcon.svg";
 import ModalConnectionGoogle from "../../components/Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail.jsx";
 
 
@@ -49,7 +43,8 @@ import { formatAgoDate } from "../../../../utils/agoDateUtil.js";
 import AutomateDataComponent from "../../components/Automate/utils/automatesJson.js";
 import ChatTags from "./ChatTags/ChatTags.jsx";
 
-import { ReactComponent as IconVerify } from "./assets/icon-tag.svg";
+import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
+import { ReactComponent as IconVerify } from "./assets/icon-verify.svg";
 
 import { ReactComponent as IconAgent } from "./assets/icon-agent.svg";
 import { ReactComponent as IconAttach } from "./assets/icon-attach.svg";
@@ -59,7 +54,6 @@ import { ReactComponent as IconClock } from "./assets/icon-clock.svg";
 import { ReactComponent as IconCopy } from "./assets/icon-copy.svg";
 import { ReactComponent as IconDelete } from "./assets/icon-delete.svg";
 import { ReactComponent as IconDownload } from "./assets/icon-download.svg";
-import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
 import { ReactComponent as IconEmail } from "./assets/icon-email.svg";
 import { ReactComponent as IconField } from "./assets/icon-field.svg";
 import { ReactComponent as IconLocation } from "./assets/icon-location.svg";
@@ -87,7 +81,6 @@ mermaid.initialize({
 
 import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
 import NewAgentComponent from "../../components/NewAgentComponent/NewAgentComponent.jsx";
-// import { duplicateAgent, getAgents } from "../../../../actions/agents.js";
 import { getAutomatesByIds, importData } from "../../../../actions/automate.js";
 
 
@@ -101,15 +94,9 @@ import {
 
 import { getTokens, updateAccount, updateTokens } from "../../../../actions/user";
 
-// import {
-// } from "@src/actions/chat";
-
-
-import { setSelectedAgent } from "@src/slices/chatSlices";
 import { setShowAutomation, } from "@src/slices/userSlices";
 
 import { apiUrl } from "../../../../apiBackend.js";
-// import Button from "../../components/Button/Button.jsx";
 import { useTranslation } from "react-i18next";
 import i18n from "../../../../i18.js";
 import { setAsset, setFatherNewAsset, setIdFatherNewAsset } from "../../../../slices/assetsSlices.js";
@@ -120,9 +107,11 @@ import BtnOPtionsMessage from "./BtnOptionsMessage/BtnOPtionsMessage.jsx";
 import Scroller from "./ChatTags/Scroller.jsx";
 import SelectAgentModal from "./SelectAgentModal/SelectAgentModal.jsx";
 
+import MessageApi from "./ApiPage/ApiPage.jsx";
 
 import DonutTimer from "./DonutTimer/DonutTimer.jsx";
 
+import { setMessageDocsShow, setMessageDocsData } from "../../../../slices/docsSlices";
 
 export const ChatBody = ({
   itemsSelected,
@@ -137,16 +126,11 @@ export const ChatBody = ({
   inputValue,
   setInputValue,
   userData,
-  //  stateAutomate,
-  // setStateAutomate,
   showNewAgent,
   setShowNewAgent,
   isAgentPopup,
   setUserData,
   hiddeCarousel,
-  // setIdSelectedAgent,
-  // setSelectedAgent,
-  // selectedAgent,
   chatId,
   setChatAgentId,
   isAgentModal,
@@ -160,11 +144,11 @@ export const ChatBody = ({
   setFilePayload,
   newChat,
   setNewChat,
-  setContainsArroba,
+  // setContainsArroba,
   containsArroba,
   handleSelectItem,
   windowWidth,
-  currentChat,
+  // currentChat,
   setSearchInWeb,
   searchInWeb,
   setTokenInput,
@@ -180,38 +164,258 @@ export const ChatBody = ({
   tokens
 }) => {
 
-  useEffect(() => {
-    if (!inputValue && proptText) {
-      setInputValue(proptText);
-    }
-  }, [proptText]);
 
   const [t] = useTranslation(["ChatView", "Preview"]);
+
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const location = useLocation()
-  const [isFocused, setIsFocused] = useState(false);
-  const messageContainerRef = useRef(null);
-  const textareaRef = useRef(null);
-  const containerRef = useRef(null);
-  const [imageError, setImageError] = useState(false);
-  const [scrollTop, setScrollTop] = useState(0);
-  const [showMiniProfileModal, setShowMiniProfileModal] = useState()
-  const recorderRef = useRef();
 
 
 
   const {
-    agents,
-    loading: loadingAgent,
-    error,
-    selectedAgent,
-  } = useSelector((state) => state.agents);
+    selectedAgent
+  } = useSelector((state) => state.chat);
+
+
+  const recommendedQuestions = [
+    t("recommendedQuestions1"),
+    t("recommendedQuestions2"),
+    t("recommendedQuestions3"),
+    t("recommendedQuestions4"),
+    t("recommendedQuestions5"),
+    t("recommendedQuestions6"),
+    t("recommendedQuestions7"),
+    t("recommendedQuestions8"),
+    t("recommendedQuestions9"),
+    t("recommendedQuestions10"),
+    t("recommendedQuestions11"),
+    t("recommendedQuestions12"),
+    t("recommendedQuestions13"),
+    t("recommendedQuestions14"),
+    t("recommendedQuestions15"),
+  ];
+
+  const imageExtensions = ["png", "jpg", "jpeg", "gif", "bmp", "svg", "webp"];
+
+
+
+
+
+
+  const recorderRef = useRef();
+  const fileInputRef = useRef(null);
+  const textareaRef = useRef(null);
+  const containerRef = useRef(null);
+  const dragTimeoutRef = useRef(null);
+  const dragCounterRef = useRef(0);
+  const dragContainerRef = useRef(null);
+  const attachmentAreaRef = useRef(null);
+  const dynamicTableRef = useRef(null)
+
+
+  const [loadingStates, setLoadingStates] = useState([]);
+
+  const [isDropping, setIsDropping] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const [fileInfo, setFileInfo] = useState(null);
+  const [isFocused, setIsFocused] = useState(false);
+  const messageContainerRef = useRef(null);
+
+  const [imageError, setImageError] = useState(false);
+  const [scrollTop, setScrollTop] = useState(0);
+  const [showMiniProfileModal, setShowMiniProfileModal] = useState()
+  const [isTokenValid, setIsTokenValid] = useState("loading");
+  const [iniVoice, setIniVoice] = useState(false)
+
+
+  const [processingTime, setProcessingTime] = useState(0)
+  const [showImportAttachment, setShowImportAttachment] = useState(false)
+  const [endTime, setEndTime] = useState(30)
+
+  const [muted, setMuted] = useState(() => {
+    const stored = localStorage.getItem("mutedSound");
+    return stored === null ? true : stored === "true";
+  });
+
+  const [lastMessageText, setLastMessageText] = useState('')
+  const [lastMessageTime, setLastMessageTime] = useState(0)
+
+
+  const [selectedAutomate, setSelectedAutomate] = useState(null)
+  const [automations, setAutomations] = useState([])
+
+  const [shouldRenderActions, setShouldRenderActions] = useState(false);
+
+
+
+  const [showVoiceRecorder, setShowVoiceRecorder] = useState(false);
+  const [voiceMessage, setVoiceMessage] = useState(null);
+  const [editingVariableIndices, setEditingVariableIndices] = useState([]);
+
+
+  let lastDateLabel = null;
+
+  const currentLang = i18n.language;
+  const locales = {
+    English: enUS,
+    Español: es,
+    Français: fr,
+    Português: pt,
+    Deutsch: de,
+    Italiano: it,
+    日本語: ja,
+    中文: zhCN,
+  };
+
+
+  const [events, setEvents] = useState([{
+    default: 'Escaneando el archivo..',
+    title: 'Se esta procesando el archivo',
+    description: '{size} - {name}',
+    type: 'upload',
+    data: {
+      size: null,
+      name: null,
+      extension: null,
+      time: 0
+    }
+  }, {
+    default: 'Cargando automatización..',
+    title: 'Leyendo la automatización de {name}',
+    description: '{timestamp} fue creada',
+    type: 'automate',
+    data: {
+      id: null,
+      name: null,
+      type: null,
+      timestamp: null,
+      time: 0
+    }
+  }, {
+    default: 'Se extraeran los datos del documento',
+    title: 'Extrayendo información de {type}',
+    description: '{parameters} parámetros detectados',
+    type: 'extract',
+    data: {
+      parameters: null,
+      type: null,
+      time: 0
+    }
+  }, {
+    default: 'Se importaran la información recibida',
+    title: 'Se han detectado estos datos',
+    description: '{contacts} contactos - {actives} activos - {documents} documento',
+    type: 'import',
+    data: {
+      contacts: null,
+      actives: null,
+      documents: null,
+      repeatData: null,
+      time: 0
+    }
+  }, {
+    default: 'Esperando a completar la automatización',
+    title: 'Generando reporte',
+    description: '{percent}% de la información fue procesada',
+    type: 'report',
+    data: {
+      percent: null,
+      time: 0
+    }
+  }])
+
+
+
+  const groupedMessages = messages.reduce((acc, message) => {
+    let dateKey;
+    try {
+      const dateObj = new Date(message.timestamp);
+      if (isNaN(dateObj.getTime())) throw new Error("Invalid date");
+      dateKey = dateObj.toISOString().slice(0, 10);
+    } catch {
+      dateKey = new Date().toISOString().slice(0, 10);
+    }
+
+    if (!acc[dateKey]) acc[dateKey] = [];
+    acc[dateKey].push(message);
+    return acc;
+  }, {});
+  const locale = locales[currentLang] || locales['English'];
+
+
+
+
+  const [voiceChat, setVoiceChat] = useState(false);
+  const [finalTranscript, setFinalTranscript] = useState("");
+  const [countdownNumber, setCountdownNumber] = useState(null);
+  const [shouldSendTranscript, setShouldSendTranscript] = useState(false);
+  const finalTranscriptRef = useRef("");
+  const countdownNumberRef = useRef(5);
+  const recognitionRefAudio = useRef(null);
+  const countdownRef = useRef(null);
+
+
+
+  const [messageHistory, setMessageHistory] = useState([]);
+  const [historyIndex, setHistoryIndex] = useState(-1);
+  const [isNavigatingHistory, setIsNavigatingHistory] = useState(false);
+
+
+  const [hasStoppedRecording, setHasStoppedRecording] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+
+
+
+  const scrollContainerRef = useRef(null);
+
+  const combinedRef = (el) => {
+    messageContainerRef.current = el;
+    scrollContainerRef.current = el;
+  };
+
+
+
+  const [activeDateLabel, setActiveDateLabel] = useState(null);
+  const observerRefs = useRef({});
+  const dateLabelRefs = useRef({});
+
+
+
+  let options = [
+    {
+      name: t('tokenOpenAI'),
+      label: <> <TokenOpenAI height={20} width={20} /> {t("tokenOpenAI")}</>,
+      subOptions: tokens?.tokens?.map(tok => { return { display: tok.token.slice(0, 23), value: tok.token } })
+
+    },
+    {
+      name: t('tokenDeekSeek'),
+      label: t("tokenDeekSeek"),
+      subOptions: []
+
+    },
+  ];
+
+  let optionsFiltered = options.filter(option => option?.subOptions?.length > 0)
+
+  // let selectedOption = user?.tokens?.find(tok => tok.active)
+  const currentToken = tokens?.tokens?.find(tok => tok.active)?.token
+
+  const [selectedOption, setSelectedOption] = useState({ [t('tokenOpenAI')]: currentToken });
+
+
+  const [isListening, setIsListening] = useState(false);
+  const [transcript, setTranscript] = useState("");
+  const recognitionRef = useRef(null);
+
 
 
   // Función para formatear texto similar a WhatsApp
   const formatWhatsAppText = (text) => {
-    if (!text) return '';
+    if (!text || typeof text !== 'string') return '';
 
     // Patrones de formateo similares a WhatsApp
     const patterns = [
@@ -241,10 +445,12 @@ export const ChatBody = ({
 
     // Aplicar cada patrón de formateo
     patterns.forEach(pattern => {
-      formattedText = formattedText.replace(pattern.regex, pattern.replacement);
+      if (typeof formattedText === 'string' && formattedText) {
+        formattedText = formattedText.replace(pattern.regex, pattern.replacement);
+      }
     });
 
-    return formattedText;
+    return formattedText || '';
   };
 
   const parseText = (text) => {
@@ -311,356 +517,6 @@ export const ChatBody = ({
     textareaRef.current?.focus();
   };
 
-  useEffect(() => {
-    const textarea = textareaRef.current;
-    if (!textarea) return;
-
-    const handleScroll = () => {
-      setScrollTop(textarea.scrollTop);
-    };
-
-    textarea.addEventListener('scroll', handleScroll);
-    return () => textarea.removeEventListener('scroll', handleScroll);
-  }, []);
-
-
-
-  const [selectedAutomate, setSelectedAutomate] = useState(null)
-  const [automations, setAutomations] = useState([])
-
-  useEffect(() => {
-    const fn = async () => {
-      const response = await dispatch(getAutomatesByIds({ ids: selectedAgent?.automations }))
-
-      if (response.payload.success) {
-        setAutomations(response.payload.automations)
-      }
-    }
-
-
-    if (selectedAgent?._id && selectedAgent?.automations?.length > 0) {
-      fn()
-    }
-  }, [selectedAgent?._id]);
-
-
-
-
-
-  const contactsRef = useRef(null);
-
-  const handleBlur = (event) => {
-    setTimeout(() => {
-      if (
-        contactsRef.current &&
-        !contactsRef.current.contains(event.relatedTarget)
-      ) {
-        setIsFocused(false);
-      }
-    }, 100);
-  };
-
-  const actions = [
-    {
-      id: 0,
-      img: orangeAgentIcon,
-      text: t("createAnAgent"),
-      action: () => {
-        // setIdSelectedAgent(null);
-        navigate(`/admin/agent`, { state: { backgroundLocation: location } });
-      },
-    },
-    {
-      id: 1,
-      img: analizeBill,
-      text: t("analyzeYourBilling"),
-    },
-    {
-      id: 2,
-      img: analizeBill,
-      text: t("createAnInvoice"),
-    },
-    {
-      id: 3,
-      img: askDocument,
-      text: t("askAboutYourDocuments"),
-      message: t("documentMessages"),
-    },
-    {
-      id: 4,
-      img: askAssets,
-      text: t("askAbourYourAssets"),
-      message: t("assetMessages"),
-    },
-    {
-      id: 5,
-      img: askClient,
-      text: t("askAbourYourClients"),
-      message: t("contactMessages"),
-    },
-    {
-      id: 6,
-      img: askHelp,
-      text: t("askForHelp"),
-    },
-  ];
-
-  const [isModalAutomate, setIsModalAutomate] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
-
-  const [showCreateFolder, setShowCreateFolder] = useState(false);
-  const [showLocationModal, setShowLocationModal] = useState(false);
-
-  const [showNewTagModal, setShowNewTagModal] = useState(false);
-  const [showNewContact, setShowNewContact] = useState(false);
-  const [showNewProduct, setShowNewProduct] = useState(false);
-  const [showNewBill, setShowNewBill] = useState(false);
-  const [showUploadFile, setShowUplaodFile] = useState(false);
-  const buttonRefs = useRef({});
-
-
-
-  const automateData = AutomateDataComponent()
-
-
-
-
-
-  const openModalAutomate = () => {
-    setIsModalAutomate(true);
-    setIsOpen(false);
-  };
-  const closeModalAutomate = () => {
-    setTypeContentAutomate("");
-    setIsModalAutomate(false);
-  };
-
-  const fileInputRef = useRef(null);
-  const [fileInfo, setFileInfo] = useState(null);
-
-  const buildChatGptPayload = (info) => {
-    return {
-      name: info.name,
-      type: info.type,
-      extension: info.extension,
-      content:
-        info.content ||
-        info.base64 ||
-        info.message ||
-        "Sin contenido procesado",
-    };
-  };
-
-  const handleFileChange = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    const fileType = file.type;
-    const fileExtension = file.name.split(".").pop().toLowerCase();
-
-    let fileInfo = {
-      name: file.name,
-      size: (file.size / 1024).toFixed(2) + " KB",
-      type: fileType,
-      extension: fileExtension,
-    };
-
-    try {
-      if (fileExtension === "xlsx") {
-        fileInfo.content = await handleExcelFile(file);
-      } else if (fileType.startsWith("text/") || fileExtension === "json") {
-        fileInfo.content = await readFileAsText(file);
-      } else if (fileType.startsWith("image/") || fileExtension === "pdf") {
-        fileInfo.base64 = await readFileAsDataURL(file);
-      } else {
-        fileInfo.message = "Tipo de archivo no manejado específicamente";
-      }
-
-      setFileInfo(fileInfo);
-      setFilePayload(buildChatGptPayload(fileInfo));
-    } catch (error) {
-      console.error("Error procesando archivo:", error);
-    }
-  };
-
-  const readFileAsText = (file) => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = reject;
-      reader.readAsText(file);
-    });
-  };
-
-  const readFileAsDataURL = (file) => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const base64 = reader.result;
-        resolve(base64);
-      };
-      reader.onerror = (error) => {
-        console.error('Error reading file:', error);
-        reject(error);
-      };
-      reader.readAsDataURL(file);
-    });
-  };
-
-  const handleExcelFile = async (file) => {
-    const arrayBuffer = await file.arrayBuffer();
-    const data = new Uint8Array(arrayBuffer);
-    const workbook = XLSX.read(data, { type: "array" });
-    const sheetName = workbook.SheetNames[0];
-    const sheet = workbook.Sheets[sheetName];
-    return XLSX.utils.sheet_to_json(sheet);
-  };
-
-  const handleButtonClick = () => {
-    fileInputRef.current.click();
-  };
-
-  const [isListening, setIsListening] = useState(false);
-  const [transcript, setTranscript] = useState("");
-  const recognitionRef = useRef(null);
-
-  const handleButtonMicrophone = async () => {
-    try {
-      if (
-        !("webkitSpeechRecognition" in window) &&
-        !("SpeechRecognition" in window)
-      ) {
-        alert("Tu navegador no soporta reconocimiento de voz.");
-        return;
-      }
-
-      if (!recognitionRef.current) {
-        const SpeechRecognition =
-          window.SpeechRecognition || window.webkitSpeechRecognition;
-        const recognition = new SpeechRecognition();
-
-        recognition.lang = "es-ES";
-        recognition.continuous = true;
-        recognition.interimResults = true;
-
-        recognition.onstart = () => {
-          setIsListening(true);
-        };
-
-        recognition.onresult = (event) => {
-          const current = event.resultIndex;
-          const transcription = event.results[current][0].transcript;
-          setTranscript(transcription);
-
-          if (event.results[current].isFinal) {
-            setIsListening(false);
-            handleChat({
-              text: transcription,
-              agent: selectedAgent?.name,
-              agentId: selectedAgent?._id,
-            });
-          }
-        };
-
-        recognition.onerror = (event) => {
-          console.error("Error en reconocimiento:", event.error);
-          setIsListening(false);
-        };
-
-        recognition.onend = () => {
-          setIsListening(false);
-        };
-
-        recognitionRef.current = recognition;
-      }
-
-      const recognition = recognitionRef.current;
-
-      if (!isListening) {
-        recognition.start();
-      } else {
-        recognition.stop();
-      }
-    } catch (error) {
-      console.error("Error al iniciar el reconocimiento de voz:", error);
-      alert("Error al iniciar el reconocimiento de voz");
-    }
-  };
-
-
-  const [isTokenValid, setIsTokenValid] = useState("loading");
-
-  useEffect(() => {
-    const fn = async () => {
-      const response = await dispatch(validateTokenGPT());
-      if (response.payload.success) {
-        setIsTokenValid("auth");
-      } else {
-        setIsTokenValid("not-auth");
-      }
-    };
-
-    fn();
-  }, []);
-
-  const [muted, setMuted] = useState(() => {
-    const stored = localStorage.getItem("mutedSound");
-    return stored === null ? true : stored === "true";
-  });
-
-  const [lastMessageText, setLastMessageText] = useState('')
-  const [lastMessageTime, setLastMessageTime] = useState(0)
-
-  useEffect(() => {
-    if (messages.length > 0) {
-      const lastMessage = messages[messages.length - 1]
-      if (lastMessage.type === 'bot' && lastMessage.text !== lastMessageText) {
-        setLastMessageText(lastMessage.text)
-        setLastMessageTime(Date.now())
-      }
-
-      // Scroll automático hacia abajo cuando hay nuevos mensajes
-      if (messageContainerRef.current) {
-        setTimeout(() => {
-          messageContainerRef.current.scrollTop = messageContainerRef.current.scrollHeight;
-        }, 100);
-      }
-    }
-  }, [messages])
-
-
-
-  const [iniVoice, setIniVoice] = useState(false)
-
-  useEffect(() => {
-    // Cancelar cualquier síntesis de voz en curso si está silenciado
-    if (muted) {
-      window.speechSynthesis.cancel();
-      return;
-    }
-
-    // Solo reproducir si hay un mensaje nuevo y no está silenciado
-    if (lastMessageText && !muted && iniVoice) {
-      const timeoutId = setTimeout(() => {
-        const currentTime = Date.now()
-        if (currentTime - lastMessageTime >= 3000) {
-          const currentMessage = lastMessageText.replaceAll('\n', ' ')
-          const utterance = new SpeechSynthesisUtterance(currentMessage)
-          utterance.lang = 'es-ES'
-          window.speechSynthesis.speak(utterance)
-        }
-      }, 3000)
-
-      return () => {
-        clearTimeout(timeoutId)
-      }
-    }
-
-    // Inicializar el estado de voz solo una vez
-    if (!iniVoice) {
-      setIniVoice(true)
-    }
-  }, [lastMessageText, lastMessageTime, muted, iniVoice])
 
 
   const handleToggleSound = () => {
@@ -676,9 +532,6 @@ export const ChatBody = ({
       return newMuted;
     });
   };
-
-
-
 
 
   const renderMessage = () => {
@@ -717,40 +570,6 @@ export const ChatBody = ({
     return <div>{t("continueTheGameHere")}</div>;
   };
 
-  const recommendedQuestions = [
-    t("recommendedQuestions1"),
-    t("recommendedQuestions2"),
-    t("recommendedQuestions3"),
-    t("recommendedQuestions4"),
-    t("recommendedQuestions5"),
-    t("recommendedQuestions6"),
-    t("recommendedQuestions7"),
-    t("recommendedQuestions8"),
-    t("recommendedQuestions9"),
-    t("recommendedQuestions10"),
-    t("recommendedQuestions11"),
-    t("recommendedQuestions12"),
-    t("recommendedQuestions13"),
-    t("recommendedQuestions14"),
-    t("recommendedQuestions15"),
-  ];
-
-  const imageExtensions = ["png", "jpg", "jpeg", "gif", "bmp", "svg", "webp"];
-
-
-
-  useEffect(() => {
-    if (newChat) {
-      setNewChat(false)
-
-    } else {
-
-    }
-  }, [messages]);
-
-
-
-
 
 
   const restartLastMessageFn = async () => {
@@ -766,11 +585,6 @@ export const ChatBody = ({
   }
 
 
-  const [isDropping, setIsDropping] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
-  const dragTimeoutRef = useRef(null);
-  const dragCounterRef = useRef(0);
-
   const handleDragEnter = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -779,9 +593,6 @@ export const ChatBody = ({
     }
     setIsDragging(true);
   };
-
-  const dragContainerRef = useRef(null);
-  const attachmentAreaRef = useRef(null);
 
   const handleDragLeave = (e) => {
     if (dragContainerRef.current && !dragContainerRef.current.contains(e.relatedTarget)) {
@@ -864,33 +675,6 @@ export const ChatBody = ({
       console.error('Error handling file drop:', error);
     }
   };
-
-  useEffect(() => {
-    return () => {
-      if (dragTimeoutRef.current) {
-        clearTimeout(dragTimeoutRef.current);
-      }
-    };
-  }, []);
-
-
-  const dynamicTableRef = useRef(null)
-
-  const [loadingStates, setLoadingStates] = useState([]);
-
-  useEffect(() => {
-    if (!isDropping.success) return;
-
-    setLoadingStates([false, false, false, false, false, false]);
-
-    fnSendMessage(isDropping);
-
-  }, [isDropping, filePayload]);
-
-
-  const [processingTime, setProcessingTime] = useState(0)
-  const [showImportAttachment, setShowImportAttachment] = useState(false)
-  const [endTime, setEndTime] = useState(30)
 
 
   const fnSendMessage = async (auto) => {
@@ -1008,7 +792,7 @@ export const ChatBody = ({
                       reader.cancel();
                       setLoadingStates(prev => Array(6).fill(undefined));
 
-                      return false
+                      break
                     }
 
                     if (text?.type === 'loaded' && loadStates[0] === false) {
@@ -1118,277 +902,34 @@ export const ChatBody = ({
   }
 
 
-
-  const [events, setEvents] = useState([{
-    default: 'Escaneando el archivo..',
-    title: 'Se esta procesando el archivo',
-    description: '{size} - {name}',
-    type: 'upload',
-    data: {
-      size: null,
-      name: null,
-      extension: null,
-      time: 0
+  const handleKeyDown = (e) => {
+    if (e.key === 'y') {
+      setIsDropping(false);
+      setShowImportAttachment(false);
     }
-  }, {
-    default: 'Cargando automatización..',
-    title: 'Leyendo la automatización de {name}',
-    description: '{timestamp} fue creada',
-    type: 'automate',
-    data: {
-      id: null,
-      name: null,
-      type: null,
-      timestamp: null,
-      time: 0
-    }
-  }, {
-    default: 'Se extraeran los datos del documento',
-    title: 'Extrayendo información de {type}',
-    description: '{parameters} parámetros detectados',
-    type: 'extract',
-    data: {
-      parameters: null,
-      type: null,
-      time: 0
-    }
-  }, {
-    default: 'Se importaran la información recibida',
-    title: 'Se han detectado estos datos',
-    description: '{contacts} contactos - {actives} activos - {documents} documento',
-    type: 'import',
-    data: {
-      contacts: null,
-      actives: null,
-      documents: null,
-      repeatData: null,
-      time: 0
-    }
-  }, {
-    default: 'Esperando a completar la automatización',
-    title: 'Generando reporte',
-    description: '{percent}% de la información fue procesada',
-    type: 'report',
-    data: {
-      percent: null,
-      time: 0
-    }
-  }])
-
-
-
-  const renderTextAutomate = (event, type = 'description') => {
-    const { description, title, data } = event;
-
-    let text = type === 'description' ? description : title;
-
-    if (!text) return '';
-
-
-    if (type == 'time') {
-      return (data.time / 1000).toFixed(1) + 's'
-    }
-
-    const matches = text.match(/\{([^}]+)\}/g) || [];
-    const parameters = matches.map(match => match.slice(1, -1));
-
-    if (parameters.length === 0) {
-      return text;
-    }
-
-    let result = text;
-    let isShow = false
-
-    for (const param of parameters) {
-      if (param === 'timestamp' && data[param]) {
-        isShow = true
-        result = result.replace(new RegExp(`\\{${param}\\}`, 'g'), formatAgoDate({ dateString: data[param], t }))
-      } else if (typeof data !== 'object' && data !== null) {
-        isShow = true
-        result = result.replace(new RegExp(`\\{${param}\\}`, 'g'), data);
-      } else if (data && typeof data === 'object' && data[param] !== undefined && data[param] !== null) {
-        isShow = true
-        result = result.replace(new RegExp(`\\{${param}\\}`, 'g'), data[param]);
-      }
-    }
-
-
-    if (!isShow) {
-      if (type == 'title') {
-        return event.default || 'not found'
-      }
-
-      return ""
-    }
-
-    return result;
   }
-  const [shouldRenderActions, setShouldRenderActions] = useState(false);
 
-  useEffect(() => {
-    const selectedChatId = localStorage.getItem('selectedChatId');
-    const noMessages = messages?.length === 0;
-    const shouldShow = !isAgentPopup && !selectedChatId;
-
-    if (shouldShow) {
-      if (windowWidth >= 768) {
-        setShouldRenderActions(!inputValue && noMessages);
-      } else {
-        setShouldRenderActions(true);
-      }
-    } else {
-      setShouldRenderActions(false);
-    }
-  }, [isAgentPopup, windowWidth, inputValue, messages]);
-
-
-
-  const [showVoiceRecorder, setShowVoiceRecorder] = useState(false);
-  const [voiceMessage, setVoiceMessage] = useState(null);
-
-  const handleSendVoice = ({ audioBlob, samples }) => {
-    setVoiceMessage({ audioBlob, samples });
-    setShowVoiceRecorder(false);
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      const base64String = reader.result.split(',')[1];
-
-      if (!base64String) {
-        console.error('Failed to convert audio to base64');
-        return;
-      }
-
-      handleSendMessage({
-        text: "",
-        record: {
-          audioBlob: base64String,
-          samples
-        },
-        agentName: selectedAgent?.name,
-        agentId: selectedAgent?._id,
-      })
-    };
-
-    reader.onerror = (error) => {
-      console.error('Error converting audio to base64:', error);
-    };
-    reader.readAsDataURL(audioBlob);
-  };
-
-
-  let lastDateLabel = null;
-
-  const currentLang = i18n.language;
-  const locales = {
-    English: enUS,
-    Español: es,
-    Français: fr,
-    Português: pt,
-    Deutsch: de,
-    Italiano: it,
-    日本語: ja,
-    中文: zhCN,
-  };
-
-  const groupedMessages = messages.reduce((acc, message) => {
-    let dateKey;
+  const handleImportData = async () => {
     try {
-      const dateObj = new Date(message.timestamp);
-      if (isNaN(dateObj.getTime())) throw new Error("Invalid date");
-      dateKey = dateObj.toISOString().slice(0, 10);
-    } catch {
-      dateKey = new Date().toISOString().slice(0, 10);
-    }
 
-    if (!acc[dateKey]) acc[dateKey] = [];
-    acc[dateKey].push(message);
-    return acc;
-  }, {});
-  const locale = locales[currentLang] || locales['English'];
+      const automate = automations.find(item => item._id === selectedAutomate)
+
+      const response = await dispatch(importData({
+        data: automate.automate[3].data?.processedData,
+      }))
 
 
-
-
-
-  const checkReplyMessage = (message) => {
-    const replyMessage = messages.find(msg => msg.timestamp === message.replyId.timestamp)
-
-    if (replyMessage) {
-      const element = document.querySelector(`[data-timestamp="${replyMessage.timestamp}"]`);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    } else {
+      setIsDragging(false);
+      setIsDropping(false);
+      setShowImportAttachment(false);
+    } catch (error) {
+      // console.log('error', error)
     }
   }
 
 
-  const [voiceChat, setVoiceChat] = useState(false);
-  const [finalTranscript, setFinalTranscript] = useState("");
-  const [countdownNumber, setCountdownNumber] = useState(null);
-  const [shouldSendTranscript, setShouldSendTranscript] = useState(false);
-  const finalTranscriptRef = useRef("");
-  const countdownNumberRef = useRef(5);
-  const recognitionRefAudio = useRef(null);
-  const countdownRef = useRef(null);
 
 
-  useEffect(() => {
-    if (!("webkitSpeechRecognition" in window) && !("SpeechRecognition" in window)) {
-      alert("Tu navegador no soporta reconocimiento de voz");
-      return;
-    }
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const recognition = new SpeechRecognition();
-    recognition.lang = "es-ES";
-    recognition.interimResults = true;
-    recognition.continuous = true;
-
-    recognition.onresult = (event) => {
-      let interimTranscript = "";
-      let final = "";
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
-        if (event.results[i].isFinal) {
-          final += event.results[i][0].transcript;
-        } else {
-          interimTranscript += event.results[i][0].transcript;
-        }
-      }
-      if (final) {
-        setFinalTranscript((prev) => {
-          const updated = prev + final;
-          finalTranscriptRef.current = updated;
-          return updated;
-        });
-
-      }
-
-    };
-
-    recognition.onerror = (event) => {
-      console.error("Speech recognition error", event.error);
-    };
-
-    recognition.onend = () => {
-      sendTranscriptIfReady();
-    };
-
-    recognitionRefAudio.current = recognition;
-
-    if (selectedAgent?._id) {
-      sendTranscriptIfReady()
-    }
-
-    // ----------------------------
-
-    return () => {
-      recognition.stop();
-
-    };
-
-  }, [selectedAgent]);
 
   const sendTranscriptIfReady = () => {
     const transcript = finalTranscriptRef.current.trim();
@@ -1466,9 +1007,712 @@ export const ChatBody = ({
     }
   };
 
-  const [hasStoppedRecording, setHasStoppedRecording] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isRecording, setIsRecording] = useState(false);
+
+
+  // Función para navegar hacia abajo en la memoria (mensajes más nuevos)
+  const navigateHistoryDown = () => {
+    if (messageHistory.length === 0) return;
+
+    // Si el input está vacío o estamos navegando, permitir navegación
+    if (inputValue === '' || isNavigatingHistory) {
+      const newIndex = Math.min(messageHistory.length, historyIndex + 1);
+      setHistoryIndex(newIndex);
+      setIsNavigatingHistory(true);
+
+      if (newIndex === messageHistory.length) {
+        setInputValue(''); // Mensaje vacío al final
+      } else {
+        setInputValue(messageHistory[newIndex]);
+      }
+    }
+  };
+
+
+
+  // Función para navegar hacia arriba en la memoria (mensajes más antiguos)
+  const navigateHistoryUp = () => {
+    if (messageHistory.length === 0) return;
+
+    // Si el input está vacío o estamos navegando, permitir navegación
+    if (inputValue === '' || isNavigatingHistory) {
+      const newIndex = Math.max(0, historyIndex - 1);
+      setHistoryIndex(newIndex);
+      setIsNavigatingHistory(true);
+
+      if (newIndex < messageHistory.length) {
+        setInputValue(messageHistory[newIndex]);
+      }
+    }
+  };
+
+
+
+
+  // Función para guardar un mensaje en la memoria
+  const saveMessageToHistory = (message) => {
+    if (!message || message.trim() === '') return;
+
+    try {
+      const currentHistory = [...messageHistory];
+
+      // Evitar duplicados consecutivos
+      if (currentHistory[currentHistory.length - 1] !== message.trim()) {
+        currentHistory.push(message.trim());
+
+        // Mantener máximo 50 mensajes
+        if (currentHistory.length > 50) {
+          currentHistory.shift(); // Eliminar el más antiguo
+        }
+
+        setMessageHistory(currentHistory);
+        localStorage.setItem('chatMessageHistory', JSON.stringify(currentHistory));
+      }
+
+      // Resetear el índice al final
+      setHistoryIndex(currentHistory.length);
+    } catch (error) {
+      console.error('Error saving message to history:', error);
+    }
+  };
+
+  const adjustTextareaHeight = useCallback(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    // Reset height to auto to get the correct scrollHeight
+    textarea.style.height = 'auto';
+
+    // Set the height to match the content
+    const newHeight = Math.min(textarea.scrollHeight, 200); // Max height of 200px
+    textarea.style.height = `${newHeight}px`;
+
+    // Hacer scrollbottom en el contenedor de mensajes
+    if (containerRef.current) {
+      containerRef.current.scrollTop = containerRef.current.scrollHeight;
+
+    }
+
+  }, []);
+
+
+
+  const loadMessageHistory = () => {
+    try {
+      const stored = localStorage.getItem('chatMessageHistory');
+      if (stored) {
+        const history = JSON.parse(stored);
+        setMessageHistory(history);
+        setHistoryIndex(history.length); // Índice al final (mensaje vacío)
+      }
+    } catch (error) {
+      console.error('Error loading message history:', error);
+    }
+  };
+
+
+
+
+  const renderTextAutomate = (event, type = 'description') => {
+    const { description, title, data } = event;
+
+    let text = type === 'description' ? description : title;
+
+    if (!text) return '';
+
+
+    if (type == 'time') {
+      return (data.time / 1000).toFixed(1) + 's'
+    }
+
+    const matches = text.match(/\{([^}]+)\}/g) || [];
+    const parameters = matches.map(match => match.slice(1, -1));
+
+    if (parameters.length === 0) {
+      return text;
+    }
+
+    let result = text;
+    let isShow = false
+
+    for (const param of parameters) {
+      if (param === 'timestamp' && data[param]) {
+        isShow = true
+        result = result.replace(new RegExp(`\\{${param}\\}`, 'g'), formatAgoDate({ dateString: data[param], t }))
+      } else if (typeof data !== 'object' && data !== null) {
+        isShow = true
+        result = result.replace(new RegExp(`\\{${param}\\}`, 'g'), data);
+      } else if (data && typeof data === 'object' && data[param] !== undefined && data[param] !== null) {
+        isShow = true
+        result = result.replace(new RegExp(`\\{${param}\\}`, 'g'), data[param]);
+      }
+    }
+
+
+    if (!isShow) {
+      if (type == 'title') {
+        return event.default || 'not found'
+      }
+
+      return ""
+    }
+
+    return result;
+  }
+
+
+
+  const toggleVariableEditing = (index) => {
+    setEditingVariableIndices(prev =>
+      prev.includes(index)
+        ? prev.filter(i => i !== index)
+        : [...prev, index]
+    );
+  };
+
+  const handleSendVoice = ({ audioBlob, samples }) => {
+    setVoiceMessage({ audioBlob, samples });
+    setShowVoiceRecorder(false);
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const base64String = reader.result.split(',')[1];
+
+      if (!base64String) {
+        console.error('Failed to convert audio to base64');
+        return;
+      }
+
+      handleSendMessage({
+        text: "",
+        record: {
+          audioBlob: base64String,
+          samples
+        },
+        agentName: selectedAgent?.name,
+        agentId: selectedAgent?._id,
+      })
+    };
+
+    reader.onerror = (error) => {
+      console.error('Error converting audio to base64:', error);
+    };
+    reader.readAsDataURL(audioBlob);
+  };
+
+
+
+
+
+  const checkReplyMessage = (message) => {
+    const replyMessage = messages.find(msg => msg.timestamp === message.replyId.timestamp)
+
+    if (replyMessage) {
+      const element = document.querySelector(`[data-timestamp="${replyMessage.timestamp}"]`);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    } else {
+    }
+  }
+
+  const tokenSelected = async (tokenText) => {
+
+    if (tokens?.tokens?.find(tok => tok.token == tokenText)) {
+
+      await dispatch(updateAccount({
+        data: {
+          ...user,
+          tokenGPT: tokenText
+        }
+      }));
+
+
+      await dispatch(updateTokens({
+        data: {
+          ...tokens,
+          tokens: [...tokens?.tokens?.map(tok => {
+            if (tok.token === tokenText) return { token: tok.token, active: true }
+            else return { token: tok.token, active: false }
+          }).sort((a, b) => {
+            if (a.active === b.active) return 0;
+            return a.active ? -1 : 1;
+          })],
+          tokenGPT: tokenText
+        },
+        id: user?.id?.split("_").pop()
+      }));
+    }
+  }
+
+
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    const handleScroll = () => {
+      setScrollTop(textarea.scrollTop);
+    };
+
+    textarea.addEventListener('scroll', handleScroll);
+    return () => textarea.removeEventListener('scroll', handleScroll);
+  }, []);
+
+
+
+  useEffect(() => {
+    const fn = async () => {
+      const response = await dispatch(getAutomatesByIds({ ids: selectedAgent?.automations }))
+
+      if (response.payload.success) {
+        setAutomations(response.payload.automations)
+      }
+    }
+
+
+    if (selectedAgent?._id && selectedAgent?.automations?.length > 0) {
+      fn()
+    }
+  }, [selectedAgent?._id]);
+
+
+
+
+
+  const contactsRef = useRef(null);
+
+  const handleBlur = (event) => {
+    setTimeout(() => {
+      if (
+        contactsRef.current &&
+        !contactsRef.current.contains(event.relatedTarget)
+      ) {
+        setIsFocused(false);
+      }
+    }, 100);
+  };
+
+  const actions = [
+    {
+      id: 0,
+      img: orangeAgentIcon,
+      text: t("createAnAgent"),
+      action: () => {
+        // setIdSelectedAgent(null);
+        navigate(`/admin/agent`, { state: { backgroundLocation: location } });
+      },
+    },
+    {
+      id: 1,
+      img: analizeBill,
+      text: t("analyzeYourBilling"),
+    },
+    {
+      id: 2,
+      img: analizeBill,
+      text: t("createAnInvoice"),
+    },
+    {
+      id: 3,
+      img: askDocument,
+      text: t("askAboutYourDocuments"),
+      message: t("documentMessages"),
+    },
+    {
+      id: 4,
+      img: askAssets,
+      text: t("askAbourYourAssets"),
+      message: t("assetMessages"),
+    },
+    {
+      id: 5,
+      img: askClient,
+      text: t("askAbourYourClients"),
+      message: t("contactMessages"),
+    },
+    {
+      id: 6,
+      img: askHelp,
+      text: t("askForHelp"),
+    },
+  ];
+
+  const [isModalAutomate, setIsModalAutomate] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+
+  const [showCreateFolder, setShowCreateFolder] = useState(false);
+  const [showLocationModal, setShowLocationModal] = useState(false);
+
+  const [showNewTagModal, setShowNewTagModal] = useState(false);
+  const [showNewContact, setShowNewContact] = useState(false);
+  const [showNewProduct, setShowNewProduct] = useState(false);
+  const [showNewBill, setShowNewBill] = useState(false);
+  const [showUploadFile, setShowUplaodFile] = useState(false);
+  const buttonRefs = useRef({});
+
+  const automateData = AutomateDataComponent()
+
+
+
+
+
+  const openModalAutomate = () => {
+    setIsModalAutomate(true);
+    setIsOpen(false);
+  };
+  const closeModalAutomate = () => {
+    setTypeContentAutomate("");
+    setIsModalAutomate(false);
+  };
+
+
+  const buildChatGptPayload = (info) => {
+    return {
+      name: info.name,
+      type: info.type,
+      extension: info.extension,
+      content:
+        info.content ||
+        info.base64 ||
+        info.message ||
+        "Sin contenido procesado",
+    };
+  };
+
+  const handleFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const fileType = file.type;
+    const fileExtension = file.name.split(".").pop().toLowerCase();
+
+    let fileInfo = {
+      name: file.name,
+      size: (file.size / 1024).toFixed(2) + " KB",
+      type: fileType,
+      extension: fileExtension,
+    };
+
+    try {
+      if (fileExtension === "xlsx") {
+        fileInfo.content = await handleExcelFile(file);
+      } else if (fileType.startsWith("text/") || fileExtension === "json") {
+        fileInfo.content = await readFileAsText(file);
+      } else if (fileType.startsWith("image/") || fileExtension === "pdf") {
+        fileInfo.base64 = await readFileAsDataURL(file);
+      } else {
+        fileInfo.message = "Tipo de archivo no manejado específicamente";
+      }
+
+      setFileInfo(fileInfo);
+      setFilePayload(buildChatGptPayload(fileInfo));
+    } catch (error) {
+      console.error("Error procesando archivo:", error);
+    }
+  };
+
+  const readFileAsText = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsText(file);
+    });
+  };
+
+  const readFileAsDataURL = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = reader.result;
+        resolve(base64);
+      };
+      reader.onerror = (error) => {
+        console.error('Error reading file:', error);
+        reject(error);
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handleExcelFile = async (file) => {
+    const arrayBuffer = await file.arrayBuffer();
+    const data = new Uint8Array(arrayBuffer);
+    const workbook = XLSX.read(data, { type: "array" });
+    const sheetName = workbook.SheetNames[0];
+    const sheet = workbook.Sheets[sheetName];
+    return XLSX.utils.sheet_to_json(sheet);
+  };
+
+  const handleButtonClick = () => {
+    fileInputRef.current.click();
+  };
+
+
+  const handleButtonMicrophone = async () => {
+    try {
+      if (
+        !("webkitSpeechRecognition" in window) &&
+        !("SpeechRecognition" in window)
+      ) {
+        alert("Tu navegador no soporta reconocimiento de voz.");
+        return;
+      }
+
+      if (!recognitionRef.current) {
+        const SpeechRecognition =
+          window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+
+        recognition.lang = "es-ES";
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onstart = () => {
+          setIsListening(true);
+        };
+
+        recognition.onresult = (event) => {
+          const current = event.resultIndex;
+          const transcription = event.results[current][0].transcript;
+          setTranscript(transcription);
+
+          if (event.results[current].isFinal) {
+            setIsListening(false);
+            handleChat({
+              text: transcription,
+              agent: selectedAgent?.name,
+              agentId: selectedAgent?._id,
+            });
+          }
+        };
+
+        recognition.onerror = (event) => {
+          console.error("Error en reconocimiento:", event.error);
+          setIsListening(false);
+        };
+
+        recognition.onend = () => {
+          setIsListening(false);
+        };
+
+        recognitionRef.current = recognition;
+      }
+
+      const recognition = recognitionRef.current;
+
+      if (!isListening) {
+        recognition.start();
+      } else {
+        recognition.stop();
+      }
+    } catch (error) {
+      console.error("Error al iniciar el reconocimiento de voz:", error);
+      alert("Error al iniciar el reconocimiento de voz");
+    }
+  };
+
+
+
+  useEffect(() => {
+    const fn = async () => {
+      const response = await dispatch(validateTokenGPT());
+      if (response.payload.success) {
+        setIsTokenValid("auth");
+      } else {
+        setIsTokenValid("not-auth");
+      }
+    };
+
+    fn();
+  }, []);
+
+
+  useEffect(() => {
+    if (!inputValue && proptText) {
+      setInputValue(proptText);
+    }
+  }, [proptText]);
+
+
+  useEffect(() => {
+    if (messages.length > 0) {
+      const lastMessage = messages[messages.length - 1]
+      if (lastMessage.type === 'bot' && lastMessage.text !== lastMessageText) {
+        setLastMessageText(lastMessage.text)
+        setLastMessageTime(Date.now())
+      }
+
+      // Scroll automático hacia abajo cuando hay nuevos mensajes
+      if (messageContainerRef.current) {
+        setTimeout(() => {
+          messageContainerRef.current.scrollTop = messageContainerRef.current.scrollHeight;
+        }, 100);
+      }
+    }
+  }, [messages])
+
+
+
+  useEffect(() => {
+    // Cancelar cualquier síntesis de voz en curso si está silenciado
+    if (muted) {
+      window.speechSynthesis.cancel();
+      return;
+    }
+
+    // Solo reproducir si hay un mensaje nuevo y no está silenciado
+    if (lastMessageText && !muted && iniVoice) {
+      const timeoutId = setTimeout(() => {
+        const currentTime = Date.now()
+        if (currentTime - lastMessageTime >= 3000) {
+          const currentMessage = lastMessageText.replaceAll('\n', ' ')
+          const utterance = new SpeechSynthesisUtterance(currentMessage)
+          utterance.lang = 'es-ES'
+          window.speechSynthesis.speak(utterance)
+        }
+      }, 3000)
+
+      return () => {
+        clearTimeout(timeoutId)
+      }
+    }
+
+    // Inicializar el estado de voz solo una vez
+    if (!iniVoice) {
+      setIniVoice(true)
+    }
+  }, [lastMessageText, lastMessageTime, muted, iniVoice])
+
+
+
+  useEffect(() => {
+    if (newChat) {
+      setNewChat(false)
+
+    } else {
+
+    }
+  }, [messages]);
+
+
+
+  useEffect(() => {
+    return () => {
+      if (dragTimeoutRef.current) {
+        clearTimeout(dragTimeoutRef.current);
+      }
+    };
+  }, []);
+
+
+
+
+  useEffect(() => {
+    if (!isDropping.success) return;
+
+    setLoadingStates([false, false, false, false, false, false]);
+
+    fnSendMessage(isDropping);
+
+  }, [isDropping, filePayload]);
+
+
+
+
+
+  useEffect(() => {
+    const selectedChatId = localStorage.getItem('selectedChatId');
+    const noMessages = messages?.length === 0;
+    const shouldShow = !isAgentPopup && !selectedChatId;
+
+    if (shouldShow) {
+      if (windowWidth >= 768) {
+        setShouldRenderActions(!inputValue && noMessages);
+      } else {
+        setShouldRenderActions(true);
+      }
+    } else {
+      setShouldRenderActions(false);
+    }
+
+
+    if (inputValue === '') {
+      setIsNavigatingHistory(false)
+    }
+  }, [isAgentPopup, windowWidth, inputValue, messages]);
+
+
+
+  // Cargar la memoria de mensajes al inicializar
+  useEffect(() => {
+    loadMessageHistory();
+  }, []);
+
+  // Inicializar el índice de navegación cuando se carga la memoria
+  useEffect(() => {
+    if (messageHistory.length > 0) {
+      setHistoryIndex(messageHistory.length);
+    }
+  }, [messageHistory]);
+
+  useEffect(() => {
+    if (!("webkitSpeechRecognition" in window) && !("SpeechRecognition" in window)) {
+      alert("Tu navegador no soporta reconocimiento de voz");
+      return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.lang = "es-ES";
+    recognition.interimResults = true;
+    recognition.continuous = true;
+
+    recognition.onresult = (event) => {
+      let interimTranscript = "";
+      let final = "";
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        if (event.results[i].isFinal) {
+          final += event.results[i][0].transcript;
+        } else {
+          interimTranscript += event.results[i][0].transcript;
+        }
+      }
+      if (final) {
+        setFinalTranscript((prev) => {
+          const updated = prev + final;
+          finalTranscriptRef.current = updated;
+          return updated;
+        });
+
+      }
+
+    };
+
+    recognition.onerror = (event) => {
+      console.error("Speech recognition error", event.error);
+    };
+
+    recognition.onend = () => {
+      sendTranscriptIfReady();
+    };
+
+    recognitionRefAudio.current = recognition;
+
+    if (selectedAgent?._id) {
+      sendTranscriptIfReady()
+    }
+
+    // ----------------------------
+
+    return () => {
+      recognition.stop();
+
+    };
+
+  }, [selectedAgent]);
+
+
+
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -1481,19 +1725,10 @@ export const ChatBody = ({
     return () => clearInterval(interval);
   }, []);
 
-  const scrollContainerRef = useRef(null);
-
-  const combinedRef = (el) => {
-    messageContainerRef.current = el;
-    scrollContainerRef.current = el;
-  };
 
   // const messageContainerRef = useRef(null);
 
 
-  const [activeDateLabel, setActiveDateLabel] = useState(null);
-  const observerRefs = useRef({});
-  const dateLabelRefs = useRef({});
 
   useEffect(() => {
     const container = messageContainerRef.current;
@@ -1551,30 +1786,9 @@ export const ChatBody = ({
 
     return () => container.removeEventListener("scroll", handleScroll);
   }, [messages]);
-  const handleKeyDown = (e) => {
-    if (e.key === 'y') {
-      setIsDropping(false);
-      setShowImportAttachment(false);
-    }
-  }
-
-  const handleImportData = async () => {
-    try {
-
-      const automate = automations.find(item => item._id === selectedAutomate)
-
-      const response = await dispatch(importData({
-        data: automate.automate[3].data?.processedData,
-      }))
 
 
-      setIsDragging(false);
-      setIsDropping(false);
-      setShowImportAttachment(false);
-    } catch (error) {
-      // console.log('error', error)
-    }
-  }
+
 
   useEffect(() => {
     const handleKeyDown = async (e) => {
@@ -1593,30 +1807,11 @@ export const ChatBody = ({
   }, [isDropping]);
 
 
-  const adjustTextareaHeight = useCallback(() => {
-    const textarea = textareaRef.current;
-    if (!textarea) return;
 
-    // Reset height to auto to get the correct scrollHeight
-    textarea.style.height = 'auto';
-
-    // Set the height to match the content
-    const newHeight = Math.min(textarea.scrollHeight, 200); // Max height of 200px
-    textarea.style.height = `${newHeight}px`;
-
-    // Hacer scrollbottom en el contenedor de mensajes
-    if (containerRef.current) {
-      containerRef.current.scrollTop = containerRef.current.scrollHeight;
-
-    }
-
-  }, []);
 
   useEffect(() => {
     adjustTextareaHeight();
   }, [inputValue, adjustTextareaHeight]);
-
-
 
 
   useEffect(() => {
@@ -1659,61 +1854,12 @@ export const ChatBody = ({
 
 
 
-  let options = [
-    {
-      name: t('tokenOpenAI'),
-      label: <> <TokenOpenAI height={20} width={20} /> {t("tokenOpenAI")}</>,
-      subOptions: tokens?.tokens?.map(tok => { return { display: tok.token.slice(0, 23), value: tok.token } })
-
-    },
-    {
-      name: t('tokenDeekSeek'),
-      label: t("tokenDeekSeek"),
-      subOptions: []
-
-    },
-  ];
-
-  let optionsFiltered = options.filter(option => option?.subOptions?.length > 0)
-
-  // let selectedOption = user?.tokens?.find(tok => tok.active)
-  const currentToken = tokens?.tokens?.find(tok => tok.active)?.token
-
-  const [selectedOption, setSelectedOption] = useState({ [t('tokenOpenAI')]: currentToken });
-
   useEffect(() => {
     tokenSelected(selectedOption[t("tokenOpenAI")]);
   }, [selectedOption[t("tokenOpenAI")]]);
 
 
-  const tokenSelected = async (tokenText) => {
 
-    if (tokens?.tokens?.find(tok => tok.token == tokenText)) {
-
-      await dispatch(updateAccount({
-        data: {
-          ...user,
-          tokenGPT: tokenText
-        }
-      }));
-
-
-      await dispatch(updateTokens({
-        data: {
-          ...tokens,
-          tokens: [...tokens?.tokens?.map(tok => {
-            if (tok.token === tokenText) return { token: tok.token, active: true }
-            else return { token: tok.token, active: false }
-          }).sort((a, b) => {
-            if (a.active === b.active) return 0;
-            return a.active ? -1 : 1;
-          })],
-          tokenGPT: tokenText
-        },
-        id: user?.id?.split("_").pop()
-      }));
-    }
-  }
 
 
   return (
@@ -1782,7 +1928,7 @@ export const ChatBody = ({
                           {auto?.createdAt &&
                             formatAgoDate({ dateString: auto.createdAt, t })}
                         </b>
-                        <IconVerify />
+                        <IconTag />
                       </div>
                       <div>
                         <IconStar />
@@ -2022,6 +2168,7 @@ export const ChatBody = ({
 
                     {messagesForDay.map((message, index) => (
                       <>
+                      {/* {JSON.stringify(message)} */}
                         {message.type == "me" ? (
                           <div className={styles.messageUserContainer}>
                             <div
@@ -2152,7 +2299,7 @@ export const ChatBody = ({
                                     __html: message.text,
                                   }}
                                 />
-                              ) : message.isApi ? (
+                              ) : message.isApiDelete ? (
                                 <div className={styles.isApi}>
                                   <div className={styles.message}>
                                     <p>
@@ -2161,45 +2308,102 @@ export const ChatBody = ({
                                   </div>
                                   {renderApi(message.text)}
                                 </div>
+                              ) : message.isApi ? (
+                                  <MessageApi 
+                                  web={message.text.url} 
+                                  timestamp={message.timestamp}
+                                  messageContainerRef={messageContainerRef}
+                                  />
                               ) : message.isAutomate ? (
                                 <div className={styles.isAutomate}>
-                                  {/* <p>
-                                    {message?.text?.text}
-                                  </p> */}
-                                  <div
-                                    dangerouslySetInnerHTML={{
-                                      __html: formatWhatsAppText(message?.text?.text),
-                                    }}
-                                  />
 
-                                  <ul>
-                                    {message?.text?.action?.map((item, index) => (
-                                      <li
-                                        key={index}
-                                        className={styles.automateItem}
-                                        onClick={() => {
-                                          // dispatch(setShowAutomation(true));
-                                          // navigate(
-                                          //   `/admin/chat/${selectedAgent._id}/${chatId}?automation=${message?.text?.find((item) => item.type === "automate")?.data?.id}`,
-                                          //   "_blank"
-                                          // );
+                                  {message.text.status === 500 ? (
+                                    <div className={styles.automateCancelled}>
+                                      <p>Api scraping cancelled</p>
+                                    </div>
+                                  ) : (
+                                    <>
+                                      <div
+                                        dangerouslySetInnerHTML={{
+                                          __html: formatWhatsAppText(message?.text?.text),
                                         }}
-                                      >
-                                        <div className={styles.automateItemIcon} >
-                                          {item.icon}
-                                        </div>
-                                        <div className={styles.automateItemContent} >
-                                          <b>
-                                            {item.title}
-                                          </b>
-                                          <p>
-                                            {item.description}
-                                          </p>
-                                        </div>
-                                        {/* {item.prompt} */}
-                                      </li>
-                                    ))}
-                                  </ul>
+                                      />
+                                      <ul>
+                                        {message?.text?.variable?.map((item, index) => {
+                                          const isEditing = editingVariableIndices.includes(index);
+
+                                          return (
+                                            <li key={index} className={styles.automateVariable}>
+                                              <div>
+                                                <b>{item.key || 'not found'}</b>
+                                                <p>{item.value || 'not found'}</p>
+                                                {!isEditing && (
+                                                  <button
+                                                    className={styles.buttonIcon}
+                                                    onClick={() => toggleVariableEditing(index)}
+                                                  >
+                                                    <IconEdit />
+                                                  </button>
+                                                )}
+                                              </div>
+                                              <div>
+                                                <button className={styles.buttonIcon} >
+                                                  <IconVerify />
+                                                </button>
+                                                {isEditing && (
+                                                  <button
+                                                    className={styles.saveButton}
+                                                    onClick={() => toggleVariableEditing(index)}
+                                                  >
+                                                    Guardar
+                                                  </button>
+                                                )}
+                                              </div>
+                                            </li>
+                                          )
+                                        })}
+                                      </ul>
+                                      <ul style={{ marginLeft: '20px' }}>
+                                        {message?.text?.action?.map((item, index) => (
+                                          <li
+                                            key={index}
+                                            className={styles.automateItem}
+                                            onClick={() => {
+                                              const fn = `fn-${item.fn}`
+
+                                              console.log('fn timestamp', message.timestamp)
+                                              handleSendMessage({
+                                                text: fn,
+                                                type: 'fn',
+                                                timestamp: message?.timestamp,
+                                                agentName: selectedAgent?.name,
+                                                agentId: selectedAgent?._id,
+                                              })
+                                              // dispatch(setShowAutomation(true));
+                                              // navigate(
+                                              //   `/admin/chat/${selectedAgent._id}/${chatId}?automation=${message?.text?.find((item) => item.type === "automate")?.data?.id}`,
+                                              //   "_blank"
+                                              // );
+                                            }}
+                                          >
+                                            <div className={styles.automateItemIcon} >
+                                              {item.icon}
+                                            </div>
+                                            <div className={styles.automateItemContent} >
+                                              <b>
+                                                {item.title}
+                                              </b>
+                                              <p>
+                                                {item.description}
+                                              </p>
+                                            </div>
+                                            {/* {item.prompt} */}
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </>
+                                  )}
+
                                 </div>
                               ) : message.isAutomate1 ? (
                                 <div
@@ -2309,67 +2513,69 @@ export const ChatBody = ({
                                   ))}
                                 </div>
                               ) : message.isTable ? (
-                                <DynamicTable
-                                  columns={[
-                                    {
-                                      label: "Nombre",
-                                      key: "name",
-                                    },
-                                    {
-                                      label: "Email",
-                                      key: "email",
-                                    },
-                                    {
-                                      label: "Phone",
-                                      key: "phone",
-                                    },
-                                  ]}
-                                  ref={dynamicTableRef}
-                                  data={[
-                                    {
-                                      name: "aythen",
-                                      email: "aythen@example.com",
-                                      phone: "123-123-123",
-                                    },
-                                    {
-                                      name: "John Doe",
-                                      email: "john.doe@example.com",
-                                      phone: "123-456-7890",
-                                    },
-                                    {
-                                      name: "facturagpt",
-                                      email: "facturagpt@example.com",
-                                      phone: "666-666-666",
-                                    },
-                                    
-                                  ]}
-                                  renderRow={(item) => {
-                                    return (
-                                      <tr>
-                                        <td style={{ position: "static", }} >
-                                          <div className={styles.inputWrapperHover} >
-                                            <input
-                                              type="checkbox"
-                                              name="accountSelected"
-                                              onClick={(e) => {
-                                                e.stopPropagation();
-                                              }}
-                                            />
-                                            <div className={styles.inputContainer} ></div>
-                                          </div>
-                                        </td>
-                                        <td>{item.name}</td>
-                                        <td>{item.email}</td>
-                                        <td>{item.phone}</td>
-                                      </tr>
-                                    );
-                                  }}
-                                  selectedIds={[]}
-                                  onSelectAll={() => { }}
-                                  onSelect={() => { }}
-                                  typeTable={'contacts'}
-                                  saveTable={true}
-                                />
+                                <>
+                                  <DynamicTable
+                                    columns={[
+                                      {
+                                        label: "Nombre",
+                                        key: "name",
+                                      },
+                                      {
+                                        label: "Email",
+                                        key: "email",
+                                      },
+                                      {
+                                        label: "Phone",
+                                        key: "phone",
+                                      },
+                                    ]}
+                                    ref={dynamicTableRef}
+                                    data={[
+                                      {
+                                        name: "aythen",
+                                        email: "aythen@example.com",
+                                        phone: "123-123-123",
+                                      },
+                                      {
+                                        name: "John Doe",
+                                        email: "john.doe@example.com",
+                                        phone: "123-456-7890",
+                                      },
+                                      {
+                                        name: "facturagpt",
+                                        email: "facturagpt@example.com",
+                                        phone: "666-666-666",
+                                      },
+
+                                    ]}
+                                    renderRow={(item) => {
+                                      return (
+                                        <tr>
+                                          <td style={{ position: "static", }} >
+                                            <div className={styles.inputWrapperHover} >
+                                              <input
+                                                type="checkbox"
+                                                name="accountSelected"
+                                                onClick={(e) => {
+                                                  e.stopPropagation();
+                                                }}
+                                              />
+                                              <div className={styles.inputContainer} ></div>
+                                            </div>
+                                          </td>
+                                          <td>{item.name}</td>
+                                          <td>{item.email}</td>
+                                          <td>{item.phone}</td>
+                                        </tr>
+                                      );
+                                    }}
+                                    selectedIds={[]}
+                                    onSelectAll={() => { }}
+                                    onSelect={() => { }}
+                                    typeTable={'contacts'}
+                                    saveTable={true}
+                                  />
+                                </>
                               ) : message.isImage ? (
                                 <div className={styles.isImage}>
                                   <img src={message.text} alt="image" />
@@ -2390,6 +2596,21 @@ export const ChatBody = ({
                                 />
                               ) : message.isViewer ? (
                                 <ViewerContainer message={message} />
+                              ) : message.isDoc ? (
+                                <div className={styles.isDoc}>
+                                  <div className={styles.docMessage}>
+                                    <p>📄 Documento generado</p>
+                                    <button 
+                                      className={styles.viewDocButton}
+                                      onClick={() => {
+                                        dispatch(setMessageDocsShow(true));
+                                        dispatch(setMessageDocsData(message.text));
+                                      }}
+                                    >
+                                      Ver documento
+                                    </button>
+                                  </div>
+                                </div>
                               ) : (
                                 <div
                                   dangerouslySetInnerHTML={{
@@ -2479,23 +2700,23 @@ export const ChatBody = ({
             className={`${styles.chatTextContainer} ${messages?.length >= 1 && styles.chatTextContainerEnd}`}
           >
             <div className={styles.infoChunck}>
-                {showInfoMessage && (
-                  <div>
-                    {!isNaN(timeToFinishResponse) && (
-                      <span>{(timeToFinishResponse / 1000).toFixed(3)} s</span>
-                    )}
-                    <span>
-                      {" "}
-                      <Arrow className={styles.upArrow} />
-                      {tokenInput}{" "}
-                    </span>
-                    <span>
-                      {" "}
-                      <Arrow className={styles.downArrow} />
-                      {tokenOutput}{" "}
-                    </span>
-                  </div>
-                )}
+              {showInfoMessage && (
+                <div>
+                  {!isNaN(timeToFinishResponse) && (
+                    <span>{(timeToFinishResponse / 1000).toFixed(3)} s</span>
+                  )}
+                  <span>
+                    {" "}
+                    <Arrow className={styles.upArrow} />
+                    {tokenInput}{" "}
+                  </span>
+                  <span>
+                    {" "}
+                    <Arrow className={styles.downArrow} />
+                    {tokenOutput}{" "}
+                  </span>
+                </div>
+              )}
 
 
             </div>
@@ -2593,17 +2814,56 @@ export const ChatBody = ({
                   onChange={(e) => {
                     setInputValue(e.target.value);
                     setShowInfoMessage(false);
+
+                    // Si el usuario está escribiendo manualmente y no está navegando por memoria,
+                    // resetear el índice de navegación
+                    if (!isNavigatingHistory) {
+                      setHistoryIndex(messageHistory.length);
+                    }
+
+                    // Si el usuario borra todo el texto, permitir navegación
+                    if (e.target.value === '') {
+                      setIsNavigatingHistory(false);
+                    }
                   }}
                   onKeyDown={(e) => {
                     if (e.ctrlKey || e.altKey) {
                       e.stopPropagation();
-                      e.preventDefault();
+                      // e.preventDefault();
                       return;
                     }
 
+                    // Prevent Shift+/ from opening chat explorer when in textarea
+                    if (e.shiftKey && e.key === "/") {
+                      e.stopPropagation();
+                      return;
+                    }
+
+                    // Navegación por la memoria de mensajes
+                    if (e.key === "ArrowUp" && !e.shiftKey && !e.ctrlKey && !e.altKey) {
+                      e.preventDefault();
+                      navigateHistoryUp();
+                      return;
+                    }
+
+                    if (e.key === "ArrowDown" && !e.shiftKey && !e.ctrlKey && !e.altKey) {
+                      e.preventDefault();
+                      navigateHistoryDown();
+                      return;
+                    }
+
+                    // Si el usuario está escribiendo, desactivar la navegación por memoria
+                    if (e.key !== "ArrowUp" && e.key !== "ArrowDown" && e.key !== "Enter") {
+                      setIsNavigatingHistory(false);
+                    }
 
                     if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault();
+
+                      // Guardar el mensaje en la memoria antes de enviarlo
+                      if (inputValue && inputValue.trim() !== '') {
+                        saveMessageToHistory(inputValue);
+                      }
 
                       setInputValue("");
                       setIsPaused(false);
@@ -2647,9 +2907,6 @@ export const ChatBody = ({
                           file: filePayload,
                         });
                       }
-
-
-
 
                       setFilePayload(null);
                       setFileInfo(null);
@@ -3151,7 +3408,8 @@ const ChatView = ({ }) => {
 
   const handleSendMessage = async ({
     text = false,
-    agentInfo,
+    type,
+    timestamp,
     agentName,
     agentId,
     record,
@@ -3177,31 +3435,34 @@ const ChatView = ({ }) => {
       setIsLoadBot(true);
       setFinishedResponseBot(false)
 
-      const lastMessage = messages[messages.length - 1]
+      // const lastMessage = messages[messages.length - 1]
 
       // const lastMessage = messages.pop()
-      const lastBotMessage = messages.filter(message => message.type === 'bot').pop()
+      // const lastBotMessage = messages.filter(message => message.type === 'bot').pop()
 
-      console.log("lastMessage", lastMessage)
-      console.log("lastBotMessage", lastBotMessage)
 
       // if (autoClear && !lastMessage?.threadId) {
-      if (autoClear) {
+      if (autoClear && type !== 'fn') {
         setMessages([])
       }
 
 
+      console.log('type', type)
 
-      if (text || showReply?.timestamp || record) {
+      if (type !== 'fn' && (text || showReply?.timestamp || record)) {
+        console.log('erftghythgthtrfdef')
         setMessages((prevMessages) => {
           const newMessages = [
             ...prevMessages,
             {
+
               text: text || "",
-              type: "me",
+              // type: "me",
+              type: type || "me",
               agent: agentName,
               fileName: file?.name,
               fileType: file?.type,
+              ...(timestamp && { timestamp: timestamp }),
               ...(isRAG && { isRAG: isRAG }),
               ...(showReply.timestamp && { replyId: showReply }),
               ...(record && { isRecord: record }),
@@ -3213,8 +3474,6 @@ const ChatView = ({ }) => {
 
         setInputValue("");
       }
-
-
 
 
       const userStorage = localStorage.getItem("user");
@@ -3246,6 +3505,8 @@ const ChatView = ({ }) => {
         body: JSON.stringify({
           text: text,
           file: file,
+          ...(timestamp && { timestamp: timestamp }),
+          ...(type && { type: type }),
           ...(record && { record: record }),
           ...(isRAG && { isRAG: isRAG }),
           ...(showReply.timestamp && { replyId: showReply }),
@@ -3267,6 +3528,7 @@ const ChatView = ({ }) => {
 
           const insertMessage = ({
             text,
+            timestamp,
             threadId,
             replyId,
             docId,
@@ -3281,11 +3543,12 @@ const ChatView = ({ }) => {
             isAudio,
             isOnline,
             isViewer,
+            isDoc,
           }) => {
             setMessages((prevMessages) => {
               const newMessages = [...prevMessages];
 
-              if (isRAG || isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer) {
+              if (isRAG || isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer || isDoc) {
                 accumulatedText = text;
               } else {
                 accumulatedText += text;
@@ -3307,6 +3570,7 @@ const ChatView = ({ }) => {
                 isAudio && (newMessages[newMessages.length - 1].isAudio = isAudio);
                 isOnline && (newMessages[newMessages.length - 1].isOnline = isOnline);
                 isViewer && (newMessages[newMessages.length - 1].isViewer = isViewer);
+                isDoc && (newMessages[newMessages.length - 1].isDoc = isDoc);
                 isRAG && (newMessages[newMessages.length - 1].isRAG = isRAG);
                 threadId && (newMessages[newMessages.length - 1].threadId = threadId);
                 replyId && (newMessages[newMessages.length - 1].replyId = replyId);
@@ -3315,6 +3579,7 @@ const ChatView = ({ }) => {
                 newMessages.push({
                   text: accumulatedText,
                   type: "bot",
+                  ...(timestamp && { timestamp: timestamp }),
                   ...(isRecord && { isAudio: isRecord }),
                   ...(isGraph && { isGraph: isGraph }),
                   ...(isApi && { isApi: isApi }),
@@ -3326,6 +3591,7 @@ const ChatView = ({ }) => {
                   ...(isAudio && { isAudio: isAudio }),
                   ...(isOnline && { isOnline: isOnline }),
                   ...(isViewer && { isViewer: isViewer }),
+                  ...(isDoc && { isDoc: isDoc }),
                   ...(isRAG && { isRAG: isRAG }),
                   ...(threadId && { threadId: threadId }),
                   ...(replyId && { replyId: replyId }),
@@ -3364,7 +3630,7 @@ const ChatView = ({ }) => {
                 if (line.trim()) {
                   try {
                     const chunk = JSON.parse(line);
-                    const { text, type, threadId } = chunk.data;
+                    const { text, type, threadId, timestamp } = chunk.data;
                     setTokenOutput((prev) => Number(prev || 0) + Number(chunk?.data?.output.token));
 
                     console.log("chunk", text)
@@ -3443,6 +3709,7 @@ const ChatView = ({ }) => {
                           text: `<div class="${styles.mermaidGraph}">${svg}</div>`,
                           isGraph: true,
                           threadId,
+                          timestamp,
                         });
                       } catch (mermaidError) {
                         console.error(
@@ -3452,21 +3719,24 @@ const ChatView = ({ }) => {
                         insertMessage({
                           text: `Error en el gráfico`,
                           threadId,
+                          timestamp,
                         });
                       }
                     } else if (type == "table") {
-                      insertMessage({ text, isTable: true, threadId });
+                      console.log('table', text)
+                      insertMessage({ text, isTable: true, threadId, timestamp });
                     } else if (type === "automate") {
-                      insertMessage({ text, isAutomate: true, threadId });
+                      insertMessage({ text, isAutomate: true, threadId, timestamp });
                     } else if (type === "api") {
-                      insertMessage({ text, isApi: true, threadId });
+                      console.log('is api consulta nueva en axios para que funcione lo nuevo ver donde se ejcuta')
+                      insertMessage({ text, isApi: true, threadId, timestamp, url: text.url });
                     } else if (type == "voice") {
-                      insertMessage({ text, isVoice: true, threadId });
+                      insertMessage({ text, isVoice: true, threadId, timestamp });
                       const texto = new SpeechSynthesisUtterance(text);
                       texto.lang = "es-ES";
                       window.speechSynthesis.speak(texto);
                     } else if (type == "action") {
-                      insertMessage({ text, isAction: true, threadId });
+                      insertMessage({ text, isAction: true, threadId, timestamp });
                     } else if (type == "pause") {
                       setMessages((prevMessages) => {
                         const newMessages = [...prevMessages];
@@ -3474,17 +3744,55 @@ const ChatView = ({ }) => {
                         return newMessages;
                       });
                     } else if (type == "image") {
-                      insertMessage({ text, isImage: true, threadId });
+                      insertMessage({ text, isImage: true, threadId, timestamp });
                     } else if (type == "audio") {
-                      insertMessage({ text, isAudio: true, threadId });
+                      insertMessage({ text, isAudio: true, threadId, timestamp });
                     } else if (type == "online") {
-                      insertMessage({ text, isOnline: true, threadId });
+                      insertMessage({ text, isOnline: true, threadId, timestamp });
                     } else if (type == "asset") {
-                      insertMessage({ text, isAsset: true, threadId });
+                      insertMessage({ text, isAsset: true, threadId, timestamp });
                     } else if (type == "viewer") {
-                      insertMessage({ text, isViewer: true, threadId });
+                      insertMessage({ text, isViewer: true, threadId, timestamp });
+                    } else if (type == "doc") {
+                      // Activar el componente MessageDoc con el contenido del documento
+                      dispatch(setMessageDocsShow(true));
+                      dispatch(setMessageDocsData(text));
+                      insertMessage({ text, isDoc: true, threadId, timestamp });
+                    } else if (type == "fn") {
+                      console.log('text fn', text, timestamp)
+                      if (text && text.status == 500) { // cancelApiScraping  
+                        const updateMessages = messages.map(message => {
+                          if (message.timestamp === text.timestamp) {
+                            return {
+                              ...message,
+                              // timestamp: text.timestamp,
+                              text: {
+                                ...message.text,
+                                status: 500
+                              }
+                            }
+                          }
+                          return message
+                        }).filter(Boolean)
+                        setMessages(updateMessages)
+                      } else if (text && text.status == 201) { // createApiScraping
+                        const updateMessages = messages.map(message => {
+                          console.log('message', message.timestamp, timestamp)
+                          if (message.timestamp !== text.timestamp) {
+                            return message
+                          }
+                        }).filter(Boolean)
+                        setMessages(updateMessages)
+                      } else if (text && text.status == 202) { // createTableFromApi
+                        const updateMessages = messages.map(message => {
+                          if (message.timestamp !== text.timestamp) {
+                            return message
+                          }
+                        }).filter(Boolean)
+                        setMessages(updateMessages)
+                      }
                     } else {
-                      insertMessage({ text, threadId });
+                      insertMessage({ text, threadId, timestamp });
                     }
                   } catch (error) {
                     console.error("Failed to parse JSON:", error);
@@ -3600,6 +3908,11 @@ const ChatView = ({ }) => {
       setItemsSelected([])
       setContainsArroba(false)
     }
+
+    // Si el input está vacío, permitir navegación por memoria
+    // if (inputValue === '') {
+    //   setIsNavigatingHistory(false);
+    // }
   }, [inputValue])
 
   // useEffect(() => {
@@ -3649,21 +3962,11 @@ const ChatView = ({ }) => {
 
 
   useEffect(() => {
-    // if (location?.state?.rowId && location?.state?.selectedAgentState) {
-    //   setInputValue(location.state.rowId);
-    //   setSelectedAgent(location.state.selectedAgentState);
-    //   setInitialChatTriggered(true);
-    // }
     console.log('134543451111qqqq', question, location?.state?.typeAutomate)
 
     // if(question && location?.state?.typeAutomate && location?.state?.selectedAgentState){
     if (question && location?.state?.typeAutomate) {
 
-      console.log('134543451111qqqq', question, location.state.typeAutomate)
-      // setInputValue(location.state.typeAutomate);
-      // setSelectedAgent(location.state.selectedAgentState);
-      // setStateAutomate(location.state.typeAutomate)
-      // setInitialChatTriggered(true)
       setMessages(prev => [
         ...prev,
         {
@@ -3671,22 +3974,9 @@ const ChatView = ({ }) => {
           text: Google['help-automate'],
         }
       ])
-      // handleSendMessage({
-      //   // text: location.state.typeAutomate,
-      //   text: Google['help-automate'],
-      //   agentName: location.state.selectedAgentState.name,
-      //   agentId: location.state.selectedAgentState._id,
-      // });
     }
   }, [location.state, question]);
 
-
-
-  // useEffect(() => {
-  //   if (inputValue && selectedAgent && initialChatTriggered) {
-  //     setInitialChatTriggered(false);
-  //   }
-  // }, [location?.state]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -3706,41 +3996,7 @@ const ChatView = ({ }) => {
 
   return (
     <div className={styles.chatSection}>
-      {/* <ChatMenu
-        chatId={chatId}
-        agentId={agentId}
-        leftWidth={leftWidth}
-        toggleMenu={toggleMenu}
-        isMobile={isMobile}
-        setShowNewAgent={setShowNewAgent}
-        setSelectedAgent={setSelectedAgent}
-        selectedAgent={selectedAgent}
-        setIdSelectedAgent={setIdSelectedAgent}
-        setMessages={setMessages}
-        setChatAgentId={setChatAgentId}
-        setShowDeleteChatsAgents={setShowDeleteChatsAgents}
-        setSTypeDeleteChatsAgents={setSTypeDeleteChatsAgents}
-        setVarianteDeleteChatsAgent={setVarianteDeleteChatsAgent}
-        setSelectedChatAgentToDelete={setSelectedChatAgentToDelete}
-        selectedChatAgentToDelete={selectedChatAgentToDelete}
-        setChats={setChats}
-        chats={chats}
-        handleSendMessage={handleSendMessage}
-        setNewChat={setNewChat}
-        newChat={newChat}
-        user={user}
-      /> */}
-      {/* {!isMobile && (
-        <div
-          style={{
-            height: "100%",
-            width: "8px",
-            cursor: "ew-resize",
-            marginLeft: "-8px"
-          }}
-          onMouseDown={handleMouseDown}
-        ></div>
-      )} */}
+
       <ChatBody
         itemsSelected={itemsSelected}
         setItemsSelected={setItemsSelected}
@@ -3831,19 +4087,7 @@ const ChatView = ({ }) => {
 
         />
       )}
-      {/* {showDeleteChatsAgents && (
-        <DeleteChatAgents
-          user={user}
-          setDeleteChats={setShowDeleteChatsAgents}
-          type={typeDeleteChatsAgents}
-          selectedOption={selectedChatAgentToDelete}
-          // setChats={setChats}
-          chats={chats}
-          variant={varianteDeleteChatsAgent}
-          setVariant={setVarianteDeleteChatsAgent}
-        />
-      )} */}
-      {/* {showNewContact && <NewBIll setShowNewBill={setShowNewContact} />} */}
+
     </div>
   );
 };
@@ -4253,7 +4497,7 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [hoverBar, setHoverBar] = useState(null);
-  const audioUrl = useRef(blob ? URL.createObjectURL(blob) : null);
+  const [audioUrl, setAudioUrl] = useState(null);
   const audioRef = useRef(null);
 
   useEffect(() => {
@@ -4306,13 +4550,6 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
   }, [playing]);
 
 
-  if (!audioBlob || !samples || !Array.isArray(samples) || samples.length === 0) {
-    return (
-      <div style={{ padding: 16, color: '#888', fontStyle: 'italic', background: '#f8f8f8', borderRadius: 8, margin: '12px 0' }}>
-        No hay audio para reproducir o los datos de la onda no están disponibles.
-      </div>
-    );
-  }
   const createBlobFromBase64 = (base64String) => {
     try {
 
@@ -4346,11 +4583,35 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
     }
   };
 
-  const blob = createBlobFromBase64(audioBlob);
+  // Create blob and URL when component mounts or audioBlob changes
+  useEffect(() => {
+    if (!audioBlob || !samples || !Array.isArray(samples) || samples.length === 0) {
+      return;
+    }
 
+    const blob = createBlobFromBase64(audioBlob);
+    if (blob) {
+      const url = URL.createObjectURL(blob);
+      setAudioUrl(url);
 
+      // Cleanup function to revoke the URL when component unmounts
+      return () => {
+        if (url) {
+          URL.revokeObjectURL(url);
+        }
+      };
+    }
+  }, [audioBlob, samples]);
 
-  if (!blob) {
+  if (!audioBlob || !samples || !Array.isArray(samples) || samples.length === 0) {
+    return (
+      <div style={{ padding: 16, color: '#888', fontStyle: 'italic', background: '#f8f8f8', borderRadius: 8, margin: '12px 0' }}>
+        No hay audio para reproducir o los datos de la onda no están disponibles.
+      </div>
+    );
+  }
+
+  if (!audioUrl) {
     return (
       <div style={{ padding: 16, color: '#ff6b6b', fontStyle: 'italic', background: '#fff5f5', borderRadius: 8, margin: '12px 0' }}>
         Error: No se pudo procesar el audio. Verifica que los datos sean válidos.
@@ -4450,7 +4711,7 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
         })}
       </div>
 
-      <audio ref={audioRef} src={audioUrl.current || undefined} style={{ display: "none" }} />
+      <audio ref={audioRef} src={audioUrl || undefined} style={{ display: "none" }} />
     </div>
   );
 };

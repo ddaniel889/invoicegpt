@@ -128,7 +128,7 @@ const ChatVoice = ({ voiceChat, setVoicechat, customPosition }) => {
         {showSelectAgent && (
           <SelectAgentModal
             setState={setShowSelectAgent}
-            setSelectedAgent={setSelectedAgent}
+            // setSelectedAgent={setSelectedAgent}
           />
         )}
       </div>

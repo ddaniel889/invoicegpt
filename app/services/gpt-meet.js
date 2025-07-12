@@ -14,11 +14,12 @@ const { fn } = require("jquery");
 const meetGPT = async ({
   id,
   res,
-  prompt,
   token,
-  agentId,
   agent,
+  prompt,
+  agentId,
   chatId,
+  timestamp,
   threadId,
   replyId,
   isRAG
@@ -30,6 +31,8 @@ const meetGPT = async ({
       // console.log('esto es prompt dentro de gpt meet', prompt)
 
       const skProjRegex = /^sk-proj-[A-Za-z0-9-_]{100,}$/;
+
+
       if (skProjRegex.test(prompt)) {
         const userData = {
           id: id,
@@ -49,6 +52,60 @@ const meetGPT = async ({
           success: false,
           text: text
         });
+
+        return false
+      }
+
+
+      if (prompt.startsWith('fn-')) {
+        const fn = prompt.split('-')[1]
+
+        console.log('fnnnnn-', fn)
+
+
+        switch (fn) {
+          case 'createApiScraping':
+            createApiScraping({
+              res,
+              token,
+              agent,
+              prompt,
+              userId: id,
+              agentId,
+              chatId,
+              timestamp,
+            })
+            break
+          case 'cancelApiScraping':
+            cancelApiScraping({
+              res,
+              token,
+              agent,
+              prompt,
+              userId: id,
+              agentId,
+              chatId,
+              timestamp,
+            })
+            break
+          case 'createTableFromApi':
+            createTableFromApi({
+              res,
+              token,
+              agent,
+              prompt,
+              userId: id,
+              agentId,
+              chatId,
+              timestamp,
+            })
+            break
+        }
+
+        resolve({
+          success: true,
+          text: 'fn-' + fn
+        })
 
         return false
       }
@@ -91,7 +148,7 @@ const meetGPT = async ({
       Eres un agente que tiene que devolverme un JSON con el siguiente formato:
 
       {
-        "type": "table" | "automate" | "action" | "graph" | "api" | "other" | "audio" | "image" | "online" | "edit-docs" | "edit-assets" | "edit-contacts" | "edit-agents" | "add-docs" | "add-assets" | "add-contacts" | "add-agents" | "delete-docs" | "delete-assets" | "delete-contacts" | "delete-agents" | "search-docs" | "search-assets" | "search-contacts" | "search-agents" | "exit-automate" | "continue-automate",
+        "type": "table" | "automate" | "action" | "graph" | "api" | "other" | "audio" | "image" | "online" | "edit-docs" | "edit-assets" | "edit-contacts" | "edit-agents" | "add-docs" | "add-assets" | "add-contacts" | "add-agents" | "delete-docs" | "delete-assets" | "delete-contacts" | "delete-agents" | "search-docs" | "search-assets" | "search-contacts" | "search-agents" | "exit-automate",
       
         "data": {
           "key": "value"
@@ -128,7 +185,6 @@ const meetGPT = async ({
       - search-assets: Si el usuario te pide un activo, producto, servicio o quiere buscarlo
       - search-contacts: Si el usuario te pide un contacto o quiere buscarlo
       - search-agents: Si el usuario te pide un agente o quiere buscarlo
-      - continue-automate: Si el usuario dice "continuar", "seguir", "proseguir", "resumir", "continuemos", "sigamos", "prosigamos", "retomar", "volver a", "reanudar", "continuar con", "seguir con", "proseguir con", "resumir con", "continuemos con", "sigamos con", "prosigamos con", "retomar con", "volver a con", "reanudar con", "continuar la", "seguir la", "proseguir la", "resumir la", "continuemos la", "sigamos la", "prosigamos la", "retomar la", "volver a la", "reanudar la", "continuar el", "seguir el", "proseguir el", "resumir el", "continuemos el", "sigamos el", "prosigamos el", "retomar el", "volver a el", "reanudar el", "continuar automatización", "seguir automatización", "proseguir automatización", "resumir automatización", "continuemos automatización", "sigamos automatización", "prosigamos automatización", "retomar automatización", "volver a automatización", "reanudar automatización", "continuar con la automatización", "seguir con la automatización", "proseguir con la automatización", "resumir con la automatización", "continuemos con la automatización", "sigamos con la automatización", "prosigamos con la automatización", "retomar con la automatización", "volver a con la automatización", "reanudar con la automatización", "continuar con el proceso", "seguir con el proceso", "proseguir con el proceso", "resumir con el proceso", "continuemos con el proceso", "sigamos con el proceso", "prosigamos con el proceso", "retomar con el proceso", "volver a con el proceso", "reanudar con el proceso" o cualquier palabra similar que indique que quiere continuar con una automatización en progreso
       - exit-automate: Si el usuario dice "salir", "parar", "desconectar", "terminar", "cancelar", "stop", "exit", "quit", "end", "finish", "no más", "basta", "ya no", "detener", "interrumpir", "abandonar", "dejar", "cesar", "finalizar", "concluir", "acabar", "cerrar", "volver", "regresar", "atrás", "anterior", "salir del modo", "salir de la automatización", "parar la automatización", "terminar la automatización", "cancelar la automatización", "no quiero continuar", "ya no quiero", "me aburro", "es suficiente", "ya está bien", "no más preguntas", "déjame en paz", "quiero salir", "quiero parar", "quiero terminar", "quiero cancelar", "quiero desconectar", "quiero detener", "quiero interrumpir", "quiero abandonar", "quiero dejar", "quiero cesar", "quiero finalizar", "quiero concluir", "quiero acabar", "quiero cerrar", "quiero volver", "quiero regresar", "quiero ir atrás", "quiero ir anterior", "quiero salir del modo", "quiero salir de la automatización", "quiero parar la automatización", "quiero terminar la automatización", "quiero cancelar la automatización", "no quiero continuar", "ya no quiero", "me aburro", "es suficiente", "ya está bien", "no más preguntas", "déjame en paz" o cualquier palabra similar que indique que quiere salir de la automatización actual
       
       ${promptRAG}
@@ -255,243 +311,132 @@ const meetGPT = async ({
           text: 'Automation exited successfully'
         })
         return false
-      }
-
-      // Manejar continuar automatización
-      if (json_response?.type === 'continue-automate') {
-        console.log('User requested to continue automation')
-
-        if (chatId) {
-          try {
-            const dbChat = await connectDB(`db_${id}_chat`)
-            const chat = await dbChat.get(chatId)
-
-            // Verificar si hay una automatización en progreso
-            if (chat.data && chat.data.info && Object.keys(chat.data.info).length > 0) {
-              console.log('Found existing automation in progress, continuing...')
-
-              // Buscar la siguiente pregunta disponible
-              const getAvailableKeysForNext = (info, currentData = {}) => {
-                return Object.keys(info || {}).filter((key) => {
-                  const field = info[key];
-
-                  if (field.timestamp !== null || field.verified === true) {
-                    return false;
-                  }
-
-                  if (field.has) {
-                    const dependencies = field.has.split('|');
-                    return dependencies.every(dep => {
-                      if (typeof currentData[dep] === 'boolean') {
-                        return currentData[dep] === true;
-                      }
-                      return currentData[dep] !== undefined && currentData[dep] !== null && currentData[dep] !== '';
-                    });
-                  }
-
-                  return true;
-                });
-              };
-
-              const availableKeys = getAvailableKeysForNext(chat.data.info, chat.data);
-              const requiredKeys = availableKeys.filter(key => chat.data.info[key].required === true);
-              const nonRequiredKeys = availableKeys.filter(key => !chat.data.info[key].required);
-
-              const keysToUse = requiredKeys.length > 0 ? requiredKeys : nonRequiredKeys;
-
-              if (keysToUse.length > 0) {
-                const nextKey = keysToUse[Math.floor(Math.random() * keysToUse.length)]
-
-                chat.data.info[nextKey] = {
-                  ...chat.data.info[nextKey],
-                  verified: false,
-                  timestamp: new Date().toISOString(),
-                  attempts: 0
-                }
-
-                await dbChat.insert(chat)
-
-                // Mensaje de confirmación de que se está continuando
-                await sendTextData({
-                  res,
-                  text: '¡Perfecto! Continuemos con la automatización...',
-                  type: 'text',
-                  conf: {
-                    userId: id,
-                    agentId: agentId,
-                    chatId: chatId,
-                    threadId: chat.threadId
-                  }
-                })
-
-                const answerPrompt = () => {
-                  return ` - "${nextKey}" (${chat?.data?.info[nextKey]?.type}): ${chat?.data?.info[nextKey]?.description}`
-                }
-
-                await fnAgent({
-                  res,
-                  token,
-                  prompt: answerPrompt(),
-                  userId: id,
-                  agentId: agentId,
-                  chatId: chatId,
-                  threadId: chat.threadId
-                })
-
-                resolve({
-                  success: true,
-                  text: 'Automation continued successfully'
-                })
-                return false
-              } else {
-                // No hay más preguntas, mostrar resumen
-                await sendTextData({
-                  res,
-                  data: {
-                    text: `**Gracias por tu ayuda, ya tengo toda la información que necesito para crear la automatización:**\n
-${Object.entries(chat.data || {}).filter(([key]) => key !== 'info').map(([key, value]) => ` -> ${key}: ${value}`).join('\n')}`,
-                    action: chat.action.automate || []
-                  },
-                  type: 'automate',
-                  conf: {
-                    userId: id,
-                    agentId: agentId,
-                    chatId: chatId,
-                    threadId: chat.threadId
-                  }
-                })
-
-                resolve({
-                  success: true,
-                  text: 'Automation completed successfully'
-                })
-                return false
-              }
-            } else {
-              // No hay automatización en progreso, crear una nueva
-              console.log('No existing automation found, creating new one...')
-              
-              await sendTextData({
-                res,
-                text: 'No hay ninguna automatización en progreso. Puedes decirme "crear automatización" o "nueva automatización" para comenzar una nueva.',
-                type: 'text',
-                conf: {
-                  userId: id,
-                  agentId: agentId,
-                  chatId: chatId
-                }
-              })
-
-              resolve({
-                success: true,
-                text: 'No automation in progress'
-              })
-              return false
-            }
-          } catch (error) {
-            console.error('Error continuing automation:', error)
-            
-            await sendTextData({
-              res,
-              text: 'Hubo un error al continuar con la automatización. Puedes decirme "crear automatización" para comenzar una nueva.',
-              type: 'text',
-              conf: {
-                userId: id,
-                agentId: agentId,
-                chatId: chatId
-              }
-            })
-
-            resolve({
-              success: true,
-              text: 'Error continuing automation'
-            })
-            return false
-          }
-        } else {
-          await sendTextData({
-            res,
-            text: 'No hay ninguna automatización en progreso. Puedes decirme "crear automatización" para comenzar una nueva.',
-            type: 'text',
-            conf: {
-              userId: id,
-              agentId: agentId,
-              chatId: chatId
-            }
-          })
-
-          resolve({
-            success: true,
-            text: 'No chat ID provided'
-          })
-          return false
-        }
-      }
-      // Manejar salida de automatización
-      // if (json_response?.type === 'exit-automate') {
-      //   console.log('User requested to exit automation')
-
-      //   // Limpiar el chat de automatización
-      //   if (chatId) {
-      //     try {
-      //       const dbChat = await connectDB(`db_${id}_chat`)
-      //       const chat = await dbChat.get(chatId)
-
-      //       // Limpiar datos de automatización
-      //       chat.data = {}
-      //       chat.action = {}
-      //       chat.threadId = null
-
-      //       await dbChat.insert(chat)
-      //       console.log('Chat automation data cleared')
-      //     } catch (error) {
-      //       console.error('Error clearing chat automation data:', error)
-      //     }
-      //   }
-
-      //   // Mensajes variados para salir de automatización
-      //   const exitMessages = [
-      //     '¡Perfecto! He salido del modo automatización. ¿En qué más puedo ayudarte?',
-      //     'Entendido, he terminado la automatización. ¿Hay algo más en lo que pueda asistirte?',
-      //     '¡Listo! Ya no estoy en modo automatización. ¿Qué te gustaría hacer ahora?',
-      //     'De acuerdo, he cancelado la automatización. ¿En qué puedo ayudarte?',
-      //     '¡Perfecto! He salido del proceso automatizado. ¿Qué necesitas ahora?',
-      //     'Entendido, he parado la automatización. ¿Hay algo más que quieras hacer?',
-      //     '¡Listo! He terminado con la automatización. ¿En qué más puedo ser útil?',
-      //     'De acuerdo, he desconectado del modo automatización. ¿Qué te gustaría hacer?'
-      //   ]
-
-      //   const randomMessage = exitMessages[Math.floor(Math.random() * exitMessages.length)]
-
-      //   await sendTextData({
-      //     res,
-      //     text: randomMessage,
-      //     type: 'text',
-      //     conf: {
-      //       userId: id,
-      //       agentId: agentId,
-      //       chatId: chatId
-      //     }
-      //   })
-
-      //   resolve({
-      //     success: true,
-      //     text: 'Automation exited successfully'
-      //   })
-      //   return false
-      // }
-
-      // if (threadId && false) {
-      if (json_response?.type == 'api') {
-        sendTextData({
+      } else if (threadId && (json_response?.type === 'other' ||
+        json_response?.type === 'api' ||
+        json_response?.type === 'online' ||
+        json_response?.type === 'search-docs' ||
+        json_response?.type === 'search-assets' ||
+        json_response?.type === 'search-contacts' ||
+        json_response?.type === 'search-agents')
+      ) {
+        await assistantAgent({
           res,
-          text: 'google',
-          type: 'text'
+          token,
+          agent,
+          prompt,
+          userId: id,
+          agentId,
+          chatId,
+          threadId,
         })
 
         resolve({
           success: true,
-          text: 'Mira tu nueva api'
+          text: 'Mira tu nueva tabla'
+        })
+        return false
+      } else if (json_response?.type == 'api') {
+        await assistantAgent({
+          res,
+          token,
+          agent,
+          prompt,
+          userId: id,
+          agentId,
+          chatId,
+          action: {
+            text: `**Gracias por tu ayuda, ya tengo toda la información que necesito para crear la automatización:**\n`,
+            automate: [{
+              ini: true,
+              id: "create-api-automation",
+              icon: "🔗",
+              title: "Crear API de Scraping",
+              description: "Crea una automatización de API para scraping de datos",
+              prompt: `Crear API de scraping con los parámetros configurados`,
+              fn: 'createApiScraping'
+            }, {
+              id: "cancel-api-automation",
+              icon: "❌",
+              title: "Cancelar",
+              description: "Cancelar la creación de API de scraping",
+              prompt: `Cancelar la creación de API de scraping`,
+              fn: 'cancelApiScraping'
+            }, {
+              id: "create-table-automation",
+              icon: "📊",
+              title: "Crear Tabla",
+              description: "Crear una tabla con los datos de la API",
+              prompt: `Crear una tabla con los datos extraídos de la API`,
+              fn: 'createTableFromApi'
+            }],
+          },
+          data: {
+            "targetUrl": {
+              "description": "URL del sitio web o API que quieres scrapear",
+              "type": "string",
+              "required": true
+            },
+            // "apiName": {
+            //   "description": "Nombre descriptivo para identificar esta API de scraping",
+            //   "type": "string",
+            //   "required": true
+            // },
+            // "dataToExtract": {
+            //   "description": "Qué datos específicos quieres extraer (ej: precios, títulos, fechas, etc.)",
+            //   "type": "string",
+            //   "required": true
+            // },
+            // "authentication": {
+            //   "description": "¿La API o sitio web requiere autenticación?",
+            //   "type": "boolean"
+            // },
+            // "authType": {
+            //   "description": "Tipo de autenticación requerida",
+            //   "has": "authentication",
+            //   "type": "[api-key, oauth, basic-auth, bearer-token, cookies]"
+            // },
+            // "apiKey": {
+            //   "description": "Clave de API si es necesaria",
+            //   "has": "authentication|authType",
+            //   "type": "string"
+            // },
+            // "username": {
+            //   "description": "Nombre de usuario para autenticación",
+            //   "has": "authentication|authType",
+            //   "type": "string"
+            // },
+            // "password": {
+            //   "description": "Contraseña para autenticación",
+            //   "has": "authentication|authType",
+            //   "type": "string"
+            // },
+            // "outputFormat": {
+            //   "description": "Formato de salida para los datos",
+            //   "type": "[json, csv, xml, excel, database-table]",
+            //   "required": true
+            // },
+            // "dataTransformation": {
+            //   "description": "¿Necesitas transformar o procesar los datos extraídos?",
+            //   "type": "boolean"
+            // },
+            // "transformationRules": {
+            //   "description": "Reglas de transformación para los datos",
+            //   "has": "dataTransformation",
+            //   "type": "string"
+            // }
+          }
+        })
+
+        console.log('apiiiii')
+        // sendTextData({
+        //   res,
+        //   text: 'google',
+        //   type: 'text'
+        // })
+
+        resolve({
+          success: true,
+          text: '¡Perfecto! He configurado los parámetros para tu API de scraping. Ahora puedes definir todos los detalles necesarios para extraer los datos que necesitas.'
         })
 
         return false
@@ -740,6 +685,7 @@ ${Object.entries(chat.data || {}).filter(([key]) => key !== 'info').map(([key, v
         await assistantAgent({
           res,
           token,
+          agent,
           prompt,
           userId: id,
           agentId,
@@ -815,33 +761,6 @@ ${Object.entries(chat.data || {}).filter(([key]) => key !== 'info').map(([key, v
               "has": "noficationActive|notificationType",
               "type": "[error, success, info]"
             },
-
-            // "salaryYear": {
-            //   "description": "El salario year del empleado",
-            //   "type": "number",
-            //   // "verified": false,
-            //   // "timestamp": null
-            // },
-            // "salaryMonth": {
-            //   "description": "El salario mensual del empleado",
-            //   "type": "number",
-            // },
-            // "salaryDay": {
-            //   "description": "El salario diario del empleado",
-            //   "type": "number",
-            // },
-
-            // "nameApi": "Nombre de la api",
-            // "urlApi": "url de la api",
-            // "methodApi": "metodo de la api",
-            // "headersApi": "headers de la api",
-            // "bodyApi": "body de la api",
-            // "responseApi": "response de la api",
-            // "statusApi": "status de la api",
-            // "statusApi": "status de la api",
-            // "statusApi": "status de la api",
-
-            // "statusApi": "status de la api",
           }
         })
 
@@ -981,30 +900,7 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         })
 
         return false
-      }
-      else if (threadId && (json_response?.type === 'other' ||
-        json_response?.type === 'search-docs' ||
-        json_response?.type === 'search-assets' ||
-        json_response?.type === 'search-contacts' ||
-        json_response?.type === 'search-agents')
-      ) {
-        await assistantAgent({
-          res,
-          token,
-          prompt,
-          userId: id,
-          agentId,
-          chatId,
-          threadId,
-        })
-
-        resolve({
-          success: true,
-          text: 'Mira tu nueva tabla'
-        })
-        return false
-      }
-      else if (json_response?.type === 'other') {
+      } else if (json_response?.type === 'other') {
         const {
           name = "Nombre por defecto",
           description = "",
@@ -1608,6 +1504,7 @@ const assistantAgent = async ({
   res,
   prompt,
   token,
+  agent,
   userId,
   agentId,
   chatId,
@@ -1631,22 +1528,116 @@ const assistantAgent = async ({
     try {
       console.log('fnAgent called with prompt:', prompt)
 
+
+      const {
+        tone = 50,
+        answer = 50,
+        ageOfInterlocutor = 50,
+        availability = 50,
+        useOfEmojis = 50,
+        inclusiveLanguage = 50,
+        formality = 50,
+        presicion = 50,
+        coherence = 50,
+        emotionalLanguage = 50,
+      } = agent || {}
+
+      console.log('3456ijuhyre', tone, answer, ageOfInterlocutor, availability, useOfEmojis, inclusiveLanguage, formality, presicion, coherence, emotionalLanguage)
+
+
       const systemPrompt = [{
         role: 'user',
         content: `
-Actúa como un asistente amigable y profesional.
+Eres un interlocutor que debe obtener un dato específico de un usuario a través de una pregunta.
 
-Genera una pregunta natural y conversacional para obtener el dato:
 ${prompt}
 
-La pregunta debe:
-- Ser corta y directa (máximo 10 palabras)
-- Usar un tono amable y profesional
-- Enfocarse en obtener un solo dato específico
-- Aprovechar el contexto de la información ya recolectada
-- No usar lenguaje técnico ni mencionar variables
+**CONFIGURACIÓN DE PERSONALIDAD DEL INTERLOCUTOR (Escala 0-100%, por defecto 50%)**
 
-Devuelve únicamente la pregunta, sin ningún texto adicional.`
+- **Tono (${tone || 50}%)**: Ajusta el estilo general del lenguaje
+  - 0-20%: Muy directo y desenfadado
+  - 21-40%: Informal y cercano
+  - 41-60%: Equilibrado y natural
+  - 61-80%: Formal y estructurado
+  - 81-100%: Muy sobrio y profesional
+
+- **Respuesta (${answer || 50}%)**: Define el nivel de detalle
+  - 0-20%: Resumen básico (1-2 frases)
+  - 21-40%: Explicación concisa
+  - 41-60%: Respuesta equilibrada
+  - 61-80%: Explicación detallada
+  - 81-100%: Análisis profundo paso a paso
+
+- **Edad/Experiencia del interlocutor (${ageOfInterlocutor || 50}%)**: Adapta según el nivel de conocimiento
+  - 0-20%: Principiante (explicaciones muy básicas)
+  - 21-40%: Básico-intermedio
+  - 41-60%: Intermedio (equilibrado)
+  - 61-80%: Intermedio-avanzado
+  - 81-100%: Experto (conceptos avanzados)
+
+- **Disponibilidad (${availability || 50}%)**: Controla la disposición a ayudar
+  - 0-20%: Estilo neutro y distante
+  - 21-40%: Moderadamente disponible
+  - 41-60%: Equilibrado en disponibilidad
+  - 61-80%: Proactivo y cercano
+  - 81-100%: Muy acompañante y proactivo
+
+- **Uso de emojis (${useOfEmojis || 50}%)**: Cantidad de emojis en las respuestas
+  - 0-20%: Ningún emoji
+  - 21-40%: Emojis sutiles ocasionales
+  - 41-60%: Uso equilibrado de emojis
+  - 61-80%: Emojis frecuentes para énfasis
+  - 81-100%: Muchos emojis expresivos
+
+- **Lenguaje inclusivo (${inclusiveLanguage || 50}%)**: Atención a diversidad y neutralidad
+  - 0-20%: Lenguaje tradicional sin consideraciones especiales
+  - 21-40%: Inclusión básica
+  - 41-60%: Equilibrado en inclusión
+  - 61-80%: Lenguaje muy inclusivo
+  - 81-100%: Máxima atención a diversidad y neutralidad
+
+- **Formalidad (${formality || 50}%)**: Estilo relajado vs profesional
+  - 0-20%: Muy relajado y casual
+  - 21-40%: Informal
+  - 41-60%: Equilibrado entre formal e informal
+  - 61-80%: Profesional
+  - 81-100%: Muy formal y corporativo
+
+- **Precisión (${presicion || 50}%)**: Rigurosidad en datos y argumentos
+  - 0-20%: Aproximación general y flexible
+  - 21-40%: Precisión básica
+  - 41-60%: Precisión equilibrada
+  - 61-80%: Alta precisión
+  - 81-100%: Exactitud quirúrgica y rigurosa
+
+- **Coherencia (${coherence || 50}%)**: Conexión lógica en el discurso
+  - 0-20%: Simple y directo
+  - 21-40%: Coherencia básica
+  - 41-60%: Coherencia equilibrada
+  - 61-80%: Bien hilado y argumentado
+  - 81-100%: Máxima coherencia lógica y estructura
+
+- **Lenguaje emocional (${emotionalLanguage || 50}%)**: Componente emocional
+  - 0-20%: Frío y objetivo
+  - 21-40%: Poco emocional
+  - 41-60%: Equilibrado emocionalmente
+  - 61-80%: Cálido y humano
+  - 81-100%: Muy emocional y empático
+
+**La pregunta debe:**
+- Un texto plano
+- Reunir la personalidad del interlocutor 
+- Usar en todo momento la configuración de personalidad
+- No debe de contener ninguna bienvenida, es una conversación fluida.
+
+**Obligatorio:**
+- Usa la descripción y el tipo de respuesta, para aclarar
+la respuesta, muchas veces la información es vaga y requiere de aclaración,
+por eso necesito que la pregunta sea clara y descrptiva si es necesario, para que la
+entienda un joven de 7 años.
+
+
+`
       }]
 
       console.log('Calling sendRealTime from fnAgent...')
@@ -1680,13 +1671,12 @@ Devuelve únicamente la pregunta, sin ningún texto adicional.`
   return new Promise(async (resolve, reject) => {
     try {
 
+      console.log('data --- chat', chat)
+
       // Find the last message sent by the bo
-      if (!threadId && typeof data === 'object') {
+      if (!chat.data?.info || (!threadId && typeof data === 'object')) {
         threadId = uuidv4()
-
-
         let iniData = {}
-
         Object.keys(data || {}).map((item) => {
           iniData[item] = {
             ...data[item],
@@ -1739,7 +1729,7 @@ Devuelve únicamente la pregunta, sin ningún texto adicional.`
         const key = keysToUse[Math.floor(Math.random() * keysToUse.length)]
 
         chat.action = action || []
-
+        
         chat.data = {
           // ...chat.data,
           info: {
@@ -1756,7 +1746,10 @@ Devuelve únicamente la pregunta, sin ningún texto adicional.`
 
         // console.log('chat.data[key]', data[key])
         const answerPrompt = () => {
-          return ` - "${key}" (${chat.data.info[key]?.type}): ${chat.data.info[key]?.description}`
+          return `**Información de la pregunta "${key}"** 
+          - Descripción de la pregunta: ${chat.data.info[key]?.description}
+          - Tipo de respuesta: ${chat.data.info[key]?.type}
+          `
         }
 
         // console.log('iniData', chat.data)
@@ -1784,11 +1777,15 @@ Devuelve únicamente la pregunta, sin ningún texto adicional.`
       } else {
 
 
+        console.log('chat.data.info', chat.data)
         const info = Object.values(chat.data.info || {})
           .map(item => item.timestamp).filter(Boolean)
           .sort().pop()
+
+        console.log('info', info)
         const key = Object.keys(chat.data.info || {}).find(key => chat.data.info[key].timestamp === info)
 
+        console.log('key', key)
         // const lastMessage = chat.messages.filter(message => message.type === 'bot').pop().text
 
         const assistantSystemPrompt = [{
@@ -2110,11 +2107,20 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
             threadId
           })
         } else {
+    
           await sendTextData({
             res,
             data: {
-              text: `**Gracias por tu ayuda, ya tengo toda la información que necesito para crear la automatización:**\n
-${Object.entries(chat.data || {}).filter(([key]) => key !== 'info').map(([key, value]) => ` -> ${key}: ${value}`).join('\n')}`,
+              //               text: `**Gracias por tu ayuda, ya tengo toda la información que necesito para crear la automatización:**\n
+              // ${Object.entries(chat.data || {}).filter(([key]) => key !== 'info').map(([key, value]) => ` -> ${key}: ${value}`).join('\n')}`,
+              text: chat.action.text,
+              variable: Object.entries(chat.data || {}).filter(([key]) => key !== 'info' && key !== 'undefined').map(([key, value]) => ({
+                key,
+                value,
+                description: chat.data.info?.[key]?.description || '',
+                type: chat.data.info?.[key]?.type || '',
+                // action: chat.data.info?.[key]?.action || ''
+              })),
               action: chat.action.automate || []
             },
             type: 'automate',
@@ -2369,13 +2375,19 @@ Devuelve ÚNICAMENTE la pregunta, sin texto adicional.`
 const moveToNextQuestion = async ({
   res,
   token,
-  chat,
+  // chat,
   userId,
   agentId,
   chatId,
   threadId
 }) => {
   try {
+
+    const dbChat = await connectDB(`db_${userId}_chat`)
+
+    let chat = await dbChat.get(chatId)
+
+
     // Marcar la pregunta actual como saltada
     const currentKey = Object.keys(chat.data.info || {}).find(key =>
       chat.data.info[key].timestamp && !chat.data.info[key].verified
@@ -2390,7 +2402,7 @@ const moveToNextQuestion = async ({
       }
     }
 
-    const dbChat = await connectDB(`db_${userId}_chat`)
+
 
     await dbChat.insert(chat)
 
@@ -2470,4 +2482,289 @@ ${Object.entries(chat.data || {}).filter(([key]) => key !== 'info').map(([key, v
   } catch (error) {
     console.error('Error in moveToNextQuestion:', error);
   }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// ------------------------------------------------------------
+
+const createApiScraping = async ({
+  res,
+  token,
+  agent,
+  prompt,
+  userId,
+  agentId,
+  chatId,
+  threadId,
+  timestamp
+}) => {
+
+  try {
+    // await sendTextData({
+    //   res,
+    //   text: 'createApiScraping',
+    //   type: 'fn',
+    //   // conf: {
+    //   //   userId: userId,
+    //   //   agentId: agentId,
+    //   //   chatId: chatId,
+    //   //   threadId: threadId
+    //   // }
+    // })
+    
+
+    console.log('ertrewertW')
+    await sendTextData({
+      res,
+      data: {
+        timestamp: timestamp,
+        status: 201,
+        message: 'createApiScraping',
+      },
+      type: 'fn',
+    })
+
+
+
+    const dbChat = await connectDB(`db_${userId}_chat`)
+    const chat = await dbChat.get(chatId)
+
+    if (!chat) {
+      return {
+        success: false,
+        message: 'Chat not found'
+      }
+    }
+
+    const targetUrl = chat.data.targetUrl || ''
+
+    const updatedMessages = chat.messages.map(message => {
+      if(message && message.timestamp !== timestamp) {
+        return message
+      }
+    }).filter(Boolean)
+
+    chat.threadId = null
+    chat.data = {}
+    chat.messages = updatedMessages
+    chat.action.success = 201 // table created successfully
+
+    await dbChat.insert(chat)
+
+
+    console.log('api send text data', {
+      userId,
+      agentId,
+      chatId,
+      threadId
+    })
+    await sendTextData({
+      res,
+      type: 'api',
+      data: {
+        status: 201,
+        message: 'createApiScraping',
+        url: targetUrl,
+      },
+      conf: {
+        userId: userId,
+        agentId: agentId,
+        chatId: chatId,
+        threadId: threadId
+      }
+    })
+
+
+
+
+
+
+  } catch (error) {
+    console.error('Error in createApiScraping:', error);
+  }
+
+}
+
+
+const cancelApiScraping = async ({
+  res,
+  token,
+  agent,
+  prompt,
+  userId,
+  agentId,
+  chatId,
+  threadId,
+  timestamp
+}) => {
+
+  try {
+
+    const dbChat = await connectDB(`db_${userId}_chat`)
+    const chat = await dbChat.get(chatId)
+
+    if (!chat) {
+      return {
+        success: false,
+        message: 'Chat not found'
+      }
+    }
+
+    const updatedMessages = chat.messages.map(message => {
+      if(message.timestamp === timestamp) {
+        return {
+          ...message,
+          text: {
+            ...message.text,
+            status: 500
+          },
+        }
+      }
+
+      return message
+    })
+
+    console.log('updatedMessages', updatedMessages)
+    
+
+    chat.threadId = null
+    chat.data = {}
+    chat.messages = updatedMessages
+    // Actualizar los mensajes del chat
+    chat.action.success = 500
+
+    // Guardar el chat actualizado en la base de datos
+    await dbChat.insert(chat)
+
+    console.log('cancelApiScraping - updated messages:', updatedMessages)
+    
+    await sendTextData({
+      res,
+      data: {
+        timestamp: timestamp,
+        status: 500,
+        message: 'Api scraping cancelled',
+        updatedMessages: updatedMessages
+      },
+      type: 'fn',
+      // conf: {
+      //   userId: userId,
+      //   agentId: agentId,
+      //   chatId: chatId,
+      //   threadId: threadId
+      // }
+    })
+  } catch (error) {
+    console.error('Error in cancelApiScraping:', error);
+  }
+
+}
+
+
+const createTableFromApi = async ({
+  res,
+  token,
+  agent,
+  prompt,
+  userId,
+  agentId,
+  chatId,
+  threadId,
+  timestamp
+}) => {
+
+  try {
+    await sendTextData({
+      res,
+      text: {
+        timestamp: timestamp,
+        status: 202,
+        message: 'createTableFromApi',
+      },
+      type: 'fn',
+    })
+
+    const dbChat = await connectDB(`db_${userId}_chat`)
+    const chat = await dbChat.get(chatId)
+
+    if (!chat) {
+      return {
+        success: false,
+        message: 'Chat not found'
+      }
+    }
+
+    const updatedMessages = chat.messages.map(message => {
+      if(message && message.timestamp !== timestamp) {
+        console.log('deleteeeeeeee')
+        return message
+      }
+    }).filter(Boolean)
+
+    chat.threadId = null
+    chat.data = {}
+    chat.messages = updatedMessages
+    chat.action.success = 201 // table created successfully
+
+    await dbChat.insert(chat)
+
+
+ 
+
+    const data = [{
+      name: 'John Doe',
+      email: 'john.doe@example.com',
+      phone: '123-456-7890',
+    }, {
+      name: 'John Doe',
+      email: 'john.doe@example.com',
+      phone: '123-456-7890',
+    }, {
+      name: 'John Doe',
+      email: 'john.doe@example.com',
+      phone: '123-456-7890',
+    }, {
+      name: 'John Doe',
+      email: 'john.doe@example.com',
+      phone: '123-456-7890',
+    }]
+
+    await sendTextData({
+      res,
+      data: data,
+      type: 'table',
+      conf: {
+        userId: userId,
+        agentId: agentId,
+        chatId: chatId
+      }
+    })
+
+    
+    // resolve({
+    //   success: true,
+    //   message: 'Table created successfully',
+    //   data: data
+    // })
+
+
+  } catch (error) {
+    console.error('Error in createTableFromApi:', error);
+  }
+
 }

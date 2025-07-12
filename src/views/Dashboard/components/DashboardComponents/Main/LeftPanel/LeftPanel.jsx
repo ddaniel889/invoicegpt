@@ -149,20 +149,20 @@ const IncomeSection = ({ incomes, t }) => {
 
 
 
-const DocumentsSection = ({ documents, t }) => {
+// const DocumentsSection = ({ documents, t }) => {
 
-  return (
-    <div className={style.contentSection}>
-      <div className={style.sectionHeader}>
-        <span className={style.sectionTitle}>Documento</span>
-        <span className={style.sectionTitle}>Importe</span>
-      </div>
-      {documents?.length > 0 ? documents?.map((doc) => (
-        <DocumentItem key={doc.id} document={doc} />
-      )) : null}
-    </div>
-  );
-};
+//   return (
+//     <div className={style.contentSection}>
+//       <div className={style.sectionHeader}>
+//         <span className={style.sectionTitle}>Documento</span>
+//         <span className={style.sectionTitle}>Importe</span>
+//       </div>
+//       {documents?.length > 0 ? documents?.map((doc) => (
+//         <DocumentItem key={doc.id} document={doc} />
+//       )) : null}
+//     </div>
+//   );
+// };
 
 
 
@@ -1103,7 +1103,7 @@ const LeftPanel = () => {
   const getOrderedSections = () => {
     const sections = [
       { id: 'income', component: <IncomeSection incomes={filteredIncomes} t={t} />, hasData: filteredIncomes.length > 0 },
-      { id: 'transactions', component: <DocumentsSection documents={filteredDocuments} t={t} />, hasData: filteredDocuments.length > 0 },
+      // { id: 'transactions', component: <DocumentsSection documents={filteredDocuments} t={t} />, hasData: filteredDocuments.length > 0 },
       {
         id: 'contacts', component: <ContactsSection tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} totalContacts={totalContacts}
           contacts={filteredContacts} t={t} handleSelectCard={handleSelectCard} />/*, hasData: filteredContacts.length > 0 */, hasData: true

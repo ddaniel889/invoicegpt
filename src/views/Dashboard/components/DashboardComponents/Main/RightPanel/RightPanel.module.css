@@ -24,6 +24,8 @@
     /* margin-bottom: 20px; */
 }
 
+
+
 .chartTitle {
     font-size: 18px;
     font-weight: 700;
@@ -270,4 +272,17 @@
 .month{
     display: flex;
     flex:1  
+}
+
+
+
+
+@media (max-width: 1000px) {
+    .mainGrid {
+        padding: 10px;
+    }
+    .chartHeader {
+        flex-direction: column;
+        gap: 10px;
+    }
 }

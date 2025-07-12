@@ -3,7 +3,7 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import { setNotification as _setNotification, setNotificationNotViewed } from "../slices/userSlices";
 import { getNotificationsViewed } from "../utils/notification";
 
-
+// import { logout } from "./user";
 
 
 
@@ -545,9 +545,7 @@ export const sendRecoveryCode = createAsyncThunk(
         "Error sending recovery code:",
         error.response?.data || error.message
       );
-      return rejectWithValue(
-        error.response?.data || "Failed to send recovery code"
-      );
+
     }
   }
 );
@@ -566,9 +564,7 @@ export const verifyRecoveryCode = createAsyncThunk(
         "Error verifying recovery code:",
         error.response?.data || error.message
       );
-      return rejectWithValue(
-        error.response?.data || "Failed to verify recovery code"
-      );
+
     }
   }
 );
@@ -629,9 +625,7 @@ export const deleteResume = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error adding notification:", error);
-      return rejectWithValue(
-        error.response?.data || "Failed to add notification"
-      );
+
     }
   }
 );
@@ -684,9 +678,7 @@ export const deleteSubscription = createAsyncThunk(
 
     } catch (error) {
       console.error("Error deleting subscription:", error);
-      return rejectWithValue(
-        error.response?.data || "Failed to delete subscription"
-      );
+
     }
   }
 );
@@ -709,9 +701,7 @@ export const addSubscription = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error adding subscription:", error);
-      return rejectWithValue(
-        error.response?.data || "Failed to add subscription"
-      );
+
     }
   }
 );
@@ -734,9 +724,7 @@ export const addNotification = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error adding notification:", error);
-      return rejectWithValue(
-        error.response?.data || "Failed to add notification"
-      );
+
     }
   }
 );
@@ -761,8 +749,20 @@ export const getAllNotifications = createAsyncThunk(
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
-      const token = userJson.accessToken;
+      console.log('token/////', userJson)
+      if(!userJson) {
+        // console.log('logout/////')
+        logout();
 
+        return {
+          success: false,
+          error: true,
+          message: 'User not authenticated'
+        }
+      }
+
+
+      const token = userJson.accessToken;
       const res = await apiBackend.post(
         `/user/getAllNotifications?search=${search}&limit=${limit}&skip=${skip}`,
         { sortDate, sortAlpha, sortType },
@@ -773,9 +773,9 @@ export const getAllNotifications = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error fetching user automations:", error);
-      return rejectWithValue(
-        error.response?.data || "Failed to get all notifications"
-      );
+      // return rejectWithValue(
+      //   error.response?.data || "Failed to get all notifications"
+      // );
 
       if (error.response.status === 501) logout();
       throw error;
@@ -796,9 +796,9 @@ export const getAllNotificationsNotViewed = createAsyncThunk(
       };
     } catch (error) {
       console.error("Error fetching user automations:", error);
-      return rejectWithValue(
-        error.response?.data || "Failed to get all notifications"
-      );
+      // return rejectWithValue(
+      //   error.response?.data || "Failed to get all notifications"
+      // );
     }
   }
 );
@@ -827,9 +827,9 @@ export const deleteNotification = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error deleting notification:", error);
-      return rejectWithValue(
-        error.response?.data || "Failed to delete notification"
-      );
+      // return rejectWithValue(
+      //   error.response?.data || "Failed to delete notification"
+      // );
     }
   }
 );
@@ -857,9 +857,7 @@ export const finishTutorial = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error deleting notification:", error);
-      return rejectWithValue(
-        error.response?.data || "Failed to delete notification"
-      );
+
     }
   }
 );
@@ -1016,9 +1014,9 @@ export const addRandom = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error adding notification:", error);
-      return rejectWithValue(
-        error.response?.data || "Failed to add notification"
-      );
+      // return rejectWithValue(
+      //   error.response?.data || "Failed to add notification"
+      // );
     }
   }
 );
@@ -1044,9 +1042,9 @@ export const deleteRandom = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error adding notification:", error);
-      return rejectWithValue(
-        error.response?.data || "Failed to add notification"
-      );
+      // return rejectWithValue(
+      //   error.response?.data || "Failed to add notification"
+      // );
     }
   }
 );
@@ -1075,9 +1073,9 @@ export const updateSecondFactorAuth = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error setting Factor Auth:", error);
-      return rejectWithValue(
-        error.response?.data || "Failed to set second factor auth"
-      );
+      // return rejectWithValue(
+      //   error.response?.data || "Failed to set second factor auth"
+      // );
     }
   }
 );
@@ -1106,9 +1104,9 @@ export const seenNotification = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error setting Factor Auth:", error);
-      return rejectWithValue(
-        error.response?.data || "Failed to set second factor auth"
-      );
+      // return rejectWithValue(
+      //   error.response?.data || "Failed to set second factor auth"
+      // );
     }
   }
 );
@@ -1142,9 +1140,9 @@ export const upgradeNote = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error deleting notification:", error);
-      return rejectWithValue(
-        error.response?.data || "Failed to delete notification"
-      );
+      // return rejectWithValue(
+      //   error.response?.data || "Failed to delete notification"
+      // );
     }
   }
 );
@@ -1202,9 +1200,9 @@ export const deleteCategoryNote = createAsyncThunk(
 
     } catch (error) {
       console.error("Error deleting notification:", error);
-      return rejectWithValue(
-        error.response?.data || "Failed to delete notification"
-      );
+      // return rejectWithValue(
+      //   error.response?.data || "Failed to delete notification"
+      // );
     }
   }
 );
@@ -1229,9 +1227,9 @@ export const deleteUpgradeNote = createAsyncThunk(
 
     } catch (error) {
       console.error("Error deleting notification:", error);
-      return rejectWithValue(
-        error.response?.data || "Failed to delete notification"
-      );
+      // return rejectWithValue(
+      //   error.response?.data || "Failed to delete notification"
+      // );
     }
   }
 );
@@ -1254,9 +1252,9 @@ export const getAllInvoices = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
-      return rejectWithValue(
-        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
-      );
+      // return rejectWithValue(
+      //   error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
+      // );
     }
   }
 );
@@ -1278,9 +1276,9 @@ export const getAllInvoicesById = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
-      return rejectWithValue(
-        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
-      );
+      // return rejectWithValue(
+      //   error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
+      // );
     }
   }
 );
@@ -1303,9 +1301,9 @@ export const getInvoicePdf = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
-      return rejectWithValue(
-        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
-      );
+      // return rejectWithValue(
+      //   error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
+      // );
     }
   }
 );
@@ -1329,9 +1327,9 @@ export const createTable = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
-      return rejectWithValue(
-        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
-      );
+      // return rejectWithValue(
+      //   error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
+      // );
     }
   }
 );
@@ -1355,9 +1353,6 @@ export const createTableData = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
-      return rejectWithValue(
-        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
-      );
     }
   }
 );
@@ -1381,9 +1376,6 @@ export const createTableWithInitialData = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
-      return rejectWithValue(
-        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
-      );
     }
   }
 );
@@ -1407,9 +1399,7 @@ export const updateTableName = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
-      return rejectWithValue(
-        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
-      );
+
     }
   }
 );
@@ -1431,9 +1421,7 @@ export const getTables = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
-      return rejectWithValue(
-        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
-      );
+
     }
   }
 );
@@ -1455,9 +1443,7 @@ export const getTableById = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
-      return rejectWithValue(
-        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
-      );
+
     }
   }
 );
@@ -1479,9 +1465,7 @@ export const getTablesWithCounts = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
-      return rejectWithValue(
-        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
-      );
+
     }
   }
 );
@@ -1506,7 +1490,6 @@ export const getTableData = createAsyncThunk(
         data: response.data.rows // <-- este es el array con los documentos tipo "row"
       };
     } catch (error) {
-      return rejectWithValue(error.response?.data?.error || "Error al obtener datos de la tabla");
     }
   }
 );
@@ -1532,9 +1515,7 @@ export const updateTableType = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
-      return rejectWithValue(
-        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
-      );
+  
     }
   }
 );
@@ -1559,9 +1540,7 @@ export const refreshTableInfo = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
-      return rejectWithValue(
-        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
-      );
+
     }
   }
 );
@@ -1585,9 +1564,7 @@ export const deleteTable = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
-      return rejectWithValue(
-        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
-      );
+
     }
   }
 );
@@ -1609,9 +1586,7 @@ export const getLastPayment = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
-      return rejectWithValue(
-        error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
-      );
+
     }
   }
 );

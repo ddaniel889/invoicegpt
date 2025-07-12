@@ -25,9 +25,7 @@ export const getAllAssets = createAsyncThunk(
   
         if (error.response.status === 501) logout()
   
-        return rejectWithValue(
-          error.response ? error.response.data : error.message
-        );
+
       }
     }
   );
@@ -55,9 +53,7 @@ export const getAllAssets = createAsyncThunk(
   
         if (error.response.status === 501) logout()
   
-        return rejectWithValue(
-          error.response ? error.response.data : error.message
-        );
+
       }
     }
   );
@@ -254,7 +250,7 @@ export const getAssetsStatusViewed = createAsyncThunk(
     } catch (error) {
       console.error("Error get client:", error);
 
-      if (error.response.status === 501) logout();
+      if (error.response?.status === 501) logout();
       throw error;
     }
   }
@@ -281,7 +277,7 @@ export const markAssetAsSeen = createAsyncThunk(
     } catch (error) {
       console.error("Error get client:", error);
 
-      if (error.response.status === 501) logout();
+      if (error.response?.status === 501) logout();
       throw error;
     }
   }

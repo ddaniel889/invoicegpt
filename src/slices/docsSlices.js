@@ -13,7 +13,23 @@ const docsSlices = createSlice({
     docByContact: {},
     loading: false,
     error: false,
-    products: []
+    products: [],
+    // MessageDocs properties dentro de doc
+    doc: {
+      show: false,
+      data: "",
+      status: "minimized", // "expanded" | "minimized" | "fullscreen"
+      createdAt: null,
+      updatedAt: null,
+      position: {
+        x: 50,
+        y: 50
+      },
+      size: {
+        width: 600,
+        height: 400
+      }
+    }
   },
   reducers: {
     setDoc: (state, action) => {
@@ -22,6 +38,31 @@ const docsSlices = createSlice({
     clearDoc: (state) => {
       state.docByContact = {};
     },
+    // MessageDocs actions dentro de doc
+    setMessageDocsShow: (state, action) => {
+      state.doc.show = action.payload;
+    },
+    setMessageDocsData: (state, action) => {
+      state.doc.data = action.payload;
+      state.doc.updatedAt = new Date().toISOString();
+      if (!state.doc.data && action.payload) {
+        state.doc.createdAt = new Date().toISOString();
+      }
+    },
+    setMessageDocsStatus: (state, action) => {
+      state.doc.status = action.payload;
+    },
+    setMessageDocsPosition: (state, action) => {
+      state.doc.position = action.payload;
+    },
+    setMessageDocsSize: (state, action) => {
+      state.doc.size = action.payload;
+    },
+    resetMessageDocs: (state) => {
+      state.doc.data = "";
+      state.doc.createdAt = null;
+      state.doc.updatedAt = null;
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -67,6 +108,15 @@ const docsSlices = createSlice({
   },
 });
 
-export const { setDoc, clearDoc } = docsSlices.actions;
+export const { 
+  setDoc, 
+  clearDoc, 
+  setMessageDocsShow, 
+  setMessageDocsData, 
+  setMessageDocsStatus, 
+  setMessageDocsPosition, 
+  setMessageDocsSize, 
+  resetMessageDocs 
+} = docsSlices.actions;
 
 export default docsSlices.reducer;
