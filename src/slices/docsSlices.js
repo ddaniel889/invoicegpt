@@ -22,11 +22,11 @@ const docsSlices = createSlice({
       createdAt: null,
       updatedAt: null,
       position: {
-        x: 50,
-        y: 50
+        x: window.innerWidth - 320,
+        y: 20
       },
       size: {
-        width: 600,
+        width: 300,
         height: 400
       }
     }

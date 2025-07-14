@@ -1,6 +1,6 @@
 const jwt = require("jsonwebtoken");
 const { ClientError } = require("../../utils/err/errors");
-const useragent = require("useragent");
+// const useragent = require("useragent");
 
 const { connectDB } = require("../../controllers/utils");
 

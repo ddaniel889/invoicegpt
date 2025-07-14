@@ -127,16 +127,40 @@ const MessageDoc = () => {
     if (status === 'minimized') {
       dispatch(setMessageDocsStatus('expanded'));
       dispatch(setMessageDocsSize({ width: 800, height: 600 }));
+      
+      // Calculate new position to avoid going off-screen
+      const newWidth = 800;
+      const newHeight = 600;
+      let newX = position.x;
+      let newY = position.y;
+      
+      // Check if expanding to the right would go off-screen
+      if (position.x + newWidth > window.innerWidth) {
+        // Expand towards the left instead
+        newX = Math.max(10, window.innerWidth - newWidth - 10);
+      }
+      
+      // Check if expanding down would go off-screen
+      if (position.y + newHeight > window.innerHeight) {
+        newY = Math.max(10, window.innerHeight - newHeight - 10);
+      }
+      
+      dispatch(setMessageDocsPosition({ x: newX, y: newY }));
     } else if (status === 'expanded') {
       dispatch(setMessageDocsStatus('fullscreen'));
       dispatch(setMessageDocsSize({ 
-        width: window.innerWidth - 40, 
-        height: window.innerHeight - 40 
+        width: window.innerWidth - 20, 
+        height: window.innerHeight - 20 
       }));
-      dispatch(setMessageDocsPosition({ x: 20, y: 20 }));
+      dispatch(setMessageDocsPosition({ x: 10, y: 10 }));
     } else {
       dispatch(setMessageDocsStatus('minimized'));
-      dispatch(setMessageDocsSize({ width: 600, height: 400 }));
+      dispatch(setMessageDocsSize({ width: 400, height: 300 }));
+      // Position in top-right corner
+      dispatch(setMessageDocsPosition({ 
+        x: window.innerWidth - 420, 
+        y: 20 
+      }));
     }
   };
 

@@ -103,7 +103,7 @@ const syncNews = async (req, res) => {
         lang: 'spa',
         sortBy: 'date',
         resultType: 'articles',
-        articlesCount: 5,
+        articlesCount: 20,
         apiKey: API_KEY,
         keyword: categories
       }

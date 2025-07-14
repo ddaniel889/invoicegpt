@@ -17,7 +17,7 @@ const NewUserInformation = () => {
   const { t } = useTranslation("navbarAdmin");
   const navigate = useNavigate();
 
-  if (user?.finishTutorial === true) return null;
+  
 
   const [step, setStep] = useState(0);
   const [isOpen, setIsOpen] = useState(true);
@@ -67,10 +67,11 @@ const NewUserInformation = () => {
     }
   };
 
-  if (!isOpen) return null;
-
+  
   const current = steps[step];
-
+  
+  if (!isOpen) return null;
+  if (user?.finishTutorial === true) return null;
 
   return (
     <ModalBlackBgTemplate

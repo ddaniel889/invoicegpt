@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import styles from "./PopUpNews.module.css";
+import styles from "./News.module.css";
 
 import ImageExample from "./asset/example-image.png";
 import ImageLogoExample from "./asset/example-logo.png";
@@ -180,6 +180,10 @@ const PopUpNews = ({ noticia, onClose }) => {
           <div className={styles.popUpNewsContainerItems}>
             {noticiasParaMostrar.map((item, index) => (
               <div key={index} className={styles.popUpNewsContainerItem}>
+                <div className={styles.image}>
+                  <img src={item.image || ImageExample} alt="imagen noticia" className={styles.newsImage} />
+                  <div className={styles.iconOverlay}><IconMagic /></div>
+                </div>
                 <div className={styles.content}>
                   <div className={styles.header}>
                     <img src={ImageLogoExample} alt="logo" />
@@ -187,10 +191,6 @@ const PopUpNews = ({ noticia, onClose }) => {
                   </div>
                   <p className={styles.titleEllipsis}>{item.title}</p>
                   <span>{item.time}</span>
-                </div>
-                <div className={styles.image}>
-                  <img src={item.image || ImageExample} alt="imagen noticia" className={styles.newsImage} />
-                  <div className={styles.iconOverlay}><IconMagic /></div>
                 </div>
 
               </div>
