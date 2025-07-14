@@ -3756,6 +3756,7 @@ const ChatView = ({ }) => {
                       insertMessage({ text, isViewer: true, threadId, timestamp });
                     } else if (type == "doc") {
                       // Activar el componente MessageDoc con el contenido del documento
+                      console.log('doccccccc', text)
                       dispatch(setMessageDocsShow(true));
                       dispatch(setMessageDocsData(text));
                       insertMessage({ text, isDoc: true, threadId, timestamp });

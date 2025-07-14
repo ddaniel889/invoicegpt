@@ -105,7 +105,7 @@ const sendTextData = async ({
         return false
       } else if (type === 'automate') {
         textChunk = data
-      } else if (type === 'fn'  || type === 'api' || type === 'action' || type === 'table' || type === 'graph' || type === 'image' || type === 'audio' || type === 'online' || type === 'viewer') {
+      } else if (type === 'fn' || type === 'doc' || type === 'api' || type === 'action' || type === 'table' || type === 'graph' || type === 'image' || type === 'audio' || type === 'online' || type === 'viewer') {
         textChunk = data 
       } else {
         textChunk = text?.replace(/\n/g, '<br/>') || text;
@@ -114,6 +114,7 @@ const sendTextData = async ({
       let n = 1
 
       if (
+        type == "doc" ||
         type == "fn" ||
         type == "api" ||
         type == "viewer" ||

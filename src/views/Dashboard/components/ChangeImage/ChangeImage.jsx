@@ -5,7 +5,7 @@ import { ReactComponent as Eye } from "../../assets/eyeIconNew.svg";
 import { ReactComponent as EyeIconNewSlashed } from "../../assets/eyeIconNewSlashed.svg";
 import { resizeImage } from "../../../../utils/resizeImage";
 import styles from "./ChangeImage.module.css";
-import { round } from "@tensorflow/tfjs";
+// import { round } from "@tensorflow/tfjs";
 import { useDispatch } from "react-redux";
 import { createAsset, getAsset, updateAsset } from "../../../../actions/assets";
 const ChangeImage = ({ rounded = false,imageAsset,setImageAsset,article,customStyle }) => {

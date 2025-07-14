@@ -50,6 +50,13 @@ const PanelTemplate = ({
   const [numNotification, setNumNotification] = useState(0);
   const params = useParams();
 
+  // Scroll state management
+  const [isAtBottom, setIsAtBottom] = useState(false);
+  const [isAtTop, setIsAtTop] = useState(true);
+  const [scrollPercentage, setScrollPercentage] = useState(0);
+  const contentRef = useRef(null);
+  const scrollTimeoutRef = useRef(null);
+
   const handleProfileClick = () => {
     setClickCount((prev) => prev + 1);
 
@@ -186,6 +193,46 @@ const PanelTemplate = ({
     };
   }, []);
 
+  // Scroll event handler
+  useEffect(() => {
+    const contentElement = contentRef.current;
+    
+    if (!contentElement) return;
+
+    const handleScroll = () => {
+      // Get scroll metrics
+      const { scrollTop, scrollHeight, clientHeight } = contentElement;
+      const currentScrollPercentage = (scrollTop / (scrollHeight - clientHeight)) * 100;
+      const isBottom = scrollTop + clientHeight >= scrollHeight - 10; // 10px threshold
+      const isTop = scrollTop <= 10; // 10px threshold for top
+      
+      // Update scroll states immediately
+      setIsAtBottom(isBottom);
+      setIsAtTop(isTop);
+      setScrollPercentage(Math.round(currentScrollPercentage));
+      
+      // Log scroll information (you can remove this in production)
+      console.log('Scroll Info:', {
+        scrollTop,
+        scrollHeight,
+        clientHeight,
+        scrollPercentage: Math.round(currentScrollPercentage),
+        isAtBottom: isBottom,
+        isAtTop: isTop
+      });
+    };
+
+    // Direct scroll handler for real-time detection
+    contentElement.addEventListener('scroll', handleScroll, { passive: true });
+    
+    // Initial check
+    handleScroll();
+
+    return () => {
+      contentElement.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
+
   const [leftWidth, setLeftWidth] = useState(200);
   const isResizing = useRef(false);
   const startX = useRef(0);
@@ -261,18 +308,28 @@ const PanelTemplate = ({
     console.log("path", path);
     if (path && path.includes('panel')) {
       setActiveFileExplore(true);
-    } 
+    }
+
+    // Check URL params for ?open to activate chat explorer
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('open')) {
+      setActiveFileExplore(false);
+    }
     // else {
     //   setActiveFileExplore(false);
     // }
-    
+
     setPath(window.location.pathname.split("/")[2]);
   }, [window.location.pathname]);
 
 
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", width: "100%" }}>
+    <div
+     ref={contentRef}
+     className={styles.body}
+      // style={{ display: "flex", flexDirection: "column", width: "100%" }}
+    >
       <NavbarAdmin fromPath={fromPath} setFromPath={setFromPath} />
       <div className={styles.container}>
         {/* {JSON.stringify(isOpen)} */}
@@ -346,7 +403,13 @@ const PanelTemplate = ({
         </>
 
 
-        <div className={styles.contentTemplate} style={customContentTemplate}>
+        <div
+         
+          className={`${styles.contentTemplate}  ${isAtBottom ? styles.isAtBottom : ''}`}
+          style={customContentTemplate}
+
+        >
+         
           {children}
         </div>
       </div>

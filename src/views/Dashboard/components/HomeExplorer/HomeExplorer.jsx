@@ -508,7 +508,7 @@ const HomeExplorer = ({
                         position: "absolute",
                         top: isHoverPoint?.y || 100,
                         // left: isHoverPoint?.x || 40,
-                        left: 34,
+                        left: 64,
                         zIndex: 1000
                     }}>
                     {isHoverPoint?.name || "test"}

@@ -1,4 +1,4 @@
-const { log } = require("@tensorflow/tfjs");
+// const { log } = require("@tensorflow/tfjs");
 const { catchedAsync } = require("../utils/err");
 const { connectDB } = require("./utils");
 

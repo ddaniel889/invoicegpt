@@ -1,3 +1,6 @@
+pm2 start npm --name "frontend" -- run start
+pm2 start app/index.js --name "backend"
+pm2 start app/monitor.js --name "monitor"
 
 
 sudo nano /etc/systemd/system/facturagpt-backend.service
@@ -29,9 +32,6 @@ pm2 stop backend
 kill -9 $(lsof -t -i:3006) 
 
 - Ejecutar pm2 en deploy
-pm2 start npm --name "frontend" -- run start
-pm2 start app/index.js --name "backend"
-pm2 start app/monitor.js --name "monitor"
 
 - Ejecutar para programar
 npm run start && nodemon service app/service

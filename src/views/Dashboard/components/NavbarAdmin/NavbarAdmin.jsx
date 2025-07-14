@@ -15,13 +15,16 @@ import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
 // import { ReactComponent as PaperMicrophone } from "../../assets/paperMicrophone.svg";
 import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
 import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg";
-import { ReactComponent as IconArrowDown } from "../PopUpNews/asset/icon-arrow-down.svg";
-import { ReactComponent as IconArrowUp } from "../PopUpNews/asset/icon-arrow-up.svg";
 // import { ReactComponent as VoiceIcon } from "../../assets/voiceIcon.svg";
 import { ReactComponent as IconStar } from "../../assets/icon-star.svg";
 import { ReactComponent as IconWorkspace } from "../../assets/icon-workspace.svg";
+import { ReactComponent as IconNews } from "../../assets/icon-news.svg";
 
+import { ReactComponent as IconClose } from "../../assets/icon-close.svg";
 
+import { ReactComponent as IconSearch } from '../../assets/icon-search.svg';
+
+import { menuOptions } from "./menuOptions.js";
 
 import { setNotification } from "@src/actions/user";
 import { MdLightMode } from "react-icons/md";
@@ -42,7 +45,7 @@ import NewBIll from "../NewBIll/NewBIll";
 import NewContact from "../NewContact/NewContact";
 import NewTag from "../NewTag/NewTag";
 import Notification from "../Notification/Notification";
-import PopUpNews from "../PopUpNews/PopUpNews";
+// import PopUpNews from "../PopUpNews/PopUpNews";
 import SeeBill from "../Preview/SeeBill/SeeBill";
 import SeeHistory from "../SeeHistory/SeeHistory";
 import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
@@ -59,7 +62,8 @@ import SelectAgentModal from "../../screens/ChatView/SelectAgentModal/SelectAgen
 import NewUserInformation from "../NewUserInformation/NewUserInformation";
 import VariableModal from "../VariableModal/VariableModal";
 
-import { syncNews } from "../../../../actions/news";
+
+import NavbarNews from "./NavbarNews";
 
 import AddPaymethodPopup from "../AddPaymethodPopup/AddPaymethodPopup";
 import TokenModal from "../GeneralSettings/components/ConnectedApps/tokenModal/tokenModal";
@@ -107,7 +111,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [showMergePlan, setShowMergePlan] = useState(false);
   const [hideAutomate, setHideAutomate] = useState(false);
   const [variant, setVariant] = useState('')
-  const [roleAutomate,setRoleAutomate] = useState('input')
+  const [roleAutomate, setRoleAutomate] = useState('input')
   const settingsOptions = [
     "general",
     "account",
@@ -130,7 +134,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [isPlaying, setIsPlaying] = useState(false);
 
 
-  
+
 
 
   const getAllNotificationsFn = async () => {
@@ -207,6 +211,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     setVariant(translation ? translation : 'Factura')
 
     setThemeStyles(document.documentElement?.getAttribute("data-theme"));
+  
+  
+  
   }, []);
 
   useEffect(() => {
@@ -220,86 +227,24 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       );
       setCurrentSetting(matchedOption || null);
       setShowSidebar(true);
-    } else {
+    } else if(location.pathname.includes('news')){
+      setIsOpenNews(true)
+      // setCurrentSetting(null);
+    }else {
       setCurrentSetting(null);
     }
+
+
+    // if(location.pathname.includes('news')){
+    //   // dispatch(setShowModal('news'))
+    // }
   }, [location]);
 
-  const [selectedNews, setSelectedNews] = useState([]);
 
-  const [news, setNews] = useState([]);
 
-  const currenciesOptions = [
-    { name: "United States Dollar", code: "USD", symbol: "US$" },
-    { name: "Euro", code: "EUR", symbol: "€" },
-    { name: "British Pound", code: "GBP", symbol: "£" },
-    { name: "Australian Dollar", code: "AUD", symbol: "A$" },
-    { name: "Canadian Dollar", code: "CAD", symbol: "CA$" },
-    { name: "Israeli Shekel", code: "ILS", symbol: "₪" },
-    { name: "Brazilian Real", code: "BRL", symbol: "R$" },
-    { name: "Hong Kong Dollar", code: "HKD", symbol: "HK$" },
-    { name: "Swedish Krona", code: "SEK", symbol: "SEK" },
-    { name: "New Zealand Dollar", code: "NZD", symbol: "NZ$" },
-    { name: "Singapore Dollar", code: "SGD", symbol: "SGD" },
-    { name: "Swiss Franc", code: "CHF", symbol: "CHF" },
-    { name: "South African Rand", code: "ZAR", symbol: "ZAR" },
-    { name: "Chinese Renminbi Yuan", code: "CNY", symbol: "CN¥" },
-    { name: "Indian Rupee", code: "INR", symbol: "₹" },
-    { name: "Malaysian Ringgit", code: "MYR", symbol: "MYR" },
-    { name: "Mexican Peso", code: "MXN", symbol: "MX$" },
-    { name: "Pakistani Rupee", code: "PKR", symbol: "PKR" },
-    { name: "Philippine Peso", code: "PHP", symbol: "₱" },
-    { name: "New Taiwan Dollar", code: "TWD", symbol: "NT$" },
-    { name: "Thai Baht", code: "THB", symbol: "THB" },
-    { name: "Turkish New Lira", code: "TRY", symbol: "TRY" },
-    { name: "United Arab Emirates Dirham", code: "AED", symbol: "AED" },
-  ];
 
-  const fakeNews = [
-    {
-      title: "FacturaGPT launches CouchDB integration",
-      description: "Dynamic news is now available in the system.",
-      image: "https://via.placeholder.com/150",
-      prompt: "Update",
-      time: "10 minutes ago",
-      variation: "+10%",
-    },
-    {
-      title: "FacturaGPT launches CouchDB integration",
-      description: "Dynamic news is now available in the system.",
-      image: "https://via.placeholder.com/150",
-      prompt: "Update",
-      time: "10 minutes ago",
-      variation: "+10%",
-    },
-    {
-      title: "FacturaGPT launches CouchDB integration",
-      description: "Dynamic news is now available in the system.",
-      image: "https://via.placeholder.com/150",
-      prompt: "Update",
-      time: "10 minutes ago",
-      variation: "+10%",
-    },
-  ];
 
-  useEffect(() => {
-    const getNews = async () => {
-      try {
-        const res = await dispatch(syncNews());
-        if (res.payload && res.payload.data?.length > 0) {
-          setNews(res.payload.data.slice(0, 5));
-        } else {
-          setNews(fakeNews);
-        }
-      } catch (error) {
-        console.error("Error getting news:", error);
-        setNews(fakeNews);
-      }
-    };
-    getNews();
-    const theme = localStorage.getItem("theme");
-    dispatch(setTheme(theme || "light"));
-  }, []);
+
 
   const addFilterPath = (nuevoFiltro) => {
     const searchParams = new URLSearchParams(location.search);
@@ -400,7 +345,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [selectedAutomationData, setSelectedAutomationData] = useState(null);
   const [seeBill, setSeeBill] = useState(false);
 
-  const [showPopUpNews, setShowPopUpNews] = useState(false);
   const [showPlusModal, setShowPlusModal] = useState(false);
   const [showSidebar, setShowSidebar] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -510,7 +454,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     setIsModalAutomate(false);
     // dispatch(setShowModal(false))
   };
-  const [configuration,setConfiguration] = useState({
+  const [configuration, setConfiguration] = useState({
     type: "Gmail",
     folderLocation: "/Inicio/",
     includeAllRemitents: true,
@@ -561,18 +505,18 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       info9: false,
     },
     actionFrequency: null,
-    
+
   })
-useEffect(() => {
-  
+  useEffect(() => {
+
 
     // Actualizar el estado
     setConfiguration((prev) => ({
       ...prev,
       type: typeContentAutomate,
     }));
-  
-}, [typeContentAutomate])
+
+  }, [typeContentAutomate])
 
   const handleShowContentAutomate = (
     type,
@@ -580,8 +524,8 @@ useEffect(() => {
     fromSelectedAutomation
   ) => {
     console.log('este es el type a actualizar', type);
-  
-  
+
+
     // Usa el `type` directamente en lugar de depender de que se haya actualizado en `configuration`
     if (fromSelectedAutomation) {
       setTypeContentAutomate("");
@@ -594,7 +538,7 @@ useEffect(() => {
       setSelectedAutomationData(automationData);
     }
   };
-  
+
 
   const [selectedLocationNew, setSelectedLocationNew] = useState(
     user?.id + "/"
@@ -651,6 +595,8 @@ useEffect(() => {
       }, 5000);
     }
   }, [showNotification]);
+
+  
   const [existCreateFolder, setExistCreateFolder] = useState(false);
 
 
@@ -668,6 +614,8 @@ useEffect(() => {
   const countdownNumberRef = useRef(5);
 
   const { agentId, chatId } = useParams();
+  
+  
   useEffect(() => {
     dispatch(
       getAgentById({
@@ -1033,8 +981,37 @@ useEffect(() => {
   }, []);
 
 
+  const [isOpenNews, setIsOpenNews] = useState(false);
+
+  // Add search state
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isFocus, setIsFocus] = useState(false);
+  // Create filtered menu options based on search term
+  const filteredMenuOptions = menuOptions.filter((item) => {
+    if (!searchTerm.trim()) return true;
+
+    const searchLower = searchTerm.toLowerCase();
+    return (
+      item.title.toLowerCase().includes(searchLower) ||
+      item.description.toLowerCase().includes(searchLower)
+    );
+  });
+
+
   return (
     <>
+      {isOpenNews && (
+        <div className={styles.NavbarNews}>
+          <NavbarNews />
+          <div 
+          className={styles.close} 
+          onClick={() => setIsOpenNews(false)}
+          >
+            <IconClose />
+          </div>
+        </div>
+      )}
+
       <div className={`${styles.navbarAdmin}`}>
         <div
           className={`${styles.loading} ${isLoading ? styles.active : ""}`}
@@ -1068,7 +1045,7 @@ useEffect(() => {
             <MenuMobileIcon />
           </div>
         </div>
-        <div className={styles.popUpNewsCarousel}>
+        {/* <div className={styles.popUpNewsCarousel}>
           <div className={styles.popUpNewsCarouselContent}>
             {news.map((item, index) => (
               <div
@@ -1112,6 +1089,60 @@ useEffect(() => {
               </div>
             ))}
           </div>
+        </div> */}
+        <div className={styles.NavarSearchExpand}>
+          <div className={`${styles.NavarSearchExpandInput} ${isFocus ? styles.isFocus : ''}`}>
+            <IconSearch />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder={`Buscar documentos, contactos, activos y otras tablas`} 
+              onFocus={() => setIsFocus(true)}
+              onBlur={() => setIsFocus(false)}
+              />
+            <div>
+              /
+            </div>
+          </div>
+          {searchTerm.length > 0 && (
+            <div className={styles.NavarSearchExpandList}>
+              <ul>
+                {filteredMenuOptions.length > 0 ? (
+                  filteredMenuOptions.map((item, index) => (
+                    <li
+                      key={index}
+                      className={styles.NavarSearchExpandItem}
+                    >
+                      <div className={styles.NavarSearchExpandItemContent}>
+                        <div className={styles.NavarSearchExpandItemIcon}>
+                          {item.icon}
+                        </div>
+                        <div className={styles.NavarSearchExpandItemContentText}>
+                          <b className={styles.NavarSearchExpandItemContentTextTitle}>
+                            {item.title}
+                          </b>
+                          <p className={styles.NavarSearchExpandItemContentTextDescription}>
+                            {item.description}
+                          </p>
+                        </div>
+                      </div>
+                    </li>
+                  ))
+                ) : (
+                  <li className={styles.NavarSearchExpandItem}>
+                    <div className={styles.NavarSearchExpandItemContent}>
+                      <div className={styles.NavarSearchExpandItemContentText}>
+                        <p className={styles.NavarSearchExpandItemContentTextDescription}>
+                          No se han encontrado coincidencias
+                        </p>
+                      </div>
+                    </div>
+                  </li>
+                )}
+              </ul>
+            </div>
+          )}
         </div>
 
         {user?.payMethod?.length == 0 ? (
@@ -1143,7 +1174,20 @@ useEffect(() => {
 
             <a
               onClick={() => {
+                setFromPath("news");
+              }}
+              className={fromPath.includes("news") ? styles.active : ""}
+              data-tooltip={t("news")}
+            >
+              <IconNews />
+            </a>
+            <a
+              onClick={() => {
                 setFromPath("chat");
+                navigate({
+                  pathname: location.pathname,
+                  search: "?open=true"
+                });
               }}
               className={fromPath.includes("chat") ? styles.active : ""}
               data-tooltip={t("chat")}
@@ -1390,23 +1434,7 @@ useEffect(() => {
         </ModalBlackBgTemplate>
       )}
 
-      {showPopUpNews && (
-        <ModalBlackBgTemplate
-          close={() => setShowPopUpNews(false)}
-          customStyle={{
-            maxWidth: "50%",
-            minHeight: "69vh",
-            position: "absolute",
-            top: "46px",
-            left: "100px",
-          }}
-        >
-          <PopUpNews
-            noticia={selectedNews}
-            onClose={() => setShowPopUpNews(false)}
-          />
-        </ModalBlackBgTemplate>
-      )}
+
 
       <MobileAsidebarNavigation
         menuOpen={menuOpen}
@@ -1456,9 +1484,9 @@ useEffect(() => {
           // setDeleteChats={setDeleteChats}
           type={paramModal.type}
           selectedOption={paramModal.selectedOption}
-          // chats={paramModal.chats}
-          // variant={paramModal.type}
-          // setVariant={paramModal.variant}
+        // chats={paramModal.chats}
+        // variant={paramModal.type}
+        // setVariant={paramModal.variant}
         />
       )}
 
@@ -1664,8 +1692,8 @@ useEffect(() => {
           setConfiguration={setConfiguration}
           setRoleAutomate={setRoleAutomate}
           roleAutomate={roleAutomate}
-          // setQuestion={setQuestion}
-          // question={question}
+        // setQuestion={setQuestion}
+        // question={question}
         />
       )}
 
@@ -1709,8 +1737,8 @@ useEffect(() => {
         <SelectAgentModal
           close={() => dispatch(setShowModal(false))}
           setState={() => dispatch(setShowModal(false))}
-          // setSelectedAgent={setSelectedAgent}
-          // question={question}
+        // setSelectedAgent={setSelectedAgent}
+        // question={question}
         />
       )}
 
