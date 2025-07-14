@@ -419,7 +419,7 @@ const Pricing = () => {
 
   const renderRow = (row, index, onSelect) => (
     <tr key={row.name}>
-      <td style={{minWidth:"300px",position:"initial"}}>{row.name}</td>
+      <td style={{minWidth:"300px",position:"initial", whiteSpace:"normal",width: "auto", maxWidth: "fit-content"}}>{row.name}</td>
       <td>
         {row.basic == "include" ? (
           <Included />
@@ -630,6 +630,7 @@ const Pricing = () => {
             data={benefits}
             renderRow={renderRow}
             hideCheckbox={true}
+            father={"pricing"}
           />
         </div>
       </div>

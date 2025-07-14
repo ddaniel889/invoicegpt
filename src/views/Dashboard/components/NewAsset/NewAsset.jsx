@@ -430,7 +430,7 @@ const {  contactTableId } = useSelector((state) => state.contacts);
         );
         setUserData((prev) => ({
           ...prev,
-          docs: responseDoc.payload.docs
+          docs: responseDoc?.payload?.docs
         }))
       }
       fn()
@@ -1055,14 +1055,14 @@ const {  contactTableId } = useSelector((state) => state.contacts);
 
   const saveParameter = async (parameter) => {
  if(contactTableId){
-if(tableView?.parametersTables?.[contactTableId]?.length > 0 )  await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables, [contactTableId]:[parameter,...tableView.parametersTables[contactTableId] ]}}}))
-        else await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables,[contactTableId]:[parameter ]}}}))
+if(tableView?.parametersTables?.[contactTableId]?.length > 0 )  await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables, [contactTableId]:[parameter,...tableView.parametersTables[contactTableId] ]}}}))
+        else await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables,[contactTableId]:[parameter ]}}}))
       await dispatch(getVariable({type:'tableView'}))
     }else{
 
 
-    if (tableView?.parametersAssets?.length > 0) await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", parametersAssets: [parameter, ...tableView.parametersAssets] } }))
-    else await dispatch(createVariable({ variableData: { title: "tableView", type: "tableView", parametersAssets: [parameter] } }))
+    if (tableView?.parametersAssets?.length > 0) await dispatch(createVariable({ variableData: { category: "tableView", title: "tableView", type: "tableView", parametersAssets: [parameter, ...tableView.parametersAssets] } }))
+    else await dispatch(createVariable({ variableData: { category: "tableView", title: "tableView", type: "tableView", parametersAssets: [parameter] } }))
     await dispatch(getVariable({ type: 'tableView' }))
     }
 

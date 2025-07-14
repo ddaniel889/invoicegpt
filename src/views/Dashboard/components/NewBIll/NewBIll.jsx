@@ -94,7 +94,7 @@ const NewBIll = ({ setShowNewBill,
 
   const { contact } = useSelector((state) => state.contacts);
   const navigate = useNavigate();
-  const { user } = useSelector((state) => state.user);
+  const { user, fatherNewBill } = useSelector((state) => state.user);
   const [hasNote, setHasNote] = useState(false);
   const [noteText, setNoteText] = useState("");
   const [isEditingNote, setIsEditingNote] = useState(false);
@@ -545,6 +545,8 @@ const NewBIll = ({ setShowNewBill,
         }
          setShowNewBill(false);
        } else {
+        fatherNewBill == "tables"?
+        navigate(`/admin/tables`):
          navigate(`/admin/docs/${contactId}`);
        }
      }
@@ -655,6 +657,8 @@ const NewBIll = ({ setShowNewBill,
           if (setShowNewBill) {
             setShowNewBill(false);
           } else {
+            fatherNewBill == "tables"?
+        navigate(`/admin/tables`):
             navigate(`/admin/docs/${contactId}`);
           }
         }
@@ -667,6 +671,8 @@ const NewBIll = ({ setShowNewBill,
             if (setShowNewBill) {
               setShowNewBill(false);
             } else {
+              fatherNewBill == "tables"?
+        navigate(`/admin/tables`):
               navigate(`/admin/docs/${contactId}`);
             }
           }}
