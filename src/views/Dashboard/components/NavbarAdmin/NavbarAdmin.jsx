@@ -446,6 +446,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const handleCloseNewClient = () => {
     setHideAutomate(false);
+    console.log('cerrando')
     window.history.pushState({}, "", `${window.location.pathname}`);
 
     setTimeout(() => {
@@ -573,7 +574,6 @@ useEffect(() => {
     }));
   
 }, [typeContentAutomate])
-
   const handleShowContentAutomate = (
     type,
     automationData,
@@ -1664,6 +1664,8 @@ useEffect(() => {
           setConfiguration={setConfiguration}
           setRoleAutomate={setRoleAutomate}
           roleAutomate={roleAutomate}
+          setTypeContentAutomate={setTypeContentAutomate}
+          setIsAnimating={setIsAnimating}
           // setQuestion={setQuestion}
           // question={question}
         />

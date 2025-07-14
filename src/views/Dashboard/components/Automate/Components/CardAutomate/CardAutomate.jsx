@@ -45,7 +45,10 @@ const CardAutomate = ({
   data_contain_styles={},
   setHideAutomate,
   loadingTime: _loadingTime = null, // Nuevo prop para el tiempo de carga en segundos
-  // handleAnimationEffect
+  // handleAnimationEffect,
+  pencilUniqueClickeable,
+  selectAutomate,
+  showDeleteButton = true
 }) => {
   // const params = useLocation()
   const [t] = useTranslation("Preview");
@@ -208,6 +211,16 @@ const CardAutomate = ({
           console.log('automateSelected',automateSelected)
           e.preventDefault();
           e.stopPropagation();
+if(selectAutomate){
+  selectAutomate(automationData)
+  return
+}
+          // if(pencilUniqueClickeable) {
+          //   console.log('solo el lapiz es clickeable')
+          //   // selectAutomate(automationData)
+          //   return
+          // }
+
           if(setRoleAutomate) setRoleAutomate(rol);
          setHideAutomate &&  setHideAutomate(true)
          onCardClick && onCardClick(id)
@@ -311,7 +324,12 @@ const CardAutomate = ({
                 {searchTerm ? findTerm(nameTitle, searchTerm) : nameTitle}{" "}
                 <span className={styles.dateAutomate}>
                   {" "}
-                  {automationData?.updatedAt || automationData?.createdAt && formatAgoDate({dateString: automationData?.updatedAt || automationData?.createdAt,t})}
+                  {(automationData?.updatedAt || automationData?.createdAt) &&
+                  formatAgoDate({
+                    dateString: automationData?.updatedAt || automationData?.createdAt,
+                    t,
+                  })}
+
 
                 </span>
               </div>
@@ -368,13 +386,15 @@ const CardAutomate = ({
             <button
               onClick={(e) => {
                 e.stopPropagation();
+                if(setRoleAutomate) setRoleAutomate(rol);
                 typeContent(automationData.type, automationData, true);
               }}
               className={styles.button_edit}
             >
               <PencilEdit />
             </button>
-            <div
+            {showDeleteButton && (
+              <div
               onClick={(e) => {
                 e.stopPropagation();
                 // setShowDeletePopup(true);
@@ -383,9 +403,10 @@ const CardAutomate = ({
                 // dispatch(setShowModal('deleteAutomate'))
                 // close()
               }}
-            >
+              >
               <CircleDeleteSVG />
             </div>
+            )}
           </div>
         )}
       </div>

@@ -15,6 +15,7 @@ import AutomatesComponentIn from "../Components/AutomatesComponentIn/AutomatesCo
 import {
   driveFiles,
   driveIsAuthenticated,
+  getAutomatesByIds,
   oneDriveFiles,
   oneDriveIsAuthenticated,
   outlookEmails,
@@ -24,14 +25,14 @@ import {
   whatsappFiles,
 } from "../../../../../actions/automate";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import i18next from "i18next";
 import FiltersDropdownContainer from "../../FiltersDropdownContainer/FiltersDropdownContainer";
 
 
 const PanelAutomate = ({
   type,
-  close,
+  // close,
   typeContent,
   isAnimating,
   automationData,
@@ -51,7 +52,9 @@ const PanelAutomate = ({
   configuration,
   setConfiguration,
   roleAutomate,
-  setRoleAutomate
+  setRoleAutomate,
+  setIsAnimating,
+  setTypeContentAutomate
 }) => {
   const {
     selectedEmailConnection,
@@ -60,7 +63,7 @@ const PanelAutomate = ({
     automateNameTitleOut,
     filteredAutomateSelected,
   } = useSelector((state) => state.automate);
-  
+  const location = useLocation();
   const data = AutomateDataComponent();
   const [t] = useTranslation("Panelautomate");
   const automate = useSelector((state) => state.automate);
@@ -82,6 +85,51 @@ const PanelAutomate = ({
   const navigate = useNavigate()
   const dispatch = useDispatch();
 
+  const close = () => {
+    setHideAutomate(false);
+    console.log('cerrando')
+    window.history.pushState({}, "", `${window.location.pathname}`);
+
+    setTimeout(() => {
+      setTypeContentAutomate(false);
+      setIsAnimating(false);
+    }, 300);
+    navigate({
+      pathname: location.pathname,
+      search: '',
+    }, { replace: true });
+  };
+  useEffect(() => {
+    const getAutomate = async () => {
+      const searchParams = new URLSearchParams(location.search);
+      const automationId = searchParams.get("automation");
+  
+      const response = await dispatch(getAutomatesByIds({ ids: [automationId] }));
+  
+      if (response?.payload?.success) {
+        const automation = response.payload.automations[0];
+        const automationType = automation?.type;
+  
+        // Buscar en data el que tenga el mismo type
+        const matched = data.find(item => item.type === automationType);
+  
+        if (matched) {
+          console.log('matched type:', matched.type, 'role:', matched.role);
+          setRoleAutomate(matched.role); // 👉 Setear role encontrado
+        }
+  
+        console.log('se actualiza a esto: ', automation);
+        if(automation){
+          typeContent(automationType, automation);
+        }
+      }
+  
+      console.log('se obtuvo esta automatizacion: ', response);
+    };
+  
+    getAutomate();
+  }, [location.search, data]); // Agrega `data` como dependencia también
+  
   const [selectedOption, setSelectedOption] = useState({
     [t("orderByType")]: t('all'),
 
@@ -255,6 +303,10 @@ console.log('cardSelected',cardSelected)
       setFilterUserAutomations(filterUserAutomations);
     }
   }, [userAutomations]);
+
+
+
+
 
   const handleTestConnectionOut = (automateType) => {
     if (
@@ -754,6 +806,7 @@ console.log('cardSelected',cardSelected)
                   setConfiguration={setConfiguration}
                   toggleChatSettings={toggleChatSettings}
                   setToggleChatSettings={setToggleChatSettings}
+                  setRoleAutomate={setRoleAutomate}
                 />
               )}
               

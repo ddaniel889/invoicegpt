@@ -61,7 +61,8 @@ const AutomateCreateOut = ({
   showVariableModal,
   setShowVariableModal,
   setTypeVariableModal,
-  typeVariableModal
+  typeVariableModal,
+  setRoleAutomate
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
@@ -277,6 +278,7 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
         setShowVariableListModal={setShowVariableListModal}
         showVariableModal={showVariableModal}
         setShowVariableModal={setShowVariableModal}
+        setRoleAutomate={setRoleAutomate}
       />
       <DataToSync
         configuration={configuration}
