@@ -390,6 +390,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const handleCloseNewClient = () => {
     setHideAutomate(false);
+    console.log('cerrando')
     window.history.pushState({}, "", `${window.location.pathname}`);
 
     setTimeout(() => {
@@ -516,7 +517,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       type: typeContentAutomate,
     }));
 
-  }, [typeContentAutomate])
+  
+}, [typeContentAutomate])
 
   const handleShowContentAutomate = (
     type,
@@ -1692,8 +1694,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           setConfiguration={setConfiguration}
           setRoleAutomate={setRoleAutomate}
           roleAutomate={roleAutomate}
-        // setQuestion={setQuestion}
-        // question={question}
+
+          setTypeContentAutomate={setTypeContentAutomate}
+          setIsAnimating={setIsAnimating}
+          // setQuestion={setQuestion}
+          // question={question}
         />
       )}
 

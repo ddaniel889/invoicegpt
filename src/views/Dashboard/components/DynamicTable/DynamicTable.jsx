@@ -41,7 +41,8 @@ import Button from "../Button/Button";
   tables,
   tableType,
   saveTable,
-  typeTable
+  typeTable,
+  father
 }, forwardedRef) => {
   const [t] = useTranslation('Contacts')
   const [sortConfig, setSortConfig] = useState({
@@ -132,6 +133,7 @@ useEffect(() => {
     console.log('fatherWidth',fatherWidth)
     const candidate1 = tableView[fatherWidth];
    console.log('candidate1',candidate1)
+
   const candidate2 = tableView?.widthTables?.[fatherWidth];
 
   if (candidate1 && typeof candidate1 === "object" && Object.keys(candidate1).length > 0) {
@@ -434,7 +436,7 @@ useEffect(() => {
         <div className={styles.scrollWrapper}>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
   <SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
-      <table className={styles.table} style={{minWidth: fatherWidth == "panelWidth" && 0,
+      <table className={styles.table} style={{minWidth: fatherWidth == "panelWidth" && 0, tableLayout: father == "pricing" && "auto"
            
           }}>
         <thead style={{zIndex: showThead ? "1" : "2"}}>
@@ -446,7 +448,7 @@ useEffect(() => {
                     ref={inputRef}
                     type="checkbox"
                     checked={selectedIds && selectedIds.length === data.length}
-                    onChange={tables ?() => onSelectAll(data) : onSelectAll}
+                    onChange={tables ? () => onSelectAll(data, tableId) : onSelectAll}
                   />
               <div className={styles.inputContainer} onClick={(e) => {
               e.stopPropagation();

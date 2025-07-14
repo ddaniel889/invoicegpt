@@ -314,7 +314,10 @@ const Automate = ({
                   <AutomationIconGrey />
                 </div>
               </Button>
-              <Button action={() => typeContent("Gmail")}>
+              <Button action={() =>{
+                 typeContent("Gmail",{})
+                 setRoleAutomate('input')
+              }}>
                 {" "}
                 {t("newAutomate")}
               </Button>

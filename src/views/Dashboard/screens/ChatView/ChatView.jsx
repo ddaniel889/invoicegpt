@@ -1546,7 +1546,7 @@ export const ChatBody = ({
       // Scroll automático hacia abajo cuando hay nuevos mensajes
       if (messageContainerRef.current) {
         setTimeout(() => {
-          messageContainerRef.current.scrollTop = messageContainerRef.current.scrollHeight;
+          messageContainerRef.current.scrollTop = messageContainerRef.current?.scrollHeight;
         }, 100);
       }
     }
@@ -3270,6 +3270,7 @@ export const ChatBody = ({
                 isArray={true}
                 content={actions}
                 selectedAgent={selectedAgent}
+                alone={true}
               />
             ))}
 

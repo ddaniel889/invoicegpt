@@ -42,7 +42,8 @@ const AutomatesComponentOut = ({
   configuration,
   setConfiguration,
   toggleChatSettings,
-  setToggleChatSettings
+  setToggleChatSettings,
+  setRoleAutomate
 }) => {
   const [t] = useTranslation("AutomatesComponent");
   const { user } = useSelector((state) => state.user);
@@ -518,6 +519,7 @@ const AutomatesComponentOut = ({
                 selectedAgent={selectedAgent}
                 toggleChatSettings={toggleChatSettings}
                 setToggleChatSettings={setToggleChatSettings}
+                setRoleAutomate={setRoleAutomate}
               />
       {/* {(() => {
         switch (type) {
