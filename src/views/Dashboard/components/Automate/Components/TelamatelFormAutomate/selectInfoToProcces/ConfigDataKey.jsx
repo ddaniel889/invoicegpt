@@ -326,87 +326,72 @@ const ConfigDataKey = ({
           <div>
             <label className={styles.formLabel}>{t("selectAutomation")}</label>
             {automateSelected?.length > 0 ? (
-            <div ref={wrapperRef} className={styles.wrapperSearchAutomate}>
-            <div onClick={handleDivClick} className={styles.searchAutomateContainer}>
+          <div ref={wrapperRef} className={styles.wrapperSearchAutomate}>
+          <div onClick={handleDivClick} className={styles.searchAutomateContainer}>
             <input
-                ref={inputRef}
-                type="text"
-                value={searchInputValue}
-                onChange={(e) => setSearchInputValue(e.target.value)}
-                style={{ flex: 1 }}
-                onFocus={() => setIsInputFocused(true)}
-                placeholder={t('selectAutomate')}
-              />
-
-                        <SearchGray />
-                      </div>
-                    
-               <div className={styles.automates}>
-               {isInputFocused &&
-            automateSelected.flatMap((automate) =>
-              data
-                .filter((ele) => ele.type === automate.type)
-                .map((ele, index, arr) => (
-                  <CardAutomate
-                    fullContent={true}
-                    type={type}
-                    typeContent={typeContent}
-                    key={`${automate.id}-${ele.id}`}
-                    name={ele?.automateName}
-                    nameTitle={automate.inputValue || t("automationName")}
-                    image={ele.image}
-                    automationData={automate}
-                    isBorders={true}
-                    last={ele.id === arr[arr.length - 1]?.id}
-                    contentTelematel={"contentTelematel"}
-                    id={ele.id}
-                    role={ele.role}
-                    fromPanel={true}
-                    available={true}
-                    rol={ele.role}
-                    setRoleAutomate={setRoleAutomate}
-                    prueba="elementoPrueba"
-                    pencilUniqueClickeable={true}
-                    // setTypeAutomate={setTypeAutomate}
-                    selectAutomate={(automate) => {
-                      const current = Array.isArray(configuration.automateSelected)
-                        ? configuration.automateSelected
-                        : [];
-                    
-                      const alreadyExists = current.some(a => a.id === automate.id);
-                    
-                      const updatedArray = alreadyExists
-                        ? current
-                        : [...current, automate];
-                    
-                      handleConfigurationChange("automateSelected", updatedArray);
-                    }}                   
-                    showDeleteButton={false}
-                  />
-                ))
-            )
-          }
-               </div>
-  {/* <CustomDropdown
-                options={automateSelected}
-                textStyles={{
-                  fontWeight: 300,
-                  color: "#1E0045",
-                  fontSize: "13px",
-                  marginLeft: "6px",
-                  userSelect: "none",
-                }}
-                placeholder={t("selectOneMoreFlows")}
-                contentTelematel={"contentTelematel"}
-                customOptions={"toComponent"}
-                type={type}
-                typeContent={typeContent}
-                configuration={configuration}
-                handleConfigurationChange={handleConfigurationChange}
-                formAutomateContainerRef={formAutomateContainerRef}
-              /> */}
-
+              ref={inputRef}
+              type="text"
+              value={searchInputValue}
+              onChange={(e) => setSearchInputValue(e.target.value)}
+              style={{ flex: 1 }}
+              onFocus={() => setIsInputFocused(true)}
+              placeholder={t('selectAutomate')}
+            />
+            <SearchGray />
           </div>
+        
+          <div className={styles.automates}>
+            {isInputFocused &&
+              automateSelected
+                .filter((automate) =>
+                  (automate.inputValue || "")
+                    .toLowerCase()
+                    .includes(searchInputValue.toLowerCase())
+                )
+                .flatMap((automate) =>
+                  data
+                    .filter((ele) => ele.type === automate.type)
+                    .map((ele, index, arr) => (
+                      <CardAutomate
+                        fullContent={true}
+                        type={type}
+                        typeContent={typeContent}
+                        key={`${automate.id}-${ele.id}`}
+                        name={ele?.automateName}
+                        nameTitle={automate.inputValue || t("automationName")}
+                        image={ele.image}
+                        automationData={automate}
+                        isBorders={true}
+                        last={ele.id === arr[arr.length - 1]?.id}
+                        contentTelematel={"contentTelematel"}
+                        id={ele.id}
+                        role={ele.role}
+                        fromPanel={true}
+                        available={true}
+                        rol={ele.role}
+                        setRoleAutomate={setRoleAutomate}
+                        prueba="elementoPrueba"
+                        pencilUniqueClickeable={true}
+                        selectAutomate={(automate) => {
+                          const current = Array.isArray(configuration.automateSelected)
+                            ? configuration.automateSelected
+                            : [];
+        
+                          const alreadyExists = current.some(a => a.id === automate.id);
+        
+                          const updatedArray = alreadyExists
+                            ? current
+                            : [...current, automate];
+        
+                          handleConfigurationChange("automateSelected", updatedArray);
+                        }}
+                        showDeleteButton={false}
+                      />
+                    ))
+                )}
+          </div>
+        </div>
+        
           
             ) : (
               <WrongAlert
