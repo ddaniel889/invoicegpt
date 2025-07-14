@@ -17,6 +17,7 @@ import { AutomateDataComponent } from "../../../utils/automatesJson";
 
 import { ReactComponent as GreenClock } from "../../../../../assets/WachtGreen.svg";
 import { ReactComponent as WhiteClock } from "../../../../../assets/whiteClock.svg";
+import { ReactComponent as SearchGray } from "../../../../../assets/searchGray.svg";
 
 
 import CardAutomate from "../../CardAutomate/CardAutomate";
@@ -45,7 +46,9 @@ const ConfigDataKey = ({
   typeVariableModal, setTypeVariableModal,
   showVariableListModal, setShowVariableListModal,
   showVariableModal, setShowVariableModal,
-  setHideAutomate
+  setHideAutomate,
+  setRoleAutomate
+  // setTypeAutomate={setTypeAutomate}
 }) => {
   const [t] = useTranslation("AutomatesComponent");
   const data = AutomateDataComponent();
@@ -258,8 +261,30 @@ const ConfigDataKey = ({
       setAplicationOffsetTime(configuration?.aplicationOffsetTime);
     }
   }, [configuration?.aplicationOffsetTime]);
+  const wrapperRef = useRef();
+  const [searchInputValue,setSearchInputValue] =useState('')
+  const inputRef = useRef(null);
+  const [isInputFocused, setIsInputFocused] = useState(false);
 
+  const handleDivClick = () => {
+    if (inputRef.current) {
+      inputRef.current.focus();
+    }
+  };
 
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
+        setIsInputFocused(false);
+      }
+    };
+  
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+  
   return (
     <div>
       <CustomAutomationsWrapper
@@ -274,7 +299,7 @@ const ConfigDataKey = ({
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "10px",
+              // gap: "10px",
             }}
           >
             {showContent.info1 && <SearchGreen />}
@@ -301,24 +326,73 @@ const ConfigDataKey = ({
           <div>
             <label className={styles.formLabel}>{t("selectAutomation")}</label>
             {automateSelected?.length > 0 ? (
-              <CustomDropdown
-                options={automateSelected}
-                textStyles={{
-                  fontWeight: 300,
-                  color: "#1E0045",
-                  fontSize: "13px",
-                  marginLeft: "6px",
-                  userSelect: "none",
-                }}
-                placeholder={t("selectOneMoreFlows")}
-                contentTelematel={"contentTelematel"}
-                customOptions={"toComponent"}
-                type={type}
-                typeContent={typeContent}
-                configuration={configuration}
-                handleConfigurationChange={handleConfigurationChange}
-                formAutomateContainerRef={formAutomateContainerRef}
-              />
+          <div ref={wrapperRef} className={styles.wrapperSearchAutomate}>
+          <div onClick={handleDivClick} className={styles.searchAutomateContainer}>
+            <input
+              ref={inputRef}
+              type="text"
+              value={searchInputValue}
+              onChange={(e) => setSearchInputValue(e.target.value)}
+              style={{ flex: 1 }}
+              onFocus={() => setIsInputFocused(true)}
+              placeholder={t('selectAutomate')}
+            />
+            <SearchGray />
+          </div>
+        
+          <div className={styles.automates}>
+            {isInputFocused &&
+              automateSelected
+                .filter((automate) =>
+                  (automate.inputValue || "")
+                    .toLowerCase()
+                    .includes(searchInputValue.toLowerCase())
+                )
+                .flatMap((automate) =>
+                  data
+                    .filter((ele) => ele.type === automate.type)
+                    .map((ele, index, arr) => (
+                      <CardAutomate
+                        fullContent={true}
+                        type={type}
+                        typeContent={typeContent}
+                        key={`${automate.id}-${ele.id}`}
+                        name={ele?.automateName}
+                        nameTitle={automate.inputValue || t("automationName")}
+                        image={ele.image}
+                        automationData={automate}
+                        isBorders={true}
+                        last={ele.id === arr[arr.length - 1]?.id}
+                        contentTelematel={"contentTelematel"}
+                        id={ele.id}
+                        role={ele.role}
+                        fromPanel={true}
+                        available={true}
+                        rol={ele.role}
+                        setRoleAutomate={setRoleAutomate}
+                        prueba="elementoPrueba"
+                        pencilUniqueClickeable={true}
+                        selectAutomate={(automate) => {
+                          const current = Array.isArray(configuration.automateSelected)
+                            ? configuration.automateSelected
+                            : [];
+        
+                          const alreadyExists = current.some(a => a.id === automate.id);
+        
+                          const updatedArray = alreadyExists
+                            ? current
+                            : [...current, automate];
+        
+                          handleConfigurationChange("automateSelected", updatedArray);
+                        }}
+                        showDeleteButton={false}
+                      />
+                    ))
+                )}
+          </div>
+        </div>
+        
+          
             ) : (
               <WrongAlert
                 message="No hay entradas, crea uno"
@@ -344,7 +418,7 @@ const ConfigDataKey = ({
                       style={{
                         display: "flex",
                         alignItems: "center",
-                        gap: "10px",
+                        // gap: "10px",
                         position: "relative",
                       }}
                     >
@@ -377,6 +451,7 @@ const ConfigDataKey = ({
                           index === data.length - 1 &&
                           ele.id === filteredAutomates.slice(-1)[0]?.id
                         }
+                        showDelete={false}
                         contentTelematel={"contentTelematel"}
                         id={ele.id}
                         prueba="elementoPrueba"
@@ -392,7 +467,16 @@ const ConfigDataKey = ({
                         />
                         <DeleteButton
                           action={() => {
-                            setShowDeletePopup(true);
+                            const automateFilter =
+                            configuration?.automateSelected?.filter(
+                              (automateSelected, indexAutomate) =>
+                                indexAutomate !== index
+                            );
+                          handleConfigurationChange(
+                            "automateSelected",
+                            automateFilter
+                          );
+                            // setShowDeletePopup(true);
                           }}
                         />
                       </div>

@@ -15,10 +15,10 @@
   align-items: center;
   background: var(--white-background);
   justify-content: space-between;
-  height: 55px;
+  min-height: 55px;
   user-select: none;
   cursor: pointer;
-  max-width: 380px;
+  /* max-width: 380px; */
   width: 100%;
 }
 
@@ -50,6 +50,7 @@
   border-radius: 4px;
   height: 54px;
   padding: 0 5px;
+  box-sizing: border-box;
 
   @media (width<=900px) {
     display: flex;
@@ -155,7 +156,6 @@
 
 
 .labelsContainer {
-
   display: flex;
   overflow-x: auto;
   gap: 5px;
@@ -163,6 +163,7 @@
   white-space: nowrap;
   width: 335px;
   max-width: 600px;
+  flex-wrap: wrap;
 }
 
 .labelsContainer::-webkit-scrollbar {

@@ -469,7 +469,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 405px;
+  /* max-width: 405px; */
   justify-content: space-between;
 }
 
@@ -486,8 +486,39 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  position: absolute;
+  /* position: absolute; */
   top: 8px;
   right: -25px;
 }
 
+
+.wrapperSearchAutomate{
+  position: relative;
+  width: 100%;
+}
+.automates{
+  position: absolute;
+  top: 100%;
+  width: 100%;
+  z-index: 5;
+  background-color: white;
+}
+.searchAutomateContainer{
+  display: flex;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  font-weight: 400;
+  min-height: 41px !important;
+  background-color: var(--f4-background);
+  border-radius: 5px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px;
+  align-items: center;
+  input{
+    background-color: transparent;
+    outline: none;
+    border: none;
+  }
+}
