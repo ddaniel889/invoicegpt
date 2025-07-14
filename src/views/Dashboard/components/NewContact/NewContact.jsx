@@ -113,12 +113,12 @@ const NewContact = ({
 
   const saveParameter = async(parameter) => {
     if(contactTableId){
-if(tableView?.parametersTables?.[contactTableId]?.length > 0 )  await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables, [contactTableId]:[parameter,...tableView.parametersTables[contactTableId] ]}}}))
-        else await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables,[contactTableId]:[parameter ]}}}))
+if(tableView?.parametersTables?.[contactTableId]?.length > 0 )  await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables, [contactTableId]:[parameter,...tableView.parametersTables[contactTableId] ]}}}))
+        else await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables,[contactTableId]:[parameter ]}}}))
       await dispatch(getVariable({type:'tableView'}))
     }else{
-if(tableView?.parametersContacts?.length > 0 )  await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersContacts:[parameter,...tableView.parametersContacts ]}}))
-        else await dispatch(createVariable({variableData:{title:"tableView", type:"tableView", parametersContacts:[parameter ]}}))
+if(tableView?.parametersContacts?.length > 0 )  await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersContacts:[parameter,...tableView.parametersContacts ]}}))
+        else await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersContacts:[parameter ]}}))
       await dispatch(getVariable({type:'tableView'}))
     }
       

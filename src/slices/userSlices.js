@@ -64,7 +64,7 @@ const userSlices = createSlice({
     tokens: [],
     lastPayment: '',
     question: '',
-
+    fatherNewBill:"",
     notes: [],
     categories: [{
       ref: "editNote",
@@ -133,6 +133,9 @@ const userSlices = createSlice({
     },
     setQuestion: (state, action) => {
       state.question = action.payload;
+    },
+    setFatherNewBill: (state, action) => {
+      state.fatherNewBill = action.payload;
     }
   },
   extraReducers: (builder) => {
@@ -364,6 +367,7 @@ export const { setuser,
   setNotificationNotViewed,
   setShowModal,
   setQuestion,
+  setFatherNewBill,
   setNotes,
   setCategories
 } = userSlices.actions;
