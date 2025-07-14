@@ -3270,6 +3270,7 @@ export const ChatBody = ({
                 isArray={true}
                 content={actions}
                 selectedAgent={selectedAgent}
+                alone={true}
               />
             ))}
 

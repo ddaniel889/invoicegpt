@@ -115,7 +115,7 @@ const ContactAssetNavigation = ({
 
         await dispatch(createVariable({
           variableData: {
-            title: "tableView", type: "tableView", tables:{ ...tableView?.tables, [assetTableId]: [{ label: parameter, key: parameter, createdAt: now, hidden: false, type:type }, ...tableView.tables[assetTableId]]},
+            category: "tableView", title: "tableView", type: "tableView", tables:{ ...tableView?.tables, [assetTableId]: [{ label: parameter, key: parameter, createdAt: now, hidden: false, type:type }, ...tableView.tables[assetTableId]]},
             parametersTables: { ...tableView?.parametersTables, [assetTableId] : tableView.parametersTables[assetTableId].map((item, i) =>
               i === index ? { ...item, hidden: false } : item
             )}
@@ -127,7 +127,7 @@ const ContactAssetNavigation = ({
 
         await dispatch(createVariable({
           variableData: {
-            title: "tableView", type: "tableView", assets: [{ label: parameter, key: parameter, createdAt: now, hidden: false }, ...tableView.assets],
+            category: "tableView", title: "tableView", type: "tableView", assets: [{ label: parameter, key: parameter, createdAt: now, hidden: false }, ...tableView.assets],
             parametersAssets: tableView.parametersAssets.map((item, i) =>
               i === index ? { ...item, hidden: false } : item)
 
@@ -141,7 +141,7 @@ const ContactAssetNavigation = ({
 
         await dispatch(createVariable({
           variableData: {
-            title: "tableView", type: "tableView", tables:{ ...tableView?.tables, [contactTableId]: [{ label: parameter, key: parameter, createdAt: now, hidden: false, type:type }, ...tableView.tables[contactTableId]]},
+            category: "tableView", title: "tableView", type: "tableView", tables:{ ...tableView?.tables, [contactTableId]: [{ label: parameter, key: parameter, createdAt: now, hidden: false, type:type }, ...tableView.tables[contactTableId]]},
             parametersTables: { ...tableView?.parametersTables, [contactTableId] : tableView.parametersTables[contactTableId].map((item, i) =>
               i === index ? { ...item, hidden: false } : item
             )}
@@ -153,7 +153,7 @@ const ContactAssetNavigation = ({
 
         await dispatch(createVariable({
           variableData: {
-            title: "tableView", type: "tableView", contacts: [{ label: parameter, key: parameter, createdAt: now, hidden: false }, ...tableView.contacts],
+            category: "tableView", title: "tableView", type: "tableView", contacts: [{ label: parameter, key: parameter, createdAt: now, hidden: false }, ...tableView.contacts],
             parametersContacts: tableView.parametersContacts.map((item, i) =>
               i === index ? { ...item, hidden: false } : item
             )
@@ -181,7 +181,7 @@ const ContactAssetNavigation = ({
       if (index !== -1) {
         await dispatch(createVariable({
           variableData: {
-            title: "tableView", type: "tableView", tables: { ...tableView.tables, [assetTableId]: [...newTable]},
+           category: "tableView",  title: "tableView", type: "tableView", tables: { ...tableView.tables, [assetTableId]: [...newTable]},
             parametersTables: { ...tableView.parametersTables,[assetTableId]: tableView.parametersTables[assetTableId].map((item, i) =>
               i === parameterIndex ? { ...item, hidden: boolean } : item
             )}
@@ -202,7 +202,7 @@ const ContactAssetNavigation = ({
       if (index !== -1) {
         await dispatch(createVariable({
           variableData: {
-            title: "tableView", type: "tableView", assets: [...newAssets],
+            category: "tableView", title: "tableView", type: "tableView", assets: [...newAssets],
             parametersAssets: tableView.parametersAssets.map((item, i) =>
               i === parameterIndex ? { ...item, hidden: boolean } : item
             )
@@ -225,7 +225,7 @@ const ContactAssetNavigation = ({
       if (index !== -1) {
         await dispatch(createVariable({
           variableData: {
-            title: "tableView", type: "tableView", tables: { ...tableView.tables, [contactTableId]: [...newTable]},
+            category: "tableView", title: "tableView", type: "tableView", tables: { ...tableView.tables, [contactTableId]: [...newTable]},
             parametersTables: { ...tableView.parametersTables,[contactTableId]: tableView.parametersTables[contactTableId].map((item, i) =>
               i === parameterIndex ? { ...item, hidden: boolean } : item
             )}
@@ -244,7 +244,7 @@ const ContactAssetNavigation = ({
       if (index !== -1) {
         await dispatch(createVariable({
           variableData: {
-            title: "tableView", type: "tableView", contacts: [...newContacts],
+            category: "tableView", title: "tableView", type: "tableView", contacts: [...newContacts],
             parametersContacts: tableView.parametersContacts.map((item, i) =>
               i === parameterIndex ? { ...item, hidden: boolean } : item
             )
@@ -424,7 +424,7 @@ useEffect(() => {
         const fnContacts = async () => {
           await dispatch(createVariable({
             variableData: {
-              title: "tableView", type: "tableView", parametersTables:
+              category: "tableView", title: "tableView", type: "tableView", parametersTables:
               {...tableView.parametersTables , [assetTableId]:
               [
                 { name: "Precio Maximo",delete:true,noDelete:true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
@@ -444,7 +444,7 @@ useEffect(() => {
         const fnAssets = async () => {
           await dispatch(createVariable({
             variableData: {
-              title: "tableView", type: "tableView", parametersAssets: [
+             category: "tableView",  title: "tableView", type: "tableView", parametersAssets: [
                 { name: "Precio Maximo",delete:true,noDelete:true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
                 { name: "Precio Minimo",delete:true,noDelete:true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
                 { name: "Precio Medio",delete:true,noDelete:true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
@@ -466,7 +466,7 @@ useEffect(() => {
         const fnContacts = async () => {
           await dispatch(createVariable({
             variableData: {
-              title: "tableView", type: "tableView", parametersTables:
+             category: "tableView",  title: "tableView", type: "tableView", parametersTables:
               {...tableView.parametersTables , [contactTableId]:
               [
                 { name: "Dirección",delete:true,noDelete:true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
@@ -486,7 +486,7 @@ useEffect(() => {
         const fnContacts = async () => {
           await dispatch(createVariable({
             variableData: {
-              title: "tableView", type: "tableView", parametersContacts: [
+             category: "tableView",  title: "tableView", type: "tableView", parametersContacts: [
                 { name: "Dirección",delete:true,noDelete:true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
                 { name: "Teléfono",delete:true,noDelete:true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
                 { name: "Localidad",delete:true,noDelete:true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
@@ -662,7 +662,7 @@ const handleDragEnd = (event) => {
             const fn = async () => {
        await dispatch(createVariable({
       variableData: {
-        title: "tableView",
+        category: "tableView", title: "tableView",
         type: "tableView",
         parametersTables:{...tableView.parametersTables, [assetTableId]: reordered} 
       }
@@ -675,7 +675,7 @@ const handleDragEnd = (event) => {
      const fn = async () => {
        await dispatch(createVariable({
       variableData: {
-        title: "tableView",
+       category: "tableView",  title: "tableView",
         type: "tableView",
         parametersAssets: reordered
       }
@@ -691,7 +691,7 @@ const handleDragEnd = (event) => {
             const fn = async () => {
        await dispatch(createVariable({
       variableData: {
-        title: "tableView",
+       category: "tableView",  title: "tableView",
         type: "tableView",
         parametersTables:{...tableView.parametersTables, [contactTableId]: reordered} 
       }
@@ -704,7 +704,7 @@ const handleDragEnd = (event) => {
     const fn = async () => {
        await dispatch(createVariable({
       variableData: {
-        title: "tableView",
+       category: "tableView",  title: "tableView",
         type: "tableView",
         parametersContacts: reordered
       }
@@ -746,7 +746,7 @@ if (tableView?.tables?.[assetTableId].find(param => param.key == parameter.name)
 
       await dispatch(createVariable({
         variableData: {
-          title: "tableView", type: "tableView", tables:{ ...tableView.tables, [assetTableId]: [...newContacts]},
+         category: "tableView",  title: "tableView", type: "tableView", tables:{ ...tableView.tables, [assetTableId]: [...newContacts]},
             parametersTables: { ...tableView.parametersTables, [assetTableId]: tableView.parametersTables[assetTableId].map((item, i) =>
       i === parameterIndex
         ? (() => {
@@ -761,7 +761,7 @@ if (tableView?.tables?.[assetTableId].find(param => param.key == parameter.name)
       const parameterIndex = tableView?.parametersTables?.[assetTableId].findIndex(param => param.id == parameter.id)
  await dispatch(createVariable({
           variableData: {
-            title: "tableView", type: "tableView",
+          category: "tableView",  title: "tableView", type: "tableView",
              parametersTables: { ...tableView.parametersTables, [assetTableId]: tableView.parametersTables[assetTableId].map((item, i) =>
       i === parameterIndex
         ? (() => {
@@ -783,6 +783,7 @@ if (tableView?.tables?.[assetTableId].find(param => param.key == parameter.name)
 
      await dispatch(createVariable({
   variableData: {
+    category: "tableView", 
     title: "tableView",
     type: "tableView",
     assets: [...newAssets],
@@ -801,7 +802,7 @@ if (tableView?.tables?.[assetTableId].find(param => param.key == parameter.name)
 
         await dispatch(createVariable({
           variableData: {
-            title: "tableView", type: "tableView",
+          category: "tableView",   title: "tableView", type: "tableView",
              parametersAssets: tableView.parametersAssets.map((item, i) =>
       i === parameterIndex
         ? (() => {
@@ -824,7 +825,7 @@ if (tableView?.tables?.[contactTableId].find(param => param.key == parameter.nam
 
       await dispatch(createVariable({
         variableData: {
-          title: "tableView", type: "tableView", tables:{ ...tableView.tables, [contactTableId]: [...newContacts]},
+        category: "tableView",   title: "tableView", type: "tableView", tables:{ ...tableView.tables, [contactTableId]: [...newContacts]},
             parametersTables: { ...tableView.parametersTables, [contactTableId]: tableView.parametersTables[contactTableId].map((item, i) =>
       i === parameterIndex
         ? (() => {
@@ -839,7 +840,7 @@ if (tableView?.tables?.[contactTableId].find(param => param.key == parameter.nam
       const parameterIndex = tableView?.parametersTables?.[contactTableId].findIndex(param => param.id == parameter.id)
  await dispatch(createVariable({
           variableData: {
-            title: "tableView", type: "tableView",
+          category: "tableView",   title: "tableView", type: "tableView",
              parametersTables: { ...tableView.parametersTables, [contactTableId]: tableView.parametersTables[contactTableId].map((item, i) =>
       i === parameterIndex
         ? (() => {
@@ -861,7 +862,7 @@ if (tableView?.tables?.[contactTableId].find(param => param.key == parameter.nam
 
       await dispatch(createVariable({
         variableData: {
-          title: "tableView", type: "tableView", contacts: [...newContacts],
+        category: "tableView",   title: "tableView", type: "tableView", contacts: [...newContacts],
             parametersContacts: tableView.parametersContacts.map((item, i) =>
       i === parameterIndex
         ? (() => {
@@ -876,7 +877,7 @@ if (tableView?.tables?.[contactTableId].find(param => param.key == parameter.nam
       const parameterIndex = tableView?.parametersContacts.findIndex(param => param.id == parameter.id)
  await dispatch(createVariable({
           variableData: {
-            title: "tableView", type: "tableView",
+          category: "tableView",   title: "tableView", type: "tableView",
              parametersContacts: tableView.parametersContacts.map((item, i) =>
       i === parameterIndex
         ? (() => {
@@ -904,7 +905,7 @@ const addParameterVisibleList = async (parameter) => {
 
    await dispatch(createVariable({
           variableData: {
-            title: "tableView", type: "tableView",
+          category: "tableView",   title: "tableView", type: "tableView",
             parametersTables: {...tableView.parametersTables , [assetTableId]:  tableView?.parametersTables[assetTableId].map((item, i) =>
               i === parameterIndex ? { ...item, delete: false } : item
             )}
@@ -916,7 +917,7 @@ const parameterIndex = tableView?.parametersAssets.findIndex(param => param.id =
 
    await dispatch(createVariable({
           variableData: {
-            title: "tableView", type: "tableView",
+          category: "tableView",   title: "tableView", type: "tableView",
             parametersAssets: tableView.parametersAssets.map((item, i) =>
               i === parameterIndex ? { ...item, delete: false } : item
             )
@@ -931,7 +932,7 @@ const parameterIndex = tableView?.parametersAssets.findIndex(param => param.id =
 
    await dispatch(createVariable({
           variableData: {
-            title: "tableView", type: "tableView",
+category: "tableView", title: "tableView", type: "tableView",
             parametersTables: {...tableView.parametersTables , [contactTableId]:  tableView?.parametersTables[contactTableId].map((item, i) =>
               i === parameterIndex ? { ...item, delete: false } : item
             )}
@@ -945,7 +946,7 @@ const parameterIndex = tableView?.parametersContacts.findIndex(param => param.id
 
    await dispatch(createVariable({
           variableData: {
-            title: "tableView", type: "tableView",
+          category: "tableView",   title: "tableView", type: "tableView",
             parametersContacts: tableView.parametersContacts.map((item, i) =>
               i === parameterIndex ? { ...item, delete: false } : item
             )
@@ -977,7 +978,7 @@ if (tableView?.tables?.[assetTableId].find(param => param.key == parameter.name)
 
       await dispatch(createVariable({
         variableData: {
-          title: "tableView", type: "tableView", tables:{ ...tableView.tables, [assetTableId] : [...newContacts]},
+        category: "tableView",   title: "tableView", type: "tableView", tables:{ ...tableView.tables, [assetTableId] : [...newContacts]},
             parametersTables:{ ...tableView.parametersTables, [assetTableId] : newParameters}
         }
       }))
@@ -986,7 +987,7 @@ if (tableView?.tables?.[assetTableId].find(param => param.key == parameter.name)
       const newParameters = tableView?.parametersTables[assetTableId].filter(param => param.id != parameter.id)
  await dispatch(createVariable({
           variableData: {
-            title: "tableView", type: "tableView",
+          category: "tableView",   title: "tableView", type: "tableView",
             parametersTables:{ ...tableView.parametersTables, [assetTableId] : newParameters}
           }
         }))
@@ -998,7 +999,7 @@ if (tableView?.tables?.[assetTableId].find(param => param.key == parameter.name)
       const newParameters = tableView?.parametersAssets.filter(param => param.id != parameter.id)
 
      await dispatch(createVariable({
-  variableData: {
+  variableData: {category: "tableView", 
     title: "tableView",
     type: "tableView",
     assets: [...newAssets],
@@ -1009,7 +1010,7 @@ if (tableView?.tables?.[assetTableId].find(param => param.key == parameter.name)
         const newParameters = tableView?.parametersAssets.filter(param => param.id != parameter.id)
         await dispatch(createVariable({
           variableData: {
-            title: "tableView", type: "tableView",
+          category: "tableView",   title: "tableView", type: "tableView",
              parametersAssets: newParameters
           }
         }))
@@ -1025,7 +1026,7 @@ if (tableView?.tables?.[contactTableId].find(param => param.key == parameter.nam
 
       await dispatch(createVariable({
         variableData: {
-          title: "tableView", type: "tableView", tables:{ ...tableView.tables, [contactTableId] : [...newContacts]},
+        category: "tableView",   title: "tableView", type: "tableView", tables:{ ...tableView.tables, [contactTableId] : [...newContacts]},
             parametersTables:{ ...tableView.parametersTables, [contactTableId] : newParameters}
         }
       }))
@@ -1034,7 +1035,7 @@ if (tableView?.tables?.[contactTableId].find(param => param.key == parameter.nam
       const newParameters = tableView?.parametersTables[contactTableId].filter(param => param.id != parameter.id)
  await dispatch(createVariable({
           variableData: {
-            title: "tableView", type: "tableView",
+          category: "tableView",   title: "tableView", type: "tableView",
             parametersTables:{ ...tableView.parametersTables, [contactTableId] : newParameters}
           }
         }))
@@ -1046,7 +1047,7 @@ if (tableView?.contacts.find(param => param.key == parameter.name)) {
 
       await dispatch(createVariable({
         variableData: {
-          title: "tableView", type: "tableView", contacts: [...newContacts],
+        category: "tableView",   title: "tableView", type: "tableView", contacts: [...newContacts],
             parametersContacts: newParameters
         }
       }))
@@ -1055,7 +1056,7 @@ if (tableView?.contacts.find(param => param.key == parameter.name)) {
       const newParameters = tableView?.parametersContacts.filter(param => param.id != parameter.id)
  await dispatch(createVariable({
           variableData: {
-            title: "tableView", type: "tableView",
+         category: "tableView",   title: "tableView", type: "tableView",
              parametersContacts: newParameters
           }
         }))

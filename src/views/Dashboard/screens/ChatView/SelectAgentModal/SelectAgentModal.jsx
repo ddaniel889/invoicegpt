@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState,useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -10,8 +10,11 @@ import Button from "../../../components/Button/Button";
 import HeaderCard from "../../../components/HeaderCard/HeaderCard";
 import ModalBlackBgTemplate from "../../../components/ModalBlackBgTemplate/ModalBlackBgTemplate";
 import styles from "./SelectAgentModal.module.css";
-
+import PaginationTables from "../../../components/PaginationTables/PaginationTables";
+import SearchIconWithIcon from "../../../components/SearchIconWithIcon/SearchIconWithIcon";
+import useFocusShortcut from "../../../../../utils/useFocusShortcut";
 import { setSelectedAgent } from "../../../../../slices/chatSlices";
+import KIcon from "../../../assets/KIcon.svg";
 
 import { v4 as uuidv4 } from 'uuid';
 
@@ -26,6 +29,10 @@ const SelectAgentModal = ({ close, setState  }) => {
   const [t] = useTranslation(["ChatView","Preview"]);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
+  const [limit, setLimit] = useState(20);
+    const [page, setPage] = useState( 0);
+     const [searchTerm, setSearchTerm] = useState("");
 
   // const close = () => {
   //   setState(false);
@@ -55,11 +62,20 @@ const SelectAgentModal = ({ close, setState  }) => {
   }, []);
 
   useEffect(() => {
+    dispatch(getAgents({search:searchTerm}));
+  }, [searchTerm]);
+
+  useEffect(() => {
     if (agents?.agents?.length) {
       const agentIds = agents.agents.map((agent) => agent._id);
       fetchImages(agentIds);
     }
   }, [agents]);
+
+
+   const searchInputRef = useRef(null);
+  
+    useFocusShortcut(searchInputRef, "k")
   return (
     <ModalBlackBgTemplate
       close={close}
@@ -72,10 +88,38 @@ const SelectAgentModal = ({ close, setState  }) => {
       <HeaderCard title={t("itIsNecessarySelectAgent")} setState={setState}>
         <Button action={() => navigate(`/admin/agent`)}>{t("new")}</Button>
       </HeaderCard>
+      <div className={styles.headerFilter}>
+        <SearchIconWithIcon  searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}   ref={searchInputRef} father={'selectAgentModal'}>
+                 <Button
+                               headerStyle={{
+                                 all: "unset",
+                                 background: "#ececf1",
+                                 color: "var(--_6-color)",
+                                 padding: "1.5px 4.5px",
+                                 borderRadius: "4px", fontWeight: 300, cursor: "pointer", fontSize: "12px", marginRight: "4px"
+                               }}
+                               type="white"
+                               action={() => searchInputRef.current.focus()}
+                 
+                             >
+                               K
+                             </Button>
+                </SearchIconWithIcon>
+                <div style={{display:"flex", justifyContent:"end"}}>
+         <PaginationTables
+                            totalData={filteredAgents.length}
+                            limit={limit}
+                            page={page}
+                            setPage={setPage}
+                            setLimit={setLimit}
+                            father={"selectAgentModal"}
+                          /></div>
+      </div>
       <div className={styles.selectAgentContainer}>
         <p>{t("selectAgentToEnableMessage")}</p>
         <div className={styles.selectAgent}>
-          {filteredAgents.map((agent) => (
+          {filteredAgents.slice(page*limit,(page*limit)+limit).map((agent) => (
             <div
               className={styles.agentInfo}
               onClick={() => {

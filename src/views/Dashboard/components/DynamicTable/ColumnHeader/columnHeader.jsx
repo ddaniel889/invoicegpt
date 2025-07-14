@@ -34,6 +34,7 @@ import { ReactComponent as VoiceRecorderIcon } from "../../../assets/VoiceRecord
 import { ReactComponent as LanguageIcon } from "../../../assets/LanguageIcon.svg";
 import { ReactComponent as FormulaIcon } from "../../../assets/FormulaIcon.svg";
 import { ReactComponent as AssessmentIcon } from "../../../assets/AssessmentIcon.svg";
+import { drawButton } from "pdf-lib";
 
 const ColumnHeader = ({ column,
   index,
@@ -62,7 +63,6 @@ const ColumnHeader = ({ column,
     column.key === "id" || column.key === "state"
       ? column.key
       : `${path || ""}${column.key}`;
-
       
 
   const hasLogged = useRef(false); 
@@ -101,6 +101,8 @@ const ColumnHeader = ({ column,
 
   useEffect(() => {
     if (db === null) return;
+    // console.log('esto es el useEfect de db', db)
+
 
     const timeout = setTimeout(() => {
       setWidthColumn(db, tableId);
@@ -109,16 +111,42 @@ const ColumnHeader = ({ column,
     return () => clearTimeout(timeout); 
   }, [db]);
 
+  useEffect(() => {
+  if (Object.keys(columnWidths).length > 0) {
+    // console.log('entra el if de cambio de columnWidths')
+    // console.log('esto es columnWidths',columnWidths)
+    // console.log('esto es db', db)
+    setDb(columnWidths);
+  }
+}, [columnWidths]);
+
   const handleMouseDown = (e, key) => {
     e.preventDefault();
     const startX = e.clientX;
     const startWidth = e.target.parentElement.offsetWidth;
 
+    
+
     const handleMouseMove = (e) => {
       const newWidth = startWidth + (e.clientX - startX);
-      setColumnWidths((prev) =>{ 
-        setDb({ ...prev, [key]: `${newWidth}px` })
-        return ({ ...prev, [key]: `${newWidth}px` })});
+      // setColumnWidths((prev) =>({ ...prev, [key]: `${newWidth}px` }));
+
+      const currentWidth = tableView
+
+      console.log('esto es current width',currentWidth )
+      console.log('esto es newWidth',newWidth)
+       setColumnWidths((prev) => {
+    const current = prev[key];
+
+    // Solo actualizamos si cambió realmente el valor
+    const newValue = `${newWidth}px`;
+    if (current === newValue) return prev;
+
+    return {
+      ...prev,
+      [key]: newValue,
+    };
+  });
     };
 
     const handleMouseUp = () => {

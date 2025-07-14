@@ -8,6 +8,7 @@ import { ReactComponent as DataControlsSettingIcon } from "../../assets/DataCont
 import { ReactComponent as ConnectedAppsSettingIcon } from "../../assets/ConnectedAppsSettingIcon.svg";
 import { ReactComponent as WorkspaceIcon } from "../../assets/WorkspaceIcon.svg";
 import { ReactComponent as SecuritySettingIcon } from "../../assets/SecuritySettingIcon.svg";
+import { ReactComponent as SubscriptionIcon } from "../../assets/subscriptionIcon.svg";
 import { ReactComponent as SpeechIcon } from "../../assets/speechIcon.svg";
 import General from "./components/General";
 import Team from "./components/Team/Team";
@@ -119,7 +120,7 @@ const GeneralSettings = ({
      label: t("speech"),
    },
     { id: "team", icon: <TeamSettingIcon />, label: t("team") },
-    { id: "getPlus", icon: <TeamSettingIcon />, label: t("getPlus") },
+    { id: "getPlus", icon: <SubscriptionIcon />, label: t("getPlus") },
     {
       id: "workspace",
       icon: <WorkspaceIcon />,
