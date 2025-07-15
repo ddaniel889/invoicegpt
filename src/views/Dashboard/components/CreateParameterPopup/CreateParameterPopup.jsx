@@ -47,7 +47,8 @@ const CreateParameterPopup = ({
   setLocationState,
   setTypeLocation,
   locationParameter,
-  saveParameter 
+  saveParameter, 
+  tableId
 }) => {
   const [t] = useTranslation("Contacts");
 
@@ -101,7 +102,7 @@ const CreateParameterPopup = ({
       value2: "",
     });
 
-    saveParameter(newParam);
+    saveParameter(newParam, tableId);
   };
 
 

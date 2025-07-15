@@ -3120,6 +3120,35 @@ const updateTableNameController = async (req, res) => {
   }
 };
 
+const deleteRowTableController = async (req, res) => {
+  try {
+    const { tableId, rowId } = req.body;
+    const idFormated = req.user._id.split("_").pop();
+    console.log('tableId', tableId)
+    console.log('rowId', rowId)
+    if (!tableId || !rowId ) {
+      return res.status(400).json({ error: 'Se requiere un tableId y un rowId válido' });
+    }
+
+    const db = await connectDB(`db_${idFormated}_table_${tableId}`);
+    console.log('esto es db',db)
+
+    const doc = await db.get(rowId);
+
+    
+    if (!doc) {
+      return res.status(404).json({ error: 'Tabla no encontrada' });
+    }
+    
+    await db.destroy(doc._id, doc._rev);
+
+    return res.status(200).json({ message: 'Nombre de la tabla actualizado con éxito' });
+  } catch (error) {
+    console.error('Error actualizando nombre de tabla:', error);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+
 
 const getTablesController = async (req, res) => {
   try {
@@ -3582,6 +3611,7 @@ module.exports = {
   getInvoicePdf: catchedAsync(getInvoicePdf),
   createTableController: catchedAsync(createTableController),
   updateTableNameController: catchedAsync(updateTableNameController),
+  deleteRowTableController: catchedAsync(deleteRowTableController),
   getTablesController: catchedAsync(getTablesController),
   createTableDataController: catchedAsync(createTableDataController),
   getTableData: catchedAsync(getTableData),

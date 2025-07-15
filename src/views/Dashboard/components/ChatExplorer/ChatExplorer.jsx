@@ -47,7 +47,7 @@ import { getAgentById } from "../../../../actions/chat";
 const ChatExplorer = ({
   // chatId,
   // agentId,
-  // leftWidth,
+  leftWidth,
   // selectedAgent,
   // setSelectedAgent,
   // setIdSelectedAgent,
@@ -61,7 +61,8 @@ const ChatExplorer = ({
   // handleSendMessage,
   // setNewChat,
   // user,
-  // setVarianteDeleteChatsAgent
+  // setVarianteDeleteChatsAgent,
+  
 }) => {
 
   const { agentId: agentIdParam } = useParams();
@@ -73,7 +74,7 @@ const ChatExplorer = ({
   );
 
 
-  let leftWidth = 250;
+  // let leftWidth = 250;
 
   const { user } = useSelector((state) => state.user);
   const [showExplore, setShowExplore] = useState(false)
@@ -452,7 +453,7 @@ const ChatExplorer = ({
             style={{ marginLeft: "5px" }}
             className={styles.searchIconsWrappers}
           >
-            L
+            /
             {/* <img src={l} alt="kIcon" /> */}
           </div>
         </SearchIconWithIcon>

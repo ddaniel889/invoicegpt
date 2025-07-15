@@ -362,7 +362,7 @@ const PanelTemplate = ({
 
         {isOpen && !activeFileExplore && activeChatExplorer.includes(path) && (
           <>
-            <ChatExplorer
+            <ChatExplorer leftWidth={leftWidth}
             />
             {/* {JSON.stringify(activeFileExplore)}d.lwcrm */}
             {/* {activeFileExplore ? (

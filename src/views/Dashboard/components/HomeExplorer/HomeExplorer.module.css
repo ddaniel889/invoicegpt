@@ -111,6 +111,7 @@
                 display: flex;
                 align-items: center;
                 justify-content: center;
+                position: relative;
 
                 svg {
                     width: 21px;
@@ -118,6 +119,12 @@
                     position: relative;
                     /* fill: #030303; */
                     /* color: #030303; */
+                }
+
+                label{
+                        position: absolute;
+    bottom: 0;
+    right: 0;
                 }
 
             }

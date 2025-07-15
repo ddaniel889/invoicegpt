@@ -30,6 +30,13 @@
   align-items: center;
 }
 
+@media (width < 500px) {
+  section {
+    min-height: 30vh;
+  }
+}
+
+
 @media (width >1800px) {
   [class^="section"] {
     min-height: 30vh;

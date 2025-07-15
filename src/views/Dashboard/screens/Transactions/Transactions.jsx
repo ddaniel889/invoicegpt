@@ -821,7 +821,7 @@ const Docs = () => {
               <div className={styles.arrowContainer}>
                 <div
                   className={styles.iconContainer}
-                  onClick={() => navigate("/admin/contacts")}
+                  onClick={() => navigate("/admin/tables")}
                 >
                   <Arrow />
                 </div>

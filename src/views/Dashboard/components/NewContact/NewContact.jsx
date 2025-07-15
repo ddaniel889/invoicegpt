@@ -879,6 +879,7 @@ scrollToEnd(contenedor);
           fnContact={fnContact}
           father={'contact'}
           setShowPopupNewContact={setShowPopupNewContact}
+          tableId={tableId}
         >
           <div className={styles.popupNewContaier} style={customStylePopupNewContaier}>
             <div className={styles.leftSide} style={customStyleLeftSide}>

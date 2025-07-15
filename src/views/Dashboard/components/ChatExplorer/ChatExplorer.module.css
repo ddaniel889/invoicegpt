@@ -281,6 +281,12 @@
     }
 }
 
+@media (width <=500px) {
+    .chatMenu {
+        display: none;
+    }
+}
+
 .chatMenuSettings {
     display: none;
 

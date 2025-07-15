@@ -214,7 +214,7 @@ const userSlices = createSlice({
         state.error = action.payload;
       })
       .addCase(getTablesWithCounts.fulfilled, (state, action) => {
-        state.tablesSidebar = action.payload.tables
+        state.tablesSidebar = action?.payload?.tables
       })
       .addCase(getTablesWithCounts.rejected, (state, action) => {
         state.error = action.payload;
@@ -223,8 +223,8 @@ const userSlices = createSlice({
 
 
       .addCase(refreshTableInfo.fulfilled, (state, action) => {
-        const updatedTable = action.payload.table;
-        const index = state.tablesSidebar.findIndex(
+        const updatedTable = action?.payload?.table;
+        const index = state?.tablesSidebar?.findIndex(
           (t) => t._id === updatedTable._id
         );
         if (index !== -1) {
