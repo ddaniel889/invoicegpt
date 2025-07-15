@@ -1567,7 +1567,8 @@ export const ChatBody = ({
       const timeoutId = setTimeout(() => {
         const currentTime = Date.now()
         if (currentTime - lastMessageTime >= 3000) {
-          const currentMessage = lastMessageText.replaceAll('\n', ' ')
+          console.log('lastMessageText', lastMessageText)
+          const currentMessage = lastMessageText?.replaceAll('\n', ' ')
           const utterance = new SpeechSynthesisUtterance(currentMessage)
           utterance.lang = 'es-ES'
           window.speechSynthesis.speak(utterance)
@@ -2170,7 +2171,7 @@ export const ChatBody = ({
 
                     {messagesForDay.map((message, index) => (
                       <>
-                      {/* {JSON.stringify(message)} */}
+                        {/* {JSON.stringify(message)} */}
                         {message.type == "me" ? (
                           <div className={styles.messageUserContainer}>
                             <div
@@ -2311,11 +2312,11 @@ export const ChatBody = ({
                                   {renderApi(message.text)}
                                 </div>
                               ) : message.isApi ? (
-                                  <MessageApi 
-                                  web={message.text.url} 
+                                <MessageApi
+                                  web={message.text.url}
                                   timestamp={message.timestamp}
                                   messageContainerRef={messageContainerRef}
-                                  />
+                                />
                               ) : message.isAutomate ? (
                                 <div className={styles.isAutomate}>
 
@@ -2516,6 +2517,9 @@ export const ChatBody = ({
                                 </div>
                               ) : message.isTable ? (
                                 <>
+                                  <p>
+                                    {message.text.text}
+                                  </p>
                                   <DynamicTable
                                     columns={[
                                       {
@@ -2602,7 +2606,7 @@ export const ChatBody = ({
                                 <div className={styles.isDoc}>
                                   <div className={styles.docMessage}>
                                     <p>📄 Documento generado</p>
-                                    <button 
+                                    <button
                                       className={styles.viewDocButton}
                                       onClick={() => {
                                         dispatch(setMessageDocsShow(true));
@@ -2611,6 +2615,12 @@ export const ChatBody = ({
                                     >
                                       Ver documento
                                     </button>
+                                    <div 
+                                    className={styles.docMessageContent}
+                                      dangerouslySetInnerHTML={{
+                                        __html: message.text.html
+                                      }}
+                                    />
                                   </div>
                                 </div>
                               ) : (
@@ -2902,7 +2912,11 @@ export const ChatBody = ({
                           text: inputValue,
                           agentName: selectedAgent?.name,
                           agentId: selectedAgent?._id,
-                          isRAG: items
+                          isRAG: items,
+                          isDoc: {
+                            id: '123',
+                            html: '<h2>hello world</h2>'
+                          }
                         });
                       } else {
                         handleChat({
@@ -3762,8 +3776,16 @@ const ChatView = ({ }) => {
                     } else if (type == "doc") {
                       // Activar el componente MessageDoc con el contenido del documento
                       console.log('doccccccc', text)
+                      let html = ''
+                      if (text.status == 200) {
+
+                        html = text.html
+
+                      }
+
+
                       dispatch(setMessageDocsShow(true));
-                      dispatch(setMessageDocsData(text));
+                      dispatch(setMessageDocsData(html));
                       insertMessage({ text, isDoc: true, threadId, timestamp });
                     } else if (type == "fn") {
                       console.log('text fn', text, timestamp)

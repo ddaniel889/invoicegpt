@@ -196,7 +196,7 @@ const PricingCards = ({
 
   return (
     <section
-      className={styles.cardContainer}
+      className={`${styles.cardContainer} section`}
       ref={containerRef}
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}

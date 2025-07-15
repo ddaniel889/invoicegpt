@@ -35,7 +35,7 @@
     margin: 0 auto;
     width: 90%;
     background-color: var(--white-color);
-    padding: 20px;
+    padding: 12px;
     gap: 20px;
     display: flex;
     flex-direction: column;

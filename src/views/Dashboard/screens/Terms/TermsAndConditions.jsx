@@ -26,7 +26,7 @@ const TermsAndConditions = () => {
           <p>{t("subTitle")}</p>
         </header>
 
-        <section className={styles.termsandconditionsection}>
+        <section className={`${styles.termsandconditionsection} section`}>
           <p>
            {t('theseTerms')}
           </p>
@@ -38,7 +38,7 @@ const TermsAndConditions = () => {
           </p>
         </section>
 
-        <section>
+        <section className="section">
           <h3>{t("aboutTitle")}</h3>
           <p>
             {t("aboutText")}{" "}
@@ -52,7 +52,7 @@ const TermsAndConditions = () => {
           </p>
         </section>
 
-        <section>
+        <section className="section">
           <h3>{t("polAndPrivTitle")}</h3>
           <p>
             {t("polAndPrivSubTitle")}
@@ -96,7 +96,7 @@ const TermsAndConditions = () => {
             </ul>
           </p>
         </section>
-        <section>
+        <section className="section">
           <h3>{t("polCookiesTitle")}</h3>
           <p>
             {t("polCookiesSubTitle")}
@@ -121,7 +121,7 @@ const TermsAndConditions = () => {
           </p>
         </section>
 
-        <section>
+        <section className="section">
           <h3>{t("conditionUseTitle")}</h3>
           <p>
             {" "}
@@ -142,7 +142,7 @@ const TermsAndConditions = () => {
           </p>
         </section>
 
-        <section>
+        <section className="section">
           <h3>{t("paymentAndBillingTitle")}</h3>
           <p>
             <ul>
@@ -154,12 +154,12 @@ const TermsAndConditions = () => {
           </p>
         </section>
 
-        <section>
+        <section className="section">
           <h3>{t("modificationsServiceTitle")}</h3>
           <p>{t("modificationsServiceSubTitle")}</p>
         </section>
 
-        <section>
+        <section className="section">
           <h3>{t("suspensionTitle")}</h3>
           <p>
             <ul>
@@ -177,7 +177,7 @@ const TermsAndConditions = () => {
           <p>{t("suspensionFooter1")}</p>
           <p>{t("suspensionFooter2")}</p>
         </section>
-        <section>
+        <section className="section">
           <h3>{t("cancelTitle")}</h3>
           <p>
             {t("cancelSubTitle")}
@@ -187,7 +187,7 @@ const TermsAndConditions = () => {
             </ul>
           </p>
         </section>
-        <section>
+        <section className="section">
           <h3>{t("returnPolicyTitle")}</h3>
           <p>
             {t("returnPolicyText1")}{" "}
@@ -201,30 +201,30 @@ const TermsAndConditions = () => {
             {t("returnPolicyText2")}
           </p>
         </section>
-        <section>
+        <section className="section">
           <h3>{t("intellectualPropertyTitle")}</h3>
           <p>{t("intellectualPropertyText")}</p>
         </section>
-        <section>
+        <section className="section">
           <h3>{t("useofOurServicesTitle")}</h3>
           <p>{t("useofOurServicesText")}</p>
         </section>
-        <section>
+        <section className="section">
           <h3>{t("thirdPartyServicesTitle")}</h3>
           <p>{t("thirdPartyServicesText")}</p>
         </section>
 
-        <section>
+        <section className="section">
           <h3>{t("commentsTitle")}</h3>
           <p>{t("commentsText")}</p>
         </section>
 
-        <section>
+        <section className="section">
           <h3>{t("securityAndPrivacyTitle")}</h3>
           <p>{t("securityAndPrivacyText")}</p>
         </section>
 
-        <section>
+        <section className="section">
           <h3>{t("generalTermsTitle")}</h3>
           <p>
             {t("generalTermsText")}
@@ -235,7 +235,7 @@ const TermsAndConditions = () => {
           </p>
         </section>
 
-        <section>
+        <section className="section">
           <p>{t("footer")}</p>
         </section>
       </article>

@@ -21,7 +21,7 @@
   overflow-y: auto;
 }
 
-section {
+[class^="section"] {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -31,7 +31,7 @@ section {
 }
 
 @media (width >1800px) {
-  section {
+  [class^="section"] {
     min-height: 30vh;
   }
 }
