@@ -19,7 +19,6 @@ import { ReactComponent as GreenClock } from "../../../../../assets/WachtGreen.s
 import { ReactComponent as WhiteClock } from "../../../../../assets/whiteClock.svg";
 import { ReactComponent as SearchGray } from "../../../../../assets/searchGray.svg";
 
-
 import CardAutomate from "../../CardAutomate/CardAutomate";
 import RulesFilterAvanced from "./RulesFilterAvanced/RulesFilterAvanced";
 import { useDispatch, useSelector } from "react-redux";
@@ -33,6 +32,7 @@ import ConfirmationPopup from "../../../../ConfirmationPopup/ConfirmationPopup";
 import { useTranslation } from "react-i18next";
 import WrongAlert from "../../WrongAlert/WrongAlert";
 import SelectCategoryAndConcept from "../../SelectCategoryAndConcept/SelectCategoryAndConcept";
+import { formatAgoDate } from "../../../../../../../utils/agoDateUtil";
 
 const ConfigDataKey = ({
   configuration,
@@ -43,16 +43,19 @@ const ConfigDataKey = ({
   formAutomateContainerRef,
   close,
   setIsModalAutomate,
-  typeVariableModal, setTypeVariableModal,
-  showVariableListModal, setShowVariableListModal,
-  showVariableModal, setShowVariableModal,
+  typeVariableModal,
+  setTypeVariableModal,
+  showVariableListModal,
+  setShowVariableListModal,
+  showVariableModal,
+  setShowVariableModal,
   setHideAutomate,
-  setRoleAutomate
+  setRoleAutomate,
   // setTypeAutomate={setTypeAutomate}
 }) => {
   const [t] = useTranslation("AutomatesComponent");
   const data = AutomateDataComponent();
-  const [labels, setLabels] = useState([]); 
+  const [labels, setLabels] = useState([]);
   const [teamCheckboxes, setTeamCheckboxes] = useState({
     team1: false,
     team2: false,
@@ -144,7 +147,7 @@ const ConfigDataKey = ({
     if (
       configuration?.selectedImages?.length > 0 &&
       JSON.stringify(configuration.selectedImages) !==
-      JSON.stringify(selectedImages)
+        JSON.stringify(selectedImages)
     ) {
       setSelectedImages(configuration.selectedImages);
     }
@@ -154,7 +157,7 @@ const ConfigDataKey = ({
     if (
       configuration?.teamCheckboxes &&
       JSON.stringify(configuration?.teamCheckboxes) !==
-      JSON.stringify(teamCheckboxes)
+        JSON.stringify(teamCheckboxes)
     ) {
       setTeamCheckboxes(configuration?.teamCheckboxes);
     }
@@ -164,19 +167,17 @@ const ConfigDataKey = ({
     if (
       configuration?.checkBoxFromOutput &&
       JSON.stringify(configuration?.checkBoxFromOutput) !==
-      JSON.stringify(checkBoxFromOutput)
+        JSON.stringify(checkBoxFromOutput)
     ) {
       setCheckBoxFromOutput(configuration?.checkBoxFromOutput);
     }
   }, [configuration?.checkBoxFromOutput]);
 
-
-
   useEffect(() => {
     if (
       configuration?.showContentSelectInfoToProcess &&
       JSON.stringify(configuration?.showContentSelectInfoToProcess) !==
-      JSON.stringify(showContent)
+        JSON.stringify(showContent)
     ) {
       setShowContent(configuration?.showContentSelectInfoToProcess);
     } else if (
@@ -233,7 +234,7 @@ const ConfigDataKey = ({
     if (
       configuration.dataFacturaConcepto &&
       JSON.stringify(configuration.dataFacturaConcepto) !==
-      JSON.stringify(dataCategoryConcept)
+        JSON.stringify(dataCategoryConcept)
     ) {
       setDataCategoryConcept({
         ...dataCategoryConcept,
@@ -248,8 +249,6 @@ const ConfigDataKey = ({
     dispatch(setFilteredAutomateSelected(configuration?.automateSelected));
   }, [configuration.automateSelected]);
 
-
-
   const [aplicationOffsetTime, setAplicationOffsetTime] = useState("");
 
   useEffect(() => {
@@ -262,7 +261,7 @@ const ConfigDataKey = ({
     }
   }, [configuration?.aplicationOffsetTime]);
   const wrapperRef = useRef();
-  const [searchInputValue,setSearchInputValue] =useState('')
+  const [searchInputValue, setSearchInputValue] = useState("");
   const inputRef = useRef(null);
   const [isInputFocused, setIsInputFocused] = useState(false);
 
@@ -278,13 +277,13 @@ const ConfigDataKey = ({
         setIsInputFocused(false);
       }
     };
-  
+
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
-  
+
   return (
     <div>
       <CustomAutomationsWrapper
@@ -322,77 +321,87 @@ const ConfigDataKey = ({
             flexDirection: "column",
           }}
         >
-         
           <div>
             <label className={styles.formLabel}>{t("selectAutomation")}</label>
             {automateSelected?.length > 0 ? (
-          <div ref={wrapperRef} className={styles.wrapperSearchAutomate}>
-          <div onClick={handleDivClick} className={styles.searchAutomateContainer}>
-            <input
-              ref={inputRef}
-              type="text"
-              value={searchInputValue}
-              onChange={(e) => setSearchInputValue(e.target.value)}
-              style={{ flex: 1 }}
-              onFocus={() => setIsInputFocused(true)}
-              placeholder={t('selectAutomate')}
-            />
-            <SearchGray />
-          </div>
-        
-          <div className={styles.automates}>
-            {isInputFocused &&
-              automateSelected
-                .filter((automate) =>
-                  (automate.inputValue || "")
-                    .toLowerCase()
-                    .includes(searchInputValue.toLowerCase())
-                )
-                .flatMap((automate) =>
-                  data
-                    .filter((ele) => ele.type === automate.type)
-                    .map((ele, index, arr) => (
-                      <CardAutomate
-                        fullContent={true}
-                        type={type}
-                        typeContent={typeContent}
-                        key={`${automate.id}-${ele.id}`}
-                        name={ele?.automateName}
-                        nameTitle={automate.inputValue || t("automationName")}
-                        image={ele.image}
-                        automationData={automate}
-                        isBorders={true}
-                        last={ele.id === arr[arr.length - 1]?.id}
-                        contentTelematel={"contentTelematel"}
-                        id={ele.id}
-                        role={ele.role}
-                        fromPanel={true}
-                        available={true}
-                        rol={ele.role}
-                        setRoleAutomate={setRoleAutomate}
-                        prueba="elementoPrueba"
-                        pencilUniqueClickeable={true}
-                        selectAutomate={(automate) => {
-                          const current = Array.isArray(configuration.automateSelected)
-                            ? configuration.automateSelected
-                            : [];
-        
-                          const alreadyExists = current.some(a => a.id === automate.id);
-        
-                          const updatedArray = alreadyExists
-                            ? current
-                            : [...current, automate];
-        
-                          handleConfigurationChange("automateSelected", updatedArray);
-                        }}
-                        showDeleteButton={false}
-                      />
-                    ))
-                )}
-          </div>
-        </div>
-        
-          
+              <div ref={wrapperRef} className={styles.wrapperSearchAutomate}>
+                <div
+                  onClick={handleDivClick}
+                  className={styles.searchAutomateContainer}
+                >
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    value={searchInputValue}
+                    onChange={(e) => setSearchInputValue(e.target.value)}
+                    style={{ flex: 1 }}
+                    onFocus={() => setIsInputFocused(true)}
+                    placeholder={t("selectAutomate")}
+                  />
+                  <SearchGray />
+                </div>
+
+                <div className={styles.automates}>
+                  {isInputFocused &&
+                    automateSelected
+                      .filter((automate) =>
+                        (automate.inputValue || "")
+                          .toLowerCase()
+                          .includes(searchInputValue.toLowerCase())
+                      )
+                      .flatMap((automate) =>
+                        data
+                          .filter((ele) => ele.type === automate.type)
+                          .map((ele, index, arr) => (
+                            <CardAutomate
+                              fullContent={true}
+                              type={type}
+                              typeContent={typeContent}
+                              key={`${automate.id}-${ele.id}`}
+                              name={ele?.automateName}
+                              nameTitle={
+                                automate.inputValue || t("automationName")
+                              }
+                              image={ele.image}
+                              automationData={automate}
+                              isBorders={true}
+                              last={ele.id === arr[arr.length - 1]?.id}
+                              contentTelematel={"contentTelematel"}
+                              id={ele.id}
+                              role={ele.role}
+                              fromPanel={true}
+                              available={true}
+                              rol={ele.role}
+                              setRoleAutomate={setRoleAutomate}
+                              prueba="elementoPrueba"
+                              pencilUniqueClickeable={true}
+                              selectAutomate={(automate) => {
+                                const current = Array.isArray(
+                                  configuration.automateSelected
+                                )
+                                  ? configuration.automateSelected
+                                  : [];
+
+                                const alreadyExists = current.some(
+                                  (a) => a.id === automate.id
+                                );
+
+                                const updatedArray = alreadyExists
+                                  ? current
+                                  : [...current, automate];
+
+                                handleConfigurationChange(
+                                  "automateSelected",
+                                  updatedArray
+                                );
+                                setIsInputFocused(false);
+                              }}
+                              showDeleteButton={false}
+                            />
+                          ))
+                      )}
+                </div>
+              </div>
             ) : (
               <WrongAlert
                 message="No hay entradas, crea uno"
@@ -417,27 +426,89 @@ const ConfigDataKey = ({
                       key={ele.id}
                       style={{
                         display: "flex",
-                        alignItems: "center",
+                        // alignItems: "center",
                         // gap: "10px",
                         position: "relative",
+                        flexDirection:"column"
                       }}
                     >
-                      <input
-                        type="checkbox"
-                        checked={true}
-                        onChange={() => {
-                          const automateFilter =
-                            configuration?.automateSelected?.filter(
-                              (automateSelected, indexAutomate) =>
-                                indexAutomate !== index
+                      <div className={styles.headerSelectedAutomate}>
+                     <div>
+                     <input
+                          type="checkbox"
+                          checked={true}
+                          onChange={() => {
+                            const automateFilter =
+                              configuration?.automateSelected?.filter(
+                                (automateSelected, indexAutomate) =>
+                                  indexAutomate !== index
+                              );
+                            handleConfigurationChange(
+                              "automateSelected",
+                              automateFilter
                             );
-                          handleConfigurationChange(
-                            "automateSelected",
-                            automateFilter
-                          );
-                        }}
-                      />
-                      <CardAutomate
+                          }}
+                        />
+                        <img
+                          className={styles.image}
+                          src={ele.image}
+                          alt="logo"
+                          // onLoad={() => setIconSkeleton(true)}
+                          style={true && { width: "34px", height: "34px" }}
+                        />
+                        <div
+                          style={{
+                            margin: "0px",
+                          }}
+                        >
+                          {automate.inputValue || t("automationName")}
+                          {/* {searchTerm ? findTerm(automate.inputValue || t("automationName"), searchTerm) : nameTitle}{" "} */}
+                          <span className={styles.dateAutomate}>
+                            {" "}
+                            {(automate?.updatedAt || automate?.createdAt) &&
+                              formatAgoDate({
+                                dateString:
+                                  automate?.updatedAt || automate?.createdAt,
+                                t,
+                              })}
+                          </span>
+                        </div>
+                     </div>
+                        <div className={styles.deleteButtonContainer}>
+                          <ConectarTablas
+                            style={{ width: "18px", height: "18px" }}
+                          />
+                          <DeleteButton
+                            action={() => {
+                              const automateFilter =
+                                configuration?.automateSelected?.filter(
+                                  (automateSelected, indexAutomate) =>
+                                    indexAutomate !== index
+                                );
+                              handleConfigurationChange(
+                                "automateSelected",
+                                automateFilter
+                              );
+                              // setShowDeletePopup(true);
+                            }}
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        {automate?.labels?.map((label, labelIndex) => (
+                          <div key={labelIndex}>
+                            <strong>{label.title}</strong>
+                            <div className={styles.labelsContainer}>
+                              {label.conditions && Array.isArray(label.conditions)
+                                ? label.conditions.map((condition, conditionIndex) => (
+                                    <button className={styles.buttonLabel} key={conditionIndex}>{condition.title}</button>
+                                  ))
+                                : "No hay condiciones"}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      {/* <CardAutomate
                         fullContent={false}
                         type={ele.type}
                         typeContent={typeContent}
@@ -460,26 +531,8 @@ const ConfigDataKey = ({
                           dispatch(setVariables(variable));
                           dispatch(setVariablesSelectedToRenameFiles(variable));
                         }}
-                      />
-                      <div className={styles.deleteButtonContainer}>
-                        <ConectarTablas
-                          style={{ width: "18px", height: "18px" }}
-                        />
-                        <DeleteButton
-                          action={() => {
-                            const automateFilter =
-                            configuration?.automateSelected?.filter(
-                              (automateSelected, indexAutomate) =>
-                                indexAutomate !== index
-                            );
-                          handleConfigurationChange(
-                            "automateSelected",
-                            automateFilter
-                          );
-                            // setShowDeletePopup(true);
-                          }}
-                        />
-                      </div>
+                      /> */}
+
                       {showDeletePopup && (
                         <ConfirmationPopup
                           onClose={() => {
@@ -533,12 +586,8 @@ const ConfigDataKey = ({
               >
                 {showContent.info8 && <GreenClock />}
                 <div className={styles.infoContainer}>
-                  <div>
-                    {t('selectOffset')}
-                  </div>
-                  <span>
-                    {t('ifOptionNotChecked')}
-                  </span>
+                  <div>{t("selectOffset")}</div>
+                  <span>{t("ifOptionNotChecked")}</span>
                 </div>
               </div>
             </div>
@@ -547,11 +596,11 @@ const ConfigDataKey = ({
             >
               <CustomDropdown
                 options={[
-                  t('default'),
-                  t('30Minutes'),
-                  t('1Hour'),
-                  t('6Hour'),
-                  t('12Hour'),
+                  t("default"),
+                  t("30Minutes"),
+                  t("1Hour"),
+                  t("6Hour"),
+                  t("12Hour"),
                 ]}
                 selectedOption={aplicationOffsetTime}
                 height="31px"
@@ -601,14 +650,17 @@ const ConfigDataKey = ({
           />
         </div>
         <div
-          className={`${styles.contentContainer} ${showContent.info9 ? styles.active : styles.disabled
-            }`}
+          className={`${styles.contentContainer} ${
+            showContent.info9 ? styles.active : styles.disabled
+          }`}
         >
           <RulesFilterAvanced
             handleConfigurationChange={handleConfigurationChange}
             configuration={configuration}
             formAutomateContainerRef={formAutomateContainerRef}
             type={type}
+            setShowVariableModal={setShowVariableModal}
+            setTypeVariableModal={setTypeVariableModal}
           />
         </div>
       </CustomAutomationsWrapper>

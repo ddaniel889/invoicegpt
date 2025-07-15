@@ -18,6 +18,8 @@ const FiltersAndVariablesOut = ({
   handleConfigurationChange,
   formAutomateContainerRef,
   type,
+  setShowVariableModal,
+  setTypeVariableModal
 }) => {
   const [t] = useTranslation("AutomatesComponent");
 
@@ -680,11 +682,14 @@ const FiltersAndVariablesOut = ({
                       )}
                       <FiltersLabelOptionsTemplate
                         configuration={configuration}
-                        index={index}
+                        filterIndex={filterIndex}
+                            index={index}
                         labels={labels}
                         handleConfigurationChange={handleConfigurationChange}
                         key={filter.id}
                         conditionCurrency={filter.conditionCurrency.title || ""}
+                        setShowVariableModal={setShowVariableModal}
+                        setTypeVariableModal={setTypeVariableModal}
                         setConditionCurrency={(value) =>
                           updateFilterProperty(
                             index,

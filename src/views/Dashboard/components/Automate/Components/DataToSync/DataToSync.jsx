@@ -586,31 +586,42 @@ const handleClick = () => {
                                                 }}
                                               >
                                                 <label className={styles.typeVariable}>{variable.type}</label>
-                                                {variable.type !== "json" && variable._id && (
-                                                      <DeleteButton
-                                                        action={() => {
-                                                          setVariablesEnpoints((prev) => {
-                                                            const updated = JSON.parse(JSON.stringify(prev));
+                                              
+                                                          {
+                                                variable.nameVariable && (
+                                                  <>
+                                                    <b className={styles.title}>
+                                                      <span>{variable.nameVariable}</span>
+                                                    <DeleteButton
+                                                      action={() => {
+                                                        setVariablesEnpoints(prev => {
+                                                          const updated = JSON.parse(JSON.stringify(prev));
+                                                          
+                                                          // Borrar nameVariable y show
+                                                          if (updated[automateIndex]?.[internoIndex]?.data?.[varIndex]) {
+                                                            updated[automateIndex][internoIndex].data[varIndex].nameVariable = "";
+                                                            updated[automateIndex][internoIndex].data[varIndex].show = false;
 
-                                                            const endpointGroup = updated[automateIndex]?.[internoIndex];
-                                                            if (!endpointGroup || !Array.isArray(endpointGroup.data)) return prev;
+                                                            // Si tiene data interna (como un array de data)
+                                                            if (indexJson !== null && indexJson !== undefined) {
+                                                              const innerData = updated[automateIndex][internoIndex].data[varIndex].data?.[indexJson];
+                                                              if (innerData) {
+                                                                innerData.nameVariable = "";
+                                                                innerData.show = false;
+                                                              }
+                                                            }
+                                                          }
 
-                                                            // Eliminar la variable por _id
-                                                            endpointGroup.data = endpointGroup.data.filter((v) => v._id !== variable._id);
-
-                                                            // Actualiza el grupo dentro de la matriz
-                                                            updated[automateIndex][internoIndex] = endpointGroup;
-
-                                                            // Actualiza también configuration
-                                                            handleConfigurationChange("variablesEnpoints", updated);
-
-                                                            return updated;
-                                                          });
-
-                                                          setIndexJson(null);
-                                                        }}
-                                                      />
-                                                  )}
+                                                          // Actualizar en configuración
+                                                          handleConfigurationChange("variablesEnpoints", updated);
+                                                          return updated;
+                                                        });
+                                                      }}
+                                                    />
+                                                    </b>
+                                                  </>
+                                                )
+                                              }
 
                                               </div>
                                               {variable.required && !variable.nameVariable && (
@@ -675,7 +686,7 @@ const handleClick = () => {
                                                     {variablesEnpoints[ automateIndex ][internoIndex].data[ varIndex ].data[index].nameVariable && (
                                                       <div className={styles.title} >
                                                         {
-                                                          variablesEnpoints[ automateIndex ][internoIndex].data[ varIndex ].data[index] .nameVariable
+                                                          variablesEnpoints[ automateIndex ][internoIndex].data[ varIndex ].data[index].nameVariable
                                                         }
                                                         <DeleteButton
                                                           action={() => {
@@ -704,6 +715,31 @@ const handleClick = () => {
                                               </div>
                                             );
                                           })}
+                                            {variable.type !== "json" && variable._id && (
+                                                      <DeleteButton
+                                                        action={() => {
+                                                          setVariablesEnpoints((prev) => {
+                                                            const updated = JSON.parse(JSON.stringify(prev));
+
+                                                            const endpointGroup = updated[automateIndex]?.[internoIndex];
+                                                            if (!endpointGroup || !Array.isArray(endpointGroup.data)) return prev;
+
+                                                            // Eliminar la variable por _id
+                                                            endpointGroup.data = endpointGroup.data.filter((v) => v._id !== variable._id);
+
+                                                            // Actualiza el grupo dentro de la matriz
+                                                            updated[automateIndex][internoIndex] = endpointGroup;
+
+                                                            // Actualiza también configuration
+                                                            handleConfigurationChange("variablesEnpoints", updated);
+
+                                                            return updated;
+                                                          });
+
+                                                          setIndexJson(null);
+                                                        }}
+                                                      />
+                                                  )}
                                       </div>
                                     );
                                   })}

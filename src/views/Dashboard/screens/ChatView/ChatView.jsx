@@ -112,6 +112,7 @@ import MessageApi from "./ApiPage/ApiPage.jsx";
 import DonutTimer from "./DonutTimer/DonutTimer.jsx";
 
 import { setMessageDocsShow, setMessageDocsData } from "../../../../slices/docsSlices";
+import CreateApiConnection from "./CreateApiConnection/CreateApiConnection.jsx";
 
 export const ChatBody = ({
   itemsSelected,
@@ -2636,6 +2637,9 @@ export const ChatBody = ({
                 );
               }
               )
+            )}
+            {chatAutomate && messages.length == 0 && (
+              <CreateApiConnection/>
             )}
             {messages && messages?.at(-1)?.type === "me" && (
               <div className={`${styles.message} ${styles.botMessage}`}>

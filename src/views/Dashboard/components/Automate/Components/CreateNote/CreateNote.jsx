@@ -63,6 +63,7 @@ const CreateNote = ({ configuration, handleConfigurationChange,showCirclesColor=
                   handleConfigurationChangeNote('noteText', value)
                 }
                 initialContent={editorContent} 
+                autoResize={true}
               />
               {showCirclesColor && (
                 

@@ -31,6 +31,7 @@ const FilterInfoDateKey = ({
   const [bodyArrayKeywords, setBodyArrayKeywords] = useState([]);
   const [inputBodyKeywords, setInputBodyKeywords] = useState("");
   const [inputFileKeywords, setInputFileKeywords] = useState("");
+  const [automateTitle,setAutomateTile] = useState('')
   const [showContent, setShowContent] = useState({
     info9: false,
   });
@@ -148,6 +149,28 @@ const FilterInfoDateKey = ({
       <div
         className={`${styles.contentContainer} ${showContent.info9 ? styles.active : styles.disabled}`}
       >
+            <div className={styles.contentInput}>
+              <p
+                className={styles.titleContentInput}
+                style={{ marginBottom: "0px" }}
+              >
+                {t("title")}
+              </p>
+           
+              {!configuration?.allRemitentes && (
+                <InputComponent
+                  value={automateTitle}
+                  setValue={(value) => {
+                    setAutomateTile(value)
+                    handleConfigurationChange('inputValue',value)
+                  }}
+                  placeholder={t('titleAutomate')}
+                  typeInput="text"
+                 
+                />
+              )}
+           
+            </div>
         {type !== "Google Drive" &&
           type !== "One Drive" &&
           type !== "WhatsApp" && (
