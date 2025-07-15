@@ -1403,6 +1403,31 @@ export const updateTableName = createAsyncThunk(
     }
   }
 );
+
+export const deleteRowTable = createAsyncThunk(
+  "user/delete-row-table",
+  async ({ tableId, rowId }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.put(`/user/delete-row-table`, {
+        tableId, rowId
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+
+    }
+  }
+);
 export const getTables = createAsyncThunk(
   "user/get-tables",
   async (_, { rejectWithValue }) => {

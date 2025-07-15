@@ -430,7 +430,9 @@ const Security = () => {
         <div className={styles.title}>
           <p>{t("help")}</p>
           <Button
-            action={() => navigate("/help")}
+            action={() => window.open(`/help`, '_blank', 'noopener,noreferrer')
+              // navigate("/help")
+            }
             type="white"
             headerStyle={{ borderRadius: "50px" }}
           >
@@ -445,7 +447,9 @@ const Security = () => {
         <div className={styles.title}>
           <p>{t("termsAndConditions")}</p>
           <Button
-            action={() => navigate("/terms")}
+            action={() => window.open(`/terms`, '_blank', 'noopener,noreferrer')
+//  navigate("/terms")
+}
             type="white"
             headerStyle={{ borderRadius: "50px" }}
           >

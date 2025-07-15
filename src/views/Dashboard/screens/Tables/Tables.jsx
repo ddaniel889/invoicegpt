@@ -24,6 +24,7 @@ import DynamicTable from "../../components/DynamicTable/DynamicTable";
 import NewContact from "../../components/NewContact/NewContact";
 import NewAsset from "../../components/NewAsset/NewAsset";
 import NewBIll from "../../components/NewBIll/NewBIll";
+import CreateParameterPopup from "../../components/CreateParameterPopup/CreateParameterPopup";
 import imageEmpty from "../../assets/ImageEmpty.svg";
 import { ReactComponent as PencilEdit } from "../../assets/pencilEdit.svg";
 import { ReactComponent as HorizontalDots } from "../../assets/S3/horizontalDots.svg";
@@ -37,6 +38,7 @@ import { setPaginationSlice } from "../../../../slices/paginationSlices";
 import { setContactsTableLength, setFirstTimeContacts, setFatherNewBill } from "../../../../slices/userSlices";
 import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices";
 import { formatAgoDate } from "../../../../utils/agoDateUtil";
+import { getAllContacts } from "../../../../actions/contacts";
 const Tables = () => {
   const dispatch = useDispatch();
   // const [tables, setTables] = useState([]);
@@ -67,6 +69,8 @@ const Tables = () => {
    const { contactLimitSlice, contactPageSlice } = useSelector(
     (state) => state.pagination
   );
+  const [currentTableId, setCurrentTableId] = useState(null)
+  const [currentTableType, setCurrentTableType] = useState(null)
 
     const [limit, setLimit] = useState(
       (contactLimitSlice && contactLimitSlice) || 20
@@ -76,6 +80,8 @@ const Tables = () => {
 
   // console.log('id', id)
   // console.log('esto es tableView',tableView)
+
+  console.log('esto es tabledataMap', tableDataMap)
 
   const headersTable = [
     {
@@ -366,6 +372,7 @@ const Tables = () => {
     };
 
   const handleSaveName = async (table) => {
+    console.log()
     await dispatch(
       updateTableName({ tableId: table._id, newName: editedTableName })
     );
@@ -451,7 +458,7 @@ const handleMouseDown = (index,row) => {
     <tr
       key={index}
       className={styles.optionsTr}
-      onClick={() => handleClick(row)}
+      onClick={() => handleClick(row, tableId, tableType)}
       onDoubleClick={() => handleDoubleClick(row,tableId, tableType)}
       onMouseDown={() => handleMouseDown(index,row,tableId)}
       onMouseUp={handleMouseUp}
@@ -599,7 +606,7 @@ const handleMouseDown = (index,row) => {
       <tr
         key={index}
         className={styles.optionsTr}
-        onClick={() => handleClick(row)}
+        onClick={() => handleClick(row, tableId, tableType)}
         onDoubleClick={() => handleDoubleClick(row,tableId,tableType)}
         onMouseDown={() => handleMouseDown(index, row)}
         onMouseUp={handleMouseUp}
@@ -780,7 +787,7 @@ const handleMouseDown = (index,row) => {
         <tr
           key={index}
           className={styles.optionsTr}
-          onClick={() => handleClick(row)}
+          onClick={() => handleClick(row, tableId, tableType)}
           onDoubleClick={() => handleDoubleClick(row,tableId, tableType)}
           onMouseDown={() => handleMouseDown(index, row)}
           onMouseUp={handleMouseUp}
@@ -1035,24 +1042,45 @@ const handleMouseDown = (index,row) => {
     if (!tableView || tableView.length === 0) fnTableView();
   }, []);
 
-  const handleClick = (row) => {
+   const [showPopupNewContact,setShowPopupNewContact] = useState(false)
+   const [showPopup, setShowPopup] = useState(false)
+   const [showPopupNewAsset, setShowPopupNewAsset] = useState(false)
+
+  const handleClick = (row, tableId, tableType) => {
       if(!(longPressTriggeredRef.current)){
-      dispatch(setContact(row));
-      dispatch(
-        setPaginationSlice({ contactLimitSlice: limit, contactPageSlice: page })
-      );
-      // setNewContact(false);
-      // setShowPopupNewContact(true)
-      dispatch(setFatherNewContact("contacts"));
+        if(tableType == "contacts"){
+          dispatch(setContact(row));
+          dispatch(
+            setPaginationSlice({ contactLimitSlice: limit, contactPageSlice: page })
+          );
+          setCurrentTableId(tableId)
+          setCurrentTableType(tableType)
+          dispatch(setContactTableId(tableId))
+          // setNewContact(false);
+          setShowPopupNewContact(true)
+          setShowPopup(true)
+          dispatch(setFatherNewContact("tables"));
+        } else if (tableType == "assets"){
+          setCurrentTableId(tableId)
+          setCurrentTableType(tableType)
+          dispatch(setContactTableId(tableId))
+          setShowPopup(true)
+          setShowPopupNewAsset(true)
+                dispatch(setAsset(row));
+                dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
+                dispatch(setFatherNewAsset('tables'))
+        }
     }
-    // dispatch(markContactAsSeen({id:row._id}))
     };
     const handleDoubleClick = (row, tableId, tableType) => {
+      setShowPopup(false)
       if(tableType == "contacts"){
         dispatch(setContact(row));
         dispatch(
             setPaginationSlice({ contactLimitSlice: limit, contactPageSlice: page })
         );
+         setShowPopupNewContact(false)
+         
         dispatch(setContactTableId(tableId))
         dispatch(setFatherNewContact("tables"));
         navigate(`/admin/contacts/${row._id}`,{ state: { backgroundLocation: location } });
@@ -1071,8 +1099,43 @@ const handleMouseDown = (index,row) => {
       }
     };
 
+
+     const contactFn = async () => {
+            await dispatch(
+            getAllContacts({
+              search: searchTerm,
+              limit,
+              skip: page * limit,
+              sortAlpha: selectedOption["Orden Alfabético"], 
+              statusFilter: selectedOption.Estado,
+              sortDate: selectedOption.dateFilter,
+              sortQuantity: selectedOption.Generado,
+              dateOrder: selectedOption.dateOrder
+            })
+          );
+    
+        };
+
+        const [showCreateParameterFromPopup, setShowCreateParameterFromPopup] = useState(false)
+
+        const saveParameter = async(parameter, tableId) => {
+if(tableView?.parametersTables?.[tableId]?.length > 0 )  await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables, [tableId]:[parameter,...tableView.parametersTables[tableId] ]}}}))
+        else await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables,[tableId]:[parameter ]}}}))
+      await dispatch(getVariable({type:'tableView'}))
+    }
+
+    const [contactData, setContactData] = useState({})
+
+    useEffect(() => {
+  document.body.style.overflow = 'hidden';
+  return () => {
+    document.body.style.overflow = '';
+  };
+}, []);
+
   return (
-    <div className={styles.tablesContainer}>
+    <div className={`${styles.mainContainer} ${showPopup ? styles.sectionTableMore : ""}`}>
+    <div className={`${styles.tablesContainer}`}>
 
       {!id && (
         <div className={styles.headerInfoAccount}>
@@ -1115,7 +1178,7 @@ const handleMouseDown = (index,row) => {
                     }
                     disabled={editingTableId !== table._id}
                     onChange={(e) => setEditedTableName(e.target.value)}
-                    onBlur={handleSaveName}
+                    onBlur={ () => handleSaveName(table)}
                     placeholder={t(table.type)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
@@ -1129,7 +1192,7 @@ const handleMouseDown = (index,row) => {
                     onClick={() => {
                       if (editingTableId === table._id) {
                         setEditingTableId(null);
-                        // dispatch(updateTableName(table._id, editedTableName));
+                         handleSaveName(table);
                       } else {
                         setEditingTableId(table._id);
                         setEditedTableName(table.name || "");
@@ -1175,15 +1238,22 @@ const handleMouseDown = (index,row) => {
                   <Button
                     action={async () => {
                       if (table.type === "contacts") {
+                        dispatch(setContact(null));
+                        setShowPopupNewContact(false)
+                         setShowPopup(false)
                         setActiveTable(table); // Guarda la tabla actual
                         setShowNewContact(true);
+
+
                         // dispatch(setContactTableId(table._id));
                       } else if (table.type === "assets") {
                         dispatch(setAsset(null));
+                         setShowPopup(false)
                         setShowNewAsset(true);
                         setActiveTable(table); // Guarda la tabla actual
                         // dispatch(setContactTableId(table._id));
                       } else if (table.type === "docs") {
+                        setShowPopup(false)
                         setShowNewBill(true);
                         setActiveTable(table); // Guarda la tabla actual
                       } else {
@@ -1412,6 +1482,99 @@ const handleMouseDown = (index,row) => {
           headers={activeTable.headers}
         />
       )}
+    </div>
+<div style={{position:"relative"}}>
+
+
+     <div className={`${styles.popupContainer} ${showPopupNewContact ? styles.popupContainerVisible : ""}`} style={{height:"93vh"}}>
+                  <NewContact
+                    type='popup'
+                    customStyleOverlay={{width:"100%", height:"100%"}}
+                    customStyleNewContactContainer={{position:"relative", height:"100%"}}
+                    customStylePopupNewContaier={{  flexDirection: "column",alignItems: "center"}}
+                    customStyleContactinfo={{flexDirection: "column",alignItems: "center"}}
+                    customStyleColumnRightContactInfo={{alignItems: "center"}}
+                    customStyleModalTemplate={{height:"100%"}}
+                    customStyleModalTemplateHeader={{padding: "2px 5px 0px"}}
+                    customStyleLeftSide={{maxWidth: "96%", height:"min-content",width: "96%",  padding: "0px 20px"}}
+                    customStyleContentContainer={{padding:"0px", height:"99%",marginTop: "-15px",pointerEvents: "none"}}
+                    customStyleButtonContainer={{width:"100%"}}
+                    customStyleButtonHeader={{width: "100%",  margin: "10px"}}
+                    customStyleColumnDirection={{flexDirection:"column"}}
+                    customStyleNavigationPopupsContainer={{overflow: "visible", height:"100%"}}
+                    customStyleSectionContact={{display:"flex",flexDirection:"column",justifyContent: "start",alignItems: "start"}}
+    
+                    fnContact={contactFn}
+                    setShowNewContact={(boolean) => {
+                      setShowPopup(boolean)
+                      setShowPopupNewContact(boolean)}}
+                    // newContactProp={newContactProp}
+                    // selectedContact={selectedContact}
+                    // setShowNewBill={setShowNewBill}
+                    setShowPopupNewContact={(boolean) => {
+                      setShowPopup(boolean)
+                      setShowPopupNewContact(boolean)}}
+                    setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+                    tableId={currentTableId}
+                    tableType={currentTableType}
+                  />
+                </div>
+
+                <div className={`${styles.popupContainer} ${showPopupNewAsset ? styles.popupContainerVisible : ""}`} style={{ height: "93vh" }}>
+          <NewAsset
+            typeContainer='popup'
+            customStyleOverlay={{ width: "100%", height: "100%" }}
+            customStyleNewContactContainer={{ position: "relative", height: "100%", width: "100%" }}
+            // customStyleNewContactContainer={{ height: "100%", width: "100%" }}
+            customStylePopupNewContaier={{ flexDirection: "column", alignItems: "center" }}
+            customStyleContactinfo={{ flexDirection: "column", alignItems: "center" }}
+            customStyleColumnRightContactInfo={{ alignItems: "center" }}
+            customStyleModalTemplate={{ height: "100%" }}
+            customStyleModalTemplateHeader={{ padding: "2px 5px 0px"}}
+            customStyleLeftSide={{ maxWidth: "96%",height:"min-content",}}
+            customStyleContentContainer={{ padding:"0px", height:"99%",marginTop: "-15px",pointerEvents: "none" }}
+            customStyleButtonContainer={{ width: "100%" }}
+            customStyleButtonHeader={{ width: "100%", margin: "10px" }}
+            customStyleColumnDirection={{ flexDirection: "column" }}
+            customStyleNavigationPopupsContainer={{overflow: "visible", height:"100%"}}
+            customStyleFormNewProduct={{overflow:"unset"}}
+             customStyleSectionContact={{padding:"10px"}}
+
+            setShowNewClient={(boolean) => {
+                      setShowPopup(boolean)
+                      setShowPopupNewAsset(boolean)}}
+            setShowPopupNewAsset={(boolean) => {
+                      setShowPopup(boolean)
+                      setShowPopupNewAsset(boolean)}}
+            // setShowAddTags={setShowAddTags}
+            // setSelectedTags={setSelectedTags}
+            // selectedTags={selectedTags}
+            // setTags={setTags}
+            // tags={tags}
+            // creatingBill={creatingBill}
+            // setShowNewAsset={setShowNewClient}
+            // setShowNewContact={setShowNewContact}
+            // showNewContact={showNewContact}
+            // showAddTags={showAddTags}
+            // limit={limit}
+            // page={page}
+            // searchTerm={searchTerm}
+            // fn={fn}
+            setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+            tableId={currentTableId}
+            tableType={currentTableType}
+          />
+        </div>
+</div>
+                
+                {showCreateParameterFromPopup && (
+                                  <CreateParameterPopup
+                                  saveParameter={saveParameter}
+                                    setShowCreateParameter={setShowCreateParameterFromPopup}
+                                    setState={setContactData}
+                                    tableId={currentTableId}
+                                  />
+                                )}
     </div>
   );
 };

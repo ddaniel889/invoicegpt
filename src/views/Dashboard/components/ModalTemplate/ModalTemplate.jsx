@@ -12,6 +12,7 @@ import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 import { deleteAssets } from "../../../../actions/assets";
 import {deleteContacts} from "@src/actions/contacts";
+import { deleteRowTable, getTableData } from "../../../../actions/user";
 
 const ModalTemplate = ({
   children,
@@ -45,7 +46,7 @@ const ModalTemplate = ({
   setShowPopupNewContact,
   setShowPopupNewAsset,
   saveDraft,
-  setSeeBill
+  setSeeBill, tableId
 }) => {
   const [t] = useTranslation("Contacts");
   const navigate = useNavigate();
@@ -55,6 +56,8 @@ const ModalTemplate = ({
   const [currentScroll, setCurrentScroll] = useState()
   const [showOptionsPopup, setShowOptionsPopup] = useState(false)
   const popupButtonRef = useRef(null)
+
+  console.log('esto es conatctId', contactId)
 
 
    const scrollRef = useRef();
@@ -83,7 +86,11 @@ const ModalTemplate = ({
 
     const handleDelete = async (clientSelected) => {
       try {
-        if(father == "contact"){
+        if(tableId){
+
+          await dispatch(deleteRowTable({tableId,rowId:clientSelected} ))
+          dispatch(getTableData(tableId))
+        } else if(father == "contact"){
           console.log('esto es clientSelected',clientSelected)
             await dispatch(
             deleteContacts({contactsSelected: clientSelected })
@@ -186,12 +193,12 @@ type !== "popup" &&
                              onClick: (e) => {
                                e.stopPropagation();
                                if(father == "contact"){
-                                dispatch(setFatherNewContact("contacts"));
+                                dispatch(setFatherNewContact("tables"));
                                     navigate(`/admin/contacts/${contactId}`,{ state: { backgroundLocation: location } });
                                     setShowPopupNewContact(false)
                                }
                                else{
-                                 dispatch(setFatherNewAsset('assets'))
+                                 dispatch(setFatherNewAsset('tables'))
                                  navigate(`/admin/assets/${assetId}`, { state: { backgroundLocation: location } });
                                  setShowPopupNewAsset(false)
                                }

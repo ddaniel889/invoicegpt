@@ -36,7 +36,7 @@ import { ReactComponent as IconAddTransaction } from "./assets/icon-add-transact
 import { ReactComponent as IconWorkspace } from "./assets/icon-workspace.svg";
 import { ReactComponent as IconDoc } from "./assets/icon-doc.svg";
 import { ReactComponent as IconAddChat } from "./assets/icon-add-chat.svg";
-
+import TruncatedText from "../FileExplorer/TruncatedText/TruncatedText";
 import { setShowModal } from "../../../../slices/userSlices";
 import { getTablesWithCounts } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
@@ -404,6 +404,9 @@ const HomeExplorer = ({
                         >
                             <div className={styles.menuItemIcon}>
                                 {item.icon}
+                                {item.label && isOpen &&  (
+                                <label>{item.label}</label>
+                            )}
                             </div>
                             <span>{item.name}</span>
                             {item.label && (
@@ -452,7 +455,7 @@ const HomeExplorer = ({
                             <span>{item.name}</span>
                             {item.label && (
                                 <label>{item.label}</label>
-                            )}
+                            )} 
                         </div>
                     ))}
                     {tablesSidebar.map((item) => (
@@ -468,9 +471,13 @@ const HomeExplorer = ({
                         >
                             <div className={`${styles.menuItemIcon} ${styles.tablesIcon}`}>
                                 {typeIcons[item.type] || typeIcons['contacts']}
+                                 {item.rowCount > 0 && isOpen &&  (
+                                <label>{item.rowCount}</label>
+                            )}
                                 {/* {item.icon} */}
                             </div>
-                            <span>{item.name || t(item.type)}</span>
+                           { !isOpen && <TruncatedText style={{ width: "100%" }} text={item.name || t(item.type)} />}
+                            {/* <span>{item.name || t(item.type)}</span> */}
                             {item.rowCount > 0 && (
                                 <label>{item.rowCount}</label>
                             )}

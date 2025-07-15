@@ -328,7 +328,7 @@ const General = ({
         </div>
       </div>
       <div className={styles.labelGeneral}>
-        <div className={`${styles.row} ${styles.editButton}`}>
+       {/* <div className={`${styles.row} ${styles.editButton}`}>
           <Button
             type="button"
               action={() =>
@@ -339,15 +339,13 @@ const General = ({
           >
             {editingCurrency ? t('save') : t('edit')}
           </Button>
-        </div>
+        </div>*/}
         <div className={styles.row}>
           <p>{t('badge')}</p>
           <div
-            className={`${editingLabel.currency && styles.currencyDropdown}`}
+            className={`${styles.currencyDropdown}`}
             onClick={() => {
-              if (editingLabel.currency) {
-                setShowSelectCurrency(true);
-              }
+                setShowSelectCurrency(true)
             }}
           >
             {selectedCurrency}
