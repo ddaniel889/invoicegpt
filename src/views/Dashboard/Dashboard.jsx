@@ -185,7 +185,7 @@ const Dashboard = () => {
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   useEffect(() => {
     const fn = async () => {
-      const response = await dispatch(getResumeAccount({ userId: user.id }));
+      const response = await dispatch(getResumeAccount({ userId: user?.id }));
 
       if (response.payload && response.payload.success) {
 
@@ -257,8 +257,10 @@ const Dashboard = () => {
       }
     };
 
-    fn();
-  }, []);
+    if (user) {
+      fn();
+    }
+  }, [user]);
 
   const handleAddNotification = async () => {
     const type = spentData[Math.floor(Math.random() * spentData.length)].type;

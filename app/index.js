@@ -1,7 +1,7 @@
 const VERSION = 1;
 const http = require("http");
 const express = require("express");
-const session = require('express-session')
+// const session = require('express-session')
 
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
@@ -17,16 +17,16 @@ const fs = require("fs");
 
 require("dotenv").config();
 
-app.use(session({
-  secret: 'super_secret_key_change_in_production',
-  resave: true,
-  saveUninitialized: false,
-  cookie: {
-    secure: false, 
-    httpOnly: true,
-    maxAge: 24 * 60 * 60 * 1000 
-  }
-}))
+// app.use(session({
+//   secret: 'super_secret_key_change_in_production',
+//   resave: true,
+//   saveUninitialized: false,
+//   cookie: {
+//     secure: false, 
+//     httpOnly: true,
+//     maxAge: 24 * 60 * 60 * 1000 
+//   }
+// }))
 
 app.use(cors());
 app.use((req, res, next) => {
@@ -79,14 +79,15 @@ app.get("/api/worker.js", (req, res) => {
 
 const PORT = 3006;
 server.listen(PORT, () => {
-  
+
+  console.log("Server is running on port 3006");  
   const isProduction = process.argv.includes('-pro');
-  
+
   // if (isProduction) {
-    if (true) {
-    const { exec } = require('child_process');
-    
-    validAutomate();
+  if (true) {
+    // const { exec } = require('child_process');
+
+    // validAutomate();
 
     // exec('pm2 start backend -f', (error, stdout, stderr) => {
     //   if (error) {
@@ -98,7 +99,7 @@ server.listen(PORT, () => {
     //   if (stdout.includes('online')) {
     //     return;
     //   }
-          
+
     //   exec('pm2 start monitor.js -f --name monitor', (error, stdout, stderr) => {
     //     if (error) {
     //       console.error(`Error starting monitor: ${error}`);

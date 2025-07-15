@@ -7,7 +7,7 @@ const { connectDB } = require("../controllers/utils");
 
 
 const { sendTextData } = require('./processChat.js');
-const { fn } = require("jquery");
+// const { fn } = require("jquery");
 
 
 
@@ -169,11 +169,11 @@ const meetGPT = async ({
       - online: Si el usuario te pide una conexión online o buscar cualquier cosa en internet
       - other: Si no está buscando nada en especifico o no se puede determinar el tipo
        Especiales:
+      - add-docs: Si el usuario te pide crear un documento, html, diseño, pdf, excel, si quiere eliminar un campo o parametro, si quiere eliminarlo por completo "delete-docs".
       - edit-docs: Si el usuario te pide editar un documento o parametro de él, si quiere eliminar un campo o parametro, si quiere eliminarlo por completo "delete-docs".
       - edit-assets: Si el usuario te pide editar un activo o parametro de él, si quiere eliminar un campo o parametro, si quiere eliminarlo por completo "delete-assets".
       - edit-contacts: Si el usuario te pide editar un contacto o parametro de él, si quiere eliminar un campo o parametro, si quiere eliminarlo por completo "delete-contacts".
       - edit-agents: Si el usuario te pide editar un agente o parametro de él, si quiere eliminar un campo o parametro, si quiere eliminarlo por completo "delete-agents".
-      - add-docs: Si el usuario te pide agregar un documento
       - add-assets: Si el usuario te pide agregar un activo
       - add-contacts: Si el usuario te pide agregar un contacto
       - add-agents: Si el usuario te pide agregar un agente
@@ -1051,8 +1051,29 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
           text: text
         })
 
-      }
-      if (json_response?.type === 'add-docs' || json_response?.type === 'add-assets' || json_response?.type === 'add-contacts' || json_response?.type === 'add-agents') {
+      } else if (json_response?.type === 'add-docs') {
+        console.log('add_docsss!')
+
+        await sendTextData({
+          res,
+          data: {
+            status: 200, // 200: success, 400: error
+          },
+          type: 'doc',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+
+        resolve({
+          success: true,
+          text: 'Mira tu nueva tabla'
+        })
+        return false
+
+      } else if (json_response?.type === 'add-assets' || json_response?.type === 'add-contacts' || json_response?.type === 'add-agents') {
         const type = json_response?.type.split('-')[1]
 
         let db = null
@@ -1729,7 +1750,7 @@ entienda un joven de 7 años.
         const key = keysToUse[Math.floor(Math.random() * keysToUse.length)]
 
         chat.action = action || []
-        
+
         chat.data = {
           // ...chat.data,
           info: {
@@ -2107,7 +2128,7 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
             threadId
           })
         } else {
-    
+
           await sendTextData({
             res,
             data: {
@@ -2526,7 +2547,7 @@ const createApiScraping = async ({
     //   //   threadId: threadId
     //   // }
     // })
-    
+
 
     console.log('ertrewertW')
     await sendTextData({
@@ -2554,7 +2575,7 @@ const createApiScraping = async ({
     const targetUrl = chat.data.targetUrl || ''
 
     const updatedMessages = chat.messages.map(message => {
-      if(message && message.timestamp !== timestamp) {
+      if (message && message.timestamp !== timestamp) {
         return message
       }
     }).filter(Boolean)
@@ -2626,7 +2647,7 @@ const cancelApiScraping = async ({
     }
 
     const updatedMessages = chat.messages.map(message => {
-      if(message.timestamp === timestamp) {
+      if (message.timestamp === timestamp) {
         return {
           ...message,
           text: {
@@ -2640,7 +2661,7 @@ const cancelApiScraping = async ({
     })
 
     console.log('updatedMessages', updatedMessages)
-    
+
 
     chat.threadId = null
     chat.data = {}
@@ -2652,7 +2673,7 @@ const cancelApiScraping = async ({
     await dbChat.insert(chat)
 
     console.log('cancelApiScraping - updated messages:', updatedMessages)
-    
+
     await sendTextData({
       res,
       data: {
@@ -2710,7 +2731,7 @@ const createTableFromApi = async ({
     }
 
     const updatedMessages = chat.messages.map(message => {
-      if(message && message.timestamp !== timestamp) {
+      if (message && message.timestamp !== timestamp) {
         console.log('deleteeeeeeee')
         return message
       }
@@ -2724,7 +2745,7 @@ const createTableFromApi = async ({
     await dbChat.insert(chat)
 
 
- 
+
 
     const data = [{
       name: 'John Doe',
@@ -2755,7 +2776,7 @@ const createTableFromApi = async ({
       }
     })
 
-    
+
     // resolve({
     //   success: true,
     //   message: 'Table created successfully',

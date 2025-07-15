@@ -554,8 +554,8 @@ input:checked+.slider:before {
 
 .homeContainer {
   width: 100%;
-  background-color: var(--white-background);
-  border-radius: 20px 0px 0px 0px;
+  /* background-color: var(--white-background); */
+  /* border-radius: 20px 0px 0px 0px; */
   min-height: 100vh;
   overflow-y: scroll;
 }

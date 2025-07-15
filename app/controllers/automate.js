@@ -8,7 +8,7 @@ const nodemailer = require("nodemailer");
 // const { Client } = require("@microsoft/microsoft-graph-client");
 const axios = require("axios");
 
-require("isomorphic-fetch");
+// require("isomorphic-fetch");
 
 const {
   filterGpt, 

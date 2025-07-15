@@ -54,6 +54,7 @@ import Tables from "./views/Dashboard/screens/Tables/Tables.jsx";
 
 import CalendarView from "./views/Dashboard/screens/CalendarView/CalendarView.jsx";
 
+import NewsView from "./views/Dashboard/screens/News/News.jsx";
 
 // import NotificationDemo from "./components/NotificationDemo.jsx";
 
@@ -165,6 +166,8 @@ const Layout = () => {
 
           <Route path="/api" element={<PanelTemplateWrapper><ApiPage /></PanelTemplateWrapper>}></Route>
 
+          <Route path="/news" element={<PanelTemplateWrapper><NewsView /></PanelTemplateWrapper>}></Route>
+          <Route path="/news/*" element={<PanelTemplateWrapper><NewsView /></PanelTemplateWrapper>}></Route>
           <Route path="/home/*" element={<PanelTemplateWrapper><Dashboard /></PanelTemplateWrapper>}></Route>
           <Route path="/contacts/*" element={<PanelTemplateWrapper><Contacts /></PanelTemplateWrapper>}></Route>
           <Route path="/contacts/:contactId" element={<PanelTemplateWrapper><NewContact /></PanelTemplateWrapper>}></Route>
