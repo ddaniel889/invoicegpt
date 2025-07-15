@@ -35,6 +35,7 @@ const MentionInput = ({
   onPlainTextChange,
   textConfiguration,
   showConditionals = true,
+  automateSelected
 }) => {
   const [t] = useTranslation('AutomatesComponent')
   const [htmlContent, setHtmlContent] = useState('');
@@ -457,11 +458,12 @@ const handleOperatorSelect = (operatorObj) => {
     style={{
       border: '1px solid #ccc',
       padding: '8px',
-      minHeight: '100px',
+      // minHeight: '100px',
       borderRadius: '4px',
       width: '100%',
       background: "#F4F4F4",
-      outline:'none'
+      outline:'none',
+      boxSizing:"border-box"
     }}
     suppressContentEditableWarning={true}
   />

@@ -48,6 +48,10 @@
   border-bottom: 1px solid var(--e0-border);
   border-left: 1px solid var(--e0-border);
   border-right: 1px solid var(--e0-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 4px;
 }
 
 .variableItem {

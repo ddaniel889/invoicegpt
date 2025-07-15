@@ -68,45 +68,46 @@
     border: 1px solid var(--_e6-color);
     border-radius: 8px;
     position: absolute;
-    top: 65%;
+    top: 100%;
     width: 100%;
     z-index: 999;
     max-height: 200px;
     overflow-y: scroll;
 
-    .variablesContent{
-      padding: 5px 8px;
-      display: flex;
-      gap: 5px;
-      border: 1px solid var(--_e6-color);
-      align-items: center;
-      p{
-        color: var(--_2-color);
+  }
+  .variablesContent{
+    padding: 5px 8px;
+    display: flex;
+    gap: 5px;
+    /* border: 1px solid var(--_e6-color); */
+    align-items: center;
+    p{
+      color: var(--_2-color);
+      margin: 0;
+      span{
         margin: 0;
-        span{
-          background-color: #4F5660;
-          padding: 4px;
-          border-radius: 8px;
-          color: var(--white-background);
-          display: inline-block;
-        }
+        background-color: #656b74;
+        border-radius: 8px;
+        color: var(--white-color);
+        padding: 3px 10px;
+        font-size: 9px;
       }
-      >div >span{
-        color: #000000;
-        font-weight: 300;
-      }
+    }
+    >div >span{
+      color: #000000;
+      font-weight: 300;
+    }
 
 &:first-child {
-  border-top-left-radius: 8px;
-  border-top-right-radius: 8px;
+border-top-left-radius: 8px;
+border-top-right-radius: 8px;
 }
 
 
 &:last-child {
-  border-bottom-left-radius: 8px;
-  border-bottom-right-radius: 8px;
+border-bottom-left-radius: 8px;
+border-bottom-right-radius: 8px;
 }
-    }
   }
 
   .btnNewVariable{
@@ -121,4 +122,8 @@
     color: #666666;
     cursor: pointer;
   }
+}
+
+.inputVariablesContainer{
+  position: relative;
 }

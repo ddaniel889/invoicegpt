@@ -24,7 +24,9 @@ const FiltersAndVariablesOut2 = ({
   from,
   formAutomateContainerRef,
   type,
-  buttonValue = "Generar"
+  buttonValue = "Generar",
+  setShowVariableModal,
+  setTypeVariableModal
 }) => {
   const [t] = useTranslation(["AutomatesComponent","Preview"]);
   const { user } = useSelector((state) => state.user)
@@ -96,6 +98,10 @@ const FiltersAndVariablesOut2 = ({
       : (value = e.target.value.slice(0, MAX_LENGTH));
     setText(value);
   };
+  // useEffect(() => {
+  //   setLabels(configuration.labels || [])
+
+  // }, [configuration])
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -178,6 +184,8 @@ const FiltersAndVariablesOut2 = ({
   };
 
   const createNewFilter = () => {
+    const labels = Array.isArray(configuration.labels) ? configuration.labels : [];
+
     const updatedLabels = [
       ...labels,
       {
@@ -206,8 +214,10 @@ const FiltersAndVariablesOut2 = ({
         ],
       },
     ];
-    setLabels(updatedLabels);
+
+    handleConfigurationChange("labels", updatedLabels);
   };
+
 
   const deleteLabel = (index) => {
     const updatedLabels = labels.filter((_, i) => i !== index);
@@ -927,10 +937,13 @@ const FiltersAndVariablesOut2 = ({
                       <FiltersLabelOptionsTemplate
                         key={filter.id}
                         configuration={configuration}
+                        filterIndex={filterIndex}
                         index={index}
                         labels={labels}
                         handleConfigurationChange={handleConfigurationChange}
                         conditionCurrency={filter.conditionCurrency.title || ""}
+                        setShowVariableModal={setShowVariableModal}
+                        setTypeVariableModal={setTypeVariableModal}
                         setConditionCurrency={(value) =>
                           updateFilterProperty(
                             index,

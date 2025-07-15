@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styles from "./AutomateCreateOut.module.css";
 import { ReactComponent as GmailEnG } from "../../../../assets/GmailEnG.svg";
 import { ReactComponent as Gmail } from "../../../../assets/gmailCircle.svg";
@@ -38,10 +38,13 @@ import { ReactComponent as WoltersIcon } from "../../../../assets/wolters-icon.s
 import { ReactComponent as AgencyIcon } from "../../../../assets/agenciaTributariaCircle.svg";
 import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
 import { ReactComponent as FTPIcon } from "../../../../assets/WhiteFTPCircle.svg";
+import KIcon from "../../../../assets/KIcon.svg";
 import { ReactComponent as HoldedIcon } from "../../../../assets/WhiteHoldedCircle.svg";
 import { ReactComponent as EsPublico } from "../../../../assets/gestionaEsPubliconNewLogoCircle.svg";
 import VariableModal from "../../../VariableModal/VariableModal";
 import ChatAutomate from "../AutomateCreateIn/ChatAutomate/ChatAutomate";
+import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
+import FiltersDropdownContainer from "../../../FiltersDropdownContainer/FiltersDropdownContainer";
 const AutomateCreateOut = ({
   type,
   configuration,
@@ -146,13 +149,53 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
     }
   }, [authTelematel]);
 
-  const handleConfigurationChange = (key, value) => {
-    setConfiguration((prev) => ({
-      ...prev,
-      [key]: value,
-    }));
+  const handleConfigurationChange = (field, value, index = null, filterIndex = null) => {
+    setConfiguration(prev => {
+      const updatedLabels = Array.isArray(prev.labels) ? [...prev.labels] : [];
+  
+      if (index !== null && updatedLabels[index]) {
+        const label = { ...updatedLabels[index] };
+  
+        if (filterIndex !== null && Array.isArray(label.filters)) {
+          const updatedFilters = [...label.filters];
+          const filter = { ...updatedFilters[filterIndex] };
+  
+          // ✅ Soporte toggle para 'variables' en filtros
+          if (field === "variables") {
+            const currentArray = Array.isArray(filter.variables) ? [...filter.variables] : [];
+            const exists = currentArray.some(v => v._id === value._id);
+  
+            filter.variables = exists
+              ? currentArray.filter(v => v._id !== value._id)
+              : [...currentArray, value];
+          } else {
+            // Resto de campos normales en filtros
+            filter[field] = value;
+          }
+  
+          updatedFilters[filterIndex] = filter;
+          label.filters = updatedFilters;
+        }
+        // ✅ Soporte original para campos directos en label
+        else if (["plainTextLabels", "labels", "variables"].includes(field)) {
+          label[field] = value;
+        }
+  
+        updatedLabels[index] = label;
+  
+        return {
+          ...prev,
+          labels: updatedLabels
+        };
+      }
+  
+      // ✅ Fallback global
+      return {
+        ...prev,
+        [field]: value
+      };
+    });
   };
-
   const addConnection = (connection) => {
     handleConfigurationChange(`connectionData${type}`, connection);
     setDataAddConnection(connection);
@@ -217,6 +260,52 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
       setShowOutlookModalAddConnection(true);
     }
   };
+
+
+  const searchInputRef = useRef(null);
+
+  const [selectedOption, setSelectedOption] = useState({
+    "Orden Alfabético": "A-Z",
+    statusLastInvoice: "all",
+    tokenPaid: 'Mayor a menor'
+
+  });
+
+  const [lastSelectedOption, setLastSelectedOption] = useState(null)
+  console.log('lastSelectedOption', lastSelectedOption)
+
+  const options = [
+    {
+      name: "Orden Alfabético",
+      label: t("alphabeticOrder"),
+      subOptions: [
+        { display: "A-Z", value: "A-Z" },
+        { display: "Z-A", value: "Z-A" },
+      ],
+    },
+    {
+      name: "statusLastInvoice",
+      label: t("statusLastInvoice"),
+      subOptions: [
+        { display: t("all"), value: "all" },
+        { display: t("succeeded"), value: "succeeded" },
+        { display: t("failed"), value: "failed" },
+      ],
+    },
+
+    {
+      name: "tokenPaid",
+      label: t("tokenPaid"),
+      subOptions: [
+        { display: t("higherToLower"), value: "Mayor a menor" },
+        { display: t("lowerToHigher"), value: "Menor a mayor" },
+      ],
+    },
+
+
+  ];
+
+
 
   return (
     <div  style={{
@@ -518,13 +607,34 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
         // overflowY: "auto",
       }}
     >
-      <input
+
+<SearchIconWithIcon
+                searchTerm={searchEndpoint}
+                setSearchTerm={setSearchEndpoint}
+                ref={searchInputRef}
+              >
+                <>
+                  <div
+                    style={{ marginLeft: "5px" }}
+                    className={styles.searchIconsWrappers}
+                  >
+                    <img src={KIcon} alt="kIcon" />
+                  </div>
+                  {/* <FiltersDropdownContainer
+                    setSelectedFilters={setSelectedOption}
+                    selectedFilters={selectedOption}
+                    options={options}
+                    setLastSelectedOption={setLastSelectedOption}
+                  /> */}
+                </>
+              </SearchIconWithIcon>
+      {/* <input
         type="text"
         placeholder={t("searchVariable")}
         value={searchEndpoint}
         onChange={(e) => setSearchEndpoint(e.target.value)}
         className={styles.searchEndpointInput}
-      />
+      /> */}
 
       {filteredVariables.length === 0 ? (
         <div className={styles.variableContainer}>
@@ -536,6 +646,7 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
             key={variable.id}
             className={styles.variableContainer}
             onClick={() => {
+              console.log('seleccionando esta variable',variable)
               dispatch(setVariableSelectedToEnpoint(variable.title));
               dispatch(setShowEndPointVariables(false));
             }}

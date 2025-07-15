@@ -95,41 +95,54 @@ const AutomateCreateIn = ({
 
 
 
-  const handleConfigurationChange = (field, value, index = null, filterIndex = null) => {
-    setConfiguration(prev => {
-      const updatedLabels = Array.isArray(prev.labels) ? [...prev.labels] : [];
-
-      if (index !== null && updatedLabels[index]) {
-        const label = { ...updatedLabels[index] };
-
-        if (filterIndex !== null && Array.isArray(label.filters)) {
-          const updatedFilters = [...label.filters];
-          const filter = { ...updatedFilters[filterIndex] };
-
-          filter[field] = value;
-
-          updatedFilters[filterIndex] = filter;
-          label.filters = updatedFilters;
+    const handleConfigurationChange = (field, value, index = null, filterIndex = null) => {
+      setConfiguration(prev => {
+        const updatedLabels = Array.isArray(prev.labels) ? [...prev.labels] : [];
+    
+        if (index !== null && updatedLabels[index]) {
+          const label = { ...updatedLabels[index] };
+    
+          if (filterIndex !== null && Array.isArray(label.filters)) {
+            const updatedFilters = [...label.filters];
+            const filter = { ...updatedFilters[filterIndex] };
+    
+            // ✅ Soporte toggle para 'variables' en filtros
+            if (field === "variables") {
+              const currentArray = Array.isArray(filter.variables) ? [...filter.variables] : [];
+              const exists = currentArray.some(v => v._id === value._id);
+    
+              filter.variables = exists
+                ? currentArray.filter(v => v._id !== value._id)
+                : [...currentArray, value];
+            } else {
+              // Resto de campos normales en filtros
+              filter[field] = value;
+            }
+    
+            updatedFilters[filterIndex] = filter;
+            label.filters = updatedFilters;
+          }
+          // ✅ Soporte original para campos directos en label
+          else if (["plainTextLabels", "labels", "variables"].includes(field)) {
+            label[field] = value;
+          }
+    
+          updatedLabels[index] = label;
+    
+          return {
+            ...prev,
+            labels: updatedLabels
+          };
         }
-        else if (field === 'plainTextLabels' || field === 'labels') {
-          label[field] = value;
-        }
-
-        updatedLabels[index] = label;
-
+    
+        // ✅ Fallback global
         return {
           ...prev,
-          labels: updatedLabels
+          [field]: value
         };
-      }
-
-      return {
-        ...prev,
-        [field]: value
-      };
-    });
-  };
-
+      });
+    };
+    
   const OutlookAddConnection = (connection) => {
     const updatedConnections = [
       ...(configuration?.emailConnectionData || []),
@@ -365,7 +378,7 @@ const AutomateCreateIn = ({
         <StatsAutomate/>
 
         <div className={styles.inputContainer}>
-          <EditableInput
+          {/* <EditableInput
             isTextarea={true}
             configuration={configuration}
             handleConfigurationChange={handleConfigurationChange}
@@ -374,7 +387,7 @@ const AutomateCreateIn = ({
             showLimit={true}
             editable={true}
             placeholder={'Inserta el titulo de la automatización'}
-          />
+          /> */}
           {configuration?.inputValue?.split(' ').length > 3 && (
             <button
               className={styles.iconMagic}

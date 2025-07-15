@@ -333,3 +333,17 @@
     position: sticky;
     top: 0px;
 }
+
+.searchIconsWrappers {
+  display: flex
+  ;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      background: var(--ececf1-background);
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+      border-radius: 3px;
+}

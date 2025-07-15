@@ -10,7 +10,9 @@ const RulesFilterAvanced = ({
   handleConfigurationChange,
   configuration,
   formAutomateContainerRef,
-  type
+  type,
+  setShowVariableModal,
+  setTypeVariableModal
 }) => {
   const [t] = useTranslation('AutomatesComponent')
 
@@ -57,6 +59,8 @@ const RulesFilterAvanced = ({
         setShowSelectOutputLocation={setShowSelectOutputLocation}
         formAutomateContainerRef={formAutomateContainerRef}
         type={type}
+        setShowVariableModal={setShowVariableModal}
+        setTypeVariableModal={setTypeVariableModal}
       />
 
      
