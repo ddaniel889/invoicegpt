@@ -48,7 +48,7 @@ const FAQ = () => {
   };
 
   return (
-    <section className={styles.faqSection}>
+    <section className={`${styles.faqSection} section`}>
       <h2>{t("titleFaq")}</h2>
       <div className={styles.faqContainer}>
         {faqs.map((faq, index) => (

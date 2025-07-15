@@ -22,7 +22,8 @@ const meetGPT = async ({
   timestamp,
   threadId,
   replyId,
-  isRAG
+  isRAG,
+  isDoc
 }) => {
   return new Promise(async (resolve, reject) => {
     try {
@@ -864,6 +865,41 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
 
         return false
       } else if (json_response?.type === 'table') {
+
+        await sendTextData({
+          res,
+          text: 'Voy a analizar las diferentes tablas.',
+          type: 'text',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+
+        await sendTextData({
+          res,
+          text: 'e',
+          type: 'pause'
+        })
+
+        await sendTextData({
+          res,
+          text: 'Pennsando que tablas voy a darte',
+          type: 'text',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+
+        await sendTextData({
+          res,
+          text: 'e',
+          type: 'pause'
+        })
+
         json_response.data = [{
           name: 'John Doe',
           email: 'john.doe@example.com',
@@ -885,7 +921,10 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
 
         await sendTextData({
           res,
-          data: json_response.data,
+          data: {
+            text: 'Toma la siguiente tabla y analiza los datos',
+            data: json_response.data,
+          },
           type: 'table',
           conf: {
             userId: id,
@@ -893,6 +932,114 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
             chatId: chatId
           }
         })
+
+        await sendTextData({
+          res,
+          text: 'e',
+          type: 'pause'
+        })
+
+        await sendTextData({
+          res,
+          text: 'Toma la siguiente tabla y analiza los datos',
+          type: 'text',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+
+        await sendTextData({
+          res,
+          text: 'e',
+          type: 'pause'
+        })
+
+        await sendTextData({
+          res,
+          data: {
+            text: 'Toma la siguiente tabla y analiza los datos',
+            data: json_response.data,
+          },
+          type: 'table',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+
+        
+        await sendTextData({
+          res,
+          text: 'Analizando los datos',
+          type: 'text',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+
+        await sendTextData({
+          res,
+          text: 'e',
+          type: 'pause'
+        })
+
+        
+        await sendTextData({
+          res,
+          text: 'Toma dos tablas más',
+          type: 'text',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+
+        await sendTextData({
+          res,
+          text: 'e',
+          type: 'pause'
+        })
+
+        await sendTextData({
+          res,
+          data: {
+            text: 'Toma la siguiente tabla y analiza los datos',
+            data: json_response.data,
+          },
+          type: 'table',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+        await sendTextData({
+          res,
+          text: 'e',
+          type: 'pause'
+        })
+
+        await sendTextData({
+          res,
+          data: {
+            text: 'Toma la siguiente tabla y analiza los datos',
+            data: json_response.data,
+          },
+          type: 'table',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+
+
 
         resolve({
           success: true,
@@ -1052,26 +1199,432 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         })
 
       } else if (json_response?.type === 'add-docs') {
-        console.log('add_docsss!')
+        console.log('add_docs - Generating HTML document')
 
-        await sendTextData({
-          res,
-          data: {
-            status: 200, // 200: success, 400: error
-          },
-          type: 'doc',
-          conf: {
-            userId: id,
-            agentId: agentId,
-            chatId: chatId
+        /*
+        Esto se va a llamar plantillas
+        isDoc = @id de la plantilla
+        si la plantilla existe y el status no es 200 el asistente esta actualizandose
+        si la plantilla no existe se cra la plantilal con 202
+        si ocurre un error pasa al error 500
+        si la plantilla existe y el status es 200 el asistente esta actualizado
+        */
+
+        console.log('threadIdthreadId', threadId)
+        try {
+          const dbTemplate = await connectDB(`db_${id}_template`)
+
+          console.log('isDoc', isDoc)
+          // const template = await dbTemplate.get(isDoc.id)
+
+          if (!isDoc) {
+            await assistantAgent({
+              res,
+              token,
+              agent,
+              prompt,
+              userId: id,
+              agentId,
+              chatId,
+              // threadId,
+              action: {
+                text: `Gracias por participar en el proceso`,
+                view: 'minimized',
+                automate: [{
+                  id: "create-automation",
+                  icon: "💰",
+                  title: "Repetir documento",
+                  description: "Crea una automatización con estos datos de forma automatica",
+                  prompt: `Necesito calcular el salario de un empleado al dia será salaryLige/200`,
+                  fn: 'alerta123'
+                }, {
+                  id: "refresh-automation",
+                  icon: "🚫",
+                  title: "Guardar documento",
+                  description: "Actualiza una automatización con estos datos de forma automatica",
+                  prompt: `Necesito actualizar la automatización con estos datos de forma automatica`,
+                  fn: 'refresh123'
+                }, {
+                  id: "refresh-automation",
+                  icon: "🚫",
+                  title: "Guardar documento",
+                  description: "Actualiza una automatización con estos datos de forma automatica",
+                  prompt: `Necesito actualizar la automatización con estos datos de forma automatica`,
+                  fn: 'refresh123'
+                }],
+              },
+              //             Nombre del documento...
+              // Tema del documento.. 
+              // Paginas del documento..
+              // Formalidad del documento...
+              data: {
+                "nameDocument": {
+                  "description": "Cómo quieres llamar al documento",
+                  "required": true,
+                  "type": "[info@example.com, info2@example.com]"
+                },
+                "hasModule": {
+                  "description": "Es un módulod de FacturaGPT",
+                  "required": true,
+                  "type": "true or false"
+                },
+                "module": {
+                  "description": "El módulo de FacturaGPT",
+                  "required": true,
+                  "end": true,
+                  "has": "hasModule",
+                  "type": "string"
+                },
+                "themeDocument": {
+                  "description": "El resumen de estos documentos",
+                  // "required": true,
+                  "type": "string"
+                },
+                "pageDocument": {
+                  "description": "El asunto de estos documentos",
+                  "default": 0,
+                  "type": "string"
+                },
+                "formalityDocument": {
+                  "description": "Quieres un documento formal o informal",
+                  "type": "string"
+                },
+                
+              }
+            })
+          } else if (template && template.status == 200) {
+            resolve({
+              success: true,
+              text: template.html
+            })
+          } else if (template && template.status == 201) {
+
+
+            // Verificar si hay un ID de documento existente para edición
+            const existingDocId = isDoc ? isDoc.id : null
+            const existingHtml = isDoc ? isDoc.html : null
+
+            console.log('existingDocId', existingDocId)
+            console.log('existingHtml', existingHtml)
+
+            // Construir el prompt para el generador de documentos
+            let documentPrompt = `
+Eres un asistente especializado en la creación de documentos profesionales con múltiples páginas utilizando un conjunto de funciones HTML predefinidas.
+
+## Funciones HTML Disponibles
+
+### Estructura de Páginas
+- page(content, pageNumber, title) - Crea una página completa con numeración
+- pageHeader(title, subtitle) - Encabezado de página
+- pageFooter(pageNumber, totalPages) - Pie de página con numeración
+- pageBreak() - Separador de páginas
+
+### Títulos y Encabezados
+- title1(text, id) - Título principal H1
+- title2(text, id) - Subtítulo H2  
+- title3(text, id) - Subtítulo H3
+- title4(text, id) - Subtítulo H4
+- title5(text, id) - Subtítulo H5
+- title6(text, id) - Subtítulo H6
+
+### Contenido de Texto
+- paragraph(text, id) - Párrafos de texto
+- strong(text) - Texto en negrita
+- em(text) - Texto en cursiva
+- code(text) - Código inline
+- pre(text) - Bloques de código
+- blockquote(text) - Citas destacadas
+
+### Listas
+- ul(items, id) - Listas no numeradas
+- ol(items, id) - Listas numeradas
+- li(text) - Elementos de lista individuales
+
+### Enlaces e Imágenes
+- a(text, href) - Enlaces
+- img(src, alt) - Imágenes
+
+### Contenedores y Estructura
+- div(content, id) - Contenedores div
+- span(text) - Elementos span
+- section(content, id) - Secciones
+- article(content, id) - Artículos
+- aside(content, id) - Contenido lateral
+- header(content, id) - Encabezados
+- footer(content, id) - Pie de página
+- nav(content, id) - Navegación
+- main(content, id) - Contenido principal
+
+### Tablas
+- table(headers, rows, id) - Tablas con encabezados y filas
+
+### Elementos de Separación
+- hr() - Líneas horizontales
+- br() - Saltos de línea
+
+### Formularios
+- form(content, action, method) - Formularios
+- input(type, name, placeholder, value) - Campos de entrada
+- textarea(name, placeholder, rows, cols) - Áreas de texto
+- button(text, type) - Botones
+- label(text, forAttr) - Etiquetas
+- select(options, name) - Listas desplegables
+- option(text, value) - Opciones de selección
+
+## Instrucciones de Uso para Documentos Multi-Página
+
+1. **Estructura del Documento**: Usa page() para crear cada página del documento
+2. **Numeración**: Cada página debe tener un número y título descriptivo
+3. **Contenido por Página**: Organiza el contenido de manera lógica por páginas
+4. **Navegación**: Incluye navegación entre páginas cuando sea apropiado
+5. **Consistencia**: Mantén un estilo consistente en todas las páginas
+
+## IMPORTANTE - Identificadores Únicos
+
+Cada elemento HTML debe tener un identificador único para permitir modificaciones posteriores. Usa el siguiente formato:
+
+- Para páginas: page(content, pageNumber, "page-title")
+- Para secciones: section(content, "section-id")
+- Para párrafos: paragraph(text, "paragraph-id") 
+- Para títulos: title1(text, "title-id")
+- Para listas: ul(items, "list-id")
+- Para tablas: table(headers, rows, "table-id")
+
+## Ejemplo de Documento Multi-Página
+
+\`\`\`javascript
+page(
+  pageHeader("Manual de Usuario", "Guía Completa") +
+  title1("Introducción", "intro-title") +
+  paragraph("Este manual le ayudará a utilizar nuestro software.", "intro-content") +
+  pageFooter(1, 3)
+, 1, "Introducción") +
+page(
+  pageHeader("Manual de Usuario", "Guía Completa") +
+  title1("Instalación", "installation-title") +
+  paragraph("Siga estos pasos para instalar el software:", "installation-content") +
+  ol(["Paso 1", "Paso 2", "Paso 3"], "installation-steps") +
+  pageFooter(2, 3)
+, 2, "Instalación") +
+page(
+  pageHeader("Manual de Usuario", "Guía Completa") +
+  title1("Configuración", "config-title") +
+  paragraph("Configure el software según sus necesidades.", "config-content") +
+  table(["Parámetro", "Valor", "Descripción"], [["param1", "valor1", "desc1"]], "config-table") +
+  pageFooter(3, 3)
+, 3, "Configuración")
+\`\`\`
+
+## Solicitud del Usuario
+
+${prompt}
+
+${existingDocId ? (`
+## Documento Existente para Editar
+
+ID del documento: ${existingDocId}
+HTML actual del documento:
+
+${existingHtml}
+
+INSTRUCCIONES ESPECIALES PARA EDICIÓN:
+- Mantén los identificadores existentes cuando sea posible
+- Solo modifica las secciones que el usuario solicite cambiar
+- Preserva la estructura general del documento
+- Agrega nuevos identificadores únicos para elementos nuevos
+`) : ''}
+
+## Respuesta Requerida
+
+Devuelve ÚNICAMENTE el código JavaScript que genera el HTML del documento, sin bloques de código markdown, sin texto adicional ni explicaciones.
+
+Ejemplo de respuesta:
+page(
+  pageHeader("Título del Documento", "Subtítulo") +
+  title1("Contenido de la página", "main-title") +
+  paragraph("Contenido del documento", "main-content") +
+  pageFooter(1, 1)
+, 1, "Página Principal")
+`
+
+            // Llamar a OpenAI para generar el documento
+            const documentResponse = await axios.post("https://api.openai.com/v1/chat/completions", {
+              model: "gpt-4o-mini",
+              temperature: 0.7,
+              max_tokens: 4000,
+              messages: [{
+                role: 'user',
+                content: documentPrompt
+              }]
+            }, {
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+              }
+            });
+
+            const generatedCode = documentResponse.data.choices[0].message.content
+            console.log('Generated document code:', generatedCode)
+
+            // El código ya viene sin bloques markdown, usarlo directamente
+            const documentCode = generatedCode.trim()
+
+            // Ejecutar el código JavaScript para generar el HTML
+            const htmlFunctions = {
+              // Nuevas funciones para páginas
+              page: (content, pageNumber, title) => `
+              <div class="page" id="page-${pageNumber}" data-page="${pageNumber}" data-title="${title}">
+                <div class="page-content">
+                  ${content}
+                </div>
+                
+              </div>
+            `,
+              pageHeader: (title, subtitle) => `
+              <div class="page-header">
+                <h1 class="document-title">${title}</h1>
+                ${subtitle ? `<h2 class="document-subtitle">${subtitle}</h2>` : ''}
+                <hr class="header-divider">
+              </div>
+            `,
+              pageFooter: (pageNumber, totalPages) => `
+              <div class="page-footer">
+                <hr class="footer-divider">
+                <div class="footer-content">
+                  <span class="page-number">Página ${pageNumber} de ${totalPages}</span>
+                  <span class="document-date">${new Date().toLocaleDateString()}</span>
+                </div>
+              </div>
+            `,
+              pageBreak: () => '<div class="page-break"></div>',
+
+              // Funciones HTML existentes
+              title1: (text, id = null) => `<h1${id ? ` id="${id}"` : ''}>${text}</h1>`,
+              title2: (text, id = null) => `<h2${id ? ` id="${id}"` : ''}>${text}</h2>`,
+              title3: (text, id = null) => `<h3${id ? ` id="${id}"` : ''}>${text}</h3>`,
+              title4: (text, id = null) => `<h4${id ? ` id="${id}"` : ''}>${text}</h4>`,
+              title5: (text, id = null) => `<h5${id ? ` id="${id}"` : ''}>${text}</h5>`,
+              title6: (text, id = null) => `<h6${id ? ` id="${id}"` : ''}>${text}</h6>`,
+              paragraph: (text, id = null) => `<p${id ? ` id="${id}"` : ''}>${text}</p>`,
+              strong: (text) => `<strong>${text}</strong>`,
+              em: (text) => `<em>${text}</em>`,
+              code: (text) => `<code>${text}</code>`,
+              pre: (text) => `<pre>${text}</pre>`,
+              blockquote: (text) => `<blockquote>${text}</blockquote>`,
+              ul: (items, id = null) => `<ul${id ? ` id="${id}"` : ''}>${items.map(item => `<li>${item}</li>`).join('')}</ul>`,
+              ol: (items, id = null) => `<ol${id ? ` id="${id}"` : ''}>${items.map(item => `<li>${item}</li>`).join('')}</ol>`,
+              li: (text) => `<li>${text}</li>`,
+              a: (text, href) => `<a href="${href}">${text}</a>`,
+              img: (src, alt) => `<img src="${src}" alt="${alt}">`,
+              div: (content, id = null) => `<div${id ? ` id="${id}"` : ''}>${content}</div>`,
+              span: (text) => `<span>${text}</span>`,
+              section: (content, id = null) => `<section${id ? ` id="${id}"` : ''}>${content}</section>`,
+              article: (content, id = null) => `<article${id ? ` id="${id}"` : ''}>${content}</article>`,
+              aside: (content, id = null) => `<aside${id ? ` id="${id}"` : ''}>${content}</aside>`,
+              header: (content, id = null) => `<header${id ? ` id="${id}"` : ''}>${content}</header>`,
+              footer: (content, id = null) => `<footer${id ? ` id="${id}"` : ''}>${content}</footer>`,
+              nav: (content, id = null) => `<nav${id ? ` id="${id}"` : ''}>${content}</nav>`,
+              main: (content, id = null) => `<main${id ? ` id="${id}"` : ''}>${content}</main>`,
+              table: (headers, rows, id = null) => {
+                const headerRow = `<tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>`
+                const dataRows = rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')
+                return `<table${id ? ` id="${id}"` : ''}><thead>${headerRow}</thead><tbody>${dataRows}</tbody></table>`
+              },
+              hr: () => '<hr>',
+              br: () => '<br>',
+              form: (content, action = '', method = 'post') => `<form action="${action}" method="${method}">${content}</form>`,
+              input: (type, name, placeholder = '', value = '') => `<input type="${type}" name="${name}" placeholder="${placeholder}" value="${value}">`,
+              textarea: (name, placeholder = '', rows = 4, cols = 50) => `<textarea name="${name}" placeholder="${placeholder}" rows="${rows}" cols="${cols}"></textarea>`,
+              button: (text, type = 'button') => `<button type="${type}">${text}</button>`,
+              label: (text, forAttr = '') => `<label${forAttr ? ` for="${forAttr}"` : ''}>${text}</label>`,
+              select: (options, name) => `<select name="${name}">${options.map(opt => `<option value="${opt.value}">${opt.text}</option>`).join('')}</select>`,
+              option: (text, value) => `<option value="${value}">${text}</option>`
+            }
+
+            // Ejecutar el código del documento de manera segura
+            const generatedHtml = (function () {
+              const { page, pageHeader, pageFooter, pageBreak, title1, title2, title3, title4, title5, title6, paragraph, strong, em, code, pre, blockquote, ul, ol, li, a, img, div, span, section, article, aside, header, footer, nav, main, table, hr, br, form, input, textarea, button, label, select, option } = htmlFunctions;
+              return eval(documentCode);
+            })()
+
+            console.log('Generated HTML:', generatedHtml)
+
+            // Agregar CSS y JavaScript para la navegación de páginas
+
+            // Combinar HTML generado con estilos y scripts
+            const completeHtml = '<div class="document-container">' + generatedHtml + '</div>'
+
+            // Guardar el documento en la base de datos
+            const dbDocs = await connectDB(`db_${id}_docs`)
+            const docData = {
+              _id: existingDocId || uuidv4(),
+              html: completeHtml,
+              code: documentCode,
+              prompt: prompt,
+              data: json_response.data || {},
+              createdAt: existingDocId ? undefined : new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+            }
+
+            await dbDocs.insert(docData)
+
+            // Enviar respuesta al frontend
+            await sendTextData({
+              res,
+              data: {
+                id: docData._id,
+                html: generatedHtml,
+                code: documentCode,
+                status: 200,
+                message: existingDocId ? 'Documento actualizado correctamente' : 'Documento creado correctamente'
+              },
+              type: 'doc',
+              conf: {
+                userId: id,
+                agentId: agentId,
+                chatId: chatId
+              }
+            })
+
+          } else if (template && template.status == 202) {
+            await assistantAgent({
+              res,
+              token,
+              agent,
+              prompt,
+              userId: id,
+              agentId,
+              chatId
+            })
           }
-        })
 
-        resolve({
-          success: true,
-          text: 'Mira tu nueva tabla'
-        })
-        return false
+
+          resolve({
+            success: true,
+            text: 'Funcion add doc'
+          })
+          return false
+
+        } catch (error) {
+          console.error('Error generating document:', error)
+
+          await sendTextData({
+            res,
+            text: 'Error al generar el documento. Por favor, intenta de nuevo.',
+            type: 'text',
+            conf: {
+              userId: id,
+              agentId: agentId,
+              chatId: chatId
+            }
+          })
+
+          resolve({
+            success: false,
+            text: 'Error al generar el documento'
+          })
+          return false
+        }
 
       } else if (json_response?.type === 'add-assets' || json_response?.type === 'add-contacts' || json_response?.type === 'add-agents') {
         const type = json_response?.type.split('-')[1]
@@ -1174,12 +1727,559 @@ ${Object.entries(responseRAG).map(([key, value]) => `${key}: ${value}`).join('\n
         return false
       } else if (isRAG && (json_response?.type === 'edit-docs' || json_response?.type === 'edit-assets' || json_response?.type === 'edit-contacts' || json_response?.type === 'edit-agents')) {
 
-        let db = null
         const type = json_response?.type.split('-')[1]
 
+        // Manejo especial para documentos HTML
         if (type === 'docs') {
-          db = await connectDB(`db_${id}_docs`)
-        } else if (type === 'assets') {
+          console.log('edit-docs - Editing HTML document')
+
+          try {
+            const dbDocs = await connectDB(`db_${id}_docs`)
+            const result = await dbDocs.find({
+              selector: {
+                _id: isRAG[0].id
+              },
+              limit: 1
+            })
+
+            if (result.docs.length === 0) {
+              await sendTextData({
+                res,
+                text: `No se encontró el documento #${isRAG[0].id}`,
+                type: 'text',
+                conf: {
+                  userId: id,
+                  agentId: agentId,
+                  chatId: chatId
+                }
+              })
+
+              resolve({
+                success: false,
+                text: 'Documento no encontrado'
+              })
+              return false
+            }
+
+            const existingDoc = result.docs[0]
+            const existingDocId = existingDoc._id
+            const existingHtml = existingDoc.html || ''
+            const existingCode = existingDoc.code || ''
+
+            // Construir el prompt para editar el documento
+            let documentPrompt = `
+Eres un asistente especializado en la creación y edición de documentos profesionales con múltiples páginas utilizando un conjunto de funciones HTML predefinidas.
+
+## Funciones HTML Disponibles
+
+### Estructura de Páginas
+- page(content, pageNumber, title) - Crea una página completa con numeración
+- pageHeader(title, subtitle) - Encabezado de página
+- pageFooter(pageNumber, totalPages) - Pie de página con numeración
+- pageBreak() - Separador de páginas
+
+### Títulos y Encabezados
+- title1(text, id) - Título principal H1
+- title2(text, id) - Subtítulo H2  
+- title3(text, id) - Subtítulo H3
+- title4(text, id) - Subtítulo H4
+- title5(text, id) - Subtítulo H5
+- title6(text, id) - Subtítulo H6
+
+### Contenido de Texto
+- paragraph(text, id) - Párrafos de texto
+- strong(text) - Texto en negrita
+- em(text) - Texto en cursiva
+- code(text) - Código inline
+- pre(text) - Bloques de código
+- blockquote(text) - Citas destacadas
+
+### Listas
+- ul(items, id) - Listas no numeradas
+- ol(items, id) - Listas numeradas
+- li(text) - Elementos de lista individuales
+
+### Enlaces e Imágenes
+- a(text, href) - Enlaces
+- img(src, alt) - Imágenes
+
+### Contenedores y Estructura
+- div(content, id) - Contenedores div
+- span(text) - Elementos span
+- section(content, id) - Secciones
+- article(content, id) - Artículos
+- aside(content, id) - Contenido lateral
+- header(content, id) - Encabezados
+- footer(content, id) - Pie de página
+- nav(content, id) - Navegación
+- main(content, id) - Contenido principal
+
+### Tablas
+- table(headers, rows, id) - Tablas con encabezados y filas
+
+### Elementos de Separación
+- hr() - Líneas horizontales
+- br() - Saltos de línea
+
+### Formularios
+- form(content, action, method) - Formularios
+- input(type, name, placeholder, value) - Campos de entrada
+- textarea(name, placeholder, rows, cols) - Áreas de texto
+- button(text, type) - Botones
+- label(text, forAttr) - Etiquetas
+- select(options, name) - Listas desplegables
+- option(text, value) - Opciones de selección
+
+## Documento Existente para Editar
+
+ID del documento: ${existingDocId}
+
+Código JavaScript actual del documento:
+\`\`\`javascript
+${existingCode}
+\`\`\`
+
+HTML actual del documento:
+${existingHtml}
+
+## Solicitud de Edición del Usuario
+
+${prompt}
+
+## Instrucciones para la Edición
+
+1. **Mantén los identificadores existentes** cuando sea posible para preservar la estructura
+2. **Solo modifica las secciones** que el usuario solicite cambiar
+3. **Preserva la estructura general** del documento
+4. **Agrega nuevos identificadores únicos** para elementos nuevos
+5. **Si el usuario quiere eliminar un campo**, usa el parámetro removeField en el JSON de respuesta
+6. **Si el usuario quiere eliminar todo el documento**, devuelve type: "delete-docs"
+
+## Respuesta Requerida
+
+Devuelve ÚNICAMENTE el código JavaScript que genera el HTML del documento editado, sin bloques de código markdown, sin texto adicional ni explicaciones.
+
+Ejemplo de respuesta:
+title1("Título del Documento", "main-title") +
+section(
+  paragraph("Contenido del documento", "main-content")
+, "main-section")
+`
+
+            // Llamar a OpenAI para editar el documento
+            const documentResponse = await axios.post("https://api.openai.com/v1/chat/completions", {
+              model: "gpt-4o-mini",
+              temperature: 0.7,
+              max_tokens: 4000,
+              messages: [{
+                role: 'user',
+                content: documentPrompt
+              }]
+            }, {
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+              }
+            });
+
+            const generatedCode = documentResponse.data.choices[0].message.content
+            console.log('Generated edited document code:', generatedCode)
+
+            // El código ya viene sin bloques markdown, usarlo directamente
+            const documentCode = generatedCode.trim()
+
+            // Verificar si el usuario quiere eliminar el documento
+            if (documentCode.toLowerCase().includes('delete-docs') || json_response?.data?.removeField === 'all') {
+              await dbDocs.destroy(existingDoc._id, existingDoc._rev)
+
+              await sendTextData({
+                res,
+                text: `Documento #${existingDocId} eliminado correctamente`,
+                type: 'text',
+                conf: {
+                  userId: id,
+                  agentId: agentId,
+                  chatId: chatId
+                }
+              })
+
+              resolve({
+                success: true,
+                text: 'Documento eliminado correctamente'
+              })
+              return false
+            }
+
+            // Ejecutar el código JavaScript para generar el HTML
+            const htmlFunctions = {
+              // Nuevas funciones para páginas
+              page: (content, pageNumber, title) => `
+                <div class="page" id="page-${pageNumber}" data-page="${pageNumber}" data-title="${title}">
+                  <div class="page-content">
+                    ${content}
+                  </div>
+                  <div class="page-navigation">
+                    ${pageNumber > 1 ? `<button class="nav-btn prev-btn" onclick="goToPage(${pageNumber - 1})">← Página ${pageNumber - 1}</button>` : ''}
+                    <span class="page-indicator">Página ${pageNumber}</span>
+                    <button class="nav-btn next-btn" onclick="goToPage(${pageNumber + 1})">Página ${pageNumber + 1} →</button>
+                  </div>
+                </div>
+              `,
+              pageHeader: (title, subtitle) => `
+                <div class="page-header">
+                  <h1 class="document-title">${title}</h1>
+                  ${subtitle ? `<h2 class="document-subtitle">${subtitle}</h2>` : ''}
+                  <hr class="header-divider">
+                </div>
+              `,
+              pageFooter: (pageNumber, totalPages) => `
+                <div class="page-footer">
+                  <hr class="footer-divider">
+                  <div class="footer-content">
+                    <span class="page-number">Página ${pageNumber} de ${totalPages}</span>
+                    <span class="document-date">${new Date().toLocaleDateString()}</span>
+                  </div>
+                </div>
+              `,
+              pageBreak: () => '<div class="page-break"></div>',
+
+              // Funciones HTML existentes
+              title1: (text, id = null) => `<h1${id ? ` id="${id}"` : ''}>${text}</h1>`,
+              title2: (text, id = null) => `<h2${id ? ` id="${id}"` : ''}>${text}</h2>`,
+              title3: (text, id = null) => `<h3${id ? ` id="${id}"` : ''}>${text}</h3>`,
+              title4: (text, id = null) => `<h4${id ? ` id="${id}"` : ''}>${text}</h4>`,
+              title5: (text, id = null) => `<h5${id ? ` id="${id}"` : ''}>${text}</h5>`,
+              title6: (text, id = null) => `<h6${id ? ` id="${id}"` : ''}>${text}</h6>`,
+              paragraph: (text, id = null) => `<p${id ? ` id="${id}"` : ''}>${text}</p>`,
+              strong: (text) => `<strong>${text}</strong>`,
+              em: (text) => `<em>${text}</em>`,
+              code: (text) => `<code>${text}</code>`,
+              pre: (text) => `<pre>${text}</pre>`,
+              blockquote: (text) => `<blockquote>${text}</blockquote>`,
+              ul: (items, id = null) => `<ul${id ? ` id="${id}"` : ''}>${items.map(item => `<li>${item}</li>`).join('')}</ul>`,
+              ol: (items, id = null) => `<ol${id ? ` id="${id}"` : ''}>${items.map(item => `<li>${item}</li>`).join('')}</ol>`,
+              li: (text) => `<li>${text}</li>`,
+              a: (text, href) => `<a href="${href}">${text}</a>`,
+              img: (src, alt) => `<img src="${src}" alt="${alt}">`,
+              div: (content, id = null) => `<div${id ? ` id="${id}"` : ''}>${content}</div>`,
+              span: (text) => `<span>${text}</span>`,
+              section: (content, id = null) => `<section${id ? ` id="${id}"` : ''}>${content}</section>`,
+              article: (content, id = null) => `<article${id ? ` id="${id}"` : ''}>${content}</article>`,
+              aside: (content, id = null) => `<aside${id ? ` id="${id}"` : ''}>${content}</aside>`,
+              header: (content, id = null) => `<header${id ? ` id="${id}"` : ''}>${content}</header>`,
+              footer: (content, id = null) => `<footer${id ? ` id="${id}"` : ''}>${content}</footer>`,
+              nav: (content, id = null) => `<nav${id ? ` id="${id}"` : ''}>${content}</nav>`,
+              main: (content, id = null) => `<main${id ? ` id="${id}"` : ''}>${content}</main>`,
+              table: (headers, rows, id = null) => {
+                const headerRow = `<tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>`
+                const dataRows = rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')
+                return `<table${id ? ` id="${id}"` : ''}><thead>${headerRow}</thead><tbody>${dataRows}</tbody></table>`
+              },
+              hr: () => '<hr>',
+              br: () => '<br>',
+              form: (content, action = '', method = 'post') => `<form action="${action}" method="${method}">${content}</form>`,
+              input: (type, name, placeholder = '', value = '') => `<input type="${type}" name="${name}" placeholder="${placeholder}" value="${value}">`,
+              textarea: (name, placeholder = '', rows = 4, cols = 50) => `<textarea name="${name}" placeholder="${placeholder}" rows="${rows}" cols="${cols}"></textarea>`,
+              button: (text, type = 'button') => `<button type="${type}">${text}</button>`,
+              label: (text, forAttr = '') => `<label${forAttr ? ` for="${forAttr}"` : ''}>${text}</label>`,
+              select: (options, name) => `<select name="${name}">${options.map(opt => `<option value="${opt.value}">${opt.text}</option>`).join('')}</select>`,
+              option: (text, value) => `<option value="${value}">${text}</option>`
+            }
+
+            // Ejecutar el código del documento de manera segura
+            const generatedHtml = (function () {
+              const { page, pageHeader, pageFooter, pageBreak, title1, title2, title3, title4, title5, title6, paragraph, strong, em, code, pre, blockquote, ul, ol, li, a, img, div, span, section, article, aside, header, footer, nav, main, table, hr, br, form, input, textarea, button, label, select, option } = htmlFunctions;
+              return eval(documentCode);
+            })()
+
+            console.log('Generated edited HTML:', generatedHtml)
+
+            // Agregar CSS y JavaScript para la navegación de páginas (mismo que en creación)
+            const pageStyles = `
+              <style>
+                .document-container {
+                  max-width: 800px;
+                  margin: 0 auto;
+                  font-family: 'Arial', sans-serif;
+                  line-height: 1.6;
+                }
+                
+                .page {
+                  background: white;
+                  margin: 20px 0;
+                  padding: 40px;
+                  border: 1px solid #ddd;
+                  border-radius: 8px;
+                  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                  min-height: 800px;
+                  position: relative;
+                }
+                
+                .page-content {
+                  margin-bottom: 60px;
+                }
+                
+                .page-header {
+                  text-align: center;
+                  margin-bottom: 30px;
+                  border-bottom: 2px solid #333;
+                  padding-bottom: 20px;
+                }
+                
+                .document-title {
+                  color: #2c3e50;
+                  margin: 0 0 10px 0;
+                  font-size: 2.5em;
+                }
+                
+                .document-subtitle {
+                  color: #7f8c8d;
+                  margin: 0;
+                  font-size: 1.2em;
+                  font-weight: normal;
+                }
+                
+                .header-divider {
+                  border: none;
+                  height: 2px;
+                  background: linear-gradient(to right, #3498db, #2ecc71);
+                  margin: 20px 0;
+                }
+                
+                .page-footer {
+                  position: absolute;
+                  bottom: 20px;
+                  left: 40px;
+                  right: 40px;
+                }
+                
+                .footer-divider {
+                  border: none;
+                  height: 1px;
+                  background: #bdc3c7;
+                  margin-bottom: 15px;
+                }
+                
+                .footer-content {
+                  display: flex;
+                  justify-content: space-between;
+                  font-size: 0.9em;
+                  color: #7f8c8d;
+                }
+                
+                .page-navigation {
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  margin-top: 20px;
+                  padding: 15px;
+                  background: #f8f9fa;
+                  border-radius: 5px;
+                }
+                
+                .nav-btn {
+                  background: #3498db;
+                  color: white;
+                  border: none;
+                  padding: 8px 16px;
+                  border-radius: 4px;
+                  cursor: pointer;
+                  font-size: 0.9em;
+                  transition: background 0.3s;
+                }
+                
+                .nav-btn:hover {
+                  background: #2980b9;
+                }
+                
+                .nav-btn:disabled {
+                  background: #bdc3c7;
+                  cursor: not-allowed;
+                }
+                
+                .page-indicator {
+                  font-weight: bold;
+                  color: #2c3e50;
+                }
+                
+                .page-break {
+                  page-break-after: always;
+                  height: 0;
+                  margin: 0;
+                  border: 0;
+                }
+                
+                h1, h2, h3, h4, h5, h6 {
+                  color: #2c3e50;
+                  margin-top: 25px;
+                  margin-bottom: 15px;
+                }
+                
+                p {
+                  margin-bottom: 15px;
+                  text-align: justify;
+                }
+                
+                table {
+                  width: 100%;
+                  border-collapse: collapse;
+                  margin: 20px 0;
+                }
+                
+                th, td {
+                  border: 1px solid #ddd;
+                  padding: 12px;
+                  text-align: left;
+                }
+                
+                th {
+                  background-color: #f8f9fa;
+                  font-weight: bold;
+                }
+                
+                ul, ol {
+                  margin: 15px 0;
+                  padding-left: 30px;
+                }
+                
+                li {
+                  margin-bottom: 8px;
+                }
+                
+                blockquote {
+                  border-left: 4px solid #3498db;
+                  margin: 20px 0;
+                  padding: 15px 20px;
+                  background: #f8f9fa;
+                  font-style: italic;
+                }
+                
+                code {
+                  background: #f1f2f6;
+                  padding: 2px 6px;
+                  border-radius: 3px;
+                  font-family: 'Courier New', monospace;
+                }
+                
+                pre {
+                  background: #2c3e50;
+                  color: #ecf0f1;
+                  padding: 15px;
+                  border-radius: 5px;
+                  overflow-x: auto;
+                }
+              </style>
+            `
+
+            const pageScript = `
+              <script>
+                function goToPage(pageNumber) {
+                  const pages = document.querySelectorAll('.page');
+                  const targetPage = document.querySelector(\`[data-page="\${pageNumber}"]\`);
+                  
+                  if (targetPage) {
+                    pages.forEach(page => page.style.display = 'none');
+                    targetPage.style.display = 'block';
+                    
+                    // Actualizar botones de navegación
+                    updateNavigation(pageNumber, pages.length);
+                  }
+                }
+                
+                function updateNavigation(currentPage, totalPages) {
+                  const prevBtn = document.querySelector('.prev-btn');
+                  const nextBtn = document.querySelector('.next-btn');
+                  
+                  if (prevBtn) {
+                    prevBtn.disabled = currentPage <= 1;
+                    prevBtn.onclick = () => goToPage(currentPage - 1);
+                  }
+                  
+                  if (nextBtn) {
+                    nextBtn.disabled = currentPage >= totalPages;
+                    nextBtn.onclick = () => goToPage(currentPage + 1);
+                  }
+                }
+                
+                // Inicializar navegación
+                document.addEventListener('DOMContentLoaded', function() {
+                  const pages = document.querySelectorAll('.page');
+                  if (pages.length > 0) {
+                    // Mostrar solo la primera página inicialmente
+                    pages.forEach((page, index) => {
+                      page.style.display = index === 0 ? 'block' : 'none';
+                    });
+                    
+                    updateNavigation(1, pages.length);
+                  }
+                });
+              </script>
+            `
+
+            // Combinar HTML generado con estilos y scripts
+            const completeHtml = pageStyles + '<div class="document-container">' + generatedHtml + '</div>' + pageScript
+
+            // Actualizar el documento en la base de datos
+            const updatedDocData = {
+              ...existingDoc,
+              html: completeHtml,
+              code: documentCode,
+              prompt: prompt,
+              data: json_response.data || {},
+              updatedAt: new Date().toISOString(),
+            }
+
+            await dbDocs.insert(updatedDocData)
+
+            // Enviar respuesta al frontend
+            await sendTextData({
+              res,
+              data: {
+                id: updatedDocData._id,
+                html: generatedHtml,
+                code: documentCode,
+                status: 200,
+                message: 'Documento editado correctamente'
+              },
+              type: 'doc',
+              conf: {
+                userId: id,
+                agentId: agentId,
+                chatId: chatId
+              }
+            })
+
+            resolve({
+              success: true,
+              text: 'Documento editado correctamente'
+            })
+            return false
+
+          } catch (error) {
+            console.error('Error editing document:', error)
+
+            await sendTextData({
+              res,
+              text: 'Error al editar el documento. Por favor, intenta de nuevo.',
+              type: 'text',
+              conf: {
+                userId: id,
+                agentId: agentId,
+                chatId: chatId
+              }
+            })
+
+            resolve({
+              success: false,
+              text: 'Error al editar el documento'
+            })
+            return false
+          }
+        }
+
+        // Manejo para otros tipos (assets, contacts, agents)
+        let db = null
+        if (type === 'assets') {
           db = await connectDB(`db_${id}_assets`)
         } else if (type === 'contacts') {
           db = await connectDB(`db_${id}_contacts`)
@@ -1205,14 +2305,12 @@ ${Object.entries(responseRAG).map(([key, value]) => `${key}: ${value}`).join('\n
           return false
         }
 
-
         const result = await db.find({
           selector: {
             _id: isRAG[0].id
           },
           limit: 1
         })
-
 
         if (result.docs.length == 0) {
           await sendTextData({
@@ -1722,6 +2820,11 @@ entienda un joven de 7 años.
               return false;
             }
 
+            // Si el campo tiene .end = true, no está disponible (proceso terminado)
+            if (field.end === true) {
+              return false;
+            }
+
             // Si tiene .has, verificar que las dependencias estén satisfechas
             if (field.has) {
               const dependencies = field.has.split('|');
@@ -1747,6 +2850,36 @@ entienda un joven de 7 años.
 
         // Priorizar campos requeridos
         const keysToUse = requiredKeys.length > 0 ? requiredKeys : nonRequiredKeys;
+        
+        // Verificar si hay algún campo con .end = true que indique que el proceso debe terminar
+        const hasEndField = Object.values(iniData || {}).some(field => field.end === true);
+        
+        if (hasEndField) {
+          console.log('Campo con .end = true detectado en inicialización, finalizando proceso de automatización');
+          
+          await sendTextData({
+            res,
+            data: {
+              text: action?.text || 'Proceso completado exitosamente',
+              variable: [],
+              action: action?.automate || []
+            },
+            type: 'automate',
+            conf: {
+              userId: userId,
+              agentId: agentId,
+              chatId: chatId,
+              threadId: threadId
+            }
+          })
+          
+          resolve({
+            success: true,
+            data: { type: 'end-process' }
+          })
+          return
+        }
+        
         const key = keysToUse[Math.floor(Math.random() * keysToUse.length)]
 
         chat.action = action || []
@@ -2039,6 +3172,11 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
               return false;
             }
 
+            // Si el campo tiene .end = true, no está disponible (proceso terminado)
+            if (field.end === true) {
+              return false;
+            }
+
             // Si tiene .has, verificar que las dependencias estén satisfechas
             if (field.has) {
               const dependencies = field.has.split('|');
@@ -2064,6 +3202,41 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
 
         // Priorizar campos requeridos
         const keysToUse = requiredKeys.length > 0 ? requiredKeys : nonRequiredKeys;
+        
+        // Verificar si hay algún campo con .end = true que indique que el proceso debe terminar
+        const hasEndField = Object.values(chat.data.info || {}).some(field => field.end === true);
+        
+        if (hasEndField) {
+          console.log('Campo con .end = true detectado, finalizando proceso de automatización');
+          
+          await sendTextData({
+            res,
+            data: {
+              text: chat.action.text || 'Proceso completado exitosamente',
+              variable: Object.entries(chat.data || {}).filter(([key]) => key !== 'info' && key !== 'undefined').map(([key, value]) => ({
+                key,
+                value,
+                description: chat.data.info?.[key]?.description || '',
+                type: chat.data.info?.[key]?.type || '',
+              })),
+              action: chat.action.automate || []
+            },
+            type: 'automate',
+            conf: {
+              userId: userId,
+              agentId: agentId,
+              chatId: chatId,
+              threadId: threadId
+            }
+          })
+          
+          resolve({
+            success: true,
+            data: { type: 'end-process' }
+          })
+          return
+        }
+        
         const keyPrompt = keysToUse[Math.floor(Math.random() * keysToUse.length)]
 
         const answerPrompt = () => {
@@ -2436,6 +3609,11 @@ const moveToNextQuestion = async ({
           return false;
         }
 
+        // Si el campo tiene .end = true, no está disponible (proceso terminado)
+        if (field.end === true) {
+          return false;
+        }
+
         if (field.has) {
           const dependencies = field.has.split('|');
           return dependencies.every(dep => {
@@ -2455,6 +3633,35 @@ const moveToNextQuestion = async ({
     const nonRequiredKeys = availableKeys.filter(key => !chat.data.info[key].required);
 
     const keysToUse = requiredKeys.length > 0 ? requiredKeys : nonRequiredKeys;
+
+    // Verificar si hay algún campo con .end = true que indique que el proceso debe terminar
+    const hasEndField = Object.values(chat.data.info || {}).some(field => field.end === true);
+    
+    if (hasEndField) {
+      console.log('Campo con .end = true detectado en moveToNextQuestion, finalizando proceso de automatización');
+      
+      await sendTextData({
+        res,
+        data: {
+          text: chat.action.text || 'Proceso completado exitosamente',
+          variable: Object.entries(chat.data || {}).filter(([key]) => key !== 'info' && key !== 'undefined').map(([key, value]) => ({
+            key,
+            value,
+            description: chat.data.info?.[key]?.description || '',
+            type: chat.data.info?.[key]?.type || '',
+          })),
+          action: chat.action.automate || []
+        },
+        type: 'automate',
+        conf: {
+          userId: userId,
+          agentId: agentId,
+          chatId: chatId,
+          threadId: threadId
+        }
+      })
+      return
+    }
 
     if (keysToUse.length > 0) {
       const nextKey = keysToUse[Math.floor(Math.random() * keysToUse.length)]

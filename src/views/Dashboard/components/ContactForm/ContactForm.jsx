@@ -256,7 +256,7 @@ const ContactForm = () => {
             </div>
           ))}
 
-        <section className={styles.startNowSection}>
+        <section className={`${styles.startNowSection} section`}>
           <h2 className={styles.reviewsTitle}>{t("joinUsToday")}</h2>
           <SubtitleTemplate
             text={t("oneStepCloser")}

@@ -303,11 +303,11 @@ console.log('recibiendo esto:',agentId)
   // console.log('esto es sendMessageController')
 
   const {
-    isDoc,
     type,
     timestamp,
     isAutomate,
     isRAG,
+    isDoc,
     automate,
     text,
     record,
@@ -591,6 +591,7 @@ console.log('recibiendo esto:',agentId)
     threadId: threadId,
     replyId: replyId,
     isRAG: isRAG,
+    isDoc: isDoc,
     typeChat
   });
 

@@ -7,7 +7,7 @@ const Section = ({ id, title, children, className = '' }) => {
   return (
     <section
       id={id}
-      className={`${styles.section} ${className} ${
+      className={`section ${className} ${
         isActive ? styles.active : ''
       }`}
     >

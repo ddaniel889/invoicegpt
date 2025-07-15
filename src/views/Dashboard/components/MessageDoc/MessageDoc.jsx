@@ -22,12 +22,60 @@ const MessageDoc = () => {
   const [initialSize, setInitialSize] = useState({ width: 0, height: 0 });
   const [initialPosition, setInitialPosition] = useState({ x: 0, y: 0 });
   
+  // Editor states
+  const [editorContent, setEditorContent] = useState(data || '');
+  const [isEditing, setIsEditing] = useState(false);
+  const [formatState, setFormatState] = useState({
+    bold: false,
+    italic: false,
+    underline: false,
+    strikethrough: false,
+    align: 'left',
+    orderedList: false,
+    unorderedList: false,
+    blockquote: false,
+    code: false,
+    fontSize: '16px',
+    fontFamily: 'Arial',
+    color: '#000000'
+  });
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [showColorPicker, setShowColorPicker] = useState(false);
+  const [showLinkDialog, setShowLinkDialog] = useState(false);
+  const [linkUrl, setLinkUrl] = useState('');
+  const [showImageDialog, setShowImageDialog] = useState(false);
+  const [imageUrl, setImageUrl] = useState('');
+  
   const containerRef = useRef(null);
   const contentRef = useRef(null);
+  const editorRef = useRef(null);
+  const emojiPickerRef = useRef(null);
+  const colorPickerRef = useRef(null);
+
+  // Emojis array
+  const emojis = [
+    '😊', '😂', '🤣', '❤️', '😍', '🙌', '👍', '😒', '😘', '💪',
+    '😎', '🎉', '🔥', '😅', '✨', '💯', '⭐', '🙏', '👏', '🤔',
+    '😭', '🥺', '😤', '💕', '😀', '😃', '😄', '😁', '😆', '😉'
+  ];
+
+  // Colors array
+  const colors = [
+    '#000000', '#FF0000', '#00FF00', '#0000FF', '#FFFF00', '#FF00FF', '#00FFFF',
+    '#FFA500', '#800080', '#008000', '#FFC0CB', '#A52A2A', '#808080', '#FFFFFF'
+  ];
+
+  // Font families
+  const fontFamilies = [
+    'Arial', 'Times New Roman', 'Courier New', 'Georgia', 'Verdana', 'Helvetica'
+  ];
+
+  // Font sizes
+  const fontSizes = ['12px', '14px', '16px', '18px', '20px', '24px', '28px', '32px'];
 
   // Handle mouse events for dragging
   const handleMouseDown = (e) => {
-    if (e.target.closest('.resize-handle')) return;
+    if (e.target.closest('.resize-handle') || e.target.closest('.editor-toolbar')) return;
     
     setIsDragging(true);
     const rect = containerRef.current.getBoundingClientRect();
@@ -58,22 +106,43 @@ const MessageDoc = () => {
       
       let newWidth = initialSize.width;
       let newHeight = initialSize.height;
+      let newX = position.x;
+      let newY = position.y;
       
       if (resizeDirection.includes('right')) {
         newWidth = Math.max(300, initialSize.width + deltaX);
       }
+      if (resizeDirection.includes('left')) {
+        const widthChange = initialSize.width - deltaX;
+        if (widthChange >= 300) {
+          newWidth = widthChange;
+          newX = position.x + deltaX;
+        }
+      }
       if (resizeDirection.includes('bottom')) {
         newHeight = Math.max(200, initialSize.height + deltaY);
       }
+      if (resizeDirection.includes('top')) {
+        const heightChange = initialSize.height - deltaY;
+        if (heightChange >= 200) {
+          newHeight = heightChange;
+          newY = position.y + deltaY;
+        }
+      }
       
       // Keep within viewport bounds
-      const maxWidth = window.innerWidth - position.x;
-      const maxHeight = window.innerHeight - position.y;
+      const maxWidth = window.innerWidth - newX;
+      const maxHeight = window.innerHeight - newY;
       
       newWidth = Math.min(newWidth, maxWidth);
       newHeight = Math.min(newHeight, maxHeight);
       
+      // Ensure position doesn't go off-screen
+      newX = Math.max(0, newX);
+      newY = Math.max(0, newY);
+      
       dispatch(setMessageDocsSize({ width: newWidth, height: newHeight }));
+      dispatch(setMessageDocsPosition({ x: newX, y: newY }));
     }
   };
 
@@ -92,6 +161,256 @@ const MessageDoc = () => {
     setInitialPosition({ x: e.clientX, y: e.clientY });
   };
 
+  // Editor functions
+  const execCommand = (command, value = null) => {
+    if (!editorRef.current) return;
+    
+    editorRef.current.focus();
+    document.execCommand(command, false, value);
+    updateFormatState();
+  };
+
+  const updateFormatState = () => {
+    if (!editorRef.current) return;
+
+    setFormatState({
+      bold: document.queryCommandState('bold'),
+      italic: document.queryCommandState('italic'),
+      underline: document.queryCommandState('underline'),
+      strikethrough: document.queryCommandState('strikeThrough'),
+      align: getAlignment(),
+      orderedList: document.queryCommandState('insertOrderedList'),
+      unorderedList: document.queryCommandState('insertUnorderedList'),
+      blockquote: isInBlockquote(),
+      code: isInCode(),
+      fontSize: document.queryCommandValue('fontSize') || '16px',
+      fontFamily: document.queryCommandValue('fontName') || 'Arial',
+      color: document.queryCommandValue('foreColor') || '#000000'
+    });
+  };
+
+  const getAlignment = () => {
+    if (document.queryCommandState('justifyCenter')) return 'center';
+    if (document.queryCommandState('justifyRight')) return 'right';
+    if (document.queryCommandState('justifyLeft')) return 'left';
+    return 'left';
+  };
+
+  const isInBlockquote = () => {
+    const selection = window.getSelection();
+    if (!selection.rangeCount) return false;
+    
+    let element = selection.getRangeAt(0).commonAncestorContainer;
+    while (element && element !== editorRef.current) {
+      if (element.tagName === 'BLOCKQUOTE') return true;
+      element = element.parentNode;
+    }
+    return false;
+  };
+
+  const isInCode = () => {
+    const selection = window.getSelection();
+    if (!selection.rangeCount) return false;
+    
+    let element = selection.getRangeAt(0).commonAncestorContainer;
+    while (element && element !== editorRef.current) {
+      if (element.tagName === 'CODE') return true;
+      element = element.parentNode;
+    }
+    return false;
+  };
+
+  const handleFormat = (type, value = null) => {
+    switch (type) {
+      case 'bold':
+        execCommand('bold');
+        break;
+      case 'italic':
+        execCommand('italic');
+        break;
+      case 'underline':
+        execCommand('underline');
+        break;
+      case 'strikethrough':
+        execCommand('strikeThrough');
+        break;
+      case 'align':
+        execCommand(`justify${value.charAt(0).toUpperCase() + value.slice(1)}`);
+        break;
+      case 'orderedList':
+        execCommand('insertOrderedList');
+        break;
+      case 'unorderedList':
+        execCommand('insertUnorderedList');
+        break;
+      case 'blockquote':
+        if (formatState.blockquote) {
+          execCommand('formatBlock', '<p>');
+        } else {
+          execCommand('formatBlock', '<blockquote>');
+        }
+        break;
+      case 'code':
+        if (formatState.code) {
+          // Remove code formatting
+          const selection = window.getSelection();
+          if (selection.rangeCount > 0) {
+            const range = selection.getRangeAt(0);
+            const codeElement = range.commonAncestorContainer.closest('code');
+            if (codeElement) {
+              const textContent = codeElement.textContent;
+              const textNode = document.createTextNode(textContent);
+              codeElement.parentNode.replaceChild(textNode, codeElement);
+              range.selectNodeContents(textNode);
+              range.collapse(false);
+              selection.removeAllRanges();
+              selection.addRange(range);
+            }
+          }
+        } else {
+          // Add code formatting
+          const selection = window.getSelection();
+          if (selection.toString().length > 0) {
+            const range = selection.getRangeAt(0);
+            const codeElement = document.createElement('code');
+            codeElement.textContent = selection.toString();
+            range.deleteContents();
+            range.insertNode(codeElement);
+          } else {
+            const codeElement = document.createElement('code');
+            codeElement.textContent = 'código';
+            const range = selection.getRangeAt(0);
+            range.insertNode(codeElement);
+            const newRange = document.createRange();
+            newRange.selectNodeContents(codeElement);
+            selection.removeAllRanges();
+            selection.addRange(newRange);
+          }
+        }
+        updateFormatState();
+        break;
+      case 'fontSize':
+        execCommand('fontSize', value);
+        break;
+      case 'fontFamily':
+        execCommand('fontName', value);
+        break;
+      case 'color':
+        execCommand('foreColor', value);
+        break;
+      case 'link':
+        setShowLinkDialog(true);
+        break;
+      case 'image':
+        setShowImageDialog(true);
+        break;
+      case 'emoji':
+        setShowEmojiPicker(!showEmojiPicker);
+        break;
+      case 'table':
+        insertTable();
+        break;
+      case 'clearFormat':
+        execCommand('removeFormat');
+        break;
+    }
+  };
+
+  const insertEmoji = (emoji) => {
+    if (!editorRef.current) return;
+    
+    const selection = window.getSelection();
+    if (selection.rangeCount > 0) {
+      const range = selection.getRangeAt(0);
+      range.deleteContents();
+      range.insertNode(document.createTextNode(emoji));
+      range.collapse(false);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    setShowEmojiPicker(false);
+    updateFormatState();
+  };
+
+  const insertLink = () => {
+    if (!linkUrl.trim()) return;
+    
+    const selection = window.getSelection();
+    if (selection.toString().length > 0) {
+      execCommand('createLink', linkUrl);
+    } else {
+      const linkElement = document.createElement('a');
+      linkElement.href = linkUrl;
+      linkElement.textContent = linkUrl;
+      const range = selection.getRangeAt(0);
+      range.insertNode(linkElement);
+    }
+    setShowLinkDialog(false);
+    setLinkUrl('');
+    updateFormatState();
+  };
+
+  const insertImage = () => {
+    if (!imageUrl.trim()) return;
+    
+    const imgElement = document.createElement('img');
+    imgElement.src = imageUrl;
+    imgElement.alt = 'Imagen';
+    imgElement.style.maxWidth = '100%';
+    imgElement.style.height = 'auto';
+    
+    const selection = window.getSelection();
+    if (selection.rangeCount > 0) {
+      const range = selection.getRangeAt(0);
+      range.insertNode(imgElement);
+    }
+    setShowImageDialog(false);
+    setImageUrl('');
+    updateFormatState();
+  };
+
+  const insertTable = () => {
+    const tableHTML = `
+      <table style="border-collapse: collapse; width: 100%; margin: 10px 0;">
+        <tr>
+          <td style="border: 1px solid #ddd; padding: 8px;">Celda 1</td>
+          <td style="border: 1px solid #ddd; padding: 8px;">Celda 2</td>
+        </tr>
+        <tr>
+          <td style="border: 1px solid #ddd; padding: 8px;">Celda 3</td>
+          <td style="border: 1px solid #ddd; padding: 8px;">Celda 4</td>
+        </tr>
+      </table>
+    `;
+    
+    const selection = window.getSelection();
+    if (selection.rangeCount > 0) {
+      const range = selection.getRangeAt(0);
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = tableHTML;
+      const tableElement = tempDiv.firstElementChild;
+      range.insertNode(tableElement);
+    }
+    updateFormatState();
+  };
+
+  const handleEditorInput = () => {
+    if (editorRef.current) {
+      const content = editorRef.current.innerHTML;
+      setEditorContent(content);
+      dispatch(setMessageDocsData(content));
+    }
+  };
+
+  const handleEditorFocus = () => {
+    setIsEditing(true);
+  };
+
+  const handleEditorBlur = () => {
+    setIsEditing(false);
+    updateFormatState();
+  };
+
   // Handle refresh
   const handleRefresh = () => {
     dispatch(resetMessageDocs());
@@ -104,7 +423,7 @@ const MessageDoc = () => {
 
   // Handle print
   const handlePrint = async () => {
-    if (!data) return;
+    if (!editorContent) return;
     
     try {
       const element = contentRef.current;
@@ -177,6 +496,28 @@ const MessageDoc = () => {
     }
   }, [isDragging, isResizing, dragOffset, initialSize, initialPosition, resizeDirection]);
 
+  // Handle clicks outside emoji picker and color picker
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (emojiPickerRef.current && !emojiPickerRef.current.contains(event.target)) {
+        setShowEmojiPicker(false);
+      }
+      if (colorPickerRef.current && !colorPickerRef.current.contains(event.target)) {
+        setShowColorPicker(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Update editor content when data changes
+  useEffect(() => {
+    if (data && data !== editorContent) {
+      setEditorContent(data);
+    }
+  }, [data]);
+
   if (!show) return null;
 
   const getStatusIcon = () => {
@@ -204,7 +545,7 @@ const MessageDoc = () => {
     >
       {/* Header */}
       <div className={styles.header}>
-        <div className={styles.title}>MessageDocs</div>
+        <div className={styles.title}>MessageDocs Editor</div>
         <div className={styles.controls}>
           <button 
             className={styles.controlButton}
@@ -237,16 +578,276 @@ const MessageDoc = () => {
         </div>
       </div>
 
-      {/* Content */}
+      {/* Editor Toolbar */}
+      <div className={styles.editorToolbar}>
+        {/* Text Formatting */}
+        <div className={styles.toolbarGroup}>
+          <button 
+            className={`${styles.toolbarButton} ${formatState.bold ? styles.active : ''}`}
+            onClick={() => handleFormat('bold')}
+            title="Negrita"
+          >
+            <strong>B</strong>
+          </button>
+          <button 
+            className={`${styles.toolbarButton} ${formatState.italic ? styles.active : ''}`}
+            onClick={() => handleFormat('italic')}
+            title="Cursiva"
+          >
+            <em>I</em>
+          </button>
+          <button 
+            className={`${styles.toolbarButton} ${formatState.underline ? styles.active : ''}`}
+            onClick={() => handleFormat('underline')}
+            title="Subrayado"
+          >
+            <u>U</u>
+          </button>
+          <button 
+            className={`${styles.toolbarButton} ${formatState.strikethrough ? styles.active : ''}`}
+            onClick={() => handleFormat('strikethrough')}
+            title="Tachado"
+          >
+            <s>S</s>
+          </button>
+        </div>
+
+        {/* Alignment */}
+        <div className={styles.toolbarGroup}>
+          <button 
+            className={`${styles.toolbarButton} ${formatState.align === 'left' ? styles.active : ''}`}
+            onClick={() => handleFormat('align', 'left')}
+            title="Alinear izquierda"
+          >
+            ⬅️
+          </button>
+          <button 
+            className={`${styles.toolbarButton} ${formatState.align === 'center' ? styles.active : ''}`}
+            onClick={() => handleFormat('align', 'center')}
+            title="Centrar"
+          >
+            ↔️
+          </button>
+          <button 
+            className={`${styles.toolbarButton} ${formatState.align === 'right' ? styles.active : ''}`}
+            onClick={() => handleFormat('align', 'right')}
+            title="Alinear derecha"
+          >
+            ➡️
+          </button>
+        </div>
+
+        {/* Lists and Blocks */}
+        <div className={styles.toolbarGroup}>
+          <button 
+            className={`${styles.toolbarButton} ${formatState.orderedList ? styles.active : ''}`}
+            onClick={() => handleFormat('orderedList')}
+            title="Lista numerada"
+          >
+            1️⃣
+          </button>
+          <button 
+            className={`${styles.toolbarButton} ${formatState.unorderedList ? styles.active : ''}`}
+            onClick={() => handleFormat('unorderedList')}
+            title="Lista con viñetas"
+          >
+            •️⃣
+          </button>
+          <button 
+            className={`${styles.toolbarButton} ${formatState.blockquote ? styles.active : ''}`}
+            onClick={() => handleFormat('blockquote')}
+            title="Cita"
+          >
+            💬
+          </button>
+          <button 
+            className={`${styles.toolbarButton} ${formatState.code ? styles.active : ''}`}
+            onClick={() => handleFormat('code')}
+            title="Código"
+          >
+            &lt;/&gt;
+          </button>
+        </div>
+
+        {/* Font Controls */}
+        <div className={styles.toolbarGroup}>
+          <select 
+            className={styles.toolbarSelect}
+            value={formatState.fontFamily}
+            onChange={(e) => handleFormat('fontFamily', e.target.value)}
+            title="Fuente"
+          >
+            {fontFamilies.map(font => (
+              <option key={font} value={font}>{font}</option>
+            ))}
+          </select>
+          <select 
+            className={styles.toolbarSelect}
+            value={formatState.fontSize}
+            onChange={(e) => handleFormat('fontSize', e.target.value)}
+            title="Tamaño de fuente"
+          >
+            {fontSizes.map(size => (
+              <option key={size} value={size}>{size}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Color and Media */}
+        <div className={styles.toolbarGroup}>
+          <button 
+            className={styles.toolbarButton}
+            onClick={() => setShowColorPicker(!showColorPicker)}
+            title="Color de texto"
+            style={{ color: formatState.color }}
+          >
+            🎨
+          </button>
+          <button 
+            className={styles.toolbarButton}
+            onClick={() => handleFormat('link')}
+            title="Insertar enlace"
+          >
+            🔗
+          </button>
+          <button 
+            className={styles.toolbarButton}
+            onClick={() => handleFormat('image')}
+            title="Insertar imagen"
+          >
+            🖼️
+          </button>
+          <button 
+            className={styles.toolbarButton}
+            onClick={() => handleFormat('table')}
+            title="Insertar tabla"
+          >
+            📊
+          </button>
+          <button 
+            className={styles.toolbarButton}
+            onClick={() => handleFormat('emoji')}
+            title="Insertar emoji"
+          >
+            😊
+          </button>
+          <button 
+            className={styles.toolbarButton}
+            onClick={() => handleFormat('clearFormat')}
+            title="Limpiar formato"
+          >
+            🧹
+          </button>
+        </div>
+      </div>
+
+      {/* Color Picker */}
+      {showColorPicker && (
+        <div ref={colorPickerRef} className={styles.colorPicker}>
+          {colors.map(color => (
+            <button
+              key={color}
+              className={styles.colorButton}
+              style={{ backgroundColor: color }}
+              onClick={() => {
+                handleFormat('color', color);
+                setShowColorPicker(false);
+              }}
+              title={color}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Emoji Picker */}
+      {showEmojiPicker && (
+        <div ref={emojiPickerRef} className={styles.emojiPicker}>
+          {emojis.map((emoji, index) => (
+            <button
+              key={index}
+              className={styles.emojiButton}
+              onClick={() => insertEmoji(emoji)}
+            >
+              {emoji}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Link Dialog */}
+      {showLinkDialog && (
+        <div className={styles.dialogOverlay}>
+          <div className={styles.dialog}>
+            <h3>Insertar Enlace</h3>
+            <input
+              type="url"
+              placeholder="https://ejemplo.com"
+              value={linkUrl}
+              onChange={(e) => setLinkUrl(e.target.value)}
+              className={styles.dialogInput}
+            />
+            <div className={styles.dialogButtons}>
+              <button onClick={insertLink} className={styles.dialogButton}>Insertar</button>
+              <button onClick={() => setShowLinkDialog(false)} className={styles.dialogButton}>Cancelar</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Image Dialog */}
+      {showImageDialog && (
+        <div className={styles.dialogOverlay}>
+          <div className={styles.dialog}>
+            <h3>Insertar Imagen</h3>
+            <input
+              type="url"
+              placeholder="https://ejemplo.com/imagen.jpg"
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+              className={styles.dialogInput}
+            />
+            <div className={styles.dialogButtons}>
+              <button onClick={insertImage} className={styles.dialogButton}>Insertar</button>
+              <button onClick={() => setShowImageDialog(false)} className={styles.dialogButton}>Cancelar</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Editor Content */}
       <div className={styles.content}>
+        <div 
+          ref={editorRef}
+          className={styles.editor}
+          contentEditable={true}
+          onInput={handleEditorInput}
+          onFocus={handleEditorFocus}
+          onBlur={handleEditorBlur}
+          onKeyUp={updateFormatState}
+          onMouseUp={updateFormatState}
+          suppressContentEditableWarning={true}
+          dangerouslySetInnerHTML={{ __html: editorContent }}
+        />
+      </div>
+
+      {/* Preview Content (hidden) */}
+      <div style={{ display: 'none' }}>
         <div 
           ref={contentRef}
           className={styles.htmlContent}
-          dangerouslySetInnerHTML={{ __html: data || '<div class="empty-state">No content available</div>' }}
+          dangerouslySetInnerHTML={{ __html: editorContent || '<div class="empty-state">No content available</div>' }}
         />
       </div>
 
       {/* Resize handles */}
+      <div 
+        className={`${styles.resizeHandle} ${styles.resizeTop}`}
+        onMouseDown={(e) => handleResizeStart(e, 'top')}
+      />
+      <div 
+        className={`${styles.resizeHandle} ${styles.resizeLeft}`}
+        onMouseDown={(e) => handleResizeStart(e, 'left')}
+      />
       <div 
         className={`${styles.resizeHandle} ${styles.resizeRight}`}
         onMouseDown={(e) => handleResizeStart(e, 'right')}
@@ -258,6 +859,18 @@ const MessageDoc = () => {
       <div 
         className={`${styles.resizeHandle} ${styles.resizeCorner}`}
         onMouseDown={(e) => handleResizeStart(e, 'right bottom')}
+      />
+      <div 
+        className={`${styles.resizeHandle} ${styles.resizeTopLeft}`}
+        onMouseDown={(e) => handleResizeStart(e, 'top left')}
+      />
+      <div 
+        className={`${styles.resizeHandle} ${styles.resizeTopRight}`}
+        onMouseDown={(e) => handleResizeStart(e, 'top right')}
+      />
+      <div 
+        className={`${styles.resizeHandle} ${styles.resizeBottomLeft}`}
+        onMouseDown={(e) => handleResizeStart(e, 'bottom left')}
       />
     </div>
   );

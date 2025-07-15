@@ -13,7 +13,7 @@ const Reviews = () => {
   const { t } = useTranslation("Landing");
   return (
     <div className={styles.reviewsContainer}>
-      <section className={styles.reviewsSection}>
+      <section className={`${styles.reviewsSection} section`}>
         <h2 className={styles.reviewsTitle}>{t("priceTitle")}</h2>
  
         <div className={styles.startsFrom}>
@@ -32,7 +32,7 @@ const Reviews = () => {
         />
         <TagsLanding />
       </section>
-      <section className={styles.CarrouselContainer}>
+      <section className={`${styles.CarrouselContainer} section`}>
         <h2 className={styles.reviewsTitle}>{t("title")}</h2>
         <SubtitleTemplate
           text={t("subTitle")}
@@ -44,7 +44,7 @@ const Reviews = () => {
       <FAQ />
       <CircleProgressBar />
 
-      <section className={styles.startNowSection}>
+      <section className={`${styles.startNowSection} section`}>
         <h2 className={styles.reviewsTitle}>{t("joinUsTitle")}</h2>
         <SubtitleTemplate
           text={t("joinUsSubTitle")}

@@ -11,7 +11,7 @@ const LinesLandingSection = () => {
   const { t } = useTranslation("Landing");
 
   return (
-    <section className={styles.linesContainer}>
+    <section className={`${styles.linesContainer} section`}>
    
       <h3>
      {t('completeSuite')}

@@ -31,7 +31,7 @@ const Packs = () => {
   return (
     <div className={styles.packsContainer}>
       <div className={styles.stepsContainer} id="facturation">
-        <section className={styles.wrapper}>
+        <section className={`${styles.wrapper} section`}>
           <div className={styles.stepContainer}>
             <div>
               <h2>{t("packsTitle")}</h2>
@@ -53,7 +53,7 @@ const Packs = () => {
 
     
 
-      <section>
+      <section className="section"	>
         <div
           style={{
             display: "flex",
