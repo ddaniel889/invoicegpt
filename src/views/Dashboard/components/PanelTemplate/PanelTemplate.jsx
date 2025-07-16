@@ -292,7 +292,7 @@ const PanelTemplate = ({
     localStorage.setItem("isOpen", `${isOpen}`);
   }, [isOpen]);
 
-  console.log("PanelTemplate render, isOpen:", isOpen);
+  // console.log("PanelTemplate render, isOpen:", isOpen);
 
   // const { showModal } = useSelector((state) => state.user);
 

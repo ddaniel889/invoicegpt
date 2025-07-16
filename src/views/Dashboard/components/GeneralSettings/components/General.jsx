@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import CorporativeModalText from "../../CorporativeModalText/CorporativeModalText";
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
+import SelectCurrencyPopup from "../../SelectCurrencyPopup/SelectCurrencyPopup"
 import { setColorCustom, setTheme } from "../../../../../slices/themeSlices";
 import { useDispatch, useSelector } from "react-redux";
 import { use } from "i18next";
@@ -18,13 +19,16 @@ const General = ({
   setDeleteChats,
   setShowColorPicker,
   selectedCurrency,
+  setSelectedCurrency,
   userData,
   setUserData,
   setSeeBill,
   setTypeDelete,
   setEditingCurrency,
   editingCurrency,
-  maxAccount
+  maxAccount,
+  configuration,
+  setConfiguration
 }) => {
   const [showSelectCurrency, setShowSelectCurrency] = useState(false);
   const { t,i18n } = useTranslation("accountSetting");
@@ -36,6 +40,7 @@ const General = ({
   const [editingMaxAccount,setEditingMaxAccount] = useState(0)
   const {theme,colorCustom} = useSelector((state) => state.theme);
   const {lastPayment} = useSelector((state) => state.user);
+  const [styleFixed, setStyleFixed] = useState(false)
 
   const currenciesOptions = [
     { name: "United States Dollar", code: "USD", symbol: "US$" },
@@ -83,7 +88,7 @@ const General = ({
   });
 
 
-
+const [symbolSelected, setSymbolSelected] = useState("$");
   const [showCorporativeModal, setShowCorporativeModal] = useState(false);
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
@@ -201,6 +206,54 @@ const General = ({
     
       fetchInvoices();
     }, []); // opcional incluir 'dispatch' en dependencias
+
+    const handleConfigurationChange = (field, value, index = null, filterIndex = null) => {
+      setConfiguration(prev => {
+        const updatedLabels = Array.isArray(prev.labels) ? [...prev.labels] : [];
+    
+        if (index !== null && updatedLabels[index]) {
+          const label = { ...updatedLabels[index] };
+    
+          if (filterIndex !== null && Array.isArray(label.filters)) {
+            const updatedFilters = [...label.filters];
+            const filter = { ...updatedFilters[filterIndex] };
+    
+            // ✅ Soporte toggle para 'variables' en filtros
+            if (field === "variables") {
+              const currentArray = Array.isArray(filter.variables) ? [...filter.variables] : [];
+              const exists = currentArray.some(v => v._id === value._id);
+    
+              filter.variables = exists
+                ? currentArray.filter(v => v._id !== value._id)
+                : [...currentArray, value];
+            } else {
+              // Resto de campos normales en filtros
+              filter[field] = value;
+            }
+    
+            updatedFilters[filterIndex] = filter;
+            label.filters = updatedFilters;
+          }
+          // ✅ Soporte original para campos directos en label
+          else if (["plainTextLabels", "labels", "variables"].includes(field)) {
+            label[field] = value;
+          }
+    
+          updatedLabels[index] = label;
+    
+          return {
+            ...prev,
+            labels: updatedLabels
+          };
+        }
+    
+        // ✅ Fallback global
+        return {
+          ...prev,
+          [field]: value
+        };
+      });
+    };
     
     
   return (
@@ -390,6 +443,18 @@ const General = ({
           setSeeBill={setSeeBill}
         />
       )}
+      {showSelectCurrency && <SelectCurrencyPopup
+       setShowSelectCurrencyPopup={setShowSelectCurrency}
+          setSelectedCurrency={setSelectedCurrency}
+          selectedCurrency={selectedCurrency}
+          symbolSelected={symbolSelected}
+          setSymbolSelected={setSymbolSelected}
+          configuration={configuration}
+          handleConfigurationChange={handleConfigurationChange}
+          styleFixed={styleFixed}
+          setStyleFixed={setStyleFixed}
+
+      />}
     </div>
   );
 };

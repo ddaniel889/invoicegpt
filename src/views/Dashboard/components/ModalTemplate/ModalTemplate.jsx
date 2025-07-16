@@ -25,7 +25,7 @@ const ModalTemplate = ({
   // typeTextHeader = "Nuevo",
   reverseMobile,
   // handleDelete,
-  // setShowNewBill,
+  setShowNewBill,
   assets,
   // contact,
   profileImageCenter,
@@ -46,7 +46,7 @@ const ModalTemplate = ({
   setShowPopupNewContact,
   setShowPopupNewAsset,
   saveDraft,
-  setSeeBill, tableId
+  setSeeBill, tableId, docId
 }) => {
   const [t] = useTranslation("Contacts");
   const navigate = useNavigate();
@@ -57,7 +57,7 @@ const ModalTemplate = ({
   const [showOptionsPopup, setShowOptionsPopup] = useState(false)
   const popupButtonRef = useRef(null)
 
-  console.log('esto es conatctId', contactId)
+  // console.log('esto es conatctId', contactId)
 
 
    const scrollRef = useRef();
@@ -91,7 +91,7 @@ const ModalTemplate = ({
           await dispatch(deleteRowTable({tableId,rowId:clientSelected} ))
           dispatch(getTableData(tableId))
         } else if(father == "contact"){
-          console.log('esto es clientSelected',clientSelected)
+          // console.log('esto es clientSelected',clientSelected)
             await dispatch(
             deleteContacts({contactsSelected: clientSelected })
           ).unwrap(); 
@@ -197,10 +197,13 @@ type !== "popup" &&
                                     navigate(`/admin/contacts/${contactId}`,{ state: { backgroundLocation: location } });
                                     setShowPopupNewContact(false)
                                }
-                               else{
+                               else if (father == "asset"){
                                  dispatch(setFatherNewAsset('tables'))
                                  navigate(`/admin/assets/${assetId}`, { state: { backgroundLocation: location } });
                                  setShowPopupNewAsset(false)
+                               } else if (father == "transaction"){
+                                setShowNewBill(false)
+                              navigate(`/admin/docs/${undefined}/${docId}`);
                                }
                                setShowOptionsPopup(false)
                              },
@@ -213,10 +216,14 @@ type !== "popup" &&
                                 handleDelete(contactId)
                                  setShowOptionsPopup(false)
                                  setShowPopupNewContact(false)
-                               }else {
+                               }else if(father == "asset") {
                                  handleDelete(assetId)
                                  setShowOptionsPopup(false)
                                   setShowPopupNewAsset(false)
+                               } else if(father == "transaction"){
+                                 handleDelete(docId)
+                                 setShowOptionsPopup(false)
+                                  setShowNewBill(false)
                                }
                              },
                            },

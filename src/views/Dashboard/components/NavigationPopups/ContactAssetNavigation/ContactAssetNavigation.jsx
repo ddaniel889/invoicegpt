@@ -382,7 +382,7 @@ let newParameters = []
         parameters: ordenado
       }));
     } else {
-      console.log("no entra aca o si")
+      // console.log("no entra aca o si")
     let newParameters = []
     tableView?.parametersContacts?.forEach(parameter => {
       newParameters = [...newParameters, parameter]

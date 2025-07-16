@@ -10,6 +10,7 @@ import {
   createVariable,
   getAllInvoices,
   getTablesWithCounts,
+  getTableDataFiltered,
   refreshTableInfo,
   deleteTable,
   getTableData,
@@ -65,6 +66,7 @@ const userSlices = createSlice({
     lastPayment: '',
     question: '',
     fatherNewBill:"",
+    totalPaginationTables:0,
     notes: [],
     categories: [{
       ref: "editNote",
@@ -255,7 +257,21 @@ const userSlices = createSlice({
       })
 
       .addCase(getTableData.fulfilled, (state, action) => {
+        // console.log('esto es action.payload',action.payload )
         const { tableId, data } = action.payload;
+        // console.log('esto es table id en slice',tableId )
+        // console.log('esto es data en slice', data)
+        if (tableId && data) {
+          state.tableDataMap[tableId] = data;
+        }
+      })
+
+      .addCase(getTableDataFiltered.fulfilled, (state, action) => {
+        // console.log('esto es action.payload',action.payload )
+        const { tableId, data, total } = action.payload;
+        // console.log('esto es table id en slice',tableId )
+        // console.log('esto es data en slice', data)
+        if(total > state.totalPaginationTables ) state.totalPaginationTables = total
         if (tableId && data) {
           state.tableDataMap[tableId] = data;
         }

@@ -1520,6 +1520,29 @@ export const getTableData = createAsyncThunk(
 );
 
 
+export const getTableDataFiltered = createAsyncThunk(
+  "user/get-table-data-filtered",
+  async ({tableId, search = "", limit = 20, skip = 0, sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder} , { rejectWithValue }) => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      const token = user.accessToken;
+      const response = await apiBackend.post(`/user/get-table-data-filtered?search=${search}&limit=${limit}&skip=${skip}`, 
+        { sortAlpha,statusFilter,sortQuantity,sortDate,dateOrder,tableId}, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+      return {
+        tableId,
+        total: response.data.total,
+        data: response.data.row // <-- este es el array con los documentos tipo "row"
+      };
+    } catch (error) {
+       return rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);
+
 export const updateTableType = createAsyncThunk(
   "user/update-table-type",
   async ({ tableId, newType, newHeaders }, { rejectWithValue }) => {

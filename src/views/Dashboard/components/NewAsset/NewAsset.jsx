@@ -1069,7 +1069,7 @@ if(tableView?.parametersTables?.[contactTableId]?.length > 0 )  await dispatch(c
   }
 
 
-            console.log('esto es asset', asset)
+            // console.log('esto es asset', asset)
 
   return (
     <div className={typeContainer !== "popup" && styles.overlay} style={customStyleOverlay}>
@@ -1098,6 +1098,7 @@ if(tableView?.parametersTables?.[contactTableId]?.length > 0 )  await dispatch(c
           assetId={asset?._id}
           fn={fn}
           setShowPopupNewAsset={setShowPopupNewAsset}
+          tableId={tableId}
 
         >
           <div className={styles.popupNewContaier} style={customStylePopupNewContaier}>
