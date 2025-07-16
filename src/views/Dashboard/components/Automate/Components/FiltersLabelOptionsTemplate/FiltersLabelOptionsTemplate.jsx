@@ -29,6 +29,8 @@ const FiltersLabelOptionsTemplate = ({
   handleConfigurationChange,
   setShowVariableModal,
   setTypeVariableModal,
+  selectedAutomates,
+  setSelectedAutomates
 }) => {
   const dispatch = useDispatch();
   const [t] = useTranslation("AutomatesComponent");
@@ -174,13 +176,13 @@ const FiltersLabelOptionsTemplate = ({
     ...(configuration?.labels?.[index]?.conditions || []),
   
     // Desde automateSelected[*].labels[*].conditions (cada conditions es un arreglo)
-    ...(configuration?.automateSelected || []).flatMap(automate =>
+    ...(selectedAutomates || []).flatMap(automate =>
       (automate.labels || []).flatMap(filter =>
         Array.isArray(filter.conditions) ? filter.conditions : []
       )
     )
   ];
-console.log('combinedMentionOptions',combinedMentionOptions)
+console.log('combinedMentionOptions selectedAutomates',combinedMentionOptions)
   return (
     <div className={styles.FiltersLabelOptionsTemplate}>
       {optionsSecond === "carrusel" ? (
@@ -310,6 +312,7 @@ console.log('combinedMentionOptions',combinedMentionOptions)
         textConfiguration={
           configuration?.labels?.[index]?.filters[filterIndex].labels || ""
         }
+        
         textPlain={
           configuration?.labels?.[index]?.filters?.[filterIndex]
             .plainTextLabels || ""

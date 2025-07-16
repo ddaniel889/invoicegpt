@@ -483,7 +483,31 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       min: 0,
       max: 0,
     },
-
+    labels: {
+      name: "",
+      conditions: [
+        {
+          title: "",
+          description: "",
+        },
+      ],
+      newCondition: {
+        title: "",
+        description: "",
+      },
+      filters: [
+        {
+          id: Date.now(),
+          conditionCurrency: {
+            title: "",
+            description: "",
+          },
+          conditionOperator: "CONTAINS",
+          conditionValue: "",
+          type: "Condition",
+        },
+      ],
+    },
     inputType: true,
 
     labels: null,
@@ -503,7 +527,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       info6: false,
       info7: false,
       info8: false,
-      info9: false,
+      info9: true,
     },
     actionFrequency: null,
 

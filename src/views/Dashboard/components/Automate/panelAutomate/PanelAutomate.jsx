@@ -114,17 +114,14 @@ const PanelAutomate = ({
         const matched = data.find(item => item.type === automationType);
   
         if (matched) {
-          console.log('matched type:', matched.type, 'role:', matched.role);
           setRoleAutomate(matched.role); // 👉 Setear role encontrado
         }
   
-        console.log('se actualiza a esto: ', automation);
         if(automation){
           typeContent(automationType, automation);
         }
       }
   
-      console.log('se obtuvo esta automatizacion: ', response);
     };
   
     getAutomate();

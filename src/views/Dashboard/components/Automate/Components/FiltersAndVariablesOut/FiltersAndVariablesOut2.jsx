@@ -26,7 +26,9 @@ const FiltersAndVariablesOut2 = ({
   type,
   buttonValue = "Generar",
   setShowVariableModal,
-  setTypeVariableModal
+  setTypeVariableModal,
+  selectedAutomates,
+  setSelectedAutomates
 }) => {
   const [t] = useTranslation(["AutomatesComponent","Preview"]);
   const { user } = useSelector((state) => state.user)
@@ -944,6 +946,8 @@ const FiltersAndVariablesOut2 = ({
                         conditionCurrency={filter.conditionCurrency.title || ""}
                         setShowVariableModal={setShowVariableModal}
                         setTypeVariableModal={setTypeVariableModal}
+                        setSelectedAutomates={setSelectedAutomates}
+                        selectedAutomates={selectedAutomates}
                         setConditionCurrency={(value) =>
                           updateFilterProperty(
                             index,
