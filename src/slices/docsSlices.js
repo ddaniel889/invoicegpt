@@ -18,9 +18,11 @@ const docsSlices = createSlice({
     doc: {
       show: false,
       data: "",
+      docId: null, // Agregar docId para sincronización
       status: "minimized", // "expanded" | "minimized" | "fullscreen"
       createdAt: null,
       updatedAt: null,
+      selectedSectionId: null, // Nueva propiedad para la sección seleccionada
       position: {
         x: window.innerWidth - 320,
         y: 20
@@ -49,6 +51,9 @@ const docsSlices = createSlice({
         state.doc.createdAt = new Date().toISOString();
       }
     },
+    setMessageDocsDocId: (state, action) => {
+      state.doc.docId = action.payload;
+    },
     setMessageDocsStatus: (state, action) => {
       state.doc.status = action.payload;
     },
@@ -58,10 +63,32 @@ const docsSlices = createSlice({
     setMessageDocsSize: (state, action) => {
       state.doc.size = action.payload;
     },
+    setMessageDocsSelectedSection: (state, action) => {
+      state.doc.selectedSectionId = action.payload;
+    },
     resetMessageDocs: (state) => {
       state.doc.data = "";
+      state.doc.docId = null;
       state.doc.createdAt = null;
       state.doc.updatedAt = null;
+      state.doc.selectedSectionId = null;
+    },
+    clearMessageDocs: (state) => {
+      state.doc.show = false;
+      state.doc.data = "";
+      state.doc.docId = null;
+      state.doc.status = "minimized";
+      state.doc.createdAt = null;
+      state.doc.updatedAt = null;
+      state.doc.selectedSectionId = null;
+      state.doc.position = {
+        x: window.innerWidth - 320,
+        y: 20
+      };
+      state.doc.size = {
+        width: 300,
+        height: 400
+      };
     }
   },
   extraReducers: (builder) => {
@@ -113,10 +140,13 @@ export const {
   clearDoc, 
   setMessageDocsShow, 
   setMessageDocsData, 
+  setMessageDocsDocId, 
   setMessageDocsStatus, 
   setMessageDocsPosition, 
   setMessageDocsSize, 
-  resetMessageDocs 
+  setMessageDocsSelectedSection,
+  resetMessageDocs,
+  clearMessageDocs
 } = docsSlices.actions;
 
 export default docsSlices.reducer;

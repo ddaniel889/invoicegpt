@@ -20,6 +20,10 @@ import { ReactComponent as ImageIcon } from "../../assets/imageIcon.svg";
 import { ReactComponent as SoundOffIcon } from "../../assets/SoundOffIcon.svg";
 import { ReactComponent as SoundOnIcon } from "../../assets/SoundOnIcon.svg";
 import { ReactComponent as TokenOpenAI } from "../../assets/tokenOpenAI.svg";
+import { ReactComponent as IconArrowDown } from "../../assets/icon-arrow-down.svg";
+import { ReactComponent as IconVerify } from "./assets/icon-verify.svg";
+import { ReactComponent as IconCancel } from "./assets/icon-cancel.svg";
+
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import * as XLSX from "xlsx";
 import React, { useState } from "react";
@@ -44,7 +48,7 @@ import AutomateDataComponent from "../../components/Automate/utils/automatesJson
 import ChatTags from "./ChatTags/ChatTags.jsx";
 
 import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
-import { ReactComponent as IconVerify } from "./assets/icon-verify.svg";
+// import { ReactComponent as IconVerify } from "./assets/icon-verify.svg";
 
 import { ReactComponent as IconAgent } from "./assets/icon-agent.svg";
 import { ReactComponent as IconAttach } from "./assets/icon-attach.svg";
@@ -111,7 +115,7 @@ import MessageApi from "./ApiPage/ApiPage.jsx";
 
 import DonutTimer from "./DonutTimer/DonutTimer.jsx";
 
-import { setMessageDocsShow, setMessageDocsData } from "../../../../slices/docsSlices";
+import { setMessageDocsShow, setMessageDocsData, setMessageDocsDocId, setMessageDocsSelectedSection } from "../../../../slices/docsSlices";
 import CreateApiConnection from "./CreateApiConnection/CreateApiConnection.jsx";
 
 export const ChatBody = ({
@@ -179,6 +183,8 @@ export const ChatBody = ({
     selectedAgent
   } = useSelector((state) => state.chat);
 
+  const { selectedSectionId } = useSelector((state) => state.docs.doc);
+
 
   const recommendedQuestions = [
     t("recommendedQuestions1"),
@@ -199,7 +205,6 @@ export const ChatBody = ({
   ];
 
   const imageExtensions = ["png", "jpg", "jpeg", "gif", "bmp", "svg", "webp"];
-
 
 
 
@@ -255,6 +260,7 @@ export const ChatBody = ({
   const [showVoiceRecorder, setShowVoiceRecorder] = useState(false);
   const [voiceMessage, setVoiceMessage] = useState(null);
   const [editingVariableIndices, setEditingVariableIndices] = useState([]);
+  const [editingVariableValues, setEditingVariableValues] = useState({});
 
 
   let lastDateLabel = null;
@@ -733,7 +739,6 @@ export const ChatBody = ({
       method: "POST",
       body: JSON.stringify({
         text: 'event',
-
         isAutomate: true,
         automate: updatedEvents,
         file: filePayload
@@ -777,7 +782,7 @@ export const ChatBody = ({
               if (line.trim()) {
                 try {
                   const chunk = JSON.parse(line);
-                  const { text, type, threadId } = chunk.data;
+                  const { text, type, threadId, docId } = chunk.data;
                   setTokenInput(chunk?.data?.input.token)
 
                   setTokenOutput(chunk?.data?.output.token)
@@ -1163,12 +1168,53 @@ export const ChatBody = ({
 
 
 
-  const toggleVariableEditing = (index) => {
-    setEditingVariableIndices(prev =>
-      prev.includes(index)
-        ? prev.filter(i => i !== index)
-        : [...prev, index]
-    );
+  const toggleVariableEditing = (index, originalValue) => {
+    setEditingVariableIndices(prev => {
+      const isCurrentlyEditing = prev.includes(index);
+      if (isCurrentlyEditing) {
+        // Si está editando, desactivar edición
+        return prev.filter(i => i !== index);
+      } else {
+        // Si no está editando, activar edición
+        setEditingVariableValues(prev => ({
+          ...prev,
+          [index]: originalValue
+        }));
+        return [...prev, index];
+      }
+    });
+  };
+
+  const handleVariableChange = (index, value) => {
+    setEditingVariableValues(prev => ({
+      ...prev,
+      [index]: value
+    }));
+  };
+
+  const handleVariableSave = (index) => {
+    // Aquí podrías guardar el valor editado en el estado del mensaje
+    // Por ahora solo salimos del modo edición
+    setEditingVariableIndices(prev => prev.filter(i => i !== index));
+  };
+
+  const handleVariableCancel = (index) => {
+    setEditingVariableIndices(prev => prev.filter(i => i !== index));
+    setEditingVariableValues(prev => {
+      const newValues = { ...prev };
+      delete newValues[index];
+      return newValues;
+    });
+  };
+
+  const handleVariableKeyDown = (e, index) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleVariableSave(index);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      handleVariableCancel(index);
+    }
   };
 
   const handleSendVoice = ({ audioBlob, samples }) => {
@@ -1863,7 +1909,37 @@ export const ChatBody = ({
 
 
 
+  const [expandedMessages, setExpandedMessages] = useState(new Set())
 
+  // Function to navigate between sections in MessageDoc
+  const navigateToSection = (direction = 'next') => {
+    // Find the MessageDoc component in the DOM
+    const messageDocContainer = document.querySelector('[class^="messageDocContainer"]');
+    if (messageDocContainer) {
+      const editor = messageDocContainer.querySelector('[class^="editor_"]');
+
+      console.log('editor', editor)
+      if (editor) {
+        const sections = Array.from(editor.querySelectorAll('section'));
+        const currentIndex = sections.findIndex(section => section.id === selectedSectionId);
+
+        if (currentIndex !== -1) {
+          let newIndex;
+          if (direction === 'next') {
+            newIndex = (currentIndex + 1) % sections.length;
+          } else {
+            newIndex = currentIndex === 0 ? sections.length - 1 : currentIndex - 1;
+          }
+
+          const newSection = sections[newIndex];
+          if (newSection && newSection.id) {
+            dispatch(setMessageDocsSelectedSection(newSection.id));
+            newSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }
+      }
+    }
+  };
 
   return (
     <>
@@ -2291,12 +2367,69 @@ export const ChatBody = ({
                             data-timestamp={message.timestamp}
                             className={`${styles.message} ${styles.botMessage}`}
                           >
+                            {/* {JSON.stringify(message)} */}
                             <div className={styles.message}>
                               <img
                                 src={facturaGPTBlack}
                                 className={styles.avatarBot}
                               />
-                              {message.isGraph ? (
+                              {message.docId ? (
+                                <div className={styles.isDoc}>
+                                  <div className={styles.isDocContainer}>
+                                    <div className={styles.docMessage}>
+                                      <div className={styles.docMessageHeader}>
+                                        <p>📄 Documento generado</p>
+                                        <button
+                                          className={styles.viewDocButton}
+                                          onClick={() => {
+                                            console.log('ertyt', message)
+                                            dispatch(setMessageDocsShow(true));
+                                            dispatch(setMessageDocsData(message.text.html));
+                                            dispatch(setMessageDocsDocId(message.docId));
+                                          }}
+                                        >
+                                          Ver documento
+                                        </button>
+                                      </div>
+                                      <div
+                                        className={`${styles.docMessageContent} ${expandedMessages.has(message.timestamp) ? styles.docMessageContentShowMore : ''}`}
+                                        dangerouslySetInnerHTML={{
+                                          __html: message.text.html
+                                        }}
+                                      />
+                                    </div>
+                                    <div
+                                      onClick={() => {
+                                        setExpandedMessages(prev => {
+                                          const newSet = new Set(prev);
+                                          if (newSet.has(message.timestamp)) {
+                                            newSet.delete(message.timestamp);
+                                          } else {
+                                            newSet.add(message.timestamp);
+                                          }
+                                          return newSet;
+                                        });
+                                      }}
+                                      className={`${styles.docMessageShowMore} ${expandedMessages.has(message.timestamp) ? styles.docMessageShowMoreShowMore : ''}`}
+                                    >
+                                      <div>
+                                        {expandedMessages.has(message.timestamp) ? 'Show less' : 'Show more'}
+                                        <IconArrowDown />
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div className={styles.isDocLogs}>
+                                    <ul>
+                                      <li>
+                                        <b>Cambios.. el texto del usuario</b>
+                                        <p>
+                                          Hace 10 minutos
+                                        </p>
+                                      </li>
+                                    </ul>
+                                  </div>
+                                </div>
+                              ) : message.isGraph ? (
                                 <div
                                   dangerouslySetInnerHTML={{
                                     __html: message.text,
@@ -2334,16 +2467,31 @@ export const ChatBody = ({
                                       <ul>
                                         {message?.text?.variable?.map((item, index) => {
                                           const isEditing = editingVariableIndices.includes(index);
+                                          const editingValue = editingVariableValues[index] || item.value;
 
                                           return (
                                             <li key={index} className={styles.automateVariable}>
                                               <div>
                                                 <b>{item.key || 'not found'}</b>
-                                                <p>{item.value || 'not found'}</p>
+                                                {!isEditing ? (
+                                                  <p>
+                                                    {item.value}
+                                                  </p>
+                                                ) : (
+                                                  <input
+                                                    value={editingValue}
+                                                    onChange={(e) => handleVariableChange(index, e.target.value)}
+                                                    data-variable-index={index}
+                                                    onKeyDown={(e) => handleVariableKeyDown(e, index)}
+                                                    onBlur={() => handleVariableSave(index)}
+                                                    autoFocus
+                                                  />
+                                                )}
+
                                                 {!isEditing && (
                                                   <button
                                                     className={styles.buttonIcon}
-                                                    onClick={() => toggleVariableEditing(index)}
+                                                    onClick={() => toggleVariableEditing(index, item.value)}
                                                   >
                                                     <IconEdit />
                                                   </button>
@@ -2356,7 +2504,7 @@ export const ChatBody = ({
                                                 {isEditing && (
                                                   <button
                                                     className={styles.saveButton}
-                                                    onClick={() => toggleVariableEditing(index)}
+                                                    onClick={() => handleVariableSave(index)}
                                                   >
                                                     Guardar
                                                   </button>
@@ -2374,7 +2522,6 @@ export const ChatBody = ({
                                             onClick={() => {
                                               const fn = `fn-${item.fn}`
 
-                                              console.log('fn timestamp', message.timestamp)
                                               handleSendMessage({
                                                 text: fn,
                                                 type: 'fn',
@@ -2382,11 +2529,6 @@ export const ChatBody = ({
                                                 agentName: selectedAgent?.name,
                                                 agentId: selectedAgent?._id,
                                               })
-                                              // dispatch(setShowAutomation(true));
-                                              // navigate(
-                                              //   `/admin/chat/${selectedAgent._id}/${chatId}?automation=${message?.text?.find((item) => item.type === "automate")?.data?.id}`,
-                                              //   "_blank"
-                                              // );
                                             }}
                                           >
                                             <div className={styles.automateItemIcon} >
@@ -2602,27 +2744,6 @@ export const ChatBody = ({
                                 />
                               ) : message.isViewer ? (
                                 <ViewerContainer message={message} />
-                              ) : message.isDoc ? (
-                                <div className={styles.isDoc}>
-                                  <div className={styles.docMessage}>
-                                    <p>📄 Documento generado</p>
-                                    <button
-                                      className={styles.viewDocButton}
-                                      onClick={() => {
-                                        dispatch(setMessageDocsShow(true));
-                                        dispatch(setMessageDocsData(message.text));
-                                      }}
-                                    >
-                                      Ver documento
-                                    </button>
-                                    <div 
-                                    className={styles.docMessageContent}
-                                      dangerouslySetInnerHTML={{
-                                        __html: message.text.html
-                                      }}
-                                    />
-                                  </div>
-                                </div>
                               ) : (
                                 <div
                                   dangerouslySetInnerHTML={{
@@ -2649,7 +2770,7 @@ export const ChatBody = ({
               )
             )}
             {chatAutomate && messages.length == 0 && (
-              <CreateApiConnection/>
+              <CreateApiConnection />
             )}
             {messages && messages?.at(-1)?.type === "me" && (
               <div className={`${styles.message} ${styles.botMessage}`}>
@@ -2811,6 +2932,61 @@ export const ChatBody = ({
                   </div>
                 )}
 
+                {/* Section Indicator */}
+                {selectedSectionId && (
+                  <div className={styles.sectionIndicator}>
+                    <div className={styles.sectionInfo}>
+                      <span className={styles.sectionId}>📄 {selectedSectionId.substring(0, 8)}...</span>
+                      <div className={styles.sectionActions}>
+                        <button
+                          className={styles.sectionActionBtn}
+                          onClick={() => {
+                            // Navigate to previous section
+                            navigateToSection('prev');
+                          }}
+                          title="Previous Section (↑)"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          className={styles.sectionActionBtn}
+                          onClick={() => {
+                            // Navigate to next section
+                            navigateToSection('next');
+                          }}
+                          title="Next Section (↓)"
+                        >
+                          ↓
+                        </button>
+                        <button
+                          className={styles.sectionActionBtn}
+                          onClick={() => dispatch(setMessageDocsSelectedSection(null))}
+                          title="Clear Selection (Esc)"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    </div>
+                    <div className={styles.sectionLogs}>
+                      <ul>
+                        <li>
+                          {true ? (
+                            <IconVerify />
+                          ) : (
+                            <IconCancel />
+                          )}
+                          <p>
+                          Cambios.. el texto del usuario
+                          </p>
+                          <b>
+                            Hace 10 minutos
+                          </b>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                )}
+
                 <textarea
                   ref={textareaRef}
                   spellCheck="false"
@@ -2913,10 +3089,10 @@ export const ChatBody = ({
                           agentName: selectedAgent?.name,
                           agentId: selectedAgent?._id,
                           isRAG: items,
-                          isDoc: {
-                            id: '123',
-                            html: '<h2>hello world</h2>'
-                          }
+                          // docId: {
+                          //   id: '123',
+                          //   html: '<h2>hello world</h2>'
+                          // }
                         });
                       } else {
                         handleChat({
@@ -3509,6 +3685,7 @@ const ChatView = ({ }) => {
       navigate(`/admin/chat/${agentId}/${selectedChat}`);
 
       let threadId = null
+      let docId = null
 
       console.log('last message', messages[messages.length - 1])
       if (newChat) {
@@ -3516,6 +3693,13 @@ const ChatView = ({ }) => {
       } else {
         const lastMessage = messages[messages.length - 1]
         threadId = lastMessage?.threadId || null
+        docId = lastMessage?.docId || null
+      }
+
+      // Si existe selectedSectionId, modificar el docId
+      if (selectedSectionId) {
+        docId = `docId_${selectedSectionId}`
+        console.log('Enviando docId con sección:', docId)
       }
 
       const startTime = Date.now();
@@ -3531,6 +3715,7 @@ const ChatView = ({ }) => {
           ...(isRAG && { isRAG: isRAG }),
           ...(showReply.timestamp && { replyId: showReply }),
           ...(threadId && { threadId: threadId }),
+          ...(docId && { docId: docId }),
         }),
         headers: {
           "Content-Type": "application/octet-stream",
@@ -3550,8 +3735,8 @@ const ChatView = ({ }) => {
             text,
             timestamp,
             threadId,
-            replyId,
             docId,
+            replyId,
             isRecord,
             isGraph,
             isApi,
@@ -3563,12 +3748,11 @@ const ChatView = ({ }) => {
             isAudio,
             isOnline,
             isViewer,
-            isDoc,
           }) => {
             setMessages((prevMessages) => {
               const newMessages = [...prevMessages];
 
-              if (isRAG || isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer || isDoc) {
+              if (docId || isRAG || isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer) {
                 accumulatedText = text;
               } else {
                 accumulatedText += text;
@@ -3590,9 +3774,10 @@ const ChatView = ({ }) => {
                 isAudio && (newMessages[newMessages.length - 1].isAudio = isAudio);
                 isOnline && (newMessages[newMessages.length - 1].isOnline = isOnline);
                 isViewer && (newMessages[newMessages.length - 1].isViewer = isViewer);
-                isDoc && (newMessages[newMessages.length - 1].isDoc = isDoc);
+                // isDoc && (newMessages[newMessages.length - 1].isDoc = isDoc);
                 isRAG && (newMessages[newMessages.length - 1].isRAG = isRAG);
                 threadId && (newMessages[newMessages.length - 1].threadId = threadId);
+                docId && (newMessages[newMessages.length - 1].docId = docId);
                 replyId && (newMessages[newMessages.length - 1].replyId = replyId);
                 docId && (newMessages[newMessages.length - 1].docId = docId);
               } else {
@@ -3611,11 +3796,11 @@ const ChatView = ({ }) => {
                   ...(isAudio && { isAudio: isAudio }),
                   ...(isOnline && { isOnline: isOnline }),
                   ...(isViewer && { isViewer: isViewer }),
-                  ...(isDoc && { isDoc: isDoc }),
+                  // ...(isDoc && { isDoc: isDoc }),
                   ...(isRAG && { isRAG: isRAG }),
                   ...(threadId && { threadId: threadId }),
+                  ...(docId && { docId: docId }),
                   ...(replyId && { replyId: replyId }),
-                  ...(docId && { docId: docId })
                 });
               }
               return newMessages;
@@ -3650,11 +3835,13 @@ const ChatView = ({ }) => {
                 if (line.trim()) {
                   try {
                     const chunk = JSON.parse(line);
-                    const { text, type, threadId, timestamp } = chunk.data;
+                    const { text, type, threadId, docId, timestamp } = chunk.data;
                     setTokenOutput((prev) => Number(prev || 0) + Number(chunk?.data?.output.token));
 
                     console.log("chunk", text)
                     console.log("threadId", threadId)
+                    console.log("docId", docId)
+                    console.log("type", type)
 
                     setShowInfoMessage(true)
 
@@ -3775,26 +3962,38 @@ const ChatView = ({ }) => {
                       insertMessage({ text, isViewer: true, threadId, timestamp });
                     } else if (type == "doc") {
                       // Activar el componente MessageDoc con el contenido del documento
-                      console.log('doccccccc', text)
+                      // console.log('doccccccc', text)
                       let html = ''
                       if (text.status == 200) {
-
                         html = text.html
+                        text.isAutomate = false
 
+                      } else if (text.status == 201) {
+                        const updateMessages = messages.map(message => {
+                          if (message.timestamp !== text.timestamp) {
+                            return message
+                          }
+                        }).filter(Boolean)
+                        setMessages(updateMessages)
+                      } else if (text.status == 202) {
+                        const updateMessages = messages.map(message => {
+                          if (message.timestamp !== text.timestamp) {
+                            return message
+                          }
+                        }).filter(Boolean)
+                        setMessages(updateMessages)
                       }
 
 
-                      dispatch(setMessageDocsShow(true));
-                      dispatch(setMessageDocsData(html));
-                      insertMessage({ text, isDoc: true, threadId, timestamp });
+                      // dispatch(setMessageDocsShow(true));
+                      // dispatch(setMessageDocsData(html));
+                      insertMessage({ text, docId: text.id, timestamp });
                     } else if (type == "fn") {
-                      console.log('text fn', text, timestamp)
                       if (text && text.status == 500) { // cancelApiScraping  
                         const updateMessages = messages.map(message => {
                           if (message.timestamp === text.timestamp) {
                             return {
                               ...message,
-                              // timestamp: text.timestamp,
                               text: {
                                 ...message.text,
                                 status: 500
@@ -3806,7 +4005,6 @@ const ChatView = ({ }) => {
                         setMessages(updateMessages)
                       } else if (text && text.status == 201) { // createApiScraping
                         const updateMessages = messages.map(message => {
-                          console.log('message', message.timestamp, timestamp)
                           if (message.timestamp !== text.timestamp) {
                             return message
                           }

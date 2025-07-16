@@ -97,7 +97,7 @@
             margin: 2px 0px;
             display: inline-flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 2px;
             width: 100%;
 
             li {
@@ -115,7 +115,7 @@
                 align-items: center;
                 justify-content: space-between;
                 gap: 5px;
-                height: 20px;
+                height: 26px;
 
                 &:hover {
                     background-color: var(--ececf1-background);

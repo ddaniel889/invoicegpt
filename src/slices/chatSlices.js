@@ -49,6 +49,33 @@ const chatSlice = createSlice({
         messages: [],
       };
     },
+    updateMessageByDocId: (state, action) => {
+      const { docId, newText } = action.payload;
+      // Actualizar en currentChat.messages
+      if (state.currentChat.messages) {
+        const messageIndex = state.currentChat.messages.findIndex(
+          message => message.docId === docId
+        );
+        if (messageIndex !== -1) {
+          state.currentChat.messages[messageIndex].text = {
+            ...state.currentChat.messages[messageIndex].text,
+            html: newText
+          };
+        }
+      }
+      // Actualizar en messages (para compatibilidad)
+      if (state.messages) {
+        const messageIndex = state.messages.findIndex(
+          message => message.docId === docId
+        );
+        if (messageIndex !== -1) {
+          state.messages[messageIndex].text = {
+            ...state.messages[messageIndex].text,
+            html: newText
+          };
+        }
+      }
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -75,9 +102,9 @@ const chatSlice = createSlice({
         state.loading = false;
         state.currentChat = {
           id: action.meta.arg.chatId,
-          messages: action.payload.messages,
-          autoClear: action.payload.autoClear,
-          searchInWeb: action.payload.searchInWeb,
+          messages: action.payload?.messages || [],
+          autoClear: action.payload?.autoClear || false,
+          searchInWeb: action.payload?.searchInWeb || false,
         };
       })
       .addCase(fetchByChat.rejected, (state, action) => {
@@ -128,7 +155,8 @@ export const {
   setSelectedAgent,
   setMessages,
   setChatAgentId,
-  setChatList 
+  setChatList,
+  updateMessageByDocId
 } = chatSlice.actions;
 
 export default chatSlice.reducer;
