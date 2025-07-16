@@ -21,9 +21,9 @@ const meetGPT = async ({
   chatId,
   timestamp,
   threadId,
+  docId,
   replyId,
   isRAG,
-  isDoc
 }) => {
   return new Promise(async (resolve, reject) => {
     try {
@@ -61,45 +61,24 @@ const meetGPT = async ({
       if (prompt.startsWith('fn-')) {
         const fn = prompt.split('-')[1]
 
-        console.log('fnnnnn-', fn)
-
-
         switch (fn) {
           case 'createApiScraping':
-            createApiScraping({
-              res,
-              token,
-              agent,
-              prompt,
-              userId: id,
-              agentId,
-              chatId,
-              timestamp,
-            })
+            createApiScraping({ res, userId: id, agentId, chatId, timestamp, })
             break
           case 'cancelApiScraping':
-            cancelApiScraping({
-              res,
-              token,
-              agent,
-              prompt,
-              userId: id,
-              agentId,
-              chatId,
-              timestamp,
-            })
+            cancelApiScraping({ res, userId: id, chatId, timestamp })
             break
           case 'createTableFromApi':
-            createTableFromApi({
-              res,
-              token,
-              agent,
-              prompt,
-              userId: id,
-              agentId,
-              chatId,
-              timestamp,
-            })
+            createTableFromApi({ res, userId: id, agentId, chatId, timestamp, })
+            break
+          case 'addDoc':
+            addDoc({ res, userId: id, token, prompt, agentId, chatId, timestamp, })
+            break
+          case 'openDoc':
+            openDoc({ res, userId: id, chatId, timestamp, })
+            break
+          case 'cancelDoc':
+            cancelDoc({ res, userId: id, chatId, timestamp, })
             break
         }
 
@@ -149,7 +128,7 @@ const meetGPT = async ({
       Eres un agente que tiene que devolverme un JSON con el siguiente formato:
 
       {
-        "type": "table" | "automate" | "action" | "graph" | "api" | "other" | "audio" | "image" | "online" | "edit-docs" | "edit-assets" | "edit-contacts" | "edit-agents" | "add-docs" | "add-assets" | "add-contacts" | "add-agents" | "delete-docs" | "delete-assets" | "delete-contacts" | "delete-agents" | "search-docs" | "search-assets" | "search-contacts" | "search-agents" | "exit-automate",
+        "type": "table" | "automate" | "action" | "graph" | "api" | "other" | "audio" | "image" | "online" | "edit-docs" | "edit-assets" | "edit-contacts" | "edit-agents" | "add-docs" | "add-assets" | "add-contacts" | "add-agents" | "delete-agents" | "search-docs" | "search-assets" | "search-contacts" | "search-agents" | "exit-agent",
       
         "data": {
           "key": "value"
@@ -169,27 +148,24 @@ const meetGPT = async ({
       - image: Si el usuario te pide una imagen
       - online: Si el usuario te pide una conexión online o buscar cualquier cosa en internet
       - other: Si no está buscando nada en especifico o no se puede determinar el tipo
-       Especiales:
-      - add-docs: Si el usuario te pide crear un documento, html, diseño, pdf, excel, si quiere eliminar un campo o parametro, si quiere eliminarlo por completo "delete-docs".
-      - edit-docs: Si el usuario te pide editar un documento o parametro de él, si quiere eliminar un campo o parametro, si quiere eliminarlo por completo "delete-docs".
-      - edit-assets: Si el usuario te pide editar un activo o parametro de él, si quiere eliminar un campo o parametro, si quiere eliminarlo por completo "delete-assets".
-      - edit-contacts: Si el usuario te pide editar un contacto o parametro de él, si quiere eliminar un campo o parametro, si quiere eliminarlo por completo "delete-contacts".
-      - edit-agents: Si el usuario te pide editar un agente o parametro de él, si quiere eliminar un campo o parametro, si quiere eliminarlo por completo "delete-agents".
+      Ordenes:
+      - exit-agent: Si el usuario quiere salir de una automatización o documento diciendo cualquier tipo como "salir", "parar", "desconectar", "terminar", "cancelar", "stop", "exit", "quit", "end", "finish", "no más", "basta", "ya no", "detener", "interrumpir"
+      Especiales:
+      - add-docs: Si el usuario te pide crear un documento, html, diseño, pdf, excel
+      - edit-docs: Si el usuario te pide editar un documento o parametro de él
+      - edit-assets: Si el usuario te pife editar un activo o parametro de él
+      - edit-contacts: Si el usuario te pide editar un contacto o parametro de él
+      - edit-agents: Si el usuario te pide editar un agente o parametro de él
       - add-assets: Si el usuario te pide agregar un activo
       - add-contacts: Si el usuario te pide agregar un contacto
       - add-agents: Si el usuario te pide agregar un agente
-      - delete-docs: Si el usuario te pide eliminar un documento
-      - delete-assets: Si el usuario te pide eliminar un assets
-      - delete-contacts: Si el usuario te pide eliminar un contacto
-      - delete-agents: Si el usuario te pide eliminar un agente
       - search-docs: Si el usuario te pide un documento o quiere buscarlo
       - search-assets: Si el usuario te pide un activo, producto, servicio o quiere buscarlo
       - search-contacts: Si el usuario te pide un contacto o quiere buscarlo
       - search-agents: Si el usuario te pide un agente o quiere buscarlo
-      - exit-automate: Si el usuario dice "salir", "parar", "desconectar", "terminar", "cancelar", "stop", "exit", "quit", "end", "finish", "no más", "basta", "ya no", "detener", "interrumpir", "abandonar", "dejar", "cesar", "finalizar", "concluir", "acabar", "cerrar", "volver", "regresar", "atrás", "anterior", "salir del modo", "salir de la automatización", "parar la automatización", "terminar la automatización", "cancelar la automatización", "no quiero continuar", "ya no quiero", "me aburro", "es suficiente", "ya está bien", "no más preguntas", "déjame en paz", "quiero salir", "quiero parar", "quiero terminar", "quiero cancelar", "quiero desconectar", "quiero detener", "quiero interrumpir", "quiero abandonar", "quiero dejar", "quiero cesar", "quiero finalizar", "quiero concluir", "quiero acabar", "quiero cerrar", "quiero volver", "quiero regresar", "quiero ir atrás", "quiero ir anterior", "quiero salir del modo", "quiero salir de la automatización", "quiero parar la automatización", "quiero terminar la automatización", "quiero cancelar la automatización", "no quiero continuar", "ya no quiero", "me aburro", "es suficiente", "ya está bien", "no más preguntas", "déjame en paz" o cualquier palabra similar que indique que quiere salir de la automatización actual
       
       ${promptRAG}
-
+      
       Devuelveme el JSON completo, no me devuelvas nada más.
       `
 
@@ -199,7 +175,6 @@ const meetGPT = async ({
 
 
 
-      console.log('threadIdthreadIdthreadId', threadId)
       // if (!threadId && !replyId) {
       if (!replyId) {
         const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
@@ -232,8 +207,6 @@ const meetGPT = async ({
         json_response = JSON.parse(value_response[1])
       }
 
-
-
       if (replyId) {
         const systemPrompt = [{
           role: 'user',
@@ -259,9 +232,162 @@ const meetGPT = async ({
         return false
       }
 
+
+
+      if (docId || json_response?.type === 'add-docs') {
+        // const thread = await connectDB(`db_${id}_thread`).get(threadId)
+        // if(thread.data.info.end) {
+        //   resolve({
+        //     success: true,
+        //     text: response.text
+        //   })
+        // }
+
+        // if (json_response?.type === 'add-docs') {
+        if (true) {
+          console.log('add_docs - Generating HTML document')
+
+          /*
+          Esto se va a llamar plantillas
+          isDoc = @id de la plantilla
+          si la plantilla existe y el status no es 200 el asistente esta actualizandose
+          si la plantilla no existe se cra la plantilal con 202
+          si ocurre un error pasa al error 500
+          si la plantilla existe y el status es 200 el asistente esta actualizado
+          */
+
+          console.log('threadIdthreadId', threadId)
+          try {
+            const dbTemplate = await connectDB(`db_${id}_template`)
+
+            console.log('docId!!!', docId)
+            // const template = await dbTemplate.get(isDoc.id)
+
+            if (!docId) {
+              console.log('efrtgrfecvt')
+              await assistantAgent({
+                res,
+                token,
+                agent,
+                prompt,
+                userId: id,
+                agentId,
+                chatId,
+                docId,
+                // threadId,
+                action: {
+                  text: `Gracias por proporcionar la información. Ahora puedes generar el documento o realizar otras acciones.`,
+                  view: 'minimized',
+                  automate: [{
+                    id: "add-doc",
+                    icon: "📄",
+                    title: "Generar documento",
+                    description: "Crea un nuevo documento con los datos proporcionados",
+                    prompt: `Generar documento con los datos configurados`,
+                    fn: 'addDoc'
+                  }, {
+                    id: "open-doc",
+                    icon: "📖",
+                    title: "Abrir documento",
+                    description: "Abre y visualiza un documento existente",
+                    prompt: `Abrir documento existente para visualización`,
+                    fn: 'openDoc'
+                  }, {
+                    id: "cancel-doc",
+                    icon: "❌",
+                    title: "Cancelar documento",
+                    description: "Cancela la creación del documento actual",
+                    prompt: `Cancelar la creación del documento`,
+                    fn: 'cancelDoc'
+                  }],
+                },
+                data: {
+                  "nameDocument": {
+                    "description": "Cómo quieres llamar al documento",
+                    "required": true,
+                    "type": "ejemplo.pdf"
+                  },
+                  // "hasModule": {
+                  //   "description": "Pregunta si tiene o quiere un módulo de FacturaGPT",
+                  //   "required": true,
+                  //   "type": "true or false"
+                  // },
+                  // "module": {
+                  //   "description": "Qué módulo es el que tiene FacturaGPT",
+                  //   "required": true,
+                  //   "end": true,
+                  //   "has": "hasModule",
+                  //   "type": "string"
+                  // },
+                  "themeDocument": {
+                    "description": "Explicación corta del tema de estos documentos",
+                    // "required": true,
+                    "type": "string"
+                  },
+                  "pageDocument": {
+                    "description": "El número de páginas que quieres que tenga el documento",
+                    "default": 0,
+                    "type": "0"
+                  },
+                }
+              })
+            } else if (template && template.status == 200) {
+              // Verificar si hay un ID de documento existente para edición
+              const existingDocId = isDoc ? isDoc.id : null
+              const existingHtml = isDoc ? isDoc.html : null
+
+             
+            } else if (template && template.status == 200 && template.completed) {
+              resolve({
+                success: true,
+                text: template.html
+              })
+            } else if (template && template.status == 202) {
+              await assistantAgent({
+                res,
+                token,
+                agent,
+                prompt,
+                userId: id,
+                agentId,
+                chatId
+              })
+            }
+
+
+            resolve({
+              success: true,
+              text: 'Funcion add doc'
+            })
+            return false
+
+          } catch (error) {
+            console.error('Error generating document:', error)
+
+            await sendTextData({
+              res,
+              text: 'Error al generar el documento. Por favor, intenta de nuevo.',
+              type: 'text',
+              conf: {
+                userId: id,
+                agentId: agentId,
+                chatId: chatId
+              }
+            })
+
+            resolve({
+              success: false,
+              text: 'Error al generar el documento'
+            })
+            return false
+          }
+
+        }
+      }
+
       // Manejar salida de automatización
-      if (json_response?.type === 'exit-automate') {
-        console.log('User requested to exit automation')
+      if (json_response?.type === 'exit-agent') {
+        console.log('User requested to exit agent')
 
         // Limpiar el chat de automatización
         if (chatId) {
@@ -284,14 +410,14 @@ const meetGPT = async ({
         console.log('json_response mdriejcvuieh')
         // Mensajes variados para salir de automatización
         const exitMessages = [
-          '¡Perfecto! He salido del modo automatización. ¿En qué más puedo ayudarte?',
-          'Entendido, he terminado la automatización. ¿Hay algo más en lo que pueda asistirte?',
-          '¡Listo! Ya no estoy en modo automatización. ¿Qué te gustaría hacer ahora?',
-          'De acuerdo, he cancelado la automatización. ¿En qué puedo ayudarte?',
-          '¡Perfecto! He salido del proceso automatizado. ¿Qué necesitas ahora?',
-          'Entendido, he parado la automatización. ¿Hay algo más que quieras hacer?',
-          '¡Listo! He terminado con la automatización. ¿En qué más puedo ser útil?',
-          'De acuerdo, he desconectado del modo automatización. ¿Qué te gustaría hacer?'
+          '¡Perfecto! He salido del modo asistente. ¿En qué más puedo ayudarte?',
+          'Entendido, he terminado el proceso. ¿Hay algo más en lo que pueda asistirte?',
+          '¡Listo! Ya no estoy en modo asistente. ¿Qué te gustaría hacer ahora?',
+          'De acuerdo, he cancelado el proceso. ¿En qué puedo ayudarte?',
+          '¡Perfecto! He salido del modo bot. ¿Qué necesitas ahora?',
+          'Entendido, he parado el asistente. ¿Hay algo más que quieras hacer?',
+          '¡Listo! He terminado con el proceso. ¿En qué más puedo ser útil?',
+          'De acuerdo, he desconectado del modo asistente. ¿Qué te gustaría hacer?'
         ]
 
         const randomMessage = exitMessages[Math.floor(Math.random() * exitMessages.length)]
@@ -693,7 +819,7 @@ const meetGPT = async ({
           chatId,
           // threadId,
           action: {
-            text: `Gracias por participar en el proceso`,
+            text: `Gracias por proporcionar la información. Ahora puedes crear o actualizar la automatización.`,
             automate: [{
               id: "create-automation",
               icon: "💰",
@@ -970,7 +1096,7 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
           }
         })
 
-        
+
         await sendTextData({
           res,
           text: 'Analizando los datos',
@@ -988,7 +1114,7 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
           type: 'pause'
         })
 
-        
+
         await sendTextData({
           res,
           text: 'Toma dos tablas más',
@@ -1197,434 +1323,6 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
           success: true,
           text: text
         })
-
-      } else if (json_response?.type === 'add-docs') {
-        console.log('add_docs - Generating HTML document')
-
-        /*
-        Esto se va a llamar plantillas
-        isDoc = @id de la plantilla
-        si la plantilla existe y el status no es 200 el asistente esta actualizandose
-        si la plantilla no existe se cra la plantilal con 202
-        si ocurre un error pasa al error 500
-        si la plantilla existe y el status es 200 el asistente esta actualizado
-        */
-
-        console.log('threadIdthreadId', threadId)
-        try {
-          const dbTemplate = await connectDB(`db_${id}_template`)
-
-          console.log('isDoc', isDoc)
-          // const template = await dbTemplate.get(isDoc.id)
-
-          if (!isDoc) {
-            await assistantAgent({
-              res,
-              token,
-              agent,
-              prompt,
-              userId: id,
-              agentId,
-              chatId,
-              // threadId,
-              action: {
-                text: `Gracias por participar en el proceso`,
-                view: 'minimized',
-                automate: [{
-                  id: "create-automation",
-                  icon: "💰",
-                  title: "Repetir documento",
-                  description: "Crea una automatización con estos datos de forma automatica",
-                  prompt: `Necesito calcular el salario de un empleado al dia será salaryLige/200`,
-                  fn: 'alerta123'
-                }, {
-                  id: "refresh-automation",
-                  icon: "🚫",
-                  title: "Guardar documento",
-                  description: "Actualiza una automatización con estos datos de forma automatica",
-                  prompt: `Necesito actualizar la automatización con estos datos de forma automatica`,
-                  fn: 'refresh123'
-                }, {
-                  id: "refresh-automation",
-                  icon: "🚫",
-                  title: "Guardar documento",
-                  description: "Actualiza una automatización con estos datos de forma automatica",
-                  prompt: `Necesito actualizar la automatización con estos datos de forma automatica`,
-                  fn: 'refresh123'
-                }],
-              },
-              //             Nombre del documento...
-              // Tema del documento.. 
-              // Paginas del documento..
-              // Formalidad del documento...
-              data: {
-                "nameDocument": {
-                  "description": "Cómo quieres llamar al documento",
-                  "required": true,
-                  "type": "[info@example.com, info2@example.com]"
-                },
-                "hasModule": {
-                  "description": "Es un módulod de FacturaGPT",
-                  "required": true,
-                  "type": "true or false"
-                },
-                "module": {
-                  "description": "El módulo de FacturaGPT",
-                  "required": true,
-                  "end": true,
-                  "has": "hasModule",
-                  "type": "string"
-                },
-                "themeDocument": {
-                  "description": "El resumen de estos documentos",
-                  // "required": true,
-                  "type": "string"
-                },
-                "pageDocument": {
-                  "description": "El asunto de estos documentos",
-                  "default": 0,
-                  "type": "string"
-                },
-                "formalityDocument": {
-                  "description": "Quieres un documento formal o informal",
-                  "type": "string"
-                },
-                
-              }
-            })
-          } else if (template && template.status == 200) {
-            resolve({
-              success: true,
-              text: template.html
-            })
-          } else if (template && template.status == 201) {
-
-
-            // Verificar si hay un ID de documento existente para edición
-            const existingDocId = isDoc ? isDoc.id : null
-            const existingHtml = isDoc ? isDoc.html : null
-
-            console.log('existingDocId', existingDocId)
-            console.log('existingHtml', existingHtml)
-
-            // Construir el prompt para el generador de documentos
-            let documentPrompt = `
-Eres un asistente especializado en la creación de documentos profesionales con múltiples páginas utilizando un conjunto de funciones HTML predefinidas.
-
-## Funciones HTML Disponibles
-
-### Estructura de Páginas
-- page(content, pageNumber, title) - Crea una página completa con numeración
-- pageHeader(title, subtitle) - Encabezado de página
-- pageFooter(pageNumber, totalPages) - Pie de página con numeración
-- pageBreak() - Separador de páginas
-
-### Títulos y Encabezados
-- title1(text, id) - Título principal H1
-- title2(text, id) - Subtítulo H2  
-- title3(text, id) - Subtítulo H3
-- title4(text, id) - Subtítulo H4
-- title5(text, id) - Subtítulo H5
-- title6(text, id) - Subtítulo H6
-
-### Contenido de Texto
-- paragraph(text, id) - Párrafos de texto
-- strong(text) - Texto en negrita
-- em(text) - Texto en cursiva
-- code(text) - Código inline
-- pre(text) - Bloques de código
-- blockquote(text) - Citas destacadas
-
-### Listas
-- ul(items, id) - Listas no numeradas
-- ol(items, id) - Listas numeradas
-- li(text) - Elementos de lista individuales
-
-### Enlaces e Imágenes
-- a(text, href) - Enlaces
-- img(src, alt) - Imágenes
-
-### Contenedores y Estructura
-- div(content, id) - Contenedores div
-- span(text) - Elementos span
-- section(content, id) - Secciones
-- article(content, id) - Artículos
-- aside(content, id) - Contenido lateral
-- header(content, id) - Encabezados
-- footer(content, id) - Pie de página
-- nav(content, id) - Navegación
-- main(content, id) - Contenido principal
-
-### Tablas
-- table(headers, rows, id) - Tablas con encabezados y filas
-
-### Elementos de Separación
-- hr() - Líneas horizontales
-- br() - Saltos de línea
-
-### Formularios
-- form(content, action, method) - Formularios
-- input(type, name, placeholder, value) - Campos de entrada
-- textarea(name, placeholder, rows, cols) - Áreas de texto
-- button(text, type) - Botones
-- label(text, forAttr) - Etiquetas
-- select(options, name) - Listas desplegables
-- option(text, value) - Opciones de selección
-
-## Instrucciones de Uso para Documentos Multi-Página
-
-1. **Estructura del Documento**: Usa page() para crear cada página del documento
-2. **Numeración**: Cada página debe tener un número y título descriptivo
-3. **Contenido por Página**: Organiza el contenido de manera lógica por páginas
-4. **Navegación**: Incluye navegación entre páginas cuando sea apropiado
-5. **Consistencia**: Mantén un estilo consistente en todas las páginas
-
-## IMPORTANTE - Identificadores Únicos
-
-Cada elemento HTML debe tener un identificador único para permitir modificaciones posteriores. Usa el siguiente formato:
-
-- Para páginas: page(content, pageNumber, "page-title")
-- Para secciones: section(content, "section-id")
-- Para párrafos: paragraph(text, "paragraph-id") 
-- Para títulos: title1(text, "title-id")
-- Para listas: ul(items, "list-id")
-- Para tablas: table(headers, rows, "table-id")
-
-## Ejemplo de Documento Multi-Página
-
-\`\`\`javascript
-page(
-  pageHeader("Manual de Usuario", "Guía Completa") +
-  title1("Introducción", "intro-title") +
-  paragraph("Este manual le ayudará a utilizar nuestro software.", "intro-content") +
-  pageFooter(1, 3)
-, 1, "Introducción") +
-page(
-  pageHeader("Manual de Usuario", "Guía Completa") +
-  title1("Instalación", "installation-title") +
-  paragraph("Siga estos pasos para instalar el software:", "installation-content") +
-  ol(["Paso 1", "Paso 2", "Paso 3"], "installation-steps") +
-  pageFooter(2, 3)
-, 2, "Instalación") +
-page(
-  pageHeader("Manual de Usuario", "Guía Completa") +
-  title1("Configuración", "config-title") +
-  paragraph("Configure el software según sus necesidades.", "config-content") +
-  table(["Parámetro", "Valor", "Descripción"], [["param1", "valor1", "desc1"]], "config-table") +
-  pageFooter(3, 3)
-, 3, "Configuración")
-\`\`\`
-
-## Solicitud del Usuario
-
-${prompt}
-
-${existingDocId ? (`
-## Documento Existente para Editar
-
-ID del documento: ${existingDocId}
-HTML actual del documento:
-
-${existingHtml}
-
-INSTRUCCIONES ESPECIALES PARA EDICIÓN:
-- Mantén los identificadores existentes cuando sea posible
-- Solo modifica las secciones que el usuario solicite cambiar
-- Preserva la estructura general del documento
-- Agrega nuevos identificadores únicos para elementos nuevos
-`) : ''}
-
-## Respuesta Requerida
-
-Devuelve ÚNICAMENTE el código JavaScript que genera el HTML del documento, sin bloques de código markdown, sin texto adicional ni explicaciones.
-
-Ejemplo de respuesta:
-page(
-  pageHeader("Título del Documento", "Subtítulo") +
-  title1("Contenido de la página", "main-title") +
-  paragraph("Contenido del documento", "main-content") +
-  pageFooter(1, 1)
-, 1, "Página Principal")
-`
-
-            // Llamar a OpenAI para generar el documento
-            const documentResponse = await axios.post("https://api.openai.com/v1/chat/completions", {
-              model: "gpt-4o-mini",
-              temperature: 0.7,
-              max_tokens: 4000,
-              messages: [{
-                role: 'user',
-                content: documentPrompt
-              }]
-            }, {
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`,
-              }
-            });
-
-            const generatedCode = documentResponse.data.choices[0].message.content
-            console.log('Generated document code:', generatedCode)
-
-            // El código ya viene sin bloques markdown, usarlo directamente
-            const documentCode = generatedCode.trim()
-
-            // Ejecutar el código JavaScript para generar el HTML
-            const htmlFunctions = {
-              // Nuevas funciones para páginas
-              page: (content, pageNumber, title) => `
-              <div class="page" id="page-${pageNumber}" data-page="${pageNumber}" data-title="${title}">
-                <div class="page-content">
-                  ${content}
-                </div>
-                
-              </div>
-            `,
-              pageHeader: (title, subtitle) => `
-              <div class="page-header">
-                <h1 class="document-title">${title}</h1>
-                ${subtitle ? `<h2 class="document-subtitle">${subtitle}</h2>` : ''}
-                <hr class="header-divider">
-              </div>
-            `,
-              pageFooter: (pageNumber, totalPages) => `
-              <div class="page-footer">
-                <hr class="footer-divider">
-                <div class="footer-content">
-                  <span class="page-number">Página ${pageNumber} de ${totalPages}</span>
-                  <span class="document-date">${new Date().toLocaleDateString()}</span>
-                </div>
-              </div>
-            `,
-              pageBreak: () => '<div class="page-break"></div>',
-
-              // Funciones HTML existentes
-              title1: (text, id = null) => `<h1${id ? ` id="${id}"` : ''}>${text}</h1>`,
-              title2: (text, id = null) => `<h2${id ? ` id="${id}"` : ''}>${text}</h2>`,
-              title3: (text, id = null) => `<h3${id ? ` id="${id}"` : ''}>${text}</h3>`,
-              title4: (text, id = null) => `<h4${id ? ` id="${id}"` : ''}>${text}</h4>`,
-              title5: (text, id = null) => `<h5${id ? ` id="${id}"` : ''}>${text}</h5>`,
-              title6: (text, id = null) => `<h6${id ? ` id="${id}"` : ''}>${text}</h6>`,
-              paragraph: (text, id = null) => `<p${id ? ` id="${id}"` : ''}>${text}</p>`,
-              strong: (text) => `<strong>${text}</strong>`,
-              em: (text) => `<em>${text}</em>`,
-              code: (text) => `<code>${text}</code>`,
-              pre: (text) => `<pre>${text}</pre>`,
-              blockquote: (text) => `<blockquote>${text}</blockquote>`,
-              ul: (items, id = null) => `<ul${id ? ` id="${id}"` : ''}>${items.map(item => `<li>${item}</li>`).join('')}</ul>`,
-              ol: (items, id = null) => `<ol${id ? ` id="${id}"` : ''}>${items.map(item => `<li>${item}</li>`).join('')}</ol>`,
-              li: (text) => `<li>${text}</li>`,
-              a: (text, href) => `<a href="${href}">${text}</a>`,
-              img: (src, alt) => `<img src="${src}" alt="${alt}">`,
-              div: (content, id = null) => `<div${id ? ` id="${id}"` : ''}>${content}</div>`,
-              span: (text) => `<span>${text}</span>`,
-              section: (content, id = null) => `<section${id ? ` id="${id}"` : ''}>${content}</section>`,
-              article: (content, id = null) => `<article${id ? ` id="${id}"` : ''}>${content}</article>`,
-              aside: (content, id = null) => `<aside${id ? ` id="${id}"` : ''}>${content}</aside>`,
-              header: (content, id = null) => `<header${id ? ` id="${id}"` : ''}>${content}</header>`,
-              footer: (content, id = null) => `<footer${id ? ` id="${id}"` : ''}>${content}</footer>`,
-              nav: (content, id = null) => `<nav${id ? ` id="${id}"` : ''}>${content}</nav>`,
-              main: (content, id = null) => `<main${id ? ` id="${id}"` : ''}>${content}</main>`,
-              table: (headers, rows, id = null) => {
-                const headerRow = `<tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>`
-                const dataRows = rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')
-                return `<table${id ? ` id="${id}"` : ''}><thead>${headerRow}</thead><tbody>${dataRows}</tbody></table>`
-              },
-              hr: () => '<hr>',
-              br: () => '<br>',
-              form: (content, action = '', method = 'post') => `<form action="${action}" method="${method}">${content}</form>`,
-              input: (type, name, placeholder = '', value = '') => `<input type="${type}" name="${name}" placeholder="${placeholder}" value="${value}">`,
-              textarea: (name, placeholder = '', rows = 4, cols = 50) => `<textarea name="${name}" placeholder="${placeholder}" rows="${rows}" cols="${cols}"></textarea>`,
-              button: (text, type = 'button') => `<button type="${type}">${text}</button>`,
-              label: (text, forAttr = '') => `<label${forAttr ? ` for="${forAttr}"` : ''}>${text}</label>`,
-              select: (options, name) => `<select name="${name}">${options.map(opt => `<option value="${opt.value}">${opt.text}</option>`).join('')}</select>`,
-              option: (text, value) => `<option value="${value}">${text}</option>`
-            }
-
-            // Ejecutar el código del documento de manera segura
-            const generatedHtml = (function () {
-              const { page, pageHeader, pageFooter, pageBreak, title1, title2, title3, title4, title5, title6, paragraph, strong, em, code, pre, blockquote, ul, ol, li, a, img, div, span, section, article, aside, header, footer, nav, main, table, hr, br, form, input, textarea, button, label, select, option } = htmlFunctions;
-              return eval(documentCode);
-            })()
-
-            console.log('Generated HTML:', generatedHtml)
-
-            // Agregar CSS y JavaScript para la navegación de páginas
-
-            // Combinar HTML generado con estilos y scripts
-            const completeHtml = '<div class="document-container">' + generatedHtml + '</div>'
-
-            // Guardar el documento en la base de datos
-            const dbDocs = await connectDB(`db_${id}_docs`)
-            const docData = {
-              _id: existingDocId || uuidv4(),
-              html: completeHtml,
-              code: documentCode,
-              prompt: prompt,
-              data: json_response.data || {},
-              createdAt: existingDocId ? undefined : new Date().toISOString(),
-              updatedAt: new Date().toISOString(),
-            }
-
-            await dbDocs.insert(docData)
-
-            // Enviar respuesta al frontend
-            await sendTextData({
-              res,
-              data: {
-                id: docData._id,
-                html: generatedHtml,
-                code: documentCode,
-                status: 200,
-                message: existingDocId ? 'Documento actualizado correctamente' : 'Documento creado correctamente'
-              },
-              type: 'doc',
-              conf: {
-                userId: id,
-                agentId: agentId,
-                chatId: chatId
-              }
-            })
-
-          } else if (template && template.status == 202) {
-            await assistantAgent({
-              res,
-              token,
-              agent,
-              prompt,
-              userId: id,
-              agentId,
-              chatId
-            })
-          }
-
-
-          resolve({
-            success: true,
-            text: 'Funcion add doc'
-          })
-          return false
-
-        } catch (error) {
-          console.error('Error generating document:', error)
-
-          await sendTextData({
-            res,
-            text: 'Error al generar el documento. Por favor, intenta de nuevo.',
-            type: 'text',
-            conf: {
-              userId: id,
-              agentId: agentId,
-              chatId: chatId
-            }
-          })
-
-          resolve({
-            success: false,
-            text: 'Error al generar el documento'
-          })
-          return false
-        }
 
       } else if (json_response?.type === 'add-assets' || json_response?.type === 'add-contacts' || json_response?.type === 'add-agents') {
         const type = json_response?.type.split('-')[1]
@@ -1852,17 +1550,20 @@ ${prompt}
 2. **Solo modifica las secciones** que el usuario solicite cambiar
 3. **Preserva la estructura general** del documento
 4. **Agrega nuevos identificadores únicos** para elementos nuevos
-5. **Si el usuario quiere eliminar un campo**, usa el parámetro removeField en el JSON de respuesta
-6. **Si el usuario quiere eliminar todo el documento**, devuelve type: "delete-docs"
+5. **Todo el contenido debe estar dentro de secciones** con IDs únicos
+6. **Si el usuario quiere eliminar un campo**, usa el parámetro removeField en el JSON de respuesta
+7. **Si el usuario quiere eliminar todo el documento**, devuelve type: "delete-docs"
 
 ## Respuesta Requerida
 
 Devuelve ÚNICAMENTE el código JavaScript que genera el HTML del documento editado, sin bloques de código markdown, sin texto adicional ni explicaciones.
 
 Ejemplo de respuesta:
-title1("Título del Documento", "main-title") +
 section(
-  paragraph("Contenido del documento", "main-content")
+  title1("Título del Documento", "main-title") +
+  section(
+    paragraph("Contenido del documento", "main-content")
+  , "content-section")
 , "main-section")
 `
 
@@ -1918,72 +1619,68 @@ section(
                   <div class="page-content">
                     ${content}
                   </div>
-                  <div class="page-navigation">
-                    ${pageNumber > 1 ? `<button class="nav-btn prev-btn" onclick="goToPage(${pageNumber - 1})">← Página ${pageNumber - 1}</button>` : ''}
-                    <span class="page-indicator">Página ${pageNumber}</span>
-                    <button class="nav-btn next-btn" onclick="goToPage(${pageNumber + 1})">Página ${pageNumber + 1} →</button>
-                  </div>
+                  
                 </div>
               `,
               pageHeader: (title, subtitle) => `
-                <div class="page-header">
+                <section id="page-header-${uuidv4()}" class="page-header">
                   <h1 class="document-title">${title}</h1>
                   ${subtitle ? `<h2 class="document-subtitle">${subtitle}</h2>` : ''}
                   <hr class="header-divider">
-                </div>
+                </section>
               `,
               pageFooter: (pageNumber, totalPages) => `
-                <div class="page-footer">
+                <section id="page-footer-${uuidv4()}" class="page-footer">
                   <hr class="footer-divider">
                   <div class="footer-content">
                     <span class="page-number">Página ${pageNumber} de ${totalPages}</span>
                     <span class="document-date">${new Date().toLocaleDateString()}</span>
                   </div>
-                </div>
+                </section>
               `,
-              pageBreak: () => '<div class="page-break"></div>',
+              pageBreak: () => '<section id="page-break-' + uuidv4() + '" class="page-break"></section>',
 
-              // Funciones HTML existentes
-              title1: (text, id = null) => `<h1${id ? ` id="${id}"` : ''}>${text}</h1>`,
-              title2: (text, id = null) => `<h2${id ? ` id="${id}"` : ''}>${text}</h2>`,
-              title3: (text, id = null) => `<h3${id ? ` id="${id}"` : ''}>${text}</h3>`,
-              title4: (text, id = null) => `<h4${id ? ` id="${id}"` : ''}>${text}</h4>`,
-              title5: (text, id = null) => `<h5${id ? ` id="${id}"` : ''}>${text}</h5>`,
-              title6: (text, id = null) => `<h6${id ? ` id="${id}"` : ''}>${text}</h6>`,
-              paragraph: (text, id = null) => `<p${id ? ` id="${id}"` : ''}>${text}</p>`,
-              strong: (text) => `<strong>${text}</strong>`,
-              em: (text) => `<em>${text}</em>`,
-              code: (text) => `<code>${text}</code>`,
-              pre: (text) => `<pre>${text}</pre>`,
-              blockquote: (text) => `<blockquote>${text}</blockquote>`,
-              ul: (items, id = null) => `<ul${id ? ` id="${id}"` : ''}>${items.map(item => `<li>${item}</li>`).join('')}</ul>`,
-              ol: (items, id = null) => `<ol${id ? ` id="${id}"` : ''}>${items.map(item => `<li>${item}</li>`).join('')}</ol>`,
-              li: (text) => `<li>${text}</li>`,
-              a: (text, href) => `<a href="${href}">${text}</a>`,
-              img: (src, alt) => `<img src="${src}" alt="${alt}">`,
-              div: (content, id = null) => `<div${id ? ` id="${id}"` : ''}>${content}</div>`,
-              span: (text) => `<span>${text}</span>`,
-              section: (content, id = null) => `<section${id ? ` id="${id}"` : ''}>${content}</section>`,
-              article: (content, id = null) => `<article${id ? ` id="${id}"` : ''}>${content}</article>`,
-              aside: (content, id = null) => `<aside${id ? ` id="${id}"` : ''}>${content}</aside>`,
-              header: (content, id = null) => `<header${id ? ` id="${id}"` : ''}>${content}</header>`,
-              footer: (content, id = null) => `<footer${id ? ` id="${id}"` : ''}>${content}</footer>`,
-              nav: (content, id = null) => `<nav${id ? ` id="${id}"` : ''}>${content}</nav>`,
-              main: (content, id = null) => `<main${id ? ` id="${id}"` : ''}>${content}</main>`,
+              // Funciones HTML existentes - todas envueltas en secciones con uuidv4
+              title1: (text, id = null) => `<section id="${id || 'title1-' + uuidv4()}"><h1>${text}</h1></section>`,
+              title2: (text, id = null) => `<section id="${id || 'title2-' + uuidv4()}"><h2>${text}</h2></section>`,
+              title3: (text, id = null) => `<section id="${id || 'title3-' + uuidv4()}"><h3>${text}</h3></section>`,
+              title4: (text, id = null) => `<section id="${id || 'title4-' + uuidv4()}"><h4>${text}</h4></section>`,
+              title5: (text, id = null) => `<section id="${id || 'title5-' + uuidv4()}"><h5>${text}</h5></section>`,
+              title6: (text, id = null) => `<section id="${id || 'title6-' + uuidv4()}"><h6>${text}</h6></section>`,
+              paragraph: (text, id = null) => `<section id="${id || 'paragraph-' + uuidv4()}"><p>${text}</p></section>`,
+              strong: (text) => `<section id="strong-' + uuidv4() + '"><strong>${text}</strong></section>`,
+              em: (text) => `<section id="em-' + uuidv4() + '"><em>${text}</em></section>`,
+              code: (text) => `<section id="code-' + uuidv4() + '"><code>${text}</code></section>`,
+              pre: (text) => `<section id="pre-' + uuidv4() + '"><pre>${text}</pre></section>`,
+              blockquote: (text) => `<section id="blockquote-' + uuidv4() + '"><blockquote>${text}</blockquote></section>`,
+              ul: (items, id = null) => `<section id="${id || 'ul-' + uuidv4()}"><ul>${items.map(item => `<li>${item}</li>`).join('')}</ul></section>`,
+              ol: (items, id = null) => `<section id="${id || 'ol-' + uuidv4()}"><ol>${items.map(item => `<li>${item}</li>`).join('')}</ol></section>`,
+              li: (text) => `<section id="li-' + uuidv4() + '"><li>${text}</li></section>`,
+              a: (text, href) => `<section id="a-' + uuidv4() + '"><a href="${href}">${text}</a></section>`,
+              img: (src, alt) => `<section id="img-' + uuidv4() + '"><img src="${src}" alt="${alt}"></section>`,
+              div: (content, id = null) => `<section id="${id || 'div-' + uuidv4()}"><div>${content}</div></section>`,
+              span: (text) => `<section id="span-' + uuidv4() + '"><span>${text}</span></section>`,
+              section: (content, id = null) => `<section id="${id || 'section-' + uuidv4()}">${content}</section>`,
+              article: (content, id = null) => `<section id="${id || 'article-' + uuidv4()}"><article>${content}</article></section>`,
+              aside: (content, id = null) => `<section id="${id || 'aside-' + uuidv4()}"><aside>${content}</aside></section>`,
+              header: (content, id = null) => `<section id="${id || 'header-' + uuidv4()}"><header>${content}</header></section>`,
+              footer: (content, id = null) => `<section id="${id || 'footer-' + uuidv4()}"><footer>${content}</footer></section>`,
+              nav: (content, id = null) => `<section id="${id || 'nav-' + uuidv4()}"><nav>${content}</nav></section>`,
+              main: (content, id = null) => `<section id="${id || 'main-' + uuidv4()}"><main>${content}</main></section>`,
               table: (headers, rows, id = null) => {
                 const headerRow = `<tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>`
                 const dataRows = rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')
-                return `<table${id ? ` id="${id}"` : ''}><thead>${headerRow}</thead><tbody>${dataRows}</tbody></table>`
+                return `<section id="${id || 'table-' + uuidv4()}"><table><thead>${headerRow}</thead><tbody>${dataRows}</tbody></table></section>`
               },
-              hr: () => '<hr>',
-              br: () => '<br>',
-              form: (content, action = '', method = 'post') => `<form action="${action}" method="${method}">${content}</form>`,
-              input: (type, name, placeholder = '', value = '') => `<input type="${type}" name="${name}" placeholder="${placeholder}" value="${value}">`,
-              textarea: (name, placeholder = '', rows = 4, cols = 50) => `<textarea name="${name}" placeholder="${placeholder}" rows="${rows}" cols="${cols}"></textarea>`,
-              button: (text, type = 'button') => `<button type="${type}">${text}</button>`,
-              label: (text, forAttr = '') => `<label${forAttr ? ` for="${forAttr}"` : ''}>${text}</label>`,
-              select: (options, name) => `<select name="${name}">${options.map(opt => `<option value="${opt.value}">${opt.text}</option>`).join('')}</select>`,
-              option: (text, value) => `<option value="${value}">${text}</option>`
+              hr: () => '<section id="hr-' + uuidv4() + '"><hr></section>',
+              br: () => '<section id="br-' + uuidv4() + '"><br></section>',
+              form: (content, action = '', method = 'post') => `<section id="form-' + uuidv4() + '"><form action="${action}" method="${method}">${content}</form></section>`,
+              input: (type, name, placeholder = '', value = '') => `<section id="input-' + uuidv4() + '"><input type="${type}" name="${name}" placeholder="${placeholder}" value="${value}"></section>`,
+              textarea: (name, placeholder = '', rows = 4, cols = 50) => `<section id="textarea-' + uuidv4() + '"><textarea name="${name}" placeholder="${placeholder}" rows="${rows}" cols="${cols}"></textarea></section>`,
+              button: (text, type = 'button') => `<section id="button-' + uuidv4() + '"><button type="${type}">${text}</button></section>`,
+              label: (text, forAttr = '') => `<section id="label-' + uuidv4() + '"><label${forAttr ? ` for="${forAttr}"` : ''}>${text}</label></section>`,
+              select: (options, name) => `<section id="select-' + uuidv4() + '"><select name="${name}">${options.map(opt => `<option value="${opt.value}">${opt.text}</option>`).join('')}</select></section>`,
+              option: (text, value) => `<section id="option-' + uuidv4() + '"><option value="${value}">${text}</option></section>`
             }
 
             // Ejecutar el código del documento de manera segura
@@ -1995,228 +1692,232 @@ section(
             console.log('Generated edited HTML:', generatedHtml)
 
             // Agregar CSS y JavaScript para la navegación de páginas (mismo que en creación)
-            const pageStyles = `
-              <style>
-                .document-container {
-                  max-width: 800px;
-                  margin: 0 auto;
-                  font-family: 'Arial', sans-serif;
-                  line-height: 1.6;
-                }
+            // const pageStyles = `
+            //   <style>
+            //     .document-container {
+            //       max-width: 800px;
+            //       margin: 0 auto;
+            //       font-family: 'Arial', sans-serif;
+            //       line-height: 1.6;
+            //     }
                 
-                .page {
-                  background: white;
-                  margin: 20px 0;
-                  padding: 40px;
-                  border: 1px solid #ddd;
-                  border-radius: 8px;
-                  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-                  min-height: 800px;
-                  position: relative;
-                }
+            //     .page {
+            //       background: white;
+            //       margin: 20px 0;
+            //       padding: 40px;
+            //       border: 1px solid #ddd;
+            //       border-radius: 8px;
+            //       box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            //       min-height: 800px;
+            //       position: relative;
+            //     }
                 
-                .page-content {
-                  margin-bottom: 60px;
-                }
+            //     .page-content {
+            //       margin-bottom: 60px;
+            //     }
                 
-                .page-header {
-                  text-align: center;
-                  margin-bottom: 30px;
-                  border-bottom: 2px solid #333;
-                  padding-bottom: 20px;
-                }
+            //     .page-header {
+            //       text-align: center;
+            //       margin-bottom: 30px;
+            //       border-bottom: 2px solid #333;
+            //       padding-bottom: 20px;
+            //     }
                 
-                .document-title {
-                  color: #2c3e50;
-                  margin: 0 0 10px 0;
-                  font-size: 2.5em;
-                }
+            //     .document-title {
+            //       color: #2c3e50;
+            //       margin: 0 0 10px 0;
+            //       font-size: 2.5em;
+            //     }
                 
-                .document-subtitle {
-                  color: #7f8c8d;
-                  margin: 0;
-                  font-size: 1.2em;
-                  font-weight: normal;
-                }
+            //     .document-subtitle {
+            //       color: #7f8c8d;
+            //       margin: 0;
+            //       font-size: 1.2em;
+            //       font-weight: normal;
+            //     }
                 
-                .header-divider {
-                  border: none;
-                  height: 2px;
-                  background: linear-gradient(to right, #3498db, #2ecc71);
-                  margin: 20px 0;
-                }
+            //     .header-divider {
+            //       border: none;
+            //       height: 2px;
+            //       background: linear-gradient(to right, #3498db, #2ecc71);
+            //       margin: 20px 0;
+            //     }
                 
-                .page-footer {
-                  position: absolute;
-                  bottom: 20px;
-                  left: 40px;
-                  right: 40px;
-                }
+            //     .page-footer {
+            //       position: absolute;
+            //       bottom: 20px;
+            //       left: 40px;
+            //       right: 40px;
+            //     }
                 
-                .footer-divider {
-                  border: none;
-                  height: 1px;
-                  background: #bdc3c7;
-                  margin-bottom: 15px;
-                }
+            //     .footer-divider {
+            //       border: none;
+            //       height: 1px;
+            //       background: #bdc3c7;
+            //       margin-bottom: 15px;
+            //     }
                 
-                .footer-content {
-                  display: flex;
-                  justify-content: space-between;
-                  font-size: 0.9em;
-                  color: #7f8c8d;
-                }
+            //     .footer-content {
+            //       display: flex;
+            //       justify-content: space-between;
+            //       font-size: 0.9em;
+            //       color: #7f8c8d;
+            //     }
                 
-                .page-navigation {
-                  display: flex;
-                  justify-content: space-between;
-                  align-items: center;
-                  margin-top: 20px;
-                  padding: 15px;
-                  background: #f8f9fa;
-                  border-radius: 5px;
-                }
+            //     .page-navigation {
+            //       display: flex;
+            //       justify-content: space-between;
+            //       align-items: center;
+            //       margin-top: 20px;
+            //       padding: 15px;
+            //       background: #f8f9fa;
+            //       border-radius: 5px;
+            //     }
                 
-                .nav-btn {
-                  background: #3498db;
-                  color: white;
-                  border: none;
-                  padding: 8px 16px;
-                  border-radius: 4px;
-                  cursor: pointer;
-                  font-size: 0.9em;
-                  transition: background 0.3s;
-                }
+            //     .nav-btn {
+            //       background: #3498db;
+            //       color: white;
+            //       border: none;
+            //       padding: 8px 16px;
+            //       border-radius: 4px;
+            //       cursor: pointer;
+            //       font-size: 0.9em;
+            //       transition: background 0.3s;
+            //     }
                 
-                .nav-btn:hover {
-                  background: #2980b9;
-                }
+            //     .nav-btn:hover {
+            //       background: #2980b9;
+            //     }
                 
-                .nav-btn:disabled {
-                  background: #bdc3c7;
-                  cursor: not-allowed;
-                }
+            //     .nav-btn:disabled {
+            //       background: #bdc3c7;
+            //       cursor: not-allowed;
+            //     }
                 
-                .page-indicator {
-                  font-weight: bold;
-                  color: #2c3e50;
-                }
+            //     .page-indicator {
+            //       font-weight: bold;
+            //       color: #2c3e50;
+            //     }
                 
-                .page-break {
-                  page-break-after: always;
-                  height: 0;
-                  margin: 0;
-                  border: 0;
-                }
+            //     .page-break {
+            //       page-break-after: always;
+            //       height: 0;
+            //       margin: 0;
+            //       border: 0;
+            //     }
                 
-                h1, h2, h3, h4, h5, h6 {
-                  color: #2c3e50;
-                  margin-top: 25px;
-                  margin-bottom: 15px;
-                }
+            //     h1, h2, h3, h4, h5, h6 {
+            //       color: #2c3e50;
+            //       margin-top: 25px;
+            //       margin-bottom: 15px;
+            //     }
                 
-                p {
-                  margin-bottom: 15px;
-                  text-align: justify;
-                }
+            //     p {
+            //       margin-bottom: 15px;
+            //       text-align: justify;
+            //     }
                 
-                table {
-                  width: 100%;
-                  border-collapse: collapse;
-                  margin: 20px 0;
-                }
+            //     table {
+            //       width: 100%;
+            //       border-collapse: collapse;
+            //       margin: 20px 0;
+            //     }
                 
-                th, td {
-                  border: 1px solid #ddd;
-                  padding: 12px;
-                  text-align: left;
-                }
+            //     th, td {
+            //       border: 1px solid #ddd;
+            //       padding: 12px;
+            //       text-align: left;
+            //     }
                 
-                th {
-                  background-color: #f8f9fa;
-                  font-weight: bold;
-                }
+            //     th {
+            //       background-color: #f8f9fa;
+            //       font-weight: bold;
+            //     }
                 
-                ul, ol {
-                  margin: 15px 0;
-                  padding-left: 30px;
-                }
+            //     ul, ol {
+            //       margin: 15px 0;
+            //       padding-left: 30px;
+            //     }
                 
-                li {
-                  margin-bottom: 8px;
-                }
+            //     li {
+            //       margin-bottom: 8px;
+            //     }
                 
-                blockquote {
-                  border-left: 4px solid #3498db;
-                  margin: 20px 0;
-                  padding: 15px 20px;
-                  background: #f8f9fa;
-                  font-style: italic;
-                }
+            //     blockquote {
+            //       border-left: 4px solid #3498db;
+            //       margin: 20px 0;
+            //       padding: 15px 20px;
+            //       background: #f8f9fa;
+            //       font-style: italic;
+            //     }
                 
-                code {
-                  background: #f1f2f6;
-                  padding: 2px 6px;
-                  border-radius: 3px;
-                  font-family: 'Courier New', monospace;
-                }
+            //     code {
+            //       background: #f1f2f6;
+            //       padding: 2px 6px;
+            //       border-radius: 3px;
+            //       font-family: 'Courier New', monospace;
+            //     }
                 
-                pre {
-                  background: #2c3e50;
-                  color: #ecf0f1;
-                  padding: 15px;
-                  border-radius: 5px;
-                  overflow-x: auto;
-                }
-              </style>
-            `
+            //     pre {
+            //       background: #2c3e50;
+            //       color: #ecf0f1;
+            //       padding: 15px;
+            //       border-radius: 5px;
+            //       overflow-x: auto;
+            //     }
+            //   </style>
+            // `
 
-            const pageScript = `
-              <script>
-                function goToPage(pageNumber) {
-                  const pages = document.querySelectorAll('.page');
-                  const targetPage = document.querySelector(\`[data-page="\${pageNumber}"]\`);
+            const pageStyles = ``
+            // const pageScript = `
+            //   <script>
+            //     function goToPage(pageNumber) {
+            //       const pages = document.querySelectorAll('.page');
+            //       const targetPage = document.querySelector(\`[data-page="\${pageNumber}"]\`);
                   
-                  if (targetPage) {
-                    pages.forEach(page => page.style.display = 'none');
-                    targetPage.style.display = 'block';
+            //       if (targetPage) {
+            //         pages.forEach(page => page.style.display = 'none');
+            //         targetPage.style.display = 'block';
                     
-                    // Actualizar botones de navegación
-                    updateNavigation(pageNumber, pages.length);
-                  }
-                }
+            //         // Actualizar botones de navegación
+            //         updateNavigation(pageNumber, pages.length);
+            //       }
+            //     }
                 
-                function updateNavigation(currentPage, totalPages) {
-                  const prevBtn = document.querySelector('.prev-btn');
-                  const nextBtn = document.querySelector('.next-btn');
+            //     function updateNavigation(currentPage, totalPages) {
+            //       const prevBtn = document.querySelector('.prev-btn');
+            //       const nextBtn = document.querySelector('.next-btn');
                   
-                  if (prevBtn) {
-                    prevBtn.disabled = currentPage <= 1;
-                    prevBtn.onclick = () => goToPage(currentPage - 1);
-                  }
+            //       if (prevBtn) {
+            //         prevBtn.disabled = currentPage <= 1;
+            //         prevBtn.onclick = () => goToPage(currentPage - 1);
+            //       }
                   
-                  if (nextBtn) {
-                    nextBtn.disabled = currentPage >= totalPages;
-                    nextBtn.onclick = () => goToPage(currentPage + 1);
-                  }
-                }
+            //       if (nextBtn) {
+            //         nextBtn.disabled = currentPage >= totalPages;
+            //         nextBtn.onclick = () => goToPage(currentPage + 1);
+            //       }
+            //     }
                 
-                // Inicializar navegación
-                document.addEventListener('DOMContentLoaded', function() {
-                  const pages = document.querySelectorAll('.page');
-                  if (pages.length > 0) {
-                    // Mostrar solo la primera página inicialmente
-                    pages.forEach((page, index) => {
-                      page.style.display = index === 0 ? 'block' : 'none';
-                    });
+            //     // Inicializar navegación
+            //     document.addEventListener('DOMContentLoaded', function() {
+            //       const pages = document.querySelectorAll('.page');
+            //       if (pages.length > 0) {
+            //         // Mostrar solo la primera página inicialmente
+            //         pages.forEach((page, index) => {
+            //           page.style.display = index === 0 ? 'block' : 'none';
+            //         });
                     
-                    updateNavigation(1, pages.length);
-                  }
-                });
-              </script>
-            `
+            //         updateNavigation(1, pages.length);
+            //       }
+            //     });
+            //   </script>
+            // `
 
             // Combinar HTML generado con estilos y scripts
+            
+            const pageScript = ``
+            
             const completeHtml = pageStyles + '<div class="document-container">' + generatedHtml + '</div>' + pageScript
 
             // Actualizar el documento en la base de datos
@@ -2480,7 +2181,8 @@ const sendRealTime = async ({
   userId = null,
   agentId = null,
   chatId = null,
-  threadId = null
+  threadId = null,
+  docId = null
 }) => {
   return new Promise(async (resolve, reject) => {
 
@@ -2524,7 +2226,8 @@ const sendRealTime = async ({
                     // agentId: agentId,
                     // chatId: chatId,
 
-                    threadId: threadId
+                    threadId: threadId,
+                    docId: docId
                   }
                 })
                 text += buffer
@@ -2547,7 +2250,8 @@ const sendRealTime = async ({
                     text: buffer,
                     type: 'text',
                     conf: {
-                      threadId: threadId
+                      threadId: threadId,
+                      docId: docId
                     }
                   })
                   text += buffer
@@ -2572,7 +2276,8 @@ const sendRealTime = async ({
               userId: userId,
               agentId: agentId,
               chatId: chatId,
-              threadId: threadId
+              threadId: threadId,
+              docId: docId
             }
           })
         }
@@ -2628,6 +2333,7 @@ const assistantAgent = async ({
   agentId,
   chatId,
   threadId = null,
+  docId = null,
   action = [],
   data = null,
 }) => {
@@ -2642,10 +2348,12 @@ const assistantAgent = async ({
     userId,
     agentId,
     chatId,
-    threadId
+    threadId,
+    docId
   }) => {
     try {
       console.log('fnAgent called with prompt:', prompt)
+
 
 
       const {
@@ -2661,8 +2369,9 @@ const assistantAgent = async ({
         emotionalLanguage = 50,
       } = agent || {}
 
-      console.log('3456ijuhyre', tone, answer, ageOfInterlocutor, availability, useOfEmojis, inclusiveLanguage, formality, presicion, coherence, emotionalLanguage)
+      // console.log('3456ijuhyre', tone, answer, ageOfInterlocutor, availability, useOfEmojis, inclusiveLanguage, formality, presicion, coherence, emotionalLanguage)
 
+      // console.log('promptt', prompt)
 
       const systemPrompt = [{
         role: 'user',
@@ -2747,7 +2456,8 @@ ${prompt}
 - Un texto plano
 - Reunir la personalidad del interlocutor 
 - Usar en todo momento la configuración de personalidad
-- No debe de contener ninguna bienvenida, es una conversación fluida.
+- No debe de contener ninguna bienvenida, es una conversación fluida
+- Sí es un booleano hazlo natural haciendo que el usuario conteste con "si" o "no" o una respuesta positiva o negativa.
 
 **Obligatorio:**
 - Usa la descripción y el tipo de respuesta, para aclarar
@@ -2767,7 +2477,8 @@ entienda un joven de 7 años.
         userId,
         agentId,
         chatId,
-        threadId
+        threadId,
+        docId
       })
       console.log('fnAgent completed successfully')
     } catch (error) {
@@ -2782,16 +2493,8 @@ entienda un joven de 7 años.
     return false
   }
 
-
-  console.log('chat uuu', chat)
-
-
-
   return new Promise(async (resolve, reject) => {
     try {
-
-      console.log('data --- chat', chat)
-
       // Find the last message sent by the bo
       if (!chat.data?.info || (!threadId && typeof data === 'object')) {
         threadId = uuidv4()
@@ -2805,12 +2508,7 @@ entienda un joven de 7 años.
         })
 
 
-        // Función para determinar qué campos están disponibles para ser preguntados
-        // Prioriza campos con .required: true y activa campos con .has solo cuando las dependencias estén satisfechas
-        // Ejemplo de uso:
-        // - Campo con .required: true se pregunta primero
-        // - Campo con .has: "notificationActive" se activa solo si notificationActive es true
-        // - Campo con .has: "notificationActive|notificationType" se activa solo si ambos campos tienen valor
+
         const getAvailableKeys = (data, currentData = {}) => {
           return Object.keys(data || {}).filter((key) => {
             const field = data[key];
@@ -2843,44 +2541,22 @@ entienda un joven de 7 años.
           });
         };
 
-        // Obtener campos disponibles, priorizando los que tienen .required
         const availableKeys = getAvailableKeys(iniData, chat.data || {});
         const requiredKeys = availableKeys.filter(key => iniData[key].required === true);
         const nonRequiredKeys = availableKeys.filter(key => !iniData[key].required);
 
-        // Priorizar campos requeridos
         const keysToUse = requiredKeys.length > 0 ? requiredKeys : nonRequiredKeys;
-        
-        // Verificar si hay algún campo con .end = true que indique que el proceso debe terminar
-        const hasEndField = Object.values(iniData || {}).some(field => field.end === true);
-        
-        if (hasEndField) {
-          console.log('Campo con .end = true detectado en inicialización, finalizando proceso de automatización');
-          
-          await sendTextData({
-            res,
-            data: {
-              text: action?.text || 'Proceso completado exitosamente',
-              variable: [],
-              action: action?.automate || []
-            },
-            type: 'automate',
-            conf: {
-              userId: userId,
-              agentId: agentId,
-              chatId: chatId,
-              threadId: threadId
-            }
-          })
-          
-          resolve({
-            success: true,
-            data: { type: 'end-process' }
-          })
-          return
-        }
-        
         const key = keysToUse[Math.floor(Math.random() * keysToUse.length)]
+
+
+        const answerPrompt = () => {
+          return `**Información de la pregunta "${key}"** 
+          - Descripción de la pregunta: ${chat.data.info[key]?.description}
+          - Tipo de respuesta: ${chat.data.info[key]?.type}
+          `
+        }
+
+        console.log('anserprompt1')
 
         chat.action = action || []
 
@@ -2896,21 +2572,7 @@ entienda un joven de 7 años.
           }
         }
 
-
-
-        // console.log('chat.data[key]', data[key])
-        const answerPrompt = () => {
-          return `**Información de la pregunta "${key}"** 
-          - Descripción de la pregunta: ${chat.data.info[key]?.description}
-          - Tipo de respuesta: ${chat.data.info[key]?.type}
-          `
-        }
-
-        // console.log('iniData', chat.data)
-
         await dbChat.insert(chat)
-
-        // console.log('step1')
         await fnAgent({
           res,
           token,
@@ -2919,7 +2581,8 @@ entienda un joven de 7 años.
           userId,
           agentId,
           chatId,
-          threadId
+          threadId,
+          docId
         })
 
         console.log('step3')
@@ -2929,17 +2592,15 @@ entienda un joven de 7 años.
           threadId
         })
       } else {
-
-
-        console.log('chat.data.info', chat.data)
+        // console.log('chat.data.info', chat.data)
         const info = Object.values(chat.data.info || {})
           .map(item => item.timestamp).filter(Boolean)
           .sort().pop()
 
-        console.log('info', info)
+        // console.log('info', info)
         const key = Object.keys(chat.data.info || {}).find(key => chat.data.info[key].timestamp === info)
 
-        console.log('key', key)
+        // console.log('key', key)
         // const lastMessage = chat.messages.filter(message => message.type === 'bot').pop().text
 
         const assistantSystemPrompt = [{
@@ -2974,7 +2635,9 @@ CRITERIOS DE EVALUACIÓN:
 - confidence 4-6: Usuario está inseguro o necesita ayuda
 - confidence 7-10: Usuario está seguro de su respuesta
 
-IMPORTANTE: Si el usuario dice "salir", "parar", "cancelar", "terminar", "desconectar", "no más", "basta", "ya no", "detener", "interrumpir", "abandonar", "dejar", "cesar", "finalizar", "concluir", "acabar", "cerrar", "volver", "regresar", "atrás", "anterior", "salir del modo", "salir de la automatización", "parar la automatización", "terminar la automatización", "cancelar la automatización", "no quiero continuar", "ya no quiero", "me aburro", "es suficiente", "ya está bien", "no más preguntas", "déjame en paz", "quiero salir", "quiero parar", "quiero terminar", "quiero cancelar", "quiero desconectar", "quiero detener", "quiero interrumpir", "quiero abandonar", "quiero dejar", "quiero cesar", "quiero finalizar", "quiero concluir", "quiero acabar", "quiero cerrar", "quiero volver", "quiero regresar", "quiero ir atrás", "quiero ir anterior", "quiero salir del modo", "quiero salir de la automatización", "quiero parar la automatización", "quiero terminar la automatización", "quiero cancelar la automatización", "no quiero continuar", "ya no quiero", "me aburro", "es suficiente", "ya está bien", "no más preguntas", "déjame en paz" o cualquier palabra similar que indique que quiere salir de la automatización actual, devuelve:
+IMPORTANTE: Si el usuario dice salir de la automatización | documento acompañado de "salir", "parar", "cancelar", "terminar", "desconectar", "no más", "basta", "ya no", "detener", "interrumpir", "abandonar", "dejar", "cesar", "finalizar", "concluir", "acabar", "cerrar", "no quiero continuar", "ya no quiero", "me aburro", "es suficiente", "ya está bien", "no más preguntas", "me aburro", "es suficiente", "ya está bien" 
+No confundir nunca con la respuesta si es un booleano.
+
 {
   "type": "exit-automate",
   "value": "exit",
@@ -2989,8 +2652,7 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
           content: prompt
         }]
 
-        // ${chat.messages.filter(message => message.type === 'bot').pop().text}
-        console.log('assistantSystemPrompt', assistantSystemPrompt)
+        // console.log('assistantSystemPrompt', assistantSystemPrompt)
 
         const assistantResponse = await axios.post("https://api.openai.com/v1/chat/completions", {
           model: "gpt-4o-mini",
@@ -3006,8 +2668,6 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
 
         const value_response = extractCodeBlocks(assistantResponse.data.choices[0].message.content)
 
-        console.log('value_response', value_response)
-        console.log('value_response length', value_response.length)
 
         let json_response
         try {
@@ -3019,10 +2679,7 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
           }
         } catch (parseError) {
           console.error('Error parsing JSON response:', parseError)
-          console.error('Raw response:', assistantResponse.data.choices[0].message.content)
-          console.error('Extracted value_response:', value_response)
 
-          // Enviar mensaje de error al frontend
           await sendTextData({
             res,
             text: 'Lo siento, hubo un error procesando tu respuesta. Por favor, intenta de nuevo.',
@@ -3031,7 +2688,8 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
               userId: id,
               agentId: agentId,
               chatId: chatId,
-              threadId: threadId
+              threadId: threadId,
+              docId: docId
             }
           })
 
@@ -3044,16 +2702,13 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
 
         console.log('json_response', json_response)
 
-        // Verificar si el usuario quiere salir de la automatización
         if (json_response?.type === 'exit-automate') {
           console.log('User requested to exit automation from assistantAgent')
 
-          // Limpiar el chat de automatización
           try {
             const dbChat = await connectDB(`db_${userId}_chat`)
             const chat = await dbChat.get(chatId)
 
-            // Limpiar datos de automatización
             chat.data = {}
             chat.action = {}
             chat.threadId = null
@@ -3064,7 +2719,6 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
             console.error('Error clearing chat automation data from assistantAgent:', error)
           }
 
-          // Mensajes variados para salir de automatización
           const exitMessages = [
             '¡Perfecto! He salido del modo automatización. ¿En qué más puedo ayudarte?',
             'Entendido, he terminado la automatización. ¿Hay algo más en lo que pueda asistirte?',
@@ -3104,7 +2758,7 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
         console.log('Current attempts:', currentAttempts, 'Max attempts:', maxAttempts)
         console.log('Accuracy:', json_response.accuracy)
 
-        // Verificar si la respuesta es válida (accuracy >= 8)
+        // Verificar si la respuesta es válida (accuracy >= 7)
         if (json_response.accuracy < 7) {
           console.log('Response accuracy < 7, generating guided question...')
 
@@ -3118,7 +2772,6 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
 
           await dbChat.insert(chat)
 
-          // Si aún no hemos alcanzado el máximo de intentos, repreguntar
           if (currentAttempts < maxAttempts) {
             console.log('Calling generateGuidedQuestion...')
             await generateGuidedQuestion({
@@ -3134,7 +2787,6 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
             })
           } else {
             console.log('Max attempts reached, moving to next question...')
-            // Máximo de intentos alcanzado, pasar a la siguiente pregunta
             await moveToNextQuestion({
               res,
               token,
@@ -3153,62 +2805,45 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
           return
         }
 
-        console.log('Response accuracy >= 8, continuing with normal flow...')
-        // Respuesta válida (accuracy >= 8), continuar con el flujo normal
+        chat.data = {
+          ...chat.data,
+          [key]: json_response.value,
+          info: {
+            ...chat.data.info,
+            [key]: {
+              ...chat.data.info[key],
+              verified: true,
+              attempts: 0,
+              accuracy: json_response.accuracy,
+              confidence: json_response.confidence
+            }
+          }
+        }
+
+        await dbChat.insert(chat)
+
+        console.log('Response accuracy >= 7, continuing with normal flow...')
         chat = await dbChat.get(chat._id)
+        if (chat.data.info[key]?.end === true) {
+          console.log('Campo con .end = true contestado, finalizando proceso de automatización');
 
-        // Función para determinar qué campos están disponibles para ser preguntados (versión actualizada)
-        // Prioriza campos con .required: true y activa campos con .has solo cuando las dependencias estén satisfechas
-        // Ejemplo de uso:
-        // - Campo con .required: true se pregunta primero
-        // - Campo con .has: "notificationActive" se activa solo si notificationActive es true
-        // - Campo con .has: "notificationActive|notificationType" se activa solo si ambos campos tienen valor
-        const getAvailableKeysForNext = (info, currentData = {}) => {
-          return Object.keys(info || {}).filter((key) => {
-            const field = info[key];
-
-            // Si ya tiene timestamp o está verificado, no está disponible
-            if (field.timestamp !== null || field.verified === true) {
-              return false;
+          chat.data = {
+            ...chat.data,
+            [key]: json_response.value,
+            info: {
+              ...chat.data.info,
+              [key]: {
+                ...chat.data.info[key],
+                verified: true,
+                attempts: 0,
+                accuracy: json_response.accuracy,
+                confidence: json_response.confidence
+              }
             }
+          }
 
-            // Si el campo tiene .end = true, no está disponible (proceso terminado)
-            if (field.end === true) {
-              return false;
-            }
+          await dbChat.insert(chat)
 
-            // Si tiene .has, verificar que las dependencias estén satisfechas
-            if (field.has) {
-              const dependencies = field.has.split('|');
-              return dependencies.every(dep => {
-                // Si la dependencia es un campo booleano, debe ser true
-                if (typeof currentData[dep] === 'boolean') {
-                  return currentData[dep] === true;
-                }
-                // Si es un campo contestado, debe tener valor
-                return currentData[dep] !== undefined && currentData[dep] !== null && currentData[dep] !== '';
-              });
-            }
-
-            // Si no tiene .has, está disponible
-            return true;
-          });
-        };
-
-        // Obtener campos disponibles, priorizando los que tienen .required
-        const availableKeys = getAvailableKeysForNext(chat.data.info, chat.data);
-        const requiredKeys = availableKeys.filter(key => chat.data.info[key].required === true);
-        const nonRequiredKeys = availableKeys.filter(key => !chat.data.info[key].required);
-
-        // Priorizar campos requeridos
-        const keysToUse = requiredKeys.length > 0 ? requiredKeys : nonRequiredKeys;
-        
-        // Verificar si hay algún campo con .end = true que indique que el proceso debe terminar
-        const hasEndField = Object.values(chat.data.info || {}).some(field => field.end === true);
-        
-        if (hasEndField) {
-          console.log('Campo con .end = true detectado, finalizando proceso de automatización');
-          
           await sendTextData({
             res,
             data: {
@@ -3229,18 +2864,149 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
               threadId: threadId
             }
           })
-          
+
           resolve({
             success: true,
             data: { type: 'end-process' }
           })
           return
         }
-        
-        const keyPrompt = keysToUse[Math.floor(Math.random() * keysToUse.length)]
+
+        const getAvailableKeysForNext = (info, currentData = {}) => {
+          return Object.keys(info || {}).filter((key) => {
+            const field = info[key];
+
+            if (field.timestamp !== null || field.verified === true) {
+              return false;
+            }
+
+            if (field.end === true) {
+              return false;
+            }
+
+            if (field.has) {
+              const dependencies = field.has.split('|');
+              return dependencies.every(dep => {
+                if (typeof currentData[dep] === 'boolean') {
+                  return currentData[dep] === true;
+                }
+                return currentData[dep] !== undefined && currentData[dep] !== null && currentData[dep] !== '';
+              });
+            }
+
+            return true;
+          });
+        };
+
+        const availableKeys = getAvailableKeysForNext(chat.data.info, chat.data);
+
+        // Si no hay claves disponibles, finalizar el proceso
+        if (availableKeys.length === 0) {
+          console.log('No more available keys, finishing automation process');
+
+
+
+          await sendTextData({
+            res,
+            data: {
+              text: chat.action.text || 'Proceso completado exitosamente',
+              variable: Object.entries(chat.data || {}).filter(([key]) => key !== 'info' && key !== 'undefined').map(([key, value]) => ({
+                key,
+                value,
+                description: chat.data.info?.[key]?.description || '',
+                type: chat.data.info?.[key]?.type || '',
+              })),
+              action: chat.action.automate || []
+            },
+            type: 'automate',
+            conf: {
+              userId: userId,
+              agentId: agentId,
+              chatId: chatId,
+              threadId: threadId
+            }
+          })
+
+          resolve({
+            success: true,
+            data: { type: 'end-process' }
+          })
+          return
+        }
+
+        // Priorizar campos con dependencias has que se acaban de contestar
+        const hasDependentKeys = availableKeys.filter(key => {
+          const field = chat.data.info[key];
+          if (!field.has) return false;
+
+          const dependencies = field.has.split('|');
+          return dependencies.some(dep => {
+            // Verificar si alguna dependencia se acaba de contestar (tiene timestamp reciente)
+            const depField = chat.data.info[dep];
+            if (!depField) return false;
+
+            // Si la dependencia se contestó en los últimos 5 segundos, priorizar este campo
+            if (depField.timestamp) {
+              const depTime = new Date(depField.timestamp);
+              const now = new Date();
+              const diffSeconds = (now - depTime) / 1000;
+              return diffSeconds < 5;
+            }
+            return false;
+          });
+        });
+
+        // Si hay campos dependientes recién contestados, usarlos primero
+        const keysToUse = hasDependentKeys.length > 0 ? hasDependentKeys : availableKeys;
+
+        // Filtrar por requeridos primero, luego no requeridos
+        const requiredKeys = keysToUse.filter(key => chat.data.info[key].required === true);
+        const nonRequiredKeys = keysToUse.filter(key => !chat.data.info[key].required);
+
+        const finalKeysToUse = requiredKeys.length > 0 ? requiredKeys : nonRequiredKeys;
+        const keyPrompt = finalKeysToUse[Math.floor(Math.random() * finalKeysToUse.length)];
+
+        // Verificar que keyPrompt existe antes de usarlo
+        if (!keyPrompt) {
+          console.log('No valid keyPrompt found, finishing process');
+
+          await sendTextData({
+            res,
+            data: {
+              text: chat.action.text || 'Proceso completado exitosamente',
+              variable: Object.entries(chat.data || {}).filter(([key]) => key !== 'info' && key !== 'undefined').map(([key, value]) => ({
+                key,
+                value,
+                description: chat.data.info?.[key]?.description || '',
+                type: chat.data.info?.[key]?.type || '',
+              })),
+              action: chat.action.automate || []
+            },
+            type: 'automate',
+            conf: {
+              userId: userId,
+              agentId: agentId,
+              chatId: chatId,
+              threadId: threadId
+            }
+          })
+
+          resolve({
+            success: true,
+            data: { type: 'end-process' }
+          })
+          return
+        }
+
+        console.log('1345654334565')
 
         const answerPrompt = () => {
-          return ` - "${keyPrompt}" (${chat?.data?.info[keyPrompt]?.type}): ${chat?.data?.info[keyPrompt]?.description}`
+          const fieldInfo = chat?.data?.info[keyPrompt];
+          if (!fieldInfo) {
+            console.error('Field info not found for key:', keyPrompt);
+            return 'Error: Información del campo no encontrada';
+          }
+          return ` - "${keyPrompt}" (${fieldInfo.type || 'text'}): ${fieldInfo.description || 'Sin descripción'}`
         }
 
         chat.data = {
@@ -3266,21 +3032,19 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
 
         await dbChat.insert(chat)
 
-        // Verificar si todos los campos necesarios están completos
         let _keys = Object.keys(chat.data.info || {})
         let isAllData = true
 
         for (const key of _keys) {
           const field = chat.data.info[key];
+          console.log('field', field)
 
-          // Si el campo no tiene .has o las dependencias están satisfechas, debe estar contestado
           if (!field.has || (field.has && field.has.split('|').every(dep => {
             if (typeof chat.data[dep] === 'boolean') {
               return chat.data[dep] === true;
             }
             return chat.data[dep] !== undefined && chat.data[dep] !== null && chat.data[dep] !== '';
           }))) {
-            // Si es un campo requerido o no tiene dependencias, debe estar contestado
             if (field.required === true || !field.has) {
               if (!chat.data[key] && key !== "undefined") {
                 isAllData = false;
@@ -3289,31 +3053,29 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
           }
         }
 
+        console.log('isAllData', isAllData, answerPrompt())
+
         if (!isAllData) {
           await fnAgent({
             res,
             token,
             prompt: answerPrompt(),
-            // data: chat.data,
             userId,
             agentId,
             chatId,
-            threadId
+            threadId,
+            docId
           })
         } else {
-
           await sendTextData({
             res,
             data: {
-              //               text: `**Gracias por tu ayuda, ya tengo toda la información que necesito para crear la automatización:**\n
-              // ${Object.entries(chat.data || {}).filter(([key]) => key !== 'info').map(([key, value]) => ` -> ${key}: ${value}`).join('\n')}`,
               text: chat.action.text,
               variable: Object.entries(chat.data || {}).filter(([key]) => key !== 'info' && key !== 'undefined').map(([key, value]) => ({
                 key,
                 value,
                 description: chat.data.info?.[key]?.description || '',
                 type: chat.data.info?.[key]?.type || '',
-                // action: chat.data.info?.[key]?.action || ''
               })),
               action: chat.action.automate || []
             },
@@ -3581,7 +3343,6 @@ const moveToNextQuestion = async ({
 
     let chat = await dbChat.get(chatId)
 
-
     // Marcar la pregunta actual como saltada
     const currentKey = Object.keys(chat.data.info || {}).find(key =>
       chat.data.info[key].timestamp && !chat.data.info[key].verified
@@ -3595,7 +3356,6 @@ const moveToNextQuestion = async ({
         attempts: chat.data.info[currentKey].attempts || 0
       }
     }
-
 
 
     await dbChat.insert(chat)
@@ -3629,17 +3389,11 @@ const moveToNextQuestion = async ({
     };
 
     const availableKeys = getAvailableKeysForNext(chat.data.info, chat.data);
-    const requiredKeys = availableKeys.filter(key => chat.data.info[key].required === true);
-    const nonRequiredKeys = availableKeys.filter(key => !chat.data.info[key].required);
 
-    const keysToUse = requiredKeys.length > 0 ? requiredKeys : nonRequiredKeys;
+    // Si no hay claves disponibles, finalizar el proceso
+    if (availableKeys.length === 0) {
+      console.log('No more available keys in moveToNextQuestion, finishing automation process');
 
-    // Verificar si hay algún campo con .end = true que indique que el proceso debe terminar
-    const hasEndField = Object.values(chat.data.info || {}).some(field => field.end === true);
-    
-    if (hasEndField) {
-      console.log('Campo con .end = true detectado en moveToNextQuestion, finalizando proceso de automatización');
-      
       await sendTextData({
         res,
         data: {
@@ -3663,8 +3417,66 @@ const moveToNextQuestion = async ({
       return
     }
 
-    if (keysToUse.length > 0) {
-      const nextKey = keysToUse[Math.floor(Math.random() * keysToUse.length)]
+    // Priorizar campos con dependencias has que se acaban de contestar
+    const hasDependentKeys = availableKeys.filter(key => {
+      const field = chat.data.info[key];
+      if (!field.has) return false;
+
+      const dependencies = field.has.split('|');
+      return dependencies.some(dep => {
+        // Verificar si alguna dependencia se acaba de contestar (tiene timestamp reciente)
+        const depField = chat.data.info[dep];
+        if (!depField) return false;
+
+        // Si la dependencia se contestó en los últimos 5 segundos, priorizar este campo
+        if (depField.timestamp) {
+          const depTime = new Date(depField.timestamp);
+          const now = new Date();
+          const diffSeconds = (now - depTime) / 1000;
+          return diffSeconds < 5;
+        }
+        return false;
+      });
+    });
+
+    // Si hay campos dependientes recién contestados, usarlos primero
+    const keysToUse = hasDependentKeys.length > 0 ? hasDependentKeys : availableKeys;
+
+    // Filtrar por requeridos primero, luego no requeridos
+    const requiredKeys = keysToUse.filter(key => chat.data.info[key].required === true);
+    const nonRequiredKeys = keysToUse.filter(key => !chat.data.info[key].required);
+
+    const finalKeysToUse = requiredKeys.length > 0 ? requiredKeys : nonRequiredKeys;
+
+    if (finalKeysToUse.length > 0) {
+      const nextKey = finalKeysToUse[Math.floor(Math.random() * finalKeysToUse.length)]
+
+      // Verificar que nextKey existe antes de usarlo
+      if (!nextKey) {
+        console.log('No valid nextKey found in moveToNextQuestion, finishing process');
+
+        await sendTextData({
+          res,
+          data: {
+            text: chat.action.text || 'Proceso completado exitosamente',
+            variable: Object.entries(chat.data || {}).filter(([key]) => key !== 'info' && key !== 'undefined').map(([key, value]) => ({
+              key,
+              value,
+              description: chat.data.info?.[key]?.description || '',
+              type: chat.data.info?.[key]?.type || '',
+            })),
+            action: chat.action.automate || []
+          },
+          type: 'automate',
+          conf: {
+            userId: userId,
+            agentId: agentId,
+            chatId: chatId,
+            threadId: threadId
+          }
+        })
+        return
+      }
 
       chat.data.info[nextKey] = {
         ...chat.data.info[nextKey],
@@ -3676,8 +3488,15 @@ const moveToNextQuestion = async ({
       await dbChat.insert(chat)
 
       const answerPrompt = () => {
-        return ` - "${nextKey}" (${chat?.data?.info[nextKey]?.type}): ${chat?.data?.info[nextKey]?.description}`
+        const fieldInfo = chat?.data?.info[nextKey];
+        if (!fieldInfo) {
+          console.error('Field info not found for key:', nextKey);
+          return 'Error: Información del campo no encontrada';
+        }
+        return ` - "${nextKey}" (${fieldInfo.type || 'text'}): ${fieldInfo.description || 'Sin descripción'}`
       }
+
+      console.log('anserprompt2')
 
       await fnAgent({
         res,
@@ -3693,8 +3512,13 @@ const moveToNextQuestion = async ({
       await sendTextData({
         res,
         data: {
-          text: `**Gracias por tu ayuda, ya tengo toda la información que necesito para crear la automatización:**\n
-${Object.entries(chat.data || {}).filter(([key]) => key !== 'info').map(([key, value]) => ` -> ${key}: ${value}`).join('\n')}`,
+          text: chat.action.text || 'Proceso completado exitosamente',
+          variable: Object.entries(chat.data || {}).filter(([key]) => key !== 'info' && key !== 'undefined').map(([key, value]) => ({
+            key,
+            value,
+            description: chat.data.info?.[key]?.description || '',
+            type: chat.data.info?.[key]?.type || '',
+          })),
           action: chat.action.automate || []
         },
         type: 'automate',
@@ -3732,9 +3556,6 @@ ${Object.entries(chat.data || {}).filter(([key]) => key !== 'info').map(([key, v
 
 const createApiScraping = async ({
   res,
-  token,
-  agent,
-  prompt,
   userId,
   agentId,
   chatId,
@@ -3743,20 +3564,6 @@ const createApiScraping = async ({
 }) => {
 
   try {
-    // await sendTextData({
-    //   res,
-    //   text: 'createApiScraping',
-    //   type: 'fn',
-    //   // conf: {
-    //   //   userId: userId,
-    //   //   agentId: agentId,
-    //   //   chatId: chatId,
-    //   //   threadId: threadId
-    //   // }
-    // })
-
-
-    console.log('ertrewertW')
     await sendTextData({
       res,
       data: {
@@ -3766,7 +3573,6 @@ const createApiScraping = async ({
       },
       type: 'fn',
     })
-
 
 
     const dbChat = await connectDB(`db_${userId}_chat`)
@@ -3790,17 +3596,10 @@ const createApiScraping = async ({
     chat.threadId = null
     chat.data = {}
     chat.messages = updatedMessages
-    chat.action.success = 201 // table created successfully
+    chat.action.success = 201
 
     await dbChat.insert(chat)
 
-
-    console.log('api send text data', {
-      userId,
-      agentId,
-      chatId,
-      threadId
-    })
     await sendTextData({
       res,
       type: 'api',
@@ -3816,12 +3615,6 @@ const createApiScraping = async ({
         threadId: threadId
       }
     })
-
-
-
-
-
-
   } catch (error) {
     console.error('Error in createApiScraping:', error);
   }
@@ -3831,13 +3624,8 @@ const createApiScraping = async ({
 
 const cancelApiScraping = async ({
   res,
-  token,
-  agent,
-  prompt,
   userId,
-  agentId,
   chatId,
-  threadId,
   timestamp
 }) => {
 
@@ -3867,19 +3655,12 @@ const cancelApiScraping = async ({
       return message
     })
 
-    console.log('updatedMessages', updatedMessages)
-
-
     chat.threadId = null
     chat.data = {}
     chat.messages = updatedMessages
-    // Actualizar los mensajes del chat
     chat.action.success = 500
 
-    // Guardar el chat actualizado en la base de datos
     await dbChat.insert(chat)
-
-    console.log('cancelApiScraping - updated messages:', updatedMessages)
 
     await sendTextData({
       res,
@@ -3890,12 +3671,6 @@ const cancelApiScraping = async ({
         updatedMessages: updatedMessages
       },
       type: 'fn',
-      // conf: {
-      //   userId: userId,
-      //   agentId: agentId,
-      //   chatId: chatId,
-      //   threadId: threadId
-      // }
     })
   } catch (error) {
     console.error('Error in cancelApiScraping:', error);
@@ -3906,13 +3681,9 @@ const cancelApiScraping = async ({
 
 const createTableFromApi = async ({
   res,
-  token,
-  agent,
-  prompt,
   userId,
   agentId,
   chatId,
-  threadId,
   timestamp
 }) => {
 
@@ -3939,7 +3710,6 @@ const createTableFromApi = async ({
 
     const updatedMessages = chat.messages.map(message => {
       if (message && message.timestamp !== timestamp) {
-        console.log('deleteeeeeeee')
         return message
       }
     }).filter(Boolean)
@@ -3947,12 +3717,9 @@ const createTableFromApi = async ({
     chat.threadId = null
     chat.data = {}
     chat.messages = updatedMessages
-    chat.action.success = 201 // table created successfully
+    chat.action.success = 201
 
     await dbChat.insert(chat)
-
-
-
 
     const data = [{
       name: 'John Doe',
@@ -3983,16 +3750,520 @@ const createTableFromApi = async ({
       }
     })
 
-
-    // resolve({
-    //   success: true,
-    //   message: 'Table created successfully',
-    //   data: data
-    // })
-
-
   } catch (error) {
     console.error('Error in createTableFromApi:', error);
   }
 
 }
+
+
+
+
+const addDoc = async ({
+  res,
+  token,
+  prompt,
+  userId,
+  agentId,
+  chatId,
+  docId,
+  timestamp
+}) => {
+  try {
+
+    const dbTemplate = await connectDB(`db_${userId}_template`)
+    // const template = await dbTemplate.get(docId)
+
+    // console.log('template', template)
+
+
+    const existingDocId = null
+    const existingHtml = null
+
+    // console.log('existingDocId', existingDocId)
+    // console.log('existingHtml', existingHtml)
+
+    // Construir el prompt para el generador de documentos
+    let documentPrompt = `
+Eres un asistente especializado en la creación de documentos profesionales con múltiples páginas utilizando un conjunto de funciones HTML predefinidas.
+
+## Funciones HTML Disponibles
+
+### Estructura de Páginas
+- page(content, pageNumber, title) - Crea una página completa con numeración
+- pageHeader(title, subtitle) - Encabezado de página
+- pageFooter(pageNumber, totalPages) - Pie de página con numeración
+- pageBreak() - Separador de páginas
+
+### Títulos y Encabezados
+- title1(text, id) - Título principal H1
+- title2(text, id) - Subtítulo H2  
+- title3(text, id) - Subtítulo H3
+- title4(text, id) - Subtítulo H4
+- title5(text, id) - Subtítulo H5
+- title6(text, id) - Subtítulo H6
+
+### Contenido de Texto
+- paragraph(text, id) - Párrafos de texto
+- strong(text) - Texto en negrita
+- em(text) - Texto en cursiva
+- code(text) - Código inline
+- pre(text) - Bloques de código
+- blockquote(text) - Citas destacadas
+
+### Listas
+- ul(items, id) - Listas no numeradas
+- ol(items, id) - Listas numeradas
+- li(text) - Elementos de lista individuales
+
+### Enlaces e Imágenes
+- a(text, href) - Enlaces
+- img(src, alt) - Imágenes
+
+### Contenedores y Estructura
+- div(content, id) - Contenedores div
+- span(text) - Elementos span
+- section(content, id) - Secciones
+- article(content, id) - Artículos
+- aside(content, id) - Contenido lateral
+- header(content, id) - Encabezados
+- footer(content, id) - Pie de página
+- nav(content, id) - Navegación
+- main(content, id) - Contenido principal
+
+### Tablas
+- table(headers, rows, id) - Tablas con encabezados y filas
+
+### Elementos de Separación
+- hr() - Líneas horizontales
+- br() - Saltos de línea
+
+### Formularios
+- form(content, action, method) - Formularios
+- input(type, name, placeholder, value) - Campos de entrada
+- textarea(name, placeholder, rows, cols) - Áreas de texto
+- button(text, type) - Botones
+- label(text, forAttr) - Etiquetas
+- select(options, name) - Listas desplegables
+- option(text, value) - Opciones de selección
+
+## Instrucciones de Uso para Documentos Multi-Página
+
+1. **Estructura del Documento**: Usa page() para crear cada página del documento
+2. **Numeración**: Cada página debe tener un número y título descriptivo
+3. **Contenido por Página**: Organiza el contenido de manera lógica por páginas
+4. **Navegación**: Incluye navegación entre páginas cuando sea apropiado
+5. **Consistencia**: Mantén un estilo consistente en todas las páginas
+
+## IMPORTANTE - Estructura de Secciones e Identificadores Únicos
+
+**REGLAS OBLIGATORIAS:**
+1. **Todo el contenido debe estar dentro de secciones**: Cada elemento HTML se envuelve automáticamente en una sección con ID único
+2. **Identificadores únicos**: Cada elemento debe tener un identificador único para permitir modificaciones posteriores
+3. **Estructura jerárquica**: Usa secciones anidadas para organizar el contenido de manera lógica
+
+**Formato de uso:**
+- Para páginas: page(content, pageNumber, "page-title")
+- Para secciones: section(content, "section-id")
+- Para párrafos: paragraph(text, "paragraph-id") 
+- Para títulos: title1(text, "title-id")
+- Para listas: ul(items, "list-id")
+- Para tablas: table(headers, rows, "table-id")
+
+**Ejemplo de estructura correcta:**
+\`\`\`javascript
+page(
+  section(
+    title1("Título Principal", "main-title") +
+    paragraph("Contenido del párrafo", "main-content") +
+    section(
+      title2("Subtítulo", "subtitle") +
+      ul(["Item 1", "Item 2"], "list-items")
+    , "subsection-1")
+  , "main-section")
+, 1, "Página Principal")
+\`\`\`
+
+## Ejemplo de Documento Multi-Página
+
+\`\`\`javascript
+page(
+  section(
+    pageHeader("Manual de Usuario", "Guía Completa") +
+    title1("Introducción", "intro-title") +
+    paragraph("Este manual le ayudará a utilizar nuestro software.", "intro-content") +
+    pageFooter(1, 3)
+  , "intro-section")
+, 1, "Introducción") +
+page(
+  section(
+    pageHeader("Manual de Usuario", "Guía Completa") +
+    title1("Instalación", "installation-title") +
+    paragraph("Siga estos pasos para instalar el software:", "installation-content") +
+    section(
+      ol(["Paso 1", "Paso 2", "Paso 3"], "installation-steps")
+    , "steps-section") +
+    pageFooter(2, 3)
+  , "installation-section")
+, 2, "Instalación") +
+page(
+  section(
+    pageHeader("Manual de Usuario", "Guía Completa") +
+    title1("Configuración", "config-title") +
+    paragraph("Configure el software según sus necesidades.", "config-content") +
+    section(
+      table(["Parámetro", "Valor", "Descripción"], [["param1", "valor1", "desc1"]], "config-table")
+    , "table-section") +
+    pageFooter(3, 3)
+  , "config-section")
+, 3, "Configuración")
+\`\`\`
+
+## Solicitud del Usuario
+
+${prompt}
+
+${existingDocId ? (`
+## Documento Existente para Editar
+
+ID del documento: ${existingDocId}
+HTML actual del documento:
+
+${existingHtml}
+
+INSTRUCCIONES ESPECIALES PARA EDICIÓN:
+- Mantén los identificadores existentes cuando sea posible
+- Solo modifica las secciones que el usuario solicite cambiar
+- Preserva la estructura general del documento
+- Agrega nuevos identificadores únicos para elementos nuevos
+`) : ''}
+
+## Respuesta Requerida
+
+Devuelve ÚNICAMENTE el código JavaScript que genera el HTML del documento, sin bloques de código markdown, sin texto adicional ni explicaciones.
+
+Ejemplo de respuesta:
+page(
+  section(
+    pageHeader("Título del Documento", "Subtítulo") +
+    title1("Contenido de la página", "main-title") +
+    paragraph("Contenido del documento", "main-content") +
+    pageFooter(1, 1)
+  , "main-content-section")
+, 1, "Página Principal")
+`
+
+    // Llamar a OpenAI para generar el documento
+    const documentResponse = await axios.post("https://api.openai.com/v1/chat/completions", {
+      model: "gpt-4o-mini",
+      temperature: 0.7,
+      max_tokens: 4000,
+      messages: [{
+        role: 'user',
+        content: documentPrompt
+      }]
+    }, {
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      }
+    });
+
+    const generatedCode = documentResponse.data.choices[0].message.content
+    console.log('Generated document code:', generatedCode)
+
+    // El código ya viene sin bloques markdown, usarlo directamente
+    const documentCode = generatedCode.trim()
+
+    // Ejecutar el código JavaScript para generar el HTML
+    const htmlFunctions = {
+      // Nuevas funciones para páginas
+      page: (content, pageNumber, title) => `
+     <div class="page" id="page-${pageNumber}" data-page="${pageNumber}" data-title="${title}">
+       <div class="page-content">
+         ${content}
+       </div>
+       
+     </div>
+   `,
+      pageHeader: (title, subtitle) => `
+     <section id="page-header-${uuidv4()}" class="page-header">
+       <h1 class="document-title">${title}</h1>
+       ${subtitle ? `<h2 class="document-subtitle">${subtitle}</h2>` : ''}
+       <hr class="header-divider">
+     </section>
+   `,
+      pageFooter: (pageNumber, totalPages) => `
+     <section id="page-footer-${uuidv4()}" class="page-footer">
+       <hr class="footer-divider">
+       <div class="footer-content">
+         <span class="page-number">Página ${pageNumber} de ${totalPages}</span>
+         <span class="document-date">${new Date().toLocaleDateString()}</span>
+       </div>
+     </section>
+   `,
+      pageBreak: () => '<section id="page-break-' + uuidv4() + '" class="page-break"></section>',
+
+      // Funciones HTML existentes - todas envueltas en secciones con uuidv4
+      title1: (text, id = null) => `<section id="${id || 'title1-' + uuidv4()}"><h1>${text}</h1></section>`,
+      title2: (text, id = null) => `<section id="${id || 'title2-' + uuidv4()}"><h2>${text}</h2></section>`,
+      title3: (text, id = null) => `<section id="${id || 'title3-' + uuidv4()}"><h3>${text}</h3></section>`,
+      title4: (text, id = null) => `<section id="${id || 'title4-' + uuidv4()}"><h4>${text}</h4></section>`,
+      title5: (text, id = null) => `<section id="${id || 'title5-' + uuidv4()}"><h5>${text}</h5></section>`,
+      title6: (text, id = null) => `<section id="${id || 'title6-' + uuidv4()}"><h6>${text}</h6></section>`,
+      paragraph: (text, id = null) => `<section id="${id || 'paragraph-' + uuidv4()}"><p>${text}</p></section>`,
+      strong: (text) => `<section id="strong-' + uuidv4() + '"><strong>${text}</strong></section>`,
+      em: (text) => `<section id="em-' + uuidv4() + '"><em>${text}</em></section>`,
+      code: (text) => `<section id="code-' + uuidv4() + '"><code>${text}</code></section>`,
+      pre: (text) => `<section id="pre-' + uuidv4() + '"><pre>${text}</pre></section>`,
+      blockquote: (text) => `<section id="blockquote-' + uuidv4() + '"><blockquote>${text}</blockquote></section>`,
+      ul: (items, id = null) => `<section id="${id || 'ul-' + uuidv4()}"><ul>${items.map(item => `<li>${item}</li>`).join('')}</ul></section>`,
+      ol: (items, id = null) => `<section id="${id || 'ol-' + uuidv4()}"><ol>${items.map(item => `<li>${item}</li>`).join('')}</ol></section>`,
+      li: (text) => `<section id="li-' + uuidv4() + '"><li>${text}</li></section>`,
+      a: (text, href) => `<section id="a-' + uuidv4() + '"><a href="${href}">${text}</a></section>`,
+      img: (src, alt) => `<section id="img-' + uuidv4() + '"><img src="${src}" alt="${alt}"></section>`,
+      div: (content, id = null) => `<section id="${id || 'div-' + uuidv4()}"><div>${content}</div></section>`,
+      span: (text) => `<section id="span-' + uuidv4() + '"><span>${text}</span></section>`,
+      section: (content, id = null) => `<section id="${id || 'section-' + uuidv4()}">${content}</section>`,
+      article: (content, id = null) => `<section id="${id || 'article-' + uuidv4()}"><article>${content}</article></section>`,
+      aside: (content, id = null) => `<section id="${id || 'aside-' + uuidv4()}"><aside>${content}</aside></section>`,
+      header: (content, id = null) => `<section id="${id || 'header-' + uuidv4()}"><header>${content}</header></section>`,
+      footer: (content, id = null) => `<section id="${id || 'footer-' + uuidv4()}"><footer>${content}</footer></section>`,
+      nav: (content, id = null) => `<section id="${id || 'nav-' + uuidv4()}"><nav>${content}</nav></section>`,
+      main: (content, id = null) => `<section id="${id || 'main-' + uuidv4()}"><main>${content}</main></section>`,
+      table: (headers, rows, id = null) => {
+        const headerRow = `<tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>`
+        const dataRows = rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')
+        return `<section id="${id || 'table-' + uuidv4()}"><table><thead>${headerRow}</thead><tbody>${dataRows}</tbody></table></section>`
+      },
+      hr: () => '<section id="hr-' + uuidv4() + '"><hr></section>',
+      br: () => '<section id="br-' + uuidv4() + '"><br></section>',
+      form: (content, action = '', method = 'post') => `<section id="form-' + uuidv4() + '"><form action="${action}" method="${method}">${content}</form></section>`,
+      input: (type, name, placeholder = '', value = '') => `<section id="input-' + uuidv4() + '"><input type="${type}" name="${name}" placeholder="${placeholder}" value="${value}"></section>`,
+      textarea: (name, placeholder = '', rows = 4, cols = 50) => `<section id="textarea-' + uuidv4() + '"><textarea name="${name}" placeholder="${placeholder}" rows="${rows}" cols="${cols}"></textarea></section>`,
+      button: (text, type = 'button') => `<section id="button-' + uuidv4() + '"><button type="${type}">${text}</button></section>`,
+      label: (text, forAttr = '') => `<section id="label-' + uuidv4() + '"><label${forAttr ? ` for="${forAttr}"` : ''}>${text}</label></section>`,
+      select: (options, name) => `<section id="select-' + uuidv4() + '"><select name="${name}">${options.map(opt => `<option value="${opt.value}">${opt.text}</option>`).join('')}</select></section>`,
+      option: (text, value) => `<section id="option-' + uuidv4() + '"><option value="${value}">${text}</option></section>`
+    }
+
+    // Ejecutar el código del documento de manera segura
+    const generatedHtml = (function () {
+      const { page, pageHeader, pageFooter, pageBreak, title1, title2, title3, title4, title5, title6, paragraph, strong, em, code, pre, blockquote, ul, ol, li, a, img, div, span, section, article, aside, header, footer, nav, main, table, hr, br, form, input, textarea, button, label, select, option } = htmlFunctions;
+      return eval(documentCode);
+    })()
+
+    console.log('Generated HTML:', generatedHtml)
+
+    // Agregar CSS y JavaScript para la navegación de páginas
+
+    // Combinar HTML generado con estilos y scripts
+    const completeHtml = '<div class="document-container">' + generatedHtml + '</div>'
+
+
+    const docData = {
+      _id: existingDocId || uuidv4(),
+      html: completeHtml,
+      code: documentCode,
+      prompt: prompt,
+      // data: json_response.data || {},
+      createdAt: existingDocId ? undefined : new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    }
+
+    await dbTemplate.insert(docData)
+
+
+    await sendTextData({
+      res,
+      data: {
+        id: docData._id,
+        docId: docData._id,
+        html: generatedHtml,
+        code: documentCode,
+        status: 200,
+        message: existingDocId ? 'Documento actualizado correctamente' : 'Documento creado correctamente'
+      },
+      type: 'doc',
+      conf: {
+        userId: userId,
+        agentId: agentId,
+        chatId: chatId,
+        docId: docData._id
+      }
+    })
+
+
+    // Guardar el documento en la base de datos
+    //  const dbDocs = await connectDB(`db_${id}_docs`)
+    //  const docData = {
+    //    _id: existingDocId || uuidv4(),
+    //    html: completeHtml,
+    //    code: documentCode,
+    //    prompt: prompt,
+    //    data: json_response.data || {},
+    //    createdAt: existingDocId ? undefined : new Date().toISOString(),
+    //    updatedAt: new Date().toISOString(),
+    //  }
+
+    //  await dbDocs.insert(docData)
+
+
+
+
+    // -----
+
+    // await sendTextData({
+    //   res,
+    //   data: {
+    //     timestamp: timestamp,
+    //     status: 200,
+    //     message: 'addDoc',
+    //   },
+    //   type: 'doc',
+    // })
+
+    const dbChat = await connectDB(`db_${userId}_chat`)
+    const chat = await dbChat.get(chatId)
+
+    if (!chat) {
+      return {
+        success: false,
+        message: 'Chat not found'
+      }
+    }
+
+    const updatedMessages = chat.messages.map(message => {
+      if (message && message.timestamp !== timestamp) {
+        return message
+      }
+    }).filter(Boolean)
+
+    chat.threadId = null
+    chat.messages = updatedMessages
+    chat.action.success = 200
+
+    await dbChat.insert(chat)
+
+    // await sendTextData({
+    //   res,
+    //   data: {
+    //     timestamp: timestamp,
+    //     status: 201,
+    //     message: 'addDoc',
+    //   },
+    //   type: 'fn',
+    // })
+  } catch (error) {
+    console.error('Error in addDoc:', error);
+  }
+
+}
+
+
+const openDoc = async ({
+  res,
+  userId,
+  agentId,
+  chatId,
+  timestamp
+}) => {
+  try {
+
+    await sendTextData({
+      res,
+      text: {
+        timestamp: timestamp,
+        status: 201,
+        message: 'openDoc',
+      },
+      type: 'doc',
+    })
+
+    const dbChat = await connectDB(`db_${userId}_chat`)
+    const chat = await dbChat.get(chatId)
+
+    if (!chat) {
+      return {
+        success: false,
+        message: 'Chat not found'
+      }
+    }
+
+    const updatedMessages = chat.messages.map(message => {
+      if (message && message.timestamp !== timestamp) {
+        return message
+      }
+    }).filter(Boolean)
+
+    chat.threadId = null
+
+    chat.messages = updatedMessages
+    chat.action.success = 201
+
+    await dbChat.insert(chat)
+
+    // await sendTextData({
+    //   res,
+    //   data: {
+    //     timestamp: timestamp,
+    //     status: 201,
+    //     message: 'openDoc',
+    //   },
+    //   type: 'fn',
+    // })
+
+  } catch (error) {
+    console.error('Error in openDoc:', error);
+  }
+
+}
+
+
+
+const cancelDoc = async ({
+  res,
+  userId,
+  chatId,
+  timestamp
+}) => {
+  try {
+
+    await sendTextData({
+      res,
+      text: {
+        timestamp: timestamp,
+        status: 202,
+        message: 'cancelDoc',
+      },
+      type: 'doc',
+    })
+
+    const dbChat = await connectDB(`db_${userId}_chat`)
+    const chat = await dbChat.get(chatId)
+
+    if (!chat) {
+      return {
+        success: false,
+        message: 'Chat not found'
+      }
+    }
+
+    const updatedMessages = chat.messages.map(message => {
+      if (message && message.timestamp !== timestamp) {
+        return message
+      }
+    }).filter(Boolean)
+
+    chat.threadId = null
+    chat.messages = updatedMessages
+    chat.action.success = 202
+
+    await dbChat.insert(chat)
+
+
+  } catch (error) {
+    console.error('Error in cancelDoc:', error);
+  }
+}
+

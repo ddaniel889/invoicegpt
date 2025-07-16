@@ -307,7 +307,7 @@ console.log('recibiendo esto:',agentId)
     timestamp,
     isAutomate,
     isRAG,
-    isDoc,
+    // isDoc,
     automate,
     text,
     record,
@@ -524,7 +524,8 @@ console.log('recibiendo esto:',agentId)
 
     return false
 
-  } else if (docId) {
+  // } else if (docId1) {
+  } else if (false) {
     const tokenGPT = user.tokenGPT;
 
     try {
@@ -589,13 +590,14 @@ console.log('recibiendo esto:',agentId)
     chatId: chatId,
     timestamp: timestamp,
     threadId: threadId,
+    docId: docId,
     replyId: replyId,
     isRAG: isRAG,
-    isDoc: isDoc,
+    // isDoc: isDoc,
     typeChat
   });
 
-  console.log('eeeeee')
+  // console.log('eeeeee')
 
   // console.log('esto es result_meet ',result_meet)
 };
