@@ -7,13 +7,13 @@ import k from "../../assets/k.svg";
 import { ReactComponent as IconLock } from "./panelAutomate/assets/icon_lock.svg";
 import { ReactComponent as Automation } from "../../assets/automation.svg";
 import { ReactComponent as AutomationBlack } from "../../assets/automateBlack.svg";
-import { ReactComponent as EmptyAutomate } from '../../assets/emptyAutomate.svg'
+import { ReactComponent as EmptyAutomate } from "../../assets/emptyAutomate.svg";
 import { IoShareSocialSharp } from "react-icons/io5";
 import searchMagnify from "../../assets/searchMagnify.svg";
 
 import automation from "../../assets/automation.svg";
 
-import { ReactComponent as AutomationIconGrey } from "../../assets/automationIconGrey.svg"
+import { ReactComponent as AutomationIconGrey } from "../../assets/automationIconGrey.svg";
 import IniAutomate from "./panelAutomate/IniAutomate";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
@@ -41,13 +41,13 @@ const Automate = ({
   isAnimating,
   setIsAnimating,
   type,
-  showDeletePopup, 
+  showDeletePopup,
   setShowDeletePopup,
   setSelectedAutomateToDelete,
   search,
   setHideAutomate,
   hideAutomate,
-  setRoleAutomate
+  setRoleAutomate,
 }) => {
   const data = AutomateDataComponent();
   const [t] = useTranslation("Automate");
@@ -59,14 +59,13 @@ const Automate = ({
   const dispatch = useDispatch();
   const [searchTerm, setSearchTerm] = useState("");
   const [showIniAutomate, setShowIniAutomate] = useState(false);
-  const [hovered, setHovered] = useState(false)
+  const [hovered, setHovered] = useState(false);
   const [animationDirection, setAnimationDirection] = useState("in");
-  const [visible, setVisible] = useState(true)
+  const [visible, setVisible] = useState(true);
   const [animate, setAnimate] = useState(false);
   const [animateState, setAnimateState] = useState(null);
   const [filterCategory, setfilterCategory] = useState(null);
   const [filteredDate, setFilteredDate] = useState(null);
-
 
   // useEffect(() => {
   //   console.log('showModal', showModal)
@@ -74,7 +73,6 @@ const Automate = ({
   //     setShowIniAutomate(true)
   //   }
   // }, [showModal]);
-
 
   // const triggerAnimation = () => {
   //   setAnimate(false);
@@ -84,13 +82,14 @@ const Automate = ({
   useEffect(() => {
     if (search) {
       if (userAutomations.length > 0) {
-        let automationData = userAutomations.find(automation => automation._id == search)
+        let automationData = userAutomations.find(
+          (automation) => automation._id == search
+        );
         dispatch(setAutomateSelected(automationData));
-        typeContent(automationData?.type, automationData)
+        typeContent(automationData?.type, automationData);
       }
-
     }
-  }, [userAutomations])
+  }, [userAutomations]);
 
   const handleDataFilter = (searchTerm) => {
     const filteredData = data.filter((card) =>
@@ -119,36 +118,29 @@ const Automate = ({
 
   const handleCloseNewClient = () => {
     setIsAnimating(true);
-    setAnimationDirection("out")
-    setAnimateState('out');
-    window.history.pushState(
-      {},
-      "",
-      `${window.location.pathname}`
-    );
+    setAnimationDirection("out");
+    setAnimateState("out");
+    window.history.pushState({}, "", `${window.location.pathname}`);
     setTimeout(() => {
       setIsModalAutomate(false);
       setIsAnimating(false);
-      close()
+      close();
     }, 300);
   };
-
 
   useEffect(() => {
     if (hideAutomate) {
       setVisible(false);
-      setAnimateState('out');
+      setAnimateState("out");
       setTimeout(() => {
         setAnimateState(null);
       }, 300);
     } else {
-      setVisible(true)
-      setAnimateState('init');
-      setTimeout(() => setAnimateState('in'), 10);
+      setVisible(true);
+      setAnimateState("init");
+      setTimeout(() => setAnimateState("in"), 10);
     }
   }, [hideAutomate]);
-
-
 
   const searchInputRef = useRef(null);
 
@@ -164,18 +156,31 @@ const Automate = ({
   const now = new Date();
   let limitDate = new Date();
   switch (filteredDate) {
-    case "1month": limitDate.setMonth(now.getMonth() - 1); break;
-    case "3month": limitDate.setMonth(now.getMonth() - 3); break;
-    case "6month": limitDate.setMonth(now.getMonth() - 6); break;
-    case "1year": limitDate.setFullYear(now.getFullYear() - 1); break;
-    default: limitDate = null;
+    case "1month":
+      limitDate.setMonth(now.getMonth() - 1);
+      break;
+    case "3month":
+      limitDate.setMonth(now.getMonth() - 3);
+      break;
+    case "6month":
+      limitDate.setMonth(now.getMonth() - 6);
+      break;
+    case "1year":
+      limitDate.setFullYear(now.getFullYear() - 1);
+      break;
+    default:
+      limitDate = null;
   }
 
-  if (filterCategory) filteredData = filteredData?.filter((item) => item.category == filterCategory);
-  if (filteredDate) { filteredData = filteredData?.filter((item) => item.createdAt && new Date(item.createdAt) >= limitDate); }
-
-
-
+  if (filterCategory)
+    filteredData = filteredData?.filter(
+      (item) => item.category == filterCategory
+    );
+  if (filteredDate) {
+    filteredData = filteredData?.filter(
+      (item) => item.createdAt && new Date(item.createdAt) >= limitDate
+    );
+  }
 
   const inputFilterAutomate = (e) => {
     const inputSearchTerm = e.target.value;
@@ -208,39 +213,40 @@ const Automate = ({
       name: t("orderByType"),
       label: t("orderByType"),
       subOptions: [
-        { display: t('all'), value: t('all') },
-        { display: t('input'), value: t('input') },
-        { display: t('output'), value: t('output') },
+        { display: t("all"), value: t("all") },
+        { display: t("input"), value: t("input") },
+        { display: t("output"), value: t("output") },
       ],
     },
     {
       name: t("orderByCategory"),
       label: t("orderByCategory"),
       subOptions: [
-        { display: t('Import'), value: t('Import') },
-        { display: t('ERP'), value: t('ERP') },
-        { display: t('CRM'), value: t('CRM') },
-        { display: t('PublicAdministration'), value: t('PublicAdministration') },
-        { display: t('Files'), value: t('Files') },
-        { display: t('Communications'), value: t('Communications') },
-        { display: t('Meetings'), value: t('Meetings') },
-        { display: t('AI'), value: t('AI') },
-        { display: t('HR'), value: t('HR') },
-        { display: t('Logistics'), value: t('Logistics') },
-        { display: t('Fintech'), value: t('Fintech') },
-        { display: t('Ecommerce'), value: t('Ecommerce') },
-
+        { display: t("Import"), value: t("Import") },
+        { display: t("ERP"), value: t("ERP") },
+        { display: t("CRM"), value: t("CRM") },
+        {
+          display: t("PublicAdministration"),
+          value: t("PublicAdministration"),
+        },
+        { display: t("Files"), value: t("Files") },
+        { display: t("Communications"), value: t("Communications") },
+        { display: t("Meetings"), value: t("Meetings") },
+        { display: t("AI"), value: t("AI") },
+        { display: t("HR"), value: t("HR") },
+        { display: t("Logistics"), value: t("Logistics") },
+        { display: t("Fintech"), value: t("Fintech") },
+        { display: t("Ecommerce"), value: t("Ecommerce") },
       ],
     },
     {
       name: "date",
       label: t("date"),
       subOptions: [
-        { display: t('1month'), value: "1month" },
-        { display: t('3month'), value: "3month" },
-        { display: t('6month'), value: "6month" },
-        { display: t('1year'), value: "1year" },
-
+        { display: t("1month"), value: "1month" },
+        { display: t("3month"), value: "3month" },
+        { display: t("6month"), value: "6month" },
+        { display: t("1year"), value: "1year" },
       ],
     },
   ];
@@ -257,27 +263,26 @@ const Automate = ({
   }, [selectedOption[t("date")]]);
 
   const handleIniAutomate = () => {
-    setShowIniAutomate(false)
-  }
-
-
+    setShowIniAutomate(false);
+  };
 
   return (
     <>
-      <div className={styles.container} onClick={handleCloseNewClient} ></div>
+      <div className={styles.container} onClick={handleCloseNewClient}></div>
       <div
         style={{ opacity: visible ? 1 : 0 }}
         className={`
           ${styles.content}
           ${styles.expand}
-          ${animateState === 'init' ? styles.scaleInitial : ''}
-          ${animateState === 'in' ? styles.scaleIn : ''}
-          ${animateState === 'out' ? styles.scaleOut : ''}
-          ${userAutomations?.length <= 0 && searchTerm.length === 0
-            ? styles.iniAutomateContainer
-            : showIniAutomate
+          ${animateState === "init" ? styles.scaleInitial : ""}
+          ${animateState === "in" ? styles.scaleIn : ""}
+          ${animateState === "out" ? styles.scaleOut : ""}
+          ${
+            userAutomations?.length <= 0 && searchTerm.length === 0
               ? styles.iniAutomateContainer
-              : styles.automateContainer
+              : showIniAutomate
+                ? styles.iniAutomateContainer
+                : styles.automateContainer
           }
         `}
       >
@@ -289,8 +294,12 @@ const Automate = ({
                 ? t("selectWhereHaveYourDocuments")
                 : t("automate")
           }
-          setState={showIniAutomate ||
-            (userAutomations?.length <= 0 && searchTerm.length) === 0 ? handleIniAutomate : handleCloseNewClient}
+          setState={
+            showIniAutomate ||
+            (userAutomations?.length <= 0 && searchTerm.length) === 0
+              ? handleIniAutomate
+              : handleCloseNewClient
+          }
           titleStyle={{
             color: "var(--black-color)",
             textAlign: "center",
@@ -301,23 +310,59 @@ const Automate = ({
             lineHeight: "130%",
           }}
           headerStyle={{
-            zIndex:"1"
+            zIndex: "1",
           }}
         >
           {showIniAutomate ||
-            (userAutomations?.length <= 0 && searchTerm.length) === 0 ? "" : (
+          (userAutomations?.length <= 0 && searchTerm.length) === 0 ? (
+            ""
+          ) : (
             <>
-              <Button headerStyle={{ all: 'unset' }}
+              <Button
+                headerStyle={{ all: "unset" }}
                 action={() => setShowIniAutomate((prev) => !prev)}
               >
                 <div className={styles.automationIconContainer}>
                   <AutomationIconGrey />
                 </div>
               </Button>
-              <Button action={() =>{
-                 typeContent("Gmail",{})
-                 setRoleAutomate('input')
-              }}>
+              <Button
+                action={() => {
+                  typeContent("Gmail", {
+                    labels: [
+                      {
+                        name: "",
+                        conditions: [
+                          {
+                            title: "",
+                            description: "",
+                          },
+                        ],
+                        newCondition: {
+                          title: "",
+                          description: "",
+                        },
+                        filters: [
+                          {
+                            id: Date.now(),
+                            conditionCurrency: {
+                              title: "",
+                              description: "",
+                            },
+                            conditionOperator: "CONTAINS",
+                            conditionValue: "",
+                            type: "Condition",
+                          },
+                        ],
+                      },
+                    ],
+                    showContentSelectInfoToProcess:{
+                      info9:true
+                    }
+                  });
+                  setRoleAutomate("input");
+                }}
+              >
                 {" "}
                 {t("newAutomate")}
               </Button>
@@ -326,7 +371,7 @@ const Automate = ({
         </HeaderCard>
 
         {showIniAutomate ||
-          (userAutomations?.length <= 0 && searchTerm.length) === 0 ? (
+        (userAutomations?.length <= 0 && searchTerm.length) === 0 ? (
           <div className={styles.iniContainer}>
             <IniAutomate typeContent={typeContent} type={type} />
           </div>
@@ -359,23 +404,37 @@ const Automate = ({
               </div>
             </div>
 
-
             <div className={styles.contentContainerScroll}>
               <div className={styles.contentContainer}>
                 {!filteredData?.length && (
                   <div className={styles.noAutomations}>
-                    <EmptyAutomate width={180} height={180} style={{ marginBottom: "5%" }} />
+                    <EmptyAutomate
+                      width={180}
+                      height={180}
+                      style={{ marginBottom: "5%" }}
+                    />
 
-                    <span style={{ fontWeight: "bold" }}>{t("noAutomationsAvailable")}</span>
+                    <span style={{ fontWeight: "bold" }}>
+                      {t("noAutomationsAvailable")}
+                    </span>
                     <div className={styles.noAutomationsTextWrapper}>
-                      <span style={{ color: "var(--_6-color)" }}>{t("YourDashboardIsEmpty")}</span>
-                      <span style={{ color: "var(--_6-color)" }}>{t("yourFirstWorkflow")}</span>
+                      <span style={{ color: "var(--_6-color)" }}>
+                        {t("YourDashboardIsEmpty")}
+                      </span>
+                      <span style={{ color: "var(--_6-color)" }}>
+                        {t("yourFirstWorkflow")}
+                      </span>
                     </div>
 
-                    <div style={{ marginBottom: "5%" }} >
+                    <div style={{ marginBottom: "5%" }}>
                       <Button action={() => typeContent("Gmail")}>
                         {" "}
-                        <Automation height="21px" width="21px" style={{ height: "21px", width: "21px" }} /> {t("newAutomate")}
+                        <Automation
+                          height="21px"
+                          width="21px"
+                          style={{ height: "21px", width: "21px" }}
+                        />{" "}
+                        {t("newAutomate")}
                       </Button>
                     </div>
                   </div>
@@ -404,49 +463,52 @@ const Automate = ({
                       const filteredAutomation = data.find(
                         (automation) => automation?.type === card?.type
                       );
-                      console.log('filteredAutomation',filteredAutomation)
                       return (
                         <>
-                        {/* {JSON.stringify(card.selectedActionFrequency)} */}
-                        <CardAutomate
-                          loadingTime={card.selectedActionFrequency || 0}
-                          fullContent={true}
-                          type={filteredAutomation?.type}
-                          typeContent={typeContent}
-                          key={card.id}
-                          name={filteredAutomation?.automateName}
-                          nameTitle={card.inputValue}
-                          image={filteredAutomation?.image}
-                          rol={filteredAutomation?.role}
-                          automationData={card}
-                          isBorders={true}
-                          last={i === dataFilter.length - 1}
-                          id={card.id}
-                          fromWhere={"selectedAutomate"}
-                          searchTerm={searchTerm}
-                          handleCloseNewClient={handleCloseNewClient}
-                          showDeletePopup={showDeletePopup} 
-                          setShowDeletePopup={setShowDeletePopup}
-                          setSelectedAutomateToDelete={setSelectedAutomateToDelete}
-                          close={close}
-                          setHideAutomate={setHideAutomate}
-                          setRoleAutomate={setRoleAutomate}
-                        />
+                          {/* {JSON.stringify(card.selectedActionFrequency)} */}
+                          <CardAutomate
+                            loadingTime={card.selectedActionFrequency || 0}
+                            fullContent={true}
+                            type={filteredAutomation?.type}
+                            typeContent={typeContent}
+                            key={card.id}
+                            name={filteredAutomation?.automateName}
+                            nameTitle={card.inputValue}
+                            image={filteredAutomation?.image}
+                            rol={filteredAutomation?.role}
+                            automationData={card}
+                            isBorders={true}
+                            last={i === dataFilter.length - 1}
+                            id={card.id}
+                            fromWhere={"selectedAutomate"}
+                            searchTerm={searchTerm}
+                            handleCloseNewClient={handleCloseNewClient}
+                            showDeletePopup={showDeletePopup}
+                            setShowDeletePopup={setShowDeletePopup}
+                            setSelectedAutomateToDelete={
+                              setSelectedAutomateToDelete
+                            }
+                            close={close}
+                            setHideAutomate={setHideAutomate}
+                            setRoleAutomate={setRoleAutomate}
+                          />
                         </>
                       );
                     })}
               </div>
             </div>
-            {filteredData.length > 20 && <div className={styles.paginationTableContainer}>
-              <PaginationTables
-                totalData={filteredData.length}
-                limit={limit}
-                page={page}
-                setPage={setPage}
-                setLimit={setLimit}
-                father={'automate'}
-              />
-            </div>}
+            {filteredData.length > 20 && (
+              <div className={styles.paginationTableContainer}>
+                <PaginationTables
+                  totalData={filteredData.length}
+                  limit={limit}
+                  page={page}
+                  setPage={setPage}
+                  setLimit={setLimit}
+                  father={"automate"}
+                />
+              </div>
+            )}
           </div>
         )}
 

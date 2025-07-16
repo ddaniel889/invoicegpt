@@ -9,7 +9,7 @@ import CorporativeModalText from '../../../../CorporativeModalText/CorporativeMo
 import { v4 as uuidv4 } from "uuid";
 import { apiUrl } from '../../../../../../../apiBackend';
 
-const ChatAutomate = ({stateDoc,type}) => {
+const ChatAutomate = ({stateDoc,type,configuration}) => {
     const [t] = useTranslation("ChatView");
 
     const [tempInstruction, setTempInstruction] = useState("");
@@ -115,7 +115,6 @@ const ChatAutomate = ({stateDoc,type}) => {
       }
     };
   
-  console.log('messages',messages)
   
     const handleSendMessage = async (
       text = false,
@@ -407,7 +406,7 @@ const ChatAutomate = ({stateDoc,type}) => {
   
     const handleChat = (action) => {
   
-      handleSendMessage(action.text, stateDoc, `agent${type}`, action.file);
+      handleSendMessage(action.text, stateDoc, `agent${configuration._id || type}`, action.file);
     };
   
     const navigate = useNavigate();
@@ -434,14 +433,14 @@ const ChatAutomate = ({stateDoc,type}) => {
       () => {
         const search = async () => {
           const res = await dispatch(
-            getChatAgents({ agentName: `agent${type}`, type: 'automateConfiguration' })
+            getChatAgents({ agentName: `agent${configuration._id || type}`, type: 'automateConfiguration' })
           );
           setMessages(res.payload.messages || []);
           setAutoClear(res.payload.autoClear)
         };
         search();
       },
-      [stateDoc,type]
+      [stateDoc,type,configuration]
     );
   
     const [containsArroba, setContainsArroba] = useState(null)
@@ -536,8 +535,8 @@ const ChatAutomate = ({stateDoc,type}) => {
         timeToFinishResponse={timeToFinishResponse}
         showInfoMessage={showInfoMessage}
         isAgentPopup={false}
-        agentId={`agent${type}`}
-        chatId={type}
+        agentId={`agent${configuration._id || type}`}
+        chatId={configuration._id || type}
         itemsSelected={itemsSelected}
         setItemsSelected={setItemsSelected}
         hiddeCarousel={true}

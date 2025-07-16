@@ -159,9 +159,9 @@ const FilterInfoDateKey = ({
            
               {!configuration?.allRemitentes && (
                 <InputComponent
-                  value={automateTitle}
+                  value={configuration?.inputValue}
                   setValue={(value) => {
-                    setAutomateTile(value)
+                    // setAutomateTile(value)
                     handleConfigurationChange('inputValue',value)
                   }}
                   placeholder={t('titleAutomate')}

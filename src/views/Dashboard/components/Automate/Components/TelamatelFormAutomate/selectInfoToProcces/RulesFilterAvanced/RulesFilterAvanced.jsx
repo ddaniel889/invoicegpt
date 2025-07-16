@@ -12,7 +12,9 @@ const RulesFilterAvanced = ({
   formAutomateContainerRef,
   type,
   setShowVariableModal,
-  setTypeVariableModal
+  setTypeVariableModal,
+  selectedAutomates,
+  setSelectedAutomates
 }) => {
   const [t] = useTranslation('AutomatesComponent')
 
@@ -61,6 +63,8 @@ const RulesFilterAvanced = ({
         type={type}
         setShowVariableModal={setShowVariableModal}
         setTypeVariableModal={setTypeVariableModal}
+        setSelectedAutomates={setSelectedAutomates}
+        selectedAutomates={selectedAutomates}
       />
 
      

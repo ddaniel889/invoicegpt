@@ -27,7 +27,7 @@ import {
   setVariables,
   setVariablesSelectedToRenameFiles,
 } from "../../../../../../../slices/automateSlices";
-import { deleteAutomation } from "../../../../../../../actions/automate";
+import { deleteAutomation, getSelectedAutomationsAction } from "../../../../../../../actions/automate";
 import ConfirmationPopup from "../../../../ConfirmationPopup/ConfirmationPopup";
 import { useTranslation } from "react-i18next";
 import WrongAlert from "../../WrongAlert/WrongAlert";
@@ -51,6 +51,8 @@ const ConfigDataKey = ({
   setShowVariableModal,
   setHideAutomate,
   setRoleAutomate,
+  selectedAutomates,
+  setSelectedAutomates
   // setTypeAutomate={setTypeAutomate}
 }) => {
   const [t] = useTranslation("AutomatesComponent");
@@ -284,6 +286,23 @@ const ConfigDataKey = ({
     };
   }, []);
 
+
+
+  const getSelectedAutomation = async () => {
+   const res = await dispatch(getSelectedAutomationsAction({ids:configuration?.automateSelected}))
+   setSelectedAutomates(res.payload.data)
+  //  if(res?.payload?.success){
+  //  }
+   console.log('getSelectedAutomation',res)
+  }
+
+  useEffect(() => {
+    
+    getSelectedAutomation()
+  
+  }, [configuration?.automateSelected])
+  
+
   return (
     <div>
       <CustomAutomationsWrapper
@@ -376,24 +395,27 @@ const ConfigDataKey = ({
                               prueba="elementoPrueba"
                               pencilUniqueClickeable={true}
                               selectAutomate={(automate) => {
-                                const current = Array.isArray(
-                                  configuration.automateSelected
-                                )
+                                const automateId = automate._id; // Extraemos el _id
+                              
+                                // Obtenemos el arreglo actual, o un arreglo vacío si no existe
+                                const current = Array.isArray(configuration.automateSelected)
                                   ? configuration.automateSelected
                                   : [];
-
-                                const alreadyExists = current.some(
-                                  (a) => a.id === automate.id
-                                );
-
+                              
+                                // Verificamos si ya está presente el id
+                                const alreadyExists = current.includes(automateId);
+                              
+                                console.log('currentcurrentcurrent', current);
+                              
+                                // Actualizamos el arreglo solo con los ids
                                 const updatedArray = alreadyExists
                                   ? current
-                                  : [...current, automate];
-
-                                handleConfigurationChange(
-                                  "automateSelected",
-                                  updatedArray
-                                );
+                                  : [...current, automateId];
+                              
+                                console.log('seleccionando esto:', updatedArray);
+                              
+                                // Guardamos el arreglo de ids
+                                handleConfigurationChange("automateSelected", updatedArray);
                                 setIsInputFocused(false);
                               }}
                               showDeleteButton={false}
@@ -412,11 +434,13 @@ const ConfigDataKey = ({
             )}
           </div>
 
-          {configuration?.automateSelected?.length > 0 && (
+          {selectedAutomates?.length > 0 && (
             <div className={styles.outputContainer}>
               <label className={styles.formLabel}>{t("output")}</label>
               <div className={styles.outputContent}>
-                {configuration?.automateSelected?.map((automate, index) => {
+                {selectedAutomates?.map((automate, index) => {
+
+                  
                   const filteredAutomates = data.filter(
                     (ele) => automate.type === ele.type
                   );
@@ -438,16 +462,20 @@ const ConfigDataKey = ({
                           type="checkbox"
                           checked={true}
                           onChange={() => {
-                            const automateFilter =
-                              configuration?.automateSelected?.filter(
-                                (automateSelected, indexAutomate) =>
-                                  indexAutomate !== index
-                              );
-                            handleConfigurationChange(
-                              "automateSelected",
-                              automateFilter
+                            const idToRemove = automate._id;
+                            console.log('typeof automate._id', typeof automate._id); // debe ser "string"
+                            console.log('typeof configuration.automateSelected[0]', configuration.automateSelected); // también "string"
+                            
+                            if (!idToRemove) return; // no hagas nada si no hay ID
+                          
+                            const automateFilter = configuration?.automateSelected?.filter(
+                              (id) => id !== idToRemove
                             );
+                          
+                            handleConfigurationChange("automateSelected", automateFilter);
                           }}
+                          
+                          
                         />
                         <img
                           className={styles.image}
@@ -661,6 +689,8 @@ const ConfigDataKey = ({
             type={type}
             setShowVariableModal={setShowVariableModal}
             setTypeVariableModal={setTypeVariableModal}
+            setSelectedAutomates={setSelectedAutomates}
+            selectedAutomates={selectedAutomates}
           />
         </div>
       </CustomAutomationsWrapper>

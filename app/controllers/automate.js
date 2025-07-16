@@ -1524,7 +1524,50 @@ const promptAutomateController = async (req, res) => {
 
 
 
+const getSelectedAutomationsController = async (req, res) => {
+  try {
+    const { ids } = req.body;
 
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return res.status(200).json({
+        success: false,
+        error: 'Se requiere un arreglo no vacío de IDs',
+        isAuthenticated: false,
+        data:[]
+      });
+    }
+
+    const dbAutomations = await connectDB(`db_automations`);
+    
+    const result = await dbAutomations.find({
+      selector: { _id: { $in: ids } }
+    });
+
+    if (!result.docs || result.docs.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'No se encontraron automatizaciones con los IDs proporcionados',
+        isAuthenticated: true
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Automatizaciones obtenidas exitosamente',
+      data: result.docs,
+      isAuthenticated: true
+    });
+
+  } catch (error) {
+    console.error('Error al obtener automatizaciones:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Error interno del servidor',
+      error: error.message,
+      isAuthenticated: false
+    });
+  }
+};
 
 
 
@@ -1571,6 +1614,7 @@ module.exports = {
   getTelematelTokenController: catchedAsync(getTelematelTokenController),
   telematelIsAuthenticatedController: catchedAsync( telematelIsAuthenticatedController ),
   telematelFilesController: catchedAsync(telematelFilesController),
+  getSelectedAutomationsController: catchedAsync(getSelectedAutomationsController),
 
   promptAutomateController: catchedAsync(promptAutomateController),
 };

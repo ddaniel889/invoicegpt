@@ -93,6 +93,31 @@ export const createAutomation = createAsyncThunk(
     }
   }
 );
+export const getSelectedAutomationsAction = createAsyncThunk(
+  "automate/getSelectedAutomations",
+  async ({ ids }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(
+        `/automate/getSelectedAutomations`,
+        { ids },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error creating automation:", error);
+
+      if (error.response.status === 501) logout();
+    }
+  }
+);
 
 export const getAllUserAutomations = createAsyncThunk(
   "automate/getAllUserAutomations",
