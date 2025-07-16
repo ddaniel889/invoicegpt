@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./AccountSettings.module.css";
-import shield from "../../assets/shield.svg";
-import { useNavigate } from "react-router-dom";
+// import shield from "../../assets/shield.svg";
+// import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Elements } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";

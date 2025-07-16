@@ -31,14 +31,15 @@ const meetGPT = async ({
 
       // console.log('esto es prompt dentro de gpt meet', prompt)
 
+      console.log('prompt', prompt)
       const skProjRegex = /^sk-proj-[A-Za-z0-9-_]{100,}$/;
 
 
       if (skProjRegex.test(prompt)) {
-        const userData = {
-          id: id,
-          tokenGPT: prompt
-        }
+        // const userData = {
+        //   id: id,
+        //   tokenGPT: prompt
+        // }
 
         // updateAccount
         const text = `El token ha sido ingresado correctamente. ¡Acceso autorizado! 🎉`
@@ -143,7 +144,7 @@ const meetGPT = async ({
       - automate: Si el usuario te pide una automatización
       - action: Si el usuario te pide una acción
       - graph: Si el usuario te pide una gráfica
-      - api: Si el usuario te pide una conexión api
+      - api: Si el usuario te pide una conexión api, diciendo "crear", "añadir", "conectar", etc..
       - audio: Si el usuario te pide un audio o voz
       - image: Si el usuario te pide una imagen
       - online: Si el usuario te pide una conexión online o buscar cualquier cosa en internet
@@ -173,6 +174,7 @@ const meetGPT = async ({
       let json_response = null
 
 
+      console.log('json_response', json_response)
 
 
       // if (!threadId && !replyId) {
@@ -231,6 +233,8 @@ const meetGPT = async ({
         })
         return false
       }
+
+      console.log('json_response', json_response)
 
 
 
