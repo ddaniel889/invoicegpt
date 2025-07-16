@@ -441,7 +441,7 @@ const AutomateCreateIn = ({
         />
       </div>
       ) : (
-        <ChatAutomate type={type}/>
+        <ChatAutomate type={type} configuration={configuration}/>
       )}
 
       {showSelectOutputLocation && (

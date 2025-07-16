@@ -19,6 +19,7 @@ const sendTextData = async ({
         agentId,
         chatId,
         threadId,
+        docId,
         replyId,
         record,
         typeChat
@@ -73,6 +74,7 @@ const sendTextData = async ({
           text: data || text,
           timestamp: timestamp,
           ...(threadId ? { threadId: threadId } : null),
+          ...(docId ? { docId: docId } : null),
           ...(replyId ? { replyId: replyId } : null),
           ...(record ? { isRecord: record } : null),
           ...((type == "table" && typeof data == "object") ? { isTable: true   } : {}),
@@ -92,10 +94,10 @@ const sendTextData = async ({
 
         chat.updatedAt = new Date().toISOString()
 
-        console.log('3i44u8848888888')
+        // console.log('3i44u8848888888')
        const result = await dbChat.insert(chat)
 
-       console.log('44444444444444', result)
+      //  console.log('44444444444444', result)
         // console.log('11111222233344455', result)
       }
   
@@ -149,6 +151,7 @@ const sendTextData = async ({
               },
               text: textChunk,
               threadId: threadId,
+              docId: docId,
               timestamp: timestamp,
               finishedAt: new Date().toISOString(),
             },

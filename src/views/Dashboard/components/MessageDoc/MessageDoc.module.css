@@ -10,8 +10,6 @@
   min-width: 300px;
   min-height: 200px;
   transition: all 0.3s ease;
-  -webkit-user-select: none;
-  user-select: none;
   overflow: hidden;
 }
 
@@ -41,10 +39,49 @@
   align-items: center;
   padding: 6px 8px;
   background: linear-gradient(135deg, #157e64 0%, #10a37f 100%);
+  background-size: 200% 200%;
   color: white;
   border-radius: -2px 12px 0 0;
   cursor: move;
   flex-shrink: 0;
+  animation: gradientShift 3s ease-in-out infinite;
+  position: relative;
+  overflow: hidden;
+}
+
+.header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    left: -100%;
+  }
+
+  100% {
+    left: 100%;
+  }
 }
 
 .fullscreen .header {
@@ -89,21 +126,24 @@
 
 /* Editor Toolbar */
 .editorToolbar {
+  background: var(--f5-background);
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 8px 12px;
-  background: #f8f9fa;
-  border-bottom: 1px solid #e9ecef;
+  gap: 2px;
+  padding: 6px 4px;
   flex-shrink: 0;
   align-items: center;
+  overflow-x: scroll;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .toolbarGroup {
   display: flex;
   gap: 4px;
   align-items: center;
-  padding: 0 4px;
+  padding: 0 10px;
   border-right: 1px solid #dee2e6;
 }
 
@@ -147,8 +187,9 @@
   background: white;
   border: 1px solid #dee2e6;
   border-radius: 4px;
-  padding: 4px 8px;
-  font-size: 12px;
+  padding: 7px 8px;
+  font-size: 16px;
+  font-weight: 500;
   color: #495057;
   cursor: pointer;
   min-width: 80px;
@@ -163,8 +204,8 @@
 /* Color Picker */
 .colorPicker {
   position: absolute;
-  top: 100%;
-  left: 0;
+  top: 80px;
+  left: 20px;
   background: white;
   border: 1px solid #dee2e6;
   border-radius: 6px;
@@ -193,18 +234,19 @@
 /* Emoji Picker */
 .emojiPicker {
   position: absolute;
-  top: 100%;
-  left: 0;
+  top: 80px;
+  left: 20px;
   background: white;
   border: 1px solid #dee2e6;
   border-radius: 6px;
   padding: 8px;
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  /* grid-template-columns: repeat(10, 1fr); */
   gap: 4px;
   z-index: 1000;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  max-width: 300px;
+  max-width: 285px;
 }
 
 .emojiButton {
@@ -306,45 +348,75 @@
   flex: 1;
   overflow: hidden;
   position: relative;
-  background: #f8f9fa;
+  /* background: #f8f9fa; */
+  background: var(--f5-background);
+  user-select: text;
 }
 
 /* Editor */
 .editor {
-  width: 100%;
+  width: calc(100% - 20px);
   height: 100%;
   overflow: auto;
-  background: white;
-  padding: 20px;
+  padding: 0px 10px;
   outline: none;
   font-family: 'Arial', sans-serif;
   font-size: 14px;
   line-height: 1.6;
   color: #333;
+  position: relative;
+  z-index: 1;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
-.editor:focus {
+/* .editor:focus {
   background: #fff;
-}
+} */
 
-.editor h1, .editor h2, .editor h3, .editor h4, .editor h5, .editor h6 {
+.editor h1,
+.editor h2,
+.editor h3,
+.editor h4,
+.editor h5,
+.editor h6 {
   margin: 16px 0 8px 0;
   color: #333;
   font-weight: bold;
 }
 
-.editor h1 { font-size: 24px; }
-.editor h2 { font-size: 20px; }
-.editor h3 { font-size: 18px; }
-.editor h4 { font-size: 16px; }
-.editor h5 { font-size: 14px; }
-.editor h6 { font-size: 12px; }
+.editor h1 {
+  font-size: 24px;
+}
+
+.editor h2 {
+  font-size: 20px;
+}
+
+.editor h3 {
+  font-size: 18px;
+}
+
+.editor h4 {
+  font-size: 16px;
+}
+
+.editor h5 {
+  font-size: 14px;
+}
+
+.editor h6 {
+  font-size: 12px;
+}
 
 .editor p {
   margin: 8px 0;
 }
 
-.editor ul, .editor ol {
+.editor ul,
+.editor ol {
   margin: 8px 0;
   padding-left: 24px;
 }
@@ -389,7 +461,8 @@
   margin: 16px 0;
 }
 
-.editor th, .editor td {
+.editor th,
+.editor td {
   border: 1px solid #dee2e6;
   padding: 8px 12px;
   text-align: left;
@@ -654,6 +727,7 @@
     opacity: 0;
     transform: translateY(-20px) scale(0.95);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -692,4 +766,339 @@
 
 .editor::-webkit-scrollbar-thumb:hover {
   background: #a8a8a8;
+}
+
+/* Estilos para secciones seleccionadas */
+.editor section {
+  position: relative;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-left: 4px solid transparent;
+  padding-left: 8px;
+  margin: 4px 0;
+}
+
+.editor section:hover {
+  background-color: rgba(22, 192, 152, 0.05);
+  border-left-color: rgba(22, 192, 152, 0.3);
+}
+
+.editor section.selected {
+  background-color: rgba(22, 192, 152, 0.1);
+  border-left-color: #16c098;
+  box-shadow: 0 2px 8px rgba(22, 192, 152, 0.2);
+}
+
+.editor section.selected::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, #16c098 0%, #10a37f 100%);
+  border-radius: 2px;
+  animation: sectionGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes sectionGlow {
+  0% {
+    box-shadow: 0 0 5px rgba(22, 192, 152, 0.5);
+  }
+
+  100% {
+    box-shadow: 0 0 15px rgba(22, 192, 152, 0.8);
+  }
+}
+
+@keyframes sectionClick {
+  0% {
+    transform: translateX(4px) scale(1);
+  }
+
+  50% {
+    transform: translateX(4px) scale(1.02);
+  }
+
+  100% {
+    transform: translateX(4px) scale(1);
+  }
+}
+
+.editor section.sectionClicked {
+  animation: sectionClick 0.3s ease-out;
+}
+
+/* Estilos para el indicador de sección seleccionada */
+.sectionIndicator {
+  background: var(--f5-background);
+  color: var(--1e293b-color);
+  padding: 4px 2px;
+  font-size: 12px;
+  font-weight: 500;
+  z-index: 9;
+  /* box-shadow: 0 6px 20px rgba(22, 192, 152, 0.4); */
+  opacity: 0;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  position: sticky;
+  bottom: 0px;
+  display: inline-flex;
+}
+
+.sectionIndicator.show {
+  opacity: 1;
+  /* transform: translateY(-50%) scale(1); */
+}
+
+.sectionInfo {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.sectionId {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.sectionActions {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+}
+
+.sectionActionBtn {
+  background: var(--white-background);
+  border: none;
+  border-radius: 6px;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 10px;
+  color: var(--black-color);
+  font-weight: bold;
+}
+
+.sectionActionBtn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.1);
+}
+
+.sectionActionBtn:active {
+  transform: scale(0.95);
+}
+
+/* Estilos para el tooltip de sección */
+.sectionTooltip {
+  position: absolute;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+  z-index: 1001;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.sectionTooltip.show {
+  opacity: 1;
+}
+
+/* Mejoras en la interactividad de las secciones */
+.editor section {
+  user-select: text;
+}
+
+.editor section:focus-within {
+  outline: 2px solid rgba(22, 192, 152, 0.5);
+  outline-offset: 2px;
+}
+
+.editor [class^="page"] {
+  padding: 0px;
+}
+
+/* Estilos para secciones anidadas */
+/* .editor section section {
+  margin-left: 16px;
+  border-left-width: 2px;
+} */
+
+.editor section section.selected {
+  border-left-color: #10a37f;
+}
+
+/* Estilos para diferentes tipos de contenido */
+.editor section h1,
+.editor section h2,
+.editor section h3,
+.editor section h4,
+.editor section h5,
+.editor section h6 {
+  margin: 0;
+  padding: 4px 0;
+}
+
+.editor section p {
+  margin: 4px 0;
+}
+
+.editor section ul,
+.editor section ol {
+  margin: 4px 0;
+  padding-left: 20px;
+}
+
+.editor section table {
+  margin: 8px 0;
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.editor section table th,
+.editor section table td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: left;
+}
+
+.editor section table th {
+  background-color: #f8f9fa;
+  font-weight: bold;
+}
+
+/* Estilos para el modo de edición */
+.editor.editing section {
+  cursor: text;
+}
+
+.editor.editing section:hover {
+  background-color: rgba(22, 192, 152, 0.02);
+}
+
+.editor.editing section.selected {
+  background-color: rgba(22, 192, 152, 0.05);
+}
+
+/* Estilos para el modo de visualización */
+.editor.viewing section {
+  cursor: pointer;
+}
+
+.editor.viewing section:hover {
+  background-color: rgba(22, 192, 152, 0.08);
+}
+
+.editor.viewing section.selected {
+  background-color: rgba(22, 192, 152, 0.15);
+}
+
+/* Animaciones adicionales */
+.editor section {
+  transform: translateX(0);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.editor section.selected {
+  /* transform: translateX(4px); */
+}
+
+.editor section:hover {
+  transform: translateX(2px);
+}
+
+/* Estilos para el estado de carga */
+.editor section.loading {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.editor section.loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 2px solid #16c098;
+  border-top: 2px solid transparent;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Estilos para el modo oscuro */
+@media (prefers-color-scheme: dark) {
+  .editor section {
+    border-left-color: rgba(22, 192, 152, 0.2);
+  }
+
+  .editor section:hover {
+    background-color: rgba(22, 192, 152, 0.1);
+  }
+
+  .editor section.selected {
+    background-color: rgba(22, 192, 152, 0.2);
+  }
+
+  .sectionIndicator {
+    background: rgba(22, 192, 152, 0.95);
+  }
+}
+
+/* Estilos responsivos */
+@media (max-width: 768px) {
+  .editor section {
+    padding-left: 4px;
+    margin: 2px 0;
+  }
+
+  .editor section section {
+    margin-left: 8px;
+  }
+
+  .sectionIndicator {
+    right: 10px;
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+}
+
+/* Estilos para el modo de impresión */
+@media print {
+  .editor section {
+    border-left: none;
+    background: none;
+    box-shadow: none;
+  }
+
+  .editor section.selected {
+    background: none;
+    border-left: 2px solid #16c098;
+  }
+
+  .sectionIndicator,
+  .sectionTooltip {
+    display: none;
+  }
 }

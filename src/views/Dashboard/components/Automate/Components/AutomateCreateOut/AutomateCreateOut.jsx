@@ -305,6 +305,7 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
 
   ];
 
+  const [selectedAutomates,setSelectedAutomates] = useState([])
 
 
   return (
@@ -368,6 +369,8 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
         showVariableModal={showVariableModal}
         setShowVariableModal={setShowVariableModal}
         setRoleAutomate={setRoleAutomate}
+        setSelectedAutomates={setSelectedAutomates}
+        selectedAutomates={selectedAutomates}
       />
       <DataToSync
         configuration={configuration}
@@ -410,7 +413,7 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
 
       </>    
       ) : (
-        <ChatAutomate type={type}/>
+        <ChatAutomate type={type} configuration={configuration}/>
       )}
 
 
@@ -646,7 +649,6 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
             key={variable.id}
             className={styles.variableContainer}
             onClick={() => {
-              console.log('seleccionando esta variable',variable)
               dispatch(setVariableSelectedToEnpoint(variable.title));
               dispatch(setShowEndPointVariables(false));
             }}

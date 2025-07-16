@@ -49,6 +49,7 @@ const {
   telematelFilesController,
 
   promptAutomateController,
+  getSelectedAutomationsController,
 } = require("../controllers/automate");
 
 
@@ -101,6 +102,7 @@ automationsRouter
 .post("/getTelematelToken", authenticateToken, getTelematelTokenController)
 .get("/telematelIsAuthenticated", authenticateToken, telematelIsAuthenticatedController)
 .post("/telematelFiles", authenticateToken, telematelFilesController)
+.post("/getSelectedAutomations", authenticateToken, getSelectedAutomationsController)
 
 .post("/promptAutomate", authenticateToken, promptAutomateController)
 
