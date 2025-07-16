@@ -351,7 +351,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [numNotification, setNumNotification] = useState(0);
   const [showChangeCurrencyPopup, setShowChangeCurrencyPopup] = useState(false);
   const [selectedCurrency, setSelectedCurrency] = useState(
-    user?.currency || "EUR"
+    user?.selectedCurrency || "EUR"
   );
 
   const [typeDelete, setTypeDelete] = useState("");
@@ -999,6 +999,22 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     );
   });
 
+  useEffect(() => {
+    if(selectedCurrency != user?.selectedCurrency){
+               setUserData((prev) => ({
+                      ...prev,
+                      selectedCurrency: selectedCurrency,
+                    }));
+
+                     dispatch(updateAccount({
+                      data: {
+                        ...userData,
+                        selectedCurrency: selectedCurrency,
+                      },
+                    }));
+                  }
+  },[selectedCurrency])
+
 
   return (
     <>
@@ -1384,6 +1400,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               setShowWorkspace={setShowWorkspace}
               setShowInviteToWorkspace={setShowInviteToWorkspace}
               showWorkspace={showWorkspace}
+              configuration={configuration}
+              setConfiguration={setConfiguration}
             />
           </div>
         </ModalBlackBgTemplate>

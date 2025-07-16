@@ -54,7 +54,9 @@ const GeneralSettings = ({
   maxAccount,
   setShowWorkspace,
   showWorkspace,
-  setShowInviteToWorkspace
+  setShowInviteToWorkspace,
+  configuration,
+  setConfiguration
 }) => {
   const [t] = useTranslation("accountSetting");
   const dispatch = useDispatch();
@@ -156,6 +158,8 @@ const GeneralSettings = ({
         setEditingCurrency={setEditingCurrency}
         editingCurrency={editingCurrency}
         maxAccount={maxAccount}
+        configuration={configuration}
+          setConfiguration={setConfiguration}
       />
     ),
     account: () => (

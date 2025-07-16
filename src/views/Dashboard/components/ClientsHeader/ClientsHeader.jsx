@@ -11,10 +11,12 @@ const ClientsHeader = ({
   searchProps,
   searchChildren,
   ref,
-  father
+  father,
+  customClientsHeader,
+  customSearchContainer
 }) => {
   return (
-    <div className={styles.clientsHeader}>
+    <div className={styles.clientsHeader} style={customClientsHeader}>
       <div className={styles.headerInfo}>
         {title && (
           <h2>{title}</h2>
@@ -23,7 +25,7 @@ const ClientsHeader = ({
           <div className={styles.additionalInfo} style={additionalInfoStyles}>{additionalInfo}</div>
         )}
       </div>
-      <div className={styles.searchContainer}>
+      <div className={styles.searchContainer} style={customSearchContainer}>
         {buttons.map((button, index) => (
           <Button
             key={index}

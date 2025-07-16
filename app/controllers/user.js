@@ -2245,7 +2245,7 @@ const createVariable = async (req, res) => {
     }
 
   } catch (error) {
-    console.error("Error en createVariable:", error);
+    console.error("Error en createVariable:");
     return res.status(500).json({ error: "Error al crear o actualizar la variable" });
   }
 };
@@ -3263,6 +3263,218 @@ const getTableData = async (req, res) => {
 };
 
 
+const getTableDataFiltered = async (req, res) => {
+  try {
+    const { limit , skip, search } = req.query;
+    const { sortAlpha, statusFilter,sortDate,dateOrder,tableId,sortQuantity } = req.body;
+    // const { tableId } = req.params;
+    const idFormated = req.user._id.split("_").pop();
+
+    const db = await connectDB(`db_${idFormated}_table_${tableId}`);
+
+    console.log('esto es tableId',tableId)
+
+    let selector = {};
+
+    let limitDate = null;
+    if (sortDate) {
+      limitDate = new Date();
+      const now = new Date();
+      switch (sortDate) {
+        case "1month": limitDate.setMonth(now.getMonth() - 1); break;
+        case "3month": limitDate.setMonth(now.getMonth() - 3); break;
+        case "6month": limitDate.setMonth(now.getMonth() - 6); break;
+        case "1year": limitDate.setFullYear(now.getFullYear() - 1); break;
+        default: limitDate = null;
+      }
+    }
+
+    const orConditions = [];
+
+    if (limitDate) {
+      orConditions.push(
+        { createdAt: { "$gt": limitDate.toISOString() } },
+        { updatedAt: { "$gt": limitDate.toISOString() } }
+      );
+    }
+
+    if (search) {
+      orConditions.push(
+        { name: { $regex: `(?i)${search}` } },
+        { description: { $regex: `(?i)${search}` } },
+        {contactName : { $regex: `(?i)${search}` } },
+        {documentTitle :{ $regex: `(?i)${search}`  } }
+      );
+    }
+
+    if (orConditions.length > 0) {
+      selector["$and"] = [
+        {
+          "$or": orConditions.filter(cond => "createdAt" in cond || "updatedAt" in cond)
+        },
+        {
+          "$or": orConditions.filter(cond => "name" in cond || "description" in cond || "contactName" in cond || "documentTitle" in cond)
+        }
+      ];
+    }
+
+    if (statusFilter && statusFilter !== "Todos") {
+      selector.status = statusFilter;
+    }
+ 
+    let assets
+    let totalAssets
+    if (search || sortDate) {
+      totalAssets = await db.find({
+        selector,
+        limit: 999999,
+      });
+
+      assets = await db.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
+
+    }
+    else if (selector.status) {
+      totalAssets = await db.find({
+        selector,
+        limit: 999999,
+      });
+
+      assets = await db.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
+    }
+    else {
+      assets = await db.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      });
+    }
+
+
+
+    let filteredAssets = assets?.docs;
+
+    if (sortAlpha) {
+
+      filteredAssets.sort((a, b) => {
+        const fieldA = a.name?.toLowerCase() || "";
+        const fieldB = b.name?.toLowerCase() || "";
+
+        if (sortAlpha === "A-Z") {
+          return fieldA.localeCompare(fieldB); 
+        } else if (sortAlpha === "Z-A") {
+          return fieldB.localeCompare(fieldA); 
+        }
+        return 0; 
+      });
+
+      filteredAssets.sort((a, b) => {
+        const fieldA = a.contactName?.toLowerCase() || "";
+        const fieldB = b.contactName?.toLowerCase() || "";
+
+        if (sortAlpha === "A-Z") {
+          return fieldA.localeCompare(fieldB); 
+        } else if (sortAlpha === "Z-A") {
+          return fieldB.localeCompare(fieldA); 
+        }
+        return 0; 
+      });
+
+      filteredAssets.sort((a, b) => {
+        const fieldA = a.documentTitle?.toLowerCase() || "";
+        const fieldB = b.documentTitle?.toLowerCase() || "";
+
+        if (sortAlpha === "A-Z") {
+          return fieldA.localeCompare(fieldB); 
+        } else if (sortAlpha === "Z-A") {
+          return fieldB.localeCompare(fieldA); 
+        }
+        return 0; 
+      });
+    }
+
+    if (dateOrder) {
+      filteredAssets.sort((a, b) => {
+        const fieldA = a.createdAt?.toLowerCase() || "";
+        const fieldB = b.createdAt?.toLowerCase() || "";
+
+        if (dateOrder === "falling") {
+          return fieldA.localeCompare(fieldB); 
+        } else if (dateOrder === "ascendant") {
+          return fieldB.localeCompare(fieldA); 
+        }
+        return 0; 
+      });
+    }
+
+    if (sortQuantity) {
+      filteredAssets.sort((a, b) => {
+        const valueA = a.quantity || 0;
+        const valueB = b.quantity || 0;
+
+        if (sortQuantity === "Menor a Mayor") {
+          return valueA - valueB; 
+        } else if (sortQuantity === "Mayor a Menos") {
+          return valueB - valueA; 
+        }
+        return 0; 
+      });
+    }
+
+
+    const total = await db.find({
+      selector: {},
+      fields: ['_id'],  
+      limit: 999999
+    });
+
+
+    let localSkip = skip
+    let localTotal = total.docs.length
+    if (statusFilter === "Todos" || statusFilter === null) {
+      if (search) {
+        localSkip = 1
+        localTotal = totalAssets.docs.length
+      }
+    }
+    else {
+      localSkip = 1
+      localTotal = totalAssets?.docs?.length || 0
+    }
+
+    return res.status(200).send({
+      success: true,
+      row: filteredAssets,
+      total: localTotal,
+      limit: parseInt(limit),
+      skip: parseInt(localSkip),
+      pages: Math.ceil(total / limit),
+    });
+
+  } catch (err) {
+    console.error("Error:", err);
+    return res.status(500).send("Error on getAllAssets");
+  }
+
+    
+  //   const result = await db.find({
+  //     selector: {},
+  //   });
+
+  //   return res.status(200).json({ rows: result.docs });
+  // } catch (err) {
+  //   console.error("Error al obtener datos de la tabla:", err);
+  //   return res.status(500).json({ error: "Error interno del servidor" });
+  // }
+};
+
 const createTableWithInitialDataController = async (req, res) => {
   try {
     const { headers, name, type, initialData } = req.body;
@@ -3615,6 +3827,7 @@ module.exports = {
   getTablesController: catchedAsync(getTablesController),
   createTableDataController: catchedAsync(createTableDataController),
   getTableData: catchedAsync(getTableData),
+  getTableDataFiltered: catchedAsync(getTableDataFiltered),
   updateTableTypeController: catchedAsync(updateTableTypeController),
   getTablesWithCountsController: catchedAsync(getTablesWithCountsController),
   refreshTableInfoController: catchedAsync(refreshTableInfoController),

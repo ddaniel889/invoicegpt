@@ -129,7 +129,7 @@ const NewBIll = ({ setShowNewBill,
     status: 'draft'
   });
 
-
+// console.log('esto es fatherDoc', fatherDoc)
 
   useEffect(() => {
     if (docsId) {
@@ -696,6 +696,8 @@ const NewBIll = ({ setShowNewBill,
           customStyleButtonHeader={customStyleButtonHeader}
           customStyleModalTemplate={customStyleModalTemplate}
           setSeeBill={setSeeBill}
+          docId={fatherDoc ? fatherDoc?._id : stateDoc?._id }
+          tableId={tableId}
         >
           <div
             className={`${styles.loading} ${isLoading ? styles.active : ""}`}

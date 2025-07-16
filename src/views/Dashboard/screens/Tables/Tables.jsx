@@ -12,6 +12,7 @@ import {
   deleteTable,
   getTableById,
   getTableData,
+  getTableDataFiltered,
   getTables,
   getTablesWithCounts,
   getVariable,
@@ -25,6 +26,9 @@ import NewContact from "../../components/NewContact/NewContact";
 import NewAsset from "../../components/NewAsset/NewAsset";
 import NewBIll from "../../components/NewBIll/NewBIll";
 import CreateParameterPopup from "../../components/CreateParameterPopup/CreateParameterPopup";
+import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
+import PaginationTables from "../../components/PaginationTables/PaginationTables";
+import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import imageEmpty from "../../assets/ImageEmpty.svg";
 import { ReactComponent as PencilEdit } from "../../assets/pencilEdit.svg";
 import { ReactComponent as HorizontalDots } from "../../assets/S3/horizontalDots.svg";
@@ -58,7 +62,7 @@ const Tables = () => {
   const [editingTableId, setEditingTableId] = useState(null);
   const [editedTableName, setEditedTableName] = useState("");
   const selectRef = useRef(null);
-  const { tables, tableDataMap } = useSelector((state) => state.user);
+  const { tables, tableDataMap, totalPaginationTables } = useSelector((state) => state.user);
   const { user, tableView, contactsTableLength, firstTimeContact,assetsTableLength, firstTimeAssets,docsTableLength, firstTimeDocs } = useSelector((state) => state.user);
   const navigate = useNavigate()
   const { id } = useParams()
@@ -72,53 +76,144 @@ const Tables = () => {
   const [currentTableId, setCurrentTableId] = useState(null)
   const [currentTableType, setCurrentTableType] = useState(null)
 
-    const [limit, setLimit] = useState(
-      (contactLimitSlice && contactLimitSlice) || 20
-    );
-    const [page, setPage] = useState((contactPageSlice && contactPageSlice) || 0);
+    const [limit, setLimit] = useState(20);
+    const [page, setPage] = useState(0);
     const location = useLocation()
+    const searchInputRef = useRef(null)
+    const [searchTerm, setSearchTerm] = useState("")
+
+
+    const [selectedOption, setSelectedOption] = useState({
+        "Orden Alfabético": "A-Z", 
+        Estado: "Todos", 
+        "Moneda Preferida": "USD", 
+        "# Transacciones": "Mayor a menos", 
+        "Ingresos/Costes": "Ingresos de mayor a menor", 
+      });
+    
+      const options = [
+        {
+          name: "Orden Alfabético",
+          label: t("alphabeticOrder"),
+          subOptions: [
+            { display: "A-Z", value: "A-Z" },
+            { display: "Z-A", value: "Z-A" },
+          ],
+        },
+        {
+          name: "Estado",
+          label: t("status"),
+          subOptions: [
+            { display: t("all"), value: "Todos" },
+            { display: t("approved"), value: "Aprobados" },
+            { display: t("notApproved"), value: "No aprobados" },
+            { display: t("paid"), value: "Pagados" },
+            { display: t("pending"), value: "Pendiente" },
+            { display: t("defaulted"), value: "Incumplidos" },
+            { display: t("expired"), value: "Vencido" },
+            { display: t("cancelled"), value: "Anulados" },
+          ],
+        },
+        {
+          name: "Moneda Preferida",
+          label: t("preferredCurrency"),
+          subOptions: "currencies",
+        },
+        {
+          name: "# Transacciones",
+          label: t("transactions"),
+          subOptions: [
+            { display: t("higherToLower"), value: "Mayor a menos" },
+            { display: t("lowerToHigher"), value: "Menor a mayor" },
+          ],
+        },
+        {
+          name: "Ingresos/Costes",
+          label: t("incomeCosts"),
+          subOptions: [
+            {
+              display: t("incomeHigherToLower"),
+              value: "Ingresos de mayor a menor",
+            },
+            {
+              display: t("incomeLowerToHigher"),
+              value: "Ingresos de menor a mayor",
+            },
+            { display: t("costsHigherToLower"), value: "Costes de mayor a menor" },
+            { display: t("costsLowerToHigher"), value: "Costes de menor a mayor" },
+          ],
+        },
+        {
+          name: "dateFilter",
+          label: t("dateFilter"),
+          subOptions: [
+            { display: t('1month'), value: "1month" },
+            { display: t('3month'), value: "3month" },
+            { display: t('6month'), value: "6month" },
+            { display: t('1year'), value: "1year" },
+    
+          ],
+        },
+        {
+          name: "dateOrder",
+          label: t("dateOrder"),
+          subOptions: [
+            { display: t('ascendant'), value: "ascendant" },
+            { display: t('falling'), value: "falling" },
+          ],
+        },
+      ];
 
   // console.log('id', id)
   // console.log('esto es tableView',tableView)
 
-  console.log('esto es tabledataMap', tableDataMap)
+  // console.log('esto es tabledataMap', tableDataMap)
 
   const headersTable = [
     {
       label: "Nombre",
       key: "contactName",
+      type:"textBox"
     },
     {
       label: "Correo",
       key: "companyEmail",
+      type:"email"
     },
     {
       label: "Teléfono",
       key: "companyPhoneNumber",
+      type:"number"
     },
     {
       label: "Dirección Física",
       key: "companyAddress",
+      type:"textBox"
     },
     {
       label: "Número Fiscal",
       key: "taxNumber",
+       type:"number"
     },
     {
       label: "Métodos de Pago",
       key: "cardNumber",
+       type:"number"
     },
     {
       label: "Moneda Preferida",
       key: "preferredCurrency",
+      type:"textBox"
     },
     {
       label: "Desde",
       key: "createdAt",
+       type:"date"
     },
     {
       label: "transacciones",
       key: "transactions",
+       type:"number"
     },
   ];
 
@@ -127,125 +222,165 @@ const Tables = () => {
       {
         label: "Nombre",
         key: "contactName",
+         type:"contact"
       },
       {
         label: "Correo",
         key: "companyEmail",
+         type:"email"
       },
       {
         label: "Teléfono",
         key: "companyPhoneNumber",
+         type:"phone"
       },
       {
         label: "Dirección Física",
         key: "companyAddress",
+         type:"location"
       },
       {
         label: "Número Fiscal",
         key: "taxNumber",
+         type:"number"
       },
       {
         label: "Métodos de Pago",
         key: "cardNumber",
+         type:"number"
       },
       {
         label: "Moneda Preferida",
         key: "preferredCurrency",
+         type:"textBox"
       },
       {
         label: "Desde",
         key: "createdAt",
+         type:"date"
       },
       {
         label: "transacciones",
         key: "transactions",
+         type:"number"
       },
     ],
     assets: [
       {
         label: "Código",
         key: "code",
+        type:"number"
       },
       {
         label: "Nombre o Descripción",
         key: "name",
+        type:"textBox"
       },
       {
         label: "Proveedor",
         key: "supplier_name",
+        type:"textBox"
       },
       {
         label: "Categoría",
         key: "category",
+        type:"textBox"
       },
       {
         label: ["Cantidad", "(Último mes)"],
         key: "quantity",
+        type:"number"
       },
       {
         label: "Generado",
         key: "generated",
+        type:"number"
       },
       {
         label: "Precio máximo",
         key: "maxPrice",
+        type:"number"
       },
       {
         label: "Precio mínimo",
         key: "minPrice",
+        type:"number"
       },
       {
         label: "Precio medio",
         key: "averagePrice",
+        type:"number"
       },
       {
         label: "Desde",
         key: "createdAt",
+        type:"date"
       },
     ],
     docs: [
       {
         label: "ID Transacción",
         key: "documentTitle",
+        type:"number"
       },
       {
         label: "Descripción y Categoria",
         key: "description",
+        type:"textBox"
       },
       {
         label: "Notas",
         key: "tag",
+        type:"textBox"
       },
       {
         label: "Total",
         key: "total",
+        type:"number"
       },
       {
         label: "Fecha",
         key: "date",
+        type:"date"
       },
       {
         label: "Vencimiento",
         key: "expirationDate",
+        type:"number"
       },
       {
         label: "Método de Pago",
         key: "payMethod",
+        type:"number"
       },
       {
         label: "Estado",
         key: "state",
+        type:"textBox"
       },
       {
         label: "Artículos",
         key: "items",
+        type:"textBox"
       },
     ],
   };
 
   const fetchTableData = async (tableId) => {
     // console.log('recogiendo data de: ', tableId)
-    const res = await dispatch(getTableData(tableId));
+    // const res = await dispatch(getTableData(tableId));
+
+    const res = await dispatch(getTableDataFiltered({tableId,
+       search: searchTerm,
+          limit,
+          skip: page * limit,
+          sortAlpha: selectedOption["Orden Alfabético"], 
+          statusFilter: selectedOption.Estado,
+          sortDate: selectedOption.dateFilter,
+          sortQuantity: selectedOption.Generado,
+          dateOrder: selectedOption.dateOrder
+    }));
+
     // if (res.payload?.data) {
     //   setTableDataMap((prev) => ({
     //     ...prev,
@@ -261,6 +396,7 @@ const Tables = () => {
     if (id) {
       res = await dispatch(getTableById({ tableId: id }));
       if (res.payload?.table) {
+        console.log('esta es la nueva tabla', res?.payload?.table)
         tables = [res.payload.table]; // Convertimos en array para iterar igual
       }
     } else {
@@ -372,7 +508,6 @@ const Tables = () => {
     };
 
   const handleSaveName = async (table) => {
-    console.log()
     await dispatch(
       updateTableName({ tableId: table._id, newName: editedTableName })
     );
@@ -441,12 +576,12 @@ const Tables = () => {
 
    const inputRef = useRef(null);
 
-const handleMouseDown = (index,row) => {
+const handleMouseDown = (index,row, tableId) => {
      longPressTriggeredRef.current = false;
     timerRef.current = setTimeout(() => {
       longPressTriggeredRef.current = true;
       inputRef.current?.click()
-      selectContact(index, row);
+      selectContact(index, row, tableId);
     }, 600); 
   };
 
@@ -608,7 +743,7 @@ const handleMouseDown = (index,row) => {
         className={styles.optionsTr}
         onClick={() => handleClick(row, tableId, tableType)}
         onDoubleClick={() => handleDoubleClick(row,tableId,tableType)}
-        onMouseDown={() => handleMouseDown(index, row)}
+        onMouseDown={() =>  handleMouseDown(index,row,tableId)}
         onMouseUp={handleMouseUp}
       >
         <td style={{
@@ -789,7 +924,7 @@ const handleMouseDown = (index,row) => {
           className={styles.optionsTr}
           onClick={() => handleClick(row, tableId, tableType)}
           onDoubleClick={() => handleDoubleClick(row,tableId, tableType)}
-          onMouseDown={() => handleMouseDown(index, row)}
+          onMouseDown={() =>  handleMouseDown(index,row,tableId)}
           onMouseUp={handleMouseUp}
         >
           <td>
@@ -1045,6 +1180,9 @@ const handleMouseDown = (index,row) => {
    const [showPopupNewContact,setShowPopupNewContact] = useState(false)
    const [showPopup, setShowPopup] = useState(false)
    const [showPopupNewAsset, setShowPopupNewAsset] = useState(false)
+   const [showPopupNewTransaction, setShowPopupNewTransaction] = useState(false);
+   const [docSelected, setDocSelected] = useState(false);
+
 
   const handleClick = (row, tableId, tableType) => {
       if(!(longPressTriggeredRef.current)){
@@ -1069,6 +1207,15 @@ const handleMouseDown = (index,row) => {
                 dispatch(setAsset(row));
                 dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
                 dispatch(setFatherNewAsset('tables'))
+        } else if (tableType == "docs"){
+          setCurrentTableId(tableId)
+          setCurrentTableType(tableType)
+          dispatch(setContactTableId(tableId))
+          setShowPopup(true)
+           setShowPopupNewTransaction(true);
+           dispatch(setFatherNewBill("tables"))
+                dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
+                setDocSelected(row);
         }
     }
     };
@@ -1085,13 +1232,14 @@ const handleMouseDown = (index,row) => {
         dispatch(setFatherNewContact("tables"));
         navigate(`/admin/contacts/${row._id}`,{ state: { backgroundLocation: location } });
       } else if (tableType === "assets"){
+        setShowPopupNewAsset(false)
             dispatch(setAsset(row));
             dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
             dispatch(setFatherNewAsset('tables'))
             dispatch(setContactTableId(tableId))
             navigate(`/admin/assets/${row._id}`, { state: { backgroundLocation: location } });
       } else if (tableType === "docs"){
-        // setShowPopupNewTransaction(false);
+        setShowPopupNewTransaction(false);
             // setShowNewContact(true);
             dispatch(setFatherNewBill("tables"))
             dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
@@ -1133,8 +1281,32 @@ if(tableView?.parametersTables?.[tableId]?.length > 0 )  await dispatch(createVa
   };
 }, []);
 
+const getTableWithFilter = (tableId) => {
+ dispatch(getTableDataFiltered({tableId,
+       search: searchTerm,
+          limit,
+          skip: page * limit,
+          sortAlpha: selectedOption["Orden Alfabético"], 
+          statusFilter: selectedOption.Estado,
+          sortDate: selectedOption.dateFilter,
+          sortQuantity: selectedOption.Generado,
+          dateOrder: selectedOption.dateOrder
+    }));
+}
+
+let totalPagination = 0
+
+useEffect(() => {
+  const fn = async () => {
+        for (let table of tables) {
+          await getTableWithFilter(table._id);
+        } 
+  }
+    if (tables.length > 0) fn(tables)
+},[limit, page, searchTerm, selectedOption])
+
   return (
-    <div className={`${styles.mainContainer} ${showPopup ? styles.sectionTableMore : ""}`}>
+    <div className={`${styles.mainContainer} ${showPopupNewTransaction ? styles.sectionTableMoreBill : showPopup ? styles.sectionTableMore : ""}`} >
     <div className={`${styles.tablesContainer}`}>
 
       {!id && (
@@ -1156,6 +1328,59 @@ if(tableView?.parametersTables?.[tableId]?.length > 0 )  await dispatch(createVa
         </div>
       )}
       
+
+      <div className={styles.headerFilter}>
+ <ClientsHeader father={'contacts'} 
+ customClientsHeader={{flexDirection:"row-reverse",alignItems: "center",  gap: "20px"}}
+ customSearchContainer={{width:"100%"}}
+            ref={searchInputRef}
+            additionalInfo={
+              <>
+                {totalPaginationTables > 20 && (
+
+                  <PaginationTables
+                    totalData={totalPaginationTables}
+                    limit={limit}
+                    page={page}
+                    setPage={setPage}
+                    setLimit={setLimit}
+                    father={"contact"}
+                  />
+                )}
+              </>
+            }
+            searchProps={{
+              ref: searchInputRef,
+              searchTerm: searchTerm,
+              setSearchTerm: setSearchTerm,
+            }}
+            searchChildren={
+              <>
+                 <Button
+                              headerStyle={{
+                                all: "unset",
+                                background: "#ececf1",
+                                color: "var(--_6-color)",
+                                padding: "1.5px 4.5px",
+                                borderRadius: "4px", fontWeight: 300, cursor: "pointer", fontSize: "12px", marginRight: "4px"
+                              }}
+                              type="white"
+                              action={() => searchInputRef.current.focus()}
+                
+                            >
+                              K
+                            </Button>
+
+                <FiltersDropdownContainer
+                  setSelectedFilters={setSelectedOption}
+                  selectedFilters={selectedOption}
+                  options={options}
+                />
+              </>
+            }
+          />
+      </div>
+
       {/* tablas */}
       
       <div className={styles.tablesContent}>
@@ -1330,9 +1555,6 @@ if(tableView?.parametersTables?.[tableId]?.length > 0 )  await dispatch(createVa
                   )}
                 </div>
               </div>
-              {/* {console.log('esto es tableDataMap',tableDataMap)}
-                  {console.log('esto es table._id',table._id)} */}
-              {/* {console.log("esto es table", table)} */}
               {table.type === "contacts" ? (
                 <DynamicTable
                   columns={table.headers}
@@ -1561,6 +1783,52 @@ if(tableView?.parametersTables?.[tableId]?.length > 0 )  await dispatch(createVa
             // searchTerm={searchTerm}
             // fn={fn}
             setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
+            tableId={currentTableId}
+            tableType={currentTableType}
+          />
+        </div>
+        <div
+          className={`${styles.popupContainer} ${showPopupNewTransaction ? styles.popupContainerVisible : ""}`}
+          style={{ height: "93vh" }}
+        >
+          <NewBIll
+            typeContainer="popup"
+            customStyleOverlay={{ width: "100%", height: "100%" }}
+            customStyleNewContactContainer={{
+              position: "relative",
+              height: "100%",
+            }}
+            customStylePopupNewContaier={{
+              flexDirection: "column",
+              alignItems: "center",
+            }}
+            customStyleContactinfo={{
+              flexDirection: "column",
+              alignItems: "center",
+            }}
+            customStyleModalTemplate={{ height: "100%" }}
+            customStyleModalTemplateHeader={{ padding: "15px 38px 15px 25px" }}
+            customStyleLeftSide={{
+              width: "100%",
+              height: "auto",
+              display: "flex",
+              justifyContent: "center",
+              maxWidth: "86%",
+            }}
+            customStyleContentContainer={{ padding: "0px", height: "90%" }}
+            customStyleColumnRightContactInfo={{ padding: "0px" }}
+            customStyleButtonContainer={{ width: "100%" }}
+            customStyleButtonHeader={{ width: "100%", margin: "10px" }}
+            customStyleColumnDirection={{ flexDirection: "column" }}
+            customStyleNavigationPopupsContainer={{
+              overflow: "visible",
+              height: "100%",
+            }}
+            fatherDoc={docSelected}
+            setShowNewBill={(boolean) => {
+                      setShowPopup(boolean)
+                      setShowPopupNewTransaction(boolean)}}
+            // getDocuments={getDocuments}
             tableId={currentTableId}
             tableType={currentTableType}
           />

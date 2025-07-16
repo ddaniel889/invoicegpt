@@ -39,7 +39,7 @@
 
 @media (width >1800px) {
   [class^="section"] {
-    min-height: 30vh;
+    /* min-height: 30vh; */
   }
 }
 

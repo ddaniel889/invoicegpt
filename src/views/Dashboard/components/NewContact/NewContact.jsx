@@ -330,7 +330,7 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
     }
   }, [contact]); 
 
-console.log('contactData',contactData)
+// console.log('contactData',contactData)
 
   const formatCardNumber = (value) => {
     return value.replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");

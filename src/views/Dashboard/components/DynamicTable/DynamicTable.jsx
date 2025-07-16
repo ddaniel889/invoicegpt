@@ -18,6 +18,7 @@ import ColumnHeader from "./ColumnHeader/columnHeader";
 import { useDispatch, useSelector } from "react-redux";
 import { createTable, createTableData, createTableWithInitialData, getTableData, getTables, getTablesWithCounts, getVariable, refreshTableInfo, updateAccount } from "../../../../actions/user";
 import Button from "../Button/Button";
+import { useParams } from "react-router-dom";
 
   const DynamicTable = forwardRef(({
   columns,
@@ -58,6 +59,8 @@ import Button from "../Button/Button";
   
   const dispatch = useDispatch()
 
+
+
     const initialOrder = tableView?.[fatherOrder]?.length
   ? tableView[fatherOrder].map((col) => col.key):
   tableView?.tables?.[fatherOrder]?.length
@@ -66,9 +69,17 @@ import Button from "../Button/Button";
   ? orderedColumnsInitial.map((col) => col.key)
   : columns?.map((c) => c.key);
 
+
 const [columnOrder, setColumnOrder] = useState(initialOrder);
 
 const sensors = useSensors(useSensor(PointerSensor));
+
+const { id } = useParams(); 
+
+useEffect(() => {
+ setColumnOrder(initialOrder)
+}, [id]);
+
 
 const handleDragEnd = (event) => {
     const { active, over } = event;
@@ -131,9 +142,9 @@ useEffect(() => {
   if(Object.keys(columnWidths).length === 0){
 
 
-    console.log('fatherWidth',fatherWidth)
+    // console.log('fatherWidth',fatherWidth)
     const candidate1 = tableView[fatherWidth];
-   console.log('candidate1',candidate1)
+  //  console.log('candidate1',candidate1)
 
 
   const candidate2 = tableView?.widthTables?.[fatherWidth];
