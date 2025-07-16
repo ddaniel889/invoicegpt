@@ -131,13 +131,13 @@ export const ChatBody = ({
   inputValue,
   setInputValue,
   userData,
-  showNewAgent,
-  setShowNewAgent,
+  // showNewAgent,
+  // setShowNewAgent,
   isAgentPopup,
-  setUserData,
+  // setUserData,
   hiddeCarousel,
   chatId,
-  setChatAgentId,
+  // setChatAgentId,
   isAgentModal,
   tokenInput,
   tokenOutput,
@@ -177,8 +177,6 @@ export const ChatBody = ({
   const dispatch = useDispatch();
   const location = useLocation()
 
-
-
   const {
     selectedAgent
   } = useSelector((state) => state.chat);
@@ -207,9 +205,6 @@ export const ChatBody = ({
   const imageExtensions = ["png", "jpg", "jpeg", "gif", "bmp", "svg", "webp"];
 
 
-
-
-
   const recorderRef = useRef();
   const fileInputRef = useRef(null);
   const textareaRef = useRef(null);
@@ -219,7 +214,6 @@ export const ChatBody = ({
   const dragContainerRef = useRef(null);
   const attachmentAreaRef = useRef(null);
   const dynamicTableRef = useRef(null)
-
 
   const [loadingStates, setLoadingStates] = useState([]);
 
@@ -336,21 +330,21 @@ export const ChatBody = ({
 
 
 
-  const groupedMessages = messages.reduce((acc, message) => {
-    let dateKey;
-    try {
-      const dateObj = new Date(message.timestamp);
-      if (isNaN(dateObj.getTime())) throw new Error("Invalid date");
-      dateKey = dateObj.toISOString().slice(0, 10);
-    } catch {
-      dateKey = new Date().toISOString().slice(0, 10);
-    }
+  // const groupedMessages = messages.reduce((acc, message) => {
+  //   let dateKey;
+  //   try {
+  //     const dateObj = new Date(message.timestamp);
+  //     if (isNaN(dateObj.getTime())) throw new Error("Invalid date");
+  //     dateKey = dateObj.toISOString().slice(0, 10);
+  //   } catch {
+  //     dateKey = new Date().toISOString().slice(0, 10);
+  //   }
 
-    if (!acc[dateKey]) acc[dateKey] = [];
-    acc[dateKey].push(message);
-    return acc;
-  }, {});
-  const locale = locales[currentLang] || locales['English'];
+  //   if (!acc[dateKey]) acc[dateKey] = [];
+  //   acc[dateKey].push(message);
+  //   return acc;
+  // }, {});
+  // const locale = locales[currentLang] || locales['English'];
 
 
 
@@ -358,9 +352,9 @@ export const ChatBody = ({
   const [voiceChat, setVoiceChat] = useState(false);
   const [finalTranscript, setFinalTranscript] = useState("");
   const [countdownNumber, setCountdownNumber] = useState(null);
-  const [shouldSendTranscript, setShouldSendTranscript] = useState(false);
+  // const [shouldSendTranscript, setShouldSendTranscript] = useState(false);
   const finalTranscriptRef = useRef("");
-  const countdownNumberRef = useRef(5);
+  // const countdownNumberRef = useRef(5);
   const recognitionRefAudio = useRef(null);
   const countdownRef = useRef(null);
 
@@ -379,11 +373,10 @@ export const ChatBody = ({
 
   const scrollContainerRef = useRef(null);
 
-  const combinedRef = (el) => {
-    messageContainerRef.current = el;
-    scrollContainerRef.current = el;
-  };
-
+  // const combinedRef = (el) => {
+  //   messageContainerRef.current = el;
+  //   scrollContainerRef.current = el;
+  // };
 
 
   const [activeDateLabel, setActiveDateLabel] = useState(null);
@@ -3507,16 +3500,18 @@ const ChatView = ({ }) => {
   const { agentId, chatId } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
+
+  const { selectedSectionId } = useSelector((state) => state.docs);
+
   const [menuOpenChat, setMenuOpenChat] = useState(false);
-  const [showDeleteChatsAgents, setShowDeleteChatsAgents] = useState(false);
-  const [typeDeleteChatsAgents, setSTypeDeleteChatsAgents] = useState(null);
-  const [varianteDeleteChatsAgent, setVarianteDeleteChatsAgent] = useState('confirm')
+  // const [showDeleteChatsAgents, setShowDeleteChatsAgents] = useState(false);
+  // const [typeDeleteChatsAgents, setSTypeDeleteChatsAgents] = useState(null);
+  // const [varianteDeleteChatsAgent, setVarianteDeleteChatsAgent] = useState('confirm')
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState(``);
   // const [selectedAgent, setSelectedAgent] = useState(null);
-  const [selectedLanguage, setlanguage] = useState(null);
-  const [selectedChatAgentToDelete, setSelectedChatAgentToDelete] =
-    useState(null);
+  // const [selectedLanguage, setlanguage] = useState(null);
+  // const [selectedChatAgentToDelete, setSelectedChatAgentToDelete] = useState(null);
   const { selectedAgent, currentChat, loading, chatList, setChatList } = useSelector((state) => state.chat);
 
   const [chatAgentId, setChatAgentId] = useState(null);
@@ -3529,7 +3524,7 @@ const ChatView = ({ }) => {
   const [selectItemCount, setSelectItemCount] = useState(0)
   const [showMiniProfileModal, setShowMiniProfileModal] = useState()
   const [itemsSelected, setItemsSelected] = useState([])
-  const { rowId, selectedAgentState } = location.state || {};
+  // const { rowId, selectedAgentState } = location.state || {};
 
   const [isLoadBot, setIsLoadBot] = useState(false);
   const [showCorporativeModal, setShowCorporativeModal] = useState(false);
@@ -3537,7 +3532,7 @@ const ChatView = ({ }) => {
   const [corporativeMessage, setCorporativeMessage] = useState("");
   const [autoClear, setAutoClear] = useState(false)
   const [searchInWeb, setSearchInWeb] = useState(false)
-  const [groupedMessages, setGroupedMessages] = useState([])
+  // const [groupedMessages, setGroupedMessages] = useState([])
   const [filePayload, setFilePayload] = useState(null);
   const [tokenInput, setTokenInput] = useState(0)
   const [tokenOutput, setTokenOutput] = useState(0)
@@ -3545,9 +3540,9 @@ const ChatView = ({ }) => {
   const [finishedResponseBot, setFinishedResponseBot] = useState(false)
   const [showInfoMessage, setShowInfoMessage] = useState(false)
 
-  const [showNewContact, setShowNewContact] = useState(false);
+  // const [showNewContact, setShowNewContact] = useState(false);
+  // const [initialChatTriggered, setInitialChatTriggered] = useState(false);
 
-  const [initialChatTriggered, setInitialChatTriggered] = useState(false);
 
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
@@ -3559,7 +3554,7 @@ const ChatView = ({ }) => {
   const [showNewAgent, setShowNewAgent] = useState(
     location.state?.showAgent || false
   );
-  const [swiped, setSwiped] = useState(false);
+  // const [swiped, setSwiped] = useState(false);
   const [idSelectedAgent, setIdSelectedAgent] = useState(null);
   const [userData, setUserData] = useState({
     Capabilities: [],
@@ -3567,10 +3562,10 @@ const ChatView = ({ }) => {
     tone: 3,
     answer: 3,
   });
-  const [selectedFileS3, setSelectedFileS3] = useState(null);
-  const [fileNameS3, setFileNameS3] = useState(null);
+  // const [selectedFileS3, setSelectedFileS3] = useState(null);
+  // const [fileNameS3, setFileNameS3] = useState(null);
 
-  const isMobile = windowWidth <= 768;
+  // const isMobile = windowWidth <= 768;
 
   const handleSelectItem = (item) => {
     const prev = inputValue.split("@").slice(0, -1).join("@")
@@ -4241,13 +4236,13 @@ const ChatView = ({ }) => {
         setMessages={setMessages}
         inputValue={inputValue}
         setInputValue={setInputValue}
-        setShowNewAgent={setShowNewAgent}
-        setUserData={setUserData}
+        // setShowNewAgent={setShowNewAgent}
+        // setUserData={setUserData}
         setIdSelectedAgent={setIdSelectedAgent}
         // setSelectedAgent={setSelectedAgent}
         selectedAgent={selectedAgent}
         userData={userData}
-        setChatAgentId={setChatAgentId}
+        // setChatAgentId={setChatAgentId}
         chatId={chatId}
         autoClear={autoClear}
         setAutoClear={setAutoClear}
@@ -4288,30 +4283,27 @@ const ChatView = ({ }) => {
         <SelectAgentModal
           setState={setShowCorporativeModal}
           // setSelectedAgent={setSelectedAgent}
-
-          selectedAgent={selectedAgent}
-          userData={userData}
-          setChatAgentId={setChatAgentId}
-          chatId={chatId}
-          autoClear={autoClear}
-          setAutoClear={setAutoClear}
-          setSearchInWeb={setSearchInWeb}
-          searchInWeb={searchInWeb}
-          currentChat={currentChat}
-          tokenInput={tokenInput}
-          tokenOutput={tokenOutput}
-          timeToFinishResponse={timeToFinishResponse}
-          newChat={newChat}
-          setNewChat={setNewChat}
-          filePayload={filePayload} setFilePayload={setFilePayload}
-          setContainsArroba={setContainsArroba}
-          containsArroba={containsArroba}
-          handleSelectItem={handleSelectItem}
-          setTokenInput={setTokenInput}
-          setTokenOutput={setTokenOutput}
-          setTimeToFinishResponse={setTimeToFinishResponse}
-
-
+          // selectedAgent={selectedAgent}
+          // userData={userData}
+          // setChatAgentId={setChatAgentId}
+          // chatId={chatId}
+          // autoClear={autoClear}
+          // setAutoClear={setAutoClear}
+          // setSearchInWeb={setSearchInWeb}
+          // searchInWeb={searchInWeb}
+          // currentChat={currentChat}
+          // tokenInput={tokenInput}
+          // tokenOutput={tokenOutput}
+          // timeToFinishResponse={timeToFinishResponse}
+          // newChat={newChat}
+          // setNewChat={setNewChat}
+          // filePayload={filePayload} setFilePayload={setFilePayload}
+          // setContainsArroba={setContainsArroba}
+          // containsArroba={containsArroba}
+          // handleSelectItem={handleSelectItem}
+          // setTokenInput={setTokenInput}
+          // setTokenOutput={setTokenOutput}
+          // setTimeToFinishResponse={setTimeToFinishResponse}
         />
       )}
 
