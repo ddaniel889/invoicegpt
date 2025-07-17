@@ -130,6 +130,8 @@ export const getAllUserAutomations = createAsyncThunk(
         }
       );
 
+      console.log('res.data automate', res.data)
+
       return res.data;
     } catch (error) {
       console.error("Error fetching user automations:", error);

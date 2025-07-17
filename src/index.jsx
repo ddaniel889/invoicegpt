@@ -13,14 +13,18 @@ import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import i18n from "./i18.js";
 
-import {loginToManager} from "./actions/user";
+import "./index.css";
+import tinycolor from 'tinycolor2';
+
+import { loginToManager, getAllNotificationsNotViewed } from "./actions/user";
+import { getAllUserAutomations } from "./actions/automate";
+import { getUserFiles } from "./actions/scaleway";
 
 
 // import { AppProvider } from "./context/AppContext.js";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 
 import store from "./utils/store";
-
 
 import LandingPage from "./views/Dashboard/screens/Landing/Landing.jsx";
 import Pricing from "./views/Dashboard/screens/Pricing/Pricing.jsx";
@@ -30,7 +34,7 @@ import FreeTrial from "./views/Dashboard/screens/FreeTrial/FreeTrial.jsx";
 import DashboardLogin from "./views/Dashboard/screens/DashboardLogin/DashboardLogin.jsx";
 
 import Transactions from "./views/Dashboard/screens/Transactions/Transactions.jsx";
-import UnPayment from "./views/Dashboard/screens/UnPayment/UnPayment.jsx";
+// import UnPayment from "./views/Dashboard/screens/UnPayment/UnPayment.jsx";
 import ArticlesTransactions from "./views/Dashboard/screens/ArticlesTransactions/ArticlesTransactions.jsx";
 import Assets from "./views/Dashboard/screens/Assets/Assets.jsx";
 import NewAsset from "./views/Dashboard/components/NewAsset/NewAsset.jsx"
@@ -60,8 +64,7 @@ import NewsView from "./views/Dashboard/screens/News/News.jsx";
 
 // import NotificationDemo from "./components/NotificationDemo.jsx";
 
-import "./index.css";
-import tinycolor from 'tinycolor2';
+
 
 import PanelTemplateWrapper from "./views/Dashboard/components/PanelTemplate/PanelTemplateWrapper.jsx";
 
@@ -73,32 +76,33 @@ import InvoicePDF from "./views/Dashboard/screens/InvoicePDF/InvoicePDF.jsx";
 const Layout = () => {
 
   const ComponentPrivate = () => {
+    const navigate = useNavigate();
+
     const { user, loading } = useAuth();
     const { theme, colorCustom } = useSelector(state => state.theme);
-    const navigate = useNavigate();
     const [init, setInit] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const location = useLocation();
     const backgroundLocation = location.state?.backgroundLocation;
-    const state = location.state;
+    // const state = location.state;
 
     const dispatch = useDispatch();
 
     function generarColoresDesdeBase(baseHex) {
       const base = tinycolor(baseHex);
 
-      const color2 = base.clone().lighten(10).toHexString(); 
-      const color3 = tinycolor.mix('#ffffff', base, 90).toHexString(); 
+      const color2 = base.clone().lighten(10).toHexString();
+      const color3 = tinycolor.mix('#ffffff', base, 90).toHexString();
       const color4 = base.clone().lighten(10).setAlpha(0.13).toHex8String();
-      const color5 = color2; 
-      const color6 = base.clone().lighten(10).setAlpha(0.18).toHex8String(); 
+      const color5 = color2;
+      const color6 = base.clone().lighten(10).setAlpha(0.18).toHex8String();
 
       return {
-        '--_10a37f-background': base.toHexString(),         
-        '--_16c098-background': color2,                    
-        '--e6fff9-background': color3,                     
-        '--_16c09821-background': color4,                   
-        '--_16c098-color': color5,                          
+        '--_10a37f-background': base.toHexString(),
+        '--_16c098-background': color2,
+        '--e6fff9-background': color3,
+        '--_16c09821-background': color4,
+        '--_16c098-color': color5,
         '--_16c0982e-background': color6
       };
     }
@@ -106,25 +110,94 @@ const Layout = () => {
     let component = <Loading />;
 
 
+    // let userData = null;
+
     useEffect(() => {
       const checkUser = async () => {
         let user = await localStorage.getItem("user");
         if (user) {
           const userData = JSON.parse(user);
-  
+          console.log('userData', userData)
+
           if (userData?.accessToken) {
             dispatch(
               loginToManager({
                 accessToken: userData?.accessToken,
               })
             );
+
+
           }
         }
       };
       checkUser();
     }, []);
 
-    
+
+    // -------------------------------------------------------------
+
+    const getNotificationsFnPending = async () => {
+      try {
+        const response = await dispatch(
+          getAllNotificationsNotViewed()
+        );
+      } catch (error) {
+        console.error("Error fetching notifications:", error);
+      }
+    };
+
+
+    // useEffect(() => {
+    //   const checkUser = async () => {
+    //     let user = await localStorage.getItem("user");
+    //     if (user) {
+    //       const userData = JSON.parse(user);
+
+    //       if (userData?.accessToken) {
+    //         dispatch(
+    //           loginToManager({
+    //             accessToken: userData?.accessToken,
+    //           })
+    //         );
+
+    //         // dispatch(
+    //         //   getAllUserAutomations({
+    //         //     userId: user.id,
+    //         //     token: parsedUser.accessToken,
+    //         //   })
+    //         // );
+    //         // dispatch(
+    //         //   getUserFiles({ userId: user.id, token: parsedUser.accessToken })
+    //         // );
+
+    //         // getNotificationsFnPending().then()
+
+    //       }
+    //     }
+    //   };
+    //   checkUser();
+    // }, []);
+
+    // useEffect(() => {
+    //   const userLocalStorage = localStorage.getItem("user");
+    //   const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
+
+    //   if (user && user.id && parsedUser && parsedUser.accessToken) {
+    //     // dispatch(
+    //     //   getAllUserAutomations({
+    //     //     userId: user.id,
+    //     //     token: parsedUser.accessToken,
+    //     //   })
+    //     // );
+    //     // dispatch(
+    //     //   getUserFiles({ userId: user.id, token: parsedUser.accessToken })
+    //     // );
+    //     //   getNotificationsFnPending().then()
+    //   }
+    // }, [user, localStorage.getItem("user")]);
+
+    // -------------------------------------------------------------
+
 
     useEffect(() => {
       setInit(true);
@@ -136,10 +209,52 @@ const Layout = () => {
         } else {
           component = <Loading />;
         }
+
       }, 666);
+
+      // ---------------
+      // if (user) {
+      //   console.log('automate', user)
+      //   dispatch(
+      //     getAllUserAutomations({
+      //       userId: user.id,
+      //       token: user.accessToken,
+      //     })
+      //   );
+      //   dispatch(
+      //     getUserFiles({
+      //       userId: user.id,
+      //       token: user.accessToken
+      //     })
+      //   );
+
+      //   getNotificationsFnPending().then()
+      // }
 
       return () => clearTimeout(timer);
     }, [user]);
+
+    useEffect(() => {
+      if (user) {
+        const userLocalStorage = localStorage.getItem("user");
+        const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
+        console.log('automate', user)
+        dispatch(
+          getAllUserAutomations({
+            userId: user.id,
+            token: parsedUser.accessToken,
+          })
+        );
+        dispatch(
+          getUserFiles({
+            userId: user.id,
+            token: parsedUser.accessToken
+          })
+        );
+
+        getNotificationsFnPending().then()
+      }
+    }, [user, localStorage.getItem("user")]);
 
     useEffect(() => {
       if (user?.language) {
@@ -245,36 +360,36 @@ const Layout = () => {
         <DndProvider backend={HTML5Backend}>
           <Provider store={store}>
             {/* <AppProvider> */}
-              <AuthProvider>
-                <BrowserRouter>
-                  <Routes >
-                    <Route path="/home" element={<LandingPage />} />
-                    
-                    <Route path="/go/:id" element={<LandingPage />} />
-                    <Route path="/contact" element={<ContactForm />} />
-                    <Route path="/pricing" element={<Pricing />} />
-                    <Route path="/upgrade/:categoryId" element={<UpgradePage />} />
-                    <Route path="/upgrade" element={<UpgradePage />} />
-                    <Route path="/help/:categoryId" element={<HelpPage />} />
-                    <Route path="/help" element={<HelpPage />} />
-                    <Route path="/terms" element={<Terms />} />
+            <AuthProvider>
+              <BrowserRouter>
+                <Routes >
+                  <Route path="/home" element={<LandingPage />} />
 
-                    <Route path="/freetrial" element={<FreeTrial />} />
-                    <Route path="/login" element={<DashboardLogin />} />
-                    <Route path="/register" element={<DashboardLogin />} />
-                    <Route path="/recover" element={<DashboardLogin />} />
-                    <Route path="/otp" element={<DashboardLogin />} />
+                  <Route path="/go/:id" element={<LandingPage />} />
+                  <Route path="/contact" element={<ContactForm />} />
+                  <Route path="/pricing" element={<Pricing />} />
+                  <Route path="/upgrade/:categoryId" element={<UpgradePage />} />
+                  <Route path="/upgrade" element={<UpgradePage />} />
+                  <Route path="/help/:categoryId" element={<HelpPage />} />
+                  <Route path="/help" element={<HelpPage />} />
+                  <Route path="/terms" element={<Terms />} />
 
-                    <Route path="/share/:id" element={<ContactForm />} />
-                    <Route path="/view/:id" element={<SharePDF />} />
+                  <Route path="/freetrial" element={<FreeTrial />} />
+                  <Route path="/login" element={<DashboardLogin />} />
+                  <Route path="/register" element={<DashboardLogin />} />
+                  <Route path="/recover" element={<DashboardLogin />} />
+                  <Route path="/otp" element={<DashboardLogin />} />
 
-                    <Route path="/admin/*" element={<ComponentPrivate />} />
+                  <Route path="/share/:id" element={<ContactForm />} />
+                  <Route path="/view/:id" element={<SharePDF />} />
 
-                    <Route path="*" element={<ComponentPrivate />} />
-                    <Route path="/:referralCode" element={<LandingPage />} />                    
-                  </Routes>
-                </BrowserRouter>
-              </AuthProvider>
+                  <Route path="/admin/*" element={<ComponentPrivate />} />
+
+                  <Route path="*" element={<ComponentPrivate />} />
+                  <Route path="/:referralCode" element={<LandingPage />} />
+                </Routes>
+              </BrowserRouter>
+            </AuthProvider>
             {/* </AppProvider> */}
           </Provider>
         </DndProvider>

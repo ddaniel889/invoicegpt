@@ -272,7 +272,7 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
   });
 
   const [lastSelectedOption, setLastSelectedOption] = useState(null)
-  console.log('lastSelectedOption', lastSelectedOption)
+  // console.log('lastSelectedOption', lastSelectedOption)
 
   const options = [
     {
