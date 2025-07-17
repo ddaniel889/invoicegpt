@@ -47,7 +47,7 @@ const NewFolder = () => {
           <div className={styles.colaborator}>
             <div className={styles.info}>
               <div>A</div>
-              <span>info@aythen.com</span>
+              <span>info@FacturaGPT.com</span>
             </div>
             <div className={styles.delete}>
               <img src={minus} />
@@ -56,7 +56,7 @@ const NewFolder = () => {
           <div className={styles.colaborator}>
             <div className={styles.info}>
               <div>A</div>
-              <span>info@aythen.com</span>
+              <span>info@FacturaGPT.com</span>
             </div>
             <div className={styles.delete}>
               <img src={minus} />

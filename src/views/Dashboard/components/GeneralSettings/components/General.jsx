@@ -453,6 +453,7 @@ const [symbolSelected, setSymbolSelected] = useState("$");
           handleConfigurationChange={handleConfigurationChange}
           styleFixed={styleFixed}
           setStyleFixed={setStyleFixed}
+          father={"general"}
 
       />}
     </div>

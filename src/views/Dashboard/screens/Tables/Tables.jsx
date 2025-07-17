@@ -9,6 +9,7 @@ import {
   createTable,
   createTableData,
   createVariable,
+  deleteRowTable,
   deleteTable,
   getTableById,
   getTableData,
@@ -29,6 +30,7 @@ import CreateParameterPopup from "../../components/CreateParameterPopup/CreatePa
 import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
+import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import imageEmpty from "../../assets/ImageEmpty.svg";
 import { ReactComponent as PencilEdit } from "../../assets/pencilEdit.svg";
 import { ReactComponent as HorizontalDots } from "../../assets/S3/horizontalDots.svg";
@@ -36,6 +38,7 @@ import { ReactComponent as IconContact } from "../../components/HomeExplorer/ass
 import { ReactComponent as IconDocument } from "../../components/HomeExplorer/assets/icon-document.svg";
 import { ReactComponent as IconTables } from "../../components/HomeExplorer/assets/icon-tables.svg";
 import { ReactComponent as IconAsset } from "../../components/HomeExplorer/assets/icon-asset.svg";
+import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { setContact, setContactTableId, setFatherNewContact } from "../../../../slices/contactsSlices";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
@@ -66,7 +69,6 @@ const Tables = () => {
   const { user, tableView, contactsTableLength, firstTimeContact,assetsTableLength, firstTimeAssets,docsTableLength, firstTimeDocs } = useSelector((state) => state.user);
   const navigate = useNavigate()
   const { id } = useParams()
-    const [selectedRowIndex, setSelectedRowIndex] = useState(null);
      const popupButtonRef = useRef([]);
      const longPressTriggeredRef = useRef(false);
      const timerRef = useRef(null);
@@ -75,6 +77,11 @@ const Tables = () => {
   );
   const [currentTableId, setCurrentTableId] = useState(null)
   const [currentTableType, setCurrentTableType] = useState(null)
+  const [showPopupNewContact,setShowPopupNewContact] = useState(false)
+   const [showPopup, setShowPopup] = useState(false)
+   const [showPopupNewAsset, setShowPopupNewAsset] = useState(false)
+   const [showPopupNewTransaction, setShowPopupNewTransaction] = useState(false);
+   const [docSelected, setDocSelected] = useState(false);
 
     const [limit, setLimit] = useState(20);
     const [page, setPage] = useState(0);
@@ -589,7 +596,85 @@ const handleMouseDown = (index,row, tableId) => {
     clearTimeout(timerRef.current);
   };
 
-  const contactRenderRow = (row, index, onSelect, orderedColumns, tableId, tableType) => (
+
+    const [selectedRowIndex, setSelectedRowIndex] = useState(null);
+    const handleActions = (rowIndex, transaction, tableId) => {
+      setShowPopup(false)
+      setShowPopupNewContact(false)
+      setShowPopupNewAsset(false)
+      setShowPopupNewTransaction(false);
+      setSelectedRowIndex(selectedRowIndex === rowIndex ? null : rowIndex);
+      setCurrentTableId(tableId)
+    };
+  
+  
+  
+    useEffect(() => {
+      if (!selectedRowIndex) return;
+  
+      const onWheel = (e) => {
+        setSelectedRowIndex(null);
+  
+        if (dynamicTableRef.current) {
+          dynamicTableRef.current.scrollBy({
+            top: e.deltaY,
+            behavior: 'auto',
+          });
+        }
+      };
+  
+      document.addEventListener('wheel', onWheel, {
+        passive: true,
+        capture: true,
+      });
+      return () =>
+        document.removeEventListener('wheel', onWheel, {
+          capture: true,
+        });
+    }, [selectedRowIndex]);
+
+    const handleDelete = async (tableId, rowId) => {
+       await dispatch(deleteRowTable({tableId,rowId} ))
+                 dispatch(getTableData(tableId))
+      };
+
+       const [showSelectAgent, setShowSelectAgent] = useState(false)
+  const [selectedAgent, setSelectedAgent] = useState(false)
+  const [talkToAIAssetInfo, setTalkToAIAssetInfo] = useState(null)
+  const talkToAi = () => {
+    setShowSelectAgent(true)
+  }
+
+  useEffect(() => {
+    if (selectedAgent?._id) {
+      navigate(`/admin/chat/${selectedAgent._id}`, {
+        state: {
+          rowId: 'Necesito más información sobre el asset @' + talkToAIAssetInfo._id,
+          // rowId: 'necesito que me des mas informacion acerda de este asset: ' + talkToAIAssetInfo._id,
+          selectedAgentState: selectedAgent,
+        },
+      });
+    }
+  }, [selectedAgent._id])
+
+  const handleDoubleAsset = async (tableId, columns, assetData, type) => {
+      let newasset = { ...assetData }
+      delete newasset._id
+      delete newasset.userId
+      delete newasset._rev
+      delete newasset.createdAt
+      delete newasset.updatedAt
+      try {
+
+         createData(tableId, columns, newasset, type)
+   
+      } catch (error) {
+        console.error("Error duplicando row:", error);
+      }
+    }
+  
+
+  const contactRenderRow = (row, index, onSelect, orderedColumns, tableId, tableType,columns) => (
     <tr
       key={index}
       className={styles.optionsTr}
@@ -599,7 +684,7 @@ const handleMouseDown = (index,row, tableId) => {
       onMouseUp={handleMouseUp}
     >
       <td style={{
-        position: selectedRowIndex === index && 'static'
+        position: selectedRowIndex === index && currentTableId === tableId && 'static'
       }}>
         <div className={styles.optionsTd}>
           <div className={styles.inputWrapperHover}>
@@ -633,62 +718,89 @@ const handleMouseDown = (index,row, tableId) => {
           </div>
           <div className={styles.edit}>
             <div
-              ref={(el) => (popupButtonRef.current[index] = el)}
-              onClick={(e) => handleActions(e, index, row)}
+              ref={(el) => {
+    if (!popupButtonRef.current[tableId]) {
+      popupButtonRef.current[tableId] = {};
+    }
+   return popupButtonRef.current[tableId][index] = el;
+  }}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleActions(index, row, tableId);}}
               className={styles.dotsOptions}
             >
               <img src={optionDots} />
             </div>
           </div>
         </div>
-        {selectedRowIndex === index && (
+        {selectedRowIndex === index && currentTableId === tableId &&  (
           <div className={styles.optionsPopupContainer}>
-            <OptionsPopup
-              style={{
-                position: "fixed",
-                top:
-                  popupButtonRef.current[index].getBoundingClientRect().top +
-                  popupButtonRef.current[index].offsetHeight,
-                left: popupButtonRef.current[index].getBoundingClientRect().left,
-              }}
-              close={() => {
-                setSelectedRowIndex(null);
-              }}
-              options={[
-                {
-                  label: t("edit"),
-                  onClick: () => {
-                    handleEditContact();
-                    setSelectedRowIndex(null);
-                    setSelectedContact(row?.id);
-                    setNewContact(true);
-
+             <OptionsPopup
+                style={
+                  {
+                    position: "fixed",
+                    top: popupButtonRef.current[tableId]?.[index]?.getBoundingClientRect().bottom + 200 > window.innerHeight ? 
+                    (popupButtonRef.current[tableId]?.[index]?.getBoundingClientRect().top - 180 - (popupButtonRef.current[tableId]?.[index]?.offsetHeight))
+                    :
+                      ((popupButtonRef.current[tableId]?.[index]?.getBoundingClientRect().top +
+                        (popupButtonRef.current[tableId]?.[index]?.offsetHeight))),
+                    left: popupButtonRef.current[tableId]?.[index]?.getBoundingClientRect().left,
+                  }
+                }
+                close={setSelectedRowIndex}
+                options={[
+                  
+                  {
+                    label: t("edit"),
+                    onClick: (e) => {
+                      e.stopPropagation();
+                  dispatch(setContact(row));
+                       dispatch(
+                       setPaginationSlice({ contactLimitSlice: limit, contactPageSlice: page }));
+         setShowPopupNewContact(false)
+         
+         setSelectedRowIndex(null);
+        dispatch(setContactTableId(tableId))
+        dispatch(setFatherNewContact("tables"));
+        navigate(`/admin/contacts/${row._id}`,{ state: { backgroundLocation: location } });
+                    },
                   },
-                },
-                {
-                  label: t("delete"),
-                  onClick: (e) => {
-                    e.stopPropagation();
-                    handleDeleteContact(e, row?._id);
-                    setSelectedRowIndex(null);
+                  {
+                    label: t("delete"),
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      handleDelete(tableId, row._id);
+                      setSelectedRowIndex(null);
+                    },
                   },
-                },
-                {
-                  label: (
-                    <>
-                      <StarPlus /> {t("askAi")}
-                    </>
-                  ),
-                  askAi: true,
-                  onClick: (e) => {
-                    e.stopPropagation();
-                    talkToAi()
-                    setTalkToAIContactInfo(row)
-                    setSelectedRowIndex(null);
+                  {
+                    label: `${t("share")}`,
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      // navigator.clipboard.writeText(`${window.location.href}/${row._id}`);
+                      navigator.clipboard.writeText(`${(window.location.href).replace("tables", "contacts")}/${row._id}`);
+                      setSelectedRowIndex(null);
+                    },
                   },
-                },
-              ]}
-            />
+                  {
+                    label: `${t("talkToAI")}`,
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      talkToAi()
+                      setSelectedRowIndex(null);
+                      setTalkToAIAssetInfo(row)
+                    },
+                  },
+                  {
+                    label: `${t("double")}`,
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      handleDoubleAsset(tableId, columns, row, 'contacts')
+                      setSelectedRowIndex(null);
+                    },
+                  },
+                ]}
+              />
           </div>
         )}
       </td>
@@ -737,7 +849,7 @@ const handleMouseDown = (index,row, tableId) => {
     </tr>
   );
 
-  const assetRenderRow = (row, index, onSelect, orderedColumns,tableId,tableType) => (
+  const assetRenderRow = (row, index, onSelect, orderedColumns,tableId,tableType,columns) => (
       <tr
         key={index}
         className={styles.optionsTr}
@@ -747,7 +859,8 @@ const handleMouseDown = (index,row, tableId) => {
         onMouseUp={handleMouseUp}
       >
         <td style={{
-          position: selectedRowIndex === index && 'static'
+          // position: selectedRowIndex === index && 'static'
+          position: selectedRowIndex === index && currentTableId === tableId &&  'static'
         }}>
           <div className={styles.optionsTd}>
             <div className={styles.inputWrapperHover}>
@@ -783,10 +896,15 @@ const handleMouseDown = (index,row, tableId) => {
   
             <div className={styles.edit}>
               <div
-                ref={(el) => (popupButtonRef.current[index] = el)}
+               ref={(el) => {
+    if (!popupButtonRef.current[tableId]) {
+      popupButtonRef.current[tableId] = {};
+    }
+   return popupButtonRef.current[tableId][index] = el;
+  }}
                 onClick={(e) => {
                   e.stopPropagation();
-                  handleActions(index, row);
+                  handleActions(index, row, tableId);
                 }}
                 className={styles.dotsOptions}
               >
@@ -794,16 +912,19 @@ const handleMouseDown = (index,row, tableId) => {
               </div>
             </div>
           </div>
-          {selectedRowIndex === index && (
+          {selectedRowIndex === index && currentTableId === tableId && (
             <div className={styles.optionsPopupContainer}>
               <OptionsPopup
                 style={
                   {
                     position: "fixed",
                     top:
-                      (popupButtonRef.current[index].getBoundingClientRect().top +
-                        (popupButtonRef.current[index].offsetHeight)),
-                    left: popupButtonRef.current[index].getBoundingClientRect().left,
+                     popupButtonRef.current[tableId]?.[index]?.getBoundingClientRect().bottom + 200 > window.innerHeight ? 
+                    (popupButtonRef.current[tableId]?.[index]?.getBoundingClientRect().top - 180 - (popupButtonRef.current[tableId]?.[index]?.offsetHeight))
+                    :
+                      ((popupButtonRef.current[tableId]?.[index]?.getBoundingClientRect().top +
+                        (popupButtonRef.current[tableId]?.[index]?.offsetHeight))),
+                    left: popupButtonRef.current[tableId]?.[index]?.getBoundingClientRect().left,
                   }
                 }
                 close={setSelectedRowIndex}
@@ -813,10 +934,13 @@ const handleMouseDown = (index,row, tableId) => {
                     label: t("edit"),
                     onClick: (e) => {
                       e.stopPropagation();
-                      setCreatingBill(false);
-                      setNewContact(false);
+                      // setCreatingBill(false);
+                      // setNewContact(false);
                       setSelectedRowIndex(null);
-                      dispatch(setFatherNewAsset('assets'))
+                       dispatch(setAsset(row));
+            dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
+            dispatch(setContactTableId(tableId))
+                      dispatch(setFatherNewAsset('tables'))
                       navigate(`/admin/assets/${row._id}`, { state: { backgroundLocation: location } });
                     },
                   },
@@ -824,8 +948,7 @@ const handleMouseDown = (index,row, tableId) => {
                     label: t("delete"),
                     onClick: (e) => {
                       e.stopPropagation();
-                      handleDelete(row.assetRef);
-                      handleDeleteAssets(row._id)
+                      handleDelete(tableId, row._id);
                       setSelectedRowIndex(null);
                     },
                   },
@@ -833,7 +956,8 @@ const handleMouseDown = (index,row, tableId) => {
                     label: `${t("share")}`,
                     onClick: (e) => {
                       e.stopPropagation();
-                      navigator.clipboard.writeText(`${window.location.href}/${row._id}`);
+                      // navigator.clipboard.writeText(`${window.location.href}/${row._id}`);
+                      navigator.clipboard.writeText(`${(window.location.href).replace("tables", "assets")}/${row._id}`);
                       setSelectedRowIndex(null);
                     },
                   },
@@ -850,7 +974,7 @@ const handleMouseDown = (index,row, tableId) => {
                     label: `${t("double")}`,
                     onClick: (e) => {
                       e.stopPropagation();
-                      handleDoubleAsset(row)
+                      handleDoubleAsset(tableId, columns, row, 'assets')
                       setSelectedRowIndex(null);
                     },
                   },
@@ -918,7 +1042,7 @@ const handleMouseDown = (index,row, tableId) => {
       </tr>
     );
 
-    const documentRenderRow = (row, index, onSelect, orderedColumns, tableId, tableType) => (
+    const documentRenderRow = (row, index, onSelect, orderedColumns, tableId, tableType,columns) => (
         <tr
           key={index}
           className={styles.optionsTr}
@@ -927,7 +1051,8 @@ const handleMouseDown = (index,row, tableId) => {
           onMouseDown={() =>  handleMouseDown(index,row,tableId)}
           onMouseUp={handleMouseUp}
         >
-          <td>
+          <td style={{position: selectedRowIndex === index && currentTableId === tableId &&  'static'
+        }}>
             <div className={styles.optionsTd}>
               <div className={styles.inputWrapperHover}>
                 <input
@@ -965,44 +1090,88 @@ const handleMouseDown = (index,row, tableId) => {
     
               <div className={styles.edit}>
                 <div
-                  ref={(el) => (popupButtonRef.current[index] = el)}
-                  onClick={() => {
-                    toggleTransactionSelection(row.id);
-                    handleActions(index, row);
+                 ref={(el) => {
+    if (!popupButtonRef.current[tableId]) {
+      popupButtonRef.current[tableId] = {};
+    }
+   return popupButtonRef.current[tableId][index] = el;
+  }}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    // toggleTransactionSelection(row.id);
+                    console.log('entra aca')
+                    handleActions(index, row, tableId);
                   }}
                   className={styles.dotsOptions}
                 >
                   <img src={optionDots} />
                 </div>
-                {selectedRowIndex === row._id && (
+                {selectedRowIndex === index && currentTableId === tableId && (
                   <div className={styles.optionsPopupContainer}>
                     <OptionsPopup
-                      style={{
-                        position: "fixed",
-                        top:
-                          popupButtonRef.current[index].getBoundingClientRect()
-                            .top + popupButtonRef.current[index].offsetHeight,
-                        left: popupButtonRef.current[index].getBoundingClientRect()
-                          .left,
-                      }}
-                      close={() => setSelectedRowIndex(null)}
-                      options={[
-                        {
-                          label: t("edit"),
-                          onClick: () => {
-                            setShowNewContact(true);
-                            setSelectedRowIndex(null);
-                          },
-                        },
-                        {
-                          label: t("delete"),
-                          onClick: (e) => {
-                            handleDeleteDocs(e);
-                            setSelectedRowIndex(null);
-                          },
-                        },
-                      ]}
-                    />
+                style={
+                  {
+                    position: "fixed",
+                    top:
+                     popupButtonRef.current[tableId]?.[index]?.getBoundingClientRect().bottom + 200 > window.innerHeight ? 
+                    (popupButtonRef.current[tableId]?.[index]?.getBoundingClientRect().top - 180 - (popupButtonRef.current[tableId]?.[index]?.offsetHeight))
+                    :
+                      ((popupButtonRef.current[tableId]?.[index]?.getBoundingClientRect().top +
+                        (popupButtonRef.current[tableId]?.[index]?.offsetHeight))),
+                    left: popupButtonRef.current[tableId]?.[index]?.getBoundingClientRect().left,
+                  }
+                }
+                close={setSelectedRowIndex}
+                options={[
+                  
+                  {
+                    label: t("edit"),
+                    onClick: (e) => {
+                      e.stopPropagation();
+             setShowPopupNewTransaction(false);
+            dispatch(setFatherNewBill("tables"))
+            dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
+            navigate(`/admin/docs/${id}/${row._id}`);
+                      setSelectedRowIndex(null);
+            dispatch(setContactTableId(tableId))
+                    },
+                  },
+                  {
+                    label: t("delete"),
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      handleDelete(tableId, row._id);
+                      setSelectedRowIndex(null);
+                    },
+                  },
+                  {
+                    label: `${t("share")}`,
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      // navigator.clipboard.writeText(`${window.location.href}/${row._id}`);
+                      navigator.clipboard.writeText(`${(window.location.href).replace("tables", "docs")}/${undefined}/${row._id}`);
+                      setSelectedRowIndex(null);
+                    },
+                  },
+                  {
+                    label: `${t("talkToAI")}`,
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      talkToAi()
+                      setSelectedRowIndex(null);
+                      setTalkToAIAssetInfo(row)
+                    },
+                  },
+                  {
+                    label: `${t("double")}`,
+                    onClick: (e) => {
+                      e.stopPropagation();
+                      handleDoubleAsset(tableId, columns, row, 'docs')
+                      setSelectedRowIndex(null);
+                    },
+                  },
+                ]}
+              />
                   </div>
                 )}
               </div>
@@ -1177,11 +1346,7 @@ const handleMouseDown = (index,row, tableId) => {
     if (!tableView || tableView.length === 0) fnTableView();
   }, []);
 
-   const [showPopupNewContact,setShowPopupNewContact] = useState(false)
-   const [showPopup, setShowPopup] = useState(false)
-   const [showPopupNewAsset, setShowPopupNewAsset] = useState(false)
-   const [showPopupNewTransaction, setShowPopupNewTransaction] = useState(false);
-   const [docSelected, setDocSelected] = useState(false);
+
 
 
   const handleClick = (row, tableId, tableType) => {
@@ -1843,6 +2008,13 @@ useEffect(() => {
                                     tableId={currentTableId}
                                   />
                                 )}
+
+                                {showSelectAgent && (
+                                        <SelectAgentModal
+                                          setState={setShowSelectAgent}
+                                          // setSelectedAgent={setSelectedAgent}
+                                        />
+                                      )}
     </div>
   );
 };

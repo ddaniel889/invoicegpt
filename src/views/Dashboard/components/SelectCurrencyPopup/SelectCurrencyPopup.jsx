@@ -4,6 +4,7 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import Button from "../Button/Button";
 import { ReactComponent as Check } from "../../assets/grayCheck.svg";
 import { useTranslation } from "react-i18next";
+import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 
 const SelectCurrencyPopup = ({
   setShowSelectCurrencyPopup,
@@ -14,8 +15,14 @@ const SelectCurrencyPopup = ({
   handleConfigurationChange,
   configuration,
   setStyleFixed,
-  styleFixed
+  styleFixed,
+  father
 }) => {
+
+   const close = () => {
+    setShowSelectCurrencyPopup(false)
+    setStyleFixed(false)
+  };
   
 
   const [selectedCode, setSelectedCode] = useState(selectedCurrency); 
@@ -68,8 +75,65 @@ const SelectCurrencyPopup = ({
 
 
   return (
-    <div>
-      <div
+    <div style={ father == "general" ? {
+      zIndex: "9099",
+      position: "absolute"
+    }:{}}>
+
+    { father == "general" ? <ModalBlackBgTemplate
+        close={close}
+        customStyle={{minHeight: "85%",
+    height: "0%",
+    width: "70%"}}
+      >
+      
+      {/* <div
+        className={styleFixed ? styles.bgFixed : styles.bg} 
+        onClick={() => {setShowSelectCurrencyPopup(false),setStyleFixed(false)}}
+      ></div> */}
+      <div className={styles.ShowSelectCurrencyPopup} style={{padding:" 0px 0px 8px", position: "relative",marginTop: "50%", top: 0}}>
+        <HeaderCard
+          title={t('selectCurrency')}
+          setState={setShowSelectCurrencyPopup}
+        >
+          <Button type="white" action={() => {setShowSelectCurrencyPopup(false), setStyleFixed(false)}}>
+            {t('cancel')}
+          </Button>
+          <Button action={handleConfirmSelection} disabled={!selectedCode}>
+            {t('select')}
+          </Button>
+        </HeaderCard>
+      <div className={styles.scroll}>
+      <div className={styles.currencyContent}>
+          {currencies.map((currency) => (
+            <div
+              key={currency.code}
+              className={`${styles.currencyItem} ${
+                selectedCode === currency.code ? styles.selected : ""
+              }`}
+              onClick={() => handleSelectCurrency(currency)}
+            >
+              <div>
+                <p
+                  className={`${styles.currencyName} ${
+                    selectedCode === currency.code ? styles.selectedName : ""
+                  }`}
+                >
+                  {currency.name}
+                </p>
+                <p className={styles.currencyDesc}>
+                  ({currency.symbol}) {currency.code}
+                </p>
+              </div>
+              {selectedCode === currency.code && <Check />}
+            </div>
+          ))}
+        </div>
+      </div>
+      </div>
+
+        </ModalBlackBgTemplate>: <>
+         <div
         className={styleFixed ? styles.bgFixed : styles.bg} 
         onClick={() => {setShowSelectCurrencyPopup(false),setStyleFixed(false)}}
       ></div>
@@ -113,6 +177,8 @@ const SelectCurrencyPopup = ({
         </div>
       </div>
       </div>
+        
+        </> }
     </div>
   );
 };

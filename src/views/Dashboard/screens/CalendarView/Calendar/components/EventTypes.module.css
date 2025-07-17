@@ -487,3 +487,11 @@
 .active {
 	width: 100%;
 }
+
+
+.iconFacturaGPT{
+	stroke: black;
+		height: 20px;
+		width: 20px;
+		margin-right: 0;
+}

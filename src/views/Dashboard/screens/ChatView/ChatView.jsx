@@ -2674,8 +2674,8 @@ export const ChatBody = ({
                                     ref={dynamicTableRef}
                                     data={[
                                       {
-                                        name: "aythen",
-                                        email: "aythen@example.com",
+                                        name: "FacturaGPT",
+                                        email: "FacturaGPT@example.com",
                                         phone: "123-123-123",
                                       },
                                       {
@@ -5263,7 +5263,7 @@ const ViewerContainer = ({ message }) => {
               <Tags items={items} />
 
               <div className={styles.viewerContainerLabelBottom}>
-                Aythen
+                FacturaGPT
                 <IconStar />
                 <IconField />
                 <span>

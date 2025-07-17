@@ -75,6 +75,7 @@ getTokensController,
   getTablesController,
   createTableDataController,
   getTableData,
+  getTableDataById,
   getTableDataFiltered,
   updateTableTypeController,
   updateTableNameController,
@@ -183,6 +184,7 @@ userManagerRouter
   .get("/get-table-by-id/:tableId", authenticateToken, getTableByIdController)
   .post("/create-table-data", authenticateToken, createTableDataController)
   .get("/get-table-data/:tableId", authenticateToken, getTableData )
+  .get("/get-table-data/:tableId/:rowId", authenticateToken, getTableDataById )
   .post("/get-table-data-filtered", authenticateToken, getTableDataFiltered )
   
   .post("/create-table-with-initial-data", authenticateToken, createTableWithInitialDataController )

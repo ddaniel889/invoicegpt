@@ -22,7 +22,7 @@ import {
   getOneContact,
   updateContact,
 } from "../../../../actions/contacts";
-import { createVariable, getVariable } from "../../../../actions/user";
+import { createVariable, getTableDataById, getTables, getVariable } from "../../../../actions/user";
 import {
   clearContact,
   setContact,
@@ -140,7 +140,28 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
   useEffect(() => {
     if (!showNewContact && contactId && !contact) {
       const fn = async () => {
-        const response = await dispatch(getOneContact({ clientId: contactId}));
+        let response
+         response = await dispatch(getOneContact({ clientId: contactId}));
+console.log('esto es el primer response', response)
+        let row
+              if(!response.payload){
+                const res = await dispatch(getTables())
+                  const tables = res?.payload?.tables
+        
+                   if (tables.length > 0) {
+              for (let table of tables) {
+                row =  await dispatch(getTableDataById({tableId:table._id, rowId:contactId}))
+                 if (row.payload?.data?.length > 0) {
+                  response = {payload:{...row.payload?.data[0]}}
+                   break;
+                   }
+                 }
+                }
+              }
+
+              console.log('esto es el segundo response', response)
+
+
         setContactData({
           contactName: response.payload.contactName,
           companyEmail: response.payload.companyEmail,
@@ -168,6 +189,7 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
           parameters: response.payload.parameters || [],
           totalDocs: response.totalDocs || 0,
           image: response.payload.image, 
+          tableId: response.payload.tableId,
         });
         setTags(response.payload.tags || []);
         setSelectedTags(response.payload.selectedtags || []);
@@ -849,7 +871,7 @@ scrollToEnd(contenedor);
    }
   fn()
   }
-// console.log('contactData.infoBill',contactData.infoBill)
+// console.log('esto es contactData.',contactData)
 
   return (
     <div className={type !== "popup" && styles.overlay} style={customStyleOverlay}>
@@ -909,7 +931,7 @@ scrollToEnd(contenedor);
                 contactId={contactId ? contactId: contact?._id}
                 setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
                 tableType={tableType}
-                contactTableId={contactTableId}
+                contactTableId={contactTableId ? contactTableId : contactData.tableId ? contactData.tableId : null}
 
               />
             </div>

@@ -3278,6 +3278,24 @@ const getTableData = async (req, res) => {
   }
 };
 
+const getTableDataById = async (req, res) => {
+  try {
+    const { tableId, rowId } = req.params;
+    const idFormated = req.user._id.split("_").pop();
+
+    const db = await connectDB(`db_${idFormated}_table_${tableId}`);
+    const result = await db.find({
+      selector: {_id: rowId},
+    });
+
+    return res.status(200).json({ rows: result.docs });
+  } catch (err) {
+    console.error("Error al obtener datos de la tabla:", err);
+    return res.status(500).json({ error: "Error interno del servidor" });
+  }
+};
+
+
 
 const getTableDataFiltered = async (req, res) => {
   try {
@@ -3843,6 +3861,7 @@ module.exports = {
   getTablesController: catchedAsync(getTablesController),
   createTableDataController: catchedAsync(createTableDataController),
   getTableData: catchedAsync(getTableData),
+  getTableDataById: catchedAsync(getTableDataById),
   getTableDataFiltered: catchedAsync(getTableDataFiltered),
   updateTableTypeController: catchedAsync(updateTableTypeController),
   getTablesWithCountsController: catchedAsync(getTablesWithCountsController),
