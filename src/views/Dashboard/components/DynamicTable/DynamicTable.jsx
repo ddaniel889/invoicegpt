@@ -501,8 +501,8 @@ useEffect(() => {
           </tr>
         </thead>
         <tbody>
-          {localLimit ? sortedData.slice(0,localLimit).map((item, index) => renderRow(item, index, onSelect,orderedColumns, tableId,tableType)) :
-          sortedData.map((item, index) => renderRow(item, index, onSelect,orderedColumns,tableId,tableType))}
+          {localLimit ? sortedData.slice(0,localLimit).map((item, index) => renderRow(item, index, onSelect,orderedColumns, tableId,tableType,columns)) :
+          sortedData.map((item, index) => renderRow(item, index, onSelect,orderedColumns,tableId,tableType,columns))}
         </tbody>
       </table>
           </SortableContext>

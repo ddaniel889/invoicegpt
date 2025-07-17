@@ -32,22 +32,22 @@ const Team = () => {
     {
       id: 0,
       name: "",
-      email: "info@aythen.com",
+      email: "info@FacturaGPT.com",
       typeAccount: "Admin",
       access: "Acceso Restringido",
       state: "pending",
     },
     {
       id: 1,
-      name: "Aythen",
-      email: "info@aythen.com",
+      name: "FacturaGPT",
+      email: "info@FacturaGPT.com",
       typeAccount: "Admin",
       access: "Acceso Completo",
     },
     {
       id: 2,
-      name: "Aythen",
-      email: "info@aythen.com",
+      name: "FacturaGPT",
+      email: "info@FacturaGPT.com",
       typeAccount: "Colaborador",
       access: "Sin Acceso",
     },
@@ -158,7 +158,7 @@ const Team = () => {
             setState={setShowInvitation}
           >
             <div className={styles.initial}>A</div>
-            aythen
+            FacturaGPT
             <Button type="white">
               {t("mergePlan")}
               <GreenStarIcon />{" "}

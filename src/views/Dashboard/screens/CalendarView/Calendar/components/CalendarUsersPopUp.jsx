@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import styles from './CalendarUsersPopUp.module.css'
-import profileImage from '../assets/icon-aythen.png'
+// import profileImage from '../assets/icon-aythen.png'
+import iconFacturaGPT from "../../../../assets/FacturaLogoIconGreen.svg";
 import { useSelector, useDispatch } from 'react-redux'
 import { CalendarContext } from '../../CalendarContext'
 import { FaCheck } from 'react-icons/fa'

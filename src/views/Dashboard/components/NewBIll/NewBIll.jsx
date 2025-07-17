@@ -66,6 +66,7 @@ import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
 // import CancelDocument from "../CancelDocument/CancelDocument";
 import NewTag from "../NewTag/NewTag";
 import { handleFileUpload } from "../../../../utils/pdfUtils";
+import { getTableDataById, getTables } from "../../../../actions/user";
 
 const NewBIll = ({ setShowNewBill,
    getDocuments,
@@ -134,11 +135,32 @@ const NewBIll = ({ setShowNewBill,
   useEffect(() => {
     if (docsId) {
       const fn = async () => {
-        const response = await dispatch(
+        let response
+         response = await dispatch(
           getOneDocsById({
             docId: docsId,
           })
         );
+
+        console.log('este es el primer response', response)
+        let row
+              if(!response.payload){
+                const res = await dispatch(getTables())
+                  const tables = res?.payload?.tables
+        
+                   if (tables.length > 0) {
+              for (let table of tables) {
+                row =  await dispatch(getTableDataById({tableId:table._id, rowId:docsId}))
+                 if (row.payload?.data?.length > 0) {
+                  response = {payload:{doc:{...row.payload?.data[0]}}}
+                   break;
+                   }
+                 }
+                }
+              }
+
+              console.log('este es el primer response', response)
+
 
         if (response?.payload?.doc) {
           setStateDoc(response.payload.doc);

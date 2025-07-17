@@ -1519,6 +1519,28 @@ export const getTableData = createAsyncThunk(
   }
 );
 
+export const getTableDataById = createAsyncThunk(
+  "user/get-table-data",
+  async ({tableId, rowId}, { rejectWithValue }) => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      const token = user.accessToken;
+
+      const response = await apiBackend.get(`/user/get-table-data/${tableId}/${rowId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+
+      return {
+        tableId,
+        data: response.data.rows // <-- este es el array con los documentos tipo "row"
+      };
+    } catch (error) {
+    }
+  }
+);
+
 
 export const getTableDataFiltered = createAsyncThunk(
   "user/get-table-data-filtered",

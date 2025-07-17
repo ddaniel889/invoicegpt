@@ -78,7 +78,7 @@ const ModalConfirm = () => {
 				</div>
 				<div className={styles.input}>
 					<label>First name</label>
-					<input type='text' placeholder={'Aythen'} />
+					<input type='text' placeholder={'FacturaGPT'} />
 				</div>
 				<div className={styles.input}>
 					<label>Last name</label>
@@ -86,7 +86,7 @@ const ModalConfirm = () => {
 				</div>
 				<div className={styles.input}>
 					<label>Email address</label>
-					<input type='text' placeholder={'info@aythen.com'} />
+					<input type='text' placeholder={'info@FacturaGPT.com'} />
 				</div>
 				<div className={styles.buttons}>
 					<button>Cancel</button>
@@ -260,7 +260,7 @@ const Container = () => {
 									d='M14 6H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1Zm7 11-6-2V9l6-2v10Z'
 								/>
 							</svg>
-							Informacion sobre video conferencia en Aythen Meet luego de
+							Informacion sobre video conferencia en FacturaGPT Meet luego de
 							agendar una reunión
 						</li>
 					</ul>

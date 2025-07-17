@@ -241,5 +241,8 @@
   "getPlus": "Obtener Plus",
   "setting": "Configuración",
   "helpCenter": "Centro de ayuda" ,
-  "sendSuggestion": "Enviar sugerencia" 
+  "sendSuggestion": "Enviar sugerencia",
+  "share":"Compartir",
+  "talkToAI":"Hablar con AI",
+  "double":"Duplicar"
 }
