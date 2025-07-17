@@ -31,7 +31,7 @@
   .popUpNewsCarouselContent {
     display: flex;
     gap: 10px;
-    animation: scroll 20s linear infinite;
+    animation: scroll 400s linear infinite;
     padding: 0 10px;
   }
 
@@ -44,13 +44,13 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 2px 6px;
-    border-radius: 8px;
+    padding: 2px 6px 2px 2px;
+    border-radius: 6px;
     cursor: pointer;
     transition: background 0.2s ease-in-out;
     background: transparent;
     flex-shrink: 0;
-    background: #000;
+    background: #00000026;
 
     &:hover {
       background: #1a1e1b;
@@ -98,8 +98,8 @@
     }
 
     img {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       object-fit: cover;
       border-radius: 8px;
     }
@@ -115,7 +115,7 @@
         font-size: 12px;
         font-weight: 600;
         line-height: 10px;
-        margin-top: 4px;
+        /* margin-top: 4px; */
         width: max-content;
         color: #fff;
       }

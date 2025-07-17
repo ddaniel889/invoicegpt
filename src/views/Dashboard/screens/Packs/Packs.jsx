@@ -55,13 +55,7 @@ const Packs = () => {
 
       <section className="section"	>
         <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            flexDirection: "column",
-            gap: "20px",
-          }}
+        className={styles.programsContainer}
         >
           <div className={styles.extensionsTitle}>
             <h2>{t("programsTitle")}</h2>

@@ -647,8 +647,12 @@ const getTokensController = async (req, res) => {
 
 const setFinishTutorialTrueController = async (req, res) => {
   try {
-    const { data } = req.body;
-    const id = data.id
+    const user  = req.user
+    // const { data } = req.body;
+    // const id = data?.id
+
+    console.log('user', user)
+    const id = user?.id
 
     if (!id) {
       return res.status(400).json({ success: false, message: "User ID is required." });

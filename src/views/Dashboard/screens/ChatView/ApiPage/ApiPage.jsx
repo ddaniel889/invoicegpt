@@ -17,6 +17,7 @@ import { ReactComponent as IconSearch } from "./assets/icon-search.svg";
 import { ReactComponent as IconVerify } from "./assets/icon-verify.svg";
 import { ReactComponent as IconWarningOrange } from "./assets/icon-warning-orange.svg";
 import { ReactComponent as IconWarningRed } from "./assets/icon-warning-red.svg";
+import AddEndpointPopup from "./AddEndpointPopup";
 
 
 
@@ -57,6 +58,7 @@ const ApiPage = ({
     // --------------------------------------------------------
     const [params, setParams] = useState({
         url: [],
+        workflowImage: null, // Para almacenar la imagen en base64
     });
 
 
@@ -343,6 +345,124 @@ const ApiPage = ({
         }
     }
 
+    const [isEditingName, setIsEditingName] = useState(false);
+    const [editingField, setEditingField] = useState(null);
+    const [search, setSearch] = useState("");
+    const [showAddEndpointPopup, setShowAddEndpointPopup] = useState(false);
+    const [endpoints, setEndpoints] = useState([]);
+    const [isImageLoading, setIsImageLoading] = useState(false);
+
+    const handleAddEndpoint = (endpointData) => {
+        const newEndpoint = {
+            id: Date.now(),
+            ...endpointData,
+            status: 'pending', // pending, testing, success, error
+            lastTested: null
+        };
+        setEndpoints(prev => [...prev, newEndpoint]);
+    };
+
+    // Función para redimensionar imagen a 500px
+    const resizeImage = (file) => {
+        return new Promise((resolve) => {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            
+            img.onload = () => {
+                // Calcular nuevas dimensiones manteniendo aspect ratio
+                const maxSize = 500;
+                let { width, height } = img;
+                
+                if (width > height) {
+                    if (width > maxSize) {
+                        height = (height * maxSize) / width;
+                        width = maxSize;
+                    }
+                } else {
+                    if (height > maxSize) {
+                        width = (width * maxSize) / height;
+                        height = maxSize;
+                    }
+                }
+                
+                canvas.width = width;
+                canvas.height = height;
+                
+                // Dibujar imagen redimensionada
+                ctx.drawImage(img, 0, 0, width, height);
+                
+                // Convertir a base64
+                const base64 = canvas.toDataURL('image/jpeg', 0.8);
+                resolve(base64);
+            };
+            
+            img.src = URL.createObjectURL(file);
+        });
+    };
+
+    // Función para manejar el upload de imagen
+    const handleImageUpload = async (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        // Verificar tipo de archivo
+        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/svg+xml'];
+        if (!allowedTypes.includes(file.type)) {
+            alert('Por favor selecciona una imagen válida (PNG, JPG, SVG)');
+            return;
+        }
+
+        // Verificar tamaño del archivo (máximo 5MB)
+        const maxSize = 5 * 1024 * 1024; // 5MB
+        if (file.size > maxSize) {
+            alert('La imagen es demasiado grande. Máximo 5MB permitido.');
+            return;
+        }
+
+        setIsImageLoading(true);
+
+        try {
+            let base64Image;
+            
+            if (file.type === 'image/svg+xml') {
+                // Para SVG, leer directamente como texto y convertir a base64
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const svgContent = e.target.result;
+                    const base64 = btoa(svgContent);
+                    setParams(prev => ({
+                        ...prev,
+                        workflowImage: `data:image/svg+xml;base64,${base64}`
+                    }));
+                    setIsImageLoading(false);
+                };
+                reader.onerror = () => {
+                    alert('Error al leer el archivo SVG. Por favor intenta de nuevo.');
+                    setIsImageLoading(false);
+                };
+                reader.readAsText(file);
+            } else {
+                // Para PNG/JPG, redimensionar y convertir
+                base64Image = await resizeImage(file);
+                setParams(prev => ({
+                    ...prev,
+                    workflowImage: base64Image
+                }));
+                setIsImageLoading(false);
+            }
+        } catch (error) {
+            console.error('Error al procesar la imagen:', error);
+            alert('Error al procesar la imagen. Por favor intenta de nuevo.');
+            setIsImageLoading(false);
+        }
+    };
+
+    // Función para activar el input file
+    const triggerImageUpload = () => {
+        document.getElementById('imageUpload').click();
+    };
+
     return (
         <div className={styles.container}>
             <div className={`${styles.chat} ${step === 0 ? styles.transparent : ""}`}>
@@ -388,29 +508,140 @@ const ApiPage = ({
 
                 {show.info && (
                     <div className={styles.info}>
-                        <div className={styles.info_img}>
+                        <div className={styles.info_img} onClick={!isImageLoading ? triggerImageUpload : undefined}>
+                            {isImageLoading ? (
+                                <div style={{ 
+                                    display: 'flex', 
+                                    flexDirection: 'column', 
+                                    alignItems: 'center', 
+                                    gap: '8px',
+                                    color: '#666',
+                                    fontSize: '12px'
+                                }}>
+                                    <div style={{
+                                        width: '20px',
+                                        height: '20px',
+                                        border: '2px solid #f3f3f3',
+                                        borderTop: '2px solid #10a37f',
+                                        borderRadius: '50%',
+                                        animation: 'spin 1s linear infinite'
+                                    }} />
+                                    <span>Procesando...</span>
+                                </div>
+                            ) : params.workflowImage ? (
+                                <img
+                                    src={params.workflowImage}
+                                    alt="Workflow"
+                                />
+                            ) : (
+                                <div style={{ 
+                                    display: 'flex', 
+                                    flexDirection: 'column', 
+                                    alignItems: 'center', 
+                                    gap: '8px',
+                                    color: '#666',
+                                    fontSize: '12px'
+                                }}>
+                                    <IconInfo />
+                                    <span>Click para subir imagen</span>
+                                </div>
+                            )}
+                            <input
+                                type="file"
+                                id="imageUpload"
+                                accept="image/png,image/jpeg,image/jpg,image/svg+xml"
+                                onChange={handleImageUpload}
+                                style={{ display: 'none' }}
+                            />
                         </div>
                         <div className={styles.info_content}>
                             <div className={styles.info_content_title}>
-                                <b>
-                                    Workflow: Conexión Api
-                                </b>
+                                {editingField === 'workflowTitle' ? (
+                                    <input
+                                        placeholder="Nombre del workflow"
+                                        value={params.workflowTitle || "Workflow: Conexión Api"}
+                                        onChange={(e) => setParams({ ...params, workflowTitle: e.target.value })}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                setEditingField(null);
+                                            }
+                                        }}
+                                        onBlur={() => setEditingField(null)}
+                                        ref={(input) => {
+                                            if (editingField === 'workflowTitle' && input) {
+                                                input.focus();
+                                                input.setSelectionRange(input.value.length, input.value.length);
+                                            }
+                                        }}
+                                        style={{
+                                            border: 'none',
+                                            outline: 'none',
+                                            background: 'transparent',
+                                            fontSize: 'inherit',
+                                            fontFamily: 'inherit',
+                                            color: 'inherit',
+                                            fontWeight: '600'
+                                        }}
+                                    />
+                                ) : (
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <b>
+                                            {params.workflowTitle || "Workflow: Conexión Api"}
+                                        </b>
+                                        <button onClick={() => setEditingField('workflowTitle')}>
+                                            <IconEdit />
+                                        </button>
+                                    </div>
+                                )}
                                 <span>
                                     https://..
                                 </span>
                             </div>
                             <div className={styles.info_content_item}>
-                                <b>
-                                    Nombre de la automatización
-                                </b>
-                                <input
-                                    placeholder="Nombre de la automatización"
-                                    value={params.name}
-                                    onChange={(e) => setParams({ ...params, name: e.target.value })}
-                                />
+                                {editingField === 'automationName' ? (
+                                    <input
+                                        placeholder="Nombre de la automatización"
+                                        value={params.name || ""}
+                                        onChange={(e) => setParams({ ...params, name: e.target.value })}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                setEditingField(null);
+                                            }
+                                        }}
+                                        onBlur={() => setEditingField(null)}
+                                        ref={(input) => {
+                                            if (editingField === 'automationName' && input) {
+                                                input.focus();
+                                                input.setSelectionRange(input.value.length, input.value.length);
+                                            }
+                                        }}
+                                    />
+                                ) : (
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <b>
+                                            {params.name || "Nombre de la automatización"}
+                                        </b>
+                                        <button onClick={() => setEditingField('automationName')}>
+                                            <IconEdit />
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                             <div className={styles.info_content_last_execution}>
                                 Última ejecución: hora, resultado, registros
+                            </div>
+                            <div>
+                                <div className={`${styles.test_buttons_item} ${styles.green}`}>
+                                    Pasar a producción
+                                    <IconPlay />
+                                </div>
+                                <div className={`${styles.test_buttons_item} ${styles.green}`}>
+                                    Guardar Workflow
+                                </div>
+                                <div className={styles.test_buttons_item}>
+                                <IconRefresh />
+                                Reintentar fallidos
+                            </div>
                             </div>
                         </div>
                     </div>
@@ -435,6 +666,7 @@ const ApiPage = ({
                             className={tab === "logs" ? styles.active : ""}
                         >
                             Logs
+                            <IconInfo />
                         </div>
                     </div>
                 )}
@@ -485,8 +717,42 @@ const ApiPage = ({
                                 </div>
                             </div>
                             <div className={styles.endpoints_list_item_endpoint}>
-                                /auth/login
-                                <IconEdit />
+                                {editingField === 'endpoint' ? (
+                                    <input
+                                        type="text"
+                                        value={params.endpoint || "/auth/login"}
+                                        onChange={(e) => setParams({ ...params, endpoint: e.target.value })}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                setEditingField(null);
+                                            }
+                                        }}
+                                        onBlur={() => setEditingField(null)}
+                                        ref={(input) => {
+                                            if (editingField === 'endpoint' && input) {
+                                                input.focus();
+                                                input.setSelectionRange(input.value.length, input.value.length);
+                                            }
+                                        }}
+                                        style={{
+                                            border: 'none',
+                                            outline: 'none',
+                                            background: 'transparent',
+                                            fontSize: 'inherit',
+                                            fontFamily: 'inherit',
+                                            color: 'inherit'
+                                        }}
+                                    />
+                                ) : (
+                                    <span onClick={() => setEditingField('endpoint')} style={{ cursor: 'pointer' }}>
+                                        {params.endpoint || "/auth/login"}
+                                    </span>
+                                )}
+                                {editingField !== 'endpoint' && (
+                                    <button onClick={() => setEditingField('endpoint')}>
+                                        <IconEdit />
+                                    </button>
+                                )}
                                 <div>
                                     <span className={styles.POST}>
                                         POST
@@ -499,7 +765,11 @@ const ApiPage = ({
                                     </span>
                                 </div>
                             </div>
-                            <div className={styles.endpoints_list_item_add}>
+                            <div 
+                                className={styles.endpoints_list_item_add}
+                                onClick={() => setShowAddEndpointPopup(true)}
+                                style={{ cursor: 'pointer' }}
+                            >
                                 Añadir endpoint
                             </div>
                         </div>
@@ -513,18 +783,56 @@ const ApiPage = ({
                         </div>
                         <div className={styles.params_search}>
                             <IconSearch />
-                            Buscar campos
+                            <input
+                                type="text"
+                                placeholder="Buscar campos"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                            />
                         </div>
                         <div className={styles.params_list}>
-                            {[1, 2, 3].map((item, index) => (
-                                <div className={styles.params_list_item} key={index}>
-                                    email
-                                    <IconEdit />
+                            {[1, 2, 3].map((item, index) => {
+                                const fieldName = `field${index}`;
+                                const isEditing = editingField === fieldName;
 
-                                    <IconVerify />
-                                </div>
-                            ))}
+                                return (
+                                    <div className={styles.params_list_item} key={index}>
+                                        <input
+                                            type="text"
+                                            value={params[fieldName] || "email"}
+                                            onChange={(e) => setParams({ ...params, [fieldName]: e.target.value })}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    setEditingField(null);
+                                                }
+                                            }}
+                                            onBlur={() => setEditingField(null)}
+                                            ref={(input) => {
+                                                if (isEditing && input) {
+                                                    input.focus();
+                                                    input.setSelectionRange(input.value.length, input.value.length);
+                                                }
+                                            }}
+                                            readOnly={!isEditing}
+                                        />
+                                        {!isEditing && (
+                                            <button onClick={() => setEditingField(fieldName)}>
+                                                <IconEdit />
+                                            </button>
+                                        )}
+
+                                        <IconVerify />
+                                    </div>
+                                );
+                            })}
                         </div>
+                        <div 
+                                className={styles.endpoints_list_item_add}
+                                onClick={() => setShowAddEndpointPopup(true)}
+                                style={{ cursor: 'pointer' }}
+                            >
+                                Añadir variables
+                            </div>
                     </div>
                 )}
 
@@ -536,19 +844,13 @@ const ApiPage = ({
 
                 {show.test && (
                     <div className={styles.test}>
-                        <div className={styles.test_buttons}>
-                            <div className={`${styles.test_buttons_item} ${styles.green}`}>
-                                Pasar a producción
-                                <IconPlay />
-                            </div>
-                            <div className={`${styles.test_buttons_item} ${styles.green}`}>
-                                Guardar Workflow
-                            </div>
-                            <div className={styles.test_buttons_item}>
-                                <IconRefresh />
-                                Reintentar fallidos
-                            </div>
-                            <div className={`${styles.test_buttons_item} ${styles.gray}`}>
+                        {/* <div className={styles.test_buttons}>
+
+                            
+                            <div
+                                className={`${styles.test_buttons_item} ${styles.gray}`}
+                                onClick={() => setTab("logs")}
+                            >
                                 Ver Logs
                                 <IconInfo />
                             </div>
@@ -556,7 +858,7 @@ const ApiPage = ({
                                 <IconInfo />
                                 Ocultar Logs
                             </div>
-                        </div>
+                        </div> */}
                         <div className={styles.test_title}>
                             <b>
                                 Test de conexiones API
@@ -572,7 +874,12 @@ const ApiPage = ({
                             <div className={styles.test_select_container}>
                                 <div className={styles.test_search}>
                                     <IconSearch />
-                                    Buscar endpoints
+                                    <input
+                                        type="text"
+                                        placeholder="Buscar endpoints"
+                                        value={search}
+                                        onChange={(e) => setSearch(e.target.value)}
+                                    />
                                 </div>
                                 <div className={styles.test_select}>
                                     Selccionar modulo
@@ -607,8 +914,11 @@ const ApiPage = ({
                                             Probando
                                             <IconWarningOrange />
                                         </div>
+                                        <button>
+                                            icon delete
+                                        </button>
                                     </div>
-                                    <div className={styles.test_endpoints_item}>
+                                    <div className={styles.test_endpoints_item_info}>
                                         <label>
                                             /endpoint
                                         </label>
@@ -671,6 +981,11 @@ const ApiPage = ({
             */}
 
             </div>
+            <AddEndpointPopup
+                isOpen={showAddEndpointPopup}
+                onClose={() => setShowAddEndpointPopup(false)}
+                onAddEndpoint={handleAddEndpoint}
+            />
         </div>
     );
 }

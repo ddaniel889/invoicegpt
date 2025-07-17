@@ -442,6 +442,28 @@
   }
 }
 
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  25% {
+    background-position: 100% 50%;
+  }
+
+  50% {
+    background-position: 100% 100%;
+  }
+
+  75% {
+    background-position: 0% 100%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
 .fadeOut {
   opacity: 0;
 }
@@ -758,22 +780,23 @@
 .NavbarNews {
   width: 100%;
   height: 48px;
-  background: #404040;
+  background: linear-gradient(45deg, #404040 0%, #2a2a2a 25%, #505050 50%, #2a2a2a 75%, #404040 100%);
+  background-size: 400% 400%;
+  animation: gradientShift 8s ease-in-out infinite;
 
   .close {
     display: none;
-    width: 30px;
-    height: 30px;
+    width: 26px;
+    height: 26px;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 50%;
     background: #ececf121;
     position: absolute;
-    top: 8px;
-    right: 8px;
+    top: 7px;
+    right: 15px;
     cursor: pointer;
-    /* display: flex; */
     align-items: center;
     justify-content: center;
 
@@ -832,9 +855,11 @@
     &.isFocus {
       border: 1px solid var(--_000000cc-background);
       background: var(--black-color);
+
       input {
         color: var(--white-color);
       }
+
       >div {
         background: var(--1e293b-color);
         color: var(--white-color);

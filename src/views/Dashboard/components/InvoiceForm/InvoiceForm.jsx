@@ -615,7 +615,6 @@ export default function InvoiceForm({
           <InfoActivity />
         ) : sectionSelected == 2 ? (
           <ActionsPanel selectedFile={selectedFile} setShowSelectLocation={setShowSelectLocation}/>
-
         ) : (
           <TalkWithAi stateDoc={stateDoc} />
         )}

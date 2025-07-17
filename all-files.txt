@@ -62,7 +62,6 @@
 ./src/views/Dashboard/screens/ChatView/ApiPage/read.js
 ./src/views/Dashboard/screens/CalendarView/Calendar/utils/constants.js
 ./src/views/Dashboard/screens/CalendarView/Calendar/utils/timeline.js
-./src/views/Dashboard/screens/CalendarView/Calendar/AAAAAAAAAAA.js
 ./src/views/Dashboard/screens/CalendarView/Calendar/components/colors.js
 ./src/views/Dashboard/screens/UpgradePlan/consts.js
 ./src/views/Dashboard/utils/constants.js
@@ -83,7 +82,7 @@
 ./src/views/Dashboard/components/Automate/utils/endpoints-delete/index.js
 ./src/views/Dashboard/components/Automate/utils/automatesJson.js
 ./src/views/Dashboard/components/Automate/Components/GoogleSheetsFormAutomate-delete/constants.js
-./src/context/AppContext.js
+./src/context-delete/AppContext.js
 ./src/components/shared/index.js
 ./src/hooks/useAuth.js
 ./src/translation/AutomatesComponent/ch/google.js
@@ -145,6 +144,7 @@
 ./src/views/Dashboard/screens/ChatView/ExploreCommuniti/CardExplore/CardExplore.jsx
 ./src/views/Dashboard/screens/ChatView/CreateApiConnection/CreateApiConnection.jsx
 ./src/views/Dashboard/screens/ChatView/ApiPage/ApiPage.jsx
+./src/views/Dashboard/screens/ChatView/ApiPage/AddEndpointPopup.jsx
 ./src/views/Dashboard/screens/ChatView/SelectAgentModal/SelectAgentModal.jsx
 ./src/views/Dashboard/screens/ChatView/MiniProfileModal/MiniProfileModal.jsx
 ./src/views/Dashboard/screens/ChatView/BtnOptionsMessage/BtnOPtionsMessage.jsx
@@ -162,7 +162,6 @@
 ./src/views/Dashboard/screens/CalendarView/Calendar/email.jsx
 ./src/views/Dashboard/screens/CalendarView/Calendar/Season/item.jsx
 ./src/views/Dashboard/screens/CalendarView/Calendar/Season/promo.jsx
-./src/views/Dashboard/screens/CalendarView/Calendar/Season/home1.jsx
 ./src/views/Dashboard/screens/CalendarView/Calendar/Season/index.jsx
 ./src/views/Dashboard/screens/CalendarView/Calendar/Season/season.jsx
 ./src/views/Dashboard/screens/CalendarView/Calendar/Season/home.jsx
@@ -288,7 +287,6 @@
 ./src/views/Dashboard/components/FileExplorer/FileExplorer.jsx
 ./src/views/Dashboard/components/NewBIll/NewBIll.jsx
 ./src/views/Dashboard/components/CustomAutomationsWrapper/CustomAutomationsWrapper.jsx
-./src/views/Dashboard/components/CompatibleProgramsSection/CompatibleProgramsSection.jsx
 ./src/views/Dashboard/components/VariableModal/VariableModal.jsx
 ./src/views/Dashboard/components/DynamicTable/ColumnHeader/columnHeader.jsx
 ./src/views/Dashboard/components/DynamicTable/ColumnHeader/archivoBorrador.jsx
@@ -479,9 +477,6 @@
 ./src/views/Dashboard/components/Automate/Components/FileInput/selectInfoToProcces/SelectInfoToProcess.jsx
 ./src/views/Dashboard/components/Automate/Components/FileInput/selectInfoToProcces/FilterDocs.jsx
 ./src/views/Dashboard/components/Automate/Components/FileInput/Import.jsx
-./src/views/Dashboard/components/Automate/Components/GoogleSheetsFormAutomate-delete/ModalAddConnectionGoogleSheets.jsx
-./src/views/Dashboard/components/Automate/Components/GoogleSheetsFormAutomate-delete/GoogleSheetsFormAutomate.jsx
-./src/views/Dashboard/components/Automate/Components/GoogleSheetsFormAutomate-delete/FiltersIconAutomate.jsx
 ./src/views/Dashboard/components/Automate/Components/WhatsAppSendNotificationsFormAutomate/ModalAddConnectionWhatsAppSendNotifications.jsx
 ./src/views/Dashboard/components/Automate/Components/WhatsAppSendNotificationsFormAutomate/WhatsAppSendNotificationsFormAutomate.jsx
 ./src/views/Dashboard/components/Automate/Components/AddConenctionModal/components/Header.jsx
@@ -545,7 +540,6 @@
 ./src/views/Dashboard/components/Automate/shared/NotificationsConfirmComponent.jsx
 ./src/views/Dashboard/components/Automate/shared/TitleFormsComponent.jsx
 ./src/views/Dashboard/components/Automate/svgs/SearchSVG.jsx
-./src/views/Dashboard/components/Automate/svgs/NotificationsSVG.jsx
 ./src/views/Dashboard/components/Automate/svgs/LabelSVG.jsx
 ./src/views/Dashboard/components/Automate/svgs/TextSVG.jsx
 ./src/views/Dashboard/components/Automate/svgs/CircleDeleteSVG.jsx
@@ -609,19 +603,17 @@
 ./src/examples/FacturaCustomizerRefactorExample/FacturaCustomizerRefactorExample.jsx
 ./src/examples/FacturaCustomizerRefactor/FacturaCustomizer.jsx
 ./src/index.jsx
+./src/components/EditorToolbar-delete/EditorToolbar.jsx
 ./src/components/contacts/comboBoxLabelStatic.jsx
 ./src/components/contacts/LabelActions.jsx
 ./src/components/contacts/infoContact.jsx
 ./src/components/contacts/viewContactLeft.jsx
 ./src/components/contacts/billingDetails.jsx
 ./src/components/contacts/SymbolDesign.jsx
-./src/components/NotificationDemo.jsx
-./src/components/SectionNavigation/SectionNavigation.jsx
+./src/components/SectionNavigation-delete/SectionNavigation.jsx
 ./src/components/shared/RemoveButton/RemoveButton.jsx
 ./src/components/shared/SharedColorPalette.jsx
-./src/components/EditorToolbar/EditorToolbar.jsx
-./src/components/WysiwygEditor/WysiwygEditor.jsx
-./src/App.jsx
+./src/components/WysiwygEditor-delete/WysiwygEditor.jsx
 ./src/factura-customizer/components/Section/Section.module.css
 ./src/factura-customizer/components/ColorSettings/ColorSettings.module.css
 ./src/factura-customizer/components/StyleSelector/StyleSelector.module.css
@@ -664,6 +656,7 @@
 ./src/views/Dashboard/screens/ChatView/ExploreCommuniti/ExploreCommuniti.module.css
 ./src/views/Dashboard/screens/ChatView/CreateApiConnection/CreateApiConnection.module.css
 ./src/views/Dashboard/screens/ChatView/ApiPage/ApiPage.module.css
+./src/views/Dashboard/screens/ChatView/ApiPage/AddEndpointPopup.module.css
 ./src/views/Dashboard/screens/ChatView/SelectAgentModal/SelectAgentModal.module.css
 ./src/views/Dashboard/screens/ChatView/MiniProfileModal/MiniProfileModal.module.css
 ./src/views/Dashboard/screens/ChatView/BtnOptionsMessage/BtnOPtionsMessage.module.css
@@ -674,7 +667,6 @@
 ./src/views/Dashboard/screens/Transactions/Transactions.module.css
 ./src/views/Dashboard/screens/Terms/TermsAndConditions.module.css
 ./src/views/Dashboard/screens/SharePDF/SharePDF.module.css
-./src/views/Dashboard/screens/CalendarView/CalendarGeneralStyles.module.css
 ./src/views/Dashboard/screens/CalendarView/Calendar/preview.module.css
 ./src/views/Dashboard/screens/CalendarView/Calendar/email.module.css
 ./src/views/Dashboard/screens/CalendarView/Calendar/index.module.css
@@ -760,7 +752,6 @@
 ./src/views/Dashboard/screens/AccountSettings/StripeComponents/Payment.module.css
 ./src/views/Dashboard/screens/AccountSettings/StripeComponents/PaymentSuccess.module.css
 ./src/views/Dashboard/screens/AccountSettings/AccountSettings.module.css
-./src/views/Dashboard/screens/AccountSettings/StripePaymentForm.module.css
 ./src/views/Dashboard/screens/UpgradePlan/SelectPlanModal/SelectPlanModal.module.css
 ./src/views/Dashboard/screens/UpgradePlan/UpgradePlan.module.css
 ./src/views/Dashboard/screens/UnPayment/UnPayment.module.css
@@ -775,7 +766,6 @@
 ./src/views/Dashboard/components/FileExplorer/Filters.module.css
 ./src/views/Dashboard/components/NewBIll/NewBIll.module.css
 ./src/views/Dashboard/components/CustomAutomationsWrapper/CustomAutomationsWrapper.module.css
-./src/views/Dashboard/components/CompatibleProgramsSection/CompatibleProgramsSection.module.css
 ./src/views/Dashboard/components/VariableModal/VariableModal.module.css
 ./src/views/Dashboard/components/DynamicTable/DynamicTable.module.css
 ./src/views/Dashboard/components/Faqs/Faqs.module.css
@@ -923,7 +913,6 @@
 ./src/views/Dashboard/components/Automate/Components/FileInput/selectInfoToProcces/CarouselSelector.module.css
 ./src/views/Dashboard/components/Automate/Components/FileInput/selectInfoToProcces/selectInfoToProcces.module.css
 ./src/views/Dashboard/components/Automate/Components/FileInput/selectInfoToProcces/FilterDocs.module.css
-./src/views/Dashboard/components/Automate/Components/GoogleSheetsFormAutomate-delete/GoogleSheetsFormAutomate.module.css
 ./src/views/Dashboard/components/Automate/Components/AddConenctionModal/addConnection.module.css
 ./src/views/Dashboard/components/Automate/Components/AttachmentNotificationOut/AttachmentNotificationOut.module.css
 ./src/views/Dashboard/components/Automate/Components/AutomatesComponentOut/AutomatesComponentOut.module.css
@@ -943,7 +932,6 @@
 ./src/views/Dashboard/components/Automate/Components/ModalsAddConnection/ModalAddConnection.module.css
 ./src/views/Dashboard/components/Automate/Components/ModalsAddConnection/SMTPModalAddConnection.module.css
 ./src/views/Dashboard/components/Automate/Components/ModalsAddConnection/GmailModalAddConnection.module.css
-./src/views/Dashboard/components/Automate/Components/ModalsAddConnection/EmailModalAddConnection.module.css
 ./src/views/Dashboard/components/Automate/Components/ModalsAddConnection/TelematelModalAddConnection.module.css
 ./src/views/Dashboard/components/Automate/Components/ModalsAddConnection/LeyAntifraudeModalAddConnection.module.css
 ./src/views/Dashboard/components/Automate/Components/SelectCategoryAndConcept/SelectCategoryAndConcept.module.css
@@ -956,7 +944,6 @@
 ./src/views/Dashboard/components/Automate/Components/TelamatelFormAutomate/TelematelFormAutomate.module.css
 ./src/views/Dashboard/components/Automate/Components/TelamatelFormAutomate/ModalAddConnectionTelematel.module.css
 ./src/views/Dashboard/components/Automate/Components/TelamatelFormAutomate/selectInfoToProcces/ConfigDataKey.module.css
-./src/views/Dashboard/components/Automate/Components/TelamatelFormAutomate/selectInfoToProcces/SelectDataToExport/SelectDataToExport.module.css
 ./src/views/Dashboard/components/Automate/Components/TelamatelFormAutomate/selectInfoToProcces/AplicateOffsetTime/AplicateOffsetTime.module.css
 ./src/views/Dashboard/components/Automate/Components/TelamatelFormAutomate/selectInfoToProcces/RulesFilterAvanced/RulesFilterAvanced.module.css
 ./src/views/Dashboard/components/Automate/Components/OutlookFormCreateAutomate-delete/ModalAddConnectionOutlook.module.css
@@ -1004,7 +991,6 @@
 ./src/views/Dashboard/components/Preview/Preview.module.css
 ./src/views/Dashboard/components/Preview/SeeBill/SeeBill.module.css
 ./src/views/Dashboard/components/WantCancelDocument/CancelDocument.module.css
-./src/views/Dashboard/components/SendToFolder/SendToFolder.module.css
 ./src/views/Dashboard/components/PanelTemplate/PanelTemplate.module.css
 ./src/views/Dashboard/components/ProfileModalTemplate/ProfileModalTemplate.module.css
 ./src/views/Dashboard/components/ModalTemplate/ModalTemplate.module.css
@@ -1017,17 +1003,16 @@
 ./src/views/Dashboard/components/CircleProgressBar/CircleProgressBar.module.css
 ./src/views/Dashboard/UsersDashboard.module.css
 ./src/examples/FacturaCustomizerRefactorExample/FacturaCustomizerRefactorExample.module.css
+./src/components/EditorToolbar-delete/EditorToolbar.module.css
 ./src/components/contacts/contactIdentification.module.css
 ./src/components/contacts/billingDetails.module.css
 ./src/components/contacts/LabelActions.css
 ./src/components/contacts/SymbolDesign.css
 ./src/components/contacts/EditableLabel.module.css
-./src/components/SectionNavigation/SectionNavigation.module.css
+./src/components/SectionNavigation-delete/SectionNavigation.module.css
 ./src/components/shared/SharedColorPalette.module.css
 ./src/components/shared/RemoveButton/RemoveButton.module.css
-./src/components/EditorToolbar/EditorToolbar.module.css
-./src/components/WysiwygEditor/WysiwygEditor.module.css
-./src/components/NotificationDemo.module.css
+./src/components/WysiwygEditor-delete/WysiwygEditor.module.css
 ./src/factura-customizer/assets/react.svg
 ./src/factura-customizer/assets/executive-qr.svg
 ./src/factura-customizer/assets/show-dots.svg
@@ -1067,6 +1052,7 @@
 ./src/views/Dashboard/screens/ChatView/ApiPage/assets/icon-info.svg
 ./src/views/Dashboard/screens/ChatView/ApiPage/assets/icon-warning-orange.svg
 ./src/views/Dashboard/screens/ChatView/ApiPage/assets/icon-warning-red.svg
+./src/views/Dashboard/screens/ChatView/ApiPage/assets/icon-close.svg
 ./src/views/Dashboard/screens/ChatView/ApiPage/assets/icon-refresh.svg
 ./src/views/Dashboard/screens/ChatView/ApiPage/assets/icon-verify.svg
 ./src/views/Dashboard/screens/ChatView/ApiPage/assets/icon-play.svg
@@ -1183,6 +1169,12 @@
 ./src/views/Dashboard/components/Automate/panelAutomate/assets/icon_lock.svg
 ./src/views/Dashboard/components/Automate/panelAutomate/assets/icon_gmail.svg
 ./src/views/Dashboard/components/Automate/panelAutomate/assets/star.svg
+./src/views/Dashboard/components/GeneralSettings/components/Device/assets/icon-desktop.svg
+./src/views/Dashboard/components/GeneralSettings/components/Device/assets/icon-laptop.svg
+./src/views/Dashboard/components/GeneralSettings/components/Device/assets/icon-arrow-down.svg
+./src/views/Dashboard/components/GeneralSettings/components/Device/assets/icon-mobile.svg
+./src/views/Dashboard/components/GeneralSettings/components/Device/assets/icon-tablet.svg
+./src/views/Dashboard/components/GeneralSettings/components/Device/assets/icon-verify.svg
 ./src/views/Dashboard/assets/dragAndDrop.svg
 ./src/views/Dashboard/assets/WhatsappOutlineWhite.svg
 ./src/views/Dashboard/assets/TwoPeopleGreen.svg
@@ -2020,11 +2012,4 @@
 ./src/views/Dashboard/assets/TextColor.svg
 ./src/views/Dashboard/assets/WhiteTable.svg
 ./src/assets/email/icon-lock.svg
-./src/assets/email/icon-gpt.svg
 ./src/assets/email/icon-2.svg
-./src/assets/email/icon-arrow-bold.svg
-./src/assets/email/icon-arrow.svg
-./src/assets/email/facturaGPTBlack.svg
-./src/assets/email/icon-3.svg
-./src/assets/email/icon-1.svg
-./src/assets/email/elipse.svg
