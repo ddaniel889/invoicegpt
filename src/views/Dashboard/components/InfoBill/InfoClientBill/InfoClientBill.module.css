@@ -182,3 +182,19 @@
     gap: 5px;
   }
 }
+
+.searchContainerIcon {
+  background-color: var(--ececf1-background);
+  padding: 4px;
+  border-radius: 4px;
+  height: 10px;
+  width: 10px;
+  -webkit-border-radius: 4px;
+  -moz-border-radius: 4px;
+  -ms-border-radius: 4px;
+  -o-border-radius: 4px;
+  cursor: pointer;
+}
+.inputContainerNew{
+  position: relative;
+}

@@ -230,5 +230,9 @@
   "fileS3Title": "Tem certeza de que deseja excluir este documento?" ,
   "fileS3Description": "Se você excluir, todas as informações do documento, incluindo seu conteúdo e dados associados, serão apagadas." ,
   "folderTitle": "Tem certeza de que deseja excluir esta pasta?",
-  "folderDescription": "Ao excluí-la, todos os documentos e dados que ela contém também serão apagados." 
+  "folderDescription": "Ao excluí-la, todos os documentos e dados que ela contém também serão apagados." ,
+  "defaulted": "Inadimplente" ,
+  "due": "Vencido",
+  "voided": "Anulado",
+  "draft": "Rascunho"
 }

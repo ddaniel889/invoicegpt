@@ -9,6 +9,9 @@ import { createAsset } from "../../../../../actions/assets";
 import { useTranslation } from "react-i18next";
 import NewAsset from "../../NewAsset/NewAsset";
 import NewContact from "../../NewContact/NewContact";
+import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
+import useFocusShortcut from "../../../../../utils/useFocusShortcut";
+import lIcon from "../../../assets/lIcon.svg";
 
 const InfoClientBill = ({
   setShowNewContact,
@@ -108,6 +111,12 @@ const InfoClientBill = ({
     }, 100);
   };
 
+  const searchInputRef = useRef(null);
+
+  useFocusShortcut(searchInputRef, "/");
+
+
+
   return (
     <div className={styles.columnInfoBill}>
       {showSearch && (
@@ -184,10 +193,35 @@ const InfoClientBill = ({
         </div>
       ) : toggleInputs ? (
         <div
-          className={styles.inputContainer}
-          style={{ background: !editing && "transparent" }}
+          className={styles.inputContainerNew}
+          // style={{ background: !editing && "transparent" }}
         >
-          <Lupa />
+          <div className={styles.searchContainer}>
+          <SearchIconWithIcon
+            ref={searchInputRef}
+            searchTerm={inputValue}
+            setSearchTerm={setInputValue}
+            onFocusP={() => setIsFocused(true)}
+            onBlurP={handleBlur}
+            // count={filtersCount}
+            // iconRight={
+            //   userFilters &&
+            //     Object.keys(userFilters).length > 0 &&
+            //     hasActiveFilters
+            //     ? filterIconGreen
+            //     : filterIcon
+            // }
+            classNameIconRight={styles.searchContainerL}
+            // onClickIconRight={() => setIsFilterOpen(true)}
+          >
+              <img
+                src={lIcon}
+                alt="filterIcon"
+                className={styles.searchContainerIcon}
+              />
+          </SearchIconWithIcon>
+        </div>
+          {/* <Lupa />
           <input
             type="text"
             placeholder={placeholderInput}
@@ -197,7 +231,7 @@ const InfoClientBill = ({
             onChange={(e) => setInputValue(e.target.value)}
             value={inputValue}
             className={styles.searchContactInput}
-          />
+          /> */}
           {isFocused && inputValue.length > 0 && (
             <ContactsPopup
               ref={contactsRef}

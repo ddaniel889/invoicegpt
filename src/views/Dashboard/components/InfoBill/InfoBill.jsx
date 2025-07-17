@@ -37,6 +37,10 @@ import { useTranslation } from "react-i18next";
 import DocSection from "./DocSection/DocSection";
 import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
 import { CalendarContextProvider } from "../../screens/CalendarView/CalendarContext";
+import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
+import useFocusShortcut from "../../../../utils/useFocusShortcut";
+import lIcon from "../../assets/lIcon.svg";
+
 const InfoBill = ({
   stateAsset,
   setStateAsset,
@@ -264,7 +268,11 @@ const toggleExpanded = (id, index) => {
  const res =await dispatch(setDocIdInAsset({id:asset._id, docId:stateDoc._id}))
     setIsFocused(false);
   };
-  
+  const searchInputRef = useRef(null);
+
+  useFocusShortcut(searchInputRef, "/");
+
+
 
   return (
     <div className={styles.infoBillContainer}>
@@ -310,9 +318,34 @@ const toggleExpanded = (id, index) => {
       ) : selectedSection === 2 ? (
         <>
           <div
-            className={styles.inputContainer}
+            className={styles.inputContainerNew}
           >
-            <Lupa />
+                 <div className={styles.searchContainer}>
+          <SearchIconWithIcon
+            ref={searchInputRef}
+            searchTerm={inputValue}
+            setSearchTerm={setInputValue}
+            onFocusP={() => setIsFocused(true)}
+            onBlurP={handleBlur}
+            // count={filtersCount}
+            // iconRight={
+            //   userFilters &&
+            //     Object.keys(userFilters).length > 0 &&
+            //     hasActiveFilters
+            //     ? filterIconGreen
+            //     : filterIcon
+            // }
+            classNameIconRight={styles.searchContainerL}
+            // onClickIconRight={() => setIsFilterOpen(true)}
+          >
+              <img
+                src={lIcon}
+                alt="filterIcon"
+                className={styles.searchContainerIcon}
+              />
+          </SearchIconWithIcon>
+        </div>
+            {/* <Lupa />
             <input
               type="text"
               placeholder={"Buscar Activos"}
@@ -321,7 +354,7 @@ const toggleExpanded = (id, index) => {
               onChange={(e) => setInputValue(e.target.value)}
               value={inputValue}
               className={styles.searchContactInput}
-            />
+            /> */}
             {isFocused && inputValue?.length > 0 && (
               <ContactsPopup
                 ref={contactsRef}

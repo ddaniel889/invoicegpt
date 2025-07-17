@@ -230,5 +230,9 @@
   "fileS3Title": "Are you sure you want to delete this document?",
   "fileS3Description": "If you delete it, all information of the document, including its content and associated data, will be permanently removed." ,
   "folderTitle": "Are you sure you want to delete this folder?",
-  "folderDescription": "By deleting it, all documents and data it contains will also be deleted." 
+  "folderDescription": "By deleting it, all documents and data it contains will also be deleted." ,
+  "defaulted": "Defaulted",
+  "due": "Due" ,
+  "voided": "Voided" ,
+  "draft": "Draft" 
 }

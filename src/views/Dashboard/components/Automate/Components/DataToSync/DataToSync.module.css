@@ -135,8 +135,8 @@
   padding: 0px 10px;
   margin: 0px;
   height: 20px;
-  width: 100%;
-  max-width: 160px;
+  /* width: 100%; */
+  /* max-width: 160px; */
   border-radius: 8px;
   border: none;
   outline: none;
@@ -336,4 +336,17 @@
     width: 100%;
 
   }
+}
+
+.searchContainerIcon {
+  background-color: var(--ececf1-background);
+  padding: 4px;
+  border-radius: 4px;
+  height: 10px;
+  width: 10px;
+  -webkit-border-radius: 4px;
+  -moz-border-radius: 4px;
+  -ms-border-radius: 4px;
+  -o-border-radius: 4px;
+  cursor: pointer;
 }

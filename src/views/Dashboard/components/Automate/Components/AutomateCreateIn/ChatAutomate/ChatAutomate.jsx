@@ -541,6 +541,7 @@ const ChatAutomate = ({stateDoc,type,configuration}) => {
         setItemsSelected={setItemsSelected}
         hiddeCarousel={true}
         chatAutomate={true}
+        selectedAutomateChat={configuration}
       />
       {showCorporativeModal && (
         <CorporativeModalText

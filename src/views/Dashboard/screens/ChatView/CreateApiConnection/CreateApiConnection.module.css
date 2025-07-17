@@ -294,3 +294,48 @@ font-weight: 500;
 .percentageResponse{
   color: #A5A5A5;
 }
+
+.describeContainer{
+  width: 100%;
+  background-color: var(--f4-background);
+  border-radius: 12px;
+  overflow: hidden;
+  padding: 4px;
+  box-sizing: border-box;
+  min-height: fit-content;
+  svg{
+    fill: white;
+  }
+}
+
+.automateStep1Container{
+  border: 1px solid #ECECF1;
+  padding: 8px 16px;
+  border-radius: 8px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+  p{
+    color: #000000;
+    font-weight: 400;
+  }
+  span{
+    font-size: 14px;
+    color: #666666;
+  }
+}
+.describeContainerStep2{
+  svg{
+    fill: #10A37F;
+  }
+}
+.iconContainer{
+  height: 30px;
+  width: 30px;
+  svg{
+    height: 100%;
+    width: 100%;
+  }
+}

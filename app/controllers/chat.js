@@ -672,7 +672,7 @@ const createAgentController = async (req, res) => {
 
     const newAgent = {
       _id: uuidv4(),
-      createdBy: user._id,
+      createdBy: user._id.split("_").pop(),
       ...agent,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
