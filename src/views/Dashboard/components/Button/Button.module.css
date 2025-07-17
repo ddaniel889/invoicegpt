@@ -20,6 +20,9 @@
   @media (width<=768px) {
     padding: 6px 10px;
   }
+  &:disabled{
+    cursor: not-allowed;
+  }
 }
 
 .buttonTemplate:hover {
@@ -37,6 +40,9 @@
     background-color: var(--_0b745a-background);
   }
   color: var(--white-unic-color);
+  &:disabled{
+    background-color: #0d92708b;
+  }
 }
 
 .buttonTemplateDiscard {

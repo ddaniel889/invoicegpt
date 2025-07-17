@@ -208,7 +208,39 @@ const CardAutomate = ({
       <div
         onClick={(e) => {
           console.log('type',type)
-          console.log('automateSelected',automateSelected)
+          const automateWithLabels = {
+            ...automateSelected,
+            labels: [
+              {
+                name: "",
+                conditions: [
+                  {
+                    title: "",
+                    description: "",
+                  },
+                ],
+                newCondition: {
+                  title: "",
+                  description: "",
+                },
+                filters: [
+                  {
+                    id: Date.now(),
+                    conditionCurrency: {
+                      title: "",
+                      description: "",
+                    },
+                    conditionOperator: "CONTAINS",
+                    conditionValue: "",
+                    type: "Condition",
+                  },
+                ],
+              },
+            ],
+          };
+          
+          console.log('automateWithLabels', automateWithLabels);
+          
           e.preventDefault();
           e.stopPropagation();
 if(selectAutomate){
@@ -225,7 +257,7 @@ if(selectAutomate){
          setHideAutomate &&  setHideAutomate(true)
          onCardClick && onCardClick(id)
           if (fromPanel) {
-            available && typeContent(type, automateSelected);
+            available && typeContent(type, automateWithLabels);
             if(automationData.id && window.location.search){
 
               addFilterPath()

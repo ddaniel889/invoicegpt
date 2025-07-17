@@ -18,6 +18,7 @@ const Instructions = ({
   const [selectedType, setSelectedType] = useState("prompts");
   const [tempPromptInstructions, setTempPromptInstructions] = useState([]);
   const [maxCharacters,setMaxCharacters] = useState(2000)
+  const [loading,setLoading] = useState(false)
 const dispatch = useDispatch()
 const handleDeleteInstruction = (indexToRemove) => {
   setTempPromptInstructions((prev) =>
@@ -150,6 +151,7 @@ const handleDeleteInstruction = (indexToRemove) => {
 
   const { tokenGPT } = useSelector((state) => state.user.user);
   const handleGeneratePrompt = async () => {
+    setLoading(true)
     if (tempInstruction.trim()) {
       try {
         const res = await dispatch(
@@ -158,9 +160,9 @@ const handleDeleteInstruction = (indexToRemove) => {
             token: tokenGPT,
           })
         );
-  
+        console.log('respuesta del generar prompt',res)
         const generatedActions = res?.payload?.data || [];
-  
+        
         setTempPromptInstructions((prev) => [
           ...prev,
           {
@@ -168,15 +170,18 @@ const handleDeleteInstruction = (indexToRemove) => {
             actions: generatedActions,
           },
         ]);
-  
+        
+        if(res) {
+          setLoading(false)
+        }
         setTempInstruction("");
       } catch (error) {
         console.error("Error al generar acciones del prompt:", error);
       }
     }
+    setLoading(false)
   };
   
-  console.log('tempInstruction',tempPromptInstructions)
 
   return (
     <div className={styles.newAgentSection}>
@@ -223,17 +228,13 @@ const handleDeleteInstruction = (indexToRemove) => {
             action={() => {
               setLocalAgent((prev) => ({
                 ...prev,
-                instructions: [
-                  ...(prev.instructions || []),
-                  ...instruction.actions.filter(
-                    (a) =>
-                      !(prev.instructions || []).some(
-                        (inst) => inst.value === a.value
-                      )
-                  ),
-                ],
+                instructions: instruction.actions.filter(
+                  (action, index, self) =>
+                    index === self.findIndex((a) => a.value === action.value)
+                ),
               }));
             }}
+            
             
             
               type="border"
@@ -253,20 +254,30 @@ const handleDeleteInstruction = (indexToRemove) => {
           {(localAgent?.prompts || []).map((agentType, index) => (
   <Button
     key={index}
+    // action={() => {
+    //   setLocalAgent((prev) => ({
+    //     ...prev,
+    //     instructions: [
+    //       ...(prev.instructions || []),
+    //       ...agentType.actions.filter(
+    //         (a) =>
+    //           !(prev.instructions || []).some(
+    //             (inst) => inst.value === a.value
+    //           )
+    //       ),
+    //     ],
+    //   }));
+    // }}
     action={() => {
       setLocalAgent((prev) => ({
         ...prev,
-        instructions: [
-          ...(prev.instructions || []),
-          ...agentType.actions.filter(
-            (a) =>
-              !(prev.instructions || []).some(
-                (inst) => inst.value === a.value
-              )
-          ),
-        ],
+        instructions: agentType.actions.filter(
+          (action, index, self) =>
+            index === self.findIndex((a) => a.value === action.value)
+        ),
       }));
     }}
+    
     type="border"
     headerStyle={{ borderRadius: "100px" }}
   >
@@ -295,17 +306,13 @@ const handleDeleteInstruction = (indexToRemove) => {
     action={() => {
       setLocalAgent((prev) => ({
         ...prev,
-        instructions: [
-          ...(prev.instructions || []),
-          ...item.actions.filter(
-            (a) =>
-              !(prev.instructions || []).some(
-                (inst) => inst.value === a.value
-              )
-          ),
-        ],
+        instructions: item.actions.filter(
+          (action, index, self) =>
+            index === self.findIndex((a) => a.value === action.value)
+        ),
       }));
     }}
+    
     type="border"
     headerStyle={{ borderRadius: "100px" }}
   >
@@ -355,7 +362,7 @@ const handleDeleteInstruction = (indexToRemove) => {
 
   <div className={styles.footerInstructions}>
           <span>{tempInstruction?.length}/{maxCharacters}</span>
-          <Button type="green" action={handleGeneratePrompt}>{t("generatePrompt")}</Button>
+          <Button type="green" action={handleGeneratePrompt} disabledOption={loading}>{loading ? t('loading') : t("generatePrompt")}</Button>
           <Button type="white"action={handleSavePrompt}>{t("savePrompt")}</Button>
         </div>
     )}

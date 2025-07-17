@@ -34,7 +34,7 @@ const FiltersAndVariablesOut2 = ({
   const { user } = useSelector((state) => state.user)
   const [fileKeywords, setFileKeywords] = useState([]);
   const [labels, setLabels] = useState([]);
-  const [editIndex, setEditIndex] = useState(null);
+  const [editIndex, setEditIndex] = useState(0);
   const [editConditionIndex, setEditConditionIndex] = useState(null);
   const [selectedCurrency, setSelectedCurrency] = useState("USD");
   const [symbolSelected, setSymbolSelected] = useState("$");

@@ -230,5 +230,9 @@
   "fileS3Title": "你确定要删除此文档吗？",
   "fileS3Description": "如果删除，文档的所有信息（包括内容和关联数据）都将被清除。",
   "folderTitle": "你确定要删除这个文件夹吗？" ,
-  "folderDescription": "删除后，文件夹内的所有文档和数据也将被清除。" 
+  "folderDescription": "删除后，文件夹内的所有文档和数据也将被清除。" ,
+  "defaulted": "违约",
+  "due": "到期" ,
+  "voided": "作废",
+  "draft": "草稿" 
 }

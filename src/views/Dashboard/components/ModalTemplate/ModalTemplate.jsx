@@ -153,7 +153,7 @@ const ModalTemplate = ({
 <Button action={() => setSeeBill(true)}>
   {t('previewData')}
 </Button>
-<Button action={() => saveDocument('approved')}>
+<Button action={() => saveDocument('pending')}>
   {t('saveAndSend')}
 </Button>
 </>

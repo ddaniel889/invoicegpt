@@ -230,5 +230,9 @@
   "fileS3Title": "Êtes-vous sûr de vouloir supprimer ce document ?" ,
   "fileS3Description": "Si vous le supprimez, toutes les informations du document, y compris son contenu et ses données associées, seront effacées.",
   "folderTitle": "Êtes-vous sûr de vouloir supprimer ce dossier ?",
-  "folderDescription": "En la supprimant, tous les documents et données qu'elle contient seront également supprimés."
+  "folderDescription": "En la supprimant, tous les documents et données qu'elle contient seront également supprimés.",
+  "defaulted": "En défaut" ,
+  "due": "Échéance" ,
+  "voided": "Annulé" ,
+  "draft": "Brouillon"
 }

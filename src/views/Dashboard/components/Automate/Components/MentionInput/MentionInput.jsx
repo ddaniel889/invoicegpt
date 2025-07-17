@@ -284,43 +284,6 @@ const handleMentionSelect = (title) => {
 
 
 
-const placeCaretAtPosition = (el, chars) => {
-  el.focus();
-  const selection = window.getSelection();
-  const range = document.createRange();
-
-  let nodeStack = [el];
-  let charCount = 0;
-  let node, foundNode = null, offsetInNode = 0;
-
-  while (nodeStack.length && !foundNode) {
-    node = nodeStack.pop();
-
-    if (node.nodeType === 3) { 
-      const nextCharCount = charCount + node.length;
-      if (chars <= nextCharCount) {
-        foundNode = node;
-        offsetInNode = chars - charCount;
-      } else {
-        charCount = nextCharCount;
-      }
-    } else {
-      let i = node.childNodes.length;
-      while (i--) {
-        nodeStack.push(node.childNodes[i]);
-      }
-    }
-  }
-
-  if (foundNode) {
-    range.setStart(foundNode, offsetInNode);
-    range.collapse(true);
-
-    selection.removeAllRanges();
-    selection.addRange(range);
-  }
-};
-
 
 
 const handleOperatorSelect = (operatorObj) => {
@@ -432,7 +395,6 @@ const handleOperatorSelect = (operatorObj) => {
 
 
 
-
   return (
     <div style={{ width: '100%' }}>
       
@@ -455,6 +417,32 @@ const handleOperatorSelect = (operatorObj) => {
     ref={editableRef}
     contentEditable
     onInput={handleInput}
+    onKeyDown={(e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault(); // Evita comportamiento predeterminado si es necesario
+  
+        const element = editableRef.current;
+        const selection = window.getSelection();
+        const range = selection.getRangeAt(0);
+  
+        // Inserta una nueva línea
+        const br = document.createElement('br');
+        const textNode = document.createTextNode('\u00A0'); // &nbsp; para evitar nodo vacío
+        range.deleteContents();
+        range.insertNode(br);
+        range.collapse(false); // colapsa el rango al final
+  
+        // Opcional: inserta un espacio para facilitar escritura inmediata
+        const newTextNode = document.createTextNode('\u00A0');
+        range.insertNode(newTextNode);
+        range.setStartAfter(br); // Coloca el cursor después del <br>
+        range.collapse(true);
+  
+        selection.removeAllRanges();
+        selection.addRange(range);
+        setHtmlContent(element.innerHTML);
+      }
+    }}
     style={{
       border: '1px solid #ccc',
       padding: '8px',

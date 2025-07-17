@@ -167,7 +167,8 @@ export const ChatBody = ({
   setIsPaused,
   isPaused,
   tokens,
-  chatAutomate
+  chatAutomate,
+  selectedAutomateChat
 }) => {
 
 
@@ -2763,7 +2764,7 @@ export const ChatBody = ({
               )
             )}
             {chatAutomate && messages.length == 0 && (
-              <CreateApiConnection />
+              <CreateApiConnection selectedAutomate={selectedAutomateChat}/>
             )}
             {messages && messages?.at(-1)?.type === "me" && (
               <div className={`${styles.message} ${styles.botMessage}`}>
