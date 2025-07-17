@@ -112,10 +112,10 @@ const Email = () => {
 							<b>Invitados</b>
 							<ul>
 								<li>Emmanuel Jobim- organizador</li>
-								<li>info@aythen.com</li>
+								<li>info@FacturaGPT.com</li>
 							</ul>
 							<a>Ver toda la información de los invitados</a>
-							<div>Responder a info@aythen.com</div>
+							<div>Responder a info@FacturaGPT.com</div>
 							<div>
 								<button>Sí</button>
 								<button>No</button>

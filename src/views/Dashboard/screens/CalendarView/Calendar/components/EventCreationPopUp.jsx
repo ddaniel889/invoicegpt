@@ -17,6 +17,8 @@ import { useSelector, useDispatch } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { generateRandomId } from '../utils'
 import PostType from './PostType'
+import HeaderCard from "../../../../components/HeaderCard/HeaderCard";
+import Button from "../../../../components/Button/Button"
 
 const EventCreationPopUp = ({ fromMeet, fromMonth }) => {
 	const navigate = useNavigate()
@@ -255,7 +257,7 @@ const EventCreationPopUp = ({ fromMeet, fromMonth }) => {
 								timezone: selectedCalendarData.timezone,
 								receiverEmail: invitedUser.user,
 								eventName: eventTitle,
-								location: 'Aythen Office',
+								location: 'FacturaGPT Office',
 								completeDate: dateData.completeDate,
 								joinId: joinId,
 								shareId: selectedCalendarData.shareId,
@@ -300,6 +302,47 @@ const EventCreationPopUp = ({ fromMeet, fromMonth }) => {
 	}
 	return (
 		<div className={styles.modalContainer}>
+			<div className={styles.headerCardContaier}>
+<HeaderCard
+          title={"Evento Semanal"}
+          setState={() => dispatch(setModal(null)) }
+          titleStyle={{
+            color: "var(--black-color)",
+            textAlign: "center",
+            fontFamily: "Inter",
+            fontSize: "19px",
+            fontStyle: "normal",
+            fontWeight: "500",
+            lineHeight: "130%",
+          }}
+          headerStyle={{
+            zIndex: "1",
+			width:"100%"
+          }}
+        >
+
+            <>
+              <Button
+                headerStyle={{ all: "unset" }}
+                action={() => navigate('/admin/calendar/options')}
+              >
+                <div className={styles.automationIconContainer}>
+					<span className={styles.greenAndBold}> Más Opciones</span>
+                 
+                </div>
+              </Button>
+              <Button
+                action={() => handleCreateEvent()}
+              >
+                {" "}
+               {selectedOption === 'Agenda de citas'
+							? 'Configurar agenda'
+							: 'Guardar'}
+              </Button>
+            </>
+          
+        </HeaderCard>
+			</div>
 			<div className={styles.modalScrollableContainer}>
 				<div className={styles.inputContainer}>
 					<input
@@ -517,7 +560,7 @@ const EventCreationPopUp = ({ fromMeet, fromMonth }) => {
 					/>
 				)}
 
-				<div className={styles.buttons}>
+				{/* <div className={styles.buttons}>
 					<button onClick={() => navigate('/admin/calendar/options')}>
 						Más opciones
 					</button>
@@ -526,7 +569,7 @@ const EventCreationPopUp = ({ fromMeet, fromMonth }) => {
 							? 'Configurar agenda'
 							: 'Guardar'}
 					</button>
-				</div>
+				</div> */}
 			</div>
 		</div>
 	)

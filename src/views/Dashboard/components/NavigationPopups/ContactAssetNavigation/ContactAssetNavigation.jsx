@@ -115,7 +115,7 @@ const ContactAssetNavigation = ({
 
         await dispatch(createVariable({
           variableData: {
-            category: "tableView", title: "tableView", type: "tableView", tables:{ ...tableView?.tables, [assetTableId]: [{ label: parameter, key: parameter, createdAt: now, hidden: false, type:type }, ...tableView.tables[assetTableId]]},
+            category: "tableView", title: "tableView", type: "tableView", tables:{ ...tableView?.tables, [assetTableId]: [{ label: parameter, key: parameter, createdAt: now, hidden: false, type:type }, ...tableView?.tables?.[assetTableId]]},
             parametersTables: { ...tableView?.parametersTables, [assetTableId] : tableView.parametersTables[assetTableId].map((item, i) =>
               i === index ? { ...item, hidden: false } : item
             )}
@@ -123,7 +123,7 @@ const ContactAssetNavigation = ({
         }))
       }
       else if (!(tableView?.assets?.find(param => param.key == parameter))) {
-        const index = tableView?.parametersAssets.findIndex(param => param.id == id)
+        const index = tableView?.parametersAssets?.findIndex(param => param.id == id)
 
         await dispatch(createVariable({
           variableData: {
@@ -141,7 +141,7 @@ const ContactAssetNavigation = ({
 
         await dispatch(createVariable({
           variableData: {
-            category: "tableView", title: "tableView", type: "tableView", tables:{ ...tableView?.tables, [contactTableId]: [{ label: parameter, key: parameter, createdAt: now, hidden: false, type:type }, ...tableView.tables[contactTableId]]},
+            category: "tableView", title: "tableView", type: "tableView", tables:{ ...tableView?.tables, [contactTableId]: [{ label: parameter, key: parameter, createdAt: now, hidden: false, type:type }, ...tableView?.tables?.[contactTableId]]},
             parametersTables: { ...tableView?.parametersTables, [contactTableId] : tableView.parametersTables[contactTableId].map((item, i) =>
               i === index ? { ...item, hidden: false } : item
             )}
@@ -509,10 +509,8 @@ useEffect(() => {
 useEffect(() => {
 
   if (location?.pathname?.split("/")?.find(path => path === "assets") || tableType == "assets" ) {
-
     if(assetTableId){
- if (parameters?.length !== tableView?.parametersTables?.[assetTableId]?.length) {
-
+      if (tableView?.parametersTables?.[assetTableId]?.length > 0 && parameters?.length !== tableView?.parametersTables?.[assetTableId]?.length) {
       let newParameters = []
       tableView?.parametersTables?.[assetTableId]?.forEach(parameter => {
         newParameters = [...newParameters, parameter]
@@ -569,7 +567,7 @@ useEffect(() => {
 
   } else if (location?.pathname?.split("/")?.find(path => path === "contacts") || tableType == "contacts" ) {
     if(contactTableId){
- if (parameters?.length !== tableView?.parametersTables?.[contactTableId]?.length) {
+ if (tableView?.parametersTables?.[assetTableId]?.length > 0 && parameters?.length !== tableView?.parametersTables?.[contactTableId]?.length) {
 
       let newParameters = []
       tableView?.parametersTables?.[contactTableId]?.forEach(parameter => {

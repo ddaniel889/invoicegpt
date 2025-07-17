@@ -112,7 +112,7 @@ const ContactForm = () => {
   useEffect(() => {
     if(id) {
       dispatch(sendEmail({
-        email: "info@aythen.com",
+        email: "info@FacturaGPT.com",
         template: "share-form",
         data: {
           pin: id

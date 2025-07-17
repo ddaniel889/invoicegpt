@@ -20,10 +20,31 @@ import { ReactComponent as WarningBlackIcon } from "../../../assets/WarningBlack
 import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
 import { ReactComponent as TestingEndpointIcon } from "../../../assets/TestingEndpointIcon.svg";
 
-const CreateApiConnection = () => {
+
+import { ReactComponent as GmailIcon } from "../../../assets/gmailwithoutbg.svg";
+import { ReactComponent as OutlookIcon } from "../../../assets/outlook.svg";
+import { ReactComponent as EmailIcon } from "../../../assets/email.svg";
+import { ReactComponent as DriveIcon } from "../../../assets/driveCircle.svg";
+import { ReactComponent as DropboxIcon } from "../../../assets/dropbox-icon.svg";
+import { ReactComponent as SharepointIcon } from "../../../assets/sharePointCircle.svg";
+import { ReactComponent as OneDriveIcon } from "../../../assets/oneDriveCircle.svg";
+import { ReactComponent as TelematelIcon } from "../../../assets/telematel.svg";
+import { ReactComponent as GoogleSheetsIcon } from "../../../assets/excelCircle.svg";
+import { ReactComponent as XMLIcon } from "../../../assets/XMLBig.svg";
+
+import { ReactComponent as OdooIcon } from "../../../assets/OdooCircleNew.svg";
+import { ReactComponent as WoltersIcon } from "../../../assets/wolters-icon.svg";
+import { ReactComponent as AgencyIcon } from "../../../assets/agenciaTributariaCircle.svg";
+import { ReactComponent as WhatsAppIcon } from "../../../assets/whatsappIcon.svg";
+import { ReactComponent as FTPIcon } from "../../../assets/WhiteFTPCircle.svg";
+import { ReactComponent as HoldedIcon } from "../../../assets/WhiteHoldedCircle.svg";
+import { ReactComponent as EsPublico } from "../../../assets/gestionaEsPubliconNewLogoCircle.svg";
+import { ReactComponent as StarsIcon } from "../../../assets/StarsIcon.svg";
+import { ReactComponent as PlayIcon } from "../../../assets/PlayIcon.svg";
+const CreateApiConnection = ({selectedAutomate}) => {
   const [step, setStep] = useState(1);
   const [t] = useTranslation();
-
+console.log('selectedAutomate',selectedAutomate)
   const [describeTaskValue, setDescribeTaskValue] = useState("");
   const [searchEndpoint, setSearchEndpoint] = useState("");
   const searchInputRef = useRef(null);
@@ -72,6 +93,27 @@ const CreateApiConnection = () => {
     },
   ];
 
+  const iconComponents = {
+    "Telematel": <TelematelIcon/>,
+    "Google Sheets": <GoogleSheetsIcon/>,
+    "XML": <XMLIcon/>,
+    "Odoo": <OdooIcon/>,
+    "Wolters": <WoltersIcon/>,
+    "Notificaciones Whatsapp": <WhatsAppIcon/>,
+    "Agencia Tributaria": <AgencyIcon/>,
+    "FTP": <FTPIcon/>,
+    "Holded": <HoldedIcon/>,
+    "esPúblico Gestiona": <EsPublico/>,
+    "Gmail": <GmailIcon/>,
+    "Outlook": <OutlookIcon/>,
+    "SMTP": <EmailIcon/>,
+    "Google Drive": <DriveIcon/>,
+    "Dropbox": <DropboxIcon/>,
+    "WhatsApp": <WhatsAppIcon/>,
+    "Sharepoint": <SharepointIcon/>,
+    "One Drive": <OneDriveIcon/>,
+  };
+
   return (
     <div className={styles.CreateApiConnectionContainer}>
       {step == 1 && (
@@ -82,17 +124,30 @@ const CreateApiConnection = () => {
               {t("createWith")} <strong>FacturaGPT</strong>
             </p>
           </div>
-          <textarea
+          <div className={styles.automateStep1Container}>
+           <div className={styles.iconContainer}>
+           {iconComponents[selectedAutomate.type]}
+           </div>
+<p>Explain result</p>
+<span>senders</span>
+          </div>
+       <div className={styles.describeContainer}>
+       <textarea
             onChange={(e) => setDescribeTaskValue(e.target.value)}
             value={describeTaskValue}
             placeholder={t("describeAutomate")}
           />
-          <Button action={() => setStep(2)}>{t("generateWorkflow")}</Button>
+          <Button action={() => setStep(2)} headerStyle={{marginLeft:"auto"}}><StarsIcon/> {t("generateWorkflow")}</Button>
+       </div>
         </div>
       )}
       {step == 2 && (
         <div style={{ height: "100%" }}>
+          <div className={`${styles.describeContainer} ${styles.describeContainerStep2}`}>
+       
           <textarea placeholder={t("whatAutomationWantCreate")}></textarea>
+          <Button action={() => setStep(2)} type="white" headerStyle={{marginLeft:"auto",color:"#10A37F",fontWeight:"400",border:"transparent"}}> 2 {t("matchs")}<StarsIcon/></Button>
+       </div>
           <SearchIconWithIcon
             searchTerm={searchEndpoint}
             setSearchTerm={setSearchEndpoint}
@@ -117,7 +172,7 @@ const CreateApiConnection = () => {
           <span className={styles.noConnection}>
             {t("noDetectedConnection")}
           </span>
-
+{/* 
           <div className={styles.servicesContainer}>
             {services.map((service, index) => (
               <div
@@ -126,12 +181,11 @@ const CreateApiConnection = () => {
                 onClick={() => setSelectedService(service.name)}
               >
                 {service.icon}
-                {/* <span>{service.name}</span> */}
               </div>
             ))}
-          </div>
+          </div> */}
 
-          <Button action={() => setStep(3)}>{t("goToProducction")}</Button>
+          <Button action={() => setStep(3)}>{t("goToProducction")} <PlayIcon height={15} width={15}/></Button>
         </div>
       )}
       {step == 3 && (

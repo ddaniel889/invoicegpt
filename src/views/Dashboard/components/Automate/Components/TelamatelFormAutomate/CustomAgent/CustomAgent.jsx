@@ -247,7 +247,7 @@ const AgentItem = ({ agent, onSelect, isSelected }) => {
       </div>
       <div className={styles.agentItemActions}>
         <div className={styles.agentItemActionsInfo}>
-          Aythen
+          FacturaGPT
           <IconStar />
           <IconVerify />
         </div>

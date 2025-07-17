@@ -159,3 +159,16 @@
 		}
 	}
 }
+
+.headerCardContaier{
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	width: 100%;
+
+}
+
+.greenAndBold{
+	color:#0B745A;
+	font-weight: bold;
+}

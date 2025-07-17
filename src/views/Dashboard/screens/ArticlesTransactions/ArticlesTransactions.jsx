@@ -129,8 +129,8 @@ const ArticlesTransactions = () => {
                 <div className={styles.clientInfo}>
                   <div className={styles.contactInfo}>
                     <span>{contacts?.code || "T001"}</span>
-                    <span>{contacts?.name || "Aythen"}</span>
-                    <span>{contacts?.email || "info@aythen.com"}</span>
+                    <span>{contacts?.name || "FacturaGPT"}</span>
+                    <span>{contacts?.email || "info@FacturaGPT.com"}</span>
                     <span>
                       {contacts?.clientData?.codeCountry || "+34"}{" "}
                       {contacts?.clientData?.numberPhone || "600 798 012"}

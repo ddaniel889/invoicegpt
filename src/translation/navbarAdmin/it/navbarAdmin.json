@@ -230,5 +230,9 @@
   "fileS3Title": "Sei sicuro di voler eliminare questo documento?",
   "fileS3Description": "Se lo elimini, tutte le informazioni del documento, incluso il contenuto e i dati associati, verranno cancellate.",
   "folderTitle": "Sei sicuro di voler eliminare questa cartella?",
-  "folderDescription": "Eliminandola, verranno cancellati anche tutti i documenti e i dati che contiene." 
+  "folderDescription": "Eliminandola, verranno cancellati anche tutti i documenti e i dati che contiene." ,
+  "defaulted": "Inadempiente" ,
+  "due": "Scaduto",
+  "voided": "Annullato" ,
+  "draft": "Bozza"
 }

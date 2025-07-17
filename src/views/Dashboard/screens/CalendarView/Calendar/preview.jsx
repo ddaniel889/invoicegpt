@@ -343,7 +343,7 @@ export const CalendarPreview = ({
 					Los eventos se muestran en la zona horaria: Hora de Europa central -
 					Madrid
 				</p>
-				<div>Aythen Calendar</div>
+				<div>FacturaGPT Calendar</div>
 			</div>
 		</div>
 	)

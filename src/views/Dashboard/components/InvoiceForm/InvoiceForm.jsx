@@ -38,6 +38,7 @@ import ModalStatesDoc from "../modalStatesDoc/ModalStatesDoc";
 import DynamicTable from "../DynamicTable/DynamicTable";
 import { createVariable, getVariable } from "../../../../actions/user";
 import SelectLocation from "../SelectLocation/SelectLocation";
+import NewBIll from "../NewBIll/NewBIll";
 export default function InvoiceForm({
   handleAddNote,
   customStyles = {},
@@ -86,6 +87,7 @@ export default function InvoiceForm({
   const [showButtonFixed, setShowButtonFixed] = useState(false)
   const [showThead, setShowThead] = useState(false)
   const [showPaddingTop, setShowPaddingTop] = useState(false)
+  const [showEditingBill,setShowEditingBill] = useState(false)
 
   useEffect(() => {
     const container = scrollContainerRef.current;
@@ -228,17 +230,32 @@ export default function InvoiceForm({
     { label: t("state"), key: "state" },
     { label: t("date"), key: "date" },
   ];
+
+  const iconMap = {
+    [t('Paid')]: 0,
+    [t('pending')]: 1,
+    [t('defaulted')]: 2,
+    [t('due')]: 3,
+    [t('voided')]: 4,
+  };
+  
+
   useEffect(() => {
     const fn = async () => {
       if (!isNewBill) {
         const response = await dispatch(getOneDocsById({ docId: id }));
-        const state = response?.payload?.doc?.statesDoc
-        if (currentIdDoc !== response?.payload?.doc?._id) {
+        console.log('responseresponse11',response)
+        const state = response?.payload?.doc?.stateStripe
+        // if (currentIdDoc !== response?.payload?.doc?._id) {
+          console.log('state',state)
           if (state?.length > 0) {
             setStatesStripe(state)
-            setSelectedColor(colorMap[optionsName[state[0].state]])
-            setStateStripe(optionsName[state[0].state])
-            setIcon(state[0].logo)
+            setStateStripe(t(state))
+            setSelectedColor(colorMap[t(state)])
+            const iconIndex = iconMap[t(state)];
+            if (iconIndex !== undefined) {
+              setIcon(iconIndex);
+            }
             setCurrentIdDoc(response?.payload?.doc?._id)
           } else {
             setCurrentIdDoc(response?.payload?.doc?._id)
@@ -247,11 +264,11 @@ export default function InvoiceForm({
             setStateStripe(optionsName[0])
             setIcon(0)
           }
-        }
+        // }
       }
     }
     fn()
-  }, [])
+  }, [id])
 
   const colorsIndex = ["#009F7A", "#FF9D00", "#FF5500", "#C5221F", "#8A0300",]
   const renderRow = (row, index) => (
@@ -302,7 +319,7 @@ export default function InvoiceForm({
             <Button action={() => setBeforeApproveDocument(true)} headerStyle={{ width: "100%", height: "40px" }}>
               <LockIcon /> {t("approveDocument")}
             </Button>
-            <Button type="white" headerStyle={{ minWidth: "40px", height: "40px", padding: '0' }}>
+            <Button type="white" headerStyle={{ minWidth: "40px", height: "40px", padding: '0' }} action={() => setShowEditingBill(true)}>
               <Pencil />
             </Button>
           </div>
@@ -496,7 +513,7 @@ export default function InvoiceForm({
               <Button action={() => setBeforeApproveDocument(true)} headerStyle={{ width: "100%", height: "40px" }}>
                 <LockIcon /> {t("approveDocument")}
               </Button>
-              <Button type="white" headerStyle={{ minWidth: "40px", height: "40px", padding: '0' }}>
+              <Button type="white" headerStyle={{ minWidth: "40px", height: "40px", padding: '0' }} action={() => setShowEditingBill(true)}>
                 <Pencil />
               </Button>
             </div>}
@@ -650,6 +667,14 @@ export default function InvoiceForm({
       {cancelDocument && (
         <CancelDocument setCancelDocument={setCancelDocument} />
       )}
+
+{showEditingBill && (
+  <NewBIll
+  // setShowNewBill={setShowNewBill} 
+  setShowNewBill={() => setShowEditingBill(false)}
+  idDOcument={id}
+/>
+)}
 
 {showSelectLocation && (
         <SelectLocation

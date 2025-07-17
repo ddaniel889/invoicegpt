@@ -66,6 +66,7 @@ import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
 // import CancelDocument from "../CancelDocument/CancelDocument";
 import NewTag from "../NewTag/NewTag";
 import { handleFileUpload } from "../../../../utils/pdfUtils";
+import { getTableDataById, getTables } from "../../../../actions/user";
 
 const NewBIll = ({ setShowNewBill,
    getDocuments,
@@ -87,7 +88,8 @@ const NewBIll = ({ setShowNewBill,
 
   isGlobalTables,
   createData, tableId, headers ,
-  tableType
+  tableType,
+  idDOcument
 }) => {
   const dispatch = useDispatch();
   const { t } = useTranslation("navbarAdmin");
@@ -132,13 +134,29 @@ const NewBIll = ({ setShowNewBill,
 // console.log('esto es fatherDoc', fatherDoc)
 
   useEffect(() => {
-    if (docsId) {
+    if (docsId || idDOcument) {
       const fn = async () => {
-        const response = await dispatch(
+        let response
+         response = await dispatch(
           getOneDocsById({
-            docId: docsId,
+            docId: docsId || idDOcument,
           })
         );
+        let row
+              if(!response.payload){
+                const res = await dispatch(getTables())
+                  const tables = res?.payload?.tables
+        
+                   if (tables.length > 0) {
+              for (let table of tables) {
+                row =  await dispatch(getTableDataById({tableId:table._id, rowId:docsId}))
+                 if (row.payload?.data?.length > 0) {
+                  response = {payload:{doc:{...row.payload?.data[0]}}}
+                   break;
+                   }
+                 }
+                }
+              }
 
         if (response?.payload?.doc) {
           setStateDoc(response.payload.doc);
@@ -148,7 +166,7 @@ const NewBIll = ({ setShowNewBill,
       };
       fn();
     }
-  }, [docsId, dispatch]);
+  }, [docsId, dispatch,id]);
 
   const handleAddNote = () => {
     setHasNote(true);
@@ -533,7 +551,7 @@ const NewBIll = ({ setShowNewBill,
        //     ).unwrap();
        //   }
        // }
-       handleUploadFile(infoBill.documentTitle,id,type || 'approved')
+       handleUploadFile(infoBill.documentTitle,id,type || 'approved',infoBill)
  
      } catch (error) {
        console.error("Error en saveDocument:", error);
@@ -555,7 +573,7 @@ const NewBIll = ({ setShowNewBill,
   };
 
   const saveDraft = () => {
-    saveDocument('pending')
+    saveDocument('defaulted')
   }
 
 
@@ -621,7 +639,7 @@ const NewBIll = ({ setShowNewBill,
   }, [selectedTags, tags]);
 
 
-  const handleUploadFile = async(nameDoc,id,type) => {
+  const handleUploadFile = async(nameDoc,id,type,infoBill) => {
     const userLocalStorage = localStorage.getItem("user");
     const parsedUser = userLocalStorage
       ? JSON.parse(userLocalStorage)
@@ -630,7 +648,7 @@ const NewBIll = ({ setShowNewBill,
 
 
       if (parsedUser) {
-        const res = await handleFileUpload(infoBill.pdfFile, user?.id + "/", nameDoc, id,type);
+        const res = await handleFileUpload(infoBill.pdfFile, user?.id + "/", nameDoc, id,type,infoBill);
       
         if (res && !res.error && res.status === 200) {
           if(getDocuments){

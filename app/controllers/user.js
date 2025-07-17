@@ -1892,7 +1892,7 @@ const uploadFileController = async (req, res) => {
     const { user } = req;
     const id = user._id.split("_").pop();
 
-    const { location, nameDoc, contactId,type } = req.body;
+    const { location, nameDoc, contactId,type,infoBill } = req.body;
 console.log('este es el type:',type)
 
     const docId = uuidv4();
@@ -1923,18 +1923,34 @@ console.log('este es el type:',type)
 
     const modifiedFilename = `${cleanETag}-${req.file?.originalname || ''}`;
 
-
     const db = await connectDB(`db_${id}_docs`);
+    let parsedInfoBill = {};
+
+    try {
+      parsedInfoBill = infoBill && typeof infoBill === "string"
+        ? JSON.parse(infoBill)
+        : infoBill;
+    } catch (error) {
+      console.error("Error al parsear infoBill:", error);
+    }
+    
     const doc = {
       _id: docId,
       type: "pdf",
-      status:type,
-      filename: nameDoc && nameDoc !== 'undefined' ? nameDoc : modifiedFilename,
+      stateStripe: type,
+      documentTitle: nameDoc && nameDoc !== 'undefined' ? nameDoc : modifiedFilename,
       content_type: req?.file?.mimetype,
       ETag: cleanETag,
       ...(contactId && { contactId })
     };
-
+    
+    // Añadir solo las claves de infoBill que no existan ya en doc
+    Object.entries(parsedInfoBill || {}).forEach(([key, value]) => {
+      if (!(key in doc)) {
+        doc[key] = value;
+      }
+    });
+    
     const docResponse = await db.insert(doc);
     const revision = docResponse.rev;
 
@@ -3266,6 +3282,24 @@ const getTableData = async (req, res) => {
   }
 };
 
+const getTableDataById = async (req, res) => {
+  try {
+    const { tableId, rowId } = req.params;
+    const idFormated = req.user._id.split("_").pop();
+
+    const db = await connectDB(`db_${idFormated}_table_${tableId}`);
+    const result = await db.find({
+      selector: {_id: rowId},
+    });
+
+    return res.status(200).json({ rows: result.docs });
+  } catch (err) {
+    console.error("Error al obtener datos de la tabla:", err);
+    return res.status(500).json({ error: "Error interno del servidor" });
+  }
+};
+
+
 
 const getTableDataFiltered = async (req, res) => {
   try {
@@ -3831,6 +3865,7 @@ module.exports = {
   getTablesController: catchedAsync(getTablesController),
   createTableDataController: catchedAsync(createTableDataController),
   getTableData: catchedAsync(getTableData),
+  getTableDataById: catchedAsync(getTableDataById),
   getTableDataFiltered: catchedAsync(getTableDataFiltered),
   updateTableTypeController: catchedAsync(updateTableTypeController),
   getTablesWithCountsController: catchedAsync(getTablesWithCountsController),

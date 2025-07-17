@@ -763,7 +763,7 @@ const Settings = () => {
 								setIsSelected('events')
 							}}
 						>
-							Eventos de Aythen
+							Eventos de FacturaGPT
 						</ld>
 						<ld
 							className={isSelected == 'workTime' ? styles.active : ''}
@@ -1145,7 +1145,7 @@ const Settings = () => {
 					</div>
 
 					<div id='events' className={styles.content}>
-						<b className={styles.title}>Eventos de Aythen</b>
+						<b className={styles.title}>Eventos de FacturaGPT</b>
 						<p>
 							Athen puede crear automáticamente eventos y mostrarlos en tu
 							calendario. Estos eventos te ayudan a hacer un seguimiento de
@@ -1153,7 +1153,7 @@ const Settings = () => {
 						</p>
 						<CheckboxAndText
 							text={
-								'Mostrar mi calendario los eventos creados automáticamente por Aythen'
+								'Mostrar mi calendario los eventos creados automáticamente por FacturaGPT'
 							}
 							backProp={'showEventsCreatedByAythen'}
 							updateCalendarProperty={updateCalendarProperty}
@@ -1388,7 +1388,7 @@ const Settings = () => {
 							setState={setShareWithEveryOne}
 						/>
 						<CheckboxAndText
-							text={'Compartir con aythen'}
+							text={'Compartir con FacturaGPT'}
 							state={shareWithAythen}
 							backProp={'shareWithAythen'}
 							updateCalendarProperty={updateCalendarProperty}
@@ -1396,7 +1396,7 @@ const Settings = () => {
 						/>
 						<CheckboxAndText
 							text={
-								'Mostrar la información del calendario en otras aplicaciones de Aythen limitado por los permisos de acceso al calendario'
+								'Mostrar la información del calendario en otras aplicaciones de FacturaGPT limitado por los permisos de acceso al calendario'
 							}
 							backProp={'showCalendarInfoOnOtherAythenApps'}
 							updateCalendarProperty={updateCalendarProperty}
@@ -1901,7 +1901,7 @@ const ModalDelete = () => {
 	return (
 		<div className={styles.content}>
 			<p>
-				Estás a punto de eliminar todos los eventos de Aythen Company de forma
+				Estás a punto de eliminar todos los eventos de FacturaGPT Company de forma
 				permanente. Esta acción no se puede deshacer. ¿Quieres continuar?
 			</p>
 			<button>Cancelar</button>

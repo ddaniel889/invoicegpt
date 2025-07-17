@@ -9,6 +9,7 @@ import { ReactComponent as SearchWhite } from "../../../../../assets/searchWhite
 import { ReactComponent as CircuitryIcon } from "../../../../../assets/CircuitryIcon.svg";
 import { ReactComponent as SearchGreen } from "../../../../../assets/SearchIconGreen.svg";
 import { ReactComponent as CircuitryGreen } from "../../../../../assets/CircuitryGreen.svg";
+import lIcon from "../../../../../assets/lIcon.svg";
 import { ReactComponent as WindMagic } from "../../../../../assets/StarMagic.svg";
 import SearchSVG from "../../../svgs/SearchSVG";
 import DeleteButton from "../../../../DeleteButton/DeleteButton";
@@ -33,6 +34,9 @@ import { useTranslation } from "react-i18next";
 import WrongAlert from "../../WrongAlert/WrongAlert";
 import SelectCategoryAndConcept from "../../SelectCategoryAndConcept/SelectCategoryAndConcept";
 import { formatAgoDate } from "../../../../../../../utils/agoDateUtil";
+import EditableInput from "../../FileInput/Input";
+import SearchIconWithIcon from "../../../../SearchIconWithIcon/SearchIconWithIcon";
+import useFocusShortcut from "../../../../../../../utils/useFocusShortcut";
 
 const ConfigDataKey = ({
   configuration,
@@ -302,6 +306,10 @@ const ConfigDataKey = ({
   
   }, [configuration?.automateSelected])
   
+  const searchInputRef = useRef(null);
+
+  useFocusShortcut(searchInputRef, "/");
+
 
   return (
     <div>
@@ -340,11 +348,45 @@ const ConfigDataKey = ({
             flexDirection: "column",
           }}
         >
+          <label className={styles.formLabel}>{t("title")}</label>
+                <EditableInput
+        label={t("automationName")}
+        name="automatization"
+        placeholder={`${t("titleAutomate")}`}
+        options={true}
+        readOnly={false}
+        configuration={configuration}
+        handleConfigurationChange={handleConfigurationChange}
+      />
           <div>
             <label className={styles.formLabel}>{t("selectAutomation")}</label>
             {automateSelected?.length > 0 ? (
               <div ref={wrapperRef} className={styles.wrapperSearchAutomate}>
-                <div
+                <div className={styles.searchContainer} onClick={handleDivClick}>
+          <SearchIconWithIcon
+            ref={searchInputRef}
+            searchTerm={searchInputValue}
+            setSearchTerm={setSearchInputValue}
+            // count={filtersCount}
+            // iconRight={
+            //   userFilters &&
+            //     Object.keys(userFilters).length > 0 &&
+            //     hasActiveFilters
+            //     ? filterIconGreen
+            //     : filterIcon
+            // }
+            classNameIconRight={styles.searchContainerL}
+            // onClickIconRight={() => setIsFilterOpen(true)}
+            onFocusP={() => setIsInputFocused(true)} 
+          >
+              <img
+                src={lIcon}
+                alt="filterIcon"
+                className={styles.searchContainerIcon}
+              />
+          </SearchIconWithIcon>
+        </div>
+                {/* <div
                   onClick={handleDivClick}
                   className={styles.searchAutomateContainer}
                 >
@@ -358,7 +400,7 @@ const ConfigDataKey = ({
                     placeholder={t("selectAutomate")}
                   />
                   <SearchGray />
-                </div>
+                </div> */}
 
                 <div className={styles.automates}>
                   {isInputFocused &&

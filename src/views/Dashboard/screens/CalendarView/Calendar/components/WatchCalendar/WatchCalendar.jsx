@@ -219,7 +219,7 @@ const WatchCalendar = () => {
 							<ul>
 								<li>
 									<input type='check' />
-									info@aythen.com
+									info@FacturaGPT.com
 								</li>
 								<li>
 									<input type='check' />
@@ -252,7 +252,7 @@ const WatchCalendar = () => {
 		<div className={styles.container}>
 			<div className={styles.header}>
 				<div className={styles.title}>
-					<p>Viewen as Aythen Company</p>
+					<p>Viewen as FacturaGPT Company</p>
 					<a>See what others see</a>
 				</div>
 				<div className={styles.share}>
@@ -297,7 +297,7 @@ const WatchCalendar = () => {
 									d='M14 6H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1Zm7 11-6-2V9l6-2v10Z'
 								/>
 							</svg>
-							Informacion sobre video conferencia en Aythen Meet luego de
+							Informacion sobre video conferencia en FacturaGPT Meet luego de
 							agendar una reunión
 						</li>
 					</ul>

@@ -49,7 +49,7 @@ import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
 import NavigationPopups from "../NavigationPopups/NavigationPopups";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
-import { createVariable, getVariable } from "../../../../actions/user";
+import { createVariable, getTableDataById, getTables, getVariable } from "../../../../actions/user";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 
 // const ButtonLabelCommponentWithButton = ({
@@ -379,13 +379,30 @@ const {  contactTableId } = useSelector((state) => state.contacts);
     { label: t('date'), key: "date" },
   ];
 
-
-
   useEffect(() => {
     if (!asset && assetId) {
       const fn = async () => {
-        const response = await dispatch(getAsset({ id: assetId }));
-        const responseDoc = await dispatch(
+        let response
+         response = await dispatch(getAsset({ id: assetId }));
+       
+        let row
+      if(!response.payload){
+        const res = await dispatch(getTables())
+          const tables = res?.payload?.tables
+
+           if (tables.length > 0) {
+      for (let table of tables) {
+        row =  await dispatch(getTableDataById({tableId:table._id, rowId:assetId}))
+         if (row.payload?.data?.length > 0) {
+          response = {payload:{data:{...row.payload?.data[0]}}}
+           break;
+           }
+         }
+        }
+      }
+
+
+       const responseDoc = await dispatch(
           getAllDocsByContact({
             contactId: response?.payload?.data?.contactId,
             search: "",
@@ -394,14 +411,10 @@ const {  contactTableId } = useSelector((state) => state.contacts);
           })
         );
 
-
-
-
-
         setUserData(response.payload.data);
         setUserData((prev) => ({
           ...prev,
-          docs: responseDoc.payload.docs
+          docs: responseDoc?.payload?.docs
         }))
         response.payload.data &&
           response.payload.data.selectedTags &&
@@ -1069,8 +1082,6 @@ if(tableView?.parametersTables?.[contactTableId]?.length > 0 )  await dispatch(c
   }
 
 
-            // console.log('esto es asset', asset)
-
   return (
     <div className={typeContainer !== "popup" && styles.overlay} style={customStyleOverlay}>
       <div className={typeContainer !== "popup" && styles.bg} onClick={() => { typeContainer !== "popup" && handleCloseNewClient() }}></div>
@@ -1129,8 +1140,8 @@ if(tableView?.parametersTables?.[contactTableId]?.length > 0 )  await dispatch(c
                 complementaryRef={complementaryRef}
                 parameterAssetRef={parameterAssetRef}
                 setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
-                tableType={tableType}
-               assetTableId={contactTableId}
+                tableType={tableType ? tableType : userData.type ?userData.type: null }
+               assetTableId={contactTableId ? contactTableId : userData.tableId ? userData.tableId : null}
                 
               />
             </div>
