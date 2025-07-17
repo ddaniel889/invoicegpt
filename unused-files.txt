@@ -46,7 +46,6 @@
 /var/www/facturagpt/src/views/Dashboard/assets/heart.svg
 /var/www/facturagpt/src/views/Dashboard/assets/holded-icon.svg
 /var/www/facturagpt/src/views/Dashboard/assets/holdedCircle.svg
-/var/www/facturagpt/src/views/Dashboard/assets/hubSpotCircle.svg
 /var/www/facturagpt/src/views/Dashboard/assets/hubspotIcon.svg
 /var/www/facturagpt/src/views/Dashboard/assets/jpgNewFormat.svg
 /var/www/facturagpt/src/views/Dashboard/assets/logo-facturagpt.svg

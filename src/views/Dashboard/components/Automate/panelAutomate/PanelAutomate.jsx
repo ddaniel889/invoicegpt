@@ -125,7 +125,8 @@ const PanelAutomate = ({
     };
   
     getAutomate();
-  }, [location.search, data]); // Agrega `data` como dependencia también
+  // }, [location.search, data]); // Agrega `data` como dependencia también
+  }, [location.search]); // Agrega `data` como dependencia también
   
   const [selectedOption, setSelectedOption] = useState({
     [t("orderByType")]: t('all'),
@@ -231,7 +232,7 @@ const PanelAutomate = ({
 
   const [activeCard, setActiveCard] = useState(null);
   const [cardSelected, setCardSelected] = useState(dataFilter.find((card) => card.id === 1));
-console.log('cardSelected',cardSelected)
+// console.log('cardSelected',cardSelected)
   const handleCardClick = (cardId) => {
     setActiveCard(cardId);
     const {id,...rest}  = dataFilter.find((card) => card.id === cardId)

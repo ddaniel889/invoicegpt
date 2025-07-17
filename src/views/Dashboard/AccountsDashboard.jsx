@@ -84,7 +84,7 @@ const AccountsDashboard = () => {
   const [localAccounts, setLocalAccounts] = useState([]);
   const [localTotalAccounts, setLocalTotalAccounts] = useState();
   const [showPopupCharge, setShowPopupCharge] = useState(false)
-  console.log('filteredAccounts', filteredAccounts)
+  // console.log('filteredAccounts', filteredAccounts)
 
   useEffect(() => {
     setLocalTotalAccounts(totalAccounts);
@@ -98,7 +98,7 @@ const AccountsDashboard = () => {
   });
 
   const [lastSelectedOption, setLastSelectedOption] = useState(null)
-  console.log('lastSelectedOption', lastSelectedOption)
+  // console.log('lastSelectedOption', lastSelectedOption)
 
   const options = [
     {
