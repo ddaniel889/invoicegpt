@@ -13,8 +13,10 @@ import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import i18n from "./i18.js";
 
+import {loginToManager} from "./actions/user";
 
-import { AppProvider } from "./context/AppContext.js";
+
+// import { AppProvider } from "./context/AppContext.js";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 
 import store from "./utils/store";
@@ -102,6 +104,27 @@ const Layout = () => {
     }
 
     let component = <Loading />;
+
+
+    useEffect(() => {
+      const checkUser = async () => {
+        let user = await localStorage.getItem("user");
+        if (user) {
+          const userData = JSON.parse(user);
+  
+          if (userData?.accessToken) {
+            dispatch(
+              loginToManager({
+                accessToken: userData?.accessToken,
+              })
+            );
+          }
+        }
+      };
+      checkUser();
+    }, []);
+
+    
 
     useEffect(() => {
       setInit(true);
@@ -221,7 +244,7 @@ const Layout = () => {
       <I18nextProvider i18n={i18n}>
         <DndProvider backend={HTML5Backend}>
           <Provider store={store}>
-            <AppProvider>
+            {/* <AppProvider> */}
               <AuthProvider>
                 <BrowserRouter>
                   <Routes >
@@ -252,7 +275,7 @@ const Layout = () => {
                   </Routes>
                 </BrowserRouter>
               </AuthProvider>
-            </AppProvider>
+            {/* </AppProvider> */}
           </Provider>
         </DndProvider>
       </I18nextProvider>

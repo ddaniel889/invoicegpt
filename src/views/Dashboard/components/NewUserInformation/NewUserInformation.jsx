@@ -55,7 +55,7 @@ const NewUserInformation = () => {
   const close = () => setIsOpen(false);
 
   const finishTutorialFn = async () => {
-    const res = await dispatch(finishTutorial({ data: user }));
+    const res = await dispatch(finishTutorial());
     close();
   };
   

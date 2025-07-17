@@ -23,31 +23,31 @@ const NavbarNews = () => {
 
     const [showPopUpNews, setShowPopUpNews] = useState(false);
 
-    const currenciesOptions = [
-        { name: "United States Dollar", code: "USD", symbol: "US$" },
-        { name: "Euro", code: "EUR", symbol: "€" },
-        { name: "British Pound", code: "GBP", symbol: "£" },
-        { name: "Australian Dollar", code: "AUD", symbol: "A$" },
-        { name: "Canadian Dollar", code: "CAD", symbol: "CA$" },
-        { name: "Israeli Shekel", code: "ILS", symbol: "₪" },
-        { name: "Brazilian Real", code: "BRL", symbol: "R$" },
-        { name: "Hong Kong Dollar", code: "HKD", symbol: "HK$" },
-        { name: "Swedish Krona", code: "SEK", symbol: "SEK" },
-        { name: "New Zealand Dollar", code: "NZD", symbol: "NZ$" },
-        { name: "Singapore Dollar", code: "SGD", symbol: "SGD" },
-        { name: "Swiss Franc", code: "CHF", symbol: "CHF" },
-        { name: "South African Rand", code: "ZAR", symbol: "ZAR" },
-        { name: "Chinese Renminbi Yuan", code: "CNY", symbol: "CN¥" },
-        { name: "Indian Rupee", code: "INR", symbol: "₹" },
-        { name: "Malaysian Ringgit", code: "MYR", symbol: "MYR" },
-        { name: "Mexican Peso", code: "MXN", symbol: "MX$" },
-        { name: "Pakistani Rupee", code: "PKR", symbol: "PKR" },
-        { name: "Philippine Peso", code: "PHP", symbol: "₱" },
-        { name: "New Taiwan Dollar", code: "TWD", symbol: "NT$" },
-        { name: "Thai Baht", code: "THB", symbol: "THB" },
-        { name: "Turkish New Lira", code: "TRY", symbol: "TRY" },
-        { name: "United Arab Emirates Dirham", code: "AED", symbol: "AED" },
-    ];
+    // const currenciesOptions = [
+    //     { name: "United States Dollar", code: "USD", symbol: "US$" },
+    //     { name: "Euro", code: "EUR", symbol: "€" },
+    //     { name: "British Pound", code: "GBP", symbol: "£" },
+    //     { name: "Australian Dollar", code: "AUD", symbol: "A$" },
+    //     { name: "Canadian Dollar", code: "CAD", symbol: "CA$" },
+    //     { name: "Israeli Shekel", code: "ILS", symbol: "₪" },
+    //     { name: "Brazilian Real", code: "BRL", symbol: "R$" },
+    //     { name: "Hong Kong Dollar", code: "HKD", symbol: "HK$" },
+    //     { name: "Swedish Krona", code: "SEK", symbol: "SEK" },
+    //     { name: "New Zealand Dollar", code: "NZD", symbol: "NZ$" },
+    //     { name: "Singapore Dollar", code: "SGD", symbol: "SGD" },
+    //     { name: "Swiss Franc", code: "CHF", symbol: "CHF" },
+    //     { name: "South African Rand", code: "ZAR", symbol: "ZAR" },
+    //     { name: "Chinese Renminbi Yuan", code: "CNY", symbol: "CN¥" },
+    //     { name: "Indian Rupee", code: "INR", symbol: "₹" },
+    //     { name: "Malaysian Ringgit", code: "MYR", symbol: "MYR" },
+    //     { name: "Mexican Peso", code: "MXN", symbol: "MX$" },
+    //     { name: "Pakistani Rupee", code: "PKR", symbol: "PKR" },
+    //     { name: "Philippine Peso", code: "PHP", symbol: "₱" },
+    //     { name: "New Taiwan Dollar", code: "TWD", symbol: "NT$" },
+    //     { name: "Thai Baht", code: "THB", symbol: "THB" },
+    //     { name: "Turkish New Lira", code: "TRY", symbol: "TRY" },
+    //     { name: "United Arab Emirates Dirham", code: "AED", symbol: "AED" },
+    // ];
 
 
     const fakeNews = [
@@ -135,7 +135,7 @@ const NavbarNews = () => {
                                 {item.description?.slice(0, 32)}
                                 {item.description?.length > 32 ? "..." : ""}
                             </p>
-                            <span>{item.time}</span>
+                            {/* <span>{item.time}</span> */}
                         </div>
                         {item.variation?.includes("-") ? (
                             <IconArrowDown />

@@ -264,6 +264,7 @@ const meetGPT = async ({
           try {
             const dbTemplate = await connectDB(`db_${id}_template`)
 
+            let template = null
             console.log('docId!!!', docId)
             // const template = await dbTemplate.get(isDoc.id)
 

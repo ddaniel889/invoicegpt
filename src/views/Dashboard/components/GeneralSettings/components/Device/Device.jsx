@@ -4,7 +4,18 @@ import styles from './Device.module.css';
 import { useDispatch, useSelector } from 'react-redux';
 import { updateSubscription, deleteSubscription, addSubscription } from '../../../../../../actions/user';
 
+
 // import { setUser } from '../../../../../../slices/userSlices';
+
+import { ReactComponent as IconArrowDown } from './assets/icon-arrow-down.svg';
+import { ReactComponent as IconDesktop } from './assets/icon-desktop.svg';
+import { ReactComponent as IconLaptop } from './assets/icon-laptop.svg';
+import { ReactComponent as IconTablet } from './assets/icon-tablet.svg';
+import { ReactComponent as IconMobile } from './assets/icon-mobile.svg';
+import { ReactComponent as IconVerify } from './assets/icon-verify.svg';
+
+
+
 
 const Device = ({
 
@@ -276,6 +287,79 @@ const Device = ({
 
     return (
         <div className={styles.container}>
+
+            <div className={styles.panel}>
+                <div className={styles.lastSignIn}>
+                    <b>
+                        Last sign in
+                    </b>
+                    <p>
+                        today at 18:34, Safary 198.123.23.23
+                    </p>
+                </div>
+                <div className={styles.totalActiveSessions}>
+                    <div className={styles.totalActiveSessionsTitle}>
+                        Total active sessions
+                        <div className={styles.totalActiveSessionsCount}>
+                            (2)
+                            <IconArrowDown />
+                        </div>
+                    </div>
+                    <ul className={styles.totalActiveSessionsList}>
+                        <li className={styles.totalActiveSessionsItem}>
+                            <div className={styles.totalActiveSessionsItemIcon}>
+                                {true ? (
+                                    <IconDesktop />
+
+                                ) : false ? (
+                                    <IconLaptop />
+
+                                ) : false ? (
+
+                                    <IconTablet />
+                                ) : false ? (
+                                    <IconMobile />
+                                ) : 'null'}
+                            </div>
+                            <div className={styles.totalActiveSessionsItemInfo}>
+                                <div className={styles.totalActiveSessionsItemInfoTitle}>
+                                    <b>
+                                        Desktop-6ITIC5G
+                                    </b>
+                                    <label />
+                                    <p className={styles.totalActiveSessionsItemInfoLocation}>
+                                        kyvi, Ukranie
+                                    </p>
+                                </div>
+                                <div className={styles.totalActiveSessionsItemInfoBrowser}>
+                                    <b>
+                                        Chrome
+                                    </b>
+                                    <label />
+                                    <p>
+                                        04/19/2022
+                                    </p>
+                                </div>
+                            </div>
+                            <div className={styles.totalActiveSessionsItemVerify}>
+                                <IconVerify />
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div className={styles.totalActiveSessionsButtons}>
+                    <div className={styles.totalActiveSessionsButtonsCloseAll}>
+                        <button className={styles.totalActiveSessionsButtonsClose}>
+                            Close all active sessiones
+                        </button>
+                        <button >
+                            Close session
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+
 
             <button onClick={() => handleAddSubscription()}>
                 Add suscription

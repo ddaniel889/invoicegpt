@@ -835,7 +835,7 @@ export const deleteNotification = createAsyncThunk(
 );
 export const finishTutorial = createAsyncThunk(
   "user/finishTutorial",
-  async ({ data }, { rejectWithValue }) => {
+  async (_, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
@@ -843,9 +843,7 @@ export const finishTutorial = createAsyncThunk(
 
       const res = await apiBackend.put(
         `/user/finishTutorial`,
-        {
-          data
-        },
+        _,
         {
           headers: {
             Authorization: `Bearer ${token}`,

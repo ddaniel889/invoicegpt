@@ -8,6 +8,8 @@ import { fetchByChat, getAgentById, getChatAgents } from "../../../../../actions
 import { apiUrl } from "../../../../../apiBackend.js";
 import { getAgents } from "../../../../../actions/agents.js";
 import { v4 as uuidv4 } from "uuid";
+
+
 const TalkWithAi = ({ stateDoc }) => {
   const [t] = useTranslation("ChatView");
   const [tempInstruction, setTempInstruction] = useState("");
@@ -78,7 +80,7 @@ const TalkWithAi = ({ stateDoc }) => {
     }
   }, []);
 
-  const [searchStatus, setSearchStatus] = useState(null);
+  // const [seçarchStatus, setSearchStatus] = useState(null);
 
   useEffect(() => {
     if (stateDoc._id) {
