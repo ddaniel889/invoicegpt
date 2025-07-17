@@ -343,15 +343,7 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
 
 {toggleChatSettings  == 'setting' ? (
       <>
-      <EditableInput
-        label={t("automationName")}
-        name="automatization"
-        placeholder={`${t("automation")} 1`}
-        options={true}
-        readOnly={false}
-        configuration={configuration}
-        handleConfigurationChange={handleConfigurationChange}
-      />
+
       <ConfigDataKey
         configuration={configuration}
         handleConfigurationChange={handleConfigurationChange}

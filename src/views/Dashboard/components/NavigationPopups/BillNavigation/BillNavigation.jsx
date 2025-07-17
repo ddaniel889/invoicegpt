@@ -121,6 +121,41 @@ const BillNavigation = ({
   ];
 
   const [selectedColor, setSelectedColor] = useState(colorMap[optionsName[0]]);
+  const iconMap = {
+    [t('Paid')]: 0,
+    [t('pending')]: 1,
+    [t('defaulted')]: 2,
+    [t('due')]: 3,
+    [t('voided')]: 4,
+  };
+  
+  const icons = [
+    <LittleIconStateStripePaid2 />,
+    <LittleIconStateStripePending />,
+    <LittleIconStateStripeDefaulted2 />,
+    <LittleIconStateStripeDue />,
+    <LittleIconStateStripeVoided2 />,
+  ];
+  useEffect(() => {
+    const stateKey = infoBill.stateStripe; // ejemplo: "Paid"
+    const translatedState = t(stateKey);
+    const newColor = colorMap[translatedState];
+  
+    setSelectedColor(newColor);
+  
+    const iconIndex = iconMap[t(stateKey)];
+    if (iconIndex !== undefined) {
+      setIcon(iconIndex);
+    }
+  
+    console.log('actualizando:', {
+      stateKey,
+      translatedState,
+      newColor,
+      iconIndex,
+    });
+  }, [infoBill.stateStripe, t]);
+  
   const [language, setlanguage] = useState();
   const [localIcon, setIcon] = useState(0);
 
@@ -216,13 +251,7 @@ const BillNavigation = ({
     event.preventDefault();
   };
 
-  const icons = [
-    <LittleIconStateStripePaid2 />,
-    <LittleIconStateStripePending />,
-    <LittleIconStateStripeDefaulted2 />,
-    <LittleIconStateStripeDue />,
-    <LittleIconStateStripeVoided2 />,
-  ];
+
 
   useEffect(() => {
     setSelectedColor(colorMap[stateStripe]);
@@ -345,7 +374,7 @@ const BillNavigation = ({
   };
 
 
-
+console.log('infoBill desde navigation',infoBill)
 
   return (
     <div className={styles.BillNavigation}>
@@ -628,7 +657,7 @@ const BillNavigation = ({
                 options={optionsName}
                 icons={icons}
                 stateStripe={true}
-                selectedOption={infoBill?.stateStripe}
+                selectedOption={t(infoBill?.stateStripe)}
                 setSelectedOption={(option) => {
                   setInfoBill((prev) => ({
                     ...prev,

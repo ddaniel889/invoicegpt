@@ -230,5 +230,9 @@
   "fileS3Title": "Möchtest du dieses Dokument wirklich löschen?",
   "fileS3Description": "Wenn du es löschst, werden alle Informationen des Dokuments, einschließlich des Inhalts und zugehörigen Daten, gelöscht.",
   "folderTitle": "Möchtest du diesen Ordner wirklich löschen?",
-  "folderDescription": "Beim Löschen werden auch alle Dokumente und Daten gelöscht, die sie enthält."
+  "folderDescription": "Beim Löschen werden auch alle Dokumente und Daten gelöscht, die sie enthält.",
+  "defaulted": "In Verzug",
+  "due": "Fällig",
+  "voided": "Storniert",
+  "draft": "Entwurf" 
 }

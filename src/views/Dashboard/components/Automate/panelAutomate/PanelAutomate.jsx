@@ -235,6 +235,34 @@ console.log('cardSelected',cardSelected)
   const handleCardClick = (cardId) => {
     setActiveCard(cardId);
     const {id,...rest}  = dataFilter.find((card) => card.id === cardId)
+    console.log('rest',rest)
+    // labels: [
+    //   {
+    //     name: "",
+    //     conditions: [
+    //       {
+    //         title: "",
+    //         description: "",
+    //       },
+    //     ],
+    //     newCondition: {
+    //       title: "",
+    //       description: "",
+    //     },
+    //     filters: [
+    //       {
+    //         id: Date.now(),
+    //         conditionCurrency: {
+    //           title: "",
+    //           description: "",
+    //         },
+    //         conditionOperator: "CONTAINS",
+    //         conditionValue: "",
+    //         type: "Condition",
+    //       },
+    //     ],
+    //   },
+    // ],
         setCardSelected(rest)
   };
 

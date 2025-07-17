@@ -246,5 +246,8 @@
   "folderTitle": "¿Estás seguro de que deseas eliminar esta carpeta?",
   "folderDescription": "Al eliminarla, también se borrarán todos los documentos y datos que contiene.",
   "orchestrators":"Orchestadores",
-  "bots":"Bots"
+  "bots":"Bots",
+  "defaulted": "Incumplido",
+  "due": "Vencido",
+  "voided": "Anulado"
 }

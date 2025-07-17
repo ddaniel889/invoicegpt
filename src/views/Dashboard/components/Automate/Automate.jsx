@@ -356,9 +356,9 @@ const Automate = ({
                         ],
                       },
                     ],
-                    showContentSelectInfoToProcess:{
-                      info9:true
-                    }
+                    // showContentSelectInfoToProcess:{
+                    //   info9:true
+                    // }
                   });
                   setRoleAutomate("input");
                 }}

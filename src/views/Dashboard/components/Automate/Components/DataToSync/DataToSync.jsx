@@ -4,6 +4,8 @@ import styles from "./DataToSync.module.css";
 import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
 import { ReactComponent as GreenTable } from "../../../../assets/TableGreen.svg";
 import { ReactComponent as WhiteTable } from "../../../../assets/WhiteTable.svg";
+import lIcon from "../../../../assets/lIcon.svg";
+
 // import { ReactComponent as GreenArrow } from "../../../../assets/GreenArrowSquare.svg";
 // import { ReactComponent as WhiteArrow } from "../../../../assets/WhiteArrowSquare.svg";
 import { ReactComponent as SearchIcon } from "../../../../assets/searchGray.svg";
@@ -31,6 +33,8 @@ import DeleteButton from "../../../DeleteButton/DeleteButton";
 import { useTranslation } from "react-i18next";
 import { getVariable } from "../../../../../../actions/user";
 import Button from "../../../Button/Button";
+import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
+import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
 
 const endpoints = [
   Telematel,
@@ -277,7 +281,14 @@ const handleClick = () => {
     dispatch(getVariable({ type:'global',search:variableValue }));
   }, [dispatch,type,showInput,variableValue]);
 
-  console.log('configuration',configuration)
+
+  const searchInputRef = useRef(null);
+
+  useFocusShortcut(searchInputRef, "/");
+  const searchInputRefEndpoint = useRef(null);
+
+  // useFocusShortcut(searchInputRefEndpoint, "/");
+
 
   return (
         <CustomAutomationsWrapper
@@ -329,41 +340,44 @@ const handleClick = () => {
                 <label htmlFor="endpoints" className={styles.labelInput}>
                   {t("selectEndpoint")}
                 </label>
-                <div className={styles.inputContainer}>
-                  <SearchIcon
-                    height={24}
-                    width={24}
-                    onClick={() => inputSearchEnpointRef.current?.focus()}
-                  />
-                  <input
-                    type={"text"}
-                    value={inputSearchEnpoints}
-                    onChange={(e) => {
-                      if (
-                        !configuration.showAllEndPoints ||
-                        configuration.variablesEnpoints?.length === 0 ||
-                        !configuration.variablesEnpoints
-                      ) {
-                        const findEndPoints = endpoints.find((endpoint) => {
-                          return endpoint[0].type === type;
-                        });
-                        if (moduleSelected === "Selecciona un Module") {
-                          setVariablesEnpoints([findEndPoints]);
-                        }
-                      }
-                      setInputSearchEnpoints(e.target.value);
-                      handleConfigurationChange(
-                        "inputSearchEnpoints",
-                        e.target.value
-                      );
-                    }}
-                    placeholder={t("searchEndpoints")}
-                    className={styles.inputSearchEnpoints}
-                    ref={inputSearchEnpointRef}
-                    id="endpoints"
-                  />
-                  <div className={styles.customSelector}>
-                    {endpoints
+                <div>
+                <div className={styles.searchContainer}>
+          <SearchIconWithIcon
+            ref={searchInputRefEndpoint}
+            searchTerm={inputSearchEnpoints}
+            setSearchTerm={(value) => {
+              if (
+                !configuration.showAllEndPoints ||
+                configuration.variablesEnpoints?.length === 0 ||
+                !configuration.variablesEnpoints
+              ) {
+                const findEndPoints = endpoints.find((endpoint) => {
+                  return endpoint[0].type === type;
+                });
+                if (moduleSelected === "Selecciona un Module") {
+                  setVariablesEnpoints([findEndPoints]);
+                }
+              }
+              setInputSearchEnpoints(value);
+              handleConfigurationChange(
+                "inputSearchEnpoints",
+                value
+              );
+            }}
+            // onFocusP={() => setIsFocused(true)}
+            // onBlurP={handleBlur}
+            // count={filtersCount}
+            // iconRight={
+            //   userFilters &&
+            //     Object.keys(userFilters).length > 0 &&
+            //     hasActiveFilters
+            //     ? filterIconGreen
+            //     : filterIcon
+            // }
+            classNameIconRight={styles.searchContainerL}
+            // onClickIconRight={() => setIsFilterOpen(true)}
+          >
+           {endpoints
                       ?.find((endpoint) => {
                         return endpoint[0].type === type;
                       })
@@ -405,6 +419,42 @@ const handleClick = () => {
                         Todos
                       </button>
                     )}
+          </SearchIconWithIcon>
+                  </div>
+                  {/* <SearchIcon
+                    height={24}
+                    width={24}
+                    onClick={() => inputSearchEnpointRef.current?.focus()}
+                  />
+                  <input
+                    type={"text"}
+                    value={inputSearchEnpoints}
+                    onChange={(e) => {
+                      if (
+                        !configuration.showAllEndPoints ||
+                        configuration.variablesEnpoints?.length === 0 ||
+                        !configuration.variablesEnpoints
+                      ) {
+                        const findEndPoints = endpoints.find((endpoint) => {
+                          return endpoint[0].type === type;
+                        });
+                        if (moduleSelected === "Selecciona un Module") {
+                          setVariablesEnpoints([findEndPoints]);
+                        }
+                      }
+                      setInputSearchEnpoints(e.target.value);
+                      handleConfigurationChange(
+                        "inputSearchEnpoints",
+                        e.target.value
+                      );
+                    }}
+                    placeholder={t("searchEndpoints")}
+                    className={styles.inputSearchEnpoints}
+                    ref={inputSearchEnpointRef}
+                    id="endpoints"
+                  /> */}
+                  <div className={styles.customSelector}>
+                  
                     {showSelectorModule && (
                       <div className={styles.optionsContainer}>
                         {endpoints
@@ -749,7 +799,7 @@ const handleClick = () => {
                                         <div ref={containerRef}>
                                           {showInput ? (
                                             <div className={styles.variableContainer}>
-                                            <input
+                                            {/* <input
                                               type="text"
                                               placeholder={t('variableName')}
                                               // onBlur={() => setShowInput(false)}
@@ -757,7 +807,32 @@ const handleClick = () => {
                                               autoFocus
                                               value={variableValue}
                                               onChange={(e) => setVariableValue(e.target.value)}
-                                            />
+                                            /> */}
+
+<div className={styles.searchContainer}>
+          <SearchIconWithIcon
+            ref={searchInputRef}
+            searchTerm={variableValue}
+            setSearchTerm={setVariableValue}
+            // count={filtersCount}
+            // iconRight={
+            //   userFilters &&
+            //     Object.keys(userFilters).length > 0 &&
+            //     hasActiveFilters
+            //     ? filterIconGreen
+            //     : filterIcon
+            // }
+            classNameIconRight={styles.searchContainerL}
+            // onClickIconRight={() => setIsFilterOpen(true)}
+          >
+              <img
+                src={lIcon}
+                alt="filterIcon"
+                className={styles.searchContainerIcon}
+              />
+          </SearchIconWithIcon>
+        </div>
+
                                              {variables.data.map((variable) => (
                                             <label key={variable._id} className={styles.variableItem}>
                                              <input

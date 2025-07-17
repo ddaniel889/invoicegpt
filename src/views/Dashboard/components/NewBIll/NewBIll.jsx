@@ -88,7 +88,8 @@ const NewBIll = ({ setShowNewBill,
 
   isGlobalTables,
   createData, tableId, headers ,
-  tableType
+  tableType,
+  idDOcument
 }) => {
   const dispatch = useDispatch();
   const { t } = useTranslation("navbarAdmin");
@@ -133,16 +134,14 @@ const NewBIll = ({ setShowNewBill,
 // console.log('esto es fatherDoc', fatherDoc)
 
   useEffect(() => {
-    if (docsId) {
+    if (docsId || idDOcument) {
       const fn = async () => {
         let response
          response = await dispatch(
           getOneDocsById({
-            docId: docsId,
+            docId: docsId || idDOcument,
           })
         );
-
-        console.log('este es el primer response', response)
         let row
               if(!response.payload){
                 const res = await dispatch(getTables())
@@ -159,9 +158,6 @@ const NewBIll = ({ setShowNewBill,
                 }
               }
 
-              console.log('este es el primer response', response)
-
-
         if (response?.payload?.doc) {
           setStateDoc(response.payload.doc);
           setUpdatingDoc(true);
@@ -170,7 +166,7 @@ const NewBIll = ({ setShowNewBill,
       };
       fn();
     }
-  }, [docsId, dispatch]);
+  }, [docsId, dispatch,id]);
 
   const handleAddNote = () => {
     setHasNote(true);
@@ -555,7 +551,7 @@ const NewBIll = ({ setShowNewBill,
        //     ).unwrap();
        //   }
        // }
-       handleUploadFile(infoBill.documentTitle,id,type || 'approved')
+       handleUploadFile(infoBill.documentTitle,id,type || 'approved',infoBill)
  
      } catch (error) {
        console.error("Error en saveDocument:", error);
@@ -577,7 +573,7 @@ const NewBIll = ({ setShowNewBill,
   };
 
   const saveDraft = () => {
-    saveDocument('pending')
+    saveDocument('defaulted')
   }
 
 
@@ -643,7 +639,7 @@ const NewBIll = ({ setShowNewBill,
   }, [selectedTags, tags]);
 
 
-  const handleUploadFile = async(nameDoc,id,type) => {
+  const handleUploadFile = async(nameDoc,id,type,infoBill) => {
     const userLocalStorage = localStorage.getItem("user");
     const parsedUser = userLocalStorage
       ? JSON.parse(userLocalStorage)
@@ -652,7 +648,7 @@ const NewBIll = ({ setShowNewBill,
 
 
       if (parsedUser) {
-        const res = await handleFileUpload(infoBill.pdfFile, user?.id + "/", nameDoc, id,type);
+        const res = await handleFileUpload(infoBill.pdfFile, user?.id + "/", nameDoc, id,type,infoBill);
       
         if (res && !res.error && res.status === 200) {
           if(getDocuments){
