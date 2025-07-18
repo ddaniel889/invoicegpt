@@ -25,7 +25,8 @@ const SearchIconWithIcon = memo(
         handleSendMessage,
         setNewChat,
         father,
-        count
+        count,
+        customShadowContainer
       },
       ref
     ) => {
@@ -124,7 +125,7 @@ useEffect(() => {
               )}
             </>
           }
-          <div className={styles.shadowContainer} ></div>
+          <div className={styles.shadowContainer} style={customShadowContainer} ></div>
           </div>
         </div>
       );

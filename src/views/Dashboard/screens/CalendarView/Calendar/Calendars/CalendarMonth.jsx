@@ -175,6 +175,7 @@ const CalendarMonth = ({ fromPreview, previewSettings }) => {
 										convertTimeRangeTo24Hour={convertTimeRangeTo24Hour}
 										setShowEventOptionsPopUp={setShowEventOptionsPopUp}
 										showEventOptionsPopUp={showEventOptionsPopUp}
+										handleEvent={handleEvent}
 									/>
 								)
 							})}

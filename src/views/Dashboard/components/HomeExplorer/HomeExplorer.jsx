@@ -10,6 +10,7 @@ import { ReactComponent as IconCollapse } from "./assets/icon-expand.svg";
 import { ReactComponent as IconAddAsset } from "./assets/icon-add-asset.svg";
 import { ReactComponent as IconAddBot } from "./assets/icon-add-bot.svg";
 import { ReactComponent as IconAddContact } from "./assets/icon-add-contact.svg";
+import { ReactComponent as IconContracted } from "./assets/iconContracted.svg";
 import { ReactComponent as IconAddEvent } from "./assets/icon-add-event.svg";
 import { ReactComponent as IconAddFolder } from "./assets/icon-add-folder.svg";
 import { ReactComponent as IconAddTable } from "./assets/icon-add-table.svg";
@@ -65,6 +66,7 @@ const HomeExplorer = ({
     const [menuSections, setMenuSections] = useState([{
         name: t('expand'),
         icon: <IconExpand />,
+        iconContracted: <IconContracted style={{width:"30px", height:"30px"}}/>,
         action: () => {
             if (isExpanded) {
                 setIsOpen(false);
@@ -403,7 +405,7 @@ const HomeExplorer = ({
                             onMouseLeave={(e) => isHover(null)}
                         >
                             <div className={styles.menuItemIcon}>
-                                {item.icon}
+                                {item.name ==  t('expand') && isOpen ? item.iconContracted : item.icon}
                                 {item.label && isOpen &&  (
                                 <label>{item.label}</label>
                             )}

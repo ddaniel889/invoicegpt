@@ -314,11 +314,11 @@
   display: flex;
 }
 
-.moreButton:hover {
+/* .moreButton:hover {
   opacity: 1 !important;
   background: var(--ea-background);
   border-radius: 4px;
-}
+} */
 
 .optionsPopup {
   position: fixed;
@@ -515,7 +515,7 @@
 
 
 .shadowContainerHorizontal{
-    background-color: var(--_52525261-background);
+  background-color: var(--_52525261-background);
   transition: all 300ms;
   position: absolute;
 
@@ -523,6 +523,7 @@
   opacity: 0;
   pointer-events: none;
     width:24px;
+  border-radius: 4px;
 }
 
 .loadingImage{

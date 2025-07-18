@@ -110,7 +110,6 @@ const SelectLocation = ({
       return folderName
     }
 
-
     return Object.keys(folders).map((folderName) => {
       const currentPath = `${path}${folderName}/`;
       const isExpanded = expandedPaths.has(currentPath) || currentPath === "";
@@ -181,7 +180,8 @@ const SelectLocation = ({
               <span>
                 {/* {folderName === `${user?.id}` ? "/Inicio" : `/${renderFolderName(folderName)}`} */}
                 {/* {folderName === `${user?.id}` ? "/Inicio" : `/${currentPath}`} */}
-                {folderName === `${user?.id}` ? "/Inicio" : `/${path.split("/").pop() || "Not found"}`}
+                {/* {folderName === `${user?.id}` ? "/Inicio" : `/${path.split("/").pop() || "Not found"}`} */}
+                 {folderName === `${user?.id}` ? "/Inicio" : `/${currentPath?.split("/")?.slice(1,2)?.join("") || "Not found"}`}
               </span>
             </div>
           </div>

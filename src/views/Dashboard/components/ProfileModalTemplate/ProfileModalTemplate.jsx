@@ -84,12 +84,23 @@ const ProfileModalTemplate = ({
     React.useEffect(() => {
       setImgSrc(image || emptyImage);
     }, [image]);
+
+    const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+
+  React.useEffect(() => {
+    const handleResize = () => setWindowWidth(window.innerWidth);
+
+    window.addEventListener("resize", handleResize);
+
+    // Limpieza al desmontar
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
   
 
   return (
     <div className={styles.profileModalContainer} style={{
       position:sticky &&'initial', width: type === "popup" && " 70%",
-    marginLeft: type === "popup" && farher !== "doc" && "40px", pointerEvents: type === "popup" && "auto"
+    marginLeft: type === "popup" && farher !== "doc" &&  windowWidth > 500 && "40px", pointerEvents: type === "popup" && "auto"
     }}>
       <div className={styles.profileModalTemplate} style={customStyle}>
         {initials && !image ? (

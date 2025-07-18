@@ -57,7 +57,7 @@
 	display: flex;
 	align-items: flex-end;
 	justify-content: center;
-	z-index: 999999999;
+	z-index: 999999;
 	font-size: 11px;
 	color: var(--_16c098-background);
 	font-weight: 600;

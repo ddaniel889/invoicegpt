@@ -91,7 +91,8 @@
   justify-content: center;
   transition: all 300ms;
   position: absolute;
-  top: 40%;
+  top: 50%;
+  border-radius: 4px;
   left: 50%;
   transform: translate(-50%, -50%);
   opacity: 0;

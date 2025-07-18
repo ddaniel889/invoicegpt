@@ -28,6 +28,7 @@ const DroppableCell = ({
 	setShowEventOptionsPopUp,
 	showEventOptionsPopUp,
 	hasTasks,
+	handleEvent
 }) => {
 	const [{}, dropRef] = useDrop({
 		accept: 'event',
@@ -76,7 +77,11 @@ const DroppableCell = ({
 					start: '7:00 AM',
 					end: addMinutesToTime('7:00 AM', 30),
 				})
-				dispatch(setModal(<EventCreationPopUp fromMonth={true} />))
+				setTimeout(() => {
+			handleEvent()
+		}, 200)
+		
+				// dispatch(setModal(<EventCreationPopUp fromMonth={true} />))
 			}}
 		>
 			<div

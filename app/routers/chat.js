@@ -6,6 +6,7 @@ const {
   getChatListController,
   getChatMessagesController,
   deleteChatController,
+  emptyChatController,
   sendMessageController,
   validateTokenGPT,
   updateChatsAgentsController,
@@ -42,7 +43,8 @@ chatByClientRouter
   .post("/:agentId/:chatId/messages", authenticateToken, sendMessageController)
   .post("/:chatId/restart-messages", authenticateToken, restartLastMessageController)
   .post("/:chatId/search-in-web", authenticateToken, searchInWebController)
-
+  
+  .delete("/empty/:chatId", authenticateToken, emptyChatController)
   .put("/:chatId/pin", authenticateToken, updateChatPinnedController)
   .put("/:chatId/update-name", authenticateToken, updateChatNameController)
   .post("/validate-token", authenticateToken, validateTokenGPT)

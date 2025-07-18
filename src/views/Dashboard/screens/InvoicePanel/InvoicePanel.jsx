@@ -234,7 +234,12 @@ export default function InvoicePanel() {
   }, [userFiles, id]);
   
   
-
+useEffect(() => {
+  document.body.style.overflow = 'hidden';
+  return () => {
+    document.body.style.overflow = '';
+  };
+}, []);
 
   return (
     <>

@@ -11,9 +11,11 @@ import {
   fetchByMenu,
   deleteChat,
   getImagesAgents,
-  getPublicAgents
+  getPublicAgents,
+  emptyChat,
+  fetchByChat
 } from '../../../../actions/chat';
-import { setMessages, setSelectedAgent, clearCurrentChat, setChatList } from '../../../../slices/chatSlices';
+import { setMessages, setSelectedAgent, clearCurrentChat, setChatList, setEmptyChat } from '../../../../slices/chatSlices';
 
 import Button from "../../components/Button/Button.jsx";
 import { ReactComponent as ArrowLeft } from "../../assets/ArrowLeftWhite.svg";
@@ -446,6 +448,7 @@ const ChatExplorer = ({
           classNameIconRight={styles.searchContainerL}
           onClickIconRight={() => addMessage()}
           selectedAgent={selectedAgent}
+          customShadowContainer={{width: "29px",height: "30px",left: "49%"}}
         // handleSendMessage={handleSendMessage}
         // setNewChat={setNewChat}
         >
@@ -850,6 +853,19 @@ const ChatExplorer = ({
                     {t("deleteAgent")}
                   </li>
                 )}
+                {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && (
+                  <li
+                    onClick={async () => {
+                     chatList.forEach((chat) => {
+                      if (chat.agent == agent._id) dispatch(deleteChat({ chatId: chat.id }))
+                     })
+                     dispatch(setEmptyChat("all"))
+                     setSelectedOption(null);
+                    }}
+                  >
+                    {t("emptyAgent")}
+                  </li>
+                )}
               </>
             ) : (
               <>
@@ -890,6 +906,14 @@ const ChatExplorer = ({
                 </li>
                 <li onClick={() => handleChangeName(selectedOption.chat?.id)}>
                   {t("changeName")}
+                </li>
+                 <li onClick={async () =>{
+                  
+                 await dispatch(emptyChat({chatId: currentChat.id}))
+                 await dispatch(setEmptyChat(currentChat.id))
+                 setSelectedOption(null);
+                  }}>
+                  {t("emptyChat")}
                 </li>
               </>
             )}

@@ -244,6 +244,8 @@
   "published":"Publicado",
   "search":"Buscar",
   "tokenOpenAI":"Token OpenAI",
-  "tokenDeekSeek":"Token Deek Seek"
+  "tokenDeekSeek":"Token Deek Seek",
+  "emptyAgent":"Vaciar agente",
+  "emptyChat":"Vaciar chat"
 }
 
