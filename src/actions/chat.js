@@ -95,6 +95,33 @@ export const deleteChat = createAsyncThunk(
   }
 );
 
+export const emptyChat = createAsyncThunk(
+  "chat/emptyChat",
+  async ({ chatId }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      if (!token) {
+      console.error("Token no disponible, evitando la petición");
+      return rejectWithValue("Token no disponible");
+    }
+
+      const res = await apiBackend.delete(`/chat/empty/${chatId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      return res.data;
+    } catch (error) {
+      console.error("Error deleting chat:", error);
+
+      if (error.response?.status === 501 || error.response?.status === 502) logout();
+
+    }
+  }
+);
+
 export const restartLastMessage = createAsyncThunk(
   "chat/sendMessage",
   async ({ chatId }, { rejectWithValue }) => {

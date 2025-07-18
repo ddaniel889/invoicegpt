@@ -117,6 +117,7 @@ import DonutTimer from "./DonutTimer/DonutTimer.jsx";
 
 import { setMessageDocsShow, setMessageDocsData, setMessageDocsDocId, setMessageDocsSelectedSection } from "../../../../slices/docsSlices";
 import CreateApiConnection from "./CreateApiConnection/CreateApiConnection.jsx";
+import { setEmptyChat } from "../../../../slices/chatSlices.js";
 
 export const ChatBody = ({
   itemsSelected,
@@ -328,7 +329,6 @@ export const ChatBody = ({
       time: 0
     }
   }])
-
 
 
   // const groupedMessages = messages.reduce((acc, message) => {
@@ -3513,7 +3513,7 @@ const ChatView = ({ }) => {
   // const [selectedAgent, setSelectedAgent] = useState(null);
   // const [selectedLanguage, setlanguage] = useState(null);
   // const [selectedChatAgentToDelete, setSelectedChatAgentToDelete] = useState(null);
-  const { selectedAgent, currentChat, loading, chatList, setChatList } = useSelector((state) => state.chat);
+  const { selectedAgent, currentChat, loading, chatList, setChatList, emptyChat } = useSelector((state) => state.chat);
 
   const [chatAgentId, setChatAgentId] = useState(null);
   // const [chats, setChats] = useState([]);
@@ -4147,6 +4147,13 @@ const ChatView = ({ }) => {
   //     })
   //   );
   // }, [agentId]);
+
+    useEffect(()=> {
+    if(emptyChat){
+      if(chatId == emptyChat || emptyChat == "all") setMessages([])
+       dispatch(setEmptyChat(false))
+    }
+  },[emptyChat])
 
 
   useEffect(() => {

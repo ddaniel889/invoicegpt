@@ -181,6 +181,49 @@ const deleteChatController = async (req, res) => {
   }
 };
 
+const emptyChatController = async (req, res) => {
+  const user = req.user;
+  const { chatId } = req.params;
+
+  const id = user._id.split("_").pop();
+
+  try {
+    const dbName = `db_${id}_chat`;
+    const db = await connectDB(dbName);
+
+    const result = await db.find({
+      selector: {
+        _id: chatId,
+      },
+    });
+
+    if (!result.docs || result.docs.length === 0) {
+      return res.status(404).json({
+        success: false,
+        error: "Chat no encontrado",
+      });
+    }
+
+    const chat = result.docs[0];
+
+    
+  chat.messages = [];
+
+  const updateResult = await db.insert(chat);
+
+  return res.json({
+    success: true,
+    message: "Chat vaciado exitosamente",
+  });
+  } catch (error) {
+    console.error("Error en deleteChatController:", error);
+    return res.status(500).json({
+      success: false,
+      error: "Error al eliminar el chat",
+    });
+  }
+};
+
 const restartLastMessageController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params;
@@ -1595,6 +1638,7 @@ module.exports = {
   getChatMessagesController,
   getChatAgentsController,
   deleteChatController,
+  emptyChatController,
   sendMessageController,
   validateTokenGPT,
   updateChatsAgentsController,

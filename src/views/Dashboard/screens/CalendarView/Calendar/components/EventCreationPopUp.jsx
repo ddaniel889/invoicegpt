@@ -304,7 +304,7 @@ const EventCreationPopUp = ({ fromMeet, fromMonth }) => {
 		<div className={styles.modalContainer}>
 			<div className={styles.headerCardContaier}>
 <HeaderCard
-          title={"Evento Semanal"}
+          title={"Agregar Evento"}
           setState={() => dispatch(setModal(null)) }
           titleStyle={{
             color: "var(--black-color)",

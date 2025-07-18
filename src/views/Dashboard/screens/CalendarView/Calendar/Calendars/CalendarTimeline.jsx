@@ -29,6 +29,7 @@ const CalendarTimeline = () => {
 		setSelectedHour,
 		addMinutesToTime,
 		daysInMonth,
+		handleEvent
 	} = useContext(CalendarContext)
 	const [hoveredDay, setHoveredDay] = useState(null)
 	const hours = generateDayHours(6, 22, 60)
@@ -296,7 +297,10 @@ const CalendarTimeline = () => {
 				start: clickedHour,
 				end: addMinutesToTime(clickedHour, eventDuration),
 			})
-			dispatch(setModal(<EventCreationPopUp />))
+			setTimeout(() => {
+			handleEvent()
+		}, 200)
+			// // dispatch(setModal(<EventCreationPopUp />))
 		}
 	}
 
