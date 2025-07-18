@@ -168,6 +168,8 @@ async function getEmailsFromOutlook(automate) {
     }
     
     let mensajesFiltrados = response.data.value;
+    console.log('mensajesFiltrados',mensajesFiltrados)
+    console.log('sender',mensajesFiltrados[0].sender)
 
  
 
