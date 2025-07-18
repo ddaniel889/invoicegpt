@@ -18,6 +18,7 @@ import WrongAlert from "../WrongAlert/WrongAlert";
 import SMTPModalAddConnection from "./SMTPModalAddConnection";
 
 import { setQuestion } from "../../../../../../slices/userSlices";
+import { apiUrl } from "../../../../../../apiBackend";
 
 
 const ModalAddConnection = ({
@@ -131,11 +132,12 @@ const ModalAddConnection = ({
   const handleAuth = async () => {
     const currentHost = window.location.origin;
     if (type === "Outlook") {
-      window.location.href = `${currentHost === "http://localhost:3005" ? "http://localhost:3006" : "https://facturagpt.com"}/api/automate/outlookAuth/${userId}/${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
+      window.location.href = `${apiUrl}/api/automate/outlookAuth?id=${userId}&from=${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
+      // window.location.href = `${currentHost === "http://localhost:3005" ? "http://localhost:3006" : "https://facturagpt.com"}/api/automate/outlookAuth/${userId}/${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
     } else if (type === "Google Drive") {
-      window.location.href = `${currentHost === "http://localhost:3005" ? "http://localhost:3006" : "https://facturagpt.com"}/api/automate/driveAuth/${userId}/${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
+      window.location.href = `${currentHost === "http://localhost:3005" ? "http://localhost:3005" : "https://facturagpt.com"}/api/automate/driveAuth/${userId}/${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
     } else if (type === "One Drive") {
-      window.location.href = `${currentHost === "http://localhost:3005" ? "http://localhost:3006" : "https://facturagpt.com"}/api/automate/oneDriveAuth/${userId}/${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
+      window.location.href = `${currentHost === "http://localhost:3005" ? "http://localhost:3005" : "https://facturagpt.com"}/api/automate/oneDriveAuth/${userId}/${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
     }
   };
 

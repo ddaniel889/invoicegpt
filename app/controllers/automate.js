@@ -572,6 +572,7 @@ const tryConnectionAutomateController = async (req, res) => {
     let search = [];
     if (automationBody.type === "Gmail") {
       const getEmails = await searchGmail(automationBody);
+      console.log('getEmails',getEmails.length)
       const filterByAttachment = getEmails.filter(
         (item) => item.attachments.length > 0
       );
@@ -698,36 +699,46 @@ const REDIRECT_URI_MICROSOFT_DEV =
 const REDIRECT_URI_MICROSOFT_PROD = "https://facturagpt.com/api/automate/outlookRedirect";
 
 const outlookAuthController = async (req, res) => {
-  const { id, from } = req.params;
+  const { id, from } = req.query;
   const userId = id.split("_").pop();
 
   const origin =
     from === "dev" ? REDIRECT_URI_MICROSOFT_DEV : REDIRECT_URI_MICROSOFT_PROD;
+    // Codificar el objeto como string y luego URL encode
 
-  req.session.userId = userId;
-  req.session.origin = origin;
-  req.session.from =
-    from === "dev" ? "http://localhost:3005" : "https://facturagpt.com";
+    const state = encodeURIComponent(JSON.stringify({ userId, origin, from }));
+    
+    const authUrl = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=${CLIENT_ID_MICROSOFT}&response_type=code&redirect_uri=${origin}&scope=https://graph.microsoft.com/Mail.Read https://graph.microsoft.com/Mail.Send https://graph.microsoft.com/User.Read offline_access&prompt=select_account&state=${state}`;
+    console.log("redirect_uri enviado a Microsoft:", origin);
 
-  const authUrl = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=${CLIENT_ID_MICROSOFT}&response_type=code&redirect_uri=${origin}&scope=https://graph.microsoft.com/Mail.Read https://graph.microsoft.com/Mail.Send https://graph.microsoft.com/User.Read offline_access&prompt=select_account`;
+    // console.log('se hara una redirreccion a ',authUrl)
   res.redirect(authUrl);
 };
 
 const outlookRedirectController = async (req, res) => {
   const code = req.query.code;
-  if (!code) {
+  const stateRaw = req.query.state;
+  if (!code || !stateRaw) {
     return res.redirect("https://facturagpt.com/admin/error?error=outlook");
   }
+  let state;
+  try {
+    state = JSON.parse(decodeURIComponent(stateRaw));
+  } catch (e) {
+    return res.status(400).send("Estado inválido");
+  }
+
+  const { userId, origin, from } = state;
 
   try {
-    const dbAuth = await connectDB(`db_${req.session.userId}_auth`);
+    const dbAuth = await connectDB(`db_${userId}_auth`);
 
     const tokenResponse = await axios.post(
       "https://login.microsoftonline.com/common/oauth2/v2.0/token",
       new URLSearchParams({
         client_id: CLIENT_ID_MICROSOFT,
         client_secret: CLIENT_SECRET_MICROSOFT,
-        redirect_uri: req.session.origin,
+        redirect_uri: origin,
         grant_type: "authorization_code",
         code: code,
         scope: "Mail.Read Mail.Send User.Read offline_access",
@@ -750,7 +761,7 @@ const outlookRedirectController = async (req, res) => {
 
     const resultDbAuth = await dbAuth.find({
       selector: {
-        userId: req.session.userId,
+        userId: userId,
         type: "Outlook",
         account: { mail: userResponse.data.mail },
       },
@@ -763,10 +774,10 @@ const outlookRedirectController = async (req, res) => {
       doc.expiresIn = expiresIn;
       doc.account = userResponse.data;
       await dbAuth.insert(doc); 
-      return res.redirect(req.session.from);
+      return res.redirect('https://facturagpt.com/admin/accounts');
     } else {
       await dbAuth.insert({
-        userId: req.session.userId,
+        userId: userId,
         accessToken: accessToken,
         refreshToken: refreshToken,
         expiresIn: expiresIn,
@@ -775,14 +786,12 @@ const outlookRedirectController = async (req, res) => {
       });
     }
 
-    res.redirect(req.session.from);
+    res.redirect('https://facturagpt.com/admin/accounts');
   } catch (error) {
     console.error(
       "Error al obtener el token:",
       error.response?.data || error.message
     );
-    delete req.session.userId;
-    delete req.session.origin;
     res.status(500).send("Error al obtener el token");
   }
 };

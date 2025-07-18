@@ -73,7 +73,7 @@ automationsRouter
 .put("/updateAutomation/:automationId", authenticateToken, updateAutomationController)
 .delete("/deleteAutomation/:automationId", authenticateToken, deleteAutomationController)
 
-.get("/outlookAuth/:id/:from", outlookAuthController)
+.get("/outlookAuth", outlookAuthController)
 .get("/outlookRedirect", outlookRedirectController)
 .get("/outlookIsAuthenticated", authenticateToken, outlookIsAuthenticatedController)
 .get("/outlookLogOut", outlookLogOutController)

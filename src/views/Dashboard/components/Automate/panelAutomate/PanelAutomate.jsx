@@ -295,6 +295,7 @@ const PanelAutomate = ({
   }
 
   const handleTestConnection = async () => {
+    console.log('probando conexion de ',type)
     if (type === "Gmail") {
       if (automationData.selectedEmailConnection.email) {
         dispatch(tryConnectionAutomate({ id: automationData.id }));
