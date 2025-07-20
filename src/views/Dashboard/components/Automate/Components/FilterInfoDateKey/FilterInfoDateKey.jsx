@@ -387,7 +387,8 @@ const FilterInfoDateKey = ({
                 customCss={{ marginTop: "4px" }}
               />
             )}
-            <CheckboxWithText
+            {type !== "Google Drive" && (
+              <CheckboxWithText
               marginTop="10px"
               color="#10A37F"
               state={configuration?.allRemitentes || false}
@@ -395,7 +396,8 @@ const FilterInfoDateKey = ({
                 handleConfigurationChange("allRemitentes", value);
               }}
               text={t("includeAllSenders")}
-            />
+              />
+            )}
           </div>
         )}
 
@@ -705,11 +707,11 @@ const FilterInfoDateKey = ({
           ) : (
             <CustomDropdown
               options={[
-                t("1Day"),
-                t("2Days"),
-                t("3Days"),
-                t("4Days"),
-                t("5Days"),
+                '1Day',
+                '2Days',
+                '3Days',
+                '4Days',
+                '5Days',
               ]}
               selectedOption={configuration?.date}
               height="31px"
@@ -723,6 +725,7 @@ const FilterInfoDateKey = ({
               setSelectedOption={(selected) =>
                 handleConfigurationChange("date", selected)
               }
+              translate={true}
               formAutomateContainerRef={formAutomateContainerRef}
             />
           )}
