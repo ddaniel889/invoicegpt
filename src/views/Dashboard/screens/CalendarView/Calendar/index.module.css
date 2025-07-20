@@ -36,6 +36,7 @@
 
 
 .header {
+	flex-direction: column;
 	display: inline-flex;
 	align-items: center;
 	gap: 4px;
@@ -53,6 +54,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
+		/* flex-direction: column; */
 
 		.buttons {
 			display: inline-flex;
@@ -188,6 +190,7 @@
 		align-items: center;
 		gap: 4px;
 		overflow-x: scroll;
+		flex-direction: column;
 
 		&::-webkit-scrollbar {
 			display: none;

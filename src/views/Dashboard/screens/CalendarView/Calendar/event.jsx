@@ -194,7 +194,7 @@ export const Menu = ({ handleCalendarCreation }) => {
 					/>
 				)}
 			</div>
-			<div
+			{/* <div
 				onClick={() => handleCalendar('options')}
 				className={styles.buttonInfo}
 			>
@@ -210,8 +210,8 @@ export const Menu = ({ handleCalendarCreation }) => {
 					</svg>
 					Más información
 				</button>
-			</div>
-			<div className={styles.calendars}>
+			</div> */}
+			{/* <div className={styles.calendars}>
 				{[selectedCalendar, ...selectedSecondaryCalendars].length ===
 				userCalendars.length ? (
 					<MdCheckBox
@@ -265,8 +265,8 @@ export const Menu = ({ handleCalendarCreation }) => {
 						/>
 					</div>
 				)}
-			</div>
-			<ul className={styles.calendarsList}>
+			</div> */}
+			{/* <ul className={styles.calendarsList}>
 				{userCalendars
 					.filter((cal) => {
 						if (hideNotSelectedCalendars) {
@@ -329,7 +329,7 @@ export const Menu = ({ handleCalendarCreation }) => {
 							<span>{calendar.calendarName}</span>
 						</li>
 					))}
-			</ul>
+			</ul> */}
 		</div>
 	)
 }

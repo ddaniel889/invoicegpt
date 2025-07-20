@@ -377,6 +377,7 @@
       }
 
       svg {
+        fill: var(--_0d-color);
         color: var(--_0d-color);
       }
     }

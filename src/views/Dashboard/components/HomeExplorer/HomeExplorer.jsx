@@ -485,6 +485,9 @@ const HomeExplorer = ({
                             )}
                         </div>
                     ))}
+                    <div>
+                        imposible
+                    </div>
                 </div>
                 <div className={styles.menuSections}>
                     {menuMore.map((item) => (
@@ -523,6 +526,9 @@ const HomeExplorer = ({
                     {isHoverPoint?.name || "test"}
                 </div>
             )}
+
+
+            <TableInfo />
         </>
     );
 };

@@ -10,11 +10,6 @@
     overflow-x: hidden;
     background: var(--f5-background);
     border-left: none;
-    /* justify-content: center; */
-    /* padding: 2px 6px; */
-    /* box-shadow: 0px 0px 10px -7px black; */
-    /* min-width: 20px; */
-    /* border: 1px solid var(--black-color); */
 
 
     &::-webkit-scrollbar {
@@ -65,7 +60,7 @@
         align-items: center;
         justify-content: center;
         gap: 2px;
-        border-bottom: 1px solid #e0e0e0;
+        border-bottom: 1px solid var(--e0e0e0-background);
         padding: 4px 12px;
 
         &:last-child {
@@ -113,13 +108,15 @@
                 align-items: center;
                 justify-content: center;
                 position: relative;
+                background: red;
+                border-radius: 6px;
 
                 svg {
                     width: 21px;
                     height: 21px;
                     position: relative;
-                    /* fill: #030303; */
-                    /* color: #030303; */
+                    fill: var(--_030303-color);
+                    color: var(--_030303-color);
                 }
 
                 label{
@@ -140,15 +137,11 @@
 
     &.activeTab {
         border-left: none;
-        /* background: var(--fa-background); */
-        background: linear-gradient(to top, #ffffff 0%, #ffffffc4 43%, #f5f5f5 100%);
+        background: linear-gradient(to top, var(--white-color) 0%, var(--white-color) 43%, var(--f5-background) 100%);
         min-width: 50px;
         max-width: 50px;
-        /* border-radius: 0px 10px 0px 0px; */
-        /* border:1px solid var(--ececf1-border); */
 
         .workspaceContainer {
-            /* background: var(--fa-background); */
             padding: 0px;
             margin-top: 6px;
 

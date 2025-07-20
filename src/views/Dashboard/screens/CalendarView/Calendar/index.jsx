@@ -276,9 +276,69 @@ const Calendar = () => {
 				<CustomToast />
 
 				<div className={styles.calendarContainer}>
+
+					<div
+						style={{
+							background:
+								calendar === 'timeline'
+									? `var(--fa-background)`
+									: calendar === 'kanban'
+										? `var(--fa-background)`
+										: calendar === 'week'
+											? `var(--fa-background)`
+											: selectedCalendarData?.previewSettings?.backgroundColor ===
+												'default'
+												? `var(--fa-background)`
+												: selectedCalendarData?.previewSettings?.backgroundColor,
+							borderRadius: tag === 'month' ? '0px' : '5px',
+						}}
+						className={`${styles.tableCalendar} ${tag === 'calendaly' ? styles.notScrollableTableCalendar : ''}`}
+					>
+						{/* {tag === 'kanban' ? (
+						<CalendarKanban creatingKanban={createNewKanban} />
+					) :  */}
+
+
+
+
+						{tag === 'day' ? (
+							<CalendarDay />
+						) : tag === 'week' ? (
+							<CalendarWeek />
+						) : tag === 'month' ? (
+							<CalendarMonth />
+						) : tag === 'schedule' ? (
+							<CalendarSchedule />
+						) : tag === 'timeline' ? (
+							<CalendarTimeline />
+						) : tag === 'options' ? (
+							<CalendarSettings />
+						) : tag === 'email' ? (
+							<CalendarEmail />
+						) : tag === 'preview' ? (
+							<CalendarPreview />
+						) : tag === 'joinEvent' ? (
+							<CalendarEventJoin />
+						) : tag === 'watchCalendar' ? (
+							<WatchCalendar />
+						) : tag === 'acceptEvent' ? (
+							<AcceptEvent />
+						) : tag === 'cancelEvent' ? (
+							<AcceptEvent cancel={true} />
+						) : tag === 'rescheduleEvent' ? (
+							<AcceptEvent reschedule={true} />
+						) : tag === 'calendaly' ? (
+							<CalendarCalendaly />
+						) : (
+							<CalendarMonth />
+						)}
+					</div>
+				</div>
+				<div className={`${styles.menu} ${isShowExpand ? styles.expand : ''}`}>
+
 					<div className={styles.header}>
 						<div className={styles.top}>
-							
+
 							{tag === 'week' && (
 								<button
 									onClick={goToActualWeek}
@@ -530,64 +590,7 @@ const Calendar = () => {
 							</button>
 						</div>
 					</div>
-					<div
-						style={{
-							background:
-								calendar === 'timeline'
-									? `var(--fa-background)`
-									: calendar === 'kanban'
-										? `var(--fa-background)`
-										: calendar === 'week'
-											? `var(--fa-background)`
-											: selectedCalendarData?.previewSettings?.backgroundColor ===
-												'default'
-												? `var(--fa-background)`
-												: selectedCalendarData?.previewSettings?.backgroundColor,
-							borderRadius: tag === 'month' ? '0px' : '5px',
-						}}
-						className={`${styles.tableCalendar} ${tag === 'calendaly' ? styles.notScrollableTableCalendar : ''}`}
-					>
-						{/* {tag === 'kanban' ? (
-						<CalendarKanban creatingKanban={createNewKanban} />
-					) :  */}
 
-
-
-
-						{tag === 'day' ? (
-							<CalendarDay />
-						) : tag === 'week' ? (
-							<CalendarWeek />
-						) : tag === 'month' ? (
-							<CalendarMonth />
-						) : tag === 'schedule' ? (
-							<CalendarSchedule />
-						) : tag === 'timeline' ? (
-							<CalendarTimeline />
-						) : tag === 'options' ? (
-							<CalendarSettings />
-						) : tag === 'email' ? (
-							<CalendarEmail />
-						) : tag === 'preview' ? (
-							<CalendarPreview />
-						) : tag === 'joinEvent' ? (
-							<CalendarEventJoin />
-						) : tag === 'watchCalendar' ? (
-							<WatchCalendar />
-						) : tag === 'acceptEvent' ? (
-							<AcceptEvent />
-						) : tag === 'cancelEvent' ? (
-							<AcceptEvent cancel={true} />
-						) : tag === 'rescheduleEvent' ? (
-							<AcceptEvent reschedule={true} />
-						) : tag === 'calendaly' ? (
-							<CalendarCalendaly />
-						) : (
-							<CalendarMonth />
-						)}
-					</div>
-				</div>
-				<div className={`${styles.menu} ${isShowExpand ? styles.expand : ''}`}>
 					<Menu
 						handleCalendarCreation={handleCalendarCreation}
 						setCalendar={setCalendar}

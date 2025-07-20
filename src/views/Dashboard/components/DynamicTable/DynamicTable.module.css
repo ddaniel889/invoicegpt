@@ -240,7 +240,7 @@
 
     &:first-of-type {
       display: inline-table;
-      background: white;
+      background: var(--white-color);
       margin-top: 13px;
       min-width: 20px;
       width: 20px;

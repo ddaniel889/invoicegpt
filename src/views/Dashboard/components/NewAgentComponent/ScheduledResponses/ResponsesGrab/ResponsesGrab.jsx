@@ -274,7 +274,7 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
       </div>
 
      <div className={styles.responsesBlock}>
-      {item?.entries.length == 0 && (
+      {item?.entries?.length == 0 && (
           <button className={styles.addResponse} onClick={() => handleAddNewEntry(item.id)}>
           <AddGreen /> 
         </button>
