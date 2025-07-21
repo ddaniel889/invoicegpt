@@ -68,9 +68,10 @@ const CustomDropdown = ({
   generalStyleFilterSort,
   generalDropdownHeader,
   arrowColorCustom,
-  arrowSizeCustom
+  arrowSizeCustom,
+  translate
 }) => {
-  const [t] = useTranslation("Preview");
+  const [t] = useTranslation(["Preview","AutomatesComponent"]);
   const data = AutomateDataComponent();
   const dropdownRef = useRef(null);
   const selectorRef = useRef(null);
@@ -352,7 +353,7 @@ const CustomDropdown = ({
                   </div>
                 );
               })) ||
-            selectedOption ||
+              translate ? t(selectedOption) : selectedOption ||
             (content.length <= 0 && customOptions && t("noAutomations")) ||
             (emailsDropdown && options.length <= 0 && t("notAddedYet")) ||
             placeholder ||
@@ -617,7 +618,7 @@ const CustomDropdown = ({
                         </>
                       ) : (
                         <>
-                          {option}
+                          {translate ? t(option) :option}
                         </>
                       )}
                       {emailsDropdown && (

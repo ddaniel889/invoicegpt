@@ -79,7 +79,7 @@ automationsRouter
 .get("/outlookLogOut", outlookLogOutController)
 .post("/outlookEmails", authenticateToken, outlookEmails)
 
-.get("/driveAuth/:id/:from", driveAuthController)
+.get("/driveAuth", driveAuthController)
 .get("/driveRedirect", driveRedirectController)
 .get("/driveIsAuthenticated", authenticateToken, driveIsAuthenticatedController)
 .get("/driveLogOut", driveLogOutController)

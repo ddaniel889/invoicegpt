@@ -106,5 +106,10 @@
   "days_ago_other": "Hace {{count}} días",
   "months_ago_one": "Hace un mes",
   "months_ago_other": "Hace {{count}} meses",
-  "automationQuestion": "¿Para qué es útil la automatización de {{type}}?"
+  "automationQuestion": "¿Para qué es útil la automatización de {{type}}?",
+  "1Day":"1 Día",
+  "2Days":"2 Días",
+  "3Days":"3 Días",
+  "4Days":"4 Días",
+  "5Days":"5 Días"
 }
