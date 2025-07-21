@@ -47,7 +47,8 @@ const HomeExplorer = ({
     setIsOpen, 
     isTransparent, 
     setActiveFileExplore,
-    activeFileExplore
+    activeFileExplore,
+    zIndex
 }) => {
     const { t } = useTranslation(["Contacts","Assets"]);
 
@@ -378,7 +379,7 @@ const HomeExplorer = ({
 
     return (
         <>
-            <div className={`${styles.container} ${isOpen ? styles.activeTab : ""} ${isTransparent ? styles.isTransparent : ""}`} >
+            <div className={`${styles.container} ${isOpen ? styles.activeTab : ""} ${isTransparent ? styles.isTransparent : ""}`} style={zIndex} >
 
                 {user?.payMethod?.length == 0 && (
                     <div className={styles.workspaceContainer}>
@@ -397,7 +398,9 @@ const HomeExplorer = ({
                         <div
                             key={item.name}
                             className={styles.menuItem}
-                            onClick={item.action}
+                            onClick={(e) => {
+                                e.stopPropagation()
+                                item.action()}}
                             style={{
                                 display: item.disabled ? "none" : "flex"
                             }}

@@ -56,7 +56,6 @@ const PanelTemplate = ({
       if (clickCount === 0) {
         setShowSidebar(!showSidebar);
       } else {
-        console.log('esto es el handleProfileClick');
         navigate("/admin/home");
       }
       setClickCount(0);
@@ -267,6 +266,28 @@ const PanelTemplate = ({
     setPath(window.location.pathname.split("/")[2]);
   }, [window.location.pathname]);
 
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const touchStartX = useRef(null);
+
+  const handleTouchStart = (e) => {
+    if (e.touches && e.touches.length === 1) {
+      touchStartX.current = e.touches[0].clientX;
+    }
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current !== null) {
+      const touchEndX = e.changedTouches[0].clientX;
+      const diffX = touchEndX - touchStartX.current;
+      // Swipe de izquierda a derecha, solo si empieza cerca del borde
+      if (diffX > 60 && touchStartX.current < 40) {
+        setSidebarOpen(true);
+      }
+      touchStartX.current = null;
+    }
+  };
+
+  const handleSidebarClose = () => setSidebarOpen(false);
 
 
   return (
@@ -274,6 +295,8 @@ const PanelTemplate = ({
      ref={contentRef}
      className={styles.body}
       // style={{ display: "flex", flexDirection: "column", width: "100%" }}
+      onTouchStart={isMobile ? handleTouchStart : undefined}
+      onTouchEnd={isMobile ? handleTouchEnd : undefined}
     >
       <NavbarAdmin fromPath={fromPath} setFromPath={setFromPath} />
       <div className={styles.container}>
@@ -283,7 +306,24 @@ const PanelTemplate = ({
           isTransparent={!activeFileExplore && (activeExpand.includes(path) || !isOpen && activeChatExplorer.includes(path))}
           activeFileExplore={activeFileExplore}
           setActiveFileExplore={setActiveFileExplore}
+          zIndex={(isMobile && sidebarOpen) ? {zIndex:"1001",background: "linear-gradient(to top, #ffffff 0%, #ffffffc4 43%, #f5f5f5 100%)"}:undefined}
         />
+        {/* Overlay para cerrar el sidebar en móvil */}
+        {isMobile && sidebarOpen && (
+          <div
+            className={styles.mobileSidebarOverlay}
+            onClick={handleSidebarClose}
+            style={{
+              position: 'fixed',
+              top: 0,
+              left: 0,
+              width: '100vw',
+              height: '100vh',
+              background: 'rgba(0,0,0,0.2)',
+              zIndex: 1000,
+            }}
+          />
+        )}
 
         <FileExplorer
           isOpen={activeFileExplore}

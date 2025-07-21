@@ -78,7 +78,7 @@ import { getContactsStatusViewed } from "../../../../actions/contacts";
 import { createVariable, getAllNotifications, getVariable, updateAccount } from "../../../../actions/user";
 import AudioWaves from "../AudioWaves/AudioWaves";
 
-import { setShowModal } from "../../../../slices/userSlices";
+import { setShowModal} from "../../../../slices/userSlices";
 import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
 
 
@@ -320,7 +320,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const [seeHistory, setSeeHistory] = useState(false);
 
-  const { showModal, paramModal, user, showNotification, showAutomation, isWorkBackend } = useSelector(
+  const { showModal, paramModal, user, showNotification, showAutomation, isWorkBackend, 
+    typeContentAutomateSlice, selectedAutomationDataSlice, roleAutomateSlice } = useSelector(
     (state) => state.user,
     shallowEqual
   );
@@ -376,6 +377,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       // dispatch(setShowModal('automate'))
     }
   }, [showAutomation])
+
+  useEffect(() => {
+    typeContentAutomateSlice && setTypeContentAutomate(typeContentAutomateSlice)
+    selectedAutomationDataSlice && setSelectedAutomationData(selectedAutomationDataSlice)
+    roleAutomateSlice & setRoleAutomate(roleAutomateSlice)
+  },[ typeContentAutomateSlice, selectedAutomationDataSlice,roleAutomateSlice])
 
 
 
@@ -445,6 +452,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const openModalAutomate = () => {
     // setIsModalAutomate(true);
     // setIsOpen(false);
+    navigate('/admin/workflow')
     dispatch(setShowModal('automate'))
   };
 
@@ -1640,7 +1648,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
 
       {/* {isModalAutomate && ( */}
-      {showModal == 'automate' && (
+      {/* {showModal == 'automate' && (
         <Automate
           typeContent={handleShowContentAutomate}
           // close={closeModalAutomate}
@@ -1659,11 +1667,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           hideAutomate={hideAutomate}
           setRoleAutomate={setRoleAutomate}
         />
-      )}
+      )} */}
 
 
       {/* {showModal == 'automate' && ( */}
-      {showModal == 'automate' && typeContentAutomate && (
+      {typeContentAutomate && (
         <PanelAutomate
           automationData={selectedAutomationData}
           typeContent={handleShowContentAutomate}

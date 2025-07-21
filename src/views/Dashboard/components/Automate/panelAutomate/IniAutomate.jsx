@@ -24,7 +24,7 @@ import {
   outlookIsAuthenticated,
 } from "../../../../../actions/automate";
 
-const PanelIniAutomate = ({ typeContent, type }) => {
+const PanelIniAutomate = ({ typeContent,handleShowContentAutomate, type,setShowIniAutomate }) => {
   const [t] = useTranslation("Automate");
 
   const dispatch = useDispatch();
@@ -170,7 +170,8 @@ const PanelIniAutomate = ({ typeContent, type }) => {
                 <div className={styles.buttons}>
                   <Button
                     action={() => {
-                      typeContent(automate.key);
+                      typeContent ?typeContent(automate.key) :handleShowContentAutomate(automate.key)
+                      setShowIniAutomate(false)
                     }}
                     headerStyle={{ borderRadius: "999px" }}
                   >

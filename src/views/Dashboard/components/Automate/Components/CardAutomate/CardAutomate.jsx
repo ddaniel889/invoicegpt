@@ -9,6 +9,8 @@ import { setAutomateSelected } from "../../../../../../slices/automateSlices";
 import { useTranslation } from "react-i18next";
 import { formatAgoDate } from "../../../../../../utils/agoDateUtil";
 import { useLocation, useNavigate } from "react-router-dom";
+import { ReactComponent as ThreeVerticalPoints } from '../../../DashboardComponents/Main/assets/threeVerticalPoints.svg'
+import { setRoleAutomateSlice, setSelectedAutomationDataSlice, setTypeContentAutomateSlice } from "../../../../../../slices/userSlices";
 // import { useLocation, useParams } from "react-router-dom";
 
 const CardAutomate = ({
@@ -48,6 +50,7 @@ const CardAutomate = ({
   // handleAnimationEffect,
   pencilUniqueClickeable,
   selectAutomate,
+  handleShowContentAutomate,
   showDeleteButton = true
 }) => {
   // const params = useLocation()
@@ -203,6 +206,16 @@ const CardAutomate = ({
     );
   };
 
+  // const handleShowContentAutomate = (
+  //   type,
+  //   automationData,
+  // ) => {
+  //     setTypeContentAutomateSlice(type);
+  //     setSelectedAutomationDataSlice(automationData);
+  // };
+
+
+
   return (
     <React.Fragment key={id}>
       <div
@@ -253,11 +266,12 @@ if(selectAutomate){
           //   return
           // }
 
-          if(setRoleAutomate) setRoleAutomate(rol);
-         setHideAutomate &&  setHideAutomate(true)
+          if(setRoleAutomate) setRoleAutomate(rol)
+            else  dispatch(setRoleAutomateSlice(rol))
+        //  setHideAutomate &&  setHideAutomate(true)
          onCardClick && onCardClick(id)
           if (fromPanel) {
-            available && typeContent(type, automateWithLabels);
+            available && typeContent ? typeContent(type, automateWithLabels): handleShowContentAutomate(type, automateWithLabels)
             if(automationData.id && window.location.search){
 
               addFilterPath()
@@ -279,8 +293,9 @@ if(selectAutomate){
             }
           } else {
    
-            if (!labelsNames && available && typeContent) {
-              typeContent(type, automationData);
+            if (!labelsNames && available) {
+              typeContent ? typeContent(type, automationData):
+              handleShowContentAutomate(type, automateWithLabels)
             } else {
               action && action();
             }
@@ -313,7 +328,7 @@ if(selectAutomate){
         }}
       >
         <div className={styles.data_contain} style={data_contain_styles}>
-          <div className={`${styles.icon} ${_loadingTime !== null ? styles.panelAutomate : ''} ${contentTelematel && `${styles.boxShadow}`}`}>
+            <div className={`${styles.icon} ${_loadingTime !== null ? styles.panelAutomate : ''} ${contentTelematel && `${styles.boxShadow}`}`}>
             {isLoading && (
               <div className={styles.progressContainer}>
                 <svg className={styles.progressSvg} viewBox="0 0 36 36">
@@ -339,22 +354,22 @@ if(selectAutomate){
               src={image}
               alt="logo"
               onLoad={() => setIconSkeleton(true)}
-              style={contentTelematel && { width: "34px", height: "34px" }}
+              style={contentTelematel ? { width: "34px", height: "34px", border:"1px solid #ececf1", borderRadius:"100%" }: { width: "34px", height: "34px", border:"1px solid #ececf1", borderRadius:"100%"}}
             />
           </div>
           <div className={styles.title}>
             {nameTitle ? (
               <div
                 style={{
-                  fontSize: description && "14px",
+                  fontSize: "14px",
                   margin: "0px",
                   ...customStyles,
-                  fontWeight: searchTerm ? "400" : "550",
-                  color: searchTerm ? "gray" : "#1e1e20",
+                  // fontWeight: searchTerm ? "400" : "550",
+                  color: searchTerm ? "gray" : "#222222",
                 }}
               >
                 {searchTerm ? findTerm(nameTitle, searchTerm) : nameTitle}{" "}
-                <span className={styles.dateAutomate}>
+                {/* <span className={styles.dateAutomate}>
                   {" "}
                   {(automationData?.updatedAt || automationData?.createdAt) &&
                   formatAgoDate({
@@ -363,16 +378,19 @@ if(selectAutomate){
                   })}
 
 
-                </span>
+                </span> */}
               </div>
             ) : fullContent ? (
-              <div>
+              <div  style={{
+                fontSize: "14px",
+                margin: "0px",
+                ...customStyles,
+                color: "#222222",
+              }}>
                 {t("noTitleIn")} {automationData?.type}{" "}
-                <span className={styles.dateAutomate}>
-               
+                {/* <span className={styles.dateAutomate}>
                 {formatAgoDate({dateString: automationData?.updatedAt || automationData?.createdAt,t})}
- 
-                </span>
+                </span> */}
               </div>
             ) : null}
 
@@ -401,6 +419,7 @@ if(selectAutomate){
                   fontWeight: searchTerm ? "300" : "400",
                   margin: "4px 0px",
                   fontSize: description ? "12px" : "13px",
+                  color:"#717171"
                 }}
                 className={styles.automate_name}
               >
@@ -415,7 +434,17 @@ if(selectAutomate){
         </div>
         {fullContent && (
           <div className={styles.buttons_contains}>
-            <button
+            <div className={styles.redContainer}>
+              <button style={{all:"unset"}}>
+              234
+              </button>
+            </div>
+            <div className={styles.greenContainer}>
+            <button style={{all:"unset"}}>
+              234
+              </button>
+            </div>
+            {/* <button
               onClick={(e) => {
                 e.stopPropagation();
                 if(setRoleAutomate) setRoleAutomate(rol);
@@ -424,8 +453,37 @@ if(selectAutomate){
               className={styles.button_edit}
             >
               <PencilEdit />
-            </button>
-            {showDeleteButton && (
+            </button> */}
+            {/* <div className={`${styles.icon} ${_loadingTime !== null ? styles.panelAutomate : ''} ${contentTelematel && `${styles.boxShadow}`}`}>
+            {isLoading && (
+              <div className={styles.progressContainer}>
+                <svg className={styles.progressSvg} viewBox="0 0 36 36">
+                  <path
+                    className={styles.progressBackground}
+                    d="M18 2.0845
+                      a 15.9155 15.9155 0 0 1 0 31.831
+                      a 15.9155 15.9155 0 0 1 0 -31.831"
+                  />
+                  <path
+                    className={styles.progressBar}
+                    strokeDasharray={`${(currentTime / loadingTime) * 100}, 100`}
+                    d="M18 2.0845
+                      a 15.9155 15.9155 0 0 1 0 31.831
+                      a 15.9155 15.9155 0 0 1 0 -31.831"
+                  />
+                </svg>
+                <div className={styles.timerText}>{formatTime(currentTime)}</div>
+              </div>
+            )}
+            <img
+              className={styles.image}
+              src={image}
+              alt="logo"
+              onLoad={() => setIconSkeleton(true)}
+              style={contentTelematel ? { width: "34px", height: "34px", border:"1px solid grey", borderRadius:"100%" }: { width: "34px", height: "34px", border:"1px solid grey", borderRadius:"100%"}}
+            />
+          </div> */}
+            {/* {showDeleteButton && (
               <div
               onClick={(e) => {
                 e.stopPropagation();
@@ -438,7 +496,8 @@ if(selectAutomate){
               >
               <CircleDeleteSVG />
             </div>
-            )}
+            )} */}
+            <ThreeVerticalPoints/>
           </div>
         )}
       </div>
