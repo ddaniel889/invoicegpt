@@ -118,5 +118,11 @@
   "1month": "1 Mes" ,
   "3month": "3 Meses" ,
   "6month": "6 Meses" ,
-  "1year": "1 Año" 
+  "1year": "1 Año",
+  "completedSuccessfully":"Completado con éxito",
+  "failedByError":"Fallido por error",
+  "pendingGluing":"Pendiente (encolado)",
+  "tokenConsumption":"Consumo de tokens",
+  "cost":"Coste",
+  "allSingular":"Todo"
 }
