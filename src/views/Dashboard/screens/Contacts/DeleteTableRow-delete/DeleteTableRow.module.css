@@ -1,9 +1,0 @@
-.DeleteTableRowContainer {
-  width: 80%;
-  background-color: var(--white-background);
-  margin: 0 auto;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}

@@ -360,7 +360,7 @@
 }
 
 .filterButton {
-    border: 1px solid #dcdcdc;
+    border: 1px solid var(--ececf1-border);
     background: var(--white-background);
     border-radius: 20px;
     padding: 4px 12px;
@@ -380,6 +380,10 @@
     padding: 4px 12px;
     border-radius: 20px;
     cursor: pointer;
+    svg{
+        fill: var(--_16c098-color);
+        color: var(--_16c098-color);
+    }
 }
 
 .searchButton {

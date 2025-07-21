@@ -8,10 +8,11 @@
 .navTabs {
     display: flex;
     gap: 10px;
-    .buttonsContainer{
-    overflow: scroll;
-    white-space: nowrap;
-      /* scrollbar-width: none; 
+
+    .buttonsContainer {
+        overflow: scroll;
+        white-space: nowrap;
+        /* scrollbar-width: none; 
   -ms-overflow-style: none;  */
     }
 
@@ -20,21 +21,22 @@
 } */
 }
 
-.firstPart{
-        display: flex;
-        flex-direction: row;
-        gap:5px;
-    }
+.firstPart {
+    display: flex;
+    flex-direction: row;
+    gap: 5px;
+}
 
 @media (width<=500px) {
     .navTabs {
         flex-direction: column;
     }
 
-    .firstPart{
+    .firstPart {
         display: flex;
         flex-direction: column;
     }
+
     .contactStats {
         flex-direction: column;
     }
@@ -60,20 +62,21 @@
     color: var(--1e293b-color);
 }
 
-.searchContainer{
+.searchContainer {
     display: flex;
 }
 
-.searchSection{
+.searchSection {
     width: 100%;
 }
+
 .searchBar {
     position: relative;
     height: 36px;
     display: flex;
     align-items: center;
     /* padding: 0 10px; */
-    border: 1px solid #e2e8f0;
+    border:1px solid var(--ececf1-border) ;
     border-radius: 6px;
     /* width: 100%; */
     padding: 0px 5px;
@@ -165,7 +168,7 @@
     flex: 1 1;
 }
 
-.documentId{
+.documentId {
     font-weight: 600;
     margin-right: 8px;
     color: var(--1e293b-color);
@@ -246,7 +249,7 @@
             font-size: 14px;
             display: inline-flex;
             align-items: center;
-            gap: 4px;   
+            gap: 4px;
         }
     }
 
@@ -264,7 +267,8 @@
 
     font-weight: bold;
 }
-.contactRightColumn{
+
+.contactRightColumn {
     font-weight: 500;
     color: var(--1e293b-color);
     font-size: 12px;
@@ -272,18 +276,19 @@
     align-items: center;
     gap: 10px;
 
-    .thirdPart{
-            width: 10px;
-        }
+    .thirdPart {
+        width: 10px;
+    }
 }
+
 .contactAmount {
     display: flex;
     flex-direction: column;
-    gap:5px;
+    gap: 5px;
 
-    span{
+    span {
         white-space: nowrap;
-        color:#6e6e80
+        color: #6e6e80
     }
 
 }
@@ -344,194 +349,206 @@
     }
 }
 
-.LeftPanelContainer{
-     display: flex;
-            flex-direction: column;
-            gap: 8px;
-            width:100%;
+.LeftPanelContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
 }
 
-.sectionHeaderContainer{
+.sectionHeaderContainer {
     display: flex;
     flex-direction: column;
     gap: 10px;
     position: sticky;
     top: 0;
-    background: white;
     padding-top: 15px;
+    background: var(--white-background);
+    padding-top: 15px;
+    z-index: 1;
 }
 
-.contactItem{
+.contactItem {
     display: flex;
     padding: 12px 0px;
     border-bottom: 1px solid var(--ececf1-border);
 }
 
-.teamLeftColumn{
+.teamLeftColumn {
     display: flex;
 
-    .textContainer{
-        .topPart{
+    .textContainer {
+        .topPart {
             display: flex;
             gap: 5px;
             align-items: center;
             color: var(--_2-color);
 
-            button{
+            button {
                 border: none;
-    background: #FFCF63;
-    background-color: #FFCF63;
-    border-radius: 4px;
-    color: white;
-    font-size: 12px;
+                background: #FFCF63;
+                background-color: #FFCF63;
+                border-radius: 4px;
+                color: white;
+                font-size: 12px;
             }
         }
 
-        .bottomPart{
-        display: flex;
-        gap: 5px;
-    font-size: 12px;
-    color:var(--_71-color);
-    margin-top: 4px;
-    line-height: 1.4;
+        .bottomPart {
+            display: flex;
+            gap: 5px;
+            font-size: 12px;
+            color: var(--_71-color);
+            margin-top: 4px;
+            line-height: 1.4;
+            align-items: center;
+
+            .clearColor {
+                color: #b5b5b5;
+            }
+
+            .littlePoint {
+                padding: 1.3px;
+                border-radius: 100%;
+                background-color: var(--_71-color);
+            }
+        }
+    }
+}
+
+.btnContactInfoContainer {
+    display: flex;
     align-items: center;
-    .clearColor{
-        color: #b5b5b5;
+    gap: 5px;
+    width: 100%;
+    justify-content: center;
+    pointer-events: auto;
+
+    button {
+        border-radius: 999px;
+
+        svg {
+            color: var(--969595-fill);
+            fill: var(--969595-fill);
+        }
+
+        .activeBtn {
+            color: var(--_10a37f-border);
+            fill: var(--_10a37f-border);
+        }
     }
 
-    .littlePoint{
-        padding: 1.3px;
-        border-radius: 100%;
-        background-color: var(--_71-color);
+    svg {
+        width: 20px;
+        height: 20px;
     }
-    }
-}
-}
-
-.btnContactInfoContainer{
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  width: 100%;
-  justify-content: center;
-  pointer-events: auto;
-  button{
-    border-radius: 999px;
-    svg{
-      color: var(--969595-fill);
-      fill: var(--969595-fill);
-    }
-    .activeBtn{
-      color: var(--_10a37f-border);
-      fill: var(--_10a37f-border);
-    }
-  }
-  svg{
-    width: 20px;
-    height: 20px;
-  }
 }
 
 .progressWrapper {
-  /* margin: 16px 0; */
+    /* margin: 16px 0; */
 }
 
 .progressBar {
-  width: 100%;
-  height: 10px;
-  background-color: #c9c9cc;
-  border: 1px solid var(--ced4da-border);
-  overflow: hidden;
-  border-radius: 100px;
-  box-sizing: border-box;
-  display: flex;
-  justify-content: end;
+    width: 100%;
+    height: 10px;
+    background-color: #c9c9cc;
+    border: 1px solid var(--ced4da-border);
+    overflow: hidden;
+    border-radius: 100px;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: end;
 }
 
 .progressFill {
-  height: 100%;
-  background-color: var(--_10a37f-background);
-  transition: width 0.3s ease;
-  border-radius: 2px;
+    height: 100%;
+    background-color: var(--_10a37f-background);
+    transition: width 0.3s ease;
+    border-radius: 2px;
 }
 
-.documentsRoutes{
+.documentsRoutes {
     font-weight: bold;
-    display:flex;
+    display: flex;
     gap: 15px;
     padding: 8px 0px;
-    svg{
+
+    svg {
         fill: #b3b3b3
     }
-    .firstSpan{
+
+    .firstSpan {
         color: #b3b3b3;
 
     }
 }
 
-.documentsDontFound{
+.documentsDontFound {
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 50px;
     gap: 25px;
-    span{
 
-    }
-    svg{
+    span {}
 
-    }
+    svg {}
 }
 
-.documentItem{
+.documentItem {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 20px 15px;
-    .left{
+
+    .left {
         display: flex;
         align-items: center;
         gap: 15px;
 
-        .textContainer{
+        .textContainer {
             display: flex;
             flex-direction: column;
-            
-            .firstSpan{
-                color:var(--_6-color)
+
+            .firstSpan {
+                color: var(--_6-color)
             }
-            .secondSpan{
-                color:#c2c2c2
+
+            .secondSpan {
+                color: #c2c2c2
             }
         }
 
     }
 
 
-    .right{
+    .right {
         display: flex;
         align-items: center;
         gap: 5ps;
-        .firstPart{
-             color: #9FA3A9;
-             align-items: center;
-            .textContainer{
+
+        .firstPart {
+            color: #9FA3A9;
+            align-items: center;
+
+            .textContainer {
                 display: flex;
                 flex-direction: column;
-                font-size: 12px; 
+                font-size: 12px;
                 align-items: end;
-                color:#667085;
+                color: #667085;
 
-                .clear{
-                    color:#9fa3a9;
+                .clear {
+                    color: #9fa3a9;
                 }
             }
 
-              .lessSeparator{
-                padding: 0px 10px ;
-                 color:#667085;
+            .lessSeparator {
+                padding: 0px 10px;
+                color: #667085;
             }
-            .pointSeparator{
+
+            .pointSeparator {
                 width: 5px;
                 height: 5px;
                 border-radius: 50%;
@@ -540,72 +557,80 @@
                 /* margin-left:5px; */
 
             }
-            .pointsSeparator{
-                 padding: 0px 5px ;
-                  color:#667085;
+
+            .pointsSeparator {
+                padding: 0px 5px;
+                color: #667085;
             }
-            .barSeparator{
-                 color:#667085;
+
+            .barSeparator {
+                color: #667085;
                 padding: 0px 10px;
-    border-right: 1px solid #9fa3a9;
-    border-left: 1px solid #9fa3a9;
-    height: 20px;
+                border-right: 1px solid #9fa3a9;
+                border-left: 1px solid #9fa3a9;
+                height: 20px;
 
             }
         }
-        .secondtPart{
+
+        .secondtPart {
             display: flex;
-    align-items: center;
-    gap: 10px;
+            align-items: center;
+            gap: 10px;
         }
-        .thirdPart{
+
+        .thirdPart {
             width: 10px;
         }
     }
 }
 
-.incomeItemContainer{
+.incomeItemContainer {
     padding: 0px 15px;
 }
 
-.incomeItem{
+.incomeItem {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 20px 0px;
-    border-bottom: 1px solid #C9C9CC;
-    .left{
-        span{
+    border-bottom: 1px solid var(--ececf1-border);
+
+    .left {
+        span {
             font-weight: 500;
         }
 
     }
 
 
-    .right{
+    .right {
         display: flex;
         align-items: center;
         gap: 5ps;
-        .firstPart{
-             color: #9FA3A9;
-             align-items: center;
-            .textContainer{
+
+        .firstPart {
+            color: #9FA3A9;
+            align-items: center;
+
+            .textContainer {
                 display: flex;
                 flex-direction: column;
-                font-size: 12px; 
+                font-size: 12px;
                 align-items: end;
-                color:#667085;
+                color: #667085;
 
-                .clear{
-                    color:#9fa3a9;
+                .clear {
+                    color: #9fa3a9;
                 }
             }
 
-              .lessSeparator{
-                padding: 0px 10px ;
-                 color:#667085;
+            .lessSeparator {
+                padding: 0px 10px;
+                color: #667085;
             }
-            .pointSeparator{
+
+            .pointSeparator {
                 width: 5px;
                 height: 5px;
                 border-radius: 50%;
@@ -614,85 +639,89 @@
                 /* margin-left:5px; */
 
             }
-            .pointsSeparator{
-                 padding: 0px 5px ;
-                  color:#667085;
+
+            .pointsSeparator {
+                padding: 0px 5px;
+                color: #667085;
             }
-            .barSeparator{
-                 color:#667085;
+
+            .barSeparator {
+                color: #667085;
                 padding: 0px 10px;
-    border-right: 1px solid #9fa3a9;
-    border-left: 1px solid #9fa3a9;
-    height: 20px;
+                border-right: 1px solid #9fa3a9;
+                border-left: 1px solid #9fa3a9;
+                height: 20px;
 
             }
         }
-        .secondtPart{
+
+        .secondtPart {
             display: flex;
-    align-items: center;
-    gap: 10px;
+            align-items: center;
+            gap: 10px;
         }
-        .thirdPart{
+
+        .thirdPart {
             width: 10px;
         }
     }
 }
 
 .typeContact {
-  display: flex;
-  background-color: var(--white-background);
-  border-radius: 6px;
-  -webkit-border-radius: 6px;
-  -moz-border-radius: 6px;
-  -ms-border-radius: 6px;
-  -o-border-radius: 6px;
-  padding: 12px 0px 0px 0px;
-  gap: 20px;
-  width: 100%;
-  height: fit-content;
-  box-sizing: border-box;
-  overflow-x: auto;
-
-  button {
-    background-color: transparent;
-    cursor: pointer;
-    color: var(--_6-color);
-    font-family: Inter;
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 600;
-    line-height: 24px;
-    border-radius: 8px;
-    -webkit-border-radius: 8px;
-    -moz-border-radius: 8px;
-    -ms-border-radius: 8px;
-    -o-border-radius: 8px;
-    /* border: 1px solid transparent !important; */
-    border: none !important;
-    /* flex: 1; */
-    background-color: transparent;
-    max-height: 40px;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    outline: none;
-    gap: 10px;
-    padding: 5px 10px;
+    background-color: var(--white-background);
+    border-radius: 6px;
+    -webkit-border-radius: 6px;
+    -moz-border-radius: 6px;
+    -ms-border-radius: 6px;
+    -o-border-radius: 6px;
+    padding: 12px 0px 0px 0px;
+    gap: 20px;
+    width: 100%;
+    height: fit-content;
+    box-sizing: border-box;
+    overflow-x: auto;
+
+    button {
+        background-color: transparent;
+        cursor: pointer;
+        color: var(--_6-color);
+        font-family: Inter;
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 24px;
+        border-radius: 8px;
+        -webkit-border-radius: 8px;
+        -moz-border-radius: 8px;
+        -ms-border-radius: 8px;
+        -o-border-radius: 8px;
+        /* border: 1px solid transparent !important; */
+        border: none !important;
+        /* flex: 1; */
+        background-color: transparent;
+        max-height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        outline: none;
+        gap: 10px;
+        padding: 5px 10px;
+    }
+
+    .selected {
+        background-color: #f4f4f4;
+        /* color: var(--_0d-color); */
+        border-radius: 8px;
+        border: none !important;
+        box-shadow:
+            0px 0px 2px 0px var(--_00000008-shadow),
+            0px 0px 0px 0px var(--_00000000-shadow),
+            0px 0px 0px 0px var(--_00000000-shadow);
+    }
 }
 
- .selected {
-    background-color: #f4f4f4;
-    /* color: var(--_0d-color); */
-    border-radius: 8px;
-    border:none !important;
-    box-shadow:
-      0px 0px 2px 0px var(--_00000008-shadow),
-      0px 0px 0px 0px var(--_00000000-shadow),
-      0px 0px 0px 0px var(--_00000000-shadow);
-  }
-}
-
-.statusColor{
+.statusColor {
     padding: 5px;
     border-radius: 50%;
     position: absolute;
@@ -700,15 +729,15 @@
     right: 0;
 }
 
-.pointColor{
+.pointColor {
     /* height: 2px;
     width: 2px; */
-     padding: 3.5px;
+    padding: 3.5px;
     border-radius: 100%;
     background-color: #10A37F;
 }
 
-.teamRightColumn{
+.teamRightColumn {
     font-weight: 500;
     color: var(--1e293b-color);
     font-size: 12px;
@@ -716,11 +745,11 @@
     align-items: center;
     gap: 10px;
 
-    .firstPart{
+    .firstPart {
         display: flex;
         flex-direction: column;
 
-        .topPart{
+        .topPart {
             display: flex;
             justify-content: end;
             gap: 15px;
@@ -728,41 +757,43 @@
             color: #8C90A2;
         }
 
-        .bottomPart{
+        .bottomPart {
             display: flex;
             gap: 5px;
             align-items: center;
-            color:#acacac;
+            color: #acacac;
 
-            .blackColor{
-                color:var(--_6-color)
-            }
-            .pointColor{
-                color:var(--_6-color)
+            .blackColor {
+                color: var(--_6-color)
             }
 
-            button{
+            .pointColor {
+                color: var(--_6-color)
+            }
+
+            button {
                 border: none;
-    background: #71717a;
-    border-radius: 4px;
-    color: white;
-    font-size: 12px;
+                background: #71717a;
+                border-radius: 4px;
+                color: white;
+                font-size: 12px;
             }
         }
     }
-    .thirdPart{
-            width: 10px;
-        }
+
+    .thirdPart {
+        width: 10px;
+    }
 }
 
-.teamItem{
+.teamItem {
     display: flex;
     padding: 12px 0px;
     border-bottom: 1px solid var(--ececf1-border);
     justify-content: space-between;
 }
 
-.imageProfileDefault{
+.imageProfileDefault {
     padding: 20px;
     background-color: #10A37F;
     border-radius: 100%;

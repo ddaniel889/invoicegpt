@@ -694,7 +694,7 @@ const ChatExplorer = ({
                     ))}
 
                   {[...filteredAgents].some((agent) => agent.type === "public") && (
-                    <li className={`${styles.publicAgentsLabel} ${styles.liSinHover}`}>
+                    <li className={`${styles.liSinHover}`}>
                       <strong>{t("publicAgents")}</strong>
                     </li>
                   )}

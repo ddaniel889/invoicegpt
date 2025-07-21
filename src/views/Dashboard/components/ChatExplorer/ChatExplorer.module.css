@@ -200,6 +200,15 @@
                 }
             }
 
+            .liSinHover{
+                background: transparent;
+                padding: 0px;
+                border-radius: 0px;
+                &:hover{
+                    background: transparent;
+                }
+            }
+
             .pinnedIcon {
                 display: block;
 
