@@ -863,6 +863,16 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const menuItems = [
     {
+      icon: <DashboardBlackIcon />,
+      text: t("dashboard"),
+      action: () => {
+        navigate("/admin/home");
+        setShowOptions(false);
+      },
+      shortCut: "Alt + H",
+
+    },
+    {
       icon: <SettingBlackIcon />,
       text: t("setting"),
       action: () => {
@@ -877,21 +887,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       },
       shortCut: "Alt + S",
     },
-    {
-      icon: <DashboardBlackIcon />,
-      text: t("dashboard"),
-      action: () => {
-        navigate("/admin/home");
-        setShowOptions(false);
-      },
-      shortCut: "Alt + H",
-
-    },
+    
     {
       icon: <GptsBlackIcon />,
-      text: t("bots"),
+      // text: t("bots"),
+      text: 'Modo Avión',
       action: () => {
-        navigate(`/admin/agent`, {
+        navigate(`/admin/s`, {
           state: { backgroundLocation: location },
         })
         setShowOptions(false)
@@ -1087,51 +1089,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             <MenuMobileIcon />
           </div>
         </div>
-        {/* <div className={styles.popUpNewsCarousel}>
-          <div className={styles.popUpNewsCarouselContent}>
-            {news.map((item, index) => (
-              <div
-                key={index}
-                className={styles.popUpNewsCarouselItem}
-                onClick={() => {
-                  setSelectedNews(news.slice(0, 5));
-                  setShowPopUpNews(true);
-                }}
-                data-tooltip={item.title}
-              >
-                <img
-                  src={
-                    item.image && item.image.startsWith("http")
-                      ? item.image
-                      : "https://cdn-icons-png.flaticon.com/512/21/21601.png"
-                  }
-                  alt={item.title}
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src =
-                      "https://cdn-icons-png.flaticon.com/512/21/21601.png";
-                  }}
-                />
-                <div className={styles.popUpNewsCarouselItemContent}>
-                  <b>
-                    {item.title?.slice(0, 32)}
-                    {item.title?.length > 32 ? "..." : ""}
-                  </b>
-                  <p>
-                    {item.description?.slice(0, 32)}
-                    {item.description?.length > 32 ? "..." : ""}
-                  </p>
-                  <span>{item.time}</span>
-                </div>
-                {item.variation?.includes("-") ? (
-                  <IconArrowDown />
-                ) : item.variation?.includes("+") ? (
-                  <IconArrowUp />
-                ) : null}
-              </div>
-            ))}
-          </div>
-        </div> */}
+       
         <div className={styles.NavarSearchExpand}>
           <div className={`${styles.NavarSearchExpandInput} ${isFocus ? styles.isFocus : ''}`}>
             <IconSearch />
@@ -1236,14 +1194,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             >
               <ChatIcon />
             </a>
-            {/* <a
-              onClick={() => {
-                navigate('/admin/calendar')
-              }}
-              data-tooltip={t("calendar")}
-            >
-             <CalendarIcon />
-            </a> */}
             <a
               href="#!"
               onClick={handleClick}
@@ -1303,6 +1253,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 // setFromPath("notification");
                 setFromPath("calendar/schedule");
               }}
+              
             >
               <DotsNotification />
               {/* <CalendarIcon /> */}
@@ -1330,7 +1281,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 </span>
               </div>
 
-              <div>
+              <div className={`${styles.profileImageOff} ${true ? styles.active : ''}`}>
                 {user?.profileImage && !imageError ? (
                   <img
                     className={styles.profileImage}

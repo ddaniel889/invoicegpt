@@ -1,5 +1,5 @@
 const axios = require("axios");
-const tiktoken = require("tiktoken");
+// const tiktoken = require("tiktoken");
 const { v4: uuidv4 } = require('uuid');
 
 const { extractCodeBlocks } = require("./automate/utils");
@@ -32,16 +32,22 @@ const meetGPT = async ({
       // console.log('esto es prompt dentro de gpt meet', prompt)
 
       console.log('prompt', prompt)
+      // token openai
       const skProjRegex = /^sk-proj-[A-Za-z0-9-_]{100,}$/;
-
+      // token calude gemini
+      const skCaludeRegex = /^sk-calude-[A-Za-z0-9-_]{100,}$/;
 
       if (skProjRegex.test(prompt)) {
         // const userData = {
         //   id: id,
         //   tokenGPT: prompt
         // }
+        // type openai
+        // type claude
 
-        // updateAccount
+        // verify si ese token ya existe
+
+        // updateAccountToken
         const text = `El token ha sido ingresado correctamente. ¡Acceso autorizado! 🎉`
 
         sendTextData({
@@ -560,11 +566,7 @@ const meetGPT = async ({
         })
 
         console.log('apiiiii')
-        // sendTextData({
-        //   res,
-        //   text: 'google',
-        //   type: 'text'
-        // })
+
 
         resolve({
           success: true,
@@ -3763,6 +3765,8 @@ const createTableFromApi = async ({
 
 
 
+// ------------------------------------------------------------
+
 
 const addDoc = async ({
   res,
@@ -4223,8 +4227,6 @@ const openDoc = async ({
   }
 
 }
-
-
 
 const cancelDoc = async ({
   res,

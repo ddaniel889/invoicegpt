@@ -1,51 +1,55 @@
-.mainContainer{
-display: grid;
+.mainContainer {
+  display: grid;
   grid-template-columns: 3fr 0px;
   transition: grid-template-columns 1.9s ease;
   width: 100%;
   height: 100%;
 }
 
-.tablesContainer{
-    width: 100%;
-    padding: 15px;
-    /* height: calc(100vh - 83px); */
-    overflow-y: scroll;
+.tablesContainer {
+  width: 100%;
+  padding: 15px;
+  /* height: calc(100vh - 83px); */
+  overflow-y: scroll;
 
-  scrollbar-width: none; /* Firefox */
-display: flex
-;
-    flex-direction: column;
-    box-sizing: border-box;
+  scrollbar-width: none;
+  /* Firefox */
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
 
-  
+
 }
+
 .tablesContainer::-webkit-scrollbar {
-  display: none; /* Chrome, Safari y Edge */
+  display: none;
+  /* Chrome, Safari y Edge */
 }
 
 .sectionTableMore {
   grid-template-columns: 3fr 300px;
 }
-.sectionTableMoreBill{
+
+.sectionTableMoreBill {
   grid-template-columns: 3fr 400px;
 }
 
-.tableHeader{
+.tableHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
   flex-wrap: wrap;
 }
-.editContainer{
+
+.editContainer {
   position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.selectContainer{
+.selectContainer {
   position: absolute;
   right: 0;
   top: 100%;
@@ -58,7 +62,8 @@ display: flex
   width: 115px;
   z-index: 9999;
   padding: 4px;
-  >div{
+
+  >div {
     width: 100%;
     padding: 8px 16px;
     border: none;
@@ -70,44 +75,50 @@ display: flex
     border-radius: 4px;
     box-sizing: border-box;
     transition: background-color 0.2s ease-in-out;
-    &:hover{
+
+    &:hover {
       background-color: var(--f5-background);
     }
   }
 }
-.dotsEdit{
+
+.dotsEdit {
   transform: rotate(90deg);
 }
-.headerInfoAccount{
-    display: flex;
-    align-items: center;
+
+.headerInfoAccount {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+  height: auto;
+  justify-content: space-between;
+  box-sizing: border-box;
+  /* flex-wrap: wrap; */
+  padding: 0px 0px 10px;
+
+  .infoAccount {
     width: 100%;
-    gap: 10px;
-    height: auto;
-    justify-content: space-between;
+    min-height: 60px;
+    max-height: 100%;
+    border: 1px solid var(--ececf1-border);
+    border-radius: 12px;
+    padding: 8px;
+    height: 100%;
     box-sizing: border-box;
-    flex-wrap: wrap;
-    padding: 0px 0px 10px;
-    .infoAccount{
-      flex: 0 1 auto;
-        min-width: 150px;
-        min-height: 60px;
-        max-height: 60px;
-        border: 1px solid var(--ececf1-border);
-        border-radius: 12px;
-        padding: 8px;
-        height: 100%;
-        box-sizing: border-box;
-        p,h3{
-            margin: 0;
-        }
+
+    p,
+    h3 {
+      margin: 0;
     }
-    .newTable{
-        background-color: #ECECF1;
-        color: #10A37F;
-        border: 1px solid transparent;
-        cursor: pointer;
-    }
+  }
+
+  .newTable {
+    background-color: #ECECF1;
+    color: #10A37F;
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
 }
 
 .table {
@@ -162,16 +173,18 @@ display: flex
 }
 
 
-.tableNameEditContainer{
+.tableNameEditContainer {
   display: flex;
   align-items: center;
   gap: 5px;
-  input[disabled]{
-background-color: transparent;
-outline: none;
-border: none;
+
+  input[disabled] {
+    background-color: transparent;
+    outline: none;
+    border: none;
   }
-  input{
+
+  input {
     padding: 8px;
     border: none;
     outline: none;
@@ -180,12 +193,12 @@ border: none;
   }
 }
 
-.editButton{
-cursor: pointer;  
+.editButton {
+  cursor: pointer;
 }
 
-.iconsTypeTable{
-  svg{
+.iconsTypeTable {
+  svg {
     fill: var(--_030303-color);
     color: var(--_030303-color);
     height: 20px;
@@ -193,20 +206,21 @@ cursor: pointer;
   }
 }
 
-.tablesContent{
+.tablesContent {
   display: flex;
   flex-direction: column;
   gap: 30px;
 }
 
-.optionsTd{
+.optionsTd {
   display: flex;
   flex-direction: row-reverse;
 }
 
-.optionsTr{
+.optionsTr {
   transition: all 300ms;
 }
+
 .optionsTr:hover {
   zoom: 1.05;
   box-shadow:
@@ -215,9 +229,9 @@ cursor: pointer;
 }
 
 
-.optionsTr:hover{
-  .optionsTd{
-    .edit{
+.optionsTr:hover {
+  .optionsTd {
+    .edit {
       opacity: 1;
     }
   }
@@ -232,7 +246,7 @@ cursor: pointer;
   justify-content: center;
 }
 
-.inputWrapperHover:hover{
+.inputWrapperHover:hover {
   .inputContainer {
     opacity: 1;
   }
@@ -241,9 +255,9 @@ cursor: pointer;
 .inputContainer {
   background-color: var(--_52525261-background);
   transition: all 300ms;
-  width:25px;
+  width: 25px;
   border-radius: 999px;
-  height:25px;
+  height: 25px;
 
   padding: 2px;
   display: flex;
@@ -256,12 +270,14 @@ cursor: pointer;
   transform: translate(-50%, -50%);
   opacity: 0;
 }
+
 .optionsPopupContainer {
   position: absolute;
   z-index: 9999;
   bottom: 0px;
   left: 40px;
 }
+
 .edit {
   position: relative;
   display: flex;
@@ -269,10 +285,12 @@ cursor: pointer;
   align-items: end;
   opacity: 0;
   padding: 0;
+
   a {
     color: var(--_073f31-color);
 
   }
+
   .dotsOptions {
     cursor: pointer;
     transform: rotate(90deg);
@@ -280,6 +298,7 @@ cursor: pointer;
     -moz-transform: rotate(90deg);
     -ms-transform: rotate(90deg);
     -o-transform: rotate(90deg);
+
     img {
       width: 18px;
       height: 18px;
@@ -292,9 +311,11 @@ cursor: pointer;
   flex-direction: column;
   gap: 3px;
   width: 100px;
+
   a {
     font-weight: bold;
   }
+
   a,
   span {
     color: var(--_073f31-color);
@@ -307,18 +328,20 @@ cursor: pointer;
   display: flex;
   align-items: center;
   gap: 5px;
+
   img {
     width: 30px;
     height: 30px;
     object-fit: cover;
   }
-  > div {
+
+  >div {
     display: flex;
     flex-direction: column;
   }
 }
 
-.popupContainer{
+.popupContainer {
   position: absolute;
   top: 0;
   overflow: hidden;
@@ -329,7 +352,7 @@ cursor: pointer;
 
 }
 
-.popupContainerVisible  {
+.popupContainerVisible {
   transform: translateX(0);
   opacity: 1;
 

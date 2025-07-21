@@ -528,7 +528,7 @@ const HomeExplorer = ({
             )}
 
 
-            <TableInfo />
+            {/* <TableInfo /> */}
         </>
     );
 };

@@ -102,7 +102,7 @@
     &::after {
       content: "";
       position: absolute;
-      top: calc(100% - 2px);
+      top: calc(100% - 1px);
       left: 50%;
       transform: translateX(-50%);
       border: 5px solid transparent;
@@ -234,8 +234,12 @@
 
   a {
     cursor: pointer;
-    padding: 5px 8px;
     position: relative;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 
     &:hover {
       background: var(--ececf1-background);
@@ -261,6 +265,178 @@
 
 
 }
+
+
+
+
+/* Animación de pulso para llamada */
+/* .pulseCall {
+  position: relative;
+  display: inline-block;
+}
+
+.pulseCall::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(45deg, rgba(16, 163, 127, 0.8), rgba(22, 192, 152, 0.6), rgba(16, 163, 127, 0.4));
+  transform: translate(-50%, -50%);
+  animation: pulseExpand 2s ease-in-out infinite;
+  z-index: -1;
+}
+
+.pulseCall::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(45deg, rgba(16, 163, 127, 0.6), rgba(22, 192, 152, 0.4), rgba(16, 163, 127, 0.2));
+  transform: translate(-50%, -50%);
+  animation: pulseExpand 2s ease-in-out infinite 0.5s;
+  z-index: -2;
+}
+
+@keyframes pulseExpand {
+  0% {
+    width: 100%;
+    height: 100%;
+    opacity: 1;
+    border-radius: 50%;
+  }
+  50% {
+    width: 200%;
+    height: 200%;
+    opacity: 0.7;
+    border-radius: 50%;
+  }
+  100% {
+    width: 300%;
+    height: 300%;
+    opacity: 0;
+    border-radius: 50%;
+  }
+} */
+
+/* .profileImageOff {
+}
+
+.profileImageOn {
+  background: blue;
+} */
+
+
+.profileImageOff {
+  outline: 2px solid #000;
+
+  &.active {
+    outline: 2px solid #10a37f;
+    border-radius: 24px;
+    width: 40px;
+    height: 40px;
+    animation: pulseGlow 1.5s ease-in-out;
+
+    &:hover {
+      outline: 2px solid #000;
+      animation: unset !important;
+    }
+
+    &::after {
+      background: linear-gradient(45deg, rgba(16, 163, 127, 0.8), rgba(239, 68, 68, 0.6), rgba(16, 163, 127, 0.4));
+      animation: pulseExpandActive 1.5s ease-in-out;
+    }
+
+    &::before {
+      background: linear-gradient(45deg, rgba(16, 163, 127, 0.6), rgba(239, 68, 68, 0.4), rgba(16, 163, 127, 0.2));
+      animation: pulseExpandActive 1.5s ease-in-out 0.3s;
+    }
+  }
+}
+
+@keyframes pulseExpandActive {
+  0% {
+    width: 100%;
+    height: 100%;
+    opacity: 1;
+    border-radius: 50%;
+  }
+
+  50% {
+    width: 180%;
+    height: 180%;
+    opacity: 0.8;
+    border-radius: 50%;
+  }
+
+  100% {
+    width: 250%;
+    height: 250%;
+    opacity: 0;
+    border-radius: 50%;
+  }
+}
+
+@keyframes pulseGlow {
+
+  0%,
+  100% {
+    box-shadow: 0 0 5px rgba(16, 163, 127, 0.5);
+  }
+
+  50% {
+    box-shadow: 0 0 20px rgba(16, 163, 127, 0.8), 0 0 30px rgba(16, 163, 127, 0.6);
+  }
+}
+
+
+.timeHour {
+  margin-top: 4px;
+  display: block;
+  padding: 1px 4px 2px;
+  transition: color 0.3s ease;
+  background: #000000;
+  position: absolute;
+  top: 0px;
+  right: 0px;
+  border-radius: 4px;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.timeHour.paused {
+  background: red;
+}
+
+.timeHour {
+  margin-top: 4px;
+  display: block;
+  padding: 1px 4px 2px;
+  transition: color 0.3s ease;
+  background: #000000;
+  position: absolute;
+  top: 0px;
+  right: 0px;
+  border-radius: 4px;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.timeHour.paused {
+  background: red;
+}
+
+
+
+
+
+
+
 
 .profileImage {
   width: 40px;

@@ -108,8 +108,11 @@
                 align-items: center;
                 justify-content: center;
                 position: relative;
-                background: red;
+                /* background: red; */
                 border-radius: 6px;
+
+                
+            
 
                 svg {
                     width: 21px;
@@ -161,6 +164,13 @@
                 span {
                     display: none;
                 }
+            }
+        }
+
+
+        .menuItemIcon {
+            &:hover{
+                background: var(--f5-background);
             }
         }
     }

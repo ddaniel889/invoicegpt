@@ -1,23 +1,11 @@
 import styles from "./PanelTemplate.module.css";
 import FileExplorer from "../../components/FileExplorer/FileExplorer.jsx";
-// import InvoiceForm from "../../components/InvoiceForm/InvoiceForm.jsx";
-// import Preview from "../../components/Preview/Preview.jsx";
-// import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
 import NavbarAdmin from "../../components/NavbarAdmin/NavbarAdmin.jsx";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-// import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
-// import { ReactComponent as ChatIcon } from "../../assets/chatIcon.svg";
-// import { ReactComponent as PanelMobileIcon } from "../../assets/panelMobileIcon.svg";
-// import { ReactComponent as FileMobileIcon } from "../../assets/fileIcon.svg";
-// import { ReactComponent as BoxIcon } from "../../assets/boxIcon.svg";
-// import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
-// import { ReactComponent as ClientIcon } from "../../assets/clientsIcon.svg";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useEffect } from "react";
-// import GetPlusButton from "../GetPlusButton/GetPlusButton.jsx";
-// import { setSearchPath } from "../../../../slices/userSlices.js";
 import HomeExplorer from "../HomeExplorer/HomeExplorer.jsx";
 import ChatExplorer from "../ChatExplorer/ChatExplorer.jsx";
 
@@ -113,22 +101,6 @@ const PanelTemplate = ({
   const agentId = localStorage.getItem("selectedAgentId");
   const chatId = localStorage.getItem("selectedChatId");
 
-  // const cameFromInside = sessionStorage.getItem("internalNavigation")
-  // console.log("cameFromInside", cameFromInside);
-
-  // const navEntries = performance.getEntriesByType("navigation");
-  // if (navEntries.length > 0 && navEntries[0].type === "reload") {
-  //   console.log("Refrescaste la página");
-  // } else if (navEntries[0].type === "navigate") {
-  //   console.log("Es una navegación normal (desde otro link)");
-  // } else if (navEntries[0].type === "back_forward") {
-  //   console.log("Viniste con el botón atrás o adelante");
-  // } else if (navEntries[0].type === "prerender") {
-  //   console.log("Estaba prerenderizada");
-  // }
-
-  // if(cameFromInside === "true"){
-  // console.log("esto es el use Effecyt de cameFromInside");
   useEffect(() => {
     const handleBeforeUnload = () => {
       navigate(`/admin/${fromPath}${location?.search}`);
@@ -145,10 +117,7 @@ const PanelTemplate = ({
   // }
 
   useEffect(() => {
-    // console.log('esto es fromPath', fromPath)
     localStorage.setItem("lastPath", fromPath);
-    // console.log('esto es params', params)
-    // console.log('esto es location', location)
 
     if (agentId && chatId && fromPath == 'chat') {
       navigate(`/admin/${fromPath}/${agentId}/${chatId}${location?.search}`, { state: location?.state });
@@ -157,14 +126,6 @@ const PanelTemplate = ({
     } else {
       navigate(`/admin/${fromPath}${location?.search}`, { state: location?.state });
     }
-    // else if(cameFromInside === "false" || cameFromInside === null) {
-    //   console.log("esto es el valor de cameFromInside false");
-    //   navigate(`/admin/${fromPath}${location?.search}`);
-    // }
-    // else if(cameFromInside === "true") {
-    //   console.log("esto es el valor de cameFromInside true");
-    //   navigate(`/admin/${fromPath}${location?.search}`,{ state: location?.state});
-    // }
   }, [fromPath]);
 
   useEffect(() => {
@@ -193,39 +154,25 @@ const PanelTemplate = ({
     };
   }, []);
 
-  // Scroll event handler
   useEffect(() => {
     const contentElement = contentRef.current;
     
     if (!contentElement) return;
 
     const handleScroll = () => {
-      // Get scroll metrics
       const { scrollTop, scrollHeight, clientHeight } = contentElement;
       const currentScrollPercentage = (scrollTop / (scrollHeight - clientHeight)) * 100;
       const isBottom = scrollTop + clientHeight >= scrollHeight - 10; // 10px threshold
       const isTop = scrollTop <= 10; // 10px threshold for top
       
-      // Update scroll states immediately
       setIsAtBottom(isBottom);
       setIsAtTop(isTop);
       setScrollPercentage(Math.round(currentScrollPercentage));
-      
-      // Log scroll information (you can remove this in production)
-      console.log('Scroll Info:', {
-        scrollTop,
-        scrollHeight,
-        clientHeight,
-        scrollPercentage: Math.round(currentScrollPercentage),
-        isAtBottom: isBottom,
-        isAtTop: isTop
-      });
+
     };
 
-    // Direct scroll handler for real-time detection
     contentElement.addEventListener('scroll', handleScroll, { passive: true });
     
-    // Initial check
     handleScroll();
 
     return () => {
@@ -292,13 +239,9 @@ const PanelTemplate = ({
     localStorage.setItem("isOpen", `${isOpen}`);
   }, [isOpen]);
 
-  // console.log("PanelTemplate render, isOpen:", isOpen);
-
-  // const { showModal } = useSelector((state) => state.user);
 
   const [path, setPath] = useState(window.location.pathname.split("/")[2]);
 
-  // const activeFileExplore = ['accounts', 'chat', 'docs', 'assets', 'contacts', 'tables', 'bots', 'chats', 'calendar', 'workflows', 'events', 'settings', 'plus', 'exploreCommunity'];
   const activeChatExplorer = ['chat', 'chats', 'marketplace'];
   const activeExpand = ['home', 'docs', 'contacts', 'assets', 'tables', 'calendar']
   const [activeFileExplore, setActiveFileExplore] = useState(false);
@@ -313,7 +256,9 @@ const PanelTemplate = ({
     // Check URL params for ?open to activate chat explorer
     const params = new URLSearchParams(window.location.search);
     if (params.get('open')) {
+      console.log("params", params);
       setActiveFileExplore(false);
+      setIsOpen(true);
     }
     // else {
     //   setActiveFileExplore(false);
@@ -332,12 +277,6 @@ const PanelTemplate = ({
     >
       <NavbarAdmin fromPath={fromPath} setFromPath={setFromPath} />
       <div className={styles.container}>
-        {/* {JSON.stringify(isOpen)} */}
-        {/* {JSON.stringify(path)} */}
-        {/* {JSON.stringify(path)}
-        {JSON.stringify(isOpen && activeExpand.includes(path))}
-        {JSON.stringify(isOpen)}
-        {JSON.stringify(activeExpand.includes(path))} */}
         <HomeExplorer
           isOpen={isOpen}
           setIsOpen={setIsOpen}
@@ -361,19 +300,8 @@ const PanelTemplate = ({
         />
 
         {isOpen && !activeFileExplore && activeChatExplorer.includes(path) && (
-          <>
             <ChatExplorer leftWidth={leftWidth}
             />
-            {/* {JSON.stringify(activeFileExplore)}d.lwcrm */}
-            {/* {activeFileExplore ? (
-            ) : activeChatExplorer.includes(path) && (
-              <ChatExplorer
-              />
-            )} */}
-
-            {/* {(isOpen && false) && ( */}
-            {/* {} */}
-          </>
         )}
 
 
