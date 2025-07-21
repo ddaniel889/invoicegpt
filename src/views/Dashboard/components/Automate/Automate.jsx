@@ -8,8 +8,11 @@ import { ReactComponent as IconLock } from "./panelAutomate/assets/icon_lock.svg
 import { ReactComponent as Automation } from "../../assets/automation.svg";
 import { ReactComponent as AutomationBlack } from "../../assets/automateBlack.svg";
 import { ReactComponent as EmptyAutomate } from "../../assets/emptyAutomate.svg";
+import { ReactComponent as AutomateEmpty } from "../../assets/automateEmpty.svg";
+import { ReactComponent as AutomateWhiteGrey } from "../../assets/automateWhiteGrey.svg";
 import { IoShareSocialSharp } from "react-icons/io5";
 import searchMagnify from "../../assets/searchMagnify.svg";
+import { ReactComponent as FilterIcon1InExplore }  from "../../assets/filterIcon1InExplore.svg"
 
 import automation from "../../assets/automation.svg";
 
@@ -31,6 +34,7 @@ import { useTranslation } from "react-i18next";
 import PaginationTables from "../PaginationTables/PaginationTables";
 import FiltersDropdownContainer from "../FiltersDropdownContainer/FiltersDropdownContainer";
 import { setAutomateSelected } from "../../../../slices/automateSlices";
+import { setRoleAutomateSlice, setSelectedAutomationDataSlice, setTypeContentAutomateSlice } from "../../../../slices/userSlices";
 
 const Automate = ({
   close,
@@ -66,6 +70,8 @@ const Automate = ({
   const [animateState, setAnimateState] = useState(null);
   const [filterCategory, setfilterCategory] = useState(null);
   const [filteredDate, setFilteredDate] = useState(null);
+  const [selected, setSelected] = useState(1)
+  const [selected2, setSelected2] = useState(1)
 
   // useEffect(() => {
   //   console.log('showModal', showModal)
@@ -78,6 +84,13 @@ const Automate = ({
   //   setAnimate(false);
   //   setTimeout(() => setAnimate(true), 300);
   // };
+  const handleShowContentAutomate = (
+    type,
+    automationData,
+  ) => {
+      dispatch(setTypeContentAutomateSlice(type))
+      dispatch(setSelectedAutomationDataSlice(automationData))
+  };
 
   useEffect(() => {
     if (search) {
@@ -86,7 +99,8 @@ const Automate = ({
           (automation) => automation._id == search
         );
         dispatch(setAutomateSelected(automationData));
-        typeContent(automationData?.type, automationData);
+        typeContent ? typeContent(automationData?.type, automationData):
+        handleShowContentAutomate(automationData?.type, automationData)
       }
     }
   }, [userAutomations]);
@@ -98,7 +112,7 @@ const Automate = ({
     setDataFilter(filteredData);
   };
 
-  const userId = useSelector((state) => state.user.user.id);
+  const userId = useSelector((state) => state?.user?.user?.id);
   useEffect(() => {
     dispatch(getAuth("Gmail"));
     dispatch(getUserDevices(userId));
@@ -266,17 +280,19 @@ const Automate = ({
     setShowIniAutomate(false);
   };
 
+ console.log('esto es filteredData',filteredData)
+
   return (
     <>
-      <div className={styles.container} onClick={handleCloseNewClient}></div>
+      {/* <div className={styles.container} onClick={handleCloseNewClient}></div> */}
       <div
         style={{ opacity: visible ? 1 : 0 }}
+        // ${animateState === "init" ? styles.scaleInitial : ""}
+        // ${animateState === "in" ? styles.scaleIn : ""}
+        // ${animateState === "out" ? styles.scaleOut : ""}
         className={`
           ${styles.content}
           ${styles.expand}
-          ${animateState === "init" ? styles.scaleInitial : ""}
-          ${animateState === "in" ? styles.scaleIn : ""}
-          ${animateState === "out" ? styles.scaleOut : ""}
           ${
             userAutomations?.length <= 0 && searchTerm.length === 0
               ? styles.iniAutomateContainer
@@ -286,48 +302,145 @@ const Automate = ({
           }
         `}
       >
-        <HeaderCard
-          title={
-            userAutomations?.length <= 0
-              ? t("selectWhereHaveYourDocuments")
-              : showIniAutomate
-                ? t("selectWhereHaveYourDocuments")
-                : t("automate")
-          }
-          setState={
-            showIniAutomate ||
-            (userAutomations?.length <= 0 && searchTerm.length) === 0
-              ? handleIniAutomate
-              : handleCloseNewClient
-          }
-          titleStyle={{
-            color: "var(--black-color)",
-            textAlign: "center",
-            fontFamily: "Inter",
-            fontSize: "19px",
-            fontStyle: "normal",
-            fontWeight: "500",
-            lineHeight: "130%",
-          }}
-          headerStyle={{
-            zIndex: "1",
-          }}
-        >
-          {showIniAutomate ||
-          (userAutomations?.length <= 0 && searchTerm.length) === 0 ? (
-            ""
-          ) : (
-            <>
+        <div className={styles.searchContainer}>
+              <div className={styles.searchInputWrapper}>
+                <div className={styles.searchIcon}>
+                  <img src={searchMagnify} alt="searchMagnify" />
+                </div>
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  placeholder={t("searchYourAutomates")}
+                  className={styles.searchInput}
+                  value={searchTerm}
+                  onChange={(e) => inputFilterAutomate(e)}
+                />
+                <FiltersDropdownContainer
+                  setSelectedFilters={setSelectedOption}
+                  selectedFilters={selectedOption}
+                  options={options}
+                />
+                <FilterIcon1InExplore />
+                <div
+                  style={{ marginLeft: "7px" }}
+                  className={styles.searchIconsWrappers}
+                >
+                  <img src={k} alt="kIcon" />
+                </div>
+              </div>
+            </div>
+
+            <div id="typeContact" className={`${styles.typeContact}`}>
+
+<React.Fragment >
+  <button
+    className={`${styles.categoryButton} ${styles.selected}`}
+    onClick={() => setSelected(1)}
+    type="button"
+  >
+    {t('completedSuccessfully')}
+    <span>0</span>
+  </button>
+</React.Fragment>
+<React.Fragment >
+  <button
+    className={`${styles.categoryButton} ${styles.selected}`}
+    onClick={() => setSelected(2)}
+    type="button"
+  >
+    {t('failedByError')}
+    <span>0</span>
+  </button>
+</React.Fragment>
+<React.Fragment >
+  <button
+    className={`${styles.categoryButton} ${styles.selected}`}
+    onClick={() => setSelected(3)}
+    type="button"
+  >
+    {t('pendingGluing')}
+    <span>0</span>
+  </button>
+</React.Fragment>
+<React.Fragment >
+  <button
+    className={`${styles.categoryButton} ${styles.selected}`}
+    onClick={() => setSelected(4)}
+    type="button"
+  >
+    {t('tokenConsumption')}
+    <span>0</span>
+  </button>
+</React.Fragment>
+<React.Fragment >
+  <button
+    className={`${styles.categoryButton} ${styles.selected}`}
+    onClick={() => setSelected(5)}
+    type="button"
+  >
+    {t('cost')}
+    <span>0</span>
+  </button>
+</React.Fragment>
+
+</div>
+
+   
+
+            <div className={styles.buttonsContainer} style={{width:"auto"}}>
+            <div id="typeContact" className={`${styles.typeContact}`} 
+            style={{padding: 0,
+              width: 'auto'}}>
+
+<React.Fragment >
+  <button
+    className={`${styles.categoryButton} ${selected2 == 1 && styles.selected}`}
+    onClick={() => {setSelected2(1)
+      setSelectedType(t('all'))
+    }}
+    type="button"
+  >
+    {t('allSingular')}
+    {selected2 == 1 && <span>0</span>}
+  </button>
+</React.Fragment>
+<React.Fragment >
+  <button
+    className={`${styles.categoryButton} ${selected2 == 2 && styles.selected}`}
+    onClick={() => {setSelected2(2)
+      setSelectedType(t('ERP'))
+    }}
+    type="button"
+  >
+    {t('ERP')}
+    {selected2 == 2 && <span>0</span>}
+  </button>
+</React.Fragment>
+<React.Fragment >
+  <button
+    className={`${styles.categoryButton} ${selected2 == 3 && styles.selected}`}
+    onClick={() => {setSelected2(3)
+      setSelectedType(t('CMR'))
+    }}
+    type="button"
+  >
+    {t('CMR')}
+    {selected2 == 3 && <span>0</span>}
+  </button>
+</React.Fragment>
+</div>
+<div className={styles.rightButtonsContainer} >
               <Button
                 headerStyle={{ all: "unset" }}
                 action={() => setShowIniAutomate((prev) => !prev)}
               >
                 <div className={styles.automationIconContainer}>
-                  <AutomationIconGrey />
+                  <AutomateWhiteGrey fill="#fff" />
                 </div>
               </Button>
               <Button
                 action={() => {
+                  typeContent ?(
                   typeContent("Gmail", {
                     labels: [
                       {
@@ -359,59 +472,65 @@ const Automate = ({
                     // showContentSelectInfoToProcess:{
                     //   info9:true
                     // }
-                  });
-                  setRoleAutomate("input");
+                  })): handleShowContentAutomate("Gmail", {
+                    labels: [
+                      {
+                        name: "",
+                        conditions: [
+                          {
+                            title: "",
+                            description: "",
+                          },
+                        ],
+                        newCondition: {
+                          title: "",
+                          description: "",
+                        },
+                        filters: [
+                          {
+                            id: Date.now(),
+                            conditionCurrency: {
+                              title: "",
+                              description: "",
+                            },
+                            conditionOperator: "CONTAINS",
+                            conditionValue: "",
+                            type: "Condition",
+                          },
+                        ],
+                      },
+                    ],
+                    // showContentSelectInfoToProcess:{
+                    //   info9:true
+                    // }
+                  })
+                  setRoleAutomate ? setRoleAutomate("input"):
+                  dispatch(setRoleAutomateSlice("input"))
                 }}
               >
                 {" "}
                 {t("newAutomate")}
               </Button>
-            </>
-          )}
-        </HeaderCard>
+            </div>
+            </div>
 
         {showIniAutomate ||
         (userAutomations?.length <= 0 && searchTerm.length) === 0 ? (
           <div className={styles.iniContainer}>
-            <IniAutomate typeContent={typeContent} type={type} />
+            <IniAutomate setShowIniAutomate={setShowIniAutomate} typeContent={typeContent} handleShowContentAutomate={handleShowContentAutomate}  type={type} />
           </div>
         ) : (
           <div className={styles.automate_content}>
-            <div className={styles.searchContainer}>
-              <div className={styles.searchInputWrapper}>
-                <div className={styles.searchIcon}>
-                  <img src={searchMagnify} alt="searchMagnify" />
-                </div>
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  placeholder={t("searchYourAutomates")}
-                  className={styles.searchInput}
-                  value={searchTerm}
-                  onChange={(e) => inputFilterAutomate(e)}
-                />
-                <FiltersDropdownContainer
-                  setSelectedFilters={setSelectedOption}
-                  selectedFilters={selectedOption}
-                  options={options}
-                />
-                <div
-                  style={{ marginLeft: "7px" }}
-                  className={styles.searchIconsWrappers}
-                >
-                  <img src={k} alt="kIcon" />
-                </div>
-              </div>
-            </div>
+            
 
             <div className={styles.contentContainerScroll}>
               <div className={styles.contentContainer}>
                 {!filteredData?.length && (
                   <div className={styles.noAutomations}>
-                    <EmptyAutomate
+                    <AutomateEmpty
                       width={180}
                       height={180}
-                      style={{ marginBottom: "5%" }}
+                      style={{ padding: "40px" }}
                     />
 
                     <span style={{ fontWeight: "bold" }}>
@@ -427,7 +546,7 @@ const Automate = ({
                     </div>
 
                     <div style={{ marginBottom: "5%" }}>
-                      <Button action={() => typeContent("Gmail")}>
+                      <Button action={() => typeContent ? typeContent("Gmail") :handleShowContentAutomate("Gmail") }>
                         {" "}
                         <Automation
                           height="21px"
@@ -471,6 +590,7 @@ const Automate = ({
                             fullContent={true}
                             type={filteredAutomation?.type}
                             typeContent={typeContent}
+                            handleShowContentAutomate={handleShowContentAutomate}
                             key={card.id}
                             name={filteredAutomation?.automateName}
                             nameTitle={card.inputValue}

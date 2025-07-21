@@ -48,7 +48,7 @@ import AccountsDashboard from "./views/Dashboard/AccountsDashboard.jsx";
 import NotificationsView from "./views/Dashboard/screens/NotificationsView/NotificationsView.jsx";
 import Loading from "./views/Dashboard/components/Loading/Loading.jsx";
 import ErrorPage from "./views/Dashboard/screens/ErrorPage/ErrorPage.jsx";
-
+import Automate from "./views/Dashboard/components/Automate/Automate.jsx";
 import ApiPage from "./views/Dashboard/screens/ApiPage/ApiPage.jsx";
 
 import HelpPage from "./views/Dashboard/screens/HelpPage/HelpPage.jsx";
@@ -339,6 +339,7 @@ const Layout = () => {
           <Route path="/panel/:id" element={<PanelTemplateWrapper><InvoicePanel /></PanelTemplateWrapper>} />
           <Route path="/panel" element={<PanelTemplateWrapper><InvoicePanel /></PanelTemplateWrapper>} />
           <Route path="/error" element={<PanelTemplateWrapper><ErrorPage /></PanelTemplateWrapper>} />
+          <Route path="/workflow" element={<PanelTemplateWrapper><Automate /></PanelTemplateWrapper>} />
           <Route path="*" element={<PanelTemplateWrapper isOpenChat={true}><ChatView /></PanelTemplateWrapper>} />
         </Routes>
         {backgroundLocation && (

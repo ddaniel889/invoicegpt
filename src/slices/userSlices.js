@@ -68,6 +68,9 @@ const userSlices = createSlice({
     fatherNewBill:"",
     totalPaginationTables:0,
     notes: [],
+    typeContentAutomateSlice:"",
+    selectedAutomationDataSlice:"",
+    roleAutomateSlice:"",
     categories: [{
       ref: "editNote",
       name: "Editar nota",
@@ -138,7 +141,17 @@ const userSlices = createSlice({
     },
     setFatherNewBill: (state, action) => {
       state.fatherNewBill = action.payload;
-    }
+    },
+    setTypeContentAutomateSlice: (state, action) => {
+      state.typeContentAutomateSlice = action.payload;
+    },
+    setSelectedAutomationDataSlice: (state, action) => {
+      state.selectedAutomationDataSlice = action.payload;
+    },
+    setRoleAutomateSlice: (state, action) => {
+      state.roleAutomateSlice = action.payload;
+    },
+    
   },
   extraReducers: (builder) => {
     builder
@@ -384,6 +397,9 @@ export const { setuser,
   setShowModal,
   setQuestion,
   setFatherNewBill,
+  setTypeContentAutomateSlice,
+  setSelectedAutomationDataSlice,
+  setRoleAutomateSlice,
   setNotes,
   setCategories
 } = userSlices.actions;
