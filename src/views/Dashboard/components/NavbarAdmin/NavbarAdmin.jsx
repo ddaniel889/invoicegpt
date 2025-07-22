@@ -226,10 +226,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         (option) => option === lastSegment
       );
       setCurrentSetting(matchedOption || null);
-      setShowSidebar(true);
+      // setShowSidebar(true); // This line was removed as per the new_code
     } else if(location.pathname.includes('news')){
-      setIsOpenNews(true)
-      // setCurrentSetting(null);
+      // setCurrentSetting(null); // This line was removed as per the new_code
     }else {
       setCurrentSetting(null);
     }
@@ -412,7 +411,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const handleCloseSetting = () => {
     setIsAnimating(true);
     setTimeout(() => {
-      setShowSidebar(false);
+      // setShowSidebar(false); // This line was removed as per the new_code
       setIsAnimating(false);
     }, 300);
   };
@@ -867,7 +866,30 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     }
   }, [user]);
 
-  const [settingMenuIsVisible, setSettingMenuIsVisible] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+  const profileIconRef = useRef(null);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(event.target) &&
+        profileIconRef.current &&
+        !profileIconRef.current.contains(event.target)
+      ) {
+        setIsMenuOpen(false);
+      }
+    }
+    if (isMenuOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    } else {
+      document.removeEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isMenuOpen]);
 
   const menuItems = [
     {
@@ -875,7 +897,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       text: t("dashboard"),
       action: () => {
         navigate("/admin/home");
-        setShowOptions(false);
+        // setShowOptions(false); // This line was removed as per the new_code
       },
       shortCut: "Alt + H",
 
@@ -885,8 +907,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       text: t("setting"),
       action: () => {
         dispatch(setShowModal('settings'))
-        // setShowOptions(false);
-        // setShowSidebar(true);
+        // setShowOptions(false); // This line was removed as per the new_code
+        // setShowSidebar(true); // This line was removed as per the new_code
         let basePath = location.pathname;
         basePath = basePath.replace(/\/settings\/[^\/]+/, "");
         basePath = basePath.replace(/\/$/, "");
@@ -904,7 +926,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         navigate(`/admin/s`, {
           state: { backgroundLocation: location },
         })
-        setShowOptions(false)
+        // setShowOptions(false) // This line was removed as per the new_code
       },
       shortCut: "Alt + B",
     },
@@ -912,7 +934,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       icon: <StarPlus />,
       text: t("upgradePlan"),
       action: () => {
-        setShowOptions(false);
+        // setShowOptions(false); // This line was removed as per the new_code
         dispatch(setShowModal('plus'))
         // setShowPlusModal(true);
       },
@@ -936,7 +958,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       text: t("LogOut"),
       action: () => {
         handleLogOut()
-        setShowOptions(false)
+        // setShowOptions(false) // This line was removed as per the new_code
       },
     },
   ];
@@ -945,7 +967,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   useEffect(() => {
     const handleKeyPress = (e) => {
       if (e.key === 'Alt') {
-        setSettingMenuIsVisible(true);
+        setIsMenuOpen(true);
         return;
       }
 
@@ -954,22 +976,22 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           case 's':
             e.preventDefault();
             menuItems.find(item => item.shortCut === "Alt + S")?.action();
-            setSettingMenuIsVisible(false);
+            setIsMenuOpen(false);
             break;
           case 'h':
             e.preventDefault();
             menuItems.find(item => item.shortCut === "Alt + H")?.action();
-            setSettingMenuIsVisible(false);
+            setIsMenuOpen(false);
             break;
           case 'o':
             e.preventDefault();
             menuItems.find(item => item.shortCut === "Alt + B")?.action();
-            setSettingMenuIsVisible(false);
+            setIsMenuOpen(false);
             break;
           case 'j':
             e.preventDefault();
             menuItems.find(item => item.shortCut === "Alt + J")?.action();
-            setSettingMenuIsVisible(false);
+            setIsMenuOpen(false);
             break;
         }
       }
@@ -977,7 +999,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
     const handleKeyUp = (e) => {
       if (e.key === 'Alt') {
-        setSettingMenuIsVisible(false);
+        setIsMenuOpen(false);
       }
     };
 
@@ -1270,7 +1292,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             </a>
 
             <div
-              onClick={handleProfileClick}
+              ref={profileIconRef}
+              onClick={() => setIsMenuOpen((open) => !open)}
               className={styles.profileContainer}
             >
               <div className={styles.profileText}>
@@ -1310,33 +1333,27 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               </div>
             </div>
           </div>
-          <div
-            className={` ${showSidebar || showOptions ? styles.settingsBg : styles.none}`}
-            onClick={() => {
-              setShowOptions(false);
-              handleCloseSetting();
-            }}
-          ></div>
+          {isMenuOpen && (
+            <div ref={menuRef} className={styles.options}>
+              <ul>
+                {menuItems.map((item, index) => (
+                  <li
+                    key={index}
+                    onClick={() => {
+                      item.action();
+                      setIsMenuOpen(false);
+                    }}
+                    className={item.className || ""}
+                  >
+                    {item.icon} {item.text}
+                    {item.shortCut && <span className={styles.shortcut}>{item.shortCut}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </div>
-
-      {(showOptions || settingMenuIsVisible) && (
-        <div className={styles.options}>
-          <ul>
-            {menuItems.map((item, index) => (
-              <li
-                key={index}
-                onClick={item.action}
-                className={item.className || ""}
-              >
-                {item.icon} {item.text}
-                {item.shortCut && <span className={styles.shortcut}>{item.shortCut}</span>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
 
       {/* {showSidebar && ( */}
       {showModal == 'settings' && (
@@ -1779,3 +1796,5 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 };
 
 export default NavbarAdmin;
+
+
