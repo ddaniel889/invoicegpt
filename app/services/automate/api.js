@@ -1,5 +1,7 @@
 const { default: axios } = require('axios');
 const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
 
 const { connectDB } = require("../../controllers/utils");
 
@@ -138,12 +140,54 @@ const scrapApi = async (req, res) => {
     }
     console.log("faviconBase64", faviconBase64);
 
-    // Extrae todo el texto de la página
+    // Extrae todo el texto de la página de forma más completa
     const pageText = await page.evaluate(() => {
-      return document.body.innerText;
+      // Función para extraer texto de todos los elementos
+      function extractAllText(element) {
+        let text = '';
+        
+        // Obtener texto directo del elemento
+        if (element.textContent) {
+          text += element.textContent + ' ';
+        }
+        
+        // Obtener texto de atributos que pueden contener información importante
+        const attributes = ['title', 'alt', 'placeholder', 'aria-label', 'data-content'];
+        attributes.forEach(attr => {
+          if (element.getAttribute(attr)) {
+            text += element.getAttribute(attr) + ' ';
+          }
+        });
+        
+        // Obtener texto de elementos <pre> y <code> que suelen contener código de API
+        const codeElements = element.querySelectorAll('pre, code, .code, .api-code, .endpoint, .method');
+        codeElements.forEach(codeEl => {
+          text += codeEl.textContent + ' ';
+        });
+        
+        // Obtener texto de elementos de documentación
+        const docElements = element.querySelectorAll('.documentation, .api-docs, .endpoint-docs, .parameter, .response');
+        docElements.forEach(docEl => {
+          text += docEl.textContent + ' ';
+        });
+        
+        return text;
+      }
+      
+      // Extraer texto del body completo
+      const bodyText = extractAllText(document.body);
+      
+      // También obtener el texto usando innerText como respaldo
+      const innerText = document.body.innerText || '';
+      
+      // Combinar ambos métodos para obtener la máxima información
+      const combinedText = bodyText + ' ' + innerText;
+      
+      console.log("Texto extraído del body:", combinedText.substring(0, 500) + "...");
+      return combinedText;
     });
 
-    // console.log("pageText", pageText);
+    console.log("pageText !!!", pageText);
 
     // Divide el texto en fragmentos de mínimo 150 caracteres
     const lines = [];
@@ -292,6 +336,7 @@ const scrapApi = async (req, res) => {
         }
 
         REGLAS IMPORTANTES:
+        - No invites o incluyas datos por defecto, solo lo que se encuentre en la documentación
         - NO omitas ningún endpoint que encuentres
         - Si no hay información para un campo, usa null o un objeto vacío
         - Mantén la estructura JSON válida
@@ -306,7 +351,7 @@ const scrapApi = async (req, res) => {
         Devuelve ÚNICAMENTE el JSON válido, sin texto adicional ni explicaciones.
         `;
 
-    // console.log("pageText", pageText);
+    // console.log("pageText", systemPrompt);
 
     // Preparar el mensaje con o sin imagen según si tenemos favicon
     // let messages = [];
@@ -359,8 +404,21 @@ const scrapApi = async (req, res) => {
     //     return false
     // })
 
+    // Crear el directorio automate/test si no existe
+    const testDir = path.join(__dirname, 'test');
+    if (!fs.existsSync(testDir)) {
+      fs.mkdirSync(testDir, { recursive: true });
+    }
+
+    // Usar el nombre de la API para el archivo, con fallback al ID si no hay nombre
+    const apiName = api.name ? api.name.replace(/[^a-zA-Z0-9]/g, '_') : `api_${id}`;
+    const fileName = `${apiName}.json`;
+    const filePath = path.join(testDir, fileName);
+
+    const fsPromse = await fs.promises.writeFile(filePath, JSON.stringify(api, null, 2))
+
     const dbApi = await connectDB(`db_${id}_api`)
-    console.log("codeType", cleanedCode);
+    // console.log("codeType", cleanedCode);
 
     const result = await dbApi.insert(api)
 
