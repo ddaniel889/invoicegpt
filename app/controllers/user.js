@@ -3083,7 +3083,7 @@ const createTableController = async (req, res) => {
 
     const isValid = headers.every(item =>
       typeof item === 'object' &&
-      typeof item.label === 'string' &&
+      // typeof item.label === 'string' &&
       typeof item.key === 'string'
     );
 

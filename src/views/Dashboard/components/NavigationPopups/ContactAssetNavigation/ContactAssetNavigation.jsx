@@ -53,6 +53,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { createVariable, getVariable } from "../../../../../actions/user";
 import ProfileModalTemplate from "../../ProfileModalTemplate/ProfileModalTemplate";
 import DeleteButton from "../../DeleteButton/DeleteButton";
+import { setCurrentTableNew } from "../../../../../slices/userSlices.js";
 
 const ContactAssetNavigation = ({
   type,
@@ -95,7 +96,7 @@ const ContactAssetNavigation = ({
   const location = useLocation()
   const navigate = useNavigate()
   const [showButtonAdd, setShowButtonAdd] = useState(false)
-  const { tableView } = useSelector(state => state.user)
+  const { tableView,currentTableNew } = useSelector(state => state.user)
   const [showEye, setShowEye] = useState(false)
   const [showEyes, setShowEyes] = useState(false)
 
@@ -107,12 +108,13 @@ const ContactAssetNavigation = ({
 
 
   const addParameterColumn = async (parameter, id, type) => {
+
+
     const now = new Date().toISOString();
     if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
-
       if (!(tableView?.tables?.[assetTableId]?.find(param => param.key == parameter))) {
-        const index = tableView?.parametersTables?.[assetTableId].findIndex(param => param.id == id)
-
+        const index = tableView?.parametersTables?.[assetTableId]?.findIndex(param => param.id == id)
+        dispatch(setCurrentTableNew([...currentTableNew, assetTableId]))
         await dispatch(createVariable({
           variableData: {
             category: "tableView",
@@ -155,10 +157,13 @@ const ContactAssetNavigation = ({
     else if (location?.pathname?.split("/")?.find(path => path == "contacts") || tableType == "contacts") {
       if (!(tableView?.tables?.[contactTableId]?.find(param => param.key == parameter))) {
         const index = tableView?.parametersTables?.[contactTableId]?.findIndex(param => param.id == id)
+        dispatch(setCurrentTableNew([...currentTableNew, contactTableId]))
+        console.log('esto es tableView?.tables?.[contactTableId]',tableView?.tables?.[contactTableId])
 
+        // if(tableView?.tables?.[contactTableId]?.length > 0){
         await dispatch(createVariable({
           variableData: {
-            category: "tableView", title: "tableView", type: "tableView", tables: { ...tableView?.tables, [contactTableId]: [{ label: parameter, key: parameter, createdAt: now, hidden: false, type: type }, ...tableView?.tables?.[contactTableId]] },
+            category: "tableView", title: "tableView", type: "tableView", tables: { ...tableView?.tables, [contactTableId]: [{ label: parameter, key: parameter, createdAt: now, hidden: false, type: type },  ...tableView?.tables?.[contactTableId]] },
             parametersTables: {
               ...tableView?.parametersTables, [contactTableId]: tableView.parametersTables[contactTableId].map((item, i) =>
                 i === index ? { ...item, hidden: false } : item
@@ -166,6 +171,22 @@ const ContactAssetNavigation = ({
             }
           }
         }))
+      // }
+        // else {
+        //   await dispatch(createVariable({
+        //     variableData: {
+        //       category: "tableView", title: "tableView", type: "tableView", tables: { ...tableView?.tables, [contactTableId]: [{ label: parameter, key: parameter, createdAt: now, hidden: false, type: type }] },
+        //       parametersTables: {
+        //         ...tableView?.parametersTables, [contactTableId]: tableView.parametersTables[contactTableId].map((item, i) =>
+        //           i === index ? { ...item, hidden: false } : item
+        //         )
+        //       }
+        //     }
+        //   }))
+        // }
+
+
+
       }
       else if (!(tableView?.contacts?.find(param => param.key == parameter))) {
         const index = tableView?.parametersContacts?.findIndex(param => param.id == id)
@@ -596,6 +617,8 @@ const ContactAssetNavigation = ({
     } else if (location?.pathname?.split("/")?.find(path => path === "contacts") || tableType == "contacts") {
       if (contactTableId) {
         if (tableView?.parametersTables?.[assetTableId]?.length > 0 && parameters?.length !== tableView?.parametersTables?.[contactTableId]?.length) {
+          // console.log('esto es tableView?.parametersTables?.[assetTableId]?.length',tableView?.parametersTables?.[assetTableId]?.length)
+          // console.log('esto es parameters?.length',parameters?.length)
 
           let newParameters = []
           tableView?.parametersTables?.[contactTableId]?.forEach(parameter => {
@@ -1454,7 +1477,7 @@ const ContactAssetNavigation = ({
 
 
       {
-        !newContact && typeContainer !== "popup" && (
+        !newContact && typeContainer !== "popup" && (assetTableId || contactTableId) &&  (
           <>
             <div className={styles.deleteContact} onClick={handleDelete}>
               <RedTrash className={styles.icon} /> {t("delete")} {text}

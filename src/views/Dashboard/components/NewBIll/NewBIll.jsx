@@ -66,7 +66,7 @@ import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
 // import CancelDocument from "../CancelDocument/CancelDocument";
 import NewTag from "../NewTag/NewTag";
 import { handleFileUpload } from "../../../../utils/pdfUtils";
-import { getTableDataById, getTables } from "../../../../actions/user";
+import { createTable, createTableData, getTableDataById, getTableDataFiltered, getTables, refreshTableInfo } from "../../../../actions/user";
 
 const NewBIll = ({ setShowNewBill,
    getDocuments,
@@ -496,6 +496,55 @@ const NewBIll = ({ setShowNewBill,
     }));
   };
 
+
+  const headerTable =  [
+    {
+      label: "ID Transacción",
+      key: "documentTitle",
+      type:"number"
+    },
+    {
+      label: "Descripción y Categoria",
+      key: "description",
+      type:"textBox"
+    },
+    {
+      label: "Notas",
+      key: "tag",
+      type:"textBox"
+    },
+    {
+      label: "Total",
+      key: "total",
+      type:"number"
+    },
+    {
+      label: "Fecha",
+      key: "date",
+      type:"date"
+    },
+    {
+      label: "Vencimiento",
+      key: "expirationDate",
+      type:"number"
+    },
+    {
+      label: "Método de Pago",
+      key: "payMethod",
+      type:"number"
+    },
+    {
+      label: "Estado",
+      key: "state",
+      type:"textBox"
+    },
+    {
+      label: "Artículos",
+      key: "items",
+      type:"textBox"
+    },
+  ]
+
   const fileInputRef = useRef(null);
   const [selectedAssetLine, setSelectedAssetLine] = useState();
   const saveDocument = async (type) => {
@@ -551,7 +600,68 @@ const NewBIll = ({ setShowNewBill,
        //     ).unwrap();
        //   }
        // }
-       handleUploadFile(infoBill.documentTitle,id,type || 'approved',infoBill)
+      //  handleUploadFile(infoBill.documentTitle,id,type || 'approved',infoBill)
+
+
+      const fn = async () => {
+        let filteredTable
+        const res = await dispatch(getTables())
+        let tables = res?.payload?.tables
+
+        let oldestContactTable = null;
+
+        if(tables.length === 0){
+          await dispatch(createTable({ headers: headerTable, name: "", type: "docs" })); 
+          const res = await dispatch(getTables())
+           tables = res?.payload?.tables
+        }
+
+for (let table of tables) {
+if (table.type === "docs") {
+  if (
+    !oldestContactTable ||
+    new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
+  ) {
+    oldestContactTable = table;
+    filteredTable = table;
+  }
+}
+}
+
+
+console.log('esto es filteredTable',filteredTable)
+
+if(!filteredTable){
+  await dispatch(createTable({ headers: headerTable, name: "", type: "docs" })); 
+const res = await dispatch(getTables())
+ tables = res?.payload?.tables
+
+ for (let table of tables) {
+  if (table.type === "docs") {
+    if (
+      !oldestContactTable ||
+      new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
+    ) {
+      oldestContactTable = table;
+      filteredTable = table
+    }
+  }
+}
+}
+
+console.log('esto es filteredTable',filteredTable)
+
+
+await dispatch(
+createTableData({ tableId: filteredTable._id, headers: filteredTable.headers, data: infoBill, type:'docs' })
+); await dispatch(refreshTableInfo({ tableId: filteredTable._id }))
+
+await dispatch(getTableDataFiltered({tableId:filteredTable._id,
+}));
+      }
+      fn()
+
+
  
      } catch (error) {
        console.error("Error en saveDocument:", error);

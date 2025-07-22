@@ -320,7 +320,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [seeHistory, setSeeHistory] = useState(false);
 
   const { showModal, paramModal, user, showNotification, showAutomation, isWorkBackend, 
-    typeContentAutomateSlice, selectedAutomationDataSlice, roleAutomateSlice } = useSelector(
+    typeContentAutomateSlice, selectedAutomationDataSlice, roleAutomateSlice ,selectedAutomateToDeleteSlice} = useSelector(
     (state) => state.user,
     shallowEqual
   );
@@ -355,7 +355,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   );
 
   const [typeDelete, setTypeDelete] = useState("");
-
+  const [fatherLocationModal,setFatherLocationModal] = useState()
   const [deleteChats, setDeleteChats] = useState(false);
   const [showColorPicker, setShowColorPicker] = useState(null);
   const [showOptions, setShowOptions] = useState(false);
@@ -380,10 +380,15 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   useEffect(() => {
     typeContentAutomateSlice && setTypeContentAutomate(typeContentAutomateSlice)
     selectedAutomationDataSlice && setSelectedAutomationData(selectedAutomationDataSlice)
-    roleAutomateSlice & setRoleAutomate(roleAutomateSlice)
-  },[ typeContentAutomateSlice, selectedAutomationDataSlice,roleAutomateSlice])
+  },[ typeContentAutomateSlice, selectedAutomationDataSlice,])
 
+  useEffect(() => {
+    roleAutomateSlice && setRoleAutomate(roleAutomateSlice)
+  },[ roleAutomateSlice])
 
+  useEffect(() => {
+    selectedAutomateToDeleteSlice && setSelectedAutomateToDelete(selectedAutomateToDeleteSlice)
+  },[ selectedAutomateToDeleteSlice])
 
   useLayoutEffect(() => {
     // if (isOpen && buttonRef.current) {
@@ -1646,7 +1651,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           onClose={() => dispatch(setShowModal(false))}
           location={selectedLocationNew}
           setShowLocationModal={setShowLocationModal}
+          setSelectedLocationNew={setSelectedLocationNew}
           existCreateFolder={existCreateFolder}
+          setFatherLocationModal={setFatherLocationModal}
         />
       )}
 
@@ -1660,6 +1667,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           showNewFolder={false}
           setIsLoading={setIsLoading}
           existCreateFolder={existCreateFolder}
+          setFatherLocationModal={setFatherLocationModal}
+          fatherLocationModal={fatherLocationModal}
         />
       )}
 

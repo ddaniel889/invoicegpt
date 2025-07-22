@@ -10,14 +10,15 @@ const OptionsSwitchComponent = ({
   // border = "1px solid #E5E5E5",
   marginLeft,
   subtitle,
-  blackBg
+  blackBg,
+  customSlider
 }) => {
   const handleToggle = () => {
     setIsChecked(!isChecked);
   };
 
   return (
-    <div
+    <div onClick={(e) => e.stopPropagation()}
       style={{
         display: "flex",
         alignItems: "center",
@@ -66,8 +67,11 @@ const OptionsSwitchComponent = ({
       </div>
       {!notSwitch && (
         <label className={styles.switch}>
-          <input type="checkbox" checked={isChecked} onChange={handleToggle} />
-          <span className={`${styles.slider} ${blackBg && styles.bgBlack}`}></span>
+          <input type="checkbox" checked={isChecked}  onClick={(e) => e.stopPropagation()}
+           onChange={(e) => {
+            e.stopPropagation()
+            handleToggle()}} />
+          <span className={`${styles.slider} ${blackBg && styles.bgBlack}`} style={customSlider}></span>
         </label>
       )}
     </div>

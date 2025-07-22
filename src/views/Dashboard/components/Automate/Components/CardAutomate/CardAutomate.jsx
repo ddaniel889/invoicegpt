@@ -9,8 +9,10 @@ import { setAutomateSelected } from "../../../../../../slices/automateSlices";
 import { useTranslation } from "react-i18next";
 import { formatAgoDate } from "../../../../../../utils/agoDateUtil";
 import { useLocation, useNavigate } from "react-router-dom";
+import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
 import { ReactComponent as ThreeVerticalPoints } from '../../../DashboardComponents/Main/assets/threeVerticalPoints.svg'
-import { setRoleAutomateSlice, setSelectedAutomationDataSlice, setTypeContentAutomateSlice } from "../../../../../../slices/userSlices";
+import { setRoleAutomateSlice, setSelectedAutomationDataSlice, setTypeContentAutomateSlice,setShowModal, setSelectedAutomateToDeleteSlice } from "../../../../../../slices/userSlices";
+import OptionsPopup from "../../../OptionsPopup/OptionsPopup";
 // import { useLocation, useParams } from "react-router-dom";
 
 const CardAutomate = ({
@@ -39,6 +41,7 @@ const CardAutomate = ({
   description,
   rol,
   setRoleAutomate,
+  index,
   // handleCloseNewClient,
   showDeletePopup = () => {}, 
   setShowDeletePopup,
@@ -63,6 +66,7 @@ const CardAutomate = ({
   const [iconSkeleton, setIconSkeleton] = useState(false);
   const navigate = useNavigate()
   const location = useLocation()
+  const [isChecked,setIsChecked] = useState(false)
   
   // Estados para el contador circular
   const [currentTime, setCurrentTime] = useState(0);
@@ -214,6 +218,39 @@ const CardAutomate = ({
   //     setSelectedAutomationDataSlice(automationData);
   // };
 
+
+  const popupButtonRef = useRef([]);
+  const [selectedRowIndex, setSelectedRowIndex] = useState(null);
+
+  useEffect(() => {
+    if (!selectedRowIndex) return;
+
+    const onWheel = (e) => {
+      setSelectedRowIndex(null);
+
+      if (dynamicTableRef.current) {
+        dynamicTableRef.current.scrollBy({
+          top: e.deltaY,
+          behavior: 'auto',
+        });
+      }
+    };
+
+    document.addEventListener('wheel', onWheel, {
+      passive: true,
+      capture: true,
+    });
+    return () =>
+      document.removeEventListener('wheel', onWheel, {
+        capture: true,
+      });
+  }, [selectedRowIndex]);
+
+  const handleActions = (e, rowIndex, contact) => {
+    e.stopPropagation();
+    // dispatch(setContact(contact));
+    setSelectedRowIndex(selectedRowIndex === rowIndex ? null : rowIndex);
+  };
 
 
   return (
@@ -497,10 +534,70 @@ if(selectAutomate){
               <CircleDeleteSVG />
             </div>
             )} */}
+
+            <OptionsSwitchComponent blackBg={true}
+            //  customSlider={{background:"black"}} 
+             isChecked={isChecked} setIsChecked={setIsChecked} />
+            
+            <div className={styles.edit} onClick={(e) => e.stopPropagation()}>
+            <div
+              ref={(el) => (popupButtonRef.current[index] = el)}
+              onClick={(e) => {
+                e.stopPropagation()
+                handleActions(e, index)}}
+              className={styles.dotsOptions}
+            >
             <ThreeVerticalPoints/>
+            </div>
+          </div>
           </div>
         )}
+        
       </div>
+      {selectedRowIndex === index && (
+          <div className={styles.optionsPopupContainer} >
+            <OptionsPopup
+              style={{
+                position: "fixed",
+                top:
+                  popupButtonRef.current[index].getBoundingClientRect().top +
+                  popupButtonRef.current[index].offsetHeight,
+                //   right: popupButtonRef.current[index].getBoundingClientRect().right +
+                // popupButtonRef.current[index].offsetWidth ,
+                  // left:0
+                  // right:0
+                left: popupButtonRef.current[index].getBoundingClientRect().left +
+                popupButtonRef.current[index].offsetWidth -175 ,
+              }}
+              close={() => {
+                setSelectedRowIndex(null);
+              }}
+              options={[
+                {
+                  label: t("edit"),
+                  onClick: (e) => {
+                      e.stopPropagation();
+                      if(setRoleAutomate) setRoleAutomate(rol)
+                        else  dispatch(setRoleAutomateSlice(rol))
+                      typeContent ? typeContent(automationData.type, automationData, true):
+                      handleShowContentAutomate(automationData.type, automationData, true)
+                      setSelectedRowIndex(null);
+                  },
+                },
+                {
+                  label: t("delete"),
+                  onClick: (e) => {
+                    e.stopPropagation();
+                      dispatch(setSelectedAutomateToDeleteSlice(automationData))
+                      dispatch(setShowModal("deleteAutomate"))
+                      // showDeletePopup()
+                    setSelectedRowIndex(null);
+                  },
+                },
+              ]}
+            />
+          </div>
+        )}
     </React.Fragment>
   );
 };

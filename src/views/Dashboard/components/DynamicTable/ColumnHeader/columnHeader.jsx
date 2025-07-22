@@ -56,7 +56,7 @@ const ColumnHeader = ({ column,
     useSortable({ id: column.key });
   const [wait, setWait] = useState(false)
   const dispatch = useDispatch()
-  const { tableView, firstTimeContact, firstTimeAssets } = useSelector((state) => state.user);
+  const { tableView, firstTimeContact, firstTimeAssets, currentTableNew } = useSelector((state) => state.user);
   const [t] = useTranslation('Contacts')
 
   const sortKey =
@@ -205,8 +205,8 @@ const ColumnHeader = ({ column,
         ...style,
         width: columnWidths[column.key] || "100px",
         position: "relative", 
-        background: fatherOrder == "contacts" ? (recient(column.createdAt) && firstTimeContact ? "#e4fff9" : "transparent") :
-          fatherOrder == "assets" ? (recient(column.createdAt) && firstTimeAssets ? "#e4fff9" : "transparent") : ""
+        background: fatherOrder == "contacts" ? (recient(column.createdAt) && firstTimeContact ? "#e4fff9" : "transparent") : 
+          fatherOrder == "assets" ? (recient(column.createdAt) && firstTimeAssets ? "#e4fff9" : "transparent") : recient(column.createdAt) && currentTableNew.find(id => id == tableId ) ? "#e4fff9" : "transparent"
       }}
 
       onClick={() => onClick(column.key)}

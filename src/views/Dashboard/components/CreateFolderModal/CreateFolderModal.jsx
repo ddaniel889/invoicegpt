@@ -12,13 +12,16 @@ import DeleteButton from "../DeleteButton/DeleteButton";
 import { ReactComponent as TwoPeople } from "../../assets/twoPeopleWhite.svg";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { useTranslation } from "react-i18next";
+import { setShowModal } from "../../../../slices/userSlices";
 const CreateFolderModal = ({
   onClose,
   location,
   setShowLocationModal,
+  setFatherLocationModal,
   createFile,
   emailListColab,
   configuration,
+  setSelectedLocationNew
 }) => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.user);
@@ -120,6 +123,7 @@ const CreateFolderModal = ({
             action={() => {
               handleCreateFolder();
               !createFolderLoading && handleClose();
+              setSelectedLocationNew && setSelectedLocationNew( user?.id + "/");
             }}
           >
             {createFolderLoading ? t("creating") : t("save")}
@@ -151,7 +155,10 @@ const CreateFolderModal = ({
                 }
                 placeholder="/Inicio"
                 icon={<SearchSVG />}
-                action={() => setShowLocationModal(true)}
+                action={() => {
+                  dispatch(setShowModal("location"))
+                  setFatherLocationModal("folder")
+                }}
               />
             </div>
             {false && (

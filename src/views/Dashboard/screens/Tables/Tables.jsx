@@ -42,7 +42,7 @@ import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { setContact, setContactTableId, setFatherNewContact } from "../../../../slices/contactsSlices";
 import { setPaginationSlice } from "../../../../slices/paginationSlices";
-import { setContactsTableLength, setFirstTimeContacts, setFatherNewBill } from "../../../../slices/userSlices";
+import { setContactsTableLength, setFirstTimeContacts, setFatherNewBill, setCurrentTableNew } from "../../../../slices/userSlices";
 import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices";
 import { formatAgoDate } from "../../../../utils/agoDateUtil";
 import { getAllContacts } from "../../../../actions/contacts";
@@ -65,7 +65,7 @@ const Tables = () => {
   const [editingTableId, setEditingTableId] = useState(null);
   const [editedTableName, setEditedTableName] = useState("");
   const selectRef = useRef(null);
-  const { tables, tableDataMap, totalPaginationTables } = useSelector((state) => state.user);
+  const { tables, tableDataMap, totalPaginationTables,currentTableNew } = useSelector((state) => state.user);
   const { user, tableView, contactsTableLength, firstTimeContact,assetsTableLength, firstTimeAssets,docsTableLength, firstTimeDocs } = useSelector((state) => state.user);
   const navigate = useNavigate()
   const { id } = useParams()
@@ -843,9 +843,8 @@ const handleMouseDown = (index,row, tableId) => {
                     />
                   </div>
                   : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
-        return <td key={key} style={{ background: recient(createdAt) && firstTimeContact ? "#e4fff9" : "transparent" }}>{value}</td>;
+        return <td key={key} style={{ background: recient(createdAt) && currentTableNew.find(id => id == tableId ) ? "#e4fff9" : "transparent" }}>{value}</td>;
       })}
-      
     </tr>
   );
 
@@ -1036,7 +1035,7 @@ const handleMouseDown = (index,row, tableId) => {
                         : key === "averagePrice"
                           ? <>{row.averagePrice} {""} {user?.currency || "EUR"}</>
                           : key.split(".").reduce((acc, part) => acc?.[part], row) || "";
-          return <td key={key} style={{ background: recient(createdAt) && firstTimeAssets ? "var(--e4fff9-background)" : "transparent" }}>{value}</td>;
+          return <td key={key} style={{ background:  recient(createdAt) && currentTableNew.find(id => id == tableId ) ? "var(--e4fff9-background)" : "transparent" }}>{value}</td>;
         })}
   
       </tr>
@@ -1178,7 +1177,7 @@ const handleMouseDown = (index,row, tableId) => {
             </div>
           </td>
     
-          {orderedColumns.map(({ key }, index) => {
+          {orderedColumns.map(({ key,createdAt }, index) => {
             const value =
               key === "id" ? (
                 <div className={styles.idContainer}>
@@ -1277,7 +1276,7 @@ const handleMouseDown = (index,row, tableId) => {
                 key={key}
                 style={{
                   background:
-                    firstTimeDocs && index === 0
+                  recient(createdAt) && currentTableNew.find(id => id == tableId )
                       ? "var(--e4fff9-background)"
                       : "transparent",
                 }}
@@ -1306,7 +1305,7 @@ const handleMouseDown = (index,row, tableId) => {
       await dispatch(createVariable({
                   variableData: {
                     category: "tableView", title: "tableView", type: "tableView",tables :{...tableView.tables,[id]: orderedColumns},
-                   parametersTables: { ...tableView.parametersTables, [`parameters_${id}`]: tableView?.parametersTables?.[`parameters_${id}`]?.map((item, i) =>
+                   parametersTables: { ...tableView.parametersTables, [id]: tableView?.parametersTables?.[id]?.map((item, i) =>
                    item.name === key
               ? (() => {
                   const { hidden, ...rest } = item;
@@ -1333,13 +1332,10 @@ const handleMouseDown = (index,row, tableId) => {
   }
 
   useEffect(() => {
-    if (tableView?.contacts?.length > 0 && tableView?.contacts?.length != contactsTableLength) {
-      if (contactsTableLength !== 0) {
-        if (tableView?.contacts?.length > contactsTableLength) dispatch(setFirstTimeContacts(true))
-      } else dispatch(setFirstTimeContacts(false))
-      dispatch(setContactsTableLength(tableView?.contacts?.length))
-    }
-  }, [tableView])
+      return () => {
+        dispatch(setCurrentTableNew([]))
+      }
+  }, [])
 
 
   useEffect(() => {
@@ -1361,6 +1357,8 @@ const handleMouseDown = (index,row, tableId) => {
           dispatch(setContactTableId(tableId))
           // setNewContact(false);
           setShowPopupNewContact(true)
+          setShowPopupNewAsset(false)
+          setShowPopupNewTransaction(false);
           setShowPopup(true)
           dispatch(setFatherNewContact("tables"));
         } else if (tableType == "assets"){
@@ -1368,6 +1366,8 @@ const handleMouseDown = (index,row, tableId) => {
           setCurrentTableType(tableType)
           dispatch(setContactTableId(tableId))
           setShowPopup(true)
+          setShowPopupNewTransaction(false);
+          setShowPopupNewContact(false)
           setShowPopupNewAsset(true)
                 dispatch(setAsset(row));
                 dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
@@ -1377,6 +1377,8 @@ const handleMouseDown = (index,row, tableId) => {
           setCurrentTableType(tableType)
           dispatch(setContactTableId(tableId))
           setShowPopup(true)
+          setShowPopupNewAsset(false)
+          setShowPopupNewContact(false)
            setShowPopupNewTransaction(true);
            dispatch(setFatherNewBill("tables"))
                 dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));

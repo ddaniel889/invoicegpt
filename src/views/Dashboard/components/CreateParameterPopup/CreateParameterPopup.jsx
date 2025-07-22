@@ -54,7 +54,7 @@ const CreateParameterPopup = ({
 
   const [editingInput,setEditingInput] = useState(false)
   const [showSelectCurrencyPopup,setShowSelectCurrencyPopup] = useState(false)
-  const [parameterType, setParameterType] = useState("");
+  const [parameterType, setParameterType] = useState("textBox");
   const [showAddTags,setShowAddTags] = useState(false)
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);

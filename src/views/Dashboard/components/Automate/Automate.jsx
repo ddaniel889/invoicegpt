@@ -84,12 +84,22 @@ const Automate = ({
   //   setAnimate(false);
   //   setTimeout(() => setAnimate(true), 300);
   // };
+
   const handleShowContentAutomate = (
     type,
     automationData,
+    fromSelectedAutomation
   ) => {
+    if (fromSelectedAutomation) {
+      dispatch(setTypeContentAutomateSlice(""))
+      setTimeout(() => {
+        dispatch(setTypeContentAutomateSlice(type))
+      dispatch(setSelectedAutomationDataSlice(automationData))
+      }, 300);
+    } else {
       dispatch(setTypeContentAutomateSlice(type))
       dispatch(setSelectedAutomationDataSlice(automationData))
+    }
   };
 
   useEffect(() => {
@@ -586,6 +596,7 @@ const Automate = ({
                         <>
                           {/* {JSON.stringify(card.selectedActionFrequency)} */}
                           <CardAutomate
+                          index={i}
                             loadingTime={card.selectedActionFrequency || 0}
                             fullContent={true}
                             type={filteredAutomation?.type}
