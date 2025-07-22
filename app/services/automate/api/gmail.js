@@ -1,6 +1,7 @@
 const { simpleParser } = require("mailparser");
 const Imap = require("imap");
 const nodemailer = require("nodemailer");
+const { google } = require("googleapis");
 
 const { connectDB } = require("../../../controllers/utils");
 
@@ -276,32 +277,19 @@ if (filterByPeriod) {
     });
   };
   
+  const CLIENT_ID =
+  "605147855779-6ti5rm48vagp43n7tg28gf1g72dcadft.apps.googleusercontent.com";
+const CLIENT_SECRET = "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";
+const REDIRECT_URI = "http://localhost:3006/api/automate/driveRedirect";
+const REDIRECT_URI_PROD = "https://facturagpt.com/api/automate/driveRedirect";
 
-const searchGmail = async (automation) => {
-    const imapConfig = getImapConfig(automation.selectedEmailConnection.email, automation.selectedEmailConnection.appPassword)
-    const imap = await connectToImap(imapConfig)
-    await openInbox(imap)
-    // console.log('automation',automation)
-    const searchStrings = {
-        filesArrayEmails: Array.isArray(automation.filesArrayEmails) ? automation.filesArrayEmails : [],
-        allRemitentes: automation.allRemitentes || false,
-        subjectExactMatch: automation.filesExactMatch || false,
-        date: automation.date || false,
-        filterByPeriod: automation.filterByPeriod || false,
-        startDate: automation.startDate || false,
-        endDate: automation.endDate || false,
-        filesArrayKeyWords: Array.isArray(automation.filesArrayKeyWords) ? automation.filesArrayKeyWords : [],
-        selectedFileTypes: Array.isArray(automation.selectedFileTypes) ? automation.selectedFileTypes : [],
-        bodyArrayKeyWords: Array.isArray(automation.bodyArrayKeyWords) ? automation.bodyArrayKeyWords : [],
-      };
-    //   console.log('searchStrings',searchStrings)
-    
-    const emails = await searchEmails(imap, searchStrings)
-// console.log('emails',emails)
-    return emails
+const oauth2Client = new google.auth.OAuth2(
+  CLIENT_ID,
+  CLIENT_SECRET,
+  REDIRECT_URI_PROD
+);
 
-    
-}
+
 
 
 
@@ -532,7 +520,7 @@ const sendEmailWithGmail = async ({
 
 
 module.exports = {
-    searchGmail,
+    // searchGmail,
 
     gmailFilter,
     connectToImap,

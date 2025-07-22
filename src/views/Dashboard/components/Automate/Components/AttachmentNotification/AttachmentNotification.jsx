@@ -230,7 +230,7 @@ const AttachmentNotification = ({ attachments, type, automationId }) => {
                   ></span>
                 )}
               </div>
-              <span>{parseDateToMonth(attachment.attrs.date)}</span>
+              <span>{parseDateToMonth(attachment?.attrs?.date || attachment.date)}</span>
             </div>
             <DeleteButton
               className={styles.delete}

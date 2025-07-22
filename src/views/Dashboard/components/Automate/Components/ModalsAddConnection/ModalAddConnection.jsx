@@ -74,13 +74,13 @@ const ModalAddConnection = ({
     const isAppPasswordProvided = appPassword.trim() !== "";
     if (type === "Gmail" || type === "Outlook") {
       if (!isEmailValid) {
-        setErrorPopup(t("invalidEmailAddress"));
+        // setErrorPopup(t("invalidEmailAddress"));
         dispatch(setAddConnectionAutomationsByGmail());
         return;
       }
 
       if (!isAppPasswordProvided) {
-        setErrorPopup(t("appPasswordRequired"));
+        // setErrorPopup(t("appPasswordRequired"));
         dispatch(setAddConnectionAutomationsByGmail());
         return;
       }
@@ -139,6 +139,8 @@ const ModalAddConnection = ({
       window.location.href = `${apiUrl}/api/automate/driveAuth?id=${userId}`;
     } else if (type === "One Drive") {
       window.location.href = `${apiUrl}/api/automate/oneDriveAuth/${userId}/${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
+    }else if(type == 'Gmail') {
+      window.location.href = `${apiUrl}/api/gmail/gmailLogin?id=${userId}`;
     }
   };
 

@@ -17,7 +17,6 @@ const {
 } = require("../services/automate/gpt");
 
 const {
-  searchGmail,
   sendEmailWithGmail,
 } = require("../services/automate/api/gmail");
 
@@ -39,6 +38,7 @@ const {
 
 
 const { saveNotificationData, saveAttachmentData } = require("../services/automate/utils");
+const { searchGmail } = require("./gmail");
 
 
 const importDataController = async (req, res) => {
@@ -571,8 +571,7 @@ const tryConnectionAutomateController = async (req, res) => {
     const automationBody = automation.docs[0];
     let search = [];
     if (automationBody.type === "Gmail") {
-      const getEmails = await searchGmail(automationBody);
-      console.log('getEmails',getEmails.length)
+      const getEmails = await searchGmail(automationBody,user);
       const filterByAttachment = getEmails.filter(
         (item) => item.attachments.length > 0
       );
@@ -1104,7 +1103,7 @@ const driveFiles = async (req, res) => {
 
   const doc = result.docs[0];
   const tokens = doc.accessToken;
-  
+  console.log('este es el doc',doc)
   if (!tokens) {
     return res.status(401).send("No autenticado");
   }

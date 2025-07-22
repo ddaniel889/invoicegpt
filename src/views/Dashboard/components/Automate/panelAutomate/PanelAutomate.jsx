@@ -16,6 +16,7 @@ import {
   driveFiles,
   driveIsAuthenticated,
   getAutomatesByIds,
+  getMessagesWhatsappAction,
   oneDriveFiles,
   oneDriveIsAuthenticated,
   outlookEmails,
@@ -297,6 +298,7 @@ const PanelAutomate = ({
   const handleTestConnection = async () => {
     console.log('probando conexion de ',type)
     if (type === "Gmail") {
+      console.log('esta es la conexion de gmail test conecction')
       if (automationData.selectedEmailConnection.email) {
         dispatch(tryConnectionAutomate({ id: automationData.id }));
       }
