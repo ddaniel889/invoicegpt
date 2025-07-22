@@ -49,7 +49,7 @@ import SkeletonScreen from "../SkeletonScreen/SkeletonScreen";
 import NavigationPopups from "../NavigationPopups/NavigationPopups";
 import DeleteButton from "../DeleteButton/DeleteButton";
 import CreateParameterPopup from "../CreateParameterPopup/CreateParameterPopup";
-import { createVariable, getTableDataById, getTables, getVariable } from "../../../../actions/user";
+import { createTable, createTableData, createVariable, getTableDataById, getTableDataFiltered, getTables, getVariable, refreshTableInfo } from "../../../../actions/user";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 
 // const ButtonLabelCommponentWithButton = ({
@@ -593,6 +593,59 @@ const {  contactTableId } = useSelector((state) => state.contacts);
     setUserData((prev) => ({ ...prev, [key]: value }));
   };
 
+  const headerTable = [
+    {
+      label: "Código",
+      key: "code",
+      type:"number"
+    },
+    {
+      label: "Nombre o Descripción",
+      key: "name",
+      type:"textBox"
+    },
+    {
+      label: "Proveedor",
+      key: "supplier_name",
+      type:"textBox"
+    },
+    {
+      label: "Categoría",
+      key: "category",
+      type:"textBox"
+    },
+    {
+      label: ["Cantidad", "(Último mes)"],
+      key: "quantity",
+      type:"number"
+    },
+    {
+      label: "Generado",
+      key: "generated",
+      type:"number"
+    },
+    {
+      label: "Precio máximo",
+      key: "maxPrice",
+      type:"number"
+    },
+    {
+      label: "Precio mínimo",
+      key: "minPrice",
+      type:"number"
+    },
+    {
+      label: "Precio medio",
+      key: "averagePrice",
+      type:"number"
+    },
+    {
+      label: "Desde",
+      key: "createdAt",
+      type:"date"
+    },
+  ]
+
   const handleCreateAsset = async () => {
 
     if (isGlobalTables) {
@@ -606,17 +659,77 @@ const {  contactTableId } = useSelector((state) => state.contacts);
           assetData: userData,
         });
       } else {
-        action = createAsset({
-          assetData: userData,
-        });
+
+        const fn = async () => {
+          let filteredTable
+          const res = await dispatch(getTables())
+          let tables = res?.payload?.tables
+  
+          let oldestContactTable = null;
+
+          if(tables.length === 0){
+            await dispatch(createTable({ headers: headerTable, name: "", type: "assets" })); 
+            const res = await dispatch(getTables())
+             tables = res?.payload?.tables
+          }
+
+for (let table of tables) {
+  if (table.type === "assets") {
+    if (
+      !oldestContactTable ||
+      new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
+    ) {
+      oldestContactTable = table;
+      filteredTable = table
+    }
+  }
+}
+
+console.log('esto es filteredTable',filteredTable)
+
+            if(!filteredTable){
+              await dispatch(createTable({ headers: headerTable, name: "", type: "assets" })); 
+            const res = await dispatch(getTables())
+             tables = res?.payload?.tables
+
+             for (let table of tables) {
+              if (table.type === "assets") {
+                if (
+                  !oldestContactTable ||
+                  new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
+                ) {
+                  oldestContactTable = table;
+                  filteredTable = table
+                }
+              }
+            }
+            }
+            console.log('esto es tables',tables)
+            console.log('esto es filteredTable',filteredTable)
+
+
+await dispatch(
+  createTableData({ tableId: filteredTable._id, headers: filteredTable.headers, data: userData, type:'assets' })
+); await dispatch(refreshTableInfo({ tableId: filteredTable._id }))
+
+await dispatch(getTableDataFiltered({tableId:filteredTable._id,
+}));
+        }
+        fn()
+
+
+
+        // action = createAsset({
+        //   assetData: userData,
+        // });
       }
 
-      try {
-        await dispatch(action).unwrap();
-        fn();
-      } catch (error) {
-        console.error("Error en la operación del asset:", error);
-      }
+      // try {
+      //   await dispatch(action).unwrap();
+      //   fn();
+      // } catch (error) {
+      //   console.error("Error en la operación del asset:", error);
+      // }
 
     }
     handleCloseNewClient();

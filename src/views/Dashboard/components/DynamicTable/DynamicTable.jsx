@@ -59,7 +59,10 @@ import { useParams } from "react-router-dom";
   
   const dispatch = useDispatch()
 
-
+// console.log('esto es orderedColumnsInitial',orderedColumnsInitial)
+// console.log('esto es columns',columns)
+// console.log('esto es tableView?.[fatherOrder]',tableView?.[fatherOrder])
+// console.log('esto es tableView?.tables?.[fatherOrder]',tableView?.tables?.[fatherOrder])
 
     const initialOrder = tableView?.[fatherOrder]?.length
   ? tableView[fatherOrder].map((col) => col.key):
@@ -71,6 +74,10 @@ import { useParams } from "react-router-dom";
 
 
 const [columnOrder, setColumnOrder] = useState(initialOrder);
+
+  // console.log('esto es initialOrder',initialOrder)
+  // console.log('esto es columnOrder',columnOrder)
+
 
 const sensors = useSensors(useSensor(PointerSensor));
 

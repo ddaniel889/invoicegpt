@@ -306,7 +306,7 @@ const PanelTemplate = ({
           isTransparent={!activeFileExplore && (activeExpand.includes(path) || !isOpen && activeChatExplorer.includes(path))}
           activeFileExplore={activeFileExplore}
           setActiveFileExplore={setActiveFileExplore}
-          zIndex={(isMobile && sidebarOpen) ? {zIndex:"1001",background: "linear-gradient(to top, #ffffff 0%, #ffffffc4 43%, #f5f5f5 100%)"}:undefined}
+          zIndex={(isMobile && sidebarOpen) ? {zIndex:"1001",background: "#F5F5F5", width:"100%"}:undefined}
         />
         {/* Overlay para cerrar el sidebar en móvil */}
         {isMobile && sidebarOpen && (

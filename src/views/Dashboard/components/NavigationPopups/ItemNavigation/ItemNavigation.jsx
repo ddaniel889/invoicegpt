@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import styles from './ItemNavigation.module.css';
 
 const ItemNavigation = ({ items, typeContainer, father,setTypeState }) => {
-  const [activeId, setActiveId] = useState(null);
+  const [activeId, setActiveId] = useState("textBox");
     const isProgrammaticScroll = useRef(false); 
   const [checkedItems, setCheckedItems] = useState(false);
 

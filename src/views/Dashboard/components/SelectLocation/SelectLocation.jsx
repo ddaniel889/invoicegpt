@@ -19,6 +19,7 @@ import { getUserFiles } from "../../../../actions/scaleway";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { useTranslation } from "react-i18next";
 import { handleFileUpload } from "../../../../utils/pdfUtils";
+import { setShowModal } from "../../../../slices/userSlices";
 
 const SelectLocation = ({
   onClose,
@@ -31,6 +32,8 @@ const SelectLocation = ({
   configuration,
   setIsLoading,
   existCreateFolder,
+  setFatherLocationModal,
+  fatherLocationModal,
   uploadFile=true,
   
 }) => {
@@ -68,6 +71,7 @@ const SelectLocation = ({
   );
 
   const handleClose = () => {
+     setFatherLocationModal && setFatherLocationModal(false)
     setIsClosing(true);
     setTimeout(() => {
       onClose();
@@ -276,10 +280,16 @@ const SelectLocation = ({
           </Button>
           <Button
             action={() => {
-              pickLocation(selectedLocation);
+              if(fatherLocationModal){
+                setSelectedLocationNew && setSelectedLocationNew(selectedLocation);
+                dispatch(setShowModal("createFolder"))
+                setFatherLocationModal && setFatherLocationModal(false)
+              }else{
+                pickLocation(selectedLocation);
               setSelectedLocationNew && setSelectedLocationNew(selectedLocation);
               uploadFile && handleUploadFile(selectedLocation) 
               handleClose();
+              }
             }}
           >
             {t('select')}

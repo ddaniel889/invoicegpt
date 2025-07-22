@@ -71,6 +71,8 @@ const userSlices = createSlice({
     typeContentAutomateSlice:"",
     selectedAutomationDataSlice:"",
     roleAutomateSlice:"",
+    selectedAutomateToDeleteSlice:"",
+    currentTableNew:[],
     categories: [{
       ref: "editNote",
       name: "Editar nota",
@@ -150,6 +152,12 @@ const userSlices = createSlice({
     },
     setRoleAutomateSlice: (state, action) => {
       state.roleAutomateSlice = action.payload;
+    },
+    setSelectedAutomateToDeleteSlice: (state, action) => {
+      state.selectedAutomateToDeleteSlice = action.payload;
+    },
+    setCurrentTableNew: (state, action) => {
+      state.currentTableNew = action.payload;
     },
     
   },
@@ -400,6 +408,8 @@ export const { setuser,
   setTypeContentAutomateSlice,
   setSelectedAutomationDataSlice,
   setRoleAutomateSlice,
+  setSelectedAutomateToDeleteSlice,
+  setCurrentTableNew,
   setNotes,
   setCategories
 } = userSlices.actions;

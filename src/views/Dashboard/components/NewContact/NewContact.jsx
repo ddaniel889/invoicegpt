@@ -22,7 +22,7 @@ import {
   getOneContact,
   updateContact,
 } from "../../../../actions/contacts";
-import { createVariable, getTableDataById, getTables, getVariable } from "../../../../actions/user";
+import { createTable, createTableData, createVariable, getTableDataById, getTableDataFiltered, getTables, getVariable, refreshTableInfo } from "../../../../actions/user";
 import {
   clearContact,
   setContact,
@@ -142,7 +142,6 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
       const fn = async () => {
         let response
          response = await dispatch(getOneContact({ clientId: contactId}));
-console.log('esto es el primer response', response)
         let row
               if(!response.payload){
                 const res = await dispatch(getTables())
@@ -158,8 +157,6 @@ console.log('esto es el primer response', response)
                  }
                 }
               }
-
-              console.log('esto es el segundo response', response)
 
 
         setContactData({
@@ -352,6 +349,54 @@ console.log('esto es el primer response', response)
     }
   }, [contact]); 
 
+  const headerTable = [
+    {
+      label: "Nombre",
+      key: "contactName",
+       type:"contact"
+    },
+    {
+      label: "Correo",
+      key: "companyEmail",
+       type:"email"
+    },
+    {
+      label: "Teléfono",
+      key: "companyPhoneNumber",
+       type:"phone"
+    },
+    {
+      label: "Dirección Física",
+      key: "companyAddress",
+       type:"location"
+    },
+    {
+      label: "Número Fiscal",
+      key: "taxNumber",
+       type:"number"
+    },
+    {
+      label: "Métodos de Pago",
+      key: "cardNumber",
+       type:"number"
+    },
+    {
+      label: "Moneda Preferida",
+      key: "preferredCurrency",
+       type:"textBox"
+    },
+    {
+      label: "Desde",
+      key: "createdAt",
+       type:"date"
+    },
+    {
+      label: "transacciones",
+      key: "transactions",
+       type:"number"
+    },
+  ]
+
 // console.log('contactData',contactData)
 
   const formatCardNumber = (value) => {
@@ -403,17 +448,73 @@ console.log('esto es el primer response', response)
             console.error("Error inesperado:", error);
           });
       } else {
-        dispatch(
-          createContact({
-            data: {
-              ...contactData,
-              seen: true,
-            },
-          })
-        )
+        const fn = async () => {
+          let filteredTable
+          const res = await dispatch(getTables())
+          let tables = res?.payload?.tables
+  
+          let oldestContactTable = null;
+          
+          if(tables.length === 0){
+            await dispatch(createTable({ headers: headerTable, name: "", type: "contacts" })); 
+            const res = await dispatch(getTables())
+             tables = res?.payload?.tables
+          }
+            
+            for (let table of tables) {
+              if (table.type === "contacts") {
+                if (
+                  !oldestContactTable ||
+                  new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
+                ) {
+                  oldestContactTable = table;
+                  filteredTable = table
+                }
+              }
+            }
+            console.log('esto es filteredTable',filteredTable)
+
+            if(!filteredTable){
+              await dispatch(createTable({ headers: headerTable, name: "", type: "contacts" })); 
+            const res = await dispatch(getTables())
+             tables = res?.payload?.tables
+
+             for (let table of tables) {
+              if (table.type === "contacts") {
+                if (
+                  !oldestContactTable ||
+                  new Date(table.createdAt) < new Date(oldestContactTable.createdAt)
+                ) {
+                  oldestContactTable = table;
+                  filteredTable = table
+                }
+              }
+            }
+            }
+
+            console.log('esto es filteredTable',filteredTable)
+
+
+            await dispatch(  createTableData({ tableId: filteredTable._id, headers: filteredTable.headers, data: contactData, type:'contacts' })); 
+            await dispatch(refreshTableInfo({ tableId: filteredTable._id }))
+            await dispatch(getTableDataFiltered({tableId:filteredTable._id,}));
+
+          
+        }
+        fn()
+
+
+        // dispatch(
+        //   createContact({
+        //     data: {
+        //       ...contactData,
+        //       seen: true,
+        //     },
+        //   })
+        // )
         
-          .then((result) => {
-            if (result.meta.requestStatus === "fulfilled") {
+        //   .then((result) => {
+        //     if (result.meta.requestStatus === "fulfilled") {
               setNewContact && setNewContact(false);
               fatherNewContact === "home"
                 ? navigate("/admin/home")
@@ -434,13 +535,13 @@ console.log('esto es el primer response', response)
               dispatch(setFatherNewContact(""));
   
               dispatch(setContact(null));
-            } else {
-              console.error("Error creating contact:", result.error);
-            }
-          })
-          .catch((error) => {
-            console.error("Unexpected error:", error);
-          });
+            // } else {
+            //   console.error("Error creating contact:", result.error);
+            // }
+          // })
+          // .catch((error) => {
+          //   console.error("Unexpected error:", error);
+          // });
       }
     }
 
