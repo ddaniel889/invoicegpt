@@ -6,7 +6,8 @@ const {
   getUserDevicesController,
   disconnectDeviceController,
   sendWhatsappMessageController,
-  getChatDetailsController
+  getChatDetailsController,
+  initializeWhatsApp
 } = require("../controllers/whatsappToken");
 
 whatsappTokenRouter

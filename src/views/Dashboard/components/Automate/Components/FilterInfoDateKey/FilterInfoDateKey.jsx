@@ -261,16 +261,15 @@ const FilterInfoDateKey = ({
                 <div className={styles.keyword} key={index}>
                   {keyword}
                   <DeleteButton
-                    action={() => {
-                      setFileArrayEmails((prevKeywords) =>
-                        prevKeywords.filter((_, i) => i !== index)
-                      );
-                      handleConfigurationChange(
-                        "filesArrayEmails",
-                        prevKeywords.filter((_, i) => i !== index)
-                      );
-                    }}
-                  />
+                action={() => {
+                  setFileArrayEmails((prevKeywords) => {
+                    const updated = prevKeywords.filter((_, i) => i !== index);
+                    handleConfigurationChange("filesArrayEmails", updated);
+                    return updated;
+                  });
+                }}
+              />
+
                 </div>
               ))}
             </div>

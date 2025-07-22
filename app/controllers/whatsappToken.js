@@ -601,31 +601,38 @@ const formatChatId = (identifier) => {
 
 const getChatDetailsController = async (req, res) => {
   const { automationId } = req.body;
+  console.log('obteniedno los mensajes')
   const user = req.user;
   const userId = user._id.split("@")[0];
   const idUserAuth = user._id.split("_").pop();
   let client = null; 
   let allChats = []; 
   let docId;
-
+  
   try {
     const dbAutomate = await connectDB("db_automations");
     const automation = await dbAutomate.get(automationId);
+    // console.log('automation',automation)
     const deviceId = automation.selectedEmailConnection.email;
     const identifiersArray = automation.filesArrayEmails || [];
-    const messageLimit = 20; 
+    const allRemitentes = automation.allRemitentes || false
+    const bodyArrayKeyWords = automation.bodyArrayKeyWords || [];
+const bodyCoincidenceExact = automation.bodyCoincidenceExact || false;
+
+    const messageLimit = 10; 
 
     if (!deviceId) {
+      console.log('id')
       return res.status(400).json({
         error: "ID de dispositivo requerido.",
       });
     }
-    if (!identifiersArray || identifiersArray.length === 0) {
+    if ((!identifiersArray || identifiersArray.length === 0) && !allRemitentes) {
       return res.status(400).json({
-        error:
-          "No se proporcionaron identificadores de chat (números o nombres) en filesArrayEmails.",
+        error: "No se proporcionaron identificadores de chat (y no se habilitó allRemitentes).",
       });
     }
+    
 
     docId = automation.selectedEmailConnection.id;
     const sessionFolderName = `${userId}_${deviceId}`.replace(
@@ -643,6 +650,7 @@ const getChatDetailsController = async (req, res) => {
         deviceDoc.status !== "authenticated" &&
         deviceDoc.status !== "ready"
       ) {
+        console.log('no esta listo')
         return res.status(400).json({
           error: `El dispositivo no está listo (estado: ${deviceDoc.status}). Requiere autenticación.`,
           status: deviceDoc.status,
@@ -667,7 +675,6 @@ const getChatDetailsController = async (req, res) => {
         args: ["--no-sandbox", "--disable-setuid-sandbox"],
       },
     });
-
     let isReady = false;
     let initializationError = null;
 
@@ -733,162 +740,326 @@ const getChatDetailsController = async (req, res) => {
         `No se pudo obtener la lista de chats: ${getChatsErr.message}`
       );
     }
-
+    const filterByBody = (messages) => {
+      if (!bodyArrayKeyWords || bodyArrayKeyWords.length === 0) return messages;
+    
+      return messages.filter((msg) => {
+        if (!msg.body) return false;
+    
+        return bodyArrayKeyWords.some((keyword) => {
+          if (bodyCoincidenceExact) {
+            return msg.body.trim().toLowerCase() === keyword.trim().toLowerCase();
+          } else {
+            return msg.body.toLowerCase().includes(keyword.toLowerCase());
+          }
+        });
+      });
+    };
+    
+    const filterMessagesByDate = (messages, { filterByPeriod, startDate, endDate, date }) => {
+      const today = new Date();
+      let fromDate;
+      let toDate = today;
+    
+      if (filterByPeriod && startDate && endDate) {
+        fromDate = new Date(startDate);
+        toDate = new Date(endDate);
+      } else if (date) {
+        const match = date.match(/^(\d+)Days$/);
+        if (match) {
+          const days = parseInt(match[1], 10);
+          fromDate = new Date();
+          fromDate.setDate(today.getDate() - days);
+        }
+      }
+    
+      if (!fromDate || !toDate) return messages; // No filtrado si no hay fechas válidas
+    
+      return messages.filter(msg => {
+        const msgDate = new Date(msg.timestamp * 1000);// o msg.timestamp
+        return msgDate >= fromDate && msgDate <= toDate;
+      });
+    };
+    
 
     const results = [];
-    for (const identifier of identifiersArray) {
-      const chatIdentifier = identifier?.trim(); 
-      if (!chatIdentifier) {
-        results.push({
-          identifier: identifier,
-          status: "skipped",
-          error: "Identificador vacío.",
-        });
-        continue; 
+    const allMessages = [];
+    if (allRemitentes || !identifiersArray || identifiersArray.length === 0) {
+console.log('buscando todos los chats')
+      const chats = await client.getChats();
+      
+      // Ordenamos por el timestamp descendente
+      const sortedChats = chats.sort((a, b) => b.timestamp - a.timestamp);
+      
+      for (const chat of sortedChats) {
+        const messages = await chat.fetchMessages({ limit: 20 }); // puedes ajustar el límite por chat para optimizar
+      
+        const receivedMessages = messages.filter((msg) => !msg.fromMe);
+      
+        allMessages.push(...receivedMessages);
+      
+        // Si ya acumulaste 100, cortas
+        if (allMessages.length >= 100) break;
       }
+      
+      // Ordena todos por timestamp descendente y toma los 50 más recientes
+      const last50Messages = allMessages
+        .sort((a, b) => b.timestamp - a.timestamp)
+        .slice(0, 50);
+      
+      // Filtrar los que tengan adjuntos del tipo permitido
+      const allowedExtensions = [".xml", ".json", ".pdf", ".png", ".jpg", ".jpeg", ".html"];
+      const messagesWithAttachments = last50Messages.filter((msg) => {
+        const filename = msg._data?.filename || msg._data?.fileName || msg.filename || "";
+        return (
+          (msg.type === "document" || msg.type === "image") &&
+          allowedExtensions.some((ext) => filename.toLowerCase().endsWith(ext))
+        );
+      });
+      
+// 🔽 Agrega esto justo después:
+// Filtrar por fecha si corresponde
+const dateFilteredMessages = filterMessagesByDate(messagesWithAttachments, {
+  filterByPeriod: automation.filterByPeriod,
+  startDate: automation.startDate,
+  endDate: automation.endDate,
+  date: automation.date,
+});
 
-      let foundChat = null;
-      let searchMethod = "";
-      let processingError = null;
-      let chatData = null;
-      let messages = [];
+// Luego aplicar filtro por body
+const filteredMessages = filterByBody(dateFilteredMessages);
 
-      try {
 
-        const targetChatId = formatChatId(chatIdentifier);
-
-        if (targetChatId) {
-          searchMethod = "ID";
+      // Transformarlos a tu formato simplificado
+      const simplifiedMessages = filteredMessages.map((msg) => ({
+        _data: {
+          mimetype: msg._data?.mimetype || null,
+          filename: msg._data?.filename || null,
+        },
+        id: msg.id?.id,
+        from: msg.from,
+        to: msg.to,
+        type: msg.type,
+        body: msg.body,
+        timestamp: new Date(msg.timestamp * 1000).toISOString(),
+        chatId: msg.chatId,
+        fromMe: msg.fromMe,
+        senderName: msg._data?.notifyName || msg._data?.sender?.name || null,
+      }));
+        results.push({
+          // identifier: chatIdentifier,
+          status: "success",
+          // searchMethod: searchMethod,
+          // chat: chatData,
+          messages: simplifiedMessages,
+        });
+    }else{
+console.log('buscando chats por numero/nombre')
+        for (const identifier of identifiersArray) {
+          console.log('test2')
+          const chatIdentifier = identifier?.trim(); 
+          if (!chatIdentifier) {
+            results.push({
+              identifier: identifier,
+              status: "skipped",
+              error: "Identificador vacío.",
+            });
+            continue; 
+          }
+    
+          let foundChat = null;
+          let searchMethod = "";
+          let processingError = null;
+          let chatData = null;
+          let messages = [];
     
           try {
-            
-            foundChat = await client.getChatById(targetChatId);
-      
-          } catch (idErr) {
-            console.warn(
-              `Advertencia al buscar chat por ID ${targetChatId}: ${idErr.message}. Se intentará buscar por nombre si es aplicable.`
-            );
-            
-          }
-        }
-
-
-        if (!foundChat && !targetChatId) {
-          
-          searchMethod = "Nombre";
-  
-          const searchTermLower = chatIdentifier.toLowerCase();
-
-          for (const chat of allChats) {
-            
-            const chatNameLower = chat.name?.toLowerCase();
-            let contactNameLower = null;
-            let contactPushnameLower = null;
-            let contactShortNameLower = null;
-            let contact = null; 
-
-            if (!chat.isGroup) {
+    
+            const targetChatId = formatChatId(chatIdentifier);
+            if (targetChatId) {
+              searchMethod = "ID";
+        
               try {
-                contact = await chat.getContact(); 
-                contactNameLower = contact?.name?.toLowerCase();
-                contactPushnameLower = contact?.pushname?.toLowerCase();
-                contactShortNameLower = contact?.shortName?.toLowerCase();
-              } catch (contactErr) {
+                
+                foundChat = await client.getChatById(targetChatId);
+          
+              } catch (idErr) {
                 console.warn(
-                  `No se pudo obtener contacto para el chat ${chat.id._serialized} durante la búsqueda por nombre: ${contactErr.message}`
+                  `Advertencia al buscar chat por ID ${targetChatId}: ${idErr.message}. Se intentará buscar por nombre si es aplicable.`
                 );
                 
               }
             }
-
-            
-            if (
-              (chatNameLower && chatNameLower === searchTermLower) ||
-              (contactNameLower && contactNameLower === searchTermLower) ||
-              (contactPushnameLower &&
-                contactPushnameLower === searchTermLower) ||
-              (contactShortNameLower &&
-                contactShortNameLower === searchTermLower)
-            ) {
-        
-              foundChat = chat; 
-              break;
-            }
-          }
-        
-        } else if (!foundChat && targetChatId) {
-          console.error(`Chat con ID ${targetChatId} no encontrado.`);
-          
-        }
-
-        
-        if (foundChat) {
-        
-          
-          const contact = !foundChat.isGroup
-            ? await foundChat.getContact()
-            : null; 
-          chatData = {
-            id: foundChat.id._serialized,
-            name:
-              contact?.name ||
-              contact?.pushname ||
-              foundChat.name ||
-              foundChat.id._serialized.split("@")[0],
-            isGroup: foundChat.isGroup,
-            
-            isReadOnly: foundChat.isReadOnly,
-            unreadCount: foundChat.unreadCount,
-            timestamp: foundChat.timestamp,
-            archived: foundChat.archived,
-            contactInfo: contact
-              ? {
-                  number: contact.number,
-                  pushname: contact.pushname,
-                  shortName: contact.shortName,
-                  name: contact.name,
-                  isMyContact: contact.isMyContact,
-                  
-                }
-              : null,
-          };
-
+    
+    
+            if (!foundChat && !targetChatId) {
+              
+              searchMethod = "Nombre";
       
-          const fetchedMessages = await foundChat.fetchMessages({
-            limit: parseInt(messageLimit, 10),
-          });
+              const searchTermLower = chatIdentifier.toLowerCase();
+    
+              for (const chat of allChats) {
+                
+                const chatNameLower = chat.name?.toLowerCase();
+                let contactNameLower = null;
+                let contactPushnameLower = null;
+                let contactShortNameLower = null;
+                let contact = null; 
+    
+                if (!chat.isGroup) {
+                  try {
+                    contact = await chat.getContact(); 
+                    contactNameLower = contact?.name?.toLowerCase();
+                    contactPushnameLower = contact?.pushname?.toLowerCase();
+                    contactShortNameLower = contact?.shortName?.toLowerCase();
+                  } catch (contactErr) {
+                    console.warn(
+                      `No se pudo obtener contacto para el chat ${chat.id._serialized} durante la búsqueda por nombre: ${contactErr.message}`
+                    );
+                    
+                  }
+                }
+    
+                
+                if (
+                  (chatNameLower && chatNameLower === searchTermLower) ||
+                  (contactNameLower && contactNameLower === searchTermLower) ||
+                  (contactPushnameLower &&
+                    contactPushnameLower === searchTermLower) ||
+                  (contactShortNameLower &&
+                    contactShortNameLower === searchTermLower)
+                ) {
+            
+                  foundChat = chat; 
+                  break;
+                }
+              }
+            
+            } else if (!foundChat && targetChatId) {
+              console.error(`Chat con ID ${targetChatId} no encontrado.`);
+              
+            }
+            
+            if (foundChat) {
+            
+              
+              const contact = !foundChat.isGroup
+                ? await foundChat.getContact()
+                : null; 
+              chatData = {
+                id: foundChat.id._serialized,
+                name:
+                  contact?.name ||
+                  contact?.pushname ||
+                  foundChat.name ||
+                  foundChat.id._serialized.split("@")[0],
+                isGroup: foundChat.isGroup,
+                
+                isReadOnly: foundChat.isReadOnly,
+                unreadCount: foundChat.unreadCount,
+                timestamp: foundChat.timestamp,
+                archived: foundChat.archived,
+                contactInfo: contact
+                  ? {
+                      number: contact.number,
+                      pushname: contact.pushname,
+                      shortName: contact.shortName,
+                      name: contact.name,
+                      isMyContact: contact.isMyContact,
+                      
+                    }
+                  : null,
+              };
+    
+              const fetchedMessages = await foundChat.fetchMessages({ limit: 50 });
+    
+              const allowAllFiles = automation.allowAllFileTypes
+              const selectedFiles = automation.selectedFileTypes
+              const allowedExtensions = allowAllFiles
+      ? [".xml", ".json", ".pdf", ".png", ".jpg", ".jpeg", ".html"]
+      : selectedFiles.map((type) => `.${type.toLowerCase()}`);
+    
+              
+              const messagesWithAttachments = fetchedMessages.filter((msg) => {
+                const filename =
+                  msg._data?.filename || msg._data?.fileName || msg.filename || "";
+              
+                return (
+                  (msg.type === "document" || msg.type === "image") &&
+                  allowedExtensions.some((ext) => filename.toLowerCase().endsWith(ext))
+                );
+              });
+              
+              // Tomar los últimos 10 (si hay)
+             // Filtrar primero por fecha
+const dateFilteredMessages = filterMessagesByDate(
+  messagesWithAttachments.filter((msg) => !msg.fromMe),
+  {
+    filterByPeriod: automation.filterByPeriod,
+    startDate: automation.startDate,
+    endDate: automation.endDate,
+    date: automation.date,
+  }
+);
 
-            messages = fetchedMessages.filter((msg) => msg.type !== "chat"); 
+// Luego aplicar filtro por body
+const filteredByBody = filterByBody(dateFilteredMessages);
 
-          
-          results.push({
-            identifier: chatIdentifier,
-            status: "success",
-            searchMethod: searchMethod,
-            chat: chatData,
-            messages: messages,
-          });
-        } else {
-  
-          results.push({
-            identifier: chatIdentifier,
-            status: "not_found",
-            error: `Chat no encontrado con el identificador '${chatIdentifier}'.`,
-          });
-        }
-      } catch (loopError) {
-        console.error(
-          `Error procesando el identificador "${chatIdentifier}":`,
-          loopError
-        );
-        processingError = loopError.message;
-        results.push({
-          identifier: chatIdentifier,
-          status: "error",
-          error: `Error al procesar: ${processingError}`,
-        });
-      }
-    } 
+              
+              const last10Attachments = filteredByBody.slice(-10);
+              
+      const simplifiedMessages = last10Attachments.map((msg) => ({
+        
+        _data: {
+          mimetype: msg._data?.mimetype || null,
+          filename: msg._data?.filename || null,
+          // cualquier otro dato que quieras exponer
+        },
+        
+        id: msg.id?.id,
+        from: msg.from,
+        to: msg.to,
+        type: msg.type,
+        body: msg.body,
+        timestamp: new Date(msg.timestamp * 1000).toISOString(),
+        chatId: msg.chatId,
+        fromMe: msg.fromMe,
+        senderName: msg._data?.notifyName || msg._data?.sender?.name || null,
+    
+      }));
+      
+      results.push({
+        identifier: chatIdentifier,
+        status: "success",
+        searchMethod: searchMethod,
+        chat: chatData,
+        messages: simplifiedMessages,
+      });
+      
+            } else {
+      
+              results.push({
+                identifier: chatIdentifier,
+                status: "not_found",
+                error: `Chat no encontrado con el identificador '${chatIdentifier}'.`,
+              });
+            }
+          } catch (loopError) {
+            console.error(
+              `Error procesando el identificador "${chatIdentifier}":`,
+              loopError
+            );
+            processingError = loopError.message;
+            results.push({
+              identifier: chatIdentifier,
+              status: "error",
+              error: `Error al procesar: ${processingError}`,
+            });
+          }
+        } 
+    }
+
+
 
    
     res.status(200).send({

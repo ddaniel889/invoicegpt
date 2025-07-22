@@ -221,7 +221,7 @@ const automationsSlices = createSlice({
           });
         } catch (error) {
           console.error(error);
-          alert(error);
+          
         }
         state.allVariablesFromEnPointUse = variables;
         state.userAutomations = action.payload;
@@ -249,7 +249,7 @@ const automationsSlices = createSlice({
           });
         } catch (error) {
           console.error(error);
-          alert(error);
+          
         }
         state.allVariablesFromEnPointUse = variables;
         state.userAutomations = action.payload;
@@ -289,7 +289,7 @@ const automationsSlices = createSlice({
           });
         } catch (error) {
           console.error(error);
-          alert(error);
+          
         }
         state.allVariablesFromEnPointUse = variables;
         state.userAutomations = action.payload;
@@ -317,7 +317,7 @@ const automationsSlices = createSlice({
           });
         } catch (error) {
           console.error(error);
-          alert(error);
+          
         }
         state.allVariablesFromEnPointUse = variables;
         state.userAutomations = action.payload;
@@ -374,10 +374,12 @@ const automationsSlices = createSlice({
       .addCase(whatsappFiles.fulfilled, (state, action) => {
         state.loadingTryConnectionAutomate = false;
         state.whatsappFiles = action.payload;
+        console.log('obteniendo mensajes de whatsapp',action.payload)
         const data = [];
         try {
           action.payload.results?.forEach((userOrGroupChats) => {
             userOrGroupChats.messages.forEach((message) => {
+              console.log('mensaje unitario:',message)
               data.push({
                 attachments: [
                   {
@@ -388,7 +390,7 @@ const automationsSlices = createSlice({
                         : `${message.id.id}${message._data.mimetype.split("/")[1]}`,
                   },
                 ],
-                emailId: message.id.id,
+                emailId: message.id,
                 attrs: { date: message.timestamp },
                 wasImported: false,
               });
@@ -396,7 +398,7 @@ const automationsSlices = createSlice({
           });
         } catch (error) {
           console.error(error);
-          alert(error);
+          
         }
 
         state.tryConnectionAutomate = { success: true, data };
@@ -447,6 +449,7 @@ const automationsSlices = createSlice({
       })
       .addCase(tryConnectionAutomate.fulfilled, (state, action) => {
         state.loadingTryConnectionAutomate = false;
+        console.log('obteniendo los correos de gmail',action)
         state.tryConnectionAutomate = action.payload;
       })
       .addCase(tryConnectionAutomate.rejected, (state, action) => {
@@ -565,7 +568,7 @@ const automationsSlices = createSlice({
           });
         } catch (error) {
           console.error(error);
-          alert(error);
+          
         }
         state.tryConnectionAutomate = { data, success: true };
         state.loadingTryConnectionAutomate = false;

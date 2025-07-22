@@ -295,7 +295,7 @@ if(selectAutomate){
    
             if (!labelsNames && available) {
               typeContent ? typeContent(type, automationData):
-              handleShowContentAutomate(type, automateWithLabels)
+              handleShowContentAutomate(type, automationData)
             } else {
               action && action();
             }
