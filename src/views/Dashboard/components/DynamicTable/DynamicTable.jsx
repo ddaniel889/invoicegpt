@@ -492,6 +492,7 @@ useEffect(() => {
             path={path}
             fatherOrder={fatherOrder}
             tableId={tableId}
+            tableType={tableType}
             onClick={() => {
               const sortKey =
                 col.key === "id" || col.key === "state"

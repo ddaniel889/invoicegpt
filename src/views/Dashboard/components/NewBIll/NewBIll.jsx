@@ -199,11 +199,16 @@ const NewBIll = ({ setShowNewBill,
   // const [fileNameS3, setFileNameS3] = useState(null);
   const [showNewContactPopup, setShowNewContactPopup] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
-  useCloseOnEsc(setShowNewBill, `/admin/docs/${contactId}`);
+
+
+  // useCloseOnEsc(setShowNewBill, `/admin/docs/${contactId}`);
+  useCloseOnEsc(setShowNewBill, `/admin/tables`);
+
+
   const [infoBill, setInfoBill] = useState(fatherDoc ? {...fatherDoc} : {
     _id: uuidv4(),
     stateStripe: t("Paid"),
-    location: user.id,
+    location: user?.id,
     contactId: id,
   });
 

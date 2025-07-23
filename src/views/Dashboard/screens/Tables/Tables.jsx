@@ -46,6 +46,7 @@ import { setContactsTableLength, setFirstTimeContacts, setFatherNewBill, setCurr
 import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices";
 import { formatAgoDate } from "../../../../utils/agoDateUtil";
 import { getAllContacts } from "../../../../actions/contacts";
+import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
 const Tables = () => {
   const dispatch = useDispatch();
   // const [tables, setTables] = useState([]);
@@ -88,7 +89,6 @@ const Tables = () => {
     const location = useLocation()
     const searchInputRef = useRef(null)
     const [searchTerm, setSearchTerm] = useState("")
-
 
     const [selectedOption, setSelectedOption] = useState({
         "Orden Alfabético": "A-Z", 
@@ -672,6 +672,7 @@ const handleMouseDown = (index,row, tableId) => {
         console.error("Error duplicando row:", error);
       }
     }
+
   
 
   const contactRenderRow = (row, index, onSelect, orderedColumns, tableId, tableType,columns) => (
@@ -1472,6 +1473,56 @@ useEffect(() => {
     if (tables.length > 0) fn(tables)
 },[limit, page, searchTerm, selectedOption])
 
+
+
+
+const optionsDropdown =[t('#0000ff'), t('#10A37f'),t('#F6851b'),t('#000000'),t('#d4af37')]
+
+const customOptions =[
+  {key:"paid", name: t('Paid'),label: <span style={{color:"#009F7A", fontWeight: "bold"}}>{t('Paid')}</span>},
+  {key:"pending", name: t('pending') ,label: <span style={{color:"#FF9D00", fontWeight: "bold"}}>{t('pending')}</span>},
+   {key:"fail", name: t('defaulted') ,label: <span style={{color:"#FF5500", fontWeight: "bold"}}>{t('defaulted')}</span>},
+    {key:"defeated", name: t('due') ,label: <span style={{color:"#C5221F", fontWeight: "bold"}}>{t('due')}</span>},
+     {key:"canceled", name: t('voided') ,label: <span style={{color:"#8A0300", fontWeight: "bold"}}>{t('voided')}</span>},
+      {key:"draft", name: t('draft') ,label: <span style={{color:"#4F5660", fontWeight: "bold"}}>{t('draft')}</span>},
+  ]
+
+  const colors = ["#0000ff",
+  "#10A37f",
+   "#F6851b",
+    "#000000",
+     "#d4af37",]
+
+    let index = null
+      index = customOptions.findIndex(option => option.key == document?.statusColor)
+
+//  console.log('esto es label',find.label)
+const [optionSelected, setOptionSelected] = useState([])
+const [tableSelectedColor, setTableSelectedColor] = useState(true)
+
+// console.log('esto es optionSelected', optionSelected)
+
+const handleChangeColor = async (options, table) => {
+
+  setOptionSelected( [...(optionSelected?.filter(option => option.id !== table._id)), {id: table._id, color: options}])
+
+  const resUpdate = await dispatch(
+    updateTableType({
+      tableId: table._id,
+      newType: table.type,
+      newHeaders:"",
+      color:options
+      // ...(newHeaders ? { newHeaders } : {}),
+    })
+  );
+  
+  if (resUpdate?.payload?.success) {
+    console.log("ya se actualizo");
+    await getAllTables(); // refrescar datos
+  }
+}
+
+
   return (
     <div className={`${styles.mainContainer} ${showPopupNewTransaction ? styles.sectionTableMoreBill : showPopup ? styles.sectionTableMore : ""}`} >
     <div className={`${styles.tablesContainer}`}>
@@ -1479,8 +1530,8 @@ useEffect(() => {
       {!id && (
         <div className={styles.headerInfoAccount}>
           {stats.map((stat, index) => {
-            const isNewTable = stat.title === "Nueva tabla";
-
+            const isNewTable = stat.title === t('newTable');
+            console.log('esto es isNewTable',isNewTable)
             return (
               <div
                 key={index}
@@ -1556,8 +1607,28 @@ useEffect(() => {
           return (
             <div key={index} className={styles.tableWrapper}>
               <div className={styles.tableHeader}>
+              {/* {console.log('esto es la ecuacion',optionSelected?.find(option => option.id == table._id))} */}
+                {/* {console.log('esto es la ecuacion completa',(optionSelected?.find(option => option.id == table.id))?.color)} */}
+                <div>
+                <CustomDropdown
+                    height="25px"
+                    options={optionsDropdown}
+                    selectedOption={(optionSelected?.find(option => option.id == table._id))?.color}
+                    setSelectedOption={(options) => handleChangeColor(options, table)}
+                    father={"docHome"}
+                    placeholder={"Seleccione color"}
+                    // type={'pagination'}
+                    generalStyleFilterSort={{background: "transparent", minWidth: "10px", color:"black"}}
+                    // arrowColorCustom={index != null  && colors[index]}
+                    arrowSizeCustom={12}
+                    stateStripe={false}
+                    // generalDropdownHeader={{fontWeight: "bold"}}
+                    tableSelectedColor={tableSelectedColor}
+                    setTableSelectedColor={setTableSelectedColor}
+                  />
+                </div>
                 <div className={styles.tableNameEditContainer}>
-                  <div className={styles.iconsTypeTable}>
+                  <div className={table.color ? styles.iconsTypeTableWhite : styles.iconsTypeTable} style={{background:table.color}}>
                     {typeIcons[table.type] || null}
                   </div>
                   <input
@@ -1611,7 +1682,7 @@ useEffect(() => {
                         updateTableType({
                           tableId: table._id,
                           newType,
-                          ...(newHeaders ? { newHeaders } : {}),
+                          // ...(newHeaders ? { newHeaders } : {}),
                         })
                       );
 

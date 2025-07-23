@@ -914,6 +914,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         dispatch(setShowModal('settings'))
         // setShowOptions(false); // This line was removed as per the new_code
         // setShowSidebar(true); // This line was removed as per the new_code
+
         let basePath = location.pathname;
         basePath = basePath.replace(/\/settings\/[^\/]+/, "");
         basePath = basePath.replace(/\/$/, "");

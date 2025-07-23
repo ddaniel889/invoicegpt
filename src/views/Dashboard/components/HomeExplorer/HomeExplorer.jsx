@@ -48,7 +48,9 @@ const HomeExplorer = ({
     isTransparent, 
     setActiveFileExplore,
     activeFileExplore,
-    zIndex
+    zIndex,
+    expanded,
+    handleSidebarClose
 }) => {
     const { t } = useTranslation(["Contacts","Assets"]);
 
@@ -400,7 +402,9 @@ const HomeExplorer = ({
                             className={styles.menuItem}
                             onClick={(e) => {
                                 e.stopPropagation()
-                                item.action()}}
+                                item.action()
+                                handleSidebarClose && handleSidebarClose()
+                            }}
                             style={{
                                 display: item.disabled ? "none" : "flex"
                             }}
@@ -425,7 +429,10 @@ const HomeExplorer = ({
                         <div
                             key={item.name}
                             className={styles.menuItem}
-                            onClick={item.action}
+                            onClick={() => {
+                                item.action()
+                                handleSidebarClose && handleSidebarClose()
+                            }}
                             style={{
                                 display: item.disabled ? "none" : "flex"
                             }}
@@ -447,7 +454,9 @@ const HomeExplorer = ({
                         <div
                             key={item.name}
                             className={styles.menuItem}
-                            onClick={item.action}
+                            onClick={() => {item.action()
+                                handleSidebarClose && handleSidebarClose()
+                            }}
                             style={{
                                 display: item.disabled ? "none" : "flex"
                             }}
@@ -467,7 +476,9 @@ const HomeExplorer = ({
                         <div
                             key={item._id}
                             className={styles.menuItem}
-                            onClick={() => navigate(`/admin/tables/${item._id}`)}
+                            onClick={() => {navigate(`/admin/tables/${item._id}`)
+                            handleSidebarClose && handleSidebarClose()
+                        }}
                             // style={{
                             //     display: item.disabled ? "none" : "flex"
                             // }}
@@ -497,7 +508,9 @@ const HomeExplorer = ({
                         <div
                             key={item.name}
                             className={styles.menuItem}
-                            onClick={item.action}
+                            onClick={() => {item.action()
+                                handleSidebarClose && handleSidebarClose()
+                            }}
                             style={{
                                 display: item.disabled ? "none" : "flex"
                             }}
