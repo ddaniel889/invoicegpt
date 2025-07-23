@@ -51,6 +51,7 @@ const ColumnHeader = ({ column,
   setOrderedTable,
   tableId,
   setWidthColumn,
+  tableType,
   recient }) => {
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: column.key });
@@ -205,8 +206,7 @@ const ColumnHeader = ({ column,
         ...style,
         width: columnWidths[column.key] || "100px",
         position: "relative", 
-        background: fatherOrder == "contacts" ? (recient(column.createdAt) && firstTimeContact ? "#e4fff9" : "transparent") : 
-          fatherOrder == "assets" ? (recient(column.createdAt) && firstTimeAssets ? "#e4fff9" : "transparent") : recient(column.createdAt) && currentTableNew.find(id => id == tableId ) ? "#e4fff9" : "transparent"
+        background: tableType &&  recient(column.createdAt) && currentTableNew.find(id => id == tableId ) ? "#e4fff9" : "transparent"
       }}
 
       onClick={() => onClick(column.key)}

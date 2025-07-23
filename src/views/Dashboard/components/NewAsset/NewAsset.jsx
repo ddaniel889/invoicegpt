@@ -39,7 +39,7 @@ import {
 import useCloseOnEsc from "../../../../utils/useClose";
 import { getAllDocsByContact } from "../../../../actions/docs";
 import { useTranslation } from "react-i18next";
-import { setFatherNewAsset } from "../../../../slices/assetsSlices";
+import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices";
 
 import VariableModal from "../VariableModal/VariableModal";
 
@@ -486,74 +486,150 @@ const {  contactTableId } = useSelector((state) => state.contacts);
     handleEditAll(creatingBill);
   }, [creatingBill]);
 
+  const goTo =
+  fatherNewAsset === "home"
+    ? `/admin/home`
+    : fatherNewAsset === "assets"
+    ? `/admin/assets`
+    : fatherNewAsset === "panel"
+    ? null
+    : fatherNewAsset === "panelWithAsset"
+    ? `/admin/panel/${idFatherNewAsset}`
+    : fatherNewAsset === "chat"
+    ? `/admin/chat`
+    : fatherNewAsset === "tables"
+    ? `/admin/tables`
+    : fatherNewAsset === "chatId"
+    ? `/admin/chat/${idFatherNewAsset.agentId}/${idFatherNewAsset.chatId}`
+    : fatherNewAsset === "agentId"
+    ? `/admin/chat/${idFatherNewAsset}`
+    : null;
 
   const handleCloseNewClient = () => {
+
+  if (goTo) {
     setIsAnimating(true);
-    setNewAsset && setNewAsset(false);
     setTimeout(() => {
-      setShowNewClient && setShowNewClient(false);
-      fatherNewAsset === "home"
-        ? navigate(`/admin/home`)
-        : fatherNewAsset === "assets"
-          ? navigate(`/admin/assets`)
-          : fatherNewAsset === "panel"
-            ? setNewAsset && setNewAsset(false)
-            : fatherNewAsset === "panelWithAsset"
-              ? navigate(`/admin/panel/${idFatherNewAsset}`)
-              : fatherNewAsset === "chat"
-                ? navigate(`/admin/chat`)
-                : fatherNewAsset === "tables"
-                ? navigate(`/admin/tables`)
-                : fatherNewAsset === "chatId"
-                  ? navigate(`/admin/chat/${idFatherNewAsset.agentId}/${idFatherNewAsset.chatId}`)
-                  : fatherNewAsset === "agentId"
-                    ? navigate(`/admin/chat/${idFatherNewAsset}`)
-                    : setShowNewAsset ? setShowNewAsset(false)
-                      : navigate(`/admin/assets`)
+      navigate(goTo);
+    }, 100);
+     setTimeout(() => {
       dispatch(setFatherNewAsset(""));
+      dispatch(setAsset(""));
       setIsAnimating(false);
     }, 300);
+  } else{
+    setIsAnimating(true);
+    setTimeout(() => {
+      setNewAsset && setNewAsset(false);
+      setShowNewClient && setShowNewClient(false);
+      setShowNewAsset && setShowNewAsset(false)
+      dispatch(setFatherNewAsset(""));
+  dispatch(setAsset(""));
+      setIsAnimating(false);
+    }, 250);
+  }
+
+    // setIsAnimating(true);
+    // setNewAsset && setNewAsset(false);
+    // setTimeout(() => {
+    //   setShowNewClient && setShowNewClient(false);
+    //   fatherNewAsset === "home"
+    //     ? navigate(`/admin/home`)
+    //     : fatherNewAsset === "assets"
+    //       ? navigate(`/admin/assets`)
+    //       : fatherNewAsset === "panel"
+    //         ? setNewAsset && setNewAsset(false)
+    //         : fatherNewAsset === "panelWithAsset"
+    //           ? navigate(`/admin/panel/${idFatherNewAsset}`)
+    //           : fatherNewAsset === "chat"
+    //             ? navigate(`/admin/chat`)
+    //             : fatherNewAsset === "tables"
+    //             ? navigate(`/admin/tables`)
+    //             : fatherNewAsset === "chatId"
+    //               ? navigate(`/admin/chat/${idFatherNewAsset.agentId}/${idFatherNewAsset.chatId}`)
+    //               : fatherNewAsset === "agentId"
+    //                 ? navigate(`/admin/chat/${idFatherNewAsset}`)
+    //                 : setShowNewAsset ? setShowNewAsset(false)
+    //                   : navigate(`/admin/tables`)
+    //   dispatch(setFatherNewAsset(""));
+    //   setIsAnimating(false);
+    // }, 300);
   };
+
+  // useEffect(() => {
+  //   const handleKeyDown = (event) => {
+  //     if (event.key === "Escape") {
+  //       setIsAnimating(true);
+  //       setNewAsset && setNewAsset(false);
+  //       setTimeout(() => {
+  //         setShowNewClient && setShowNewClient(false);
+  //         setIsAnimating(false);
+  //         fatherNewAsset === "home"
+  //           ? navigate(`/admin/home`)
+  //           : fatherNewAsset === "assets"
+  //             ? navigate(`/admin/assets`)
+  //             : fatherNewAsset === "panel"
+  //               ? setNewAsset && setNewAsset(false)
+  //               : fatherNewAsset === "panelWithAsset"
+  //                 ? navigate(`/admin/panel/${idFatherNewAsset}`)
+  //                 : fatherNewAsset === "chat"
+  //                   ? navigate(`/admin/chat`)
+  //                   : fatherNewAsset === "tables"
+  //               ? navigate(`/admin/tables`)
+  //                   : fatherNewAsset === "chatId"
+  //                     ? navigate(`/admin/chat/${idFatherNewAsset.agentId}/${idFatherNewAsset.chatId}`)
+  //                     : fatherNewAsset === "agentId"
+  //                       ? navigate(`/admin/chat/${idFatherNewAsset}`)
+  //                       : setShowNewAsset ? setShowNewAsset(false)
+  //                         : navigate(`/admin/tables`)
+  //         dispatch(setFatherNewAsset(""));
+  //       }, 250);
+  //     }
+  //   };
+
+  //   window.addEventListener("keydown", handleKeyDown);
+
+  //   return () => {
+  //     window.removeEventListener("keydown", handleKeyDown);
+  //   };
+  // }, []);
+
+  // console.log('esto es fatherNewAsset' , fatherNewAsset)
+  //  console.log('esto es goTo', goTo)
+
 
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
-        setIsAnimating(true);
-        setNewAsset && setNewAsset(false);
-        setTimeout(() => {
-          setShowNewClient && setShowNewClient(false);
-
-
-          setIsAnimating(false);
-          fatherNewAsset === "home"
-            ? navigate(`/admin/home`)
-            : fatherNewAsset === "assets"
-              ? navigate(`/admin/assets`)
-              : fatherNewAsset === "panel"
-                ? setNewAsset && setNewAsset(false)
-                : fatherNewAsset === "panelWithAsset"
-                  ? navigate(`/admin/panel/${idFatherNewAsset}`)
-                  : fatherNewAsset === "chat"
-                    ? navigate(`/admin/chat`)
-                    : fatherNewAsset === "tables"
-                ? navigate(`/admin/tables`)
-                    : fatherNewAsset === "chatId"
-                      ? navigate(`/admin/chat/${idFatherNewAsset.agentId}/${idFatherNewAsset.chatId}`)
-                      : fatherNewAsset === "agentId"
-                        ? navigate(`/admin/chat/${idFatherNewAsset}`)
-                        : setShowNewAsset ? setShowNewAsset(false)
-                          : navigate(`/admin/assets`)
-          dispatch(setFatherNewAsset(""));
-        }, 250);
+        if (goTo) {
+          setIsAnimating(true);
+          setTimeout(() => {
+            navigate(goTo);
+          }, 100);
+          setTimeout(() => {
+            setIsAnimating(false);
+            dispatch(setFatherNewAsset(""));
+            dispatch(setAsset(""));
+          }, 300);
+        } else{
+          setIsAnimating(true);
+          setTimeout(() => {
+            setNewAsset && setNewAsset(false);
+            setShowNewClient && setShowNewClient(false);
+            // setShowNewAsset && setShowNewAsset(false)
+            dispatch(setFatherNewAsset(""));
+            dispatch(setAsset(""));
+            setIsAnimating(false);
+          }, 250);
+        }
+  
       }
     };
-
+  
     window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
+  
 
   const dispatch = useDispatch();
   const handleGetOneClient = async (clientId) => {
@@ -1180,9 +1256,11 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
 
 
   const saveParameter = async (parameter) => {
- if(contactTableId){
-if(tableView?.parametersTables?.[contactTableId]?.length > 0 )  await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables, [contactTableId]:[parameter,...tableView.parametersTables[contactTableId] ]}}}))
-        else await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables,[contactTableId]:[parameter ]}}}))
+ if(contactTableId || tableId){
+  let id 
+  contactTableId ? id = contactTableId : tableId ? id = tableId :""
+if(tableView?.parametersTables?.[id]?.length > 0 )  await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables, [id]:[parameter,...tableView.parametersTables[id] ]}}}))
+        else await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables,[id]:[parameter ]}}}))
       await dispatch(getVariable({type:'tableView'}))
     }else{
 
@@ -1254,7 +1332,7 @@ if(tableView?.parametersTables?.[contactTableId]?.length > 0 )  await dispatch(c
                 parameterAssetRef={parameterAssetRef}
                 setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
                 tableType={tableType ? tableType : userData.type ?userData.type: null }
-               assetTableId={contactTableId ? contactTableId : userData.tableId ? userData.tableId : null}
+               assetTableId={contactTableId ? contactTableId : userData.tableId ? userData.tableId : tableId }
                 
               />
             </div>

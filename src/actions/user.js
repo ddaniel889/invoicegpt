@@ -1565,14 +1565,14 @@ export const getTableDataFiltered = createAsyncThunk(
 
 export const updateTableType = createAsyncThunk(
   "user/update-table-type",
-  async ({ tableId, newType, newHeaders }, { rejectWithValue }) => {
+  async ({ tableId, newType, newHeaders, color }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const response = await apiBackend.post(`/user/update-table-type`, {
-        tableId, newType, newHeaders
+        tableId, newType, newHeaders, color
       }, {
         headers: {
           Authorization: `Bearer ${token}`,
