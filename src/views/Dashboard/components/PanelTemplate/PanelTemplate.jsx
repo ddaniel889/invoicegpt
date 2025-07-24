@@ -287,7 +287,7 @@ const PanelTemplate = ({
     }
   };
 
-  const handleSidebarClose = () => setSidebarOpen(false);
+  const handleSidebarClose = () => {setSidebarOpen(false)};
 
 
   return (
@@ -301,12 +301,15 @@ const PanelTemplate = ({
       <NavbarAdmin fromPath={fromPath} setFromPath={setFromPath} />
       <div className={styles.container}>
         <HomeExplorer
-          isOpen={isOpen}
-          setIsOpen={setIsOpen}
+          isOpen={(isMobile && sidebarOpen) ? false  : isOpen}
+          setIsOpen={(isMobile && sidebarOpen) ? () => handleSidebarClose() : setIsOpen}
+          handleSidebarClose={handleSidebarClose}
           isTransparent={!activeFileExplore && (activeExpand.includes(path) || !isOpen && activeChatExplorer.includes(path))}
           activeFileExplore={activeFileExplore}
           setActiveFileExplore={setActiveFileExplore}
           zIndex={(isMobile && sidebarOpen) ? {zIndex:"1001",background: "#F5F5F5", width:"100%"}:undefined}
+          expanded = {(isMobile && sidebarOpen) && true}
+          
         />
         {/* Overlay para cerrar el sidebar en móvil */}
         {isMobile && sidebarOpen && (

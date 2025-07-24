@@ -3607,7 +3607,7 @@ console.log('creando tabla con informacion')
 };
 const updateTableTypeController = async (req, res) => {
   try {
-    const { tableId, newType, newHeaders } = req.body;
+    const { tableId, newType, newHeaders, color } = req.body;
     const idFormated = req.user._id.split("_").pop();
     const db = await connectDB(`db_${idFormated}_table`);
 
@@ -3617,6 +3617,8 @@ const updateTableTypeController = async (req, res) => {
     if (Array.isArray(newHeaders)) {
       table.headers = newHeaders; // ← agrega esta línea para actualizar headers si vienen en la request
     }
+
+    if(color) table.color = color
 
     const result = await db.insert(table);
     return res.status(200).json({ success: true, result });

@@ -113,6 +113,9 @@ const ContactAssetNavigation = ({
     const now = new Date().toISOString();
     if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
       if (!(tableView?.tables?.[assetTableId]?.find(param => param.key == parameter))) {
+        // console.log('esto es tables',tableView)
+        // console.log('esto es assetTableId',assetTableId)
+        // console.log('esto es tableView?.tables?.[assetTableId]',tableView?.tables?.[assetTableId])
         const index = tableView?.parametersTables?.[assetTableId]?.findIndex(param => param.id == id)
         dispatch(setCurrentTableNew([...currentTableNew, assetTableId]))
         await dispatch(createVariable({
@@ -158,7 +161,7 @@ const ContactAssetNavigation = ({
       if (!(tableView?.tables?.[contactTableId]?.find(param => param.key == parameter))) {
         const index = tableView?.parametersTables?.[contactTableId]?.findIndex(param => param.id == id)
         dispatch(setCurrentTableNew([...currentTableNew, contactTableId]))
-        console.log('esto es tableView?.tables?.[contactTableId]',tableView?.tables?.[contactTableId])
+        // console.log('esto es tableView?.tables?.[contactTableId]',tableView?.tables?.[contactTableId])
 
         // if(tableView?.tables?.[contactTableId]?.length > 0){
         await dispatch(createVariable({
@@ -349,7 +352,7 @@ const ContactAssetNavigation = ({
     }
   };
 
-
+// console.log('parameters', parameters)
 
   useEffect(() => {
 
@@ -405,6 +408,8 @@ const ContactAssetNavigation = ({
     }
     else if (location?.pathname?.split("/")?.find(path => path == "contacts") || tableType == "contacts") {
       if (contactTableId) {
+        // console.log('esto es contactTableId',contactTableId)
+        // console.log('esto es  tableView?.parametersTables?', tableView?.parametersTables)
 
         let newParameters = []
         tableView?.parametersTables?.[contactTableId]?.forEach(parameter => {
@@ -616,9 +621,9 @@ const ContactAssetNavigation = ({
 
     } else if (location?.pathname?.split("/")?.find(path => path === "contacts") || tableType == "contacts") {
       if (contactTableId) {
-        if (tableView?.parametersTables?.[assetTableId]?.length > 0 && parameters?.length !== tableView?.parametersTables?.[contactTableId]?.length) {
-          // console.log('esto es tableView?.parametersTables?.[assetTableId]?.length',tableView?.parametersTables?.[assetTableId]?.length)
-          // console.log('esto es parameters?.length',parameters?.length)
+        // console.log('esto es tableView?.parametersTables?.[assetTableId]?.length',tableView?.parametersTables?.[assetTableId]?.length)
+        // console.log('esto es parameters?.length',parameters?.length)
+        if (tableView?.parametersTables?.[contactTableId]?.length > 0 && parameters?.length !== tableView?.parametersTables?.[contactTableId]?.length) {
 
           let newParameters = []
           tableView?.parametersTables?.[contactTableId]?.forEach(parameter => {

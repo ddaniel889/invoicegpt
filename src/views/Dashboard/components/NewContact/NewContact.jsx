@@ -112,9 +112,11 @@ const NewContact = ({
 
 
   const saveParameter = async(parameter) => {
-    if(contactTableId){
-if(tableView?.parametersTables?.[contactTableId]?.length > 0 )  await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables, [contactTableId]:[parameter,...tableView.parametersTables[contactTableId] ]}}}))
-        else await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables,[contactTableId]:[parameter ]}}}))
+    if(contactTableId || tableId){
+      let id 
+      contactTableId ? id = contactTableId : tableId ? id = tableId :""
+if(tableView?.parametersTables?.[id]?.length > 0 )  await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables, [id]:[parameter,...tableView.parametersTables[id] ]}}}))
+        else await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables,[id]:[parameter ]}}}))
       await dispatch(getVariable({type:'tableView'}))
     }else{
 if(tableView?.parametersContacts?.length > 0 )  await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersContacts:[parameter,...tableView.parametersContacts ]}}))
@@ -195,33 +197,79 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
     }
   }, []);
 
+  const goTo =
+  fatherNewContact === "home"
+    ? `/admin/home`
+    : fatherNewContact === "contacts"
+    ? `/admin/contacts`
+    : fatherNewContact === "panel"
+    ? null
+    : fatherNewContact === "chat"
+    ? `/admin/chat`
+    : fatherNewContact === "chatId"
+    ? `/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`
+    : fatherNewContact === "agentId"
+    ? `/admin/chat/${fatherIdNewcontact}`
+    : fatherNewContact === "tables"
+    ? `/admin/tables`
+    : null;
+
   useEffect(() => {
+
     const handleKeyDown = (event) => {
       if (event.key === "Escape" && showNewContact) {
-        setIsAnimating(true);
-        setNewContact && setNewContact(false);
-        setTimeout(() => {
-          dispatch(clearContact());
-          fatherNewContact === "home"
-            ? navigate("/admin/home")
-            : fatherNewContact === "contacts"
-            ? navigate("/admin/contacts")
-            : fatherNewContact === "panel"
-            ? setNewContact && setNewContact(false)
-            : fatherNewContact === "chat"
-            ? navigate("/admin/chat")
-            : fatherNewContact === "chatId"
-            ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
-            : fatherNewContact === "agentId"
-            ? navigate(`/admin/chat/${fatherIdNewcontact}`)
-            : fatherNewContact === "tables"
-            ? navigate(`/admin/tables`)
-            : setShowNewContact ? setShowNewContact(false)
-            : navigate("/admin/contacts")
-          dispatch(setFatherNewContact(""));
 
-          setIsAnimating(false);
-        }, 300);
+
+        setIsAnimating(true);
+
+        setTimeout(() => {
+      navigate(goTo);
+    }, 100);
+    setTimeout(() => {
+      setShowImportContacts(false);
+      
+    
+        // fallback por si goTo es null
+        setShowNewContact && setShowNewContact(false);
+        setNewContact && setNewContact(false);
+        setShowNewContact && setShowNewContact(false);
+        // navigate("/admin/tables");
+      
+
+      dispatch(setFatherNewContact(""));
+      dispatch(clearContact());
+      setIsAnimating(false);
+    }, 300);
+
+
+
+
+
+
+        // setIsAnimating(true);
+        // setNewContact && setNewContact(false);
+        // setTimeout(() => {
+          
+          // fatherNewContact === "home"
+          //   ? navigate("/admin/home")
+          //   : fatherNewContact === "contacts"
+          //   ? navigate("/admin/contacts")
+          //   : fatherNewContact === "panel"
+          //   ? setNewContact && setNewContact(false)
+          //   : fatherNewContact === "chat"
+          //   ? navigate("/admin/chat")
+          //   : fatherNewContact === "chatId"
+          //   ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
+          //   : fatherNewContact === "agentId"
+          //   ? navigate(`/admin/chat/${fatherIdNewcontact}`)
+          //   : fatherNewContact === "tables"
+          //   ? navigate(`/admin/tables`)
+          //   : setShowNewContact ? setShowNewContact(false)
+          //   : navigate("/admin/tables")
+        //   dispatch(setFatherNewContact(""));
+        //   dispatch(clearContact());
+        //   setIsAnimating(false);
+        // }, 300);
       }
     };
 
@@ -416,30 +464,54 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
         dispatch(updateContact({ id, contactData }))
           .then((result) => {
             if (result.meta.requestStatus === "fulfilled") {
+
+
+              setIsAnimating(true);
+
+        setTimeout(() => {
+      navigate(goTo);
+    }, 100);
+    setTimeout(() => {
+      setShowImportContacts(false);
+      
+    
+        // fallback por si goTo es null
+        setShowNewContact && setShowNewContact(false);
+        setNewContact && setNewContact(false);
+        setShowNewContact && setShowNewContact(false);
+        // navigate("/admin/tables");
+      
+
+      dispatch(setFatherNewContact(""));
+      dispatch(clearContact());
+      setIsAnimating(false);
+    }, 300);
+
+
   
-              if (setNewContact) setNewContact(false);
+              // if (setNewContact) setNewContact(false);
   
-              if (fatherNewContact === "home") {
-                navigate("/admin/home");
-              } else if (fatherNewContact === "contacts") {
-                navigate("/admin/contacts");
-              } else if (fatherNewContact === "panel") {
-                setNewContact && setNewContact(false);
-              } else if (fatherNewContact === "chat") {
-                navigate("/admin/chat");
-                } else if (fatherNewContact === "chatId") {
-                navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`);
-                } else if (fatherNewContact === "agentId") {
-                navigate(`/admin/chat/${fatherIdNewcontact}`);
-                } else if (fatherNewContact === "tables") {
-                navigate(`/admin/tables`);
-              } else if(setShowNewContact){
-                setShowNewContact(false);
-              } else{
-                navigate("/admin/contacts");
-              }
+              // if (fatherNewContact === "home") {
+              //   navigate("/admin/home");
+              // } else if (fatherNewContact === "contacts") {
+              //   navigate("/admin/contacts");
+              // } else if (fatherNewContact === "panel") {
+              //   setNewContact && setNewContact(false);
+              // } else if (fatherNewContact === "chat") {
+              //   navigate("/admin/chat");
+              //   } else if (fatherNewContact === "chatId") {
+              //   navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`);
+              //   } else if (fatherNewContact === "agentId") {
+              //   navigate(`/admin/chat/${fatherIdNewcontact}`);
+              //   } else if (fatherNewContact === "tables") {
+              //   navigate(`/admin/tables`);
+              // } else if(setShowNewContact){
+              //   setShowNewContact(false);
+              // } else{
+              //   navigate("/admin/tables");
+              // }
   
-              dispatch(setFatherNewContact(""));
+              // dispatch(setFatherNewContact(""));
             } else {
               console.error("Error actualizando el contacto:", result.error);
             }
@@ -515,26 +587,57 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
         
         //   .then((result) => {
         //     if (result.meta.requestStatus === "fulfilled") {
-              setNewContact && setNewContact(false);
-              fatherNewContact === "home"
-                ? navigate("/admin/home")
-                : fatherNewContact === "contacts"
-                ? navigate("/admin/contacts")
-                : fatherNewContact === "panel"
-                ? setNewContact && setNewContact(false)
-                : fatherNewContact === "chat"
-                ? navigate("/admin/chat")
-                : fatherNewContact === "chatId"
-                ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
-                : fatherNewContact === "agentId"
-                ? navigate(`/admin/chat/${fatherIdNewcontact}`)
-                : fatherNewContact === "tables"
-                 ? navigate(`/admin/tables`)
-                : setShowNewContact ? setShowNewContact(false)
-                : navigate("/admin/contacts")
-              dispatch(setFatherNewContact(""));
+
+
+
+
+
+        setIsAnimating(true);
+
+        setTimeout(() => {
+      navigate(goTo);
+    }, 100);
+    setTimeout(() => {
+      setShowImportContacts(false);
+      
+    
+        // fallback por si goTo es null
+        setShowNewContact && setShowNewContact(false);
+        setNewContact && setNewContact(false);
+        setShowNewContact && setShowNewContact(false);
+        // navigate("/admin/tables");
+      
+
+      dispatch(setFatherNewContact(""));
+      dispatch(clearContact());
+      setIsAnimating(false);
+    }, 300);
+
+
+
+
+
+        
+              // setNewContact && setNewContact(false);
+              // fatherNewContact === "home"
+              //   ? navigate("/admin/home")
+              //   : fatherNewContact === "contacts"
+              //   ? navigate("/admin/contacts")
+              //   : fatherNewContact === "panel"
+              //   ? setNewContact && setNewContact(false)
+              //   : fatherNewContact === "chat"
+              //   ? navigate("/admin/chat")
+              //   : fatherNewContact === "chatId"
+              //   ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
+              //   : fatherNewContact === "agentId"
+              //   ? navigate(`/admin/chat/${fatherIdNewcontact}`)
+              //   : fatherNewContact === "tables"
+              //    ? navigate(`/admin/tables`)
+              //   : setShowNewContact ? setShowNewContact(false)
+              //   : navigate("/admin/tables")
+              // dispatch(setFatherNewContact(""));
   
-              dispatch(setContact(null));
+              // dispatch(setContact(null));
             // } else {
             //   console.error("Error creating contact:", result.error);
             // }
@@ -548,62 +651,126 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
   };
 
   const handleCloseNewContact = () => {
+
+
     setIsAnimating(true);
-    setNewContact && setNewContact(false);
+
+        setTimeout(() => {
+      navigate(goTo);
+    }, 100);
     setTimeout(() => {
-      dispatch(clearContact());
-      setShowNewContact && setShowNewContact(false);
-      fatherNewContact === "home"
-        ? navigate("/admin/home")
-        : fatherNewContact === "contacts"
-          ? navigate("/admin/contacts")
-          : fatherNewContact === "panel"
-          ? setNewContact && setNewContact(false)
-          : fatherNewContact === "chat"
-           ? navigate("/admin/chat")
-            : fatherNewContact === "chatId"
-            ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
-            : fatherNewContact === "agentId"
-            ? navigate(`/admin/chat/${fatherIdNewcontact}`)
-            : fatherNewContact === "tables"
-            ? navigate(`/admin/tables`)
-            :  setShowNewContact ? setShowNewContact(false)
-            : navigate("/admin/contacts")
-      dispatch(setFatherNewContact(""));
       setShowImportContacts(false);
+      
+    
+        // fallback por si goTo es null
+        setShowNewContact && setShowNewContact(false);
+        setNewContact && setNewContact(false);
+        setShowNewContact && setShowNewContact(false);
+        // navigate("/admin/tables");
+      
+
+      dispatch(setFatherNewContact(""));
+      dispatch(clearContact());
       setIsAnimating(false);
     }, 300);
+
+
+
+
+
+    // setIsAnimating(true);
+    // setNewContact && setNewContact(false);
+    // setTimeout(() => {
+     
+    //   setShowNewContact && setShowNewContact(false);
+    //   fatherNewContact === "home"
+    //     ? navigate("/admin/home")
+    //     : fatherNewContact === "contacts"
+    //       ? navigate("/admin/contacts")
+    //       : fatherNewContact === "panel"
+    //       ? setNewContact && setNewContact(false)
+    //       : fatherNewContact === "chat"
+    //        ? navigate("/admin/chat")
+    //         : fatherNewContact === "chatId"
+    //         ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
+    //         : fatherNewContact === "agentId"
+    //         ? navigate(`/admin/chat/${fatherIdNewcontact}`)
+    //         : fatherNewContact === "tables"
+    //         ? navigate(`/admin/tables`)
+    //         :  setShowNewContact ? setShowNewContact(false)
+    //         : navigate("/admin/tables")
+    //   dispatch(setFatherNewContact(""));
+    //   dispatch(clearContact());
+    //   setShowImportContacts(false);
+    //   setIsAnimating(false);
+    // }, 300);
   };
+
+  // useEffect(() => {
+  //   console.log('esto es location', location)
+
+  //     setIsAnimating(false); // o lo que controles
+    
+  // }, [location.pathname]);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
+
+
+
+
         setIsAnimating(true);
-        setNewContact && setNewContact(false);
+
         setTimeout(() => {
-          dispatch(clearContact());
-          setShowNewContact && setShowNewContact(false);
-          setShowImportContacts(false);
-          fatherNewContact === "home"
-            ? navigate("/admin/home")
-            : fatherNewContact === "contacts"
-            ? navigate("/admin/contacts")
-            : fatherNewContact === "panel"
-            ? setNewContact && setNewContact(false)
-            : fatherNewContact === "chat"
-            ? navigate("/admin/chat")
-            : fatherNewContact === "chatId"
-            ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
-            : fatherNewContact === "agentId"
-            ? navigate(`/admin/chat/${fatherIdNewcontact}`)
-            : fatherNewContact === "tables"
-            ? navigate(`/admin/tables`)
-            :  setShowNewContact ? setShowNewContact(false)
-            : navigate("/admin/contacts")
-          dispatch(setFatherNewContact(""));
-          setShowImportContacts(false);
-          setIsAnimating(false);
-        }, 300);
+      navigate(goTo);
+    }, 100);
+    setTimeout(() => {
+      setShowImportContacts(false);
+      
+    
+        // fallback por si goTo es null
+        setShowNewContact && setShowNewContact(false);
+        setNewContact && setNewContact(false);
+        setShowNewContact && setShowNewContact(false);
+        // navigate("/admin/tables");
+      
+
+      dispatch(setFatherNewContact(""));
+      dispatch(clearContact());
+      setIsAnimating(false);
+    }, 300);
+
+
+
+
+
+        // setIsAnimating(true);
+        // setNewContact && setNewContact(false);
+        // setTimeout(() => {
+        //   setShowNewContact && setShowNewContact(false);
+        //   setShowImportContacts(false);
+        //   fatherNewContact === "home"
+        //     ? navigate("/admin/home")
+        //     : fatherNewContact === "contacts"
+        //     ? navigate("/admin/contacts")
+        //     : fatherNewContact === "panel"
+        //     ? setNewContact && setNewContact(false)
+        //     : fatherNewContact === "chat"
+        //     ? navigate("/admin/chat")
+        //     : fatherNewContact === "chatId"
+        //     ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
+        //     : fatherNewContact === "agentId"
+        //     ? navigate(`/admin/chat/${fatherIdNewcontact}`)
+        //     : fatherNewContact === "tables"
+        //     ? navigate(`/admin/tables`)
+        //     :  setShowNewContact ? setShowNewContact(false)
+        //     : navigate("/admin/tables")
+        //   dispatch(setFatherNewContact(""));
+        //    dispatch(clearContact());
+        //   setShowImportContacts(false);
+        //   setIsAnimating(false);
+        // }, 300);
       }
     };
 
@@ -1032,7 +1199,7 @@ scrollToEnd(contenedor);
                 contactId={contactId ? contactId: contact?._id}
                 setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
                 tableType={tableType}
-                contactTableId={contactTableId ? contactTableId : contactData.tableId ? contactData.tableId : null}
+                contactTableId={contactTableId ? contactTableId : contactData.tableId ? contactData.tableId : tableId}
 
               />
             </div>

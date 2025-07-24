@@ -374,7 +374,7 @@ const BillNavigation = ({
   };
 
 
-console.log('infoBill desde navigation',infoBill)
+// console.log('infoBill desde navigation',infoBill)
 
   return (
     <div className={styles.BillNavigation}>
