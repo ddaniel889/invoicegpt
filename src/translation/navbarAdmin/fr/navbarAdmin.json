@@ -2,6 +2,8 @@
   "buttonGetPlus": "Obtenir Plus",
   "setting":"Paramètres",
   "dashboard":"Tableau de bord",
+  "seeAllTransactions": "Voir toutes les transactions",
+"createTemplate": "Créer un modèle",
   "gpts":"GPTs",
   "upgradePlan":"Mettre à niveau le plan",
   "LogOut":"Déconnexion",

@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import optionDots from "../../assets/optionDots.svg";
 import emptyImage from "../../assets/ImageEmpty.svg";
 import AmountTransaction from "../../components/AmountTransaction/AmountTransaction";
+import OptionsSwitchComponent from "../../components/OptionsSwichComponent/OptionsSwitchComponent";
 import { useTranslation } from "react-i18next";
 import {
   createTable,
@@ -38,6 +39,13 @@ import { ReactComponent as IconContact } from "../../components/HomeExplorer/ass
 import { ReactComponent as IconDocument } from "../../components/HomeExplorer/assets/icon-document.svg";
 import { ReactComponent as IconTables } from "../../components/HomeExplorer/assets/icon-tables.svg";
 import { ReactComponent as IconAsset } from "../../components/HomeExplorer/assets/icon-asset.svg";
+import { ReactComponent as TableLockClose } from "../../assets/tableLockClose.svg";
+import { ReactComponent as TableLockOpen } from "../../assets/tableLockOpen.svg";
+import { ReactComponent as ContactIconColor } from "../../assets/contactIconColor.svg";
+import { ReactComponent as AssetIconColor } from "../../assets/assetIconColor.svg";
+import { ReactComponent as DocIconColor } from "../../assets/docIconColor.svg";
+import { ReactComponent as TableIconColor } from "../../assets/tableIconColor.svg";
+import { ReactComponent as FolderIconColor } from "../../assets/folderIconColor.svg";
 import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { setContact, setContactTableId, setFatherNewContact } from "../../../../slices/contactsSlices";
@@ -89,6 +97,8 @@ const Tables = () => {
     const location = useLocation()
     const searchInputRef = useRef(null)
     const [searchTerm, setSearchTerm] = useState("")
+    const [isChecked,setIsChecked] = useState(false)
+    const [isChecked2,setIsChecked2] = useState(true)
 
     const [selectedOption, setSelectedOption] = useState({
         "Orden Alfabético": "A-Z", 
@@ -523,10 +533,14 @@ const Tables = () => {
     const response = await dispatch(refreshTableInfo({ tableId: table._id }))
   };
   const typeIcons = {
-    contacts: <IconContact />,
-    docs: <IconDocument />,
-    assets: <IconAsset />,
-    blank: <IconTables />,
+    contacts: <ContactIconColor/>,
+    // contacts: <IconContact />,
+    docs: <DocIconColor />,
+    assets: <AssetIconColor />,
+    blank: <TableIconColor />,
+    // docs: <IconDocument />,
+    // assets: <IconAsset />,
+    // blank: <IconTables />,
   };
 
   useEffect(() => {
@@ -1520,6 +1534,7 @@ const handleChangeColor = async (options, table) => {
     console.log("ya se actualizo");
     await getAllTables(); // refrescar datos
   }
+  await dispatch(getTablesWithCounts())
 }
 
 
@@ -1531,7 +1546,7 @@ const handleChangeColor = async (options, table) => {
         <div className={styles.headerInfoAccount}>
           {stats.map((stat, index) => {
             const isNewTable = stat.title === t('newTable');
-            console.log('esto es isNewTable',isNewTable)
+            // console.log('esto es isNewTable',isNewTable)
             return (
               <div
                 key={index}
@@ -1628,7 +1643,7 @@ const handleChangeColor = async (options, table) => {
                   />
                 </div>
                 <div className={styles.tableNameEditContainer}>
-                  <div className={table.color ? styles.iconsTypeTableWhite : styles.iconsTypeTable} style={{background:table.color}}>
+                  <div className={table.color ? styles.iconsTypeTableWhite : styles.iconsTypeTable} style={{color:table.color}}>
                     {typeIcons[table.type] || null}
                   </div>
                   <input
@@ -1698,6 +1713,19 @@ const handleChangeColor = async (options, table) => {
                     <option value="docs">{t("docs")}</option>
                     <option value="blank">{t("undefined")}</option>
                   </select>
+
+                  <div className={styles.privatePublicButton}>
+                    <div> {isChecked ? <TableLockOpen/> : <TableLockClose/> } <span>{t('private')}</span> <OptionsSwitchComponent blackBg={true}
+            //  customSlider={{background:"black"}} 
+             isChecked={isChecked} setIsChecked={(check) => {setIsChecked2(!isChecked2)
+              setIsChecked(!isChecked)
+             }} /></div>
+                    <div> {isChecked2 ? <TableLockOpen/> : <TableLockClose/> } <span>{t('public')}</span><OptionsSwitchComponent blackBg={true}
+            //  customSlider={{background:"black"}} 
+             isChecked={isChecked2} setIsChecked={(check) => {setIsChecked2(!isChecked2)
+              setIsChecked(!isChecked)
+             }} /></div>
+                  </div>
                   <Button
                     action={async () => {
                       if (table.type === "contacts") {

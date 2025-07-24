@@ -9,7 +9,7 @@ import { updateEvent } from '@src/actions/calendar'
 
 const ITEM_TYPE = 'EVENT'
 
-const CalendarDay = () => {
+const CalendarDay = ({scrollX}) => {
 	const dispatch = useDispatch()
 	const selectedHourContentRef = useRef(null)
 	const {
@@ -303,8 +303,10 @@ const CalendarDay = () => {
 			</div>
 		)
 	}
-
-	const HourContainer = ({ hour, children }) => {
+	console.log('esto es scrollX',scrollX)
+	
+	const HourContainer = ({ hour, children,scrollX }) => {
+		console.log('esto es scrollX',scrollX)
 		const [, drop] = useDrop({
 			accept: ITEM_TYPE,
 			drop: (item) => {
@@ -319,7 +321,7 @@ const CalendarDay = () => {
 		return (
 			<td
 				ref={drop}
-				className={styles.hourContent}
+				className={ scrollX == 0 ? styles.hourContent : styles.hourContentOutPosition }
 				onClick={() => handleCellClick(getCurrentDay(), hour)}
 			>
 				{children}
@@ -407,8 +409,7 @@ const CalendarDay = () => {
 
 	return (
 		<DndProvider backend={HTML5Backend}>
-			<table ref={calendarDayRef} className={styles.calendarDay} border='1'>
-				<div
+				{/* <div
 					className={styles.leftTimezone}
 					style={{
 						top: `${timezonePosition.top}px`,
@@ -419,7 +420,8 @@ const CalendarDay = () => {
 					{selectedCalendarData.timezone
 						? selectedCalendarData.timezone.match(/\(([^)]+)\)/)[1]
 						: 'GMT+01:00'}
-				</div>
+				</div> */}
+			<table ref={calendarDayRef} className={styles.calendarDay} border='1'>
 				<thead className={styles.calendarDayHeader}>
 					<tr>
 						<th className={styles.firstTh}></th>
@@ -506,12 +508,14 @@ const CalendarDay = () => {
 								style={{ marginTop: hourIndex === 0 && '5px' }}
 								key={hourIndex}
 							>
-								<td>
+								<td style={{position: "sticky",
+								left: "0",background: "#f4f4f4"
+							}}>
 									<div className={styles.hourContainer}>
 										{hourFormat === '1:00pm' ? hour : convertTo24Hour(hour)}
 									</div>
 								</td>
-								<HourContainer hour={hour}>
+								<HourContainer hour={hour} scrollX={scrollX}>
 									{hasEvent.length > 0 &&
 										hasEvent?.map((event, index) => {
 											if (event.invited) {
@@ -524,7 +528,11 @@ const CalendarDay = () => {
 																event.response === 'denied'
 																	? `var(--text-color)`
 																	: 'linear-gradient(90deg, #ff7e5f, #feb47b, #ffcc33, #6a82fb, #fc5c7d)',
-															opacity: 1,
+															opacity:"1",
+															position: scrollX !== 0 && "unset"
+															
+
+															
 														}}
 														onClick={(e) => {
 															e.stopPropagation()
@@ -555,7 +563,8 @@ const CalendarDay = () => {
 									{hasEvent.length === 0 && selectedHour.start === hour && (
 										<div
 											className={styles.selectedHourContent}
-											style={{ background: `var(--color-primary-5)` }}
+											style={{ background: `var(--color-primary-5)`,opacity: scrollX !== 0 && "1",
+												position: scrollX !== 0 && "unset" }}
 										>
 											<div>{`(No Title)`}</div>
 											<div>{`${selectedHour.start.split(' ').join('').toLowerCase()} - ${selectedHour.end

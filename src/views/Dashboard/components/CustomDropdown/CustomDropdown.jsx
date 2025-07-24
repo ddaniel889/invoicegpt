@@ -635,7 +635,7 @@ const CustomDropdown = ({
     padding: '5px',
     height: '5px',
     width: '5px',
-    borderRadius: "100%"}}></div> <span style={{color:"grey"}}> {option}</span>  </div> : option}
+    borderRadius: "100%"}}></div> <span style={{color:"71717a"}}> {option}</span>  </div> : option}
                         </>
                       )}
                       {emailsDropdown && (

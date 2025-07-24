@@ -256,6 +256,32 @@ const Calendar = () => {
 	}, [tag, calendar])
 
 
+	const [scrollX, setScrollX] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrollX(tableCalendarRef.current.scrollLeft);
+    };
+
+    const contenedor = tableCalendarRef.current;
+    if (contenedor) {
+		console.log('esto es contenedor',contenedor)
+      contenedor.addEventListener("scroll", handleScroll);
+    }
+
+    // Limpieza
+    return () => {
+      if (contenedor) {
+        contenedor.removeEventListener("scroll", handleScroll);
+      }
+    };
+  }, [tableCalendarRef.current]);
+
+  
+  console.log('esto es scrollX',scrollX)
+
+  const [timezonePosition, setTimezonePosition] = useState({ top: 0, left: 0 })
+
 	if (
 		!calendar ||
 		!selectedCalendar ||
@@ -276,6 +302,19 @@ const Calendar = () => {
 				<CustomToast />
 
 				<div className={styles.calendarContainer}>
+				{(tag === 'day'|| tag === 'week') && <div
+					className={styles.leftTimezone}
+					style={{
+						// top: `${timezonePosition.top}px`,
+						// left: `${timezonePosition.left}px`,
+						top:"0", left:"0",
+						position: 'absolute',
+					}}
+				>
+					{selectedCalendarData.timezone
+						? selectedCalendarData.timezone.match(/\(([^)]+)\)/)[1]
+						: 'GMT+01:00'}
+				</div>}
 
 					<div
 						style={{
@@ -293,6 +332,7 @@ const Calendar = () => {
 							borderRadius: tag === 'month' ? '0px' : '5px',
 						}}
 						className={`${styles.tableCalendar} ${tag === 'calendaly' ? styles.notScrollableTableCalendar : ''}`}
+						ref={tableCalendarRef}
 					>
 						{/* {tag === 'kanban' ? (
 						<CalendarKanban creatingKanban={createNewKanban} />
@@ -302,15 +342,15 @@ const Calendar = () => {
 
 
 						{tag === 'day' ? (
-							<CalendarDay />
+							<CalendarDay  scrollX={scrollX} />
 						) : tag === 'week' ? (
-							<CalendarWeek />
+							<CalendarWeek  scrollX={scrollX} />
 						) : tag === 'month' ? (
-							<CalendarMonth />
+							<CalendarMonth  scrollX={scrollX} />
 						) : tag === 'schedule' ? (
 							<CalendarSchedule />
 						) : tag === 'timeline' ? (
-							<CalendarTimeline />
+							<CalendarTimeline scrollX={scrollX} />
 						) : tag === 'options' ? (
 							<CalendarSettings />
 						) : tag === 'email' ? (

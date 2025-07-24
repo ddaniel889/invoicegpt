@@ -9,7 +9,7 @@ import EventOptionsPopUp from '../components/EventOptionsPopUp'
 import { setModal } from '@src/slices/calendarSlices'
 import EventCreationPopUp from '../components/EventCreationPopUp'
 
-const CalendarTimeline = () => {
+const CalendarTimeline = ({scrollX}) => {
 	const dispatch = useDispatch()
 	const { selectedCalendarEvents, selectedCalendarData } = useSelector(
 		(state) => state.calendar
@@ -29,7 +29,8 @@ const CalendarTimeline = () => {
 		setSelectedHour,
 		addMinutesToTime,
 		daysInMonth,
-		handleEvent
+		handleEvent,
+		
 	} = useContext(CalendarContext)
 	const [hoveredDay, setHoveredDay] = useState(null)
 	const hours = generateDayHours(6, 22, 60)
@@ -340,7 +341,8 @@ const CalendarTimeline = () => {
 							}}
 							className={styles.hourItem}
 						>
-							<div className={styles.hourText}>
+							{console.log('esto es scrollX',scrollX)}
+							<div className={scrollX < 60 ? styles.hourTextAbsolute : styles.hourText} style={ {left: scrollX < 60  && `${-50 + scrollX }px`}}>
 								{hourFormat === '1:00pm' ? hour : convertTo24Hour(hour)}
 							</div>
 						</div>
