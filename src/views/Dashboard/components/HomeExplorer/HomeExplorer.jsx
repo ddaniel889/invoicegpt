@@ -37,6 +37,11 @@ import { ReactComponent as IconAddTransaction } from "./assets/icon-add-transact
 import { ReactComponent as IconWorkspace } from "./assets/icon-workspace.svg";
 import { ReactComponent as IconDoc } from "./assets/icon-doc.svg";
 import { ReactComponent as IconAddChat } from "./assets/icon-add-chat.svg";
+import { ReactComponent as ContactIconColor } from "../../assets/contactIconColor.svg";
+import { ReactComponent as AssetIconColor } from "../../assets/assetIconColor.svg";
+import { ReactComponent as DocIconColor } from "../../assets/docIconColor.svg";
+import { ReactComponent as TableIconColor } from "../../assets/tableIconColor.svg";
+import { ReactComponent as FolderIconColor } from "../../assets/folderIconColor.svg";
 import TruncatedText from "../FileExplorer/TruncatedText/TruncatedText";
 import { setShowModal } from "../../../../slices/userSlices";
 import { getTablesWithCounts } from "../../../../actions/user";
@@ -260,7 +265,8 @@ const HomeExplorer = ({
 
     const [menuTables, setMenuTables] = useState([{
         name: t('tables'),
-        icon: <IconTables />,
+        icon: <TableIconColor />,
+        // icon: <IconTables />,
         action: () => {
             console.log("Tables");
             // setActiveTab(true);
@@ -365,10 +371,14 @@ const HomeExplorer = ({
     }
 
     const typeIcons = {
-        contacts: <IconContact />,
-        docs: <IconDocument />,
-        assets: <IconAsset />,
-        blank: <IconTables />,
+        // contacts: <IconContact />,
+        // docs: <IconDocument />,
+        // assets: <IconAsset />,
+        // blank: <IconTables />,
+        contacts: <ContactIconColor/>,
+    docs: <DocIconColor />,
+    assets: <AssetIconColor />,
+    blank: <TableIconColor />,
     };
 
     useEffect(() => {
@@ -463,7 +473,7 @@ const HomeExplorer = ({
                             onMouseEnter={(e) => isHover(e, item.name)}
                             onMouseLeave={(e) => isHover(null)}
                         >
-                            <div className={styles.menuItemIcon}>
+                            <div className={styles.menuItemIcon} style={{color:item.color}} >
                                 {item.icon}
                             </div>
                             <span>{item.name}</span>
@@ -485,7 +495,8 @@ const HomeExplorer = ({
                             onMouseEnter={(e) => isHover(e, item.name)}
                             onMouseLeave={(e) => isHover(null)}
                         >
-                            <div className={`${styles.menuItemIcon} ${styles.tablesIcon}`}>
+                            <div className={`${styles.menuItemIcon} ${styles.tablesIcon}`} style={{color:item.color}}>
+                                {/* {console.log('esto es item', item)} */}
                                 {typeIcons[item.type] || typeIcons['contacts']}
                                  {item.rowCount > 0 && isOpen &&  (
                                 <label>{item.rowCount}</label>

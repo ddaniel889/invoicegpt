@@ -651,7 +651,7 @@ const setFinishTutorialTrueController = async (req, res) => {
     // const { data } = req.body;
     // const id = data?.id
 
-    console.log('user', user)
+    // console.log('user', user)
     const id = user?.id
 
     if (!id) {
@@ -662,11 +662,24 @@ const setFinishTutorialTrueController = async (req, res) => {
 
     const existingDoc = await db.get(id);
 
-    const updatedDoc = {
-      ...existingDoc,
-      finishTutorial: true,
-      _rev: existingDoc._rev,
-    };
+    let updatedDoc
+    
+    if(existingDoc.finishTutorial === true){
+       updatedDoc = {
+        ...existingDoc,
+        finishTutorial: false,
+        _rev: existingDoc._rev,
+      };
+
+    } else {
+
+       updatedDoc = {
+        ...existingDoc,
+        finishTutorial: true,
+        _rev: existingDoc._rev,
+      };
+    }
+
 
     await db.insert(updatedDoc);
 
@@ -925,7 +938,6 @@ const loginToManagerController = async (req, res) => {
           console.error("Error creating bucket:", error);
         }
       }
-
       return res.status(200).send(rest);
     } catch (error) {
       console.error("Error during login:", error);
@@ -3654,6 +3666,7 @@ const getTablesWithCountsController = async (req, res) => {
           _id: table._id,
           name: table.name,
           type: table.type,
+          color: table.color,
           rowCount: rowCount,
         };
       })

@@ -2,6 +2,8 @@
   "buttonGetPlus": "プラスを取得",
   "setting": "設定",
   "dashboard": "ダッシュボード",
+  "seeAllTransactions": "すべての取引を見る",
+"createTemplate": "テンプレートを作成",
   "gpts": "GPTs",
   "upgradePlan": "プランをアップグレード",
   "LogOut": "ログアウト",

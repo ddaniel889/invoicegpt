@@ -118,8 +118,8 @@
                     width: 21px;
                     height: 21px;
                     position: relative;
-                    fill: var(--_030303-color);
-                    color: var(--_030303-color);
+                    /* fill: var(--_030303-color);
+                    color: var(--_030303-color); */
                 }
 
                 label{
@@ -131,8 +131,8 @@
             }
             .tablesIcon{
                 svg{
-                fill: var(--_0b745a-background);
-                color: var(--_0b745a-background);
+                /* fill: var(--_0b745a-background);
+                color: var(--_0b745a-background); */
                 }
             }
         }

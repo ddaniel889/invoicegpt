@@ -244,5 +244,7 @@
   "sendSuggestion": "Enviar sugerencia",
   "share":"Compartir",
   "talkToAI":"Hablar con AI",
-  "double":"Duplicar"
+  "double":"Duplicar",
+  "private":"Privado",
+  "public":"Público"
 }

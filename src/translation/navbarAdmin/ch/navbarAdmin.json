@@ -2,6 +2,8 @@
   "buttonGetPlus": "获取Plus",
   "setting": "设置",
   "dashboard": "仪表盘",
+  "seeAllTransactions": "查看所有交易",
+"createTemplate": "创建模板",
   "gpts": "GPTs",
   "upgradePlan": "升级套餐",
   "LogOut": "退出登录",
