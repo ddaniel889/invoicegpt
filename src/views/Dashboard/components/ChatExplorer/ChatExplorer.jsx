@@ -237,7 +237,7 @@ const ChatExplorer = ({
 
   const userToken = localStorage.getItem("user");
   const userJson = JSON.parse(userToken);
-  const token = userJson.accessToken;
+  const token = userJson?.accessToken;
   const [privateAgentsFiltered, setPrivateAgentsFiltered] = useState([]);
   const [publicAgentsFiltered, setPublicAgentsFiltered] = useState([]);
   const [filteredAgents, setFilteredAgents] = useState([]);

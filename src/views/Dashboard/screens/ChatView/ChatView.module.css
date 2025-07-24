@@ -121,6 +121,10 @@
 
   ul {
     list-style-type: disc;
+    max-height: 100px;
+    overflow-y: scroll;
+    width: 100%;
+    padding-left: 10px;
   }
 
   .messageContainer::-webkit-scrollbar {
@@ -622,6 +626,32 @@
   }
 }
 
+.isApp {
+  width: 100%;
+  background: transparent !important;
+  padding: 0px !important;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 10px;
+
+  >p {
+    font-size: 14px;
+    /* background: var(--e6fff9-background); */
+    background: linear-gradient(135deg, #10a37f 0%, #16c098 100%);
+    padding: 10px;
+    line-height: 20px;
+    border-radius: 20px;
+    color: #fff;
+    flex-direction: column;
+    &.appHint {
+      background: linear-gradient(135deg, #414443 0%, #000000 100%);
+      border-radius: 20px 20px 0px 0px;
+      margin-bottom: -33px;
+      padding-bottom: 30px;
+    }
+  }
+}
+
 .isApi {
   [class^="newTagHead"] {
     display: none;
@@ -933,6 +963,20 @@
   }
 }
 
+.isTable {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--_3c3a3a-color);
+    font-weight: 400;
+  }
+}
 
 
 .messageUserContainer {
@@ -3392,14 +3436,14 @@
   }
 
   h2 {
-    font-size: 1.3em;
+    font-size: 16px;
     font-weight: bold;
-    margin: 0.4em 0;
+    /* margin: 0.4em 0; */
     color: var(--_2-color);
   }
 
   h3 {
-    font-size: 1.1em;
+    font-size: 16px;
     font-weight: bold;
     margin: 0.3em 0;
     color: var(--_2-color);
@@ -3436,12 +3480,11 @@
 
   /* Estilos para bloques de código */
   pre {
-    background-color: #f8f8f8;
-    border: 1px solid #e1e1e1;
     border-radius: 5px;
-    padding: 10px;
-    margin: 10px 0;
+    padding: 0px;
+    margin: 0px;
     overflow-x: auto;
+    min-height: 95%;
 
     code {
       background: none;
@@ -3814,20 +3857,24 @@
   border-radius: 8px;
   margin-bottom: 8px;
   transition: all 0.3s ease;
+
   .sectionInfo {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+
     .sectionId {
       font-size: 14px;
       opacity: 0.9;
       /* font-family: 'Courier New', monospace; */
       flex: 1;
     }
+
     .sectionActions {
       display: flex;
       gap: 4px;
+
       .sectionActionBtn {
         background: var(--f5-background);
         border: none;
@@ -3841,35 +3888,41 @@
         justify-content: center;
         font-size: 12px;
         transition: all 0.2s ease;
+
         &:hover {
           background: rgba(255, 255, 255, 0.3);
           transform: scale(1.05);
         }
-        
+
         &:active {
           transform: scale(0.95);
         }
       }
     }
   }
+
   .sectionLogs {
     ul {
       list-style: none;
       padding: 0px;
       margin: 0px;
+
       li {
         display: flex;
         align-items: center;
         gap: 10px;
+
         svg {
           width: 16px;
           height: 16px;
         }
+
         p {
           font-size: 12px;
           font-weight: 500;
           color: var(--2-color);
         }
+
         b {
           font-size: 12px;
           font-weight: 500;
@@ -3879,6 +3932,28 @@
   }
 }
 
+.folderIndicatorContainer {
+  margin-bottom: 12px;
+  position: relative;
+  /* z-index: 100; */
+  background: white;
+  border-radius: 8px;
+  animation: slideInFromTop 0.3s ease-out;
+  /* box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); */
+  /* border: 1px solid #e5e7eb; */
+}
 
+@keyframes slideInFromTop {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
-
+.appIndicatorContainer {
+  margin-bottom: 8px;
+}
