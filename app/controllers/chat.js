@@ -1,5 +1,6 @@
-const { connectDB } = require("./utils");
-const { meetGPT, validateToken } = require("../services/gpt-meet");
+// const { connectDB, validateToken } = require("./utils");
+const { connectDB, validateToken} = require("../services/automate/utils");
+const { meetGPT } = require("../services/gpt-meet");
 const { v4: uuidv4 } = require("uuid");
 const { getGPTData } = require("../services/automate/gpt");
 const { getGPTDataTelematel } = require("../services/automate/pdf");
@@ -358,6 +359,7 @@ console.log('recibiendo esto:',agentId)
     replyId,
     threadId,
     docId,
+    appId,
     typeChat
   } = JSON.parse(req.body);
 
@@ -634,6 +636,7 @@ console.log('recibiendo esto:',agentId)
     timestamp: timestamp,
     threadId: threadId,
     docId: docId,
+    appId: appId,
     replyId: replyId,
     isRAG: isRAG,
     // isDoc: isDoc,

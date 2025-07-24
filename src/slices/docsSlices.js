@@ -31,6 +31,22 @@ const docsSlices = createSlice({
         width: 300,
         height: 400
       }
+    },
+
+    // 🆕 app: gestión de archivos (tipo IDE)
+    app: {
+      files: {},               // {"src/App.jsx": "..."}
+      selectedFile: null,      // ruta seleccionada
+      selectedLines: null,     // { startLine: number, endLine: number } o null
+      status: "minimized",     // expanded | minimized | fullscreen
+      position: {
+        x: window.innerWidth - 500,
+        y: 20
+      },
+      size: {
+        width: 600,
+        height: 600
+      }
     }
   },
   reducers: {
@@ -89,6 +105,72 @@ const docsSlices = createSlice({
         width: 300,
         height: 400
       };
+    },
+
+
+
+    // 🆕 APP Actions
+    setAppFiles: (state, action) => {
+      state.app.files = action.payload; // recibe un objeto plano { path: content }
+    },
+    setAppFileContent: (state, action) => {
+      const { path, content } = action.payload;
+      state.app.files[path] = content;
+    },
+    renameAppFile: (state, action) => {
+      const { oldPath, newPath } = action.payload;
+      if (state.app.files[oldPath]) {
+        state.app.files[newPath] = state.app.files[oldPath];
+        delete state.app.files[oldPath];
+        if (state.app.selectedFile === oldPath) {
+          state.app.selectedFile = newPath;
+        }
+      }
+    },
+    deleteAppFile: (state, action) => {
+      const path = action.payload;
+      delete state.app.files[path];
+      if (state.app.selectedFile === path) {
+        state.app.selectedFile = null;
+      }
+    },
+    createAppFile: (state, action) => {
+      const { path, content = "" } = action.payload;
+      if (!state.app.files[path]) {
+        state.app.files[path] = content;
+        state.app.selectedFile = path;
+      }
+    },
+    setAppSelectedFile: (state, action) => {
+      state.app.selectedFile = action.payload;
+    },
+    setAppSelectedLines: (state, action) => {
+      state.app.selectedLines = action.payload;
+    },
+    setAppStatus: (state, action) => {
+      state.app.status = action.payload;
+    },
+    setAppPosition: (state, action) => {
+      state.app.position = action.payload;
+    },
+    setAppSize: (state, action) => {
+      state.app.size = action.payload;
+    },
+    clearApp: (state) => {
+      state.app = {
+        files: {},
+        selectedFile: null,
+        selectedLines: null,
+        status: "minimized",
+        position: {
+          x: window.innerWidth - 500,
+          y: 20
+        },
+        size: {
+          width: 600,
+          height: 600
+        }
+      };
     }
   },
   extraReducers: (builder) => {
@@ -146,7 +228,21 @@ export const {
   setMessageDocsSize, 
   setMessageDocsSelectedSection,
   resetMessageDocs,
-  clearMessageDocs
+  clearMessageDocs,
+
+
+   // 🆕 app actions
+   setAppFiles,
+   setAppFileContent,
+   renameAppFile,
+   deleteAppFile,
+   createAppFile,
+   setAppSelectedFile,
+   setAppSelectedLines,
+   setAppStatus,
+   setAppPosition,
+   setAppSize,
+   clearApp
 } = docsSlices.actions;
 
 export default docsSlices.reducer;

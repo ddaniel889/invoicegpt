@@ -26,7 +26,6 @@
 
 .clientsTable {
   width: 100%;
-  overflow-x: auto;
   box-sizing: border-box;
   border-radius: 10px;
   -webkit-border-radius: 10px;
@@ -34,57 +33,45 @@
   -ms-border-radius: 10px;
   -o-border-radius: 10px;
   border: 1px solid var(--eaecf0-border);
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  max-height: 70vh;
+  overflow: hidden;
+}
 
-  &::-webkit-scrollbar {
-    display: none;
-  }
+.inputWrapperHover {
+  position: relative;
+  height: 28px;
+  width: 28px;
+  min-width: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
-  thead {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-  }
-
-  .inputWrapperHover {
-    position: relative;
-    height: 28px;
-    width: 28px;
-    min-width: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .inputWrapperHover:hover {
-    .inputContainer {
-      opacity: 1;
-    }
-  }
-
+.inputWrapperHover:hover {
   .inputContainer {
-    background-color: var(--_52525261-background);
-    transition: all 300ms;
-    width: 25px;
-    border-radius: 999px;
-    height: 25px;
-
-    padding: 2px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 300ms;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    opacity: 0;
+    opacity: 1;
   }
+}
 
-  @media (width <=768px) {
-    width: 100%;
-  }
+.inputContainer {
+  background-color: var(--_52525261-background);
+  transition: all 300ms;
+  width: 25px;
+  border-radius: 999px;
+  height: 25px;
+
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 300ms;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
 }
 
 .inputWrapper {
@@ -174,6 +161,9 @@
 
   thead {
     background-color: var(--f5-background);
+    position: sticky;
+    top: 0;
+    z-index: 10;
   }
 
 
@@ -221,6 +211,7 @@
 
   th:first-child {
     background-color: var(--f5-background);
+    z-index: 11;
   }
 
   td {
@@ -610,9 +601,17 @@ input[type="checkbox"] {
   opacity: 1;
 }
 
+.theadShowThead {
+  z-index: 1 !important;
+}
+
+.theadHideThead {
+  z-index: 10 !important;
+}
+
 .scrollWrapper {
-  height: 100%;
-  overflow-x: auto;
+  flex: 1;
+  overflow: auto;
   width: 100%;
   scrollbar-width: none;
   -ms-overflow-style: none;

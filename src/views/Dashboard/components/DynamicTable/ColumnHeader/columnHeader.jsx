@@ -51,8 +51,10 @@ const ColumnHeader = ({ column,
   setOrderedTable,
   tableId,
   setWidthColumn,
+
   tableType,
   recient }) => {
+
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: column.key });
   const [wait, setWait] = useState(false)

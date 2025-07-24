@@ -287,3 +287,101 @@ export const fetchQRConfigurations = createAsyncThunk(
 
 
 
+
+
+
+
+
+// --------------------------------------------
+
+
+
+// Obtener todos los archivos
+export const getAllAppFiles = createAsyncThunk(
+  "app/getAllAppFiles",
+  async (_, { getState, rejectWithValue }) => {
+    try {
+      const conf = withConf(getState());
+      const response = await axios.post(BASE_URL, {
+        type: "getAll",
+        prompt: {},
+        conf,
+      });
+      return response.data.files;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || err.message);
+    }
+  }
+);
+
+// Crear archivo
+export const createAppFile = createAsyncThunk(
+  "app/createAppFile",
+  async ({ path, content }, { getState, rejectWithValue }) => {
+    try {
+      const conf = withConf(getState());
+      const response = await axios.post(BASE_URL, {
+        type: "createFile",
+        prompt: { path, content },
+        conf,
+      });
+      return response.data.files;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || err.message);
+    }
+  }
+);
+
+// Editar archivo
+export const editAppFile = createAsyncThunk(
+  "app/editAppFile",
+  async ({ path, content }, { getState, rejectWithValue }) => {
+    try {
+      const conf = withConf(getState());
+      const response = await axios.post(BASE_URL, {
+        type: "editFile",
+        prompt: { path, content },
+        conf,
+      });
+      return response.data.files;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || err.message);
+    }
+  }
+);
+
+// Eliminar archivo
+export const deleteAppFile = createAsyncThunk(
+  "app/deleteAppFile",
+  async ({ path }, { getState, rejectWithValue }) => {
+    try {
+      const conf = withConf(getState());
+      const response = await axios.post(BASE_URL, {
+        type: "deleteFile",
+        prompt: { path },
+        conf,
+      });
+      return response.data.files;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || err.message);
+    }
+  }
+);
+
+// Renombrar archivo
+export const renameAppFile = createAsyncThunk(
+  "app/renameAppFile",
+  async ({ oldPath, newPath }, { getState, rejectWithValue }) => {
+    try {
+      const conf = withConf(getState());
+      const response = await axios.post(BASE_URL, {
+        type: "renameFile",
+        prompt: { oldPath, newPath },
+        conf,
+      });
+      return response.data.files;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || err.message);
+    }
+  }
+);

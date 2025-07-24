@@ -20,10 +20,12 @@ const {
   sendEmailWithGmail,
 } = require("../services/automate/api/gmail");
 
-const {
-  getAttachmentFromEmail,
-  getOneDriveFileData,
-} = require("../services/getAttachmentFromGraph");
+// const {
+//   getAttachmentFromEmail,
+//   getOneDriveFileData,
+// } = require("../services/getAttachmentFromGraph");
+const getAttachmentFromtEmail = () => {}
+const getOneDriveFileData = () => {}
 
 const uploadToScalewayS3FromBuffer = require("../services/upFileToS3");
 

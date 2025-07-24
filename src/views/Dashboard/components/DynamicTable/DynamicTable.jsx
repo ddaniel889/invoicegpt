@@ -459,7 +459,7 @@ useEffect(() => {
       <table className={styles.table} style={{minWidth: fatherWidth == "panelWidth" && 0, tableLayout: father == "pricing" && "auto"
            
           }}>
-        <thead style={{zIndex: showThead ? "1" : "2"}}>
+        <thead className={showThead ? styles.theadShowThead : styles.theadHideThead}>
           <tr>
             {!hideCheckbox && (
               <th style={{ minWidth: "20px", padding:"4px 0px 4px 18px", width:"40px" }}>

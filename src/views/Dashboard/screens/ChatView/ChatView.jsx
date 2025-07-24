@@ -95,6 +95,8 @@ import {
   validateTokenGPT
 } from "../../../../actions/chat.js";
 
+import { setAppFiles } from "../../../../slices/docsSlices";
+
 
 import { getTokens, updateAccount, updateTokens } from "../../../../actions/user";
 
@@ -112,10 +114,13 @@ import Scroller from "./ChatTags/Scroller.jsx";
 import SelectAgentModal from "./SelectAgentModal/SelectAgentModal.jsx";
 
 import MessageApi from "./ApiPage/ApiPage.jsx";
+import FileExplorer from "./FileExplorer/FileExplorer.jsx";
+import FolderIndicator from "./FileExplorer/FolderIndicator.jsx";
+import AppIndicator from "./FileExplorer/AppIndicator.jsx";
 
 import DonutTimer from "./DonutTimer/DonutTimer.jsx";
 
-import { setMessageDocsShow, setMessageDocsData, setMessageDocsDocId, setMessageDocsSelectedSection } from "../../../../slices/docsSlices";
+import { setMessageDocsShow, setMessageDocsData, setMessageDocsDocId, setMessageDocsSelectedSection, createAppFile } from "../../../../slices/docsSlices";
 import CreateApiConnection from "./CreateApiConnection/CreateApiConnection.jsx";
 import { setEmptyChat } from "../../../../slices/chatSlices.js";
 
@@ -169,7 +174,9 @@ export const ChatBody = ({
   isPaused,
   tokens,
   chatAutomate,
-  selectedAutomateChat
+  selectedAutomateChat,
+  apiUrl,
+  // selectedAgent
 }) => {
 
 
@@ -414,6 +421,20 @@ export const ChatBody = ({
   const recognitionRef = useRef(null);
 
 
+
+  // Función auxiliar para manejar texto de manera segura
+  const safeText = (text) => {
+    if (typeof text === 'string') {
+      return text;
+    }
+    if (text === null || text === undefined) {
+      return '';
+    }
+    if (typeof text === 'object') {
+      return JSON.stringify(text);
+    }
+    return String(text);
+  };
 
   // Función para formatear texto similar a WhatsApp
   const formatWhatsAppText = (text) => {
@@ -776,7 +797,7 @@ export const ChatBody = ({
               if (line.trim()) {
                 try {
                   const chunk = JSON.parse(line);
-                  const { text, type, threadId, docId } = chunk.data;
+                  const { text, type, threadId, docId, appId } = chunk.data;
                   setTokenInput(chunk?.data?.input.token)
 
                   setTokenOutput(chunk?.data?.output.token)
@@ -1208,6 +1229,172 @@ export const ChatBody = ({
     } else if (e.key === 'Escape') {
       e.preventDefault();
       handleVariableCancel(index);
+    }
+  };
+
+
+  const readerMessageRef = useRef(null);
+
+
+
+  const handleFileUpdate = async (operation, path, content = null, appId) => {
+    console.log('🔄 handleFileUpdate called:', { operation, path, contentLength: content?.length, appId });
+
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const payload = {
+        type: operation,
+        appId: appId,
+        text: {
+          path,
+          content,
+          ...(operation === 'renameFile' && content && {
+            oldPath: path,
+            newPath: content.newPath
+          })
+        }
+      };
+
+      console.log('📤 Sending payload to backend:', payload);
+      const startTime = Date.now();
+
+      await fetch(`${apiUrl}/api/chat/${selectedAgent._id}/${chatId}/messages`, {
+        method: "POST",
+        body: JSON.stringify(payload),
+        headers: {
+          "Content-Type": "application/octet-stream",
+          Authorization: `Bearer ${token}`,
+        },
+      }).then((response) => {
+
+        console.log("response apapapap", response)
+        if (response.ok) {
+          // const reader = response.body.getReader();
+          readerMessageRef.current = response.body.getReader();
+
+          const decoder = new TextDecoder();
+          let accumulatedChunks = "";
+          // let accumulatedText = "";
+
+
+          const processStream = async () => {
+            while (true) {
+              // Verificar si está pausado antes de leer
+              // if (isPausedRef.current) {
+              //   await new Promise(resolve => setTimeout(resolve, 100));
+              //   continue;
+              // }
+
+              const { done, value } = await readerMessageRef.current.read();
+              if (done) {
+                setFinishedResponseBot(true)
+                setIsLoadBot(false);
+                break;
+              }
+
+              const chunk = decoder.decode(value, { stream: true });
+
+              // console.log("app chunk", chunk)
+              accumulatedChunks += chunk;
+
+              let lines = accumulatedChunks.split("\n");
+              accumulatedChunks = lines.pop();
+
+              for (const line of lines) {
+                if (line.trim()) {
+                  try {
+                    const chunk = JSON.parse(line);
+                    const { text, type, appId, timestamp } = chunk.data;
+                    setTokenOutput((prev) => Number(prev || 0) + Number(chunk?.data?.output.token));
+
+                    console.log("app chunkdata", chunk.data)
+                    console.log("app chunk", text)
+                    console.log("app appId", appId)
+                    console.log("app type", type)
+                    console.log("app timestamp", timestamp)
+
+                    setShowInfoMessage(true)
+
+                    const firstBackendResponseTime = Date.now();
+                    const timeDiffMs = firstBackendResponseTime - startTime;
+
+                    setTimeToFinishResponse(timeDiffMs);
+
+                    if (type == "pause") {
+                      setMessages((prevMessages) => {
+                        const newMessages = [...prevMessages];
+                        newMessages.push({ text: "parar el mensaje", type: "pause" });
+                        return newMessages;
+                      });
+                    } else if (type == "app") {
+                      console.log('📁 Received app type response:', text);
+
+                      // Si hay información de archivo, mostrarla
+                      if (text && typeof text === 'object' && text.buffer) {
+                        const fileInfo = text.fileInfo;
+                        console.log('📄 File operation info:', fileInfo);
+
+                        // Mostrar información del archivo que se está procesando
+                        const fileMessage = `🔄 ${fileInfo.operation} en archivo: ${fileInfo.path}`;
+
+                        // Actualizar el mensaje local con la información del archivo
+                        setMessages(prevMessages => {
+                          return prevMessages.map(message => {
+                            if (message.appId === appId) {
+                              return {
+                                ...message,
+                                text: {
+                                  ...message.text,
+                                  fileOperation: fileMessage,
+                                  fileInfo: fileInfo,
+                                  buffer: text.buffer // Incluir el buffer con el contenido del archivo
+                                }
+                              };
+                            }
+                            return message;
+                          });
+                        });
+                      } else {
+                        // Actualizar el mensaje local con los nuevos archivos
+                        setMessages(prevMessages => {
+                          return prevMessages.map(message => {
+                            if (message.appId === appId) {
+                              return {
+                                ...message,
+                                text: text || message.text
+                              };
+                            }
+                            return message;
+                          });
+                        });
+                      }
+
+                    } else {
+                      insertMessage({ text, threadId, docId, appId, timestamp });
+                    }
+                  } catch (error) {
+                    console.error("Failed to parse JSON:", error);
+                  }
+                }
+              }
+            }
+          };
+
+          processStream()
+            .then(() => { })
+            .catch(console.error);
+        }
+
+      })
+
+
+    } catch (error) {
+      console.error('❌ Error updating file:', error);
+      // No lanzar el error para evitar que se borre el archivo local
+      console.warn('⚠️ Backend sync failed, but file changes are preserved locally');
     }
   };
 
@@ -1935,6 +2122,276 @@ export const ChatBody = ({
     }
   };
 
+  const [showFolderIndicator, setShowFolderIndicator] = useState(false);
+  const [selectedFolderPath, setSelectedFolderPath] = useState('');
+
+  // Debug: Log state changes
+  const [showAppIndicator, setShowAppIndicator] = useState(false);
+  const [selectedAppData, setSelectedAppData] = useState(null);
+
+  // Obtener el archivo seleccionado del estado de Redux
+  const selectedFile = useSelector(state => state.docs.app.selectedFile);
+  const selectedLines = useSelector(state => state.docs.app.selectedLines);
+
+  // Sincronizar selectedFolderPath con el estado de Redux
+  useEffect(() => {
+    if (selectedFile && selectedFile !== selectedFolderPath) {
+      setSelectedFolderPath(selectedFile);
+      // NO mostrar automáticamente el indicador de carpeta
+      // Solo se mostrará cuando se seleccione una línea en el Monaco Editor
+    }
+  }, [selectedFile, selectedFolderPath]);
+
+  // Función para detectar si un path es una carpeta
+  const isFolderPath = (path) => {
+    if (!path) return false;
+    // Verificar si el path termina con '/' o no tiene extensión de archivo
+    return path.endsWith('/') || !path.includes('.') || path.split('/').pop().indexOf('.') === -1;
+  };
+
+  // Mostrar folder indicator cuando se selecciona una carpeta o se seleccionan líneas
+  useEffect(() => {
+    if (selectedFile) {
+      // Verificar si es una carpeta
+      const isFolder = isFolderPath(selectedFile);
+
+      if (isFolder) {
+        // Si es una carpeta, mostrar el folder indicator
+        setShowFolderIndicator(true);
+      } else if (selectedLines) {
+        // Si es un archivo y hay líneas seleccionadas, verificar que hay una selección real
+        const { startLine, endLine, startColumn, endColumn } = selectedLines;
+        if (startLine !== endLine || startColumn !== endColumn) {
+          setShowFolderIndicator(true);
+        } else {
+          // Si solo hay cursor (sin selección), mantener el folder indicator visible
+          // para archivos seleccionados
+          setShowFolderIndicator(true);
+        }
+      } else {
+        // Si es un archivo pero no hay líneas seleccionadas, mostrar el folder indicator
+        // para que el usuario pueda interactuar con el archivo
+        setShowFolderIndicator(true);
+      }
+    } else {
+      // Si no hay archivo seleccionado, ocultar el folder indicator
+      setShowFolderIndicator(false);
+    }
+  }, [selectedLines, selectedFile]);
+
+  // Función para manejar clics fuera del área de la aplicación
+  const handleClickOutside = useCallback((event) => {
+    // Verificar si el clic fue en el área del chat o en el FileExplorer
+    const isChatArea = event.target.closest('[class*="chat"]');
+    const isFileExplorer = event.target.closest('[class*="FileExplorer"]');
+    const isFolderIndicator = event.target.closest('[class*="folderIndicator"]') || 
+                              event.target.closest('[class*="FolderIndicator"]') ||
+                              event.target.closest('[class*="folderIndicatorContainer"]');
+
+    // Solo cerrar si el clic fue fuera del área del chat, FileExplorer y FolderIndicator
+    if (!isChatArea && !isFileExplorer && !isFolderIndicator && showFolderIndicator) {
+      setShowFolderIndicator(false);
+    }
+
+    if (!isChatArea && !isFileExplorer && showAppIndicator) {
+      setShowAppIndicator(false);
+    }
+  }, [showFolderIndicator, showAppIndicator]);
+
+  useEffect(() => {
+    document.addEventListener('click', handleClickOutside);
+    return () => {
+      document.removeEventListener('click', handleClickOutside);
+    };
+  }, [handleClickOutside]);
+
+  const handleFileUpdateCallback = useCallback(async (operation, path, content, appId, timestamp) => {
+
+    // Solo actualizar el estado local con Redux slices
+    try {
+      if (operation === 'createFile') {
+        // Añadir nuevo archivo al estado
+        dispatch(setAppFiles(prevFiles => ({ ...prevFiles, [path]: content || '' })));
+      } else if (operation === 'editFile') {
+        // Actualizar archivo existente
+        dispatch(setAppFiles(prevFiles => ({ ...prevFiles, [path]: content || '' })));
+      } else if (operation === 'deleteFile') {
+        // Eliminar archivo del estado
+        dispatch(setAppFiles(prevFiles => {
+          const updatedFiles = { ...prevFiles };
+          delete updatedFiles[path];
+          return updatedFiles;
+        }));
+      } else if (operation === 'renameFile') {
+        // Renombrar archivo
+        const oldPath = path;
+        const newPath = content?.newPath;
+        if (newPath) {
+          dispatch(setAppFiles(prevFiles => {
+            const updatedFiles = { ...prevFiles };
+            if (updatedFiles[oldPath]) {
+              updatedFiles[newPath] = updatedFiles[oldPath];
+              delete updatedFiles[oldPath];
+            }
+            return updatedFiles;
+          }));
+        }
+      }
+
+      // Actualizar el mensaje específico con el timestamp
+      if (timestamp) {
+        setMessages(prevMessages => {
+          return prevMessages.map(message => {
+            if (message.timestamp === timestamp && message.appId === appId) {
+              return {
+                ...message,
+                // Preservar el contenido existente y actualizar si es necesario
+                text: message.text || message.text
+              };
+            }
+            return message;
+          });
+        });
+      }
+
+    } catch (error) {
+      console.error('❌ Error updating Redux state:', error);
+    }
+  }, [dispatch]);
+
+  const handleAddDocument = useCallback(async (originalFilePath, customNewFilePath = null) => {
+
+    try {
+      // Buscar el mensaje que contiene la aplicación actual
+      const appMessage = messages.find(msg => msg.appId);
+
+      if (!appMessage) {
+        console.error('❌ No se encontró mensaje de aplicación');
+        return;
+      }
+
+      // Obtener el directorio del archivo seleccionado
+      const directory = originalFilePath.substring(0, originalFilePath.lastIndexOf('/'));
+      const fileName = originalFilePath.split('/').pop();
+
+      // Usar el path personalizado si se proporciona, sino generar uno
+      let newFilePath;
+      if (customNewFilePath) {
+        newFilePath = customNewFilePath;
+      } else {
+        // Generar un nombre único para el nuevo archivo
+        const timestamp = Date.now();
+        const newFileName = `${fileName.replace(/\.[^/.]+$/, '')}_copy_${timestamp}${fileName.includes('.') ? fileName.substring(fileName.lastIndexOf('.')) : ''}`;
+        newFilePath = `${directory}/${newFileName}`;
+      }
+
+      // Crear archivo vacío directamente en Redux
+      dispatch(createAppFile({ path: newFilePath, content: '' }));
+
+
+      // También sincronizar con el backend si es necesario
+      if (appMessage.appId) {
+        try {
+          await handleFileUpdate('createFile', newFilePath, '', appMessage.appId);
+        } catch (backendError) {
+          console.warn('⚠️ Error syncing with backend, but file created locally:', backendError);
+        }
+      }
+
+      // Actualizar el mensaje local para que el FileExplorer se actualice
+      setMessages(prevMessages => {
+        return prevMessages.map(message => {
+          if (message.appId) {
+            // Asegurarse de que la estructura existe
+            const updatedText = message.text || {};
+            const updatedFiles = { ...updatedText.files, [newFilePath]: '' };
+            return {
+              ...message,
+              text: {
+                ...updatedText,
+                files: updatedFiles
+              }
+            };
+          }
+          return message;
+        });
+      });
+
+    } catch (error) {
+      console.error('❌ Error creating document:', error);
+      throw error; // Re-lanzar el error para que el FolderIndicator lo maneje
+    }
+  }, [messages, dispatch, handleFileUpdate]);
+
+
+  // Función auxiliar para obtener la extensión del archivo
+  const getFileExtension = (filePath) => {
+    const ext = filePath.split('.').pop().toLowerCase();
+    switch (ext) {
+      case 'jsx':
+      case 'tsx':
+        return 'jsx';
+      case 'js':
+        return 'javascript';
+      case 'ts':
+        return 'typescript';
+      case 'css':
+      case 'scss':
+        return 'css';
+      case 'json':
+        return 'json';
+      case 'md':
+        return 'markdown';
+      case 'html':
+        return 'html';
+      default:
+        return 'text';
+    }
+  };
+
+  // Función para abrir el ChatView con el elemento seleccionado
+  const handleOpenChatInChatView = useCallback((selectedPath, selectedLines) => {
+    // Crear un mensaje inicial basado en el elemento seleccionado
+    let initialMessage = '';
+
+    if (isFolderPath(selectedPath)) {
+      // Si es una carpeta
+      initialMessage = `Necesito ayuda con la carpeta: ${selectedPath}`;
+    } else {
+      // Si es un archivo
+      initialMessage = `Necesito ayuda con el archivo: ${selectedPath}`;
+
+      // Agregar información sobre las líneas seleccionadas si existen
+      if (selectedLines) {
+        const { startLine, endLine } = selectedLines;
+        if (startLine === endLine) {
+          initialMessage += `\n\nEspecíficamente con la línea ${startLine}`;
+        } else {
+          initialMessage += `\n\nEspecíficamente con las líneas ${startLine} a ${endLine}`;
+        }
+      }
+
+      // Agregar información sobre el tipo de archivo
+      const fileType = getFileExtension(selectedPath);
+      initialMessage += `\n\nEs un archivo de tipo: ${fileType}`;
+    }
+
+    // Establecer el mensaje inicial en el input
+    setInputValue(initialMessage);
+
+    // Hacer foco en el textarea
+    if (textareaRef.current) {
+      textareaRef.current.focus();
+    }
+
+    // Cerrar el folder indicator
+    setShowFolderIndicator(false);
+
+    console.log('🚀 ChatView abierto con mensaje inicial:', initialMessage);
+  }, [isFolderPath, getFileExtension, setInputValue, setShowFolderIndicator]);
+
+
+
   return (
     <>
       <div
@@ -2298,7 +2755,7 @@ export const ChatBody = ({
 
                                   <span className={styles.messageText}>
 
-                                    {message.text}
+                                    {safeText(message.text)}
                                   </span>
                                   <span className={styles.date}>
                                     {(() => {
@@ -2423,6 +2880,29 @@ export const ChatBody = ({
                                     </ul>
                                   </div>
                                 </div>
+                              ) : message.appId ? (
+                                <div className={styles.isApp}>
+                                  <p className={styles.appHint}>
+                                    💡 El preview se actualiza automáticamente cuando editas el código
+                                  </p>
+                                  <p>
+                                    {safeText(message.text)}
+                                  </p>
+                                  <FileExplorer
+                                    appData={safeText(message.text)}
+                                    onFileUpdate={handleFileUpdateCallback}
+                                    appId={message.appId}
+                                    messageTimestamp={message.timestamp}
+                                    onFolderSelect={(path) => {
+                                      setSelectedFolderPath(path);
+                                      setShowFolderIndicator(true);
+                                    }}
+                                    onAppSelect={(appData) => {
+                                      setSelectedAppData(appData);
+                                      setShowAppIndicator(true);
+                                    }}
+                                  />
+                                </div>
                               ) : message.isGraph ? (
                                 <div
                                   dangerouslySetInnerHTML={{
@@ -2433,7 +2913,7 @@ export const ChatBody = ({
                                 <div className={styles.isApi}>
                                   <div className={styles.message}>
                                     <p>
-                                      {t("followTheSteps")} {message.text}.
+                                      {t("followTheSteps")} {safeText(message.text)}.
                                     </p>
                                   </div>
                                   {renderApi(message.text)}
@@ -2652,7 +3132,7 @@ export const ChatBody = ({
                                   ))}
                                 </div>
                               ) : message.isTable ? (
-                                <>
+                                <div className={styles.isTable}>
                                   <p>
                                     {message.text.text}
                                   </p>
@@ -2717,15 +3197,15 @@ export const ChatBody = ({
                                     typeTable={'contacts'}
                                     saveTable={true}
                                   />
-                                </>
+                                </div>
                               ) : message.isImage ? (
                                 <div className={styles.isImage}>
-                                  <img src={message.text} alt="image" />
+                                  <img src={safeText(message.text)} alt="image" />
                                 </div>
                               ) : message.isAudio ? (
                                 <div className={styles.isAudio}>
                                   <audio
-                                    src={message.text}
+                                    src={safeText(message.text)}
                                     controls
                                     controlsList="nodownload"
                                     autoPlay
@@ -2764,7 +3244,7 @@ export const ChatBody = ({
               )
             )}
             {chatAutomate && messages.length == 0 && (
-              <CreateApiConnection selectedAutomate={selectedAutomateChat}/>
+              <CreateApiConnection selectedAutomate={selectedAutomateChat} />
             )}
             {messages && messages?.at(-1)?.type === "me" && (
               <div className={`${styles.message} ${styles.botMessage}`}>
@@ -2970,7 +3450,7 @@ export const ChatBody = ({
                             <IconCancel />
                           )}
                           <p>
-                          Cambios.. el texto del usuario
+                            Cambios.. el texto del usuario
                           </p>
                           <b>
                             Hace 10 minutos
@@ -2978,6 +3458,56 @@ export const ChatBody = ({
                         </li>
                       </ul>
                     </div>
+                  </div>
+                )}
+
+
+
+                {/* Test Button (temporary) */}
+                {/* <button
+                  onClick={() => {
+                    console.log('🧪 Test: Setting folder indicator');
+                    setSelectedFolderPath('src/components/TestComponent.jsx');
+                    setShowFolderIndicator(true);
+                  }}
+                  style={{
+                    position: 'absolute',
+                    top: '10px',
+                    right: '10px',
+                    padding: '4px 8px',
+                    background: '#667eea',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                    fontSize: '10px',
+                    zIndex: 1000
+                  }}
+                >
+                  🧪 Test
+                </button> */}
+
+                {/* Folder Indicator */}
+                {showFolderIndicator && (
+                  <div className={styles.folderIndicatorContainer}>
+                    <FolderIndicator
+                      selectedPath={selectedFolderPath}
+                      isVisible={showFolderIndicator}
+                      onClose={() => setShowFolderIndicator(false)}
+                      onAddDocument={handleAddDocument}
+                      onOpenChat={handleOpenChatInChatView}
+                    />
+                  </div>
+                )}
+
+                {/* App Indicator */}
+                {showAppIndicator && (
+                  <div className={styles.appIndicatorContainer}>
+                    <AppIndicator
+                      appData={selectedAppData}
+                      isVisible={showAppIndicator}
+                      onClose={() => setShowAppIndicator(false)}
+                    />
                   </div>
                 )}
 
@@ -3682,6 +4212,7 @@ const ChatView = ({ }) => {
 
       let threadId = null
       let docId = null
+      let appId = null
 
       console.log('last message', messages[messages.length - 1])
       if (newChat) {
@@ -3690,6 +4221,7 @@ const ChatView = ({ }) => {
         const lastMessage = messages[messages.length - 1]
         threadId = lastMessage?.threadId || null
         docId = lastMessage?.docId || null
+        appId = lastMessage?.appId || null
       }
 
       // Si existe selectedSectionId, modificar el docId
@@ -3712,6 +4244,7 @@ const ChatView = ({ }) => {
           ...(showReply.timestamp && { replyId: showReply }),
           ...(threadId && { threadId: threadId }),
           ...(docId && { docId: docId }),
+          ...(appId && { appId: appId }),
         }),
         headers: {
           "Content-Type": "application/octet-stream",
@@ -3732,6 +4265,7 @@ const ChatView = ({ }) => {
             timestamp,
             threadId,
             docId,
+            appId,
             replyId,
             isRecord,
             isGraph,
@@ -3748,7 +4282,7 @@ const ChatView = ({ }) => {
             setMessages((prevMessages) => {
               const newMessages = [...prevMessages];
 
-              if (docId || isRAG || isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer) {
+              if (appId || docId || isRAG || isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer) {
                 accumulatedText = text;
               } else {
                 accumulatedText += text;
@@ -3773,9 +4307,10 @@ const ChatView = ({ }) => {
                 // isDoc && (newMessages[newMessages.length - 1].isDoc = isDoc);
                 isRAG && (newMessages[newMessages.length - 1].isRAG = isRAG);
                 threadId && (newMessages[newMessages.length - 1].threadId = threadId);
-                docId && (newMessages[newMessages.length - 1].docId = docId);
+                // docId && (newMessages[newMessages.length - 1].docId = docId);
                 replyId && (newMessages[newMessages.length - 1].replyId = replyId);
                 docId && (newMessages[newMessages.length - 1].docId = docId);
+                appId && (newMessages[newMessages.length - 1].appId = appId);
               } else {
                 newMessages.push({
                   text: accumulatedText,
@@ -3796,6 +4331,7 @@ const ChatView = ({ }) => {
                   ...(isRAG && { isRAG: isRAG }),
                   ...(threadId && { threadId: threadId }),
                   ...(docId && { docId: docId }),
+                  ...(appId && { appId: appId }),
                   ...(replyId && { replyId: replyId }),
                 });
               }
@@ -3831,12 +4367,13 @@ const ChatView = ({ }) => {
                 if (line.trim()) {
                   try {
                     const chunk = JSON.parse(line);
-                    const { text, type, threadId, docId, timestamp } = chunk.data;
+                    const { text, type, threadId, docId, appId, timestamp } = chunk.data;
                     setTokenOutput((prev) => Number(prev || 0) + Number(chunk?.data?.output.token));
 
                     console.log("chunk", text)
                     console.log("threadId", threadId)
                     console.log("docId", docId)
+                    console.log("appId", appId)
                     console.log("type", type)
 
                     setShowInfoMessage(true)
@@ -3984,6 +4521,11 @@ const ChatView = ({ }) => {
                       // dispatch(setMessageDocsShow(true));
                       // dispatch(setMessageDocsData(html));
                       insertMessage({ text, docId: text.id, timestamp });
+                    } else if (type == "app") {
+
+                      console.log('type app', text)
+                      console.log('type app', appId)
+                      insertMessage({ text, appId, timestamp });
                     } else if (type == "fn") {
                       if (text && text.status == 500) { // cancelApiScraping  
                         const updateMessages = messages.map(message => {
@@ -4015,7 +4557,7 @@ const ChatView = ({ }) => {
                         setMessages(updateMessages)
                       }
                     } else {
-                      insertMessage({ text, threadId, timestamp });
+                      insertMessage({ text, threadId, docId, appId, timestamp });
                     }
                   } catch (error) {
                     console.error("Failed to parse JSON:", error);
@@ -4148,12 +4690,12 @@ const ChatView = ({ }) => {
   //   );
   // }, [agentId]);
 
-    useEffect(()=> {
-    if(emptyChat){
-      if(chatId == emptyChat || emptyChat == "all") setMessages([])
-       dispatch(setEmptyChat(false))
+  useEffect(() => {
+    if (emptyChat) {
+      if (chatId == emptyChat || emptyChat == "all") setMessages([])
+      dispatch(setEmptyChat(false))
     }
-  },[emptyChat])
+  }, [emptyChat])
 
 
   useEffect(() => {
@@ -4206,6 +4748,24 @@ const ChatView = ({ }) => {
       ])
     }
   }, [location.state, question]);
+
+  // Efecto para manejar mensaje inicial desde FolderIndicator
+  useEffect(() => {
+    if (location?.state?.initialMessage && selectedAgent?._id) {
+      console.log('🚀 Enviando mensaje inicial desde FolderIndicator:', location.state.initialMessage);
+
+      // Enviar el mensaje inicial automáticamente
+      handleSendMessage({
+        text: location.state.initialMessage,
+        agentName: selectedAgent?.name,
+        agentId: selectedAgent?._id,
+        newChat: true
+      });
+
+      // Limpiar el estado para evitar reenvíos
+      navigate(location.pathname, { replace: true });
+    }
+  }, [location?.state?.initialMessage, selectedAgent?._id]);
 
 
   useEffect(() => {
@@ -4275,6 +4835,7 @@ const ChatView = ({ }) => {
         currentChat={currentChat}
         setIsPaused={setIsPaused}
         isPaused={isPaused}
+        apiUrl={apiUrl}
       />
       {showNewAgent && (
         <NewAgentComponent
@@ -4290,28 +4851,28 @@ const ChatView = ({ }) => {
       {showCorporativeModal && (
         <SelectAgentModal
           setState={setShowCorporativeModal}
-          // setSelectedAgent={setSelectedAgent}
-          // selectedAgent={selectedAgent}
-          // userData={userData}
-          // setChatAgentId={setChatAgentId}
-          // chatId={chatId}
-          // autoClear={autoClear}
-          // setAutoClear={setAutoClear}
-          // setSearchInWeb={setSearchInWeb}
-          // searchInWeb={searchInWeb}
-          // currentChat={currentChat}
-          // tokenInput={tokenInput}
-          // tokenOutput={tokenOutput}
-          // timeToFinishResponse={timeToFinishResponse}
-          // newChat={newChat}
-          // setNewChat={setNewChat}
-          // filePayload={filePayload} setFilePayload={setFilePayload}
-          // setContainsArroba={setContainsArroba}
-          // containsArroba={containsArroba}
-          // handleSelectItem={handleSelectItem}
-          // setTokenInput={setTokenInput}
-          // setTokenOutput={setTokenOutput}
-          // setTimeToFinishResponse={setTimeToFinishResponse}
+        // setSelectedAgent={setSelectedAgent}
+        // selectedAgent={selectedAgent}
+        // userData={userData}
+        // setChatAgentId={setChatAgentId}
+        // chatId={chatId}
+        // autoClear={autoClear}
+        // setAutoClear={setAutoClear}
+        // setSearchInWeb={setSearchInWeb}
+        // searchInWeb={searchInWeb}
+        // currentChat={currentChat}
+        // tokenInput={tokenInput}
+        // tokenOutput={tokenOutput}
+        // timeToFinishResponse={timeToFinishResponse}
+        // newChat={newChat}
+        // setNewChat={setNewChat}
+        // filePayload={filePayload} setFilePayload={setFilePayload}
+        // setContainsArroba={setContainsArroba}
+        // containsArroba={containsArroba}
+        // handleSelectItem={handleSelectItem}
+        // setTokenInput={setTokenInput}
+        // setTokenOutput={setTokenOutput}
+        // setTimeToFinishResponse={setTimeToFinishResponse}
         />
       )}
 
