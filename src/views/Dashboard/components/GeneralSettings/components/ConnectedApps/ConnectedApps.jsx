@@ -17,6 +17,7 @@ import { ReactComponent as LittleCopy } from "../../../../assets/littleCopy.svg"
 import { ReactComponent as LittleCopyCheck } from "../../../../assets/littleCopyCheck.svg";
 import { ReactComponent as TokenDeepSeek } from "../../../../assets/tokenDeepSeek.svg";
 import { ReactComponent as TokenOpenAI } from "../../../../assets/tokenOpenAI.svg";
+import { ReactComponent as ClaudeAnthropic } from "../../../../assets/claudeAnthropic.svg";
 import { ReactComponent as CheckCircleToken } from "../../../../assets/checkCircleToken.svg";
 
 import TokenModal from "./tokenModal/tokenModal.jsx";
@@ -190,8 +191,8 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
            await dispatch(updateTokens({
                                     data: {...tokens,
                                       tokens: [...tokens?.tokens?.map(tok => {
-                                        if(tok.token === tokenText) return {token:tok.token, active:true}
-                                        else return {token:tok.token, active:false}}).sort((a, b) => {
+                                        if(tok.token === tokenText) return {token:tok.token, active:true, type:tok.type}
+                                        else return {token:tok.token, active:false, type:tok.type}}).sort((a, b) => {
                                     if (a.active === b.active) return 0;
                                    return a.active ? -1 : 1;
                                     })],
@@ -269,10 +270,10 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
          return  <div  className={styles.automatesConnectedApps} >
               <div className={styles.automateConnectedApps}>
                 <div onClick={() => tokenSelected(token.token)} className={styles.container} style={{cursor:"pointer"}}>
-                  <TokenOpenAI/>
+                 {token.type === "gpt" ? <TokenOpenAI/> : <ClaudeAnthropic/>}
                   <div className={styles.automateConnectedAppsInfo}>
                     <div>
-                      <p style={{color:"#222222",fontSize:"12px"}}>{t('TokenOpenAI')}</p>
+                      <p style={{color:"#222222",fontSize:"12px"}}>{token.type === "gpt" ? t('TokenOpenAI'): t('claudeAnthropic')}</p>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
                        <Button headerStyle={{all:"unset", color:"#71717a"}}>

@@ -195,7 +195,8 @@
   "TokenOpenAI":"Token OpenAI",
   "seeMore":"Ver mas",
   "activateGuidedHelp": "Activar la ayuda guiada",
-  "activate":"Activar"
+  "activate":"Activar",
+  "claudeAnthropic":"Claude Anthropic"
   
 }
 

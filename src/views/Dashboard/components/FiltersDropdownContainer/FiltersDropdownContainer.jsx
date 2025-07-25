@@ -14,7 +14,9 @@ const FiltersDropdownContainer = ({
   father,
   setLastSelectedOption,
   customFilterSort,
-  customDropdownContainer
+  customDropdownContainer,
+  customDropdownOptions,
+  bottomNext
 }) => {
   const [t] = useTranslation('Contacts')
   const location = useLocation()
@@ -201,7 +203,7 @@ const FiltersDropdownContainer = ({
         </div>
 
         {isOpen && (
-          <div className={styles.dropdownOptions}>
+          <div className={styles.dropdownOptions} style={bottomNext ? customDropdownOptions : {}}>
             {!selectedCategory && (
               <>
                 <div

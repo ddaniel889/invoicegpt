@@ -15,7 +15,7 @@ import { use } from "i18next";
 import { color } from "d3";
 import { getAllInvoices, getLastPayment } from "../../../../../actions/user";
 import { finishTutorial,loginToManager } from "../../../../../actions/user";
-import { setTutorialAgain } from "../../../../../slices/userSlices";
+import { setShowModal, setTutorialAgain } from "../../../../../slices/userSlices";
 
 const General = ({
   setDeleteChats,
@@ -306,6 +306,7 @@ const [symbolSelected, setSymbolSelected] = useState("$");
               onClick={() => {
                   dispatch(setTheme('custom'))
                   setShowColorPicker("color1");
+                  dispatch(setShowModal('colorPicker'))
                 
               }}
               style={{
