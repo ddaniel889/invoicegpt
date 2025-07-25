@@ -217,6 +217,7 @@ export const ChatBody = ({
   const recorderRef = useRef();
   const fileInputRef = useRef(null);
   const textareaRef = useRef(null);
+  const chatTextContainerRef = useRef(null);
   const containerRef = useRef(null);
   const dragTimeoutRef = useRef(null);
   const dragCounterRef = useRef(0);
@@ -2124,14 +2125,16 @@ export const ChatBody = ({
 
   const [showFolderIndicator, setShowFolderIndicator] = useState(false);
   const [selectedFolderPath, setSelectedFolderPath] = useState('');
+  const [hasUserInteracted, setHasUserInteracted] = useState(false);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [hasBeenManuallyTriggered, setHasBeenManuallyTriggered] = useState(false);
 
   // Debug: Log state changes
   const [showAppIndicator, setShowAppIndicator] = useState(false);
   const [selectedAppData, setSelectedAppData] = useState(null);
 
   // Obtener el archivo seleccionado del estado de Redux
-  const selectedFile = useSelector(state => state.docs.app.selectedFile);
-  const selectedLines = useSelector(state => state.docs.app.selectedLines);
+  const { selectedFile, selectedLines, status: statusApp } = useSelector(state => state.docs.app);
 
   // Sincronizar selectedFolderPath con el estado de Redux
   useEffect(() => {
@@ -2142,6 +2145,19 @@ export const ChatBody = ({
     }
   }, [selectedFile, selectedFolderPath]);
 
+  
+  useEffect(() => {
+    console.log('🔍 statusApp', statusApp);
+  }, [statusApp]);
+
+  // useEffect(() => {
+  //   if (status === 'expanded') {
+  //     setShowAppIndicator(true);
+  //   } else {
+  //     setShowAppIndicator(false);
+  //   }
+  // }, [status]);
+
   // Función para detectar si un path es una carpeta
   const isFolderPath = (path) => {
     if (!path) return false;
@@ -2150,34 +2166,92 @@ export const ChatBody = ({
   };
 
   // Mostrar folder indicator cuando se selecciona una carpeta o se seleccionan líneas
+  // PERO solo si ya se ha mostrado antes (no al inicio)
   useEffect(() => {
+    console.log('🔍 FolderIndicator Debug:', {
+      isInitialLoad,
+      hasBeenManuallyTriggered,
+      selectedFile,
+      selectedLines,
+      showFolderIndicator
+    });
+
+    // Solo marcar como activado manualmente si hay una selección real de líneas (no solo cursor)
+    if (selectedLines && !isInitialLoad && !hasBeenManuallyTriggered) {
+      const { startLine, endLine, startColumn, endColumn } = selectedLines;
+      if (startLine !== endLine || startColumn !== endColumn) {
+        console.log('🎯 FolderIndicator: Marcando como activado manualmente por selección real de líneas');
+        setHasBeenManuallyTriggered(true);
+      }
+    }
+
+    // No mostrar en la carga inicial o si no ha sido activado manualmente
+    if (isInitialLoad) {
+      console.log('🚫 FolderIndicator: Bloqueado por carga inicial');
+      setShowFolderIndicator(false); // Forzar que esté oculto al inicio
+      return;
+    }
+
+    // Solo mostrar si ha sido activado manualmente O si hay una selección real de líneas
+    const hasRealSelection = selectedLines && (() => {
+      const { startLine, endLine, startColumn, endColumn } = selectedLines;
+      return startLine !== endLine || startColumn !== endColumn;
+    })();
+
+    if (!hasBeenManuallyTriggered && !hasRealSelection) {
+      console.log('🚫 FolderIndicator: Bloqueado - no activado manualmente y sin selección real');
+      setShowFolderIndicator(false);
+      return;
+    }
+
     if (selectedFile) {
       // Verificar si es una carpeta
       const isFolder = isFolderPath(selectedFile);
 
       if (isFolder) {
         // Si es una carpeta, mostrar el folder indicator
+        console.log('📁 FolderIndicator: Mostrando carpeta');
         setShowFolderIndicator(true);
       } else if (selectedLines) {
         // Si es un archivo y hay líneas seleccionadas, verificar que hay una selección real
         const { startLine, endLine, startColumn, endColumn } = selectedLines;
         if (startLine !== endLine || startColumn !== endColumn) {
+          console.log('📄 FolderIndicator: Mostrando archivo con líneas seleccionadas');
           setShowFolderIndicator(true);
         } else {
           // Si solo hay cursor (sin selección), mantener el folder indicator visible
           // para archivos seleccionados
+          console.log('📄 FolderIndicator: Mostrando archivo con cursor');
           setShowFolderIndicator(true);
         }
       } else {
         // Si es un archivo pero no hay líneas seleccionadas, mostrar el folder indicator
         // para que el usuario pueda interactuar con el archivo
+        console.log('📄 FolderIndicator: Mostrando archivo sin líneas');
         setShowFolderIndicator(true);
       }
     } else {
       // Si no hay archivo seleccionado, ocultar el folder indicator
+      console.log('🚫 FolderIndicator: Ocultando - no hay archivo seleccionado');
       setShowFolderIndicator(false);
     }
-  }, [selectedLines, selectedFile]);
+  }, [selectedLines, selectedFile, isInitialLoad, hasBeenManuallyTriggered]);
+
+  // Marcar que ya no es la carga inicial después de un delay más largo
+  useEffect(() => {
+    console.log('⏰ FolderIndicator: Iniciando timer de 3 segundos');
+    const timer = setTimeout(() => {
+      console.log('✅ FolderIndicator: Timer completado, permitiendo mostrar');
+      setIsInitialLoad(false);
+    }, 3000); // Aumentado a 3 segundos
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Asegurar que el FolderIndicator esté oculto al inicio
+  useEffect(() => {
+    console.log('🚫 FolderIndicator: Forzando estado inicial a false');
+    setShowFolderIndicator(false);
+  }, []);
 
   // Función para manejar clics fuera del área de la aplicación
   const handleClickOutside = useCallback((event) => {
@@ -2601,11 +2675,13 @@ export const ChatBody = ({
       </div>
       <div
         ref={containerRef}
-        className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent} ${chatAutomate && styles.chatAutomate} ${isDragging && styles.hidden}`}
+        className={`${styles.chatContainerPage} ${isAgentModal && styles.chatContainerAgent} ${chatAutomate && styles.chatAutomate} ${isDragging && styles.hidden} `}
         onDragEnter={handleDragEnter}
         onDragOver={handleDragOver}
       >
-        <div className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}  ${chatAutomate && styles.chatAutomate} `} >
+        {JSON.stringify(statusApp)}
+        statusAPP
+        <div className={`${styles.chatContainer} ${isAgentModal && styles.chatContainerAgent}  ${chatAutomate && styles.chatAutomate} ${statusApp === 'expanded' ? 'expandedApp' : ''}`} >
           <div
             ref={messageContainerRef}
             className={`${styles.messageContainer} ${chatAutomate && styles.messageAutomateContainer}`}
@@ -2895,6 +2971,9 @@ export const ChatBody = ({
                                     messageTimestamp={message.timestamp}
                                     onFolderSelect={(path) => {
                                       setSelectedFolderPath(path);
+                                      setHasUserInteracted(true);
+                                      setIsInitialLoad(false);
+                                      setHasBeenManuallyTriggered(true);
                                       setShowFolderIndicator(true);
                                     }}
                                     onAppSelect={(appData) => {
@@ -3307,6 +3386,7 @@ export const ChatBody = ({
             : null}
 
           <div
+            ref={chatTextContainerRef}
             className={`${styles.chatTextContainer} ${messages?.length >= 1 && styles.chatTextContainerEnd}`}
           >
             <div className={styles.infoChunck}>
@@ -3327,10 +3407,8 @@ export const ChatBody = ({
                   </span>
                 </div>
               )}
-
-
             </div>
-            <div>
+            <>
               {showVoiceRecorder && (
                 <VoiceRecorderWave
                   onSend={handleSendVoice}
@@ -3340,7 +3418,7 @@ export const ChatBody = ({
                 />
               )}
               <div
-                className={`${styles.chat} ${isLoadBot && styles.chatContainerBorderAnimation}`}
+                className={`${styles.chatTextAreaContainer} ${isLoadBot && styles.chatContainerBorderAnimation}`}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => {
                   e.preventDefault();
@@ -3463,29 +3541,6 @@ export const ChatBody = ({
 
 
 
-                {/* Test Button (temporary) */}
-                {/* <button
-                  onClick={() => {
-                    console.log('🧪 Test: Setting folder indicator');
-                    setSelectedFolderPath('src/components/TestComponent.jsx');
-                    setShowFolderIndicator(true);
-                  }}
-                  style={{
-                    position: 'absolute',
-                    top: '10px',
-                    right: '10px',
-                    padding: '4px 8px',
-                    background: '#667eea',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '4px',
-                    cursor: 'pointer',
-                    fontSize: '10px',
-                    zIndex: 1000
-                  }}
-                >
-                  🧪 Test
-                </button> */}
 
                 {/* Folder Indicator */}
                 {showFolderIndicator && (
@@ -3510,7 +3565,7 @@ export const ChatBody = ({
                     />
                   </div>
                 )}
-
+                
                 <textarea
                   ref={textareaRef}
                   spellCheck="false"
@@ -3634,7 +3689,6 @@ export const ChatBody = ({
                     }
                   }}
                 />
-
 
                 {fileInfo && (
                   <div className={styles.fileContainer}>
@@ -3954,7 +4008,7 @@ export const ChatBody = ({
                     </div>
                   </div>}
               </div>
-            </div>
+            </>
             {!isAgentPopup && renderMessage()}
           </div>
 

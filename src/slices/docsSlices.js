@@ -4,6 +4,7 @@ import {
   deleteDocs,
   getAllDocsByContact,
   getOneDocsById,
+  saveAppFiles,
 } from "../actions/docs";
 
 const docsSlices = createSlice({
@@ -35,6 +36,7 @@ const docsSlices = createSlice({
 
     // 🆕 app: gestión de archivos (tipo IDE)
     app: {
+      loading: false,
       files: {},               // {"src/App.jsx": "..."}
       selectedFile: null,      // ruta seleccionada
       selectedLines: null,     // { startLine: number, endLine: number } o null
@@ -111,7 +113,9 @@ const docsSlices = createSlice({
 
     // 🆕 APP Actions
     setAppFiles: (state, action) => {
+      console.log('🆕 setAppFiles action.payload:', action.payload);
       state.app.files = action.payload; // recibe un objeto plano { path: content }
+    
     },
     setAppFileContent: (state, action) => {
       const { path, content } = action.payload;
@@ -207,13 +211,21 @@ const docsSlices = createSlice({
         state.error = action.payload;
         state.loading = false;
       })
-
+      
       .addCase(getOneDocsById.pending, (state) => {})
       .addCase(getOneDocsById.fulfilled, (state, action) => {
       })
       .addCase(getOneDocsById.rejected, (state, action) => {
         state.error = action.payload;
-      });
+      })
+
+
+      .addCase(saveAppFiles.pending, (state) => {
+        state.app.loading = true;
+      })
+      .addCase(saveAppFiles.fulfilled, (state, action) => {
+        state.app.loading = false;
+      })
   },
 });
 

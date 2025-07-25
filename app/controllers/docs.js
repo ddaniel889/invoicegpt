@@ -16,15 +16,15 @@ const addDoc = async (req, res) => {
     const id = user._id.split("_").pop();
     const files = req.files;
 
-    const parsedDoc = JSON.parse(doc); 
+    const parsedDoc = JSON.parse(doc);
 
-        const now = new Date().toISOString();
-    const docWithDate = {...parsedDoc,createdAt: now, updatedAt: now}
+    const now = new Date().toISOString();
+    const docWithDate = { ...parsedDoc, createdAt: now, updatedAt: now }
 
     if (files && files.length > 0 && docWithDate.location) {
-      const path = docWithDate.location.endsWith('/') 
-  ? docWithDate.location 
-  : `${docWithDate.location}/`;
+      const path = docWithDate.location.endsWith('/')
+        ? docWithDate.location
+        : `${docWithDate.location}/`;
 
       const bucketName = "factura-gpt";
 
@@ -60,7 +60,7 @@ const addDoc = async (req, res) => {
       success: true,
       message: "Transacción agregada correctamente",
       data: response,
-      etag: docWithDate._id,  
+      etag: docWithDate._id,
     });
   } catch (error) {
     console.error("Error al agregar la transacción:", error);
@@ -76,7 +76,7 @@ const getAllDocsByContactController = async (req, res) => {
     const { limit = 99999, skip, search } = req.query;
     const id = user._id.split('_').pop()
 
-    const { contactId ,sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder} = req.body;
+    const { contactId, sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder } = req.body;
 
     if (!contactId) {
       return res
@@ -107,11 +107,11 @@ const getAllDocsByContactController = async (req, res) => {
       }
     }
 
-if (contactId && contactId !== "allDocs") {
-  selector.contactId = contactId;
-}
+    if (contactId && contactId !== "allDocs") {
+      selector.contactId = contactId;
+    }
 
-    
+
     if (search) {
       selector._id = {
         $regex: `(?i)${search}`
@@ -119,38 +119,38 @@ if (contactId && contactId !== "allDocs") {
     }
     let doc
     let totalDocs = []
-    if(search || sortDate){
-       totalDocs = await db.find({
+    if (search || sortDate) {
+      totalDocs = await db.find({
         selector,
       })
-       doc = await db.find({
-        selector,
-        limit:parseInt(limit),
-        skip: parseInt(skip),
-      })
-    }
-    else if(selector.status){
-       totalDocs = await db.find({
-        selector,
-      })
-       doc = await db.find({
-        selector,
-        limit:parseInt(limit),
-        skip: parseInt(skip),
-      })
-    }
-    else{
-       doc = await db.find({
+      doc = await db.find({
         selector,
         limit: parseInt(limit),
         skip: parseInt(skip),
       })
     }
-   
+    else if (selector.status) {
+      totalDocs = await db.find({
+        selector,
+      })
+      doc = await db.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      })
+    }
+    else {
+      doc = await db.find({
+        selector,
+        limit: parseInt(limit),
+        skip: parseInt(skip),
+      })
+    }
+
 
     let filteredDocs = doc.docs;
 
-    if(filteredDocs.length == 0) {
+    if (filteredDocs.length == 0) {
       return res.status(200).json({
         success: false,
         docs: []
@@ -176,30 +176,32 @@ if (contactId && contactId !== "allDocs") {
       });
     }
 
-        
+
 
     const total = await db.find({
-      selector: {contactId :contactId},
-      fields: ['_id']  
+      selector: { contactId: contactId },
+      fields: ['_id']
     });
 
 
     let localSkip = skip
     let localTotal = total.docs.length
-    if(statusFilter === "Todos" || statusFilter === null){
-      if(search){
-        if( totalDocs.docs.length) {
+    if (statusFilter === "Todos" || statusFilter === null) {
+      if (search) {
+        if (totalDocs.docs.length) {
           localSkip = 1
           localTotal = totalDocs.docs.length
         }
       }
     }
-      else {
-        if(statusFilter){
-    if( totalDocs.docs.length) {
-      localSkip = 1
-      localTotal = totalDocs.docs.length
-    }}}
+    else {
+      if (statusFilter) {
+        if (totalDocs.docs.length) {
+          localSkip = 1
+          localTotal = totalDocs.docs.length
+        }
+      }
+    }
 
     return res.status(200).json({
       success: true,
@@ -246,7 +248,7 @@ const getDocByIdController = async (req, res) => {
           }
         });
 
-        if(dbDoc.docs.length == 0){
+        if (dbDoc.docs.length == 0) {
           return res.status(404).send({
             success: false
           })
@@ -260,10 +262,10 @@ const getDocByIdController = async (req, res) => {
           }
         })
 
- 
+
 
         let contact = {}
-        if(dbContact.docs.length !== 0){
+        if (dbContact.docs.length !== 0) {
           contact = dbContact.docs[0]
         }
 
@@ -318,9 +320,9 @@ const deleteDocsController = async (req, res) => {
     if (typeof docsIds === "string") {
       docsIds = [docsIds];
     }
-    
+
     try {
-      
+
       const db = await connectDB(`db_${id}_docs`)
 
       const docsToDelete = await Promise.all(
@@ -350,7 +352,7 @@ const deleteAssetFromDocsController = async (req, res) => {
   try {
     const { docId, productRef } = req.body;
 
- 
+
 
     try {
 
@@ -362,7 +364,7 @@ const deleteAssetFromDocsController = async (req, res) => {
       try {
         const doc = await db.get(docId);
 
- 
+
         const updatedProductList = doc.totalData.productList.filter(
           (product) => product.productRef !== productRef
         );
@@ -420,14 +422,14 @@ const updateContactId = async (req, res) => {
     }
 
     const db = await connectDB(`db_${id}_docs`);
-    const doc = await db.get(docId); 
+    const doc = await db.get(docId);
 
     const updatedDoc = {
       ...doc,
       contactId,
     };
 
-    const response = await db.insert(updatedDoc); 
+    const response = await db.insert(updatedDoc);
 
     return res.status(200).json({
       success: true,
@@ -449,7 +451,7 @@ const updateDoc = async (req, res) => {
     const { docId, updates } = req.body;  // Recibe un objeto con múltiples campos
     const user = req.user;
     const id = user._id.split("_").pop();
-    
+
     if (!docId || !updates || typeof updates !== 'object' || Object.keys(updates).length === 0) {
       return res.status(400).json({
         success: false,
@@ -457,9 +459,9 @@ const updateDoc = async (req, res) => {
       });
     }
     const db = await connectDB(`db_${id}_docs`);
-    
-    let doc;    try {
-      doc = await db.get(docId); 
+
+    let doc; try {
+      doc = await db.get(docId);
     } catch (error) {
       if (error.statusCode === 404) {
         doc = { _id: docId };
@@ -479,11 +481,11 @@ const updateDoc = async (req, res) => {
 
     const updatedDoc = {
       ...doc,
-      ...updates,  
-    };    
+      ...updates,
+    };
     try {
       const response = await db.insert(updatedDoc);
-      
+
       return res.status(200).json({
         success: true,
         message: "Campos actualizados correctamente",
@@ -498,9 +500,10 @@ const updateDoc = async (req, res) => {
         statusCode: insertError.statusCode || 'unknown'
       });
       throw insertError;
-    }} catch (error) {
+    }
+  } catch (error) {
     console.error("Error al actualizar los campos:", error);
-    
+
     return res.status(500).json({
       success: false,
       message: "No se pudo actualizar los campos",
@@ -511,6 +514,80 @@ const updateDoc = async (req, res) => {
 
 
 
+
+
+
+
+
+const saveAppFiles = async (req, res) => {
+  try {
+    console.log('save app files')
+    const { files, appId } = req.body;
+    // console.log('files', files);
+
+    const user = req.user;
+    const id = user._id.split('_').pop();
+
+    const db = await connectDB(`db_${id}_app`);
+
+
+    console.log('appId', appId)
+
+    if (!appId) {
+      return res.status(400).json({
+        success: false,
+        message: "Faltan datos necesarios: appId",
+      });
+    }
+
+    const app = await db.find({
+      selector: {
+        appId: appId,
+      }
+    })
+
+    console.log('app', app.docs[0])
+
+    // return false
+
+    if (app.docs.length > 0) {
+      const updatedFiles = Object.keys(files).reduce((acc, key) => {
+        acc[key] = files[key];
+        return acc;
+      }, { ...app.docs[0].files });
+      const data = {
+        _id: app.docs[0]._id,
+        _rev: app.docs[0]._rev,
+        appId: appId,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        files: updatedFiles,
+      }
+
+      const response = await db.insert(data);
+
+      console.log('response', response)
+      return res.status(200).json({
+        success: true,
+        message: "Archivos guardados correctamente",
+        data: response,
+      });
+    } else {
+      const data = {
+        appId: app.docs[0]._id,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        files: files,
+      }
+    }
+
+  } catch (error) {
+    console.error("Error al guardar los archivos:", error);
+  }
+}
+
+
+
 module.exports = {
   addDoc: catchedAsync(addDoc),
   getDocByIdController: catchedAsync(getDocByIdController),
@@ -518,6 +595,9 @@ module.exports = {
   deleteDocsController: catchedAsync(deleteDocsController),
   updateContactId: catchedAsync(updateContactId),
   updateDoc: catchedAsync(updateDoc),
-  
+
   deleteAssetFromDocsController: catchedAsync(deleteAssetFromDocsController),
+
+
+  saveAppFiles: catchedAsync(saveAppFiles),
 };

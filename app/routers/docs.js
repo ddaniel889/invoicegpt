@@ -12,7 +12,13 @@ const {
   addDoc,
   updateContactId,
   updateDoc,
+
+
+
+  saveAppFiles,
+
 } = require("../controllers/docs");
+
 
 
 const docsByClientRouter = Router();
@@ -25,5 +31,8 @@ docsByClientRouter
   .post("/addDocs",  upload.array("files"),authenticateToken, addDoc)
   .put("/updateContactId", authenticateToken, updateContactId)
   .put("/updateDoc", authenticateToken, updateDoc)
+
+
+  .post("/saveApp", authenticateToken, saveAppFiles)
 
 module.exports = docsByClientRouter;

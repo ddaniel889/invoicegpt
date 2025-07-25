@@ -1,6 +1,18 @@
 {
   "projects": [
     {
+      "id": "react-app",
+      "name": "React App Completa",
+      "description": "Aplicación React completa con múltiples componentes y estilos",
+      "path": "/examples/react-app",
+      "icon": "⚛️",
+      "files": [
+        "src/App.jsx",
+        "src/App.css",
+        "src/components/Counter.jsx"
+      ]
+    },
+    {
       "id": "react-basic",
       "name": "React Básico",
       "description": "Proyecto React simple con componentes básicos y formularios",

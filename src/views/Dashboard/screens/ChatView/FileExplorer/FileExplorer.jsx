@@ -1,11 +1,20 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { setAppFiles, setAppFileContent, setAppSelectedFile, setAppSelectedLines } from '../../../../../slices/docsSlices';
 import styles from './FileExplorer.module.css';
 import FolderNavigator from './FolderNavigator';
 import ReactPreview from './ReactPreview';
 import MonacoEditor from './MonacoEditor';
 import JSZip from 'jszip';
+
+import { 
+  setAppFiles, 
+  setAppFileContent, 
+  setAppSelectedFile, 
+  setAppSelectedLines,
+  setAppStatus,
+} from '../../../../../slices/docsSlices';
+
+import { saveAppFiles } from '../../../../../actions/docs';
 
 const createFileMap = async (projectId = 'react-basic') => {
   const map = new Map();
@@ -241,6 +250,8 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
           console.log('📄 App.jsx content length:', filesObject['src/App.jsx']?.length || 0);
 
           setFileMap(newFileMap);
+
+          console.log('filesObject', filesObject);
           dispatch(setAppFiles(filesObject));
 
           // Seleccionar el primer archivo como predeterminado
@@ -271,6 +282,8 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
           // Para react-advanced, usar datos del backend si están disponibles
           const newFileMap = objectToMap(appData.files);
           setFileMap(newFileMap);
+
+          console.log('appData.files', appData.files);
           dispatch(setAppFiles(appData.files));
 
           const firstFile = Object.keys(appData.files)[0];
@@ -284,7 +297,10 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
           const filesObject = mapToObject(newFileMap);
 
           setFileMap(newFileMap);
+          // console.log('2', filesObject);
           dispatch(setAppFiles(filesObject));
+          console.log('12355')
+          dispatch(saveAppFiles(filesObject))
 
           // Seleccionar el primer archivo como predeterminado
           const firstFile = Array.from(newFileMap.keys())[0];
@@ -335,45 +351,12 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
       if (isEditing) {
         setIsEditing(false);
         setEditContent('');
+        dispatch(setAppStatus('minimized'));
       }
     }
   }, [appFiles, fileMap.size, selectedPath, dispatch]); // Dependencias específicas para evitar ejecuciones innecesarias
 
-  // Si recibimos datos de la aplicación, actualizar el fileMap y Redux
-  useEffect(() => {
-    if (appData && appData.files && currentProject === 'react-advanced') {
-      const newFileMap = objectToMap(appData.files);
-
-      // Preservar archivos locales que no estén en appData
-      const currentFiles = Array.from(fileMap.keys());
-      const newFiles = Array.from(newFileMap.keys());
-
-      // Solo actualizar si hay archivos nuevos o si no hay archivos locales
-      if (currentFiles.length === 0 || newFiles.some(file => !currentFiles.includes(file))) {
-        setFileMap(newFileMap);
-
-        // Actualizar Redux
-        dispatch(setAppFiles(appData.files));
-
-        // Seleccionar el primer archivo como predeterminado
-        const firstFile = Object.keys(appData.files)[0];
-        if (firstFile) {
-          setSelectedPath(firstFile);
-          dispatch(setAppSelectedFile(firstFile));
-          // Limpiar las líneas seleccionadas al establecer el archivo inicial
-          dispatch(setAppSelectedLines(null));
-        }
-
-        // Notificar al ChatView sobre la aplicación
-        if (onAppSelect) {
-          onAppSelect(appData);
-        }
-      } else {
-        console.log('📁 No new files to add, preserving current state');
-      }
-    }
-  }, [appData, onAppSelect, dispatch, currentProject, fileMap]);
-
+ 
   // Efecto para manejar eventos de teclado globales
   useEffect(() => {
     const handleGlobalKeyDown = (e) => {
@@ -520,6 +503,7 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
     // Actualizar Redux con el nuevo archivo
     const currentAppFiles = { ...appFiles };
     currentAppFiles[path] = safeContent;
+    console.log('currentAppFiles', currentAppFiles);
     dispatch(setAppFiles(currentAppFiles));
     dispatch(setAppSelectedFile(path));
     // Limpiar las líneas seleccionadas al crear un nuevo archivo
@@ -619,6 +603,8 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
     setEditContent(contentToEdit);
     setIsEditing(true);
     setShowFullCode(false);
+    dispatch(setAppStatus('expanded'));
+
 
     // Expandir automáticamente cuando se entra en modo editar
     // Solo si no está ya expandido
@@ -638,12 +624,16 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
     setIsEditing(false);
     setShowFullCode(false);
 
+    dispatch(setAppStatus('minimized'));
+
     // Mantener el editor expandido después de guardar
     // El usuario puede contraerlo manualmente si quiere
   };
 
   const cancelEdit = () => {
     setIsEditing(false);
+    dispatch(setAppStatus('minimized'));
+
     setEditContent('');
     setShowFullCode(false);
 
@@ -1364,11 +1354,13 @@ export function capitalize(str) {
       {showPreview && (
         <div style={{ position: 'relative', zIndex: 1000 }}>
           <ReactPreview
+            fileMap={fileMap}
             code={previewCode}
             isVisible={showPreview}
             onClose={handlePreviewClose}
             onFullscreen={handlePreviewFullscreen}
             autoUpdate={true} // Habilitar actualización automática
+            currentProject={currentProject}
           />
         </div>
       )}
@@ -1477,6 +1469,7 @@ export function capitalize(str) {
           </div>
           <div className={styles.editorContainer}>
             <MonacoEditor
+              currentProject={currentProject}
               key={`${selectedPath}-${isEditing ? 'edit' : 'view'}`} // Solo cambiar key cuando cambie el archivo o modo, no el contenido
               value={getDisplayContent()}
               onChange={(newContent) => {
@@ -1532,6 +1525,9 @@ export function capitalize(str) {
               💡 Doble clic para editar • ESC para contraer • 🖥️ para expandir
             </div>
           )}
+          <div>
+             hello worldddd aqui van cositas buenas
+          </div>
         </div>
       )}
 
