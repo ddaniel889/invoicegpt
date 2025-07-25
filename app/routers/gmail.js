@@ -12,7 +12,7 @@ const { authenticateToken } = require('../middlewares/auth/auth')
 const { 
   scrapApi 
 } = require("../services/automate/api");
-const { gmailRedirectController, gmailLogin } = require("../controllers/gmail");
+const { gmailRedirectController, gmailLogin } = require("../services/automate/api/gmail");
 
 
 

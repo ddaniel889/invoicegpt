@@ -704,12 +704,12 @@ const bodyCoincidenceExact = automation.bodyCoincidenceExact || false;
       await Promise.race([
         readyPromise,
         new Promise((_, reject) =>
-          setTimeout(() => reject(new Error("Timeout esperando 'ready'")), 5000)
+          setTimeout(() => reject(new Error("Timeout esperando 'ready'")), 15000)
         ), 
       ]);
     } catch (initErr) {
       console.error(
-        `Error durante initialize() o esperando 'ready' para ${docId}:`,
+        `Error durante initialize() o esperando 'ready' para ${initErr}:`,
         initErr
       );
       initializationError = initErr;
