@@ -611,32 +611,21 @@ const updateTokensController = async (req, res) => {
   }
 };
 
+// Función utilitaria para obtener los tokens por id
+const getTokensById =  async  (id) => {
+  const db = await connectDB(`db_${id}_auth`);
+  const result = await db.find({
+    selector: {},
+    limit: 999999,
+  });
+  return result.docs[0];
+}
+
 const getTokensController = async (req, res) => {
   try {
     const { id } = req.body;
-    const db = await connectDB(`db_${id}_auth`);
-  const result = await db.find({
-      selector: {},
-      limit: 999999,
-    });
-
-// const documentos = result.rows.map(row => row.doc);
-    // let existingDoc;
-
-    // if (data?.id) {
-    //   try {
-    //      existingDoc = await db.get(data.id);
-
-    //   } catch (error) {
-    //     console.error(`No user found with ID: ${data.id}`);
-    //     return res
-    //       .status(404)
-    //       .json({ success: false, message: "User not found." });
-    //   }
-    // } 
-
-    // const { _id, _rev, ...sanitizedDoc } = existingDoc;
-    return res.status(200).send(result.docs[0]);
+    const tokenData = await getTokensById(id);
+    return res.status(200).send(tokenData);
   } catch (error) {
     console.error("Error getToken/getToken:", error);
     return res
@@ -3830,7 +3819,7 @@ module.exports = {
   createAccountController: catchedAsync(createAccountController),
   updateAccountController: catchedAsync(updateAccountController),
   updateTokensController : catchedAsync(updateTokensController),
-  getTokensController : catchedAsync(getTokensController),
+  getTokensController: catchedAsync(getTokensController),
   setFinishTutorialTrueController: catchedAsync(setFinishTutorialTrueController),
   getAllAccountsController: catchedAsync(getAllAccountsController),
   getProfileImageById: catchedAsync(getProfileImageById),
@@ -3889,5 +3878,6 @@ module.exports = {
   getTableByIdController: catchedAsync(getTableByIdController),
   getAccountLastPaymentController: catchedAsync(getAccountLastPaymentController),
   createTableWithInitialDataController: catchedAsync(createTableWithInitialDataController),
+  getTokensById, // Exportar la función utilitaria
 
 };

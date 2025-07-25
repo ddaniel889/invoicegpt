@@ -78,7 +78,7 @@ import { getContactsStatusViewed } from "../../../../actions/contacts";
 import { createVariable, getAllNotifications, getVariable, updateAccount } from "../../../../actions/user";
 import AudioWaves from "../AudioWaves/AudioWaves";
 
-import { setShowModal} from "../../../../slices/userSlices";
+import { setGlobalSearch, setShowModal} from "../../../../slices/userSlices";
 import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
 
 
@@ -1132,7 +1132,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             <input
               type="text"
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {setSearchTerm(e.target.value)
+                dispatch(setGlobalSearch(e.target.value))
+              }}
               placeholder={`Buscar documentos, contactos, activos y otras tablas`} 
               onFocus={() => setIsFocus(true)}
               onBlur={() => setIsFocus(false)}
@@ -1519,7 +1521,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       {/* {showColorPicker && ( */}
       {showModal == 'colorPicker' && (
         <ColorPicker
-          setShowColorPicker={() => setShowColorPicker(null)}
+          setShowColorPicker={() =>{ setShowColorPicker(null)
+            dispatch(setShowModal('settings'))
+          }}
           color={colors[showColorPicker]}
           setColor={(newColor) => handleSetColor(showColorPicker, newColor)}
           presetColors={presetColors}
