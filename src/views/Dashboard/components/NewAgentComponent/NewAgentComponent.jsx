@@ -963,6 +963,11 @@ const NewAgentComponent = ({
                 }}
                 inputHeight="31px"
                 title={`# ${t('uploadDocumentation')}`}
+                onChange={(e) =>    setLocalAgent((prev) => ({
+                  ...prev,
+                  codeDocumentation: e.target.value
+                }))}
+                value={localAgent.codeDocumentation}
               />
 
               <p className={styles.subTitle}>{t('aiModel')}</p>
@@ -1079,6 +1084,11 @@ const NewAgentComponent = ({
                       }}
                       inputHeight="31px"
                       title=""
+                      onChange={(e) =>    setLocalAgent((prev) => ({
+                        ...prev,
+                        key: e.target.value
+                      }))}
+                      value={localAgent.key}
                     />
                   )}
                 </>

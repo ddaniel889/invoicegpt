@@ -5,17 +5,37 @@ body {
 }
 .cookiePopup {
   position: fixed;
-  bottom: 20px;
-  right: 20px;
+  bottom: 0px;
+  right: 0;
   background-color: #f7f7f8;
-  padding: 16px;
   border-radius: 8px;
   z-index: 999;
   display: flex;
-  flex-direction: column;
+  /* flex-direction: column; */
   gap: 15px;
-  width: 400px;
-  border: 1px solid var(--ececf1-border);
+  width: 100vw;
+  padding: 16px 30px;
+  box-sizing: border-box;
+  /* border: 1px solid var(--ececf1-border); */
+}
+.textCookies{
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  span{
+
+    color: #808080;
+  }
+  a {
+    color: #808080;
+  }
+  p {
+    font-size: 15px;
+    color: #000000;
+    margin: 0;
+  }
+
 }
 .HelpComponent {
   position: fixed;
@@ -79,20 +99,12 @@ body {
   box-shadow: 0px 0px 10px rgba(243, 239, 239, 0.122);
 }
 
-.cookiePopup p {
-  font-size: 15px;
-  color: #808080;
-  margin: 0;
-  a {
-    color: var(--_10a37f-background);
-    font-weight: bold;
-    text-decoration: none;
-  }
-}
+
 
 .cookiePopup .buttons {
   display: flex;
   gap: 8px;
+  align-items: center;
 }
 
 .cookiePopup button {
@@ -109,7 +121,27 @@ body {
   -ms-border-radius: 7px;
   -o-border-radius: 7px;
 }
-
+.cookiePopup{
+  .acceptButton{
+    background-color: #0000000f;
+    border-radius: 999px;
+    color: #000000;
+    height: fit-content;
+    text-wrap: nowrap;
+  }
+  .recjectButton{
+    color: #000000;
+    background-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    text-wrap: nowrap;
+    svg{
+      transform: rotate(90deg);
+      fill: #000000;
+    }
+  }
+}
 
 @media (max-width: 500px) {
   .cookiePopup {

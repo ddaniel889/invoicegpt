@@ -324,10 +324,11 @@ const handleClick = () => {
 
             <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
 
-              <GrayChevron
+            <GrayChevron
                 style={{
                   transform: showContent.info2 ? "rotate(180deg)" : "",
                   transition: "transform 0.3s ease-in-out",
+                  fill:'#71717A'
                 }}
               />
             </div>

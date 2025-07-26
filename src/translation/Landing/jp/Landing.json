@@ -192,5 +192,21 @@
     "solutionRespondsDayToDay": "各ソリューションは日々の重要な業務に対応します",
     "infrastructureAllowsForScaling": "私たちのインフラは、スケーリング、業界ごとの適応、継続的な運用を可能にします。",
     "technicalSupportDesc3": "サポート、オンボーディング、保守、障害対応、カスタム展開、そして保証されたクラウドのスケーラビリティ。",
-    "product": "製品"
+    "product": "製品",
+    "weUseCookies": "当社は、サービスの提供、維持、改善およびセキュリティ目的のために、Cookieおよび類似の技術を使用しています。",
+    "checkOur": "私たちのを確認" ,
+    "clickAcceptAll": "詳細については、「すべて承認」をクリックして、OpenAIおよびパートナーがこれらの目的でCookieを使用することを許可します。「非必須を拒否」をクリックすると、必須のCookieを除いてすべて拒否できます。",
+    "acceptAll": "すべて承認",
+    "rejectNonEssential": "非必須を拒否",
+    "3millionDocuments": "処理済みドキュメント: 300万件以上" ,
+    "structureTheData": "データを構造化",
+    "saves80Times": "時間の88%を節約" ,
+    "connectAnd": "接続して" ,
+    "syncInformationInput": "情報入力を同期" ,
+    "inAnyFileFormat": "任意のファイル形式で" ,
+    "recognize": "認識する" ,
+    "allVariablesAnyTypeDocument": "あらゆる種類のドキュメントのすべての変数。保持",
+    "whatImportant": "重要なこと。" ,
+    "your100AutomatedProccess": "100％自動化されたプロセス。24時間、週7日利用可能。対象：" ,
+    "talkToHim": "彼と話す。" 
   }

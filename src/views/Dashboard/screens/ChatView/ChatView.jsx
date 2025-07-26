@@ -91,6 +91,7 @@ import { getAutomatesByIds, importData } from "../../../../actions/automate.js";
 
 import {
   fetchByChat,
+  fetchByMenu,
   restartLastMessage,
   searchInWebAction,
   validateTokenGPT
@@ -124,6 +125,7 @@ import DonutTimer from "./DonutTimer/DonutTimer.jsx";
 import { setMessageDocsShow, setMessageDocsData, setMessageDocsDocId, setMessageDocsSelectedSection, createAppFile } from "../../../../slices/docsSlices";
 import CreateApiConnection from "./CreateApiConnection/CreateApiConnection.jsx";
 import { setEmptyChat } from "../../../../slices/chatSlices.js";
+import { getAgents } from "../../../../actions/agents.js";
 
 export const ChatBody = ({
   itemsSelected,
@@ -188,7 +190,7 @@ export const ChatBody = ({
   const location = useLocation()
 
   const {
-    selectedAgent
+    selectedAgent, searchTerm: searchTermState
   } = useSelector((state) => state.chat);
 
   const { selectedSectionId } = useSelector((state) => state.docs.doc);
@@ -4157,6 +4159,9 @@ const ChatView = ({ }) => {
 
   const readerMessageRef = useRef(null);
 
+  const {
+     searchTerm: searchTermState
+  } = useSelector((state) => state.chat);
 
   const handleSendMessage = async ({
     text = false,
@@ -4383,6 +4388,9 @@ const ChatView = ({ }) => {
               if (done) {
                 setFinishedResponseBot(true)
                 setIsLoadBot(false);
+                dispatch(fetchByMenu({ query: searchTermState }));
+                dispatch(getAgents({ token }));
+                console.log('buscando chat')
                 break;
               }
 
@@ -4596,10 +4604,11 @@ const ChatView = ({ }) => {
               }
             }
           };
-
+          
           processStream()
-            .then(() => { })
-            .catch(console.error);
+          .then(() => { })
+          .catch(console.error);
+     
         }
 
       })
@@ -4729,9 +4738,7 @@ const ChatView = ({ }) => {
 
 
   useEffect(() => {
-    if (currentChat.messages?.length > 0) {
       setMessages(currentChat.messages);
-    }
   }, [currentChat]);
 
   useEffect(() => {

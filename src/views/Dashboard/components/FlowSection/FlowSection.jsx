@@ -1,8 +1,9 @@
 import React from "react";
 import styles from "./FlowSection.module.css";
-import { ReactComponent as EntradaIcon } from "../../assets/entradaIcon.svg";
-import { ReactComponent as EstructuracionIcon } from "../../assets/estructuracionIcon.svg";
-import { ReactComponent as SalidaIcon } from "../../assets/salidaIcon.svg";
+import { ReactComponent as IntegrationIcon } from "../../assets/IntegrationIcon.svg";
+import { ReactComponent as RecognitionIcon } from "../../assets/RecognitionIcon.svg";
+import { ReactComponent as StructuringIcon } from "../../assets/StructuringIcon.svg";
+import { ReactComponent as InteractionIcon } from "../../assets/InteractionIcon.svg";
 import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
 import { useTranslation } from "react-i18next";
 
@@ -11,19 +12,24 @@ const FlowSection = () => {
 
   const steps = [
     {
-      icon: <EntradaIcon className={styles.icon} />,
-      title: t("steps1Programs"),
-      description: t("steps1ProgramsDesc"),
+      icon: <IntegrationIcon className={styles.icon} />,
+      title: t("integration"),
+      description: t("setUpYourAccounts"),
     },
     {
-      icon: <EstructuracionIcon className={styles.icon} />,
-      title: t("steps2Structuring"), 
-      description: t("steps2StructuringDesc"),
+      icon: <RecognitionIcon className={styles.icon} />,
+      title: t("recognition"),
+      description: t("extractRelevantInformation"),
     },
     {
-      icon: <SalidaIcon className={styles.icon} />,
-      title: t("steps3Output"), 
-      description: t("steps3OutputDesc"),
+      icon: <StructuringIcon className={styles.icon} />,
+      title: t("structuring"), 
+      description: t("sortAndClasifyVariables"),
+    },
+    {
+      icon: <InteractionIcon className={styles.icon} />,
+      title: t("interaction"), 
+      description: t("drawInformesConclusions"),
     },
   ];
 
