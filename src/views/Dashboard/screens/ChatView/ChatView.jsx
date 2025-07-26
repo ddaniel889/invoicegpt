@@ -25,6 +25,7 @@ import { ReactComponent as ImageIcon } from "../../assets/imageIcon.svg";
 import { ReactComponent as SoundOffIcon } from "../../assets/SoundOffIcon.svg";
 import { ReactComponent as SoundOnIcon } from "../../assets/SoundOnIcon.svg";
 import { ReactComponent as TokenOpenAI } from "../../assets/tokenOpenAI.svg";
+import { ReactComponent as ClaudeAnthropic } from "../../assets/claudeAnthropic.svg";
 import { ReactComponent as IconArrowDown } from "../../assets/icon-arrow-down.svg";
 import { ReactComponent as IconVerify } from "./assets/icon-verify.svg";
 import { ReactComponent as IconCancel } from "./assets/icon-cancel.svg";
@@ -90,6 +91,7 @@ import { getAutomatesByIds, importData } from "../../../../actions/automate.js";
 
 import {
   fetchByChat,
+  fetchByMenu,
   restartLastMessage,
   searchInWebAction,
   validateTokenGPT
@@ -108,6 +110,8 @@ import { setMessageDocsShow, setMessageDocsData, setMessageDocsDocId, setMessage
 import { setEmptyChat } from "../../../../slices/chatSlices.js";
 import { languageFlags } from "../../../../utils/flags.js";
 import { apiUrl } from "../../../../apiBackend.js";
+import { getAgents } from "../../../../actions/agents.js";
+
 
 
 
@@ -119,6 +123,7 @@ mermaid.initialize({
   theme: "default",
   securityLevel: "loose",
 });
+
 
 
 
@@ -185,7 +190,7 @@ export const ChatBody = ({
   const location = useLocation()
 
   const {
-    selectedAgent
+    selectedAgent, searchTerm: searchTermState
   } = useSelector((state) => state.chat);
 
   const { selectedSectionId } = useSelector((state) => state.docs.doc);
@@ -396,7 +401,14 @@ export const ChatBody = ({
     {
       name: t('tokenOpenAI'),
       label: <> <TokenOpenAI height={20} width={20} /> {t("tokenOpenAI")}</>,
-      subOptions: tokens?.tokens?.map(tok => { return { display: tok.token.slice(0, 23), value: tok.token } })
+      subOptions: tokens?.tokens?.filter(tok => tok.type === "gpt").map(tok => {   return { display: tok.token.slice(0, 23), value: tok.token } })
+
+    },
+    {
+      name: t('claudeAnthropic'),
+      label:<> <ClaudeAnthropic height={20} width={20} /> {t("claudeAnthropic")}</>,
+      subOptions: tokens?.tokens?.filter(tok => tok.type === "claudeAnthropic").map(tok => {   return { display: tok.token.slice(0, 23), value: tok.token } })
+
 
     },
     {
@@ -408,6 +420,7 @@ export const ChatBody = ({
   ];
 
   let optionsFiltered = options.filter(option => option?.subOptions?.length > 0)
+
 
   // let selectedOption = user?.tokens?.find(tok => tok.active)
   const currentToken = tokens?.tokens?.find(tok => tok.active)?.token
@@ -1459,8 +1472,8 @@ export const ChatBody = ({
         data: {
           ...tokens,
           tokens: [...tokens?.tokens?.map(tok => {
-            if (tok.token === tokenText) return { token: tok.token, active: true }
-            else return { token: tok.token, active: false }
+            if (tok.token === tokenText) return { token: tok.token, active: true , type:tok.type }
+            else return { token: tok.token, active: false , type:tok.type }
           }).sort((a, b) => {
             if (a.active === b.active) return 0;
             return a.active ? -1 : 1;
@@ -1471,7 +1484,6 @@ export const ChatBody = ({
       }));
     }
   }
-
 
   useEffect(() => {
     const textarea = textareaRef.current;
@@ -2046,30 +2058,18 @@ export const ChatBody = ({
   useEffect(() => {
     if (messages?.length > 0) {
       // console.log('esto es messages',messages)
-      const reversedIndex = messages.slice().reverse().findIndex(message => message.type == "me" && message.text.includes("sk-proj-"));
+      const reversedIndex = messages.slice().reverse().findIndex(message => message.type == "me" && message.text.includes("sk-"));
       const realIndex = reversedIndex === -1 ? -1 : messages?.length - 1 - reversedIndex;
       // console.log('findToken',realIndex)
       if (messages?.length > realIndex + 1) {
-        // const tokenAccepted = messages[realIndex+1].type == "bot" && messages[realIndex+1].text.includes('El token ha sido ingresado correctamente. ¡Acceso autorizado!')
-        const tokenAccepted = false
+        const tokenAccepted = messages[realIndex+1].type == "bot" && messages[realIndex+1].text.includes('El token ha sido ingresado correctamente. ¡Acceso autorizado!')
+        // const tokenAccepted = false
         // console.log('tokenAccepted',tokenAccepted)
         if (tokenAccepted) {
           const token = messages[realIndex].text
           const fined = tokens?.tokens?.find(tok => tok.token == token)
           const fn = async () => {
-            await dispatch(updateAccount({
-              data: {
-                ...user,
-                tokenGPT: token
-              },
-            }));
-            await dispatch(updateTokens({
-              data: {
-                ...tokens,
-                tokens: [{ token: token, active: true }, ...(tokens?.tokens?.map(tok => { return { token: tok.token, active: false } }) || [])],
-              },
-              id: user?.id?.split("_").pop()
-            }));
+            dispatch(getTokens({ id: user?.id?.split("_").pop() }))
           }
           if (!fined) fn()
 
@@ -2548,6 +2548,39 @@ export const ChatBody = ({
       console.error('Error ejecutando scraping:', error);
     }
   };
+
+  const filtersDropdownRef = useRef(null);
+  const [bottomNext, setBottomNext] = useState(false);
+  const minimumDistance = 100;
+
+  useEffect(() => {
+    function checkPosicion() {
+      if (filtersDropdownRef.current) {
+        const rect = filtersDropdownRef.current.getBoundingClientRect();
+        const distanciaInferior = window.innerHeight - rect.bottom;
+        setBottomNext(distanciaInferior < minimumDistance);
+      }
+    }
+
+    // Chequea al montar y al hacer scroll/resize
+    checkPosicion();
+    window.addEventListener("scroll", checkPosicion);
+    window.addEventListener("resize", checkPosicion);
+
+    return () => {
+      window.removeEventListener("scroll", checkPosicion);
+      window.removeEventListener("resize", checkPosicion);
+    };
+  }, []);
+
+  useEffect(() => {
+    if((messages.length > 0 && !bottomNext) || (inputValue.length > 0 && !bottomNext) )setBottomNext(true)
+      if(messages.length === 0 && inputValue.length == 0 && bottomNext) setBottomNext(false)
+  },[messages,inputValue])
+
+
+
+
 
   return (
     <>
@@ -4102,10 +4135,11 @@ export const ChatBody = ({
                     </div>
                   )}
                 {tokens?.tokens?.length > 0 &&
-                  <div style={{ position: "relative" }}>
+                  <div ref={filtersDropdownRef}  style={{ position: "relative" }}>
                     <div style={{ position: "absolute", right: "-15px", top: "3px" }}>
-
                       <FiltersDropdownContainer
+                      customDropdownOptions={{bottom: "100%", marginBottom:" 4px", marginTop: "0px"}}
+                      bottomNext={bottomNext}
                         setSelectedFilters={setSelectedOption}
                         selectedFilters={selectedOption}
                         options={optionsFiltered}
@@ -4298,6 +4332,9 @@ const ChatView = ({ }) => {
 
   const readerMessageRef = useRef(null);
 
+  const {
+     searchTerm: searchTermState
+  } = useSelector((state) => state.chat);
 
   const handleSendMessage = async ({
     text = false,
@@ -4530,6 +4567,9 @@ const ChatView = ({ }) => {
               if (done) {
                 setFinishedResponseBot(true)
                 setIsLoadBot(false);
+                dispatch(fetchByMenu({ query: searchTermState }));
+                dispatch(getAgents({ token }));
+                console.log('buscando chat')
                 break;
               }
 
@@ -4746,10 +4786,11 @@ const ChatView = ({ }) => {
               }
             }
           };
-
+          
           processStream()
-            .then(() => { })
-            .catch(console.error);
+          .then(() => { })
+          .catch(console.error);
+     
         }
 
       })
@@ -4894,9 +4935,7 @@ const ChatView = ({ }) => {
 
 
   useEffect(() => {
-    if (currentChat.messages?.length > 0) {
       setMessages(currentChat.messages);
-    }
   }, [currentChat]);
 
   useEffect(() => {

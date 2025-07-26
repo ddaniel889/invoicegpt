@@ -193,5 +193,21 @@
   "infrastructureAllowsForScaling": "Nuestra infraestructura permite escalar, adaptarse por sectores y mantener la operativa sin interrupciones." ,
   "technicalSupportDesc3": "Acompañamiento, onboarding, mantenimiento, resolución de incidencias, despliegues personalizados y escalabilidad cloud garantizada.",
   "product": "Producto",
-  "noFound":"No Encontrado"
+  "noFound":"No Encontrado",
+  "weUseCookies": "Utilizamos cookies y tecnologías similares para entregar, mantener y mejorar nuestros servicios, y con fines de seguridad.",
+  "checkOur": "Consulta nuestra",
+  "clickAcceptAll": "para obtener más detalles. Haz clic en «Aceptar todo» para permitir que OpenAI y sus socios utilicen cookies con estos fines. Haz clic en «Rechazar no esenciales» para rechazar todas las cookies, excepto las estrictamente necesarias.",
+  "acceptAll": "Aceptar todo",
+  "rejectNonEssential": "Rechazar no esenciales",
+  "3millionDocuments": "+3M de documentos procesados" ,
+  "structureTheData": "Estructura el dato" ,
+  "saves80Times": "Ahorra un 88% del tiempo",
+  "connectAnd": "Conecta y",
+  "syncInformationInput": "Sincroniza tu entrada de información" ,
+  "inAnyFileFormat": "en cualquier formato de archivo" ,
+  "recognize": "Reconoce" ,
+  "allVariablesAnyTypeDocument": "todas las variables de cualquier tipo de documento. Quédate con" ,
+  "whatImportant": "lo importante.",
+  "your100AutomatedProccess": "Tu proceso 100% automatizado, 24 horas, 7 días a la semana disponible para" ,
+  "talkToHim": "hablar con él." 
 }

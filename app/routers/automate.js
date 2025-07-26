@@ -23,30 +23,20 @@ const {
   filterGptController,
   filterImageGptController,
 
-  outlookAuthController,
-  outlookRedirectController,
-  outlookIsAuthenticatedController,
-  outlookLogOutController,
-  outlookEmails,
 
-  driveAuthController,
-  driveRedirectController,
-  driveIsAuthenticatedController,
-  driveLogOutController,
-  driveFiles,
 
-  tryConnectionAutomateController,
+  // driveAuthController,
+  // driveRedirectController,
+  // driveIsAuthenticatedController,
+  // driveLogOutController,
+  // driveFiles,
+
   importConnectionAttachmentController,
 
-  oneDriveAuthController,
-  oneDriveRedirectController,
-  oneDriveIsAuthenticatedController,
-  oneDriveLogOutController,
-  oneDriveFiles,
 
-  getTelematelTokenController,
-  telematelIsAuthenticatedController,
-  telematelFilesController,
+  // getTelematelTokenController,
+  // telematelIsAuthenticatedController,
+  // telematelFilesController,
 
   promptAutomateController,
   getSelectedAutomationsController,
@@ -59,6 +49,11 @@ const {
 
 
 const { getStatsPolling } = require("../services/automate/core");
+const { oneDriveAuthController, oneDriveRedirectController, oneDriveIsAuthenticatedController, oneDriveLogOutController, oneDriveFiles } = require("../services/automate/api/onedrive");
+const { tryConnectionAutomateController } = require("../services/automate/api/gmail");
+const { outlookAuthController, outlookRedirectController, outlookIsAuthenticatedController, outlookLogOutController, outlookEmails } = require("../services/automate/api/outlook");
+const { driveAuthController, driveRedirectController, driveIsAuthenticatedController, driveLogOutController, driveFiles } = require("../services/automate/api/drive");
+const { getTelematelTokenController,telematelIsAuthenticatedController,telematelFilesController } = require("../services/automate/api/telematel");
 
 automationsRouter
 .get("/status/polling", authenticateToken, getStatsPolling)
@@ -93,7 +88,7 @@ automationsRouter
 .post("/filtergpt", authenticateToken, filterGptController)
 .post("/filterImageGpt", authenticateToken, upload.single("file"), filterImageGptController)
 
-.get("/oneDriveAuth/:id/:from", oneDriveAuthController)
+.get("/oneDriveAuth", oneDriveAuthController)
 .get("/oneDriveRedirect", oneDriveRedirectController)
 .get("/oneDriveIsAuthenticated", authenticateToken, oneDriveIsAuthenticatedController)
 .get("/oneDriveLogOut", oneDriveLogOutController)

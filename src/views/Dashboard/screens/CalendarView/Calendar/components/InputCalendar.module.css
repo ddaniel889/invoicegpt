@@ -1,7 +1,7 @@
 .inputCalendarContainer {
 	position: relative;
 	display: inline-block;
-	z-index: 99999999;
+	z-index: 2;
 	min-width: 120px;
 	max-width: 120px;
 }

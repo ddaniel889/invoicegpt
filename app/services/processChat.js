@@ -1,6 +1,7 @@
 const axios = require('axios');
 
 const { connectDB } = require('../controllers/utils');
+const { v4: uuidv4 } = require("uuid");
 const tiktoken = require('tiktoken');
 
 const sendTextData = async ({
@@ -315,8 +316,79 @@ const sendRealTime = async ({
   })
 }
 
+const getTokensById =  async  (id) => {
+  const db = await connectDB(`db_${id}_auth`);
+  const result = await db.find({
+    selector: {},
+    limit: 999999,
+  });
+  return result.docs[0];
+}
+
+const getUserById =  async  (id) => {
+  const db = await connectDB("db_accounts");
+  const result = await db.find({
+    selector: {
+      _id: { $regex: `${id}$` } // Buscar que termine con el fragmento
+    },
+    limit: 1,
+  });
+  return result.docs[0];
+}
+
+const updateAccount = async ({data}) => {
+    const db = await connectDB("db_accounts");
+    const existingDoc = await db.get(data.id);
+
+      const updatedDoc = {
+        ...existingDoc,
+        ...data,
+        _rev: existingDoc._rev,
+      };
+    
+    const resp = await db.insert(updatedDoc);
+    return resp
+};
+
+const updateTokens = async ({data,id}) => {
+
+    const db = await connectDB(`db_${id}_auth`);
+    console.log('data', data)
+    let updatedDoc;
+
+    if (data?.id) {
+        const existingDoc = await db.get(data.id);
+        updatedDoc = {
+          ...existingDoc,
+          ...data,
+          _rev: existingDoc._rev,
+        };
+
+    }  else {
+        const accountId = uuidv4();
+        // const docId = `account_${data.email}_${accountId}`;
+
+        updatedDoc = {
+          ...data,
+          _id: accountId,
+          id: accountId,
+          // role: data.email === "info@aythen.com" ? "superadmin" : "user",
+          bucketCreated: false,
+        
+      }
+    }
+
+    const resp = await db.insert(updatedDoc);
+
+    return resp
+};
+
 
 module.exports = {
   sendTextData,
-  sendRealTime
+  sendRealTime,
+  getTokensById,
+  getUserById,
+  updateAccount,
+  updateTokens
 }

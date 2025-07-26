@@ -611,32 +611,21 @@ const updateTokensController = async (req, res) => {
   }
 };
 
+// Función utilitaria para obtener los tokens por id
+const getTokensById =  async  (id) => {
+  const db = await connectDB(`db_${id}_auth`);
+  const result = await db.find({
+    selector: {},
+    limit: 999999,
+  });
+  return result.docs[0];
+}
+
 const getTokensController = async (req, res) => {
   try {
     const { id } = req.body;
-    const db = await connectDB(`db_${id}_auth`);
-  const result = await db.find({
-      selector: {},
-      limit: 999999,
-    });
-
-// const documentos = result.rows.map(row => row.doc);
-    // let existingDoc;
-
-    // if (data?.id) {
-    //   try {
-    //      existingDoc = await db.get(data.id);
-
-    //   } catch (error) {
-    //     console.error(`No user found with ID: ${data.id}`);
-    //     return res
-    //       .status(404)
-    //       .json({ success: false, message: "User not found." });
-    //   }
-    // } 
-
-    // const { _id, _rev, ...sanitizedDoc } = existingDoc;
-    return res.status(200).send(result.docs[0]);
+    const tokenData = await getTokensById(id);
+    return res.status(200).send(tokenData);
   } catch (error) {
     console.error("Error getToken/getToken:", error);
     return res
@@ -651,7 +640,7 @@ const setFinishTutorialTrueController = async (req, res) => {
     // const { data } = req.body;
     // const id = data?.id
 
-    console.log('user', user)
+    // console.log('user', user)
     const id = user?.id
 
     if (!id) {
@@ -662,11 +651,24 @@ const setFinishTutorialTrueController = async (req, res) => {
 
     const existingDoc = await db.get(id);
 
-    const updatedDoc = {
-      ...existingDoc,
-      finishTutorial: true,
-      _rev: existingDoc._rev,
-    };
+    let updatedDoc
+    
+    if(existingDoc.finishTutorial === true){
+       updatedDoc = {
+        ...existingDoc,
+        finishTutorial: false,
+        _rev: existingDoc._rev,
+      };
+
+    } else {
+
+       updatedDoc = {
+        ...existingDoc,
+        finishTutorial: true,
+        _rev: existingDoc._rev,
+      };
+    }
+
 
     await db.insert(updatedDoc);
 
@@ -925,7 +927,6 @@ const loginToManagerController = async (req, res) => {
           console.error("Error creating bucket:", error);
         }
       }
-
       return res.status(200).send(rest);
     } catch (error) {
       console.error("Error during login:", error);
@@ -3654,6 +3655,7 @@ const getTablesWithCountsController = async (req, res) => {
           _id: table._id,
           name: table.name,
           type: table.type,
+          color: table.color,
           rowCount: rowCount,
         };
       })
@@ -3817,7 +3819,7 @@ module.exports = {
   createAccountController: catchedAsync(createAccountController),
   updateAccountController: catchedAsync(updateAccountController),
   updateTokensController : catchedAsync(updateTokensController),
-  getTokensController : catchedAsync(getTokensController),
+  getTokensController: catchedAsync(getTokensController),
   setFinishTutorialTrueController: catchedAsync(setFinishTutorialTrueController),
   getAllAccountsController: catchedAsync(getAllAccountsController),
   getProfileImageById: catchedAsync(getProfileImageById),
@@ -3876,5 +3878,6 @@ module.exports = {
   getTableByIdController: catchedAsync(getTableByIdController),
   getAccountLastPaymentController: catchedAsync(getAccountLastPaymentController),
   createTableWithInitialDataController: catchedAsync(createTableWithInitialDataController),
+  getTokensById, // Exportar la función utilitaria
 
 };

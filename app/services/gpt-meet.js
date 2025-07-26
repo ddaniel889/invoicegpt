@@ -10,8 +10,7 @@ const {
 } = require("./automate/utils");
 
 
-const { sendTextData, sendRealTime } = require('./processChat.js');
-
+const { sendTextData, sendRealTime,getTokensById,getUserById,updateAccount,updateTokens } = require('./processChat.js');
 // const { connectDB } = require("../controllers/utils");
 const {
   createApiScraping,
@@ -42,6 +41,8 @@ const {
   meetEditItem,
   meetSearchItem,
 } = require("./meet");
+const { Token } = require("aws-sdk");
+// const { getTokensById } = require("../controllers/user.js");
 
 
 
@@ -72,25 +73,63 @@ const meetGPT = async ({
 
 
       const skProjRegex = /^sk-proj-[A-Za-z0-9-_]{100,}$/;
-      const skCaludeRegex = /^sk-calude-[A-Za-z0-9-_]{100,}$/;
+      const skClaudeRegex = /^sk-ant-api\d{2}-[A-Za-z0-9_-]{60,}$/;
 
-      if (skProjRegex.test(prompt)) {
+      if (skProjRegex.test(prompt) || skClaudeRegex.test(prompt)) {
 
-        const text = `El token ha sido ingresado correctamente. ¡Acceso autorizado! 🎉`
+        let tokenObject = {}
+        skProjRegex.test(prompt) ? tokenObject = {token: prompt, type:"gpt"} 
+        : tokenObject = {token: prompt, type:"claudeAnthropic"}
+        let text
+        
+        // console.log('esto es id', id)
+        
+        const tokens = await getTokensById(id)
+        
+        // console.log('esto es tokens', tokens)
 
-        await sendTextData({
-          res,
-          text,
-          type: 'text'
+        if(!tokens.tokens.find(tok => tok.token == tokenObject.token)){
+
+        const userData = await getUserById(id)
+        
+        // console.log('esto es userData', userData)
+        
+        const updated =  await updateAccount({
+          data: {
+            ...userData,
+            tokenGPT: tokenObject.token
+          },
+        })
+        
+        // console.log('esto es updated', updated)
+        
+        await updateTokens({
+          data: {
+            ...tokens,
+            tokens: [{ token: tokenObject.token, active: true, type: tokenObject.type }, ...(tokens?.tokens?.map(tok => { return { token: tok.token, active: false, type:tok.type } }) || [])],
+          },
+          id
         })
 
-        resolve({
-          success: false,
-          text: text
-        });
-
-        return false
+         text = `El token ha sido ingresado correctamente. ¡Acceso autorizado! 🎉`
+        
+      } else {
+         text = `El token ya ha sido introducido`
       }
+      await sendTextData({
+        res,
+        text,
+        type: 'text'
+      })
+
+      resolve({
+        success: false,
+        text: text
+      });
+
+      return false
+      }
+      
 
 
       if (typeof prompt === 'string' && prompt?.startsWith('fn-')) {

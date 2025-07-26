@@ -10,7 +10,7 @@ import { useDrag, useDrop } from 'react-dnd'
 
 const ITEM_TYPE = 'event'
 
-const CalendarWeek = () => {
+const CalendarWeek = ( {scrollX}) => {
 	const dispatch = useDispatch()
 	const {
 		selectedCalendarEvents,
@@ -162,7 +162,7 @@ const CalendarWeek = () => {
 		)
 	}
 
-	const HourContent = ({ day, hour, hasEvent }) => {
+	const HourContent = ({ day, hour, hasEvent,scrollX}) => {
 		const [, dropRef] = useDrop({
 			accept: ITEM_TYPE,
 			drop: (item) => {
@@ -188,7 +188,7 @@ const CalendarWeek = () => {
 		return (
 			<td
 				ref={dropRef}
-				className={styles.weekHourContent}
+				className={scrollX == 0 && styles.weekHourContent}
 				onClick={() => handleEventClick(hour, hasEvent, day)}
 			>
 				{hasEvent.length > 0 &&
@@ -267,7 +267,7 @@ const CalendarWeek = () => {
 
 	return (
 		<table ref={calendarDayRef} className={styles.calendarWeek} border='1'>
-			<div
+			{/* <div
 				className={styles.leftTimezone}
 				style={{
 					top: `${timezonePosition.top}px`,
@@ -278,7 +278,7 @@ const CalendarWeek = () => {
 				{selectedCalendarData.timezone
 					? selectedCalendarData.timezone.match(/\(([^)]+)\)/)[1]
 					: 'GMT+01:00'}
-			</div>
+			</div> */}
 			<thead>
 				<tr>
 					<th className={styles.firstTh}>
@@ -307,8 +307,10 @@ const CalendarWeek = () => {
 			<tbody>
 				{hours.map((hour, hourIndex) => (
 					<tr key={hourIndex}>
-						<td>
-							<div className={styles.hourContainer}>
+						<td style={{position: "sticky",
+								left: "0",background: "#f4f4f4"
+							}}>
+							<div className={styles.hourContainer} >
 								{hourFormat === '1:00pm' ? hour : convertTo24Hour(hour)}
 							</div>
 						</td>
@@ -324,6 +326,7 @@ const CalendarWeek = () => {
 
 							return (
 								<HourContent
+								scrollX={scrollX}
 									key={dayIndex}
 									day={actualDate}
 									hour={hour}

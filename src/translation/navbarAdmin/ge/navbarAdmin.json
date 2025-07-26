@@ -234,5 +234,7 @@
   "defaulted": "In Verzug",
   "due": "Fällig",
   "voided": "Storniert",
+  "seeAllTransactions": "Alle Transaktionen anzeigen",
+"createTemplate": "Vorlage erstellen",
   "draft": "Entwurf" 
 }

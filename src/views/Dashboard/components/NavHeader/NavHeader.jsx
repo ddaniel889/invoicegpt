@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import logo from "../../assets/FacturaLogoIconGreen.svg";
-import { ReactComponent as SeeVideoIcon } from "../../assets/SeeVideoIcon.svg";
+import {ReactComponent as Logo} from "../../assets/FacturaLogoIconGreen.svg";
+import { ReactComponent as SeeVideoIcon } from "../../assets/PlayIcon.svg";
 import starIcon from "../../assets/starGroup.svg";
 import FreeTrialButton from "../FreeTrialButton/FreeTrialButton";
 import SubtitleTemplate from "../SubtitleTemplate/SubtitleTemplate";
@@ -73,7 +73,8 @@ const NavHeader = ({}) => {
           marginTop: "35px",
         }}
       >
-        <img src={logo} alt="FacturaGPT Logo" className={styles.logo} />
+        <Logo className={styles.logo}/>
+        {/* <img src={logo} alt="FacturaGPT Logo" className={styles.logo} /> */}
         <div className={styles.navHeaderSubtitle}>
         
         
@@ -102,10 +103,11 @@ const NavHeader = ({}) => {
             onClick={() => setIsVideoOpen(true)}
             className={styles.button}
           >
-            {t("seeVideo")} <SeeVideoIcon/>
+            <SeeVideoIcon/>
+            {t("seeVideo")} 
           </button>
         </div>
-        <div className={styles.navHeaderTitle}>{t("publicity")}</div>
+        <div className={styles.navHeaderTitle}>{t("3millionDocuments")}</div>
       </div>
 
       {isVideoOpen && (

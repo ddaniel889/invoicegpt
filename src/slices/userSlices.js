@@ -72,7 +72,9 @@ const userSlices = createSlice({
     selectedAutomationDataSlice:"",
     roleAutomateSlice:"",
     selectedAutomateToDeleteSlice:"",
+    tutorialAgain:false,
     currentTableNew:[],
+    globalSearch:'',
     categories: [{
       ref: "editNote",
       name: "Editar nota",
@@ -158,6 +160,12 @@ const userSlices = createSlice({
     },
     setCurrentTableNew: (state, action) => {
       state.currentTableNew = action.payload;
+    },
+    setTutorialAgain: (state, action) => {
+      state.tutorialAgain = action.payload;
+    },
+    setGlobalSearch: (state, action) => {
+      state.globalSearch = action.payload;
     },
     
   },
@@ -302,7 +310,7 @@ const userSlices = createSlice({
       })
 
       .addCase(getTables.fulfilled, (state, action) => {
-        const rawTables = action.payload.tables || [];
+        const rawTables = action.payload?.tables || [];
         state.tables = rawTables.map((t) => ({
           ...t,
           headers: [...t.headers], // mantener referencia segura
@@ -410,6 +418,8 @@ export const { setuser,
   setRoleAutomateSlice,
   setSelectedAutomateToDeleteSlice,
   setCurrentTableNew,
+  setTutorialAgain,
+  setGlobalSearch,
   setNotes,
   setCategories
 } = userSlices.actions;

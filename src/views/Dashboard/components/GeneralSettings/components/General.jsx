@@ -14,6 +14,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { use } from "i18next";
 import { color } from "d3";
 import { getAllInvoices, getLastPayment } from "../../../../../actions/user";
+import { finishTutorial,loginToManager } from "../../../../../actions/user";
+import { setShowModal, setTutorialAgain } from "../../../../../slices/userSlices";
 
 const General = ({
   setDeleteChats,
@@ -254,6 +256,14 @@ const [symbolSelected, setSymbolSelected] = useState("$");
         };
       });
     };
+
+    const handleActiveHelp = async () => {
+      await dispatch(finishTutorial())
+      // await dispatch(loginToManager({
+      //   accessToken: userData?.accessToken,
+      // }))
+      dispatch(setTutorialAgain(true))
+    }
     
     
   return (
@@ -296,6 +306,7 @@ const [symbolSelected, setSymbolSelected] = useState("$");
               onClick={() => {
                   dispatch(setTheme('custom'))
                   setShowColorPicker("color1");
+                  dispatch(setShowModal('colorPicker'))
                 
               }}
               style={{
@@ -405,7 +416,21 @@ const [symbolSelected, setSymbolSelected] = useState("$");
           </div>
         </div>
       </div>
-
+      
+      <div className={styles.labelGeneral}>
+        <div className={styles.row}>
+          <p>{t('activateGuidedHelp')}</p>
+          <Button
+            type="white"
+            headerStyle={{
+              borderRadius: " 9999px",
+            }}
+            action={() => handleActiveHelp()}
+          >
+            {t('activate')}
+          </Button>
+        </div>
+      </div>
 
       <div className={styles.labelGeneral}>
         <div className={styles.row}>

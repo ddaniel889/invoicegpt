@@ -16,7 +16,7 @@
 		top: 0;
 		height: 73px;
 		min-height: 73px;
-		z-index: 100000;
+		z-index: 1;
 	}
 	th:nth-child(1),
 	td:nth-child(1) {
@@ -156,9 +156,9 @@
 }
 .hourContainer {
 	position: absolute;
-	top: -9px;
+	/* top: -9px; */
 	right: 10px;
-	background: var(--fa-background);
+	/* background: var(--fa-background); */
 	width: calc(100% - 10px);
 	padding-right: 5px;
 	z-index: 150000;
@@ -216,6 +216,13 @@
 .hourContent {
 	padding-left: 10px;
 	position: relative !important;
+	display: flex;
+	border-top: none !important;
+	flex-direction: row;
+}
+
+.hourContentOutPosition{
+	padding-left: 10px;
 	display: flex;
 	border-top: none !important;
 	flex-direction: row;

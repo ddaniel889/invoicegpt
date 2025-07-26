@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState,useEffect } from "react";
 import styles from "./NewUserInformation.module.css";
 import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import { ReactComponent as BudgerNewUserIcon } from "../../assets/BudgerNewUserIcon.svg";
@@ -11,11 +11,18 @@ import Button from "../Button/Button";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { finishTutorial } from "../../../../actions/user";
+import { setTutorialAgain } from "../../../../slices/userSlices";
 const NewUserInformation = () => {
-  const { user } = useSelector((state) => state.user);
+  const { user, tutorialAgain } = useSelector((state) => state.user);
   const dispatch = useDispatch();
   const { t } = useTranslation("navbarAdmin");
   const navigate = useNavigate();
+
+
+  useEffect(()=>{
+    tutorialAgain && setIsOpen(true)
+    setIsOpen(true)
+  },[tutorialAgain])
 
   
 
@@ -56,6 +63,7 @@ const NewUserInformation = () => {
 
   const finishTutorialFn = async () => {
     const res = await dispatch(finishTutorial());
+    dispatch(setTutorialAgain(false))
     close();
   };
   
@@ -71,7 +79,7 @@ const NewUserInformation = () => {
   const current = steps[step];
   
   if (!isOpen) return null;
-  if (user?.finishTutorial === true) return null;
+  if (user?.finishTutorial === true && !tutorialAgain) return null;
 
   return (
     <ModalBlackBgTemplate

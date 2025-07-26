@@ -8,33 +8,57 @@ const FAQ = () => {
 
   const faqs = [
     {
-      question: t("ask1"),
-      answer: t("answer1"),
+      question: t("whatIsFacturaGpt"),
+      answer: t("whatIsFacturaGptAnswer"),
     },
     {
-      question: t("ask2"),
-      answer: t("answer2"),
+      question: t("whatFormatAccept"),
+      answer: t("whatFormatAcceptAnswer"),
     },
     {
-      question: t("ask3"),
-      answer: t("answer3"),
+      question: t("howDoesFacturaHelp"),
+      answer: t("howDoesFacturaHelpAnswer"),
     },
     ,
     {
-      question: t("ask4"),
-      answer: t("answer4"),
+      question: t("canOtherSoftwareBeIntegrated"),
+      answer: t("canOtherSoftwareBeIntegratedAnswer"),
     },
     {
-      question: t("ask5"),
-      answer: t("answer5"),
+      question: t("canTryFacturaBeforePurchasing"),
+      answer: t("canTryFacturaBeforePurchasingAnswer"),
     },
     {
-      question: t("ask6"),
-      answer: t("answer6"),
+      question: t("doesFacturaTerchnicalSupport"),
+      answer: t("doesFacturaTerchnicalSupportAnswer"),
     },
     {
-      question: t("ask7"),
-      answer: t("answer7"),
+      question: t("usefulForSmallBusinesses"),
+      answer: t("usefulForSmallBusinessesAnswer"),
+    },
+    {
+      question: t("facturaWorkWithoutInternet"),
+      answer: t("facturaWorkWithoutInternetAnswer"),
+    },
+    {
+      question: t("facturaAllowMultipleCompanies"),
+      answer: t("facturaAllowMultipleCompaniesAnswer"),
+    },
+    {
+      question: t("facturaCustomizedCompanyNeed"),
+      answer: t("facturaCustomizedCompanyNeedAnswer"),
+    },
+    {
+      question: t("isFacturaSafe"),
+      answer: t("isFacturaSafeAnswer"),
+    },
+    {
+      question: t("whatDifferentiatesFacturaSimilarSolutions"),
+      answer: t("whatDifferentiatesFacturaSimilarSolutionsAnswer"),
+    },
+    {
+      question: t("facturaUpdateAutomatically"),
+      answer: t("facturaUpdateAutomaticallyAnswer"),
     },
   ];
   const [activeIndexes, setActiveIndexes] = useState([]);

@@ -234,5 +234,7 @@
   "defaulted": "Defaulted",
   "due": "Due" ,
   "voided": "Voided" ,
-  "draft": "Draft" 
+  "draft": "Draft",
+  "seeAllTransactions":"See all transactions",
+  "createTemplate":"Create template"
 }

@@ -193,6 +193,10 @@
   "apps":"Apps",
   "all":"Todo",
   "TokenOpenAI":"Token OpenAI",
-  "seeMore":"Ver mas"
+  "seeMore":"Ver mas",
+  "activateGuidedHelp": "Activar la ayuda guiada",
+  "activate":"Activar",
+  "claudeAnthropic":"Claude Anthropic"
+  
 }
 

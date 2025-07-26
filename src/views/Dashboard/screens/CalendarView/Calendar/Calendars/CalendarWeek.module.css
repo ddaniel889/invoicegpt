@@ -12,7 +12,7 @@
 		top: 0;
 		height: 73px;
 		min-height: 73px;
-		z-index: 100000;
+		z-index: 1;
 	}
 	tbody {
 		background-color: var(--f5-background);
@@ -132,9 +132,9 @@
 
 .hourContainer {
 	position: absolute;
-	top: -9px;
+	/* top: -9px; */
 	right: 10px;
-	background: var(--fa-background);
+	/* background: var(--fa-background); */
 	width: calc(100% - 10px);
 	padding-right: 5px;
 	z-index: 110000;

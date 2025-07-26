@@ -138,7 +138,7 @@ const ModalAddConnection = ({
     } else if (type === "Google Drive") {
       window.location.href = `${apiUrl}/api/automate/driveAuth?id=${userId}`;
     } else if (type === "One Drive") {
-      window.location.href = `${apiUrl}/api/automate/oneDriveAuth/${userId}/${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
+      window.location.href = `${apiUrl}/api/automate/oneDriveAuth?id=${userId}&from=${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
     }else if(type == 'Gmail') {
       window.location.href = `${apiUrl}/api/gmail/gmailLogin?id=${userId}`;
     }
