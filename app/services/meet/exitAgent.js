@@ -24,6 +24,7 @@ const meetExitAgent = async ({
             chat.threadId = null
             chat.docId = null
             chat.appId = null
+            chat.scrapId = null
 
             await dbChat.insert(chat)
             console.log('Chat automation data cleared')

@@ -16,6 +16,7 @@ const { meetDeleteItem } = require("./deleteItem");
 const { meetEditItem } = require("./editItem");
 const { meetSearchItem } = require("./searchItem");
 const { meetApp } = require("./app");
+const { meetScraping } = require("./scraping");
 
 module.exports = {
     meetAction,
@@ -29,6 +30,7 @@ module.exports = {
     meetGym,
     meetImage,
     meetOnline,
+    meetScraping,
     meetOther,
     meetTable,
     meetAddItem,

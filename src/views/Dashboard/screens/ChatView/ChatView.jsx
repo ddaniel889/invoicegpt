@@ -1,14 +1,19 @@
+import * as XLSX from "xlsx";
+import React, { useState } from "react";
 import { format, isToday, isYesterday } from "date-fns";
 import { de, enUS, es, fr, it, ja, pt, zhCN } from "date-fns/locale";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from "react";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
-import ContactsPopup from "../../components/ContactsPopup/ContactsPopup";
-import styles from "./ChatView.module.css";
-import MiniProfileModal from "./MiniProfileModal/MiniProfileModal.jsx";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import i18n from "../../../../i18.js";
 import { v4 as uuidv4 } from "uuid";
-import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
+
+import { formatAgoDate } from "../../../../utils/agoDateUtil.js";
+import styles from "./ChatView.module.css";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+
 import emptyImage from "../../assets/ImageEmpty.svg";
+import { ReactComponent as Arrow } from "../../assets/BlackDiagonalArrow.svg";
 import { ReactComponent as InternetIconChat } from "../../assets/InternetIconChat.svg";
 import { ReactComponent as BlackClip } from "../../assets/paperClipBlack.svg";
 import { ReactComponent as BlackMicrophone } from "../../assets/paperMicrophone.svg";
@@ -23,33 +28,11 @@ import { ReactComponent as TokenOpenAI } from "../../assets/tokenOpenAI.svg";
 import { ReactComponent as IconArrowDown } from "../../assets/icon-arrow-down.svg";
 import { ReactComponent as IconVerify } from "./assets/icon-verify.svg";
 import { ReactComponent as IconCancel } from "./assets/icon-cancel.svg";
-
-import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
-import * as XLSX from "xlsx";
-import React, { useState } from "react";
-import analizeBill from "../../assets/analizeBill.svg";
 import { ReactComponent as ArrowUp } from "../../assets/arrowUp.svg";
-import askAssets from "../../assets/askAssets.svg";
-import askClient from "../../assets/askClient.svg";
-import askDocument from "../../assets/askDocument.svg";
-import askHelp from "../../assets/askHelp.svg";
-import facturaGPTBlack from "../../assets/facturaGPTBlackIcon.svg";
-import facturaGPTWhite from "../../assets/FacturaGPTW.svg";
-import { ReactComponent as IconFacturaGPT } from "../../assets/FacturaLogoIconGreen.svg";
-import { ReactComponent as PauseIcon } from "../../assets/PauseIcon.svg";
-
-import orangeAgentIcon from "../../assets/orangeAgentIcon.svg";
-import ModalConnectionGoogle from "../../components/Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail.jsx";
-
-
-import mermaid from "mermaid";
-import { formatAgoDate } from "../../../../utils/agoDateUtil.js";
-import AutomateDataComponent from "../../components/Automate/utils/automatesJson.js";
-import ChatTags from "./ChatTags/ChatTags.jsx";
-
 import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
 // import { ReactComponent as IconVerify } from "./assets/icon-verify.svg";
-
+import { ReactComponent as IconFacturaGPT } from "../../assets/FacturaLogoIconGreen.svg";
+import { ReactComponent as PauseIcon } from "../../assets/PauseIcon.svg";
 import { ReactComponent as IconAgent } from "./assets/icon-agent.svg";
 import { ReactComponent as IconAttach } from "./assets/icon-attach.svg";
 import { ReactComponent as IconAutomate } from "./assets/icon-automate.svg";
@@ -73,20 +56,37 @@ import { ReactComponent as IconTag } from "./assets/icon-tag.svg";
 import { ReactComponent as IconView } from "./assets/icon-view.svg";
 import { ReactComponent as IconWorld } from "./assets/icon-world.svg";
 
+import MiniProfileModal from "./MiniProfileModal/MiniProfileModal.jsx";
+import AutomateDataComponent from "../../components/Automate/utils/automatesJson.js";
+import orangeAgentIcon from "../../assets/orangeAgentIcon.svg";
+import ModalConnectionGoogle from "../../components/Automate/Components/GmailFormCreateAutomate/ModalAddConnectionGmail.jsx";
+import ChatTags from "./ChatTags/ChatTags.jsx";
+import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
+import analizeBill from "../../assets/analizeBill.svg";
+import ContactsPopup from "../../components/ContactsPopup/ContactsPopup";
+import askAssets from "../../assets/askAssets.svg";
+import askClient from "../../assets/askClient.svg";
+import askDocument from "../../assets/askDocument.svg";
+import askHelp from "../../assets/askHelp.svg";
+import facturaGPTBlack from "../../assets/facturaGPTBlackIcon.svg";
+import facturaGPTWhite from "../../assets/FacturaGPTW.svg";
 
 import Google from "../../../../translation/AutomatesComponent/ch/google.js";
-
-import DynamicTable from "../../components/DynamicTable/DynamicTable.jsx";
-mermaid.initialize({
-  startOnLoad: true,
-  theme: "default",
-  securityLevel: "loose",
-});
-
+import ScrapingContainer from "./ScrapingContainer/ScrapingContainer.jsx";
+import DonutTimer from "./DonutTimer/DonutTimer.jsx";
+import CreateApiConnection from "./CreateApiConnection/CreateApiConnection.jsx";
 import FloatingMenu from "../../components/FloatingMenu/FloatingMenu.jsx";
 import NewAgentComponent from "../../components/NewAgentComponent/NewAgentComponent.jsx";
-import { getAutomatesByIds, importData } from "../../../../actions/automate.js";
+import AudioWaves from "../../components/AudioWaves/AudioWaves.jsx";
+import BtnOPtionsMessage from "./BtnOptionsMessage/BtnOPtionsMessage.jsx";
+import Scroller from "./ChatTags/Scroller.jsx";
+import SelectAgentModal from "./SelectAgentModal/SelectAgentModal.jsx";
+import MessageApi from "./ApiPage/ApiPage.jsx";
+import FileExplorer from "./FileExplorer/FileExplorer.jsx";
+import FolderIndicator from "./FileExplorer/FolderIndicator.jsx";
+import AppIndicator from "./FileExplorer/AppIndicator.jsx";
 
+import { getAutomatesByIds, importData } from "../../../../actions/automate.js";
 
 import {
   fetchByChat,
@@ -102,27 +102,25 @@ import { getTokens, updateAccount, updateTokens } from "../../../../actions/user
 
 import { setShowAutomation, } from "@src/slices/userSlices";
 
-import { apiUrl } from "../../../../apiBackend.js";
-import { useTranslation } from "react-i18next";
-import i18n from "../../../../i18.js";
 import { setAsset, setFatherNewAsset, setIdFatherNewAsset } from "../../../../slices/assetsSlices.js";
 import { setContact, setFatherIdNewContact, setFatherNewContact } from "../../../../slices/contactsSlices.js";
-import { languageFlags } from "../../../../utils/flags.js";
-import AudioWaves from "../../components/AudioWaves/AudioWaves.jsx";
-import BtnOPtionsMessage from "./BtnOptionsMessage/BtnOPtionsMessage.jsx";
-import Scroller from "./ChatTags/Scroller.jsx";
-import SelectAgentModal from "./SelectAgentModal/SelectAgentModal.jsx";
-
-import MessageApi from "./ApiPage/ApiPage.jsx";
-import FileExplorer from "./FileExplorer/FileExplorer.jsx";
-import FolderIndicator from "./FileExplorer/FolderIndicator.jsx";
-import AppIndicator from "./FileExplorer/AppIndicator.jsx";
-
-import DonutTimer from "./DonutTimer/DonutTimer.jsx";
-
 import { setMessageDocsShow, setMessageDocsData, setMessageDocsDocId, setMessageDocsSelectedSection, createAppFile } from "../../../../slices/docsSlices";
-import CreateApiConnection from "./CreateApiConnection/CreateApiConnection.jsx";
 import { setEmptyChat } from "../../../../slices/chatSlices.js";
+import { languageFlags } from "../../../../utils/flags.js";
+import { apiUrl } from "../../../../apiBackend.js";
+
+
+
+import DynamicTable from "../../components/DynamicTable/DynamicTable.jsx";
+
+import mermaid from "mermaid";
+mermaid.initialize({
+  startOnLoad: true,
+  theme: "default",
+  securityLevel: "loose",
+});
+
+
 
 export const ChatBody = ({
   itemsSelected,
@@ -2465,6 +2463,91 @@ export const ChatBody = ({
   }, [isFolderPath, getFileExtension, setInputValue, setShowFolderIndicator]);
 
 
+  // Estados para el scraping
+  const [scrapingStatus, setScrapingStatus] = useState('loading');
+  const [scrapingData, setScrapingData] = useState({
+    url: '',
+    screenshot: null,
+    selectors: [],
+    template: null,
+    results: []
+  });
+
+  // Funciones para manejar el scraping
+  const handleScrapingStatusChange = (newStatus) => {
+    setScrapingStatus(newStatus);
+    
+    // Si volvemos al estado loading, limpiar datos
+    if (newStatus === 'loading') {
+      setScrapingData({
+        url: '',
+        screenshot: null,
+        selectors: [],
+        template: null,
+        results: []
+      });
+    }
+  };
+
+  const handleTemplateSave = async (template) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await fetch(`${apiUrl}/api/scraping/templates`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          template: {
+            ...template,
+            type: 'scraping_template',
+            userId: userJson.id
+          }
+        })
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        console.log('Template guardado:', result);
+        
+        // Actualizar el estado local
+        setScrapingData(prev => ({
+          ...prev,
+          template: result.template
+        }));
+      } else {
+        console.error('Error guardando template');
+      }
+    } catch (error) {
+      console.error('Error guardando template:', error);
+    }
+  };
+
+  const handleScrapingExecute = async (template) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      // Enviar mensaje al chat para ejecutar el scraping
+      const scrapingMessage = {
+        text: `Ejecutar scraping con template: ${template.name}`,
+        type: 'scraping_execute',
+        template: template,
+        agentId: selectedAgent?._id,
+        chatId: chatId
+      };
+
+      handleChat(scrapingMessage);
+      
+    } catch (error) {
+      console.error('Error ejecutando scraping:', error);
+    }
+  };
 
   return (
     <>
@@ -2717,15 +2800,32 @@ export const ChatBody = ({
                       <p>{t("beforeSpeakingWithFactura")}</p>
                       <span>{t("allNecessaryDataIsPresent")}</span>
                     </div>
+                    
+                    {/* Añadir botón para iniciar scraping */}
+                    <div className={styles.scrapingButtonContainer}>
+                      <button
+                        onClick={() => setScrapingStatus('loading')}
+                        className={styles.scrapingButton}
+                      >
+                        🕷️ Iniciar Scraping Web
+                      </button>
+                    </div>
                   </>
                 )}
               </div>
             ) : !chatId ? (
-              // <div className={`${styles.initialMessage}`}>no hay mensajes</div>
               <div className={`${styles.initialMessage}`}>
-
                 <h2>{t("howCanHelpYou")}</h2>
-
+                
+                {/* Añadir botón para iniciar scraping */}
+                <div className={styles.scrapingButtonContainer}>
+                  <button
+                    onClick={() => setScrapingStatus('loading')}
+                    className={styles.scrapingButton}
+                  >
+                    🕷️ Iniciar Scraping Web
+                  </button>
+                </div>
               </div>
             ) : (
               Object.entries(messages).map((messagesForDay) => {
@@ -2981,6 +3081,22 @@ export const ChatBody = ({
                                       setShowAppIndicator(true);
                                     }}
                                   />
+                                </div>
+                              ) : message.scrapId ? (
+                                <div className={styles.isScraping}>
+                                 // Añadir esto en cualquier parte del ChatView para testing
+<div className={styles.scrapingButtonContainer}>
+  <button
+    onClick={() => setScrapingStatus('loading')}
+    className={styles.scrapingButton}
+  >
+    🕷️ Iniciar Scraping Web (TEST)
+  </button>
+</div>
+                                  <ScrapingContainer />
+                                  {/* <p>
+                                    {message.text}
+                                  </p> */}
                                 </div>
                               ) : message.isGraph ? (
                                 <div
@@ -3425,6 +3541,7 @@ export const ChatBody = ({
                   const files = e.dataTransfer.files;
                   if (files && files.length > 0) {
                     const file = files[0];
+                    
                     const isPDF =
                       file.type === "application/pdf" ||
                       file.name.toLowerCase().endsWith(".pdf");
@@ -4267,6 +4384,7 @@ const ChatView = ({ }) => {
       let threadId = null
       let docId = null
       let appId = null
+      let scrapId = null
 
       console.log('last message', messages[messages.length - 1])
       if (newChat) {
@@ -4276,6 +4394,7 @@ const ChatView = ({ }) => {
         threadId = lastMessage?.threadId || null
         docId = lastMessage?.docId || null
         appId = lastMessage?.appId || null
+        scrapId = lastMessage?.scrapId || null
       }
 
       // Si existe selectedSectionId, modificar el docId
@@ -4299,6 +4418,7 @@ const ChatView = ({ }) => {
           ...(threadId && { threadId: threadId }),
           ...(docId && { docId: docId }),
           ...(appId && { appId: appId }),
+          ...(scrapId && { scrapId: scrapId }),
         }),
         headers: {
           "Content-Type": "application/octet-stream",
@@ -4320,6 +4440,7 @@ const ChatView = ({ }) => {
             threadId,
             docId,
             appId,
+            scrapId,
             replyId,
             isRecord,
             isGraph,
@@ -4365,6 +4486,7 @@ const ChatView = ({ }) => {
                 replyId && (newMessages[newMessages.length - 1].replyId = replyId);
                 docId && (newMessages[newMessages.length - 1].docId = docId);
                 appId && (newMessages[newMessages.length - 1].appId = appId);
+                scrapId && (newMessages[newMessages.length - 1].scrapId = scrapId);
               } else {
                 newMessages.push({
                   text: accumulatedText,
@@ -4386,6 +4508,7 @@ const ChatView = ({ }) => {
                   ...(threadId && { threadId: threadId }),
                   ...(docId && { docId: docId }),
                   ...(appId && { appId: appId }),
+                  ...(scrapId && { scrapId: scrapId }),
                   ...(replyId && { replyId: replyId }),
                 });
               }
@@ -4421,13 +4544,14 @@ const ChatView = ({ }) => {
                 if (line.trim()) {
                   try {
                     const chunk = JSON.parse(line);
-                    const { text, type, threadId, docId, appId, timestamp } = chunk.data;
+                    const { text, type, threadId, docId, appId, streamId, timestamp } = chunk.data;
                     setTokenOutput((prev) => Number(prev || 0) + Number(chunk?.data?.output.token));
 
                     console.log("chunk", text)
                     console.log("threadId", threadId)
                     console.log("docId", docId)
                     console.log("appId", appId)
+                    console.log("streamId", streamId)
                     console.log("type", type)
 
                     setShowInfoMessage(true)
@@ -4610,6 +4734,8 @@ const ChatView = ({ }) => {
                         }).filter(Boolean)
                         setMessages(updateMessages)
                       }
+                    } else if (type == "scraping") {
+                      insertMessage({ text, scrapId, timestamp });
                     } else {
                       insertMessage({ text, threadId, docId, appId, timestamp });
                     }
@@ -4670,6 +4796,21 @@ const ChatView = ({ }) => {
         agentId: selectedAgent?._id,
         file: action.file
       });
+    }
+
+    // Añadir manejo de mensajes de scraping
+    if (action.type === 'scraping_execute') {
+      // El backend manejará la ejecución del scraping
+      // Aquí solo enviamos el mensaje normal
+      const messageData = {
+        text: action.text,
+        agent: action.agent || selectedAgent?.name,
+        agentId: action.agentId || selectedAgent?._id,
+        file: filePayload,
+        scrapingTemplate: action.template // Añadir el template al mensaje
+      };
+      
+      // Continuar con el flujo normal...
     }
   };
 

@@ -360,6 +360,7 @@ console.log('recibiendo esto:',agentId)
     threadId,
     docId,
     appId,
+    scrapId,
     typeChat
   } = JSON.parse(req.body);
 
@@ -637,6 +638,7 @@ console.log('recibiendo esto:',agentId)
     threadId: threadId,
     docId: docId,
     appId: appId,
+    scrapId: scrapId,
     replyId: replyId,
     isRAG: isRAG,
     // isDoc: isDoc,
