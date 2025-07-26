@@ -18,7 +18,6 @@ const NewUserInformation = () => {
   const { t } = useTranslation("navbarAdmin");
   const navigate = useNavigate();
 
-  console.log('paso por el comopnente userInfomation')
 
   useEffect(()=>{
     tutorialAgain && setIsOpen(true)

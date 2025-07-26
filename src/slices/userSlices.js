@@ -74,6 +74,7 @@ const userSlices = createSlice({
     selectedAutomateToDeleteSlice:"",
     tutorialAgain:false,
     currentTableNew:[],
+    globalSearch:'',
     categories: [{
       ref: "editNote",
       name: "Editar nota",
@@ -162,6 +163,9 @@ const userSlices = createSlice({
     },
     setTutorialAgain: (state, action) => {
       state.tutorialAgain = action.payload;
+    },
+    setGlobalSearch: (state, action) => {
+      state.globalSearch = action.payload;
     },
     
   },
@@ -415,6 +419,7 @@ export const { setuser,
   setSelectedAutomateToDeleteSlice,
   setCurrentTableNew,
   setTutorialAgain,
+  setGlobalSearch,
   setNotes,
   setCategories
 } = userSlices.actions;
