@@ -1,4 +1,3 @@
-const { catchedAsync, response } = require("../../../utils/err");
 const { processItems } = require('../pdf')
 const { flattenTextNodes } = require('../../../controllers/utils')
 
@@ -13,6 +12,8 @@ const facturaXML = fs.readFileSync(facturaXMLPath, "utf-8");
 const albaranXML = fs.readFileSync(albaranXMLPath, "utf-8"); 
 
 const convert = require("xml-js");
+const { catchedAsync } = require('../../../utils/err');
+const { connectDB } = require('../utils');
 
 
 const telematelFilter = async ({
@@ -366,4 +367,161 @@ const getProduct = async ({
   } catch (error) {
     console.error('\nERROR ON GET PRODUCT', error)
   }
+}
+
+
+
+
+const getTelematelTokenController = async (req, res) => {
+  const { host, port, j_username, j_password } = req.body;
+  const user = req.user;
+  const id = user._id.split("_").pop();
+
+  try {
+    const dbAuth = await connectDB(`db_${id}_auth`);
+
+    const existingAuth = await dbAuth.find({
+      selector: {
+        j_username,
+        j_password,
+        host,
+        port,
+        type: "Telematel",
+      },
+    });
+
+    console.log("→ existingAuth for telematel", existingAuth)
+    if (existingAuth.docs.length > 0) {
+      return res.status(400).send({
+        success: false,
+        message: "Auth with this email already exists",
+      });
+    }
+
+    const response = await axios.post(
+      `http://${host}:${port}/gomanage/static/auth/j_spring_security_check`,
+      {
+        j_username: j_username,
+        j_password: j_password,
+      },
+      {
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        timeout: 3000, // 3 seconds timeout
+      }
+    );
+
+    console.log("→ response for telematel", response)
+
+    const authData = {
+      j_username,
+      j_password,
+      host,
+      port,
+      telematelData: response.data,
+      type: "Telematel",
+      userId: id,
+    };
+
+    await dbAuth.insert(authData);
+
+    const authDataTelametel = await dbAuth.find({
+      selector: {
+        j_username,
+        j_password,
+        host,
+        port,
+        type: "Telematel",
+        userId: id,
+      },
+    });
+
+    return res.status(200).send({
+      data: authDataTelametel.docs,
+      success: true,
+      message: "Connection successful",
+      type: "Telematel",
+    });
+  } catch (error) {
+    // console.error("error", error);
+    return res
+      .status(500)
+      .send({ message: "Error al obtener el token", success: false });
+  }
+};
+
+const telematelIsAuthenticatedController = async (req, res) => {
+  const user = req.user;
+  const id = user._id.split("_").pop();
+
+  try {
+    const dbAuth = await connectDB(`db_${id}_auth`);
+    const result = await dbAuth.find({
+      selector: { userId: id, type: "Telematel" },
+    });
+    
+
+
+    if (result.docs.length > 0) {
+      res.status(200).send({
+        success: true,
+        data: result.docs,
+        isAuthenticated: true,
+      });
+    } else {
+      res.json({ success: false, isAuthenticated: false });
+    }
+  } catch (error) {
+    console.error("error", error);
+    return res
+      .status(500)
+      .send({ message: "Error al obtener el token", success: false });
+  }
+};
+
+const telematelFilesController = async (req, res) => {
+  const { automationIds } = req.body;
+  const id = req.user._id.split("_").pop();
+  try {
+    const dbDocs = await connectDB(`db_${id}_docs`);
+    const dbAutomations = await connectDB(`db_automations`);
+    const automations = await dbAutomations.find({
+      selector: { _id: { $in: automationIds } },
+    });
+    const allDocsFromId = await automationIds.map(async (automationId) => {
+      const findAutomation = automations.docs.find(
+        (automation) => automation._id === automationId
+      );
+      const result = await dbDocs.find({
+        selector: { automationId },
+      });
+      return { data: result.docs, type: findAutomation.type };
+    });
+    const result = await Promise.all(allDocsFromId);
+
+
+    if (result.length > 0) {
+      res.status(200).send({
+        success: true,
+        data: result,
+        isAuthenticated: true,
+      });
+    } else {
+      res.json({ success: false, isAuthenticated: false });
+    }
+  } catch (error) {
+    console.error("error", error);
+    return res
+      .status(500)
+      .send({ message: "Error al obtener el token", success: false });
+  }
+};
+
+module.exports = {
+
+  getTelematelTokenController: catchedAsync(getTelematelTokenController),
+  telematelIsAuthenticatedController: catchedAsync( telematelIsAuthenticatedController ),
+  telematelFilesController: catchedAsync(telematelFilesController),
 }

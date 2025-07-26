@@ -14,20 +14,21 @@ const Reviews = () => {
   return (
     <div className={styles.reviewsContainer}>
       <section className={`${styles.reviewsSection} section`}>
-        <h2 className={styles.reviewsTitle}>{t("priceTitle")}</h2>
+        <h2 className={styles.reviewsTitle}><strong>{t('pay')}</strong> {' '} {t('forWhat')} {' '} <strong>{t('youUse')}</strong> {' '} {t('withOur')} {' '} <strong>{t('packs')}</strong> {' '} {t('flexibles')} </h2>
  
         <div className={styles.startsFrom}>
           <div>
             <span>{t("plan")}</span>
-            <span>{t("planType")}</span>
+            <span>{t("basic")}</span>
           </div>
           {t("priceSubTitle")}
         </div>
         <div className={styles.price}>
-          €3’99 <span>/{t("priceTime")}</span>
+          {/* €3’99 <span>/{t("priceTime")}</span> */}
+          €15 <span>/{t("priceTime")}</span>
         </div>
         <SubtitleTemplate
-          text={t("priceFooter")}
+          text={t("taxesNotIncluded")}
           stylesProp={{ padding: "0 20px", fontWeight: "200" }}
         />
         <TagsLanding />

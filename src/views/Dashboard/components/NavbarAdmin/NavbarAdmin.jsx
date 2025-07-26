@@ -883,10 +883,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         profileIconRef.current &&
         !profileIconRef.current.contains(event.target)
       ) {
-        setIsMenuOpen(false);
+        dispatch(setShowModal(false))
+
+        // setIsMenuOpen(false);
       }
     }
-    if (isMenuOpen) {
+    if (showModal == 'profileSetting') {
       document.addEventListener("mousedown", handleClickOutside);
     } else {
       document.removeEventListener("mousedown", handleClickOutside);
@@ -894,7 +896,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [isMenuOpen]);
+  }, [showModal == 'profileSetting']);
 
   const menuItems = [
     {
@@ -973,7 +975,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   useEffect(() => {
     const handleKeyPress = (e) => {
       if (e.key === 'Alt') {
-        setIsMenuOpen(true);
+            dispatch(setShowModal('profileSetting'))
+            // setIsMenuOpen(true);
         return;
       }
 
@@ -982,22 +985,30 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           case 's':
             e.preventDefault();
             menuItems.find(item => item.shortCut === "Alt + S")?.action();
-            setIsMenuOpen(false);
+            // setIsMenuOpen(false);
+            dispatch(setShowModal(false))
+
             break;
           case 'h':
             e.preventDefault();
             menuItems.find(item => item.shortCut === "Alt + H")?.action();
-            setIsMenuOpen(false);
+            // setIsMenuOpen(false);
+            dispatch(setShowModal(false))
+
             break;
           case 'o':
             e.preventDefault();
             menuItems.find(item => item.shortCut === "Alt + B")?.action();
-            setIsMenuOpen(false);
+            // setIsMenuOpen(false);
+            dispatch(setShowModal(false))
+
             break;
           case 'j':
             e.preventDefault();
             menuItems.find(item => item.shortCut === "Alt + J")?.action();
-            setIsMenuOpen(false);
+            // setIsMenuOpen(false);
+            dispatch(setShowModal(false))
+
             break;
         }
       }
@@ -1005,7 +1016,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
     const handleKeyUp = (e) => {
       if (e.key === 'Alt') {
-        setIsMenuOpen(false);
+        // setIsMenuOpen(false);
+            dispatch(setShowModal(false))
+
       }
     };
 
@@ -1301,7 +1314,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
             <div
               ref={profileIconRef}
-              onClick={() => setIsMenuOpen((open) => !open)}
+              onClick={() => {
+            dispatch(setShowModal('profileSetting'))
+
+              }}
               className={styles.profileContainer}
             >
               <div className={styles.profileText}>
@@ -1341,7 +1357,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               </div>
             </div>
           </div>
-          {isMenuOpen && (
+          {showModal == 'profileSetting' && (
             <div ref={menuRef} className={styles.options}>
               <ul>
                 {menuItems.map((item, index) => (
@@ -1349,7 +1365,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                     key={index}
                     onClick={() => {
                       item.action();
-                      setIsMenuOpen(false);
+                      // setIsMenuOpen(false);
+            dispatch(setShowModal(false))
+
                     }}
                     className={item.className || ""}
                   >
@@ -1595,7 +1613,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       )}
 
       {/* {isOpen && ( */}
-      {(showModal == 'floatingMenu' || isOpen) && (
+      {(showModal == 'floatingMenu') && (
         <FloatingMenu
           customStyle={{
             positioin: "absolute",

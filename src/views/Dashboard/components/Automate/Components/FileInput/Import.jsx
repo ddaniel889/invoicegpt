@@ -119,6 +119,7 @@ const FileInputImport = ({
           style={{
             transform: showContent.info1 ? "rotate(180deg)" : "",
             transition: "transform 0.3s ease-in-out",
+            fill:'#71717A'
           }}
         />
       </div>
