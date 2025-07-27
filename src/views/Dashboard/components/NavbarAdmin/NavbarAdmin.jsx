@@ -25,6 +25,7 @@ import { ReactComponent as IconClose } from "../../assets/icon-close.svg";
 import { ReactComponent as IconSearch } from '../../assets/icon-search.svg';
 
 import { menuOptions } from "./menuOptions.js";
+import UserProfileMenuV2 from "./UserProfileMenuV2";
 
 import { setNotification } from "@src/actions/user";
 import { MdLightMode } from "react-icons/md";
@@ -1341,25 +1342,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               </div>
             </div>
           </div>
-          {isMenuOpen && (
-            <div ref={menuRef} className={styles.options}>
-              <ul>
-                {menuItems.map((item, index) => (
-                  <li
-                    key={index}
-                    onClick={() => {
-                      item.action();
-                      setIsMenuOpen(false);
-                    }}
-                    className={item.className || ""}
-                  >
-                    {item.icon} {item.text}
-                    {item.shortCut && <span className={styles.shortcut}>{item.shortCut}</span>}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          <UserProfileMenuV2 
+            isOpen={isMenuOpen}
+            onClose={() => setIsMenuOpen(false)}
+            triggerRef={menuRef}
+          />
         </div>
       </div>
 
