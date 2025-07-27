@@ -50,7 +50,7 @@
     box-sizing: border-box;
     margin: 0;
     padding: 10px;
-
+    overflow-y: auto;
     li,
     a {
       display: flex;
@@ -98,6 +98,19 @@
     font-size: 20px;
     font-weight: 600;
   }
+  /* Clases dinámicas */
+.contacts {
+  background-color: #F6851B;
+}
+.docs {
+  background-color: #0000FF;
+}
+.assets {
+  background-color: #10A37F;
+}
+.blank {
+  background-color: #000000;
+}
   .profileContainer {
     align-items: flex-end;
     display: flex;
@@ -222,4 +235,59 @@
   transform: translate(-50%, -50%); 
   width: 20px; 
   height: 20px; 
+}
+
+
+.workspaceContainer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+
+  /* padding: 10px; */
+  /* border-bottom: 1px solid #e0e0e0; */
+  >div {
+    width: 32px ;
+    height: 32px ;
+    min-width: 32px;
+    display: flex;
+    align-items: center;
+    /* margin-left: 6px; */
+    border-radius: 8px;
+    overflow: hidden;
+
+    svg {
+      width: 32px !important;
+      height: 32px !important;
+    }
+  }
+
+  b {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--black-color);
+  }
+
+  svg {
+    width: 18px ;
+    height: 18px ;
+  }
+}
+
+.moreOptionsContainer{
+  padding-left: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  position: relative;
+
+  &::before{
+    content: '';
+    position: absolute;
+    height: 100%;
+    width: 2px;
+    background-color: var(--f5-background);
+    left: 10px;
+  }
 }

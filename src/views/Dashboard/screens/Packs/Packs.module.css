@@ -200,7 +200,7 @@
   align-items: center;
   justify-content: center;
   gap: 20px;
-  height: 100vh;
+  min-height: 100vh;
 }
 
 @media (width <= 500px) {
@@ -263,10 +263,10 @@
   h4 {
     margin: 3px;
     font-size: 20px;
-    font-weight: 400;
+    font-weight: 500;
     color: #1C1E20;
     span{
-      font-weight: 600;
+      font-weight: 800;
     }
   }
 }

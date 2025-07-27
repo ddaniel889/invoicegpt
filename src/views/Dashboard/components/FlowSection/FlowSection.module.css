@@ -4,6 +4,7 @@
   align-items: center;
   gap: 25px;
   margin-top: 60px;
+  flex-wrap: wrap;
   h3,
   p {
     margin: 0;

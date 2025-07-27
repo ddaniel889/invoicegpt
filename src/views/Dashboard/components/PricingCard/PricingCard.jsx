@@ -38,13 +38,16 @@ export const PricingCard = ({
         {title}
       </div>
       <div className={styles.cardBody}>
+        {price == t('price1') && (<span className={styles.ThousandCharacters}>{t('50ThousandCharacters')}</span>)}
         <p
           className={`${styles.price} ${compareSelected ? (selectedCard === index ? styles.selectedPrice : "") : selectedCard ? styles.selectedPrice : ""}`}
         >
           {price}
           {price !== t('price1') && price !== t('price1') && "€"}
         </p>
-        <span className={styles.subText}>{t("items")}</span>
+        {price !== t('price1') && (
+        <span className={styles.subText}>{t("perPages")}</span>
+        )}
         {buyBtn && (
           <button
             className={`${styles.button} ${compareSelected ? (selectedCard === index ? styles.selectedButton : "") : selectedCard ? styles.selectedButton : ""}`}
