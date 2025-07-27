@@ -1,0 +1,867 @@
+/* Contenedor principal */
+.scrapingContainer {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Indicador de estado */
+.statusIndicator {
+    margin-bottom: 30px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.statusSteps {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+}
+
+.statusSteps::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #e9ecef;
+    z-index: 1;
+}
+
+.statusStep {
+    position: relative;
+    z-index: 2;
+    background: #ffffff;
+    padding: 12px 20px;
+    border-radius: 25px;
+    border: 2px solid #e9ecef;
+    font-weight: 500;
+    color: #6c757d;
+    transition: all 0.3s ease;
+    min-width: 120px;
+    text-align: center;
+}
+
+.statusStep.active {
+    border-color: #007bff;
+    color: #007bff;
+    background: #e3f2fd;
+    box-shadow: 0 2px 8px rgba(0, 123, 255, 0.2);
+}
+
+/* ===== ESTADO LOADING ===== */
+.loadingContainer {
+    padding: 20px;
+}
+
+.loadingHeader {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.loadingHeader h3 {
+    font-size: 24px;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.loadingHeader p {
+    color: #666;
+    font-size: 16px;
+}
+
+.urlInputContainer {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 30px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.urlInput {
+    flex: 1;
+    padding: 15px;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: border-color 0.3s ease;
+}
+
+.urlInput:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.loadButton {
+    padding: 15px 30px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.loadButton:hover:not(:disabled) {
+    background: #0056b3;
+    transform: translateY(-1px);
+}
+
+.loadButton:disabled {
+    background: #6c757d;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.progressContainer {
+    margin: 30px 0;
+    text-align: center;
+}
+
+.progressBar {
+    width: 100%;
+    height: 8px;
+    background: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.progressFill {
+    height: 100%;
+    background: linear-gradient(90deg, #007bff, #28a745);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.progressText {
+    font-size: 14px;
+    color: #666;
+    font-weight: 500;
+}
+
+.screenshotPreview {
+    margin-top: 30px;
+    text-align: center;
+}
+
+.screenshotPreview h4 {
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.screenshotImage {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* ===== ESTADO SELECTOR ===== */
+.selectorContainer {
+    padding: 20px;
+}
+
+.selectorHeader {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.selectorHeader h3 {
+    font-size: 24px;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.selectorHeader p {
+    color: #666;
+    font-size: 16px;
+}
+
+.selectorContent {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 30px;
+    align-items: start;
+}
+
+.screenshotContainer {
+    position: relative;
+}
+
+.screenshotWrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.selectorOverlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.selectorBox {
+    position: absolute;
+    border: 2px solid #007bff;
+    background: rgba(0, 123, 255, 0.1);
+    border-radius: 4px;
+    pointer-events: none;
+}
+
+.selectorLabel {
+    position: absolute;
+    top: -25px;
+    left: 0;
+    background: #007bff;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.selectedElement {
+    position: absolute;
+    border: 2px solid #28a745;
+    background: rgba(40, 167, 69, 0.1);
+    border-radius: 4px;
+    pointer-events: none;
+}
+
+.selectorControls {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    height: fit-content;
+}
+
+.selectionButtons {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.selectionButton {
+    padding: 12px 20px;
+    background: #6c757d;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.selectionButton:hover {
+    background: #5a6268;
+}
+
+.selectionButton.active {
+    background: #28a745;
+}
+
+.continueButton {
+    padding: 15px 20px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.continueButton:hover:not(:disabled) {
+    background: #0056b3;
+}
+
+.continueButton:disabled {
+    background: #6c757d;
+    cursor: not-allowed;
+}
+
+.selectorForm {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border: 1px solid #e9ecef;
+}
+
+.selectorForm h4 {
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.selectorInput,
+.selectorSelect,
+.selectorTextarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #e9ecef;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.selectorInput:focus,
+.selectorSelect:focus,
+.selectorTextarea:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.1);
+}
+
+.selectorActions {
+    display: flex;
+    gap: 10px;
+}
+
+.addButton,
+.cancelButton {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.addButton {
+    background: #28a745;
+    color: white;
+}
+
+.addButton:hover {
+    background: #218838;
+}
+
+.cancelButton {
+    background: #dc3545;
+    color: white;
+}
+
+.cancelButton:hover {
+    background: #c82333;
+}
+
+.selectorsList {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.selectorsList h4 {
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.selectorItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    background: #f8f9fa;
+}
+
+.selectorInfo {
+    flex: 1;
+}
+
+.selectorInfo strong {
+    display: block;
+    color: #333;
+    margin-bottom: 4px;
+}
+
+.selectorType {
+    display: inline-block;
+    background: #007bff;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    margin-right: 8px;
+}
+
+.selectorPath {
+    color: #666;
+    font-size: 12px;
+    font-family: monospace;
+}
+
+.removeButton {
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 10px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.removeButton:hover {
+    background: #c82333;
+}
+
+/* ===== ESTADO TEMPLATE ===== */
+.templateContainer {
+    padding: 20px;
+}
+
+.templateHeader {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.templateHeader h3 {
+    font-size: 24px;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.templateHeader p {
+    color: #666;
+    font-size: 16px;
+}
+
+.templateContent {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.templateInfo {
+    margin-bottom: 30px;
+}
+
+.templateNameInput,
+.templateDescriptionInput {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    font-size: 16px;
+    margin-bottom: 15px;
+    transition: border-color 0.3s ease;
+}
+
+.templateNameInput:focus,
+.templateDescriptionInput:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.stepsContainer {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+}
+
+.stepsContainer h4 {
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.stepsList {
+    margin-bottom: 20px;
+}
+
+.stepItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background: white;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    margin-bottom: 10px;
+}
+
+.stepHeader {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.stepNumber {
+    background: #007bff;
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.stepType {
+    background: #6c757d;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+}
+
+.stepActions {
+    display: flex;
+    gap: 5px;
+}
+
+.stepActions button {
+    background: #6c757d;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 10px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    font-size: 12px;
+}
+
+.stepActions button:hover {
+    background: #5a6268;
+}
+
+.stepActions button:disabled {
+    background: #adb5bd;
+    cursor: not-allowed;
+}
+
+.addStepForm {
+    background: white;
+    padding: 20px;
+    border-radius: 6px;
+    border: 1px solid #e9ecef;
+}
+
+.addStepForm h4 {
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.stepInput,
+.stepSelect {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #e9ecef;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.stepInput:focus,
+.stepSelect:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.1);
+}
+
+.addStepButton {
+    width: 100%;
+    padding: 12px;
+    background: #28a745;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.addStepButton:hover {
+    background: #218838;
+}
+
+.templateActions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.saveButton,
+.executeButton {
+    padding: 15px 30px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.saveButton {
+    background: #28a745;
+    color: white;
+}
+
+.saveButton:hover {
+    background: #218838;
+    transform: translateY(-1px);
+}
+
+.executeButton {
+    background: #007bff;
+    color: white;
+}
+
+.executeButton:hover:not(:disabled) {
+    background: #0056b3;
+    transform: translateY(-1px);
+}
+
+.executeButton:disabled {
+    background: #6c757d;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ===== ESTADO EXAMPLE ===== */
+.exampleContainer {
+    padding: 20px;
+}
+
+.exampleHeader {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.exampleHeader h3 {
+    font-size: 24px;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.exampleHeader p {
+    color: #666;
+    font-size: 16px;
+}
+
+.exampleContent {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.executionControls {
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.executionTime {
+    margin-top: 15px;
+    font-size: 14px;
+    color: #666;
+    font-weight: 500;
+}
+
+.resultsContainer {
+    background: white;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+.resultsContainer h4 {
+    padding: 20px;
+    margin: 0;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e9ecef;
+    color: #333;
+}
+
+.resultsTable {
+    overflow-x: auto;
+}
+
+.resultsTable table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.resultsTable th,
+.resultsTable td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.resultsTable th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+}
+
+.resultsTable tr:hover {
+    background: #f8f9fa;
+}
+
+.status {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.status.success {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status.error {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.status.warning {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.noResults {
+    padding: 40px;
+    text-align: center;
+    color: #666;
+}
+
+.exampleActions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.backButton,
+.newScrapingButton {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.backButton {
+    background: #6c757d;
+    color: white;
+}
+
+.backButton:hover {
+    background: #5a6268;
+}
+
+.newScrapingButton {
+    background: #28a745;
+    color: white;
+}
+
+.newScrapingButton:hover {
+    background: #218838;
+}
+
+/* ===== ESTADO ERROR ===== */
+.errorContainer {
+    text-align: center;
+    padding: 40px;
+}
+
+.errorContainer h3 {
+    color: #dc3545;
+    margin-bottom: 15px;
+}
+
+.errorContainer button {
+    padding: 12px 24px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.errorContainer button:hover {
+    background: #0056b3;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .scrapingContainer {
+        padding: 15px;
+    }
+    
+    .statusSteps {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .statusSteps::before {
+        display: none;
+    }
+    
+    .selectorContent {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .urlInputContainer {
+        flex-direction: column;
+    }
+    
+    .templateActions,
+    .exampleActions {
+        flex-direction: column;
+    }
+    
+    .stepItem {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+    }
+    
+    .stepActions {
+        align-self: flex-end;
+    }
+} 

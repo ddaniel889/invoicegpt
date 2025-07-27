@@ -112,7 +112,21 @@ const sendTextData = async ({
       return false
     } else if (type === 'automate') {
       textChunk = data
-    } else if ((!text && data) || type === 'app' || type === 'fn' || type === 'doc' || type === 'api' || type === 'action' || type === 'table' || type === 'graph' || type === 'image' || type === 'audio' || type === 'online' || type === 'viewer') {
+    } else if (
+      (!text && data) ||
+      type === 'app' ||
+      type === 'scraping' ||
+      type === 'fn' ||
+      type === 'doc' ||
+      type === 'api' ||
+      type === 'action' ||
+      type === 'table' ||
+      type === 'graph' ||
+      type === 'image' ||
+      type === 'audio' ||
+      type === 'online' ||
+      type === 'viewer'
+    ) {
       textChunk = data
     } else {
       textChunk = text?.replace(/\n/g, '<br/>') || text;
@@ -122,6 +136,7 @@ const sendTextData = async ({
 
     if (
       type == "app" ||
+      type == "scraping" ||
       type == "doc" ||
       type == "fn" ||
       type == "api" ||

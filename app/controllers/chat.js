@@ -91,6 +91,7 @@ const getChatMessagesController = async (req, res) => {
       return res.status(404).json({
         success: false,
         error: "Chat no encontrado",
+        messages:[]
       });
     }
 
@@ -360,6 +361,7 @@ console.log('recibiendo esto:',agentId)
     threadId,
     docId,
     appId,
+    scrapId,
     typeChat
   } = JSON.parse(req.body);
 
@@ -637,6 +639,7 @@ console.log('recibiendo esto:',agentId)
     threadId: threadId,
     docId: docId,
     appId: appId,
+    scrapId: scrapId,
     replyId: replyId,
     isRAG: isRAG,
     // isDoc: isDoc,
@@ -807,41 +810,36 @@ const getAgentsController = async (req, res) => {
   const id = user._id.split("_").pop();
 
   const { limit = 999999, skip, search } = req.query;
-  // const { search } = req.params; 
-
-  // console.log('esto es search', search)
 
   try {
     const dbAgent = await connectDB(`db_${id}_agents`);
-
-    let selector = {}
+    
+    let selector = {};
 
     if (search !== "undefined") {
       selector = {
         name: {
           $regex: `(?i)${search}`,
         },
-      }
+      };
     }
 
-    const result = await dbAgent.find({
-      selector, 
-    });
+    const result = await dbAgent.find({ selector });
 
-
-    // console.log('result', result.docs)
     const dbChat = await connectDB(`db_${id}_chat`);
 
-    const agentsWithTimestamps = await Promise.all(
+    const agentsWithMetadata = await Promise.all(
       result.docs.map(async (agent) => {
         const cloned = { ...agent };
         delete cloned.image;
 
+        // Buscar chats por agent = agent._id
         const chatResult = await dbChat.find({
-          selector: { agent: agent.name },
+          selector: { agent: agent._id },
         });
 
         let latestTimestamp = null;
+        let totalChats = chatResult.docs.length;
 
         for (const chat of chatResult.docs) {
           if (Array.isArray(chat.messages)) {
@@ -860,6 +858,8 @@ const getAgentsController = async (req, res) => {
         }
 
         cloned.lastMessageTimestamp = latestTimestamp || null;
+        cloned.totalChats = totalChats;
+
         return cloned;
       })
     );
@@ -867,7 +867,7 @@ const getAgentsController = async (req, res) => {
     res.status(200).json({
       success: true,
       message: "Agentes encontrados",
-      agents: agentsWithTimestamps,
+      agents: agentsWithMetadata,
     });
   } catch (error) {
     console.error("Error en getAgentsController:", error);
@@ -878,6 +878,7 @@ const getAgentsController = async (req, res) => {
     });
   }
 };
+
 
 const getAgentsByIdsController = async (req, res) => {
   const user = req.user;
@@ -912,9 +913,11 @@ const getAgentsByIdsController = async (req, res) => {
 
 const getPublicAgentsController = async (req, res) => {
   const { searchTerm } = req.params; 
+  const user = req.user;
+  const id = user._id.split("_").pop();
   try {
     const dbAgent = await connectDB("db_agents");
-
+    const dbChat = await connectDB(`db_${id}_chat`);
     if (!searchTerm || searchTerm.trim() === "") {
       return res.status(200).json({
         success: true,
@@ -930,11 +933,26 @@ const getPublicAgentsController = async (req, res) => {
         },
       },
     });
+    
+    const agentsWithChatCount = await Promise.all(
+      result.docs.map(async (agent) => {
+        const cloned = { ...agent };
+        delete cloned.image;
+
+        const chatResult = await dbChat.find({
+          selector: { agent: agent._id },
+        });
+
+        cloned.totalChats = chatResult.docs.length;
+
+        return cloned;
+      })
+    );
 
     res.status(200).json({
       success: true,
       message: "Agentes encontrados",
-      agents: result.docs,
+      agents: agentsWithChatCount,
     });
   } catch (error) {
     console.error("Error en getAgentsController:", error);

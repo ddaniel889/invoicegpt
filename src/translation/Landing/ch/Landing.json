@@ -191,5 +191,21 @@
     "solutionRespondsDayToDay": "每个解决方案都响应日常的关键流程",
     "infrastructureAllowsForScaling": "我们的基础设施支持扩展、按行业调整并保持运营不中断。",
     "technicalSupportDesc3": "陪伴、入职培训、维护、问题解决、个性化部署和保障的云端可扩展性。",
-    "product": "产品"
+    "product": "产品",
+    "weUseCookies": "我们使用Cookie和类似技术来提供、维护、改进我们的服务，并用于安全目的。" ,
+    "checkOur": "查看我们的" ,
+    "clickAcceptAll": "有关详细信息。点击“接受全部”，允许 OpenAI 及其合作伙伴出于这些目的使用 Cookie。点击“拒绝非必要 Cookie”可拒绝所有非必要的 Cookie，仅保留严格必要的。" ,
+    "acceptAll": "接受全部",
+    "rejectNonEssential": "拒绝非必要" ,
+    "3millionDocuments": "+300万份已处理文档",
+    "structureTheData": "结构化数据",
+    "saves80Times": "节省88%的时间" ,
+    "connectAnd": "连接并" ,
+    "syncInformationInput": "同步您的信息输入" ,
+    "inAnyFileFormat": "以任何文件格式",
+    "recognize": "识别",
+    "allVariablesAnyTypeDocument": "所有文档类型的全部变量。保留" ,
+    "whatImportant": "重要的部分。" ,
+    "your100AutomatedProccess": "您的100%自动化流程，24小时、每周7天可用，专为" ,
+    "talkToHim": "和他交谈。" 
   }

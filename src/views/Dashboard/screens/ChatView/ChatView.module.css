@@ -308,7 +308,7 @@
   animation: fadeBorder 2s infinite;
 }
 
-.chat {
+.chatTextAreaContainer {
   width: 90%;
   max-width: 600px;
   background-color: var(--f4-chatAdmin-background);
@@ -3268,6 +3268,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* width: 100%; */
   max-width: 600px;
   margin: 0 auto 10px;
 
@@ -3952,6 +3953,66 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* ===== ESTILOS PARA SCRAPING ===== */
+.scrapingButtonContainer {
+    margin-top: 30px;
+    text-align: center;
+}
+
+.scrapingButton {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 15px 30px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.scrapingButton:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.scrapingButton:active {
+    transform: translateY(0);
+}
+
+.scrapingMessage {
+    margin: 20px 0;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    border: 1px solid #e9ecef;
+}
+
+.scrapingMessage .scrapingContainer {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+/* Responsive para scraping */
+@media (max-width: 768px) {
+    .scrapingButton {
+        padding: 12px 24px;
+        font-size: 14px;
+    }
+    
+    .scrapingMessage {
+        margin: 15px 0;
+        padding: 15px;
+    }
 }
 
 .appIndicatorContainer {

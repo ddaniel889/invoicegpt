@@ -5,25 +5,48 @@ import { useTranslation } from "react-i18next";
 import LinesLandingSection from "../../components/LinesLandingSection/LinesLandingSection";
 import FlowSection from "../../components/FlowSection/FlowSection";
 import SubtitleTemplate from "../../components/SubtitleTemplate/SubtitleTemplate";
-
+import { ReactComponent as EntradaIcon } from "../../assets/entradaIcon.svg";
+import { ReactComponent as EstructuracionIcon } from "../../assets/estructuracionIcon.svg";
+import { ReactComponent as SalidaIcon } from "../../assets/salidaIcon.svg";
+// Función para envolver la primera palabra en un span
+const wrapFirstWordInSpan = (text) => {
+  if (!text) return "";
+  const words = text.split(" ");
+  const firstWord = words[0];
+  const restOfText = words.slice(1).join(" ");
+  return (
+    <>
+      <span>{firstWord}</span> {restOfText}
+    </>
+  );
+};
 const Packs = () => {
   const { t } = useTranslation("Landing");
 
   const steps = [
     {
+      icon: <EntradaIcon className={styles.icon} />,
       step: t("step1"),
-      title: t("step1Title"),
-      description: t("step1Description"),
+      title: t('login'),
+      description: <>
+      {t('connectAnd')} {' '}<span>{t('syncInformationInput')}</span> {' '}{t('inAnyFileFormat')}
+      </>,
     },
     {
+      icon: <EstructuracionIcon className={styles.icon} />,
       step: t("step2"),
-      title: t("step2Title"),
-      description: t("step2Description"),
+      title: t('structureTheData'),
+      description: <>
+      <span>{t('recognize')}</span> {' '}{t('allVariablesAnyTypeDocument')} {' '}{t('whatImportant')}
+      </>,
     },
     {
+      icon: <SalidaIcon className={styles.icon} />,
       step: t("step3"),
-      title: t("step3Title"),
-      description: t("step3Description"),
+      title:t('saves80Times'),
+      description: <>
+      {t('your100AutomatedProccess')} {' '}<span className={styles.greenWordDescription}>{t('talkToHim')}</span>
+      </>,
     },
   ];
 
@@ -40,8 +63,10 @@ const Packs = () => {
             <div className={styles.stepsContent}>
               {steps.map((step, index) => (
                 <div key={index} className={styles.card}>
+          <div className={styles.iconContainer}>{step.icon}</div>
+
                   <p className={styles.step}>{step.step}</p>
-                  <h4 className={styles.title}>{step.title}</h4>
+                  <h4 className={styles.title}>{wrapFirstWordInSpan(step.title)}</h4>
                   <SubtitleTemplate text={step.description} />
                 </div>
               ))}
@@ -58,11 +83,13 @@ const Packs = () => {
         className={styles.programsContainer}
         >
           <div className={styles.extensionsTitle}>
-            <h2>{t("programsTitle")}</h2>
+            <h2>{t("createConnectConsultData")}</h2>
           </div>
           <div>
             <SubtitleTemplate
-              text={t("programsDescription")}
+              text={<>
+              {t('we')} {' '} <span>{t('adapt')}</span>{' '} {t('toAnySituation')} {' '} {t('sector')} {' '} {t('thanksToOur')} {' '} {t('synchronization')} {' '} {t('withThirdPartyPlatforms')} {' '} <span>{t('weComplement')}</span> {' '} <span>{t('yourCurrentInfrastructure')}</span> {' '} <span>{t('efficient')}</span> {' '} {t('creatingA')} {' '} <span>{t('privateEnviroment')}</span> {' '} {t('forYourBusiness')}
+              </>}
               stylesProp={{ padding: "0 20px" }}
             />
         </div>

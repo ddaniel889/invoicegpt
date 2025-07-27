@@ -28,60 +28,44 @@ const selectedImages = imageVariants[specificId] || imageVariants["facturagpt"];
  const reviews = [
   {
     id: 1,
-    name: t("reviewDeclare"),
+    name: 'Logística Hernández',
     stars: 5,
-    text: t("reviewText1"),
+    text: t("logisticaHernandezReview"),
     img: selectedImages[0],
+    work:t('logisticaHernandezWork')
   },
   {
     id: 2,
-    name: t("reviewWinPaying"),
+    name: 'ReformasObraNuevaJLM',
     stars: 5,
-    text: t("reviewText2"),
+    text: t('ReformasObraNuevaJLMReview'),
     img: selectedImages[1],
+    work:t('ReformasObraNuevaJLMWork')
   },
   {
     id: 3,
-    name: t("reviewDbasenet"),
+    name: t("Montlaw"),
     stars: 5,
-    text: t("reviewText3"),
+    text: t("MontlawReview"),
     img: selectedImages[2],
+    work:t('MontlawWork')
   },
   {
     id: 4,
-    name: t("reviewTurnKey"),
+    name: 'Marketia',
     stars: 5,
-    text: t("reviewText4"),
+    text: t("MarketiaReview"),
     img: selectedImages[3],
+    work:t('MarketiaWork')
   },
   {
     id: 5,
-    name: t("reviewDeclare"),
+    name: 'Yöu People',
     stars: 5,
-    text: t("reviewText1"),
+    text: t("youPeopleReview"),
     img: selectedImages[0],
-  },
-  {
-    id: 6,
-    name: t("reviewWinPaying"),
-    stars: 5,
-    text: t("reviewText2"),
-    img: selectedImages[1],
-  },
-  {
-    id: 7,
-    name: t("reviewDbasenet"),
-    stars: 5,
-    text: t("reviewText3"),
-    img: selectedImages[2],
-  },
-  {
-    id: 8,
-    name: t("reviewTurnKey"),
-    stars: 5,
-    text: t("reviewText4"),
-    img: selectedImages[3],
-  },
+    work:t('youPeopleWork')
+  }
 ];
 
   const updateIsMobile = () => {
@@ -156,6 +140,7 @@ const selectedImages = imageVariants[specificId] || imageVariants["facturagpt"];
                 </div>
                 <img src={rightTicks} alt="rightTicks" />
               </div>
+              <span className={styles.work}>{review?.work}</span>
             </div>
           ))}
         </div>

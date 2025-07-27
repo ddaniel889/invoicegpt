@@ -41,11 +41,6 @@ import { ReactComponent as IconTables } from "../../components/HomeExplorer/asse
 import { ReactComponent as IconAsset } from "../../components/HomeExplorer/assets/icon-asset.svg";
 import { ReactComponent as TableLockClose } from "../../assets/tableLockClose.svg";
 import { ReactComponent as TableLockOpen } from "../../assets/tableLockOpen.svg";
-import { ReactComponent as ContactIconColor } from "../../assets/contactIconColor.svg";
-import { ReactComponent as AssetIconColor } from "../../assets/assetIconColor.svg";
-import { ReactComponent as DocIconColor } from "../../assets/docIconColor.svg";
-import { ReactComponent as TableIconColor } from "../../assets/tableIconColor.svg";
-import { ReactComponent as FolderIconColor } from "../../assets/folderIconColor.svg";
 import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { setContact, setContactTableId, setFatherNewContact } from "../../../../slices/contactsSlices";
@@ -533,14 +528,10 @@ const Tables = () => {
     const response = await dispatch(refreshTableInfo({ tableId: table._id }))
   };
   const typeIcons = {
-    contacts: <ContactIconColor/>,
-    // contacts: <IconContact />,
-    docs: <DocIconColor />,
-    assets: <AssetIconColor />,
-    blank: <TableIconColor />,
-    // docs: <IconDocument />,
-    // assets: <IconAsset />,
-    // blank: <IconTables />,
+    contacts: <IconContact />,
+    docs: <IconDocument />,
+    assets: <IconAsset />,
+    blank: <IconTables />,
   };
 
   useEffect(() => {
@@ -1534,7 +1525,6 @@ const handleChangeColor = async (options, table) => {
     console.log("ya se actualizo");
     await getAllTables(); // refrescar datos
   }
-  await dispatch(getTablesWithCounts())
 }
 
 
@@ -1546,7 +1536,7 @@ const handleChangeColor = async (options, table) => {
         <div className={styles.headerInfoAccount}>
           {stats.map((stat, index) => {
             const isNewTable = stat.title === t('newTable');
-            // console.log('esto es isNewTable',isNewTable)
+            console.log('esto es isNewTable',isNewTable)
             return (
               <div
                 key={index}
@@ -1643,7 +1633,7 @@ const handleChangeColor = async (options, table) => {
                   />
                 </div>
                 <div className={styles.tableNameEditContainer}>
-                  <div className={table.color ? styles.iconsTypeTableWhite : styles.iconsTypeTable} style={{color:table.color}}>
+                  <div className={table.color ? styles.iconsTypeTableWhite : styles.iconsTypeTable} style={{background:table.color}}>
                     {typeIcons[table.type] || null}
                   </div>
                   <input

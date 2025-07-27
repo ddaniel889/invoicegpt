@@ -114,6 +114,7 @@ const chatSlice = createSlice({
       .addCase(fetchByChat.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
+
       })
       .addCase(getAllAgentsWithCreator.fulfilled, (state, action) => {
         state.loading = false;

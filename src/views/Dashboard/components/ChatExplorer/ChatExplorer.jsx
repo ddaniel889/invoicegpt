@@ -466,14 +466,13 @@ const ChatExplorer = ({
           selectedAgent={selectedAgent}
           customShadowContainer={{width: "29px",height: "30px",left: "49%"}}
         // handleSendMessage={handleSendMessage}
-        // setNewChat={setNewChat}
         >
           <div
             style={{ marginLeft: "5px" }}
             className={styles.searchIconsWrappers}
             >
             /
-            {/*aca*/}
+            {/* aca */}
             {/* <img src={l} alt="kIcon" /> */}
           </div>
         </SearchIconWithIcon>
@@ -678,9 +677,9 @@ const ChatExplorer = ({
                             {agent?.name || t("newAgent")}
                             <span>
                               {t("have")}{" "}
+                                {/* numnero de chats */}
                               {
-                                sortChat[0]?.filter((chat) => chat.agent == agent?._id)
-                                  .length || 0
+                              agent.totalChats || 0
                               }{" "}
                               {t("conversations")}
                             </span>
@@ -737,8 +736,7 @@ const ChatExplorer = ({
                             <span>
                               {t("have")}{" "}
                               {
-                                sortChat[0]?.filter((chat) => chat.agent === agent?._id)
-                                  .length || 0
+                               agent.totalChats || 0
                               }{" "}
                               {t("conversations")}
                             </span>

@@ -1,9 +1,10 @@
 import React, { useRef, useEffect, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { setAppFileContent, setAppSelectedLines } from '../../../../../slices/docsSlices';
 import { useRealTimeUpdate } from './useRealTimeUpdate';
+import { saveAppFiles } from '../../../../../actions/docs';
 import Editor from '@monaco-editor/react';
 import styles from './MonacoEditor.module.css';
+import { setAppFileContent, setAppSelectedLines } from '../../../../../slices/docsSlices';
 
 // Función para activar el JSX Highlighter
 const activateMonacoJSXHighlighter = async (monacoEditor, monaco, language) => {
@@ -91,16 +92,44 @@ const MonacoEditor = ({
   onDoubleClick,
   autoHeight = false,
   filePath = null, // Nueva prop para identificar el archivo
-  onFileUpdate = null // Callback para actualizar el backend
+  onFileUpdate = null, // Callback para actualizar el backend
+  currentProject = null,
 }) => {
   const editorRef = useRef(null);
   const monacoRef = useRef(null);
   const jsxHighlighterRef = useRef(null);
+  const saveTimeoutRef = useRef(null);
   const dispatch = useDispatch();
   const appFiles = useSelector(state => state.docs.app.files);
 
   // Usar el hook personalizado para actualizaciones en tiempo real
   const updateFileInRealTime = useRealTimeUpdate(filePath, value, onFileUpdate);
+
+  // Función para guardar el archivo con debounce
+  const saveFileWithDebounce = useCallback((content) => {
+    // Limpiar el timeout anterior si existe
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+    }
+
+    // Configurar nuevo timeout de 10 segundos
+    saveTimeoutRef.current = setTimeout(() => {
+      console.log('💾 Guardando archivo después de 10 segundos de inactividad:', filePath);
+      console.log('currentProject', currentProject)
+      // Crear un objeto con el archivo actual y su contenido
+      const filesToSave = { ...appFiles };
+      filesToSave[filePath] = content;
+      
+      // Ejecutar saveAppFiles
+      dispatch(saveAppFiles({
+        files: filesToSave,
+        appId: currentProject
+    }));
+      
+      // Limpiar la referencia del timeout
+      saveTimeoutRef.current = null;
+    }, 5000); // 10 segundos
+  }, [filePath, appFiles, dispatch]);
 
   const handleEditorDidMount = useCallback(async (editor, monaco) => {
     editorRef.current = editor;
@@ -198,6 +227,11 @@ const MonacoEditor = ({
     // Usar el hook personalizado para actualización en tiempo real
     if (filePath) {
       updateFileInRealTime(newValue);
+    }
+    
+    // Ejecutar el debounce para guardar después de 10 segundos
+    if (filePath) {
+      saveFileWithDebounce(newValue);
     }
     
     // Ajustar altura automáticamente si está habilitado
@@ -342,6 +376,12 @@ const MonacoEditor = ({
           jsxHighlighterRef.current.disposeJSXCommenting();
         }
         jsxHighlighterRef.current = null;
+      }
+      
+      // Limpiar el timeout de guardado al desmontar
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+        saveTimeoutRef.current = null;
       }
     };
   }, []);

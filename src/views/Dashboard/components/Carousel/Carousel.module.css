@@ -21,6 +21,10 @@
   color: var(--dark);
   margin-bottom: 50px;
 }
+.work{
+  color: #959FA9;
+  font-size: 13px;
+}
 
 .carousel {
   position: relative;
