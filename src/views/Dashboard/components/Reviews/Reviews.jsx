@@ -46,7 +46,7 @@ const Reviews = () => {
       <CircleProgressBar />
 
       <section className={`${styles.startNowSection} section`}>
-        <h2 className={styles.reviewsTitle}>{t("joinUsTitle")}</h2>
+        <h2 className={styles.reviewsTitle} style={{width:"100%"}}>{t("joinUsTitle")}</h2>
         <SubtitleTemplate
           text={t("joinUsSubTitle")}
           stylesProp={{ padding: "0 20px" }}

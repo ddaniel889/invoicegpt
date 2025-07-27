@@ -3,7 +3,7 @@ import styles from "./BillingSlider.module.css";
 import star from "../../assets/star.svg";
 import { useTranslation } from "react-i18next";
 
-const BillingSlider = ({ sliderValue, setSliderValue }) => {
+const BillingSlider = ({ sliderValue, setSliderValue,additionalInfo, setAdditionalInfo,displayValue, setDisplayValue }) => {
   const { t } = useTranslation("billingSlides");
 
   const calculateProgress = () => {
@@ -26,8 +26,7 @@ const BillingSlider = ({ sliderValue, setSliderValue }) => {
     { value: 5000000, label: "+100K", position: "95%" }, 
   ];
 
-  const [displayValue, setDisplayValue] = useState("0’00€");
-  const [additionalInfo, setAdditionalInfo] = useState('');
+
   
   
   useEffect(() => {
@@ -115,12 +114,6 @@ const BillingSlider = ({ sliderValue, setSliderValue }) => {
   return (
     <div className={styles.container}>
 
-      <div className={styles.infoContainer}>
-        <h3>
-          {displayValue} {displayValue !== t('evenMore') && <span>/ {t('month')}</span>}
-        </h3>
-        <p>{additionalInfo}</p>
-      </div>
       <div className={styles.sliderWrapper}>
  
         <input

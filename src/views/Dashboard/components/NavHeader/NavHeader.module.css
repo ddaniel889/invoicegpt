@@ -3,7 +3,7 @@
 .navHeaderContainer {
   display: flex;
   width: 100%;
-  height: 100vh; 
+  min-height: 100vh; 
   justify-content: center;
   align-items: center;
   flex-direction: column;
@@ -46,7 +46,7 @@
   align-items: center;
   gap: 10px;
   .button{
-    height: 57px;
+    height: 47px;
     min-width: fit-content;
     cursor: pointer;
     background: #2C2C2C;
@@ -69,6 +69,11 @@
       width: 15px;
     }
 }
+.button,a{
+  height: 47px;
+  min-height: 47px;
+  padding: 0px 18px;
+}
 }
 
 @media (max-width: 515px) {
@@ -78,10 +83,10 @@
 }
 
 .navHeaderTitle {
-  font-size: clamp(20px, 3vw, 11vw); 
+  font-size: clamp(20px, 2vw, 10vw); 
   text-align: center;
   font-weight: 500;
-  background: linear-gradient(90deg, #00ffc3 0%, #222222 100%);
+  background: linear-gradient(90deg, #16C098 0%, #0A5A47 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   color: #222;
@@ -90,7 +95,7 @@
 
 .navHeaderSubtitle {
   font-weight: 700;
-  font-size: clamp(8rem, 9vw, 11vw); 
+  font-size: clamp(6rem, 8vw, 11vw); 
 
   .factura {
     background: linear-gradient(90deg, #16c098 0%, #0a5a47 100%);

@@ -115,6 +115,11 @@
     span {
       color: #ffffff !important;
     }
+    
+.ThousandCharacters{
+  color: #ffffff !important; 
+  font-size: 13px;
+}
   }
 }
 
@@ -128,5 +133,10 @@
     span {
       color: #10a37f !important;
     }
+    .ThousandCharacters{
+      color: #AAAAAA !important; 
+      font-size: 13px;
+    }
   }
 }
+

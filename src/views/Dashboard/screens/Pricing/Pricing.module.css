@@ -36,12 +36,15 @@
 }
 .plansTitle {
   font-weight: 400;
-  font-size: clamp(28px, 5vw, 40px);
+  font-size: clamp(28px, 5vw, 26px);
   color: #18181b;
   margin: 0;
   text-align: center;
+  width: 70%;
 }
-
+.green{
+  color: #10A37F;
+}
 
 
 .cardsPlansContainer {
@@ -253,9 +256,14 @@
   margin: 40px 0;
 }
 .benefitsTable {
-  display: flex;
-  justify-content: center;
-  width: 100%;
+  /* display: flex; */
+  /* justify-content: center; */
+  width: 70%;
+  .tablesTitle{
+    color: #666666;
+    font-size: 18px;
+    margin: 25px 0;
+  }
 }
 
 .trustContainer {
@@ -540,3 +548,98 @@
     grid-area: 11 / 1 / 12 / 2;
   }
 } */
+
+
+.hireButton{
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: space-between;
+  color: #000000;
+  p{
+    font-size: 18px;
+    font-weight: bold;
+    color: #000000;
+    cursor: pointer;
+    &:hover{
+      color: #10A37F;
+      svg{
+        fill: #10A37F;
+      }
+    }
+  }
+  svg{
+fill: #000000;
+  }
+}
+
+.cardsAutomatePricing{
+  .cardsAutomatePricingInfo{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    p{
+      color: #18181B;
+      font-size: 20px;
+      font-weight: 400;
+    }
+    h4{
+      margin: 0;
+      font-size: 23px;
+      font-weight: bold;
+      color: #000000;
+    }
+    span{
+      color: #00000078;
+      font-weight: bold;
+    }
+  }
+  
+}
+
+.infoContainer {
+  margin: 20px 0;
+  h3,
+  p {
+    margin: 0;
+  }
+  p {
+    overflow: hidden;
+    color: var(--_10a37f-background);
+    text-align: center;
+    text-overflow: ellipsis;
+    font-family: Inter;
+    font-size: 22px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 160%;
+  }
+  h3 {
+    color: var(--_10a37f-background);
+    font-family: Inter;
+    font-size: 36px;
+    font-style: normal;
+    font-weight: 800;
+    line-height: 130%; 
+    span {
+      color: var(--_10a37f-background);
+      font-family: Inter;
+      font-size: 22px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 140%; 
+    }
+  }
+}
+
+.infoCardsData{
+  text-align: center;
+   .extractionAndStructuring{
+color: #000000;
+font-weight: 500;
+font-size: 30px;
+   }
+   .green{
+    color: #10A37F;
+   }
+}

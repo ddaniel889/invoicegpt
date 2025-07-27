@@ -4202,7 +4202,10 @@ export const ChatBody = ({
             !isAgentPopup &&
             shouldRenderActions && <ChatTags handleChat={handleChat} />}
 
-          {isAgentPopup && (
+          {!inputValue && !hiddeCarousel &&
+            messages?.length === 0 &&
+            !isAgentPopup &&
+            shouldRenderActions  && (
             <div className={styles.footerChat}>
               <div className={styles.languageContainer}>
                 {languageFlags.map((item) => (
@@ -4831,6 +4834,7 @@ const ChatView = ({ }) => {
     } else if (action.id == 6) {
       navigate(`/contact`);
     } else if (action.id !== 0) {
+      console.log('enviando este mensaje:',action)
       handleSendMessage({
         text: action.text,
         agentName: selectedAgent?.name,
@@ -4985,8 +4989,8 @@ const ChatView = ({ }) => {
 
   // Efecto para manejar mensaje inicial desde FolderIndicator
   useEffect(() => {
+    console.log('🚀 Enviando mensaje inicial desde FolderIndicator:', location?.state);
     if (location?.state?.initialMessage && selectedAgent?._id) {
-      console.log('🚀 Enviando mensaje inicial desde FolderIndicator:', location.state.initialMessage);
 
       // Enviar el mensaje inicial automáticamente
       handleSendMessage({

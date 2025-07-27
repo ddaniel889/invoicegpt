@@ -17,74 +17,76 @@ import DynamicTable from "../../components/DynamicTable/DynamicTable";
 import { ReactComponent as Included } from "../../assets/includedIcon.svg";
 import { ReactComponent as NotIncluded } from "../../assets/notIncludedIcon.svg";
 import { ReactComponent as CheckCircleFeatures } from "../../assets/checkCircleFeatures.svg";
-import { ReactComponent as ArrowDiagonalGreen } from "../../assets/diagonalArrowGreen.svg";
-import { ReactComponent as ArrowDiagonalWhite } from "../../assets/diagonalArrowWhite.svg";
+import { ReactComponent as ArrowDiagonal } from "../../assets/diagonalArrowWhite.svg";
+import { ReactComponent as HelpBlackCircleIcon } from "../../assets/HelpBlackCircleIcon.svg";
+import { ReactComponent as HelpIcon } from "../../assets/HelpIcon.svg";
 import BillingSlider from "../../components/BillingSlider/BillingSlider";
 import FooterLanding from "../../components/FooterLanding/FooterLanding";
+import PlanSelector from "./PlanSelector/PlanSelector";
+import Button from "../../components/Button/Button";
+import FAQ from "../../components/Faqs/Faqs";
 const Pricing = () => {
   const navigate = useNavigate();
-  const { t } = useTranslation(["pricingCard","Landing"]);
+  const { t } = useTranslation(["pricingCard", "Landing"]);
   const [sliderValue, setSliderValue] = useState(10);
   const [selectedCard, setSelectedCard] = useState(0);
   const [currentPlan, setCurrentPlan] = useState({
     documents: "+100.000 Documentos",
     price: "0,05",
   });
-
-
-
+  const [displayValue, setDisplayValue] = useState("0’00€");
+  const [additionalInfo, setAdditionalInfo] = useState('');
   const plansData = [
     {
       title: "Free",
       features: [
-        t('features_free1'),
-        t('features_free2'),
-        t('features_free3'),
-        t('features_free4'),
-
+        t("features_free1"),
+        t("features_free2"),
+        t("features_free3"),
+        t("features_free4"),
       ],
-      pricing: t('features_free_Pricing'),
+      pricing: t("features_free_Pricing"),
     },
     {
       title: "Plus",
       features: [
-        t('features_plus1'),
-        t('features_plus2'),
-        t('features_plus3'),
-        t('features_plus4'),
+        t("features_plus1"),
+        t("features_plus2"),
+        t("features_plus3"),
+        t("features_plus4"),
       ],
-      pricing: t('features_plus_Pricing'),
+      pricing: t("features_plus_Pricing"),
     },
     {
       title: "Pro",
       features: [
-        t('features_pro1'),
-        t('features_pro2'),
-        t('features_pro3'),
-        t('features_pro4'),
-        t('features_pro5'),
+        t("features_pro1"),
+        t("features_pro2"),
+        t("features_pro3"),
+        t("features_pro4"),
+        t("features_pro5"),
       ],
-      pricing: t('features_pro_Pricing'),
+      pricing: t("features_pro_Pricing"),
     },
     {
       title: "Enterprise",
       features: [
-        t('features_enterprise1'),
-        t('features_enterprise2'),
-        t('features_enterprise3'),
-        t('features_enterprise4'),
-        t('features_enterprise5'),
+        t("features_enterprise1"),
+        t("features_enterprise2"),
+        t("features_enterprise3"),
+        t("features_enterprise4"),
+        t("features_enterprise5"),
       ],
-      pricing: t('features_enterprise_Pricing'),
+      pricing: t("features_enterprise_Pricing"),
     },
     {
       title: "Custom",
       features: [
-        t('features_custom1'),
-        t('features_custom2'),
-        t('features_custom3'),
+        t("features_custom1"),
+        t("features_custom2"),
+        t("features_custom3"),
       ],
-      pricing: t('features_custom_Pricing'),
+      pricing: t("features_custom_Pricing"),
       buttonType: true,
     },
   ];
@@ -315,86 +317,533 @@ const Pricing = () => {
       enterprise: t("enterprise_warehouse_management"),
     },
   ];
+  // { label: t(""), key: "" },
+  // { label: t("free"), key: "free" },
+  // { label: t("basic"), key: "basic" },
+  // { label: t("autonomous"), key: "autonomous" },
+  // { label: t("professional"), key: "professional" },
+  // { label: t("business"), key: "business" },
+  // { label: t("company"), key: "company" },
+  // { label: t("corporation"), key: "corporation" },
+const dataAcessTeamCommunity =[
+  {
+    name: t("workspaces"),
+    free: 1,
+    basic: 1,
+    autonomous: 1,
+    professional:2,
+    business:6,
+    company:6,
+    corporation:10,
+  },
+  {
+    name: t("users(access)"),
+    free: 1,
+    basic: 1,
+    autonomous: 3,
+    professional:5,
+    business:10,
+    company:20,
+    corporation:25,
+  },
+  {
+    name: t("customizeBrandColor"),
+    free: 'not include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("accessOnAnyDevice"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("accessCustodyInvoices"),
+    free: t('3month'),
+    basic: t('legalPeriod'),
+    autonomous: t('legalPeriod'),
+    professional:t('legalPeriod'),
+    business:t('legalPeriod'),
+    company:t('legalPeriod'),
+    corporation:t('legalPeriod'),
+  },
+]
 
+const dynamicDatabases = [
+  {
+    name: t("automatedProcesses"),
+    free: 1,
+    basic: 5,
+    autonomous: 10,
+    professional:15,
+    business:20,
+    company:50,
+    corporation:120,
+  },
+  {
+    name: t("dynamicInformationTables"),
+    free: 2,
+    basic: 5,
+    autonomous: 10,
+    professional:30,
+    business:50,
+    company:120,
+    corporation:250,
+  }, {
+    name: t("massUploadInformation"),
+    free: 'not include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("automaticDataExtraction"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("variablesInAllParameters"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("allIntegrations"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("scenarioSimulation"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("customAgents"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("contextualMemory"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("conditionalRules"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("intelligentSemanticQueries"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("comparativeAnalysis"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("graphGeneration"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("reportGeneration"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("voiceAndTextInteraction"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("privateInformationEnviroment"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("differentLlmsAvailable"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+]
+const documentManagementBilling = [
+  {
+    name: t("anyTypeDocumentation"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("exportMultipleFormats"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("printingSendingInvoice"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("documentPreview"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("documentVersioning"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("identificationQR"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("documentationGeneration"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("billingRecord"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("documentEditor"),
+    free: 'not include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("verifactuSystem"),
+    free: 'not include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+  },
+  {
+    name: t("silSystem"),
+    free: 'not include',
+    basic: 'not include',
+    autonomous: 'not include',
+    professional:'not include',
+    business:'include',
+    company:'not include',
+    corporation:'include',
+  },
+]
 
+const alertsAndNotification =[ 
+  {
+    name: t("managingInconsitencies"),
+    free: 'not include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+},
+  {
+    name: t("automatedAlerts"),
+    free: 'not include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+},
+  {
+    name: t("internalNotifications"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+},
+  {
+    name: t("calendarEntries"),
+    free: 'include',
+    basic: 'include',
+    autonomous: 'include',
+    professional:'include',
+    business:'include',
+    company:'include',
+    corporation:'include',
+},
+  {
+    name: t("tasks"),
+    free: t('3Cards'),
+    basic: t('unlimited'),
+    autonomous: t('unlimited'),
+    professional:t('unlimited'),
+    business:t('unlimited'),
+    company:t('unlimited'),
+    corporation:t('unlimited'),
+},
+]
+const infrastructureAndSecurity = [ 
+  {
+    name: t("storageIncluded"),
+    free: '500 MB',
+    basic: '1 GB',
+    autonomous: '5 GB',
+    professional:'15 GB',
+    business:'50 GB',
+    company:'150 GB',
+    corporation:'300 GB',
+},
+{
+  name: t("dailyBackups"),
+  free: 'not include',
+  basic: 'include',
+  autonomous: 'include',
+  professional:'include',
+  business:'include',
+  company:'include',
+  corporation:'include',
+},
+{
+  name: 'ISO 27001/9001',
+  free: 'include',
+  basic: 'include',
+  autonomous: 'include',
+  professional:'include',
+  business:'include',
+  company:'include',
+  corporation:'include',
+},
+{
+  name: 'GDPR',
+  free: 'include',
+  basic: 'include',
+  autonomous: 'include',
+  professional:'include',
+  business:'include',
+  company:'include',
+  corporation:'include',
+},
+{
+  name: 'SOC2 Compilant-Ready',
+  free: 'include',
+  basic: 'include',
+  autonomous: 'include',
+  professional:'include',
+  business:'include',
+  company:'include',
+  corporation:'include',
+},
+]
   const cardsData = [
     {
-      title: t("title1"),
+      title: t("until20Pages"),
       price: t("price1"),
       min: 0,
       max: 12799,
       sliding: 0,
     },
     {
-      title: t("title2"),
+      title: t("200Year"),
       price: t("price2"),
       min: 12800,
       max: 22099,
       sliding: 12800,
     },
     {
-      title: t("title3"),
+      title: t("2000Year"),
       price: t("price3"),
       min: 22100,
       max: 31699,
       sliding: 22100,
     },
     {
-      title: t("title4"),
+      title: t("6000Year"),
       price: t("price4"),
       min: 31700,
       max: 41099,
       sliding: 31700,
     },
     {
-      title: t("title5"),
+      title: t("10000Year"),
       price: t("price5"),
       min: 41100,
       max: 49999,
       sliding: 41100,
     },
     {
-      title: t("title6"),
+      title: t("20000Year"),
       price: t("price6"),
       min: 50000,
-      max: 59999,
+      max: 96599,
       sliding: 50000,
     },
-    {
-      title: t("title7"),
-      price: t("price7"),
-      min: 60000,
-      max: 68599,
-      sliding: 60000,
-    },
-    {
-      title: t("title8"),
-      price: t("price8"),
-      min: 68600,
-      max: 77999,
-      sliding: 68600,
-    },
-    {
-      title: t("title9"),
-      price: t("price9"),
-      min: 78000,
-      max: 86999,
-      sliding: 78000,
-    },
-    {
-      title: t("title10"),
-      price: t("price10"),
-      min: 87000,
-      max: 96599,
-      sliding: 87000,
-    },
-    {
-      title: t("title11"),
-      price: t("price11"),
-      min: 96600,
-      max: 100000,
-      sliding: 96600,
-    },
+    // {
+    //   title: t("title7"),
+    //   price: t("price7"),
+    //   min: 60000,
+    //   max: 68599,
+    //   sliding: 60000,
+    // },
+    // {
+    //   title: t("title8"),
+    //   price: t("price8"),
+    //   min: 68600,
+    //   max: 77999,
+    //   sliding: 68600,
+    // },
+    // {
+    //   title: t("title9"),
+    //   price: t("price9"),
+    //   min: 78000,
+    //   max: 86999,
+    //   sliding: 78000,
+    // },
+    // {
+    //   title: t("title10"),
+    //   price: t("price10"),
+    //   min: 87000,
+    //   max: 96599,
+    //   sliding: 87000,
+    // },
+    // {
+    //   title: t("title11"),
+    //   price: t("price11"),
+    //   min: 96600,
+    //   max: 100000,
+    //   sliding: 96600,
+    // },
   ];
 
   const getSelectedPlanIndex = () => {
@@ -408,19 +857,90 @@ const Pricing = () => {
   const selectedPlanIndex = getSelectedPlanIndex();
   const selectedPlan = plansData[selectedPlanIndex];
 
-
   const tableHeaders = [
-    { label: "" },
-    { label: "Free" },
-    { label: "Plus" },
-    { label: "Pro" },
-    { label: "Enterprise" },
+    // { label: "" },
+    { label: t(""), key: "" },
+    { label: t("free"), key: "free" },
+    { label: t("basic"), key: "basic" },
+    { label: t("autonomous"), key: "autonomous" },
+    { label: t("professional"), key: "professional" },
+    { label: t("business"), key: "business" },
+    { label: t("company"), key: "company" },
+    { label: t("corporation"), key: "corporation" },
+    // { label: "Free" },
+    // { label: "Plus" },
+    // { label: "Pro" },
+    // { label: "Enterprise" },
   ];
 
+  const cardsAutomatePricing = [
+    {
+      title: t("storage"),
+      price: `1,00€/${t("months")}`,
+      quantity: t("1GbExtra"),
+    },
+    {
+      title: t("users"),
+      price: `5,00€/${t("months")}`,
+      quantity: t("extraAccess"),
+    },
+    {
+      title: t("Workspace"),
+      price: `10,00€/${t("months")}`,
+      quantity: t("extraEnvironment"),
+    },
+    {
+      title: t("extraction"),
+      price: t("from020"),
+      quantity: t("perPage"),
+      textButton: t("seeMore"),
+    },
+    {
+      title: t("automation"),
+      price: `2,00€/${t("months")}`,
+      quantity: t("anyIntegration"),
+      textButton: t("seeMore"),
+    },
+    {
+      title: t("dynamicTable"),
+      price: `1,00€/${t("months")}`,
+      quantity: t("perExtraTable"),
+    },
+    {
+      title: t("configuration"),
+      price: t("tailorMade"),
+      quantity: t("byInstitutionCompany"),
+    },
+    {
+      title: t("training"),
+      price: t("tailorMade"),
+      quantity: t("byInstitutionCompany"),
+    },
+  ];
   const renderRow = (row, index, onSelect) => (
     <tr key={row.name}>
-      <td style={{minWidth:"300px",position:"initial", whiteSpace:"normal",width: "auto", maxWidth: "fit-content"}}>{row.name}</td>
+      <td
+        style={{
+          minWidth: "300px",
+          position: "initial",
+          whiteSpace: "normal",
+          width: "auto",
+          maxWidth: "fit-content",
+        }}
+      >
+        {row.name}
+      </td>
       <td>
+        {row.free == "include" ? (
+          <Included />
+        ) : row.free == "not include" ? (
+          <NotIncluded />
+        ) : (
+          row.free
+        )}
+      </td>
+      <td>
+        {" "}
         {row.basic == "include" ? (
           <Included />
         ) : row.basic == "not include" ? (
@@ -431,41 +951,60 @@ const Pricing = () => {
       </td>
       <td>
         {" "}
-        {row.standard == "include" ? (
+        {row.autonomous == "include" ? (
           <Included />
-        ) : row.standard == "not include" ? (
+        ) : row.autonomous == "not include" ? (
           <NotIncluded />
         ) : (
-          row.standard
+          row.autonomous
         )}
       </td>
       <td>
         {" "}
-        {row.pro == "include" ? (
+        {row.professional == "include" ? (
           <Included />
-        ) : row.pro == "not include" ? (
+        ) : row.professional == "not include" ? (
           <NotIncluded />
         ) : (
-          row.pro
+          row.professional
         )}
       </td>
       <td>
         {" "}
-        {row.enterprise == "include" ? (
+        {row.business == "include" ? (
           <Included />
-        ) : row.enterprise == "not include" ? (
+        ) : row.business == "not include" ? (
           <NotIncluded />
         ) : (
-          row.enterprise
+          row.business
+        )}
+      </td>
+      <td>
+        {" "}
+        {row.company == "include" ? (
+          <Included />
+        ) : row.company == "not include" ? (
+          <NotIncluded />
+        ) : (
+          row.company
+        )}
+      </td>
+      <td>
+        {" "}
+        {row.corporation == "include" ? (
+          <Included />
+        ) : row.corporation == "not include" ? (
+          <NotIncluded />
+        ) : (
+          row.corporation
         )}
       </td>
     </tr>
   );
 
-
   useEffect(() => {
     const index = cardsData.findIndex(
-        (card) => sliderValue >= card.min && sliderValue <= card.max
+      (card) => sliderValue >= card.min && sliderValue <= card.max
     );
     const card = cardsData[index];
     if (card) {
@@ -476,39 +1015,39 @@ const Pricing = () => {
       setSelectedCard(index);
     }
   }, [sliderValue]);
-  React.useEffect(
-    () => {
-      const translationId = localStorage.getItem("translationId");
-      document.title = `${translationId?.replace(translationId
-          ?.slice(translationId?.length - 3, translationId?.length),'GPT')
-          ?.toUpperCase() || t("facturaGPT")} - ${t('Landing:pricing')}`;
-
-    },[]
-  )
+  React.useEffect(() => {
+    const translationId = localStorage.getItem("translationId");
+    document.title = `${
+      translationId
+        ?.replace(
+          translationId?.slice(
+            translationId?.length - 3,
+            translationId?.length
+          ),
+          "GPT"
+        )
+        ?.toUpperCase() || t("facturaGPT")
+    } - ${t("Landing:pricing")}`;
+  }, []);
 
   return (
     <div className={styles.pricingContainer}>
       <Navbar />
       <div className={styles.containerP}>
         <div className={styles.plansHeader}>
-          <h1 className={styles.plansTitle}>
-            {t('plansTitle')}
-
-          </h1>
+          <h1 className={styles.plansTitle}>{t("plansTitle")}</h1>
           <SubtitleTemplate
             text={
               <>
-                <p>{t('subtitle1')}</p>
-                <p>
-                {t('subtitle2')}
-                </p>
+                <p>{t("subtitle1")}</p>
+                <p>{t("subtitle2")}</p>
               </>
             }
           />
-
+          <PlanSelector />
           <div className={styles.cardsPlansContainer}>
             <div className={styles.cardsContainer}>
-              {plansData.slice(0, 2).map((plan, index) => (
+              {/* {plansData.slice(0, 2).map((plan, index) => (
                 <div key={index} className={styles.card}>
                   <h3>
                     {t('plan')} <strong>{plan.title}</strong>
@@ -534,22 +1073,41 @@ const Pricing = () => {
                     )}
                   </button>
                 </div>
-              ))}
+              ))} */}
             </div>
             <div>
               <SubtitleTemplate
                 text={
                   <>
-                    <p>{t("taxesNotIncluded")}</p>
-                    <p>
+                    <p>{t("taxNotIncluded")}</p>
+                    {/* <p>
                     {t("cancelAnyTime")}
-                    </p>
+                    </p> */}
                   </>
                 }
               />
             </div>
             <div className={styles.cardsContainer}>
-              {plansData.slice(2, 5).map((plan, index) => (
+              {cardsAutomatePricing.map((card) => (
+                <div
+                  className={`${styles.card} ${styles.cardsAutomatePricing}`}
+                >
+                  <div className={styles.cardsAutomatePricingInfo}>
+                    <p>{card.title}</p>
+                    <h4>{card.price}</h4>
+                    <span>{card.quantity}</span>
+                  </div>
+                  <div className={styles.hireButton}>
+                    <p>
+                      {card.textButton || t("hire")} <ArrowDiagonal />
+                    </p>
+
+                    <HelpBlackCircleIcon />
+                  </div>
+                </div>
+              ))}
+
+              {/* {plansData.slice(2, 5).map((plan, index) => (
                 <div key={index} className={styles.card}>
                   <h3>
                     {t('plan')} <strong>{plan.title}</strong>
@@ -575,21 +1133,33 @@ const Pricing = () => {
                     )}
                   </button>
                 </div>
-              ))}
+              ))} */}
             </div>
           </div>
-
-
         </div>
 
+<div className={styles.infoCardsData}>
+  <h3 className={styles.extractionAndStructuring}><strong className={styles.black}>{t('extractionAnd')}</strong> {' '} <strong className={styles.green}>{t('structuring')}</strong> {' '} {t('ofTheInformation')}</h3>
+  <p>{t('recognizeAllParameters')}</p>
+</div>
+
+        <div className={styles.infoContainer}>
+        <h3>
+          {displayValue} {displayValue !== t('evenMore') && <span>/ {t('month')}</span>}
+        </h3>
+        
+        {additionalInfo == t('contactSales') ? (
+          <Button headerStyle={{width:'100%',borderRadius:"99px",padding:"8px 12px",height:'47px'}}>{t('contactWithSales')} <img src={diagonalArrow} /></Button>
+        ) :<p>{additionalInfo}</p> }
+      </div>
         <div className={styles.parent}>
           {cardsData.map((card, index) => (
             <div className={styles.pricingCardContainer}>
               <PricingCard
                 key={index}
                 index={index}
-                title={card.title || t('title1')}
-                price={card.price || t('price1')}
+                title={card.title || t("title1")}
+                price={card.price || t("price1")}
                 setSelectedCard={setSelectedCard}
                 selectedCard={selectedCard}
                 buyBtn={false}
@@ -605,35 +1175,69 @@ const Pricing = () => {
         <BillingSlider
           setSliderValue={setSliderValue}
           sliderValue={sliderValue}
+          setDisplayValue={setDisplayValue}
+          displayValue={displayValue}
+          additionalInfo={additionalInfo}
+          setAdditionalInfo={setAdditionalInfo}
         />
       </div>
 
       <div className={styles.tableBenefitsContainer}>
-        <h2 className={styles.plansTitle}>
-          {t('comparisonOfPlans')}
-        </h2>
         <SubtitleTemplate
           stylesProp={{ maxWidth: "800px" }}
           text={
             <>
-              <p>
-               {t('processAnInvoice')}
-              </p>
-              <p>{t('doItInSeconds')}</p>
+              <p>“{t("companiesLost8minutes")}</p>
+              {/* <p>{t("doItInSeconds")}</p> */}
             </>
           }
         />
+          <h2 className={styles.plansTitle}>{t('with')} {' '} <strong>FacturaGpt</strong> {' '} <strong className={styles.green}>{t('youSave')}</strong>  {' '} {t('moreThan')} <strong>[xxx€]{t('perYear')}</strong> {' '} - <strong className={styles.green}>{t('equivalentToRecovering')}</strong> <strong>[YYY€] {t('perHour')}</strong>”</h2>
 
         <div className={styles.benefitsTable}>
+          <h3 className={styles.tablesTitle}>{t('accesTeamCommunity')}</h3>
           <DynamicTable
             columns={tableHeaders}
-            data={benefits}
+            data={dataAcessTeamCommunity}
+            renderRow={renderRow}
+            hideCheckbox={true}
+            father={"pricing"}
+          />
+          <h3 className={styles.tablesTitle}>{t('dynamicDatabases')}</h3>
+          <DynamicTable
+            columns={tableHeaders}
+            data={dynamicDatabases}
+            renderRow={renderRow}
+            hideCheckbox={true}
+            father={"pricing"}
+          />
+          <h3 className={styles.tablesTitle}>{t('documentManagementBilling')}</h3>
+          <DynamicTable
+            columns={tableHeaders}
+            data={documentManagementBilling}
+            renderRow={renderRow}
+            hideCheckbox={true}
+            father={"pricing"}
+          />
+          <h3 className={styles.tablesTitle}>{t('alertsAndNotification')}</h3>
+          <DynamicTable
+            columns={tableHeaders}
+            data={alertsAndNotification}
+            renderRow={renderRow}
+            hideCheckbox={true}
+            father={"pricing"}
+          />
+          <h3 className={styles.tablesTitle}>{t('infrastructureAndSecurity')}</h3>
+          <DynamicTable
+            columns={tableHeaders}
+            data={infrastructureAndSecurity}
             renderRow={renderRow}
             hideCheckbox={true}
             father={"pricing"}
           />
         </div>
       </div>
+      <FAQ father={'pricing'} showContactButton={true}/>
 
       <div className={styles.trustContainer}>
         <div className={styles.googleCard}>
@@ -696,24 +1300,23 @@ const Pricing = () => {
           </div>
         </div>
       </div>
+      <h1 className={styles.reviewsTitle}>{t("JoinUsToday")}</h1>
       <SubtitleTemplate
         stylesProp={{ maxWidth: "800px" }}
-        text={t('writeAReview')}
+        text={t("oneStepCloser")}
       />
 
-      <h1 className={styles.reviewsTitle}>{t('JoinUsToday')}</h1>
-      <SubtitleTemplate
+      {/* <SubtitleTemplate
         stylesProp={{ maxWidth: "800px" }}
-        text={t('oneStepCloser')}
-      />
+        text={t("oneStepCloser")}
+      /> */}
 
       <a href="/freetrial" className={styles.startButton}>
-        {t('freeTrial')} <img src={diagonalArrow} />
+        {t("freeTrial")} <img src={diagonalArrow} />
       </a>
 
       <CookiePopup />
-      <FooterLanding/>
-
+      <FooterLanding />
     </div>
   );
 };
