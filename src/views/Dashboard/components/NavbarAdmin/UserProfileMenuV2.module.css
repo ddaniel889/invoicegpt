@@ -1,0 +1,408 @@
+.menuOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding-top: 60px;
+  padding-right: 20px;
+}
+
+.menuContainer {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  width: 320px;
+  max-height: 600px;
+  overflow-y: auto;
+  animation: slideIn 0.2s ease-out;
+  border: 1px solid #d0d0d0;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Header del usuario */
+.userHeader {
+  padding: 20px;
+  border-bottom: 1px solid rgba(173, 155, 176, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.userAvatar {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+.userAvatar :global(.profileModalTemplate) {
+  width: 48px !important;
+  height: 48px !important;
+}
+
+.userAvatar :global(.profileModalTemplate img),
+.userAvatar :global(.profileModalTemplate .initials) {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 50% !important;
+}
+
+.userAvatar :global(.camContainer) {
+  position: absolute !important;
+  bottom: -2px !important;
+  right: -2px !important;
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  border: 2px solid #e5e7eb !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  color: #6b7280 !important;
+  transition: all 0.2s ease !important;
+  padding: 0 !important;
+}
+
+.userAvatar :global(.camContainer:hover) {
+  background: #f3f4f6 !important;
+  color: #374151 !important;
+}
+
+.userAvatar :global(.camContainer .icon) {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+.userInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}
+
+.userName {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #000000;
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+
+.userName::after {
+  content: '+';
+  color: #10a37f;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.userEmail {
+  margin: 0;
+  font-size: 14px;
+  color: #d5d7db;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* Separador después del header */
+.userHeaderSeparator {
+  height: 15px;
+  background: transparent;
+}
+
+/* Sección de Workspace */
+.workspaceSection {
+  padding: 20px;
+  border-bottom: 1px solid rgba(173, 155, 176, 0.3);
+}
+
+.sectionTitle {
+  margin: 0 0 12px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #d5d7db;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.workspaceList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.workspaceItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.workspaceItem:hover {
+  background: #f9fafb;
+}
+
+.workspaceItem.selected {
+  background: #f0f9ff;
+  border: 1px solid #0ea5e9;
+}
+
+.workspaceIcon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.workspaceInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.workspaceName {
+  font-size: 14px;
+  font-weight: 500;
+  color: #000000;
+  line-height: 1.2;
+}
+
+.workspaceRole {
+  font-size: 12px;
+  color: #10a37f;
+  line-height: 1.2;
+}
+
+.checkmark {
+  color: #000000;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.newWorkspaceItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px dashed #d1d5db;
+  margin-top: 4px;
+}
+
+.newWorkspaceItem:hover {
+  background: #f9fafb;
+  border-color: #9ca3af;
+}
+
+.newWorkspaceItem .workspaceIcon {
+  color: #6b7280;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.newWorkspaceItem .workspaceName {
+  color: #6b7280;
+}
+
+/* Secciones del menú */
+.menuSection {
+  padding: 12px 0;
+}
+
+.menuItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+  font-family: inherit;
+  font-size: 14px;
+  color: #000000;
+}
+
+.menuItem:hover {
+  background: #f9fafb;
+}
+
+.menuItem.highlighted {
+  background: #f0fdf4;
+  color: #059669;
+}
+
+.menuItem.highlighted:hover {
+  background: #ecfdf5;
+}
+
+.menuItemContent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-height: 24px;
+}
+
+.menuIcon {
+  color: #000000;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.menuItem:hover .menuIcon {
+  color: #000000;
+}
+
+.menuItem.highlighted .menuIcon {
+  color: #059669;
+}
+
+.menuText {
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.shortcut {
+  font-size: 12px;
+  color: #9ca3af;
+  background: #f3f4f6;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+/* Scrollbar personalizado */
+.menuContainer::-webkit-scrollbar {
+  width: 6px;
+}
+
+.menuContainer::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 3px;
+}
+
+.menuContainer::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+.menuContainer::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .menuOverlay {
+    padding-top: 70px;
+    padding-right: 10px;
+  }
+  
+  .menuContainer {
+    width: 280px;
+    max-height: 500px;
+  }
+  
+  .userHeader {
+    padding: 16px;
+  }
+  
+  .workspaceSection,
+  .menuSection {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+/* Dark mode support - Solo cuando el tema es dark */
+.menuContainer[data-theme="dark"] {
+  background: #1f2937;
+  border-color: #374151;
+}
+
+.menuContainer[data-theme="dark"] .userHeader,
+.menuContainer[data-theme="dark"] .workspaceSection,
+.menuContainer[data-theme="dark"] .menuSection {
+  border-color: #374151;
+}
+
+.menuContainer[data-theme="dark"] .userName {
+  color: #f9fafb;
+}
+
+.menuContainer[data-theme="dark"] .userEmail {
+  color: #9ca3af;
+}
+
+.menuContainer[data-theme="dark"] .sectionTitle {
+  color: #9ca3af;
+}
+
+.menuContainer[data-theme="dark"] .workspaceName {
+  color: #f9fafb;
+}
+
+.menuContainer[data-theme="dark"] .workspaceRole {
+  color: #9ca3af;
+}
+
+.menuContainer[data-theme="dark"] .menuItem {
+  color: #d1d5db;
+}
+
+.menuContainer[data-theme="dark"] .menuItem:hover {
+  background: #374151;
+}
+
+.menuContainer[data-theme="dark"] .menuIcon {
+  color: #9ca3af;
+}
+
+.menuContainer[data-theme="dark"] .menuItem:hover .menuIcon {
+  color: #d1d5db;
+}
+
+.menuContainer[data-theme="dark"] .shortcut {
+  background: #374151;
+  color: #9ca3af;
+} 
