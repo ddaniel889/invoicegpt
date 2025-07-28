@@ -544,7 +544,7 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
                 }
               }
             }
-            console.log('esto es filteredTable',filteredTable)
+
 
             if(!filteredTable){
               await dispatch(createTable({ headers: headerTable, name: "", type: "contacts" })); 
@@ -564,7 +564,6 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
             }
             }
 
-            console.log('esto es filteredTable',filteredTable)
 
 
             await dispatch(  createTableData({ tableId: filteredTable._id, headers: filteredTable.headers, data: contactData, type:'contacts' })); 

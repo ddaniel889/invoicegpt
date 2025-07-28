@@ -630,6 +630,8 @@
     cursor: pointer;
 
     svg {
+        color: var(--16C097-fill);
+        fill   :var(--16C097-fill);
         width: 22px;
         padding:0px
     }
