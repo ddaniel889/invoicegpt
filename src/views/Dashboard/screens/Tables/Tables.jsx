@@ -59,10 +59,10 @@ import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices";
 import { formatAgoDate } from "../../../../utils/agoDateUtil";
 import { getAllContacts } from "../../../../actions/contacts";
 import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
+// Main component for managing and displaying tables (contacts, assets, docs)
 const Tables = () => {
+  // Redux hooks and state variables for UI and logic
   const dispatch = useDispatch();
-  // const [tables, setTables] = useState([]);
-  // const [tableDataMap, setTableDataMap] = useState({});
   const { t } = useTranslation(["Contacts", "Assets"]);
   const dynamicTableRef = useRef(null);
   const [contactSelected, setContactSelected] = useState([]);
@@ -77,27 +77,7 @@ const Tables = () => {
   const [showNewBill, setShowNewBill] = useState(false);
   const [editingTableId, setEditingTableId] = useState(null);
   const [editedTableName, setEditedTableName] = useState("");
-  const selectRef = useRef(null);
-  const { tables, tableDataMap, totalPaginationTables, currentTableNew } =
-    useSelector((state) => state.user);
-  const {
-    user,
-    tableView,
-    contactsTableLength,
-    firstTimeContact,
-    assetsTableLength,
-    firstTimeAssets,
-    docsTableLength,
-    firstTimeDocs,
-  } = useSelector((state) => state.user);
-  const navigate = useNavigate();
-  const { id } = useParams();
-  const popupButtonRef = useRef([]);
-  const longPressTriggeredRef = useRef(false);
-  const timerRef = useRef(null);
-  const { contactLimitSlice, contactPageSlice } = useSelector(
-    (state) => state.pagination
-  );
+
   const [currentTableId, setCurrentTableId] = useState(null);
   const [currentTableType, setCurrentTableType] = useState(null);
   const [showPopupNewContact, setShowPopupNewContact] = useState(false);
@@ -121,6 +101,73 @@ const Tables = () => {
     "# Transacciones": "Mayor a menos",
     "Ingresos/Costes": "Ingresos de mayor a menor",
   });
+
+  const [stats, setStats] = useState([
+    { title: t('assets'), total: 0 },
+    { title: t('contacts'), total: 0 },
+    { title: t('docs'), total: 0 },
+    { title: t('transactions'), total: 0 },
+    {
+      title: t('newTable'),
+      action: async () => {
+        await dispatch(
+          createTable({ headers: headersTable, name: "", type: "blank" })
+        );
+        getAllTables();
+        const res = await dispatch(getTablesWithCounts())
+        console.log('res', res)
+        if (id) {
+          navigate('/admin/tables')
+        }
+
+      },
+    },
+  ]);
+
+  const [allTransactionsInfo, setAllTransactionsInfo] = useState([]);
+  const [allAssetsInfo, setAllAssetsInfo] = useState([]);
+  const [selectedIds, setSelectedIds] = useState([]);
+
+  const [selectedRowIndex, setSelectedRowIndex] = useState(null);
+  const [selectedAgent, setSelectedAgent] = useState(false);
+  const [showCreateParameterFromPopup, setShowCreateParameterFromPopup] = useState(false);
+  const [showSelectAgent, setShowSelectAgent] = useState(false);
+  const optionsDropdown = [t('#0000ff'), t('#10A37f'), t('#F6851b'), t('#000000'), t('#d4af37')];
+  const [optionSelected, setOptionSelected] = useState([]);
+  const [tableSelectedColor, setTableSelectedColor] = useState(true)
+
+
+  const selectRef = useRef(null);
+
+  const popupButtonRef = useRef([]);
+  const longPressTriggeredRef = useRef(false);
+  const timerRef = useRef(null);
+
+  // Selection logic for contacts/assets/docs
+  const inputRefs = useRef({});
+
+  const inputRef = useRef(null);
+
+
+  const { tables, tableDataMap, totalPaginationTables, currentTableNew } =
+    useSelector((state) => state.user);
+  const {
+    user,
+    tableView,
+    contactsTableLength,
+    firstTimeContact,
+    assetsTableLength,
+    firstTimeAssets,
+    docsTableLength,
+    firstTimeDocs,
+  } = useSelector((state) => state.user);
+  const navigate = useNavigate();
+  const { id } = useParams();
+
+  const { contactLimitSlice, contactPageSlice } = useSelector(
+    (state) => state.pagination
+  );
+  
 
   const options = [
     {
@@ -194,10 +241,6 @@ const Tables = () => {
     },
   ];
 
-  // console.log('id', id)
-  // console.log('esto es tableView',tableView)
-
-  // console.log('esto es tabledataMap', tableDataMap)
 
   const headersTable = [
     {
@@ -396,11 +439,15 @@ const Tables = () => {
     ],
   };
 
+  /**
+   * Fetches filtered data for a specific table from backend.
+   * Applies current search, pagination, and filter options.
+   */
   const fetchTableData = async (tableId) => {
     // console.log('recogiendo data de: ', tableId)
     // const res = await dispatch(getTableData(tableId));
 
-    const res = await dispatch(
+    dispatch(
       getTableDataFiltered({
         tableId,
         search: searchTerm,
@@ -422,6 +469,10 @@ const Tables = () => {
     // }
   };
 
+  /**
+   * Loads all tables (or a single table by id) and fetches their data.
+   * Used on initial load and when tables are updated.
+   */
   const getAllTables = async () => {
     let res;
     let tables = [];
@@ -429,7 +480,7 @@ const Tables = () => {
     if (id) {
       res = await dispatch(getTableById({ tableId: id }));
       if (res.payload?.table) {
-        console.log("esta es la nueva tabla", res?.payload?.table);
+        console.log('esta es la nueva tabla', res?.payload?.table)
         tables = [res.payload.table]; // Convertimos en array para iterar igual
       }
     } else {
@@ -439,6 +490,7 @@ const Tables = () => {
       }
     }
 
+    console.log("tables", tables);
     if (tables.length > 0) {
       for (let table of tables) {
         await fetchTableData(table._id);
@@ -446,38 +498,103 @@ const Tables = () => {
     }
   };
 
-  const [stats, setStats] = useState([
-    { title: t("assets"), total: 0 },
-    { title: t("contacts"), total: 0 },
-    { title: t("docs"), total: 0 },
-    { title: t("transactions"), total: 0 },
-    {
-      title: t("newTable"),
-      action: async () => {
-        const response = await dispatch(
-          createTable({ headers: headersTable, name: "", type: "blank" })
-        );
-        getAllTables();
-        const res = await dispatch(getTablesWithCounts());
-        console.log("res", res);
-        if (id) {
-          navigate("/admin/tables");
-        }
-      },
-    },
-  ]);
+  
 
-  //   useEffect(() => {
-  //     const fetchStats = async () => {
-  //       const response = await fetch(`${apiUrl}/stats`);
-  //     }
-  //   }, []);
   useEffect(() => {
     getAllTables();
   }, [id]);
 
+  // Effect: closes dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (selectRef.current && !selectRef.current.contains(event.target)) {
+        setActiveSelectIndex(null);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  // Effect: closes popup on wheel scroll
+  useEffect(() => {
+    if (!selectedRowIndex) return;
+
+    const onWheel = (e) => {
+      setSelectedRowIndex(null);
+
+      if (dynamicTableRef.current) {
+        dynamicTableRef.current.scrollBy({
+          top: e.deltaY,
+          behavior: "auto",
+        });
+      }
+    };
+
+    document.addEventListener("wheel", onWheel, {
+      passive: true,
+      capture: true,
+    });
+    return () =>
+      document.removeEventListener("wheel", onWheel, {
+        capture: true,
+      });
+  }, [selectedRowIndex]);
+
+  // Effect: navigates to chat when agent is selected
+  useEffect(() => {
+    if (selectedAgent?._id) {
+      navigate(`/admin/chat/${selectedAgent._id}`, {
+        state: {
+          rowId:
+            "Necesito más información sobre el asset @" + talkToAIAssetInfo._id,
+          // rowId: 'necesito que me des mas informacion acerda de este asset: ' + talkToAIAssetInfo._id,
+          selectedAgentState: selectedAgent,
+        },
+      });
+    }
+  }, [selectedAgent._id]);
+
+  // Effect: resets new table state on unmount
+  useEffect(() => {
+    return () => {
+      dispatch(setCurrentTableNew([]));
+    };
+  }, []);
+
+  // Effect: loads table view config if missing
+  useEffect(() => {
+    if (!tableView || tableView.length === 0) fnTableView();
+  }, []);
+
+  // Effect: disables body scroll when popup is open
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, []);
+
+  // Effect: refetches table data when filters/pagination change
+  useEffect(() => {
+    const fn = async () => {
+      for (let table of tables) {
+        getTableWithFilter(table._id);
+      }
+    };
+    if (tables.length > 0) fn(tables);
+  }, [limit, page, searchTerm, selectedOption]);
+
+  
+
+  /**
+   * Creates a new row in a table and refreshes its data.
+   * Used for adding contacts, assets, or docs.
+   */
   const createData = async (tableId, headers, data, type) => {
-    const res = await dispatch(
+    await dispatch(
       createTableData({ tableId, headers, data, type })
     );
     await fetchTableData(tableId);
@@ -485,27 +602,12 @@ const Tables = () => {
     console.log("ress", response);
   };
 
-  const renderRow = (row, index, onSelect, orderedColumns) => {
-    return (
-      <tr key={index}>
-        <td>
-          <input type="checkbox" />
-        </td>
-        {orderedColumns.map((column, i) => (
-          <td key={i}>{row[column.key] || ""}</td>
-        ))}
-      </tr>
-    );
-  };
 
-  const toggleContactSelection = async (contactId) => {
-    setSelectedContactIds((prev) =>
-      prev.includes(contactId)
-        ? prev.filter((id) => id !== contactId)
-        : [...prev, contactId]
-    );
-  };
 
+  /**
+   * Checks if a date is recent (within last 5 minutes).
+   * Used to highlight new rows.
+   */
   const recient = (fecha) => {
     const fechaObj =
       fecha instanceof Date
@@ -522,6 +624,10 @@ const Tables = () => {
     return diffMs >= 0 && diffMs < 5 * 60 * 1000;
   };
 
+  /**
+   * Returns a CSS class for a document state.
+   * Used for coloring state indicators.
+   */
   const getStateClass = (state) => {
     switch (state.toLowerCase()) {
       case t("paid"):
@@ -539,13 +645,16 @@ const Tables = () => {
     }
   };
 
+  /**
+   * Saves the edited table name to backend and refreshes table info.
+   */
   const handleSaveName = async (table) => {
-    await dispatch(
+    dispatch(
       updateTableName({ tableId: table._id, newName: editedTableName })
     );
     getAllTables();
     setEditingTableId(null);
-    const response = await dispatch(refreshTableInfo({ tableId: table._id }));
+    dispatch(refreshTableInfo({ tableId: table._id }));
   };
   const typeIcons = {
     contacts: <IconContact />,
@@ -554,24 +663,11 @@ const Tables = () => {
     blank: <IconTables />,
   };
 
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (selectRef.current && !selectRef.current.contains(event.target)) {
-        setActiveSelectIndex(null);
-      }
-    };
+  
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
+  
 
-  const inputRefs = useRef({});
-
-  const [allTransactionsInfo, setAllTransactionsInfo] = useState([]);
-  const [allAssetsInfo, setAllAssetsInfo] = useState([]);
-  const [selectedIds, setSelectedIds] = useState([]);
+  
   const selectAllContacts = (data, tableId) => {
     if (contactSelected?.[tableId]?.length === data?.length) {
       setContactSelected((prevItem) => {
@@ -609,8 +705,11 @@ const Tables = () => {
     });
   };
 
-  const inputRef = useRef(null);
+  
 
+  /**
+   * Handles mouse down for long-press selection of a row.
+   */
   const handleMouseDown = (index, row, tableId) => {
     longPressTriggeredRef.current = false;
     timerRef.current = setTimeout(() => {
@@ -620,11 +719,16 @@ const Tables = () => {
     }, 600);
   };
 
+  /**
+   * Clears long-press timer on mouse up.
+   */
   const handleMouseUp = () => {
     clearTimeout(timerRef.current);
   };
 
-  const [selectedRowIndex, setSelectedRowIndex] = useState(null);
+  /**
+   * Handles actions popup for a row (edit, delete, share, etc).
+   */
   const handleActions = (rowIndex, transaction, tableId) => {
     setShowPopup(false);
     setShowPopupNewContact(false);
@@ -634,55 +738,28 @@ const Tables = () => {
     setCurrentTableId(tableId);
   };
 
-  useEffect(() => {
-    if (!selectedRowIndex) return;
+  
 
-    const onWheel = (e) => {
-      setSelectedRowIndex(null);
-
-      if (dynamicTableRef.current) {
-        dynamicTableRef.current.scrollBy({
-          top: e.deltaY,
-          behavior: "auto",
-        });
-      }
-    };
-
-    document.addEventListener("wheel", onWheel, {
-      passive: true,
-      capture: true,
-    });
-    return () =>
-      document.removeEventListener("wheel", onWheel, {
-        capture: true,
-      });
-  }, [selectedRowIndex]);
-
+  /**
+   * Deletes a row from a table and refreshes its data.
+   */
   const handleDelete = async (tableId, rowId) => {
     await dispatch(deleteRowTable({ tableId, rowId }));
     dispatch(getTableData(tableId));
   };
 
-  const [showSelectAgent, setShowSelectAgent] = useState(false);
-  const [selectedAgent, setSelectedAgent] = useState(false);
-  const [talkToAIAssetInfo, setTalkToAIAssetInfo] = useState(null);
+  /**
+   * Opens agent selection modal for "Talk to AI" action.
+   */
   const talkToAi = () => {
     setShowSelectAgent(true);
   };
 
-  useEffect(() => {
-    if (selectedAgent?._id) {
-      navigate(`/admin/chat/${selectedAgent._id}`, {
-        state: {
-          rowId:
-            "Necesito más información sobre el asset @" + talkToAIAssetInfo._id,
-          // rowId: 'necesito que me des mas informacion acerda de este asset: ' + talkToAIAssetInfo._id,
-          selectedAgentState: selectedAgent,
-        },
-      });
-    }
-  }, [selectedAgent._id]);
+  
 
+  /**
+   * Duplicates an asset/contact/doc row in the table.
+   */
   const handleDoubleAsset = async (tableId, columns, assetData, type) => {
     let newasset = { ...assetData };
     delete newasset._id;
@@ -697,6 +774,9 @@ const Tables = () => {
     }
   };
 
+  /**
+   * Renders a row for contacts table, with actions and selection.
+   */
   const contactRenderRow = (
     row,
     index,
@@ -929,6 +1009,9 @@ const Tables = () => {
     </tr>
   );
 
+  /**
+   * Renders a row for assets table, with actions and selection.
+   */
   const assetRenderRow = (
     row,
     index,
@@ -1183,6 +1266,9 @@ const Tables = () => {
     </tr>
   );
 
+  /**
+   * Renders a row for documents table, with actions and selection.
+   */
   const documentRenderRow = (
     row,
     index,
@@ -1461,16 +1547,25 @@ const Tables = () => {
     </tr>
   );
 
+  /**
+   * Toggles selection for a row by id.
+   */
   const toggleSelection = (id) => {
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
     );
   };
 
+  /**
+   * Loads table view configuration from backend.
+   */
   const fnTableView = async () => {
     await dispatch(getVariable({ type: "tableView" }));
   };
 
+  /**
+   * Saves ordered columns configuration for a table.
+   */
   const setOrderedTable = async (orderedColumns, key, id) => {
     // console.log('esto es  orderedColumns entra en setOrderedTable',orderedColumns)
     // console.log('esto es id entra en setOrderedTable',id)
@@ -1511,6 +1606,9 @@ const Tables = () => {
       fnTableView();
     }
   };
+  /**
+   * Saves column widths configuration for a table.
+   */
   const setWidthColumn = async (columnWidths, id) => {
     // console.log('esto es columnWidths en  setWidthColumn',columnWidths)
     // console.log('esto es id wn  setWidthColumn',id)
@@ -1527,16 +1625,11 @@ const Tables = () => {
     fnTableView();
   };
 
-  useEffect(() => {
-    return () => {
-      dispatch(setCurrentTableNew([]));
-    };
-  }, []);
+  
 
-  useEffect(() => {
-    if (!tableView || tableView.length === 0) fnTableView();
-  }, []);
-
+  /**
+   * Handles click on a row to open popup for editing/viewing.
+   */
   const handleClick = (row, tableId, tableType) => {
     if (!longPressTriggeredRef.current) {
       if (tableType == "contacts") {
@@ -1581,6 +1674,9 @@ const Tables = () => {
       }
     }
   };
+  /**
+   * Handles double click on a row to navigate to detail page.
+   */
   const handleDoubleClick = (row, tableId, tableType) => {
     setShowPopup(false);
     if (tableType == "contacts") {
@@ -1613,6 +1709,9 @@ const Tables = () => {
     }
   };
 
+  /**
+   * Fetches contacts with current filters.
+   */
   const contactFn = async () => {
     await dispatch(
       getAllContacts({
@@ -1628,9 +1727,9 @@ const Tables = () => {
     );
   };
 
-  const [showCreateParameterFromPopup, setShowCreateParameterFromPopup] =
-    useState(false);
-
+  /**
+   * Saves a new parameter for a table.
+   */
   const saveParameter = async (parameter, tableId) => {
     if (tableView?.parametersTables?.[tableId]?.length > 0)
       await dispatch(
@@ -1663,15 +1762,11 @@ const Tables = () => {
     await dispatch(getVariable({ type: "tableView" }));
   };
 
-  const [contactData, setContactData] = useState({});
+  
 
-  useEffect(() => {
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, []);
-
+  /**
+   * Fetches table data with current filters.
+   */
   const getTableWithFilter = (tableId) => {
     dispatch(
       getTableDataFiltered({
@@ -1688,93 +1783,11 @@ const Tables = () => {
     );
   };
 
-  let totalPagination = 0;
+  
 
-  useEffect(() => {
-    const fn = async () => {
-      for (let table of tables) {
-        await getTableWithFilter(table._id);
-      }
-    };
-    if (tables.length > 0) fn(tables);
-  }, [limit, page, searchTerm, selectedOption]);
-
-  const optionsDropdown = [
-    t("#0000ff"),
-    t("#10A37f"),
-    t("#F6851b"),
-    t("#000000"),
-    t("#d4af37"),
-  ];
-
-  const customOptions = [
-    {
-      key: "paid",
-      name: t("Paid"),
-      label: (
-        <span style={{ color: "#009F7A", fontWeight: "bold" }}>
-          {t("Paid")}
-        </span>
-      ),
-    },
-    {
-      key: "pending",
-      name: t("pending"),
-      label: (
-        <span style={{ color: "#FF9D00", fontWeight: "bold" }}>
-          {t("pending")}
-        </span>
-      ),
-    },
-    {
-      key: "fail",
-      name: t("defaulted"),
-      label: (
-        <span style={{ color: "#FF5500", fontWeight: "bold" }}>
-          {t("defaulted")}
-        </span>
-      ),
-    },
-    {
-      key: "defeated",
-      name: t("due"),
-      label: (
-        <span style={{ color: "#C5221F", fontWeight: "bold" }}>{t("due")}</span>
-      ),
-    },
-    {
-      key: "canceled",
-      name: t("voided"),
-      label: (
-        <span style={{ color: "#8A0300", fontWeight: "bold" }}>
-          {t("voided")}
-        </span>
-      ),
-    },
-    {
-      key: "draft",
-      name: t("draft"),
-      label: (
-        <span style={{ color: "#4F5660", fontWeight: "bold" }}>
-          {t("draft")}
-        </span>
-      ),
-    },
-  ];
-
-  const colors = ["#0000ff", "#10A37f", "#F6851b", "#000000", "#d4af37"];
-
-  let index = null;
-  index = customOptions.findIndex(
-    (option) => option.key == document?.statusColor
-  );
-
-  //  console.log('esto es label',find.label)
-  const [optionSelected, setOptionSelected] = useState([]);
-  const [tableSelectedColor, setTableSelectedColor] = useState(true);
-
-  // console.log('esto es optionSelected', optionSelected)
-
+  /**
+   * Handles color change for a table.
+   */
   const handleChangeColor = async (options, table) => {
     setOptionSelected([
       ...optionSelected?.filter((option) => option.id !== table._id),
@@ -1797,6 +1810,7 @@ const Tables = () => {
     }
   };
 
+  // Main render: displays tables, popups, and modals
   return (
     <div
       className={`${styles.mainContainer} ${showPopupNewTransaction ? styles.sectionTableMoreBill : showPopup ? styles.sectionTableMore : ""}`}
@@ -2085,7 +2099,7 @@ const Tables = () => {
                             const res = await dispatch(
                               deleteTable({ tableId: table._id })
                             );
-                            dispatch(
+                            await dispatch(
                               createVariable({
                                 variableData: {
                                   category: "tableView",
@@ -2393,6 +2407,7 @@ const Tables = () => {
               setShowPopupNewAsset(boolean);
             }}
             // setShowAddTags={setShowAddTags}
+           
             // setSelectedTags={setSelectedTags}
             // selectedTags={selectedTags}
             // setTags={setTags}
