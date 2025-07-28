@@ -4,7 +4,7 @@ import star from "../../assets/star.svg";
 import { useTranslation } from "react-i18next";
 
 const BillingSlider = ({ sliderValue, setSliderValue,additionalInfo, setAdditionalInfo,displayValue, setDisplayValue }) => {
-  const { t } = useTranslation("billingSlides");
+  const { t } = useTranslation("billingSlider");
 
   const calculateProgress = () => {
     const min = 0;

@@ -46,7 +46,9 @@
   padding: 10px 8px;
   box-sizing: border-box;
   height: 50px;
-
+  @media (width<=800px) {
+    flex-direction: row-reverse;
+  }
   .name {
     display: flex;
     align-items: center;
@@ -922,7 +924,9 @@
   justify-content: flex-start;
   gap: 8px;
   width: 100%;
-
+@media (width<=800px) {
+  display: none;
+}
   /* padding: 10px; */
   /* border-bottom: 1px solid #e0e0e0; */
   >div {
@@ -998,7 +1002,8 @@
     border-radius: 8px;
     padding: 6px 6px;
     border: 1px solid var(--ececf1-border);
-    min-width: 300px;
+    max-width: 300px;
+    width: 100%;
     transition: all 0.3s ease;
 
     svg {

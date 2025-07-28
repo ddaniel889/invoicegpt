@@ -4338,7 +4338,24 @@ const ChatView = ({ }) => {
   const {
      searchTerm: searchTermState
   } = useSelector((state) => state.chat);
-
+  const [pendingMessage, setPendingMessage] = useState(null);
+  useEffect(() => {
+    if (selectedAgent && pendingMessage) {
+      console.log("Reintentando mensaje pendiente...");
+      handleChat({
+        text: pendingMessage.text,
+        agent: selectedAgent?.name,
+        agentId: selectedAgent?._id,
+      })
+      // handleSendMessage({
+      //   ...pendingMessage,
+      //   agentName: selectedAgent.name,
+      //   agentId: selectedAgent._id,
+      // });
+      setPendingMessage(null);
+    }
+  }, [selectedAgent,pendingMessage]);
+  
   const handleSendMessage = async ({
     text = false,
     type,
@@ -4358,6 +4375,18 @@ const ChatView = ({ }) => {
 
 
     if (agentName == "" || agentName == undefined) {
+          // Guardar mensaje pendiente
+          console.log('no hay agente, colocando en pendiente esto:',text)
+    setPendingMessage({
+      text,
+      type,
+      timestamp,
+      agentId,
+      record,
+      isRAG,
+      file,
+      newChat,
+    });
       setShowCorporativeModal(true);
       setCorporativeTitle(t("itIsNecessarySelectAgent"));
       setCorporativeMessage(t("selectAgentToEnableMessage"));

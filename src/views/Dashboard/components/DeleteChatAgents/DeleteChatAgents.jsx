@@ -18,6 +18,7 @@ import { deleteNotification, logicalDeletedAccount } from "../../../../actions/u
 import { useNavigate } from "react-router-dom";
 
 import { setChatList } from "../../../../slices/chatSlices";
+import { setShowModal } from "../../../../slices/userSlices";
 
 
 const DeleteChatAgents = ({
@@ -114,14 +115,16 @@ const DeleteChatAgents = ({
         await dispatch(deleteAllChatsAgent({ type: "all" }));
       }
 
-      setDeleteChats(false);
+      dispatch(setShowModal(false))
+      // setDeleteChats(false);
     } else {
       setPasswordError(true);
     }
-    setVariant('confirm')
+    // setVariant('confirm')
   };
   const close = () => {
-    setDeleteChats(false);
+    dispatch(setShowModal(false))
+    // setDeleteChats(false);
   };
 
   const textsByType = {

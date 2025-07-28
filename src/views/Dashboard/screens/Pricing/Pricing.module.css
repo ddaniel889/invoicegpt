@@ -643,3 +643,12 @@ font-size: 30px;
     color: #10A37F;
    }
 }
+
+.whatInclude{
+  color: #18181B;
+  font-size: 35px;
+  font-weight: 500;
+  span{
+    font-weight: bold;
+  }
+}

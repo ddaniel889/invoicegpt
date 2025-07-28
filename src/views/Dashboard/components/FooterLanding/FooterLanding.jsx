@@ -50,7 +50,7 @@ const FooterLanding = ({variant}) => {
         <a href="/register" className={styles.link}>
           {t("register")}
         </a>
-        <a href="/pricing" className={styles.link}>
+        <a href="/contact" className={styles.link}>
           {t("contact")}
         </a>
         <a href="/terms" className={styles.link}>
