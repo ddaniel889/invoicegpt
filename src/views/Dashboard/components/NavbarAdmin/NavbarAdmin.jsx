@@ -876,28 +876,16 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const menuRef = useRef(null);
   const profileIconRef = useRef(null);
 
-  useEffect(() => {
-    function handleClickOutside(event) {
-      if (
-        menuRef.current &&
-        !menuRef.current.contains(event.target) &&
-        profileIconRef.current &&
-        !profileIconRef.current.contains(event.target)
-      ) {
-        dispatch(setShowModal(false))
 
-        // setIsMenuOpen(false);
-      }
-    }
-    if (showModal == 'profileSetting') {
-      document.addEventListener("mousedown", handleClickOutside);
+
+  // Sincronizar showModal con isMenuOpen
+  useEffect(() => {
+    if (showModal === 'profileSetting') {
+      setIsMenuOpen(true);
     } else {
-      document.removeEventListener("mousedown", handleClickOutside);
+      setIsMenuOpen(false);
     }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [showModal == 'profileSetting']);
+  }, [showModal]);
 
   const menuItems = [
     {
@@ -1371,6 +1359,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               dispatch(setShowModal(false))
             }}
             triggerRef={menuRef}
+
           />
         </div>
       </div>
