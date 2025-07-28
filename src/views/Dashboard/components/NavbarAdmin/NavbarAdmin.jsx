@@ -1079,7 +1079,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                   }
   },[selectedCurrency])
 
-
+  const clickTimeout = useRef(null);
   return (
     <>
       {isOpenNews && (
@@ -1304,8 +1304,15 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             <div
               ref={profileIconRef}
               onClick={() => {
-            dispatch(setShowModal('profileSetting'))
-
+                // Espera por si se trata de un doble clic
+                clickTimeout.current = setTimeout(() => {
+                  dispatch(setShowModal('profileSetting'));
+                }, 200); // 200ms es estándar para distinguir clicks
+              }}
+              onDoubleClick={() => {
+                // Si es doble clic, cancela el onClick y navega
+                clearTimeout(clickTimeout.current);
+                navigate('/admin/home'); // cambia la ruta si es necesario
               }}
               className={styles.profileContainer}
             >
@@ -1347,12 +1354,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             </div>
           </div>
           <UserProfileMenuV2 
-            isOpen={isMenuOpen}
+            isOpen={showModal == 'profileSetting'}
             onClose={() => {
-              setIsMenuOpen(false);
-              dispatch(setShowModal(false));
+              dispatch(setShowModal(false))
             }}
-            triggerRef={profileIconRef}
+            triggerRef={menuRef}
+
           />
         </div>
       </div>
