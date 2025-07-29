@@ -1051,7 +1051,8 @@
 
   .NavarSearchExpandList {
     padding: 4px;
-    background: var(--white-background);
+    /* background: var(--white-background); */
+    background-color: #181818;
     border-radius: 8px;
     border: none;
     position: absolute;
@@ -1062,11 +1063,14 @@
     display: inline-flex;
     flex-direction: column;
     gap: 10px;
+    max-height: 80%;
+    overflow-y: scroll;
+    
 
     >ul {
       padding: 0px;
       margin: 0px;
-      overflow-y: scroll;
+      /* overflow-y: scroll; */
       max-height: 500px;
       width: 100%;
       display: inline-flex;
@@ -1075,6 +1079,9 @@
 
       &::-webkit-scrollbar {
         display: none;
+      }
+      h4{
+        color: var(--white-color);
       }
     }
 
@@ -1092,12 +1099,15 @@
         width: 100%;
         padding: 6px;
         border-radius: 8px;
-        border: 1px solid var(--f5-border);
-        background: var(--fa-background);
+        /* border: 1px solid var(--f5-border); */
+        /* background: var(--fa-background); */
+        background-color: #181818;
         cursor: pointer;
+        
 
         &:hover {
-          background: var(--white-color);
+          /* background: var(--white-color); */
+          background-color:#555555;
         }
 
         .NavarSearchExpandItemIcon {
@@ -1108,7 +1118,11 @@
           min-width: 45px;
           height: 45px;
           background: var(--f5-background);
+          /* background-color: #181818; */
           border-radius: 10px;
+        }
+        .darkColor{
+          border-radius: 100%;
         }
 
         .NavarSearchExpandItemContentText {
@@ -1122,13 +1136,15 @@
           .NavarSearchExpandItemContentTextTitle {
             font-size: 14px;
             font-weight: 500;
-            color: var(--black-color);
+            /* color: var(--black-color); */
+            color: var(--white-color);
           }
 
           .NavarSearchExpandItemContentTextDescription {
             font-size: 12px;
             font-weight: 400;
-            color: var(--black-color);
+            /* color: var(--black-color); */
+            color: var(--white-color);
             margin: 0px;
           }
         }
@@ -1140,15 +1156,89 @@
       .NavarSearchExpandItemContent {
         justify-content: center;
         padding: 20px;
-        background: var(--f5-background);
-        border: 1px dashed var(--ececf1-border);
+        /* background: var(--f5-background); */
+        background-color: #181818;
+        /* border: 1px dashed var(--ececf1-border); */
 
         .NavarSearchExpandItemContentTextDescription {
           text-align: center;
-          color: var(--818181-color);
+          /* color: var(--818181-color); */
+          color: var(--white-color);
           font-style: italic;
         }
       }
     }
+  }
+}
+
+.typeContact {
+  display: flex;
+  /* background-color: var(--white-background); */
+   background-color: #181818;
+  border-radius: 6px;
+  -webkit-border-radius: 6px;
+  -moz-border-radius: 6px;
+  -ms-border-radius: 6px;
+  -o-border-radius: 6px;
+  padding: 12px 20px;
+  gap: 20px;
+  width: 100%;
+  height: fit-content;
+  box-sizing: border-box;
+  /* overflow-x: auto; */
+
+
+  button {
+    background-color: transparent;
+    cursor: pointer;
+    /* color: var(--_6-color); */
+    color: var(--white-color);
+    font-family: Inter;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 24px;
+    border-radius: 8px;
+    -webkit-border-radius: 8px;
+    -moz-border-radius: 8px;
+    -ms-border-radius: 8px;
+    -o-border-radius: 8px;
+    /* border: 1px solid transparent !important; */
+    border: none !important;
+    /* flex: 1; */
+    background-color: transparent;
+    max-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    outline: none;
+    gap: 10px;
+
+    span{
+      /* background-color: var(--white-background); */
+      background-color: var(--ed-background);
+      color: #181818;
+                  height: 16px;
+            width: 16px;
+            display: flex
+;
+            padding: 2px;
+            border-radius: 4px;
+            justify-content: center;
+            align-items: center;
+    }
+}
+
+ .selected {
+    /* background-color: var(--ececf1-background); */
+    background-color: #656565;
+    /* color: var(--_0d-color); */
+    border-radius: 8px;
+    border:none !important;
+    box-shadow:
+      0px 0px 2px 0px var(--_00000008-shadow),
+      0px 0px 0px 0px var(--_00000000-shadow),
+      0px 0px 0px 0px var(--_00000000-shadow);
   }
 }

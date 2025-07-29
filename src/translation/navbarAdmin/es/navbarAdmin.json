@@ -251,5 +251,8 @@
   "bots":"Bots",
   "defaulted": "Incumplido",
   "due": "Vencido",
-  "voided": "Anulado"
+  "voided": "Anulado",
+  "allSingular":"Todo",
+  "otherTables":"Otras tablas",
+  "quickAccess":"Accesos rapidos"
 }

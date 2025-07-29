@@ -4,6 +4,9 @@ import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useState, useEffect, useRef } from 'react';
 import newChatWithAgent from "../../assets/newChatWithAgent.svg"
+import { ReactComponent as NewAgentIconGreen } from "../../assets/newAgentIconGreen.svg";
+import { ReactComponent as NewChatIconGreen } from "../../assets/newChatIconGreen.svg";
+import { v4 as uuidv4 } from "uuid";
 // import { fetchByMenu } from '../../../../slices/chatSlice';
 // import { clearCurrentChat } from '../../../../slices/chatSlice';
 import apiBackend from "@src/apiBackend.js";
@@ -43,7 +46,7 @@ import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
 import horizontalDots from "../../assets/S3/horizontalDots.svg";
 
 
-import { setShowModal } from "../../../../slices/userSlices";
+import { setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
 import { getAgentById } from "../../../../actions/chat";
 import { set } from 'date-fns';
 // import { setSelectedAgent } from "../../../../slices/chatSlices";
@@ -86,6 +89,7 @@ const ChatExplorer = ({
 
   const [agentId, setAgentId] = useState(null);
   const [chatId, setChatId] = useState(null);
+
 
 
   useEffect(() => {
@@ -142,6 +146,8 @@ const ChatExplorer = ({
   }, [searchTermState, dispatch]);
 
   useEffect(() => {
+    
+  console.log('esto es chatList', chatList)
     if (chatList.length > 0) {
       dispatch(setChatList(chatList));
       // setChats(chatList);
@@ -438,12 +444,14 @@ const ChatExplorer = ({
   const onClicNewChat = (e) => {       
     console.log('creando nuevo chat')
     //const handleSendMessage = async (text = false, agent, agentId, file) => {
+
       const new_id = uuidv4();
       localStorage.setItem("selectedChatId", "");
      navigate(`/admin/chat/${agentId}/${new_id}`);
     // const new_id = uuidv4();
     // localStorage.setItem("selectedChatId", "");
   // navigate(`/admin/chat/${agentId}/${new_id}`);
+
   }
 
 
@@ -459,7 +467,7 @@ const ChatExplorer = ({
       <div
         className={`${styles.asideBar} ${isMobile ? styles.mobileMenu : ""} ${swiped ? "" : styles.offAsideBar}`}
       >
-        <SearchIconWithIcon
+        {/* <SearchIconWithIcon
           ref={searchInputRef}
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
@@ -468,18 +476,16 @@ const ChatExplorer = ({
           onClickIconRight={() => addMessage()}
           selectedAgent={selectedAgent}
           customShadowContainer={{width: "29px",height: "30px",left: "49%"}}
-        // handleSendMessage={handleSendMessage}
         >
           <div
             style={{ marginLeft: "5px" }}
             className={styles.searchIconsWrappers}
             >
             /
-            {/* aca */}
-            {/* <img src={l} alt="kIcon" /> */}
           </div>
-          
-        </SearchIconWithIcon>
+
+        </SearchIconWithIcon> */}
+
 
         <div className={styles.chatsContainer}>
           {selectedAgent && (
@@ -490,6 +496,7 @@ const ChatExplorer = ({
                     navigate("/admin/chat");
                     dispatch(setSelectedAgent(null));
                     dispatch(setMessages([]));
+                    dispatch(setGlobalSearch(""))
                     localStorage.removeItem("selectedAgentId");
                     localStorage.removeItem("selectedChatId");
                     dispatch(clearCurrentChat());
@@ -577,6 +584,7 @@ const ChatExplorer = ({
                               className={`${chatId === chat.id ? styles.active : ""}`}
                               onClick={() => {
                                 localStorage.setItem("selectedChatId", chat.id);
+                                dispatch(setGlobalSearch(""))
                                 navigate(
                                   `/admin/chat/${agentId || selectedAgent._id}/${chat.id}`
                                 );
@@ -669,6 +677,7 @@ const ChatExplorer = ({
                         key={agent._id}
                         onClick={() => {
                           dispatch(setSelectedAgent(agent));
+                          dispatch(setGlobalSearch(""))
                           setImage(agent.image);
                           localStorage.setItem("selectedAgentId", agent._id);
                           localStorage.removeItem("selectedChatId");
@@ -727,6 +736,7 @@ const ChatExplorer = ({
                         key={agent._id}
                         onClick={() => {
                           dispatch(setSelectedAgent(agent));
+                          dispatch(setGlobalSearch(""))
                           setImage(agent.image);
                           localStorage.setItem("selectedAgentId", agent._id);
                           localStorage.removeItem("selectedChatId");
@@ -892,12 +902,18 @@ const ChatExplorer = ({
 
                   // dispatch(setShowModal('deleteChats'))
 
+                  // await dispatch(emptyChat({chatId: currentChat.id}))
+                  // await dispatch(setEmptyChat(currentChat.id))
+                  console.log('esto es currentChat',currentChat)
+                  console.log('esto es selectedOption',selectedOption)
                   dispatch(setShowModal({
                     modal: 'deleteChats',
                     type: 'chats',
                     variant: 'simple',
                     selectedOption: selectedOption.chat
                   }))
+
+                 
 
 
                   // setShowDeleteChatsAgents(true)
@@ -943,15 +959,18 @@ const ChatExplorer = ({
           selectedAgent? onClicNewChat(e) : addMessage()
             }}>
           {/*aca*/}
-          {selectedAgent ?  <img 
+          {selectedAgent ?  
+            <NewChatIconGreen />
+          // <img 
           // onClick={(e) => { e.stopPropagation();            onClicNewChat(e)}} 
-            className={styles.searchContainerL} src={newChatWithAgent} alt="newChatIcon" />
+            // className={styles.searchContainerL} src={newChatWithAgent} alt="newChatIcon" />
             : <>
-            <img
+            <NewAgentIconGreen/>
+            {/* <img
             src={agentNewIcon}
             className={styles.searchContainerL}
-            // onClick={() => addMessage()}
-            />
+            onClick={() => addMessage()}
+            /> */}
             {/* {count > 0 && (
                 <div className={styles.count}>
                   {count}

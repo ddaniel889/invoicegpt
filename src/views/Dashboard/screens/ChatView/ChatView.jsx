@@ -107,7 +107,7 @@ import { setShowAutomation, } from "@src/slices/userSlices";
 import { setAsset, setFatherNewAsset, setIdFatherNewAsset } from "../../../../slices/assetsSlices.js";
 import { setContact, setFatherIdNewContact, setFatherNewContact } from "../../../../slices/contactsSlices.js";
 import { setMessageDocsShow, setMessageDocsData, setMessageDocsDocId, setMessageDocsSelectedSection, createAppFile } from "../../../../slices/docsSlices";
-import { setEmptyChat } from "../../../../slices/chatSlices.js";
+import { setChatList, setEmptyChat } from "../../../../slices/chatSlices.js";
 import { languageFlags } from "../../../../utils/flags.js";
 import { apiUrl } from "../../../../apiBackend.js";
 import { getAgents } from "../../../../actions/agents.js";
@@ -179,6 +179,7 @@ export const ChatBody = ({
   chatAutomate,
   selectedAutomateChat,
   apiUrl,
+  chatList,
   // selectedAgent
 }) => {
 
@@ -2057,7 +2058,6 @@ console.log('noMessages',noMessages)
 
   useEffect(() => {
     if (messages?.length > 0) {
-      // console.log('esto es messages',messages)
       const reversedIndex = messages.slice().reverse().findIndex(message => message.type == "me" && message.text.includes("sk-"));
       const realIndex = reversedIndex === -1 ? -1 : messages?.length - 1 - reversedIndex;
       // console.log('findToken',realIndex)
@@ -2577,9 +2577,6 @@ console.log('noMessages',noMessages)
     if((messages.length > 0 && !bottomNext) || (inputValue.length > 0 && !bottomNext) )setBottomNext(true)
       if(messages.length === 0 && inputValue.length == 0 && bottomNext) setBottomNext(false)
   },[messages,inputValue])
-
-
-
 
 
   return (
@@ -5094,6 +5091,7 @@ const ChatView = ({ }) => {
         setIsPaused={setIsPaused}
         isPaused={isPaused}
         apiUrl={apiUrl}
+        chatList={chatList}
       />
       {showNewAgent && (
         <NewAgentComponent

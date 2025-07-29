@@ -67,6 +67,12 @@
             border-bottom: none;
         }
 
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+          }
+
         .menuItem {
             position: relative;
             display: flex;
@@ -111,9 +117,6 @@
                 /* background: red; */
                 border-radius: 6px;
 
-                
-            
-
                 svg {
                     width: 21px;
                     height: 21px;
@@ -124,8 +127,8 @@
 
                 label{
                         position: absolute;
-    bottom: 0;
-    right: 0;
+                            bottom: 0;
+                            right: 0;
                 }
 
             }
