@@ -91,40 +91,47 @@
 
 .typeContact {
   display: flex;
-  background-color: var(--f3-background);
-  border-radius: 6px;
-  padding: 6px;
+  background-color: #ECECF0;
+  border-radius: 8px;
+  padding: 2px;
   gap: 10px;
-  width: 100%;
+  width: fit-content;
   box-sizing: border-box;
 }
 
 .typeContact button {
   background-color: transparent;
   cursor: pointer;
-  color: var(--_b4-color);
+  color: #0A0A0A;
   font-family: Inter;
-  font-size: 16px;
+  font-size: 11px;
   font-style: normal;
   font-weight: 500;
   line-height: 24px;
   border-radius: 8px;
   border: 1px solid transparent !important;
   flex: 1;
-  height: 40px;
+  height: 24px;
   max-height: 50px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
+  text-wrap: nowrap;
+  svg{
+    fill: #6E6E80;
+    color: #6E6E80;
+    height: 15px;
+    width: 15px;
+  }
+}
 
   .typeIcon {
-    color: var(--_b4-color);
-    fill: var(--_b4-color);
+    color: #6E6E80;
+    fill: #6E6E80;
     height: 20px;
     width: 20px;
   }
-}
 
 .typeContact .selected {
   background-color: var(--white-background);
@@ -135,9 +142,9 @@
     0 0 0 0 var(--black-color),
     0 0 0 0 var(--black-color);
 
-  .typeIcon {
-    color: var(--_0d-color);
-    fill: var(--_0d-color);
+  svg {
+    color: #0A0A0A;
+    fill: #0A0A0A;
   }
 }
 
@@ -486,5 +493,42 @@
     justify-content: space-between;
     gap: 10px;
     cursor: pointer;
+  }
+}
+
+
+.detectAutomaticallyIcon{
+  height: 15px !important;
+  width: 15px !important;
+  fill: #000000;
+}
+
+.headerNotificationSound{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.notificationSoundSelect{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #6E6E80;
+}
+
+.testAudio{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.activateKeyContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  justify-content: start;
+  p{
+    font-weight: 400;
+    font-size: 15px;
   }
 }

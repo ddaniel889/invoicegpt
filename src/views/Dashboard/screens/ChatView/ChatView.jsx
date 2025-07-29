@@ -183,7 +183,7 @@ export const ChatBody = ({
   // selectedAgent
 }) => {
 
-
+console.log('messages desde chatbody',agentId)
   const [t] = useTranslation(["ChatView", "Preview"]);
 
   const navigate = useNavigate();
@@ -1539,7 +1539,7 @@ export const ChatBody = ({
       text: t("createAnAgent"),
       action: () => {
         // setIdSelectedAgent(null);
-        navigate(`/admin/agent`, { state: { backgroundLocation: location } });
+        navigate(`/admin/bot`, { state: { backgroundLocation: location } });
       },
     },
     {
@@ -1866,7 +1866,7 @@ export const ChatBody = ({
     const selectedChatId = localStorage.getItem('selectedChatId');
     const noMessages = messages?.length === 0;
     const shouldShow = !isAgentPopup && !selectedChatId;
-
+console.log('noMessages',noMessages)
     if (shouldShow) {
       if (windowWidth >= 768) {
         setShouldRenderActions(!inputValue && noMessages);
@@ -3501,35 +3501,26 @@ export const ChatBody = ({
             )}
           </div>
 
-          {selectedAgent?.instructions?.length > 0 &&
-            messages?.length === 0 && (
-              <div className={styles.buttonContainer}>
-                {selectedAgent.instructions.map((instruction, index) => (
-                  <button
-                    key={index}
-                    onClick={() =>
-                      handleChat({
-                        text: instruction.title,
-                        agent: selectedAgent?.name,
-                      })
-                    }
-                  >
-                    {instruction.title}
-                  </button>
-                ))}
-              </div>
-            )}
-
-          {isAgentPopup
-            ? userData?.instructions &&
-            messages?.length === 0 && (
-              <div className={styles.buttonContainer}>
-                {userData?.instructions.map((instruction, index) => (
-                  <button key={index}>{instruction.title}</button>
-                ))}
-              </div>
-            )
-            : null}
+          {messages?.length === 0 && (
+  <div className={styles.buttonContainer}>
+    {(selectedAgent?.instructions?.length > 0
+      ? selectedAgent.instructions
+      : userData?.instructions
+    )?.map((instruction, index) => (
+      <button
+        key={index}
+        onClick={() =>
+          handleChat({
+            text: instruction.title,
+            agent: selectedAgent?.name || null,
+          })
+        }
+      >
+        {instruction.title}
+      </button>
+    ))}
+  </div>
+)}
 
           <div
             ref={chatTextContainerRef}
@@ -4833,7 +4824,7 @@ const ChatView = ({ }) => {
   const handleChat = (action) => {
     // setIsLoadBot(true);
     if (action.id == 0) {
-      navigate(`/admin/agent`, { state: { backgroundLocation: location } });
+      navigate(`/admin/bot`, { state: { backgroundLocation: location } });
       setUserData({
         Capabilities: [
           {
@@ -5833,7 +5824,7 @@ const ViewerContainer = ({ message }) => {
     } else if (type === 'contacts') {
       navigate(`/admin/contacts/${data._id}`)
     } else if (type === 'agents') {
-      navigate(`/admin/agents/${data._id}`)
+      navigate(`/admin/bots/${data._id}`)
     }
   }
 

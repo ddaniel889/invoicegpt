@@ -932,9 +932,9 @@ const infrastructureAndSecurity = [
       </td>
       <td>
         {row.free == "include" ? (
-          <Included />
+          <Included height="15px"/>
         ) : row.free == "not include" ? (
-          <NotIncluded />
+          <NotIncluded height="15px"/>
         ) : (
           row.free
         )}
@@ -942,9 +942,9 @@ const infrastructureAndSecurity = [
       <td>
         {" "}
         {row.basic == "include" ? (
-          <Included />
+          <Included height="15px"/>
         ) : row.basic == "not include" ? (
-          <NotIncluded />
+          <NotIncluded height="15px"/>
         ) : (
           row.basic
         )}
@@ -952,9 +952,9 @@ const infrastructureAndSecurity = [
       <td>
         {" "}
         {row.autonomous == "include" ? (
-          <Included />
+          <Included height="15px"/>
         ) : row.autonomous == "not include" ? (
-          <NotIncluded />
+          <NotIncluded height="15px"/>
         ) : (
           row.autonomous
         )}
@@ -962,9 +962,9 @@ const infrastructureAndSecurity = [
       <td>
         {" "}
         {row.professional == "include" ? (
-          <Included />
+          <Included height="15px"/>
         ) : row.professional == "not include" ? (
-          <NotIncluded />
+          <NotIncluded height="15px"/>
         ) : (
           row.professional
         )}
@@ -972,9 +972,9 @@ const infrastructureAndSecurity = [
       <td>
         {" "}
         {row.business == "include" ? (
-          <Included />
+          <Included height="15px"/>
         ) : row.business == "not include" ? (
-          <NotIncluded />
+          <NotIncluded height="15px"/>
         ) : (
           row.business
         )}
@@ -982,9 +982,9 @@ const infrastructureAndSecurity = [
       <td>
         {" "}
         {row.company == "include" ? (
-          <Included />
+          <Included height="15px"/>
         ) : row.company == "not include" ? (
-          <NotIncluded />
+          <NotIncluded height="15px"/>
         ) : (
           row.company
         )}
@@ -992,9 +992,9 @@ const infrastructureAndSecurity = [
       <td>
         {" "}
         {row.corporation == "include" ? (
-          <Included />
+          <Included height="15px"/>
         ) : row.corporation == "not include" ? (
-          <NotIncluded />
+          <NotIncluded height="15px"/>
         ) : (
           row.corporation
         )}

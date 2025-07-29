@@ -185,38 +185,38 @@ const handleDeleteInstruction = (indexToRemove) => {
 
   return (
     <div className={styles.newAgentSection}>
-      <div className={styles.typesPrompts}>
-        <div
+      <div className={styles.typeContact}>
+        <button
           onClick={() => {
             setActions(null)
             setSelectedType("prompts")
           }}
-          className={selectedType === "prompts" ? styles.selectedType : ""}
+          className={selectedType === "prompts" ? styles.selected : ""}
         >
-          <PromptsIcon className={styles.PromptsIcon} />
           {t("Prompts")}
-        </div>
+          <PromptsIcon className={styles.PromptsIcon} />
+        </button>
 
-        <div
+        <button
           onClick={() => {
             setActions(null)
             setSelectedType("yourPrompts")
           }}
-          className={selectedType === "yourPrompts" ? styles.selectedType : ""}
+          className={selectedType === "yourPrompts" ? styles.selected : ""}
         >
-          <YourPromptsIcon />
           {t("yourPrompts")}
-        </div>
+          <YourPromptsIcon />
+        </button>
 
-        <div
+        <button
           onClick={() => {
             setActions(null)
             setSelectedType("default")
           }}
-          className={selectedType === "default" ? styles.selectedType : ""}
+          className={selectedType === "default" ? styles.selected : ""}
         >
           {t("default")}
-        </div>
+        </button>
       </div>
 
       {selectedType === "default" && (

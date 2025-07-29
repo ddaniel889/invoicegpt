@@ -383,7 +383,7 @@ const handleCapture = () => {
               <li>
                 <a
                   onClick={() => {
-                    navigate('/admin/agent')
+                    navigate('/admin/bot')
                     setMenuOpen(false)
                   }}
                 >
@@ -583,7 +583,7 @@ const handleCapture = () => {
               </li>
               <li
                 onClick={() => {
-                  navigate(`/admin/agent`);
+                  navigate(`/admin/bot`);
                 }}
               >
                 <GptsBlackIcon /> {t("gpts")}

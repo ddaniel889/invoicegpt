@@ -10,6 +10,7 @@ import { v4 as uuidv4 } from "uuid";
 // import { fetchByMenu } from '../../../../slices/chatSlice';
 // import { clearCurrentChat } from '../../../../slices/chatSlice';
 import apiBackend from "@src/apiBackend.js";
+import { v4 as uuidv4 } from "uuid";
 
 import {
   fetchByMenu,
@@ -175,7 +176,7 @@ const ChatExplorer = ({
 
   const addMessage = () => {
     dispatch(clearCurrentChat());
-    navigate(`/admin/agent`, { state: { backgroundLocation: location } });
+    navigate(`/admin/bot`, { state: { backgroundLocation: location } });
   };
 
   const handleDeleteMessage = async (chatId) => {
@@ -441,12 +442,16 @@ const ChatExplorer = ({
   const agent = selectedAgent || selectedOption?.agent;
 
   const onClicNewChat = (e) => {       
+    console.log('creando nuevo chat')
     //const handleSendMessage = async (text = false, agent, agentId, file) => {
-    //   setNewChat(true)
-    // handleSendMessage("","", selectedAgent.name,agentId,"",true )
-    const new_id = uuidv4();
-    localStorage.setItem("selectedChatId", "");
-  navigate(`/admin/chat/${agentId}/${new_id}`);
+
+      const new_id = uuidv4();
+      localStorage.setItem("selectedChatId", "");
+     navigate(`/admin/chat/${agentId}/${new_id}`);
+    // const new_id = uuidv4();
+    // localStorage.setItem("selectedChatId", "");
+  // navigate(`/admin/chat/${agentId}/${new_id}`);
+
   }
 
 
@@ -478,7 +483,9 @@ const ChatExplorer = ({
             >
             /
           </div>
+
         </SearchIconWithIcon> */}
+
 
         <div className={styles.chatsContainer}>
           {selectedAgent && (
@@ -799,19 +806,19 @@ const ChatExplorer = ({
                         dispatch(setSelectedAgent(selectedAgent));
                         // setIdSelectedAgent(selectedAgent._id);
                         // setChatAgentId(selectedAgent._id);
-                        navigate(`/admin/agent/${selectedAgent._id}`);
+                        navigate(`/admin/bot/${selectedAgent._id}`);
                         // dispatch(setFatherNewAgent("agent"));
                       } else {
                         dispatch(setSelectedAgent(selectedOption.agent));
                         // setIdSelectedAgent(selectedOption.agent._id);
                         // setChatAgentId(selectedOption.agent._id);
-                        navigate(`/admin/agent/${selectedOption.agent._id}`);
+                        navigate(`/admin/bot/${selectedOption.agent._id}`);
                         // dispatch(setFatherNewAgent("chat"));
                       }
                       setSelectedOption(null);
                     }}
                   >
-                    {t("editAgent")}
+                    {t("editBot")}
                   </li>
                 )}
                 <li
@@ -849,14 +856,14 @@ const ChatExplorer = ({
 
                   {agent?.pinned ? `${t("unpin")} `
                     : `${t("pin")} `}
-                  {t("agent")}
+                  {t("bot")}
                 </li>
                 {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && (
                   <li
                     onClick={async () => {
-                      setSelectedChatAgentToDelete(
-                        selectedAgent ? selectedAgent : selectedOption?.agent
-                      );
+                      // setSelectedChatAgentToDelete(
+                      //   selectedAgent ? selectedAgent : selectedOption?.agent
+                      // );
 
                       dispatch(setShowModal({
                         modal: 'deleteChats',
@@ -872,7 +879,7 @@ const ChatExplorer = ({
                       dispatch(getAgents({}));
                     }}
                   >
-                    {t("deleteAgent")}
+                    {t("deleteBot")}
                   </li>
                 )}
                 {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && (

@@ -20,6 +20,7 @@ import { createVariable,getVariable } from "../../../../../actions/user";
 import { ReactComponent as ContactIdentification } from "../../../assets/contactIdentificationIcon.svg";
 import { ReactComponent as InstructionsIcon } from "../../../assets/instructionsIcon.svg";
 import { ReactComponent as TemperatureIcon } from "../../../assets/temperatureIcon.svg";
+import { ReactComponent as ProgrammedResponsesIcon } from "../../../assets/ProgrammedResponsesIcon.svg";
 import { ReactComponent as CapabilitiesIcon } from "../../../assets/CapabilitiesIcon.svg";
 import ProfileModalTemplate from '../../ProfileModalTemplate/ProfileModalTemplate';
 
@@ -80,7 +81,8 @@ const AgentNavigation = ({  type,
       { id: "generalInformation", label: t('generalInformation'),Icon:ContactIdentification },
       { id: "instructions", label: t('instructions'),Icon:InstructionsIcon },
       { id: "temperature", label: t('temperature'),Icon:TemperatureIcon },
-      { id: "knowledgeAndSkills", label: t('knowledgeAndSkills'),Icon:CapabilitiesIcon },
+      { id: "programmedResponses", label: t('programmedResponses'),Icon:ProgrammedResponsesIcon },
+      { id: "knowledgeAndSkills", label: t('capabilities'),Icon:CapabilitiesIcon },
     ];
 
     const addParameter = () => {
@@ -137,7 +139,7 @@ const AgentNavigation = ({  type,
             headerStyle={{ width: "70%",opacity: !data._id && '0.4',cursor:!data._id&& "not-allowed",borderRadius:"999px",margin:"0 auto" }}
           >
             <PlayIcon width={18} height={18} style={{ color: "white" }} />
-            {t('testAgent')}
+            {t('test')}
           </Button>
     <ItemNavigation items={agentItems} />
     <Button
