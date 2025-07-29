@@ -20,7 +20,7 @@
   -ms-border-radius: 999px;
   -o-border-radius: 999px;
   text-wrap: nowrap;
-  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.452);
+  box-shadow: 0 3px 34px -10px  rgba(0, 0, 0, 0.452);
   img {
     height: 15px;
   }

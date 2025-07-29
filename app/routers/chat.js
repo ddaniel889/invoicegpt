@@ -19,7 +19,6 @@ const {
   updateChatPinnedController,
   updateChatNameController,
   deleteAgentController,
-  getChatAgentsController,
   deleteChatAgentController,
   updateMessagePinLikeController,
   deleteMessageController,
@@ -29,7 +28,9 @@ const {
   getPublicAgentsController,
   searchInWebController,
   duplicateAgent,
-  getAllAgentsWithCreatorController
+  getAllAgentsWithCreatorController,
+  scrapingController,
+  templateSaveController
 } = require("../controllers/chat");
 
 const chatByClientRouter = Router();
@@ -38,7 +39,7 @@ chatByClientRouter
 
   .get("/list", authenticateToken, getChatListController)
   .get("/:chatId/messages", authenticateToken, getChatMessagesController)
-  .get(`/:agentName/agentChat/messages/:type`, authenticateToken, getChatAgentsController)
+  // .get(`/:agentName/agentChat/messages/:type`, authenticateToken, getChatAgentsController)
   .delete("/:chatId", authenticateToken, deleteChatController)
   .post("/:agentId/:chatId/messages", authenticateToken, sendMessageController)
   .post("/:chatId/restart-messages", authenticateToken, restartLastMessageController)
@@ -66,6 +67,7 @@ chatByClientRouter
   .post("/get-images-agents", authenticateToken, getAgentImagesController)
   .post("/duplicate-agent", authenticateToken, duplicateAgent)
   .post("/get-public-agents-with-creator", authenticateToken, getAllAgentsWithCreatorController)
-  
+  .post("/scraping", authenticateToken, scrapingController)
+  .post("/template-save", authenticateToken, templateSaveController)
 
 module.exports = chatByClientRouter;

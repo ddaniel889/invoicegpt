@@ -65,10 +65,7 @@ const meetGPT = async ({
   return new Promise(async (resolve, reject) => {
     try {
       console.log('prompt', prompt)
-      console.log('docId', docId)
-      console.log('appId', appId)
-      console.log('replyId', replyId)
-      console.log('isRAG', isRAG)
+      console.log('scrapId', scrapId)
       // console.log('meetGPT - prompt', prompt);
 
 
@@ -294,7 +291,6 @@ const meetGPT = async ({
           },
         });
 
-        console.log('pre_response', pre_response.data.choices[0].message.content)
 
         const value_response = extractCodeBlocks(pre_response.data.choices[0].message.content)
 

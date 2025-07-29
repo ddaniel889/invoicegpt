@@ -506,6 +506,7 @@ const assistantAgent = async ({
   threadId = null,
   docId = null,
   appId = null,
+  scrapId = null,
   action = [],
   data = null,
 }) => {
@@ -515,6 +516,7 @@ const assistantAgent = async ({
     if (threadId) return { id: threadId, type: 'threadId' };
     if (docId) return { id: docId, type: 'docId' };
     if (appId) return { id: appId, type: 'appId' };
+    if (scrapId) return { id: scrapId, type: 'scrapId' };
     return { id: uuidv4(), type: 'threadId' };
   };
 
@@ -526,7 +528,8 @@ const assistantAgent = async ({
       chatId: chatId,
       threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
       docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-      appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null
+      appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
+      scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null
     };
   };
 
@@ -541,7 +544,8 @@ const assistantAgent = async ({
     chatId,
     threadId,
     docId,
-    appId
+    appId,
+    scrapId
   }) => {
     try {
       const {
@@ -663,7 +667,8 @@ entienda un joven de 7 años.
         chatId,
         threadId,
         docId,
-        appId
+        appId,
+        scrapId
       })
       console.log('fnAgent completed successfully')
     } catch (error) {
@@ -682,10 +687,10 @@ entienda un joven de 7 años.
     try {
       const currentIdInfo = getCurrentId();
 
-      if (!chat.data?.info 
+      if (!chat.data?.info
         || (!currentIdInfo.id && typeof data === 'object')
       ) {
-      
+
         let iniData = {}
         Object.keys(data || {}).map((item) => {
           iniData[item] = {
@@ -761,10 +766,10 @@ entienda un joven de 7 años.
           chatId,
           threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
           docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-          appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null
+          appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
+          scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null
         })
 
-        console.log('step3')
 
         resolve({
           success: true,
@@ -779,27 +784,34 @@ entienda un joven de 7 años.
 
         const key = Object.keys(chat.data.info || {}).find(key => chat.data.info[key].timestamp === info)
 
+        console.log('key', key, prompt)
         const assistantSystemPrompt = [{
           role: 'user',
           content: `
-Actúa como un asistente experto en procesamiento de datos.     
+Actúa como un asistente experto en procesamiento de datos entregando un JSON con la respuesta del usuario.     
       
 Devuelve un JSON con la siguiente estructura:
 {
-  "value": "valor del campo si es válido",
+  "name": "${key}",
+  "value": "el resultado que el usuario ha contestado, intenta resumir, mejor o analizar el valor1",
   "accuracy": 8, // Nivel de acierto de 0-10 (0=totalmente incorrecto, 10=perfecto)
   "confidence": 7, // Nivel de confianza de 0-10 (0=no sabe, 10=totalmente seguro)
   "feedback": "breve explicación del nivel de acierto"
 }
 
-Formato de la pregunta:
-- ${prompt}
+Parametro clave: 
+ - ${key}
 
 Formato del tipo: 
  - ${chat.data.info[key].type}
 
 Descripción del campo pendiente:	
  - ${chat.data.info[key].description}
+
+
+El usuario ha contestado:
+- ${prompt}
+
 
 CRITERIOS DE EVALUACIÓN:
 - accuracy 0-3: Respuesta completamente incorrecta o irrelevante
@@ -842,6 +854,7 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
 
         const value_response = extractCodeBlocks(assistantResponse.data.choices[0].message.content)
 
+        console.log('value_response', value_response)
 
         let json_response
         try {
@@ -934,7 +947,8 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
               chatId,
               threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
               docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-              appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null
+              appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
+              scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null
             })
           } else {
             await moveToNextQuestion({
@@ -946,7 +960,8 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
               chatId,
               threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
               docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-              appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null
+              appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
+              scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null
             })
           }
 
@@ -994,26 +1009,35 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
 
           await dbChat.insert(chat)
 
-          await sendTextData({
-            res,
-            data: {
-              text: chat.action.text || 'Proceso completado exitosamente',
-              variable: Object.entries(chat.data || {}).filter(([key]) => key !== 'info' && key !== 'undefined').map(([key, value]) => ({
-                key,
-                value,
-                description: chat.data.info?.[key]?.description || '',
-                type: chat.data.info?.[key]?.type || '',
-              })),
-              action: chat.action.automate || []
-            },
-            type: 'automate',
-            conf: buildConf(currentIdInfo)
-          })
+          if (typeofchat.action == 'object') {
+            await sendTextData({
+              res,
+              data: {
+                text: chat.action.text || 'Proceso completado exitosamente',
+                variable: Object.entries(chat.data || {}).filter(([key]) => key !== 'info' && key !== 'undefined').map(([key, value]) => ({
+                  key,
+                  value,
+                  description: chat.data.info?.[key]?.description || '',
+                  type: chat.data.info?.[key]?.type || '',
+                })),
+                action: chat.action.automate || []
+              },
+              type: 'automate',
+              conf: buildConf(currentIdInfo)
+            })
 
-          resolve({
-            success: true,
-            data: { type: 'end-process' }
-          })
+
+            resolve({
+              success: true,
+              data: { type: 'end-process' }
+            })
+          } else if(chat.action) {
+            resolve({
+              success: true,
+              value: json_response.value,
+              action: chat.action
+            })
+          }
           return
         }
 
@@ -1046,26 +1070,35 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
         const availableKeys = getAvailableKeysForNext(chat.data.info, chat.data);
 
         if (availableKeys.length === 0) {
-          await sendTextData({
-            res,
-            data: {
-              text: chat.action.text || 'Proceso completado exitosamente',
-              variable: Object.entries(chat.data || {}).filter(([key]) => key !== 'info' && key !== 'undefined').map(([key, value]) => ({
-                key,
-                value,
-                description: chat.data.info?.[key]?.description || '',
-                type: chat.data.info?.[key]?.type || '',
-              })),
-              action: chat.action.automate || []
-            },
-            type: 'automate',
-            conf: buildConf(currentIdInfo)
-          })
 
-          resolve({
-            success: true,
-            data: { type: 'end-process' }
-          })
+          if (typeof chat.action == 'object') {
+            await sendTextData({
+              res,
+              data: {
+                text: chat.action.text || 'Proceso completado exitosamente',
+                variable: Object.entries(chat.data || {}).filter(([key]) => key !== 'info' && key !== 'undefined').map(([key, value]) => ({
+                  key,
+                  value,
+                  description: chat.data.info?.[key]?.description || '',
+                  type: chat.data.info?.[key]?.type || '',
+                })),
+                action: chat.action.automate || []
+              },
+              type: 'automate',
+              conf: buildConf(currentIdInfo)
+            })
+            resolve({
+              success: true,
+              data: { type: 'end-process' }
+            })
+          } else if (chat.action) {
+            resolve({
+              success: true,
+              value: json_response.value,
+              action: chat.action
+            })
+          }
+
           return
         }
 
@@ -1097,26 +1130,33 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
         const keyPrompt = finalKeysToUse[Math.floor(Math.random() * finalKeysToUse.length)];
 
         if (!keyPrompt) {
-          await sendTextData({
-            res,
-            data: {
-              text: chat.action.text || 'Proceso completado exitosamente',
-              variable: Object.entries(chat.data || {}).filter(([key]) => key !== 'info' && key !== 'undefined').map(([key, value]) => ({
-                key,
-                value,
-                description: chat.data.info?.[key]?.description || '',
-                type: chat.data.info?.[key]?.type || '',
-              })),
-              action: chat.action.automate || []
-            },
-            type: 'automate',
-            conf: buildConf(currentIdInfo)
-          })
-
-          resolve({
-            success: true,
-            data: { type: 'end-process' }
-          })
+          if (typeof chat.action == 'object') {
+            await sendTextData({
+              res,
+              data: {
+                text: chat.action.text || 'Proceso completado exitosamente',
+                variable: Object.entries(chat.data || {}).filter(([key]) => key !== 'info' && key !== 'undefined').map(([key, value]) => ({
+                  key,
+                  value,
+                  description: chat.data.info?.[key]?.description || '',
+                  type: chat.data.info?.[key]?.type || '',
+                })),
+                action: chat.action.automate || []
+              },
+              type: 'automate',
+              conf: buildConf(currentIdInfo)
+            })
+            resolve({
+              success: true,
+              data: { type: 'end-process' }
+            })
+          } else if (chat.action) {
+            resolve({
+              success: true,
+              value: json_response.value,
+              action: chat.action
+            })
+          }
           return
         }
 
@@ -1182,7 +1222,8 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
             chatId,
             threadId,
             docId,
-            appId
+            appId,
+            scrapId
           })
         } else {
           await sendTextData({
@@ -1312,7 +1353,8 @@ const generateGuidedQuestion = async ({
       chatId: chatId,
       threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
       docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-      appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null
+      appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
+      scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null
     };
   };
 
@@ -1424,7 +1466,8 @@ const moveToNextQuestion = async ({
   chatId,
   threadId = null,
   docId = null,
-  appId = null
+  appId = null,
+  scrapId = null
 }) => {
 
   // Helper function to determine which ID to use
@@ -1432,6 +1475,7 @@ const moveToNextQuestion = async ({
     if (threadId) return { id: threadId, type: 'threadId' };
     if (docId) return { id: docId, type: 'docId' };
     if (appId) return { id: appId, type: 'appId' };
+    if (scrapId) return { id: scrapId, type: 'scrapId' };
     return { id: uuidv4(), type: 'threadId' };
   };
 
@@ -1443,7 +1487,8 @@ const moveToNextQuestion = async ({
       chatId: chatId,
       threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
       docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-      appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null
+      appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
+      scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null
     };
   };
 
@@ -1608,7 +1653,8 @@ const moveToNextQuestion = async ({
         chatId,
         threadId: currentIdInfo.type === 'threadId' ? currentIdInfo.id : null,
         docId: currentIdInfo.type === 'docId' ? currentIdInfo.id : null,
-        appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null
+        appId: currentIdInfo.type === 'appId' ? currentIdInfo.id : null,
+        scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null
       })
     } else {
       // No hay más preguntas, finalizar
