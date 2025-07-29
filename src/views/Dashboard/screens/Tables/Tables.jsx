@@ -59,9 +59,10 @@ import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices";
 import { formatAgoDate } from "../../../../utils/agoDateUtil";
 import { getAllContacts } from "../../../../actions/contacts";
 import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
+import { TableStatsComponent } from "../../components/TablesComponents/TableStatsComponent/TableStatsComponent";
 // Main component for managing and displaying tables (contacts, assets, docs)
 
-const TypeTable = ({ table, tableDataMap, contactSelected, dynamicTableRef, contactRenderRow, assetRenderRow, documentRenderRow, selectAllContacts, toggleSelection, setOrderedTable, setWidthColumn, recient }) => {
+const TypedTable = ({ table, tableDataMap, contactSelected, dynamicTableRef, contactRenderRow, assetRenderRow, documentRenderRow, selectAllContacts, toggleSelection, setOrderedTable, setWidthColumn, recient,t }) => {
   return table.type === "contacts" ? (
     <DynamicTable
       columns={table.headers}
@@ -127,24 +128,6 @@ const TypeTable = ({ table, tableDataMap, contactSelected, dynamicTableRef, cont
   );
 };
 
-const TableStatsComponent = ({ stats, styles, t }) => {
-    if (!stats || stats.length === 0) return null;
-    return stats.map((stat, index) => {
-      const isNewTable = stat.title === t("newTable");
-      console.log("esto es isNewTable", isNewTable);
-      return (
-        <div
-          key={index}
-          className={`${styles.infoAccount} ${isNewTable ? styles.newTable : ""}`}
-          onClick={isNewTable ? stat.action : undefined}
-        >
-          <h3>{stat.title}</h3>
-          <p>{stat.total}</p>
-        </div>
-      );
-    });
-};
-
 const RenderedTableComponents = ({
   tables,
   styles,
@@ -159,35 +142,38 @@ const RenderedTableComponents = ({
   toggleEditTable,
   toggleEditTableProps,
   
-  handleTableTypeUpdate,
-  handleTableTypeUpdateProps,
+  handleTableTypedUpdate,
+  handleTableTypedUpdateProps,
 
   processTableSelection,
   processTableSelectionProps,
+  
+  deleteTableAndUpdateView,
+  deleteTableAndUpdateViewProps,
 
   editingTableId,
   isChecked2,
   isChecked,
   setIsChecked,
+  setIsChecked2,
+  
   activeSelectIndex,
   setActiveSelectIndex,
-  deleteTableAndUpdateView,
-  setActiveTable,
   typeIcons,
   handleSaveName,
   editedTableName,
   setEditedTableName,
   typedTableProps,
+  selectRef,
   t
 }) => {
   if (!tables || tables.length === 0) return null;
-  console.log("esto es tables", tables);
   const dropdownOptions = [
     { value: "", label: "Seleccione categoría" },
-    { value: "contacts", label: "Contactos" },
-    { value: "assets", label: "Activos" },
-    { value: "docs", label: "Documentos" },
-    { value: "blank", label: "Sin definir" },
+    { value: "contacts", label: "contacts" },
+    { value: "assets", label: "assets" },
+    { value: "docs", label: "docs" },
+    { value: "blank", label: "undefined" },
   ]
   
   return tables.map((table, index) => (
@@ -246,7 +232,7 @@ const RenderedTableComponents = ({
           <PencilEdit
             onClick={toggleEditTable(
               toggleEditTableProps.editingTableId, 
-              toggleEditTableProps.table, 
+              table, 
               toggleEditTableProps.setEditingTableId, 
               toggleEditTableProps.handleSaveName, 
               toggleEditTableProps.setEditedTableName, 
@@ -258,12 +244,12 @@ const RenderedTableComponents = ({
         <div className={styles.editContainer}>
           <select
             value={table.type}
-            onChange={handleTableTypeUpdate(
-              handleTableTypeUpdateProps.headersByType,
-              handleTableTypeUpdateProps.headersTable,
+            onChange={handleTableTypedUpdate(
+              handleTableTypedUpdateProps.headersByType,
+              handleTableTypedUpdateProps.headersTable,
               dispatch,
               table,
-              handleTableTypeUpdateProps.getAllTables
+              handleTableTypedUpdateProps.getAllTables
             )}
           >
           { dropdownOptions.map(option => 
@@ -324,7 +310,13 @@ const RenderedTableComponents = ({
 
             {activeSelectIndex === index && (
               <div className={styles.selectContainer} ref={selectRef}>
-                <div onClick={deleteTableAndUpdateView(dispatch, table, tableView, setActiveSelectIndex, id, navigate)}>
+                <div onClick={deleteTableAndUpdateView(
+                  dispatch, 
+                  table, 
+                  deleteTableAndUpdateViewProps.tableView, 
+                  deleteTableAndUpdateViewProps.setActiveSelectIndex, 
+                  deleteTableAndUpdateViewProps.id, 
+                  deleteTableAndUpdateViewProps.navigate)}>
                   {t("delete")}
                 </div>
               </div>
@@ -332,7 +324,7 @@ const RenderedTableComponents = ({
             </div>
           </div>
 
-          <TypeTable table={table} {...typedTableProps} />
+          <TypedTable table={table} t={t} {...typedTableProps} />
 
     </div>
   ))
@@ -381,12 +373,12 @@ const Tables = () => {
   });
 
   const [stats, setStats] = useState([
-    { title: t('assets'), total: 0 },
-    { title: t('contacts'), total: 0 },
-    { title: t('docs'), total: 0 },
-    { title: t('transactions'), total: 0 },
+    { title: 'assets', total: 0 },
+    { title: 'contacts', total: 0 },
+    { title: 'docs', total: 0 },
+    { title: 'transactions', total: 0 },
     {
-      title: t('newTable'),
+      title: 'newTable',
       action: async () => {
         await dispatch(
           createTable({ headers: headersTable, name: "", type: "blank" })
@@ -887,7 +879,7 @@ const Tables = () => {
    * @param {Function} getAllTables - Function to refresh all tables after update.
    * @returns {Function} An async event handler function that processes the table type change.
    */
-  const handleTableTypeUpdate = (headersByType, headersTable, dispatch, table, getAllTables) => async (e) => {
+  const handleTableTypedUpdate = (headersByType, headersTable, dispatch, table, getAllTables) => async (e) => {
     const newType = e.target.value;
     // Si no seleccionó nada, no hagas nada
     if (!newType) return;
@@ -959,9 +951,8 @@ const Tables = () => {
    * @returns {Function} An async function that performs the deletion and view update
    */
   const deleteTableAndUpdateView = (dispatch, table, tableView, setActiveSelectIndex, id, navigate) => async () => {
-    const res = await dispatch(
-      deleteTable({ tableId: table._id })
-    );
+    console.log("table view", tableView);
+    await dispatch( deleteTable({ tableId: table._id }) );
     await dispatch(
       createVariable({
         variableData: {
@@ -984,6 +975,7 @@ const Tables = () => {
             }, {}),
           widthTables: Object.entries(
             tableView.widthTables
+            // there is a bug here, tableView.widthTables is not defined
           )
             .filter(([id, _]) => id !== table._id)
             .reduce((acc, [id, data]) => {
@@ -993,7 +985,6 @@ const Tables = () => {
         },
       })
     );
-    console.log("eliminando", res);
     setActiveSelectIndex(null);
     if (id) {
       navigate("/admin/tables");
@@ -2211,7 +2202,6 @@ const Tables = () => {
         newType: table.type,
         newHeaders: "",
         color: options,
-        // ...(newHeaders ? { newHeaders } : {}),
       })
     );
 
@@ -2234,7 +2224,7 @@ const Tables = () => {
       <div className={`${styles.tablesContainer}`}>
         {!id && (
           <div className={styles.headerInfoAccount}>
-            <TableStatsComponent stats={stats} styles={styles} t={t} />
+            <TableStatsComponent stats={stats} styles={styles} />
           </div>
         )}
 
@@ -2321,14 +2311,14 @@ const Tables = () => {
             }}
 
 
-            editingTableId={editingTableId}
             
-            handleTableTypeUpdate={handleTableTypeUpdate}
-            handleTableTypeUpdateProps={{
+            handleTableTypedUpdate={handleTableTypedUpdate}
+            handleTableTypedUpdateProps={{
               headersByType,
               headersTable,
               getAllTables
             }}
+
             processTableSelection={processTableSelection}
             processTableSelectionProps={{
               setShowPopupNewContact,
@@ -2340,14 +2330,19 @@ const Tables = () => {
               createData
             }}
 
-
+            deleteTableAndUpdateView={deleteTableAndUpdateView}
+            deleteTableAndUpdateViewProps={{
+              tableView,
+              setActiveSelectIndex,
+              id,
+              navigate
+            }}
 
             isChecked2={isChecked2}
             isChecked={isChecked}
             setIsChecked={setIsChecked}
             activeSelectIndex={activeSelectIndex}
             setActiveSelectIndex={setActiveSelectIndex}
-            deleteTableAndUpdateView={deleteTableAndUpdateView}
             setActiveTable={setActiveTable}
             typeIcons={typeIcons}
             handleSaveName={handleSaveName}
@@ -2355,6 +2350,7 @@ const Tables = () => {
             setEditedTableName={setEditedTableName}
             setWidthColumn={setWidthColumn}
             setOrderedTable={setOrderedTable}
+            selectRef={selectRef}
             t={t}
 
             typedTableProps={{
@@ -2536,21 +2532,6 @@ const Tables = () => {
               setShowPopup(boolean);
               setShowPopupNewAsset(boolean);
             }}
-            // setShowAddTags={setShowAddTags}
-           
-            // setSelectedTags={setSelectedTags}
-            // selectedTags={selectedTags}
-            // setTags={setTags}
-            // tags={tags}
-            // creatingBill={creatingBill}
-            // setShowNewAsset={setShowNewClient}
-            // setShowNewContact={setShowNewContact}
-            // showNewContact={showNewContact}
-            // showAddTags={showAddTags}
-            // limit={limit}
-            // page={page}
-            // searchTerm={searchTerm}
-            // fn={fn}
             setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
             tableId={currentTableId}
             tableType={currentTableType}
