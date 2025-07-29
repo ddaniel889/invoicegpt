@@ -1076,15 +1076,13 @@
 
   .message {
     >div {
+      max-width: 500px;
       font-size: 14px;
       background: var(--f9-background);
-      /* padding: 20px 10px; */
       padding: 10px;
       line-height: 22px;
       border-radius: 20px;
       color: var(--_3c3a3a-color);
-      /* white-space: pre-wrap; */
-      /* word-wrap: break-word; */
     }
   }
 }
