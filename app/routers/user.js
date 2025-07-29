@@ -72,6 +72,7 @@ getTokensController,
   getAllInvoicesById,
   getInvoicePdf,
   createTableController,
+  reorderedTableController,
   getTablesController,
   createTableDataController,
   getTableData,
@@ -178,6 +179,7 @@ userManagerRouter
   
   
   .post("/create-table", authenticateToken, createTableController)
+  .post("/reordered-table", authenticateToken, reorderedTableController)
   .put("/update-table-name", authenticateToken, updateTableNameController)
   .put("/delete-row-table", authenticateToken, deleteRowTableController)
   .get("/get-tables", authenticateToken, getTablesController)

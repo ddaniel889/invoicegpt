@@ -28,6 +28,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
   setCurrentPath,
+  setFromHome,
   setUserFiles,
 } from "../../../../slices/scalewaySlices";
 import l from "../../assets/lIcon.svg";
@@ -77,7 +78,7 @@ export default function FileExplorer({
   const { user } = useSelector((state) => state.user);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading } =
+  const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading,fromHome } =
     useSelector((state) => state.scaleway);
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -121,8 +122,10 @@ export default function FileExplorer({
     if (currentPath) {
       const encodedPath = encodeURIComponent(currentPath);
       const trimmed = encodedPath.split("%2F").slice(1).join("%2F");
-
-      if (trimmed && path !== trimmed) {
+      if(fromHome){
+        dispatch(setFromHome(false))
+      }
+      else if (trimmed && path !== trimmed) {
         navigate(`/admin/panel/path/${trimmed}`, { replace: true });
       }
     }

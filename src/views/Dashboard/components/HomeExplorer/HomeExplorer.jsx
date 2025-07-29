@@ -56,7 +56,7 @@ import { ReactComponent as TableIconColor } from "../../assets/tableIconColor.sv
 import { ReactComponent as FolderIconColor } from "../../assets/folderIconColor.svg";
 import TruncatedText from "../FileExplorer/TruncatedText/TruncatedText";
 import { setShowModal } from "../../../../slices/userSlices";
-import { getTablesWithCounts } from "../../../../actions/user";
+import { getTablesWithCounts, reorderedTable } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
 
 const HomeExplorer = ({ 
@@ -79,6 +79,16 @@ const HomeExplorer = ({
         user,
         tablesSidebar
     } = useSelector((state) => state.user);
+
+    const sortByOrder = (arr) =>  {
+        return [...arr].sort((a, b) => a.order - b.order);
+      }
+      const ordered = sortByOrder(tablesSidebar)
+    const [tables, setTables] = useState(ordered)
+
+    useEffect(() => {
+        setTables(ordered)
+    },[tablesSidebar])
 
 
     let isExpanded = isOpen;
@@ -421,18 +431,19 @@ const HomeExplorer = ({
     const sensors = useSensors(useSensor(PointerSensor));
 
     const handleDragEnd = (event) => {
-        // const { active, over } = event;
-        // if (!over) return;
-    
-        // if (active.id !== over.id) {
-        //   const oldIndex = parameters.findIndex((p) => p.id === active.id);
-        //   const newIndex = parameters.findIndex((p) => p.id === over.id);
-    
-        //   const reordered = arrayMove(parameters, oldIndex, newIndex);
-        //   setParameters((prev) => ({
-        //     ...prev,
-        //     parameters: reordered
-        //   }));
+        const { active, over } = event;
+        if (!over) return;
+
+        if (active.id !== over.id) {
+          const oldIndex = tables.findIndex((p) => p._id === active.id);
+          const newIndex = tables.findIndex((p) => p._id === over.id);
+
+          const reordered = arrayMove(tables, oldIndex, newIndex);
+
+
+          setTables(reordered);
+
+            dispatch(reorderedTable(reordered))
     
         //   if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
         //     if (assetTableId) {
@@ -491,7 +502,7 @@ const HomeExplorer = ({
         //       fn()
         //     }
         //   }
-        // }
+        }
       };
 
 
@@ -592,16 +603,16 @@ const HomeExplorer = ({
 
 
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={tablesSidebar?.length > 0 ? tablesSidebar.slice(0,( menuTable + 1) * tablePagination ).map(p => p._id) : []} strategy={verticalListSortingStrategy}>
+          <SortableContext items={tables?.length > 0 ? tables?.slice(0,( menuTable + 1) * tablePagination ).map(p => p._id) : []} strategy={verticalListSortingStrategy}>
             <ul>
               {/* {console.log("parameters", parameters)  }
           {console.log(parameters?.filter((item) =>
             item.name.toLowerCase().includes(searchTerm.toLowerCase()) && item.delete == false
           ))} */}
-              {tablesSidebar?.slice(0,( menuTable + 1) * tablePagination ).map((table, index) => (
+              {tables?.slice(0,( menuTable + 1) * tablePagination ).map((table, index) => (
                 <SortableItem
                   key={table._id}
-                  parameter={{...table, id: table._id}}
+                  parameter={table}
                   index={index}
                   action={() => {navigate(`/admin/tables/${table._id}`)
                   handleSidebarClose && handleSidebarClose()}}
@@ -654,7 +665,7 @@ const HomeExplorer = ({
                          onMouseLeave={(e) => isHover(null)}
                      >
                          <div className={styles.menuItemIcon}>
-                             {item.icon}
+                             {/* {item.icon} */} <p style={{fontSize:"40px"}}>-</p> 
                          </div>
                          <span>{item.name}</span>
                          {item.label && (
@@ -662,7 +673,7 @@ const HomeExplorer = ({
                          )}
                      </div>
                     )))}
-                     {tablesSidebar.length > 4 &&  
+                     {(tables.length > 4 &&  (menuTable + 1) * tablePagination < tables.length )&& 
                       (  more.map((item) => (
                          <div
                          key={item.name}

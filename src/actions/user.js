@@ -1305,6 +1305,33 @@ export const getInvoicePdf = createAsyncThunk(
     }
   }
 );
+
+export const reorderedTable = createAsyncThunk(
+  "user/create-table",
+  async (table, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.post(`/user/reordered-table`, {
+       table
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error reorderedTable:", error);
+      // return rejectWithValue(
+      //   error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
+      // );
+    }
+  }
+);
 export const createTable = createAsyncThunk(
   "user/create-table",
   async ({ headers, name, type }, { rejectWithValue }) => {
