@@ -41,6 +41,10 @@ import { ReactComponent as IconTables } from "../../components/HomeExplorer/asse
 import { ReactComponent as IconAsset } from "../../components/HomeExplorer/assets/icon-asset.svg";
 import { ReactComponent as TableLockClose } from "../../assets/tableLockClose.svg";
 import { ReactComponent as TableLockOpen } from "../../assets/tableLockOpen.svg";
+import { ReactComponent as ContactIconColor } from "../../assets/contactIconColor.svg";
+import { ReactComponent as AssetIconColor } from "../../assets/assetIconColor.svg";
+import { ReactComponent as DocIconColor } from "../../assets/docIconColor.svg";
+import { ReactComponent as TableIconColor } from "../../assets/tableIconColor.svg";
 import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { setContact, setContactTableId, setFatherNewContact } from "../../../../slices/contactsSlices";
@@ -528,10 +532,14 @@ const Tables = () => {
     const response = await dispatch(refreshTableInfo({ tableId: table._id }))
   };
   const typeIcons = {
-    contacts: <IconContact />,
-    docs: <IconDocument />,
-    assets: <IconAsset />,
-    blank: <IconTables />,
+    // contacts: <IconContact />,
+    // docs: <IconDocument />,
+    // assets: <IconAsset />,
+    // blank: <IconTables />,
+    contacts: <ContactIconColor/>,
+    docs: <DocIconColor />,
+    assets: <AssetIconColor />,
+    blank: <TableIconColor />,
   };
 
   useEffect(() => {
@@ -1633,7 +1641,7 @@ const handleChangeColor = async (options, table) => {
                   />
                 </div>
                 <div className={styles.tableNameEditContainer}>
-                  <div className={table.color ? styles.iconsTypeTableWhite : styles.iconsTypeTable} style={{background:table.color}}>
+                  <div className={table.color ? styles.iconsTypeTableWhite : styles.iconsTypeTable} style={{color:table.color}}>
                     {typeIcons[table.type] || null}
                   </div>
                   <input

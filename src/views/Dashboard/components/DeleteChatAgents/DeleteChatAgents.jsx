@@ -17,7 +17,7 @@ import { deleteAllAssets, getAllAssets } from "../../../../actions/assets";
 import { deleteNotification, logicalDeletedAccount } from "../../../../actions/user";
 import { useNavigate } from "react-router-dom";
 
-import { setChatList } from "../../../../slices/chatSlices";
+import { setChatList, setEmptyChat } from "../../../../slices/chatSlices";
 import { setShowModal } from "../../../../slices/userSlices";
 
 
@@ -64,6 +64,7 @@ const DeleteChatAgents = ({
         }
 
       } else if (type == "chats") {
+       await dispatch(setEmptyChat(selectedOption.id))
         const res = await dispatch(deleteChat({ chatId: selectedOption.id }));
         // console.log('selectedOption',selectedOption)
         if (res?.payload?.success) {

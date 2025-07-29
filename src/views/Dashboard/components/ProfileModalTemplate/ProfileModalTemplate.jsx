@@ -114,10 +114,10 @@ const ProfileModalTemplate = ({
           onError={() => setImgSrc(emptyImage)}
         />
         )}
-
+      {type !== "navbarAdmin" && 
         <div className={styles.camContainer} style={camStyles} onClick={triggerFileInput}>
           <CameraIcon className={styles.icon} />
-        </div>
+        </div>}
 
         <input
           type="file"

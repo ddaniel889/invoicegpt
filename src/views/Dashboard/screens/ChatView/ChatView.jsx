@@ -107,7 +107,7 @@ import { setShowAutomation, } from "@src/slices/userSlices";
 import { setAsset, setFatherNewAsset, setIdFatherNewAsset } from "../../../../slices/assetsSlices.js";
 import { setContact, setFatherIdNewContact, setFatherNewContact } from "../../../../slices/contactsSlices.js";
 import { setMessageDocsShow, setMessageDocsData, setMessageDocsDocId, setMessageDocsSelectedSection, createAppFile } from "../../../../slices/docsSlices";
-import { setEmptyChat } from "../../../../slices/chatSlices.js";
+import { setChatList, setEmptyChat } from "../../../../slices/chatSlices.js";
 import { languageFlags } from "../../../../utils/flags.js";
 import { apiUrl } from "../../../../apiBackend.js";
 import { getAgents } from "../../../../actions/agents.js";
@@ -179,10 +179,11 @@ export const ChatBody = ({
   chatAutomate,
   selectedAutomateChat,
   apiUrl,
+  chatList,
   // selectedAgent
 }) => {
 
-
+console.log('messages desde chatbody',agentId)
   const [t] = useTranslation(["ChatView", "Preview"]);
 
   const navigate = useNavigate();
@@ -1538,7 +1539,7 @@ export const ChatBody = ({
       text: t("createAnAgent"),
       action: () => {
         // setIdSelectedAgent(null);
-        navigate(`/admin/agent`, { state: { backgroundLocation: location } });
+        navigate(`/admin/bot`, { state: { backgroundLocation: location } });
       },
     },
     {
@@ -1865,7 +1866,7 @@ export const ChatBody = ({
     const selectedChatId = localStorage.getItem('selectedChatId');
     const noMessages = messages?.length === 0;
     const shouldShow = !isAgentPopup && !selectedChatId;
-
+console.log('noMessages',noMessages)
     if (shouldShow) {
       if (windowWidth >= 768) {
         setShouldRenderActions(!inputValue && noMessages);
@@ -2057,7 +2058,6 @@ export const ChatBody = ({
 
   useEffect(() => {
     if (messages?.length > 0) {
-      // console.log('esto es messages',messages)
       const reversedIndex = messages.slice().reverse().findIndex(message => message.type == "me" && message.text.includes("sk-"));
       const realIndex = reversedIndex === -1 ? -1 : messages?.length - 1 - reversedIndex;
       // console.log('findToken',realIndex)
@@ -2577,9 +2577,6 @@ export const ChatBody = ({
     if ((messages.length > 0 && !bottomNext) || (inputValue.length > 0 && !bottomNext)) setBottomNext(true)
     if (messages.length === 0 && inputValue.length == 0 && bottomNext) setBottomNext(false)
   }, [messages, inputValue])
-
-
-
 
 
   return (
@@ -3481,35 +3478,26 @@ export const ChatBody = ({
             )}
           </div>
 
-          {selectedAgent?.instructions?.length > 0 &&
-            messages?.length === 0 && (
-              <div className={styles.buttonContainer}>
-                {selectedAgent.instructions.map((instruction, index) => (
-                  <button
-                    key={index}
-                    onClick={() =>
-                      handleChat({
-                        text: instruction.title,
-                        agent: selectedAgent?.name,
-                      })
-                    }
-                  >
-                    {instruction.title}
-                  </button>
-                ))}
-              </div>
-            )}
-
-          {isAgentPopup
-            ? userData?.instructions &&
-            messages?.length === 0 && (
-              <div className={styles.buttonContainer}>
-                {userData?.instructions.map((instruction, index) => (
-                  <button key={index}>{instruction.title}</button>
-                ))}
-              </div>
-            )
-            : null}
+          {messages?.length === 0 && (
+  <div className={styles.buttonContainer}>
+    {(selectedAgent?.instructions?.length > 0
+      ? selectedAgent.instructions
+      : userData?.instructions
+    )?.map((instruction, index) => (
+      <button
+        key={index}
+        onClick={() =>
+          handleChat({
+            text: instruction.title,
+            agent: selectedAgent?.name || null,
+          })
+        }
+      >
+        {instruction.title}
+      </button>
+    ))}
+  </div>
+)}
 
           <div
             ref={chatTextContainerRef}
@@ -4813,7 +4801,7 @@ const ChatView = ({ }) => {
   const handleChat = (action) => {
     // setIsLoadBot(true);
     if (action.id == 0) {
-      navigate(`/admin/agent`, { state: { backgroundLocation: location } });
+      navigate(`/admin/bot`, { state: { backgroundLocation: location } });
       setUserData({
         Capabilities: [
           {
@@ -5080,6 +5068,7 @@ const ChatView = ({ }) => {
         setIsPaused={setIsPaused}
         isPaused={isPaused}
         apiUrl={apiUrl}
+        chatList={chatList}
       />
       {showNewAgent && (
         <NewAgentComponent
@@ -5812,7 +5801,7 @@ const ViewerContainer = ({ message }) => {
     } else if (type === 'contacts') {
       navigate(`/admin/contacts/${data._id}`)
     } else if (type === 'agents') {
-      navigate(`/admin/agents/${data._id}`)
+      navigate(`/admin/bots/${data._id}`)
     }
   }
 
