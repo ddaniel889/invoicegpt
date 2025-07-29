@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import styles from "./Tables.module.css";
 import { useDispatch, useSelector } from "react-redux";
 import optionDots from "../../assets/optionDots.svg";
@@ -60,7 +60,285 @@ import { formatAgoDate } from "../../../../utils/agoDateUtil";
 import { getAllContacts } from "../../../../actions/contacts";
 import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
 // Main component for managing and displaying tables (contacts, assets, docs)
-const Tables = () => {
+
+const TypeTable = ({ table, tableDataMap, contactSelected, dynamicTableRef, contactRenderRow, assetRenderRow, documentRenderRow, selectAllContacts, toggleSelection, setOrderedTable, setWidthColumn, recient }) => {
+  return table.type === "contacts" ? (
+    <DynamicTable
+      columns={table.headers}
+      ref={dynamicTableRef}
+      data={tableDataMap[table._id] || []}
+      renderRow={contactRenderRow}
+      selectedIds={contactSelected?.[table._id]}
+      onSelectAll={selectAllContacts}
+      onSelect={toggleSelection}
+      setOrderedTable={setOrderedTable}
+      fatherOrder={`${table._id}`}
+      orderedColumnsInitial={table.headers}
+      setWidthColumn={setWidthColumn}
+      fatherWidth={`${table._id}`}
+      tables={true}
+      recient={recient}
+      tableId={table._id}
+      tableType={table.type}
+    />
+  ) : table.type === "assets" ? (
+    <DynamicTable
+      recient={recient}
+      columns={table.headers}
+      ref={dynamicTableRef}
+      data={tableDataMap[table._id] || []}
+      renderRow={assetRenderRow}
+      selectedIds={contactSelected?.[table._id]}
+      onSelectAll={selectAllContacts}
+      onSelect={toggleSelection}
+      setOrderedTable={setOrderedTable}
+      fatherOrder={`${table._id}`}
+      orderedColumnsInitial={table.headers}
+      setWidthColumn={setWidthColumn}
+      fatherWidth={`${table._id}`}
+      tables={true}
+      tableId={table._id}
+      tableType={table.type}
+    />
+  ) : table.type === "docs" ? (
+    <DynamicTable
+      recient={recient}
+      columns={table.headers}
+      ref={dynamicTableRef}
+      data={tableDataMap[table._id] || []}
+      renderRow={documentRenderRow}
+      selectedIds={contactSelected?.[table._id]}
+      onSelectAll={selectAllContacts}
+      onSelect={toggleSelection}
+      setOrderedTable={setOrderedTable}
+      fatherOrder={`${table._id}`}
+      orderedColumnsInitial={table.headers}
+      setWidthColumn={setWidthColumn}
+      fatherWidth={`${table._id}`}
+      tables={true}
+      tableId={table._id}
+      tableType={table.type}
+    />
+  ) : (
+    <div className={styles.emptyTable}>
+      <img src={emptyImage} alt="Sin datos" />
+      <p>{t("noDataAvailable")}</p>
+    </div>
+  );
+};
+
+const TableStatsComponent = ({ stats, styles, t }) => {
+    if (!stats || stats.length === 0) return null;
+    return stats.map((stat, index) => {
+      const isNewTable = stat.title === t("newTable");
+      console.log("esto es isNewTable", isNewTable);
+      return (
+        <div
+          key={index}
+          className={`${styles.infoAccount} ${isNewTable ? styles.newTable : ""}`}
+          onClick={isNewTable ? stat.action : undefined}
+        >
+          <h3>{stat.title}</h3>
+          <p>{stat.total}</p>
+        </div>
+      );
+    });
+};
+
+const RenderedTableComponents = ({
+  tables,
+  styles,
+  dispatch,
+  optionsDropdown,
+  optionSelected,
+  handleChangeColor,
+  tableSelectedColor,
+  setTableSelectedColor,
+  inputRefs,
+
+  toggleEditTable,
+  toggleEditTableProps,
+  
+  handleTableTypeUpdate,
+  handleTableTypeUpdateProps,
+
+  processTableSelection,
+  processTableSelectionProps,
+
+  editingTableId,
+  isChecked2,
+  isChecked,
+  setIsChecked,
+  activeSelectIndex,
+  setActiveSelectIndex,
+  deleteTableAndUpdateView,
+  setActiveTable,
+  typeIcons,
+  handleSaveName,
+  editedTableName,
+  setEditedTableName,
+  typedTableProps,
+  t
+}) => {
+  if (!tables || tables.length === 0) return null;
+  console.log("esto es tables", tables);
+  const dropdownOptions = [
+    { value: "", label: "Seleccione categoría" },
+    { value: "contacts", label: "Contactos" },
+    { value: "assets", label: "Activos" },
+    { value: "docs", label: "Documentos" },
+    { value: "blank", label: "Sin definir" },
+  ]
+  
+  return tables.map((table, index) => (
+    <div key={index} className={styles.tableWrapper}>
+      <div className={styles.tableHeader}>
+        {/* {console.log('esto es la ecuacion',optionSelected?.find(option => option.id == table._id))} */}
+        {/* {console.log('esto es la ecuacion completa',(optionSelected?.find(option => option.id == table.id))?.color)} */}
+        <div>
+          <CustomDropdown
+            height="25px"
+            options={optionsDropdown}
+            selectedOption={optionSelected?.find((option) => option.id == table._id)
+              ?.color}
+            setSelectedOption={(options) => handleChangeColor(options, table)}
+            father={"docHome"}
+            placeholder={"Seleccione color"}
+            // type={'pagination'}
+            generalStyleFilterSort={{
+              background: "transparent",
+              minWidth: "10px",
+              color: "black",
+            }}
+            // arrowColorCustom={index != null  && colors[index]}
+            arrowSizeCustom={12}
+            stateStripe={false}
+            // generalDropdownHeader={{fontWeight: "bold"}}
+            tableSelectedColor={tableSelectedColor}
+            setTableSelectedColor={setTableSelectedColor} />
+        </div>
+        <div className={styles.tableNameEditContainer}>
+          <div
+            className={table.color
+              ? styles.iconsTypeTableWhite
+              : styles.iconsTypeTable}
+            style={{ background: table.color }}
+          >
+            {typeIcons[table.type] || null}
+          </div>
+          <input
+            ref={(el) => (inputRefs.current[table._id] = el)}
+            className={styles.editInput}
+            value={editingTableId === table._id
+              ? editedTableName
+              : table.name || ""}
+            disabled={editingTableId !== table._id}
+            onChange={(e) => setEditedTableName(e.target.value)}
+            onBlur={() => handleSaveName(table)}
+            placeholder={t(table.type)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleSaveName(table);
+              }
+            } } />
+
+          <PencilEdit
+            onClick={toggleEditTable(
+              toggleEditTableProps.editingTableId, 
+              toggleEditTableProps.table, 
+              toggleEditTableProps.setEditingTableId, 
+              toggleEditTableProps.handleSaveName, 
+              toggleEditTableProps.setEditedTableName, 
+              toggleEditTableProps.inputRefs)
+            }
+            className={styles.editButton} />
+        </div>
+
+        <div className={styles.editContainer}>
+          <select
+            value={table.type}
+            onChange={handleTableTypeUpdate(
+              handleTableTypeUpdateProps.headersByType,
+              handleTableTypeUpdateProps.headersTable,
+              dispatch,
+              table,
+              handleTableTypeUpdateProps.getAllTables
+            )}
+          >
+          { dropdownOptions.map(option => 
+            <option key={option.value} value={option.value}>{t(option.label)}</option> 
+          )}
+          </select>
+
+          <div className={styles.privatePublicButton}>
+            <div>
+              {isChecked ? <TableLockOpen /> : <TableLockClose />}
+              <span>{t("private")}</span>
+              <OptionsSwitchComponent
+                blackBg={true}
+                isChecked={isChecked}
+                setIsChecked={(check) => {
+                  setIsChecked2(!isChecked2);
+                  setIsChecked(!isChecked);
+                } } />
+            </div>
+            <div>
+              {isChecked2 ? <TableLockOpen /> : <TableLockClose />}
+              <span>{t("public")}</span>
+              <OptionsSwitchComponent
+                blackBg={true}
+                isChecked={isChecked2}
+                setIsChecked={(check) => {
+                  setIsChecked2(!isChecked2);
+                  setIsChecked(!isChecked);
+                } } />
+            </div>
+          </div>
+          <Button
+            action={processTableSelection(
+              table,
+              dispatch, 
+              processTableSelectionProps.setShowPopupNewContact, 
+              processTableSelectionProps.setShowPopup, 
+              processTableSelectionProps.setActiveTable, 
+              processTableSelectionProps.setShowNewContact, 
+              processTableSelectionProps.setShowNewAsset, 
+              processTableSelectionProps.setShowNewBill, 
+              processTableSelectionProps.createData)
+            }
+          >
+            {`${t("new")} ${table.type !== "blank" ? t(table.type) : t("element")} `}
+          </Button>
+          <Button
+            type="white"
+            action={() => { setActiveSelectIndex( index === activeSelectIndex ? null : index) } }
+            headerStyle={{
+            padding: "12px 0px",
+            background: "#ECECF1",
+            borderRadius: "12px",
+            }}
+            >
+              <HorizontalDots className={styles.dotsEdit} />
+            </Button>
+
+            {activeSelectIndex === index && (
+              <div className={styles.selectContainer} ref={selectRef}>
+                <div onClick={deleteTableAndUpdateView(dispatch, table, tableView, setActiveSelectIndex, id, navigate)}>
+                  {t("delete")}
+                </div>
+              </div>
+            )}
+            </div>
+          </div>
+
+          <TypeTable table={table} {...typedTableProps} />
+
+    </div>
+  ))
+};
+
+const Tables = () => {  
   // Redux hooks and state variables for UI and logic
   const dispatch = useDispatch();
   const { t } = useTranslation(["Contacts", "Assets"]);
@@ -164,9 +442,7 @@ const Tables = () => {
   const navigate = useNavigate();
   const { id } = useParams();
 
-  const { contactLimitSlice, contactPageSlice } = useSelector(
-    (state) => state.pagination
-  );
+  // const { contactLimitSlice, contactPageSlice } = useSelector( (state) => state.pagination );
   
 
   const options = [
@@ -439,66 +715,6 @@ const Tables = () => {
     ],
   };
 
-  /**
-   * Fetches filtered data for a specific table from backend.
-   * Applies current search, pagination, and filter options.
-   */
-  const fetchTableData = async (tableId) => {
-    // console.log('recogiendo data de: ', tableId)
-    // const res = await dispatch(getTableData(tableId));
-
-    dispatch(
-      getTableDataFiltered({
-        tableId,
-        search: searchTerm,
-        limit,
-        skip: page * limit,
-        sortAlpha: selectedOption["Orden Alfabético"],
-        statusFilter: selectedOption.Estado,
-        sortDate: selectedOption.dateFilter,
-        sortQuantity: selectedOption.Generado,
-        dateOrder: selectedOption.dateOrder,
-      })
-    );
-
-    // if (res.payload?.data) {
-    //   setTableDataMap((prev) => ({
-    //     ...prev,
-    //     [tableId]: res.payload.data,
-    //   }));
-    // }
-  };
-
-  /**
-   * Loads all tables (or a single table by id) and fetches their data.
-   * Used on initial load and when tables are updated.
-   */
-  const getAllTables = async () => {
-    let res;
-    let tables = [];
-
-    if (id) {
-      res = await dispatch(getTableById({ tableId: id }));
-      if (res.payload?.table) {
-        console.log('esta es la nueva tabla', res?.payload?.table)
-        tables = [res.payload.table]; // Convertimos en array para iterar igual
-      }
-    } else {
-      res = await dispatch(getTables());
-      if (res.payload?.tables) {
-        tables = res.payload.tables;
-      }
-    }
-
-    console.log("tables", tables);
-    if (tables.length > 0) {
-      for (let table of tables) {
-        await fetchTableData(table._id);
-      }
-    }
-  };
-
-  
 
   useEffect(() => {
     getAllTables();
@@ -588,6 +804,201 @@ const Tables = () => {
   }, [limit, page, searchTerm, selectedOption]);
 
   
+  /**
+   * Fetches filtered data for a specific table from backend.
+   * Applies current search, pagination, and filter options.
+   */
+  const fetchTableData = async (tableId) => {
+    await dispatch(
+      getTableDataFiltered({
+        tableId,
+        search: searchTerm,
+        limit,
+        skip: page * limit,
+        sortAlpha: selectedOption["Orden Alfabético"],
+        statusFilter: selectedOption.Estado,
+        sortDate: selectedOption.dateFilter,
+        sortQuantity: selectedOption.Generado,
+        dateOrder: selectedOption.dateOrder,
+      })
+    );
+  };
+
+  /**
+   * Loads all tables (or a single table by id) and fetches their data.
+   * Used on initial load and when tables are updated.
+   */
+  const getAllTables = async () => {
+    let res;
+    let tables = [];
+
+    if (id) {
+      res = await dispatch(getTableById({ tableId: id }));
+      if (res.payload?.table) {
+        console.log('esta es la nueva tabla', res?.payload?.table);
+        tables = [res.payload.table]; // Convertimos en array para iterar igual
+      }
+    } else {
+      res = await dispatch(getTables());
+      if (res.payload?.tables) {
+        tables = res.payload.tables;
+      }
+    }
+
+    console.log("tables", tables);
+    if (tables.length > 0) {
+      for (let table of tables) {
+        await fetchTableData(table._id);
+      }
+    }
+  };
+
+  /**
+   * Creates a function to toggle edit mode for a table.
+   * 
+   * @param {string} editingTableId - The ID of the table currently being edited, if any.
+   * @param {Object} table - The table object to toggle edit mode for.
+   * @param {Function} setEditingTableId - Function to update the currently editing table ID state.
+   * @param {Function} handleSaveName - Function to save the updated table name.
+   * @param {Function} setEditedTableName - Function to update the edited table name state.
+   * @param {React.RefObject} inputRefs - Ref object containing references to input elements.
+   * @returns {Function} A function that toggles the edit mode for the specified table.
+   */
+  const toggleEditTable = (editingTableId, table, setEditingTableId, handleSaveName, setEditedTableName, inputRefs) => () => {
+    if (editingTableId === table._id) {
+      setEditingTableId(null);
+      handleSaveName(table);
+    } else {
+      setEditingTableId(table._id);
+      setEditedTableName(table.name || "");
+    }
+    setTimeout(() => {
+      inputRefs.current[table._id]?.focus();
+    }, 0);
+  };
+
+  /**
+   * Creates an event handler for updating a table's type and associated headers.
+   * 
+   * @param {Object} headersByType - An object mapping table types to their respective headers.
+   * @param {Array} headersTable - The default headers for the table.
+   * @param {Function} dispatch - Redux dispatch function to trigger the update action.
+   * @param {Object} table - The table object to be updated, must contain an _id property.
+   * @param {Function} getAllTables - Function to refresh all tables after update.
+   * @returns {Function} An async event handler function that processes the table type change.
+   */
+  const handleTableTypeUpdate = (headersByType, headersTable, dispatch, table, getAllTables) => async (e) => {
+    const newType = e.target.value;
+    // Si no seleccionó nada, no hagas nada
+    if (!newType) return;
+    // Si hay headers definidos para ese tipo, los pasamos
+    const newHeaders = headersByType[newType] || headersTable;
+
+    const resUpdate = await dispatch(
+      updateTableType({
+        tableId: table._id,
+        newType,
+        // ...(newHeaders ? { newHeaders } : {}),
+      })
+    );
+
+    if (resUpdate?.payload?.success) {
+      console.log("ya se actualizo");
+      await getAllTables();
+    }
+  };
+
+  /**
+   * Creates a function that processes a table selection based on the table type.
+   * 
+   * @param {Object} table - The selected table object.
+   * @param {Function} dispatch - Redux dispatch function for state updates.
+   * @param {Function} setShowPopupNewContact - State setter for showing/hiding new contact popup.
+   * @param {Function} setShowPopup - State setter for showing/hiding the main popup.
+   * @param {Function} setActiveTable - State setter to store the current active table.
+   * @param {Function} setShowNewContact - State setter for showing/hiding new contact form.
+   * @param {Function} setShowNewAsset - State setter for showing/hiding new asset form.
+   * @param {Function} setShowNewBill - State setter for showing/hiding new bill form.
+   * @param {Function} createData - Function to create data for the table.
+   * @returns {Function} An async function that handles the table selection logic based on table type.
+   */
+  const processTableSelection = (table, dispatch, setShowPopupNewContact, setShowPopup, setActiveTable, setShowNewContact, setShowNewAsset, setShowNewBill, createData) => async () => {
+    if (table.type === "contacts") {
+      dispatch(setContact(null));
+      setShowPopupNewContact(false);
+      setShowPopup(false);
+      setActiveTable(table); // Guarda la tabla actual
+      setShowNewContact(true);
+
+      // dispatch(setContactTableId(table._id));
+    } else if (table.type === "assets") {
+      dispatch(setAsset(null));
+      setShowPopup(false);
+      setShowNewAsset(true);
+      setActiveTable(table); // Guarda la tabla actual
+
+      // dispatch(setContactTableId(table._id));
+    } else if (table.type === "docs") {
+      setShowPopup(false);
+      setShowNewBill(true);
+      setActiveTable(table); // Guarda la tabla actual
+    } else {
+      createData(table._id, table.headers);
+    }
+  };
+
+  /**
+   * Creates a function that deletes a table and updates the table view.
+   * 
+   * @param {Function} dispatch - Redux dispatch function
+   * @param {Object} table - The table object to be deleted
+   * @param {Object} tableView - The current table view containing tables, parametersTables, and widthTables
+   * @param {Function} setActiveSelectIndex - Function to update the active selection index
+   * @param {string|null} id - Optional ID parameter that determines navigation behavior
+   * @param {Function} navigate - React Router navigation function
+   * @returns {Function} An async function that performs the deletion and view update
+   */
+  const deleteTableAndUpdateView = (dispatch, table, tableView, setActiveSelectIndex, id, navigate) => async () => {
+    const res = await dispatch(
+      deleteTable({ tableId: table._id })
+    );
+    await dispatch(
+      createVariable({
+        variableData: {
+          category: "tableView",
+          title: "tableView",
+          type: "tableView",
+          tables: Object.entries(tableView.tables)
+            .filter(([id, _]) => id !== table._id)
+            .reduce((acc, [id, data]) => {
+              acc[id] = data;
+              return acc;
+            }, {}),
+          parametersTables: Object.entries(
+            tableView.parametersTables
+          )
+            .filter(([id, _]) => id !== table._id)
+            .reduce((acc, [id, data]) => {
+              acc[id] = data;
+              return acc;
+            }, {}),
+          widthTables: Object.entries(
+            tableView.widthTables
+          )
+            .filter(([id, _]) => id !== table._id)
+            .reduce((acc, [id, data]) => {
+              acc[id] = data;
+              return acc;
+            }, {}),
+        },
+      })
+    );
+    console.log("eliminando", res);
+    setActiveSelectIndex(null);
+    if (id) {
+      navigate("/admin/tables");
+    }
+  };
 
   /**
    * Creates a new row in a table and refreshes its data.
@@ -1810,7 +2221,12 @@ const Tables = () => {
     }
   };
 
-  // Main render: displays tables, popups, and modals
+
+
+
+
+  
+
   return (
     <div
       className={`${styles.mainContainer} ${showPopupNewTransaction ? styles.sectionTableMoreBill : showPopup ? styles.sectionTableMore : ""}`}
@@ -1818,20 +2234,7 @@ const Tables = () => {
       <div className={`${styles.tablesContainer}`}>
         {!id && (
           <div className={styles.headerInfoAccount}>
-            {stats.map((stat, index) => {
-              const isNewTable = stat.title === t("newTable");
-              console.log("esto es isNewTable", isNewTable);
-              return (
-                <div
-                  key={index}
-                  className={`${styles.infoAccount} ${isNewTable ? styles.newTable : ""}`}
-                  onClick={isNewTable ? stat.action : undefined}
-                >
-                  <h3>{stat.title}</h3>
-                  <p>{stat.total}</p>
-                </div>
-              );
-            })}
+            <TableStatsComponent stats={stats} styles={styles} t={t} />
           </div>
         )}
 
@@ -1897,350 +2300,78 @@ const Tables = () => {
         {/* tablas */}
 
         <div className={styles.tablesContent}>
-          {/* { console.log('esto es tables',tables)} */}
-          {tables.map((table, index) => {
-            return (
-              <div key={index} className={styles.tableWrapper}>
-                <div className={styles.tableHeader}>
-                  {/* {console.log('esto es la ecuacion',optionSelected?.find(option => option.id == table._id))} */}
-                  {/* {console.log('esto es la ecuacion completa',(optionSelected?.find(option => option.id == table.id))?.color)} */}
-                  <div>
-                    <CustomDropdown
-                      height="25px"
-                      options={optionsDropdown}
-                      selectedOption={
-                        optionSelected?.find((option) => option.id == table._id)
-                          ?.color
-                      }
-                      setSelectedOption={(options) =>
-                        handleChangeColor(options, table)
-                      }
-                      father={"docHome"}
-                      placeholder={"Seleccione color"}
-                      // type={'pagination'}
-                      generalStyleFilterSort={{
-                        background: "transparent",
-                        minWidth: "10px",
-                        color: "black",
-                      }}
-                      // arrowColorCustom={index != null  && colors[index]}
-                      arrowSizeCustom={12}
-                      stateStripe={false}
-                      // generalDropdownHeader={{fontWeight: "bold"}}
-                      tableSelectedColor={tableSelectedColor}
-                      setTableSelectedColor={setTableSelectedColor}
-                    />
-                  </div>
-                  <div className={styles.tableNameEditContainer}>
-                    <div
-                      className={
-                        table.color
-                          ? styles.iconsTypeTableWhite
-                          : styles.iconsTypeTable
-                      }
-                      style={{ background: table.color }}
-                    >
-                      {typeIcons[table.type] || null}
-                    </div>
-                    <input
-                      ref={(el) => (inputRefs.current[table._id] = el)}
-                      className={styles.editInput}
-                      value={
-                        editingTableId === table._id
-                          ? editedTableName
-                          : table.name || ""
-                      }
-                      disabled={editingTableId !== table._id}
-                      onChange={(e) => setEditedTableName(e.target.value)}
-                      onBlur={() => handleSaveName(table)}
-                      placeholder={t(table.type)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          handleSaveName(table);
-                        }
-                      }}
-                    />
+          <RenderedTableComponents
+            tables={tables}
+            styles={styles}
+            dispatch={dispatch}
+            optionsDropdown={optionsDropdown}
+            optionSelected={optionSelected}
+            handleChangeColor={handleChangeColor}
+            tableSelectedColor={tableSelectedColor}
+            setTableSelectedColor={setTableSelectedColor}
+            inputRefs={inputRefs}
 
-                    <PencilEdit
-                      onClick={() => {
-                        if (editingTableId === table._id) {
-                          setEditingTableId(null);
-                          handleSaveName(table);
-                        } else {
-                          setEditingTableId(table._id);
-                          setEditedTableName(table.name || "");
-                        }
-                        setTimeout(() => {
-                          inputRefs.current[table._id]?.focus();
-                        }, 0);
-                      }}
-                      className={styles.editButton}
-                    />
-                  </div>
+            toggleEditTable={toggleEditTable}
+            toggleEditTableProps={{
+                editingTableId,
+                setEditingTableId,
+                handleSaveName,
+                setEditedTableName,
+                inputRefs
+            }}
 
-                  <div className={styles.editContainer}>
-                    <select
-                      value={table.type}
-                      onChange={async (e) => {
-                        const newType = e.target.value;
-                        // Si no seleccionó nada, no hagas nada
-                        if (!newType) return;
-                        // Si hay headers definidos para ese tipo, los pasamos
-                        const newHeaders =
-                          headersByType[newType] || headersTable;
 
-                        const resUpdate = await dispatch(
-                          updateTableType({
-                            tableId: table._id,
-                            newType,
-                            // ...(newHeaders ? { newHeaders } : {}),
-                          })
-                        );
+            editingTableId={editingTableId}
+            
+            handleTableTypeUpdate={handleTableTypeUpdate}
+            handleTableTypeUpdateProps={{
+              headersByType,
+              headersTable,
+              getAllTables
+            }}
+            processTableSelection={processTableSelection}
+            processTableSelectionProps={{
+              setShowPopupNewContact,
+              setShowPopup,
+              setActiveTable,
+              setShowNewContact,
+              setShowNewAsset,
+              setShowNewBill,
+              createData
+            }}
 
-                        if (resUpdate?.payload?.success) {
-                          console.log("ya se actualizo");
-                          await getAllTables(); // refrescar datos
-                        }
-                      }}
-                    >
-                      <option value="">{t("selectCategory")}</option>
-                      <option value="contacts">{t("contacts")}</option>
-                      <option value="assets">{t("asset")}</option>
-                      <option value="docs">{t("docs")}</option>
-                      <option value="blank">{t("undefined")}</option>
-                    </select>
 
-                    <div className={styles.privatePublicButton}>
-                      <div>
-                        {" "}
-                        {isChecked ? (
-                          <TableLockOpen />
-                        ) : (
-                          <TableLockClose />
-                        )}{" "}
-                        <span>{t("private")}</span>{" "}
-                        <OptionsSwitchComponent
-                          blackBg={true}
-                          //  customSlider={{background:"black"}}
-                          isChecked={isChecked}
-                          setIsChecked={(check) => {
-                            setIsChecked2(!isChecked2);
-                            setIsChecked(!isChecked);
-                          }}
-                        />
-                      </div>
-                      <div>
-                        {" "}
-                        {isChecked2 ? (
-                          <TableLockOpen />
-                        ) : (
-                          <TableLockClose />
-                        )}{" "}
-                        <span>{t("public")}</span>
-                        <OptionsSwitchComponent
-                          blackBg={true}
-                          //  customSlider={{background:"black"}}
-                          isChecked={isChecked2}
-                          setIsChecked={(check) => {
-                            setIsChecked2(!isChecked2);
-                            setIsChecked(!isChecked);
-                          }}
-                        />
-                      </div>
-                    </div>
-                    <Button
-                      action={async () => {
-                        if (table.type === "contacts") {
-                          dispatch(setContact(null));
-                          setShowPopupNewContact(false);
-                          setShowPopup(false);
-                          setActiveTable(table); // Guarda la tabla actual
-                          setShowNewContact(true);
 
-                          // dispatch(setContactTableId(table._id));
-                        } else if (table.type === "assets") {
-                          dispatch(setAsset(null));
-                          setShowPopup(false);
-                          setShowNewAsset(true);
-                          setActiveTable(table); // Guarda la tabla actual
-                          // dispatch(setContactTableId(table._id));
-                        } else if (table.type === "docs") {
-                          setShowPopup(false);
-                          setShowNewBill(true);
-                          setActiveTable(table); // Guarda la tabla actual
-                        } else {
-                          createData(table._id, table.headers);
-                        }
-                      }}
-                    >
-                      {`${t("new")} ${table.type !== "blank" ? t(table.type) : t("element")} `}
-                    </Button>
-                    <Button
-                      type="white"
-                      action={() => {
-                        setActiveSelectIndex(
-                          index === activeSelectIndex ? null : index
-                        );
-                      }}
-                      headerStyle={{
-                        padding: "12px 0px",
-                        background: "#ECECF1",
-                        borderRadius: "12px",
-                      }}
-                    >
-                      <HorizontalDots className={styles.dotsEdit} />
-                    </Button>
+            isChecked2={isChecked2}
+            isChecked={isChecked}
+            setIsChecked={setIsChecked}
+            activeSelectIndex={activeSelectIndex}
+            setActiveSelectIndex={setActiveSelectIndex}
+            deleteTableAndUpdateView={deleteTableAndUpdateView}
+            setActiveTable={setActiveTable}
+            typeIcons={typeIcons}
+            handleSaveName={handleSaveName}
+            editedTableName={editedTableName}
+            setEditedTableName={setEditedTableName}
+            setWidthColumn={setWidthColumn}
+            setOrderedTable={setOrderedTable}
+            t={t}
 
-                    {activeSelectIndex === index && (
-                      <div className={styles.selectContainer} ref={selectRef}>
-                        <div
-                          onClick={async () => {
-                            const res = await dispatch(
-                              deleteTable({ tableId: table._id })
-                            );
-                            await dispatch(
-                              createVariable({
-                                variableData: {
-                                  category: "tableView",
-                                  title: "tableView",
-                                  type: "tableView",
-                                  tables: Object.entries(tableView.tables)
-                                    .filter(([id, _]) => id !== table._id)
-                                    .reduce((acc, [id, data]) => {
-                                      acc[id] = data;
-                                      return acc;
-                                    }, {}),
-                                  parametersTables: Object.entries(
-                                    tableView.parametersTables
-                                  )
-                                    .filter(([id, _]) => id !== table._id)
-                                    .reduce((acc, [id, data]) => {
-                                      acc[id] = data;
-                                      return acc;
-                                    }, {}),
-                                  widthTables: Object.entries(
-                                    tableView.widthTables
-                                  )
-                                    .filter(([id, _]) => id !== table._id)
-                                    .reduce((acc, [id, data]) => {
-                                      acc[id] = data;
-                                      return acc;
-                                    }, {}),
-                                },
-                              })
-                            );
-                            console.log("eliminando", res);
-                            setActiveSelectIndex(null);
-                            if (id) {
-                              navigate("/admin/tables");
-                            }
-                          }}
-                        >
-                          {t("delete")}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-                {table.type === "contacts" ? (
-                  <DynamicTable
-                    columns={table.headers}
-                    ref={dynamicTableRef}
-                    data={tableDataMap[table._id] || []}
-                    renderRow={contactRenderRow}
-                    selectedIds={contactSelected?.[table._id]}
-                    onSelectAll={selectAllContacts}
-                    onSelect={toggleSelection}
-                    setOrderedTable={setOrderedTable}
-                    fatherOrder={`${table._id}`}
-                    orderedColumnsInitial={table.headers}
-                    setWidthColumn={setWidthColumn}
-                    fatherWidth={`${table._id}`}
-                    tables={true}
-                    recient={recient}
-                    tableId={table._id}
-                    tableType={table.type}
-                  />
-                ) : table.type === "assets" ? (
-                  <DynamicTable
-                    recient={recient}
-                    columns={table.headers}
-                    ref={dynamicTableRef}
-                    data={tableDataMap[table._id] || []}
-                    renderRow={assetRenderRow}
-                    selectedIds={contactSelected?.[table._id]}
-                    onSelectAll={selectAllContacts}
-                    onSelect={toggleSelection}
-                    setOrderedTable={setOrderedTable}
-                    fatherOrder={`${table._id}`}
-                    orderedColumnsInitial={table.headers}
-                    setWidthColumn={setWidthColumn}
-                    fatherWidth={`${table._id}`}
-                    tables={true}
-                    tableId={table._id}
-                    tableType={table.type}
-                  />
-                ) : table.type === "docs" ? (
-                  <DynamicTable
-                    recient={recient}
-                    columns={table.headers}
-                    ref={dynamicTableRef}
-                    data={tableDataMap[table._id] || []}
-                    renderRow={documentRenderRow}
-                    selectedIds={contactSelected?.[table._id]}
-                    onSelectAll={selectAllContacts}
-                    onSelect={toggleSelection}
-                    setOrderedTable={setOrderedTable}
-                    fatherOrder={`${table._id}`}
-                    orderedColumnsInitial={table.headers}
-                    setWidthColumn={setWidthColumn}
-                    fatherWidth={`${table._id}`}
-                    tables={true}
-                    tableId={table._id}
-                    tableType={table.type}
-                  />
-                ) : (
-                  ""
-                )}
+            typedTableProps={{
+              tableDataMap,
+              contactSelected,
+              dynamicTableRef,
+              contactRenderRow,
+              assetRenderRow,
+              documentRenderRow,
+              selectAllContacts,
+              toggleSelection,
+              setOrderedTable,
+              setWidthColumn,
+              recient,
+            }}
+          />
 
-                {/* <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th></th>
-                    {table.headers.map((col, idx) => (
-                      <th key={idx}>
-                        {Array.isArray(col.label)
-                          ? col.label.join(" ")
-                          : col.label}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {(tableDataMap[table._id] || [])
-                    .filter((row) => row.type === table.type) // <-- filtro agregado
-                    .map((row, rowIndex) => (
-                      <tr key={rowIndex}>
-                        <td>
-                          <input type="checkbox" />
-                        </td>
-                        {table.headers.map((col, colIndex) => (
-                          <td key={colIndex}>
-                            {row[col.key] || (
-                              <span className={styles.placeholderTable}>
-                                {row[col.key]}
-                              </span>
-                            )}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                </tbody>
-              </table> */}
-              </div>
-            );
-          })}
         </div>
         {showNewContact && (
           <>
@@ -2279,7 +2410,6 @@ const Tables = () => {
             fn={() => {}}
           />
         )}
-
         {showNewBill && (
           <NewBIll
             setShowNewBill={setShowNewBill}
@@ -2495,3 +2625,6 @@ const Tables = () => {
 };
 
 export default Tables;
+
+
+
