@@ -79,7 +79,6 @@ const SortableItem = ({ parameter,
       transition,
     } = useSortable({ id: parameter.id });
 
-    console.log('esyo es parameter', parameter)
 
     const [t] = useTranslation("Contacts");
   

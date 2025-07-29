@@ -121,6 +121,8 @@
                     width: 21px;
                     height: 21px;
                     position: relative;
+                    fill: #000;
+
                     /* fill: var(--_030303-color);
                     color: var(--_030303-color); */
                 }

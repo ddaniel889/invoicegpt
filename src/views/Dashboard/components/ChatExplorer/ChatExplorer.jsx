@@ -10,7 +10,7 @@ import { v4 as uuidv4 } from "uuid";
 // import { fetchByMenu } from '../../../../slices/chatSlice';
 // import { clearCurrentChat } from '../../../../slices/chatSlice';
 import apiBackend from "@src/apiBackend.js";
-import { v4 as uuidv4 } from "uuid";
+// import { v4 as uuidv4 } from "uuid";
 
 import {
   fetchByMenu,
