@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import styles from "./Tables.module.css";
 import { useDispatch, useSelector } from "react-redux";
 import optionDots from "../../assets/optionDots.svg";
-import emptyImage from "../../assets/ImageEmpty.svg";
+
 import AmountTransaction from "../../components/AmountTransaction/AmountTransaction";
 import OptionsSwitchComponent from "../../components/OptionsSwichComponent/OptionsSwitchComponent";
 import { useTranslation } from "react-i18next";
@@ -23,7 +23,6 @@ import {
   updateTableType,
 } from "../../../../actions/user";
 import Button from "../../components/Button/Button";
-import DynamicTable from "../../components/DynamicTable/DynamicTable";
 import NewContact from "../../components/NewContact/NewContact";
 import NewAsset from "../../components/NewAsset/NewAsset";
 import NewBIll from "../../components/NewBIll/NewBIll";
@@ -33,6 +32,7 @@ import PaginationTables from "../../components/PaginationTables/PaginationTables
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
 import imageEmpty from "../../assets/ImageEmpty.svg";
+import emptyImage from "../../assets/ImageEmpty.svg";
 import { ReactComponent as PencilEdit } from "../../assets/pencilEdit.svg";
 import { ReactComponent as HorizontalDots } from "../../assets/S3/horizontalDots.svg";
 import { ReactComponent as IconContact } from "../../components/HomeExplorer/assets/icon-contact.svg";
@@ -60,73 +60,10 @@ import { formatAgoDate } from "../../../../utils/agoDateUtil";
 import { getAllContacts } from "../../../../actions/contacts";
 import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
 import { TableStatsComponent } from "../../components/TablesComponents/TableStatsComponent/TableStatsComponent";
+import TypedTable from "../../components/TablesComponents/TypedTable/TypedTable";
 // Main component for managing and displaying tables (contacts, assets, docs)
 
-const TypedTable = ({ table, tableDataMap, contactSelected, dynamicTableRef, contactRenderRow, assetRenderRow, documentRenderRow, selectAllContacts, toggleSelection, setOrderedTable, setWidthColumn, recient,t }) => {
-  return table.type === "contacts" ? (
-    <DynamicTable
-      columns={table.headers}
-      ref={dynamicTableRef}
-      data={tableDataMap[table._id] || []}
-      renderRow={contactRenderRow}
-      selectedIds={contactSelected?.[table._id]}
-      onSelectAll={selectAllContacts}
-      onSelect={toggleSelection}
-      setOrderedTable={setOrderedTable}
-      fatherOrder={`${table._id}`}
-      orderedColumnsInitial={table.headers}
-      setWidthColumn={setWidthColumn}
-      fatherWidth={`${table._id}`}
-      tables={true}
-      recient={recient}
-      tableId={table._id}
-      tableType={table.type}
-    />
-  ) : table.type === "assets" ? (
-    <DynamicTable
-      recient={recient}
-      columns={table.headers}
-      ref={dynamicTableRef}
-      data={tableDataMap[table._id] || []}
-      renderRow={assetRenderRow}
-      selectedIds={contactSelected?.[table._id]}
-      onSelectAll={selectAllContacts}
-      onSelect={toggleSelection}
-      setOrderedTable={setOrderedTable}
-      fatherOrder={`${table._id}`}
-      orderedColumnsInitial={table.headers}
-      setWidthColumn={setWidthColumn}
-      fatherWidth={`${table._id}`}
-      tables={true}
-      tableId={table._id}
-      tableType={table.type}
-    />
-  ) : table.type === "docs" ? (
-    <DynamicTable
-      recient={recient}
-      columns={table.headers}
-      ref={dynamicTableRef}
-      data={tableDataMap[table._id] || []}
-      renderRow={documentRenderRow}
-      selectedIds={contactSelected?.[table._id]}
-      onSelectAll={selectAllContacts}
-      onSelect={toggleSelection}
-      setOrderedTable={setOrderedTable}
-      fatherOrder={`${table._id}`}
-      orderedColumnsInitial={table.headers}
-      setWidthColumn={setWidthColumn}
-      fatherWidth={`${table._id}`}
-      tables={true}
-      tableId={table._id}
-      tableType={table.type}
-    />
-  ) : (
-    <div className={styles.emptyTable}>
-      <img src={emptyImage} alt="Sin datos" />
-      <p>{t("noDataAvailable")}</p>
-    </div>
-  );
-};
+
 
 const RenderedTableComponents = ({
   tables,
@@ -179,18 +116,14 @@ const RenderedTableComponents = ({
   return tables.map((table, index) => (
     <div key={index} className={styles.tableWrapper}>
       <div className={styles.tableHeader}>
-        {/* {console.log('esto es la ecuacion',optionSelected?.find(option => option.id == table._id))} */}
-        {/* {console.log('esto es la ecuacion completa',(optionSelected?.find(option => option.id == table.id))?.color)} */}
         <div>
           <CustomDropdown
             height="25px"
             options={optionsDropdown}
-            selectedOption={optionSelected?.find((option) => option.id == table._id)
-              ?.color}
+            selectedOption={optionSelected?.find((option) => option.id == table._id) ?.color}
             setSelectedOption={(options) => handleChangeColor(options, table)}
             father={"docHome"}
             placeholder={"Seleccione color"}
-            // type={'pagination'}
             generalStyleFilterSort={{
               background: "transparent",
               minWidth: "10px",
@@ -324,7 +257,7 @@ const RenderedTableComponents = ({
             </div>
           </div>
 
-          <TypedTable table={table} t={t} {...typedTableProps} />
+          <TypedTable table={table} {...typedTableProps} />
 
     </div>
   ))
