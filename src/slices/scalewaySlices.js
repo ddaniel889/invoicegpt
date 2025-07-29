@@ -9,6 +9,7 @@ const scalewaySlices = createSlice({
     createFolderLoading: false,
     userFiles: [],
     currentPath: null,
+    fromHome:false
   },
   reducers: {
     setUserFiles: (state, action) => {
@@ -16,6 +17,9 @@ const scalewaySlices = createSlice({
     },
     setCurrentPath: (state, action) => {
       state.currentPath = action.payload;
+    },
+    setFromHome: (state, action) => {
+      state.fromHome = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -100,6 +104,6 @@ const scalewaySlices = createSlice({
   },
 });
 
-export const { setUserFiles, setCurrentPath } = scalewaySlices.actions;
+export const { setUserFiles, setCurrentPath,setFromHome } = scalewaySlices.actions;
 
 export default scalewaySlices.reducer;
