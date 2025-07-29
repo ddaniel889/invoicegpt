@@ -1168,7 +1168,7 @@ const ContactAssetNavigation = ({
       {type === 'contact' ? (
         <div className={styles.btnContactInfoContainer}>
           <Button
-            type="border"
+            
             action={() => handleBtnsActions("clipboard")}
           >
             <GreenCopyIcon
@@ -1176,7 +1176,7 @@ const ContactAssetNavigation = ({
             />
           </Button>
           <Button
-            type="border"
+            
             action={() => {
               setShowAddTags(true);
             }}
@@ -1215,7 +1215,7 @@ const ContactAssetNavigation = ({
         <div className={styles.btnContactInfoContainer}>
 
           <Button
-            type="border"
+            
             action={() => handleBtnsActions("clipboard")}
           >
             <GreenCopyIcon
@@ -1223,7 +1223,7 @@ const ContactAssetNavigation = ({
             />
           </Button>
           <Button
-            type="border"
+            
             action={() => {
               setShowAddTags(true);
             }}
@@ -1233,7 +1233,7 @@ const ContactAssetNavigation = ({
             />
           </Button>
           <Button
-            type="border"
+            
             action={() => {
               setTypeLocation('location')
               setLocationState(true)

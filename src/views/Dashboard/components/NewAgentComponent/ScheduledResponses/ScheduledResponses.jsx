@@ -62,7 +62,7 @@ useEffect(() => {
         gap: "10px",
         alignItems: "center",
         justifyContent: "space-between",
-      }}>
+      }} id="programmedResponses">
         <Title value={t("scheduledResponses")} />
 
         <Button

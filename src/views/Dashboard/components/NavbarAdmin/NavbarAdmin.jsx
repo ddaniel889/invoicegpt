@@ -1304,16 +1304,22 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             <div
               ref={profileIconRef}
               onClick={() => {
-                // Espera por si se trata de un doble clic
-                clickTimeout.current = setTimeout(() => {
-                  dispatch(setShowModal('profileSetting'));
-                }, 200); // 200ms es estándar para distinguir clicks
+                if (clickTimeout.current) {
+                  // Si ya había un clic previo, esto es un doble clic
+                  clearTimeout(clickTimeout.current);
+                  clickTimeout.current = null;
+              
+                  // Acción para doble clic: ir a home
+                  navigate('/admin/home');
+                } else {
+                  // Primer clic: programar acción de clic simple
+                  clickTimeout.current = setTimeout(() => {
+                    dispatch(setShowModal('profileSetting'));
+                    clickTimeout.current = null;
+                  }, 200); // Tiempo estándar para doble clic
+                }
               }}
-              onDoubleClick={() => {
-                // Si es doble clic, cancela el onClick y navega
-                clearTimeout(clickTimeout.current);
-                navigate('/admin/home'); // cambia la ruta si es necesario
-              }}
+        
               className={styles.profileContainer}
             >
               <div className={styles.profileText}>

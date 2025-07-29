@@ -216,7 +216,7 @@ const AgentItem = ({ agent, onSelect, isSelected }) => {
   const navigate = useNavigate();
 
   const openAgentModal = (agent) => {
-    navigate(`/admin/agent/${agent._id}`)
+    navigate(`/admin/bot/${agent._id}`)
   }
 
   return (

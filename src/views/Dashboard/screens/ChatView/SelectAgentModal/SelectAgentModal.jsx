@@ -86,7 +86,7 @@ const SelectAgentModal = ({ close, setState  }) => {
       }}
     >
       <HeaderCard title={t("itIsNecessarySelectAgent")} setState={setState}>
-        <Button action={() => navigate(`/admin/agent`)}>{t("new")}</Button>
+        <Button action={() => navigate(`/admin/bot`)}>{t("new")}</Button>
       </HeaderCard>
       <div className={styles.headerFilter}>
         <SearchIconWithIcon  searchTerm={searchTerm}

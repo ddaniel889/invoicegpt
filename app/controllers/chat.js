@@ -835,9 +835,11 @@ const getAgentsController = async (req, res) => {
 
         // Buscar chats por agent = agent._id
         const chatResult = await dbChat.find({
-          selector: { agent: agent._id },
+          selector: {
+            agent: agent._id,
+            typeChat: { $ne: "agentConfiguration" } // ✅ Dentro del selector
+          }
         });
-
         let latestTimestamp = null;
         let totalChats = chatResult.docs.length;
 

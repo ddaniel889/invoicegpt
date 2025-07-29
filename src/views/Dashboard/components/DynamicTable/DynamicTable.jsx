@@ -452,6 +452,7 @@ useEffect(() => {
             maxWidth: containerWidth,
             width: 'max-content',
             minWidth: '100%',
+            maxHeight:father == 'pricing' && 'fit-content'
           }}>
         <div className={styles.scrollWrapper}>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>

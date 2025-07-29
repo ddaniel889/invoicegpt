@@ -105,7 +105,7 @@ const HomeExplorer = ({
         // label: "Bots",
         icon: <IconBots />,
         action: () => {
-            // navigate("/admin/agent");
+            // navigate("/admin/bot");
             dispatch(setShowModal('selectAgent'));
         }
     }, {
