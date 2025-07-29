@@ -513,3 +513,29 @@ export const getAllAgentsWithCreator = createAsyncThunk(
     }
   }
 );
+
+
+
+export const templateSave = createAsyncThunk(
+  "/chat/templateSave",
+  async ({ template }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.post(`/chat/template-save`,
+        { template },
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+    } catch (error) {
+      console.error("Error en la petición:", error.response?.data || error);
+      return rejectWithValue(error.response?.data || "Failed to update agent");
+    }
+  }
+);

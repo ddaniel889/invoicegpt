@@ -21,6 +21,7 @@ const meetExitAgent = async ({
             // Limpiar datos de automatización
             chat.data = {}
             chat.action = {}
+            chat.state = {}
             chat.threadId = null
             chat.docId = null
             chat.appId = null
