@@ -61,7 +61,6 @@ import { getAllContacts } from "../../../../actions/contacts";
 import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
 import { TableStatsComponent } from "../../components/TablesComponents/TableStatsComponent/TableStatsComponent";
 import TypedTable from "../../components/TablesComponents/TypedTable/TypedTable";
-// Main component for managing and displaying tables (contacts, assets, docs)
 
 
 
@@ -2047,20 +2046,20 @@ const Tables = () => {
   /**
    * Fetches contacts with current filters.
    */
-  const contactFn = async () => {
-    await dispatch(
-      getAllContacts({
-        search: searchTerm,
-        limit,
-        skip: page * limit,
-        sortAlpha: selectedOption["Orden Alfabético"],
-        statusFilter: selectedOption.Estado,
-        sortDate: selectedOption.dateFilter,
-        sortQuantity: selectedOption.Generado,
-        dateOrder: selectedOption.dateOrder,
-      })
-    );
-  };
+  // const contactFn = async () => {
+  //   await dispatch(
+  //     getAllContacts({
+  //       search: searchTerm,
+  //       limit,
+  //       skip: page * limit,
+  //       sortAlpha: selectedOption["Orden Alfabético"],
+  //       statusFilter: selectedOption.Estado,
+  //       sortDate: selectedOption.dateFilter,
+  //       sortQuantity: selectedOption.Generado,
+  //       dateOrder: selectedOption.dateOrder,
+  //     })
+  //   );
+  // };
 
   /**
    * Saves a new parameter for a table.
@@ -2146,81 +2145,80 @@ const Tables = () => {
 
 
 
+  const clientsHeaderObjectProps = {
+    customClientsHeaderStyles: {
+      flexDirection: "row-reverse",
+      alignItems: "center",
+      gap: "20px",
+    },
+    conditionalPaginationComponent: totalPaginationTables > 20 && (
+      <PaginationTables
+        totalData={totalPaginationTables}
+        limit={limit}
+        page={page}
+        setPage={setPage}
+        setLimit={setLimit}
+        father={"contact"} />
+    ),
+    localSearchParameters : {
+      ref: searchInputRef,
+      searchTerm: searchTerm,
+      setSearchTerm: setSearchTerm,
+    },
+     filterButtonAndDropdown : (<>
+        <Button
+          headerStyle={{
+            all: "unset",
+            background: "#ececf1",
+            color: "var(--_6-color)",
+            padding: "1.5px 4.5px",
+            borderRadius: "4px",
+            fontWeight: 300,
+            cursor: "pointer",
+            fontSize: "12px",
+            marginRight: "4px",
+          }}
+          type="white"
+          action={() => searchInputRef.current.focus()}
+        >
+          K
+        </Button>
 
+        <FiltersDropdownContainer
+          setSelectedFilters={setSelectedOption}
+          selectedFilters={selectedOption}
+          options={options} />
+      </>)
+
+  };
 
   
-
   return (
     <div
       className={`${styles.mainContainer} ${showPopupNewTransaction ? styles.sectionTableMoreBill : showPopup ? styles.sectionTableMore : ""}`}
     >
       <div className={`${styles.tablesContainer}`}>
+        {/* stats */}
         {!id && (
           <div className={styles.headerInfoAccount}>
             <TableStatsComponent stats={stats} styles={styles} />
           </div>
         )}
 
+        {/* filters */}
         <div className={styles.headerFilter}>
           <ClientsHeader
             father={"contacts"}
-            customClientsHeader={{
-              flexDirection: "row-reverse",
-              alignItems: "center",
-              gap: "20px",
-            }}
+            customClientsHeader={clientsHeaderObjectProps.customClientsHeaderStyles}
             customSearchContainer={{ width: "100%" }}
             ref={searchInputRef}
-            additionalInfo={
-              <>
-                {totalPaginationTables > 20 && (
-                  <PaginationTables
-                    totalData={totalPaginationTables}
-                    limit={limit}
-                    page={page}
-                    setPage={setPage}
-                    setLimit={setLimit}
-                    father={"contact"}
-                  />
-                )}
-              </>
-            }
-            searchProps={{
-              ref: searchInputRef,
-              searchTerm: searchTerm,
-              setSearchTerm: setSearchTerm,
-            }}
-            searchChildren={
-              <>
-                <Button
-                  headerStyle={{
-                    all: "unset",
-                    background: "#ececf1",
-                    color: "var(--_6-color)",
-                    padding: "1.5px 4.5px",
-                    borderRadius: "4px",
-                    fontWeight: 300,
-                    cursor: "pointer",
-                    fontSize: "12px",
-                    marginRight: "4px",
-                  }}
-                  type="white"
-                  action={() => searchInputRef.current.focus()}
-                >
-                  K
-                </Button>
-
-                <FiltersDropdownContainer
-                  setSelectedFilters={setSelectedOption}
-                  selectedFilters={selectedOption}
-                  options={options}
-                />
-              </>
-            }
+            additionalInfo={ clientsHeaderObjectProps.conditionalPaginationComponent }
+            searchProps={clientsHeaderObjectProps.localSearchParameters}
+            searchChildren={ clientsHeaderObjectProps.filterButtonAndDropdown }
           />
         </div>
 
-        {/* tablas */}
+        {/* tables */}
 
         <div className={styles.tablesContent}>
           <RenderedTableComponents
@@ -2302,9 +2300,11 @@ const Tables = () => {
           />
 
         </div>
+
+        {/* modals for new contacts - assets - bills */}
+
         {showNewContact && (
           <>
-            {/* {console.log('esto es activeTable',activeTable)} */}
             <NewContact
               setShowNewContact={setShowNewContact}
               newContactProp={true}
@@ -2350,8 +2350,10 @@ const Tables = () => {
             headers={activeTable.headers}
           />
         )}
+
       </div>
-      <div style={{ position: "relative" }}>
+
+      {/* <div style={{ position: "relative", background: "red" }}>
         <div
           className={`${styles.popupContainer} ${showPopupNewContact ? styles.popupContainerVisible : ""}`}
           style={{ height: "93vh" }}
@@ -2517,7 +2519,7 @@ const Tables = () => {
             tableType={currentTableType}
           />
         </div>
-      </div>
+      </div> */}
 
       {showCreateParameterFromPopup && (
         <CreateParameterPopup
@@ -2531,7 +2533,7 @@ const Tables = () => {
       {showSelectAgent && (
         <SelectAgentModal
           setState={setShowSelectAgent}
-          // setSelectedAgent={setSelectedAgent}
+          setSelectedAgent={setSelectedAgent}
         />
       )}
     </div>
@@ -2539,6 +2541,7 @@ const Tables = () => {
 };
 
 export default Tables;
+
 
 
 
