@@ -77,8 +77,8 @@ const SortableItem = ({ parameter,
       setNodeRef,
       transform,
       transition,
-    } = useSortable({ id: parameter.id });
 
+    } = useSortable({ id: parameter.id || parameter._id});
 
     const [t] = useTranslation("Contacts");
   
@@ -232,12 +232,12 @@ const SortableItem = ({ parameter,
         onMouseLeave={() => {;
         }}
       >
-        <div style={{display:"flex", alignItems:"center"}}>
+        <div className={styles.menuSections} >
           <GrabIcon
             ref={setActivatorNodeRef}
             {...listeners}
             {...attributes}
-            style={{ cursor: "grab", margin: "0 10px", outline: "none" }}
+            style={{ cursor: "grab", margin: "0 10px", outline: "none", display:isOpen && "none"}}
           />
 
                     <div
@@ -251,7 +251,6 @@ const SortableItem = ({ parameter,
                             onMouseLeave={(e) => isHover(null)}
                         >
                             <div className={`${styles.menuItemIcon} ${styles.tablesIcon}`} style={{color:parameter.color}}>
-                                {/* {console.log('esto es item', item)} */}
                                 {typeIcons[parameter.type] || typeIcons['contacts']}
                                  {parameter.rowCount > 0 && isOpen &&  (
                                 <label>{parameter.rowCount}</label>
