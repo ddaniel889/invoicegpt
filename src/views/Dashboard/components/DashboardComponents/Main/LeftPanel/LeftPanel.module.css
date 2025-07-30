@@ -512,11 +512,13 @@
     justify-content: space-between;
     align-items: center;
     padding: 20px 15px;
+    gap:10px;
 
     .left {
         display: flex;
         align-items: center;
         gap: 15px;
+        min-width: 30%;
 
         .textContainer {
             display: flex;

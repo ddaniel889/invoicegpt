@@ -57,6 +57,8 @@ import { setTab } from "../../../../../../slices/dashboardSlices";
 import { setContact, setFatherNewContact } from "../../../../../../slices/contactsSlices";
 import PaginationTables from "../../..//PaginationTables/PaginationTables";
 import FiltersDropdownContainer from "../../../FiltersDropdownContainer/FiltersDropdownContainer";
+import { FileOptionsPopup, FolderOptionsPopup } from "../../../FileExplorer/FileOptionsPopup";
+import DeleteChatAgents from "../../../DeleteChatAgents/DeleteChatAgents";
 import { getAgents } from "../../../../../../actions/agents.js";
 import { clearCurrentChat } from "@src/slices/chatSlices";
 import {
@@ -80,9 +82,10 @@ import Button from "../../../Button/Button";
 import NewTag from "../../../NewTag/NewTag";
 import { updateContact } from "../../../../../../actions/contacts.js";
 import { updateAsset } from "../../../../../../actions/assets.js";
-import { moveObject, updateNameFolderS3 } from "../../../../../../actions/scaleway.js";
+import { deleteObject, duplicateFolderFiles, getUserFiles, moveObject, updateNameFolderS3 } from "../../../../../../actions/scaleway.js";
 import { setCurrentPath, setFromHome, setUserFiles } from "../../../../../../slices/scalewaySlices.js";
 import { selectDocument } from "../../../../../../slices/userSlices.js";
+import { fetchMetadataPDF, handleFileUpdate } from "../../../../../../utils/pdfUtils.js";
 
 const NavigationTabs = ({ tabs, activeTab, onTabChange, totalPagination, limit, page, setPage, setLimit,tabEffect }) => {
 
@@ -210,7 +213,7 @@ const IncomeSection = ({ incomes, t , incomeRef}) => {
 
 
 
-const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user }) => {
+const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleDownload }) => {
 
    const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading } =
   useSelector((state) => state.scaleway);
@@ -222,6 +225,8 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user }) => {
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [tempFileNames, setTempFileNames] = useState({});
   const draggedItemRef = useRef(null);
+
+  console.log('esto es userFiles',userFiles)
 
   const hasActiveFilters =
   userFilters &&
@@ -398,7 +403,7 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user }) => {
                   const tempFileName = tempFileNames[item.Key] || fileName;
                   return (<DocumentItem t={t} searchQuery={searchQuery} user={user} setSelectedFileS3={setSelectedFileS3}
                     tempFileNames={tempFileNames} setTempFileNames={setTempFileNames} item={item} index={index} isFolder={isFolder}
-                    fileName={fileName} uuid={uuid} draggedItemRef={draggedItemRef}  />)})
+                    fileName={fileName} uuid={uuid} draggedItemRef={draggedItemRef} id={id} handleDownload={handleDownload} />)})
                 )}
                 
                   </div>
@@ -470,7 +475,9 @@ const IncomeItem = ({ income }) => {
 };
 
 
-const DocumentItem = ({t, key, document,searchQuery,user,setSelectedFileS3,setTempFileNames,tempFileNames,item,index,isFolder,fileName,uuid,draggedItemRef }) => {
+const DocumentItem = ({t, key, document,searchQuery,user,
+  setSelectedFileS3,setTempFileNames,tempFileNames,item,
+  index,isFolder,fileName,uuid,draggedItemRef, id,handleDownload }) => {
 
 
   const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading } =
@@ -482,54 +489,85 @@ const DocumentItem = ({t, key, document,searchQuery,user,setSelectedFileS3,setTe
 
     const [fileNameS3, setFileNameS3] = useState(null);
     const [renameFolder, setRenameFolder] = useState("");
-    // const [draggedItem, setDraggedItem] = useState(null);
-    // const [dropTarget, setDropTarget] = useState(null);
+    const [popupPosition, setPopupPosition] = useState(null);
+    const [activePopup, setActivePopup] = useState(null);
+    const [showDeleteChatsAgents, setShowDeleteChatsAgents] = useState(false);
+    const [typeDeleteChatsAgents, setSTypeDeleteChatsAgents] = useState(null);
+    const [varianteDeleteChatsAgent, setVarianteDeleteChatsAgent] = useState('simple')
+    const [selectedOptionToDelete, setSelectedOptionToDelete] = useState(null)
+    const [metadataFiles, setMetadataFiles] = useState(false)
     const breadCrumbsRef = useRef(null);
+    const optionsButtonRefs = useRef([]);
 
-    // const draggedItemRef = useRef(null);
+    useEffect(() => {
+      const fn = async () => {
+        const metadata = await fetchMetadataPDF(item.ETag.replace(/^"|"$/g, ''));
+        setMetadataFiles(metadata)
+        setOptionSelected(metadata.stateStripe)
+      }
+      !metadataFiles && fn()
+    },[])
+
+    
+
 const dropTargetRef = useRef(null);
+const inputRefs = useRef({});
 
+  useEffect(() => {
+    if (renameFolder && inputRefs.current[renameFolder]) {
+      inputRefs.current[renameFolder].focus();
+    }
+  }, [renameFolder]);
 
-  
-  
-    // const handleDragStart = (e, item) => {
-    //   setDraggedItem(item);
-    //   e.dataTransfer.effectAllowed = "move";
-    // };
-  
-    // const handleDragOver = (e, item) => {
-    //   e.preventDefault();
-    //   setDropTarget(item);
-    // };
+  const handleDuplicateFolder = async (e, item) => {
+    const coincidencias = userFiles.filter(
+      (file) => file.Key.includes(item.Key) && file.Key !== item.Key
+    );
 
-    // const handleDrop = (e, targetItem) => {
-    //   if (e?.preventDefault) {
-    //     e.preventDefault();
-    //   }
-    //   if (!targetItem.Key.endsWith("/")) {
-    //     setDraggedItem(null);
-    //     setDropTarget(null);
-    //     return;
-    //   }
-  
-    //   const destinationKey = targetItem.Key;
-    //   const sourceKey = draggedItem.Key;
-    //   const isFolder = sourceKey.endsWith("/");
-  
-  
-    //   dispatchLocalMove(sourceKey, destinationKey, isFolder);
-  
-    //   dispatch(
-    //     moveObject({
-    //       sourceKey,
-    //       destinationKey,
-    //       isFolder,
-    //     })
-    //   );
-  
-    //   setDraggedItem(null);
-    //   setDropTarget(null);
-    // };
+    const cleanItemKey = (key) => {
+      const index = key.indexOf("/");
+      if (index === -1) return key;
+
+      let cleaned = key.substring(index + 1);
+
+      if (cleaned.endsWith("/")) {
+        cleaned = cleaned.slice(0, -1);
+      }
+
+      return cleaned;
+    };
+
+    const cleanFileName = (key) => {
+      const filename = key.split("/").pop();
+
+      const index = filename.indexOf("_", filename.indexOf("-") + 1);
+
+      if (index === -1) return filename;
+
+      const cleanName = filename.substring(index + 1);
+      return cleanName;
+    };
+    const cleaned = cleanItemKey(item.Key);
+    const archivosLimpios = coincidencias.map((file) =>
+      cleanFileName(file.Key)
+    );
+
+    const res = await dispatch(
+      duplicateFolderFiles({
+        userId: user?.id,
+        sourceFolder: cleaned,
+        destinationFolder: cleaned,
+        newText:t('new')
+      })
+    );
+
+    const userLocalStorage = localStorage.getItem("user");
+    const parsedUser = userLocalStorage
+      ? JSON.parse(userLocalStorage)
+      : null;
+    await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+  };
+
 
     const handleDragStart = (e, item) => {
       draggedItemRef.current = item;
@@ -652,7 +690,7 @@ const dropTargetRef = useRef(null);
     const getFileIcon = (key) => {
       if (key.endsWith("/")) {
         // return folderIcon;
-        <Folder/>
+       return  <Folder/>
       }
 
      // {document.type == "folder" ? <Folder/> : document.termination == ".jpg"? <ImageIcon/> : 
@@ -704,10 +742,112 @@ const dropTargetRef = useRef(null);
     const handleDragEnd = (e) => {
       draggedItemRef.current = null;
       dropTargetRef.current = null;
-      // setDraggedItem(null);
-      // setDropTarget(null);
     };
 
+    const handleOptionsClick = (index, event) => {
+
+      event.stopPropagation();
+  
+      const ref = optionsButtonRefs.current[index];
+      if (!ref) return;
+  
+      const rect = ref.getBoundingClientRect();
+      const popupHeight = 120;
+      const padding = 0;
+  
+      let top;
+  
+      if (rect.bottom + popupHeight > window.innerHeight) {
+        top = rect.top - popupHeight -10;
+      } else {
+        top = rect.top + rect.height;
+      }
+  
+      setPopupPosition({
+        top,
+        left: rect.left - 130,
+      });
+  
+      setActivePopup(prev => (prev !== index ? index : null));
+    };
+
+    const handleDelete = (item) => {
+    console.log("→ item for delete", item)
+    const oldUserFiles = userFiles;
+    const newUserFiles = removeItemLocally(oldUserFiles, item);
+
+    dispatch(setUserFiles(newUserFiles));
+
+    dispatch(deleteObject({ key: item.Key, isFolder: item.Key.endsWith("/") }))
+      .unwrap()
+      .catch((error) => {
+        console.error("Delete failed, reverting local change:", error);
+        dispatch(setUserFiles(oldUserFiles));
+      });
+
+
+    if (id === item.ETag) {
+      dispatch(selectDocument(null));
+      setSelectedFileS3(null)
+      // navigate("/admin/panel");
+
+    }
+
+  };
+
+  function removeItemLocally(userFiles, item) {
+
+    const isFolder = item.Key.endsWith("/");
+    const sourceKey = item.Key;
+
+    if (!isFolder) {
+      return userFiles.filter((f) => f.Key !== sourceKey);
+    } else {
+      let folderKey = sourceKey;
+      if (!folderKey.endsWith("/")) {
+        folderKey += "/";
+      }
+      return userFiles.filter((f) => !f.Key.startsWith(folderKey));
+    }
+  }
+
+  const handleShare = (item) => {
+    const fileUrl = `https://facturagpt.com/admin/panel/${encodeURIComponent(item.ETag)}`;
+
+    if (navigator.share) {
+      navigator
+        .share({
+          title: t("checkoutThisFile"),
+          text: t("haveLookThisFile"),
+          url: fileUrl,
+        })
+        .catch((err) => {
+          console.error("Error sharing:", err);
+        });
+    } else {
+      navigator.clipboard.writeText(fileUrl).then(
+        () => {
+          alert(t("linkCopied"));
+        },
+        (err) => {
+          console.error("Failed to copy link:", err);
+        }
+      );
+    }
+  };
+
+  const formatBytes = (bytes, decimals = 2) => {
+    if (!+bytes) return '0 Bytes';
+    const k = 1024;
+    const dm = decimals < 0 ? 0 : decimals;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
+  }
+
+  const match = item?.Key?.match(/^account_([^_]+@[^_]+)\_/);
+
+const userName = match ? match[1] : null;
 
 
   const options =[t('Paid'), t('pending'),t('defaulted'),t('due'),t('voided'),t('draft')]
@@ -731,8 +871,7 @@ const dropTargetRef = useRef(null);
       let indexColor = null
       indexColor = customOptions.findIndex(option => option.key == document?.statusColor)
 
-  //  console.log('esto es label',find.label)
-  const [optionSelected, setOptionSelected] = useState(document?.statusColor ? customOptions.find(option => option.key == document.statusColor)?.label : "")
+  const [optionSelected, setOptionSelected] = useState(metadataFiles.stateStripe)
   const [customOption, setCustomOption] = useState(document?.statusColor ? customOptions.find(option => option.key == document.statusColor)?.label : "")
   const [selectedColor, setSelectedColor] = useState(colors[indexColor])
   const [currentIcon, setCurrentIcon] = useState(null)
@@ -740,6 +879,8 @@ const dropTargetRef = useRef(null);
     if(optionSelected?.type == "span") return
     else setCurrentIcon(optionSelected)
   },[optionSelected])
+
+  console.log('esto es optionSelected', optionSelected)
 
   return (
                     <div
@@ -760,16 +901,13 @@ const dropTargetRef = useRef(null);
                         className={style.left}
                         onClick={(e) => {
                           e.stopPropagation();
-                          console.log('entra al action del iteminner')
                           if (isFolder) {
-                            console.log('entra al isFolder')
                             dispatch(setCurrentPath(item.Key));
                             dispatch(setFromHome(true))
                           }
 
                           if (isFolder) {
                           } else if (uuid) {
-                            console.log('entra al uuid')
                             if (typeof setSelectedFileS3 === "function") {
                               setSelectedFileS3(item);
                             }
@@ -777,7 +915,8 @@ const dropTargetRef = useRef(null);
                             dispatch(selectDocument({ item }));
                             navigate("/admin/panel/" + uuid);
                           } else {
-                            console.log('entra al else')
+
+                            
                             navigate( "/admin/panel/" + item.ETag.replace(/"/g, ""));
                             setSelectedFileS3(item);
                             dispatch(selectDocument({ item }));
@@ -801,7 +940,6 @@ const dropTargetRef = useRef(null);
                             onKeyDown={async (e) => {
                               if (e.key === "Enter") {
 
-                                console.log('entra aca onKeyDown')
                                 const keyParts = item.Key.split("/");
 
                                 const userId = keyParts[0];
@@ -844,29 +982,16 @@ const dropTargetRef = useRef(null);
                            {  (tempFileNames[item.Key] || fileName)}
                           </span>
                         )}
-                        {/* <button */}
-                          {/* // ref={(el) => (optionsButtonRefs.current[index] = el)} */}
-                          {/* className={style.moreButton}
-                          aria-label="More options" */}
-                          {/* // onClick={(e) => handleOptionsClick(index, e)} */}
-                        {/* > */}
-                          {/* <div className={style.dotsWrapperHoverHorizontal}>
-                            <div
-                              className={style.shadowContainerHorizontal}
-                            ></div>
-                            <img src={horizontalDots} alt="horizontalDots" />{" "}
-                          </div> */}
-                        {/* </button> */}
                       </div>
 
                       <div className={style.right}>
          <div className={style.firstPart}>
            <div className={style.textContainer}>
-             <span>{`${t('modifiedLastTimeFor')} [${document?.username || "username"}] ${t('does')}`}</span> 
-             <span className={style.clear}>{`${t('createdBy')} [${document?.username|| "username"}] ${t('does')} [${document?.date || "data"}]`}</span>
+            {  item?.LastModified ? <span>{`${t('modifiedLastTimeFor')} ${userName ? userName : ""} ${item?.LastModified ? formatAgoDate({ dateString: item.LastModified, t }): t("just_now")}`}</span> 
+            : <span className={style.clear}>{`${t('createdBy')} ${userName ? userName : ""}  ${item?.LastModified ? formatAgoDate({ dateString: item.LastModified, t }): t("just_now")}`}</span>}
            </div>
          <div className={ document?.separation == "point" && style.pointSeparator} style={{marginLeft:"5px"}}></div>
-          <span style={{borderRight: document?.type == "folder" && "none", paddingRight: document?.type == "folder" &&"10px" }} className={ document?.separation == "bar" ? style.barSeparator : document?.separation == "point" ? style.pointsSeparator : style.lessSeparator }>{document?.capacity}</span>
+          <span style={{ whiteSpace: "nowrap",borderRight: document?.type == "folder" && "none", paddingRight: document?.type == "folder" &&"10px" }} className={ document?.separation == "bar" ? style.barSeparator : document?.separation == "point" ? style.pointsSeparator : style.lessSeparator }>{item?.Size ? formatBytes(item.Size,0) : null}</span>
           {document?.type != "folder" &&  <div className={document?.separation == "point" && style.pointSeparator} style={{marginRight:"10px"}}></div>}
          </div>
        {document?.type != "folder" &&   
@@ -896,15 +1021,18 @@ const dropTargetRef = useRef(null);
           </div>
           <CheckGreen/>
           <span></span>
-          <Button headerStyle={{padding:"6px 12px"}}> <Padlock  width={9} height={9}/> {t('approve')} </Button>
+          <Button action={ async () => { await handleFileUpdate({stateStripe:optionSelected, eTag:item.ETag.replace(/^"|"$/g, '')})
+          setMetadataFiles(await fetchMetadataPDF(item.ETag.replace(/^"|"$/g, '')))
+        }} headerStyle={{padding:"6px 12px"}}> <Padlock  width={9} height={9}/> {t('approve')} </Button>
         </div>
         
         }
-        <div className={style.thirdPart} style={{width:"10px"}}>
+        <div ref={(el) => (optionsButtonRefs.current[index] = el)}
+         onClick={(e) => handleOptionsClick(index, e)} className={style.thirdPart} style={{width:"10px"}}>
           <ThreeVerticalPoints/>
         </div>
       </div>
-                      {/* {activePopup === index &&
+                      {activePopup === index &&
                         (isFolder ? (
                           <FolderOptionsPopup
                             parentRef={optionsButtonRefs.current[index]}
@@ -943,10 +1071,18 @@ const dropTargetRef = useRef(null);
                               setSelectedOptionToDelete(item)
                             }}
                             onEdit={() => {
-                              navigate(`/admin/panel/${item.ETag.replace(/^"|"$/g, "")}`);
-                              setSelectedFileS3(item);
-                              dispatch(selectDocument({ item }));
+
+                              if (typeof setSelectedFileS3 === "function") {
+                                setSelectedFileS3(item);
+                              }
                               setFileNameS3(item.Key.split("/").pop());
+                              dispatch(selectDocument({ item }));
+                              navigate("/admin/panel/" + uuid);
+
+                              // navigate(`/admin/panel/${item.ETag.replace(/^"|"$/g, "")}`);
+                              // setSelectedFileS3(item);
+                              // dispatch(selectDocument({ item }));
+                              // setFileNameS3(item.Key.split("/").pop());
                             }}
                             onClose={() => setActivePopup(null)}
                             style={{
@@ -956,52 +1092,40 @@ const dropTargetRef = useRef(null);
 
                             }}
                           />
-                        ))} */}
+                        ))}
+
+{showDeleteChatsAgents && (
+          <DeleteChatAgents
+            user={user}
+            setDeleteChats={setShowDeleteChatsAgents}
+            type={typeDeleteChatsAgents}
+            // selectedOption={selectedOptionToDelete}
+            deleteFileS3={() => {
+              const key = selectedOptionToDelete.Key.split("/").pop(); // obtiene "FILE-uuid_nombre.ext"
+              const match = key.match(/^FILE-([a-f0-9\-]+)/i);
+
+              if (match && match[1]) {
+                const cleanId = match[1];
+                deletePDF(cleanId); // ← aquí lo pasas limpio
+              } else {
+                console.error("No se pudo extraer el ID desde el key:", selectedOptionToDelete.Key);
+              }
+
+              handleDelete(selectedOptionToDelete);
+              // navigate("/admin/panel");
+            }}
+            deleteFolder={() => {
+              handleDelete(selectedOptionToDelete)
+            }}
+
+            variant={varianteDeleteChatsAgent}
+            setVariant={setVarianteDeleteChatsAgent}
+          />
+        )}
                     </div>
                   );
 
-            {uploadingFilesLoading && (
-              <div className={style.bottomLoaderContainer}>
-                <MutatingDots
-                  visible={true}
-                  height="100"
-                  width="100"
-                  color="#000"
-                  secondaryColor="#3f3f3f"
-                  radius="10"
-                  ariaLabel="mutating-dots-loading"
-                />
-              </div>
-            )}
       
-          {/* {currentPath?.split("/").filter(Boolean).length >= 2 && (
-            <div
-              onMouseDown={handleMouseDown}
-              onMouseMove={handleMouseMove}
-              onMouseLeave={handleMouseUpOrLeave}
-              onMouseUp={handleMouseUpOrLeave}
-              ref={breadCrumbsRef}
-              className={style.bottomMenu}
-            >
-              <div
-                className={style.houseContainer}
-                onClick={() => {
-                  // navigate("/admin/panel/");
-                  dispatch(setCurrentPath(user.id + "/"));
-                }}
-              >
-                <HouseIcon
-                  onClick={() => {
-                    // navigate("/admin/panel/");
-                    dispatch(setCurrentPath(user.id + "/"));
-                  }}
-                  className={`${style.icon} ${style.house}`}
-                />
-              </div>
-
-              {renderBreadcrumbs()}
-            </div>
-          )} */}
 
 
     // <div className={style.documentItem}>
@@ -1567,20 +1691,11 @@ const LeftPanel = ( {incomeRef,
     return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
   }
   
-
   const location = useLocation();
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const { t } = useTranslation(["dashboard", "Preview"]);
 
-
-//   useEffect(() => {
-//   console.log("incomeRef:", incomeRef?.current);
-//   console.log("documentsRef:", documentsRef?.current);
-//   console.log("contactsRef:", contactsRef?.current);
-//   console.log("assetsRef:", assetsRef?.current);
-//   console.log("teamRef:", teamRef?.current);
-// }, []);
 
 
   const handleVisible = (nombre) => {
@@ -2179,12 +2294,24 @@ useEffect(() => {
   // console.log('esto es activetab', activeTab)
   // console.log('esto es filteredDocuments', filteredDocuments)
 
+  const handleDownload = (item) => {
+    const location = `https://s3.fr-par.scw.cloud/factura-gpt/${item.Key}`;
+    const link = document.createElement("a");
+    link.href = location;
+    link.target = "_blank";
+    link.download = item.Key.split("/").pop();
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
 
   const getOrderedSections = () => {
     const sections = [
 
       { id: 'income', component: <IncomeSection incomes={filteredIncomes} t={t} incomeRef={incomeRef} />, hasData: filteredIncomes.length > 0 },
-      { id: 'documents', component: <DocumentsSection user={user} searchQuery={searchQuery}  documents={filteredDocuments} t={t} documentsRef={documentsRef}/>, hasData: filteredDocuments.length > 0 },
+      { id: 'documents', component: <DocumentsSection handleDownload={handleDownload} user={user} searchQuery={searchQuery}  documents={filteredDocuments} t={t} 
+      documentsRef={documentsRef}/>, hasData: filteredDocuments.length > 0 },
 
       {
         id: 'contacts', component: <ContactsSection  contactsRef={contactsRef}

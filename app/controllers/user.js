@@ -1894,11 +1894,12 @@ const uploadFileController = async (req, res) => {
     const id = user._id.split("_").pop();
 
     const { location, nameDoc, contactId,type,infoBill } = req.body;
-console.log('este es el type:',type)
+console.log('este es el location:',location)
 
     const docId = uuidv4();
 
     const file = req.file;
+    console.log('este es el file:',file)
     const path = `${user._id}/`;
     const bucketName = "factura-gpt";
     const newPath = location == '/Inicio/' ? path : location
@@ -1914,6 +1915,8 @@ console.log('este es el type:',type)
     const response = await s3.upload(params).promise();
 
     const ETag = response.ETag;
+
+    console.log( 'esto es  response.ETag', ETag)
     if (!ETag) {
       return res
         .status(400)
@@ -1926,14 +1929,14 @@ console.log('este es el type:',type)
 
     const db = await connectDB(`db_${id}_docs`);
     let parsedInfoBill = {};
-
+    if(infoBill && infoBill !== "undefined"){
     try {
-      parsedInfoBill = infoBill && typeof infoBill === "string"
+      parsedInfoBill = (infoBill && typeof infoBill === "string")
         ? JSON.parse(infoBill)
         : infoBill;
     } catch (error) {
       console.error("Error al parsear infoBill:", error);
-    }
+    }}
     
     const doc = {
       _id: docId,
@@ -1991,6 +1994,45 @@ console.log('este es el type:',type)
   }
 };
 
+const updateFileController = async (req, res) => {
+  try {
+    const { user } = req;
+    const id = user._id.split("_").pop();
+
+    const { stateStripe, eTag} = req.body;
+
+    const db = await connectDB(`db_${id}_docs`);
+
+    const doc = await db.find({
+      selector: {
+        ETag: eTag,
+        type: "pdf",
+      },
+    });
+
+    const fileDoc = doc.docs[0];
+
+
+    if (!fileDoc) {
+      return res.status(404).json({ error: "Documento no encontrado" });
+    }
+    
+    // Actualizás el campo
+    fileDoc.stateStripe = stateStripe;
+    
+    // Guardás el documento actualizado
+    const result = await db.insert(fileDoc);
+    
+    res.status(200).json({ success: true, result });
+  } catch (err) {
+    console.error("Error al subir el archivo:", err);
+    res
+      .status(500)
+      .json({ message: "Error al subir el archivo", error: err.message });
+  }
+};
+
+
 const getPdfAsBase64Controller = async (req, res) => {
   try {
     const { user } = req;
@@ -2012,6 +2054,8 @@ const getPdfAsBase64Controller = async (req, res) => {
 
       throw err;
     }
+
+    console.log('esto es doc',doc)
 
     if (!doc._attachments || Object.keys(doc._attachments).length === 0) {
       return res.status(404).json({ message: "El documento no tiene adjuntos" });
@@ -2040,14 +2084,84 @@ const getPdfAsBase64Controller = async (req, res) => {
   }
 };
 
+const getUniqueFileWithPDFBase64Controller = async (req, res) => {
+  try {
+    const { etag } = req.params;
+    const { user } = req;
+    console.log('esto es user',user._id)
+    console.log('esto es etag',etag)
+
+    const id = user._id.split("_").pop();
+    const db = await connectDB(`db_${id}_docs`);
+
+
+    const doc = await db.find({
+      selector: {
+        ETag: etag,
+        type: "pdf",
+      },
+    });
+
+    // console.log('esto es doc',doc)
+
+
+    if (doc.docs.length === 0) {
+      return res.status(404).json({ message: "Archivo no encontrado" });
+    }
+    const docId = doc.docs[0]._id;
+
+// Paso 2: Obtener el documento completo con los adjuntos
+const fullDoc = await db.get(docId, { attachments: true });
+
+
+    const fileDoc = doc.docs[0];
+
+    console.log('esto es fullDoc',fullDoc)
+
+    if (!fullDoc._attachments || Object.keys(fullDoc._attachments).length === 0) {
+      return res.status(404).json({ message: "El documento no tiene adjuntos" });
+    }
+
+    const attachmentName = Object.keys(fullDoc._attachments)[0];
+    const attachment = fullDoc._attachments[attachmentName];
+
+    console.log('esto es attachmentName',attachmentName)
+    console.log('esto es attachment',attachment)
+
+
+    if (!attachment || !attachment.data) {
+      return res.status(404).json({ message: "Adjunto no encontrado" });
+    }
+
+    const base64 = `data:${attachment.content_type};base64,${attachment.data}`;
+
+    console.log('esto es base64',base64)
+
+    return res.status(200).json({
+      filename: attachmentName,
+      pdfBase64: base64,
+    });
+
+  } catch (err) {
+    console.error("Error inesperado al obtener el PDF:", err);
+    return res.status(500).json({
+      message: "Error interno al obtener el archivo",
+      error: err.message || "Error desconocido"
+    });
+  }
+
+};
+
 
 
 const getUniqueFileController = async (req, res) => {
   try {
     const { etag } = req.params;
     const { user } = req;
+
     const id = user._id.split("_").pop();
     const db = await connectDB(`db_${id}_docs`);
+
 
     const doc = await db.find({
       selector: {
@@ -2063,7 +2177,7 @@ const getUniqueFileController = async (req, res) => {
     const fileDoc = doc.docs[0];
 
 
-    const attachment = await db.attachment.get(fileDoc._id, fileDoc.filename);
+    const attachment = await db.attachment.get(fileDoc._id,  fileDoc.filename || fileDoc.documentTitle);
 
     if (!attachment) {
       return res.status(404).json({ message: "Adjunto no encontrado" });
@@ -2097,6 +2211,8 @@ const getFileMetadataController = async (req, res) => {
     }
 
     const fileDoc = doc.docs[0];
+    console.log('esto es fileDoc',fileDoc)
+
     res.json(fileDoc);
   } catch (err) {
     console.error("Error al obtener metadatos:", err);
@@ -3923,7 +4039,9 @@ module.exports = {
 
 
   uploadFileController: catchedAsync(uploadFileController),
+  updateFileController: catchedAsync(updateFileController),
   getPdfAsBase64Controller: catchedAsync(getPdfAsBase64Controller),
+  getUniqueFileWithPDFBase64Controller: catchedAsync(getUniqueFileWithPDFBase64Controller),
   getUniqueFileController: catchedAsync(getUniqueFileController),
   getFileMetadataController: catchedAsync(getFileMetadataController),
   deleteFileController: catchedAsync(deleteFileController),

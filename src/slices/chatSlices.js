@@ -90,7 +90,7 @@ const chatSlice = createSlice({
       })
       .addCase(fetchByMenu.fulfilled, (state, action) => {
         state.loading = false;
-        state.chatList = action.payload.chats;
+        state.chatList = action.payload?.chats;
       })
    
       .addCase(fetchByMenu.rejected, (state, action) => {

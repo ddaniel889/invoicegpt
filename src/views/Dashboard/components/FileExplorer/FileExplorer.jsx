@@ -1124,10 +1124,17 @@ export default function FileExplorer({
                               setSelectedOptionToDelete(item)
                             }}
                             onEdit={() => {
-                              navigate(`/admin/panel/${item.ETag.replace(/^"|"$/g, "")}`);
-                              setSelectedFileS3(item);
-                              dispatch(selectDocument({ item }));
+                              if (typeof setSelectedFileS3 === "function") {
+                                setSelectedFileS3(item);
+                              }
                               setFileNameS3(item.Key.split("/").pop());
+                              dispatch(selectDocument({ item }));
+                              navigate("/admin/panel/" + uuid);
+
+                              // navigate(`/admin/panel/${item.ETag.replace(/^"|"$/g, "")}`);
+                              // setSelectedFileS3(item);
+                              // dispatch(selectDocument({ item }));
+                              // setFileNameS3(item.Key.split("/").pop());
                             }}
                             onClose={() => setActivePopup(null)}
                             style={{
