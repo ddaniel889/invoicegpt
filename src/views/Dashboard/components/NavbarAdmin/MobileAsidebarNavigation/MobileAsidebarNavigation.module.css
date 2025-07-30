@@ -28,6 +28,7 @@
   -moz-transition: left 300ms;
   -ms-transition: left 300ms;
   -o-transition: left 300ms;
+  box-sizing: border-box;
   button {
     display: flex;
     align-items: center;

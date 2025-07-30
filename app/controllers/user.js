@@ -3073,7 +3073,6 @@ const getInvoicePdf = async (req, res) => {
 };
 
 
-
 const createTableController = async (req, res) => {
   try {
     const { headers, name, type } = req.body;
@@ -3105,6 +3104,42 @@ const createTableController = async (req, res) => {
     await db.insert(newTable);
 
     return res.status(201).json({ message: 'Tabla creada con éxito', tableId: newTable._id });
+  } catch (error) {
+    console.error('Error creando tabla:', error);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+
+const reorderedTableController = async (req, res) => {
+  try {
+    const { table } = req.body;
+    const idFormated = req.user._id.split("_").pop();
+    if (!Array.isArray(table) || table.length === 0) {
+      return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos' });
+    }
+
+    const db = await connectDB(`db_${idFormated}_table`);
+
+  // Obtenemos todos los documentos actuales desde la base, según el orden del array recibido
+  const ids = table.map(item => item._id);
+  const existingDocsResponse = await db.fetch({ keys: ids });
+
+  // Armamos los docs reordenados desde los que vinieron de la DB
+  const reorderedDocs = ids.map((id, index) => {
+    const doc = existingDocsResponse.rows.find(row => row.id === id)?.doc;
+    if (!doc) return null;
+    return {
+      ...doc,
+      order: index  // o cualquier campo que uses
+    };
+  }).filter(Boolean);
+
+  // Guardamos todos con bulk (aunque el contenido no cambie, se puede usar para actualizar orden interno si hiciera falta)
+  await db.bulk({ docs: reorderedDocs });
+
+
+    return res.status(201).json({ message: 'Tabla reordenada con exito'});
+
   } catch (error) {
     console.error('Error creando tabla:', error);
     return res.status(500).json({ error: 'Error interno del servidor' });
@@ -3657,6 +3692,7 @@ const getTablesWithCountsController = async (req, res) => {
           type: table.type,
           color: table.color,
           rowCount: rowCount,
+          order: table.order
         };
       })
     );
@@ -3751,6 +3787,53 @@ const deleteTableController = async (req, res) => {
   } catch (error) {
     console.error("❌ Error al eliminar la tabla:", error.message);
     return res.status(500).json({ success: false, error: "Error al eliminar la tabla" });
+  }
+};
+
+const deleteAllTablesAndTableDataController = async (req, res) => {
+  const user = req.user;
+
+  try {
+    // Extraer el ID del usuario
+    const id = user._id.split("_").pop();
+
+    // Función auxiliar para eliminar todos los documentos de una base
+    const deleteAllDocs = async (db) => {
+      const { rows } = await db.list({ include_docs: true });
+      if (!rows.length) return;
+
+      await Promise.all(
+        rows.map(({ doc }) => db.destroy(doc._id, doc._rev))
+      );
+    };
+
+    // Conectar a la base de metadatos de tablas
+    const dbTable = await connectDB(`db_${id}_table`);
+    const { rows: tableRows } = await dbTable.list({ include_docs: true });
+
+    // Si hay tablas, eliminar el contenido de cada db_${id}_table_${idTabla}
+    if (tableRows.length > 0) {
+      for (const { doc } of tableRows) {
+        const tableId = doc._id;
+        const dbTableData = await connectDB(`db_${id}_table_${tableId}`);
+        await deleteAllDocs(dbTableData);
+        
+      }
+    }
+
+    // Ahora eliminar todos los metadatos de tablas en db_${id}_table
+    await deleteAllDocs(dbTable);
+
+    res.status(200).json({
+      success: true,
+      message: "Todas las tablas y sus datos fueron eliminados correctamente.",
+    });
+  } catch (error) {
+    console.error("Error en deleteAllTablesAndTableDataController:", error);
+    res.status(500).json({
+      success: false,
+      message: "Error eliminando las tablas y sus datos.",
+    });
   }
 };
 
@@ -3864,6 +3947,7 @@ module.exports = {
   getAllInvoicesById: catchedAsync(getAllInvoicesById),
   getInvoicePdf: catchedAsync(getInvoicePdf),
   createTableController: catchedAsync(createTableController),
+  reorderedTableController: catchedAsync(reorderedTableController),
   updateTableNameController: catchedAsync(updateTableNameController),
   deleteRowTableController: catchedAsync(deleteRowTableController),
   getTablesController: catchedAsync(getTablesController),
@@ -3875,6 +3959,7 @@ module.exports = {
   getTablesWithCountsController: catchedAsync(getTablesWithCountsController),
   refreshTableInfoController: catchedAsync(refreshTableInfoController),
   deleteTableController: catchedAsync(deleteTableController),
+  deleteAllTablesAndTableDataController: catchedAsync(deleteAllTablesAndTableDataController),
   getTableByIdController: catchedAsync(getTableByIdController),
   getAccountLastPaymentController: catchedAsync(getAccountLastPaymentController),
   createTableWithInitialDataController: catchedAsync(createTableWithInitialDataController),

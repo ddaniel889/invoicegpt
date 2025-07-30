@@ -83,7 +83,6 @@ const MobileAsidebarNavigation = ({
   const [corporativeMessage, setCorporativeMessage] = useState("");
   const [logout, setLogout] = useState(false);
   const [showDeletePopup, setShowDeletePopup] = useState(false);
-console.log('tablesSidebar',tablesSidebar)
   useEffect(() => {
     if (logout) {
       localStorage.clear();
@@ -383,7 +382,7 @@ const handleCapture = () => {
               <li>
                 <a
                   onClick={() => {
-                    navigate('/admin/agent')
+                    navigate('/admin/bot')
                     setMenuOpen(false)
                   }}
                 >
@@ -583,7 +582,7 @@ const handleCapture = () => {
               </li>
               <li
                 onClick={() => {
-                  navigate(`/admin/agent`);
+                  navigate(`/admin/bot`);
                 }}
               >
                 <GptsBlackIcon /> {t("gpts")}

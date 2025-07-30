@@ -88,7 +88,7 @@ const Packs = () => {
           <div>
             <SubtitleTemplate
               text={<>
-              {t('we')} {' '} <span>{t('adapt')}</span>{' '} {t('toAnySituation')} {' '} {t('sector')} {' '} {t('thanksToOur')} {' '} {t('synchronization')} {' '} {t('withThirdPartyPlatforms')} {' '} <span>{t('weComplement')}</span> {' '} <span>{t('yourCurrentInfrastructure')}</span> {' '} <span>{t('efficient')}</span> {' '} {t('creatingA')} {' '} <span>{t('privateEnviroment')}</span> {' '} {t('forYourBusiness')}
+              {t('we')} {' '} <span>{t('adapt')}</span>{' '} {t('toAnySituation')} {' '} <span>{t('sector')}</span> <br /> {' '} {t('thanksToOur')} {' '} <span>{t('synchronization')}</span> {' '} {t('withThirdPartyPlatforms')}, {' '} <span>{t('weComplement')}</span> {' '} {t('yourCurrentInfrastructure')} {' '} <span>{t('efficient')}</span> {' '} {t('creatingA')} {' '} <span>{t('privateEnviroment')}</span> {' '} {t('forYourBusiness')}
               </>}
               stylesProp={{ padding: "0 20px" }}
             />

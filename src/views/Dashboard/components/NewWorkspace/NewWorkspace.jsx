@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import WorkspaceSection from "./WorkspaceSection/WorkspaceSection";
 import TeamWorkspaceSection from "./TeamWorkspaceSection/TeamWorkspaceSection";
 
-const NewWorkspace = ({ setShowWorkspace,setShowInviteToWorkspace }) => {
+const NewWorkspace = ({ setShowWorkspace,setShowInviteToWorkspace,newWorkspace }) => {
   const [t] = useTranslation("accountSetting");
   const [selectedOption, setSelectedOption] = useState(0);
 
@@ -58,7 +58,7 @@ const NewWorkspace = ({ setShowWorkspace,setShowInviteToWorkspace }) => {
 
           <div className={styles.rightWorkspaceSetting}>
             {selectedOption == 0 ? (
-                <WorkspaceSection setSelectedOption={setSelectedOption}/>
+                <WorkspaceSection setSelectedOption={setSelectedOption} newWorkspace={newWorkspace}/>
             ) : (
                 <TeamWorkspaceSection/>
             )}

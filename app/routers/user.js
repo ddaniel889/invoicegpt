@@ -72,6 +72,7 @@ getTokensController,
   getAllInvoicesById,
   getInvoicePdf,
   createTableController,
+  reorderedTableController,
   getTablesController,
   createTableDataController,
   getTableData,
@@ -86,6 +87,7 @@ getTokensController,
   getTableByIdController,
   getAccountLastPaymentController,
   createTableWithInitialDataController,
+  deleteAllTablesAndTableDataController,
 
 
 } = require("../controllers/user");
@@ -178,6 +180,7 @@ userManagerRouter
   
   
   .post("/create-table", authenticateToken, createTableController)
+  .post("/reordered-table", authenticateToken, reorderedTableController)
   .put("/update-table-name", authenticateToken, updateTableNameController)
   .put("/delete-row-table", authenticateToken, deleteRowTableController)
   .get("/get-tables", authenticateToken, getTablesController)
@@ -192,6 +195,7 @@ userManagerRouter
   .get("/get-tables-with-counts", authenticateToken, getTablesWithCountsController )
   .post("/refresh-table-info", authenticateToken, refreshTableInfoController )
   .post("/delete-table", authenticateToken, deleteTableController )
+  .post("/delete-all-tables", authenticateToken, deleteAllTablesAndTableDataController )
   
   .get("/get-lastPayment", authenticateToken, getAccountLastPaymentController );
 

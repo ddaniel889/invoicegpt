@@ -76,14 +76,15 @@ import NewWorkspace from "../NewWorkspace/NewWorkspace";
 import { getAssetsStatusViewed } from "../../../../actions/assets";
 import { getAgentById } from "../../../../actions/chat";
 import { getContactsStatusViewed } from "../../../../actions/contacts";
-import { createVariable, getAllNotifications, getVariable, updateAccount } from "../../../../actions/user";
+import { createVariable, getAllNotifications, getTableDataFiltered, getTables, getVariable, updateAccount } from "../../../../actions/user";
 import AudioWaves from "../AudioWaves/AudioWaves";
 
-import { setGlobalSearch, setShowModal} from "../../../../slices/userSlices";
+import { setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
 import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
 
 
 import MessageDoc from "../MessageDoc/MessageDoc";
+import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate.jsx";
 
 // import { setShowModal } from "../../../../slices/userSlices";
 
@@ -93,7 +94,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const location = useLocation();
 
   const { unseenCount } = useSelector((state) => state.notifications)
-  // const { showModal } = useSelector((state) => state.user)
 
   const [themeStyles, setThemeStyles] = useState(
     document.documentElement?.getAttribute("data-theme")
@@ -104,6 +104,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [editingCurrency, setEditingCurrency] = useState(false);
   const [currentSetting, setCurrentSetting] = useState(null);
   const [showWorkspace, setShowWorkspace] = useState(false);
+const [newWorkspace,setNewWorkspace] = useState(false)
+
   const [showInviteToWorkspace, setShowInviteToWorkspace] = useState(false);
   // const [question,setQuestion] = useState('')
   const [userToInvite, setUserToInvite] = useState({
@@ -212,9 +214,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     setVariant(translation ? translation : 'Factura')
 
     setThemeStyles(document.documentElement?.getAttribute("data-theme"));
-  
-  
-  
+
+
+
   }, []);
 
   useEffect(() => {
@@ -228,9 +230,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       );
       setCurrentSetting(matchedOption || null);
       // setShowSidebar(true); // This line was removed as per the new_code
-    } else if(location.pathname.includes('news')){
+    } else if (location.pathname.includes('news')) {
       // setCurrentSetting(null); // This line was removed as per the new_code
-    }else {
+    } else {
       setCurrentSetting(null);
     }
 
@@ -320,14 +322,19 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const [seeHistory, setSeeHistory] = useState(false);
 
-  const { showModal, paramModal, user, showNotification, showAutomation, isWorkBackend, 
-    typeContentAutomateSlice, selectedAutomationDataSlice, roleAutomateSlice ,selectedAutomateToDeleteSlice} = useSelector(
-    (state) => state.user,
-    shallowEqual
-  );
+
+  const showModal = useSelector((state) => state.user.showModal);
+  const { paramModal, user, showNotification, showAutomation, isWorkBackend,
+    typeContentAutomateSlice, selectedAutomationDataSlice, roleAutomateSlice, selectedAutomateToDeleteSlice,
+    globalSearch, tables, tableDataMap, assetsTable, contactsTable, docsTable } = useSelector(
+      (state) => state.user,
+      shallowEqual
+    );
 
   const { theme } = useSelector((state) => state.theme);
   const { t } = useTranslation("navbarAdmin");
+
+
 
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -356,7 +363,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   );
 
   const [typeDelete, setTypeDelete] = useState("");
-  const [fatherLocationModal,setFatherLocationModal] = useState()
+  const [fatherLocationModal, setFatherLocationModal] = useState()
   const [deleteChats, setDeleteChats] = useState(false);
   const [showColorPicker, setShowColorPicker] = useState(null);
   const [showOptions, setShowOptions] = useState(false);
@@ -381,15 +388,15 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   useEffect(() => {
     typeContentAutomateSlice && setTypeContentAutomate(typeContentAutomateSlice)
     selectedAutomationDataSlice && setSelectedAutomationData(selectedAutomationDataSlice)
-  },[ typeContentAutomateSlice, selectedAutomationDataSlice,])
+  }, [typeContentAutomateSlice, selectedAutomationDataSlice,])
 
   useEffect(() => {
     roleAutomateSlice && setRoleAutomate(roleAutomateSlice)
-  },[ roleAutomateSlice])
+  }, [roleAutomateSlice])
 
   useEffect(() => {
     selectedAutomateToDeleteSlice && setSelectedAutomateToDelete(selectedAutomateToDeleteSlice)
-  },[ selectedAutomateToDeleteSlice])
+  }, [selectedAutomateToDeleteSlice])
 
   useLayoutEffect(() => {
     // if (isOpen && buttonRef.current) {
@@ -554,8 +561,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       type: typeContentAutomate,
     }));
 
-  
-}, [typeContentAutomate])
+
+  }, [typeContentAutomate])
 
   const handleShowContentAutomate = (
     type,
@@ -635,7 +642,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     }
   }, [showNotification]);
 
-  
+
   const [existCreateFolder, setExistCreateFolder] = useState(false);
 
 
@@ -653,8 +660,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const countdownNumberRef = useRef(5);
 
   const { agentId, chatId } = useParams();
-  
-  
+
+
   useEffect(() => {
     dispatch(
       getAgentById({
@@ -914,7 +921,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       },
       shortCut: "Alt + S",
     },
-    
+
     {
       icon: <GptsBlackIcon />,
       // text: t("bots"),
@@ -964,8 +971,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   useEffect(() => {
     const handleKeyPress = (e) => {
       if (e.key === 'Alt') {
-            dispatch(setShowModal('profileSetting'))
-            // setIsMenuOpen(true);
+        dispatch(setShowModal('profileSetting'))
+        // setIsMenuOpen(true);
         return;
       }
 
@@ -1006,7 +1013,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     const handleKeyUp = (e) => {
       if (e.key === 'Alt') {
         // setIsMenuOpen(false);
-            dispatch(setShowModal(false))
+        dispatch(setShowModal(false))
 
       }
     };
@@ -1064,30 +1071,78 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   });
 
   useEffect(() => {
-    if(selectedCurrency != user?.selectedCurrency){
-               setUserData((prev) => ({
-                      ...prev,
-                      selectedCurrency: selectedCurrency,
-                    }));
+    if (selectedCurrency != user?.selectedCurrency) {
+      setUserData((prev) => ({
+        ...prev,
+        selectedCurrency: selectedCurrency,
+      }));
 
-                     dispatch(updateAccount({
-                      data: {
-                        ...userData,
-                        selectedCurrency: selectedCurrency,
-                      },
-                    }));
-                  }
-  },[selectedCurrency])
+      dispatch(updateAccount({
+        data: {
+          ...userData,
+          selectedCurrency: selectedCurrency,
+        },
+      }));
+    }
+  }, [selectedCurrency])
 
 
+  const [selected, setSelected] = useState(1)
+
+  useEffect(() => {
+
+    if (tables.length == 0) {
+      let res;
+      let tables = [];
+      const fn = async () => {
+        res = await dispatch(getTables())
+
+        if (res.payload?.tables) {
+          tables = res.payload.tables;
+        }
+        if (tables.length > 0) {
+          for (let table of tables) {
+            await dispatch(getTableDataFiltered({ tableId: table._id }));
+          }
+        }
+      }
+      fn()
+    }
+  }, [])
+
+  useEffect(() => {
+    let res;
+    let tables = [];
+
+    const fn = async () => {
+      res = await dispatch(getTables())
+
+      if (res.payload?.tables) {
+        tables = res.payload.tables;
+      }
+      if (tables.length > 0) {
+        for (let table of tables) {
+          await dispatch(getTableDataFiltered({ tableId: table._id, search: globalSearch, }));
+        }
+      }
+    }
+
+    fn()
+
+  }, [globalSearch])
+
+  const clickTimeout = useRef(null);
+  
+  console.log('NavbarAdmin main render, showModal:', showModal); // Debug
+  
   return (
     <>
       {isOpenNews && (
         <div className={styles.NavbarNews}>
           <NavbarNews />
-          <div 
-          className={styles.close} 
-          onClick={() => setIsOpenNews(false)}
+          <div
+            className={styles.close}
+            onClick={() => setIsOpenNews(false)}
           >
             <IconClose />
           </div>
@@ -1127,29 +1182,190 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
             <MenuMobileIcon />
           </div>
         </div>
-       
+
         <div className={styles.NavarSearchExpand}>
           <div className={`${styles.NavarSearchExpandInput} ${isFocus ? styles.isFocus : ''}`}>
             <IconSearch />
             <input
               type="text"
-              value={searchTerm}
-              onChange={(e) => {setSearchTerm(e.target.value)
+              value={globalSearch}
+              onChange={(e) => {
+                setSearchTerm(e.target.value)
                 dispatch(setGlobalSearch(e.target.value))
               }}
-              placeholder={`Buscar documentos, contactos, activos y otras tablas`} 
+              placeholder={`Buscar documentos, contactos, activos y otras tablas`}
               onFocus={() => setIsFocus(true)}
               onBlur={() => setIsFocus(false)}
-              />
+            />
             <div>
               /
             </div>
           </div>
-          {searchTerm.length > 0 && (
+          {globalSearch.length > 0 && (
             <div className={styles.NavarSearchExpandList}>
-              <ul>
-                {filteredMenuOptions.length > 0 ? (
-                  filteredMenuOptions.map((item, index) => (
+              <div className={styles.headerPopup}>
+                <div id="typeContact" className={`${styles.typeContact}`}
+                  style={{
+                    padding: 0,
+                    width: 'auto'
+                  }}>
+
+                  <React.Fragment >
+                    <button
+                      className={`${styles.categoryButton} ${selected == 1 && styles.selected}`}
+                      onClick={() => {
+                        setSelected(1)
+                        // setSelectedType(t('all'))
+                      }}
+                      type="button"
+                    >
+                      {t('allSingular')}
+                      {selected == 1 && <span>{(assetsTable.length + contactsTable.length + docsTable.length + filteredMenuOptions.length) || 0}</span>}
+                    </button>
+                  </React.Fragment>
+                  <React.Fragment >
+                    <button
+                      className={`${styles.categoryButton} ${selected == 2 && styles.selected}`}
+                      onClick={() => {
+                        setSelected(2)
+                        // setSelectedType(t('assets'))
+                      }}
+                      type="button"
+                    >
+                      {t('assets')}
+                      {selected == 2 && <span>{assetsTable.length || 0}</span>}
+                    </button>
+                  </React.Fragment>
+                  <React.Fragment >
+                    <button
+                      className={`${styles.categoryButton} ${selected == 3 && styles.selected}`}
+                      onClick={() => {
+                        setSelected(3)
+                        // setSelectedType(t('contacts'))
+                      }}
+                      type="button"
+                    >
+                      {t('contacts')}
+                      {selected == 3 && <span>{contactsTable.length || 0}</span>}
+                    </button>
+                  </React.Fragment>
+                  <React.Fragment >
+                    <button
+                      className={`${styles.categoryButton} ${selected == 4 && styles.selected}`}
+                      onClick={() => {
+                        setSelected(4)
+                        // setSelectedType(t('otherTables'))
+                      }}
+                      type="button"
+                    >
+                      {t('otherTables')}
+                      {selected == 4 && <span>{docsTable.length || 0}</span>}
+                    </button>
+                  </React.Fragment>
+                </div>
+              </div>
+              {assetsTable.length > 0 && (selected == 1 || selected == 2) && (
+                <ul>
+                  <h4>{t('assets')}</h4>
+                  {assetsTable.map((item, index) => (
+                    <li
+                      key={index}
+                      className={styles.NavarSearchExpandItem}
+                    >
+                      <div className={styles.NavarSearchExpandItemContent}>
+                        <div className={`${styles.NavarSearchExpandItemIcon}`} >
+                          <ProfileModalTemplate
+                            type={'navbarAdmin'}
+                            image={item.image}
+                            handleContactData={console.log("")}
+                            id={item._id}
+                            sticky={true}
+                            customStyle={{
+                              width: "50px",
+                              height: "50px",
+                              borderRadius: "8px"
+                            }}
+                          />
+                        </div>
+                        <div className={styles.NavarSearchExpandItemContentText}>
+                          <b className={styles.NavarSearchExpandItemContentTextTitle}>
+                            {item.name || t('asset')}
+                          </b>
+                          <p className={styles.NavarSearchExpandItemContentTextDescription}>
+                            {item.description || t('description')}
+                          </p>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {contactsTable.length > 0 && (selected == 1 || selected == 3) && (
+                <ul>
+                  <h4>{t('contacts')}</h4>
+                  {contactsTable.map((item, index) => (
+                    <li
+                      key={index}
+                      className={styles.NavarSearchExpandItem}
+                    >
+                      <div className={styles.NavarSearchExpandItemContent}>
+                        <div className={`${styles.NavarSearchExpandItemIcon} ${styles.darkColor}`}>
+                          <ProfileModalTemplate
+                            type={'navbarAdmin'}
+                            image={item.image}
+                            handleContactData={console.log("")}
+                            id={item._id}
+                            sticky={true}
+                            customStyle={{
+                              width: "50px",
+                              height: "50px",
+                              borderRadius: "100%"
+                            }}
+                          />
+                          {item.image}
+                        </div>
+                        <div className={styles.NavarSearchExpandItemContentText}>
+                          <b className={styles.NavarSearchExpandItemContentTextTitle}>
+                            {item.contactName}
+                          </b>
+                          <p className={styles.NavarSearchExpandItemContentTextDescription}>
+                            {item.typeContact || t('typeContact')}
+                          </p>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {docsTable.length > 0 && (selected == 1 || selected == 4) && (
+                <ul>
+                  <h4>{t('otherTables')}</h4>
+                  {docsTable.map((item, index) => (
+                    <li
+                      key={index}
+                      className={styles.NavarSearchExpandItem}
+                    >
+                      <div className={styles.NavarSearchExpandItemContent}>
+                        <div className={styles.NavarSearchExpandItemIcon}>
+                          {item.icon}
+                        </div>
+                        <div className={styles.NavarSearchExpandItemContentText}>
+                          <b className={styles.NavarSearchExpandItemContentTextTitle}>
+                            {item.documentTitle}
+                          </b>
+                          {/* <p className={styles.NavarSearchExpandItemContentTextDescription}>
+                            {item.description}
+                          </p> */}
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {filteredMenuOptions.length > 0 && selected == 1 && (
+                <ul>
+                  <h4>{t('quickAccess')}</h4>
+                  {filteredMenuOptions.map((item, index) => (
                     <li
                       key={index}
                       className={styles.NavarSearchExpandItem}
@@ -1168,8 +1384,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                         </div>
                       </div>
                     </li>
-                  ))
-                ) : (
+                  ))}
+                </ul>
+              )}
+              {((selected == 1 && (assetsTable.length == 0 && contactsTable.length == 0 && docsTable.length == 0 && filteredMenuOptions.length == 0)) ||
+                (selected == 2 && assetsTable.length == 0) || (selected == 3 && contactsTable.length == 0) || (selected == 4 && docsTable.length == 0))
+                &&
+                <ul>
                   <li className={styles.NavarSearchExpandItem}>
                     <div className={styles.NavarSearchExpandItemContent}>
                       <div className={styles.NavarSearchExpandItemContentText}>
@@ -1179,8 +1400,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                       </div>
                     </div>
                   </li>
-                )}
-              </ul>
+                </ul>}
             </div>
           )}
         </div>
@@ -1293,7 +1513,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 // setFromPath("notification");
                 setFromPath("calendar/schedule");
               }}
-              
+
             >
               <DotsNotification />
               {/* <CalendarIcon /> */}
@@ -1303,11 +1523,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
             <div
               ref={profileIconRef}
-              onClick={() => {
-            dispatch(setShowModal('profileSetting'))
-
+              onClick={(e) => {
+                e.stopPropagation();
+                dispatch(setShowModal('profileSetting'));
               }}
+
               className={styles.profileContainer}
+
             >
               <div className={styles.profileText}>
 
@@ -1346,12 +1568,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               </div>
             </div>
           </div>
-          <UserProfileMenuV2 
-            isOpen={isMenuOpen}
-            onClose={() => {
-              setIsMenuOpen(false);
-              dispatch(setShowModal(false));
-            }}
+
+
+          <UserProfileMenuV2
+            isOpen={showModal === 'profileSetting'}
+            onClose={() => dispatch(setShowModal(false))}
             triggerRef={profileIconRef}
           />
         </div>
@@ -1404,6 +1625,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               showWorkspace={showWorkspace}
               configuration={configuration}
               setConfiguration={setConfiguration}
+              setNewWorkspace={setNewWorkspace}
             />
           </div>
         </ModalBlackBgTemplate>
@@ -1413,6 +1635,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         <NewWorkspace
           setShowWorkspace={setShowWorkspace}
           setShowInviteToWorkspace={setShowInviteToWorkspace}
+          setNewWorkspace={setNewWorkspace}
+          newWorkspace={newWorkspace}
         />
       )}
 
@@ -1505,6 +1729,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           variant={paramModal.variant}
           // setDeleteChats={setDeleteChats}
           type={paramModal.type}
+          paramModal={paramModal}
+          currentChat={paramModal.currentChat}
+          agent={paramModal.agent}
           selectedOption={paramModal.selectedOption}
         // chats={paramModal.chats}
         // variant={paramModal.type}
@@ -1515,7 +1742,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
       {/* {showColorPicker && ( */}
       {showModal == 'colorPicker' && (
         <ColorPicker
-          setShowColorPicker={() =>{ setShowColorPicker(null)
+          setShowColorPicker={() => {
+            setShowColorPicker(null)
             dispatch(setShowModal('settings'))
           }}
           color={colors[showColorPicker]}
@@ -1723,8 +1951,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
           setTypeContentAutomate={setTypeContentAutomate}
           setIsAnimating={setIsAnimating}
-          // setQuestion={setQuestion}
-          // question={question}
+        // setQuestion={setQuestion}
+        // question={question}
         />
       )}
 

@@ -178,7 +178,15 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
       shortcut: 'Alt + S',
       action: () => {
         dispatch(setShowModal('settings'))
-        onClose()
+        // setShowOptions(false); // This line was removed as per the new_code
+        // setShowSidebar(true); // This line was removed as per the new_code
+
+        let basePath = location.pathname;
+        basePath = basePath.replace(/\/settings\/[^\/]+/, "");
+        basePath = basePath.replace(/\/$/, "");
+        const newPath = `${basePath}/settings/general`;
+        navigate(newPath);
+        // onClose()
       }
     },
                                      {
@@ -206,7 +214,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
       text: 'Upgrade plan',
       action: () => {
         dispatch(setShowModal('plus'))
-        onClose()
+        // onClose()
       },
       highlight: true
     },
@@ -230,24 +238,25 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
   // Cerrar menú al hacer click fuera
   useEffect(() => {
     const handleClickOutside = (event) => {
+      // Verifica si el clic fue fuera del menú y fuera del trigger
       if (
-        menuRef.current && 
+        menuRef.current &&
         !menuRef.current.contains(event.target) &&
-        triggerRef.current && 
+        triggerRef.current &&
         !triggerRef.current.contains(event.target)
       ) {
-        onClose()
+        onClose();
       }
-    }
-
+    };
+  
     if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside)
+      document.addEventListener('click', handleClickOutside);
     }
-
+  
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
-    }
-  }, [isOpen, onClose, triggerRef])
+      document.removeEventListener('click', handleClickOutside);
+    };
+  }, [isOpen, onClose, menuRef, triggerRef]);
 
   // Manejar atajos de teclado
   useEffect(() => {
@@ -267,10 +276,17 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
     return () => document.removeEventListener('keydown', handleKeyPress)
   }, [isOpen, allMenuOptions])
 
-  if (!isOpen) return null
-
+  if (!isOpen) {
+    return null;
+  }
+  
   return (
-    <div className={styles.menuOverlay}>
+    <div style={{
+      position: 'fixed',
+      top: '70px',
+      right: '20px',
+      zIndex: 9999
+    }}>
       <div ref={menuRef} className={styles.menuContainer} data-theme={theme}>
                  {/* Header con información del usuario */}
          <div className={styles.userHeader}>

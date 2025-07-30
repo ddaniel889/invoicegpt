@@ -65,7 +65,10 @@ const SortableItem = ({ parameter,
   handleHidden, 
   addParameterColumn, 
   deleteParameter,
-  type
+  type, father,
+  action,TruncatedText,
+  typeIcons,
+  isOpen,isHover
 }) => {
     const {
       attributes,
@@ -74,7 +77,8 @@ const SortableItem = ({ parameter,
       setNodeRef,
       transform,
       transition,
-    } = useSortable({ id: parameter.id });
+
+    } = useSortable({ id: parameter.id || parameter._id});
 
     const [t] = useTranslation("Contacts");
   
@@ -114,8 +118,9 @@ const SortableItem = ({ parameter,
 
         const itemSelected = agentItems.find(item => item.id === parameter.type);
 
-  
+  if(father !== "homeExplorerTable"){
     return (
+
       <li
         className={type === "popup" && styles.displayList}
         ref={setNodeRef}
@@ -214,7 +219,59 @@ const SortableItem = ({ parameter,
           // }}
         />
       </li>
-    );
+    );}
+    else if (father == "homeExplorerTable"){
+      return (
+
+      <li
+      
+        ref={setNodeRef}
+        style={style}
+        onMouseEnter={() => {
+        }}
+        onMouseLeave={() => {;
+        }}
+      >
+        <div className={styles.menuSections} >
+          <GrabIcon
+            ref={setActivatorNodeRef}
+            {...listeners}
+            {...attributes}
+            style={{ cursor: "grab", margin: "0 10px", outline: "none", display:isOpen && "none"}}
+          />
+
+                    <div
+                            key={parameter._id}
+                            className={styles.menuItem}
+                            onClick={() => {action()}}
+                            // style={{
+                            //     display: item.disabled ? "none" : "flex"
+                            // }}
+                            onMouseEnter={(e) => isHover(e, parameter.name)}
+                            onMouseLeave={(e) => isHover(null)}
+                        >
+                            <div className={`${styles.menuItemIcon} ${styles.tablesIcon}`} style={{color:parameter.color}}>
+                                {typeIcons[parameter.type] || typeIcons['contacts']}
+                                 {parameter.rowCount > 0 && isOpen &&  (
+                                <label>{parameter.rowCount}</label>
+                            )}
+                                {/* {item.icon} */}
+                            </div>
+                           { !isOpen && <TruncatedText style={{ width: "100%" }} text={parameter.name || t(parameter.type)} />}
+                            {/* <span>{item.name || t(item.type)}</span> */}
+                            {parameter.rowCount > 0 && (
+                                <label>{parameter.rowCount}</label>
+                            )}
+                        </div>
+
+        </div>
+    
+
+ 
+      </li>
+    );}
+
+
   };
   
   export default SortableItem

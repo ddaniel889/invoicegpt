@@ -7,13 +7,13 @@ import { ReactComponent as WhiteLock } from "../../../../assets/WhiteLock.svg";
 import HeaderCard from "../../../HeaderCard/HeaderCard";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useDispatch } from "react-redux";
+import { setShowModal } from "../../../../../../slices/userSlices";
 const DataControls = ({ setShowImportContacts, setDeleteChats,setTypeDelete,setShowSidebar }) => {
   const [t] = useTranslation('accountSetting')
+  const dispatch = useDispatch()
 
 
-  const close = () => {
-    setDeleteChats(false);
-  };
 
   const navigate = useNavigate();
   return (
@@ -59,8 +59,14 @@ const DataControls = ({ setShowImportContacts, setDeleteChats,setTypeDelete,setS
           type="discard"
           headerStyle={{ background: "#DC3545", borderRadius: "999px" }}
           action={() => {
-            setTypeDelete('account')
-            setDeleteChats(true)
+            dispatch(setShowModal({
+              modal: 'deleteChats',
+              type: 'account',
+              variant: 'confirm',
+              // selectedOption: selectedAgent ? selectedAgent : selectedOption?.agent
+            }))
+            // setTypeDelete('account')
+            // setDeleteChats(true)
           }}
         >
           {t('delete')}
@@ -70,8 +76,14 @@ const DataControls = ({ setShowImportContacts, setDeleteChats,setTypeDelete,setS
           <p>{t('deleteAllContacts')}</p>
           <Button
             action={() => {
-              setDeleteChats(true)
-              setTypeDelete('contacts')
+              dispatch(setShowModal({
+                modal: 'deleteChats',
+                type: 'contacts',
+                variant: 'confirm',
+                // selectedOption: selectedAgent ? selectedAgent : selectedOption?.agent
+              }))
+              // setDeleteChats(true)
+              // setTypeDelete('contacts')
             }}
             type="discard"
             headerStyle={{
@@ -87,8 +99,14 @@ const DataControls = ({ setShowImportContacts, setDeleteChats,setTypeDelete,setS
           <p>{t('deleteAllAssets')}</p>
           <Button
               action={() => {
-                setDeleteChats(true)
-                setTypeDelete('assets')
+                dispatch(setShowModal({
+                  modal: 'deleteChats',
+                  type: 'assets',
+                  variant: 'confirm',
+                  // selectedOption: selectedAgent ? selectedAgent : selectedOption?.agent
+                }))
+                // setDeleteChats(true)
+                // setTypeDelete('assets')
               }}
             type="discard"
             headerStyle={{
@@ -105,8 +123,14 @@ const DataControls = ({ setShowImportContacts, setDeleteChats,setTypeDelete,setS
           <p>{t('deleteAllNotifications')}</p>
           <Button
              action={() => {
-              setDeleteChats(true)
-              setTypeDelete('notifications')
+              dispatch(setShowModal({
+                modal: 'deleteChats',
+                type: 'notifications',
+                variant: 'confirm',
+                // selectedOption: selectedAgent ? selectedAgent : selectedOption?.agent
+              }))
+              // setDeleteChats(true)
+              // setTypeDelete('notifications')
             }}
             type="discard"
             headerStyle={{
@@ -123,8 +147,14 @@ const DataControls = ({ setShowImportContacts, setDeleteChats,setTypeDelete,setS
           <p>{t('deleteAll')}</p>
           <Button
              action={() => {
-              setDeleteChats(true)
-              setTypeDelete('allUserInformation')
+              dispatch(setShowModal({
+                modal: 'deleteChats',
+                type: 'allUserInformation',
+                variant: 'confirm',
+                // selectedOption: selectedAgent ? selectedAgent : selectedOption?.agent
+              }))
+              // setDeleteChats(true)
+              // setTypeDelete('allUserInformation')
             }}
             type="discard"
             headerStyle={{

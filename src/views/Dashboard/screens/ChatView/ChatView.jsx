@@ -107,7 +107,7 @@ import { setShowAutomation, } from "@src/slices/userSlices";
 import { setAsset, setFatherNewAsset, setIdFatherNewAsset } from "../../../../slices/assetsSlices.js";
 import { setContact, setFatherIdNewContact, setFatherNewContact } from "../../../../slices/contactsSlices.js";
 import { setMessageDocsShow, setMessageDocsData, setMessageDocsDocId, setMessageDocsSelectedSection, createAppFile } from "../../../../slices/docsSlices";
-import { setEmptyChat } from "../../../../slices/chatSlices.js";
+import { setChatList, setEmptyChat } from "../../../../slices/chatSlices.js";
 import { languageFlags } from "../../../../utils/flags.js";
 import { apiUrl } from "../../../../apiBackend.js";
 import { getAgents } from "../../../../actions/agents.js";
@@ -179,10 +179,11 @@ export const ChatBody = ({
   chatAutomate,
   selectedAutomateChat,
   apiUrl,
+  chatList,
   // selectedAgent
 }) => {
 
-
+console.log('messages desde chatbody',agentId)
   const [t] = useTranslation(["ChatView", "Preview"]);
 
   const navigate = useNavigate();
@@ -401,13 +402,13 @@ export const ChatBody = ({
     {
       name: t('tokenOpenAI'),
       label: <> <TokenOpenAI height={20} width={20} /> {t("tokenOpenAI")}</>,
-      subOptions: tokens?.tokens?.filter(tok => tok.type === "gpt").map(tok => {   return { display: tok.token.slice(0, 23), value: tok.token } })
+      subOptions: tokens?.tokens?.filter(tok => tok.type === "gpt").map(tok => { return { display: tok.token.slice(0, 23), value: tok.token } })
 
     },
     {
       name: t('claudeAnthropic'),
-      label:<> <ClaudeAnthropic height={20} width={20} /> {t("claudeAnthropic")}</>,
-      subOptions: tokens?.tokens?.filter(tok => tok.type === "claudeAnthropic").map(tok => {   return { display: tok.token.slice(0, 23), value: tok.token } })
+      label: <> <ClaudeAnthropic height={20} width={20} /> {t("claudeAnthropic")}</>,
+      subOptions: tokens?.tokens?.filter(tok => tok.type === "claudeAnthropic").map(tok => { return { display: tok.token.slice(0, 23), value: tok.token } })
 
 
     },
@@ -1472,8 +1473,8 @@ export const ChatBody = ({
         data: {
           ...tokens,
           tokens: [...tokens?.tokens?.map(tok => {
-            if (tok.token === tokenText) return { token: tok.token, active: true , type:tok.type }
-            else return { token: tok.token, active: false , type:tok.type }
+            if (tok.token === tokenText) return { token: tok.token, active: true, type: tok.type }
+            else return { token: tok.token, active: false, type: tok.type }
           }).sort((a, b) => {
             if (a.active === b.active) return 0;
             return a.active ? -1 : 1;
@@ -1538,7 +1539,7 @@ export const ChatBody = ({
       text: t("createAnAgent"),
       action: () => {
         // setIdSelectedAgent(null);
-        navigate(`/admin/agent`, { state: { backgroundLocation: location } });
+        navigate(`/admin/bot`, { state: { backgroundLocation: location } });
       },
     },
     {
@@ -1865,7 +1866,7 @@ export const ChatBody = ({
     const selectedChatId = localStorage.getItem('selectedChatId');
     const noMessages = messages?.length === 0;
     const shouldShow = !isAgentPopup && !selectedChatId;
-
+console.log('noMessages',noMessages)
     if (shouldShow) {
       if (windowWidth >= 768) {
         setShouldRenderActions(!inputValue && noMessages);
@@ -2057,12 +2058,11 @@ export const ChatBody = ({
 
   useEffect(() => {
     if (messages?.length > 0) {
-      // console.log('esto es messages',messages)
       const reversedIndex = messages.slice().reverse().findIndex(message => message.type == "me" && message.text.includes("sk-"));
       const realIndex = reversedIndex === -1 ? -1 : messages?.length - 1 - reversedIndex;
       // console.log('findToken',realIndex)
       if (messages?.length > realIndex + 1) {
-        const tokenAccepted = messages[realIndex+1].type == "bot" && messages[realIndex+1].text.includes('El token ha sido ingresado correctamente. ¡Acceso autorizado!')
+        const tokenAccepted = messages[realIndex + 1].type == "bot" && messages[realIndex + 1].text.includes('El token ha sido ingresado correctamente. ¡Acceso autorizado!')
         // const tokenAccepted = false
         // console.log('tokenAccepted',tokenAccepted)
         if (tokenAccepted) {
@@ -2143,7 +2143,7 @@ export const ChatBody = ({
     }
   }, [selectedFile, selectedFolderPath]);
 
-  
+
   useEffect(() => {
     console.log('🔍 statusApp', statusApp);
   }, [statusApp]);
@@ -2256,9 +2256,9 @@ export const ChatBody = ({
     // Verificar si el clic fue en el área del chat o en el FileExplorer
     const isChatArea = event.target.closest('[class*="chat"]');
     const isFileExplorer = event.target.closest('[class*="FileExplorer"]');
-    const isFolderIndicator = event.target.closest('[class*="folderIndicator"]') || 
-                              event.target.closest('[class*="FolderIndicator"]') ||
-                              event.target.closest('[class*="folderIndicatorContainer"]');
+    const isFolderIndicator = event.target.closest('[class*="folderIndicator"]') ||
+      event.target.closest('[class*="FolderIndicator"]') ||
+      event.target.closest('[class*="folderIndicatorContainer"]');
 
     // Solo cerrar si el clic fue fuera del área del chat, FileExplorer y FolderIndicator
     if (!isChatArea && !isFileExplorer && !isFolderIndicator && showFolderIndicator) {
@@ -2476,7 +2476,7 @@ export const ChatBody = ({
   // Funciones para manejar el scraping
   const handleScrapingStatusChange = (newStatus) => {
     setScrapingStatus(newStatus);
-    
+
     // Si volvemos al estado loading, limpiar datos
     if (newStatus === 'loading') {
       setScrapingData({
@@ -2513,7 +2513,7 @@ export const ChatBody = ({
       if (response.ok) {
         const result = await response.json();
         console.log('Template guardado:', result);
-        
+
         // Actualizar el estado local
         setScrapingData(prev => ({
           ...prev,
@@ -2543,7 +2543,7 @@ export const ChatBody = ({
       };
 
       handleChat(scrapingMessage);
-      
+
     } catch (error) {
       console.error('Error ejecutando scraping:', error);
     }
@@ -2574,12 +2574,9 @@ export const ChatBody = ({
   }, []);
 
   useEffect(() => {
-    if((messages.length > 0 && !bottomNext) || (inputValue.length > 0 && !bottomNext) )setBottomNext(true)
-      if(messages.length === 0 && inputValue.length == 0 && bottomNext) setBottomNext(false)
-  },[messages,inputValue])
-
-
-
+    if ((messages.length > 0 && !bottomNext) || (inputValue.length > 0 && !bottomNext)) setBottomNext(true)
+    if (messages.length === 0 && inputValue.length == 0 && bottomNext) setBottomNext(false)
+  }, [messages, inputValue])
 
 
   return (
@@ -2833,32 +2830,17 @@ export const ChatBody = ({
                       <p>{t("beforeSpeakingWithFactura")}</p>
                       <span>{t("allNecessaryDataIsPresent")}</span>
                     </div>
-                    
-                    {/* Añadir botón para iniciar scraping */}
-                    <div className={styles.scrapingButtonContainer}>
-                      <button
-                        onClick={() => setScrapingStatus('loading')}
-                        className={styles.scrapingButton}
-                      >
-                        🕷️ Iniciar Scraping Web
-                      </button>
-                    </div>
+
+              
                   </>
                 )}
               </div>
             ) : !chatId ? (
               <div className={`${styles.initialMessage}`}>
                 <h2>{t("howCanHelpYou")}</h2>
-                
+
                 {/* Añadir botón para iniciar scraping */}
-                <div className={styles.scrapingButtonContainer}>
-                  <button
-                    onClick={() => setScrapingStatus('loading')}
-                    className={styles.scrapingButton}
-                  >
-                    🕷️ Iniciar Scraping Web
-                  </button>
-                </div>
+                {/*  */}
               </div>
             ) : (
               Object.entries(messages).map((messagesForDay) => {
@@ -3117,15 +3099,7 @@ export const ChatBody = ({
                                 </div>
                               ) : message.scrapId ? (
                                 <div className={styles.isScraping}>
-                                 // Añadir esto en cualquier parte del ChatView para testing
-<div className={styles.scrapingButtonContainer}>
-  <button
-    onClick={() => setScrapingStatus('loading')}
-    className={styles.scrapingButton}
-  >
-    🕷️ Iniciar Scraping Web (TEST)
-  </button>
-</div>
+                            
                                   <ScrapingContainer />
                                   {/* <p>
                                     {message.text}
@@ -3504,35 +3478,26 @@ export const ChatBody = ({
             )}
           </div>
 
-          {selectedAgent?.instructions?.length > 0 &&
-            messages?.length === 0 && (
-              <div className={styles.buttonContainer}>
-                {selectedAgent.instructions.map((instruction, index) => (
-                  <button
-                    key={index}
-                    onClick={() =>
-                      handleChat({
-                        text: instruction.title,
-                        agent: selectedAgent?.name,
-                      })
-                    }
-                  >
-                    {instruction.title}
-                  </button>
-                ))}
-              </div>
-            )}
-
-          {isAgentPopup
-            ? userData?.instructions &&
-            messages?.length === 0 && (
-              <div className={styles.buttonContainer}>
-                {userData?.instructions.map((instruction, index) => (
-                  <button key={index}>{instruction.title}</button>
-                ))}
-              </div>
-            )
-            : null}
+          {messages?.length === 0 && (
+  <div className={styles.buttonContainer}>
+    {(selectedAgent?.instructions?.length > 0
+      ? selectedAgent.instructions
+      : userData?.instructions
+    )?.map((instruction, index) => (
+      <button
+        key={index}
+        onClick={() =>
+          handleChat({
+            text: instruction.title,
+            agent: selectedAgent?.name || null,
+          })
+        }
+      >
+        {instruction.title}
+      </button>
+    ))}
+  </div>
+)}
 
           <div
             ref={chatTextContainerRef}
@@ -3574,7 +3539,7 @@ export const ChatBody = ({
                   const files = e.dataTransfer.files;
                   if (files && files.length > 0) {
                     const file = files[0];
-                    
+
                     const isPDF =
                       file.type === "application/pdf" ||
                       file.name.toLowerCase().endsWith(".pdf");
@@ -3715,7 +3680,7 @@ export const ChatBody = ({
                     />
                   </div>
                 )}
-                
+
                 <textarea
                   ref={textareaRef}
                   spellCheck="false"
@@ -4135,11 +4100,11 @@ export const ChatBody = ({
                     </div>
                   )}
                 {tokens?.tokens?.length > 0 &&
-                  <div ref={filtersDropdownRef}  style={{ position: "relative" }}>
+                  <div ref={filtersDropdownRef} style={{ position: "relative" }}>
                     <div style={{ position: "absolute", right: "-15px", top: "3px" }}>
                       <FiltersDropdownContainer
-                      customDropdownOptions={{bottom: "100%", marginBottom:" 4px", marginTop: "0px"}}
-                      bottomNext={bottomNext}
+                        customDropdownOptions={{ bottom: "100%", marginBottom: " 4px", marginTop: "0px" }}
+                        bottomNext={bottomNext}
                         setSelectedFilters={setSelectedOption}
                         selectedFilters={selectedOption}
                         options={optionsFiltered}
@@ -4205,29 +4170,29 @@ export const ChatBody = ({
           {!inputValue && !hiddeCarousel &&
             messages?.length === 0 &&
             !isAgentPopup &&
-            shouldRenderActions  && (
-            <div className={styles.footerChat}>
-              <div className={styles.languageContainer}>
-                {languageFlags.map((item) => (
-                  <span
-                    key={item.code || item.value}
-                    className={styles.dropdownItem}
-                    onClick={() => {
-                      i18n.changeLanguage(item.label);
-                    }}
-                  >
-                    {item.label}
-                  </span>
-                ))}
+            shouldRenderActions && (
+              <div className={styles.footerChat}>
+                <div className={styles.languageContainer}>
+                  {languageFlags.map((item) => (
+                    <span
+                      key={item.code || item.value}
+                      className={styles.dropdownItem}
+                      onClick={() => {
+                        i18n.changeLanguage(item.label);
+                      }}
+                    >
+                      {item.label}
+                    </span>
+                  ))}
+                </div>
+                <div className={styles.linksContainerFooterChat}>
+                  <a href="/terms">{t("cookies")}</a>
+                  <a href="/terms">{t("privacy")}</a>
+                  <a href="/home">{t("home")}</a>
+                  <a href="/contact">{t("more")}</a>
+                </div>
               </div>
-              <div className={styles.linksContainerFooterChat}>
-                <a href="/terms">{t("cookies")}</a>
-                <a href="/terms">{t("privacy")}</a>
-                <a href="/home">{t("home")}</a>
-                <a href="/contact">{t("more")}</a>
-              </div>
-            </div>
-          )}
+            )}
         </div>
       </div>
     </>
@@ -4336,8 +4301,25 @@ const ChatView = ({ }) => {
   const readerMessageRef = useRef(null);
 
   const {
-     searchTerm: searchTermState
+    searchTerm: searchTermState
   } = useSelector((state) => state.chat);
+  const [pendingMessage, setPendingMessage] = useState(null);
+  useEffect(() => {
+    if (selectedAgent && pendingMessage) {
+      console.log("Reintentando mensaje pendiente...");
+      handleChat({
+        text: pendingMessage.text,
+        agent: selectedAgent?.name,
+        agentId: selectedAgent?._id,
+      })
+      // handleSendMessage({
+      //   ...pendingMessage,
+      //   agentName: selectedAgent.name,
+      //   agentId: selectedAgent._id,
+      // });
+      setPendingMessage(null);
+    }
+  }, [selectedAgent, pendingMessage]);
 
   const handleSendMessage = async ({
     text = false,
@@ -4358,6 +4340,18 @@ const ChatView = ({ }) => {
 
 
     if (agentName == "" || agentName == undefined) {
+      // Guardar mensaje pendiente
+      console.log('no hay agente, colocando en pendiente esto:', text)
+      setPendingMessage({
+        text,
+        type,
+        timestamp,
+        agentId,
+        record,
+        isRAG,
+        file,
+        newChat,
+      });
       setShowCorporativeModal(true);
       setCorporativeTitle(t("itIsNecessarySelectAgent"));
       setCorporativeMessage(t("selectAgentToEnableMessage"));
@@ -4497,7 +4491,7 @@ const ChatView = ({ }) => {
             setMessages((prevMessages) => {
               const newMessages = [...prevMessages];
 
-              if (appId || docId || isRAG || isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer) {
+              if (scrapId || appId || docId || isRAG || isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer) {
                 accumulatedText = text;
               } else {
                 accumulatedText += text;
@@ -4587,14 +4581,14 @@ const ChatView = ({ }) => {
                 if (line.trim()) {
                   try {
                     const chunk = JSON.parse(line);
-                    const { text, type, threadId, docId, appId, streamId, timestamp } = chunk.data;
+                    const { text, type, threadId, docId, appId, scrapId, timestamp } = chunk.data;
                     setTokenOutput((prev) => Number(prev || 0) + Number(chunk?.data?.output.token));
 
                     console.log("chunk", text)
                     console.log("threadId", threadId)
                     console.log("docId", docId)
                     console.log("appId", appId)
-                    console.log("streamId", streamId)
+                    console.log("scrapId", scrapId)
                     console.log("type", type)
 
                     setShowInfoMessage(true)
@@ -4780,7 +4774,7 @@ const ChatView = ({ }) => {
                     } else if (type == "scraping") {
                       insertMessage({ text, scrapId, timestamp });
                     } else {
-                      insertMessage({ text, threadId, docId, appId, timestamp });
+                      insertMessage({ text, threadId, docId, appId, scrapId, timestamp });
                     }
                   } catch (error) {
                     console.error("Failed to parse JSON:", error);
@@ -4789,11 +4783,11 @@ const ChatView = ({ }) => {
               }
             }
           };
-          
+
           processStream()
-          .then(() => { })
-          .catch(console.error);
-     
+            .then(() => { })
+            .catch(console.error);
+
         }
 
       })
@@ -4807,7 +4801,7 @@ const ChatView = ({ }) => {
   const handleChat = (action) => {
     // setIsLoadBot(true);
     if (action.id == 0) {
-      navigate(`/admin/agent`, { state: { backgroundLocation: location } });
+      navigate(`/admin/bot`, { state: { backgroundLocation: location } });
       setUserData({
         Capabilities: [
           {
@@ -4834,7 +4828,7 @@ const ChatView = ({ }) => {
     } else if (action.id == 6) {
       navigate(`/contact`);
     } else if (action.id !== 0) {
-      console.log('enviando este mensaje:',action)
+      console.log('enviando este mensaje:', action)
       handleSendMessage({
         text: action.text,
         agentName: selectedAgent?.name,
@@ -4854,7 +4848,7 @@ const ChatView = ({ }) => {
         file: filePayload,
         scrapingTemplate: action.template // Añadir el template al mensaje
       };
-      
+
       // Continuar con el flujo normal...
     }
   };
@@ -4939,7 +4933,7 @@ const ChatView = ({ }) => {
 
 
   useEffect(() => {
-      setMessages(currentChat.messages);
+    setMessages(currentChat.messages);
   }, [currentChat]);
 
   useEffect(() => {
@@ -5074,6 +5068,7 @@ const ChatView = ({ }) => {
         setIsPaused={setIsPaused}
         isPaused={isPaused}
         apiUrl={apiUrl}
+        chatList={chatList}
       />
       {showNewAgent && (
         <NewAgentComponent
@@ -5806,7 +5801,7 @@ const ViewerContainer = ({ message }) => {
     } else if (type === 'contacts') {
       navigate(`/admin/contacts/${data._id}`)
     } else if (type === 'agents') {
-      navigate(`/admin/agents/${data._id}`)
+      navigate(`/admin/bots/${data._id}`)
     }
   }
 

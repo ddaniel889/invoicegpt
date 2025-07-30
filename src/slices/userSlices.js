@@ -53,14 +53,14 @@ const userSlices = createSlice({
     firstTimeDocs: false,
     category: {},
     countNotificationNoViewed: 0,
-
     showModal: false,
     paramModal: {},
-
     invoices: [],
-
     tablesSidebar: [],
     tables: [],
+    contactsTable:[],
+    assetsTable:[],
+    docsTable:[],
     tableDataMap: {},
     tokens: [],
     lastPayment: '',
@@ -79,7 +79,6 @@ const userSlices = createSlice({
       ref: "editNote",
       name: "Editar nota",
       description: "Añadir una nota",
-  
     }]
   },
   reducers: {
@@ -90,7 +89,9 @@ const userSlices = createSlice({
         state.paramModal = {
           type: action.payload.type,
           variant: action.payload.variant,
-          selectedOption: action.payload.selectedOption
+          selectedOption: action.payload.selectedOption,
+          currentChat: action.payload.currentChat,
+          agent: action.payload.agent
         }
       } else {
         state.showModal = action.payload;
@@ -297,12 +298,27 @@ const userSlices = createSlice({
 
       .addCase(getTableDataFiltered.fulfilled, (state, action) => {
         // console.log('esto es action.payload',action.payload )
+        
         const { tableId, data, total } = action.payload;
         // console.log('esto es table id en slice',tableId )
         // console.log('esto es data en slice', data)
         if(total > state.totalPaginationTables ) state.totalPaginationTables = total
         if (tableId && data) {
           state.tableDataMap[tableId] = data;
+          if(data.length > 0 ){
+            data.forEach(row => {
+              if(row.type === "assets"){
+                if (!state.assetsTable.find(rowTable => rowTable._id === row._id))  state.assetsTable = [...state.assetsTable, row]
+                }
+              if(row.type === "contacts"){
+                if (!state.contactsTable.find(rowTable => rowTable._id === row._id)) state.contactsTable = [...state.contactsTable, row]
+                }
+              if(row.type === "docs") {
+                if (!state.docsTable.find(rowTable => rowTable._id === row._id))state.docsTable = [...state.docsTable, row]
+                }
+            })
+          }
+          
         }
       })
       .addCase(getTableData.rejected, (state, action) => {
@@ -310,6 +326,9 @@ const userSlices = createSlice({
       })
 
       .addCase(getTables.fulfilled, (state, action) => {
+        state.assetsTable= []
+        state.contactsTable=[]
+        state.docsTable=[]
         const rawTables = action.payload?.tables || [];
         state.tables = rawTables.map((t) => ({
           ...t,

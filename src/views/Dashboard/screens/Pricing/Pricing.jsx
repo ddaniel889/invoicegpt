@@ -327,7 +327,7 @@ const Pricing = () => {
   // { label: t("corporation"), key: "corporation" },
 const dataAcessTeamCommunity =[
   {
-    name: t("workspaces"),
+    name: t("workspace"),
     free: 1,
     basic: 1,
     autonomous: 1,
@@ -876,17 +876,17 @@ const infrastructureAndSecurity = [
   const cardsAutomatePricing = [
     {
       title: t("storage"),
-      price: `1,00€/${t("months")}`,
+      price: `1,00€/${t("month")}`,
       quantity: t("1GbExtra"),
     },
     {
       title: t("users"),
-      price: `5,00€/${t("months")}`,
+      price: `5,00€/${t("month")}`,
       quantity: t("extraAccess"),
     },
     {
-      title: t("Workspace"),
-      price: `10,00€/${t("months")}`,
+      title: t("workspace"),
+      price: `10,00€/${t("month")}`,
       quantity: t("extraEnvironment"),
     },
     {
@@ -897,13 +897,13 @@ const infrastructureAndSecurity = [
     },
     {
       title: t("automation"),
-      price: `2,00€/${t("months")}`,
+      price: `2,00€/${t("month")}`,
       quantity: t("anyIntegration"),
       textButton: t("seeMore"),
     },
     {
       title: t("dynamicTable"),
-      price: `1,00€/${t("months")}`,
+      price: `1,00€/${t("month")}`,
       quantity: t("perExtraTable"),
     },
     {
@@ -932,9 +932,9 @@ const infrastructureAndSecurity = [
       </td>
       <td>
         {row.free == "include" ? (
-          <Included />
+          <Included height="15px"/>
         ) : row.free == "not include" ? (
-          <NotIncluded />
+          <NotIncluded height="15px"/>
         ) : (
           row.free
         )}
@@ -942,9 +942,9 @@ const infrastructureAndSecurity = [
       <td>
         {" "}
         {row.basic == "include" ? (
-          <Included />
+          <Included height="15px"/>
         ) : row.basic == "not include" ? (
-          <NotIncluded />
+          <NotIncluded height="15px"/>
         ) : (
           row.basic
         )}
@@ -952,9 +952,9 @@ const infrastructureAndSecurity = [
       <td>
         {" "}
         {row.autonomous == "include" ? (
-          <Included />
+          <Included height="15px"/>
         ) : row.autonomous == "not include" ? (
-          <NotIncluded />
+          <NotIncluded height="15px"/>
         ) : (
           row.autonomous
         )}
@@ -962,9 +962,9 @@ const infrastructureAndSecurity = [
       <td>
         {" "}
         {row.professional == "include" ? (
-          <Included />
+          <Included height="15px"/>
         ) : row.professional == "not include" ? (
-          <NotIncluded />
+          <NotIncluded height="15px"/>
         ) : (
           row.professional
         )}
@@ -972,9 +972,9 @@ const infrastructureAndSecurity = [
       <td>
         {" "}
         {row.business == "include" ? (
-          <Included />
+          <Included height="15px"/>
         ) : row.business == "not include" ? (
-          <NotIncluded />
+          <NotIncluded height="15px"/>
         ) : (
           row.business
         )}
@@ -982,9 +982,9 @@ const infrastructureAndSecurity = [
       <td>
         {" "}
         {row.company == "include" ? (
-          <Included />
+          <Included height="15px"/>
         ) : row.company == "not include" ? (
-          <NotIncluded />
+          <NotIncluded height="15px"/>
         ) : (
           row.company
         )}
@@ -992,9 +992,9 @@ const infrastructureAndSecurity = [
       <td>
         {" "}
         {row.corporation == "include" ? (
-          <Included />
+          <Included height="15px"/>
         ) : row.corporation == "not include" ? (
-          <NotIncluded />
+          <NotIncluded height="15px"/>
         ) : (
           row.corporation
         )}
@@ -1035,7 +1035,7 @@ const infrastructureAndSecurity = [
       <Navbar />
       <div className={styles.containerP}>
         <div className={styles.plansHeader}>
-          <h1 className={styles.plansTitle}>{t("plansTitle")}</h1>
+          <h1 className={styles.plansTitle} style={{width:"100%"}}>{t("plansTitle")}</h1>
           <SubtitleTemplate
             text={
               <>
@@ -1043,6 +1043,7 @@ const infrastructureAndSecurity = [
                 <p>{t("subtitle2")}</p>
               </>
             }
+            
           />
           <PlanSelector />
           <div className={styles.cardsPlansContainer}>
@@ -1192,8 +1193,15 @@ const infrastructureAndSecurity = [
             </>
           }
         />
-          <h2 className={styles.plansTitle}>{t('with')} {' '} <strong>FacturaGpt</strong> {' '} <strong className={styles.green}>{t('youSave')}</strong>  {' '} {t('moreThan')} <strong>[xxx€]{t('perYear')}</strong> {' '} - <strong className={styles.green}>{t('equivalentToRecovering')}</strong> <strong>[YYY€] {t('perHour')}</strong>”</h2>
-
+          <h2 className={styles.plansTitle}>{t('with')} {' '} <strong>FacturaGPT</strong> {' '} <strong className={styles.green}>{t('youSave')}</strong>  {' '} {t('moreThan')} <strong>[xxx€] {t('perYear')}</strong> {' '} — <strong className={styles.green}>{t('equivalentToRecovering')}</strong> <strong>[YYY€] {t('perHour')}</strong>”</h2>
+          <SubtitleTemplate
+            text={
+              <>
+                <p className={styles.whatInclude}><span>{t("whatInclude")}</span> {' '} {t('everyPlan')}</p>
+                <p>{t("easilyViewFeaturesLevel")}</p>
+              </>
+            }
+            />
         <div className={styles.benefitsTable}>
           <h3 className={styles.tablesTitle}>{t('accesTeamCommunity')}</h3>
           <DynamicTable
@@ -1238,6 +1246,12 @@ const infrastructureAndSecurity = [
         </div>
       </div>
       <FAQ father={'pricing'} showContactButton={true}/>
+
+      <h1 className={styles.reviewsTitle}>{t("JoinUsToday")}</h1>
+      <SubtitleTemplate
+        stylesProp={{ maxWidth: "800px" }}
+        text={t("oneStepCloser")}
+      />
 
       <div className={styles.trustContainer}>
         <div className={styles.googleCard}>
@@ -1300,12 +1314,6 @@ const infrastructureAndSecurity = [
           </div>
         </div>
       </div>
-      <h1 className={styles.reviewsTitle}>{t("JoinUsToday")}</h1>
-      <SubtitleTemplate
-        stylesProp={{ maxWidth: "800px" }}
-        text={t("oneStepCloser")}
-      />
-
       {/* <SubtitleTemplate
         stylesProp={{ maxWidth: "800px" }}
         text={t("oneStepCloser")}

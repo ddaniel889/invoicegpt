@@ -1,9 +1,9 @@
 {
   "title": "How Many Billable Documents Do You Manage?",
   "subTitle": "Invoices",
-  "month": "MONTH",
-  "free": "FREE",
-  "until": "Until",
-  "evenMore": "Even more?",
-  "contactSales": "Contact Sales"
+  "month": "Mes",
+  "free": "Gratis",
+  "until": "Hasta",
+  "evenMore":"¿Aún más?",
+  "contactSales": "Contacta con ventas"
 }

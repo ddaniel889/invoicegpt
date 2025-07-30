@@ -133,14 +133,17 @@
   justify-content: center;
   pointer-events: auto;
   button{
-    border-radius: 999px;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    padding: 0;
     svg{
-      color: var(--969595-fill);
-      fill: var(--969595-fill);
+      color: #FFFFFF;
+      fill: #FFFFFF;
     }
     .activeBtn{
-      color: var(--_10a37f-border);
-      fill: var(--_10a37f-border);
+      color: #FFFFFF;
+      fill: #FFFFFF;
     }
   }
   svg{
@@ -296,3 +299,134 @@ display: flex;
   font-weight: 500;
   line-height: 20px;
 }
+
+.menuItem {
+  display:flex;
+  align-items:center;
+                padding: 5px 10px;
+
+                span {
+                    display: none;
+                }
+            }
+
+            .menuItemIcon {
+              width: 36px;
+              height: 36px;
+              min-width: 36px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              position: relative;
+              /* background: red; */
+              border-radius: 6px;
+
+              svg {
+                  width: 21px;
+                  height: 21px;
+                  position: relative;
+                  /* fill: var(--_030303-color);
+                  color: var(--_030303-color); */
+              }
+
+              label{
+                      position: absolute;
+                          bottom: 0;
+                          right: 0;
+              }
+
+          }
+
+          .menuItemIcon {
+            &:hover{
+                background: var(--f5-background);
+            }
+        }
+
+        .menuSections {
+          /* width: 92%; */
+          display: flex;
+          /* flex-direction: column; */
+          align-items: center;
+          justify-content: center;
+          gap: 2px;
+          border-bottom: 1px solid var(--e0e0e0-background);
+          /* padding: 4px 12px; */
+  
+          &:last-child {
+              border-bottom: none;
+          }
+  
+          ul {
+              list-style: none;
+              padding: 0;
+              /* margin: 0px 0px 0px -40px; */
+            }
+  
+          .menuItem {
+              position: relative;
+              display: flex;
+              align-items: center;
+              justify-content: flex-start;
+              gap: 8px;
+              width: 100%;
+              border-radius: 10px;
+              padding: 4px 10px;
+              cursor: pointer;
+              transition: all 0.3s ease;
+              border-radius: 15px;
+              font-size: 12px;
+              padding: 6px 0px;
+              margin-left: -4px;
+  
+              &:hover {
+                  background-color: var(--fa-background);
+              }
+  
+              label {
+                  font-size: 10px;
+                  color: var(--d9d9e3-border);
+                  margin-left: auto;
+                  background: red;
+                  margin: 0px;
+                  margin-left: auto;
+                  padding: 2px 4px;
+                  font-size: 8px;
+                  border-radius: 10px;
+                  font-size: 8px;
+              }
+  
+              .menuItemIcon {
+                  width: 36px;
+                  height: 36px;
+                  min-width: 36px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  position: relative;
+                  /* background: red; */
+                  border-radius: 6px;
+  
+                  svg {
+                      width: 21px;
+                      height: 21px;
+                      position: relative;
+                      /* fill: var(--_030303-color);
+                      color: var(--_030303-color); */
+                  }
+  
+                  label{
+                          position: absolute;
+                              bottom: 0;
+                              right: 0;
+                  }
+  
+              }
+              .tablesIcon{
+                  svg{
+                  /* fill: var(--_0b745a-background);
+                  color: var(--_0b745a-background); */
+                  }
+              }
+          }
+      }

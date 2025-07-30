@@ -1,26 +1,62 @@
 .menuOverlay {
-  position: fixed;
-  top: 0;
-  left: 0;
+  position: absolute;
+  top: calc(100% + 8px);
   right: 0;
-  bottom: 0;
   z-index: 1000;
   display: flex;
   justify-content: flex-end;
   align-items: flex-start;
-  padding-top: 60px;
-  padding-right: 20px;
 }
 
 .menuContainer {
-  background: #ffffff;
+  background: var(--white-background);
   border-radius: 12px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-  width: 320px;
-  max-height: 600px;
+  width: 300px;
+  max-height: calc(100vh - 80px);
   overflow-y: auto;
   animation: slideIn 0.2s ease-out;
-  border: 1px solid #d0d0d0;
+
+  position: fixed;
+  top: 56px;
+  right: 18px;
+  bottom: 0;
+  z-index: 1000;
+  /* border: 1px solid #d0d0d0; */
+
+  overflow-x: hidden;
+  position: relative;
+  
+  &::-webkit-scrollbar{
+    display: none;
+  }
+
+  /* Flecha del dropdown */
+  &::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    right: 20px;
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 8px solid var(--white-background);
+    z-index: 1001;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: -9px;
+    right: 20px;
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 8px solid rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+  }
 }
 
 @keyframes slideIn {
@@ -28,6 +64,7 @@
     opacity: 0;
     transform: translateY(-10px) scale(0.95);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -36,7 +73,7 @@
 
 /* Header del usuario */
 .userHeader {
-  padding: 20px;
+  padding: 20px 20px 10px;
   border-bottom: 1px solid rgba(173, 155, 176, 0.3);
   display: flex;
   flex-direction: column;
@@ -47,9 +84,15 @@
 
 .userAvatar {
   position: relative;
-  width: 48px;
-  height: 48px;
+  width: 88px;
+  height: 88px;
   flex-shrink: 0;
+  >div {
+    > div {
+      width: 88px !important;
+      height: 88px !important;
+    }
+  }
 }
 
 .userAvatar :global(.profileModalTemplate) {
@@ -109,6 +152,9 @@
   align-items: center;
   gap: 8px;
   justify-content: center;
+  max-width: 80%;
+  position: relative;
+  overflow: hidden;
 }
 
 .userName::after {
@@ -128,13 +174,13 @@
 
 /* Separador después del header */
 .userHeaderSeparator {
-  height: 15px;
+  height: 4px;
   background: transparent;
 }
 
 /* Sección de Workspace */
 .workspaceSection {
-  padding: 20px;
+  padding: 4px 10px 10px;
   border-bottom: 1px solid rgba(173, 155, 176, 0.3);
 }
 
@@ -239,7 +285,7 @@
 
 /* Secciones del menú */
 .menuSection {
-  padding: 12px 0;
+  padding: 0px 0;
 }
 
 .menuItem {
@@ -337,16 +383,16 @@
     padding-top: 70px;
     padding-right: 10px;
   }
-  
+
   .menuContainer {
     width: 280px;
     max-height: 500px;
   }
-  
+
   .userHeader {
     padding: 16px;
   }
-  
+
   .workspaceSection,
   .menuSection {
     padding-left: 16px;
@@ -405,4 +451,4 @@
 .menuContainer[data-theme="dark"] .shortcut {
   background: #374151;
   color: #9ca3af;
-} 
+}

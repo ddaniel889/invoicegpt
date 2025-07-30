@@ -1,12 +1,24 @@
 import styles from "./HomeExplorer.module.css";
 import { useEffect, useState } from "react";
-
+import {
+    DndContext,
+    closestCenter,
+    useSensor,
+    useSensors,
+    PointerSensor,
+  } from "@dnd-kit/core";
+  import {
+    arrayMove,
+    SortableContext,
+    useSortable,
+    verticalListSortingStrategy,
+  } from "@dnd-kit/sortable";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
 import { ReactComponent as IconExpand } from "./assets/icon-expand.svg";
 import { ReactComponent as IconCollapse } from "./assets/icon-expand.svg";
-
+import SortableItem from '../NavigationPopups/ContactAssetNavigation/SortableItem'
 import { ReactComponent as IconAddAsset } from "./assets/icon-add-asset.svg";
 import { ReactComponent as IconAddBot } from "./assets/icon-add-bot.svg";
 import { ReactComponent as IconAddContact } from "./assets/icon-add-contact.svg";
@@ -44,7 +56,7 @@ import { ReactComponent as TableIconColor } from "../../assets/tableIconColor.sv
 import { ReactComponent as FolderIconColor } from "../../assets/folderIconColor.svg";
 import TruncatedText from "../FileExplorer/TruncatedText/TruncatedText";
 import { setShowModal } from "../../../../slices/userSlices";
-import { getTablesWithCounts } from "../../../../actions/user";
+import { getTablesWithCounts, reorderedTable } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
 
 const HomeExplorer = ({ 
@@ -67,6 +79,17 @@ const HomeExplorer = ({
         user,
         tablesSidebar
     } = useSelector((state) => state.user);
+
+    const sortByOrder = (arr) =>  {
+        if (!arr || !Array.isArray(arr)) return [];
+        return [...arr].sort((a, b) => a.order - b.order);
+      }
+      const ordered = sortByOrder(tablesSidebar)
+    const [tables, setTables] = useState(ordered)
+
+    useEffect(() => {
+        setTables(ordered)
+    },[tablesSidebar])
 
 
     let isExpanded = isOpen;
@@ -105,7 +128,7 @@ const HomeExplorer = ({
         // label: "Bots",
         icon: <IconBots />,
         action: () => {
-            // navigate("/admin/agent");
+            // navigate("/admin/bot");
             dispatch(setShowModal('selectAgent'));
         }
     }, {
@@ -262,6 +285,23 @@ const HomeExplorer = ({
             navigate("/admin/calendar/week");
         }
     }])
+    const tablePagination = 5
+    const [menuTable, setMenuTable] = useState(0)
+    const [less, setLess] = useState([{
+        name: t('less'),
+        icon: <IconMore />,
+        action: () => {
+            setMenuTable((prev) => prev - 1 )
+        }
+    }])
+    const [more, setMore] = useState([
+    {
+        name: t('more'),
+        icon: <IconMore />,
+        action: () => {
+            setMenuTable((prev) => prev +1 )
+        }
+    }])
 
     const [menuTables, setMenuTables] = useState([{
         name: t('tables'),
@@ -389,6 +429,84 @@ const HomeExplorer = ({
     }, [])
 
 
+    const sensors = useSensors(useSensor(PointerSensor));
+
+    const handleDragEnd = (event) => {
+        const { active, over } = event;
+        if (!over) return;
+
+        if (active.id !== over.id) {
+          const oldIndex = tables.findIndex((p) => p._id === active.id);
+          const newIndex = tables.findIndex((p) => p._id === over.id);
+
+          const reordered = arrayMove(tables, oldIndex, newIndex);
+
+
+          setTables(reordered);
+
+            dispatch(reorderedTable(reordered))
+    
+        //   if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
+        //     if (assetTableId) {
+        //       const fn = async () => {
+        //         await dispatch(createVariable({
+        //           variableData: {
+        //             category: "tableView", title: "tableView",
+        //             type: "tableView",
+        //             parametersTables: { ...tableView.parametersTables, [assetTableId]: reordered }
+        //           }
+        //         }));
+        //         dispatch(getVariable({ type: 'tableView' }))
+        //       }
+        //       fn()
+        //     }
+        //     else {
+        //       const fn = async () => {
+        //         await dispatch(createVariable({
+        //           variableData: {
+        //             category: "tableView", title: "tableView",
+        //             type: "tableView",
+        //             parametersAssets: reordered
+        //           }
+        //         }));
+        //         dispatch(getVariable({ type: 'tableView' }))
+        //       }
+        //       fn()
+        //     }
+        //   }
+        //   else if (location?.pathname?.split("/")?.find(path => path == "contacts") || tableType == "contacts") {
+    
+        //     if (contactTableId) {
+        //       const fn = async () => {
+        //         await dispatch(createVariable({
+        //           variableData: {
+        //             category: "tableView", title: "tableView",
+        //             type: "tableView",
+        //             parametersTables: { ...tableView.parametersTables, [contactTableId]: reordered }
+        //           }
+        //         }));
+        //         dispatch(getVariable({ type: 'tableView' }))
+        //       }
+        //       fn()
+        //     } else {
+    
+        //       const fn = async () => {
+        //         await dispatch(createVariable({
+        //           variableData: {
+        //             category: "tableView", title: "tableView",
+        //             type: "tableView",
+        //             parametersContacts: reordered
+        //           }
+        //         }));
+        //         dispatch(getVariable({ type: 'tableView' }))
+        //       }
+        //       fn()
+        //     }
+        //   }
+        }
+      };
+
+
     return (
         <>
             <div className={`${styles.container} ${isOpen ? styles.activeTab : ""} ${isTransparent ? styles.isTransparent : ""}`} style={zIndex} >
@@ -482,35 +600,106 @@ const HomeExplorer = ({
                             )} 
                         </div>
                     ))}
-                    {tablesSidebar.map((item) => (
+
+
+
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+          <SortableContext items={tables?.length > 0 ? tables?.slice(0,( menuTable + 1) * tablePagination ).map(p => p._id) : []} strategy={verticalListSortingStrategy}>
+            <ul>
+              {/* {console.log("parameters", parameters)  }
+          {console.log(parameters?.filter((item) =>
+            item.name.toLowerCase().includes(searchTerm.toLowerCase()) && item.delete == false
+          ))} */}
+              {tables?.slice(0,( menuTable + 1) * tablePagination ).map((table, index) => (
+                <SortableItem
+                  key={table._id}
+                  parameter={table}
+                  index={index}
+                  action={() => {navigate(`/admin/tables/${table._id}`)
+                  handleSidebarClose && handleSidebarClose()}}
+                father={'homeExplorerTable'}
+                TruncatedText={TruncatedText}
+                typeIcons={typeIcons}
+                isOpen={isOpen}
+                isHover={isHover}
+                />
+              ))}
+            </ul>
+          </SortableContext>
+        </DndContext>
+
+
+                    {/* {tablesSidebar.slice(0,( menuTable + 1) * tablePagination ).map((item) => (
                         <div
                             key={item._id}
                             className={styles.menuItem}
                             onClick={() => {navigate(`/admin/tables/${item._id}`)
-                            handleSidebarClose && handleSidebarClose()
-                        }}
-                            // style={{
-                            //     display: item.disabled ? "none" : "flex"
-                            // }}
+                            handleSidebarClose && handleSidebarClose()}}
                             onMouseEnter={(e) => isHover(e, item.name)}
                             onMouseLeave={(e) => isHover(null)}
                         >
                             <div className={`${styles.menuItemIcon} ${styles.tablesIcon}`} style={{color:item.color}}>
-                                {/* {console.log('esto es item', item)} */}
                                 {typeIcons[item.type] || typeIcons['contacts']}
                                  {item.rowCount > 0 && isOpen &&  (
                                 <label>{item.rowCount}</label>
                             )}
-                                {/* {item.icon} */}
                             </div>
                            { !isOpen && <TruncatedText style={{ width: "100%" }} text={item.name || t(item.type)} />}
-                            {/* <span>{item.name || t(item.type)}</span> */}
                             {item.rowCount > 0 && (
                                 <label>{item.rowCount}</label>
                             )}
                         </div>
-                    ))}
+                    ))} */}
+                    {menuTable > 0 &&  
+                      (  less.map((item) => (
+                         <div
+                         key={item.name}
+                         className={styles.menuItem}
+                         onClick={() => {
+                             item.action()
+                             handleSidebarClose && handleSidebarClose()
+                         }}
+                         style={{
+                             display: item.disabled ? "none" : "flex"
+                         }}
+                         onMouseEnter={(e) => isHover(e, item.name)}
+                         onMouseLeave={(e) => isHover(null)}
+                     >
+                         <div className={styles.menuItemIcon}>
+                             {/* {item.icon} */} <p style={{fontSize:"40px"}}>-</p> 
+                         </div>
+                         <span>{item.name}</span>
+                         {item.label && (
+                             <label>{item.label}</label>
+                         )}
+                     </div>
+                    )))}
+                     {(tables.length > 4 &&  (menuTable + 1) * tablePagination < tables.length )&& 
+                      (  more.map((item) => (
+                         <div
+                         key={item.name}
+                         className={styles.menuItem}
+                         onClick={() => {
+                             item.action()
+                             handleSidebarClose && handleSidebarClose()
+                         }}
+                         style={{
+                             display: item.disabled ? "none" : "flex"
+                         }}
+                         onMouseEnter={(e) => isHover(e, item.name)}
+                         onMouseLeave={(e) => isHover(null)}
+                     >
+                         <div className={styles.menuItemIcon}>
+                             {item.icon}
+                         </div>
+                         <span>{item.name}</span>
+                         {item.label && (
+                             <label>{item.label}</label>
+                         )}
+                     </div>
+                    )))}
                     <div>
+
                         imposible
                     </div>
                 </div>

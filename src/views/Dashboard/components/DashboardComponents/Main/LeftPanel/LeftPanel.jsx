@@ -42,11 +42,16 @@ import { ReactComponent as GreenPhoneIcon } from "../../../../assets/greenPhoneI
 import { ReactComponent as GrayTagIcon } from "../../../../assets/tagNewIcon.svg";
 import { ReactComponent as IconPending } from '../assets/icon-status-pendent.svg';
 import { ReactComponent as NoData } from '../../../../assets/noData.svg';
+import pdfIcon2 from "../../../../assets/pdfIcon2.svg";
+import imageIcon2 from "../../../../assets/imageIcon2.svg";
+import codeIcon from "../../../../assets/S3/codeIcon.svg";
+import fileIcon from "../../../../assets/S3/fileIcon.svg";
+import folderIcon from "../../../../assets/folderClosed.svg";
 import imageEmpty from "../../../../assets/ImageEmpty.svg";
 import imageDefaultContact from "../../../../assets/imageDefaultContact.svg"
 import { useSelector, useDispatch } from "react-redux";
 import AmountTransaction from "../../../AmountTransaction/AmountTransaction";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { setAsset, setFatherNewAsset } from "../../../../../../slices/assetsSlices";
 import { setTab } from "../../../../../../slices/dashboardSlices";
 import { setContact, setFatherNewContact } from "../../../../../../slices/contactsSlices";
@@ -63,16 +68,21 @@ import {
   searchInWebAction,
 } from "../../../../../../actions/chat.js";
 
+
 import {
   fetchByMenu,
   fetchByChat,
   deleteChat,
   validateTokenGPT,
 } from "@src/actions/chat";
+
 import Button from "../../../Button/Button";
 import NewTag from "../../../NewTag/NewTag";
 import { updateContact } from "../../../../../../actions/contacts.js";
 import { updateAsset } from "../../../../../../actions/assets.js";
+import { moveObject, updateNameFolderS3 } from "../../../../../../actions/scaleway.js";
+import { setCurrentPath, setFromHome, setUserFiles } from "../../../../../../slices/scalewaySlices.js";
+import { selectDocument } from "../../../../../../slices/userSlices.js";
 
 const NavigationTabs = ({ tabs, activeTab, onTabChange, totalPagination, limit, page, setPage, setLimit,tabEffect }) => {
 
@@ -200,7 +210,112 @@ const IncomeSection = ({ incomes, t , incomeRef}) => {
 
 
 
-const DocumentsSection = ({ documents, t, documentsRef }) => {
+const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user }) => {
+
+   const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading } =
+  useSelector((state) => state.scaleway);
+  const { id } = useParams();
+  const dispatch = useDispatch()
+  const breadCrumbsRef = useRef(null);
+  const [userFilters, setUserFilters] = useState(null);
+  const [filteredAssetIds, setFilteredAssetIds] = useState([]);
+  const [selectedFileS3, setSelectedFileS3] = useState(null);
+  const [tempFileNames, setTempFileNames] = useState({});
+  const draggedItemRef = useRef(null);
+
+  const hasActiveFilters =
+  userFilters &&
+  (userFilters.keyWord !== "" ||
+    userFilters.maxValue !== "" ||
+    userFilters.minValue !== "" ||
+    userFilters.selectedCategory !== "" ||
+    userFilters.selectedCurrency !== "" ||
+    (userFilters.selectedTags && userFilters.selectedTags.length > 0) ||
+    (userFilters.selectedTypes && userFilters.selectedTypes.length > 0));
+
+
+  const handleMouseDown = (e) => {
+    const element = breadCrumbsRef.current;
+    element.isDragging = true;
+    element.startX = e.pageX - element.offsetLeft;
+    element.scrollLeft = element.scrollLeft;
+  };
+
+  const handleMouseMove = (e) => {
+    const element = breadCrumbsRef.current;
+    if (!element.isDragging) return;
+    const x = e.pageX - element.offsetLeft;
+    const walk = (x - element.startX) * 0.05;
+    element.scrollLeft = element.scrollLeft - walk;
+  };
+
+  const handleMouseUpOrLeave = () => {
+    const element = breadCrumbsRef.current;
+    element.isDragging = false;
+  };
+
+  const renderBreadcrumbs = () => {
+    if (!currentPath) return null;
+
+
+    const pathSegments = currentPath.split("/").filter(Boolean);
+
+    if (pathSegments.length && pathSegments[0] === user.id) {
+      pathSegments.shift();
+    }
+
+    const breadcrumbs = [
+      <span key="inicio" className={style.firstSpan}>
+        {pathSegments.length > 0 && (
+          <span className={style.firstSpan}>
+            {/* <ArrowRightText />{" "} */}{`>`}
+          </span>
+        )}
+      </span>,
+    ];
+
+    pathSegments.forEach((segment, index) => {
+      const partialSegments = pathSegments.slice(0, index + 1);
+      const partialPath = `${user.id}/${partialSegments.join("/")}/`;
+
+      breadcrumbs.push(
+        <span key={partialPath} className={`${style.firstSpan} ${((pathSegments.length - 1) == index) && style.black} `} style={{color: ((pathSegments.length - 1) == index) && "black"}}>
+          <div
+            onClick={() => handleBreadcrumbClick(partialPath)}
+            className={`${index == pathSegments.length - 1 && style.finalBreadcrumbButton} ${style.breadcrumbButton}`}
+          >
+            {segment}
+          </div>
+          {index < pathSegments.length - 1 && (
+            <span className={style.firstSpan}>
+              {" "} {`>`}
+              {/* <ArrowRightText />{" "} */}
+            </span>
+          )}
+        </span>
+      );
+    });
+
+    return (
+      <div
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseUpOrLeave}
+        onMouseUp={handleMouseUpOrLeave}
+        ref={breadCrumbsRef}
+        className={style.breadcrumbs}
+        style={{display:"flex"}}
+      >
+        {breadcrumbs}
+      </div>
+    );
+  };
+  const handleBreadcrumbClick = (path) => {
+    dispatch(setCurrentPath(path));
+    dispatch(setFromHome(true))
+  };
+
+
 
   return (
     <div className={style.contentSection} ref={documentsRef} name={'documents'}>
@@ -209,15 +324,92 @@ const DocumentsSection = ({ documents, t, documentsRef }) => {
         <span className={style.sectionTitle}>Importe</span>
       </div> */}
       <div className={style.documentsRoutes}>
-       <HouseIcon/> <span className={style.firstSpan}> {`Home`}</span> <span className={style.firstSpan}> {`>`}</span> <span>{`Q1`}</span>
+      {currentPath?.split("/").filter(Boolean).length >= 2 && (
+            <div
+              onMouseDown={handleMouseDown}
+              onMouseMove={handleMouseMove}
+              onMouseLeave={handleMouseUpOrLeave}
+              onMouseUp={handleMouseUpOrLeave}
+              ref={breadCrumbsRef}
+              className={style.pathContainer}
+            >
+              <div
+                className={style.houseContainer}
+                onClick={() => {
+                  // navigate("/admin/panel/");
+                  dispatch(setCurrentPath(user.id + "/"));
+                }}
+              >
+                <HouseIcon
+                  onClick={() => {
+                    // navigate("/admin/panel/");
+                    dispatch(setCurrentPath(user.id + "/"));
+                  }}
+                  className={`${style.icon} ${style.house}`}
+                />
+              </div>
+
+              {renderBreadcrumbs()}
+            </div>
+          )}
+       {/* <HouseIcon/> <span className={style.firstSpan}> {`Home`}</span> <span className={style.firstSpan}> {`>`}</span> <span>{`Q1`}</span> */}
       </div>
-      {documents?.length > 0 ? documents?.map((doc) => (
-        <DocumentItem t={t} key={doc.id} document={doc} />
-      )) : null }
+      <div className={style.filesContainer}>
+          <div className={style.fileListt}>
+            {/* {getFilesLoading && ( */}
+              {true && (
+              ((userFiles?.length === 0 || !userFiles) &&
+                (hasActiveFilters || searchQuery !== "") && (
+                  <div className={style.noFilesContainerMessage}>
+                    {/* <h4>{t("noResultsFound")}</h4>
+                    <h4>{t("toAddDocumentDragHere")}</h4> */}
+                  </div>
+                )) ||
+              (userFiles?.length === 0 && (
+                <div 
+                // onClick={() => setShowLocationModal(true)}
+                  // style={{ background: dragingOverContainer && "#ECECF1" }}
+                  className={style.noFilesContainer}
+                >
+                  {/* <h3>{t("dragYourFilesHereToUpload")}</h3>
+                  <DownloadIcon /> */}
+                </div>
+
+              )) ||
+              userFiles
+                ?.filter((item) => {
+                  if (!filteredAssetIds || filteredAssetIds.length === 0) return true;
+
+                  const fileName = item.Key.split("/").pop(); // ej: FILE-uuid-nombre.pdf
+                  return filteredAssetIds.some(id => fileName.includes(id));
+                }).map((item, index) => {
+                  const isFolder = item?.Key?.endsWith("/");
+                  let fileName = isFolder
+                    ? item.Key.split("/").slice(-2, -1)[0]
+                    : item.Key.split("/").pop();
+                  const filePrefix = /^FILE-([^_]+)/;
+                  const match = fileName.match(filePrefix);
+                  const uuid = match ? match[1] : null;
+                  if (id === uuid) {
+                    setSelectedFileS3(item);
+                  }
+
+                  fileName = fileName.replace(/^FILE-[^_]+_/, "");
+                  const tempFileName = tempFileNames[item.Key] || fileName;
+                  return (<DocumentItem t={t} searchQuery={searchQuery} user={user} setSelectedFileS3={setSelectedFileS3}
+                    tempFileNames={tempFileNames} setTempFileNames={setTempFileNames} item={item} index={index} isFolder={isFolder}
+                    fileName={fileName} uuid={uuid} draggedItemRef={draggedItemRef}  />)})
+                )}
+                
+                  </div>
+                  </div>
     </div>
   );
 };
 
+// {documents?.length > 0 ? documents?.slice(0,1).map((doc) => (
+//   <DocumentItem t={t} key={doc.id} document={doc} searchQuery={searchQuery} user={user} />
+// )) : null }
 
 
 
@@ -278,7 +470,245 @@ const IncomeItem = ({ income }) => {
 };
 
 
-const DocumentItem = ({t, key, document }) => {
+const DocumentItem = ({t, key, document,searchQuery,user,setSelectedFileS3,setTempFileNames,tempFileNames,item,index,isFolder,fileName,uuid,draggedItemRef }) => {
+
+
+  const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading } =
+  useSelector((state) => state.scaleway);
+  
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
+
+
+    const [fileNameS3, setFileNameS3] = useState(null);
+    const [renameFolder, setRenameFolder] = useState("");
+    // const [draggedItem, setDraggedItem] = useState(null);
+    // const [dropTarget, setDropTarget] = useState(null);
+    const breadCrumbsRef = useRef(null);
+
+    // const draggedItemRef = useRef(null);
+const dropTargetRef = useRef(null);
+
+
+  
+  
+    // const handleDragStart = (e, item) => {
+    //   setDraggedItem(item);
+    //   e.dataTransfer.effectAllowed = "move";
+    // };
+  
+    // const handleDragOver = (e, item) => {
+    //   e.preventDefault();
+    //   setDropTarget(item);
+    // };
+
+    // const handleDrop = (e, targetItem) => {
+    //   if (e?.preventDefault) {
+    //     e.preventDefault();
+    //   }
+    //   if (!targetItem.Key.endsWith("/")) {
+    //     setDraggedItem(null);
+    //     setDropTarget(null);
+    //     return;
+    //   }
+  
+    //   const destinationKey = targetItem.Key;
+    //   const sourceKey = draggedItem.Key;
+    //   const isFolder = sourceKey.endsWith("/");
+  
+  
+    //   dispatchLocalMove(sourceKey, destinationKey, isFolder);
+  
+    //   dispatch(
+    //     moveObject({
+    //       sourceKey,
+    //       destinationKey,
+    //       isFolder,
+    //     })
+    //   );
+  
+    //   setDraggedItem(null);
+    //   setDropTarget(null);
+    // };
+
+    const handleDragStart = (e, item) => {
+      draggedItemRef.current = item;
+      e.dataTransfer.effectAllowed = "move";
+    };
+    
+    const handleDragOver = (e, item) => {
+      e.preventDefault();
+      if (e.stopPropagation) e.stopPropagation();
+      dropTargetRef.current = item;
+    };
+    
+    const handleDrop = (e, targetItem) => {
+      if (e?.preventDefault) {
+        e.preventDefault();
+      }
+      const draggedItem = draggedItemRef.current;
+    
+      if (!draggedItem || !targetItem.Key.endsWith("/")) {
+        console.warn("[Drop] El destino no es una carpeta:", targetItem.Key);
+        draggedItemRef.current = null;
+        dropTargetRef.current = null;
+        return;
+      }
+    
+      const destinationKey = targetItem.Key;
+      const sourceKey = draggedItem.Key;
+      const isFolder = sourceKey.endsWith("/");
+    
+      dispatchLocalMove(sourceKey, destinationKey, isFolder);
+    
+      dispatch(
+        moveObject({
+          sourceKey,
+          destinationKey,
+          isFolder,
+        })
+      );
+    
+      draggedItemRef.current = null;
+      dropTargetRef.current = null;
+    };
+    
+    const dispatchLocalMove = (sourceKey, destinationKey, isFolder) => {
+      let updatedFiles;
+  
+      if (!isFolder) {
+        updatedFiles = moveSingleFileLocally(
+          userFiles,
+          sourceKey,
+          destinationKey
+        );
+      } else {
+        updatedFiles = moveFolderLocally(userFiles, sourceKey, destinationKey);
+      }
+  
+      dispatch(setUserFiles(updatedFiles));
+    };
+
+    function moveSingleFileLocally(userFiles, sourceKey, destinationKey) {
+      const fileName = sourceKey.split("/").pop();
+      const newKey = `${destinationKey}${fileName}`;
+  
+      const updated = userFiles.map((item) => {
+        if (item.Key === sourceKey) {
+          return { ...item, Key: newKey };
+        }
+        return item;
+      });
+      return updated;
+    }
+
+    function moveFolderLocally(userFiles, sourceKey, destinationKey) {
+      if (!sourceKey.endsWith("/")) {
+        sourceKey += "/";
+      }
+      if (!destinationKey.endsWith("/")) {
+        destinationKey += "/";
+      }
+  
+      const folderSegments = sourceKey.split("/").filter(Boolean);
+      const folderName = folderSegments[folderSegments.length - 1];
+      const targetFolderKey = `${destinationKey}${folderName}/`;
+  
+      const updated = userFiles.map((item) => {
+        if (item.Key.startsWith(sourceKey)) {
+          if (item.Key === sourceKey) {
+            return { ...item, Key: targetFolderKey };
+          }
+  
+          const relativePath = item.Key.slice(sourceKey.length);
+          const newKey = `${targetFolderKey}${relativePath}`;
+          return { ...item, Key: newKey };
+        }
+        return item;
+      });
+  
+      const final = updated.filter((item) => item.Key !== sourceKey);
+  
+      return final;
+    }
+
+    const iconToUserFiles = (key) => {
+      return (<>
+        <div
+          // style={iconSkeleton ? { opacity: "0" } : { opacity: "1" }}
+          className={style.loadingImage}
+        />
+        {/* {JSON.stringify(key)} */}
+        {getFileIcon(key)}
+        {/* <img
+          src={getFileIcon(key)}
+          className={`${style.iconImages} ${key.split('/').pop() == "" ? style.iconClosed : ""}`}
+          // onLoad={() => setIconSkeleton(true)}
+          alt="file-icon"
+        /> */}
+      </>)
+    };
+
+    const getFileIcon = (key) => {
+      if (key.endsWith("/")) {
+        // return folderIcon;
+        <Folder/>
+      }
+
+     // {document.type == "folder" ? <Folder/> : document.termination == ".jpg"? <ImageIcon/> : 
+        //      ( document.termination == ".pdf" || document.termination == ".txt") ? <DocumentIcon/> :<></>}
+  
+      const extension = key.split(".").pop().toLowerCase();
+  
+      if (["svg", "gif"].includes(extension)) {
+        return <ImageIcon/>
+        // return imageIcon2;
+      }
+  
+      if (["jpg", "jpeg", "JPG", "JPEG"].includes(extension)) {
+        return <ImageIcon/>
+        // return imageIcon2;
+      }
+  
+      if (["js", "css", "java"].includes(extension)) {
+        return codeIcon;
+      }
+  
+      if (["pdf", "PDF"].includes(extension)) {
+        return <DocumentIcon/>
+        // return pdfIcon2;
+      }
+  
+      if (["xml", "XML"].includes(extension)) {
+        return codeIcon;
+      }
+  
+      if (["html", "HTML"].includes(extension)) {
+        return codeIcon;
+      }
+  
+      if (["json", "JSON"].includes(extension)) {
+        return codeIcon;
+      }
+  
+      if (["png", "PNG"].includes(extension)) {
+        return  <ImageIcon/>
+        // return imageIcon2;
+      }
+
+      return <DocumentIcon/>
+  
+      // return fileIcon;
+    };
+
+    const handleDragEnd = (e) => {
+      draggedItemRef.current = null;
+      dropTargetRef.current = null;
+      // setDraggedItem(null);
+      // setDropTarget(null);
+    };
+
+
 
   const options =[t('Paid'), t('pending'),t('defaulted'),t('due'),t('voided'),t('draft')]
 
@@ -298,13 +728,13 @@ const DocumentItem = ({t, key, document }) => {
       "#8A0300",
        "#4F5660",]
 
-      let index = null
-        index = customOptions.findIndex(option => option.key == document?.statusColor)
+      let indexColor = null
+      indexColor = customOptions.findIndex(option => option.key == document?.statusColor)
 
   //  console.log('esto es label',find.label)
   const [optionSelected, setOptionSelected] = useState(document?.statusColor ? customOptions.find(option => option.key == document.statusColor)?.label : "")
   const [customOption, setCustomOption] = useState(document?.statusColor ? customOptions.find(option => option.key == document.statusColor)?.label : "")
-  const [selectedColor, setSelectedColor] = useState(colors[index])
+  const [selectedColor, setSelectedColor] = useState(colors[indexColor])
   const [currentIcon, setCurrentIcon] = useState(null)
   useEffect(()=> {
     if(optionSelected?.type == "span") return
@@ -312,33 +742,138 @@ const DocumentItem = ({t, key, document }) => {
   },[optionSelected])
 
   return (
-    <div className={style.documentItem}>
-      <div className={style.left}>
-          {document.type == "folder" ? <Folder/> : document.termination == ".jpg"? <ImageIcon/> : 
-         ( document.termination == ".pdf" || document.termination == ".txt") ? <DocumentIcon/> :<></>}
-        {document.type == "folder" && <span>{document.title}</span>}
-        {document.type != "folder" && <div className={style.textContainer}>
-          <span>{document.termination}</span>
-          <div>
-            <span className={style.firstSpan}>{document.category}</span> <span className={style.secondSpan}>{document.concept}</span>
-          </div>
-          </div>}
-      </div>
-      <div className={style.right}>
-        <div className={style.firstPart}>
-          <div className={style.textContainer}>
-            <span>{`${t('modifiedLastTimeFor')} [${document.username}] ${t('does')}`}</span> 
-            <span className={style.clear}>{`${t('createdBy')} [${document.username}] ${t('does')} [${document.date}]`}</span>
-          </div>
-          <div className={ document.separation == "point" && style.pointSeparator} style={{marginLeft:"5px"}}></div>
-          <span style={{borderRight: document.type == "folder" && "none", paddingRight: document.type == "folder" &&"10px" }} className={ document.separation == "bar" ? style.barSeparator : document.separation == "point" ? style.pointsSeparator : style.lessSeparator }>{document.capacity}</span>
-         {document.type != "folder" &&  <div className={document.separation == "point" && style.pointSeparator} style={{marginRight:"10px"}}></div>}
-        </div>
-      {document.type != "folder" &&   
+                    <div
+
+                      key={index}
+                      draggable
+                      onDragStart={(e) => handleDragStart(e, item)}
+                      onDragOver={(e) => handleDragOver(e, item)}
+                      onDrop={(e) => {
+                        handleDrop(e, item);
+                      }}
+                      onDragEnd={handleDragEnd}
+                      className={style.documentItem}
+                    >
+                      <div 
+                      // onMouseEnter={() => setTruncateActive(index)}
+                      //   onMouseLeave={() => setTruncateActive(false)}
+                        className={style.left}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          console.log('entra al action del iteminner')
+                          if (isFolder) {
+                            console.log('entra al isFolder')
+                            dispatch(setCurrentPath(item.Key));
+                            dispatch(setFromHome(true))
+                          }
+
+                          if (isFolder) {
+                          } else if (uuid) {
+                            console.log('entra al uuid')
+                            if (typeof setSelectedFileS3 === "function") {
+                              setSelectedFileS3(item);
+                            }
+                            setFileNameS3(item.Key.split("/").pop());
+                            dispatch(selectDocument({ item }));
+                            navigate("/admin/panel/" + uuid);
+                          } else {
+                            console.log('entra al else')
+                            navigate( "/admin/panel/" + item.ETag.replace(/"/g, ""));
+                            setSelectedFileS3(item);
+                            dispatch(selectDocument({ item }));
+                            setFileNameS3(item.Key.split("/").pop());
+                          }
+                        }}
+                      >
+                        {iconToUserFiles(item.Key)}
+                        {renameFolder == item.Key ? (
+                          <input
+                            ref={(el) => {
+                              if (el) inputRefs.current[item.Key] = el;
+                            }}
+                            value={tempFileNames[item.Key]}
+                            onChange={(e) => {
+                              setTempFileNames((prev) => ({
+                                ...prev,
+                                [item.Key]: e.target.value,
+                              }));
+                            }}
+                            onKeyDown={async (e) => {
+                              if (e.key === "Enter") {
+
+                                console.log('entra aca onKeyDown')
+                                const keyParts = item.Key.split("/");
+
+                                const userId = keyParts[0];
+                                const oldFolder = keyParts[1];
+                                const newFolder = tempFileNames[item.Key];
+
+                                setRenameFolder(null);
+
+                                await dispatch(
+                                  updateNameFolderS3({
+                                    userId,
+                                    oldFolder,
+                                    newFolder,
+                                  })
+                                );
+                              }
+                            }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                            }}
+                            onBlur={() => {
+                              const keyParts = item.Key.split("/");
+                              const userId = keyParts[0];
+                              const oldFolder = keyParts[1];
+                              const newFolder = tempFileNames[item.Key];
+
+                              setRenameFolder(null);
+
+                              dispatch(
+                                updateNameFolderS3({
+                                  userId,
+                                  oldFolder,
+                                  newFolder,
+                                })
+                              );
+                            }}
+                          />
+                        ) : (
+                          <span className={style.itemText}>
+                           {  (tempFileNames[item.Key] || fileName)}
+                          </span>
+                        )}
+                        {/* <button */}
+                          {/* // ref={(el) => (optionsButtonRefs.current[index] = el)} */}
+                          {/* className={style.moreButton}
+                          aria-label="More options" */}
+                          {/* // onClick={(e) => handleOptionsClick(index, e)} */}
+                        {/* > */}
+                          {/* <div className={style.dotsWrapperHoverHorizontal}>
+                            <div
+                              className={style.shadowContainerHorizontal}
+                            ></div>
+                            <img src={horizontalDots} alt="horizontalDots" />{" "}
+                          </div> */}
+                        {/* </button> */}
+                      </div>
+
+                      <div className={style.right}>
+         <div className={style.firstPart}>
+           <div className={style.textContainer}>
+             <span>{`${t('modifiedLastTimeFor')} [${document?.username || "username"}] ${t('does')}`}</span> 
+             <span className={style.clear}>{`${t('createdBy')} [${document?.username|| "username"}] ${t('does')} [${document?.date || "data"}]`}</span>
+           </div>
+         <div className={ document?.separation == "point" && style.pointSeparator} style={{marginLeft:"5px"}}></div>
+          <span style={{borderRight: document?.type == "folder" && "none", paddingRight: document?.type == "folder" &&"10px" }} className={ document?.separation == "bar" ? style.barSeparator : document?.separation == "point" ? style.pointsSeparator : style.lessSeparator }>{document?.capacity}</span>
+          {document?.type != "folder" &&  <div className={document?.separation == "point" && style.pointSeparator} style={{marginRight:"10px"}}></div>}
+         </div>
+       {document?.type != "folder" &&   
       
       <div className={style.secondPart} style={{display: "flex",    alignItems: "center",    gap: "5px", marginRight:"20px"}}>
-            {currentIcon == null ? (document.statusColor == "paid"? <Paid/> : document.statusColor == "fail"? <Fail/> :document.statusColor == "canceled"? <Canceled/> :
-            document.statusColor == "draft"? <Draft/> :document.statusColor == "defeated"? <Defeated/> :document.statusColor == "pending"? <IconPending/>  :<></>):
+            {currentIcon == null ? (document?.statusColor == "paid"? <Paid/> : document?.statusColor == "fail"? <Fail/> :document?.statusColor == "canceled"? <Canceled/> :
+            document?.statusColor == "draft"? <Draft/> :document?.statusColor == "defeated"? <Defeated/> :document?.statusColor == "pending"? <IconPending/>  :<></>):
             (currentIcon == t('Paid')? <Paid/> : currentIcon == t('defaulted')? <Fail/> :currentIcon == t('voided')? <Canceled/> :
             currentIcon == t('draft')? <Draft/> :currentIcon == t('due')? <Defeated/> :currentIcon == t('pending')? <IconPending/>  :<></>)
             }
@@ -369,10 +904,165 @@ const DocumentItem = ({t, key, document }) => {
           <ThreeVerticalPoints/>
         </div>
       </div>
-    </div>
+                      {/* {activePopup === index &&
+                        (isFolder ? (
+                          <FolderOptionsPopup
+                            parentRef={optionsButtonRefs.current[index]}
+                            onClose={() => setActivePopup(null)}
+                            onRename={() => {
+                              setRenameFolder(item.Key);
+                              setTempFileNames((prev) => ({
+                                ...prev,
+                                [item.Key]: tempFileNames[item.Key] || fileName,
+                              }));
+                            }}
+                            onDuplicate={(e) => handleDuplicateFolder(e, item)}
+                            onDelete={() => {
+                              setShowDeleteChatsAgents(true)
+                              setSTypeDeleteChatsAgents("folder");
+                              setVarianteDeleteChatsAgent('simple')
+                              setSelectedOptionToDelete(item)
+                              // handleDelete(item)
+                            }}
+                            style={{
+                              position: "fixed",
+                              top: `${popupPosition.top}px`,
+                              left: `${popupPosition.left}px`,
 
-   
-  );
+                            }}
+                          />
+                        ) : (
+                          <FileOptionsPopup
+                            parentRef={optionsButtonRefs.current[index]}
+                            onDownload={() => handleDownload(item)}
+                            onShare={() => handleShare(item)}
+                            onDelete={() => {
+                              setShowDeleteChatsAgents(true)
+                              setSTypeDeleteChatsAgents("fileS3");
+                              setVarianteDeleteChatsAgent('simple')
+                              setSelectedOptionToDelete(item)
+                            }}
+                            onEdit={() => {
+                              navigate(`/admin/panel/${item.ETag.replace(/^"|"$/g, "")}`);
+                              setSelectedFileS3(item);
+                              dispatch(selectDocument({ item }));
+                              setFileNameS3(item.Key.split("/").pop());
+                            }}
+                            onClose={() => setActivePopup(null)}
+                            style={{
+                              position: "fixed",
+                              top: `${popupPosition.top}px`,
+                              left: `${popupPosition.left}px`,
+
+                            }}
+                          />
+                        ))} */}
+                    </div>
+                  );
+
+            {uploadingFilesLoading && (
+              <div className={style.bottomLoaderContainer}>
+                <MutatingDots
+                  visible={true}
+                  height="100"
+                  width="100"
+                  color="#000"
+                  secondaryColor="#3f3f3f"
+                  radius="10"
+                  ariaLabel="mutating-dots-loading"
+                />
+              </div>
+            )}
+      
+          {/* {currentPath?.split("/").filter(Boolean).length >= 2 && (
+            <div
+              onMouseDown={handleMouseDown}
+              onMouseMove={handleMouseMove}
+              onMouseLeave={handleMouseUpOrLeave}
+              onMouseUp={handleMouseUpOrLeave}
+              ref={breadCrumbsRef}
+              className={style.bottomMenu}
+            >
+              <div
+                className={style.houseContainer}
+                onClick={() => {
+                  // navigate("/admin/panel/");
+                  dispatch(setCurrentPath(user.id + "/"));
+                }}
+              >
+                <HouseIcon
+                  onClick={() => {
+                    // navigate("/admin/panel/");
+                    dispatch(setCurrentPath(user.id + "/"));
+                  }}
+                  className={`${style.icon} ${style.house}`}
+                />
+              </div>
+
+              {renderBreadcrumbs()}
+            </div>
+          )} */}
+
+
+    // <div className={style.documentItem}>
+    //   <div className={style.left}>
+    //       {document.type == "folder" ? <Folder/> : document.termination == ".jpg"? <ImageIcon/> : 
+    //      ( document.termination == ".pdf" || document.termination == ".txt") ? <DocumentIcon/> :<></>}
+    //     {document.type == "folder" && <span>{document.title}</span>}
+    //     {document.type != "folder" && <div className={style.textContainer}>
+    //       <span>{document.termination}</span>
+    //       <div>
+    //         <span className={style.firstSpan}>{document.category}</span> <span className={style.secondSpan}>{document.concept}</span>
+    //       </div>
+    //       </div>}
+    //   </div>
+    //   <div className={style.right}>
+    //     <div className={style.firstPart}>
+    //       <div className={style.textContainer}>
+    //         <span>{`${t('modifiedLastTimeFor')} [${document.username}] ${t('does')}`}</span> 
+    //         <span className={style.clear}>{`${t('createdBy')} [${document.username}] ${t('does')} [${document.date}]`}</span>
+    //       </div>
+    //       <div className={ document.separation == "point" && style.pointSeparator} style={{marginLeft:"5px"}}></div>
+    //       <span style={{borderRight: document.type == "folder" && "none", paddingRight: document.type == "folder" &&"10px" }} className={ document.separation == "bar" ? style.barSeparator : document.separation == "point" ? style.pointsSeparator : style.lessSeparator }>{document.capacity}</span>
+    //      {document.type != "folder" &&  <div className={document.separation == "point" && style.pointSeparator} style={{marginRight:"10px"}}></div>}
+    //     </div>
+    //   {document.type != "folder" &&   
+      
+    //   <div className={style.secondPart} style={{display: "flex",    alignItems: "center",    gap: "5px", marginRight:"20px"}}>
+    //         {currentIcon == null ? (document.statusColor == "paid"? <Paid/> : document.statusColor == "fail"? <Fail/> :document.statusColor == "canceled"? <Canceled/> :
+    //         document.statusColor == "draft"? <Draft/> :document.statusColor == "defeated"? <Defeated/> :document.statusColor == "pending"? <IconPending/>  :<></>):
+    //         (currentIcon == t('Paid')? <Paid/> : currentIcon == t('defaulted')? <Fail/> :currentIcon == t('voided')? <Canceled/> :
+    //         currentIcon == t('draft')? <Draft/> :currentIcon == t('due')? <Defeated/> :currentIcon == t('pending')? <IconPending/>  :<></>)
+    //         }
+    //       <div>
+    //          <CustomDropdown
+    //                 height="25px"
+    //                 options={options}
+    //                 selectedOption={optionSelected}
+    //                 setSelectedOption={(options) => setOptionSelected(options)}
+    //                 father={"docHome"}
+    //                 // type={'pagination'}
+    //                 generalStyleFilterSort={{background: "transparent",flexDirection: "row-reverse", minWidth: "10px"}}
+    //                 // arrowColorCustom={index != null  && colors[index]}
+    //                 arrowSizeCustom={12}
+    //                 stateStripe={true}
+    //                 generalDropdownHeader={{fontWeight: "bold"}}
+    //                 selectedColor={selectedColor}
+    //                 setSelectedColor={setSelectedColor}
+    //               />
+    //       </div>
+    //       <CheckGreen/>
+    //       <span></span>
+    //       <Button headerStyle={{padding:"6px 12px"}}> <Padlock  width={9} height={9}/> {t('approve')} </Button>
+    //     </div>
+        
+    //     }
+    //     <div className={style.thirdPart} style={{width:"10px"}}>
+    //       <ThreeVerticalPoints/>
+    //     </div>
+    //   </div>
+    // </div>
+  
 };
 
 
@@ -862,10 +1552,21 @@ const LeftPanel = ( {incomeRef,
     error,
     selectedAgentSlice,
   } = useSelector((state) => state.agents);
+ 
 
   const { chatList, searchTerm: searchTermState } = useSelector(
     (state) => state.chat
   );
+
+  const  formatBytes = (bytes, decimals = 2) => {
+    if (!+bytes) return '0 Bytes';
+    const k = 1024;
+    const dm = decimals < 0 ? 0 : decimals;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
+  }
+  
 
   const location = useLocation();
   const navigate = useNavigate()
@@ -1090,7 +1791,30 @@ useEffect(() => {
 
   const filteredDocuments = useMemo(() => {
     if (searchQuery.length === 0) {
-      return [
+
+      // return userFiles.map(file => {
+
+      //   let termination = file.key.split("/")
+      //   let type
+      //   let title
+      //   if(termination.length == 2) {
+      //     let secondpart = [...termination]
+      //    title = secondpart.pop().split("_").slice(1,-1).join("")
+      //    termination =  termination.pop().split(".").pop()
+      //   } else  if(termination.length > 2) {
+      //     type = "folder"
+      //     title = termination.at(-2)
+      //   }
+
+      //   return {id : file.key,
+      //     capacity: formatBytes(file.Size),
+      //     termination: termination,
+      //     type: type,
+      //     title: title
+      //   }
+      // }) 
+      
+    return  [
         {
           id: 'T001',
           status: 'Aprobado',
@@ -1460,7 +2184,7 @@ useEffect(() => {
     const sections = [
 
       { id: 'income', component: <IncomeSection incomes={filteredIncomes} t={t} incomeRef={incomeRef} />, hasData: filteredIncomes.length > 0 },
-      { id: 'documents', component: <DocumentsSection documents={filteredDocuments} t={t} documentsRef={documentsRef}/>, hasData: filteredDocuments.length > 0 },
+      { id: 'documents', component: <DocumentsSection user={user} searchQuery={searchQuery}  documents={filteredDocuments} t={t} documentsRef={documentsRef}/>, hasData: filteredDocuments.length > 0 },
 
       {
         id: 'contacts', component: <ContactsSection  contactsRef={contactsRef}

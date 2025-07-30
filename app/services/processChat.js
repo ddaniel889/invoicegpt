@@ -22,6 +22,7 @@ const sendTextData = async ({
       threadId,
       docId,
       appId,
+      scrapId,
       replyId,
       record,
       typeChat
@@ -80,6 +81,7 @@ const sendTextData = async ({
         ...(threadId ? { threadId: threadId } : null),
         ...(docId ? { docId: docId } : null),
         ...(appId ? { appId: appId } : null),
+        ...(scrapId ? { scrapId: scrapId } : null),
         ...(replyId ? { replyId: replyId } : null),
         ...(record ? { isRecord: record } : null),
         ...((type == "table" && typeof data == "object") ? { isTable: true } : {}),
@@ -135,8 +137,8 @@ const sendTextData = async ({
     let n = 1
 
     if (
+      // type == "scraping" ||
       type == "app" ||
-      type == "scraping" ||
       type == "doc" ||
       type == "fn" ||
       type == "api" ||
@@ -174,6 +176,7 @@ const sendTextData = async ({
             threadId: threadId,
             docId: docId,
             appId: appId,
+            scrapId: scrapId,
             timestamp: timestamp,
             finishedAt: new Date().toISOString(),
           },
@@ -195,7 +198,8 @@ const sendRealTime = async ({
   chatId = null,
   threadId = null,
   docId = null,
-  appId = null
+  appId = null,
+  scrapId = null
 }) => {
   return new Promise(async (resolve, reject) => {
 
@@ -237,7 +241,8 @@ const sendRealTime = async ({
                   conf: {
                     threadId: threadId,
                     docId: docId,
-                    appId: appId
+                    appId: appId,
+                    scrapId: scrapId
                   }
                 })
                 text += buffer
@@ -261,7 +266,8 @@ const sendRealTime = async ({
                     conf: {
                       threadId: threadId,
                       docId: docId,
-                      appId: appId
+                      appId: appId,
+                      scrapId: scrapId
                     }
                   })
                   text += buffer
@@ -287,7 +293,8 @@ const sendRealTime = async ({
               chatId: chatId,
               threadId: threadId,
               docId: docId,
-              appId: appId
+              appId: appId,
+              scrapId: scrapId
             }
           })
         }

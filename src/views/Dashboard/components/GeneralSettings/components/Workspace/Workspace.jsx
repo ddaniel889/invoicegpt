@@ -10,7 +10,7 @@ import { ReactComponent as DotIcon } from "../../../../assets/DotIcon.svg";
 import { useTranslation } from "react-i18next";
 import Button from "../../../Button/Button";
 import NewWorkspace from "../../../NewWorkspace/NewWorkspace";
-const Workspace = ({showWorkspace,setShowWorkspace}) => {
+const Workspace = ({newWorkspace}) => {
   const [t] = useTranslation("accountSetting");
   const [searchTerm, setSearchTerm] = useState("");
   const [showFilters,setShowFilters] = useState(false)

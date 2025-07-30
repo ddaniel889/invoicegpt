@@ -12,6 +12,7 @@ import PaginationTables from "../../components/PaginationTables/PaginationTables
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 
 
+
 import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
 import { useParams } from "react-router-dom";
 
@@ -161,7 +162,9 @@ const Tables = () => {
     getAllTables();
   }, [id]);
 
+  
   // Effect: closes dropdown when clicking outside
+
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (selectRef.current && !selectRef.current.contains(event.target)) {
@@ -379,6 +382,7 @@ const Tables = () => {
               createData
             }}
 
+
             deleteTableAndUpdateView={deleteTableAndUpdateView}
             deleteTableAndUpdateViewProps={{
               tableView,
@@ -386,6 +390,7 @@ const Tables = () => {
               id,
               navigate
             }}
+
 
             isChecked2={isChecked2}
             isChecked={isChecked}
@@ -417,6 +422,7 @@ const Tables = () => {
               recient,
             }}
           />
+
 
         </div>
 
