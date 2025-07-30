@@ -21,13 +21,13 @@ const NewDashboard = ({ statistics,
         <div className={styles.container}>
             <StatsHeader statistics={statistics} />
             <div className={styles.mainGrid}>
-                <RightPanel />
                 <LeftPanel incomeRef={incomeRef}
                 contenedorRef={contenedorRef}
       documentsRef={documentsRef}
       contactsRef={contactsRef}
       assetsRef={assetsRef}
       teamRef={teamRef} />
+                <RightPanel />
             </div>
         </div>
     );

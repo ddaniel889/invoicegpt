@@ -81,6 +81,7 @@ const HomeExplorer = ({
     } = useSelector((state) => state.user);
 
     const sortByOrder = (arr) =>  {
+        if (!arr || !Array.isArray(arr)) return [];
         return [...arr].sort((a, b) => a.order - b.order);
       }
       const ordered = sortByOrder(tablesSidebar)

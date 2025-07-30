@@ -241,7 +241,9 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
       // Verifica si el clic fue fuera del menú y fuera del trigger
       if (
         menuRef.current &&
-        !menuRef.current.contains(event.target)
+        !menuRef.current.contains(event.target) &&
+        triggerRef.current &&
+        !triggerRef.current.contains(event.target)
       ) {
         onClose();
       }
@@ -274,9 +276,17 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
     return () => document.removeEventListener('keydown', handleKeyPress)
   }, [isOpen, allMenuOptions])
 
-  if (!isOpen) return null
-
+  if (!isOpen) {
+    return null;
+  }
+  
   return (
+    <div style={{
+      position: 'fixed',
+      top: '70px',
+      right: '20px',
+      zIndex: 9999
+    }}>
       <div ref={menuRef} className={styles.menuContainer} data-theme={theme}>
                  {/* Header con información del usuario */}
          <div className={styles.userHeader}>
@@ -361,6 +371,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
            ))}
          </div>
       </div>
+    </div>
   )
 }
 

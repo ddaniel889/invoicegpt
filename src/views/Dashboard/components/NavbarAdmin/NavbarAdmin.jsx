@@ -94,7 +94,6 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const location = useLocation();
 
   const { unseenCount } = useSelector((state) => state.notifications)
-  // const { showModal } = useSelector((state) => state.user)
 
   const [themeStyles, setThemeStyles] = useState(
     document.documentElement?.getAttribute("data-theme")
@@ -321,7 +320,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const [seeHistory, setSeeHistory] = useState(false);
 
-  const { showModal, paramModal, user, showNotification, showAutomation, isWorkBackend,
+
+  const showModal = useSelector((state) => state.user.showModal);
+  const { paramModal, user, showNotification, showAutomation, isWorkBackend,
     typeContentAutomateSlice, selectedAutomationDataSlice, roleAutomateSlice, selectedAutomateToDeleteSlice,
     globalSearch, tables, tableDataMap, assetsTable, contactsTable, docsTable } = useSelector(
       (state) => state.user,
@@ -330,6 +331,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const { theme } = useSelector((state) => state.theme);
   const { t } = useTranslation("navbarAdmin");
+
+
 
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -1127,6 +1130,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   }, [globalSearch])
 
   const clickTimeout = useRef(null);
+  
+  console.log('NavbarAdmin main render, showModal:', showModal); // Debug
+  
   return (
     <>
       {isOpenNews && (
@@ -1515,24 +1521,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
             <div
               ref={profileIconRef}
-              onClick={() => {
-                if (clickTimeout.current) {
-                  // Si ya había un clic previo, esto es un doble clic
-                  clearTimeout(clickTimeout.current);
-                  clickTimeout.current = null;
-
-                  // Acción para doble clic: ir a home
-                  navigate('/admin/home');
-                } else {
-                  // Primer clic: programar acción de clic simple
-                  clickTimeout.current = setTimeout(() => {
-                    dispatch(setShowModal('profileSetting'));
-                    clickTimeout.current = null;
-                  }, 200); // Tiempo estándar para doble clic
-                }
+              onClick={(e) => {
+                e.stopPropagation();
+                dispatch(setShowModal('profileSetting'));
               }}
 
               className={styles.profileContainer}
+
             >
               <div className={styles.profileText}>
 
@@ -1571,13 +1566,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               </div>
             </div>
           </div>
-          <UserProfileMenuV2
-            isOpen={showModal == 'profileSetting'}
-            onClose={() => {
-              dispatch(setShowModal(false))
-            }}
-            triggerRef={menuRef}
 
+
+          <UserProfileMenuV2
+            isOpen={showModal === 'profileSetting'}
+            onClose={() => dispatch(setShowModal(false))}
+            triggerRef={profileIconRef}
           />
         </div>
       </div>
