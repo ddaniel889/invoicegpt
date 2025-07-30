@@ -1,26 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import styles from "./Tables.module.css";
-import { useDispatch, useSelector } from "react-redux";
 
 
 import OptionsSwitchComponent from "../../components/OptionsSwichComponent/OptionsSwitchComponent";
-import { useTranslation } from "react-i18next";
-import {
-  createTable,
-  createTableData,
-  createVariable,
-  deleteRowTable,
-  deleteTable,
-  getTableById,
-  getTableData,
-  getTableDataFiltered,
-  getTables,
-  getTablesWithCounts,
-  getVariable,
-  refreshTableInfo,
-  updateTableName,
-  updateTableType,
-} from "../../../../actions/user";
 import Button from "../../components/Button/Button";
 import NewContact from "../../components/NewContact/NewContact";
 import NewAsset from "../../components/NewAsset/NewAsset";
@@ -29,7 +11,7 @@ import CreateParameterPopup from "../../components/CreateParameterPopup/CreatePa
 import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
-import OptionsPopup from "../../components/OptionsPopup/OptionsPopup";
+
 import { ReactComponent as PencilEdit } from "../../assets/pencilEdit.svg";
 import { ReactComponent as HorizontalDots } from "../../assets/S3/horizontalDots.svg";
 import { ReactComponent as IconContact } from "../../components/HomeExplorer/assets/icon-contact.svg";
@@ -39,13 +21,8 @@ import { ReactComponent as IconAsset } from "../../components/HomeExplorer/asset
 import { ReactComponent as TableLockClose } from "../../assets/tableLockClose.svg";
 import { ReactComponent as TableLockOpen } from "../../assets/tableLockOpen.svg";
 import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
-import {
-  setContact,
-  setContactTableId,
-  setFatherNewContact,
-} from "../../../../slices/contactsSlices";
-import { setPaginationSlice } from "../../../../slices/paginationSlices";
+import { useParams } from "react-router-dom";
+
 import {
   setContactsTableLength,
   setFirstTimeContacts,
@@ -85,7 +62,6 @@ const RenderedTableComponents = ({
   deleteTableAndUpdateView,
   deleteTableAndUpdateViewProps,
 
-  editingTableId,
   isChecked2,
   isChecked,
   setIsChecked,
@@ -109,6 +85,8 @@ const RenderedTableComponents = ({
     { value: "docs", label: "docs" },
     { value: "blank", label: "undefined" },
   ]
+  const {editingTableId,setEditingTableId} = toggleEditTableProps;
+
   
   return tables.map((table, index) => (
     <div key={index} className={styles.tableWrapper}>
@@ -160,10 +138,10 @@ const RenderedTableComponents = ({
             } } />
 
           <PencilEdit
-            onClick={toggleEditTable(
-              toggleEditTableProps.editingTableId, 
+            onClick={()=>toggleEditTable(
+              editingTableId, 
+              setEditingTableId, 
               table, 
-              toggleEditTableProps.setEditingTableId, 
               toggleEditTableProps.handleSaveName, 
               toggleEditTableProps.setEditedTableName, 
               toggleEditTableProps.inputRefs)
@@ -174,7 +152,8 @@ const RenderedTableComponents = ({
         <div className={styles.editContainer}>
           <select
             value={table.type}
-            onChange={handleTableTypedUpdate(
+            onChange={(e)=>handleTableTypedUpdate(
+              e,
               handleTableTypedUpdateProps.headersByType,
               handleTableTypedUpdateProps.headersTable,
               dispatch,
@@ -212,7 +191,7 @@ const RenderedTableComponents = ({
             </div>
           </div>
           <Button
-            action={processTableSelection(
+            action={()=>processTableSelection(
               table,
               dispatch, 
               processTableSelectionProps.setShowPopupNewContact, 
@@ -240,7 +219,7 @@ const RenderedTableComponents = ({
 
             {activeSelectIndex === index && (
               <div className={styles.selectContainer} ref={selectRef}>
-                <div onClick={deleteTableAndUpdateView(
+                <div onClick={() => deleteTableAndUpdateView(
                   dispatch, 
                   table, 
                   deleteTableAndUpdateViewProps.tableView, 
@@ -262,92 +241,7 @@ const RenderedTableComponents = ({
 
 const Tables = () => {  
   // Redux hooks and state variables for UI and logic
-  const dispatch = useDispatch();
-  const { t } = useTranslation(["Contacts", "Assets"]);
-  const dynamicTableRef = useRef(null);
-  const [documentSelected, setDocumentSelected] = useState([]);
-  const [activeSelectIndex, setActiveSelectIndex] = useState(null);
-  const [showNewContact, setShowNewContact] = useState(false);
-  const [activeTable, setActiveTable] = useState(null);
-  const [newAsset, setShowNewAsset] = useState(false);
-  const [showAddTags, setShowAddTags] = useState(false);
-  const [selectedTags, setSelectedTags] = useState([]);
-  const [tags, setTags] = useState([]);
-  const [showNewBill, setShowNewBill] = useState(false);
-  const [editingTableId, setEditingTableId] = useState(null);
-  const [editedTableName, setEditedTableName] = useState("");
-
-  const [currentTableId, setCurrentTableId] = useState(null);
-  const [currentTableType, setCurrentTableType] = useState(null);
-  const [showPopupNewContact, setShowPopupNewContact] = useState(false);
-  const [showPopup, setShowPopup] = useState(false);
-  const [showPopupNewAsset, setShowPopupNewAsset] = useState(false);
-  const [showPopupNewTransaction, setShowPopupNewTransaction] = useState(false);
-  const [docSelected, setDocSelected] = useState(false);
-
   
-  
-  const location = useLocation();
-  const searchInputRef = useRef(null);
-  const [isChecked, setIsChecked] = useState(false);
-  const [isChecked2, setIsChecked2] = useState(true);
-
-  
-
-  const [stats, setStats] = useState([
-    { title: 'assets', total: 0 },
-    { title: 'contacts', total: 0 },
-    { title: 'docs', total: 0 },
-    { title: 'transactions', total: 0 },
-    {
-      title: 'newTable',
-      action: async () => {
-        await dispatch(
-          createTable({ headers: headersTable, name: "", type: "blank" })
-        );
-        getAllTables();
-        const res = await dispatch(getTablesWithCounts())
-        console.log('res', res)
-        if (id) {
-          navigate('/admin/tables')
-        }
-
-      },
-    },
-  ]);
-
-  const [allTransactionsInfo, setAllTransactionsInfo] = useState([]);
-  const [allAssetsInfo, setAllAssetsInfo] = useState([]);
-  const [selectedIds, setSelectedIds] = useState([]);
-
-  
-  const [selectedAgent, setSelectedAgent] = useState(false);
-  const [showCreateParameterFromPopup, setShowCreateParameterFromPopup] = useState(false);
-  const [showSelectAgent, setShowSelectAgent] = useState(false);
-  const optionsDropdown = [t('#0000ff'), t('#10A37f'), t('#F6851b'), t('#000000'), t('#d4af37')];
-  const [optionSelected, setOptionSelected] = useState([]);
-  const [tableSelectedColor, setTableSelectedColor] = useState(true)
-
-
-  const selectRef = useRef(null);
-
-  
-  const longPressTriggeredRef = useRef(false);
-  const timerRef = useRef(null);
-
-  // Selection logic for contacts/assets/docs
-  const inputRefs = useRef({});
-
-  
-
-
-  const { tables, tableDataMap, totalPaginationTables, currentTableNew } =
-    useSelector((state) => state.user);
-  const {
-    user,
-    tableView,
-  } = useSelector((state) => state.user);
-  const navigate = useNavigate();
   const { id } = useParams();
 
   // const { contactLimitSlice, contactPageSlice } = useSelector( (state) => state.pagination );
@@ -387,9 +281,84 @@ const Tables = () => {
     setSelectedOption,
     selectedRowIndex,
     setSelectedRowIndex,
-    contactSelected
+    contactSelected,
+    colorSelectedOptions,
+    editedTableName,
+    setEditedTableName,
+    editingTableId,
+    setEditingTableId,
+    activeTable,
+    setActiveTable,
+    dynamicTableRef,
+    activeSelectIndex,
+    setActiveSelectIndex,
+    showNewContact,
+    setShowNewContact,
+    newAsset,
+    setShowNewAsset,
+    showAddTags,
+    setShowAddTags,
+    selectedTags,
+    setSelectedTags,
+    tags,
+    setTags,
+    showNewBill,
+    setShowNewBill,
+    currentTableId,
+    setCurrentTableId,
+    currentTableType,
+    setCurrentTableType,
+    showPopupNewContact,
+    setShowPopupNewContact,
+    showPopup,
+    setShowPopup,
+    showPopupNewAsset,
+    setShowPopupNewAsset,
+    showPopupNewTransaction,
+    setShowPopupNewTransaction,
+    docSelected,
+    setDocSelected,
+    location,
+    searchInputRef,
+    isChecked,
+    setIsChecked,
+    isChecked2,
+    setIsChecked2,
+    createNewTable,
+    stats,
+    setStats,
+    selectedAgent,
+    setSelectedAgent,
+    showCreateParameterFromPopup,
+    setShowCreateParameterFromPopup,
+    showSelectAgent,
+    setShowSelectAgent,
+    optionsDropdown,
+    tableSelectedColor,
+    setTableSelectedColor,
+    selectRef,
+    longPressTriggeredRef,
+    timerRef,
+    inputRefs,
+    tables,
+    tableDataMap,
+    totalPaginationTables,
+    currentTableNew,
+    navigate,
+    t,
+    dispatch,
+    tableView,
+    allTransactionsInfo,
+    setAllTransactionsInfo,
+    allAssetsInfo,
+    setAllAssetsInfo,
+    selectedIds,
+    setSelectedIds,
+    contactFn,
+    talkToAIAssetInfo,
+    setTalkToAIAssetInfo,
+    talkToAi
   } = useTables({ id, styles });
-  
 
   const options = [
     {
@@ -854,7 +823,7 @@ const Tables = () => {
             styles={styles}
             dispatch={dispatch}
             optionsDropdown={optionsDropdown}
-            optionSelected={optionSelected}
+            optionSelected={colorSelectedOptions}
             handleChangeColor={handleChangeColor}
             tableSelectedColor={tableSelectedColor}
             setTableSelectedColor={setTableSelectedColor}
@@ -982,8 +951,8 @@ const Tables = () => {
 
       </div>
 
-      {/* 
-      <div style={{ position: "relative", background: "red" }}>
+      {/* right sidebar */}
+      <div style={{ position: "relative", }}>
         <div
           className={`${styles.popupContainer} ${showPopupNewContact ? styles.popupContainerVisible : ""}`}
           style={{ height: "93vh" }}
@@ -1150,7 +1119,7 @@ const Tables = () => {
           />
         </div>
       </div> 
-      */}
+      
 
       {showCreateParameterFromPopup && (
         <CreateParameterPopup

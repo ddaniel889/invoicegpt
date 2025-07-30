@@ -20,6 +20,15 @@ import optionDots from "../views/Dashboard/assets/optionDots.svg";
 import emptyImage from "../views/Dashboard/assets/ImageEmpty.svg";
 import { useRef, useState } from "react";
 import AmountTransaction from "../views/Dashboard/components/AmountTransaction/AmountTransaction";
+import {
+  setContact, 
+  setContactTableId,
+  setFatherNewContact,
+} from "../slices/contactsSlices";
+import { setPaginationSlice } from "../slices/paginationSlices";
+import { setAsset, setFatherNewAsset } from "../slices/assetsSlices";
+import { useLocation, useNavigate } from "react-router-dom";
+import OptionsPopup from "../views/Dashboard/components/OptionsPopup/OptionsPopup";
 
 export default function useTables({ id, styles }) {
   const dispatch = useDispatch();
@@ -39,6 +48,88 @@ export default function useTables({ id, styles }) {
   const [contactSelected, setContactSelected] = useState([]);
   const inputRef = useRef(null);
   const popupButtonRef = useRef([]);
+  const [colorSelectedOptions, setColorSelectedOptions] = useState([]);
+  const [editedTableName, setEditedTableName] = useState("");
+  const [editingTableId, setEditingTableId] = useState(null);
+
+  const [activeTable, setActiveTable] = useState(null);
+  const dynamicTableRef = useRef(null);
+  const [activeSelectIndex, setActiveSelectIndex] = useState(null);
+  const [showNewContact, setShowNewContact] = useState(false);
+  
+  const [newAsset, setShowNewAsset] = useState(false);
+  const [showAddTags, setShowAddTags] = useState(false);
+  const [selectedTags, setSelectedTags] = useState([]);
+  const [tags, setTags] = useState([]);
+  const [showNewBill, setShowNewBill] = useState(false);
+  
+  
+
+  const [currentTableId, setCurrentTableId] = useState(null);
+  const [currentTableType, setCurrentTableType] = useState(null);
+  const [showPopupNewContact, setShowPopupNewContact] = useState(false);
+  const [showPopup, setShowPopup] = useState(false);
+  const [showPopupNewAsset, setShowPopupNewAsset] = useState(false);
+  const [showPopupNewTransaction, setShowPopupNewTransaction] = useState(false);
+  const [docSelected, setDocSelected] = useState(false);
+
+  
+  
+  const location = useLocation();
+  const searchInputRef = useRef(null);
+  const [isChecked, setIsChecked] = useState(false);
+  const [isChecked2, setIsChecked2] = useState(true);
+
+
+  const createNewTable = async () => {
+      await dispatch(
+        createTable({ headers: headersTable, name: "", type: "blank" })
+      );
+      getAllTables();
+      const res = await dispatch(getTablesWithCounts());
+      console.log('res', res);
+      if (id) {
+        navigate('/admin/tables');
+      }
+  }
+  const [stats, setStats] = useState([
+    { title: 'assets', total: 0 },
+    { title: 'contacts', total: 0 },
+    { title: 'docs', total: 0 },
+    { title: 'transactions', total: 0 },
+    { title: 'newTable', action: createNewTable },
+  ]);
+
+  
+  const [selectedAgent, setSelectedAgent] = useState(false);
+  const [showCreateParameterFromPopup, setShowCreateParameterFromPopup] = useState(false);
+  const [showSelectAgent, setShowSelectAgent] = useState(false);
+  const optionsDropdown = [t('#0000ff'), t('#10A37f'), t('#F6851b'), t('#000000'), t('#d4af37')];
+  
+  const [tableSelectedColor, setTableSelectedColor] = useState(true)
+  const [allTransactionsInfo, setAllTransactionsInfo] = useState([]);
+  const [allAssetsInfo, setAllAssetsInfo] = useState([]);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [talkToAIAssetInfo, setTalkToAIAssetInfo] = useState(null)
+
+
+  const selectRef = useRef(null);
+
+  
+  const longPressTriggeredRef = useRef(false);
+  const timerRef = useRef(null);
+
+  const inputRefs = useRef({});
+
+  
+
+
+  const { tables, tableDataMap, totalPaginationTables, currentTableNew } = useSelector((state) => state.user);
+  const navigate = useNavigate();
+
+
+
+  // --------------------------------------------------------------------------------------------------------
 
   /**
    * Fetches filtered data for a specific table from backend.
@@ -100,19 +191,18 @@ export default function useTables({ id, styles }) {
    * @param {React.RefObject} inputRefs - Ref object containing references to input elements.
    * @returns {Function} A function that toggles the edit mode for the specified table.
    */
-  const toggleEditTable =
-    (
+  const toggleEditTable = (
       editingTableId,
-      table,
       setEditingTableId,
+      table,
       handleSaveName,
       setEditedTableName,
       inputRefs
-    ) =>
-    () => {
+    ) => {
       if (editingTableId === table._id) {
         setEditingTableId(null);
         handleSaveName(table);
+        console.log("Guardando nombre de la tabla:", table.name); 
       } else {
         setEditingTableId(table._id);
         setEditedTableName(table.name || "");
@@ -132,14 +222,12 @@ export default function useTables({ id, styles }) {
    * @param {Function} getAllTables - Function to refresh all tables after update.
    * @returns {Function} An async event handler function that processes the table type change.
    */
-  const handleTableTypedUpdate =
-    (headersByType, headersTable, dispatch, table, getAllTables) =>
-    async (e) => {
+  const handleTableTypedUpdate = async (e, headersByType, headersTable, dispatch, table, getAllTables) => {
       const newType = e.target.value;
       // Si no seleccionó nada, no hagas nada
       if (!newType) return;
       // Si hay headers definidos para ese tipo, los pasamos
-      const newHeaders = headersByType[newType] || headersTable;
+      // const newHeaders = headersByType[newType] || headersTable;
 
       const resUpdate = await dispatch(
         updateTableType({
@@ -155,7 +243,7 @@ export default function useTables({ id, styles }) {
       }
     };
 
-  const hide = () => {
+  const hide = (table) => {
     setShowPopup(false);
     setActiveTable(table);
   };
@@ -174,8 +262,7 @@ export default function useTables({ id, styles }) {
    * @param {Function} createData - Function to create data for the table.
    * @returns {Function} An async function that handles the table selection logic based on table type.
    */
-  const processTableSelection =
-    (
+  const processTableSelection = async (
       table,
       dispatch,
       setShowPopupNewContact,
@@ -185,24 +272,23 @@ export default function useTables({ id, styles }) {
       setShowNewAsset,
       setShowNewBill,
       createData
-    ) =>
-    async () => {
+    ) => {
       if (table.type === "contacts") {
         dispatch(setContact(null));
         setShowPopupNewContact(false);
         setShowNewContact(true);
-        hide();
+        hide(table);
 
         // dispatch(setContactTableId(table._id));
       } else if (table.type === "assets") {
         dispatch(setAsset(null));
         setShowNewAsset(true);
-        hide();
+        hide(table);
 
         // dispatch(setContactTableId(table._id));
       } else if (table.type === "docs") {
         setShowNewBill(true);
-        hide();
+        hide(table);
       } else {
         createData(table._id, table.headers);
       }
@@ -219,10 +305,7 @@ export default function useTables({ id, styles }) {
    * @param {Function} navigate - React Router navigation function
    * @returns {Function} An async function that performs the deletion and view update
    */
-  const deleteTableAndUpdateView =
-    (dispatch, table, tableView, setActiveSelectIndex, id, navigate) =>
-    async () => {
-      console.log("table view", tableView);
+  const deleteTableAndUpdateView = async (dispatch, table, tableView, setActiveSelectIndex, id, navigate) => {
       await dispatch(deleteTable({ tableId: table._id }));
       await dispatch(
         createVariable({
@@ -1412,8 +1495,8 @@ export default function useTables({ id, styles }) {
    * Handles color change for a table.
    */
   const handleChangeColor = async (options, table) => {
-    setOptionSelected([
-      ...optionSelected?.filter((option) => option.id !== table._id),
+    setColorSelectedOptions([
+      ...colorSelectedOptions?.filter((option) => option.id !== table._id),
       { id: table._id, color: options },
     ]);
 
@@ -1431,6 +1514,23 @@ export default function useTables({ id, styles }) {
       await getAllTables(); // refrescar datos
     }
   };
+
+  const contactFn = async () => {
+      await dispatch(
+      getAllContacts({
+        search: searchTerm,
+        limit,
+        skip: page * limit,
+        sortAlpha: selectedOption["Orden Alfabético"], 
+        statusFilter: selectedOption.Estado,
+        sortDate: selectedOption.dateFilter,
+        sortQuantity: selectedOption.Generado,
+        dateOrder: selectedOption.dateOrder
+      })
+    );
+
+  };
+  
 
   return {
     fetchTableData,
@@ -1465,8 +1565,86 @@ export default function useTables({ id, styles }) {
     setPage,
     selectedOption,
     setSelectedOption,
+    
     selectedRowIndex,
     setSelectedRowIndex,
-    contactSelected
+    contactSelected,
+    colorSelectedOptions,
+    setColorSelectedOptions,
+    editedTableName,
+    setEditedTableName,
+    editingTableId,
+    setEditingTableId,
+    activeTable,
+    setActiveTable,
+    dynamicTableRef,
+    activeSelectIndex,
+    setActiveSelectIndex,
+    showNewContact,
+    setShowNewContact,
+    newAsset,
+    setShowNewAsset,
+    showAddTags,
+    setShowAddTags,
+    selectedTags,
+    setSelectedTags,
+    tags,
+    setTags,
+    showNewBill,
+    setShowNewBill,
+    currentTableId,
+    setCurrentTableId,
+    currentTableType,
+    setCurrentTableType,
+    showPopupNewContact,
+    setShowPopupNewContact,
+    showPopup,
+    setShowPopup,
+    showPopupNewAsset,
+    setShowPopupNewAsset,
+    showPopupNewTransaction,
+    setShowPopupNewTransaction,
+    docSelected,
+    setDocSelected,
+    location,
+    searchInputRef,
+    isChecked,
+    setIsChecked,
+    isChecked2,
+    setIsChecked2,
+    createNewTable,
+    stats,
+    setStats,
+    selectedAgent,
+    setSelectedAgent,
+    showCreateParameterFromPopup,
+    setShowCreateParameterFromPopup,
+    showSelectAgent,
+    setShowSelectAgent,
+    optionsDropdown,
+    tableSelectedColor,
+    setTableSelectedColor,
+    selectRef,
+    longPressTriggeredRef,
+    timerRef,
+    inputRefs,
+    tables,
+    tableDataMap,
+    totalPaginationTables,
+    currentTableNew,
+    navigate,
+    t,
+    dispatch,
+    tableView,
+    allTransactionsInfo,
+    setAllTransactionsInfo,
+    allAssetsInfo,
+    setAllAssetsInfo,
+    selectedIds,
+    setSelectedIds,
+    contactFn,
+    talkToAIAssetInfo,
+    setTalkToAIAssetInfo,
+    talkToAi
   };
 }
