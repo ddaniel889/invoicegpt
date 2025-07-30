@@ -18,10 +18,10 @@ import {
 } from "../actions/user";
 import optionDots from "../views/Dashboard/assets/optionDots.svg";
 import emptyImage from "../views/Dashboard/assets/ImageEmpty.svg";
-import { useRef, useState,useEffect } from "react";
+import { useRef, useState, useEffect } from "react";
 import AmountTransaction from "../views/Dashboard/components/AmountTransaction/AmountTransaction";
 import {
-  setContact, 
+  setContact,
   setContactTableId,
   setFatherNewContact,
 } from "../slices/contactsSlices";
@@ -36,6 +36,7 @@ import { ReactComponent as IconTables } from "../views/Dashboard/components/Home
 import { ReactComponent as IconAsset } from "../views/Dashboard/components/HomeExplorer/assets/icon-asset.svg";
 import { getAllContacts } from "../actions/contacts";
 import { formatAgoDate } from "../utils/agoDateUtil";
+import e from "cors";
 
 export default function useTables({ id, styles }) {
   const dispatch = useDispatch();
@@ -63,14 +64,12 @@ export default function useTables({ id, styles }) {
   const dynamicTableRef = useRef(null);
   const [activeSelectIndex, setActiveSelectIndex] = useState(null);
   const [showNewContact, setShowNewContact] = useState(false);
-  
+
   const [newAsset, setShowNewAsset] = useState(false);
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
   const [showNewBill, setShowNewBill] = useState(false);
-  
-  
 
   const [currentTableId, setCurrentTableId] = useState(null);
   const [currentTableType, setCurrentTableType] = useState(null);
@@ -80,58 +79,57 @@ export default function useTables({ id, styles }) {
   const [showPopupNewTransaction, setShowPopupNewTransaction] = useState(false);
   const [docSelected, setDocSelected] = useState(false);
 
-  
-  
   const location = useLocation();
   const searchInputRef = useRef(null);
   const [isChecked, setIsChecked] = useState(false);
   const [isChecked2, setIsChecked2] = useState(true);
 
-
   const createNewTable = async () => {
-      await dispatch(
-        createTable({ headers: headersTable, name: "", type: "blank" })
-      );
-      getAllTables();
-      const res = await dispatch(getTablesWithCounts());
-      console.log('res', res);
-      if (id) {
-        navigate('/admin/tables');
-      }
-  }
+    await dispatch(
+      createTable({ headers: headersTable, name: "", type: "blank" })
+    );
+    getAllTables();
+    const res = await dispatch(getTablesWithCounts());
+    console.log("res", res);
+    if (id) {
+      navigate("/admin/tables");
+    }
+  };
   const [stats, setStats] = useState([
-    { title: 'assets', total: 0 },
-    { title: 'contacts', total: 0 },
-    { title: 'docs', total: 0 },
-    { title: 'transactions', total: 0 },
-    { title: 'newTable', action: createNewTable },
+    { title: "assets", total: 0 },
+    { title: "contacts", total: 0 },
+    { title: "docs", total: 0 },
+    { title: "transactions", total: 0 },
+    { title: "newTable", action: createNewTable },
   ]);
 
-  
   const [selectedAgent, setSelectedAgent] = useState(false);
-  const [showCreateParameterFromPopup, setShowCreateParameterFromPopup] = useState(false);
+  const [showCreateParameterFromPopup, setShowCreateParameterFromPopup] =
+    useState(false);
   const [showSelectAgent, setShowSelectAgent] = useState(false);
-  const optionsDropdown = [t('#0000ff'), t('#10A37f'), t('#F6851b'), t('#000000'), t('#d4af37')];
-  
-  const [tableSelectedColor, setTableSelectedColor] = useState(true)
+  const optionsDropdown = [
+    t("#0000ff"),
+    t("#10A37f"),
+    t("#F6851b"),
+    t("#000000"),
+    t("#d4af37"),
+  ];
+
+  const [tableSelectedColor, setTableSelectedColor] = useState(true);
   const [allTransactionsInfo, setAllTransactionsInfo] = useState([]);
   const [allAssetsInfo, setAllAssetsInfo] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
-  const [talkToAIAssetInfo, setTalkToAIAssetInfo] = useState(null)
-
+  const [talkToAIAssetInfo, setTalkToAIAssetInfo] = useState(null);
 
   const selectRef = useRef(null);
 
-  
   const longPressTriggeredRef = useRef(false);
   const timerRef = useRef(null);
 
   const inputRefs = useRef({});
 
-  
-
-
-  const { tables, tableDataMap, totalPaginationTables, currentTableNew } = useSelector((state) => state.user);
+  const { tables, tableDataMap, totalPaginationTables, currentTableNew } =
+    useSelector((state) => state.user);
   const navigate = useNavigate();
 
   /**
@@ -167,7 +165,9 @@ export default function useTables({ id, styles }) {
         // Add selected assets (row data must be available in tableDataMap)
         selectedIds.forEach((rowId) => {
           // Busca el row en tableDataMap si existe
-          const rowData = tableDataMap?.[tableId]?.find((row) => row._id === rowId);
+          const rowData = tableDataMap?.[tableId]?.find(
+            (row) => row._id === rowId
+          );
           if (rowData) {
             newSelectedAssets[tableId][rowId] = rowData;
           }
@@ -177,22 +177,35 @@ export default function useTables({ id, styles }) {
     });
   }, [contactSelected]);
 
-
-  
-  
-  
-
-  
-
   // --------------------------------------------------------------------------------------------------------
 
-  
-
-  
+  const onShareAssetLink = (e, assetId) => {
+      e.stopPropagation();
+      const url = `${window.location.href.replace("tables", "assets")}/${assetId}`;
+      // Use Web Share API if available
+      if (navigator.share) {
+        navigator
+          .share({
+            title: t("share"),
+            text: t("shareThisAsset"),
+            url: url,
+          })
+          .catch((error) => {
+            // fallback to clipboard if user cancels or error occurs
+            navigator.clipboard.writeText(url);
+          });
+      } else {
+        navigator.clipboard.writeText(url);
+      }
+      setSelectedRowIndex(null);
+  };
 
   const checkIfDuplicatingOnlyOne = (tableId) => {
-    if (!Object.keys(selectedElements).includes(tableId) || selectedElements[tableId].length === 1) {
-        return true; 
+    if (
+      !Object.keys(selectedElements).includes(tableId) ||
+      selectedElements[tableId].length === 1
+    ) {
+      return true;
     }
     return false;
   };
@@ -258,25 +271,25 @@ export default function useTables({ id, styles }) {
    * @returns {Function} A function that toggles the edit mode for the specified table.
    */
   const toggleEditTable = (
-      editingTableId,
-      setEditingTableId,
-      table,
-      handleSaveName,
-      setEditedTableName,
-      inputRefs
-    ) => {
-      if (editingTableId === table._id) {
-        setEditingTableId(null);
-        handleSaveName(table);
-        console.log("Guardando nombre de la tabla:", table.name); 
-      } else {
-        setEditingTableId(table._id);
-        setEditedTableName(table.name || "");
-      }
-      setTimeout(() => {
-        inputRefs.current[table._id]?.focus();
-      }, 0);
-    };
+    editingTableId,
+    setEditingTableId,
+    table,
+    handleSaveName,
+    setEditedTableName,
+    inputRefs
+  ) => {
+    if (editingTableId === table._id) {
+      setEditingTableId(null);
+      handleSaveName(table);
+      console.log("Guardando nombre de la tabla:", table.name);
+    } else {
+      setEditingTableId(table._id);
+      setEditedTableName(table.name || "");
+    }
+    setTimeout(() => {
+      inputRefs.current[table._id]?.focus();
+    }, 0);
+  };
 
   /**
    * Creates an event handler for updating a table's type and associated headers.
@@ -288,26 +301,33 @@ export default function useTables({ id, styles }) {
    * @param {Function} getAllTables - Function to refresh all tables after update.
    * @returns {Function} An async event handler function that processes the table type change.
    */
-  const handleTableTypedUpdate = async (e, headersByType, headersTable, dispatch, table, getAllTables) => {
-      const newType = e.target.value;
-      // Si no seleccionó nada, no hagas nada
-      if (!newType) return;
-      // Si hay headers definidos para ese tipo, los pasamos
-      // const newHeaders = headersByType[newType] || headersTable;
+  const handleTableTypedUpdate = async (
+    e,
+    headersByType,
+    headersTable,
+    dispatch,
+    table,
+    getAllTables
+  ) => {
+    const newType = e.target.value;
+    // Si no seleccionó nada, no hagas nada
+    if (!newType) return;
+    // Si hay headers definidos para ese tipo, los pasamos
+    // const newHeaders = headersByType[newType] || headersTable;
 
-      const resUpdate = await dispatch(
-        updateTableType({
-          tableId: table._id,
-          newType,
-          // ...(newHeaders ? { newHeaders } : {}),
-        })
-      );
+    const resUpdate = await dispatch(
+      updateTableType({
+        tableId: table._id,
+        newType,
+        // ...(newHeaders ? { newHeaders } : {}),
+      })
+    );
 
-      if (resUpdate?.payload?.success) {
-        console.log("ya se actualizo");
-        await getAllTables();
-      }
-    };
+    if (resUpdate?.payload?.success) {
+      console.log("ya se actualizo");
+      await getAllTables();
+    }
+  };
 
   const hide = (table) => {
     setShowPopup(false);
@@ -329,36 +349,36 @@ export default function useTables({ id, styles }) {
    * @returns {Function} An async function that handles the table selection logic based on table type.
    */
   const processTableSelection = async (
-      table,
-      dispatch,
-      setShowPopupNewContact,
-      setShowPopup,
-      setActiveTable,
-      setShowNewContact,
-      setShowNewAsset,
-      setShowNewBill,
-      createData
-    ) => {
-      if (table.type === "contacts") {
-        dispatch(setContact(null));
-        setShowPopupNewContact(false);
-        setShowNewContact(true);
-        hide(table);
+    table,
+    dispatch,
+    setShowPopupNewContact,
+    setShowPopup,
+    setActiveTable,
+    setShowNewContact,
+    setShowNewAsset,
+    setShowNewBill,
+    createData
+  ) => {
+    if (table.type === "contacts") {
+      dispatch(setContact(null));
+      setShowPopupNewContact(false);
+      setShowNewContact(true);
+      hide(table);
 
-        // dispatch(setContactTableId(table._id));
-      } else if (table.type === "assets") {
-        dispatch(setAsset(null));
-        setShowNewAsset(true);
-        hide(table);
+      // dispatch(setContactTableId(table._id));
+    } else if (table.type === "assets") {
+      dispatch(setAsset(null));
+      setShowNewAsset(true);
+      hide(table);
 
-        // dispatch(setContactTableId(table._id));
-      } else if (table.type === "docs") {
-        setShowNewBill(true);
-        hide(table);
-      } else {
-        createData(table._id, table.headers);
-      }
-    };
+      // dispatch(setContactTableId(table._id));
+    } else if (table.type === "docs") {
+      setShowNewBill(true);
+      hide(table);
+    } else {
+      createData(table._id, table.headers);
+    }
+  };
 
   /**
    * Creates a function that deletes a table and updates the table view.
@@ -371,43 +391,50 @@ export default function useTables({ id, styles }) {
    * @param {Function} navigate - React Router navigation function
    * @returns {Function} An async function that performs the deletion and view update
    */
-  const deleteTableAndUpdateView = async (dispatch, table, tableView, setActiveSelectIndex, id, navigate) => {
-      await dispatch(deleteTable({ tableId: table._id }));
-      await dispatch(
-        createVariable({
-          variableData: {
-            category: "tableView",
-            title: "tableView",
-            type: "tableView",
-            tables: Object.entries(tableView.tables)
-              .filter(([id, _]) => id !== table._id)
-              .reduce((acc, [id, data]) => {
-                acc[id] = data;
-                return acc;
-              }, {}),
-            parametersTables: Object.entries(tableView.parametersTables)
-              .filter(([id, _]) => id !== table._id)
-              .reduce((acc, [id, data]) => {
-                acc[id] = data;
-                return acc;
-              }, {}),
-            widthTables: Object.entries(
-              tableView.widthTables
-              // there is a bug here, tableView.widthTables is not defined
-            )
-              .filter(([id, _]) => id !== table._id)
-              .reduce((acc, [id, data]) => {
-                acc[id] = data;
-                return acc;
-              }, {}),
-          },
-        })
-      );
-      setActiveSelectIndex(null);
-      if (id) {
-        navigate("/admin/tables");
-      }
-    };
+  const deleteTableAndUpdateView = async (
+    dispatch,
+    table,
+    tableView,
+    setActiveSelectIndex,
+    id,
+    navigate
+  ) => {
+    await dispatch(deleteTable({ tableId: table._id }));
+    await dispatch(
+      createVariable({
+        variableData: {
+          category: "tableView",
+          title: "tableView",
+          type: "tableView",
+          tables: Object.entries(tableView.tables)
+            .filter(([id, _]) => id !== table._id)
+            .reduce((acc, [id, data]) => {
+              acc[id] = data;
+              return acc;
+            }, {}),
+          parametersTables: Object.entries(tableView.parametersTables)
+            .filter(([id, _]) => id !== table._id)
+            .reduce((acc, [id, data]) => {
+              acc[id] = data;
+              return acc;
+            }, {}),
+          widthTables: Object.entries(
+            tableView.widthTables
+            // there is a bug here, tableView.widthTables is not defined
+          )
+            .filter(([id, _]) => id !== table._id)
+            .reduce((acc, [id, data]) => {
+              acc[id] = data;
+              return acc;
+            }, {}),
+        },
+      })
+    );
+    setActiveSelectIndex(null);
+    if (id) {
+      navigate("/admin/tables");
+    }
+  };
 
   /**
    * Creates a new row in a table and refreshes its data.
@@ -439,7 +466,6 @@ export default function useTables({ id, styles }) {
     const diffMs = Date.now() - fechaObj.getTime();
     return diffMs >= 0 && diffMs < 5 * 60 * 1000;
   };
-
 
   /**
    * Saves the edited table name to backend and refreshes table info.
@@ -512,8 +538,6 @@ export default function useTables({ id, styles }) {
    * Handles actions popup for a row (edit, delete, share, etc).
    */
   const handleActions = (rowIndex, transaction, tableId) => {
-    console.log("handleActions", rowIndex, transaction, tableId);
-    
     setShowPopup(false);
     setShowPopupNewContact(false);
     setShowPopupNewAsset(false);
@@ -541,9 +565,6 @@ export default function useTables({ id, styles }) {
    * Duplicates an asset/contact/doc row in the table.
    */
   const handleDoubleAsset = async (tableId, columns, assetData, type) => {
-    
-
-    
     // Helper to clean asset data
     const cleanAsset = (data) => {
       const newAsset = { ...data };
@@ -566,7 +587,9 @@ export default function useTables({ id, styles }) {
     } else if (selectedRows.length > 0) {
       try {
         await Promise.all(
-          selectedRows.map(row => createData(tableId, columns, cleanAsset(row), type))
+          selectedRows.map((row) =>
+            createData(tableId, columns, cleanAsset(row), type)
+          )
         );
       } catch (error) {
         console.error("Error duplicando filas:", error);
@@ -589,7 +612,7 @@ export default function useTables({ id, styles }) {
     orderedColumns,
     tableId,
     tableType,
-    columns,
+    columns
   ) => (
     <tr
       key={index}
@@ -613,12 +636,19 @@ export default function useTables({ id, styles }) {
               ref={inputRef}
               type="checkbox"
               name="contactSelected"
-              onClick={(e) => { 
-                e.stopPropagation()
-                console.log("checkbox clicked", row._id, e.target.checked);                
-                updateSelectedAsset(tableId, row, e.target.checked ? "add" : "delete")
-            }}
-              checked={ contactSelected?.[tableId]?.includes(row._id) ? true : false  }
+              onChange={() => {}}
+              onClick={(e) => {
+                e.stopPropagation();
+                console.log("checkbox clicked", row._id, e.target.checked);
+                updateSelectedAsset(
+                  tableId,
+                  row,
+                  e.target.checked ? "add" : "delete"
+                );
+              }}
+              checked={
+                contactSelected?.[tableId]?.includes(row._id) ? true : false
+              }
             />
             <div
               className={styles.inputContainer}
@@ -716,14 +746,7 @@ export default function useTables({ id, styles }) {
                 },
                 {
                   label: `${t("share")}`,
-                  onClick: (e) => {
-                    e.stopPropagation();
-                    // navigator.clipboard.writeText(`${window.location.href}/${row._id}`);
-                    navigator.clipboard.writeText(
-                      `${window.location.href.replace("tables", "contacts")}/${row._id}`
-                    );
-                    setSelectedRowIndex(null);
-                  },
+                  onClick: (e) => onShareAssetLink(e, row._id),
                 },
                 {
                   label: `${t("talkToAI")}`,
@@ -948,14 +971,7 @@ export default function useTables({ id, styles }) {
                 },
                 {
                   label: `${t("share")}`,
-                  onClick: (e) => {
-                    e.stopPropagation();
-                    // navigator.clipboard.writeText(`${window.location.href}/${row._id}`);
-                    navigator.clipboard.writeText(
-                      `${window.location.href.replace("tables", "assets")}/${row._id}`
-                    );
-                    setSelectedRowIndex(null);
-                  },
+                  onClick: (e) => onShareAssetLink(e, row._id),
                 },
                 {
                   label: `${t("talkToAI")}`,
@@ -1205,14 +1221,7 @@ export default function useTables({ id, styles }) {
                     },
                     {
                       label: `${t("share")}`,
-                      onClick: (e) => {
-                        e.stopPropagation();
-                        // navigator.clipboard.writeText(`${window.location.href}/${row._id}`);
-                        navigator.clipboard.writeText(
-                          `${window.location.href.replace("tables", "docs")}/${undefined}/${row._id}`
-                        );
-                        setSelectedRowIndex(null);
-                      },
+                      onClick: (e) => onShareAssetLink(e, row._id),
                     },
                     {
                       label: `${t("talkToAI")}`,
@@ -1511,7 +1520,6 @@ export default function useTables({ id, styles }) {
     }
   };
 
-
   /**
    * Saves a new parameter for a table.
    */
@@ -1591,95 +1599,93 @@ export default function useTables({ id, styles }) {
   };
 
   const contactFn = async () => {
-      await dispatch(
+    await dispatch(
       getAllContacts({
         search: searchTerm,
         limit,
         skip: page * limit,
-        sortAlpha: selectedOption["Orden Alfabético"], 
+        sortAlpha: selectedOption["Orden Alfabético"],
         statusFilter: selectedOption.Estado,
         sortDate: selectedOption.dateFilter,
         sortQuantity: selectedOption.Generado,
-        dateOrder: selectedOption.dateOrder
+        dateOrder: selectedOption.dateOrder,
       })
     );
-
   };
 
   // constants
   const options = [
-      {
-        name: "Orden Alfabético",
-        label: t("alphabeticOrder"),
-        subOptions: [
-          { display: "A-Z", value: "A-Z" },
-          { display: "Z-A", value: "Z-A" },
-        ],
-      },
-      {
-        name: "Estado",
-        label: t("status"),
-        subOptions: [
-          { display: t("all"), value: "Todos" },
-          { display: t("approved"), value: "Aprobados" },
-          { display: t("notApproved"), value: "No aprobados" },
-          { display: t("paid"), value: "Pagados" },
-          { display: t("pending"), value: "Pendiente" },
-          { display: t("defaulted"), value: "Incumplidos" },
-          { display: t("expired"), value: "Vencido" },
-          { display: t("cancelled"), value: "Anulados" },
-        ],
-      },
-      {
-        name: "Moneda Preferida",
-        label: t("preferredCurrency"),
-        subOptions: "currencies",
-      },
-      {
-        name: "# Transacciones",
-        label: t("transactions"),
-        subOptions: [
-          { display: t("higherToLower"), value: "Mayor a menos" },
-          { display: t("lowerToHigher"), value: "Menor a mayor" },
-        ],
-      },
-      {
-        name: "Ingresos/Costes",
-        label: t("incomeCosts"),
-        subOptions: [
-          {
-            display: t("incomeHigherToLower"),
-            value: "Ingresos de mayor a menor",
-          },
-          {
-            display: t("incomeLowerToHigher"),
-            value: "Ingresos de menor a mayor",
-          },
-          { display: t("costsHigherToLower"), value: "Costes de mayor a menor" },
-          { display: t("costsLowerToHigher"), value: "Costes de menor a mayor" },
-        ],
-      },
-      {
-        name: "dateFilter",
-        label: t("dateFilter"),
-        subOptions: [
-          { display: t("1month"), value: "1month" },
-          { display: t("3month"), value: "3month" },
-          { display: t("6month"), value: "6month" },
-          { display: t("1year"), value: "1year" },
-        ],
-      },
-      {
-        name: "dateOrder",
-        label: t("dateOrder"),
-        subOptions: [
-          { display: t("ascendant"), value: "ascendant" },
-          { display: t("falling"), value: "falling" },
-        ],
-      },
-    ];
-  
-  
+    {
+      name: "Orden Alfabético",
+      label: t("alphabeticOrder"),
+      subOptions: [
+        { display: "A-Z", value: "A-Z" },
+        { display: "Z-A", value: "Z-A" },
+      ],
+    },
+    {
+      name: "Estado",
+      label: t("status"),
+      subOptions: [
+        { display: t("all"), value: "Todos" },
+        { display: t("approved"), value: "Aprobados" },
+        { display: t("notApproved"), value: "No aprobados" },
+        { display: t("paid"), value: "Pagados" },
+        { display: t("pending"), value: "Pendiente" },
+        { display: t("defaulted"), value: "Incumplidos" },
+        { display: t("expired"), value: "Vencido" },
+        { display: t("cancelled"), value: "Anulados" },
+      ],
+    },
+    {
+      name: "Moneda Preferida",
+      label: t("preferredCurrency"),
+      subOptions: "currencies",
+    },
+    {
+      name: "# Transacciones",
+      label: t("transactions"),
+      subOptions: [
+        { display: t("higherToLower"), value: "Mayor a menos" },
+        { display: t("lowerToHigher"), value: "Menor a mayor" },
+      ],
+    },
+    {
+      name: "Ingresos/Costes",
+      label: t("incomeCosts"),
+      subOptions: [
+        {
+          display: t("incomeHigherToLower"),
+          value: "Ingresos de mayor a menor",
+        },
+        {
+          display: t("incomeLowerToHigher"),
+          value: "Ingresos de menor a mayor",
+        },
+        { display: t("costsHigherToLower"), value: "Costes de mayor a menor" },
+        { display: t("costsLowerToHigher"), value: "Costes de menor a mayor" },
+      ],
+    },
+    {
+      name: "dateFilter",
+      label: t("dateFilter"),
+      subOptions: [
+        { display: t("1month"), value: "1month" },
+        { display: t("3month"), value: "3month" },
+        { display: t("6month"), value: "6month" },
+        { display: t("1year"), value: "1year" },
+      ],
+    },
+    {
+      name: "dateOrder",
+      label: t("dateOrder"),
+      subOptions: [
+        { display: t("ascendant"), value: "ascendant" },
+        { display: t("falling"), value: "falling" },
+      ],
+    },
+  ];
+
   const headersTable = [
     {
       label: "Nombre",
@@ -1883,7 +1889,6 @@ export default function useTables({ id, styles }) {
     assets: <IconAsset />,
     blank: <IconTables />,
   };
-  
 
   return {
     options,
@@ -1923,7 +1928,7 @@ export default function useTables({ id, styles }) {
     setPage,
     selectedOption,
     setSelectedOption,
-    
+
     selectedRowIndex,
     setSelectedRowIndex,
     contactSelected,
