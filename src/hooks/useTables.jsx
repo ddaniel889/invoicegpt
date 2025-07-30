@@ -27,8 +27,15 @@ import {
 } from "../slices/contactsSlices";
 import { setPaginationSlice } from "../slices/paginationSlices";
 import { setAsset, setFatherNewAsset } from "../slices/assetsSlices";
+import { setFatherNewBill } from "../slices/userSlices";
 import { useLocation, useNavigate } from "react-router-dom";
 import OptionsPopup from "../views/Dashboard/components/OptionsPopup/OptionsPopup";
+import { ReactComponent as IconContact } from "../views/Dashboard/components/HomeExplorer/assets/icon-contact.svg";
+import { ReactComponent as IconDocument } from "../views/Dashboard/components/HomeExplorer/assets/icon-document.svg";
+import { ReactComponent as IconTables } from "../views/Dashboard/components/HomeExplorer/assets/icon-tables.svg";
+import { ReactComponent as IconAsset } from "../views/Dashboard/components/HomeExplorer/assets/icon-asset.svg";
+import { getAllContacts } from "../actions/contacts";
+import { formatAgoDate } from "../utils/agoDateUtil";
 
 export default function useTables({ id, styles }) {
   const dispatch = useDispatch();
@@ -1419,23 +1426,6 @@ export default function useTables({ id, styles }) {
     }
   };
 
-  /**
-   * Fetches contacts with current filters.
-   */
-  // const contactFn = async () => {
-  //   await dispatch(
-  //     getAllContacts({
-  //       search: searchTerm,
-  //       limit,
-  //       skip: page * limit,
-  //       sortAlpha: selectedOption["Orden Alfabético"],
-  //       statusFilter: selectedOption.Estado,
-  //       sortDate: selectedOption.dateFilter,
-  //       sortQuantity: selectedOption.Generado,
-  //       dateOrder: selectedOption.dateOrder,
-  //     })
-  //   );
-  // };
 
   /**
    * Saves a new parameter for a table.
@@ -1530,9 +1520,292 @@ export default function useTables({ id, styles }) {
     );
 
   };
+
+  // constants
+  const options = [
+      {
+        name: "Orden Alfabético",
+        label: t("alphabeticOrder"),
+        subOptions: [
+          { display: "A-Z", value: "A-Z" },
+          { display: "Z-A", value: "Z-A" },
+        ],
+      },
+      {
+        name: "Estado",
+        label: t("status"),
+        subOptions: [
+          { display: t("all"), value: "Todos" },
+          { display: t("approved"), value: "Aprobados" },
+          { display: t("notApproved"), value: "No aprobados" },
+          { display: t("paid"), value: "Pagados" },
+          { display: t("pending"), value: "Pendiente" },
+          { display: t("defaulted"), value: "Incumplidos" },
+          { display: t("expired"), value: "Vencido" },
+          { display: t("cancelled"), value: "Anulados" },
+        ],
+      },
+      {
+        name: "Moneda Preferida",
+        label: t("preferredCurrency"),
+        subOptions: "currencies",
+      },
+      {
+        name: "# Transacciones",
+        label: t("transactions"),
+        subOptions: [
+          { display: t("higherToLower"), value: "Mayor a menos" },
+          { display: t("lowerToHigher"), value: "Menor a mayor" },
+        ],
+      },
+      {
+        name: "Ingresos/Costes",
+        label: t("incomeCosts"),
+        subOptions: [
+          {
+            display: t("incomeHigherToLower"),
+            value: "Ingresos de mayor a menor",
+          },
+          {
+            display: t("incomeLowerToHigher"),
+            value: "Ingresos de menor a mayor",
+          },
+          { display: t("costsHigherToLower"), value: "Costes de mayor a menor" },
+          { display: t("costsLowerToHigher"), value: "Costes de menor a mayor" },
+        ],
+      },
+      {
+        name: "dateFilter",
+        label: t("dateFilter"),
+        subOptions: [
+          { display: t("1month"), value: "1month" },
+          { display: t("3month"), value: "3month" },
+          { display: t("6month"), value: "6month" },
+          { display: t("1year"), value: "1year" },
+        ],
+      },
+      {
+        name: "dateOrder",
+        label: t("dateOrder"),
+        subOptions: [
+          { display: t("ascendant"), value: "ascendant" },
+          { display: t("falling"), value: "falling" },
+        ],
+      },
+    ];
+  
+  
+  const headersTable = [
+    {
+      label: "Nombre",
+      key: "contactName",
+      type: "textBox",
+    },
+    {
+      label: "Correo",
+      key: "companyEmail",
+      type: "email",
+    },
+    {
+      label: "Teléfono",
+      key: "companyPhoneNumber",
+      type: "number",
+    },
+    {
+      label: "Dirección Física",
+      key: "companyAddress",
+      type: "textBox",
+    },
+    {
+      label: "Número Fiscal",
+      key: "taxNumber",
+      type: "number",
+    },
+    {
+      label: "Métodos de Pago",
+      key: "cardNumber",
+      type: "number",
+    },
+    {
+      label: "Moneda Preferida",
+      key: "preferredCurrency",
+      type: "textBox",
+    },
+    {
+      label: "Desde",
+      key: "createdAt",
+      type: "date",
+    },
+    {
+      label: "transacciones",
+      key: "transactions",
+      type: "number",
+    },
+  ];
+
+  const headersByType = {
+    contacts: [
+      {
+        label: "Nombre",
+        key: "contactName",
+        type: "contact",
+      },
+      {
+        label: "Correo",
+        key: "companyEmail",
+        type: "email",
+      },
+      {
+        label: "Teléfono",
+        key: "companyPhoneNumber",
+        type: "phone",
+      },
+      {
+        label: "Dirección Física",
+        key: "companyAddress",
+        type: "location",
+      },
+      {
+        label: "Número Fiscal",
+        key: "taxNumber",
+        type: "number",
+      },
+      {
+        label: "Métodos de Pago",
+        key: "cardNumber",
+        type: "number",
+      },
+      {
+        label: "Moneda Preferida",
+        key: "preferredCurrency",
+        type: "textBox",
+      },
+      {
+        label: "Desde",
+        key: "createdAt",
+        type: "date",
+      },
+      {
+        label: "transacciones",
+        key: "transactions",
+        type: "number",
+      },
+    ],
+    assets: [
+      {
+        label: "Código",
+        key: "code",
+        type: "number",
+      },
+      {
+        label: "Nombre o Descripción",
+        key: "name",
+        type: "textBox",
+      },
+      {
+        label: "Proveedor",
+        key: "supplier_name",
+        type: "textBox",
+      },
+      {
+        label: "Categoría",
+        key: "category",
+        type: "textBox",
+      },
+      {
+        label: ["Cantidad", "(Último mes)"],
+        key: "quantity",
+        type: "number",
+      },
+      {
+        label: "Generado",
+        key: "generated",
+        type: "number",
+      },
+      {
+        label: "Precio máximo",
+        key: "maxPrice",
+        type: "number",
+      },
+      {
+        label: "Precio mínimo",
+        key: "minPrice",
+        type: "number",
+      },
+      {
+        label: "Precio medio",
+        key: "averagePrice",
+        type: "number",
+      },
+      {
+        label: "Desde",
+        key: "createdAt",
+        type: "date",
+      },
+    ],
+    docs: [
+      {
+        label: "ID Transacción",
+        key: "documentTitle",
+        type: "number",
+      },
+      {
+        label: "Descripción y Categoria",
+        key: "description",
+        type: "textBox",
+      },
+      {
+        label: "Notas",
+        key: "tag",
+        type: "textBox",
+      },
+      {
+        label: "Total",
+        key: "total",
+        type: "number",
+      },
+      {
+        label: "Fecha",
+        key: "date",
+        type: "date",
+      },
+      {
+        label: "Vencimiento",
+        key: "expirationDate",
+        type: "number",
+      },
+      {
+        label: "Método de Pago",
+        key: "payMethod",
+        type: "number",
+      },
+      {
+        label: "Estado",
+        key: "state",
+        type: "textBox",
+      },
+      {
+        label: "Artículos",
+        key: "items",
+        type: "textBox",
+      },
+    ],
+  };
+
+  const typeIcons = {
+    contacts: <IconContact />,
+    docs: <IconDocument />,
+    assets: <IconAsset />,
+    blank: <IconTables />,
+  };
   
 
   return {
+    options,
+    headersTable,
+    headersByType,
+    typeIcons,
+
     fetchTableData,
     getAllTables,
     toggleEditTable,

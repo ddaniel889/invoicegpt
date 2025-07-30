@@ -1,8 +1,7 @@
-import { useState, useEffect, useRef } from "react";
+import {  useEffect } from "react";
 import styles from "./Tables.module.css";
 
 
-import OptionsSwitchComponent from "../../components/OptionsSwichComponent/OptionsSwitchComponent";
 import Button from "../../components/Button/Button";
 import NewContact from "../../components/NewContact/NewContact";
 import NewAsset from "../../components/NewAsset/NewAsset";
@@ -12,241 +11,36 @@ import ClientsHeader from "../../components/ClientsHeader/ClientsHeader";
 import PaginationTables from "../../components/PaginationTables/PaginationTables";
 import FiltersDropdownContainer from "../../components/FiltersDropdownContainer/FiltersDropdownContainer";
 
-import { ReactComponent as PencilEdit } from "../../assets/pencilEdit.svg";
-import { ReactComponent as HorizontalDots } from "../../assets/S3/horizontalDots.svg";
-import { ReactComponent as IconContact } from "../../components/HomeExplorer/assets/icon-contact.svg";
-import { ReactComponent as IconDocument } from "../../components/HomeExplorer/assets/icon-document.svg";
-import { ReactComponent as IconTables } from "../../components/HomeExplorer/assets/icon-tables.svg";
-import { ReactComponent as IconAsset } from "../../components/HomeExplorer/assets/icon-asset.svg";
-import { ReactComponent as TableLockClose } from "../../assets/tableLockClose.svg";
-import { ReactComponent as TableLockOpen } from "../../assets/tableLockOpen.svg";
+
 import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
 import { useParams } from "react-router-dom";
 
 import {
-  setContactsTableLength,
-  setFirstTimeContacts,
-  setFatherNewBill,
+  // setContactsTableLength,
+  // setFirstTimeContacts,
+  // setFatherNewBill,
   setCurrentTableNew,
 } from "../../../../slices/userSlices";
-import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices";
-import { formatAgoDate } from "../../../../utils/agoDateUtil";
-import { getAllContacts } from "../../../../actions/contacts";
-import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
+
+
+
 import { TableStatsComponent } from "../../components/TablesComponents/TableStatsComponent/TableStatsComponent";
-import TypedTable from "../../components/TablesComponents/TypedTable/TypedTable";
 import useTables from "../../../../hooks/useTables";
+import TablesContainer from "../../components/TablesComponents/TablesContainer/TablesContainer";
 
 
 
-const RenderedTableComponents = ({
-  tables,
-  styles,
-  dispatch,
-  optionsDropdown,
-  optionSelected,
-  handleChangeColor,
-  tableSelectedColor,
-  setTableSelectedColor,
-  inputRefs,
 
-  toggleEditTable,
-  toggleEditTableProps,
-  
-  handleTableTypedUpdate,
-  handleTableTypedUpdateProps,
-
-  processTableSelection,
-  processTableSelectionProps,
-  
-  deleteTableAndUpdateView,
-  deleteTableAndUpdateViewProps,
-
-  isChecked2,
-  isChecked,
-  setIsChecked,
-  setIsChecked2,
-  
-  activeSelectIndex,
-  setActiveSelectIndex,
-  typeIcons,
-  handleSaveName,
-  editedTableName,
-  setEditedTableName,
-  typedTableProps,
-  selectRef,
-  t
-}) => {
-  if (!tables || tables.length === 0) return null;
-  const dropdownOptions = [
-    { value: "", label: "Seleccione categoría" },
-    { value: "contacts", label: "contacts" },
-    { value: "assets", label: "assets" },
-    { value: "docs", label: "docs" },
-    { value: "blank", label: "undefined" },
-  ]
-  const {editingTableId,setEditingTableId} = toggleEditTableProps;
-
-  
-  return tables.map((table, index) => (
-    <div key={index} className={styles.tableWrapper}>
-      <div className={styles.tableHeader}>
-        <div>
-          <CustomDropdown
-            height="25px"
-            options={optionsDropdown}
-            selectedOption={optionSelected?.find((option) => option.id == table._id) ?.color}
-            setSelectedOption={(options) => handleChangeColor(options, table)}
-            father={"docHome"}
-            placeholder={"Seleccione color"}
-            generalStyleFilterSort={{
-              background: "transparent",
-              minWidth: "10px",
-              color: "black",
-            }}
-            // arrowColorCustom={index != null  && colors[index]}
-            arrowSizeCustom={12}
-            stateStripe={false}
-            // generalDropdownHeader={{fontWeight: "bold"}}
-            tableSelectedColor={tableSelectedColor}
-            setTableSelectedColor={setTableSelectedColor} />
-        </div>
-        <div className={styles.tableNameEditContainer}>
-          <div
-            className={table.color
-              ? styles.iconsTypeTableWhite
-              : styles.iconsTypeTable}
-            style={{ background: table.color }}
-          >
-            {typeIcons[table.type] || null}
-          </div>
-          <input
-            ref={(el) => (inputRefs.current[table._id] = el)}
-            className={styles.editInput}
-            value={editingTableId === table._id
-              ? editedTableName
-              : table.name || ""}
-            disabled={editingTableId !== table._id}
-            onChange={(e) => setEditedTableName(e.target.value)}
-            onBlur={() => handleSaveName(table)}
-            placeholder={t(table.type)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                handleSaveName(table);
-              }
-            } } />
-
-          <PencilEdit
-            onClick={()=>toggleEditTable(
-              editingTableId, 
-              setEditingTableId, 
-              table, 
-              toggleEditTableProps.handleSaveName, 
-              toggleEditTableProps.setEditedTableName, 
-              toggleEditTableProps.inputRefs)
-            }
-            className={styles.editButton} />
-        </div>
-
-        <div className={styles.editContainer}>
-          <select
-            value={table.type}
-            onChange={(e)=>handleTableTypedUpdate(
-              e,
-              handleTableTypedUpdateProps.headersByType,
-              handleTableTypedUpdateProps.headersTable,
-              dispatch,
-              table,
-              handleTableTypedUpdateProps.getAllTables
-            )}
-          >
-          { dropdownOptions.map(option => 
-            <option key={option.value} value={option.value}>{t(option.label)}</option> 
-          )}
-          </select>
-
-          <div className={styles.privatePublicButton}>
-            <div>
-              {isChecked ? <TableLockOpen /> : <TableLockClose />}
-              <span>{t("private")}</span>
-              <OptionsSwitchComponent
-                blackBg={true}
-                isChecked={isChecked}
-                setIsChecked={(check) => {
-                  setIsChecked2(!isChecked2);
-                  setIsChecked(!isChecked);
-                } } />
-            </div>
-            <div>
-              {isChecked2 ? <TableLockOpen /> : <TableLockClose />}
-              <span>{t("public")}</span>
-              <OptionsSwitchComponent
-                blackBg={true}
-                isChecked={isChecked2}
-                setIsChecked={(check) => {
-                  setIsChecked2(!isChecked2);
-                  setIsChecked(!isChecked);
-                } } />
-            </div>
-          </div>
-          <Button
-            action={()=>processTableSelection(
-              table,
-              dispatch, 
-              processTableSelectionProps.setShowPopupNewContact, 
-              processTableSelectionProps.setShowPopup, 
-              processTableSelectionProps.setActiveTable, 
-              processTableSelectionProps.setShowNewContact, 
-              processTableSelectionProps.setShowNewAsset, 
-              processTableSelectionProps.setShowNewBill, 
-              processTableSelectionProps.createData)
-            }
-          >
-            {`${t("new")} ${table.type !== "blank" ? t(table.type) : t("element")} `}
-          </Button>
-          <Button
-            type="white"
-            action={() => { setActiveSelectIndex( index === activeSelectIndex ? null : index) } }
-            headerStyle={{
-            padding: "12px 0px",
-            background: "#ECECF1",
-            borderRadius: "12px",
-            }}
-            >
-              <HorizontalDots className={styles.dotsEdit} />
-            </Button>
-
-            {activeSelectIndex === index && (
-              <div className={styles.selectContainer} ref={selectRef}>
-                <div onClick={() => deleteTableAndUpdateView(
-                  dispatch, 
-                  table, 
-                  deleteTableAndUpdateViewProps.tableView, 
-                  deleteTableAndUpdateViewProps.setActiveSelectIndex, 
-                  deleteTableAndUpdateViewProps.id, 
-                  deleteTableAndUpdateViewProps.navigate)}>
-                  {t("delete")}
-                </div>
-              </div>
-            )}
-            </div>
-          </div>
-
-          <TypedTable table={table} {...typedTableProps} />
-
-    </div>
-  ))
-};
 
 const Tables = () => {  
-  // Redux hooks and state variables for UI and logic
-  
   const { id } = useParams();
 
-  // const { contactLimitSlice, contactPageSlice } = useSelector( (state) => state.pagination );
-
   const {
+    options,
+    headersTable,
+    headersByType,
+    typeIcons,
+
     fetchTableData,
     getAllTables,
     toggleEditTable,
@@ -360,275 +154,7 @@ const Tables = () => {
     talkToAi
   } = useTables({ id, styles });
 
-  const options = [
-    {
-      name: "Orden Alfabético",
-      label: t("alphabeticOrder"),
-      subOptions: [
-        { display: "A-Z", value: "A-Z" },
-        { display: "Z-A", value: "Z-A" },
-      ],
-    },
-    {
-      name: "Estado",
-      label: t("status"),
-      subOptions: [
-        { display: t("all"), value: "Todos" },
-        { display: t("approved"), value: "Aprobados" },
-        { display: t("notApproved"), value: "No aprobados" },
-        { display: t("paid"), value: "Pagados" },
-        { display: t("pending"), value: "Pendiente" },
-        { display: t("defaulted"), value: "Incumplidos" },
-        { display: t("expired"), value: "Vencido" },
-        { display: t("cancelled"), value: "Anulados" },
-      ],
-    },
-    {
-      name: "Moneda Preferida",
-      label: t("preferredCurrency"),
-      subOptions: "currencies",
-    },
-    {
-      name: "# Transacciones",
-      label: t("transactions"),
-      subOptions: [
-        { display: t("higherToLower"), value: "Mayor a menos" },
-        { display: t("lowerToHigher"), value: "Menor a mayor" },
-      ],
-    },
-    {
-      name: "Ingresos/Costes",
-      label: t("incomeCosts"),
-      subOptions: [
-        {
-          display: t("incomeHigherToLower"),
-          value: "Ingresos de mayor a menor",
-        },
-        {
-          display: t("incomeLowerToHigher"),
-          value: "Ingresos de menor a mayor",
-        },
-        { display: t("costsHigherToLower"), value: "Costes de mayor a menor" },
-        { display: t("costsLowerToHigher"), value: "Costes de menor a mayor" },
-      ],
-    },
-    {
-      name: "dateFilter",
-      label: t("dateFilter"),
-      subOptions: [
-        { display: t("1month"), value: "1month" },
-        { display: t("3month"), value: "3month" },
-        { display: t("6month"), value: "6month" },
-        { display: t("1year"), value: "1year" },
-      ],
-    },
-    {
-      name: "dateOrder",
-      label: t("dateOrder"),
-      subOptions: [
-        { display: t("ascendant"), value: "ascendant" },
-        { display: t("falling"), value: "falling" },
-      ],
-    },
-  ];
-
-
-  const headersTable = [
-    {
-      label: "Nombre",
-      key: "contactName",
-      type: "textBox",
-    },
-    {
-      label: "Correo",
-      key: "companyEmail",
-      type: "email",
-    },
-    {
-      label: "Teléfono",
-      key: "companyPhoneNumber",
-      type: "number",
-    },
-    {
-      label: "Dirección Física",
-      key: "companyAddress",
-      type: "textBox",
-    },
-    {
-      label: "Número Fiscal",
-      key: "taxNumber",
-      type: "number",
-    },
-    {
-      label: "Métodos de Pago",
-      key: "cardNumber",
-      type: "number",
-    },
-    {
-      label: "Moneda Preferida",
-      key: "preferredCurrency",
-      type: "textBox",
-    },
-    {
-      label: "Desde",
-      key: "createdAt",
-      type: "date",
-    },
-    {
-      label: "transacciones",
-      key: "transactions",
-      type: "number",
-    },
-  ];
-
-  const headersByType = {
-    contacts: [
-      {
-        label: "Nombre",
-        key: "contactName",
-        type: "contact",
-      },
-      {
-        label: "Correo",
-        key: "companyEmail",
-        type: "email",
-      },
-      {
-        label: "Teléfono",
-        key: "companyPhoneNumber",
-        type: "phone",
-      },
-      {
-        label: "Dirección Física",
-        key: "companyAddress",
-        type: "location",
-      },
-      {
-        label: "Número Fiscal",
-        key: "taxNumber",
-        type: "number",
-      },
-      {
-        label: "Métodos de Pago",
-        key: "cardNumber",
-        type: "number",
-      },
-      {
-        label: "Moneda Preferida",
-        key: "preferredCurrency",
-        type: "textBox",
-      },
-      {
-        label: "Desde",
-        key: "createdAt",
-        type: "date",
-      },
-      {
-        label: "transacciones",
-        key: "transactions",
-        type: "number",
-      },
-    ],
-    assets: [
-      {
-        label: "Código",
-        key: "code",
-        type: "number",
-      },
-      {
-        label: "Nombre o Descripción",
-        key: "name",
-        type: "textBox",
-      },
-      {
-        label: "Proveedor",
-        key: "supplier_name",
-        type: "textBox",
-      },
-      {
-        label: "Categoría",
-        key: "category",
-        type: "textBox",
-      },
-      {
-        label: ["Cantidad", "(Último mes)"],
-        key: "quantity",
-        type: "number",
-      },
-      {
-        label: "Generado",
-        key: "generated",
-        type: "number",
-      },
-      {
-        label: "Precio máximo",
-        key: "maxPrice",
-        type: "number",
-      },
-      {
-        label: "Precio mínimo",
-        key: "minPrice",
-        type: "number",
-      },
-      {
-        label: "Precio medio",
-        key: "averagePrice",
-        type: "number",
-      },
-      {
-        label: "Desde",
-        key: "createdAt",
-        type: "date",
-      },
-    ],
-    docs: [
-      {
-        label: "ID Transacción",
-        key: "documentTitle",
-        type: "number",
-      },
-      {
-        label: "Descripción y Categoria",
-        key: "description",
-        type: "textBox",
-      },
-      {
-        label: "Notas",
-        key: "tag",
-        type: "textBox",
-      },
-      {
-        label: "Total",
-        key: "total",
-        type: "number",
-      },
-      {
-        label: "Fecha",
-        key: "date",
-        type: "date",
-      },
-      {
-        label: "Vencimiento",
-        key: "expirationDate",
-        type: "number",
-      },
-      {
-        label: "Método de Pago",
-        key: "payMethod",
-        type: "number",
-      },
-      {
-        label: "Estado",
-        key: "state",
-        type: "textBox",
-      },
-      {
-        label: "Artículos",
-        key: "items",
-        type: "textBox",
-      },
-    ],
-  };
+  
 
 
   useEffect(() => {
@@ -726,12 +252,7 @@ const Tables = () => {
   
 
   
-  const typeIcons = {
-    contacts: <IconContact />,
-    docs: <IconDocument />,
-    assets: <IconAsset />,
-    blank: <IconTables />,
-  };
+  
 
   
 
@@ -818,7 +339,7 @@ const Tables = () => {
         {/* tables */}
 
         <div className={styles.tablesContent}>
-          <RenderedTableComponents
+          <TablesContainer
             tables={tables}
             styles={styles}
             dispatch={dispatch}

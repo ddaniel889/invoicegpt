@@ -1,0 +1,209 @@
+import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
+import { ReactComponent as HorizontalDots } from "../../../assets/S3/horizontalDots.svg";
+
+import { ReactComponent as TableLockClose } from "../../../assets/tableLockClose.svg";
+import { ReactComponent as TableLockOpen } from "../../../assets/tableLockOpen.svg";
+import Button from "../../Button/Button";
+import CustomDropdown from "../../CustomDropdown/CustomDropdown";
+import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
+import TypedTable from "../TypedTable/TypedTable";
+
+export default function TablesContainer ({
+  tables,
+  styles,
+  dispatch,
+  optionsDropdown,
+  optionSelected,
+  handleChangeColor,
+  tableSelectedColor,
+  setTableSelectedColor,
+  inputRefs,
+
+  toggleEditTable,
+  toggleEditTableProps,
+  
+  handleTableTypedUpdate,
+  handleTableTypedUpdateProps,
+
+  processTableSelection,
+  processTableSelectionProps,
+  
+  deleteTableAndUpdateView,
+  deleteTableAndUpdateViewProps,
+
+  isChecked2,
+  isChecked,
+  setIsChecked,
+  setIsChecked2,
+  
+  activeSelectIndex,
+  setActiveSelectIndex,
+  typeIcons,
+  handleSaveName,
+  editedTableName,
+  setEditedTableName,
+  typedTableProps,
+  selectRef,
+  t
+}) {
+  if (!tables || tables.length === 0) return null;
+  const dropdownOptions = [
+    { value: "", label: "Seleccione categoría" },
+    { value: "contacts", label: "contacts" },
+    { value: "assets", label: "assets" },
+    { value: "docs", label: "docs" },
+    { value: "blank", label: "undefined" },
+  ]
+  const {editingTableId,setEditingTableId} = toggleEditTableProps;
+
+  
+  return tables.map((table, index) => (
+    <div key={index} className={styles.tableWrapper}>
+      <div className={styles.tableHeader}>
+        <div>
+          <CustomDropdown
+            height="25px"
+            options={optionsDropdown}
+            selectedOption={optionSelected?.find((option) => option.id == table._id) ?.color}
+            setSelectedOption={(options) => handleChangeColor(options, table)}
+            father={"docHome"}
+            placeholder={"Seleccione color"}
+            generalStyleFilterSort={{
+              background: "transparent",
+              minWidth: "10px",
+              color: "black",
+            }}
+            // arrowColorCustom={index != null  && colors[index]}
+            arrowSizeCustom={12}
+            stateStripe={false}
+            // generalDropdownHeader={{fontWeight: "bold"}}
+            tableSelectedColor={tableSelectedColor}
+            setTableSelectedColor={setTableSelectedColor} />
+        </div>
+        <div className={styles.tableNameEditContainer}>
+          <div
+            className={table.color
+              ? styles.iconsTypeTableWhite
+              : styles.iconsTypeTable}
+            style={{ background: table.color }}
+          >
+            {typeIcons[table.type] || null}
+          </div>
+          <input
+            ref={(el) => (inputRefs.current[table._id] = el)}
+            className={styles.editInput}
+            value={editingTableId === table._id
+              ? editedTableName
+              : table.name || ""}
+            disabled={editingTableId !== table._id}
+            onChange={(e) => setEditedTableName(e.target.value)}
+            onBlur={() => handleSaveName(table)}
+            placeholder={t(table.type)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleSaveName(table);
+              }
+            } } />
+
+          <PencilEdit
+            onClick={()=>toggleEditTable(
+              editingTableId, 
+              setEditingTableId, 
+              table, 
+              toggleEditTableProps.handleSaveName, 
+              toggleEditTableProps.setEditedTableName, 
+              toggleEditTableProps.inputRefs)
+            }
+            className={styles.editButton} />
+        </div>
+
+        <div className={styles.editContainer}>
+          <select
+            value={table.type}
+            onChange={(e)=>handleTableTypedUpdate(
+              e,
+              handleTableTypedUpdateProps.headersByType,
+              handleTableTypedUpdateProps.headersTable,
+              dispatch,
+              table,
+              handleTableTypedUpdateProps.getAllTables
+            )}
+          >
+          { dropdownOptions.map(option => 
+            <option key={option.value} value={option.value}>{t(option.label)}</option> 
+          )}
+          </select>
+
+          <div className={styles.privatePublicButton}>
+            <div>
+              {isChecked ? <TableLockOpen /> : <TableLockClose />}
+              <span>{t("private")}</span>
+              <OptionsSwitchComponent
+                blackBg={true}
+                isChecked={isChecked}
+                setIsChecked={(check) => {
+                  setIsChecked2(!isChecked2);
+                  setIsChecked(!isChecked);
+                } } />
+            </div>
+            <div>
+              {isChecked2 ? <TableLockOpen /> : <TableLockClose />}
+              <span>{t("public")}</span>
+              <OptionsSwitchComponent
+                blackBg={true}
+                isChecked={isChecked2}
+                setIsChecked={(check) => {
+                  setIsChecked2(!isChecked2);
+                  setIsChecked(!isChecked);
+                } } />
+            </div>
+          </div>
+          <Button
+            action={()=>processTableSelection(
+              table,
+              dispatch, 
+              processTableSelectionProps.setShowPopupNewContact, 
+              processTableSelectionProps.setShowPopup, 
+              processTableSelectionProps.setActiveTable, 
+              processTableSelectionProps.setShowNewContact, 
+              processTableSelectionProps.setShowNewAsset, 
+              processTableSelectionProps.setShowNewBill, 
+              processTableSelectionProps.createData)
+            }
+          >
+            {`${t("new")} ${table.type !== "blank" ? t(table.type) : t("element")} `}
+          </Button>
+          <Button
+            type="white"
+            action={() => { setActiveSelectIndex( index === activeSelectIndex ? null : index) } }
+            headerStyle={{
+            padding: "12px 0px",
+            background: "#ECECF1",
+            borderRadius: "12px",
+            }}
+            >
+              <HorizontalDots className={styles.dotsEdit} />
+            </Button>
+
+            {activeSelectIndex === index && (
+              <div className={styles.selectContainer} ref={selectRef}>
+                <div onClick={() => deleteTableAndUpdateView(
+                  dispatch, 
+                  table, 
+                  deleteTableAndUpdateViewProps.tableView, 
+                  deleteTableAndUpdateViewProps.setActiveSelectIndex, 
+                  deleteTableAndUpdateViewProps.id, 
+                  deleteTableAndUpdateViewProps.navigate)}>
+                  {t("delete")}
+                </div>
+              </div>
+            )}
+            </div>
+          </div>
+
+          <TypedTable table={table} {...typedTableProps} />
+
+    </div>
+  ))
+};
