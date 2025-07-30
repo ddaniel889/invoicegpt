@@ -837,9 +837,13 @@ const getAgentsController = async (req, res) => {
         const chatResult = await dbChat.find({
           selector: {
             agent: agent._id,
-            typeChat: { $ne: "agentConfiguration" } // ✅ Dentro del selector
+            $or: [
+              { typeChat: { $ne: "agentConfiguration" } },
+              { typeChat: { $exists: false } }
+            ]
           }
         });
+        
         let latestTimestamp = null;
         let totalChats = chatResult.docs.length;
 
@@ -942,8 +946,15 @@ const getPublicAgentsController = async (req, res) => {
         delete cloned.image;
 
         const chatResult = await dbChat.find({
-          selector: { agent: agent._id },
+          selector: {
+            agent: agent._id,
+            $or: [
+              { typeChat: { $ne: "agentConfiguration" } },
+              { typeChat: { $exists: false } }
+            ]
+          }
         });
+        
 
         cloned.totalChats = chatResult.docs.length;
 

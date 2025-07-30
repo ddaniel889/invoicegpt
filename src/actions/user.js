@@ -1665,6 +1665,30 @@ export const deleteTable = createAsyncThunk(
     }
   }
 );
+
+export const deleteAllTables = createAsyncThunk(
+  "user/delete-all-tables",
+  async ({}, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.post(`/user/delete-all-tables`,
+        {}, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+
+    }
+  }
+);
 export const getLastPayment = createAsyncThunk(
   "user/get-lastPayment",
   async (_, { rejectWithValue }) => {

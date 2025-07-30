@@ -1,10 +1,10 @@
-import React, { useState,useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import styles from "./NewUserInformation.module.css";
 import ModalBlackBgTemplate from "../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import { ReactComponent as BudgerNewUserIcon } from "../../assets/BudgerNewUserIcon.svg";
 import { ReactComponent as ContactNewUserIcon } from "../../assets/ContactNewUserIcon.svg";
 import { ReactComponent as PurschaseInvoiceNewUserIcon } from "../../assets/PurschaseInvoiceNewUserIcon.svg";
-import { ReactComponent as ProductsNewUserIcon } from "../../assets/ProductsNewUserIcon.svg";
+import { ReactComponent as HelpIcon } from "../../assets/HelpIcon.svg";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import { useTranslation } from "react-i18next";
 import Button from "../Button/Button";
@@ -12,6 +12,10 @@ import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { finishTutorial } from "../../../../actions/user";
 import { setTutorialAgain } from "../../../../slices/userSlices";
+import Step1 from "./Step1";
+import Step2 from "./Step2";
+import Step2YourWorkspace from "./Step2YourWorkspace";
+import Step3 from "./Step3";
 const NewUserInformation = () => {
   const { user, tutorialAgain } = useSelector((state) => state.user);
   const dispatch = useDispatch();
@@ -31,32 +35,16 @@ const NewUserInformation = () => {
 
   const steps = [
     {
-      icon: <BudgerNewUserIcon />,
-      title: t('budgetTitle'),
-      description: t('budgetDesc'),
-      linkText: t('budgetLinkText'),
-      linkHref: "/admin/asset",
+ 
     },
     {
-      icon: <ContactNewUserIcon />,
-      title: t('contacts'),
-      description: t('contactsDesc'),
-      linkText: t('contactlinkText'),
-      linkHref: "/admin/contactos",
+
     },
     {
-      icon: <PurschaseInvoiceNewUserIcon />,
-      title: t('purschaseInvoiceTitle'),
-      description: t('purschaseInvoiceDesc'),
-      linkText: t('purschaseInvoiceLinkText'),
-      linkHref: "/admin/contacts",
+
     },
     {
-      icon: <ProductsNewUserIcon />,
-      title: t('productTitle'),
-      description: t('productDesc'),
-      linkText: t('productLinkText'),
-      linkHref: "/admin/productos",
+
     },
   ];
   const close = () => setIsOpen(false);
@@ -81,41 +69,58 @@ const NewUserInformation = () => {
   if (!isOpen) return null;
   if (user?.finishTutorial === true && !tutorialAgain) return null;
 
+  const stepComponents = [<Step1 />, <Step2 />, <Step3 />];
+  const titles = [
+    t('personalInfo'),   // step 0
+    t('workspace'),      // step 1
+    t('doneFirstname'),  // step 2
+  ];
+  
+
   return (
     <ModalBlackBgTemplate
       close={finishTutorialFn}
       customStyle={{
-        maxHeight: "fit-content",
-        minHeight: "fit-content",
+        maxHeight: "75vh",
+        minHeight: "auto",
         width: "600px",
+        height:'100vh',
         textAlign: "center",
+        overflow:"hidden"
       }}
     >
-      <HeaderCard 
-      setState={finishTutorialFn}
-      title={t('tutorialTitle')}
-      />
-      <div className={styles.contentContainer}>
-        <div className={styles.content}>
-          <div className={styles.iconContainer}>{current.icon}</div>
-          <h2>{current.title}</h2>
-          <p>{current.description}</p>
-          <div className={styles.btnContainer}>
-            <Button
-              action={() => navigate(current.linkHref)}
-              headerStyle={{ fontWeight: "bold" }}
-            >
-              {current.linkText}
-            </Button>
-            <Button
-              action={nextStep}
-              type="white"
-              headerStyle={{ color: "#119977", fontWeight: "bold" }}
-            >
-              {step === steps.length - 1 ? t('close') : t('next')}
-            </Button>
-          </div>
+      <HeaderCard
+        setState={finishTutorialFn}
+        title={
+          <>
+           {titles[step]}
+           {step != 2 && (
+           <>
+           :
+            <span>
+              {t("step")} {step+1} {t("of")} 3
+            </span>
+           </>
+           )}
+          </>
+        }
+      >
+        <div className={styles.helpContainer}>
+        <HelpIcon className={styles.helpIcon}/>
+        <span>{t('help')}</span>
         </div>
+        <Button action={nextStep}>{t("next")}</Button>
+      </HeaderCard>
+      <div className={styles.contentContainer}>
+        <div className={styles.stepIndicator}>
+          {steps.map((_, index) => (
+            <div
+              key={index}
+              className={`${styles.stepDot} ${index === step ? styles.stepDotActive : ""}`}
+            />
+          ))}
+        </div>
+        {stepComponents[step]}
       </div>
     </ModalBlackBgTemplate>
   );
