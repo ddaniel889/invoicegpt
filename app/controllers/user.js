@@ -3790,6 +3790,53 @@ const deleteTableController = async (req, res) => {
   }
 };
 
+const deleteAllTablesAndTableDataController = async (req, res) => {
+  const user = req.user;
+
+  try {
+    // Extraer el ID del usuario
+    const id = user._id.split("_").pop();
+
+    // Función auxiliar para eliminar todos los documentos de una base
+    const deleteAllDocs = async (db) => {
+      const { rows } = await db.list({ include_docs: true });
+      if (!rows.length) return;
+
+      await Promise.all(
+        rows.map(({ doc }) => db.destroy(doc._id, doc._rev))
+      );
+    };
+
+    // Conectar a la base de metadatos de tablas
+    const dbTable = await connectDB(`db_${id}_table`);
+    const { rows: tableRows } = await dbTable.list({ include_docs: true });
+
+    // Si hay tablas, eliminar el contenido de cada db_${id}_table_${idTabla}
+    if (tableRows.length > 0) {
+      for (const { doc } of tableRows) {
+        const tableId = doc._id;
+        const dbTableData = await connectDB(`db_${id}_table_${tableId}`);
+        await deleteAllDocs(dbTableData);
+        
+      }
+    }
+
+    // Ahora eliminar todos los metadatos de tablas en db_${id}_table
+    await deleteAllDocs(dbTable);
+
+    res.status(200).json({
+      success: true,
+      message: "Todas las tablas y sus datos fueron eliminados correctamente.",
+    });
+  } catch (error) {
+    console.error("Error en deleteAllTablesAndTableDataController:", error);
+    res.status(500).json({
+      success: false,
+      message: "Error eliminando las tablas y sus datos.",
+    });
+  }
+};
+
 const getAccountLastPaymentController = async (req, res) => {
   try {
     // Obtener el ID de la cuenta (puede venir por params o por body)
@@ -3912,6 +3959,7 @@ module.exports = {
   getTablesWithCountsController: catchedAsync(getTablesWithCountsController),
   refreshTableInfoController: catchedAsync(refreshTableInfoController),
   deleteTableController: catchedAsync(deleteTableController),
+  deleteAllTablesAndTableDataController: catchedAsync(deleteAllTablesAndTableDataController),
   getTableByIdController: catchedAsync(getTableByIdController),
   getAccountLastPaymentController: catchedAsync(getAccountLastPaymentController),
   createTableWithInitialDataController: catchedAsync(createTableWithInitialDataController),

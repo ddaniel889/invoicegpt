@@ -10,7 +10,7 @@ import { v4 as uuidv4 } from "uuid";
 // import { fetchByMenu } from '../../../../slices/chatSlice';
 // import { clearCurrentChat } from '../../../../slices/chatSlice';
 import apiBackend from "@src/apiBackend.js";
-// import { v4 as uuidv4 } from "uuid";
+
 
 import {
   fetchByMenu,
@@ -724,7 +724,7 @@ const ChatExplorer = ({
 
                   {[...filteredAgents].some((agent) => agent.type === "public") && (
                     <li className={`${styles.liSinHover}`}>
-                      <strong>{t("publicAgents")}</strong>
+                      <strong>{t("publicBots")}</strong>
                     </li>
                   )}
 
@@ -885,9 +885,16 @@ const ChatExplorer = ({
                 {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && (
                   <li
                     onClick={async () => {
-                     chatList.forEach((chat) => {
-                      if (chat.agent == agent._id) dispatch(deleteChat({ chatId: chat.id }))
-                     })
+                    //  chatList.forEach((chat) => {
+                    //   if (chat.agent == agent._id) dispatch(deleteChat({ chatId: chat.id }))
+                    //  })
+                     dispatch(setShowModal({
+                      modal: 'deleteChats',
+                      type: 'emptyAgent',
+                      variant: 'confirm',
+                      chatList: chatList,
+                      agent: agent
+                    }))
                      dispatch(setEmptyChat("all"))
                      setSelectedOption(null);
                     }}
@@ -943,9 +950,14 @@ const ChatExplorer = ({
                   {t("changeName")}
                 </li>
                  <li onClick={async () =>{
-                  
-                 await dispatch(emptyChat({chatId: currentChat.id}))
-                 await dispatch(setEmptyChat(currentChat.id))
+                       dispatch(setShowModal({
+                        modal: 'deleteChats',
+                        type: 'emptyChat',
+                        variant: 'confirm',
+                        currentChat: currentChat,
+                      }))
+                //  await dispatch(emptyChat({chatId: currentChat.id}))
+                //  await dispatch(setEmptyChat(currentChat.id))
                  setSelectedOption(null);
                   }}>
                   {t("emptyChat")}

@@ -1,8 +1,7 @@
 .menuOverlay {
-  position: fixed;
-  top: 56px;
-  right: 18px;
-  bottom: 0;
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
   z-index: 1000;
   display: flex;
   justify-content: flex-end;
@@ -10,20 +9,54 @@
 }
 
 .menuContainer {
-  background: #ffffff;
+  background: var(--white-background);
   border-radius: 12px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-  width: 320px;
-  max-height: calc(100vh - 60px);
+  width: 300px;
+  max-height: calc(100vh - 80px);
   overflow-y: auto;
   animation: slideIn 0.2s ease-out;
 
+  position: fixed;
+  top: 56px;
+  right: 18px;
+  bottom: 0;
+  z-index: 1000;
   /* border: 1px solid #d0d0d0; */
+
   overflow-x: hidden;
+  position: relative;
+  
   &::-webkit-scrollbar{
     display: none;
   }
 
+  /* Flecha del dropdown */
+  &::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    right: 20px;
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 8px solid var(--white-background);
+    z-index: 1001;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: -9px;
+    right: 20px;
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 8px solid rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+  }
 }
 
 @keyframes slideIn {
