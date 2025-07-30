@@ -1082,6 +1082,7 @@
       }
       h4{
         color: var(--white-color);
+        margin: 2px;
       }
     }
 
@@ -1171,6 +1172,12 @@
   }
 }
 
+.headerPopup{
+  background: red;
+  position: sticky;
+  top: 0px;
+}
+
 .typeContact {
   display: flex;
   /* background-color: var(--white-background); */
@@ -1181,7 +1188,7 @@
   -ms-border-radius: 6px;
   -o-border-radius: 6px;
   padding: 12px 20px;
-  gap: 20px;
+  gap: 6px;
   width: 100%;
   height: fit-content;
   box-sizing: border-box;
@@ -1211,7 +1218,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 8px;
+    padding: 2px 8px;
     outline: none;
     gap: 10px;
 

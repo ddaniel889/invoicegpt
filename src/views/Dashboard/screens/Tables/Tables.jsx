@@ -1544,7 +1544,6 @@ const handleChangeColor = async (options, table) => {
         <div className={styles.headerInfoAccount}>
           {stats.map((stat, index) => {
             const isNewTable = stat.title === t('newTable');
-            console.log('esto es isNewTable',isNewTable)
             return (
               <div
                 key={index}

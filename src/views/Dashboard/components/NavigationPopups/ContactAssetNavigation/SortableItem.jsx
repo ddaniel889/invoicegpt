@@ -77,7 +77,9 @@ const SortableItem = ({ parameter,
       setNodeRef,
       transform,
       transition,
+
     } = useSortable({ id: parameter.id || parameter._id});
+
 
     const [t] = useTranslation("Contacts");
   
