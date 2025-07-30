@@ -128,7 +128,9 @@
   "signatures":"Firmas",
   "estimatedHours":"Horas estimadas",
   "hoursWorked":"Horas trabajadas",
-  "vacations":"Vacaciones"
+  "vacations":"Vacaciones",
+  "new":"nuevo",
+  "just_now":"Justo ahora"
 
 
 }

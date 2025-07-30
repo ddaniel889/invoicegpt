@@ -40,6 +40,7 @@ getTokensController,
   deleteRandomUser,
 
   uploadFileController,
+  updateFileController,
   getUploadedFilesController,
   getUniqueFileController,
   deleteFileController,
@@ -52,6 +53,7 @@ getTokensController,
   deleteBillingDetailController,
   getProfileImageById,
   getPdfAsBase64Controller,
+  getUniqueFileWithPDFBase64Controller,
   setFinishTutorialTrueController,
   updateSecondFactorAuth,
   generateAndSend2FaController,
@@ -145,10 +147,14 @@ userManagerRouter
   .get("/get-file/:name", getFile)
 
   .post("/upload", authenticateToken, upload.single("pdf"), uploadFileController)
+  .post("/updateFile", authenticateToken, updateFileController)
+  
   .get("/get-file-pdf/:etag", authenticateToken, getUniqueFileController)
   .get("/get-metadata-file-pdf/:etag", authenticateToken, getFileMetadataController)
   .delete("/delete-file-pdf/:key", authenticateToken, deleteFileController)
   .get("/getPdfBase64/:pdfId", authenticateToken, getPdfAsBase64Controller)
+  .get("/getUniqueFileWithPdfBase64/:etag", authenticateToken, getUniqueFileWithPDFBase64Controller)
+  
 
 
   .post("/create-variable", authenticateToken, createVariable)

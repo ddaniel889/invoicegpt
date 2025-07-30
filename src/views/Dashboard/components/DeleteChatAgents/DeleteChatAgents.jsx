@@ -135,6 +135,7 @@ const DeleteChatAgents = ({
       }
 
       dispatch(setShowModal(false));
+      if(type == "folder" || type == "fileS3")  setDeleteChats(false);
       // setDeleteChats(false);
     } else {
       setPasswordError(true);
@@ -143,7 +144,8 @@ const DeleteChatAgents = ({
   };
   const close = () => {
     dispatch(setShowModal(false));
-    // setDeleteChats(false);
+    if(type == "folder" || type == "fileS3")  setDeleteChats(false);
+   
   };
 
   const textsByType = {
