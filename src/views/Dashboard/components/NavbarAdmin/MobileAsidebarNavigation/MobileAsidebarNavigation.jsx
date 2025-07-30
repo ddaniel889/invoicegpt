@@ -83,7 +83,6 @@ const MobileAsidebarNavigation = ({
   const [corporativeMessage, setCorporativeMessage] = useState("");
   const [logout, setLogout] = useState(false);
   const [showDeletePopup, setShowDeletePopup] = useState(false);
-console.log('tablesSidebar',tablesSidebar)
   useEffect(() => {
     if (logout) {
       localStorage.clear();

@@ -80,7 +80,6 @@ const SortableItem = ({ parameter,
 
     } = useSortable({ id: parameter.id || parameter._id});
 
-
     const [t] = useTranslation("Contacts");
   
     const style = {

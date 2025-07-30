@@ -72,6 +72,9 @@ const ScrapingContainer = ({
     const screenshotRef = useRef(null);
     const selectorOverlayRef = useRef(null);
 
+    const iframeRef = useRef(null);
+    const loadingIframeRef = useRef(null); // Ref separado para el iframe de loading
+
     // ===== ESTADO LOADING (ahora Plantillas) =====
     const LoadingState = () => {
         const [newTemplate, setNewTemplate] = useState({
@@ -92,7 +95,8 @@ const ScrapingContainer = ({
         };
 
         const addTemplate = async () => {
-            if (!newTemplate.name.trim() || !newTemplate.url.trim()) return;
+            // if (!newTemplate.name.trim() || !newTemplate.url.trim()) return;
+            if (!newTemplate.url.trim()) return;
 
             // Validar formato de URL
             if (!validateUrl(newTemplate.url)) {
@@ -115,11 +119,20 @@ const ScrapingContainer = ({
                 selectors: []
             };
 
-            // Agregar la plantilla inmediatamente
-            setTemplate(prev => ({
-                ...prev,
-                templates: [...prev.templates, templateStep]
-            }));
+            // Agregar la plantilla inmediatamente y cargar la página después
+            setTemplate(prev => {
+                const newTemplateState = {
+                    ...prev,
+                    templates: [...prev.templates, templateStep]
+                };
+
+                // Usar setTimeout para asegurar que el estado se actualice antes de cargar la página
+                setTimeout(() => {
+                    loadTemplatePage(templateStep);
+                }, 0);
+
+                return newTemplateState;
+            });
 
             // Limpiar el formulario
             setNewTemplate({
@@ -129,90 +142,9 @@ const ScrapingContainer = ({
             });
 
             setIsValidating(false);
-
-            // Cargar la página automáticamente
-            await loadTemplatePage(templateStep.id);
         };
 
-        // const validateWebPage = async (url) => {
-        //     try {
-        //         const user = localStorage.getItem("user");
-        //         const userJson = JSON.parse(user);
-        //         const token = userJson.accessToken;
 
-        //         const response = await fetch(`${apiUrl}/api/chat/scraping`, {
-        //             method: "POST",
-        //             body: JSON.stringify({
-        //                 url: url,
-        //                 action: 'validatePage'
-        //             }),
-        //             headers: {
-        //                 "Content-Type": "application/octet-stream",
-        //                 Authorization: `Bearer ${token}`,
-        //             },
-        //         });
-
-        //         if (!response.ok) {
-        //             return false;
-        //         }
-
-        //         const reader = response.body.getReader();
-        //         const decoder = new TextDecoder();
-        //         let result = '';
-
-        //         return new Promise((resolve) => {
-        //             const processStream = async () => {
-        //                 try {
-        //                     while (true) {
-        //                         const { done, value } = await reader.read();
-        //                         if (done) break;
-
-        //                         const chunk = decoder.decode(value, { stream: true });
-        //                         result += chunk;
-
-        //                         let lines = result.split("\n");
-        //                         result = lines.pop();
-
-        //                         for (const line of lines) {
-        //                             if (line.trim()) {
-        //                                 try {
-        //                                     const chunk = JSON.parse(line);
-        //                                     const { text, type } = chunk.data;
-
-        //                                     if (type === 'error') {
-        //                                         resolve(false);
-        //                                         return;
-        //                                     }
-
-        //                                     if (text.status === 'validation-success') {
-        //                                         resolve(true);
-        //                                         return;
-        //                                     }
-
-        //                                     if (text.status === 'validation-error') {
-        //                                         resolve(false);
-        //                                         return;
-        //                                     }
-        //                                 } catch (error) {
-        //                                     console.error('Error parsing validation chunk:', error);
-        //                                 }
-        //                             }
-        //                         }
-        //                     }
-        //                     resolve(false);
-        //                 } catch (error) {
-        //                     console.error('Error in validation stream:', error);
-        //                     resolve(false);
-        //                 }
-        //             };
-
-        //             processStream();
-        //         });
-        //     } catch (error) {
-        //         console.error('Error in validateWebPage:', error);
-        //         return false;
-        //     }
-        // };
 
         const removeTemplate = (id) => {
             setTemplate(prev => ({
@@ -235,8 +167,10 @@ const ScrapingContainer = ({
             });
         };
 
-        const loadTemplatePage = async (templateId) => {
-            const templateStep = template.templates.find(t => t.id === templateId);
+        const loadTemplatePage = async (templateStep) => {
+            // console.log('templateId', templateId)
+            // const templateStep = template.templates.find(t => t.id === templateId);
+
             if (!templateStep) return;
 
             setIsLoading(true);
@@ -249,7 +183,7 @@ const ScrapingContainer = ({
                         clearInterval(progressInterval);
                         return 90;
                     }
-                    return prev + 10;
+                    return prev + 1;
                 });
             }, 200);
 
@@ -297,31 +231,30 @@ const ScrapingContainer = ({
                                         const { text, type, scrapId, timestamp } = chunk.data;
 
                                         console.log('text', text);
+                                        console.log('templateStep', templateStep)
 
                                         // Manejar errores
                                         if (type === 'error') {
                                             console.error('Error from backend:', text);
-                                            clearInterval(progressInterval);
+                                            // clearInterval(progressInterval);
                                             setIsLoading(false);
 
                                             // Remover la plantilla si hay error
                                             setTemplate(prev => ({
                                                 ...prev,
-                                                templates: prev.templates.filter(t => t.id !== templateId)
+                                                templates: prev.templates.filter(t => t.id !== templateStep.id)
                                             }));
 
                                             // Mostrar mensaje de error
                                             alert(`Error al cargar la página: ${text.error || 'Error desconocido'}`);
                                             return;
-                                        }
-
-                                        if (text.status === 'ready-info') {
+                                        } else if (text.status === 'ready-info') {
                                             setLoadingProgress(50);
 
                                             setTemplate(prev => ({
                                                 ...prev,
                                                 templates: prev.templates.map(t =>
-                                                    t.id === templateId
+                                                    t.id === templateStep.id
                                                         ? { ...t, info: text.info }
                                                         : t
                                                 )
@@ -330,15 +263,31 @@ const ScrapingContainer = ({
                                         } else if (text.status === 'ready-html') {
                                             setLoadingProgress(75);
 
+                                            console.log('doc ifr', loadingIframeRef)
+                                            if (loadingIframeRef.current && loadingIframeRef.current.contentWindow) {
+                                                const doc = loadingIframeRef.current.contentWindow.document;
+                                                console.log('doc', doc)
+                                                doc.open();
+                                                doc.write(text.htmlWithStyles);
+                                                doc.close();
+                                            } else {
+                                                console.error('Loading iframe not available');
+                                            }
+
+                                            // // Usar document.write para insertar el contenido HTML completo
+                                            // iframeRef.current.contentWindow.document.open();
+                                            // iframeRef.current.contentWindow.document.write(text.htmlWithStyles);
+                                            // iframeRef.current.contentWindow.document.close();
+
                                             // Guardar el HTML con estilos y elementos interactivos
                                             setTemplate(prev => ({
                                                 ...prev,
                                                 templates: prev.templates.map(t =>
-                                                    t.id === templateId
-                                                        ? { 
-                                                            ...t, 
+                                                    t.id === templateStep.id
+                                                        ? {
+                                                            ...t,
                                                             htmlWithStyles: text.htmlWithStyles,
-                                                            interactiveElements: text.interactiveElements
+                                                            // interactiveElements: text.interactiveElements
                                                         }
                                                         : t
                                                 )
@@ -347,6 +296,7 @@ const ScrapingContainer = ({
                                         } else if (text.status === 'ready-screenshot') {
                                             setLoadingProgress(100);
 
+                                            console.log('text.screenshot', text.screenshot)
                                             if (text.screenshot) {
                                                 const screenshotData = `data:image/png;base64,${text.screenshot}`;
 
@@ -354,7 +304,7 @@ const ScrapingContainer = ({
                                                 setTemplate(prev => ({
                                                     ...prev,
                                                     templates: prev.templates.map(t =>
-                                                        t.id === templateId
+                                                        t.id === templateStep.id
                                                             ? { ...t, screenshot: screenshotData }
                                                             : t
                                                     )
@@ -362,7 +312,7 @@ const ScrapingContainer = ({
 
                                                 setTimeout(() => {
                                                     setIsLoading(false);
-                                                    onStatusChange('selector');
+                                                    // onStatusChange('selector');
                                                 }, 500);
                                             }
                                         }
@@ -374,13 +324,13 @@ const ScrapingContainer = ({
                         }
                     } catch (error) {
                         console.error('Error in processStream:', error);
-                        clearInterval(progressInterval);
+                        // clearInterval(progressInterval);
                         setIsLoading(false);
 
                         // Remover la plantilla si hay error
                         setTemplate(prev => ({
                             ...prev,
-                            templates: prev.templates.filter(t => t.id !== templateId)
+                            templates: prev.templates.filter(t => t.id !== templateStep.id)
                         }));
 
                         alert(`Error al procesar la respuesta: ${error.message}`);
@@ -390,13 +340,13 @@ const ScrapingContainer = ({
                 await processStream();
             } catch (error) {
                 console.error('Error loading page:', error);
-                clearInterval(progressInterval);
+                // clearInterval(progressInterval);
                 setIsLoading(false);
 
                 // Remover la plantilla si hay error
                 setTemplate(prev => ({
                     ...prev,
-                    templates: prev.templates.filter(t => t.id !== templateId)
+                    templates: prev.templates.filter(t => t.id !== templateStep.id)
                 }));
 
                 alert(`Error al cargar la página: ${error.message}`);
@@ -405,10 +355,10 @@ const ScrapingContainer = ({
 
         return (
             <div className={styles.loadingContainer}>
-                <div className={styles.loadingHeader}>
+                {/* <div className={styles.loadingHeader}>
                     <h3>📋 Gestor de Plantillas</h3>
                     <p>Configura las plantillas con sus URLs y pasos de scraping</p>
-                </div>
+                </div> */}
 
                 <div className={styles.templatesContainer}>
                     <div className={styles.addTemplateForm}>
@@ -480,7 +430,8 @@ const ScrapingContainer = ({
                                             {templateStep.screenshot ? (
                                                 <div
                                                     className={styles.templateImageContainer}
-                                                    onClick={() => loadTemplatePage(templateStep.id)}
+                                                    // onClick={() => loadTemplatePage(templateStep)}
+                                                    onClick={() => onStatusChange('selector')}
                                                     title="Haz clic para abrir la plantilla"
                                                 >
                                                     <img
@@ -508,23 +459,28 @@ const ScrapingContainer = ({
                                                             <IconCheck /> Screenshot
                                                         </span>
                                                     )}
+
                                                     <div className={styles.templateActions}>
-                                                        <button
-                                                            onClick={() => moveTemplate(templateStep.id, 'up')}
-                                                            disabled={index === 0}
-                                                            className={styles.moveButton}
-                                                            title="Mover hacia arriba"
-                                                        >
-                                                            ↑
-                                                        </button>
-                                                        <button
-                                                            onClick={() => moveTemplate(templateStep.id, 'down')}
-                                                            disabled={index === template.templates.length - 1}
-                                                            className={styles.moveButton}
-                                                            title="Mover hacia abajo"
-                                                        >
-                                                            ↓
-                                                        </button>
+                                                        {template.templates.length > 1 && (
+                                                            <>
+                                                                <button
+                                                                    onClick={() => moveTemplate(templateStep.id, 'up')}
+                                                                    disabled={index === 0}
+                                                                    className={styles.moveButton}
+                                                                    title="Mover hacia arriba"
+                                                                >
+                                                                    ↑
+                                                                </button>
+                                                                <button
+                                                                    onClick={() => moveTemplate(templateStep.id, 'down')}
+                                                                    disabled={index === template.templates.length - 1}
+                                                                    className={styles.moveButton}
+                                                                    title="Mover hacia abajo"
+                                                                >
+                                                                    ↓
+                                                                </button>
+                                                            </>
+                                                        )}
                                                         {/* <button
                                                             onClick={() => loadTemplatePage(templateStep.id)}
                                                             disabled={isLoading}
@@ -570,7 +526,7 @@ const ScrapingContainer = ({
 
                                     <div className={styles.templateStats}>
                                         <span>🔘 Selectores: {templateStep?.selectors?.length}</span>
-                                        <span>🔘Acciones: {templateStep?.actions?.length}</span>
+                                        <span>🔘 Acciones: {templateStep?.actions?.length}</span>
                                         <span>🔘 Buttons: {templateStep?.actions?.length}</span>
                                         <span>📝 Forms: {templateStep?.actions?.length}</span>
                                         <span>🖼️ Images: {templateStep?.actions?.length}</span>
@@ -586,7 +542,7 @@ const ScrapingContainer = ({
                         )}
                     </div>
 
-                    {template.templates.length > 0 && (
+                    {/* {template.templates.length > 0 && (
                         <div className={styles.templateActions}>
                             <button
                                 onClick={() => onStatusChange('selector')}
@@ -596,7 +552,7 @@ const ScrapingContainer = ({
                                 Continuar a Selectores <IconArrowRight />
                             </button>
                         </div>
-                    )}
+                    )} */}
                 </div>
 
                 {isLoading && (
@@ -610,6 +566,13 @@ const ScrapingContainer = ({
                         <span className={styles.progressText}>{loadingProgress}%</span>
                     </div>
                 )}
+
+                {/* Iframe oculto para cargar contenido durante el loading */}
+                <iframe
+                    ref={loadingIframeRef}
+                    style={{ display: 'none' }}
+                    title="Loading iframe"
+                />
             </div>
         );
     };
@@ -751,22 +714,24 @@ const ScrapingContainer = ({
                             {/* <strong>{currentTemplate.name}</strong> */}
                             <strong>Selectores de {currentTemplate.name} ({currentTemplate.selectors.length})</strong>
                         </div>
-                        <div className={styles.navigationButtons}>
-                            <button
-                                onClick={prevTemplate}
-                                disabled={currentTemplateIndex === 0}
-                                className={styles.navButton}
-                            >
-                                ←
-                            </button>
-                            <button
-                                onClick={nextTemplate}
-                                disabled={currentTemplateIndex === template.templates.length - 1}
-                                className={styles.navButton}
-                            >
-                                →
-                            </button>
-                        </div>
+                        {template.templates.length > 1 && (
+                            <div className={styles.navigationButtons}>
+                                <button
+                                    onClick={prevTemplate}
+                                    disabled={currentTemplateIndex === 0}
+                                    className={styles.navButton}
+                                >
+                                    ←
+                                </button>
+                                <button
+                                    onClick={nextTemplate}
+                                    disabled={currentTemplateIndex === template.templates.length - 1}
+                                    className={styles.navButton}
+                                >
+                                    →
+                                </button>
+                            </div>
+                        )}
                     </div>
 
                     <div className={styles.selectionButtons}>
@@ -777,7 +742,7 @@ const ScrapingContainer = ({
                         >
                             <IconArrowLeft />
                         </button>
-                        
+
                         {/* Botones de cambio de vista */}
                         <div className={styles.viewModeButtons}>
                             <button
@@ -791,12 +756,12 @@ const ScrapingContainer = ({
                                 onClick={() => setViewMode('html')}
                                 className={`${styles.viewModeButton} ${viewMode === 'html' ? styles.active : ''}`}
                                 title="Vista HTML Renderizado"
-                                disabled={!currentTemplate.htmlWithStyles}
+                            // disabled={!currentTemplate.htmlWithStyles}
                             >
                                 🎨 HTML
                             </button>
                         </div>
-                        
+
                         <button
                             onClick={startSelection}
                             className={`${styles.selectionButton} ${isSelecting ? styles.active : ''}`}
@@ -827,7 +792,7 @@ const ScrapingContainer = ({
 
                     <div className={styles.screenshotContainer}>
                         <div className={styles.screenshotWrapper}>
-                            {viewMode === 'screenshot' ? (
+                            {/* {viewMode === 'screenshot' ? (
                                 <img
                                     ref={screenshotRef}
                                     src={currentTemplate.screenshot}
@@ -837,15 +802,23 @@ const ScrapingContainer = ({
                                     style={{ cursor: isSelecting ? 'crosshair' : 'default' }}
                                 />
                             ) : (
-                                <div 
-                                    className={styles.htmlRenderer}
-                                    onClick={handleElementSelect}
-                                    style={{ cursor: isSelecting ? 'crosshair' : 'default' }}
-                                    dangerouslySetInnerHTML={{ 
-                                        __html: currentTemplate.htmlWithStyles || '<p>HTML no disponible</p>' 
-                                    }}
-                                />
-                            )}
+                                <>
+                                    <iframe
+                                        ref={iframeRef}
+                                        // title={`Página de ${currentTemplate.name}`}
+                                        className={styles.iframe}
+                                        style={{ cursor: isSelecting ? 'crosshair' : 'default' }}
+                                    // style={{ display: 'none' }}
+                                    />
+                                </>
+                            )} */}
+                            <iframe
+                                ref={iframeRef}
+                                // title={`Página de ${currentTemplate.name}`}
+                                className={styles.iframe}
+                                style={{ cursor: isSelecting ? 'crosshair' : 'default' }}
+                            // style={{ display: 'none' }}
+                            />
 
                             {/* Overlay para mostrar selectores */}
                             <div ref={selectorOverlayRef} className={styles.selectorOverlay}>
@@ -886,8 +859,8 @@ const ScrapingContainer = ({
                                 <h4>🎯 Elementos Interactivos Disponibles</h4>
                                 <div className={styles.elementsList}>
                                     {currentTemplate.interactiveElements.map((element, index) => (
-                                        <div 
-                                            key={index} 
+                                        <div
+                                            key={index}
                                             className={styles.interactiveElement}
                                             onClick={() => {
                                                 // Simular selección del elemento
@@ -993,262 +966,7 @@ const ScrapingContainer = ({
         );
     };
 
-    // ===== ESTADO SELECCIÓN VISUAL INTERACTIVA =====
-    const VisualSelectionState = () => {
-        const [isLoading, setIsLoading] = useState(false);
-        const [error, setError] = useState('');
 
-        const startVisualSelection = async () => {
-            if (!pageUrl.trim()) {
-                setError('Por favor, introduce una URL válida');
-                return;
-            }
-
-            setIsLoading(true);
-            setError('');
-
-            try {
-                const response = await fetch(`${apiUrl}/api/scraping/visual`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${localStorage.getItem('token')}`
-                    },
-                    body: JSON.stringify({
-                        websiteUrl: pageUrl,
-                        userId: localStorage.getItem('userId'),
-                        agentId: localStorage.getItem('agentId'),
-                        chatId: localStorage.getItem('chatId')
-                    })
-                });
-
-                const data = await response.json();
-                
-                if (data.success) {
-                    setPageInfo(data.data.pageInfo);
-                    setFavicon(data.data.favicon);
-                    setVisualSelectionMode(true);
-                    // Aquí se abriría la ventana del navegador para selección
-                } else {
-                    setError(data.error || 'Error al iniciar la selección visual');
-                }
-            } catch (error) {
-                setError('Error de conexión');
-                console.error('Error:', error);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        const saveVisualSelection = async () => {
-            if (selectedElements.length === 0) {
-                setError('No hay elementos seleccionados');
-                return;
-            }
-
-            try {
-                const templateData = {
-                    name: `Selección Visual - ${pageInfo?.title || pageUrl}`,
-                    description: `Selección manual de elementos en ${pageUrl}`,
-                    url: pageUrl,
-                    favicon: favicon,
-                    pageInfo: pageInfo,
-                    selectedElements: selectedElements,
-                    type: 'visual_selection',
-                    createdAt: new Date().toISOString()
-                };
-
-                const response = await fetch(`${apiUrl}/api/scraping/template/save`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${localStorage.getItem('token')}`
-                    },
-                    body: JSON.stringify({
-                        template: templateData,
-                        userId: localStorage.getItem('userId')
-                    })
-                });
-
-                const data = await response.json();
-                
-                if (data.success) {
-                    // Guardar en estado local también
-                    const newTemplate = {
-                        ...templateData,
-                        id: data.template._id
-                    };
-                    
-                    setTemplate(prev => ({
-                        ...prev,
-                        templates: [...prev.templates, newTemplate]
-                    }));
-                    
-                    setVisualSelectionMode(false);
-                    setSelectedElements([]);
-                    setPageUrl('');
-                    setPageInfo(null);
-                    setFavicon(null);
-                } else {
-                    setError(data.error || 'Error al guardar la selección');
-                }
-            } catch (error) {
-                setError('Error de conexión');
-                console.error('Error:', error);
-            }
-        };
-
-        const removeSelectedElement = (elementId) => {
-            setSelectedElements(prev => prev.filter(el => el.id !== elementId));
-        };
-
-        const clearSelection = () => {
-            setSelectedElements([]);
-        };
-
-        return (
-            <div className={styles.visualSelectionContainer}>
-                <div className={styles.visualSelectionHeader}>
-                    <h3>Selección Visual Interactiva</h3>
-                    <p>Selecciona elementos directamente en la página web</p>
-                </div>
-
-                {!visualSelectionMode ? (
-                    <div className={styles.visualSelectionSetup}>
-                        <div className={styles.urlInput}>
-                            <label>URL de la página:</label>
-                            <input
-                                type="url"
-                                value={pageUrl}
-                                onChange={(e) => setPageUrl(e.target.value)}
-                                placeholder="https://ejemplo.com"
-                                className={styles.input}
-                            />
-                        </div>
-
-                        {error && <div className={styles.error}>{error}</div>}
-
-                        <div className={styles.visualSelectionActions}>
-                            <button
-                                onClick={startVisualSelection}
-                                disabled={isLoading || !pageUrl.trim()}
-                                className={styles.button}
-                            >
-                                {isLoading ? 'Iniciando...' : 'Iniciar Selección Visual'}
-                            </button>
-                        </div>
-                    </div>
-                ) : (
-                    <div className={styles.visualSelectionActive}>
-                        <div className={styles.pageInfo}>
-                            {favicon && (
-                                <img 
-                                    src={favicon} 
-                                    alt="Favicon" 
-                                    className={styles.favicon}
-                                    onError={(e) => e.target.style.display = 'none'}
-                                />
-                            )}
-                            <div className={styles.pageDetails}>
-                                <h4>{pageInfo?.title || 'Página web'}</h4>
-                                <p>{pageUrl}</p>
-                                {pageInfo?.description && (
-                                    <p className={styles.pageDescription}>{pageInfo.description}</p>
-                                )}
-                            </div>
-                        </div>
-
-                        <div className={styles.selectionInstructions}>
-                            <h4>Instrucciones:</h4>
-                            <ul>
-                                <li>Haz clic en "Activar Selección" para comenzar</li>
-                                <li>Pasa el mouse sobre los elementos para resaltarlos</li>
-                                <li>Haz clic en los elementos que quieres seleccionar</li>
-                                <li>Usa "Detener Selección" cuando termines</li>
-                            </ul>
-                        </div>
-
-                        <div className={styles.selectionControls}>
-                            <button
-                                onClick={() => {
-                                    // Aquí se activaría la selección en el navegador
-                                    console.log('Activar selección');
-                                }}
-                                className={styles.button}
-                            >
-                                Activar Selección
-                            </button>
-                            <button
-                                onClick={() => {
-                                    // Aquí se detendría la selección
-                                    console.log('Detener selección');
-                                }}
-                                className={styles.button}
-                            >
-                                Detener Selección
-                            </button>
-                            <button
-                                onClick={clearSelection}
-                                className={styles.button}
-                            >
-                                Limpiar Selección
-                            </button>
-                        </div>
-
-                        <div className={styles.selectedElements}>
-                            <h4>Elementos Seleccionados ({selectedElements.length})</h4>
-                            {selectedElements.length === 0 ? (
-                                <p>No hay elementos seleccionados</p>
-                            ) : (
-                                <div className={styles.elementsList}>
-                                    {selectedElements.map((element, index) => (
-                                        <div key={element.id} className={styles.elementItem}>
-                                            <div className={styles.elementInfo}>
-                                                <span className={styles.elementNumber}>{index + 1}</span>
-                                                <span className={styles.elementTag}>{element.tagName}</span>
-                                                <span className={styles.elementText}>
-                                                    {element.text.substring(0, 50)}
-                                                    {element.text.length > 50 ? '...' : ''}
-                                                </span>
-                                            </div>
-                                            <button
-                                                onClick={() => removeSelectedElement(element.id)}
-                                                className={styles.removeButton}
-                                            >
-                                                <IconTrash />
-                                            </button>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-
-                        <div className={styles.visualSelectionActions}>
-                            <button
-                                onClick={saveVisualSelection}
-                                disabled={selectedElements.length === 0}
-                                className={styles.button}
-                            >
-                                Guardar Selección
-                            </button>
-                            <button
-                                onClick={() => {
-                                    setVisualSelectionMode(false);
-                                    setSelectedElements([]);
-                                    setPageUrl('');
-                                    setPageInfo(null);
-                                    setFavicon(null);
-                                }}
-                                className={styles.button}
-                            >
-                                Cancelar
-                            </button>
-                        </div>
-                    </div>
-                )}
-            </div>
-        );
-    };
 
     // ===== ESTADO TEMPLATE =====
     const TemplateState = () => {
@@ -1380,12 +1098,16 @@ const ScrapingContainer = ({
                                             <button onClick={() => setEditingStep(step.id)}>
                                                 <IconEdit />
                                             </button>
-                                            <button onClick={() => moveStep(step.id, 'up')} disabled={index === 0}>
-                                                ↑
-                                            </button>
-                                            <button onClick={() => moveStep(step.id, 'down')} disabled={index === (template.steps || []).length - 1}>
-                                                ↓
-                                            </button>
+                                            {template.steps.length > 1 && (
+                                                <>
+                                                    <button onClick={() => moveStep(step.id, 'up')} disabled={index === 0}>
+                                                        ↑
+                                                    </button>
+                                                    <button onClick={() => moveStep(step.id, 'down')} disabled={index === (template.steps || []).length - 1}>
+                                                        ↓
+                                                    </button>
+                                                </>
+                                            )}
                                             <button onClick={() => removeStep(step.id)}>
                                                 <IconTrash />
                                             </button>
@@ -1595,22 +1317,21 @@ const ScrapingContainer = ({
                 return <LoadingState />;
             case 'selector':
                 return <SelectorState />;
-            case 'visual_selection':
-                return <VisualSelectionState />;
             case 'template':
                 return <TemplateState />;
             case 'example':
                 return <ExampleState />;
             default:
-                return (
-                    <div className={styles.errorContainer}>
-                        <h3>❌ Estado no válido</h3>
-                        <p>El estado "{status}" no es válido.</p>
-                        <button onClick={() => onStatusChange('loading')}>
-                            Volver al inicio
-                        </button>
-                    </div>
-                );
+                return <LoadingState />;
+            // return (
+            //     <div className={styles.errorContainer}>
+            //         <h3>❌ Estado no válido</h3>
+            //         <p>El estado "{status}" no es válido.</p>
+            //         <button onClick={() => onStatusChange('loading')}>
+            //             Volver al inicio
+            //         </button>
+            //     </div>
+            // );
         }
     };
 
@@ -1619,20 +1340,29 @@ const ScrapingContainer = ({
             {renderCurrentState()}
             <div className={styles.statusIndicator}>
                 <div className={styles.statusSteps}>
-                    <div className={`${styles.statusStep} ${status === 'loading' ? styles.active : ''}`}>
+                    <div
+                        className={`${styles.statusStep} ${status === 'loading' ? styles.active : ''}`}
+                        onClick={() => onStatusChange('loading')}
+                    >
                         1. Plantillas
                     </div>
-                    <div className={`${styles.statusStep} ${status === 'selector' ? styles.active : ''}`}>
+                    <div
+                        className={`${styles.statusStep} ${status === 'selector' ? styles.active : ''}`}
+                        onClick={() => onStatusChange('selector')}
+                    >
                         2. Selectores
                     </div>
-                    <div className={`${styles.statusStep} ${status === 'visual_selection' ? styles.active : ''}`}>
-                        3. Selección Visual
+                    <div
+                        className={`${styles.statusStep} ${status === 'template' ? styles.active : ''}`}
+                        onClick={() => onStatusChange('template')}
+                    >
+                        3. Configuración
                     </div>
-                    <div className={`${styles.statusStep} ${status === 'template' ? styles.active : ''}`}>
-                        4. Configuración
-                    </div>
-                    <div className={`${styles.statusStep} ${status === 'example' ? styles.active : ''}`}>
-                        5. Ejecutar
+                    <div
+                        className={`${styles.statusStep} ${status === 'example' ? styles.active : ''}`}
+                        onClick={() => onStatusChange('example')}
+                    >
+                        4. Ejecutar
                     </div>
                 </div>
             </div>

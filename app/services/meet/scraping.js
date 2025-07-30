@@ -1488,7 +1488,7 @@ const performWebScraping = async ({
             res,
             data: {
                 text: "✅ Análisis completado. He capturado la página web y estoy listo para recibir tu captura de pantalla específica.",
-                screenshot: resizedBuffer,
+                screenshot: resizedBuffer.toString('base64'),
                 status: "ready-screenshot"
             },
             type: 'scraping',

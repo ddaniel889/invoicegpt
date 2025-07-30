@@ -137,8 +137,8 @@ const sendTextData = async ({
     let n = 1
 
     if (
+      // type == "scraping" ||
       type == "app" ||
-      type == "scraping" ||
       type == "doc" ||
       type == "fn" ||
       type == "api" ||
