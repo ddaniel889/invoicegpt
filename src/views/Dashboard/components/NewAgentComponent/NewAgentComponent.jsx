@@ -1000,10 +1000,10 @@ const NewAgentComponent = ({
         getChatAgents({ agentName: localAgent._id, type: "agentConfiguration" })
       );
       console.log("probandoo", res);
-      setMessages(res.payload.messages || []);
+      setMessages(res?.payload?.messages || []);
     };
     search();
-  }, [localAgent]);
+  }, [localAgent._id]);
 
   const handleDelete = async () => {
     await dispatch(
@@ -1581,7 +1581,7 @@ const NewAgentComponent = ({
                   )}
 
                   <div className={styles.headerNotificationSound}>
-                    <p className={styles.subTitle}>{t("notificationSound")}</p>
+                    <p className={styles.subTitle}>{t("comunity")}</p>
 
                     <div className={styles.notificationSoundSelect}>
                       {localAgent?.type == "private" ? (

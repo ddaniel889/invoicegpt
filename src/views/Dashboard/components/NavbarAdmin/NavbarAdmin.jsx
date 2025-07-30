@@ -104,6 +104,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [editingCurrency, setEditingCurrency] = useState(false);
   const [currentSetting, setCurrentSetting] = useState(null);
   const [showWorkspace, setShowWorkspace] = useState(false);
+const [newWorkspace,setNewWorkspace] = useState(false)
+
   const [showInviteToWorkspace, setShowInviteToWorkspace] = useState(false);
   // const [question,setQuestion] = useState('')
   const [userToInvite, setUserToInvite] = useState({
@@ -1623,6 +1625,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               showWorkspace={showWorkspace}
               configuration={configuration}
               setConfiguration={setConfiguration}
+              setNewWorkspace={setNewWorkspace}
             />
           </div>
         </ModalBlackBgTemplate>
@@ -1632,6 +1635,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         <NewWorkspace
           setShowWorkspace={setShowWorkspace}
           setShowInviteToWorkspace={setShowInviteToWorkspace}
+          setNewWorkspace={setNewWorkspace}
+          newWorkspace={newWorkspace}
         />
       )}
 
@@ -1724,6 +1729,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           variant={paramModal.variant}
           // setDeleteChats={setDeleteChats}
           type={paramModal.type}
+          paramModal={paramModal}
+          currentChat={paramModal.currentChat}
+          agent={paramModal.agent}
           selectedOption={paramModal.selectedOption}
         // chats={paramModal.chats}
         // variant={paramModal.type}

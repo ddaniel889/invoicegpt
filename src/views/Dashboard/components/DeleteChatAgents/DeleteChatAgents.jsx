@@ -10,16 +10,23 @@ import {
   deleteAgent,
   deleteAllChatsAgent,
   deleteChat,
+  emptyChat,
 } from "../../../../actions/chat";
 import { getAgents } from "../../../../actions/agents";
-import { deleteAllContacts, getAllContacts } from "../../../../actions/contacts";
+import {
+  deleteAllContacts,
+  getAllContacts,
+} from "../../../../actions/contacts";
 import { deleteAllAssets, getAllAssets } from "../../../../actions/assets";
-import { deleteNotification, logicalDeletedAccount } from "../../../../actions/user";
+import {
+  deleteAllTables,
+  deleteNotification,
+  logicalDeletedAccount,
+} from "../../../../actions/user";
 import { useNavigate } from "react-router-dom";
 
 import { setChatList, setEmptyChat } from "../../../../slices/chatSlices";
 import { setShowModal } from "../../../../slices/userSlices";
-
 
 const DeleteChatAgents = ({
   type,
@@ -33,23 +40,23 @@ const DeleteChatAgents = ({
   variant = "confirm",
   setVariant,
   deleteFolder,
-  deleteFileS3
+  deleteFileS3,
+  agent,
+  currentChat
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
   const [deleteChatsPassword, setDeleteChatsPassword] = useState("");
   const [passwordError, setPasswordError] = useState(false);
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const { chatList, searchTerm: searchTermState } = useSelector(
     (state) => state.chat
   );
-
   const verifyPassword = async () => {
     if (variant === "simple" || btoa(deleteChatsPassword) === user?.password) {
       setPasswordError(false);
 
       if (type == "agents") {
-
         try {
           await dispatch(
             deleteAgent({
@@ -62,13 +69,16 @@ const DeleteChatAgents = ({
           console.error("Error eliminando el agente:", error);
           return;
         }
-
       } else if (type == "chats") {
-       await dispatch(setEmptyChat(selectedOption.id))
+        await dispatch(setEmptyChat(selectedOption.id));
         const res = await dispatch(deleteChat({ chatId: selectedOption.id }));
         // console.log('selectedOption',selectedOption)
         if (res?.payload?.success) {
-          dispatch(setChatList(chatList.filter((chat) => chat.id !== selectedOption.id)));
+          dispatch(
+            setChatList(
+              chatList.filter((chat) => chat.id !== selectedOption.id)
+            )
+          );
           // setChats((prevChats) =>
           //   prevChats.filter((chat) => chat.id !== selectedOption.id)
           // );
@@ -77,22 +87,20 @@ const DeleteChatAgents = ({
         const res = await dispatch(deleteAllContacts({}));
         await dispatch(
           getAllContacts({
-            search: '',
+            search: "",
             limit: 20,
             skip: 0 * 20,
           })
         );
-
       } else if (type == "assets") {
         const res = await dispatch(deleteAllAssets({}));
         const response = await dispatch(
           getAllAssets({
-            search: '',
+            search: "",
             limit: 20,
             skip: 0 * 20,
           })
         );
-
       } else if (type == "account") {
         const res = await dispatch(logicalDeletedAccount({ id: user.id }));
         localStorage.clear();
@@ -100,23 +108,33 @@ const DeleteChatAgents = ({
       } else if (type == "notifications") {
         await dispatch(deleteNotification({ type: "all" }));
       } else if (type == "allUserInformation") {
-
+        await dispatch(deleteAllChatsAgent({ type: "all" }));
+        await dispatch(getAgents({}));
+        dispatch(deleteAllTables({}));
       } else if (type == "newContact") {
-        handleDeleteCategory(deleteCategory)
+        handleDeleteCategory(deleteCategory);
       } else if (type == "newAsset") {
-        handleDeleteCategory(deleteCategory)
+        handleDeleteCategory(deleteCategory);
       } else if (type == "accounts") {
-        handleDeleteCategory()
+        handleDeleteCategory();
       } else if (type == "folder") {
-        deleteFolder()
+        deleteFolder();
       } else if (type == "fileS3") {
-        deleteFileS3()
+        deleteFileS3();
+      } else if (type == "emptyAgent") {
+        chatList.forEach((chat) => {
+          if (chat.agent == agent._id)
+            dispatch(deleteChat({ chatId: chat.id }));
+        });
+      } else if (type == "emptyChat") {
+               await dispatch(emptyChat({chatId: currentChat.id}))
+                 await dispatch(setEmptyChat(currentChat.id))
       } else {
         dispatch(getAgents({}));
         await dispatch(deleteAllChatsAgent({ type: "all" }));
       }
 
-      dispatch(setShowModal(false))
+      dispatch(setShowModal(false));
       // setDeleteChats(false);
     } else {
       setPasswordError(true);
@@ -124,64 +142,71 @@ const DeleteChatAgents = ({
     // setVariant('confirm')
   };
   const close = () => {
-    dispatch(setShowModal(false))
+    dispatch(setShowModal(false));
     // setDeleteChats(false);
   };
 
   const textsByType = {
     agents: {
       title: t("deleteAgentTitle"),
-      description: t('deleteAgentDescription')
+      description: t("deleteAgentDescription"),
     },
     chatsAgents: {
       title: t("deleteChatTitle"),
-      description: t('deleteChatDescription')
+      description: t("deleteChatDescription"),
     },
     chats: {
       title: t("deleteChatTitle"),
-      description: t('deleteChatDescription')
+      description: t("deleteChatDescription"),
     },
     contacts: {
       title: t("deleteAllContactsTitle"),
-      description: t('deleteContactDescription')
+      description: t("deleteContactDescription"),
     },
     assets: {
       title: t("deleteAllAssetsTitle"),
-      description: t('deleteAssetDescription')
+      description: t("deleteAssetDescription"),
     },
     account: {
       title: t("deleteAccountTitle"),
-      description: t('deleteAccountDescription')
+      description: t("deleteAccountDescription"),
     },
     notifications: {
       title: t("deleteNotificationsTitle"),
-      description: t('deleteNotificationsDescription')
+      description: t("deleteNotificationsDescription"),
     },
     allUserInformation: {
       title: t("deleteAllInfoTitle"),
-      description: t('deleteUserDataDescription')
+      description: t("deleteUserDataDescription"),
     },
     newContact: {
       title: t("deleteCategoryTile"),
-      description: t('deleteCategoryDescription')
+      description: t("deleteCategoryDescription"),
     },
     newAsset: {
       title: t("deleteCategoryTile"),
-      description: t('deleteCategoryDescription')
+      description: t("deleteCategoryDescription"),
     },
     accounts: {
       title: t("paymentTitle"),
-      description: t('paymentDescription')
+      description: t("paymentDescription"),
     },
     folder: {
       title: t("folderTitle"),
-      description: t('folderDescription')
+      description: t("folderDescription"),
     },
     fileS3: {
       title: t("fileS3Title"),
-      description: t('fileS3Description')
+      description: t("fileS3Description"),
     },
-
+    emptyAgent: {
+      title: t("emptyAgentTitle"),
+      description: t("emptyAgentDescription"),
+    },
+    emptyChat: {
+      title: t("emptyChatTitle"),
+      description: t("emptyChatDescription"),
+    },
   };
   const texts = textsByType[type];
 
@@ -202,7 +227,6 @@ const DeleteChatAgents = ({
     };
   }, [verifyPassword, close]);
 
-
   return (
     <ModalBlackBgTemplate
       close={close}
@@ -219,17 +243,16 @@ const DeleteChatAgents = ({
         setState={setDeleteChats}
         titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
       >
-        {variant == 'confirm' && (
+        {variant == "confirm" && (
           <Button type="discard" action={verifyPassword}>
             <WhiteLock />
 
-            {type === "accounts" ? t('charge') : t("delete")} 
+            {type === "accounts" ? t("charge") : t("delete")}
           </Button>
         )}
       </HeaderCard>
       <div className={styles.deleteChatContent}>
         <div className={styles.deleteChatsContainer}>
-
           <p>{texts.description}</p>
           {variant === "confirm" ? (
             <div className={styles.password}>
@@ -254,16 +277,16 @@ const DeleteChatAgents = ({
               </div>
             </div>
           ) : (
-            <div className={styles.passwordSimple} >
+            <div className={styles.passwordSimple}>
               <Button type="cancel" action={close}>
                 {t("cancel")} (N)
               </Button>
               <Button type="discard" action={verifyPassword}>
-                {type === "accounts" ? t("charge") : t("delete")} <WhiteLock /> (Y)
+                {type === "accounts" ? t("charge") : t("delete")} <WhiteLock />{" "}
+                (Y)
               </Button>
             </div>
           )}
-
         </div>
       </div>
     </ModalBlackBgTemplate>

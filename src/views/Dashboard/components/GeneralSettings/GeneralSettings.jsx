@@ -56,7 +56,8 @@ const GeneralSettings = ({
   showWorkspace,
   setShowInviteToWorkspace,
   configuration,
-  setConfiguration
+  setConfiguration,
+  setNewWorkspace
 }) => {
   const [t] = useTranslation("accountSetting");
   const dispatch = useDispatch();
@@ -66,7 +67,6 @@ const GeneralSettings = ({
   const { user } = useSelector((state) => state.user);
   const [defaultPayMethod, setDefaultPayMethod] = useState(null)
   const [deletePayMethods, setDeletePayMethods] = useState([])
-
   const [selectedLanguage, setSelectedLanguage] = useState(
     user?.language || "Español"
   );
@@ -176,7 +176,7 @@ const GeneralSettings = ({
     speech:() => (<Speech userData={userData} setUserData={setUserData}/>),
     team: () => (<Team />),
     getPlus: () => (<GetPlus />),
-    workspace: () => (<Workspace showWorkspace={showWorkspace} setShowWorkspace={setShowWorkspace} setShowInviteToWorkspace={setShowInviteToWorkspace} />),
+    workspace: () => (<Workspace showWorkspace={showWorkspace} setShowWorkspace={setShowWorkspace} setShowInviteToWorkspace={setShowInviteToWorkspace}/>),
     dataControls: () => (<DataControls setDeleteChats={setDeleteChats} setTypeDelete={setTypeDelete} setShowSidebar={setShowSidebar} />),
     connectedApps: () => ( <ConnectedApps openModalAutomate={openModalAutomate} setShowTokenModal={setShowTokenModal} /> ),
     security: () => (<Security />),
@@ -248,7 +248,10 @@ const GeneralSettings = ({
         navigate(cleanedPath);
       }}>
         {currentSetting === 'workspace' ? (
-          <Button type="white" headerStyle={{ borderRadius: "999px" }} action={() => setShowWorkspace(true)}><WorkspaceIcon /> {t('newWorkspace')}</Button>
+          <Button type="white" headerStyle={{ borderRadius: "999px" }} action={() => {
+            setShowWorkspace(true)
+            setNewWorkspace(true)
+          }}><WorkspaceIcon /> {t('newWorkspace')}</Button>
         ) :
 
           hasChanges && <Button action={handleSave}>{t("save")}</Button>

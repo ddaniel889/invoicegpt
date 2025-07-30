@@ -16,7 +16,14 @@
   max-height: calc(100vh - 80px);
   overflow-y: auto;
   animation: slideIn 0.2s ease-out;
-  border: 1px solid rgba(0, 0, 0, 0.1);
+
+  position: fixed;
+  top: 56px;
+  right: 18px;
+  bottom: 0;
+  z-index: 1000;
+  /* border: 1px solid #d0d0d0; */
+
   overflow-x: hidden;
   position: relative;
   

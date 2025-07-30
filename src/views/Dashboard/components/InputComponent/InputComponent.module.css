@@ -7,6 +7,7 @@
   height: 32px;
   border-radius: 4px;
   font-family: "Inter", sans-serif;
+  padding: 0 10px;
 }
 
 .labelContainer {
@@ -114,5 +115,12 @@
 }
 
 
+.whiteSelectLocationBtn{
+  background-color: white;
+  padding: 6px;
+  border-radius: 8px;
+  color: #4F5660 !important;
+  font-weight: 600;
+}
 
 
