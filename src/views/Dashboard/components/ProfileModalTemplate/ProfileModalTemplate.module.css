@@ -44,6 +44,7 @@ justify-content: center;
   &:hover{
     .camContainer{
       display: flex;
+      align-items: center;
     }
   }
   .camContainer {

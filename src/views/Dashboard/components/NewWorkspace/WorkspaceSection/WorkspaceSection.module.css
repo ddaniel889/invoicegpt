@@ -70,3 +70,271 @@ p{
     }
   }
 }
+
+
+
+.headerCommunity{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.notificationSoundSelect{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #6E6E80;
+}
+
+.testAudio{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.activateKeyContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  justify-content: start;
+  p{
+    font-weight: 400;
+    font-size: 15px;
+  }
+}
+
+.subTitle {
+  color: var(--_18181b-color);
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 5px !important;
+  margin-top: 0;
+}
+
+
+
+.typeContact {
+  display: flex;
+  background-color: #ECECF0;
+  border-radius: 8px;
+  padding: 2px;
+  gap: 10px;
+  width: fit-content;
+  box-sizing: border-box;
+}
+
+.typeContact button {
+  background-color: transparent;
+  cursor: pointer;
+  color: #0A0A0A;
+  font-family: Inter;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 24px;
+  border-radius: 8px;
+  border: 1px solid transparent !important;
+  flex: 1;
+  height: 24px;
+  max-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-wrap: nowrap;
+  svg{
+    fill: #6E6E80;
+    color: #6E6E80;
+    height: 15px;
+    width: 15px;
+  }
+}
+
+  .typeIcon {
+    color: #6E6E80;
+    fill: #6E6E80;
+    height: 20px;
+    width: 20px;
+  }
+
+.typeContact .selected {
+  background-color: var(--white-background);
+  color: var(--_0d-color);
+  border-radius: 8px;
+  border: 1px solid var(--_0000002b-border) !important;
+  box-shadow: 0 0 2px 0 var(--_00000008-shadow),
+    0 0 0 0 var(--black-color),
+    0 0 0 0 var(--black-color);
+
+  svg {
+    color: #0A0A0A;
+    fill: #0A0A0A;
+  }
+}
+
+
+.communitySection{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.activateKeyContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  justify-content: start;
+  p{
+    color: var(--_18181b-color);
+    margin: 0;
+    padding: 0;
+    font-weight: 400;
+    font-size: 15px;
+  }
+  span{
+    font-size: 14px;
+    color: var(--_b4-color);
+    font-weight: 300;
+    padding: 0;
+    margin: 0;
+  }
+}
+
+.password{
+  span{
+    color: #717171;
+  }
+}
+
+.passwordInputContainer{
+  width: 40%;
+>div{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  justify-content: end;
+  span{
+    color: #717171;
+  }
+  svg{
+    height: 15px;
+    width: 15px;
+    /* fill: #717171; */
+    color: #717171;
+  }
+}
+.see{
+  font-weight: 500;
+}
+input{
+  border: none;
+  outline: none;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--_75-color);
+  min-height: 21px !important;
+  background-color: var(--f4-background);
+  border-radius: 5px;
+  font-family: "Inter", sans-serif;
+  box-sizing: border-box;
+  width: 100%;
+  field-sizing: content;
+  min-height: 21px !important;
+  padding: 8px 4px;
+}
+}
+
+.availableRoles{
+  flex-direction: column;
+  .availableRolesHeader{
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+
+    .availableRolesHeaderInfo{
+      p{
+        color: #0D0D0D;
+      }
+      span{
+        color: #717171;
+      }
+    }
+
+    .availableRolesHeaderBtnContainer{
+      display: flex;
+      align-items: center;
+    }
+  }
+}
+
+.createRoleContainer{
+  width: 100%;
+}
+
+.advancedOptions{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.advancedOptionsContent{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  span{
+    color: #717171;
+  }
+}
+
+
+.accessSection{
+  border-bottom: 1px solid var(--ececf1-border);
+  .accessSectionTitle{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    p{
+      color: #0D0D0D;
+    }
+    span{
+      color: #717171;
+    }
+  }
+
+  .option{
+    display: flex;
+    align-items: center;
+    p{
+      color: #0d0d0db6;
+    }
+  }
+  .optionsLimitedAccesToFolder{
+    flex-direction: column;
+
+    .limitedAccesToFolder{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+  }
+}
+
+
+.InputComponentContainer{
+  width: 100%;
+}
+
+.restrictThirdPartyBotsOption{
+  p{
+    color: #0D0D0D !important;
+  }
+  span{
+    color: #717171;
+  }
+}
+.leaveTheWorkspaceSection{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}

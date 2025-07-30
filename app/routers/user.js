@@ -87,6 +87,7 @@ getTokensController,
   getTableByIdController,
   getAccountLastPaymentController,
   createTableWithInitialDataController,
+  deleteAllTablesAndTableDataController,
 
 
 } = require("../controllers/user");
@@ -194,6 +195,7 @@ userManagerRouter
   .get("/get-tables-with-counts", authenticateToken, getTablesWithCountsController )
   .post("/refresh-table-info", authenticateToken, refreshTableInfoController )
   .post("/delete-table", authenticateToken, deleteTableController )
+  .post("/delete-all-tables", authenticateToken, deleteAllTablesAndTableDataController )
   
   .get("/get-lastPayment", authenticateToken, getAccountLastPaymentController );
 
