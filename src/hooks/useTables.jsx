@@ -18,7 +18,7 @@ import {
 } from "../actions/user";
 import optionDots from "../views/Dashboard/assets/optionDots.svg";
 import emptyImage from "../views/Dashboard/assets/ImageEmpty.svg";
-import { useRef, useState } from "react";
+import { useRef, useState,useEffect } from "react";
 import AmountTransaction from "../views/Dashboard/components/AmountTransaction/AmountTransaction";
 import {
   setContact, 
@@ -134,9 +134,68 @@ export default function useTables({ id, styles }) {
   const { tables, tableDataMap, totalPaginationTables, currentTableNew } = useSelector((state) => state.user);
   const navigate = useNavigate();
 
+  /**
+   * Handles the selection of the elements grouped by the table.
+   */
+  const [selectedElements, setSelectedElements] = useState({
+    /*
+    "table-id" : {
+      "row-id": {
+        ...rowData,
+      }
+    }
+    */
+  });
 
+  /**
+   * when contactSelected changes, update selectedElements
+   */
+  useEffect(() => {
+    // Centralize selected elements based on contactSelected
+    setSelectedElements((prevSelectedAssets) => {
+      const newSelectedAssets = { ...prevSelectedAssets };
+      Object.entries(contactSelected).forEach(([tableId, selectedIds]) => {
+        if (!newSelectedAssets[tableId]) {
+          newSelectedAssets[tableId] = {};
+        }
+        // Remove deselected assets
+        Object.keys(newSelectedAssets[tableId]).forEach((rowId) => {
+          if (!selectedIds.includes(rowId)) {
+            delete newSelectedAssets[tableId][rowId];
+          }
+        });
+        // Add selected assets (row data must be available in tableDataMap)
+        selectedIds.forEach((rowId) => {
+          // Busca el row en tableDataMap si existe
+          const rowData = tableDataMap?.[tableId]?.find((row) => row._id === rowId);
+          if (rowData) {
+            newSelectedAssets[tableId][rowId] = rowData;
+          }
+        });
+      });
+      return newSelectedAssets;
+    });
+  }, [contactSelected]);
+
+
+  
+  
+  
+
+  
 
   // --------------------------------------------------------------------------------------------------------
+
+  
+
+  
+
+  const checkIfDuplicatingOnlyOne = (tableId) => {
+    if (!Object.keys(selectedElements).includes(tableId) || selectedElements[tableId].length === 1) {
+        return true; 
+    }
+    return false;
+  };
 
   /**
    * Fetches filtered data for a specific table from backend.
@@ -453,6 +512,8 @@ export default function useTables({ id, styles }) {
    * Handles actions popup for a row (edit, delete, share, etc).
    */
   const handleActions = (rowIndex, transaction, tableId) => {
+    console.log("handleActions", rowIndex, transaction, tableId);
+    
     setShowPopup(false);
     setShowPopupNewContact(false);
     setShowPopupNewAsset(false);
@@ -480,17 +541,42 @@ export default function useTables({ id, styles }) {
    * Duplicates an asset/contact/doc row in the table.
    */
   const handleDoubleAsset = async (tableId, columns, assetData, type) => {
-    let newasset = { ...assetData };
-    delete newasset._id;
-    delete newasset.userId;
-    delete newasset._rev;
-    delete newasset.createdAt;
-    delete newasset.updatedAt;
-    try {
-      createData(tableId, columns, newasset, type);
-    } catch (error) {
-      console.error("Error duplicando row:", error);
+    
+
+    
+    // Helper to clean asset data
+    const cleanAsset = (data) => {
+      const newAsset = { ...data };
+      delete newAsset._id;
+      delete newAsset.userId;
+      delete newAsset._rev;
+      delete newAsset.createdAt;
+      delete newAsset.updatedAt;
+      return newAsset;
+    };
+
+    const selectedRows = Object.values(selectedElements[tableId] || {});
+    // Si solo hay uno o ninguno seleccionado, duplica el assetData
+    if (checkIfDuplicatingOnlyOne(tableId)) {
+      try {
+        await createData(tableId, columns, cleanAsset(assetData), type);
+      } catch (error) {
+        console.error("Error duplicando row:", error);
+      }
+    } else if (selectedRows.length > 0) {
+      try {
+        await Promise.all(
+          selectedRows.map(row => createData(tableId, columns, cleanAsset(row), type))
+        );
+      } catch (error) {
+        console.error("Error duplicando filas:", error);
+      }
+    } else {
+      console.warn("No rows selected for duplication");
     }
+
+    // unselect from the table
+    setContactSelected((prevItem) => ({ ...prevItem, [tableId]: [] }));
   };
 
   /**
@@ -503,7 +589,7 @@ export default function useTables({ id, styles }) {
     orderedColumns,
     tableId,
     tableType,
-    columns
+    columns,
   ) => (
     <tr
       key={index}
@@ -527,13 +613,12 @@ export default function useTables({ id, styles }) {
               ref={inputRef}
               type="checkbox"
               name="contactSelected"
-              onChange={() => {}}
-              onClick={(e) => {
-                e.stopPropagation();
-              }}
-              checked={
-                contactSelected?.[tableId]?.includes(row._id) ? true : false
-              }
+              onClick={(e) => { 
+                e.stopPropagation()
+                console.log("checkbox clicked", row._id, e.target.checked);                
+                updateSelectedAsset(tableId, row, e.target.checked ? "add" : "delete")
+            }}
+              checked={ contactSelected?.[tableId]?.includes(row._id) ? true : false  }
             />
             <div
               className={styles.inputContainer}
@@ -1918,6 +2003,6 @@ export default function useTables({ id, styles }) {
     contactFn,
     talkToAIAssetInfo,
     setTalkToAIAssetInfo,
-    talkToAi
+    talkToAi,
   };
 }
