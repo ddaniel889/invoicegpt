@@ -8,12 +8,14 @@ const scalewaySlices = createSlice({
     uploadingFilesLoading: false,
     createFolderLoading: false,
     userFiles: [],
+    homeUserFiles:[],
     currentPath: null,
     fromHome:false
   },
   reducers: {
     setUserFiles: (state, action) => {
-      state.userFiles = action.payload;
+      if(state.fromHome) state.homeUserFiles = action.payload;
+      else state.userFiles = action.payload;
     },
     setCurrentPath: (state, action) => {
       state.currentPath = action.payload;
@@ -72,7 +74,11 @@ const scalewaySlices = createSlice({
       })
       .addCase(getUserFiles.fulfilled, (state, action) => {
         state.getFilesLoading = false;
-        state.userFiles = action.payload;
+        console.log('entra al getUserFiles.fulfilled')
+        console.log('entra al state.fromHome',state.fromHome)
+        console.log('entra al action.payload;',action.payload)
+        if(state.fromHome)  state.homeUserFiles = action.payload;
+       else  state.userFiles = action.payload;
       })
       .addCase(changeLocation.fulfilled, (state, action) => {
         state.getFilesLoading = false;
@@ -93,6 +99,7 @@ const scalewaySlices = createSlice({
           );
           if (!exists) {
             state.userFiles.push(file);
+            state.homeUserFiles.push(file);
           }
         });
         state.createFolderLoading = false;

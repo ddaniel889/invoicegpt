@@ -551,6 +551,8 @@ const moveObjectController = async (req, res) => {
       });
     }
 
+
+
     const bucketName = "factura-gpt";
 
     if (!destinationKey.endsWith("/")) {
@@ -567,7 +569,8 @@ const moveObjectController = async (req, res) => {
       // console.log("→ sourceKey for move 1234564334565")
       await deleteObject(bucketName, sourceKey);
 
-      return { success: true, message: "File moved", newKey };
+      return res.status(200).json({ success: true, message: "File moved", newKey });
+      // return { success: true, message: "File moved", newKey };
     } else {
       if (!sourceKey.endsWith("/")) {
         sourceKey += "/";
