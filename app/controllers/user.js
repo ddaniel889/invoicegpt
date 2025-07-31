@@ -564,6 +564,51 @@ const updateAccountController = async (req, res) => {
       .json({ success: false, message: "Failed to update/create account" });
   }
 };
+const selectedWorkspace = async (req, res) => {
+  try {
+    const { workspaceId } = req.body;
+
+    // Asegúrate de que estás autenticando al usuario correctamente
+    const user = req.user;
+    if (!user || !user._id) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+
+    const db = await connectDB("db_accounts");
+
+    // Obtener el documento del usuario
+    const userId = user._id;
+    let existingDoc;
+
+    try {
+      existingDoc = await db.get(userId);
+    } catch (error) {
+      console.error(`No user found with ID: ${userId}`);
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found." });
+    }
+
+    // Actualizar el workspace seleccionado
+    const updatedDoc = {
+      ...existingDoc,
+      selectedWorkspace: workspaceId,
+      _rev: existingDoc._rev,
+    };
+
+    await db.insert(updatedDoc);
+
+    const { _id, _rev, ...sanitizedDoc } = updatedDoc;
+
+    return res.status(200).send(sanitizedDoc);
+  } catch (error) {
+    console.error("Error updating selected workspace:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Failed to update selected workspace" });
+  }
+};
+
 const updateTokensController = async (req, res) => {
   try {
     const { data,id } = req.body;
@@ -4082,5 +4127,6 @@ module.exports = {
   getAccountLastPaymentController: catchedAsync(getAccountLastPaymentController),
   createTableWithInitialDataController: catchedAsync(createTableWithInitialDataController),
   getTokensById, // Exportar la función utilitaria
+  selectedWorkspace: catchedAsync(selectedWorkspace),
 
 };
