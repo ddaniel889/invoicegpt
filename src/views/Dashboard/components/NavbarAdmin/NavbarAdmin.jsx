@@ -85,6 +85,7 @@ import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCom
 
 import MessageDoc from "../MessageDoc/MessageDoc";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate.jsx";
+import { setSelectedWorkspaceId } from "../../../../slices/workspaces.js";
 
 // import { setShowModal } from "../../../../slices/userSlices";
 
@@ -330,6 +331,12 @@ const [newWorkspace,setNewWorkspace] = useState(false)
       (state) => state.user,
       shallowEqual
     );
+
+    useEffect(() => {
+      
+      dispatch(setSelectedWorkspaceId(user?.selectedWorkspace));
+    }, [user])
+    
 
   const { theme } = useSelector((state) => state.theme);
   const { t } = useTranslation("navbarAdmin");

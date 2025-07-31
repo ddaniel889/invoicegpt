@@ -90,6 +90,7 @@ getTokensController,
   getAccountLastPaymentController,
   createTableWithInitialDataController,
   deleteAllTablesAndTableDataController,
+  selectedWorkspace,
 
 
 } = require("../controllers/user");
@@ -123,6 +124,7 @@ userManagerRouter
   .post("/getAllAccounts", authenticateToken, getAllAccountsController)
   .post(`/getImageAccount/:id/avatar`, authenticateToken, getProfileImageById)
   .put("/updateAccount", authenticateToken, updateAccountController)
+  .put("/selectedWorkspace", authenticateToken, selectedWorkspace)
   .put("/updateTokens", authenticateToken, updateTokensController)
     .post("/getTokens", authenticateToken, getTokensController)
   

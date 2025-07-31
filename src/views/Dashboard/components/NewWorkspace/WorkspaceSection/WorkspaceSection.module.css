@@ -5,7 +5,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-
+&:last-child{
+  border-bottom: none;
+}
 p{
     margin: 0;
 }
@@ -71,6 +73,55 @@ p{
   }
 }
 
+.workspaceDataInfo{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  >span{
+    color: #717171;
+  }
+}
+.workspaceSectionLabelName{
+  justify-content: start;
+  .workspaceNameContainer{
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 5px;
+    span{
+      color: #0D0D0D;
+    }
+    input{
+      border: none;
+        outline: none;
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--_75-color);
+        min-height: 21px !important;
+        background-color: var(--f4-background);
+        border-radius: 5px;
+        font-family: "Inter", sans-serif;
+        box-sizing: border-box;
+        width: 100%;
+        field-sizing: content;
+        min-height: 21px !important;
+        padding: 8px 4px;
+    }
+    &:hover{
+      svg{
+        opacity: 1;
+      }
+    }
+    svg{
+      opacity: 0;
+      color: #666666;
+      height: 15px;
+      width: 15px;
+      cursor: pointer;
+    }
+  }
+}
 
 
 .headerCommunity{
@@ -121,6 +172,7 @@ p{
   gap: 10px;
   width: fit-content;
   box-sizing: border-box;
+  width: 70%;
 }
 
 .typeContact button {
@@ -135,7 +187,7 @@ p{
   border-radius: 8px;
   border: 1px solid transparent !important;
   flex: 1;
-  height: 24px;
+  height: 30px;
   max-height: 50px;
   display: flex;
   align-items: center;
@@ -246,6 +298,7 @@ input{
 
 .availableRoles{
   flex-direction: column;
+  align-items: initial;
   .availableRolesHeader{
     width: 100%;
     display: flex;
@@ -269,6 +322,7 @@ input{
 
 .createRoleContainer{
   width: 100%;
+  border-bottom: 1px solid var(--ececf1-border);
 }
 
 .advancedOptions{
@@ -289,6 +343,7 @@ input{
 
 .accessSection{
   border-bottom: 1px solid var(--ececf1-border);
+  padding: 20px 0;
   .accessSectionTitle{
     display: flex;
     align-items: center;
@@ -337,4 +392,48 @@ input{
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.tagsRole{
+  display: flex;
+  width: 100%;
+  gap: 5px;
+  flex-wrap: wrap;
+  
+  .role{
+    background-color: #E4E4E4;
+    color: #4A5565;
+    padding: 2px 8px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 4px;
+    svg{
+      color: #8E9190;
+      cursor: pointer;
+    }
+  }
+}
+
+.RoleSelector{
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 100%;
+  .role{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    p{
+      color: #222222;
+    }
+    span{
+      color: #717171;
+    }
+  }
+}
+
+
+.selectWhichRoleUserCanChoose{
+  color: #717171;
 }

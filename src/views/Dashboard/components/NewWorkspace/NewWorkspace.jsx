@@ -7,13 +7,45 @@ import { ReactComponent as WorkspaceIcon } from "../../assets/WorkspaceIcon.svg"
 import { useTranslation } from "react-i18next";
 import WorkspaceSection from "./WorkspaceSection/WorkspaceSection";
 import TeamWorkspaceSection from "./TeamWorkspaceSection/TeamWorkspaceSection";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  createWorkspacesAction,
+  getWorkspacesByIdAction,
+} from "../../../../actions/workspaces";
 
-const NewWorkspace = ({ setShowWorkspace,setShowInviteToWorkspace,newWorkspace }) => {
+const NewWorkspace = ({
+  setShowWorkspace,
+  setShowInviteToWorkspace,
+  newWorkspace,
+}) => {
   const [t] = useTranslation("accountSetting");
   const [selectedOption, setSelectedOption] = useState(0);
+  const { user } = useSelector((state) => state.user);
+  const dispatch = useDispatch();
+  const [workspaceData, setWorkspaceData] = useState({
+    type: "private",
+    typePay: "free",
+  });
 
   const close = () => {
     setShowWorkspace(false);
+  };
+  const createWorkspaces = async () => {
+    const res = await dispatch(
+      createWorkspacesAction({ workspace: workspaceData, createdBy: user.id })
+    );
+    console.log("respuesta de crear workspace", res);
+    if (res?.meta?.requestStatus == "fulfilled") {
+      close();
+      dispatch(getWorkspacesByIdAction({ userId: user.id }));
+    }
+  };
+
+  const handleCreateUpdateWorkspaces = () => {
+    if (newWorkspace) {
+      createWorkspaces()
+    } else {
+    }
   };
 
   return (
@@ -21,19 +53,27 @@ const NewWorkspace = ({ setShowWorkspace,setShowInviteToWorkspace,newWorkspace }
       <ModalBlackBgTemplate
         close={close}
         customStyle={{
-            maxWidth: '700px',
-            width: '100vw',
-            height: '80vh',
-            minHeight: '80vh',
+          maxWidth: "700px",
+          width: "100vw",
+          height: "80vh",
+          minHeight: "80vh",
         }}
       >
         <HeaderCard
-          title={`${t('worskpace')} 1`}
+          title={`${t("worskpace")} 1`}
           setState={setShowWorkspace}
           titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
         >
           <Button type="white">{t("cancel")}</Button>
-          {selectedOption === 0 ?<Button type="green">{t("save")}</Button> :<Button type="green" action={() => setShowInviteToWorkspace(true)}>{t("invite")}</Button> }
+          {selectedOption === 0 ? (
+            <Button type="green" action={handleCreateUpdateWorkspaces}>
+              {t("save")}
+            </Button>
+          ) : (
+            <Button type="green" action={() => setShowInviteToWorkspace(true)}>
+              {t("invite")}
+            </Button>
+          )}
         </HeaderCard>
 
         <div className={styles.worskpaceSettings}>
@@ -58,9 +98,14 @@ const NewWorkspace = ({ setShowWorkspace,setShowInviteToWorkspace,newWorkspace }
 
           <div className={styles.rightWorkspaceSetting}>
             {selectedOption == 0 ? (
-                <WorkspaceSection setSelectedOption={setSelectedOption} newWorkspace={newWorkspace}/>
+              <WorkspaceSection
+                setSelectedOption={setSelectedOption}
+                newWorkspace={newWorkspace}
+                setWorkspaceData={setWorkspaceData}
+                workspaceData={workspaceData}
+              />
             ) : (
-                <TeamWorkspaceSection/>
+              <TeamWorkspaceSection />
             )}
           </div>
         </div>
