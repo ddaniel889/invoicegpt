@@ -1982,6 +1982,8 @@ console.log('este es el location:',location)
     } catch (error) {
       console.error("Error al parsear infoBill:", error);
     }}
+
+    const createdAt = new Date();
     
     const doc = {
       _id: docId,
@@ -1990,6 +1992,8 @@ console.log('este es el location:',location)
       documentTitle: nameDoc && nameDoc !== 'undefined' ? nameDoc : modifiedFilename,
       content_type: req?.file?.mimetype,
       ETag: cleanETag,
+      createdAt,
+
       ...(contactId && { contactId })
     };
     

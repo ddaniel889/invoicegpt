@@ -54,7 +54,7 @@ import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 // import GetPlusButton from "../GetPlusButton/GetPlusButton";
 // import useSwipe from "../../../../utils/useSwipe";
-import { deletePDF, handleFileUpload } from "../../../../utils/pdfUtils";
+import { deletePDF, fetchMetadataPDF, handleFileUpload } from "../../../../utils/pdfUtils";
 import { useTranslation } from "react-i18next";
 import { selectDocument } from "../../../../slices/userSlices";
 import TruncatedText from "./TruncatedText/TruncatedText";
@@ -139,6 +139,7 @@ export default function FileExplorer({
   }, [dispatch, path]);
 
   useEffect(() => {
+    console.log('entra aca useEffect de tempPath')
     dispatch(setCurrentPath(tempPath));
   }, [tempPath]);
 
@@ -157,6 +158,11 @@ export default function FileExplorer({
 
   const [draggedItem, setDraggedItem] = useState(null);
   const [dropTarget, setDropTarget] = useState(null);
+
+  const userLocalStorage = localStorage.getItem("user");
+    const parsedUser = userLocalStorage
+      ? JSON.parse(userLocalStorage)
+      : null;
 
   const handleDragStart = (e, item) => {
     setDraggedItem(item);
@@ -193,6 +199,8 @@ export default function FileExplorer({
     const folderName = folderSegments[folderSegments.length - 1];
     const targetFolderKey = `${destinationKey}${folderName}/`;
 
+    
+
     const updated = userFiles.map((item) => {
       if (item.Key.startsWith(sourceKey)) {
         if (item.Key === sourceKey) {
@@ -227,7 +235,7 @@ export default function FileExplorer({
     dispatch(setUserFiles(updatedFiles));
   };
 
-  const handleDrop = (e, targetItem) => {
+  const handleDrop = async (e, targetItem) => {
     if (e?.preventDefault) {
       e.preventDefault();
     }
@@ -244,13 +252,18 @@ export default function FileExplorer({
 
     dispatchLocalMove(sourceKey, destinationKey, isFolder);
 
-    dispatch(
+   await  dispatch(
       moveObject({
         sourceKey,
         destinationKey,
         isFolder,
       })
     );
+
+    await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+                              dispatch(setFromHome(true))
+                              await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+                              dispatch(setFromHome(false))
 
     setDraggedItem(null);
     setDropTarget(null);
@@ -341,6 +354,8 @@ export default function FileExplorer({
   const renderBreadcrumbs = () => {
     if (!currentPath) return null;
 
+    console.log('entra en renderBreadcrumbs',currentPath)
+
     const pathSegments = currentPath.split("/").filter(Boolean);
 
     if (pathSegments.length && pathSegments[0] === user.id) {
@@ -411,6 +426,7 @@ export default function FileExplorer({
 
   
   useEffect(() => {
+    console.log('entra el useEffect de userFilters,currentPath',currentPath)
     const getFilesS3 = async () => {
       console.log('userFilters',userFilters)
       const userLocalStorage = localStorage.getItem("user");
@@ -663,11 +679,22 @@ export default function FileExplorer({
 
       const pdfFiles = files.filter((file) => file.type === "application/pdf");
 
+      console.log('entra por aca el doc handleDropFiles')
+
       if (pdfFiles.length > 0) {
         try {
           for (const file of pdfFiles) {
             await handleFileUpload(file, ETag);
           }
+          const userLocalStorage = localStorage.getItem("user");
+          const parsedUser = userLocalStorage
+            ? JSON.parse(userLocalStorage)
+            : null;
+      
+          dispatch(setFromHome(true))
+          await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+          dispatch(setFromHome(false))
+
         } catch (error) {
           console.error("Error al subir archivo(s):", error);
         }
@@ -698,6 +725,10 @@ export default function FileExplorer({
     const oldUserFiles = userFiles;
     const newUserFiles = removeItemLocally(oldUserFiles, item);
 
+
+    dispatch(setFromHome(true))
+    dispatch(setUserFiles(newUserFiles));
+    dispatch(setFromHome(false))
     dispatch(setUserFiles(newUserFiles));
 
     dispatch(deleteObject({ key: item.Key, isFolder: item.Key.endsWith("/") }))
@@ -706,6 +737,13 @@ export default function FileExplorer({
         console.error("Delete failed, reverting local change:", error);
         dispatch(setUserFiles(oldUserFiles));
       });
+      const fn = async () => {
+        const metadata = await fetchMetadataPDF(item.ETag.replace(/^"|"$/g, ''));
+        console.log('esto es metadata',metadata)
+        deletePDF(metadata?._id)
+      }
+      fn()
+
 
 
     if (id === item.ETag) {
@@ -762,7 +800,11 @@ export default function FileExplorer({
     const parsedUser = userLocalStorage
       ? JSON.parse(userLocalStorage)
       : null;
+
     await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+    dispatch(setFromHome(true))
+    await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+    dispatch(setFromHome(false))
   };
   function removeItemLocally(userFiles, item) {
 
@@ -870,6 +912,11 @@ export default function FileExplorer({
       />
     </>)
   };
+
+  // const userLocalStorage = localStorage.getItem("user");
+  //   const parsedUser = userLocalStorage
+  //     ? JSON.parse(userLocalStorage)
+  //     : null;
 
   return (
     <>
@@ -1036,7 +1083,7 @@ export default function FileExplorer({
                                 const newFolder = tempFileNames[item.Key];
 
                                 setRenameFolder(null);
-
+                                //aca
                                 await dispatch(
                                   updateNameFolderS3({
                                     userId,
@@ -1044,12 +1091,19 @@ export default function FileExplorer({
                                     newFolder,
                                   })
                                 );
+                                
+                      await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+    dispatch(setFromHome(true))
+    await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+    dispatch(setFromHome(false))
+
+
                               }
                             }}
                             onClick={(e) => {
                               e.stopPropagation();
                             }}
-                            onBlur={() => {
+                            onBlur={async () => {
                               const keyParts = item.Key.split("/");
                               const userId = keyParts[0];
                               const oldFolder = keyParts[1];
@@ -1057,13 +1111,18 @@ export default function FileExplorer({
 
                               setRenameFolder(null);
 
-                              dispatch(
+                             await  dispatch(
                                 updateNameFolderS3({
                                   userId,
                                   oldFolder,
                                   newFolder,
                                 })
                               );
+
+                              await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+    dispatch(setFromHome(true))
+    await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+    dispatch(setFromHome(false))
                             }}
                           />
                         ) : (
@@ -1129,7 +1188,7 @@ export default function FileExplorer({
                               }
                               setFileNameS3(item.Key.split("/").pop());
                               dispatch(selectDocument({ item }));
-                              navigate("/admin/panel/" + uuid);
+                              navigate("/admin/panel/" + (uuid || item.ETag.replace(/"/g, "")));
 
                               // navigate(`/admin/panel/${item.ETag.replace(/^"|"$/g, "")}`);
                               // setSelectedFileS3(item);
