@@ -13,6 +13,7 @@ const ColorPicker = ({
   setColor,
   presetColors,
   setPresetColors,
+  addPresetColor,
   setShowColorPicker,
 }) => {
   const { t } = useTranslation("navbarAdmin");
@@ -28,7 +29,7 @@ const ColorPicker = ({
 
   const confirmColorSelection = () => {
     if (!presetColors.includes(tempColor)) {
-      setPresetColors([...presetColors, tempColor]); 
+      addPresetColor(tempColor);
     }
     
   };

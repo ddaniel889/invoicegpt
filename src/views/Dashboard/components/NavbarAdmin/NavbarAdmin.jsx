@@ -85,6 +85,7 @@ import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCom
 
 import MessageDoc from "../MessageDoc/MessageDoc";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate.jsx";
+import useColors from "../../../../hooks/NavbarAdmin/useColors.js";
 
 // import { setShowModal } from "../../../../slices/userSlices";
 
@@ -135,6 +136,8 @@ const [newWorkspace,setNewWorkspace] = useState(false)
 
   const [elapsedTime, setElapsedTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+
+  
 
 
 
@@ -597,12 +600,15 @@ const [newWorkspace,setNewWorkspace] = useState(false)
   //   setDeleteChats(false);
   // };
 
+  // TODO: Bring this data from the backend
+  // -----------------------------------------------------------
   const [colors, setColors] = useState({
     color1: user?.colorPrimary || "#000000",
     color2: user?.colorSecundary || "#10A37F",
   });
+  const { presetColors, setPresetColors, addPresetColor } = useColors();
 
-  const [presetColors, setPresetColors] = useState([]);
+  
 
 
   const handleSetColor = (key, newColor) => {
@@ -611,6 +617,8 @@ const [newWorkspace,setNewWorkspace] = useState(false)
       [key]: newColor,
     }));
   };
+// -----------------------------------------------------------
+
   // const [showCorporativeModal, setShowCorporativeModal] = useState(false);
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
@@ -892,6 +900,8 @@ const [newWorkspace,setNewWorkspace] = useState(false)
     } else {
       setIsMenuOpen(false);
     }
+
+
   }, [showModal]);
 
   const menuItems = [
@@ -1133,7 +1143,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
 
   const clickTimeout = useRef(null);
   
-  console.log('NavbarAdmin main render, showModal:', showModal); // Debug
   
   return (
     <>
@@ -1749,6 +1758,7 @@ const [newWorkspace,setNewWorkspace] = useState(false)
           color={colors[showColorPicker]}
           setColor={(newColor) => handleSetColor(showColorPicker, newColor)}
           presetColors={presetColors}
+          addPresetColor={addPresetColor}
           setPresetColors={setPresetColors}
         />
       )}
