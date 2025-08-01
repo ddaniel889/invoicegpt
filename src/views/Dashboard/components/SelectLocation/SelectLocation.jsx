@@ -20,6 +20,7 @@ import useCloseOnEsc from "../../../../utils/useClose";
 import { useTranslation } from "react-i18next";
 import { handleFileUpload } from "../../../../utils/pdfUtils";
 import { setShowModal } from "../../../../slices/userSlices";
+import { setFromHome } from "../../../../slices/scalewaySlices";
 
 const SelectLocation = ({
   onClose,
@@ -239,9 +240,14 @@ const SelectLocation = ({
    
         const userLocalStorage = localStorage.getItem("user");
         const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
+
+        console.log('esto es selectedLocation',selectedLocation)
        
-        await handleFileUpload(file, location);
+        await handleFileUpload(file, location,"","","","",selectedLocation);
         await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken }));
+        dispatch(setFromHome(true))
+          await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+          dispatch(setFromHome(false))
         img.src = objectUrl;
 
         setIsLoading(false);

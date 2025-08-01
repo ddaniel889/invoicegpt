@@ -44,12 +44,14 @@ getTokensController,
   getUploadedFilesController,
   getUniqueFileController,
   deleteFileController,
+  deleteManyFilePDFController,
   sendEmailUser,
   createVariable,
   getVariablesByType,
   updateVariableSelected,
   deleteVariable,
   getFileMetadataController,
+  weighFolderController,
   deleteBillingDetailController,
   getProfileImageById,
   getPdfAsBase64Controller,
@@ -153,7 +155,10 @@ userManagerRouter
   
   .get("/get-file-pdf/:etag", authenticateToken, getUniqueFileController)
   .get("/get-metadata-file-pdf/:etag", authenticateToken, getFileMetadataController)
+  .get("/weigh-folder/:currentPath(.*)", authenticateToken, weighFolderController)
+  
   .delete("/delete-file-pdf/:key", authenticateToken, deleteFileController)
+  .delete("/delete-many-file-pdf/:currentPath(.*)", authenticateToken, deleteManyFilePDFController)
   .get("/getPdfBase64/:pdfId", authenticateToken, getPdfAsBase64Controller)
   .get("/getUniqueFileWithPdfBase64/:etag", authenticateToken, getUniqueFileWithPDFBase64Controller)
   

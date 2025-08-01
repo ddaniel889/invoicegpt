@@ -209,7 +209,9 @@ export default function InvoicePanel() {
   console.log('userFiles',userFiles)
   useEffect(() => {
     if (userFiles && id) {
-      const found = userFiles.find(file => file.Key.includes(id));
+      let found = userFiles.find(file => file.Key.includes(id));
+      
+      if (!found) found = userFiles.find(file => file.ETag.includes(id));
       if (!found) {
         setSelectedFile(null);
         return;
