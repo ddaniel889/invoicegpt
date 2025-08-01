@@ -57,7 +57,8 @@ const GeneralSettings = ({
   setShowInviteToWorkspace,
   configuration,
   setConfiguration,
-  setNewWorkspace
+  setNewWorkspace,
+  setWorkspaceData
 }) => {
   const [t] = useTranslation("accountSetting");
   const dispatch = useDispatch();
@@ -128,6 +129,11 @@ const GeneralSettings = ({
       icon: <WorkspaceIcon />,
       label: t("Workspace"),
     },
+    {
+      id: "team",
+      icon: <WorkspaceIcon />,
+      label: t("team"),
+    },
    
     {
       id: "dataControls",
@@ -176,7 +182,7 @@ const GeneralSettings = ({
     speech:() => (<Speech userData={userData} setUserData={setUserData}/>),
     team: () => (<Team />),
     getPlus: () => (<GetPlus />),
-    workspace: () => (<Workspace showWorkspace={showWorkspace} setShowWorkspace={setShowWorkspace} setShowInviteToWorkspace={setShowInviteToWorkspace}/>),
+    workspace: () => (<Workspace showWorkspace={showWorkspace} setShowWorkspace={setShowWorkspace} setNewWorkspace={setNewWorkspace} setShowInviteToWorkspace={setShowInviteToWorkspace} setWorkspaceData={setWorkspaceData}/>),
     dataControls: () => (<DataControls setDeleteChats={setDeleteChats} setTypeDelete={setTypeDelete} setShowSidebar={setShowSidebar} />),
     connectedApps: () => ( <ConnectedApps openModalAutomate={openModalAutomate} setShowTokenModal={setShowTokenModal} /> ),
     security: () => (<Security />),
@@ -187,8 +193,8 @@ const GeneralSettings = ({
       settingsOptions.map(({ id, icon, label }) => (
         <li
           key={id}
-          onClick={() => id !== "team" && handleClick(id)}
-          className={`${selectedOption === id ? styles.selected : ""} ${id === "team" && styles.disabledOption} ${id == 'getPlus' && styles.getPlusOption}`}
+          onClick={() =>handleClick(id)}
+          className={`${selectedOption === id ? styles.selected : ""}  ${id == 'getPlus' && styles.getPlusOption}`}
         >
           {icon} {label}
         </li>
@@ -213,7 +219,6 @@ const GeneralSettings = ({
     ? settingsComponents[selectedOption]
     : null;
 
-    console.log('SelectedComponent', selectedOption, SelectedComponent)
 
   const handleSave = async () => {
     console.log('esto es userData',userData)

@@ -8,17 +8,33 @@ import { ReactComponent as StarIcon } from "../../../assets/RoundedStar.svg";
 import { useTranslation } from "react-i18next";
 import EditableInput from "../../AccountSettings/EditableInput/EditableInput";
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
-const InviteToWorkspace = ({ setShowInviteToWorkspace,userToInvite,setUserToInvite,setShowMergePlan }) => {
+import AvailableRoles from "../WorkspaceSection/AvailableRoles";
+import { useDispatch } from "react-redux";
+import { inviteMembersToWorkspaceAction } from "../../../../../actions/workspaces";
+const InviteToWorkspace = ({
+  setShowInviteToWorkspace,
+  userToInvite,
+  setUserToInvite,
+  setShowMergePlan,
+  workspaceData,
+  setWorkspaceData,
+}) => {
   const [t] = useTranslation("accountSetting");
-
+const dispatch = useDispatch()
   const close = () => {
     setShowInviteToWorkspace(false);
+    setUserToInvite(null)
   };
 
   const handleChange = ({ name, newValue }) => {
     const updatedData = { ...userToInvite, [name]: newValue };
     setUserToInvite(updatedData);
   };
+
+  const inviteMembersToWorkspace = async () => {
+const res = await dispatch(inviteMembersToWorkspaceAction({emails:userToInvite?.userEmail, workspaceId:workspaceData._id, role:userToInvite?.role }))
+console.log('respuesta de invitar miembros',res)
+  }
 
   return (
     <ModalBlackBgTemplate
@@ -32,11 +48,11 @@ const InviteToWorkspace = ({ setShowInviteToWorkspace,userToInvite,setUserToInvi
     >
       <HeaderCard
         title={`${t("inviteTo")} `}
-        setState={setShowInviteToWorkspace}
+        setState={close}
         titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
       >
         <Button type="white">{t("cancel")}</Button>
-        <Button type="green" action={() => setShowInviteToWorkspace(true)}>
+        <Button type="green" action={inviteMembersToWorkspace}>
           {t("invite")}
         </Button>
       </HeaderCard>
@@ -44,35 +60,23 @@ const InviteToWorkspace = ({ setShowInviteToWorkspace,userToInvite,setUserToInvi
         <div className={styles.workspaceSectionLabel}>
           <div className={styles.mergPlanContainer}>
             <div>
-              <p>{t("mergePlan")}</p>
-
-              <div className={styles.mergePlanSwitchContainer}>
-                <StarIcon className={true && styles.activeMerge} />
-                <label className={styles.switch}>
-                  <input
-                    type="checkbox"
-                    checked={userToInvite?.mergePlanChecked}
-                    onChange={(e) => {
-                        if(userToInvite?.mergePlanChecked){
-                            setUserToInvite((prev) => ({
-                                ...prev,
-                                mergePlanChecked: e.target.checked,
-                            }));
-                        }else{
-                            setShowMergePlan(true)
-                        }
-                    }}
-                  />
-                  <span className={`${styles.slider} `}></span>
-                </label>
+              <div className={styles.emailContainer}>
+                <p>{t("email")}</p>
+                <span>{t("emailsSeparatedByComma")}</span>
               </div>
-            </div>
-
-            <div>
-              <p>{t("email")}</p>
               <div className={styles.inputContainer}>
                 <TwoPeopleGreen />
-                <input type="text" placeholder="example@gmail.com" value={userToInvite.userEmail} onChange={(e) => handleChange({name:'userEmail',newValue: e.target.value})}/>
+                <input
+                  type="text"
+                  placeholder="example@gmail.com"
+                  value={userToInvite?.userEmail}
+                  onChange={(e) =>
+                    handleChange({
+                      name: "userEmail",
+                      newValue: e.target.value,
+                    })
+                  }
+                />
               </div>
             </div>
           </div>
@@ -82,96 +86,17 @@ const InviteToWorkspace = ({ setShowInviteToWorkspace,userToInvite,setUserToInvi
           <p>{t("invitationEmail")}</p>
 
           <Button headerStyle={{ borderRadius: "999px" }} type="white">
-            {t("changeDefault")}
+            {t("see")}
           </Button>
         </div>
-        <div className={`${styles.workspaceSectionLabel} ${styles.editableInputContainer}`}>
-          <EditableInput
-            placeholder={t("unknow")}
-            label={t("name")}
-              value={userToInvite?.name}
-            name="name"
-              onSave={handleChange}
-            oneRow={true}
-            customStyles={styles.noPadding}
-          />
-        </div>
-        <div className={`${styles.workspaceSectionLabel} ${styles.editableInputContainer}`}>
-          <EditableInput
-            placeholder={t("unknow")}
-            label={t("rol")}
-              value={userToInvite?.rol}
-            name="rol"
-              onSave={handleChange}
-            oneRow={true}
-            customStyles={styles.noPadding}
-          />
-        </div>
 
-        <div className={styles.workspaceSectionLabel}>
-          <div>
-            <p>{t("access")}</p>
-            <span className={styles.descSection}>{t("requestAccess")}</span>
-          </div>
-
-          <div>
-            <CustomDropdown
-              placeholder={t('selectAccessType')}
-              options={["admin"]}
-              selectedOption={userToInvite.accessType}
-              setSelectedOption={(option) => {
-                setUserToInvite((prev) => ({
-                    ...prev,
-                    accessType:option
-                }))
-      
-              }}
-            />
-          </div>
-        </div>
-
-        <div className={styles.workspaceSectionLabel}>
-          <p>{t("syncAutomations")}</p>
-
-          <div>
-            <label className={styles.switch}>
-              <input
-                type="checkbox"
-                checked={userToInvite?.syncAutomate}
-                onChange={(e) => {
-                  setUserToInvite((prev) => ({
-                    ...prev,
-                    syncAutomate: e.target.checked,
-                  }));
-                }}
-              />
-              <span className={`${styles.slider} ${styles.bgBlack}`}></span>
-            </label>
-          </div>
-        </div>
-
-
-        <div className={styles.workspaceSectionLabel}>
-          <p>{t("syncContacts")}</p>
-
-          <div>
-            <label className={styles.switch}>
-              <input
-                type="checkbox"
-                checked={userToInvite?.syncContacts}
-                onChange={(e) => {
-                  setUserToInvite((prev) => ({
-                    ...prev,
-                    syncContacts: e.target.checked,
-                  }));
-                }}
-              />
-              <span className={`${styles.slider} ${styles.bgBlack}`}></span>
-            </label>
-          </div>
-        </div>
-
-        
+        <AvailableRoles
+          workspaceData={workspaceData}
+          setWorkspaceData={setWorkspaceData}
+          setUserToInvite={setUserToInvite}
+          userToInvite={userToInvite}
+          InviteToWorkspace={true}
+        />
       </div>
     </ModalBlackBgTemplate>
   );

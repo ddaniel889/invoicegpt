@@ -4,7 +4,7 @@ const fs = require("fs");
 const { authenticateToken } = require("../middlewares/auth/auth");
 
 const multer = require("multer");
-const { createWorkspaceController, getWorkspacesByMemberController } = require("../controllers/workspaces");
+const { createWorkspaceController, getWorkspacesByMemberController, inviteUsersToWorkspaceController, getMembersSelectedWorkspacesController, updateMemberStatusController } = require("../controllers/workspaces");
 
 
 const workspacesManagerRouter = Router();
@@ -15,10 +15,10 @@ const upload = multer({ storage: storage });
 
 
 workspacesManagerRouter
-  .post("/create-workspace", createWorkspaceController)
-  .get("/get-workspace-by-id/:userId", getWorkspacesByMemberController)
-//   .get("/db/backup", downloadBackup)
- 
+  .post("/create-workspace",authenticateToken, createWorkspaceController)
+  .get("/get-workspace-by-id/:userId",authenticateToken, getWorkspacesByMemberController)
+  .post("/invite-members-to-workspace",authenticateToken, inviteUsersToWorkspaceController)
+  .get("/get-members-selected-workspaces",authenticateToken, getMembersSelectedWorkspacesController)
+  .post("/update-member-status",authenticateToken, updateMemberStatusController)
 
- 
 module.exports = workspacesManagerRouter;
