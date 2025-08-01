@@ -85,7 +85,7 @@ import { updateAsset } from "../../../../../../actions/assets.js";
 import { deleteObject, duplicateFolderFiles, getUserFiles, moveObject, updateNameFolderS3 } from "../../../../../../actions/scaleway.js";
 import { setCurrentPath, setFromHome, setUserFiles } from "../../../../../../slices/scalewaySlices.js";
 import { selectDocument } from "../../../../../../slices/userSlices.js";
-import { fetchMetadataPDF, handleFileUpdate,deletePDF } from "../../../../../../utils/pdfUtils.js";
+import { fetchMetadataPDF, handleFileUpdate,deletePDF, deleteManyPDF, weighFolder } from "../../../../../../utils/pdfUtils.js";
 
 const NavigationTabs = ({ tabs, activeTab, onTabChange, totalPagination, limit, page, setPage, setLimit,tabEffect }) => {
 
@@ -213,20 +213,22 @@ const IncomeSection = ({ incomes, t , incomeRef}) => {
 
 
 
-const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleDownload }) => {
+const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleDownload,
+  userFiles
+ }) => {
 
  
-   const { 
-    // currentPath,
-    userFiles: globalUserFiles,
-      getFilesLoading, uploadingFilesLoading, homeUserFiles } =
-  useSelector((state) => state.scaleway);
+  //  const { 
+  //   // currentPath,
+  //   userFiles: globalUserFiles,
+  //     getFilesLoading, uploadingFilesLoading, homeUserFiles } =
+  // useSelector((state) => state.scaleway);
 
   // console.log('esto es homeUserFiles',homeUserFiles)
   // console.log('esto es globalUserFiles',globalUserFiles)
 
 
-  const userFiles = homeUserFiles
+  // const userFiles = homeUserFiles
   console.log('esto es userFiles',userFiles)
   
 
@@ -437,7 +439,7 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
                   return (<DocumentItem t={t} searchQuery={searchQuery} user={user} setSelectedFileS3={setSelectedFileS3}
                     tempFileNames={tempFileNames} setTempFileNames={setTempFileNames} item={item} index={index} isFolder={isFolder}
                     fileName={fileName} uuid={uuid} draggedItemRef={draggedItemRef} id={id} handleDownload={handleDownload} 
-                    setCurrentPath={setCurrentPath} currentPath={currentPath}/>)})
+                    setCurrentPath={setCurrentPath} currentPath={currentPath} userFiles={userFiles}/>)})
                 )}
                 
                   </div>
@@ -512,17 +514,17 @@ const IncomeItem = ({ income }) => {
 const DocumentItem = ({t, key, document,searchQuery,user,
   setSelectedFileS3,setTempFileNames,tempFileNames,item,
   index,isFolder,fileName,uuid,draggedItemRef, id,handleDownload,
-  setCurrentPath,currentPath}) => {
+  setCurrentPath,currentPath,userFiles}) => {
 
     // console.log('esto es item', item)
     // console.log('esto es isFolder', isFolder)
-    
+    // console.log('esto es currentPath', currentPath)
 
 
-  const { 
-    // currentPath,
-     userFiles, getFilesLoading, uploadingFilesLoading } =
-  useSelector((state) => state.scaleway);
+  // const { 
+  //   // currentPath,
+  //    userFiles, getFilesLoading, uploadingFilesLoading } =
+  // useSelector((state) => state.scaleway);
   
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -546,7 +548,7 @@ const DocumentItem = ({t, key, document,searchQuery,user,
         const metadata = await fetchMetadataPDF(item.ETag.replace(/^"|"$/g, ''));
         // console.log('esto es metadata',metadata)
         setMetadataFiles(metadata)
-        setOptionSelected(metadata?.stateStripe === "undefined" ? "Seleccione estado" : metadata?.stateStripe)
+        setOptionSelected(metadata?.stateStripe === "undefined" ? "Seleccione estado" : metadata?.stateStripe ? metadata?.stateStripe : "Seleccione estado")
         // setInitialColor(colors[options.findIndex(option => option == metadata.stateStripe)])
         setSelectedColor(colors[options.findIndex(option => option == metadata?.stateStripe)])
       }
@@ -659,6 +661,8 @@ const inputRefs = useRef({});
           isFolder,
         })
       );
+
+      if(!isFolder) handleFileUpdate({destinationKey, eTag:draggedItem.ETag.replace(/^"|"$/g, '')})
 
       await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
                               dispatch(setFromHome(true))
@@ -845,7 +849,8 @@ const inputRefs = useRef({});
         dispatch(setUserFiles(oldUserFiles));
       });
 
-      deletePDF(metadataFiles?._id)
+      if(item.Key.endsWith("/"))  deleteManyPDF(item.Key)
+      else deletePDF(metadataFiles?._id)
 
 
     if (id === item.ETag) {
@@ -910,18 +915,25 @@ const inputRefs = useRef({});
   const match = item?.Key?.match(/^account_([^_]+@[^_]+)\_/);
 
 const userName = match ? match[1] : null;
+const [folderSize, setFolderSize] = useState(null) // Inicializar con null para que el useEffect se ejecute
 
+useEffect(() => {
+  if (isFolder && item.Key) {
+    const getFolderSize = async () => {
+      try {
+        const response = await weighFolder(item.Key);
+        setFolderSize(response.totalSize); // Asegúrate de que response.totalSize es el valor correcto
+      } catch (error) {
+        console.error("Error al obtener el peso de la carpeta:", error);
+        setFolderSize(0); // O manejar el error de otra manera, por ejemplo, mostrar un guion
+      }
+    };
+    getFolderSize();
+  }
+}, [isFolder, item.Key]); // Dependencias: isFolder y item.Key
 
+  console.log('esto es folderSize',folderSize) // Este console.log ahora reflejará el estado después de la llamada asíncrona
   const options =[t('Paid'), t('pending'),t('defaulted'),t('due'),t('voided'),t('draft')]
-
-  // const customOptions =[
-  //   {key:t("paid"), name: t('Paid'),label: <span style={{color:"#009F7A", fontWeight: "bold"}}>{t('Paid')}</span>},
-  //   {key:t("pending"), name: t('pending') ,label: <span style={{color:"#FF9D00", fontWeight: "bold"}}>{t('pending')}</span>},
-  //    {key:t("fail"), name: t('defaulted') ,label: <span style={{color:"#FF5500", fontWeight: "bold"}}>{t('defaulted')}</span>},
-  //     {key:t("defeated"), name: t('due') ,label: <span style={{color:"#C5221F", fontWeight: "bold"}}>{t('due')}</span>},
-  //      {key:t("canceled"), name: t('voided') ,label: <span style={{color:"#8A0300", fontWeight: "bold"}}>{t('voided')}</span>},
-  //       {key:t("draft"), name: t('draft') ,label: <span style={{color:"#4F5660", fontWeight: "bold"}}>{t('draft')}</span>},
-  //   ]
 
     const colors = ["#009F7A",
     "#FF9D00",
@@ -1058,7 +1070,7 @@ const userName = match ? match[1] : null;
                           </span>):
                               <div className={style.notFolderContainer} style={{display:"flex:", flexDirection:"columns"}}>
                                 <div style={{display: "flex", alignItems: "center", gap: "5px"}}>
-                             <span>.{metadataFiles?.type}</span> 
+                             <span>{(tempFileNames[item.Key] || fileName)}</span> 
                              <div style={{background:"#0000ff", height:"2px", width:"2px", padding:"3px", borderRadius:"100%", border: "2px solid #22222233"}}></div>
                              <div style={{background:"#b07974", height:"2px", width:"2px", padding:"3px", borderRadius:"100%", border: "2px solid #22222233"}}></div>
                                 </div>
@@ -1076,10 +1088,9 @@ const userName = match ? match[1] : null;
              <span className={style.clear}>{`${t('createdBy')} ${userName ? userName : ""}  ${metadataFiles?.createdAt ? formatAgoDate({ dateString: metadataFiles.createdAt, t }): item?.LastModified ? formatAgoDate({ dateString: item.LastModified, t }): t("just_now")}`}</span>
            </div>
          <div className={ document?.separation == "point" && style.pointSeparator} style={{marginLeft:"5px"}}></div>
-          { metadataFiles?._attachments?.[metadataFiles?.documentTitle]?.length &&  
-          <span style={{ whiteSpace: "nowrap",borderRight: document?.type == "folder" && "none", paddingRight: document?.type == "folder" &&"10px" }} 
+          <span style={{ whiteSpace: "nowrap" }} 
           className={ true ? style.barSeparator : document?.separation == "point" ? style.pointsSeparator : style.lessSeparator }>
-            {item?.Size ? formatBytes(item.Size,0) : metadataFiles?._attachments?.[metadataFiles?.documentTitle]?.length ? formatBytes(metadataFiles?._attachments?.[metadataFiles?.documentTitle]?.length,0) : null}</span>}
+            {isFolder ? (folderSize !== null ? formatBytes(folderSize,0) : 'Cargando...') : (item?.Size ? formatBytes(item.Size,0) : (metadataFiles?._attachments?.[metadataFiles?.documentTitle]?.length ? formatBytes(metadataFiles?._attachments?.[metadataFiles?.documentTitle]?.length,0) : null))}</span>
           {document?.type != "folder" &&  <div className={document?.separation == "point" && style.pointSeparator} style={{marginRight:"10px"}}></div>}
          </div>
        {!isFolder &&   
@@ -1765,6 +1776,9 @@ const LeftPanel = ( {incomeRef,
     error,
     selectedAgentSlice,
   } = useSelector((state) => state.agents);
+
+     const {  homeUserFiles } =
+  useSelector((state) => state.scaleway);
  
 
   const { chatList, searchTerm: searchTermState } = useSelector(
@@ -1927,6 +1941,20 @@ useEffect(() => {
     }
   };
 
+  // useEffect(() => {
+  //   const getFilesS3 = async () => {
+  //     const userLocalStorage = localStorage.getItem("user");
+  //     const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
+  //     dispatch(setFromHome(true))
+  //    await dispatch(
+  //       getUserFiles({ userId: user?.id, token: parsedUser?.accessToken })
+  //     );
+  //     dispatch(setFromHome(false))
+  //   }
+
+  //   getFilesS3()
+  // }, [user, localStorage.getItem("user")])
+
 
   useEffect(() => {
     dispatch(fetchByMenu({ query: searchQuery }));
@@ -1991,183 +2019,76 @@ useEffect(() => {
       ...filteredChats.map(chat => ({ ...chat, type: 'chat' })).slice(0, 1)
     ];
   }, [agents, chatList]);
-
-
+ 
+  
   const filteredDocuments = useMemo(() => {
-    if (searchQuery.length === 0) {
+    let processedDocuments = homeUserFiles || []; // Inicia con todos los documentos o un array vacío
 
-      // return userFiles.map(file => {
+    const dateOrder = selectedOption.dateOrder
+    const sortAlpha = selectedOption["Orden Alfabético"]
+    const sortDate = selectedOption.dateFilter
+  
+    // 1. Aplicar filtro de búsqueda
+    if(searchQuery){
+      processedDocuments = processedDocuments.filter(file => {
+        const isFolder = file?.Key?.endsWith("/");
+        const fileName = isFolder
+          ? file.Key.split("/").slice(-2, -1)[0]
+          : file.Key.split("/").pop();
+        return fileName?.toLowerCase().includes(searchQuery?.toLowerCase());
+      });
+    } 
 
-      //   let termination = file.key.split("/")
-      //   let type
-      //   let title
-      //   if(termination.length == 2) {
-      //     let secondpart = [...termination]
-      //    title = secondpart.pop().split("_").slice(1,-1).join("")
-      //    termination =  termination.pop().split(".").pop()
-      //   } else  if(termination.length > 2) {
-      //     type = "folder"
-      //     title = termination.at(-2)
-      //   }
-
-      //   return {id : file.key,
-      //     capacity: formatBytes(file.Size),
-      //     termination: termination,
-      //     type: type,
-      //     title: title
-      //   }
-      // }) 
-      
-    return  [
-        {
-          id: 'T001',
-          status: 'Aprobado',
-          statusColor: 'approved',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'folder',
-          category: 'Gastos Operativos',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: false,
-          title:"Facturas",
-          separation:"bar",
-          username:"username",
-          capacity:"32GB",
-          date:"date",
-          
-        },
-        {
-          id: 'T002',
-          status: 'Aprobado',
-          statusColor: 'approved',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'folder',
-          category: 'Gastos Operativos',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: true,
-          title:"Recibos",
-          separation:"point",
-          username:"username",
-          date:"date",
-          capacity:"32GB",
-        },
-         {
-          id: 'T003',
-          status: 'Aprobado',
-          statusColor: 'fail',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'Factura',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: false,
-          username:"username",
-           capacity:"32GB",
-          date:"date",
-          separation:"bar",
-          termination:".txt",
-          concept:"Concepto",
-          category:"Categoría"
-          
-        },
-        {
-          id: 'T004',
-          status: 'Aprobado',
-          statusColor: 'pending',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'Presupuesto',
-          concept: 'Gastos Operativos',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: true,
-          username:"username",
-           capacity:"32GB",
-          date:"date",
-          separation:"point",
-          termination:".jpg",
-          category:"Factura",
-        },
-        {
-          id: 'T005',
-          status: 'Aprobado',
-          statusColor: 'defeated',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'Presupuesto',
-          concept: 'Gastos Operativos',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: true,
-          username:"username",
-           capacity:"32GB",
-          date:"date",
-          separation:"bar",
-          termination:".pdf",
-          category:"Factura",
-        },
-         {
-          id: 'T006',
-          status: 'Aprobado',
-          statusColor: 'paid',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'Presupuesto',
-          concept: 'Gastos Operativos',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: true,
-          username:"username",
-           capacity:"32GB",
-          date:"date",
-          separation:"bar",
-          termination:".pdf",
-          category:"Factura",
-        },
-         {
-          id: 'T007',
-          status: 'Aprobado',
-          statusColor: 'canceled',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'Presupuesto',
-          concept: 'Gastos Operativos',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: true,
-          username:"username",
-           capacity:"32GB",
-          date:"date",
-          separation:"bar",
-          termination:".pdf",
-          category:"Factura",
-        },
-         {
-          id: 'T008',
-          status: 'Aprobado',
-          statusColor: 'draft',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'Presupuesto',
-          concept: 'Gastos Operativos',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: true,
-          username:"username",
-           capacity:"32GB",
-          date:"date",
-          separation:"bar",
-          termination:".pdf",
-          category:"Factura",
-        },
-      ];
-    } else {
-      return [];
+    // 2. Aplicar filtro por fecha
+    if (sortDate) {
+      const now = new Date();
+      let limitDate = new Date();
+      switch (sortDate) {
+        case "1month": limitDate.setMonth(now.getMonth() - 1); break;
+        case "3month": limitDate.setMonth(now.getMonth() - 3); break;
+        case "6month": limitDate.setMonth(now.getMonth() - 6); break;
+        case "1year": limitDate.setFullYear(now.getFullYear() - 1); break;
+        default: limitDate = null;
+      }
+      if (limitDate) {
+        processedDocuments = processedDocuments.filter(item => {
+          return item.LastModified && new Date(item.LastModified) >= limitDate;
+        });
+      }
     }
-  }, [searchQuery]);
+
+    // 3. Aplicar ordenamiento por fecha
+    if (dateOrder) {
+      processedDocuments = [...processedDocuments].sort((a, b) => {
+        const aDate = a.LastModified ? new Date(a.LastModified) : new Date(0); // Usar fecha mínima para nulos
+        const bDate = b.LastModified ? new Date(b.LastModified) : new Date(0);
+
+        return dateOrder === "falling" // 'descendant'
+          ? bDate.getTime() - aDate.getTime()
+          : aDate.getTime() - bDate.getTime();
+      });
+    }
+
+    // 4. Aplicar ordenamiento alfabético
+    if (sortAlpha) {
+      processedDocuments = [...processedDocuments].sort((a, b) => {
+        const getFileName = (item) => {
+          const isFolder = item?.Key?.endsWith("/");
+          return isFolder ? item.Key.split("/").slice(-2, -1)[0] : item.Key.split("/").pop();
+        };
+        const aName = getFileName(a)?.toLowerCase() || "";
+        const bName = getFileName(b)?.toLowerCase() || "";
+
+        return sortAlpha === "A-Z"
+          ? aName.localeCompare(bName)
+          : bName.localeCompare(aName);
+      });
+    }
+
+
+    return processedDocuments; // Retorna los documentos después de aplicar todos los filtros y ordenamientos
+  }, [searchQuery, homeUserFiles, selectedOption]); // Dependencias del useMemo
+  
 
     const filteredTeam = useMemo(() => {
     if (searchQuery.length === 0) {
@@ -2200,7 +2121,7 @@ useEffect(() => {
     } else {
       return [];
     }
-  }, [searchQuery]);
+  }, [searchQuery,selectedOption]);
 
 
   const filteredIncomes = useMemo(() => {
@@ -2319,7 +2240,7 @@ useEffect(() => {
   const getTabsWithData = () => {
     const tabsWithData = [];
 
-    if (filteredDocuments.length > 0) {
+    if (true) {
       tabsWithData.push({
         title: t('documents'),
         value: 'documents'
@@ -2333,7 +2254,7 @@ useEffect(() => {
       });
     }
 
-    if (filteredDocuments.length > 0) {
+    if (filteredDocuments?.length > 0) {
       tabsWithData.push({
         title: 'Transacciones',
         value: 'transactions'
@@ -2394,13 +2315,12 @@ useEffect(() => {
     document.body.removeChild(link);
   };
 
-
   const getOrderedSections = () => {
     const sections = [
 
       { id: 'income', component: <IncomeSection incomes={filteredIncomes} t={t} incomeRef={incomeRef} />, hasData: filteredIncomes.length > 0 },
       { id: 'documents', component: <DocumentsSection handleDownload={handleDownload} user={user} searchQuery={searchQuery}  documents={filteredDocuments} t={t} 
-      documentsRef={documentsRef}/>, hasData: filteredDocuments.length > 0 },
+      documentsRef={documentsRef} userFiles={filteredDocuments}/>, hasData: true },
 
       {
         id: 'contacts', component: <ContactsSection  contactsRef={contactsRef}

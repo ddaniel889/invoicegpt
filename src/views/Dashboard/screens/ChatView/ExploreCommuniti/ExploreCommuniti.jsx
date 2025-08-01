@@ -9,7 +9,9 @@ import { ReactComponent as FilterIcon1InExplore } from "../../../assets/filterIc
 import { ReactComponent as FilterIcon2InExplore } from "../../../assets/filterIcon2InExplore.svg"
 import { ReactComponent as AgentMarketplace } from "../../../assets/agentMarketplace.svg"
 import { ReactComponent as CubeMarketplace } from "../../../assets/cubeMarketplace.svg"
+import { ReactComponent as CommunityDocIcon } from "../../../assets/communityDocIcon.svg"
 import { ReactComponent as CircleInternetIcon } from "../../../assets/InternetWhiteMarketplace.svg"
+import { ReactComponent as HomeClock } from '../../../assets/homeClock.svg';
 import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 import searchMagnify from "../../../assets/searchMagnify.svg";
 import k from "../../../assets/k.svg";
@@ -17,6 +19,7 @@ import FiltersDropdownContainer from "../../../components/FiltersDropdownContain
 import PaginationTables from "../../../components/PaginationTables/PaginationTables";
 import { useDispatch, useSelector } from "react-redux";
 import { getAllAgentsWithCreator } from "../../../../../actions/chat";
+import CustomDropdown from "../../../components/CustomDropdown/CustomDropdown";
 const ExploreCommuniti = ({
   close,
 }) => {
@@ -32,6 +35,8 @@ const ExploreCommuniti = ({
   const [animationWorkspaces, setAnimationWorkspaces] = useState(false)
   const [limit, setLimit] = useState(20);
   const [page, setPage] = useState(0);
+  const [typeYear, setTypeYear] = useState("Año completo")
+  const [year, setYear] = useState("2025")
   const dispatch = useDispatch()
   
   const { publicAgents} = useSelector((state) => state.chat);
@@ -144,6 +149,84 @@ const ExploreCommuniti = ({
             </>
 
           </HeaderCard> */}
+          <div className={styles.buttonsContainer}>
+          <div id="typeContact" className={`${styles.typeContact}`}>
+
+            <React.Fragment >
+              <button
+                className={`${styles.categoryButton} ${selected == 1 && styles.selected}`}
+                onClick={() => setSelected(1)}
+                type="button"
+              >
+                {t('allSingular')}
+              </button>
+            </React.Fragment>
+            <React.Fragment >
+              <button
+                className={`${styles.categoryButton} ${selected == 2 && styles.selected}`}
+                onClick={() => setSelected(2)}
+                type="button"
+              >
+                {t('categoryAZ')}
+              </button>
+            </React.Fragment>
+            <React.Fragment >
+              <button
+                className={`${styles.categoryButton} ${selected == 3 && styles.selected}`}
+                onClick={() => setSelected(3)}
+                type="button"
+              >
+                {t('popularCategory')}
+              </button>
+            </React.Fragment>
+
+          </div>
+
+          <div className={styles.chartControls}>
+                     <CustomDropdown
+        height="25px"
+        options={[1,2]}
+        selectedOption={<><HomeClock/><span >{typeYear}</span></>}
+        setSelectedOption={(option) => setTypeYear(option)}
+        generalDropdownHeader={{color:"#6E6E80"}}
+        generalStyleFilterSort={{whiteSpace: "nowrap", padding:"0px 6px 0px 0px"}}
+        arrowColorCustom={"#6E6E80"}
+        arrowSizeCustom={12}
+        
+        
+        // father={father}
+        // type={'pagination'}
+      />
+       <CustomDropdown
+        height="25px"
+        options={[1,2]}
+        selectedOption={year}
+        setSelectedOption={(option) => setYear(option)}
+        backgroundColor={"transparent"}
+        generalDropdownHeader={{color:"#6E6E80"}}
+        generalStyleFilterSort={{justifyContent:"end"}}
+        arrowColorCustom={"#6E6E80"}
+        arrowSizeCustom={12}
+        // father={father}
+        type={'pagination'}
+      />
+                    {/* 🗓 Año completo ▼ 2025 ▼ */}
+                </div>
+
+
+          <div className={styles.buttonsRight}>
+            <Button type='white'  headerStyle={{borderRadius:"40px", zIndex:"1",fontWeight: "bold",
+    fontSize: "12px", padding:"5px"}} action={() => console.log()}>
+                        {" "}
+                       <CircleInternetIcon fill={"#030303"}/> {t('published')} 
+                      </Button>
+                      <Button type='white'  headerStyle={{borderRadius:"40px", zIndex:"1",fontWeight: "bold",
+    fontSize: "12px", background:"#4F5660",padding:"5px"}} action={() => console.log()}>
+                        {" "}
+                     <CircleInternetIcon fill={"white"}/>  {t('published')}
+                      </Button>
+          </div>
+          </div>
           <div className={styles.boxContainer} >
 
             <div className={styles.box}>
@@ -186,6 +269,26 @@ const ExploreCommuniti = ({
               </div>
             </div>
             </div>
+            <div className={styles.box}>
+            <div className={styles.firstLine}>
+              <div className={styles.left}>
+                <span>{t('documents')}</span>
+              </div>
+              <div className={styles.right}>
+                <span className={styles.colorGreen}>0,00 €</span>
+                <span  className={styles.colorGrey}> {t('incredits')} </span>
+              </div>
+            </div>
+            <div className={styles.secondLine} style={{height: "50px"}}>
+              <div className={styles.left}>
+                <CommunityDocIcon />
+              </div>
+
+              <div className={styles.right}>
+                00
+              </div>
+            </div>
+            </div>
            
           </div>
           <div className={styles.searchContainer}>
@@ -218,51 +321,7 @@ const ExploreCommuniti = ({
             </div>
             <FilterIcon2InExplore style={{ paddingRight: "15px" }} />
           </div>
-          <div className={styles.buttonsContainer}>
-          <div id="typeContact" className={`${styles.typeContact}`}>
-
-            <React.Fragment >
-              <button
-                className={`${styles.categoryButton} ${selected == 1 && styles.selected}`}
-                onClick={() => setSelected(1)}
-                type="button"
-              >
-                {t('allSingular')}
-              </button>
-            </React.Fragment>
-            <React.Fragment >
-              <button
-                className={`${styles.categoryButton} ${selected == 2 && styles.selected}`}
-                onClick={() => setSelected(2)}
-                type="button"
-              >
-                {t('categoryAZ')}
-              </button>
-            </React.Fragment>
-            <React.Fragment >
-              <button
-                className={`${styles.categoryButton} ${selected == 3 && styles.selected}`}
-                onClick={() => setSelected(3)}
-                type="button"
-              >
-                {t('popularCategory')}
-              </button>
-            </React.Fragment>
-
-          </div>
-          <div className={styles.buttonsRight}>
-            <Button type='white'  headerStyle={{borderRadius:"40px", zIndex:"1",fontWeight: "bold",
-    fontSize: "12px", padding:"5px"}} action={() => console.log()}>
-                        {" "}
-                       <CircleInternetIcon fill={"#030303"}/> {t('published')} 
-                      </Button>
-                      <Button type='white'  headerStyle={{borderRadius:"40px", zIndex:"1",fontWeight: "bold",
-    fontSize: "12px", background:"#4F5660",padding:"5px"}} action={() => console.log()}>
-                        {" "}
-                     <CircleInternetIcon fill={"white"}/>  {t('published')}
-                      </Button>
-          </div>
-          </div>
+          
           <div>
             <div className={styles.subTitleContainer}>
           <div className={styles.subTitle}>

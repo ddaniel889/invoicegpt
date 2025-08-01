@@ -184,13 +184,16 @@ const getUserFilesController = async (req, res) => {
     const bucketName = "factura-gpt";
     const userPrefix = `${userId}/`;
 
+    const prefixToUse = currentPath || userPrefix; // Usar currentPath si está definido, sino userPrefix
+
 const dbDocs = await connectDB(`db_${id}_docs`);
 
 
 
     const params = {
       Bucket: bucketName,
-      Prefix: userPrefix,
+      Prefix: prefixToUse,
+      Delimiter: '/', // Esto es clave para listar solo los hijos directos
     };
 
         // ✅ Función para obtener el nombre legible
@@ -209,8 +212,19 @@ const dbDocs = await connectDB(`db_${id}_docs`);
 
     try {
       const data = await s3.listObjectsV2(params).promise();
-      let userData = data.Contents.filter((item) => item.Key !== userPrefix);
-// 📁 Si hay un currentPath (una carpeta seleccionada), filtrar solo su contenido
+
+      // Los CommonPrefixes son las carpetas directas (ej: userId/folderA/)
+      const folders = data.CommonPrefixes.map(prefix => ({
+        Key: prefix.Prefix,
+        isFolder: true,
+      }));
+
+      // Los Contents son los archivos directos (excluir el propio prefix si es un marcador de carpeta)
+      const files = data.Contents.filter(item => item.Key !== prefixToUse);
+      
+      let userData = [...folders, ...files];
+
+      // 📁 Si hay un currentPath (una carpeta seleccionada), filtrar solo su contenido
 if (currentPath) {
   userData = userData.filter((item) => {
     // Solo archivos que estén dentro de la carpeta actual
@@ -219,19 +233,15 @@ if (currentPath) {
 }
 
 
-// 📁 Identificar carpetas (terminan en "/")
-const folderKeys = userData
-  .filter((item) => item.Key.endsWith("/"))
-  .map((folder) => folder.Key); // ej: 'userId/folderName/'
+// Eliminar el bloque de filtrado de subcarpetas manual, ya que Delimiter lo maneja
+// const folderKeys = userData
+//   .filter((item) => item.Key.endsWith("/"))
+//   .map((folder) => folder.Key); 
 
-// 📂 Excluir archivos dentro de esas carpetas
-userData = userData.filter((item) => {
-  // Si es una carpeta, mantenerla
-  if (item.Key.endsWith("/")) return true;
-
-  // Si su Key empieza con alguna carpeta, excluir
-  return !folderKeys.some((folderKey) => item.Key.startsWith(folderKey));
-});
+// userData = userData.filter((item) => {
+//   if (item.Key.endsWith("/")) return true;
+//   return !folderKeys.some((folderKey) => item.Key.startsWith(folderKey));
+// });
 
       // === Aplicar filtros ===
       const selectedOption = filters?.selectedOption || {};
@@ -611,6 +621,8 @@ const moveObjectController = async (req, res) => {
         itemsMoved.push({ oldKey, newKey });
       }
 
+      // Debug: Intentando eliminar la carpeta original.
+      console.log(`Intentando eliminar la carpeta original (sourceKey): ${sourceKey}`);
       await deleteObject(bucketName, sourceKey);
 
       return res.status(200).send({
