@@ -187,3 +187,9 @@ padding-bottom: 20px ;
     transition: background-color 0.2s ease-in-out;
   }
 }
+
+.workspaceFooter{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

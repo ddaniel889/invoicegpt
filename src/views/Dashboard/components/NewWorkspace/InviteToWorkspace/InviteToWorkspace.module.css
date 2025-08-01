@@ -194,3 +194,13 @@
     font-size: 15px;
   }
 }
+
+
+
+.emailContainer{
+  /* display: flex; */
+  span{
+    color: #717171;
+  }
+  
+}

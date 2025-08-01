@@ -106,7 +106,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [currentSetting, setCurrentSetting] = useState(null);
   const [showWorkspace, setShowWorkspace] = useState(false);
 const [newWorkspace,setNewWorkspace] = useState(false)
-
+const [workspaceData, setWorkspaceData] = useState({
+  type: "private",
+  typePay: "free",
+});
   const [showInviteToWorkspace, setShowInviteToWorkspace] = useState(false);
   // const [question,setQuestion] = useState('')
   const [userToInvite, setUserToInvite] = useState({
@@ -124,6 +127,7 @@ const [newWorkspace,setNewWorkspace] = useState(false)
     "team",
     "getPlus",
     "workspace",
+    "team",
     "dataControls",
     "connectedApps",
     "security",
@@ -1633,6 +1637,7 @@ const [newWorkspace,setNewWorkspace] = useState(false)
               configuration={configuration}
               setConfiguration={setConfiguration}
               setNewWorkspace={setNewWorkspace}
+              setWorkspaceData={setWorkspaceData}
             />
           </div>
         </ModalBlackBgTemplate>
@@ -1644,6 +1649,8 @@ const [newWorkspace,setNewWorkspace] = useState(false)
           setShowInviteToWorkspace={setShowInviteToWorkspace}
           setNewWorkspace={setNewWorkspace}
           newWorkspace={newWorkspace}
+          setWorkspaceData={setWorkspaceData}
+          workspaceData={workspaceData}
         />
       )}
 
@@ -1653,6 +1660,8 @@ const [newWorkspace,setNewWorkspace] = useState(false)
           setUserToInvite={setUserToInvite}
           userToInvite={userToInvite}
           setShowMergePlan={setShowMergePlan}
+          setWorkspaceData={setWorkspaceData}
+          workspaceData={workspaceData}
         />
       )}
 

@@ -14,13 +14,24 @@ import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import Button from "../../../Button/Button";
 import NewWorkspace from "../../../NewWorkspace/NewWorkspace";
-import { getWorkspacesByIdAction } from "../../../../../../actions/workspaces";
+import {
+  getWorkspacesByIdAction,
+  updateMemberStatusAction,
+} from "../../../../../../actions/workspaces";
 import { formatAgoDate } from "../../../../../../utils/agoDateUtil";
-import { selectedWorkspace, updateAccount } from "../../../../../../actions/user";
+import {
+  selectedWorkspace,
+  updateAccount,
+} from "../../../../../../actions/user";
 import { setSelectedWorkspaceId } from "../../../../../../slices/workspaces";
 
-const Workspace = ({ newWorkspace }) => {
-  const [t] = useTranslation("accountSetting");
+const Workspace = ({
+  newWorkspace,
+  setShowWorkspace,
+  setNewWorkspace,
+  setWorkspaceData,
+}) => {
+  const [t] = useTranslation(["accountSetting", "Preview"]);
   const [searchTerm, setSearchTerm] = useState("");
   const [showFilters, setShowFilters] = useState(false);
   const [activeMenuId, setActiveMenuId] = useState(null);
@@ -71,9 +82,10 @@ const Workspace = ({ newWorkspace }) => {
       ],
     },
   ];
-  const { workspaces,selectedWorkspaceId } = useSelector((state) => state.workspace);
-  console.log("obteniendo los workspaces desde el slice", workspaces);
-
+  const { workspaces, selectedWorkspaceId } = useSelector(
+    (state) => state.workspace
+  );
+  console.log("workspaces", workspaces);
   useEffect(() => {
     const getWorkspaces = async () => {
       await dispatch(getWorkspacesByIdAction({ userId: user?.id }));
@@ -98,25 +110,24 @@ const Workspace = ({ newWorkspace }) => {
   }, []);
 
   const handleEdit = (workspace) => {
-    console.log("Editar", workspace);
-    // setActiveMenuId(null);
-  };
-
-  const handleDelete = (workspace) => {
-    console.log("Eliminar", workspace);
+    setWorkspaceData(workspace);
+    setShowWorkspace(true);
+    setNewWorkspace(false);
     // setActiveMenuId(null);
   };
 
   const handleSaveUpgrade = async (workspaceId) => {
-
-    const userDataToSave = {
-      selectedWorkspace: workspaceId,
-    };
     dispatch(selectedWorkspace({ workspaceId: workspaceId }));
     dispatch(setSelectedWorkspaceId(workspaceId));
-
-   
   };
+
+  const acceptDenieWorkspaceInvitation = async (type, workspaceId) => {
+    await dispatch(
+      updateMemberStatusAction({ userId: user.id, workspaceId, type })
+    );
+    await dispatch(getWorkspacesByIdAction({ userId: user?.id }));
+  };
+
   return (
     <div>
       <div>
@@ -153,68 +164,131 @@ const Workspace = ({ newWorkspace }) => {
       </div>
 
       <div className={styles.labelContainer}>
-      {[...workspaces]
-  .sort((a, b) => (a._id === selectedWorkspaceId ? -1 : b._id === selectedWorkspaceId ? 1 : 0))
-  .map((workspace) => (
-          <div className={styles.workspaceContainer} onClick={() => handleSaveUpgrade(workspace._id)}>
-            <div className={styles.headerWorkspace}>
-              <div className={styles.headerWorkspaceLeft}>
-                <img src={workspace?.image || ImageEmpty} alt="" />
-                <div>
-                  <div className={styles.workspaceTitle}>
-                    <h3>{workspace.title}</h3>
-                    <GreenStarIcon />
-                    <span className={styles.workspacesDate}>
-                      {formatAgoDate({ dateString: workspace.createdAt, t })}
-                    </span>
-                  </div>
-                  <div className={styles.infoUser}>
-                    <span className={styles.name}>{user.nombre} rol ·</span>
-                    <p className={styles.evaluation}>
-                      <Star />
-                      4.5
-                    </p>
-                    <span>
-                      {workspace?.createdBy == user?.id
-                        ? t("userByUsers")
-                        : t("memberForYear")}
-                    </span>
+        {[...workspaces]
+          .sort((a, b) =>
+            a._id === selectedWorkspaceId
+              ? -1
+              : b._id === selectedWorkspaceId
+                ? 1
+                : 0
+          )
+          .map((workspace) => (
+            <div
+              className={styles.workspaceContainer}
+              onClick={() => {
+                workspace?.currentMember.status !== "pending" &&
+                  handleSaveUpgrade(workspace._id);
+              }}
+            >
+              <div className={styles.headerWorkspace}>
+                <div className={styles.headerWorkspaceLeft}>
+                  <img src={workspace?.image || ImageEmpty} alt="" />
+                  <div>
+                    <div className={styles.workspaceTitle}>
+                      <h3>{workspace.title || t("workspaceName")}</h3>
+                      <GreenStarIcon />
+                      {workspace?.currentMember.status !== "pending" && (
+                        <span className={styles.workspacesDate}>
+                        {formatAgoDate({ dateString: workspace.createdAt, t })}
+                      </span>
+                      )}
+                    </div>
+                    <div className={styles.infoUser}>
+                      <span className={styles.name}>
+                        {user.nombre} {workspace?.currentMember?.role?.type} ·
+                      </span>
+                      <p className={styles.evaluation}>
+                        <Star />
+                        4.5
+                      </p>
+                      <span>
+                        {(() => {
+                          const status = workspace?.currentMember?.status;
+                          const isCreator = workspace?.createdBy === user?.id;
+
+                          if (status === "pending") {
+                            return null;
+                          }
+
+                          if (isCreator) {
+                            return t("userByUsers");
+                          }
+
+                          return (
+                            <>
+                              {t("memberSince")}{" "}
+                              {formatAgoDate({
+                                dateString:
+                                  workspace?.currentMember?.memberSince,
+                                t,
+                              })}
+                            </>
+                          );
+                        })()}
+                      </span>
+                    </div>
                   </div>
                 </div>
+                <div className={styles.headerWorkspaceRight}>
+                  {workspace._id == selectedWorkspaceId && (
+                    <BlackCircleChecked />
+                  )}
+                  {workspace?.currentMember.status !== "pending" && (
+                    <OptionsDots
+                      style={{ transform: "rotate(90deg)", cursor: "pointer" }}
+                      onClick={() =>
+                        setActiveMenuId((prev) =>
+                          prev === workspace._id ? null : workspace._id
+                        )
+                      }
+                    />
+                  )}
+                  {activeMenuId === workspace._id && (
+                    <div ref={menuRef} className={styles.dropdownMenu}>
+                      <div onClick={() => handleEdit(workspace)}>
+                        {t("editWorkspace")}
+                      </div>
+                      <div>{t("deleteWorkspace")}</div>
+                      <div>{t("inviteToTeam")}</div>
+                      <div>{t("editRating")}</div>
+                      <div>{t("leaveWorkspace")}</div>
+                    </div>
+                  )}
+                </div>
               </div>
-              <div className={styles.headerWorkspaceRight}>
-                {workspace._id == selectedWorkspaceId && (
-                  <BlackCircleChecked/>
-                )}
-                <OptionsDots
-                  style={{ transform: "rotate(90deg)", cursor: "pointer" }}
-                  onClick={() =>
-                    setActiveMenuId((prev) =>
-                      prev === workspace._id ? null : workspace._id
-                    )
-                  }
-                />
-                {activeMenuId === workspace._id && (
-                  <div ref={menuRef} className={styles.dropdownMenu}>
-                    <div onClick={() => handleEdit(workspace)}>
-                      {t("deleteWorkspace")}
-                    </div>
-                    <div onClick={() => handleDelete(workspace)}>
-                      {t("inviteToTeam")}
-                    </div>
-                    <div onClick={() => handleDelete(workspace)}>
-                      {t("editRating")}
-                    </div>
-                    <div onClick={() => handleDelete(workspace)}>
-                      {t("leaveWorkspace")}
-                    </div>
-                  </div>
+              <div className={styles.workspaceFooter}>
+                {workspace?.currentMember.status == "pending" && (
+                  <>
+                    <Button
+                      type="gray"
+                      headerStyle={{
+                        borderRadius: "999px",
+                        background: "#ECECF1",
+                        color: "#6E6E80",
+                        border: "none",
+                      }}
+                      action={() =>
+                        acceptDenieWorkspaceInvitation("denied", workspace?._id)
+                      }
+                    >
+                      {t("cancel")}
+                    </Button>
+                    <Button
+                      headerStyle={{ borderRadius: "999px" }}
+                      action={() =>
+                        acceptDenieWorkspaceInvitation(
+                          "accepted",
+                          workspace?._id
+                        )
+                      }
+                    >
+                      {t("aceptInvitation")}
+                    </Button>
+                  </>
                 )}
               </div>
             </div>
-            <div>asdf</div>
-          </div>
-        ))}
+          ))}
       </div>
     </div>
   );

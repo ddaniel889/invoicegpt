@@ -299,12 +299,24 @@ input{
 .availableRoles{
   flex-direction: column;
   align-items: initial;
+  padding-bottom: 0;
   .availableRolesHeader{
     width: 100%;
     display: flex;
     justify-content: space-between;
 
     .availableRolesHeaderInfo{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+
+      .buttonsContainer{
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
       p{
         color: #0D0D0D;
       }
@@ -322,7 +334,7 @@ input{
 
 .createRoleContainer{
   width: 100%;
-  border-bottom: 1px solid var(--ececf1-border);
+  /* border-bottom: 1px solid var(--ececf1-border); */
 }
 
 .advancedOptions{

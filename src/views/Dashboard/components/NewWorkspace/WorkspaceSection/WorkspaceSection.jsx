@@ -15,7 +15,7 @@ import InputWithTitle from "../../InputWithTitle/InputWithTitle";
 import Tab from "../../NewAgentComponent/Tab";
 import { Pencil } from "lucide-react";
 import AvailableRoles from "./AvailableRoles";
-const WorkspaceSection = ({ setSelectedOption, newWorkspace,workspaceData, setWorkspaceData }) => {
+const WorkspaceSection = ({ setSelectedOption, newWorkspace,workspaceData, setWorkspaceData,setShowInviteToWorkspace }) => {
   const [t] = useTranslation("accountSetting");
   const [editingName, setEditingName] = useState(false);
   const [editingPassword, setEditingPassword] = useState(false);
@@ -33,7 +33,7 @@ const WorkspaceSection = ({ setSelectedOption, newWorkspace,workspaceData, setWo
     setWorkspaceData(updatedData);
   };
 
-  console.log('id del usuario',user.id)
+  console.log('workspaceData',workspaceData)
 
 
   return (
@@ -413,7 +413,7 @@ const WorkspaceSection = ({ setSelectedOption, newWorkspace,workspaceData, setWo
 
       <div className={styles.workspaceSectionLabel}>
         <p>{t("invite")}</p>
-        <Button headerStyle={{ borderRadius: "999px" }}>
+        <Button headerStyle={{ borderRadius: "999px" }} action={() => setShowInviteToWorkspace(true)}>
           {t("invite")} <TwoPeopleWhite />
         </Button>
       </div>
@@ -422,81 +422,40 @@ const WorkspaceSection = ({ setSelectedOption, newWorkspace,workspaceData, setWo
         workspaceData={workspaceData}
         setWorkspaceData={setWorkspaceData}
       />
-
-      {/* <div className={styles.workspaceSectionLabel}>
-        <div>
-          <p>{t("spendingLimit")}</p>
-          <span className={styles.descSection}>
-            {(workspaceData.spendingLimit || 0).toFixed(2)}€ {t("spent")}
-          </span>
-        </div>
-
-        <div className={styles.spendingControls}>
-          <Button
-            headerStyle={{
-              width: "30px",
-              height: "30px",
-              color: "#808080",
-              fontWeight: "bold",
-              borderRadius: "8px",
-            }}
-            type="border"
-            action={() =>
-              setWorkspaceData((prev) => ({
-                ...prev,
-                spendingLimit: Math.max(0, (prev.spendingLimit || 0) - 1),
-              }))
-            }
-          >
-            -
-          </Button>
-
-          <div className={styles.inputContainer}>
-            <input
-              type="number"
-              value={workspaceData.spendingLimit || 0}
-              onChange={(e) => {
-                const value = parseInt(e.target.value, 10);
-                setWorkspaceData((prev) => ({
-                  ...prev,
-                  spendingLimit: isNaN(value) ? 0 : value,
-                }));
-              }}
-              min={0}
-            />
-            <span className={styles.descSection}>
-              {t("accountMaximum")} {user?.maxAccount}
-            </span>
+  <div className={styles.accessSection}>
+        <div
+          className={`${styles.option} ${styles.restrictThirdPartyBotsOption}`}
+        >
+          <div>
+            <p>{t("restrictThirdPartyBots")}</p>
+            <span>{t("restrictThirdPartyBotsInfo")}</span>
           </div>
-
-          <Button
-            headerStyle={{
-              width: "30px",
-              height: "30px",
-              color: "#808080",
-              fontWeight: "bold",
-              borderRadius: "8px",
-            }}
-            type="border"
-            action={() =>
+          <OptionsSwitchComponent
+            border="none"
+            marginLeft="auto"
+            blackBg={true}
+            isChecked={workspaceData?.restrictThirdPartyBots} // true si es 'public', false si es 'private'
+            setIsChecked={(isChecked) => {
               setWorkspaceData((prev) => ({
                 ...prev,
-                spendingLimit: (prev.spendingLimit || 0) + 1,
-              }))
-            }
-          >
-            +
-          </Button>
+                restrictThirdPartyBots: isChecked, // Convertir booleano a string
+              }));
+            }}
+          />
         </div>
-      </div> */}
-
-      {/* <div className={styles.workspaceSectionLabel}>
-        <p>{t("deleteWorkshop")}</p>
-
-        <Button type="discard" headerStyle={{ borderRadius: "999px" }}>
-          {t("delete")}
+      </div>
+      <div
+        className={`${styles.accessSection} ${styles.leaveTheWorkspaceSection}`}
+      >
+        <p>{t("leaveTheWorkspace")}</p>
+        <Button headerStyle={{ borderRadius: "999px" }} type="gray">
+          {t("transferProperty")}
         </Button>
-      </div> */}
+        <Button headerStyle={{ borderRadius: "999px" }} type="discard">
+          {t("leave")}
+        </Button>
+      </div>
+    
     </div>
   );
 };

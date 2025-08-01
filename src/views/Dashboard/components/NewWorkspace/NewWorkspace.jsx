@@ -17,22 +17,28 @@ const NewWorkspace = ({
   setShowWorkspace,
   setShowInviteToWorkspace,
   newWorkspace,
+  workspaceData, 
+  setWorkspaceData
 }) => {
   const [t] = useTranslation("accountSetting");
   const [selectedOption, setSelectedOption] = useState(0);
   const { user } = useSelector((state) => state.user);
   const dispatch = useDispatch();
-  const [workspaceData, setWorkspaceData] = useState({
-    type: "private",
-    typePay: "free",
-  });
+  // const [workspaceData, setWorkspaceData] = useState({
+  //   type: "private",
+  //   typePay: "free",
+  // });
 
   const close = () => {
     setShowWorkspace(false);
+    setWorkspaceData({
+      type: "private",
+      typePay: "free",
+    })
   };
   const createWorkspaces = async () => {
     const res = await dispatch(
-      createWorkspacesAction({ workspace: workspaceData, createdBy: user.id })
+      createWorkspacesAction({ workspace: workspaceData, createdBy: user.id,owner:user })
     );
     console.log("respuesta de crear workspace", res);
     if (res?.meta?.requestStatus == "fulfilled") {
@@ -61,13 +67,13 @@ const NewWorkspace = ({
       >
         <HeaderCard
           title={`${t("worskpace")} 1`}
-          setState={setShowWorkspace}
+          setState={close}
           titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
         >
           <Button type="white">{t("cancel")}</Button>
           {selectedOption === 0 ? (
             <Button type="green" action={handleCreateUpdateWorkspaces}>
-              {t("save")}
+              {newWorkspace ? t("save") : t('edit')}
             </Button>
           ) : (
             <Button type="green" action={() => setShowInviteToWorkspace(true)}>
@@ -103,6 +109,7 @@ const NewWorkspace = ({
                 newWorkspace={newWorkspace}
                 setWorkspaceData={setWorkspaceData}
                 workspaceData={workspaceData}
+                setShowInviteToWorkspace={setShowInviteToWorkspace}
               />
             ) : (
               <TeamWorkspaceSection />
