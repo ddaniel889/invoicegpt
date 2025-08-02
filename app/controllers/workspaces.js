@@ -5,10 +5,11 @@ const { v4: uuidv4 } = require("uuid");
 const { connectDB } = require("./utils");
 const jwt = require("jsonwebtoken");
 const { catchedAsync } = require("../utils/err");
+const { sendWorkspacesInvitation } = require("../services/email");
 
 const createWorkspaceController = async (req, res) => {
   try {
-    const { workspace, createdBy,owner } = req.body;
+    const { workspace, createdBy, owner } = req.body;
     if (!workspace || typeof workspace !== "object") {
       return res.status(400).json({ message: "Invalid workspace data." });
     }
@@ -25,18 +26,17 @@ const createWorkspaceController = async (req, res) => {
         {
           _id: createdBy,
           role: {
-            type:"owner"
+            type: "owner",
           },
-          email:owner?.email,
-          name:owner?.nombre,
-          profileImage:owner?.profileImage,
-          memberSince:new Date().toISOString()
+          email: owner?.email,
+          name: owner?.nombre,
+          profileImage: owner?.profileImage,
+          memberSince: new Date().toISOString(),
         },
       ],
     };
 
     await db.insert(newWorkspace);
-
     res.status(201).json({
       message: "Workspace created successfully.",
       workspace: newWorkspace,
@@ -47,22 +47,85 @@ const createWorkspaceController = async (req, res) => {
   }
 };
 
+const updateWorkspaceController = async (req, res) => {
+  try {
+    const { workspace: workspaceUpdates, workspaceId } = req.body;
+
+    if (!workspaceId) {
+      return res
+        .status(400)
+        .json({ message: "workspaceId is required in params." });
+    }
+
+    if (!workspaceUpdates || typeof workspaceUpdates !== "object") {
+      return res
+        .status(400)
+        .json({ message: "workspace updates must be an object." });
+    }
+
+    const db = await connectDB("db_workspaces");
+
+    // Obtener el workspace existente
+    const existing = await db.get(workspaceId).catch((err) => {
+      if (err.statusCode === 404) return null;
+      throw err;
+    });
+
+    if (!existing) {
+      return res.status(404).json({ message: "Workspace not found." });
+    }
+
+    // Merge: conservar lo que no se actualiza explícitamente
+    const updatedWorkspace = {
+      ...existing,
+      ...workspaceUpdates,
+      // Si en workspaceUpdates viene members o countMembers, se aplican; si no, se mantienen los actuales.
+      // Si no quieres permitir que ciertos campos se sobrescriban aquí (ej. createdBy), puedes filtrarlos.
+      updatedAt: new Date().toISOString(),
+      _rev: existing._rev, // necesario para que CouchDB acepte la actualización
+    };
+
+    const insertResult = await db.insert(updatedWorkspace);
+
+    // actualizar _rev en el objeto devuelto
+    updatedWorkspace._rev = insertResult.rev;
+
+    res.status(200).json({
+      message: "Workspace updated successfully.",
+      workspace: updatedWorkspace,
+    });
+  } catch (error) {
+    console.error("Error updating workspace:", error);
+    res.status(500).json({ message: "Internal server error." });
+  }
+};
+
 const getWorkspacesByMemberController = async (req, res) => {
   try {
     const { userId } = req.params;
-
+    const { search } = req.query;
     if (!userId) {
       return res.status(400).json({ message: "Missing userId parameter." });
     }
 
     const db = await connectDB("db_workspaces");
 
-    const result = await db.find({
-      selector: {
-        members: {
-          $elemMatch: { _id: userId },
-        },
+    let selector = {
+      members: {
+        $elemMatch: { _id: userId },
       },
+    };
+
+    // Aplica búsqueda por título usando regex (case-insensitive)
+    if (search) {
+      selector.title = {
+        $regex: `(?i)${search}`,
+      };
+    }
+
+    const result = await db.find({
+      selector,
+      limit: 999999,
     });
     const workspaces = (result.docs || []).map((workspace) => {
       const members = Array.isArray(workspace.members) ? workspace.members : [];
@@ -130,9 +193,10 @@ const inviteUsersToWorkspaceController = async (req, res) => {
     console.log("foundAccounts", foundAccounts);
     const foundEmails = foundAccounts.map((a) => a.email);
     const notFoundEmails = emails.filter((e) => !foundEmails.includes(e));
-
     if (foundAccounts.length === 0) {
-      return res.status(404).json({
+      return res.json({
+        success: false,
+        code: "NO_ACCOUNTS_FOUND",
         message: "No accounts found for provided emails.",
         notFoundEmails,
       });
@@ -165,13 +229,25 @@ const inviteUsersToWorkspaceController = async (req, res) => {
           status: "pending",
           email: account?.email,
           name: account?.nombre,
+          language: account?.language || "Español",
           profileImage: account?.profileImage,
-          memberSince:new Date().toISOString()
         });
       }
       return accum;
     }, []);
-    
+    // Enviar invitaciones por cada nuevo miembro (no bloquea si alguna falla)
+    if (newMembers.length > 0) {
+      await Promise.allSettled(
+        newMembers.map((member) =>
+          sendWorkspacesInvitation(
+            member.name,
+            member.email,
+            member.language || "Español",
+            workspaceId
+          )
+        )
+      );
+    }
 
     if (newMembers.length === 0) {
       return res.status(200).json({
@@ -206,6 +282,7 @@ const getMembersSelectedWorkspacesController = async (req, res) => {
   try {
     // const { userId } = req.params;
     const { user } = req;
+    const { search } = req.query;
     const userId = user._id;
 
     if (!userId) {
@@ -233,37 +310,62 @@ const getMembersSelectedWorkspacesController = async (req, res) => {
     }
 
     // Obtener el workspace correspondiente
-    const workspace = await workspacesDb.get(selectedWorkspace).catch((err) => {
-      if (err.statusCode === 404) return null;
-      throw err;
-    });
-
+    const workspace = await workspacesDb
+      .get(selectedWorkspace, {
+        // Proyección para traer solo el campo members
+        fields: ["members"],
+      })
+      .catch((err) => {
+        if (err.statusCode === 404) return null;
+        throw err;
+      });
     if (!workspace) {
       return res.status(404).json({ message: "Selected workspace not found." });
     }
 
-    const members = Array.isArray(workspace.members) ? workspace.members : [];
-    // Buscar el miembro que corresponde al userId
-    const currentMember = members.find((m) => m._id === userId) || null;
-    res.status(200).json({ members, accountInfo:currentMember });
+    const originalMembers = Array.isArray(workspace.members)
+      ? workspace.members
+      : [];
+
+    // Guardar currentMember desde los datos originales
+    const currentMember = originalMembers.find((m) => m._id === userId) || null;
+
+    // Aplicar filtro de búsqueda sobre una copia
+    let filteredMembers = originalMembers;
+    if (search && search.trim() !== "") {
+      const lowerSearch = search.toLowerCase();
+      filteredMembers = originalMembers.filter(
+        (m) =>
+          (typeof m.name === "string" &&
+            m.name.toLowerCase().includes(lowerSearch)) ||
+          (typeof m.email === "string" &&
+            m.email.toLowerCase().includes(lowerSearch))
+      );
+    }
+
+    res
+      .status(200)
+      .json({ members: filteredMembers, accountInfo: currentMember });
   } catch (error) {
     console.error("Error fetching selected workspace members for user:", error);
     res.status(500).json({ message: "Internal server error." });
   }
 };
-
+// memberSince:new Date().toISOString()
 const updateMemberStatusController = async (req, res) => {
   try {
     const { userId, workspaceId, type } = req.body;
-console.log('userId',userId)
-console.log('workspaceId',workspaceId)
-console.log('type',type)
+ 
     if (!userId || !workspaceId || !type) {
-      return res.status(400).json({ message: "userId, workspaceId and type are required." });
+      return res
+        .status(400)
+        .json({ message: "userId, workspaceId and type are required." });
     }
 
     if (!["denied", "accepted"].includes(type)) {
-      return res.status(400).json({ message: "type must be either 'denied' or 'accepted'." });
+      return res
+        .status(400)
+        .json({ message: "type must be either 'denied' or 'accepted'." });
     }
 
     const workspacesDb = await connectDB("db_workspaces");
@@ -278,32 +380,69 @@ console.log('type',type)
       return res.status(404).json({ message: "Workspace not found." });
     }
 
-    const existingMembers = Array.isArray(workspaceDoc.members) ? workspaceDoc.members : [];
+    const existingMembers = Array.isArray(workspaceDoc.members)
+      ? workspaceDoc.members
+      : [];
 
     const memberIndex = existingMembers.findIndex((m) => m._id === userId);
     if (memberIndex === -1) {
-      return res.status(404).json({ message: "Member not found in workspace." });
+      return res
+        .status(404)
+        .json({ message: "Member not found in workspace." });
     }
 
     // Clonar para no mutar directamente
     const updatedMembers = [...existingMembers];
-
+    let shouldIncrement = false;
     if (type === "denied") {
       // Remover el miembro
       updatedMembers.splice(memberIndex, 1);
     } else if (type === "accepted") {
-      // Eliminar el campo status del objeto del miembro
       const member = { ...updatedMembers[memberIndex] };
+
+      const wasPending = member.status === "pending";
+      // eliminar status si existía
       if ("status" in member) {
         delete member.status;
-        updatedMembers[memberIndex] = member;
+      }
+
+      // si no tenía memberSince, se considera primera vez aceptando (pero también se checa historial)
+      if (!member.memberSince) {
+        member.memberSince = new Date().toISOString();
+      }
+
+      updatedMembers[memberIndex] = member;
+
+      // decidir si aumentar countMembers: solo si userId no está en historicalMembers
+      const historical = Array.isArray(workspaceDoc.historicalMembers)
+        ? workspaceDoc.historicalMembers
+        : [];
+
+      if (!historical.includes(userId)) {
+        shouldIncrement = true;
       }
     }
 
-    // Si no hay cambio (por ejemplo accepted pero no tenía status), aún así podemos responder
+    // Preparar histórico (solo se agrega en accepted si no estaba)
+    const newHistorical = Array.isArray(workspaceDoc.historicalMembers)
+      ? [...workspaceDoc.historicalMembers]
+      : [];
+
+    if (type === "accepted" && !newHistorical.includes(userId)) {
+      newHistorical.push(userId);
+    }
+
+    // Construir workspace actualizado
     const updatedWorkspace = {
       ...workspaceDoc,
       members: updatedMembers,
+      historicalMembers: newHistorical,
+      countMembers:
+        typeof workspaceDoc.countMembers === "number"
+          ? workspaceDoc.countMembers + (shouldIncrement ? 1 : 0)
+          : shouldIncrement
+            ? 1
+            : 0,
     };
 
     await workspacesDb.insert(updatedWorkspace);
@@ -319,6 +458,38 @@ console.log('type',type)
 };
 
 
+const deleteWorkspaceController = async (req, res) => {
+  try {
+    const { workspaceId } = req.params;
+    if (!workspaceId) {
+      return res.status(400).json({ message: "Missing workspaceId parameter." });
+    }
+
+    const db = await connectDB("db_workspaces");
+
+    // Obtener documento para obtener _rev
+    const doc = await db.get(workspaceId).catch((err) => {
+      if (err.statusCode === 404) {
+        return null;
+      }
+      throw err;
+    });
+
+    if (!doc) {
+      return res.status(404).json({ message: "Workspace not found." });
+    }
+
+    // Eliminar documento
+    await db.destroy(workspaceId, doc._rev);
+
+    return res.status(200).json({ message: "Workspace deleted successfully." });
+  } catch (error) {
+    console.error("Error deleting workspace:", error);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+
 module.exports = {
   createWorkspaceController: catchedAsync(createWorkspaceController),
   getWorkspacesByMemberController: catchedAsync(
@@ -330,7 +501,7 @@ module.exports = {
   getMembersSelectedWorkspacesController: catchedAsync(
     getMembersSelectedWorkspacesController
   ),
-  updateMemberStatusController: catchedAsync(
-    updateMemberStatusController
-  ),
+  updateMemberStatusController: catchedAsync(updateMemberStatusController),
+  updateWorkspaceController: catchedAsync(updateWorkspaceController),
+  deleteWorkspaceController: catchedAsync(deleteWorkspaceController),
 };

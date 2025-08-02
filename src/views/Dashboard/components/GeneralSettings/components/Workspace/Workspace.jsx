@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import Button from "../../../Button/Button";
 import NewWorkspace from "../../../NewWorkspace/NewWorkspace";
 import {
+  deleteWorkspace,
   getWorkspacesByIdAction,
   updateMemberStatusAction,
 } from "../../../../../../actions/workspaces";
@@ -24,6 +25,7 @@ import {
   updateAccount,
 } from "../../../../../../actions/user";
 import { setSelectedWorkspaceId } from "../../../../../../slices/workspaces";
+import { useMatch } from "react-router-dom";
 
 const Workspace = ({
   newWorkspace,
@@ -88,11 +90,11 @@ const Workspace = ({
   console.log("workspaces", workspaces);
   useEffect(() => {
     const getWorkspaces = async () => {
-      await dispatch(getWorkspacesByIdAction({ userId: user?.id }));
+      await dispatch(getWorkspacesByIdAction({ userId: user?.id, searchTerm }));
     };
 
     getWorkspaces();
-  }, []);
+  }, [searchTerm]);
 
   const menuRef = useRef(null);
 
@@ -128,6 +130,26 @@ const Workspace = ({
     await dispatch(getWorkspacesByIdAction({ userId: user?.id }));
   };
 
+  const handleDeleteWorkspace = async (id) => {
+    await dispatch(deleteWorkspace({ workspaceId: id }));
+    await dispatch(getWorkspacesByIdAction({ userId: user?.id, searchTerm }));
+  };
+
+  const match = useMatch(
+    "/admin/home/accept-invite/:workspaceId/settings/workspace"
+  );
+  const lastCalledWorkspaceId = useRef(null);
+
+  useEffect(() => {
+    if (!match) return;
+    const workspaceId = match.params.workspaceId;
+    if (!workspaceId) return;
+
+    if (lastCalledWorkspaceId.current === workspaceId) return;
+
+    lastCalledWorkspaceId.current = workspaceId;
+    acceptDenieWorkspaceInvitation("accepted", workspaceId);
+  }, [match?.params.workspaceId]);
   return (
     <div>
       <div>
@@ -189,8 +211,12 @@ const Workspace = ({
                       <GreenStarIcon />
                       {workspace?.currentMember.status !== "pending" && (
                         <span className={styles.workspacesDate}>
-                        {formatAgoDate({ dateString: workspace.createdAt, t })}
-                      </span>
+                          {formatAgoDate({
+                            dateString:
+                              workspace.updatedAt || workspace.createdAt,
+                            t,
+                          })}
+                        </span>
                       )}
                     </div>
                     <div className={styles.infoUser}>
@@ -211,7 +237,9 @@ const Workspace = ({
                           }
 
                           if (isCreator) {
-                            return t("userByUsers");
+                            return t("usedByUsers", {
+                              count: workspace.countMembers || 0,
+                            });
                           }
 
                           return (
@@ -236,11 +264,12 @@ const Workspace = ({
                   {workspace?.currentMember.status !== "pending" && (
                     <OptionsDots
                       style={{ transform: "rotate(90deg)", cursor: "pointer" }}
-                      onClick={() =>
+                      onClick={(event) => {
+                        event.stopPropagation();
                         setActiveMenuId((prev) =>
                           prev === workspace._id ? null : workspace._id
-                        )
-                      }
+                        );
+                      }}
                     />
                   )}
                   {activeMenuId === workspace._id && (
@@ -248,7 +277,16 @@ const Workspace = ({
                       <div onClick={() => handleEdit(workspace)}>
                         {t("editWorkspace")}
                       </div>
-                      <div>{t("deleteWorkspace")}</div>
+                      {workspace?.createdBy == user?.id && (
+                        <div
+                          onClick={(e) =>{
+                            e.stopPropagation()
+                            handleDeleteWorkspace(workspace._id)
+                          }}
+                        >
+                          {t("deleteWorkspace")}
+                        </div>
+                      )}
                       <div>{t("inviteToTeam")}</div>
                       <div>{t("editRating")}</div>
                       <div>{t("leaveWorkspace")}</div>

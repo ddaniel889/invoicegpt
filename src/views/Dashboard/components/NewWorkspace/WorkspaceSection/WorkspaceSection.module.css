@@ -449,3 +449,8 @@ input{
 .selectWhichRoleUserCanChoose{
   color: #717171;
 }
+
+.errorMessage{
+  color: red;
+  font-size: 12px;
+}

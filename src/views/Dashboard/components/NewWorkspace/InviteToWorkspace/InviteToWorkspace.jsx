@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import styles from "./InviteToWorkspace.module.css";
 import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import HeaderCard from "../../HeaderCard/HeaderCard";
@@ -20,7 +20,8 @@ const InviteToWorkspace = ({
   setWorkspaceData,
 }) => {
   const [t] = useTranslation("accountSetting");
-const dispatch = useDispatch()
+  const [errorMessage,setErrorMessage] = useState(null)
+  const dispatch = useDispatch()
   const close = () => {
     setShowInviteToWorkspace(false);
     setUserToInvite(null)
@@ -31,11 +32,64 @@ const dispatch = useDispatch()
     setUserToInvite(updatedData);
   };
 
+  const isValidEmail = (email) => {
+    // validación básica de email
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  };
+  
   const inviteMembersToWorkspace = async () => {
-const res = await dispatch(inviteMembersToWorkspaceAction({emails:userToInvite?.userEmail, workspaceId:workspaceData._id, role:userToInvite?.role }))
-console.log('respuesta de invitar miembros',res)
-  }
-
+    if (!userToInvite?.userEmail) {
+      setErrorMessage({
+        message: t("enterAnEmail"),
+        type: "email",
+      });
+      return;
+    } else if (!userToInvite?.role?.title) {
+      setErrorMessage({
+        message: t("userNeedRole"),
+        type: "role",
+      });
+      return;
+    } else {
+      setErrorMessage(null);
+    }
+  
+    // Normalizar y validar emails (puede ser uno o varios separados por coma)
+    const raw = userToInvite.userEmail;
+    const emails = raw
+      .split(",")
+      .map((e) => e.trim())
+      .filter((e) => e); // quitar vacíos por si hay comas extra
+  
+    const invalid = emails.filter((e) => !isValidEmail(e));
+    if (invalid.length > 0) {
+      setErrorMessage({
+        message: t("invalidEmails", { emails: invalid.join(", ") }), // puedes tener clave i18n
+        type: "email",
+      });
+      return;
+    }
+  
+    // todo bien, invitar
+    const res = await dispatch(
+      inviteMembersToWorkspaceAction({
+        emails: emails, // puede ser string o array según tu backend acepte
+        workspaceId: workspaceData._id,
+        role: userToInvite.role,
+      })
+    );
+    console.log("respuesta de invitar miembros", res);
+    if(res?.payload?.notFoundEmails?.length > 0 || res?.payload?.code == 'NO_ACCOUNTS_FOUND') {
+      setErrorMessage({
+        message: t("someEmailsNotFound", { emails: res?.payload?.notFoundEmails.join(", ") }), // puedes tener clave i18n
+        type: "emailsNotFound",
+      });
+    }else{
+      close()
+      setErrorMessage(null)
+    }
+  };
+  
   return (
     <ModalBlackBgTemplate
       close={close}
@@ -64,7 +118,8 @@ console.log('respuesta de invitar miembros',res)
                 <p>{t("email")}</p>
                 <span>{t("emailsSeparatedByComma")}</span>
               </div>
-              <div className={styles.inputContainer}>
+            <div>
+            <div className={styles.inputContainer}>
                 <TwoPeopleGreen />
                 <input
                   type="text"
@@ -78,6 +133,10 @@ console.log('respuesta de invitar miembros',res)
                   }
                 />
               </div>
+              {(errorMessage?.type == 'email'  || errorMessage?.type ==  "emailsNotFound")&& (
+            <div className={styles.errorMessage}>{errorMessage.message}</div>
+          )}
+            </div>
             </div>
           </div>
         </div>
@@ -89,7 +148,9 @@ console.log('respuesta de invitar miembros',res)
             {t("see")}
           </Button>
         </div>
-
+        {errorMessage?.type == "role" && (
+          <div className={styles.errorMessage}>{errorMessage.message}</div>
+        )}
         <AvailableRoles
           workspaceData={workspaceData}
           setWorkspaceData={setWorkspaceData}

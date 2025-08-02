@@ -21,23 +21,22 @@ const Team = () => {
   const [t] = useTranslation(["accountSetting","Preview"]);
   const { user } = useSelector((state) => state.user);
   const dispatch = useDispatch();
+  const [searchTerm, setSearchTerm] = useState("");
 
 
   useEffect(() => {
     const getWorkspaces = async () => {
-       await dispatch(getMembersSelectedWorkspacesAction());
+       await dispatch(getMembersSelectedWorkspacesAction({searchTerm}));
     };
     
     getWorkspaces();
-  }, []);
+  }, [searchTerm]);
 
   const { membersWorkspaceSelected,accountInfoInSelectedWorkspace } = useSelector((state) => state.workspace);
-  console.log('obteniendo miembros del team',accountInfoInSelectedWorkspace)
 
 
 
 
-  const [searchTerm, setSearchTerm] = useState("");
   const [showInvitation, setShowInvitation] = useState(false);
   const [accessType, setAccessType] = useState(t("collaborator"));
   const [timeZone, setTimeZone] = useState("");
@@ -169,10 +168,11 @@ const Team = () => {
                 </div>
               </div>
             </div>
-            <span>{t('member')} {' '}
+            {account?.memberSince && (
+              <span>{t('member')} {' '}
         {formatAgoDate({ dateString: account?.memberSince, t })}
-
             </span>
+            )}
             <PencilEdit />
           </div>
         ))}
