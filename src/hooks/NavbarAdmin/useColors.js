@@ -1,59 +1,82 @@
 import { useState, useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
 import { updateAccount } from "../../actions/user";
+import { useDispatch, useSelector } from "react-redux";
+import { defaultColor, setTheme, setThemeColor } from "../../slices/themeSlices";
+
+const fallbackColor = 'rgba(139, 139, 139, 1)';
 
 export default function useColors() {
-  //
   const { user } = useSelector((state) => state.user);
-
-  const [presetColors, setPresetColors] = useState(
-    user?.themeSettings?.presetColors || []
-  );
+  const { theme, themeColor } = useSelector((state) => state. theme);
   const dispatch = useDispatch();
 
-  /**
-   * Add a new color, keeping max 21 colors
-   */
-  function addPresetColor(newColor) {
-    setPresetColors((prevColors) => {
-      if (prevColors.length >= 21) {
-        // Add new color at the start, remove last
-        return [newColor, ...prevColors.slice(0, 20)];
-      }
-      return [newColor, ...prevColors];
-    });
-  }
+
+  const [presetColors, setPresetColors] = useState( user?.themeSettings?.presetColors || [] );
+  const [secondaryColor, setSecondaryColor] = useState(presetColors[presetColors.length - 1] || fallbackColor);
 
   useEffect(() => {
-    
-    syncPresetColorsInDb();
-  }, [presetColors]);
+    // set data from DB
+    const lastPresetColorOrFallback = presetColors[presetColors.length - 1] || fallbackColor;
+    dispatch(setThemeColor(user?.themeSettings?.themeColor || defaultColor));
+    dispatch(setTheme(user?.themeSettings?.theme || 'light'));
+    setPresetColors(user?.themeSettings?.presetColors || []);
+    setSecondaryColor( lastPresetColorOrFallback);
+      
+  }, []);
+
+  
+  
+  useEffect(() => {
+    // Sync colors data in DB
+    syncDataInDb({ theme, themeColor, presetColors });
+  }, [themeColor, theme, presetColors]);
+
+  useEffect(() => {
+    // reset secondaryColor when themeColor changes
+    const lastPresetColorOrFallback = presetColors[presetColors.length - 1] || fallbackColor;
+    const updatedSecondaryColor = themeColor === defaultColor
+      ? lastPresetColorOrFallback
+      : themeColor;
+    setSecondaryColor(updatedSecondaryColor);
+
+  }, [themeColor]);
+
+  useEffect(() => {
+    // keep clean the presetColors array
+    // keep the secondaryColor, as last in presetColors
+    setPresetColors((prevColors) => {
+      let newPresetColors = [...prevColors];
+      newPresetColors = [...new Set(newPresetColors)]; // remove duplicates
+      newPresetColors = newPresetColors.filter(color => color !== secondaryColor); // remove secondaryColor if exists
+      newPresetColors.push(secondaryColor);
+      return newPresetColors;
+    })
+  }, [secondaryColor]);
 
 
+  
 
   /**
-   * This function syncs the selected colors in DB
+   * This function syncs provided data on DB
+   * @param {Object} data - The data to sync of type { theme, themeColor, presetColors }
+   * @returns {Promise<void>}
    */
-  async function syncPresetColorsInDb() {
-    // Logic to sync selected colors with the database
-    console.log("Syncing selected colors:");
-
+  async function syncDataInDb(data) {
     await dispatch(
       updateAccount({
         data: {
           themeSettings: {
             ...user?.themeSettings,
-            presetColors: presetColors,
+            ...data,
           },
         },
       })
     );
-    console.log("Colors synced successfully");
   }
 
   return {
     presetColors,
     setPresetColors,
-    addPresetColor, // export new function
+    secondaryColor,
   };
 }

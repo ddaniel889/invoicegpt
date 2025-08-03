@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 import CorporativeModalText from "../../CorporativeModalText/CorporativeModalText";
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
 import SelectCurrencyPopup from "../../SelectCurrencyPopup/SelectCurrencyPopup"
-import { setColorCustom, setTheme } from "../../../../../slices/themeSlices";
+import { setThemeColor, setTheme, defaultColor } from "../../../../../slices/themeSlices";
 import { useDispatch, useSelector } from "react-redux";
 import { use } from "i18next";
 import { color } from "d3";
@@ -19,7 +19,6 @@ import { setShowModal, setTutorialAgain } from "../../../../../slices/userSlices
 
 const General = ({
   setDeleteChats,
-  setShowColorPicker,
   selectedCurrency,
   setSelectedCurrency,
   userData,
@@ -30,7 +29,8 @@ const General = ({
   editingCurrency,
   maxAccount,
   configuration,
-  setConfiguration
+  setConfiguration,
+  secondaryColor
 }) => {
   const [showSelectCurrency, setShowSelectCurrency] = useState(false);
   const { t,i18n } = useTranslation("accountSetting");
@@ -40,8 +40,10 @@ const General = ({
   const [isAnimating, setIsAnimating] = useState(false);
   const [colorActive, setColorActive] = useState(2);
   const [editingMaxAccount,setEditingMaxAccount] = useState(0)
-  const {theme,colorCustom} = useSelector((state) => state.theme);
+
   const {lastPayment} = useSelector((state) => state.user);
+  const {themeColor} = useSelector((state) => state.theme);
+
   const [styleFixed, setStyleFixed] = useState(false)
 
   const currenciesOptions = [
@@ -69,8 +71,19 @@ const General = ({
     { name: "Turkish New Lira", code: "TRY", symbol: "TRY" },
     { name: "United Arab Emirates Dirham", code: "AED", symbol: "AED" },
   ];
+  
+  // Modifies the alpha value of an rgba string
+  function changeRgbaOpacity(rgbaString, newAlpha) {
+    // Extract numbers from the rgba string (accepts decimals)
+    const match = rgbaString.match(/rgba?\(\s*([\d\.]+)\s*,\s*([\d\.]+)\s*,\s*([\d\.]+)\s*,?\s*([\d\.]+)?\s*\)/);
+    if (!match) return rgbaString; // Return original if not valid
 
- 
+    const [, r, g, b] = match;
+    // Use newAlpha or keep original if not provided
+    return `rgba(${r}, ${g}, ${b}, ${newAlpha})`;
+  }
+
+  
  
 
   const changeCountry = useCallback(
@@ -97,53 +110,6 @@ const [symbolSelected, setSymbolSelected] = useState("$");
   const [logout, setLogout] = useState(false);
   const [date, setDate] = useState("AAAA-MM-DD")
   const [hour, setHour] = useState("AM-PM/24HS")
-
-
-
-  useEffect(() => {
-    if(colorCustom && colorCustom !== userData?.colorPrimary) {
-      setUserData((prevUserData) => ({
-        ...prevUserData, colorPrimary: colorCustom
-      }));
-    }
-  }, []);
-
-
-   const hexToRgba = (hexa, alpha = 0.4) => {
-    let hex = hexa
-    if(hex){
-      if(hex.slice(0,4) === 'rgba') {
-     const partes = hex
-    .replace('rgba(', '')    
-    .replace(')', '')        
-    .split(',')              
-    .map(p => p.trim());     
-  partes[3] = alpha;
-
-   const parts = hexa
-    .replace(/^rgba?\(|\s+|\)$/g, '') 
-    .split(',')
-    .map(p => parseFloat(p));
-
-  const [r, g, b, a = 1] = parts;
-
-  const toHex = (val) => {
-    const hex = Math.round(val).toString(16);
-    return hex.length === 1 ? '0' + hex : hex;
-  };
-
-  const alph = Math.round(a * 255);
-
-  dispatch(setColorCustom(`#${toHex(r)}${toHex(g)}${toHex(b)}${toHex(alph)}`))
-  dispatch(setTheme('custom'))
-
-  return `rgba(${partes.join(', ')})`;
-      }
-        
-  const [r, g, b] = hex && hex.replace('#', '').match(/.{1,2}/g).map(h => parseInt(h, 16));
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-    }
-  }
 
   useEffect(() => {
     if (logout) {
@@ -265,7 +231,6 @@ const [symbolSelected, setSymbolSelected] = useState("$");
       dispatch(setTutorialAgain(true))
     }
     
-    
   return (
     <div className={styles.generalContainer}>
       <div className={styles.labelGeneral}>
@@ -303,29 +268,29 @@ const [symbolSelected, setSymbolSelected] = useState("$");
           <div className={styles.colors}>
             <div
               className={styles.color}
-              onClick={() => {
-                  dispatch(setTheme('custom'))
-                  setShowColorPicker("color1");
-                  dispatch(setShowModal('colorPicker'))
-                
+              // might change! this is a new feature
+              onClick={() => { 
+                themeColor === secondaryColor
+                  ? dispatch(setShowModal('colorPicker'))
+                  : dispatch(setThemeColor(secondaryColor))
               }}
               style={{
-                background: userData?.colorPrimary,
+                background: secondaryColor,
                 cursor: editingLabel.color && "pointer",
-                boxShadow: theme == 'custom' ? `0 0 0 4px ${hexToRgba(userData?.colorPrimary, 0.4)}` : 'none',
+                boxShadow: themeColor == secondaryColor ? `0 0 0 4px ${changeRgbaOpacity(secondaryColor, 0.4)}` : 'none',
                transition: 'box-shadow 0.3s ease',
               }}
             ></div>
             <div
               className={styles.color}
               onClick={() => {
-                 dispatch(setTheme('light'))
-                
+                dispatch(setTheme('light'))
+                dispatch(setThemeColor(defaultColor))
               }}
               style={{
-                background: userData?.colorSecundary,
+                background: defaultColor,
                 cursor: editingLabel.color && "pointer",
-                boxShadow: theme == 'light' ? `0 0 0 4px ${hexToRgba(userData?.colorSecundary, 0.4)}` : 'none',
+                boxShadow: themeColor == defaultColor ? `0 0 0 4px ${changeRgbaOpacity(defaultColor, 0.4)}` : 'none',
                transition: 'box-shadow 0.3s ease',
 
               }}

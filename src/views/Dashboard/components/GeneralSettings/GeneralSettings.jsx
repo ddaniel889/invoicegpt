@@ -36,7 +36,6 @@ const GeneralSettings = ({
   setShowSidebar,
   setDeleteChats,
   setShowColorPicker,
-  colors,
   openModalAutomate,
   setSeeBill,
   setTypeDelete,
@@ -57,7 +56,8 @@ const GeneralSettings = ({
   setShowInviteToWorkspace,
   configuration,
   setConfiguration,
-  setNewWorkspace
+  setNewWorkspace,
+  secondaryColor,
 }) => {
   const [t] = useTranslation("accountSetting");
   const dispatch = useDispatch();
@@ -96,15 +96,6 @@ const GeneralSettings = ({
     setSelectedOption(currentSetting)
   }, [currentSetting])
 
-  useEffect(() => {
-    if (userData) {
-      setUserData((prevUserData) => ({
-        ...prevUserData, 
-        colorPrimary: colors?.color1,
-        colorSecundary: colors?.color2,
-      }));
-    }
-  }, [colors]); 
   useEffect(() => {
     if (userData && initialUserData) {
       const hasDataChanged = JSON.stringify(userData) !== JSON.stringify(initialUserData);
@@ -146,8 +137,6 @@ const GeneralSettings = ({
     general: () => (
       <General
         setDeleteChats={setDeleteChats}
-        setShowColorPicker={setShowColorPicker}
-        colors={colors}
         userData={userData}
         setUserData={setUserData}
         setSelectedCurrency={setSelectedCurrency}
@@ -159,7 +148,8 @@ const GeneralSettings = ({
         editingCurrency={editingCurrency}
         maxAccount={maxAccount}
         configuration={configuration}
-          setConfiguration={setConfiguration}
+        setConfiguration={setConfiguration}
+        secondaryColor={secondaryColor}
       />
     ),
     account: () => (

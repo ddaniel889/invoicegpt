@@ -79,7 +79,7 @@ const Layout = () => {
     const navigate = useNavigate();
 
     const { user, loading } = useAuth();
-    const { theme, colorCustom } = useSelector(state => state.theme);
+    const { theme, themeColor } = useSelector(state => state.theme);
     const [init, setInit] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const location = useLocation();
@@ -88,7 +88,7 @@ const Layout = () => {
 
     const dispatch = useDispatch();
 
-    function generarColoresDesdeBase(baseHex) {
+    function generateColorsFromBase(baseHex) {
       const base = tinycolor(baseHex);
 
       const color2 = base.clone().lighten(10).toHexString();
@@ -263,21 +263,14 @@ const Layout = () => {
     }, [user?.language]);
 
     useEffect(() => {
-      if (theme === "custom" && colorCustom) {
-        const colors = generarColoresDesdeBase(colorCustom);
-        Object.entries(colors).forEach(([key, value]) => { document.documentElement.style.setProperty(key, value); });
-      }
+      // get theme color and update it
+      const colors = generateColorsFromBase(themeColor);
+      Object.entries(colors).forEach(([key, value]) => { document.documentElement.style.setProperty(key, value); });
 
+      // set theme in html tag
       document.documentElement.setAttribute("data-theme", theme);
-      if (theme === "light") {
-        document.documentElement.style.setProperty("--_10a37f-background", "#10a37f");
-        document.documentElement.style.setProperty("--_16c098-background", "#16c098");
-        document.documentElement.style.setProperty("--e6fff9-background", "#e6fff9");
-        document.documentElement.style.setProperty("--_16c09821-background", "#16c09821");
-        document.documentElement.style.setProperty("--_16c098-color", "#16c098");
-        document.documentElement.style.setProperty("--_16c0982e-background", "#16c0982e");
-      }
-    }, [theme, colorCustom]);
+      
+    }, [theme, themeColor]);
 
     // const [isLoading, setIsLoading] = useState(true);
 

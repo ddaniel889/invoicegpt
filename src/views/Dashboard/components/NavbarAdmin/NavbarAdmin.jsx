@@ -54,7 +54,6 @@ import SelectLocation from "../SelectLocation/SelectLocation";
 import MobileAsidebarNavigation from "./MobileAsidebarNavigation/MobileAsidebarNavigation";
 
 import { deleteAutomation } from "../../../../actions/automate";
-import { setTheme } from "../../../../slices/themeSlices";
 import ConfirmationPopup from "../ConfirmationPopup/ConfirmationPopup";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 // import ChatVoice from "./ChatVoice/ChatVoice";
@@ -87,7 +86,7 @@ import MessageDoc from "../MessageDoc/MessageDoc";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate.jsx";
 import useColors from "../../../../hooks/NavbarAdmin/useColors.js";
 
-// import { setShowModal } from "../../../../slices/userSlices";
+import { setTheme, setThemeColor  } from "../../../../slices/themeSlices";
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const dispatch = useDispatch();
@@ -600,24 +599,12 @@ const [newWorkspace,setNewWorkspace] = useState(false)
   //   setDeleteChats(false);
   // };
 
-  // TODO: Bring this data from the backend
-  // -----------------------------------------------------------
-  const [colors, setColors] = useState({
-    color1: user?.colorPrimary || "#000000",
-    color2: user?.colorSecundary || "#10A37F",
-  });
-  const { presetColors, setPresetColors, addPresetColor } = useColors();
+  const { 
+    presetColors,
+    setPresetColors,
+    secondaryColor,
+  } = useColors();
 
-  
-
-
-  const handleSetColor = (key, newColor) => {
-    setColors((prevColors) => ({
-      ...prevColors,
-      [key]: newColor,
-    }));
-  };
-// -----------------------------------------------------------
 
   // const [showCorporativeModal, setShowCorporativeModal] = useState(false);
   const [corporativeTitle, setCorporativeTitle] = useState("");
@@ -842,7 +829,7 @@ const [newWorkspace,setNewWorkspace] = useState(false)
   const getTheme = async () => {
     try {
       const colorPrimary = await dispatch(getVariable({ type: "theme" }));
-      dispatch(setTheme(colorPrimary?.payload?.data?.[0]?.description || "light"));
+      dispatch(setTheme(colorPrimary?.payload?.data?.[0]?.description || "light"))
     } catch (e) {
       console.log("Error getting theme:", e);
     }
@@ -875,8 +862,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
         language: user?.language || "Español",
         selectedCurrency: user?.selectedCurrency || "Español",
         tokenGPT: user?.tokenGPT || "",
-        colorPrimary: user?.colorPrimary || colors?.color1,
-        colorSecundary: user?.colorSecundary || colors?.color2,
         billingDetails: user?.billingDetails || "",
         speechVoice: user?.speechVoice || "",
         speechLenguage: user?.speechLenguage || ""
@@ -1612,8 +1597,7 @@ const [newWorkspace,setNewWorkspace] = useState(false)
               // setShowSidebar={setShowSidebar}
               setShowSidebar={() => dispatch(setShowModal(false))}
               setDeleteChats={setDeleteChats}
-              setShowColorPicker={setShowColorPicker}
-              colors={colors}
+              secondaryColor={secondaryColor}
               // openModalAutomate={openModalAutomate}
               setSeeBill={setSeeBill}
               setTypeDelete={setTypeDelete}
@@ -1751,15 +1735,24 @@ const [newWorkspace,setNewWorkspace] = useState(false)
       {/* {showColorPicker && ( */}
       {showModal == 'colorPicker' && (
         <ColorPicker
-          setShowColorPicker={() => {
-            setShowColorPicker(null)
+          color={presetColors}
+          setColor={
+            (tempColor) => {
+              console.log("jjj Color selected:", tempColor);
+              dispatch(setThemeColor(tempColor))
+              if(!presetColors.includes(tempColor)){
+                setPresetColors([...presetColors, tempColor]);
+                dispatch(setShowModal('settings'))
+                setShowColorPicker(null);
+              }
+            }
+          }
+          presetColors={presetColors}
+          setPresetColors={setPresetColors}
+          setShowColorPicker={()=>{
+            dispatch(setShowModal(false))
             dispatch(setShowModal('settings'))
           }}
-          color={colors[showColorPicker]}
-          setColor={(newColor) => handleSetColor(showColorPicker, newColor)}
-          presetColors={presetColors}
-          addPresetColor={addPresetColor}
-          setPresetColors={setPresetColors}
         />
       )}
 
