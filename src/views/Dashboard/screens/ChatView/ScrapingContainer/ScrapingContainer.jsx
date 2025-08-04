@@ -1040,7 +1040,7 @@ const ScrapingContainer = ({
         return (
             <div className={styles.templateContainer}>
                 <div className={styles.templateContent}>
-                    <div className={styles.templateInfo}>
+                    <div className={styles.templateInfoContent}>
                         <input
                             type="text"
                             placeholder="Nombre del template"
@@ -1124,14 +1124,6 @@ const ScrapingContainer = ({
                                     gap: '10px'
                                 }}
                             >
-                                <input
-                                    type="text"
-                                    placeholder="Nombre del paso"
-                                    value={newStep.name}
-                                    onChange={(e) => setNewStep(prev => ({ ...prev, name: e.target.value }))}
-                                    className={styles.stepInput}
-                                />
-
                                 <select
                                     value={newStep.type}
                                     onChange={(e) => setNewStep(prev => ({ ...prev, type: e.target.value }))}
@@ -1142,6 +1134,14 @@ const ScrapingContainer = ({
                                     <option value="loop">Bucle</option>
                                     <option value="variable">Variable</option>
                                 </select>
+                                <input
+                                    type="text"
+                                    placeholder="Nombre del paso"
+                                    value={newStep.name}
+                                    onChange={(e) => setNewStep(prev => ({ ...prev, name: e.target.value }))}
+                                    className={styles.stepInput}
+                                />
+
                             </div>
 
                             <select
@@ -1159,24 +1159,25 @@ const ScrapingContainer = ({
                     </div>
 
                     <div className={styles.templateActions}>
+                        <button
+                            onClick={() => onStatusChange('selector')}
+                            className={styles.backButton}
+                        >
+                            <IconArrowLeft />
+                        </button>
                         <button onClick={addStep} className={styles.addStepButton}>
-                            <IconPlus /> Añadir Paso
+                            <IconPlus /> Añadir
                         </button>
                         <button onClick={saveTemplate} className={styles.saveButton}>
                             Guardar
                         </button>
+                        
                         <button
                             onClick={() => onStatusChange('example')}
                             className={styles.executeButton}
                             disabled={(template.steps || []).length === 0}
                         >
                             <IconPlay /> Ejecutar
-                        </button>
-                        <button
-                            onClick={() => onStatusChange('selector')}
-                            className={styles.backButton}
-                        >
-                            <IconArrowLeft />
                         </button>
                     </div>
                 </div>
