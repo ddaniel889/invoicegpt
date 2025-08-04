@@ -999,6 +999,7 @@ export default function useTables({ id, styles }) {
       {orderedColumns
         .filter((col) => !col.hidden)
         .map(({ key, createdAt }, index) => {
+          const imageEmpty = "https://facturagpt.com/images/empty.png";
           const value =
             key === "name" ? (
               <div

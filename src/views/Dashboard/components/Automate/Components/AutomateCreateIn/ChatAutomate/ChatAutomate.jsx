@@ -435,8 +435,8 @@ const ChatAutomate = ({stateDoc,type,configuration}) => {
           const res = await dispatch(
             getChatAgents({ agentName: `agent${configuration._id || type}`, type: 'automateConfiguration' })
           );
-          setMessages(res.payload.messages || []);
-          setAutoClear(res.payload.autoClear)
+          setMessages(res.payload?.messages || []);
+          setAutoClear(res.payload?.autoClear)
         };
         search();
       },
