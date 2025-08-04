@@ -85,6 +85,7 @@ import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCom
 
 import MessageDoc from "../MessageDoc/MessageDoc";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate.jsx";
+import { setSelectedWorkspaceId } from "../../../../slices/workspaces.js";
 
 // import { setShowModal } from "../../../../slices/userSlices";
 
@@ -105,7 +106,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [currentSetting, setCurrentSetting] = useState(null);
   const [showWorkspace, setShowWorkspace] = useState(false);
 const [newWorkspace,setNewWorkspace] = useState(false)
-
+const [workspaceData, setWorkspaceData] = useState({
+  type: "private",
+  typePay: "free",
+});
   const [showInviteToWorkspace, setShowInviteToWorkspace] = useState(false);
   // const [question,setQuestion] = useState('')
   const [userToInvite, setUserToInvite] = useState({
@@ -123,6 +127,7 @@ const [newWorkspace,setNewWorkspace] = useState(false)
     "team",
     "getPlus",
     "workspace",
+    "team",
     "dataControls",
     "connectedApps",
     "security",
@@ -224,10 +229,11 @@ const [newWorkspace,setNewWorkspace] = useState(false)
 
     if (currentPath.includes("settings")) {
       const lastSegment = currentPath.split("/").filter(Boolean).pop();
-
+console.log('lastSegment',lastSegment)
       const matchedOption = settingsOptions.find(
         (option) => option === lastSegment
       );
+      console.log('matchedOption',matchedOption)
       setCurrentSetting(matchedOption || null);
       // setShowSidebar(true); // This line was removed as per the new_code
     } else if (location.pathname.includes('news')) {
@@ -280,10 +286,10 @@ const [newWorkspace,setNewWorkspace] = useState(false)
 
   useEffect(() => {
     let path = location.pathname.split("/");
-    // console.log('pa667777!', path)
+    console.log('pa667777!', path)
 
 
-    if (path[3] == 'settings') {
+    if (path[3] == 'settings' || (path[3] == 'accept-invite' && path[5] == 'settings')) {
       dispatch(setShowModal('settings'))
       // switch(path[4]){
       //   case 'general':
@@ -330,6 +336,12 @@ const [newWorkspace,setNewWorkspace] = useState(false)
       (state) => state.user,
       shallowEqual
     );
+
+    useEffect(() => {
+      
+      dispatch(setSelectedWorkspaceId(user?.selectedWorkspace));
+    }, [user])
+    
 
   const { theme } = useSelector((state) => state.theme);
   const { t } = useTranslation("navbarAdmin");
@@ -1626,6 +1638,7 @@ const [newWorkspace,setNewWorkspace] = useState(false)
               configuration={configuration}
               setConfiguration={setConfiguration}
               setNewWorkspace={setNewWorkspace}
+              setWorkspaceData={setWorkspaceData}
             />
           </div>
         </ModalBlackBgTemplate>
@@ -1637,6 +1650,8 @@ const [newWorkspace,setNewWorkspace] = useState(false)
           setShowInviteToWorkspace={setShowInviteToWorkspace}
           setNewWorkspace={setNewWorkspace}
           newWorkspace={newWorkspace}
+          setWorkspaceData={setWorkspaceData}
+          workspaceData={workspaceData}
         />
       )}
 
@@ -1646,6 +1661,8 @@ const [newWorkspace,setNewWorkspace] = useState(false)
           setUserToInvite={setUserToInvite}
           userToInvite={userToInvite}
           setShowMergePlan={setShowMergePlan}
+          setWorkspaceData={setWorkspaceData}
+          workspaceData={workspaceData}
         />
       )}
 

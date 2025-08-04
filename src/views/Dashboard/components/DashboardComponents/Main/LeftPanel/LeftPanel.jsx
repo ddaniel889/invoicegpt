@@ -57,6 +57,8 @@ import { setTab } from "../../../../../../slices/dashboardSlices";
 import { setContact, setFatherNewContact } from "../../../../../../slices/contactsSlices";
 import PaginationTables from "../../..//PaginationTables/PaginationTables";
 import FiltersDropdownContainer from "../../../FiltersDropdownContainer/FiltersDropdownContainer";
+import { FileOptionsPopup, FolderOptionsPopup } from "../../../FileExplorer/FileOptionsPopup";
+import DeleteChatAgents from "../../../DeleteChatAgents/DeleteChatAgents";
 import { getAgents } from "../../../../../../actions/agents.js";
 import { clearCurrentChat } from "@src/slices/chatSlices";
 import {
@@ -80,9 +82,10 @@ import Button from "../../../Button/Button";
 import NewTag from "../../../NewTag/NewTag";
 import { updateContact } from "../../../../../../actions/contacts.js";
 import { updateAsset } from "../../../../../../actions/assets.js";
-import { moveObject, updateNameFolderS3 } from "../../../../../../actions/scaleway.js";
+import { deleteObject, duplicateFolderFiles, getUserFiles, moveObject, updateNameFolderS3 } from "../../../../../../actions/scaleway.js";
 import { setCurrentPath, setFromHome, setUserFiles } from "../../../../../../slices/scalewaySlices.js";
 import { selectDocument } from "../../../../../../slices/userSlices.js";
+import { fetchMetadataPDF, handleFileUpdate,deletePDF, deleteManyPDF, weighFolder } from "../../../../../../utils/pdfUtils.js";
 
 const NavigationTabs = ({ tabs, activeTab, onTabChange, totalPagination, limit, page, setPage, setLimit,tabEffect }) => {
 
@@ -210,10 +213,25 @@ const IncomeSection = ({ incomes, t , incomeRef}) => {
 
 
 
-const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user }) => {
+const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleDownload,
+  userFiles
+ }) => {
 
-   const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading } =
-  useSelector((state) => state.scaleway);
+ 
+  //  const { 
+  //   // currentPath,
+  //   userFiles: globalUserFiles,
+  //     getFilesLoading, uploadingFilesLoading, homeUserFiles } =
+  // useSelector((state) => state.scaleway);
+
+  // console.log('esto es homeUserFiles',homeUserFiles)
+  // console.log('esto es globalUserFiles',globalUserFiles)
+
+
+  // const userFiles = homeUserFiles
+  console.log('esto es userFiles',userFiles)
+  
+
   const { id } = useParams();
   const dispatch = useDispatch()
   const breadCrumbsRef = useRef(null);
@@ -221,7 +239,9 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user }) => {
   const [filteredAssetIds, setFilteredAssetIds] = useState([]);
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [tempFileNames, setTempFileNames] = useState({});
+  const [currentPath, setCurrentPath] = useState("")
   const draggedItemRef = useRef(null);
+
 
   const hasActiveFilters =
   userFilters &&
@@ -311,9 +331,24 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user }) => {
     );
   };
   const handleBreadcrumbClick = (path) => {
-    dispatch(setCurrentPath(path));
+    // dispatch(setCurrentPath(path));
+    setCurrentPath(path)
     dispatch(setFromHome(true))
   };
+
+  useEffect(() => {
+    const getFilesS3 = async () => {
+      const userLocalStorage = localStorage.getItem("user");
+      const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
+      dispatch(setFromHome(true))
+     await dispatch(
+        getUserFiles({ userId: user?.id, token: parsedUser?.accessToken,filters: userFilters,currentPath })
+      );
+      dispatch(setFromHome(false))
+    }
+
+    getFilesS3()
+  }, [currentPath])
 
 
 
@@ -337,13 +372,18 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user }) => {
                 className={style.houseContainer}
                 onClick={() => {
                   // navigate("/admin/panel/");
-                  dispatch(setCurrentPath(user.id + "/"));
+                  // dispatch(setCurrentPath(user.id + "/"));
+                  setCurrentPath(user.id + "/")
+                  dispatch(setFromHome(true))
+
                 }}
               >
                 <HouseIcon
                   onClick={() => {
                     // navigate("/admin/panel/");
-                    dispatch(setCurrentPath(user.id + "/"));
+                    // dispatch(setCurrentPath(user.id + "/"));
+                    setCurrentPath(user.id + "/")
+                    dispatch(setFromHome(true))
                   }}
                   className={`${style.icon} ${style.house}`}
                 />
@@ -398,7 +438,8 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user }) => {
                   const tempFileName = tempFileNames[item.Key] || fileName;
                   return (<DocumentItem t={t} searchQuery={searchQuery} user={user} setSelectedFileS3={setSelectedFileS3}
                     tempFileNames={tempFileNames} setTempFileNames={setTempFileNames} item={item} index={index} isFolder={isFolder}
-                    fileName={fileName} uuid={uuid} draggedItemRef={draggedItemRef}  />)})
+                    fileName={fileName} uuid={uuid} draggedItemRef={draggedItemRef} id={id} handleDownload={handleDownload} 
+                    setCurrentPath={setCurrentPath} currentPath={currentPath} userFiles={userFiles}/>)})
                 )}
                 
                   </div>
@@ -470,11 +511,20 @@ const IncomeItem = ({ income }) => {
 };
 
 
-const DocumentItem = ({t, key, document,searchQuery,user,setSelectedFileS3,setTempFileNames,tempFileNames,item,index,isFolder,fileName,uuid,draggedItemRef }) => {
+const DocumentItem = ({t, key, document,searchQuery,user,
+  setSelectedFileS3,setTempFileNames,tempFileNames,item,
+  index,isFolder,fileName,uuid,draggedItemRef, id,handleDownload,
+  setCurrentPath,currentPath,userFiles}) => {
+
+    // console.log('esto es item', item)
+    // console.log('esto es isFolder', isFolder)
+    // console.log('esto es currentPath', currentPath)
 
 
-  const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading } =
-  useSelector((state) => state.scaleway);
+  // const { 
+  //   // currentPath,
+  //    userFiles, getFilesLoading, uploadingFilesLoading } =
+  // useSelector((state) => state.scaleway);
   
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -482,54 +532,97 @@ const DocumentItem = ({t, key, document,searchQuery,user,setSelectedFileS3,setTe
 
     const [fileNameS3, setFileNameS3] = useState(null);
     const [renameFolder, setRenameFolder] = useState("");
-    // const [draggedItem, setDraggedItem] = useState(null);
-    // const [dropTarget, setDropTarget] = useState(null);
+    const [popupPosition, setPopupPosition] = useState(null);
+    const [activePopup, setActivePopup] = useState(null);
+    const [showDeleteChatsAgents, setShowDeleteChatsAgents] = useState(false);
+    const [typeDeleteChatsAgents, setSTypeDeleteChatsAgents] = useState(null);
+    const [varianteDeleteChatsAgent, setVarianteDeleteChatsAgent] = useState('simple')
+    const [selectedOptionToDelete, setSelectedOptionToDelete] = useState(null)
+    const [metadataFiles, setMetadataFiles] = useState(false)
     const breadCrumbsRef = useRef(null);
+    const optionsButtonRefs = useRef([]);
 
-    // const draggedItemRef = useRef(null);
+    useEffect(() => {
+      // console.log('entra en el useEffect de item')
+      const fn = async () => {
+        const metadata = await fetchMetadataPDF(item.ETag.replace(/^"|"$/g, ''));
+        // console.log('esto es metadata',metadata)
+        setMetadataFiles(metadata)
+        setOptionSelected(metadata?.stateStripe === "undefined" ? "Seleccione estado" : metadata?.stateStripe ? metadata?.stateStripe : "Seleccione estado")
+        // setInitialColor(colors[options.findIndex(option => option == metadata.stateStripe)])
+        setSelectedColor(colors[options.findIndex(option => option == metadata?.stateStripe)])
+      }
+      !metadataFiles && !isFolder &&  fn()
+      if(isFolder){ setMetadataFiles(false)
+        setOptionSelected("")
+        setSelectedColor("")
+      }
+    },[currentPath, isFolder])
+
+    
+
 const dropTargetRef = useRef(null);
+const inputRefs = useRef({});
 
+  useEffect(() => {
+    if (renameFolder && inputRefs.current[renameFolder]) {
+      inputRefs.current[renameFolder].focus();
+    }
+  }, [renameFolder]);
 
-  
-  
-    // const handleDragStart = (e, item) => {
-    //   setDraggedItem(item);
-    //   e.dataTransfer.effectAllowed = "move";
-    // };
-  
-    // const handleDragOver = (e, item) => {
-    //   e.preventDefault();
-    //   setDropTarget(item);
-    // };
+  const userLocalStorage = localStorage.getItem("user");
+    const parsedUser = userLocalStorage
+      ? JSON.parse(userLocalStorage)
+      : null;
 
-    // const handleDrop = (e, targetItem) => {
-    //   if (e?.preventDefault) {
-    //     e.preventDefault();
-    //   }
-    //   if (!targetItem.Key.endsWith("/")) {
-    //     setDraggedItem(null);
-    //     setDropTarget(null);
-    //     return;
-    //   }
-  
-    //   const destinationKey = targetItem.Key;
-    //   const sourceKey = draggedItem.Key;
-    //   const isFolder = sourceKey.endsWith("/");
-  
-  
-    //   dispatchLocalMove(sourceKey, destinationKey, isFolder);
-  
-    //   dispatch(
-    //     moveObject({
-    //       sourceKey,
-    //       destinationKey,
-    //       isFolder,
-    //     })
-    //   );
-  
-    //   setDraggedItem(null);
-    //   setDropTarget(null);
-    // };
+  const handleDuplicateFolder = async (e, item) => {
+    const coincidencias = userFiles.filter(
+      (file) => file.Key.includes(item.Key) && file.Key !== item.Key
+    );
+
+    const cleanItemKey = (key) => {
+      const index = key.indexOf("/");
+      if (index === -1) return key;
+
+      let cleaned = key.substring(index + 1);
+
+      if (cleaned.endsWith("/")) {
+        cleaned = cleaned.slice(0, -1);
+      }
+
+      return cleaned;
+    };
+
+    const cleanFileName = (key) => {
+      const filename = key.split("/").pop();
+
+      const index = filename.indexOf("_", filename.indexOf("-") + 1);
+
+      if (index === -1) return filename;
+
+      const cleanName = filename.substring(index + 1);
+      return cleanName;
+    };
+    const cleaned = cleanItemKey(item.Key);
+    const archivosLimpios = coincidencias.map((file) =>
+      cleanFileName(file.Key)
+    );
+
+    const res = await dispatch(
+      duplicateFolderFiles({
+        userId: user?.id,
+        sourceFolder: cleaned,
+        destinationFolder: cleaned,
+        newText:t('new')
+      })
+    );
+
+      dispatch(setFromHome(true))
+    await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+    dispatch(setFromHome(false))
+    await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+  };
+
 
     const handleDragStart = (e, item) => {
       draggedItemRef.current = item;
@@ -542,7 +635,7 @@ const dropTargetRef = useRef(null);
       dropTargetRef.current = item;
     };
     
-    const handleDrop = (e, targetItem) => {
+    const handleDrop = async (e, targetItem) => {
       if (e?.preventDefault) {
         e.preventDefault();
       }
@@ -561,13 +654,20 @@ const dropTargetRef = useRef(null);
     
       dispatchLocalMove(sourceKey, destinationKey, isFolder);
     
-      dispatch(
+      await dispatch(
         moveObject({
           sourceKey,
           destinationKey,
           isFolder,
         })
       );
+
+      if(!isFolder) handleFileUpdate({destinationKey, eTag:draggedItem.ETag.replace(/^"|"$/g, '')})
+
+      await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+                              dispatch(setFromHome(true))
+                              await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+                              dispatch(setFromHome(false))
     
       draggedItemRef.current = null;
       dropTargetRef.current = null;
@@ -585,7 +685,6 @@ const dropTargetRef = useRef(null);
       } else {
         updatedFiles = moveFolderLocally(userFiles, sourceKey, destinationKey);
       }
-  
       dispatch(setUserFiles(updatedFiles));
     };
 
@@ -652,7 +751,7 @@ const dropTargetRef = useRef(null);
     const getFileIcon = (key) => {
       if (key.endsWith("/")) {
         // return folderIcon;
-        <Folder/>
+       return  <Folder/>
       }
 
      // {document.type == "folder" ? <Folder/> : document.termination == ".jpg"? <ImageIcon/> : 
@@ -704,22 +803,137 @@ const dropTargetRef = useRef(null);
     const handleDragEnd = (e) => {
       draggedItemRef.current = null;
       dropTargetRef.current = null;
-      // setDraggedItem(null);
-      // setDropTarget(null);
     };
 
+    const handleOptionsClick = (index, event) => {
+
+      event.stopPropagation();
+  
+      const ref = optionsButtonRefs.current[index];
+      if (!ref) return;
+  
+      const rect = ref.getBoundingClientRect();
+      const popupHeight = 120;
+      const padding = 0;
+  
+      let top;
+  
+      if (rect.bottom + popupHeight > window.innerHeight) {
+        top = rect.top - popupHeight -10;
+      } else {
+        top = rect.top + rect.height;
+      }
+  
+      setPopupPosition({
+        top,
+        left: rect.left - 130,
+      });
+  
+      setActivePopup(prev => (prev !== index ? index : null));
+    };
+
+    const handleDelete = (item) => {
+    console.log("→ item for delete", item)
+    const oldUserFiles = userFiles;
+    const newUserFiles = removeItemLocally(oldUserFiles, item);
+
+     dispatch(setFromHome(true))
+    dispatch(setUserFiles(newUserFiles));
+    dispatch(setFromHome(false))
+    dispatch(setUserFiles(newUserFiles));
+
+    dispatch(deleteObject({ key: item.Key, isFolder: item.Key.endsWith("/") }))
+      .unwrap()
+      .catch((error) => {
+        console.error("Delete failed, reverting local change:", error);
+        dispatch(setUserFiles(oldUserFiles));
+      });
+
+      if(item.Key.endsWith("/"))  deleteManyPDF(item.Key)
+      else deletePDF(metadataFiles?._id)
 
 
+    if (id === item.ETag) {
+      dispatch(selectDocument(null));
+      setSelectedFileS3(null)
+      // navigate("/admin/panel");
+
+    }
+
+  };
+
+  function removeItemLocally(userFiles, item) {
+
+    const isFolder = item.Key.endsWith("/");
+    const sourceKey = item.Key;
+
+    if (!isFolder) {
+      return userFiles.filter((f) => f.Key !== sourceKey);
+    } else {
+      let folderKey = sourceKey;
+      if (!folderKey.endsWith("/")) {
+        folderKey += "/";
+      }
+      return userFiles.filter((f) => !f.Key.startsWith(folderKey));
+    }
+  }
+
+  const handleShare = (item) => {
+    const fileUrl = `https://facturagpt.com/admin/panel/${encodeURIComponent(item.ETag)}`;
+
+    if (navigator.share) {
+      navigator
+        .share({
+          title: t("checkoutThisFile"),
+          text: t("haveLookThisFile"),
+          url: fileUrl,
+        })
+        .catch((err) => {
+          console.error("Error sharing:", err);
+        });
+    } else {
+      navigator.clipboard.writeText(fileUrl).then(
+        () => {
+          alert(t("linkCopied"));
+        },
+        (err) => {
+          console.error("Failed to copy link:", err);
+        }
+      );
+    }
+  };
+
+  const formatBytes = (bytes, decimals = 2) => {
+    if (!+bytes) return '0 Bytes';
+    const k = 1024;
+    const dm = decimals < 0 ? 0 : decimals;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
+  }
+
+  const match = item?.Key?.match(/^account_([^_]+@[^_]+)\_/);
+
+const userName = match ? match[1] : null;
+const [folderSize, setFolderSize] = useState(null) // Inicializar con null para que el useEffect se ejecute
+
+useEffect(() => {
+  if (isFolder && item.Key) {
+    const getFolderSize = async () => {
+      try {
+        const response = await weighFolder(item.Key);
+        setFolderSize(response.totalSize); // Asegúrate de que response.totalSize es el valor correcto
+      } catch (error) {
+        console.error("Error al obtener el peso de la carpeta:", error);
+        setFolderSize(0); // O manejar el error de otra manera, por ejemplo, mostrar un guion
+      }
+    };
+    getFolderSize();
+  }
+}, [isFolder, item.Key]); // Dependencias: isFolder y item.Key
+
+  console.log('esto es folderSize',folderSize) // Este console.log ahora reflejará el estado después de la llamada asíncrona
   const options =[t('Paid'), t('pending'),t('defaulted'),t('due'),t('voided'),t('draft')]
-
-  const customOptions =[
-    {key:"paid", name: t('Paid'),label: <span style={{color:"#009F7A", fontWeight: "bold"}}>{t('Paid')}</span>},
-    {key:"pending", name: t('pending') ,label: <span style={{color:"#FF9D00", fontWeight: "bold"}}>{t('pending')}</span>},
-     {key:"fail", name: t('defaulted') ,label: <span style={{color:"#FF5500", fontWeight: "bold"}}>{t('defaulted')}</span>},
-      {key:"defeated", name: t('due') ,label: <span style={{color:"#C5221F", fontWeight: "bold"}}>{t('due')}</span>},
-       {key:"canceled", name: t('voided') ,label: <span style={{color:"#8A0300", fontWeight: "bold"}}>{t('voided')}</span>},
-        {key:"draft", name: t('draft') ,label: <span style={{color:"#4F5660", fontWeight: "bold"}}>{t('draft')}</span>},
-    ]
 
     const colors = ["#009F7A",
     "#FF9D00",
@@ -728,18 +942,22 @@ const dropTargetRef = useRef(null);
       "#8A0300",
        "#4F5660",]
 
-      let indexColor = null
-      indexColor = customOptions.findIndex(option => option.key == document?.statusColor)
+      // let indexColor = null
+      // indexColor = customOptions.findIndex(option => option.key == document?.statusColor)
 
-  //  console.log('esto es label',find.label)
-  const [optionSelected, setOptionSelected] = useState(document?.statusColor ? customOptions.find(option => option.key == document.statusColor)?.label : "")
-  const [customOption, setCustomOption] = useState(document?.statusColor ? customOptions.find(option => option.key == document.statusColor)?.label : "")
-  const [selectedColor, setSelectedColor] = useState(colors[indexColor])
+  const [optionSelected, setOptionSelected] = useState(() => {
+    const value = metadataFiles?.stateStripe;
+    return (!value || value === "undefined") ? "Seleccione estado" : value;
+  });
+  // const [customOption, setCustomOption] = useState(document?.statusColor ? customOptions.find(option => option.key == document.statusColor)?.label : "")
+  const [selectedColor, setSelectedColor] = useState("")
   const [currentIcon, setCurrentIcon] = useState(null)
   useEffect(()=> {
     if(optionSelected?.type == "span") return
     else setCurrentIcon(optionSelected)
   },[optionSelected])
+
+  // console.log('esto es metadataFiles',metadataFiles)
 
   return (
                     <div
@@ -760,16 +978,15 @@ const dropTargetRef = useRef(null);
                         className={style.left}
                         onClick={(e) => {
                           e.stopPropagation();
-                          console.log('entra al action del iteminner')
                           if (isFolder) {
-                            console.log('entra al isFolder')
-                            dispatch(setCurrentPath(item.Key));
+                            // dispatch(setCurrentPath(item.Key));
+                            setCurrentPath(item.Key)
                             dispatch(setFromHome(true))
+
                           }
 
                           if (isFolder) {
                           } else if (uuid) {
-                            console.log('entra al uuid')
                             if (typeof setSelectedFileS3 === "function") {
                               setSelectedFileS3(item);
                             }
@@ -777,7 +994,8 @@ const dropTargetRef = useRef(null);
                             dispatch(selectDocument({ item }));
                             navigate("/admin/panel/" + uuid);
                           } else {
-                            console.log('entra al else')
+
+                            
                             navigate( "/admin/panel/" + item.ETag.replace(/"/g, ""));
                             setSelectedFileS3(item);
                             dispatch(selectDocument({ item }));
@@ -801,7 +1019,6 @@ const dropTargetRef = useRef(null);
                             onKeyDown={async (e) => {
                               if (e.key === "Enter") {
 
-                                console.log('entra aca onKeyDown')
                                 const keyParts = item.Key.split("/");
 
                                 const userId = keyParts[0];
@@ -817,12 +1034,16 @@ const dropTargetRef = useRef(null);
                                     newFolder,
                                   })
                                 );
+                                await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+                                dispatch(setFromHome(true))
+                                await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+                                dispatch(setFromHome(false))
                               }
                             }}
                             onClick={(e) => {
                               e.stopPropagation();
                             }}
-                            onBlur={() => {
+                            onBlur={async (e) => {
                               const keyParts = item.Key.split("/");
                               const userId = keyParts[0];
                               const oldFolder = keyParts[1];
@@ -830,46 +1051,49 @@ const dropTargetRef = useRef(null);
 
                               setRenameFolder(null);
 
-                              dispatch(
+                              await dispatch(
                                 updateNameFolderS3({
                                   userId,
                                   oldFolder,
                                   newFolder,
                                 })
                               );
+                              await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+                              dispatch(setFromHome(true))
+                              await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+                              dispatch(setFromHome(false))
                             }}
                           />
-                        ) : (
-                          <span className={style.itemText}>
+                        ) : (isFolder ?
+                          (<span className={style.itemText} style={{fontSize:"14px"}}>
                            {  (tempFileNames[item.Key] || fileName)}
-                          </span>
+                          </span>):
+                              <div className={style.notFolderContainer} style={{display:"flex:", flexDirection:"columns"}}>
+                                <div style={{display: "flex", alignItems: "center", gap: "5px"}}>
+                             <span>{(tempFileNames[item.Key] || fileName)}</span> 
+                             <div style={{background:"#0000ff", height:"2px", width:"2px", padding:"3px", borderRadius:"100%", border: "2px solid #22222233"}}></div>
+                             <div style={{background:"#b07974", height:"2px", width:"2px", padding:"3px", borderRadius:"100%", border: "2px solid #22222233"}}></div>
+                                </div>
+                            <div>
+                            <span className={style.firstSpan}>{"Factura"}</span> <span className={style.secondSpan}>{"Gastos Operativos"}</span>
+                            </div>
+                            </div>
                         )}
-                        {/* <button */}
-                          {/* // ref={(el) => (optionsButtonRefs.current[index] = el)} */}
-                          {/* className={style.moreButton}
-                          aria-label="More options" */}
-                          {/* // onClick={(e) => handleOptionsClick(index, e)} */}
-                        {/* > */}
-                          {/* <div className={style.dotsWrapperHoverHorizontal}>
-                            <div
-                              className={style.shadowContainerHorizontal}
-                            ></div>
-                            <img src={horizontalDots} alt="horizontalDots" />{" "}
-                          </div> */}
-                        {/* </button> */}
                       </div>
 
                       <div className={style.right}>
          <div className={style.firstPart}>
            <div className={style.textContainer}>
-             <span>{`${t('modifiedLastTimeFor')} [${document?.username || "username"}] ${t('does')}`}</span> 
-             <span className={style.clear}>{`${t('createdBy')} [${document?.username|| "username"}] ${t('does')} [${document?.date || "data"}]`}</span>
+              <span>{`${t('modifiedLastTimeFor')} ${userName ? userName : ""} ${item?.LastModified ? formatAgoDate({ dateString: item.LastModified, t }): t("just_now")}`}</span> 
+             <span className={style.clear}>{`${t('createdBy')} ${userName ? userName : ""}  ${metadataFiles?.createdAt ? formatAgoDate({ dateString: metadataFiles.createdAt, t }): item?.LastModified ? formatAgoDate({ dateString: item.LastModified, t }): t("just_now")}`}</span>
            </div>
          <div className={ document?.separation == "point" && style.pointSeparator} style={{marginLeft:"5px"}}></div>
-          <span style={{borderRight: document?.type == "folder" && "none", paddingRight: document?.type == "folder" &&"10px" }} className={ document?.separation == "bar" ? style.barSeparator : document?.separation == "point" ? style.pointsSeparator : style.lessSeparator }>{document?.capacity}</span>
+          <span style={{ whiteSpace: "nowrap" }} 
+          className={ true ? style.barSeparator : document?.separation == "point" ? style.pointsSeparator : style.lessSeparator }>
+            {isFolder ? (folderSize !== null ? formatBytes(folderSize,0) : 'Cargando...') : (item?.Size ? formatBytes(item.Size,0) : (metadataFiles?._attachments?.[metadataFiles?.documentTitle]?.length ? formatBytes(metadataFiles?._attachments?.[metadataFiles?.documentTitle]?.length,0) : null))}</span>
           {document?.type != "folder" &&  <div className={document?.separation == "point" && style.pointSeparator} style={{marginRight:"10px"}}></div>}
          </div>
-       {document?.type != "folder" &&   
+       {!isFolder &&   
       
       <div className={style.secondPart} style={{display: "flex",    alignItems: "center",    gap: "5px", marginRight:"20px"}}>
             {currentIcon == null ? (document?.statusColor == "paid"? <Paid/> : document?.statusColor == "fail"? <Fail/> :document?.statusColor == "canceled"? <Canceled/> :
@@ -896,15 +1120,18 @@ const dropTargetRef = useRef(null);
           </div>
           <CheckGreen/>
           <span></span>
-          <Button headerStyle={{padding:"6px 12px"}}> <Padlock  width={9} height={9}/> {t('approve')} </Button>
+          <Button action={ async () => { await handleFileUpdate({stateStripe:optionSelected, eTag:item.ETag.replace(/^"|"$/g, '')})
+          setMetadataFiles(await fetchMetadataPDF(item.ETag.replace(/^"|"$/g, '')))
+        }} headerStyle={{padding:"6px 12px"}}> <Padlock  width={9} height={9}/> {t('approve')} </Button>
         </div>
         
         }
-        <div className={style.thirdPart} style={{width:"10px"}}>
+        <div ref={(el) => (optionsButtonRefs.current[index] = el)}
+         onClick={(e) => handleOptionsClick(index, e)} className={style.thirdPart} style={{width:"10px"}}>
           <ThreeVerticalPoints/>
         </div>
       </div>
-                      {/* {activePopup === index &&
+                      {activePopup === index &&
                         (isFolder ? (
                           <FolderOptionsPopup
                             parentRef={optionsButtonRefs.current[index]}
@@ -915,6 +1142,7 @@ const dropTargetRef = useRef(null);
                                 ...prev,
                                 [item.Key]: tempFileNames[item.Key] || fileName,
                               }));
+
                             }}
                             onDuplicate={(e) => handleDuplicateFolder(e, item)}
                             onDelete={() => {
@@ -943,10 +1171,18 @@ const dropTargetRef = useRef(null);
                               setSelectedOptionToDelete(item)
                             }}
                             onEdit={() => {
-                              navigate(`/admin/panel/${item.ETag.replace(/^"|"$/g, "")}`);
-                              setSelectedFileS3(item);
-                              dispatch(selectDocument({ item }));
+
+                              if (typeof setSelectedFileS3 === "function") {
+                                setSelectedFileS3(item);
+                              }
                               setFileNameS3(item.Key.split("/").pop());
+                              dispatch(selectDocument({ item }));
+                              navigate("/admin/panel/" + (uuid || item.ETag.replace(/"/g, "")));
+
+                              // navigate(`/admin/panel/${item.ETag.replace(/^"|"$/g, "")}`);
+                              // setSelectedFileS3(item);
+                              // dispatch(selectDocument({ item }));
+                              // setFileNameS3(item.Key.split("/").pop());
                             }}
                             onClose={() => setActivePopup(null)}
                             style={{
@@ -956,52 +1192,40 @@ const dropTargetRef = useRef(null);
 
                             }}
                           />
-                        ))} */}
+                        ))}
+
+{showDeleteChatsAgents && (
+          <DeleteChatAgents
+            user={user}
+            setDeleteChats={setShowDeleteChatsAgents}
+            type={typeDeleteChatsAgents}
+            // selectedOption={selectedOptionToDelete}
+            deleteFileS3={() => {
+              const key = selectedOptionToDelete.Key.split("/").pop(); // obtiene "FILE-uuid_nombre.ext"
+              const match = key.match(/^FILE-([a-f0-9\-]+)/i);
+
+              if (match && match[1]) {
+                const cleanId = match[1];
+                deletePDF(cleanId); // ← aquí lo pasas limpio
+              } else {
+                console.error("No se pudo extraer el ID desde el key:", selectedOptionToDelete.Key);
+              }
+
+              handleDelete(selectedOptionToDelete);
+              // navigate("/admin/panel");
+            }}
+            deleteFolder={() => {
+              handleDelete(selectedOptionToDelete)
+            }}
+
+            variant={varianteDeleteChatsAgent}
+            setVariant={setVarianteDeleteChatsAgent}
+          />
+        )}
                     </div>
                   );
 
-            {uploadingFilesLoading && (
-              <div className={style.bottomLoaderContainer}>
-                <MutatingDots
-                  visible={true}
-                  height="100"
-                  width="100"
-                  color="#000"
-                  secondaryColor="#3f3f3f"
-                  radius="10"
-                  ariaLabel="mutating-dots-loading"
-                />
-              </div>
-            )}
       
-          {/* {currentPath?.split("/").filter(Boolean).length >= 2 && (
-            <div
-              onMouseDown={handleMouseDown}
-              onMouseMove={handleMouseMove}
-              onMouseLeave={handleMouseUpOrLeave}
-              onMouseUp={handleMouseUpOrLeave}
-              ref={breadCrumbsRef}
-              className={style.bottomMenu}
-            >
-              <div
-                className={style.houseContainer}
-                onClick={() => {
-                  // navigate("/admin/panel/");
-                  dispatch(setCurrentPath(user.id + "/"));
-                }}
-              >
-                <HouseIcon
-                  onClick={() => {
-                    // navigate("/admin/panel/");
-                    dispatch(setCurrentPath(user.id + "/"));
-                  }}
-                  className={`${style.icon} ${style.house}`}
-                />
-              </div>
-
-              {renderBreadcrumbs()}
-            </div>
-          )} */}
 
 
     // <div className={style.documentItem}>
@@ -1552,6 +1776,9 @@ const LeftPanel = ( {incomeRef,
     error,
     selectedAgentSlice,
   } = useSelector((state) => state.agents);
+
+     const {  homeUserFiles } =
+  useSelector((state) => state.scaleway);
  
 
   const { chatList, searchTerm: searchTermState } = useSelector(
@@ -1567,20 +1794,11 @@ const LeftPanel = ( {incomeRef,
     return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
   }
   
-
   const location = useLocation();
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const { t } = useTranslation(["dashboard", "Preview"]);
 
-
-//   useEffect(() => {
-//   console.log("incomeRef:", incomeRef?.current);
-//   console.log("documentsRef:", documentsRef?.current);
-//   console.log("contactsRef:", contactsRef?.current);
-//   console.log("assetsRef:", assetsRef?.current);
-//   console.log("teamRef:", teamRef?.current);
-// }, []);
 
 
   const handleVisible = (nombre) => {
@@ -1723,6 +1941,20 @@ useEffect(() => {
     }
   };
 
+  // useEffect(() => {
+  //   const getFilesS3 = async () => {
+  //     const userLocalStorage = localStorage.getItem("user");
+  //     const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
+  //     dispatch(setFromHome(true))
+  //    await dispatch(
+  //       getUserFiles({ userId: user?.id, token: parsedUser?.accessToken })
+  //     );
+  //     dispatch(setFromHome(false))
+  //   }
+
+  //   getFilesS3()
+  // }, [user, localStorage.getItem("user")])
+
 
   useEffect(() => {
     dispatch(fetchByMenu({ query: searchQuery }));
@@ -1787,183 +2019,76 @@ useEffect(() => {
       ...filteredChats.map(chat => ({ ...chat, type: 'chat' })).slice(0, 1)
     ];
   }, [agents, chatList]);
-
-
+ 
+  
   const filteredDocuments = useMemo(() => {
-    if (searchQuery.length === 0) {
+    let processedDocuments = homeUserFiles || []; // Inicia con todos los documentos o un array vacío
 
-      // return userFiles.map(file => {
+    const dateOrder = selectedOption.dateOrder
+    const sortAlpha = selectedOption["Orden Alfabético"]
+    const sortDate = selectedOption.dateFilter
+  
+    // 1. Aplicar filtro de búsqueda
+    if(searchQuery){
+      processedDocuments = processedDocuments.filter(file => {
+        const isFolder = file?.Key?.endsWith("/");
+        const fileName = isFolder
+          ? file.Key.split("/").slice(-2, -1)[0]
+          : file.Key.split("/").pop();
+        return fileName?.toLowerCase().includes(searchQuery?.toLowerCase());
+      });
+    } 
 
-      //   let termination = file.key.split("/")
-      //   let type
-      //   let title
-      //   if(termination.length == 2) {
-      //     let secondpart = [...termination]
-      //    title = secondpart.pop().split("_").slice(1,-1).join("")
-      //    termination =  termination.pop().split(".").pop()
-      //   } else  if(termination.length > 2) {
-      //     type = "folder"
-      //     title = termination.at(-2)
-      //   }
-
-      //   return {id : file.key,
-      //     capacity: formatBytes(file.Size),
-      //     termination: termination,
-      //     type: type,
-      //     title: title
-      //   }
-      // }) 
-      
-    return  [
-        {
-          id: 'T001',
-          status: 'Aprobado',
-          statusColor: 'approved',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'folder',
-          category: 'Gastos Operativos',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: false,
-          title:"Facturas",
-          separation:"bar",
-          username:"username",
-          capacity:"32GB",
-          date:"date",
-          
-        },
-        {
-          id: 'T002',
-          status: 'Aprobado',
-          statusColor: 'approved',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'folder',
-          category: 'Gastos Operativos',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: true,
-          title:"Recibos",
-          separation:"point",
-          username:"username",
-          date:"date",
-          capacity:"32GB",
-        },
-         {
-          id: 'T003',
-          status: 'Aprobado',
-          statusColor: 'fail',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'Factura',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: false,
-          username:"username",
-           capacity:"32GB",
-          date:"date",
-          separation:"bar",
-          termination:".txt",
-          concept:"Concepto",
-          category:"Categoría"
-          
-        },
-        {
-          id: 'T004',
-          status: 'Aprobado',
-          statusColor: 'pending',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'Presupuesto',
-          concept: 'Gastos Operativos',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: true,
-          username:"username",
-           capacity:"32GB",
-          date:"date",
-          separation:"point",
-          termination:".jpg",
-          category:"Factura",
-        },
-        {
-          id: 'T005',
-          status: 'Aprobado',
-          statusColor: 'defeated',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'Presupuesto',
-          concept: 'Gastos Operativos',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: true,
-          username:"username",
-           capacity:"32GB",
-          date:"date",
-          separation:"bar",
-          termination:".pdf",
-          category:"Factura",
-        },
-         {
-          id: 'T006',
-          status: 'Aprobado',
-          statusColor: 'paid',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'Presupuesto',
-          concept: 'Gastos Operativos',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: true,
-          username:"username",
-           capacity:"32GB",
-          date:"date",
-          separation:"bar",
-          termination:".pdf",
-          category:"Factura",
-        },
-         {
-          id: 'T007',
-          status: 'Aprobado',
-          statusColor: 'canceled',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'Presupuesto',
-          concept: 'Gastos Operativos',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: true,
-          username:"username",
-           capacity:"32GB",
-          date:"date",
-          separation:"bar",
-          termination:".pdf",
-          category:"Factura",
-        },
-         {
-          id: 'T008',
-          status: 'Aprobado',
-          statusColor: 'draft',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'Presupuesto',
-          concept: 'Gastos Operativos',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: true,
-          username:"username",
-           capacity:"32GB",
-          date:"date",
-          separation:"bar",
-          termination:".pdf",
-          category:"Factura",
-        },
-      ];
-    } else {
-      return [];
+    // 2. Aplicar filtro por fecha
+    if (sortDate) {
+      const now = new Date();
+      let limitDate = new Date();
+      switch (sortDate) {
+        case "1month": limitDate.setMonth(now.getMonth() - 1); break;
+        case "3month": limitDate.setMonth(now.getMonth() - 3); break;
+        case "6month": limitDate.setMonth(now.getMonth() - 6); break;
+        case "1year": limitDate.setFullYear(now.getFullYear() - 1); break;
+        default: limitDate = null;
+      }
+      if (limitDate) {
+        processedDocuments = processedDocuments.filter(item => {
+          return item.LastModified && new Date(item.LastModified) >= limitDate;
+        });
+      }
     }
-  }, [searchQuery]);
+
+    // 3. Aplicar ordenamiento por fecha
+    if (dateOrder) {
+      processedDocuments = [...processedDocuments].sort((a, b) => {
+        const aDate = a.LastModified ? new Date(a.LastModified) : new Date(0); // Usar fecha mínima para nulos
+        const bDate = b.LastModified ? new Date(b.LastModified) : new Date(0);
+
+        return dateOrder === "falling" // 'descendant'
+          ? bDate.getTime() - aDate.getTime()
+          : aDate.getTime() - bDate.getTime();
+      });
+    }
+
+    // 4. Aplicar ordenamiento alfabético
+    if (sortAlpha) {
+      processedDocuments = [...processedDocuments].sort((a, b) => {
+        const getFileName = (item) => {
+          const isFolder = item?.Key?.endsWith("/");
+          return isFolder ? item.Key.split("/").slice(-2, -1)[0] : item.Key.split("/").pop();
+        };
+        const aName = getFileName(a)?.toLowerCase() || "";
+        const bName = getFileName(b)?.toLowerCase() || "";
+
+        return sortAlpha === "A-Z"
+          ? aName.localeCompare(bName)
+          : bName.localeCompare(aName);
+      });
+    }
+
+
+    return processedDocuments; // Retorna los documentos después de aplicar todos los filtros y ordenamientos
+  }, [searchQuery, homeUserFiles, selectedOption]); // Dependencias del useMemo
+  
 
     const filteredTeam = useMemo(() => {
     if (searchQuery.length === 0) {
@@ -1996,7 +2121,7 @@ useEffect(() => {
     } else {
       return [];
     }
-  }, [searchQuery]);
+  }, [searchQuery,selectedOption]);
 
 
   const filteredIncomes = useMemo(() => {
@@ -2115,7 +2240,7 @@ useEffect(() => {
   const getTabsWithData = () => {
     const tabsWithData = [];
 
-    if (filteredDocuments.length > 0) {
+    if (true) {
       tabsWithData.push({
         title: t('documents'),
         value: 'documents'
@@ -2129,7 +2254,7 @@ useEffect(() => {
       });
     }
 
-    if (filteredDocuments.length > 0) {
+    if (filteredDocuments?.length > 0) {
       tabsWithData.push({
         title: 'Transacciones',
         value: 'transactions'
@@ -2179,12 +2304,23 @@ useEffect(() => {
   // console.log('esto es activetab', activeTab)
   // console.log('esto es filteredDocuments', filteredDocuments)
 
+  const handleDownload = (item) => {
+    const location = `https://s3.fr-par.scw.cloud/factura-gpt/${item.Key}`;
+    const link = document.createElement("a");
+    link.href = location;
+    link.target = "_blank";
+    link.download = item.Key.split("/").pop();
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   const getOrderedSections = () => {
     const sections = [
 
       { id: 'income', component: <IncomeSection incomes={filteredIncomes} t={t} incomeRef={incomeRef} />, hasData: filteredIncomes.length > 0 },
-      { id: 'documents', component: <DocumentsSection user={user} searchQuery={searchQuery}  documents={filteredDocuments} t={t} documentsRef={documentsRef}/>, hasData: filteredDocuments.length > 0 },
+      { id: 'documents', component: <DocumentsSection handleDownload={handleDownload} user={user} searchQuery={searchQuery}  documents={filteredDocuments} t={t} 
+      documentsRef={documentsRef} userFiles={filteredDocuments}/>, hasData: true },
 
       {
         id: 'contacts', component: <ContactsSection  contactsRef={contactsRef}

@@ -564,6 +564,51 @@ const updateAccountController = async (req, res) => {
       .json({ success: false, message: "Failed to update/create account" });
   }
 };
+const selectedWorkspace = async (req, res) => {
+  try {
+    const { workspaceId } = req.body;
+
+    // Asegúrate de que estás autenticando al usuario correctamente
+    const user = req.user;
+    if (!user || !user._id) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+
+    const db = await connectDB("db_accounts");
+
+    // Obtener el documento del usuario
+    const userId = user._id;
+    let existingDoc;
+
+    try {
+      existingDoc = await db.get(userId);
+    } catch (error) {
+      console.error(`No user found with ID: ${userId}`);
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found." });
+    }
+
+    // Actualizar el workspace seleccionado
+    const updatedDoc = {
+      ...existingDoc,
+      selectedWorkspace: workspaceId,
+      _rev: existingDoc._rev,
+    };
+
+    await db.insert(updatedDoc);
+
+    const { _id, _rev, ...sanitizedDoc } = updatedDoc;
+
+    return res.status(200).send(sanitizedDoc);
+  } catch (error) {
+    console.error("Error updating selected workspace:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Failed to update selected workspace" });
+  }
+};
+
 const updateTokensController = async (req, res) => {
   try {
     const { data,id } = req.body;
@@ -1893,8 +1938,7 @@ const uploadFileController = async (req, res) => {
     const { user } = req;
     const id = user._id.split("_").pop();
 
-    const { location, nameDoc, contactId,type,infoBill } = req.body;
-console.log('este es el type:',type)
+    const { location, nameDoc, contactId,type,infoBill,currentPath } = req.body;
 
     const docId = uuidv4();
 
@@ -1911,9 +1955,11 @@ console.log('este es el type:',type)
 
     };
 
+
     const response = await s3.upload(params).promise();
 
     const ETag = response.ETag;
+
     if (!ETag) {
       return res
         .status(400)
@@ -1926,14 +1972,16 @@ console.log('este es el type:',type)
 
     const db = await connectDB(`db_${id}_docs`);
     let parsedInfoBill = {};
-
+    if(infoBill && infoBill !== "undefined"){
     try {
-      parsedInfoBill = infoBill && typeof infoBill === "string"
+      parsedInfoBill = (infoBill && typeof infoBill === "string")
         ? JSON.parse(infoBill)
         : infoBill;
     } catch (error) {
       console.error("Error al parsear infoBill:", error);
-    }
+    }}
+
+    const createdAt = new Date();
     
     const doc = {
       _id: docId,
@@ -1942,6 +1990,9 @@ console.log('este es el type:',type)
       documentTitle: nameDoc && nameDoc !== 'undefined' ? nameDoc : modifiedFilename,
       content_type: req?.file?.mimetype,
       ETag: cleanETag,
+      createdAt,
+      path: currentPath,
+
       ...(contactId && { contactId })
     };
     
@@ -1991,6 +2042,54 @@ console.log('este es el type:',type)
   }
 };
 
+const updateFileController = async (req, res) => {
+  try {
+    const { user } = req;
+    const id = user._id.split("_").pop();
+
+    const { stateStripe, eTag, destinationKey} = req.body;
+
+    const decodedDestinationKey = destinationKey ? decodeURIComponent(destinationKey) : destinationKey;
+
+    const db = await connectDB(`db_${id}_docs`);
+
+    console.log('esto es stateStripe',stateStripe)
+    console.log('esto es eTag',eTag)
+    console.log('esto es destinationKey (decodificado):',decodedDestinationKey)
+
+    const doc = await db.find({
+      selector: {
+        ETag: eTag,
+        type: "pdf",
+      },
+    });
+
+    const fileDoc = doc.docs[0];
+
+    console.log('esto es fileDoc',fileDoc)
+
+    if (!fileDoc) {
+      return res.status(404).json({ error: "Documento no encontrado" });
+    }
+    
+    console.log('esto es fileDoc',fileDoc)
+    // Actualizás el campo
+    if(stateStripe) fileDoc.stateStripe = stateStripe;
+    if(decodedDestinationKey) fileDoc.path = decodedDestinationKey;
+    
+    // Guardás el documento actualizado
+    const result = await db.insert(fileDoc);
+    
+    res.status(200).json({ success: true, result });
+  } catch (err) {
+    console.error("Error al subir el archivo:", err);
+    res
+      .status(500)
+      .json({ message: "Error al subir el archivo", error: err.message });
+  }
+};
+
+
 const getPdfAsBase64Controller = async (req, res) => {
   try {
     const { user } = req;
@@ -2012,6 +2111,8 @@ const getPdfAsBase64Controller = async (req, res) => {
 
       throw err;
     }
+
+    console.log('esto es doc',doc)
 
     if (!doc._attachments || Object.keys(doc._attachments).length === 0) {
       return res.status(404).json({ message: "El documento no tiene adjuntos" });
@@ -2040,14 +2141,84 @@ const getPdfAsBase64Controller = async (req, res) => {
   }
 };
 
+const getUniqueFileWithPDFBase64Controller = async (req, res) => {
+  try {
+    const { etag } = req.params;
+    const { user } = req;
+    console.log('esto es user',user._id)
+    console.log('esto es etag',etag)
+
+    const id = user._id.split("_").pop();
+    const db = await connectDB(`db_${id}_docs`);
+
+
+    const doc = await db.find({
+      selector: {
+        ETag: etag,
+        type: "pdf",
+      },
+    });
+
+    // console.log('esto es doc',doc)
+
+
+    if (doc.docs.length === 0) {
+      return res.status(404).json({ message: "Archivo no encontrado" });
+    }
+    const docId = doc.docs[0]._id;
+
+// Paso 2: Obtener el documento completo con los adjuntos
+const fullDoc = await db.get(docId, { attachments: true });
+
+
+    const fileDoc = doc.docs[0];
+
+    console.log('esto es fullDoc',fullDoc)
+
+    if (!fullDoc._attachments || Object.keys(fullDoc._attachments).length === 0) {
+      return res.status(404).json({ message: "El documento no tiene adjuntos" });
+    }
+
+    const attachmentName = Object.keys(fullDoc._attachments)[0];
+    const attachment = fullDoc._attachments[attachmentName];
+
+    console.log('esto es attachmentName',attachmentName)
+    console.log('esto es attachment',attachment)
+
+
+    if (!attachment || !attachment.data) {
+      return res.status(404).json({ message: "Adjunto no encontrado" });
+    }
+
+    const base64 = `data:${attachment.content_type};base64,${attachment.data}`;
+
+    console.log('esto es base64',base64)
+
+    return res.status(200).json({
+      filename: attachmentName,
+      pdfBase64: base64,
+    });
+
+  } catch (err) {
+    console.error("Error inesperado al obtener el PDF:", err);
+    return res.status(500).json({
+      message: "Error interno al obtener el archivo",
+      error: err.message || "Error desconocido"
+    });
+  }
+
+};
+
 
 
 const getUniqueFileController = async (req, res) => {
   try {
     const { etag } = req.params;
     const { user } = req;
+
     const id = user._id.split("_").pop();
     const db = await connectDB(`db_${id}_docs`);
+
 
     const doc = await db.find({
       selector: {
@@ -2063,7 +2234,7 @@ const getUniqueFileController = async (req, res) => {
     const fileDoc = doc.docs[0];
 
 
-    const attachment = await db.attachment.get(fileDoc._id, fileDoc.filename);
+    const attachment = await db.attachment.get(fileDoc._id,  fileDoc.filename || fileDoc.documentTitle);
 
     if (!attachment) {
       return res.status(404).json({ message: "Adjunto no encontrado" });
@@ -2097,6 +2268,8 @@ const getFileMetadataController = async (req, res) => {
     }
 
     const fileDoc = doc.docs[0];
+    console.log('esto es fileDoc',fileDoc)
+
     res.json(fileDoc);
   } catch (err) {
     console.error("Error al obtener metadatos:", err);
@@ -2159,6 +2332,106 @@ const deleteFileController = async (req, res) => {
   } catch (err) {
     console.error("Error al eliminar archivo:", err);
     res.status(500).json({ message: "Error al eliminar el archivo" });
+  }
+};
+
+const weighFolderController = async (req, res) => {
+  try {
+    const { currentPath } = req.params;
+    const { user } = req;
+    const id = user._id.split("_").pop();
+    const db = await connectDB(`db_${id}_docs`);
+
+    console.log('Backend: Valor de currentPath recibido:', currentPath);
+
+    // Buscar todos los documentos cuyo path comienza con currentPath
+    const docsToDelete = await db.find({
+      selector: {
+        path: {
+          $regex: `^${currentPath}.*` // Esto coincidirá con currentPath y cualquier subdirectorio/archivo
+        },
+        type: "pdf",
+      },
+    });
+
+    console.log('Backend: Documentos encontrados para pesar:', docsToDelete.docs.length);
+    console.log('Backend: Primer documento encontrado (si existe):', docsToDelete.docs[0]);
+
+    if (docsToDelete.docs.length === 0) {
+      return res.status(404).json({ message: "No se encontraron archivos para eliminar en esta ruta." });
+    }
+
+    let totalSize = 0; // Inicializar la suma total
+
+    // Sumar el tamaño de cada documento encontrado
+    for (const fileDoc of docsToDelete.docs) {
+      if (fileDoc._attachments && fileDoc.documentTitle && fileDoc._attachments[fileDoc.documentTitle]) {
+        totalSize += fileDoc._attachments[fileDoc.documentTitle].length;
+      }
+    }
+    console.log('Backend: Peso total calculado:',totalSize);
+    res.status(200).json({ message: "Peso de la carpeta calculado correctamente", totalSize: totalSize });
+  } catch (err) {
+    console.error("Error al calcular el peso de la carpeta:", err);
+    res.status(500).json({ message: "Error al calcular el peso de la carpeta" });
+  }
+};
+
+const deleteManyFilePDFController = async (req, res) => {
+  try {
+    const { currentPath } = req.params;
+    const { user } = req;
+    const id = user._id.split("_").pop();
+    const db = await connectDB(`db_${id}_docs`);
+
+    console.log('Valor de currentPath recibido en el controlador:', currentPath);
+
+    // Función auxiliar para eliminar un documento de archivo individual y su adjunto
+    const deleteFileDocument = async (db, fileDoc) => {
+      const latestDoc = await db.get(fileDoc._id);
+
+      if (latestDoc._attachments && latestDoc._attachments[fileDoc.filename]) {
+        await db.attachment.destroy(fileDoc._id, fileDoc.filename, {
+          rev: latestDoc._rev,
+        });
+        // Después de eliminar el adjunto, obtener la revisión más reciente del documento
+        // para asegurar que el documento se elimina correctamente.
+        const updatedDoc = await db.get(fileDoc._id);
+        const deleteResponse = await db.destroy(fileDoc._id, updatedDoc._rev);
+        if (!deleteResponse.ok) {
+          throw new Error("Error al eliminar el archivo adjunto y el documento.");
+        }
+      } else {
+        const deleteResponse = await db.destroy(fileDoc._id, latestDoc._rev);
+        if (!deleteResponse.ok) {
+          throw new Error("Error al eliminar el documento.");
+        }
+      }
+    };
+
+    // Buscar todos los documentos cuyo path comienza con currentPath
+    const docsToDelete = await db.find({
+      selector: {
+        path: {
+          $regex: `^${currentPath}.*` // Esto coincidirá con currentPath y cualquier subdirectorio/archivo
+        },
+        type: "pdf",
+      },
+    });
+
+    if (docsToDelete.docs.length === 0) {
+      return res.status(404).json({ message: "No se encontraron archivos para eliminar en esta ruta." });
+    }
+
+    // Eliminar cada documento encontrado
+    for (const fileDoc of docsToDelete.docs) {
+      await deleteFileDocument(db, fileDoc);
+    }
+
+    res.status(200).json({ message: "Archivos eliminados correctamente" });
+  } catch (err) {
+    console.error("Error al eliminar archivos:", err);
+    res.status(500).json({ message: "Error al eliminar los archivos" });
   }
 };
 
@@ -3923,11 +4196,14 @@ module.exports = {
 
 
   uploadFileController: catchedAsync(uploadFileController),
+  updateFileController: catchedAsync(updateFileController),
   getPdfAsBase64Controller: catchedAsync(getPdfAsBase64Controller),
+  getUniqueFileWithPDFBase64Controller: catchedAsync(getUniqueFileWithPDFBase64Controller),
   getUniqueFileController: catchedAsync(getUniqueFileController),
   getFileMetadataController: catchedAsync(getFileMetadataController),
   deleteFileController: catchedAsync(deleteFileController),
-
+  weighFolderController: catchedAsync(weighFolderController),
+  deleteManyFilePDFController: catchedAsync(deleteManyFilePDFController),
   createVariable: catchedAsync(createVariable),
   getVariablesByType: catchedAsync(getVariablesByType),
   updateVariableSelected: catchedAsync(updateVariableSelected),
@@ -3964,5 +4240,6 @@ module.exports = {
   getAccountLastPaymentController: catchedAsync(getAccountLastPaymentController),
   createTableWithInitialDataController: catchedAsync(createTableWithInitialDataController),
   getTokensById, // Exportar la función utilitaria
+  selectedWorkspace: catchedAsync(selectedWorkspace),
 
 };

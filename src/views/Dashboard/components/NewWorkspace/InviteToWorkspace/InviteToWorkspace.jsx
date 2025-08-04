@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import styles from "./InviteToWorkspace.module.css";
 import ModalBlackBgTemplate from "../../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import HeaderCard from "../../HeaderCard/HeaderCard";
@@ -8,11 +8,23 @@ import { ReactComponent as StarIcon } from "../../../assets/RoundedStar.svg";
 import { useTranslation } from "react-i18next";
 import EditableInput from "../../AccountSettings/EditableInput/EditableInput";
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
-const InviteToWorkspace = ({ setShowInviteToWorkspace,userToInvite,setUserToInvite,setShowMergePlan }) => {
+import AvailableRoles from "../WorkspaceSection/AvailableRoles";
+import { useDispatch } from "react-redux";
+import { inviteMembersToWorkspaceAction } from "../../../../../actions/workspaces";
+const InviteToWorkspace = ({
+  setShowInviteToWorkspace,
+  userToInvite,
+  setUserToInvite,
+  setShowMergePlan,
+  workspaceData,
+  setWorkspaceData,
+}) => {
   const [t] = useTranslation("accountSetting");
-
+  const [errorMessage,setErrorMessage] = useState(null)
+  const dispatch = useDispatch()
   const close = () => {
     setShowInviteToWorkspace(false);
+    setUserToInvite(null)
   };
 
   const handleChange = ({ name, newValue }) => {
@@ -20,6 +32,64 @@ const InviteToWorkspace = ({ setShowInviteToWorkspace,userToInvite,setUserToInvi
     setUserToInvite(updatedData);
   };
 
+  const isValidEmail = (email) => {
+    // validación básica de email
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  };
+  
+  const inviteMembersToWorkspace = async () => {
+    if (!userToInvite?.userEmail) {
+      setErrorMessage({
+        message: t("enterAnEmail"),
+        type: "email",
+      });
+      return;
+    } else if (!userToInvite?.role?.title) {
+      setErrorMessage({
+        message: t("userNeedRole"),
+        type: "role",
+      });
+      return;
+    } else {
+      setErrorMessage(null);
+    }
+  
+    // Normalizar y validar emails (puede ser uno o varios separados por coma)
+    const raw = userToInvite.userEmail;
+    const emails = raw
+      .split(",")
+      .map((e) => e.trim())
+      .filter((e) => e); // quitar vacíos por si hay comas extra
+  
+    const invalid = emails.filter((e) => !isValidEmail(e));
+    if (invalid.length > 0) {
+      setErrorMessage({
+        message: t("invalidEmails", { emails: invalid.join(", ") }), // puedes tener clave i18n
+        type: "email",
+      });
+      return;
+    }
+  
+    // todo bien, invitar
+    const res = await dispatch(
+      inviteMembersToWorkspaceAction({
+        emails: emails, // puede ser string o array según tu backend acepte
+        workspaceId: workspaceData._id,
+        role: userToInvite.role,
+      })
+    );
+    console.log("respuesta de invitar miembros", res);
+    if(res?.payload?.notFoundEmails?.length > 0 || res?.payload?.code == 'NO_ACCOUNTS_FOUND') {
+      setErrorMessage({
+        message: t("someEmailsNotFound", { emails: res?.payload?.notFoundEmails.join(", ") }), // puedes tener clave i18n
+        type: "emailsNotFound",
+      });
+    }else{
+      close()
+      setErrorMessage(null)
+    }
+  };
+  
   return (
     <ModalBlackBgTemplate
       close={close}
@@ -32,11 +102,11 @@ const InviteToWorkspace = ({ setShowInviteToWorkspace,userToInvite,setUserToInvi
     >
       <HeaderCard
         title={`${t("inviteTo")} `}
-        setState={setShowInviteToWorkspace}
+        setState={close}
         titleStyle={{ fontSize: " clamp(9px, 1.5vw, 18px)" }}
       >
         <Button type="white">{t("cancel")}</Button>
-        <Button type="green" action={() => setShowInviteToWorkspace(true)}>
+        <Button type="green" action={inviteMembersToWorkspace}>
           {t("invite")}
         </Button>
       </HeaderCard>
@@ -44,36 +114,29 @@ const InviteToWorkspace = ({ setShowInviteToWorkspace,userToInvite,setUserToInvi
         <div className={styles.workspaceSectionLabel}>
           <div className={styles.mergPlanContainer}>
             <div>
-              <p>{t("mergePlan")}</p>
-
-              <div className={styles.mergePlanSwitchContainer}>
-                <StarIcon className={true && styles.activeMerge} />
-                <label className={styles.switch}>
-                  <input
-                    type="checkbox"
-                    checked={userToInvite?.mergePlanChecked}
-                    onChange={(e) => {
-                        if(userToInvite?.mergePlanChecked){
-                            setUserToInvite((prev) => ({
-                                ...prev,
-                                mergePlanChecked: e.target.checked,
-                            }));
-                        }else{
-                            setShowMergePlan(true)
-                        }
-                    }}
-                  />
-                  <span className={`${styles.slider} `}></span>
-                </label>
+              <div className={styles.emailContainer}>
+                <p>{t("email")}</p>
+                <span>{t("emailsSeparatedByComma")}</span>
               </div>
-            </div>
-
             <div>
-              <p>{t("email")}</p>
-              <div className={styles.inputContainer}>
+            <div className={styles.inputContainer}>
                 <TwoPeopleGreen />
-                <input type="text" placeholder="example@gmail.com" value={userToInvite.userEmail} onChange={(e) => handleChange({name:'userEmail',newValue: e.target.value})}/>
+                <input
+                  type="text"
+                  placeholder="example@gmail.com"
+                  value={userToInvite?.userEmail}
+                  onChange={(e) =>
+                    handleChange({
+                      name: "userEmail",
+                      newValue: e.target.value,
+                    })
+                  }
+                />
               </div>
+              {(errorMessage?.type == 'email'  || errorMessage?.type ==  "emailsNotFound")&& (
+            <div className={styles.errorMessage}>{errorMessage.message}</div>
+          )}
+            </div>
             </div>
           </div>
         </div>
@@ -82,96 +145,19 @@ const InviteToWorkspace = ({ setShowInviteToWorkspace,userToInvite,setUserToInvi
           <p>{t("invitationEmail")}</p>
 
           <Button headerStyle={{ borderRadius: "999px" }} type="white">
-            {t("changeDefault")}
+            {t("see")}
           </Button>
         </div>
-        <div className={`${styles.workspaceSectionLabel} ${styles.editableInputContainer}`}>
-          <EditableInput
-            placeholder={t("unknow")}
-            label={t("name")}
-              value={userToInvite?.name}
-            name="name"
-              onSave={handleChange}
-            oneRow={true}
-            customStyles={styles.noPadding}
-          />
-        </div>
-        <div className={`${styles.workspaceSectionLabel} ${styles.editableInputContainer}`}>
-          <EditableInput
-            placeholder={t("unknow")}
-            label={t("rol")}
-              value={userToInvite?.rol}
-            name="rol"
-              onSave={handleChange}
-            oneRow={true}
-            customStyles={styles.noPadding}
-          />
-        </div>
-
-        <div className={styles.workspaceSectionLabel}>
-          <div>
-            <p>{t("access")}</p>
-            <span className={styles.descSection}>{t("requestAccess")}</span>
-          </div>
-
-          <div>
-            <CustomDropdown
-              placeholder={t('selectAccessType')}
-              options={["admin"]}
-              selectedOption={userToInvite.accessType}
-              setSelectedOption={(option) => {
-                setUserToInvite((prev) => ({
-                    ...prev,
-                    accessType:option
-                }))
-      
-              }}
-            />
-          </div>
-        </div>
-
-        <div className={styles.workspaceSectionLabel}>
-          <p>{t("syncAutomations")}</p>
-
-          <div>
-            <label className={styles.switch}>
-              <input
-                type="checkbox"
-                checked={userToInvite?.syncAutomate}
-                onChange={(e) => {
-                  setUserToInvite((prev) => ({
-                    ...prev,
-                    syncAutomate: e.target.checked,
-                  }));
-                }}
-              />
-              <span className={`${styles.slider} ${styles.bgBlack}`}></span>
-            </label>
-          </div>
-        </div>
-
-
-        <div className={styles.workspaceSectionLabel}>
-          <p>{t("syncContacts")}</p>
-
-          <div>
-            <label className={styles.switch}>
-              <input
-                type="checkbox"
-                checked={userToInvite?.syncContacts}
-                onChange={(e) => {
-                  setUserToInvite((prev) => ({
-                    ...prev,
-                    syncContacts: e.target.checked,
-                  }));
-                }}
-              />
-              <span className={`${styles.slider} ${styles.bgBlack}`}></span>
-            </label>
-          </div>
-        </div>
-
-        
+        {errorMessage?.type == "role" && (
+          <div className={styles.errorMessage}>{errorMessage.message}</div>
+        )}
+        <AvailableRoles
+          workspaceData={workspaceData}
+          setWorkspaceData={setWorkspaceData}
+          setUserToInvite={setUserToInvite}
+          userToInvite={userToInvite}
+          InviteToWorkspace={true}
+        />
       </div>
     </ModalBlackBgTemplate>
   );

@@ -40,18 +40,22 @@ getTokensController,
   deleteRandomUser,
 
   uploadFileController,
+  updateFileController,
   getUploadedFilesController,
   getUniqueFileController,
   deleteFileController,
+  deleteManyFilePDFController,
   sendEmailUser,
   createVariable,
   getVariablesByType,
   updateVariableSelected,
   deleteVariable,
   getFileMetadataController,
+  weighFolderController,
   deleteBillingDetailController,
   getProfileImageById,
   getPdfAsBase64Controller,
+  getUniqueFileWithPDFBase64Controller,
   setFinishTutorialTrueController,
   updateSecondFactorAuth,
   generateAndSend2FaController,
@@ -88,6 +92,7 @@ getTokensController,
   getAccountLastPaymentController,
   createTableWithInitialDataController,
   deleteAllTablesAndTableDataController,
+  selectedWorkspace,
 
 
 } = require("../controllers/user");
@@ -121,6 +126,7 @@ userManagerRouter
   .post("/getAllAccounts", authenticateToken, getAllAccountsController)
   .post(`/getImageAccount/:id/avatar`, authenticateToken, getProfileImageById)
   .put("/updateAccount", authenticateToken, updateAccountController)
+  .put("/selectedWorkspace", authenticateToken, selectedWorkspace)
   .put("/updateTokens", authenticateToken, updateTokensController)
     .post("/getTokens", authenticateToken, getTokensController)
   
@@ -145,10 +151,17 @@ userManagerRouter
   .get("/get-file/:name", getFile)
 
   .post("/upload", authenticateToken, upload.single("pdf"), uploadFileController)
+  .post("/updateFile", authenticateToken, updateFileController)
+  
   .get("/get-file-pdf/:etag", authenticateToken, getUniqueFileController)
   .get("/get-metadata-file-pdf/:etag", authenticateToken, getFileMetadataController)
+  .get("/weigh-folder/:currentPath(.*)", authenticateToken, weighFolderController)
+  
   .delete("/delete-file-pdf/:key", authenticateToken, deleteFileController)
+  .delete("/delete-many-file-pdf/:currentPath(.*)", authenticateToken, deleteManyFilePDFController)
   .get("/getPdfBase64/:pdfId", authenticateToken, getPdfAsBase64Controller)
+  .get("/getUniqueFileWithPdfBase64/:etag", authenticateToken, getUniqueFileWithPDFBase64Controller)
+  
 
 
   .post("/create-variable", authenticateToken, createVariable)

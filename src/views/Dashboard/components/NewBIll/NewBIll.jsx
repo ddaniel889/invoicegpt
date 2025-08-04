@@ -1581,6 +1581,7 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
                                     addOutPocketExpenses: updatedExpenses,
                                   }));
                                 }}
+                                colorIcon={'white'}
                                 CustonIcon={CloseXIcon}
                                 customIconStyles={{
                                   padding: "5px",

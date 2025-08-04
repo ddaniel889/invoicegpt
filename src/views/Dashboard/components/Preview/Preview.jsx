@@ -72,6 +72,7 @@ import {
   fetchMetadataPDF,
   fetchPDF,
   getPdfBase64,
+  getUniqueFileWithPDFBase64,
   handleFileUpload,
 } from '../../../../utils/pdfUtils.js';
 import { getOneDocsById, updateDoc } from '../../../../actions/docs.js';
@@ -971,17 +972,21 @@ const DocumentPreview = ({
       const cleanId = currentId.replace(/^"|"$/g, '');
       const pdf = await getPdfBase64(cleanId);
       const url = await fetchPDF(cleanId);
+      const fileWithETag = await getUniqueFileWithPDFBase64(cleanId);
       const metadataFiles = await fetchMetadataPDF(cleanId);
-      const originalFilename = metadataFiles?.filename;
+
+      console.log('esto es metadataFiles',metadataFiles)
+      const originalFilename = metadataFiles?.filename || metadataFiles?.documentTitle;
       const parts = originalFilename?.split('-');
       const realFilename = parts?.slice(1).join('-');
+
       if (!url) {
         setErrorLoadingPdf(true);
       }
 
       setLoadingPdf(true);
       setTimeout(() => {
-        setPdfUrl(pdf?.data?.pdfBase64);
+        setPdfUrl(pdf?.data?.pdfBase64 || fileWithETag?.data?.pdfBase64 );
         setPdfName(realFilename);
         setPdfType(metadataFiles?.type);
         setLoadingPdf(false);

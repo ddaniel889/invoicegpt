@@ -353,7 +353,7 @@ const userSlices = createSlice({
       })
       .addCase(getLastPayment.fulfilled, (state, action) => {
         console.log('action getLastPayment', action)
-        state.lastPayment = action.payload.lastPayment
+        state.lastPayment = action.payload?.lastPayment
       })
       .addCase(getLastPayment.rejected, (state, action) => {
         state.error = action.payload?.error || "Error al eliminar tabla";

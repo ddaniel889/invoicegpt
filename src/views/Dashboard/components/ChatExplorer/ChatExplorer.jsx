@@ -148,18 +148,18 @@ const ChatExplorer = ({
   useEffect(() => {
     
   console.log('esto es chatList', chatList)
-    if (chatList.length > 0) {
+    if (chatList?.length > 0) {
       dispatch(setChatList(chatList));
       // setChats(chatList);
     }
   }, [chatList]);
 
   const sortChat =
-    chatList.length === 0
+    chatList?.length === 0
       ? []
       : Object.values(
-        chatList.reduce((acc, chat) => {
-          if (chat.typeChat === "agentConfiguration") return acc;
+        chatList?.reduce((acc, chat) => {
+          if (chat?.typeChat === "agentConfiguration") return acc;
 
           const olderGroup = chat.older || 0;
           if (!acc[olderGroup]) acc[olderGroup] = [];

@@ -235,7 +235,6 @@ export const updateAccount = createAsyncThunk(
     data
   }) => {
     try {
-
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
@@ -243,6 +242,35 @@ export const updateAccount = createAsyncThunk(
         `/user/updateAccount`,
         {
           data
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error updating account:", error);
+      if (error.response.status === 501) logout();
+
+      throw new Error("Failed to update account");
+    }
+  }
+);
+export const selectedWorkspace = createAsyncThunk(
+  "user/selectedWorkspace",
+  async ({
+    workspaceId
+  }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+      const res = await apiBackend.put(
+        `/user/selectedWorkspace`,
+        {
+          workspaceId
         },
         {
           headers: {

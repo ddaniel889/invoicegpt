@@ -84,6 +84,7 @@ const Layout = () => {
     const [isLoading, setIsLoading] = useState(true);
     const location = useLocation();
     const backgroundLocation = location.state?.backgroundLocation;
+    const {userFiles} =    useSelector((state) => state.scaleway);
     // const state = location.state;
 
     const dispatch = useDispatch();
@@ -235,6 +236,7 @@ const Layout = () => {
     }, [user]);
 
     useEffect(() => {
+      console.log('entra en useEffect de index')
       if (user) {
         const userLocalStorage = localStorage.getItem("user");
         const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
@@ -245,12 +247,13 @@ const Layout = () => {
             token: parsedUser.accessToken,
           })
         );
+        if(userFiles.length == 0){
         dispatch(
           getUserFiles({
             userId: user.id,
             token: parsedUser.accessToken
           })
-        );
+        );}
 
         getNotificationsFnPending().then()
       }
@@ -309,6 +312,7 @@ const Layout = () => {
           <Route path="/news" element={<PanelTemplateWrapper><NewsView /></PanelTemplateWrapper>}></Route>
           <Route path="/news/*" element={<PanelTemplateWrapper><NewsView /></PanelTemplateWrapper>}></Route>
           <Route path="/home/*" element={<PanelTemplateWrapper><Dashboard /></PanelTemplateWrapper>}></Route>
+          <Route path="/home/accept-invite/:workspaceId/settings/workspace" element={<PanelTemplateWrapper><Dashboard /></PanelTemplateWrapper>}></Route>
           <Route path="/contacts/*" element={<PanelTemplateWrapper><Contacts /></PanelTemplateWrapper>}></Route>
           <Route path="/contacts/:contactId" element={<PanelTemplateWrapper><NewContact /></PanelTemplateWrapper>}></Route>
           <Route path="/assets/*" element={<PanelTemplateWrapper><Assets /></PanelTemplateWrapper>}></Route>

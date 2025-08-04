@@ -3,10 +3,10 @@ import styles from "./WorkspaceSection.module.css";
 import ProfileModalTemplate from "../../ProfileModalTemplate/ProfileModalTemplate";
 import EditableInput from "../../AccountSettings/EditableInput/EditableInput";
 import ImageEmpty from "../../../assets/ImageEmpty.svg";
-import {ReactComponent as TwoPeopleWhite} from "../../../assets/twoPeopleWhite.svg";
+import { ReactComponent as TwoPeopleWhite } from "../../../assets/twoPeopleWhite.svg";
 import { useTranslation } from "react-i18next";
 import Button from "../../Button/Button";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
 import { ReactComponent as WorldIcon } from "../../../assets/WorldIcon.svg";
 import { ReactComponent as Padlock } from "../../../assets/PadlockOutlineIcon.svg";
@@ -15,12 +15,19 @@ import InputWithTitle from "../../InputWithTitle/InputWithTitle";
 import Tab from "../../NewAgentComponent/Tab";
 import { Pencil } from "lucide-react";
 import AvailableRoles from "./AvailableRoles";
-const WorkspaceSection = ({ setSelectedOption, newWorkspace }) => {
+const WorkspaceSection = ({
+  setSelectedOption,
+  newWorkspace,
+  workspaceData,
+  setWorkspaceData,
+  setShowInviteToWorkspace,
+  errorMessage
+}) => {
   const [t] = useTranslation("accountSetting");
-  const [workspaceData, setWorkspaceData] = useState({
-    type: "private",
-    typePay: "free",
-  });
+  const [editingName, setEditingName] = useState(false);
+  const [editingPassword, setEditingPassword] = useState(false);
+  const [togglePasswordInput, setTogglePasswordInput] = useState(false);
+
   const { user } = useSelector((state) => state.user);
   const variables = useSelector((state) => state.variables.variables);
 
@@ -33,9 +40,13 @@ const WorkspaceSection = ({ setSelectedOption, newWorkspace }) => {
     setWorkspaceData(updatedData);
   };
 
+  
+
   return (
     <div>
-      <div className={styles.workspaceSectionLabel}>
+      <div
+        className={`${styles.workspaceSectionLabel} ${styles.workspaceSectionLabelName}`}
+      >
         <ProfileModalTemplate
           image={workspaceData?.image}
           handleContactData={handleChangeImage}
@@ -50,16 +61,43 @@ const WorkspaceSection = ({ setSelectedOption, newWorkspace }) => {
             padding: "2px",
           }}
         />
-        {workspaceData?.workspace}
-        <EditableInput
+        {/* {workspaceData?.workspace} */}
+
+        <div className={styles.workspaceDataInfo}>
+          <div className={styles.workspaceNameContainer}>
+            {!editingName ? (
+              <span>{workspaceData?.title || t("workspaceName")}</span>
+            ) : (
+              <input
+                type="text"
+                value={workspaceData?.title}
+                placeholder={"workspaceName"}
+                onChange={(e) =>
+                  setWorkspaceData((prev) => ({
+                    ...prev,
+                    title: e.target.value,
+                  }))
+                }
+              />
+            )}{" "}
+            <Pencil onClick={() => setEditingName((prev) => !prev)} />
+          </div>
+          <div>
+          {errorMessage?.type == 'title' && (
+            <div className={styles.errorMessage}>{errorMessage.message}</div>
+          )}
+          <span>50 {t("access")}</span>
+          </div>
+        </div>
+        {/* <EditableInput
           placeholder={t("unknow")}
-          label={t("workspace")}
+          // label={t("workspace")}
           value={workspaceData?.name}
           name="name"
           onSave={handleChange}
           oneRow={true}
           customStyles={styles.noPadding}
-        />
+        /> */}
       </div>
 
       <div className={styles.workspaceSectionLabel}>
@@ -80,7 +118,7 @@ const WorkspaceSection = ({ setSelectedOption, newWorkspace }) => {
         </div>
       </div>
 
-      <div className={styles.workspaceSectionLabel}>
+      {/* <div className={styles.workspaceSectionLabel}>
         <div>
           <p>{t("team")}</p>
           <span className={styles.descSection}>50 {t("access")}</span>
@@ -93,7 +131,7 @@ const WorkspaceSection = ({ setSelectedOption, newWorkspace }) => {
         >
           {t("manage")}
         </Button>
-      </div>
+      </div> */}
 
       <div className={styles.workspaceSectionLabel}>
         <p>{t("creationDate")}</p>
@@ -321,124 +359,118 @@ const WorkspaceSection = ({ setSelectedOption, newWorkspace }) => {
             )}
           </>
         )}
-          <p className={styles.subTitle}>{t("publicRoleAvailable")}</p>
+        <p className={styles.subTitle}>{t("publicRoleAvailable")}</p>
+        <span className={styles.selectWhichRoleUserCanChoose}>
+          {t("selectWhichRoleUserCanChoose")}
+        </span>
+        <CustomDropdown
+          placeholder={t("category")}
+          options={["admin", "admin"]}
+          selectedOption={workspaceData?.publicRole}
+          height="31px"
+          textStyles={{
+            display: "flex",
+            fontWeight: 300,
 
-           <CustomDropdown
-              placeholder={t("category")}
-              options={['admin','admin']}
-              selectedOption={workspaceData?.publicRole}
-              height="31px"
-              textStyles={{
-                display: "flex",
-                fontWeight: 300,
-
-                userSelect: "none",
-              }}
-              setSelectedOption={(selected) =>
-                setWorkspaceData((prev) => ({
-                  ...prev,
-                  publicRole: selected,
-                }))
-              }
-            />
+            userSelect: "none",
+          }}
+          setSelectedOption={(selected) =>
+            setWorkspaceData((prev) => ({
+              ...prev,
+              publicRole: selected,
+            }))
+          }
+        />
       </div>
 
-<div className={styles.workspaceSectionLabel}>
-<div className={styles.password}>
-  <p>{t('password')}</p>
-  <span>{t('necessaryForModifications')}</span>
-</div>
-<div className={styles.passwordInputContainer}>
-  <div>
-    <Pencil/>
-    <span>**********</span>
-    <p className={styles.see}>{t('see')}</p>
-  </div>
-  <input type="text" placeholder="*******"/>
-</div>
-</div>
-
-<div className={styles.workspaceSectionLabel}>
-  <p>{t('invite')}</p>
-  <Button headerStyle={{borderRadius:"999px"}}>{t('invite')} <TwoPeopleWhite/></Button>
-</div>
-
-<AvailableRoles/>
-
-      {/* <div className={styles.workspaceSectionLabel}>
-        <div>
-          <p>{t("spendingLimit")}</p>
-          <span className={styles.descSection}>
-            {(workspaceData.spendingLimit || 0).toFixed(2)}€ {t("spent")}
-          </span>
+      <div className={styles.workspaceSectionLabel}>
+        <div className={styles.password}>
+          <p>{t("password")}</p>
+          <span>{t("necessaryForModifications")}</span>
         </div>
+        <div className={styles.passwordInputContainer}>
+          <div>
+            <Pencil onClick={() => setEditingPassword((prev) => !prev)} />
 
-        <div className={styles.spendingControls}>
-          <Button
-            headerStyle={{
-              width: "30px",
-              height: "30px",
-              color: "#808080",
-              fontWeight: "bold",
-              borderRadius: "8px",
-            }}
-            type="border"
-            action={() =>
-              setWorkspaceData((prev) => ({
-                ...prev,
-                spendingLimit: Math.max(0, (prev.spendingLimit || 0) - 1),
-              }))
-            }
-          >
-            -
-          </Button>
+            {!editingPassword ? (
+              <span>
+                {togglePasswordInput
+                  ? workspaceData?.password ||
+                    "*".repeat(workspaceData?.password?.length || 7)
+                  : "*".repeat(workspaceData?.password?.length || 7)}
+              </span>
+            ) : (
+              <input
+                type={togglePasswordInput ? "text" : "password"}
+                placeholder="*******"
+                value={workspaceData?.password}
+                onChange={(e) =>
+                  setWorkspaceData((prev) => ({
+                    ...prev,
+                    password: e.target.value,
+                  }))
+                }
+              />
+            )}
 
-          <div className={styles.inputContainer}>
-            <input
-              type="number"
-              value={workspaceData.spendingLimit || 0}
-              onChange={(e) => {
-                const value = parseInt(e.target.value, 10);
-                setWorkspaceData((prev) => ({
-                  ...prev,
-                  spendingLimit: isNaN(value) ? 0 : value,
-                }));
-              }}
-              min={0}
-            />
-            <span className={styles.descSection}>
-              {t("accountMaximum")} {user?.maxAccount}
-            </span>
+            <p
+              className={styles.see}
+              onClick={() => setTogglePasswordInput((prev) => !prev)}
+            >
+              {t("see")}
+            </p>
           </div>
+        </div>
+      </div>
 
+      {!newWorkspace && (
+        <div className={styles.workspaceSectionLabel}>
+          <p>{t("invite")}</p>
           <Button
-            headerStyle={{
-              width: "30px",
-              height: "30px",
-              color: "#808080",
-              fontWeight: "bold",
-              borderRadius: "8px",
-            }}
-            type="border"
-            action={() =>
-              setWorkspaceData((prev) => ({
-                ...prev,
-                spendingLimit: (prev.spendingLimit || 0) + 1,
-              }))
-            }
+            headerStyle={{ borderRadius: "999px" }}
+            action={() => setShowInviteToWorkspace(true)}
           >
-            +
+            {t("invite")} <TwoPeopleWhite />
           </Button>
         </div>
-      </div> */}
-
-      {/* <div className={styles.workspaceSectionLabel}>
-        <p>{t("deleteWorkshop")}</p>
-
-        <Button type="discard" headerStyle={{ borderRadius: "999px" }}>
-          {t("delete")}
+      )}
+      <AvailableRoles
+        workspaceData={workspaceData}
+        setWorkspaceData={setWorkspaceData}
+      />
+      <div className={styles.accessSection}>
+        <div
+          className={`${styles.option} ${styles.restrictThirdPartyBotsOption}`}
+        >
+          <div>
+            <p>{t("restrictThirdPartyBots")}</p>
+            <span>{t("restrictThirdPartyBotsInfo")}</span>
+          </div>
+          <OptionsSwitchComponent
+            border="none"
+            marginLeft="auto"
+            blackBg={true}
+            isChecked={workspaceData?.restrictThirdPartyBots} // true si es 'public', false si es 'private'
+            setIsChecked={(isChecked) => {
+              setWorkspaceData((prev) => ({
+                ...prev,
+                restrictThirdPartyBots: isChecked, // Convertir booleano a string
+              }));
+            }}
+          />
+        </div>
+      </div>
+      <div
+        className={`${styles.accessSection} ${styles.leaveTheWorkspaceSection}`}
+      >
+        <p>{t("leaveTheWorkspace")}</p>
+        <Button headerStyle={{ borderRadius: "999px" }} type="gray">
+          {t("transferProperty")}
         </Button>
-      </div> */}
+        <Button headerStyle={{ borderRadius: "999px" }} type="discard">
+          {t("leave")}
+        </Button>
+      </div>
     </div>
   );
 };

@@ -39,21 +39,23 @@
     margin: 0;
   }
 }
+.profileImage,.yourAccountInfo{
 
-.initial {
-  background-color: #233f39;
-  height: 33px;
-  min-width: 33px;
-  max-width: 33px;
-  border-radius: 999px;
-  -webkit-border-radius: 999px;
-  -moz-border-radius: 999px;
-  -ms-border-radius: 999px;
-  -o-border-radius: 999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--white-background);
+  .initial,img {
+    background-color: #233f39;
+    height: 33px;
+    min-width: 33px;
+    max-width: 33px;
+    border-radius: 999px;
+    -webkit-border-radius: 999px;
+    -moz-border-radius: 999px;
+    -ms-border-radius: 999px;
+    -o-border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white-background);
+  }
 }
 
 .accounts {

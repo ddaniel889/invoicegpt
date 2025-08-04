@@ -342,6 +342,69 @@ async function sendWelcomeEmail(nombre, email, language = "Español") {
     throw new Error("No se pudo enviar el OTP.");
   }
 }
+async function sendWorkspacesInvitation(
+  nombre,
+  email,
+  language = "Español",
+  workspaceId
+) {
+  console.log("enviando correo invitacion workspace a:", email);
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: "info@aythen.com",
+      pass: "fyin lnvb fapo ezfp",
+    },
+    tls: {
+      rejectUnauthorized: false,
+    },
+  });
+
+  const templatePath = path.join(
+    __dirname,
+    `translations/${language || "Español"}`,
+    `workspaceInvitation.html`
+  );
+  let htmlTemplate = fs.readFileSync(templatePath, "utf8");
+
+  // URL simple con workspaceId
+  const acceptUrl = `http://localhost:3005/admin/home/accept-invite/${workspaceId}/settings/workspace`;
+
+  // Reemplazar {{nombre}} y {{inviteLink}} en el HTML
+  const htmlContent = htmlTemplate
+    .replace(/{{\s*nombre\s*}}/g, nombre)
+    .replace(/{{\s*inviteLink\s*}}/g, acceptUrl);
+
+  const subjects = {
+    workspaceInvitation: {
+      Español: "Bienvenido",
+    },
+  };
+  const subjectMap = subjects["workspaceInvitation"];
+  const subject = subjectMap[language] || subjectMap["Español"];
+
+  const mailOptions = {
+    from: "info@aythen.com",
+    to: email,
+    subject: subject,
+    html: htmlContent,
+    attachments: [
+      {
+        filename: "GreenLogo.png",
+        path: path.join(__dirname, "assets/GreenLogo.png"),
+        cid: "logo",
+      },
+    ],
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+  } catch (error) {
+    console.error("Error al enviar la invitación:", error);
+    throw new Error("No se pudo enviar la invitación.");
+  }
+}
+
 
 const sendRecoveryCode = async (email, recoveryCode, language = "es", name) => {
   const defaultNames = {
@@ -422,4 +485,5 @@ module.exports = {
   sendBillEmail: sendBillEmail,
   sendWelcomeEmail: sendWelcomeEmail,
   sendRecoveryCode: sendRecoveryCode,
+  sendWorkspacesInvitation: sendWorkspacesInvitation,
 };

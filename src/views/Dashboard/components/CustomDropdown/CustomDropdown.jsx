@@ -71,7 +71,8 @@ const CustomDropdown = ({
   arrowSizeCustom,
   translate,
   setTableSelectedColor,
-  tableSelectedColor
+  tableSelectedColor,
+  initialColor
 }) => {
   const [t] = useTranslation(["Preview","AutomatesComponent"]);
   const data = AutomateDataComponent();
@@ -362,7 +363,7 @@ const CustomDropdown = ({
                   </div>
                 );
               })) ||
-              translate ? t(selectedOption) : selectedOption ||
+              translate ? t(selectedOption) :  father == "docHome" ? <span style={{color:initialColor}}> {selectedOption}</span> :  selectedOption ||
             (content.length <= 0 && customOptions && t("noAutomations")) ||
             (emailsDropdown && options.length <= 0 && t("notAddedYet")) ||
             placeholder ||

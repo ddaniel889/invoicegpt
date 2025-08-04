@@ -54,9 +54,9 @@ import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 // import GetPlusButton from "../GetPlusButton/GetPlusButton";
 // import useSwipe from "../../../../utils/useSwipe";
-import { deletePDF, handleFileUpload } from "../../../../utils/pdfUtils";
+import { deleteManyPDF, deletePDF, fetchMetadataPDF, handleFileUpdate, handleFileUpload } from "../../../../utils/pdfUtils";
 import { useTranslation } from "react-i18next";
-import { selectDocument } from "../../../../slices/userSlices";
+import { selectDocument,setGlobalSearch} from "../../../../slices/userSlices";
 import TruncatedText from "./TruncatedText/TruncatedText";
 import { getAssetsByTags } from "../../../../actions/assets";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
@@ -75,7 +75,7 @@ export default function FileExplorer({
   setFileNameS3,
 }) {
   const { t } = useTranslation("PanelTemplate");
-  const { user } = useSelector((state) => state.user);
+  const { user,globalSearch } = useSelector((state) => state.user);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading,fromHome } =
@@ -119,6 +119,10 @@ export default function FileExplorer({
   };
 
   useEffect(() => {
+    setSearchTerm(globalSearch)
+  },[globalSearch])
+
+  useEffect(() => {
     if (currentPath) {
       const encodedPath = encodeURIComponent(currentPath);
       const trimmed = encodedPath.split("%2F").slice(1).join("%2F");
@@ -158,6 +162,11 @@ export default function FileExplorer({
   const [draggedItem, setDraggedItem] = useState(null);
   const [dropTarget, setDropTarget] = useState(null);
 
+  const userLocalStorage = localStorage.getItem("user");
+    const parsedUser = userLocalStorage
+      ? JSON.parse(userLocalStorage)
+      : null;
+
   const handleDragStart = (e, item) => {
     setDraggedItem(item);
     e.dataTransfer.effectAllowed = "move";
@@ -193,6 +202,8 @@ export default function FileExplorer({
     const folderName = folderSegments[folderSegments.length - 1];
     const targetFolderKey = `${destinationKey}${folderName}/`;
 
+    
+
     const updated = userFiles.map((item) => {
       if (item.Key.startsWith(sourceKey)) {
         if (item.Key === sourceKey) {
@@ -227,7 +238,7 @@ export default function FileExplorer({
     dispatch(setUserFiles(updatedFiles));
   };
 
-  const handleDrop = (e, targetItem) => {
+  const handleDrop = async (e, targetItem) => {
     if (e?.preventDefault) {
       e.preventDefault();
     }
@@ -244,13 +255,20 @@ export default function FileExplorer({
 
     dispatchLocalMove(sourceKey, destinationKey, isFolder);
 
-    dispatch(
+   await  dispatch(
       moveObject({
         sourceKey,
         destinationKey,
         isFolder,
       })
     );
+
+    if(!isFolder) handleFileUpdate({destinationKey, eTag:draggedItem.ETag.replace(/^"|"$/g, '')})
+
+    await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+                              dispatch(setFromHome(true))
+                              await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+                              dispatch(setFromHome(false))
 
     setDraggedItem(null);
     setDropTarget(null);
@@ -412,7 +430,6 @@ export default function FileExplorer({
   
   useEffect(() => {
     const getFilesS3 = async () => {
-      console.log('userFilters',userFilters)
       const userLocalStorage = localStorage.getItem("user");
       const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
      await dispatch(
@@ -427,7 +444,7 @@ export default function FileExplorer({
   const filteredFiles = useMemo(() => {
     if (!userFiles) return [];
 
-    return userFiles;
+    let processedFiles = userFiles; // Ahora la lógica de filtrado se aplicará a esta variable
     
     console.log('\n\nuserFiles', userFiles)
     console.log('\n\nuserFilters', userFilters)
@@ -483,13 +500,13 @@ export default function FileExplorer({
       selectedTypes = [],
       selectedTags = [],
       selectedOption = {}
-    } = userFilters;
+    } = userFilters || {};
 
 
     const lowerKeyWord = keyWord.toLowerCase().trim();
     const lowerSearchTerm = searchTerm.trim().toLowerCase();
 
-    let filesWithNames = userFiles.map(item => {
+    let filesWithNames = processedFiles.map(item => { // Usar processedFiles aquí
       const isFolder = item.Key.endsWith("/");
       const fileName = isFolder
         ? item.Key.split("/").slice(-2, -1)[0]
@@ -513,7 +530,7 @@ export default function FileExplorer({
 
     // Después del filtro por `searchTerm`
     console.log("→ baseFiltered", baseFiltered.length);
-    const finalFiltered = baseFiltered.filter((item) => {
+    let finalFiltered = baseFiltered.filter((item) => {
       const isFolder = item.Key.endsWith("/");
       const fileName = isFolder
         ? item.Key.split("/").slice(-2, -1)[0]
@@ -538,7 +555,15 @@ export default function FileExplorer({
       // }
       // ✅ Filtrar por IDs si hay resultados de getAssetsByTags
       if (Array.isArray(filteredAssetIds)) {
-        if (filteredAssetIds.length === 0) return true; // si hay filtro pero está vacío
+        if (filteredAssetIds.length === 0) {
+          // Si filteredAssetIds está vacío, y hay un filtro activo, no debe retornar nada.
+          // De lo contrario, si no hay filtro, debe retornar todos los archivos.
+          if (userFilters && (userFilters?.selectedTags?.length > 0)) {
+            return false; // Si hay filtro de tags y no hay coincidencias, no mostrar el archivo
+          } else {
+            return true; // No hay filtro de tags o el filtro no tiene nada seleccionado
+          }
+        }
         const fileKeyName = item.Key.split("/").pop(); // ej: FILE-uuid_nombre.pdf
         const matchesAssetId = filteredAssetIds.some(id => fileKeyName.includes(id));
         if (!matchesAssetId) return false;
@@ -609,8 +634,10 @@ export default function FileExplorer({
         const isFolderA = a.fileName;
         const isFolderB = b.fileName;
         return selectedOption["Orden Alfabético"] === "A-Z"
-          ? isFolderA.localeCompare(isFolderB)
-          : isFolderB.localeCompare(isFolderA);
+        ?isFolderB.localeCompare(isFolderA)
+        :isFolderA.localeCompare(isFolderB)
+          // ? isFolderA.localeCompare(isFolderB)
+          // : isFolderB.localeCompare(isFolderA);
       });
     }
     let definitiveFiltered
@@ -652,6 +679,9 @@ export default function FileExplorer({
     }
 
   }, [userFiles, currentPath, searchTerm, userFilters, filteredAssetIds]);
+
+
+
   const handleDropFiles = async (event) => {
     event.preventDefault();
     if (!draggedItem) {
@@ -666,8 +696,17 @@ export default function FileExplorer({
       if (pdfFiles.length > 0) {
         try {
           for (const file of pdfFiles) {
-            await handleFileUpload(file, ETag);
+            await handleFileUpload(file, ETag,"","","","",currentPath);
           }
+          const userLocalStorage = localStorage.getItem("user");
+          const parsedUser = userLocalStorage
+            ? JSON.parse(userLocalStorage)
+            : null;
+      
+          dispatch(setFromHome(true))
+          await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+          dispatch(setFromHome(false))
+
         } catch (error) {
           console.error("Error al subir archivo(s):", error);
         }
@@ -698,6 +737,10 @@ export default function FileExplorer({
     const oldUserFiles = userFiles;
     const newUserFiles = removeItemLocally(oldUserFiles, item);
 
+
+    dispatch(setFromHome(true))
+    dispatch(setUserFiles(newUserFiles));
+    dispatch(setFromHome(false))
     dispatch(setUserFiles(newUserFiles));
 
     dispatch(deleteObject({ key: item.Key, isFolder: item.Key.endsWith("/") }))
@@ -706,6 +749,16 @@ export default function FileExplorer({
         console.error("Delete failed, reverting local change:", error);
         dispatch(setUserFiles(oldUserFiles));
       });
+
+
+      const fn = async () => {
+        const metadata = await fetchMetadataPDF(item?.ETag?.replace(/^"|"$/g, ''));
+
+        if(item.Key.endsWith("/"))  deleteManyPDF(item.Key)
+          else deletePDF(metadata?._id)
+      }
+      fn()
+
 
 
     if (id === item.ETag) {
@@ -762,7 +815,11 @@ export default function FileExplorer({
     const parsedUser = userLocalStorage
       ? JSON.parse(userLocalStorage)
       : null;
+
     await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+    dispatch(setFromHome(true))
+    await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+    dispatch(setFromHome(false))
   };
   function removeItemLocally(userFiles, item) {
 
@@ -871,6 +928,11 @@ export default function FileExplorer({
     </>)
   };
 
+  // const userLocalStorage = localStorage.getItem("user");
+  //   const parsedUser = userLocalStorage
+  //     ? JSON.parse(userLocalStorage)
+  //     : null;
+
   return (
     <>
       <div
@@ -889,8 +951,8 @@ export default function FileExplorer({
         onDragOver={handleContainerDragOver}
         onDragLeave={() => setDragingOverContainer(false)}
       >
-        <div className={styles.searchContainer}>
-          <SearchIconWithIcon
+        <div className={styles.searchContainer} style={{justifyContent: "end", paddingRight: "10px"}}>
+          {/* <SearchIconWithIcon
             ref={searchInputRef}
             searchTerm={searchTerm}
             setSearchTerm={setSearchTerm}
@@ -920,7 +982,26 @@ export default function FileExplorer({
                 className={styles.searchContainerIcon}
               />
             )}
-          </SearchIconWithIcon>
+          </SearchIconWithIcon> */}
+          <div onClick={() => setIsFilterOpen(true)} >
+           {userFilters &&
+              Object.keys(userFilters).length > 0 &&
+              hasActiveFilters ? (
+              <img
+                src={filterIconGreen}
+                alt="filterIcon"
+                className={styles.searchContainerIcon}
+                style={{ width: "auto", height: "auto"}}
+              />
+            ) : (
+              <img
+                src={filterIcon}
+                alt="filterIcon"
+                className={styles.searchContainerIcon}
+                style={{ width: "auto", height: "auto"}}
+              />
+            )}
+</div>
         </div>
         <div className={styles.filesContainer}>
           <div className={styles.fileListt}>
@@ -954,13 +1035,8 @@ export default function FileExplorer({
                 </div>
 
               )) ||
-              userFiles
-                ?.filter((item) => {
-                  if (!filteredAssetIds || filteredAssetIds.length === 0) return true;
-
-                  const fileName = item.Key.split("/").pop(); // ej: FILE-uuid-nombre.pdf
-                  return filteredAssetIds.some(id => fileName.includes(id));
-                }).map((item, index) => {
+              filteredFiles // Usar filteredFiles aquí
+                .map((item, index) => {
                   const isFolder = item?.Key?.endsWith("/");
                   let fileName = isFolder
                     ? item.Key.split("/").slice(-2, -1)[0]
@@ -994,6 +1070,7 @@ export default function FileExplorer({
                           e.stopPropagation();
                           if (isFolder) {
                             dispatch(setCurrentPath(item.Key));
+                            dispatch(setGlobalSearch(""))
                           }
 
                           if (isFolder) {
@@ -1003,6 +1080,7 @@ export default function FileExplorer({
                             }
                             setFileNameS3(item.Key.split("/").pop());
                             dispatch(selectDocument({ item }));
+                            dispatch(setGlobalSearch(""))
                             navigate("/admin/panel/" + uuid);
                           } else {
                             navigate(
@@ -1010,6 +1088,7 @@ export default function FileExplorer({
                             );
                             setSelectedFileS3(item);
                             dispatch(selectDocument({ item }));
+                            dispatch(setGlobalSearch(""))
                             setFileNameS3(item.Key.split("/").pop());
                           }
                         }}
@@ -1036,7 +1115,7 @@ export default function FileExplorer({
                                 const newFolder = tempFileNames[item.Key];
 
                                 setRenameFolder(null);
-
+                                //aca
                                 await dispatch(
                                   updateNameFolderS3({
                                     userId,
@@ -1044,12 +1123,19 @@ export default function FileExplorer({
                                     newFolder,
                                   })
                                 );
+                                
+                      await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+    dispatch(setFromHome(true))
+    await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+    dispatch(setFromHome(false))
+
+
                               }
                             }}
                             onClick={(e) => {
                               e.stopPropagation();
                             }}
-                            onBlur={() => {
+                            onBlur={async () => {
                               const keyParts = item.Key.split("/");
                               const userId = keyParts[0];
                               const oldFolder = keyParts[1];
@@ -1057,13 +1143,18 @@ export default function FileExplorer({
 
                               setRenameFolder(null);
 
-                              dispatch(
+                             await  dispatch(
                                 updateNameFolderS3({
                                   userId,
                                   oldFolder,
                                   newFolder,
                                 })
                               );
+
+                              await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+    dispatch(setFromHome(true))
+    await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+    dispatch(setFromHome(false))
                             }}
                           />
                         ) : (
@@ -1075,7 +1166,9 @@ export default function FileExplorer({
                           ref={(el) => (optionsButtonRefs.current[index] = el)}
                           className={styles.moreButton}
                           aria-label="More options"
-                          onClick={(e) => handleOptionsClick(index, e)}
+                          onClick={(e) => {handleOptionsClick(index, e)
+                            dispatch(setGlobalSearch(""))
+                          }}
                         >
                           <div className={styles.dotsWrapperHoverHorizontal}>
                             <div
@@ -1124,10 +1217,17 @@ export default function FileExplorer({
                               setSelectedOptionToDelete(item)
                             }}
                             onEdit={() => {
-                              navigate(`/admin/panel/${item.ETag.replace(/^"|"$/g, "")}`);
-                              setSelectedFileS3(item);
-                              dispatch(selectDocument({ item }));
+                              if (typeof setSelectedFileS3 === "function") {
+                                setSelectedFileS3(item);
+                              }
                               setFileNameS3(item.Key.split("/").pop());
+                              dispatch(selectDocument({ item }));
+                              navigate("/admin/panel/" + (uuid || item.ETag.replace(/"/g, "")));
+
+                              // navigate(`/admin/panel/${item.ETag.replace(/^"|"$/g, "")}`);
+                              // setSelectedFileS3(item);
+                              // dispatch(selectDocument({ item }));
+                              // setFileNameS3(item.Key.split("/").pop());
                             }}
                             onClose={() => setActivePopup(null)}
                             style={{
@@ -1172,12 +1272,14 @@ export default function FileExplorer({
                 onClick={() => {
                   navigate("/admin/panel/");
                   dispatch(setCurrentPath(user.id + "/"));
+                  dispatch(setGlobalSearch("")) 
                 }}
               >
                 <HouseIcon
                   onClick={() => {
                     navigate("/admin/panel/");
                     dispatch(setCurrentPath(user.id + "/"));
+                    dispatch(setGlobalSearch(""))
                   }}
                   className={`${styles.icon} ${styles.house}`}
                 />

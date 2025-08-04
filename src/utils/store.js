@@ -17,6 +17,7 @@ import newsSlice from '../slices/newsSlices';
 import qrCodeSlice from '../slices/qrCodeSlice';
 import calendarSlice from '../slices/calendarSlices';
 import kanbanSlice from '../slices/kanbanSlices';
+import workspaceSlice from '../slices/workspaces';
 
 const store = configureStore({
   reducer: {
@@ -39,6 +40,7 @@ const store = configureStore({
     qrCode: qrCodeSlice,
     calendar: calendarSlice,
     kanban: kanbanSlice,
+    workspace: workspaceSlice,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
