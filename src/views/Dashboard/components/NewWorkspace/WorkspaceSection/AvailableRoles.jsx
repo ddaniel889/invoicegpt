@@ -28,11 +28,18 @@ const ROLE_PRESETS = {
   },
 };
 
-const AvailableRoles = ({ workspaceData, setWorkspaceData,InviteToWorkspace,userToInvite,setUserToInvite }) => {
+const AvailableRoles = ({
+  workspaceData,
+  setWorkspaceData,
+  InviteToWorkspace,
+  userToInvite,
+  setUserToInvite,
+}) => {
   const [t] = useTranslation("accountSetting");
   const [showAdvancedOptions, setShowAdvancedOptions] = useState(false);
-  const [showNewRole,setShowNewRole] = useState(false)
+  const [showNewRole, setShowNewRole] = useState(false);
   const [role, setRole] = useState(null);
+  const [errorMessage, setErrorMessage] = useState(null);
 
   // helpers de codificación
   const encodeGroup = (perm1, perm2) => (perm1 ? 1 : 0) + (perm2 ? 2 : 0);
@@ -66,42 +73,44 @@ const AvailableRoles = ({ workspaceData, setWorkspaceData,InviteToWorkspace,user
     });
   };
 
-  // console.log("role", role);
-  // console.log("workspaceData", workspaceData);
-  console.log('userToInvite',userToInvite)
   return (
     <div className={`${styles.workspaceSectionLabel} ${styles.availableRoles}`}>
       <div className={styles.availableRolesHeader}>
+      
         <div className={styles.availableRolesHeaderInfo}>
           <p>{t("availableRoles")}</p>
           <div className={styles.buttonsContainer}>
             {InviteToWorkspace && (
               <CustomDropdown
-                            placeholder={t("category")}
-                            options={(workspaceData?.roles ?? []).map(
-                              (role) => role.title
-                            )}
-                            selectedOption={userToInvite?.role?.title || ''}
-                            height="31px"
-                            textStyles={{
-                              display: "flex",
-                              fontWeight: 300,
-    
-                              userSelect: "none",
-                            }}
-                            setSelectedOption={(selectedTitle) => {
-                              const fullRole = (workspaceData?.roles || []).find(
-                                (r) => r.title === selectedTitle
-                              );
-                              if (!fullRole) return; // título inválido, no hacer nada
-                              setUserToInvite((prev) => ({
-                                ...prev,
-                                role: fullRole,
-                              }));
-                            }}
-                          />
+                placeholder={t("category")}
+                options={(workspaceData?.roles ?? []).map((role) => role.title)}
+                selectedOption={userToInvite?.role?.title || ""}
+                height="31px"
+                textStyles={{
+                  display: "flex",
+                  fontWeight: 300,
+
+                  userSelect: "none",
+                }}
+                setSelectedOption={(selectedTitle) => {
+                  const fullRole = (workspaceData?.roles || []).find(
+                    (r) => r.title === selectedTitle
+                  );
+                  if (!fullRole) return; // título inválido, no hacer nada
+                  setUserToInvite((prev) => ({
+                    ...prev,
+                    role: fullRole,
+                  }));
+                }}
+              />
             )}
-            <Button type="white" headerStyle={{borderRadius:"999px"}} action={() => setShowNewRole((prev) => !prev)}>{t("newRole")}</Button>
+            <Button
+              type="white"
+              headerStyle={{ borderRadius: "999px" }}
+              action={() => setShowNewRole((prev) => !prev)}
+            >
+              {t("newRole")}
+            </Button>
             <Button
               headerStyle={{
                 margin: "10px 0 10px auto",
@@ -109,7 +118,16 @@ const AvailableRoles = ({ workspaceData, setWorkspaceData,InviteToWorkspace,user
                 marginLeft: "auto",
               }}
               action={() => {
-                if (!role?.title) return;
+                // if (!role?.title) return;
+                if (!role?.title) {
+                  setErrorMessage({
+                    message: t("roleNeedName"),
+                    type: "title",
+                  });
+                  return;
+                }else {
+                  setErrorMessage(null);
+                }
 
                 const permissionCode = `${role.generalAccess || 0}${role.dataManagement || 0}${role.restrictions || 0}`;
 
@@ -135,7 +153,9 @@ const AvailableRoles = ({ workspaceData, setWorkspaceData,InviteToWorkspace,user
           </div>
         </div>
       </div>
-
+      {errorMessage?.type == "title" && (
+        <div className={styles.errorMessage}>{errorMessage.message}</div>
+      )}
       {workspaceData?.roles?.length > 0 && (
         <div className={styles.tagsRole}>
           {workspaceData?.roles.map((role, idx) => (
@@ -154,223 +174,226 @@ const AvailableRoles = ({ workspaceData, setWorkspaceData,InviteToWorkspace,user
           ))}
         </div>
       )}
-{showNewRole && (
-  <>
-  <div className={styles.createRoleContainer}>
-    <div className={styles.RoleSelector}>
-      {["admin", "editor", "colaborator"].map((rt) => (
-        <div key={rt} className={styles.role}>
-          <input
-            type="radio"
-            name="roleType"
-            checked={role?.type === rt}
-            onChange={() => handleSelectType(rt)}
-            id={`role-${rt}`}
-          />
-          <div className={styles.roleInfo}>
-            <label htmlFor={`role-${rt}`}>
-              <p>{t(rt)}</p>
-              <span>{t(`${rt}Info`)}</span>
-            </label>
-          </div>
-        </div>
-      ))}
-    </div>
-
-    <div className={styles.advancedOptions}>
-      <InputWithTitle
-        bgColor="var(--f4-background)"
-        titleColor="var(--_18181b-color)"
-        placeholder={t("rolName")}
-        textStyles={{
-          display: "flex",
-          gap: "5px",
-          fontWeight: 500,
-          color: "var(--black-color)",
-          userSelect: "none",
-        }}
-        inputHeight="31px"
-        title=""
-        onChange={(e) =>
-          setRole((prev) => ({
-            ...prev,
-            title: e.target.value,
-          }))
-        }
-        value={role?.title || ""}
-      />
-
-      <Button
-        headerStyle={{ borderRadius: "999px" }}
-        type="white"
-        action={() => setShowAdvancedOptions((prev) => !prev)}
-      >
-        {t("advancedOptions")}
-      </Button>
-    </div>
-
-    {showAdvancedOptions && (
-      <div className={styles.advancedOptionsContent}>
-        <div className={styles.accessSection}>
-          <div className={styles.accessSectionTitle}>
-            <p>{t("generalAccess")}</p>
-            <span>{t("admin")}</span>
-          </div>
-          <div className={styles.option}>
-            <p>{t("approveOrCancelDocument")}</p>
-            <OptionsSwitchComponent
-              border="none"
-              marginLeft="auto"
-              blackBg={true}
-              isChecked={general.first}
-              setIsChecked={(isChecked) => {
-                clearTypeIfPreset();
-                const updated = encodeGroup(isChecked, general.second);
-                setRole((prev) => ({
-                  ...prev,
-                  generalAccess: updated,
-                }));
-              }}
-            />
-          </div>
-          <div className={styles.option}>
-            <p>{t("modifyDocumentStatuses")}</p>
-            <OptionsSwitchComponent
-              border="none"
-              marginLeft="auto"
-              blackBg={true}
-              isChecked={general.second}
-              setIsChecked={(isChecked) => {
-                clearTypeIfPreset();
-                const updated = encodeGroup(general.first, isChecked);
-                setRole((prev) => ({
-                  ...prev,
-                  generalAccess: updated,
-                }));
-              }}
-            />
-          </div>
-        </div>
-
-        <div className={styles.accessSection}>
-          <div className={styles.accessSectionTitle}>
-            <p>{t("synchronizedDataManagement")}</p>
-            <span>{t("editor")}</span>
-          </div>
-          <div className={styles.option}>
-            <p>{t("creandAndModify")}</p>
-            <OptionsSwitchComponent
-              border="none"
-              marginLeft="auto"
-              blackBg={true}
-              isChecked={dataManagement.first}
-              setIsChecked={(isChecked) => {
-                clearTypeIfPreset();
-                const updated = encodeGroup(
-                  isChecked,
-                  dataManagement.second
-                );
-                setRole((prev) => ({
-                  ...prev,
-                  dataManagement: updated,
-                }));
-              }}
-            />
-          </div>
-          <div className={styles.option}>
-            <p>{t("delete")}</p>
-            <OptionsSwitchComponent
-              border="none"
-              marginLeft="auto"
-              blackBg={true}
-              isChecked={dataManagement.second}
-              setIsChecked={(isChecked) => {
-                clearTypeIfPreset();
-                const updated = encodeGroup(
-                  dataManagement.first,
-                  isChecked
-                );
-                setRole((prev) => ({
-                  ...prev,
-                  dataManagement: updated,
-                }));
-              }}
-            />
-          </div>
-        </div>
-
-        <div className={styles.accessSection}>
-          <div className={styles.accessSectionTitle}>
-            <p>{t("restrictions")}</p>
-          </div>
-          <div className={styles.option}>
-            <div className={styles.blockGlobalSettings}>
-              <p>{t("blockGlobalSettings")}</p>
-              <span>{t("blockAllBasicContacts")}</span>
+      {showNewRole && (
+        <>
+          <div className={styles.createRoleContainer}>
+            <div className={styles.RoleSelector}>
+              {["admin", "editor", "colaborator"].map((rt) => (
+                <div key={rt} className={styles.role}>
+                  <input
+                    type="radio"
+                    name="roleType"
+                    checked={role?.type === rt}
+                    onChange={() => handleSelectType(rt)}
+                    id={`role-${rt}`}
+                  />
+                  <div className={styles.roleInfo}>
+                    <label htmlFor={`role-${rt}`}>
+                      <p>{t(rt)}</p>
+                      <span>{t(`${rt}Info`)}</span>
+                    </label>
+                  </div>
+                </div>
+              ))}
             </div>
-            <OptionsSwitchComponent
-              border="none"
-              marginLeft="auto"
-              blackBg={true}
-              isChecked={restrictions.first}
-              setIsChecked={(isChecked) => {
-                clearTypeIfPreset();
-                const updated = encodeGroup(isChecked, restrictions.second);
-                setRole((prev) => ({
-                  ...prev,
-                  restrictions: updated,
-                }));
-              }}
-            />
-          </div>
-          <div
-            className={`${styles.option} ${styles.optionsLimitedAccesToFolder}`}
-          >
-            <div className={styles.limitedAccesToFolder}>
-              <p>{t("limitedAccesToFolder")}</p>
-              <OptionsSwitchComponent
-                border="none"
-                marginLeft="auto"
-                blackBg={true}
-                isChecked={restrictions.second}
-                setIsChecked={(isChecked) => {
-                  clearTypeIfPreset();
-                  const updated = encodeGroup(
-                    restrictions.first,
-                    isChecked
-                  );
+
+            <div className={styles.advancedOptions}>
+              <InputWithTitle
+                bgColor="var(--f4-background)"
+                titleColor="var(--_18181b-color)"
+                placeholder={t("rolName")}
+                textStyles={{
+                  display: "flex",
+                  gap: "5px",
+                  fontWeight: 500,
+                  color: "var(--black-color)",
+                  userSelect: "none",
+                }}
+                inputHeight="31px"
+                title=""
+                onChange={(e) =>
                   setRole((prev) => ({
                     ...prev,
-                    restrictions: updated,
-                  }));
-                }}
+                    title: e.target.value,
+                  }))
+                }
+                value={role?.title || ""}
               />
+
+              <Button
+                headerStyle={{ borderRadius: "999px" }}
+                type="white"
+                action={() => setShowAdvancedOptions((prev) => !prev)}
+              >
+                {t("advancedOptions")}
+              </Button>
             </div>
-            <div className={styles.InputComponentContainer}>
-              <InputComponent
-                readOnly={true}
-                value={role?.workspaceLocation || ""}
-                setValue={(value) => {
-                  clearTypeIfPreset();
-                  setRole((prev) => ({
-                    ...prev,
-                    workspaceLocation: value,
-                  }));
-                }}
-                textButton={t("selectLocation")}
-                placeholder={t("home")}
-                icon={<SearchSVG />}
-                fromImport={"fromImport"}
-                whiteSelectLocationBtn={true}
-              />
-            </div>
+
+            {showAdvancedOptions && (
+              <div className={styles.advancedOptionsContent}>
+                <div className={styles.accessSection}>
+                  <div className={styles.accessSectionTitle}>
+                    <p>{t("generalAccess")}</p>
+                    <span>{t("admin")}</span>
+                  </div>
+                  <div className={styles.option}>
+                    <p>{t("approveOrCancelDocument")}</p>
+                    <OptionsSwitchComponent
+                      border="none"
+                      marginLeft="auto"
+                      blackBg={true}
+                      isChecked={general.first}
+                      setIsChecked={(isChecked) => {
+                        clearTypeIfPreset();
+                        const updated = encodeGroup(isChecked, general.second);
+                        setRole((prev) => ({
+                          ...prev,
+                          generalAccess: updated,
+                        }));
+                      }}
+                    />
+                  </div>
+                  <div className={styles.option}>
+                    <p>{t("modifyDocumentStatuses")}</p>
+                    <OptionsSwitchComponent
+                      border="none"
+                      marginLeft="auto"
+                      blackBg={true}
+                      isChecked={general.second}
+                      setIsChecked={(isChecked) => {
+                        clearTypeIfPreset();
+                        const updated = encodeGroup(general.first, isChecked);
+                        setRole((prev) => ({
+                          ...prev,
+                          generalAccess: updated,
+                        }));
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div className={styles.accessSection}>
+                  <div className={styles.accessSectionTitle}>
+                    <p>{t("synchronizedDataManagement")}</p>
+                    <span>{t("editor")}</span>
+                  </div>
+                  <div className={styles.option}>
+                    <p>{t("creandAndModify")}</p>
+                    <OptionsSwitchComponent
+                      border="none"
+                      marginLeft="auto"
+                      blackBg={true}
+                      isChecked={dataManagement.first}
+                      setIsChecked={(isChecked) => {
+                        clearTypeIfPreset();
+                        const updated = encodeGroup(
+                          isChecked,
+                          dataManagement.second
+                        );
+                        setRole((prev) => ({
+                          ...prev,
+                          dataManagement: updated,
+                        }));
+                      }}
+                    />
+                  </div>
+                  <div className={styles.option}>
+                    <p>{t("delete")}</p>
+                    <OptionsSwitchComponent
+                      border="none"
+                      marginLeft="auto"
+                      blackBg={true}
+                      isChecked={dataManagement.second}
+                      setIsChecked={(isChecked) => {
+                        clearTypeIfPreset();
+                        const updated = encodeGroup(
+                          dataManagement.first,
+                          isChecked
+                        );
+                        setRole((prev) => ({
+                          ...prev,
+                          dataManagement: updated,
+                        }));
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div className={styles.accessSection}>
+                  <div className={styles.accessSectionTitle}>
+                    <p>{t("restrictions")}</p>
+                  </div>
+                  <div className={styles.option}>
+                    <div className={styles.blockGlobalSettings}>
+                      <p>{t("blockGlobalSettings")}</p>
+                      <span>{t("blockAllBasicContacts")}</span>
+                    </div>
+                    <OptionsSwitchComponent
+                      border="none"
+                      marginLeft="auto"
+                      blackBg={true}
+                      isChecked={restrictions.first}
+                      setIsChecked={(isChecked) => {
+                        clearTypeIfPreset();
+                        const updated = encodeGroup(
+                          isChecked,
+                          restrictions.second
+                        );
+                        setRole((prev) => ({
+                          ...prev,
+                          restrictions: updated,
+                        }));
+                      }}
+                    />
+                  </div>
+                  <div
+                    className={`${styles.option} ${styles.optionsLimitedAccesToFolder}`}
+                  >
+                    <div className={styles.limitedAccesToFolder}>
+                      <p>{t("limitedAccesToFolder")}</p>
+                      <OptionsSwitchComponent
+                        border="none"
+                        marginLeft="auto"
+                        blackBg={true}
+                        isChecked={restrictions.second}
+                        setIsChecked={(isChecked) => {
+                          clearTypeIfPreset();
+                          const updated = encodeGroup(
+                            restrictions.first,
+                            isChecked
+                          );
+                          setRole((prev) => ({
+                            ...prev,
+                            restrictions: updated,
+                          }));
+                        }}
+                      />
+                    </div>
+                    <div className={styles.InputComponentContainer}>
+                      <InputComponent
+                        readOnly={true}
+                        value={role?.workspaceLocation || ""}
+                        setValue={(value) => {
+                          clearTypeIfPreset();
+                          setRole((prev) => ({
+                            ...prev,
+                            workspaceLocation: value,
+                          }));
+                        }}
+                        textButton={t("selectLocation")}
+                        placeholder={t("home")}
+                        icon={<SearchSVG />}
+                        fromImport={"fromImport"}
+                        whiteSelectLocationBtn={true}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
-        </div>
-      </div>
-    )}
-  </div>
-  </>
-)}
+        </>
+      )}
     </div>
   );
 };

@@ -15,11 +15,18 @@ import InputWithTitle from "../../InputWithTitle/InputWithTitle";
 import Tab from "../../NewAgentComponent/Tab";
 import { Pencil } from "lucide-react";
 import AvailableRoles from "./AvailableRoles";
-const WorkspaceSection = ({ setSelectedOption, newWorkspace,workspaceData, setWorkspaceData,setShowInviteToWorkspace }) => {
+const WorkspaceSection = ({
+  setSelectedOption,
+  newWorkspace,
+  workspaceData,
+  setWorkspaceData,
+  setShowInviteToWorkspace,
+  errorMessage
+}) => {
   const [t] = useTranslation("accountSetting");
   const [editingName, setEditingName] = useState(false);
   const [editingPassword, setEditingPassword] = useState(false);
-  const [togglePasswordInput,setTogglePasswordInput] = useState(false)
+  const [togglePasswordInput, setTogglePasswordInput] = useState(false);
 
   const { user } = useSelector((state) => state.user);
   const variables = useSelector((state) => state.variables.variables);
@@ -33,8 +40,7 @@ const WorkspaceSection = ({ setSelectedOption, newWorkspace,workspaceData, setWo
     setWorkspaceData(updatedData);
   };
 
-  console.log('workspaceData',workspaceData)
-
+  
 
   return (
     <div>
@@ -57,27 +63,32 @@ const WorkspaceSection = ({ setSelectedOption, newWorkspace,workspaceData, setWo
         />
         {/* {workspaceData?.workspace} */}
 
-    <div className={styles.workspaceDataInfo}>
-    <div className={styles.workspaceNameContainer}>
-          {!editingName ? (
-            <span>{workspaceData?.title || t("workspaceName")}</span>
-          ) : (
-            <input
-              type="text"
-              value={workspaceData?.title}
-              placeholder={'workspaceName'}
-              onChange={(e) =>
-                setWorkspaceData((prev) => ({
-                  ...prev,
-                  title: e.target.value,
-                }))
-              }
-            />
-          )}{" "}
-          <Pencil onClick={() => setEditingName((prev) => !prev)} />
+        <div className={styles.workspaceDataInfo}>
+          <div className={styles.workspaceNameContainer}>
+            {!editingName ? (
+              <span>{workspaceData?.title || t("workspaceName")}</span>
+            ) : (
+              <input
+                type="text"
+                value={workspaceData?.title}
+                placeholder={"workspaceName"}
+                onChange={(e) =>
+                  setWorkspaceData((prev) => ({
+                    ...prev,
+                    title: e.target.value,
+                  }))
+                }
+              />
+            )}{" "}
+            <Pencil onClick={() => setEditingName((prev) => !prev)} />
+          </div>
+          <div>
+          {errorMessage?.type == 'title' && (
+            <div className={styles.errorMessage}>{errorMessage.message}</div>
+          )}
+          <span>50 {t("access")}</span>
+          </div>
         </div>
-        <span>50 {" "} {t('access')}</span>
-    </div>
         {/* <EditableInput
           placeholder={t("unknow")}
           // label={t("workspace")}
@@ -349,7 +360,9 @@ const WorkspaceSection = ({ setSelectedOption, newWorkspace,workspaceData, setWo
           </>
         )}
         <p className={styles.subTitle}>{t("publicRoleAvailable")}</p>
-<span className={styles.selectWhichRoleUserCanChoose}>{t('selectWhichRoleUserCanChoose')}</span>
+        <span className={styles.selectWhichRoleUserCanChoose}>
+          {t("selectWhichRoleUserCanChoose")}
+        </span>
         <CustomDropdown
           placeholder={t("category")}
           options={["admin", "admin"]}
@@ -376,53 +389,56 @@ const WorkspaceSection = ({ setSelectedOption, newWorkspace,workspaceData, setWo
           <span>{t("necessaryForModifications")}</span>
         </div>
         <div className={styles.passwordInputContainer}>
-        <div>
-  <Pencil   onClick={() => setEditingPassword((prev) => !prev)} />
+          <div>
+            <Pencil onClick={() => setEditingPassword((prev) => !prev)} />
 
-  {!editingPassword ? (
-    <span>
-      {togglePasswordInput
-        ? workspaceData?.password || "*".repeat(workspaceData?.password?.length || 7)
-        : "*".repeat(workspaceData?.password?.length || 7)}
-    </span>
-  ) : (
-    <input
-      type={togglePasswordInput ? "text" : "password"}
-      placeholder="*******"
-      value={workspaceData?.password}
-      onChange={(e) =>
-        setWorkspaceData((prev) => ({
-          ...prev,
-          password: e.target.value,
-        }))
-      }
-    />
-  )}
+            {!editingPassword ? (
+              <span>
+                {togglePasswordInput
+                  ? workspaceData?.password ||
+                    "*".repeat(workspaceData?.password?.length || 7)
+                  : "*".repeat(workspaceData?.password?.length || 7)}
+              </span>
+            ) : (
+              <input
+                type={togglePasswordInput ? "text" : "password"}
+                placeholder="*******"
+                value={workspaceData?.password}
+                onChange={(e) =>
+                  setWorkspaceData((prev) => ({
+                    ...prev,
+                    password: e.target.value,
+                  }))
+                }
+              />
+            )}
 
-  <p
-    className={styles.see}
-    onClick={() => setTogglePasswordInput((prev) => !prev)} 
-  
-  >
-    {t("see")}
-  </p>
-</div>
-
+            <p
+              className={styles.see}
+              onClick={() => setTogglePasswordInput((prev) => !prev)}
+            >
+              {t("see")}
+            </p>
+          </div>
         </div>
       </div>
 
-      <div className={styles.workspaceSectionLabel}>
-        <p>{t("invite")}</p>
-        <Button headerStyle={{ borderRadius: "999px" }} action={() => setShowInviteToWorkspace(true)}>
-          {t("invite")} <TwoPeopleWhite />
-        </Button>
-      </div>
-
+      {!newWorkspace && (
+        <div className={styles.workspaceSectionLabel}>
+          <p>{t("invite")}</p>
+          <Button
+            headerStyle={{ borderRadius: "999px" }}
+            action={() => setShowInviteToWorkspace(true)}
+          >
+            {t("invite")} <TwoPeopleWhite />
+          </Button>
+        </div>
+      )}
       <AvailableRoles
         workspaceData={workspaceData}
         setWorkspaceData={setWorkspaceData}
       />
-  <div className={styles.accessSection}>
+      <div className={styles.accessSection}>
         <div
           className={`${styles.option} ${styles.restrictThirdPartyBotsOption}`}
         >
@@ -455,7 +471,6 @@ const WorkspaceSection = ({ setSelectedOption, newWorkspace,workspaceData, setWo
           {t("leave")}
         </Button>
       </div>
-    
     </div>
   );
 };

@@ -11,6 +11,7 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   createWorkspacesAction,
   getWorkspacesByIdAction,
+  updateWorkspaceAction,
 } from "../../../../actions/workspaces";
 
 const NewWorkspace = ({
@@ -24,6 +25,7 @@ const NewWorkspace = ({
   const [selectedOption, setSelectedOption] = useState(0);
   const { user } = useSelector((state) => state.user);
   const dispatch = useDispatch();
+  const [errorMessage,setErrorMessage] = useState(null)
   // const [workspaceData, setWorkspaceData] = useState({
   //   type: "private",
   //   typePay: "free",
@@ -46,11 +48,31 @@ const NewWorkspace = ({
       dispatch(getWorkspacesByIdAction({ userId: user.id }));
     }
   };
+  const updateWorkspaces = async () => {
+    const { currentMember, ...workspaceToSend } = workspaceData;
+    const res = await dispatch(
+      updateWorkspaceAction({ workspace: workspaceToSend, workspaceId: workspaceData._id })
+    );
+    console.log("respuesta de actualizar workspace", res);
+    if (res?.meta?.requestStatus == "fulfilled") {
+      close();
+      dispatch(getWorkspacesByIdAction({ userId: user.id }));
+    }
+  };
 
   const handleCreateUpdateWorkspaces = () => {
+    if(!workspaceData.title) {
+      setErrorMessage({
+        message:t('workspaceNeedName'),
+        type:"title"
+      })
+      return
+    }
+ 
     if (newWorkspace) {
       createWorkspaces()
     } else {
+      updateWorkspaces()
     }
   };
 
@@ -73,7 +95,7 @@ const NewWorkspace = ({
           <Button type="white">{t("cancel")}</Button>
           {selectedOption === 0 ? (
             <Button type="green" action={handleCreateUpdateWorkspaces}>
-              {newWorkspace ? t("save") : t('edit')}
+              {newWorkspace ? t("save") : t('update')}
             </Button>
           ) : (
             <Button type="green" action={() => setShowInviteToWorkspace(true)}>
@@ -110,6 +132,7 @@ const NewWorkspace = ({
                 setWorkspaceData={setWorkspaceData}
                 workspaceData={workspaceData}
                 setShowInviteToWorkspace={setShowInviteToWorkspace}
+                errorMessage={errorMessage}
               />
             ) : (
               <TeamWorkspaceSection />

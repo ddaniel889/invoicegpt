@@ -97,7 +97,7 @@
     .inputContainer {
       display: flex;
       align-items: center;
-      width: fit-content;
+      width: 100%;
       border: none;
       outline: none;
       font-size: 14px;
@@ -203,4 +203,12 @@
     color: #717171;
   }
   
+}
+
+
+.errorMessage{
+  color: red;
+  font-size: 12px;
+  margin: 5px 0;
+  text-align: end;
 }

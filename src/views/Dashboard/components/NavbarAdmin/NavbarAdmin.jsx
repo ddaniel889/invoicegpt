@@ -229,10 +229,11 @@ const [workspaceData, setWorkspaceData] = useState({
 
     if (currentPath.includes("settings")) {
       const lastSegment = currentPath.split("/").filter(Boolean).pop();
-
+console.log('lastSegment',lastSegment)
       const matchedOption = settingsOptions.find(
         (option) => option === lastSegment
       );
+      console.log('matchedOption',matchedOption)
       setCurrentSetting(matchedOption || null);
       // setShowSidebar(true); // This line was removed as per the new_code
     } else if (location.pathname.includes('news')) {
@@ -285,10 +286,10 @@ const [workspaceData, setWorkspaceData] = useState({
 
   useEffect(() => {
     let path = location.pathname.split("/");
-    // console.log('pa667777!', path)
+    console.log('pa667777!', path)
 
 
-    if (path[3] == 'settings') {
+    if (path[3] == 'settings' || (path[3] == 'accept-invite' && path[5] == 'settings')) {
       dispatch(setShowModal('settings'))
       // switch(path[4]){
       //   case 'general':
