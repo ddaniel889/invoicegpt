@@ -46,6 +46,7 @@ import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
 import horizontalDots from "../../assets/S3/horizontalDots.svg";
 
 
+
 import { setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
 import { getAgentById } from "../../../../actions/chat";
 import { set } from 'date-fns';
@@ -528,7 +529,7 @@ const ChatExplorer = ({
                         <img
                           src={horizontalDots}
                           alt="horizontalDots"
-                          className={`${styles.verticalDots} }`}
+                          className={`${styles.verticalDots}`}
                         />
                         <div className={styles.shadowContainer} ></div>
                       </div>

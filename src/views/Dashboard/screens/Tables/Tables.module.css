@@ -379,3 +379,16 @@
     color: #6E6E80;
   }
 }
+
+.highlighted {
+  background: #f0fdf4;
+  color: #059669;
+  display: flex
+;
+    align-items: center;
+    gap: 5px;
+}
+
+.highlighted:hover {
+  background: #ecfdf5;
+}

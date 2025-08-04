@@ -19,6 +19,20 @@
     transition: all 0.2s ease;
     color: var(--64748b-color);
 
+    .shortcut {
+        font-size: 12px;
+        background-color: var(--ececf1-background);
+        border-radius: 4px;
+        padding: 4px 6px;
+        color: var(--818181-color);
+        font-weight: 400;
+        margin-left: auto;
+        margin-right: 14px;
+        right: -10px;
+        position: relative;
+        white-space: nowrap;
+      }
+
 }
 
 .actionBtn:hover {

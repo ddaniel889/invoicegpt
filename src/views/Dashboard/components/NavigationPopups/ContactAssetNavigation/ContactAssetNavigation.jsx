@@ -470,18 +470,21 @@ const ContactAssetNavigation = ({
     if (location?.pathname?.split("/")?.find(path => path === "assets") || tableType == "assets") {
       if (tableView.title === "tableView") {
         if (tableView?.parametersTables?.[assetTableId]?.length == 0 || tableView?.parametersTables?.[assetTableId] === undefined) {
+          const defaultParameters =  tableView.tables?.[assetTableId].map(column => {return {
+            name: column.label, delete: false, noDelete: true, hidden: false, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type:column.type
+            }})
           const fnContacts = async () => {
             await dispatch(createVariable({
               variableData: {
                 category: "tableView", title: "tableView", type: "tableView", parametersTables:
                 {
-                  ...tableView.parametersTables, [assetTableId]:
-                    [
-                      { name: "Precio Maximo", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                      { name: "Precio Minimo", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                      { name: "Precio Medio", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                      { name: "Categoria", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                    ]
+                  ...tableView.parametersTables, [assetTableId]:defaultParameters
+                    // [
+                    //   { name: "Precio Maximo", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                    //   { name: "Precio Minimo", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                    //   { name: "Precio Medio", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                    //   { name: "Categoria", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                    // ]
                 }
               }
             }))
@@ -514,18 +517,23 @@ const ContactAssetNavigation = ({
     } else if (location?.pathname?.split("/")?.find(path => path === "contacts") || tableType == "contacts") {
       if (tableView.title === "tableView") {
         if (tableView?.parametersTables?.[contactTableId]?.length == 0 || tableView?.parametersTables?.[contactTableId] === undefined) {
+         const defaultParameters =  tableView.tables?.[contactTableId].map(column => {return {
+          name: column.label, delete: false, noDelete: true, hidden: false, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type:column.type
+          }})
+
+
           const fnContacts = async () => {
             await dispatch(createVariable({
               variableData: {
                 category: "tableView", title: "tableView", type: "tableView", parametersTables:
                 {
-                  ...tableView.parametersTables, [contactTableId]:
-                    [
-                      { name: "Dirección", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                      { name: "Teléfono", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                      { name: "Localidad", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                      { name: "País", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                    ]
+                  ...tableView.parametersTables, [contactTableId]: defaultParameters
+                    // [
+                    //   { name: "Dirección", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                    //   { name: "Teléfono", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                    //   { name: "Localidad", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                    //   { name: "País", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                    // ]
                 }
               }
             }))
@@ -715,12 +723,28 @@ const ContactAssetNavigation = ({
 
       if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
         if (assetTableId) {
+
+
+          const reorderedTableColumns = [];
+          const tableColumnsMap = new Map();
+          tableView.tables[assetTableId].forEach(col => {
+            tableColumnsMap.set(col.label, col);
+          });
+
+          reordered.forEach(param => {
+            if (tableColumnsMap.has(param.name)) {
+              reorderedTableColumns.push(tableColumnsMap.get(param.name));
+            }
+          });
+
+
           const fn = async () => {
             await dispatch(createVariable({
               variableData: {
                 category: "tableView", title: "tableView",
                 type: "tableView",
-                parametersTables: { ...tableView.parametersTables, [assetTableId]: reordered }
+                parametersTables: { ...tableView.parametersTables, [assetTableId]: reordered },
+                // tables:{...tableView.tables, [assetTableId],}
               }
             }));
             dispatch(getVariable({ type: 'tableView' }))
@@ -744,12 +768,26 @@ const ContactAssetNavigation = ({
       else if (location?.pathname?.split("/")?.find(path => path == "contacts") || tableType == "contacts") {
 
         if (contactTableId) {
+
+          const reorderedTableColumns = [];
+          const tableColumnsMap = new Map();
+          tableView.tables[contactTableId].forEach(col => {
+            tableColumnsMap.set(col.label, col);
+          });
+
+          reordered.forEach(param => {
+            if (tableColumnsMap.has(param.name)) {
+              reorderedTableColumns.push(tableColumnsMap.get(param.name));
+            }
+          });
+
           const fn = async () => {
             await dispatch(createVariable({
               variableData: {
                 category: "tableView", title: "tableView",
                 type: "tableView",
-                parametersTables: { ...tableView.parametersTables, [contactTableId]: reordered }
+                parametersTables: { ...tableView.parametersTables, [contactTableId]: reordered },
+                tables:{...tableView.tables, [contactTableId]:reorderedTableColumns}
               }
             }));
             dispatch(getVariable({ type: 'tableView' }))
@@ -789,6 +827,8 @@ const ContactAssetNavigation = ({
       setArrayText(reordered);
     }
   };
+
+  console.log('esto es contactTableId',contactTableId)
 
 
   const deleteParameter = async (parameter) => {

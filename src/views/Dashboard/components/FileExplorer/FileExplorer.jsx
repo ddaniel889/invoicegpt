@@ -54,7 +54,7 @@ import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 // import GetPlusButton from "../GetPlusButton/GetPlusButton";
 // import useSwipe from "../../../../utils/useSwipe";
-import { deleteManyPDF, deletePDF, fetchMetadataPDF, handleFileUpdate, handleFileUpload } from "../../../../utils/pdfUtils";
+import { deleteManyPDF, deletePDF, fetchMetadataPDF, handleFileUpdate, handleFileUpload, moveManyFileLocally } from "../../../../utils/pdfUtils";
 import { useTranslation } from "react-i18next";
 import { selectDocument,setGlobalSearch} from "../../../../slices/userSlices";
 import TruncatedText from "./TruncatedText/TruncatedText";
@@ -202,7 +202,7 @@ export default function FileExplorer({
     const folderName = folderSegments[folderSegments.length - 1];
     const targetFolderKey = `${destinationKey}${folderName}/`;
 
-    
+    moveManyFileLocally({initialPath: sourceKey,destinationPath: destinationKey})
 
     const updated = userFiles.map((item) => {
       if (item.Key.startsWith(sourceKey)) {
@@ -1174,7 +1174,7 @@ export default function FileExplorer({
                             <div
                               className={styles.shadowContainerHorizontal}
                             ></div>
-                            <img src={horizontalDots} alt="horizontalDots" />{" "}
+                            <img className={styles.rotate}  src={horizontalDots} alt="horizontalDots" />{" "}
                           </div>
                         </button>
                       </div>

@@ -255,10 +255,16 @@
   width: 100%;
   height: 100%;
   padding: 0px;
+
+
+
   img {
+    
     width: 15px;
         height: 18px;
   }
+
+
   input{
     outline: none;
     border: 1px solid var(--ececf1-border);
@@ -519,10 +525,10 @@
   transition: all 300ms;
   position: absolute;
 
-  height: 12px;
+  height: 24px;
   opacity: 0;
   pointer-events: none;
-    width:24px;
+    width:12px;
   border-radius: 4px;
 }
 
@@ -533,4 +539,12 @@
   left: 2px;
   border-radius:100px;
   background:var(--f9-background);
+}
+
+.rotate{
+  transform: rotate(90deg);
+        -webkit-transform: rotate(90deg);
+        -moz-transform: rotate(90deg);
+        -ms-transform: rotate(90deg);
+        -o-transform: rotate(90deg);
 }

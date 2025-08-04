@@ -34,6 +34,7 @@ import { ReactComponent as IconContact } from "../views/Dashboard/components/Hom
 import { ReactComponent as IconDocument } from "../views/Dashboard/components/HomeExplorer/assets/icon-document.svg";
 import { ReactComponent as IconTables } from "../views/Dashboard/components/HomeExplorer/assets/icon-tables.svg";
 import { ReactComponent as IconAsset } from "../views/Dashboard/components/HomeExplorer/assets/icon-asset.svg";
+import { ReactComponent as StarPlus } from "../views/Dashboard/assets/starPlus.svg";
 import { getAllContacts } from "../actions/contacts";
 import { formatAgoDate } from "../utils/agoDateUtil";
 import e from "cors";
@@ -749,13 +750,14 @@ export default function useTables({ id, styles }) {
                   onClick: (e) => onShareAssetLink(e, row._id),
                 },
                 {
-                  label: `${t("talkToAI")}`,
+                  label: <div className={styles.highlighted} > <StarPlus />{`${t("talkToAI")}`} </div>,
                   onClick: (e) => {
                     e.stopPropagation();
                     talkToAi();
                     setSelectedRowIndex(null);
                     setTalkToAIAssetInfo(row);
                   },
+                  key:"highlighted"
                 },
                 {
                   label: `${t("double")}`,
@@ -1012,9 +1014,9 @@ export default function useTables({ id, styles }) {
                 <img
                   onError={(e) => {
                     e.target.onerror = null;
-                    e.target.src = imageEmpty;
+                    e.target.src = emptyImage; 
                   }}
-                  src={row.image || imageEmpty}
+                  src={row.image || emptyImage}
                   alt="Asset"
                   width="30"
                   height="30"
@@ -1293,7 +1295,9 @@ export default function useTables({ id, styles }) {
                 gap: "5px",
               }}
             >
-              <span className={getStateClass(row.state?.[0] || "default")}>
+              <span 
+              // className={getStateClass(row.state?.[0] || "default")}
+              >
                 &bull;
               </span>
 
@@ -1312,7 +1316,7 @@ export default function useTables({ id, styles }) {
                         fontWeight: itemIndex === 1 ? "600" : "inherit",
                         margin: "0",
                       }}
-                      className={getStateClass(row.state[0])}
+                      // className={getStateClass(row.state[0])}
                     >
                       {item}
                     </p>
