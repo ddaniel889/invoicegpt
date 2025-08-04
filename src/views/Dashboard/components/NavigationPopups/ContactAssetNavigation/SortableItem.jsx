@@ -178,7 +178,8 @@ const SortableItem = ({ parameter,
                 <itemSelected.Icon fill={'black'} color={'black'} className={styles.iconParameter} />)}
              {parameter.name}
             </div>
-        </div>
+        </div>  
+        <div style={{display: "flex", gap: "5px", alignItems: "center"}}>
         <span
           className={`${styles.icon} ${
             showEyes === index ? styles.visible : ""
@@ -218,6 +219,7 @@ const SortableItem = ({ parameter,
           //   background: "#6E6E80",
           // }}
         />
+        </div>
       </li>
     );}
     else if (father == "homeExplorerTable"){

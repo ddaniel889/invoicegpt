@@ -2,10 +2,11 @@ import { useState, useRef, useEffect, useContext } from 'react'
 import styles from './InputCalendar.module.css'
 import { CalendarContext } from '../../CalendarContext'
 import { MiniCalendar } from '../event'
+import { ReactComponent as HomeClock } from '../../../../assets/homeClock.svg';
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa'
 import { useSelector } from 'react-redux'
 
-export const InputCalendar = ({ fromKanban, handleDateTask, taskDate }) => {
+export const InputCalendar = ({ fromKanban, handleDateTask, taskDate,father,customInput,customInputWrapper}) => {
 	const { selectedCalendarData } = useSelector((state) => state.calendar)
 	const {
 		selectedDate,
@@ -19,9 +20,11 @@ export const InputCalendar = ({ fromKanban, handleDateTask, taskDate }) => {
 	const calendarRef = useRef(null)
 	const [showCalendar, setShowCalendar] = useState(false)
 	const inputRef = useRef(null)
+	const [edit, setEdit] = useState(true)
 
 	const handleInputClick = () => {
 		setShowCalendar(!showCalendar)
+		setEdit(false)
 	}
 
 	const handleClickOutside = (event) => {
@@ -54,8 +57,9 @@ export const InputCalendar = ({ fromKanban, handleDateTask, taskDate }) => {
 
 	return (
 		<div className={styles.inputCalendarContainer}>
-			<div className={fromKanban ? styles.kbWrapper : styles.inputWrapper}>
-				<input
+			<div style={customInputWrapper} className={fromKanban ? styles.kbWrapper : styles.inputWrapper}>
+			<HomeClock/>
+				<input 
 					type='text'
 					readOnly
 					value={
@@ -63,11 +67,11 @@ export const InputCalendar = ({ fromKanban, handleDateTask, taskDate }) => {
 							? formatDate(taskDate)
 							: fromKanban && !taskDate
 								? 'Selecciona fecha'
-								: formatSelectedDate(selectedCalendarData.dateFormat)
+								: father == "rightPanel" && edit ? "Año completo" : formatSelectedDate(selectedCalendarData.dateFormat)
 					}
 					onClick={handleInputClick}
 					className={fromKanban ? styles.kbInput : styles.dateInput}
-					ref={inputRef}
+					ref={inputRef} style={customInput}
 				/>
 
 			</div>

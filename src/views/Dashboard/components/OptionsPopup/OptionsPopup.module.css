@@ -49,3 +49,12 @@
     background: var(--e4fff9-background);
   }
 }
+
+.highlighted {
+  background: #f0fdf4 !important;
+  color: #059669 !important;
+}
+
+.highlighted:hover {
+  background: #ecfdf5 !important;
+}

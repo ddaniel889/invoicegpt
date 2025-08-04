@@ -162,6 +162,36 @@ export const weighFolder = async (currentPath) => {
     return false;
   }
 };
+export const moveManyFileLocally = async ({initialPath,destinationPath}) => {
+  if (!destinationPath) return false;
+  console.log('esto es destinationPath', destinationPath)
+  console.log('esto es initialPath', initialPath)
+  try {
+    const user = localStorage.getItem("user");
+    if (!user) return false;
+
+    const userJson = JSON.parse(user);
+    const token = userJson?.accessToken;
+    if (!token) return false;
+
+    const encodedInitialPath = encodeURIComponent(initialPath);
+    const encodedDestinationPath = encodeURIComponent(destinationPath);
+
+    const response = await apiBackend.post(`/user/move-many-file-locally`, {
+      initialPath,
+      destinationPath
+    }, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    return response.data ;
+  } catch (error) {
+    console.error("Error al eliminar el PDF:", error);
+    return false;
+  }
+};
 
 export const deletePDF = async (Key) => {
   if (!Key) return false;

@@ -283,8 +283,8 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
   return (
     <div style={{
       position: 'fixed',
-      top: '70px',
-      right: '20px',
+      top: '0px',
+      right: '-9px',
       zIndex: 9999
     }}>
       <div ref={menuRef} className={styles.menuContainer} data-theme={theme}>

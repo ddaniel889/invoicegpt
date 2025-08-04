@@ -2377,6 +2377,77 @@ const weighFolderController = async (req, res) => {
   }
 };
 
+const moveManyFileLocallyController = async (req, res) => {
+  try {
+    const { initialPath, destinationPath } = req.body;
+    const { user } = req;
+    const id = user._id.split("_").pop();
+    const db = await connectDB(`db_${id}_docs`);
+
+    console.log('Backend: Valor de initialPath recibido:', initialPath);
+    console.log('Backend: Valor de destinationPath recibido:', destinationPath);
+
+    // Buscar todos los documentos cuyo path comienza con initialPath
+    const docsToMove = await db.find({
+      selector: {
+        path: {
+          $regex: `^${initialPath}.*`
+        },
+        type: "pdf",
+      },
+    });
+
+    console.log('Backend: Documentos encontrados para mover:', docsToMove.docs.length);
+
+    if (docsToMove.docs.length === 0) {
+      return res.status(404).json({ message: "No se encontraron archivos para mover en esta ruta." });
+    }
+
+    const bulkUpdateDocs = [];
+
+    for (const fileDoc of docsToMove.docs) {
+      const originalPath = fileDoc.path;
+      
+      // Extraer el nombre de la carpeta que se está moviendo de initialPath
+      const folderName = initialPath.split('/').filter(Boolean).pop();
+      console.log('esto es folderName',folderName)
+      // Construir la nueva ruta
+      let newPath;
+      console.log('esto es originalPath.startsWith(initialPath)',originalPath.startsWith(initialPath))
+      if (originalPath.startsWith(initialPath)) {
+       
+        // Obtener la parte de la ruta que va después de initialPath
+        const remainingPath = originalPath.substring(initialPath.length);
+        console.log('esto es remainingPath',remainingPath)
+        // Concatenar la destinationPath, el nombre de la carpeta movida y la parte restante
+        newPath = destinationPath + folderName + '/' + remainingPath;
+        console.log('esto es newPath',newPath)
+      } else {
+        // Esto no debería ocurrir si la consulta $regex funciona correctamente, 
+        // pero es una salvaguarda. Si ocurre, la ruta no se modifica.
+        console.warn(`Original path does not start with initialPath: ${originalPath} vs ${initialPath}`);
+        newPath = originalPath;
+        console.log('esto es newPath en else ',newPath)
+      }
+
+      bulkUpdateDocs.push({
+        ...fileDoc,
+        _id: fileDoc._id,
+        _rev: fileDoc._rev,
+        path: newPath,
+      });
+    }
+
+    // Realizar la actualización masiva
+    await db.bulk({ docs: bulkUpdateDocs });
+
+    res.status(200).json({ message: "Archivos movidos correctamente" });
+  } catch (err) {
+    console.error("Error al mover archivos:", err);
+    res.status(500).json({ message: "Error al mover los archivos", error: err.message });
+  }
+};
+
 const deleteManyFilePDFController = async (req, res) => {
   try {
     const { currentPath } = req.params;
@@ -4148,6 +4219,25 @@ const getAccountLastPaymentController = async (req, res) => {
   }
 };
 
+const reorderParametersTable = (table, parametersTable) => {
+  if (!table || !parametersTable) {
+    return [];
+  }
+
+  const parametersMap = new Map();
+  parametersTable.forEach(param => {
+    parametersMap.set(param.name, param);
+  });
+
+  const reorderedTable = [];
+  table.forEach(item => {
+    if (parametersMap.has(item.label)) {
+      reorderedTable.push(parametersMap.get(item.label));
+    }
+  });
+
+  return reorderedTable;
+};
 
 module.exports = {
 
@@ -4204,6 +4294,7 @@ module.exports = {
   deleteFileController: catchedAsync(deleteFileController),
   weighFolderController: catchedAsync(weighFolderController),
   deleteManyFilePDFController: catchedAsync(deleteManyFilePDFController),
+  moveManyFileLocallyController: catchedAsync(moveManyFileLocallyController),
   createVariable: catchedAsync(createVariable),
   getVariablesByType: catchedAsync(getVariablesByType),
   updateVariableSelected: catchedAsync(updateVariableSelected),
@@ -4241,5 +4332,6 @@ module.exports = {
   createTableWithInitialDataController: catchedAsync(createTableWithInitialDataController),
   getTokensById, // Exportar la función utilitaria
   selectedWorkspace: catchedAsync(selectedWorkspace),
+  reorderParametersTable, // Exportar la nueva función
 
 };

@@ -52,6 +52,7 @@ getTokensController,
   deleteVariable,
   getFileMetadataController,
   weighFolderController,
+  moveManyFileLocallyController,
   deleteBillingDetailController,
   getProfileImageById,
   getPdfAsBase64Controller,
@@ -152,6 +153,8 @@ userManagerRouter
 
   .post("/upload", authenticateToken, upload.single("pdf"), uploadFileController)
   .post("/updateFile", authenticateToken, updateFileController)
+  .post("/move-many-file-locally", authenticateToken, moveManyFileLocallyController)
+  
   
   .get("/get-file-pdf/:etag", authenticateToken, getUniqueFileController)
   .get("/get-metadata-file-pdf/:etag", authenticateToken, getFileMetadataController)
