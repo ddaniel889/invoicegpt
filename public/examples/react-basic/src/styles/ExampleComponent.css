@@ -51,7 +51,7 @@
 }
 
 .example-component .increment-btn:hover {
-  background: #059669;
+  background: var(--_10a37f-background);
 }
 
 .example-component .decrement-btn {

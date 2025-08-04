@@ -14,6 +14,7 @@ export default function useColors() {
   const [presetColors, setPresetColors] = useState( user?.themeSettings?.presetColors || [] );
   const [secondaryColor, setSecondaryColor] = useState(presetColors[presetColors.length - 1] || fallbackColor);
 
+
   useEffect(() => {
     // set data from DB
     const lastPresetColorOrFallback = presetColors[presetColors.length - 1] || fallbackColor;
@@ -23,8 +24,6 @@ export default function useColors() {
     setSecondaryColor( lastPresetColorOrFallback);
       
   }, []);
-
-  
   
   useEffect(() => {
     // Sync colors data in DB
@@ -62,6 +61,17 @@ export default function useColors() {
    * @returns {Promise<void>}
    */
   async function syncDataInDb(data) {
+    // Do not sync if all values are default
+    const isDefault =
+      data.theme === 'light' &&
+      data.themeColor === defaultColor &&
+      Array.isArray(data.presetColors) &&
+      data.presetColors.length === 0;
+
+    if (isDefault) {
+      return;
+    }
+
     await dispatch(
       updateAccount({
         data: {

@@ -28,9 +28,9 @@
 }
 
 .actionBtn.primary {
-    background: linear-gradient(135deg, var(--10b981-background) 0%, var(--059669-background) 100%);
+    background: linear-gradient(135deg, var(var(--10b981-background)) 0%, var(--059669-background) 100%);
     color: var(--white-background);
-    border-color: var(--10b981-background);
+    border-color: var(var(--10b981-background));
     box-shadow: 0 2px 4px var(--black-12902-shadow);
 }
 

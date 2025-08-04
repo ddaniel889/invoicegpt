@@ -146,7 +146,7 @@ console.log('selectedAutomate',selectedAutomate)
           <div className={`${styles.describeContainer} ${styles.describeContainerStep2}`}>
        
           <textarea placeholder={t("whatAutomationWantCreate")}></textarea>
-          <Button action={() => setStep(2)} type="white" headerStyle={{marginLeft:"auto",color:"#10A37F",fontWeight:"400",border:"transparent"}}> 2 {t("matchs")}<StarsIcon/></Button>
+          <Button action={() => setStep(2)} type="white" headerStyle={{marginLeft:"auto",color:"VAR(--_10A37F-BACKGROUND)",fontWeight:"400",border:"transparent"}}> 2 {t("matchs")}<StarsIcon/></Button>
        </div>
           <SearchIconWithIcon
             searchTerm={searchEndpoint}

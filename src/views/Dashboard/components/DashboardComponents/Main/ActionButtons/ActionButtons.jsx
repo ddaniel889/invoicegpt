@@ -5,10 +5,10 @@ import { LuGitPullRequestArrow } from 'react-icons/lu';
 
 const ActionButtons = () => {
     const actions = [
-        {icon: <MdEditNote color='#10A37F' size={24} /> ,label: 'Nueva Transacción', primary: false },
-        {icon: <FaUsers color='#10A37F' size={22}/> , label: 'Nuevo Contacto', primary: false },
-        { icon: <MdAttachFile color='#10A37F' size={22}/>, label: 'Subir Documento', primary: false },
-        {icon: <LuGitPullRequestArrow color='#10A37F' size={22}/> , label: 'Automatiza', primary: false }
+        {icon: <MdEditNote color='VAR(--_10A37F-BACKGROUND)' size={24} /> ,label: 'Nueva Transacción', primary: false },
+        {icon: <FaUsers color='VAR(--_10A37F-BACKGROUND)' size={22}/> , label: 'Nuevo Contacto', primary: false },
+        { icon: <MdAttachFile color='VAR(--_10A37F-BACKGROUND)' size={22}/>, label: 'Subir Documento', primary: false },
+        {icon: <LuGitPullRequestArrow color='VAR(--_10A37F-BACKGROUND)' size={22}/> , label: 'Automatiza', primary: false }
     ];
 
     return (

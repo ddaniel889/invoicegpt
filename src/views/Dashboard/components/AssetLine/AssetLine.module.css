@@ -206,7 +206,7 @@
 
 .activeBtn {
   color: var(--_10a37f-background);
-  stroke: #10A37F
+  stroke: VAR(--_10A37F-BACKGROUND)
 }
 
 .fileInfo {

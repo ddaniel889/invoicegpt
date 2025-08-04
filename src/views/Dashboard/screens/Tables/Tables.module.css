@@ -115,7 +115,7 @@
 
   .newTable {
     background-color: #ECECF1;
-    color: #10A37F;
+    color: VAR(--_10A37F-BACKGROUND);
     border: 1px solid transparent;
     cursor: pointer;
   }

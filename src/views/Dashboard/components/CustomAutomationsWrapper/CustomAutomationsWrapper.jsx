@@ -2,7 +2,7 @@ import React from "react";
 import styles from "./CustomAutomationsWrapper.module.css";
 
 const CustomAutomationsWrapper = ({
-  color = "#233F39",
+  color = "var(--e6fff9-background)",
   Icon,
   children,
   showContent,

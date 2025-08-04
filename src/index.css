@@ -15,7 +15,7 @@
     --_8a-color:#8a8a8a;
     --f4-background:#f4f4f4;
     --f4-chatAdmin-background:#f4f4f4;
-    --_10a37f-background:#10a37f;
+    --_10a37f-background:var(--_10a37f-background);
     --_00000036-border:#00000036;
     --_000000cc-background:#000000cc;
     --_073f31-background:#073f31;
@@ -85,7 +85,7 @@
     --34d399-background: #34d399; 
     --fafbfc-background: #fafbfc; 
     --10b981-background: #10b981; 
-    --059669-background: #059669; 
+    --059669-background: var(--_10a37f-background); 
     --196353-background: #196353; 
     --green: #0f0;
     --cyan: #0ff;
@@ -119,7 +119,7 @@
     --d9-background:#d9d9d9;
     --_00000066-background:#00000066;
     --_c9-background:#c9c9c9;
-    --_11a380-background:#11a380;
+    --_11a380-background:var(--_10a37f-background);
     --_0c6d56-background:#0c6d56;
     --d8ffea-background:#d8ffea;
     --effff6-background:#effff6;
@@ -169,7 +169,7 @@
     --94a3b8-color: #94a3b8; 
     --1e293b-color: #1e293b; 
     --white-stastHeader-color: rgba(255, 255, 255, 0.9);
-    --059669-color: #059669; 
+    --059669-color: var(--_10a37f-background); 
     --64748b-color: #64748b; 
     --0070f3-color: #0070f3; 
     --2e7d32-color: #2e7d32; 
@@ -265,7 +265,7 @@
     --_11a3812c-border:#11a3812c;
     --df-border:#dfdfdf;
     --ced4da-border:#ced4da;
-    --_10a37f-border: #10a37f;
+    --_10a37f-border: var(--_10a37f-background);
     --ca-border:#cacaca;
     --dc-boder:#dcdcdc;
     --cb-border:#cbcbcb;

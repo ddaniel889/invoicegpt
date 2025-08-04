@@ -16,7 +16,7 @@
   
   .logo {
     width: clamp(145px, 10vw, 250px);
-    stroke: #10A37F;
+    stroke: VAR(--_10A37F-BACKGROUND);
   }
 }
 

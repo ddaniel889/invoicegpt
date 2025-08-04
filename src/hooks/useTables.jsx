@@ -109,7 +109,7 @@ export default function useTables({ id, styles }) {
   const [showSelectAgent, setShowSelectAgent] = useState(false);
   const optionsDropdown = [
     t("#0000ff"),
-    t("#10A37f"),
+    t("var(--_10a37f-background)"),
     t("#F6851b"),
     t("#000000"),
     t("#d4af37"),

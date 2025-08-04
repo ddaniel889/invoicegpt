@@ -522,7 +522,7 @@ const ApiPage = ({
                                         width: '20px',
                                         height: '20px',
                                         border: '2px solid #f3f3f3',
-                                        borderTop: '2px solid #10a37f',
+                                        borderTop: '2px solid var(--_10a37f-background)',
                                         borderRadius: '50%',
                                         animation: 'spin 1s linear infinite'
                                     }} />
@@ -684,7 +684,7 @@ const ApiPage = ({
                     <div className={styles.endpoints}>
                         <div className={styles.endpoints_status}>
                             <div className={styles.endpoints_status_item}>
-                                <div className={styles.endpoints_status_item_dot} style={{ backgroundColor: "#10a37f" }} />
+                                <div className={styles.endpoints_status_item_dot} style={{ backgroundColor: "var(--_10a37f-background)" }} />
                                 12 correctos
                             </div>
                             <div className={styles.endpoints_status_item}>

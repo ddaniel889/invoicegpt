@@ -159,7 +159,7 @@
 
 .userName::after {
   content: '+';
-  color: #10a37f;
+  color: var(--_10a37f-background);
   font-weight: 700;
   font-size: 14px;
 }
@@ -246,7 +246,7 @@
 
 .workspaceRole {
   font-size: 12px;
-  color: #10a37f;
+  color: var(--_10a37f-background);
   line-height: 1.2;
 }
 
@@ -310,7 +310,7 @@
 
 .menuItem.highlighted {
   background: #f0fdf4;
-  color: #059669;
+  color: var(--_10a37f-background);
 }
 
 .menuItem.highlighted:hover {
@@ -340,7 +340,7 @@
 }
 
 .menuItem.highlighted .menuIcon {
-  color: #059669;
+  color: var(--_10a37f-background);
 }
 
 .menuText {

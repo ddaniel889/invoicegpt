@@ -107,7 +107,7 @@
   background-color: #0000FF;
 }
 .assets {
-  background-color: #10A37F;
+  background-color: VAR(--_10A37F-BACKGROUND);
 }
 .blank {
   background-color: #000000;

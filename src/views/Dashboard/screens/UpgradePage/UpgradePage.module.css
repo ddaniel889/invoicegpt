@@ -267,7 +267,7 @@
 
     .saveButton {
       background-color: #10a37f40;
-      color: #10a37f;
+      color: var(--_10a37f-background);
       transition: background-color 0.2s;
 
       &:hover:not(:disabled) {
@@ -365,7 +365,7 @@
 
       &:hover {
         background: #e9ecef;
-        border-color: #10a37f;
+        border-color: var(--_10a37f-background);
       }
 
       &:active {
@@ -438,7 +438,7 @@
     }
 
     a {
-      color: #10a37f;
+      color: var(--_10a37f-background);
       text-decoration: none;
 
       &:hover {
@@ -601,7 +601,7 @@
     }
 
     a {
-      color: #10a37f;
+      color: var(--_10a37f-background);
       text-decoration: none;
 
       &:hover {

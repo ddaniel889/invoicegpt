@@ -163,7 +163,7 @@
 .chatButton {
     width: 100%;
     padding: 10px 20px;
-    background: linear-gradient(135deg, var(--10b981-background) 0%, var(--059669-background) 100%);
+    background: linear-gradient(135deg, var(var(--10b981-background)) 0%, var(--059669-background) 100%);
     color: var(--white-background);
     border: none;
     border-radius: 8px;
@@ -229,7 +229,7 @@
 
 .mediaBtn.play {
 
-    background: linear-gradient(135deg, var(--10b981-background) 0%, var(--059669-background) 100%);
+    background: linear-gradient(135deg, var(var(--10b981-background)) 0%, var(--059669-background) 100%);
 }
 
 .mediaBtn.pause {

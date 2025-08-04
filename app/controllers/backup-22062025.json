@@ -454,7 +454,7 @@
     "currency": "SGD",
     "language": "Español",
     "colorPrimary": "rgba(214, 26, 26, 1)",
-    "colorSecundary": "#10A37F",
+    "colorSecundary": "VAR(--_10A37F-BACKGROUND)",
     "billingDetails": [
       {
         "_id": "20eff48a-1d85-4e89-9c83-bf7e00dfacfc",
@@ -809,7 +809,7 @@
     "selectedCurrency": "Español",
     "tokenGPT": "",
     "colorPrimary": "#000000",
-    "colorSecundary": "#10A37F",
+    "colorSecundary": "VAR(--_10A37F-BACKGROUND)",
     "billingDetails": "",
     "automations": [],
     "auths": []

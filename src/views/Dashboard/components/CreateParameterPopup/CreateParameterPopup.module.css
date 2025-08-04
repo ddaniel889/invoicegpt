@@ -405,7 +405,7 @@
   }
 }
 .paid{
-background-color: rgb(0, 159, 122);
+background-color: var(--_10a37f-background);
 }
 
 

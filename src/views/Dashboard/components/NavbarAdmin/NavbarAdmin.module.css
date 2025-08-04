@@ -340,24 +340,24 @@
   outline: 2px solid #000;
 
   &.active {
-    outline: 2px solid #10a37f;
+    outline: 2px solid var(--_10a37f-background);
     border-radius: 24px;
     width: 40px;
     height: 40px;
     animation: pulseGlow 1.5s ease-in-out;
 
     &:hover {
-      outline: 2px solid #000;
+      outline: 2px solid var(--_10a37f-background);
       animation: unset !important;
     }
 
     &::after {
-      background: linear-gradient(45deg, rgba(16, 163, 127, 0.8), rgba(239, 68, 68, 0.6), rgba(16, 163, 127, 0.4));
+      background: linear-gradient(45deg, var(--_10a37f-background-8), rgba(239, 68, 68, 0.6), var(--_10a37f-background-4));
       animation: pulseExpandActive 1.5s ease-in-out;
     }
 
     &::before {
-      background: linear-gradient(45deg, rgba(16, 163, 127, 0.6), rgba(239, 68, 68, 0.4), rgba(16, 163, 127, 0.2));
+      background: linear-gradient(45deg, var(--_10a37f-background-6), rgba(239, 68, 68, 0.4), var(--_10a37f-background-2));
       animation: pulseExpandActive 1.5s ease-in-out 0.3s;
     }
   }
@@ -390,11 +390,14 @@
 
   0%,
   100% {
-    box-shadow: 0 0 5px rgba(16, 163, 127, 0.5);
+    /* 0.5 */
+    box-shadow: 0 0 5px var(--_10a37f-background-5) ; 
+    
   }
 
   50% {
-    box-shadow: 0 0 20px rgba(16, 163, 127, 0.8), 0 0 30px rgba(16, 163, 127, 0.6);
+    /* 0.8 - 0.6 */
+    box-shadow: 0 0 20px var(--_10a37f-background-8), 0 0 30px var(--_10a37f-background-6);
   }
 }
 

@@ -224,14 +224,14 @@ const Calendar = ({
                                         padding: '12px 4px',
                                         border: 'none',
                                         background: selectedClass
-                                            ? '#10a37f'
+                                            ? 'var(--_10a37f-background)'
                                             : todayClass
                                                 ? '#e0f3ee'
                                                 : 'transparent',
                                         color: selectedClass
                                             ? 'white'
                                             : todayClass
-                                                ? '#10a37f'
+                                                ? 'var(--_10a37f-background)'
                                                 : isCurrentMonth
                                                     ? '#333'
                                                     : '#ccc',
@@ -347,7 +347,7 @@ const DateInput = ({
                 }}
                 onMouseOver={(e) => {
                     if (!disabled) {
-                        e.currentTarget.style.borderColor = '#10a37f';
+                        e.currentTarget.style.borderColor = 'var(--_10a37f-background)';
                     }
                 }}
                 onMouseOut={(e) => {
