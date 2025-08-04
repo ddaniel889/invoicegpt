@@ -1735,7 +1735,7 @@ const [newWorkspace,setNewWorkspace] = useState(false)
       {/* {showColorPicker && ( */}
       {showModal == 'colorPicker' && (
         <ColorPicker
-          color={presetColors[presetColors.length - 1] || fallbackColor}
+          color={presetColors[presetColors.length - 1]}
           setColor={
             (tempColor) => {
               console.log("jjj Color selected:", tempColor);

@@ -1,92 +1,112 @@
+
 import { useState, useEffect } from "react";
-import { updateAccount } from "../../actions/user";
 import { useDispatch, useSelector } from "react-redux";
 import { defaultColor, setTheme, setThemeColor } from "../../slices/themeSlices";
+import { getVariable, createVariable } from "../../actions/user";
 
 const fallbackColor = 'rgba(139, 139, 139, 1)';
+const THEME_SETTINGS_CATEGORY = "themeSettings";
+
 
 export default function useColors() {
-  const { user } = useSelector((state) => state.user);
-  const { theme, themeColor } = useSelector((state) => state. theme);
+  const { theme, themeColor } = useSelector((state) => state.theme);
   const dispatch = useDispatch();
 
+  const [presetColors, setPresetColors] = useState([fallbackColor]);
+  const [secondaryColor, setSecondaryColor] = useState(fallbackColor);
+  const [loading, setLoading] = useState(true);
 
-  const [presetColors, setPresetColors] = useState( user?.themeSettings?.presetColors || [] );
-  const [secondaryColor, setSecondaryColor] = useState(presetColors[presetColors.length - 1] || fallbackColor);
-
-
+  // Load themeSettings from backend on mount
   useEffect(() => {
-    // set data from DB
-    const lastPresetColorOrFallback = presetColors[presetColors.length - 1] || fallbackColor;
-    dispatch(setThemeColor(user?.themeSettings?.themeColor || defaultColor));
-    dispatch(setTheme(user?.themeSettings?.theme || 'light'));
-    setPresetColors(user?.themeSettings?.presetColors || []);
-    setSecondaryColor( lastPresetColorOrFallback);
-      
+    async function loadThemeSettingsFromDB() {
+      setLoading(true);
+      try {
+        const res = await dispatch(getVariable({ type: THEME_SETTINGS_CATEGORY, search: "" }));
+        console.log("jjj getVariable themeSettings", res);
+        let loadedPresetColors = [];
+        let loadedThemeColor = defaultColor;
+        let loadedTheme = "light";
+        if (res?.payload?.data?.length > 0 && typeof res.payload.data[0]?.value === "object") {
+          const value = res.payload.data[0].value;
+          if (Array.isArray(value.presetColors)) {
+            loadedPresetColors = value.presetColors;
+          }
+          if (typeof value.themeColor === "string") {
+            loadedThemeColor = value.themeColor;
+          }
+          if (typeof value.theme === "string") {
+            loadedTheme = value.theme;
+          }
+        }
+        setPresetColors(loadedPresetColors);
+        // secondaryColor is always the last of presetColors or fallback
+        const loadedSecondaryColor = loadedPresetColors.length > 0 ? loadedPresetColors[loadedPresetColors.length - 1] : fallbackColor;
+        setSecondaryColor(loadedSecondaryColor);
+        // Update global state for themeColor and theme if different
+        if (loadedThemeColor && loadedThemeColor !== themeColor) {
+          dispatch(setThemeColor(loadedThemeColor));
+        }
+        if (loadedTheme && loadedTheme !== theme) {
+          dispatch(setTheme(loadedTheme));
+        }
+      } catch (e) {
+        console.log("jjj error loading themeSettings", e);
+      }
+      setLoading(false);
+    }
+    loadThemeSettingsFromDB();
   }, []);
-  
-  useEffect(() => {
-    // Sync colors data in DB
-    syncDataInDb({ theme, themeColor, presetColors });
-  }, [themeColor, theme, presetColors]);
 
+  // Sync themeSettings in DB when presetColors, themeColor or theme change
   useEffect(() => {
-    // reset secondaryColor when themeColor changes
+    if (loading) return;
+    async function saveThemeSettings() {
+      try {
+        const res = await dispatch(createVariable({ variableData: {
+          title: "themeSettings",
+          category: THEME_SETTINGS_CATEGORY,
+          value: {
+            presetColors,
+            themeColor,
+            theme
+          }
+        }}));
+        console.log("jjj createVariable themeSettings", res);
+      } catch (e) {
+        console.log("jjj error createVariable themeSettings", e);
+      }
+    }
+    saveThemeSettings();
+  }, [presetColors, themeColor, theme]);
+
+  // Keep secondaryColor updated when themeColor changes
+  useEffect(() => {
+    if (loading) return;
     const lastPresetColorOrFallback = presetColors[presetColors.length - 1] || fallbackColor;
     const updatedSecondaryColor = themeColor === defaultColor
       ? lastPresetColorOrFallback
       : themeColor;
     setSecondaryColor(updatedSecondaryColor);
-
   }, [themeColor]);
 
+  // Keep the presetColors array clean and updated
   useEffect(() => {
-    // keep clean the presetColors array
-    // keep the secondaryColor, as last in presetColors
+    if (loading) return;
     setPresetColors((prevColors) => {
       let newPresetColors = [...prevColors];
       newPresetColors = [...new Set(newPresetColors)]; // remove duplicates
       newPresetColors = newPresetColors.filter(color => color !== secondaryColor); // remove secondaryColor if exists
       newPresetColors.push(secondaryColor);
       return newPresetColors;
-    })
+    });
   }, [secondaryColor]);
 
-
-  
-
-  /**
-   * This function syncs provided data on DB
-   * @param {Object} data - The data to sync of type { theme, themeColor, presetColors }
-   * @returns {Promise<void>}
-   */
-  async function syncDataInDb(data) {
-    // Do not sync if all values are default
-    const isDefault =
-      data.theme === 'light' &&
-      data.themeColor === defaultColor &&
-      Array.isArray(data.presetColors) &&
-      data.presetColors.length === 0;
-
-    if (isDefault) {
-      return;
-    }
-
-    await dispatch(
-      updateAccount({
-        data: {
-          themeSettings: {
-            ...user?.themeSettings,
-            ...data,
-          },
-        },
-      })
-    );
-  }
 
   return {
     presetColors,
     setPresetColors,
     secondaryColor,
+    setSecondaryColor,
+    loading,
   };
 }
