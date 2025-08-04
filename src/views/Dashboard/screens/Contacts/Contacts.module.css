@@ -885,7 +885,7 @@ input[type="checkbox"] {
 }
 
 .paginationButton {
-  background-color: var(--_10A37F-background);
+  background-color: var(--_10a37f-background);
   color: var(--white-color);
   border: none;
   cursor: pointer;

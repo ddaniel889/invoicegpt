@@ -1,6 +1,6 @@
 <svg width="50" height="51" viewBox="0 0 50 51" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <rect x="0.5" y="1" width="49" height="49" rx="24.5" fill="white"/>
-<rect x="0.5" y="1" width="49" height="49" rx="24.5" stroke="#ECECF1"/>
+<rect x="0.5" y="1" width="49" height="49" rx="24.5" stroke="var(--f0-border)"/>
 <rect x="7" y="8" width="36" height="35" fill="url(#pattern0_1_45343)"/>
 <defs>
 <pattern id="pattern0_1_45343" patternContentUnits="objectBoundingBox" width="1" height="1">

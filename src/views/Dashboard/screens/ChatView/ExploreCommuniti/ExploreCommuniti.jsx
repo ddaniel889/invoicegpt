@@ -311,7 +311,7 @@ const ExploreCommuniti = ({
 
           <div onClick={() => setBotsOpen(!botsOpen)} className={styles.showMoreContainer}>
             <div className={styles.linea}></div>
-          <div className={styles.showMore}>{t('showMore')} <FaChevronDown size={16} fill={"VAR(--_10A37F-BACKGROUND)"} className={`${styles.chevronIcon} ${botsOpen && styles.rotated}`} style={{ opacity: 1 }} /></div>
+          <div className={styles.showMore}>{t('showMore')} <FaChevronDown size={16} fill={"var(--_10a37f-background)"} className={`${styles.chevronIcon} ${botsOpen && styles.rotated}`} style={{ opacity: 1 }} /></div>
             <div className={styles.linea}></div>
         </div>
 
@@ -360,7 +360,7 @@ const ExploreCommuniti = ({
 
           <div onClick={() => setWorkspacesOpen(!workspacesOpen)} className={styles.showMoreContainer}>
   <div className={styles.linea}></div>
-          <div className={styles.showMore}>{t('showMore')} <FaChevronDown size={16} fill={"VAR(--_10A37F-BACKGROUND)"} className={`${styles.chevronIcon} ${workspacesOpen && styles.rotated}`} style={{ opacity: 1 }} /></div>
+          <div className={styles.showMore}>{t('showMore')} <FaChevronDown size={16} fill={"var(--_10a37f-background)"} className={`${styles.chevronIcon} ${workspacesOpen && styles.rotated}`} style={{ opacity: 1 }} /></div>
   <div className={styles.linea}></div>
 </div>
 

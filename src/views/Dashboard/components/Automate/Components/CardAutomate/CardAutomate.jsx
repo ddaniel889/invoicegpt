@@ -391,7 +391,7 @@ if(selectAutomate){
               src={image}
               alt="logo"
               onLoad={() => setIconSkeleton(true)}
-              style={contentTelematel ? { width: "34px", height: "34px", border:"1px solid #ececf1", borderRadius:"100%" }: { width: "34px", height: "34px", border:"1px solid #ececf1", borderRadius:"100%"}}
+              style={contentTelematel ? { width: "34px", height: "34px", border:"1px solid var(--f0-border)", borderRadius:"100%" }: { width: "34px", height: "34px", border:"1px solid var(--f0-border)", borderRadius:"100%"}}
             />
           </div>
           <div className={styles.title}>

@@ -102,7 +102,7 @@ border-bottom: 2px solid transparent;
     background-color: #c2f1e6;
     color: var(--_10a37f-background);
     .quantity{
-        background-color: VAR(--_10A37F-BACKGROUND);
+        background-color: var(--_10a37f-background);
     }
   }
   .planSelector{
@@ -110,7 +110,7 @@ border-bottom: 2px solid transparent;
       border-radius: 0;
   }
   .activeBilling{
-    border-bottom: 2px solid VAR(--_10A37F-BACKGROUND);
+    border-bottom: 2px solid var(--_10a37f-background);
   }
   .quantity {
     background-color: #4F5660;
@@ -165,9 +165,9 @@ li{
         width: 15px;
     }
     &:hover{
-        color: VAR(--_10A37F-BACKGROUND);
+        color: var(--_10a37f-background);
         svg{
-            fill: VAR(--_10A37F-BACKGROUND);
+            fill: var(--_10a37f-background);
         }
     }
 }

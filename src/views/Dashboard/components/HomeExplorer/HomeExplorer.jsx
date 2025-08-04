@@ -665,7 +665,7 @@ const HomeExplorer = ({
                          onMouseEnter={(e) => isHover(e, item.name)}
                          onMouseLeave={(e) => isHover(null)}
                      >
-                         <div className={styles.menuItemIcon}>
+                         <div className={[styles.menuItemIcon,styles.iconTable]}>
                              {/* {item.icon} */} <p style={{fontSize:"40px"}}>-</p> 
                          </div>
                          <span>{item.name}</span>

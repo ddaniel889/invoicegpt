@@ -946,7 +946,7 @@ export default function FileExplorer({
                 )) ||
               (userFiles?.length === 0 && (
                 <div onClick={() => setShowLocationModal(true)}
-                  style={{ background: dragingOverContainer && "#ECECF1" }}
+                  style={{ background: dragingOverContainer && "var(--f0-border)" }}
                   className={styles.noFilesContainer}
                 >
                   <h3>{t("dragYourFilesHereToUpload")}</h3>

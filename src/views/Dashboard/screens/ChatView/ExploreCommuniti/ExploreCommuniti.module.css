@@ -478,7 +478,7 @@
   gap: 10px;
   white-space: nowrap;
   font-weight: bold;
-  color: VAR(--_10A37F-BACKGROUND);
+  color: var(--_10a37f-background);
   font-size: 14px;
 }
 

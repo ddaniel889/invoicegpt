@@ -72,7 +72,7 @@
 }
 
 .green{
-  color: VAR(--_10A37F-BACKGROUND);
+  color: var(--_10a37f-background);
 }
 
 .step1Form{

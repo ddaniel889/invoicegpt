@@ -190,7 +190,7 @@
   min-width: 20px;
   height: 20px;
      font-size: 16px;
-     background-color: #ECECF1;
+     background-color: var(--f0-border);
      display: flex;
      align-items: center;
      justify-content: center;

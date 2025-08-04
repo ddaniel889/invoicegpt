@@ -178,7 +178,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  color: VAR(--_10A37F-BACKGROUND);
+  color: var(--_10a37f-background);
 }
 
 .btnContactInfoContainer {

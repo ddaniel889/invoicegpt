@@ -826,14 +826,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
     }
   }
 
-  const getTheme = async () => {
-    try {
-      const colorPrimary = await dispatch(getVariable({ type: "theme" }));
-      dispatch(setTheme(colorPrimary?.payload?.data?.[0]?.description || "light"))
-    } catch (e) {
-      console.log("Error getting theme:", e);
-    }
-  }
 
   useEffect(() => {
     if (user) {
@@ -868,7 +860,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
       };
       setUserData(newUserData);
       setInitialUserData(newUserData);
-      getTheme().then()
     }
   }, [user]);
 

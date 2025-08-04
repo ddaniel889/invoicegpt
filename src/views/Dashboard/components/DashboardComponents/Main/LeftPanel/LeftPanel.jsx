@@ -373,7 +373,7 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
               (userFiles?.length === 0 && (
                 <div 
                 // onClick={() => setShowLocationModal(true)}
-                  // style={{ background: dragingOverContainer && "#ECECF1" }}
+                  // style={{ background: dragingOverContainer && "var(--f0-border)" }}
                   className={style.noFilesContainer}
                 >
                   {/* <h3>{t("dragYourFilesHereToUpload")}</h3>
@@ -1582,7 +1582,7 @@ const TeamItem = ({team, key, t, handleSelectCard }) => {
           height="30"
         />
         }
-       { team.statusColor &&  <div className={style.statusColor} style={{background:team.statusColor == "green" ? "VAR(--_10A37F-BACKGROUND)" : team.statusColor == "grey" ? "#c3c3c3" :""}}></div>}
+       { team.statusColor &&  <div className={style.statusColor} style={{background:team.statusColor == "green" ? "var(--_10a37f-background)" : team.statusColor == "grey" ? "#c3c3c3" :""}}></div>}
       </div>
             <div className={style.textContainer}>
                 <div className={style.topPart}>{team.my ? t('you') : team.status == "pending" ? team.email : t('memberName')}

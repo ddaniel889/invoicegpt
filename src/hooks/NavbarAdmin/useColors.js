@@ -22,7 +22,7 @@ export default function useColors() {
       setLoading(true);
       try {
         const res = await dispatch(getVariable({ type: THEME_SETTINGS_CATEGORY, search: "" }));
-        console.log("jjj getVariable themeSettings", res);
+        console.log("jjj getVariable themeSettings", res.payload?.data[0]?.value);
         let loadedPresetColors = [];
         let loadedThemeColor = defaultColor;
         let loadedTheme = "light";
@@ -41,13 +41,16 @@ export default function useColors() {
         setPresetColors(loadedPresetColors);
         // secondaryColor is always the last of presetColors or fallback
         const loadedSecondaryColor = loadedPresetColors.length > 0 ? loadedPresetColors[loadedPresetColors.length - 1] : fallbackColor;
+        
         setSecondaryColor(loadedSecondaryColor);
         // Update global state for themeColor and theme if different
         if (loadedThemeColor && loadedThemeColor !== themeColor) {
           dispatch(setThemeColor(loadedThemeColor));
+          console.log("jjj set themeColor", loadedThemeColor);
         }
         if (loadedTheme && loadedTheme !== theme) {
           dispatch(setTheme(loadedTheme));
+          console.log("jjj set theme", loadedTheme);
         }
       } catch (e) {
         console.log("jjj error loading themeSettings", e);
@@ -59,19 +62,21 @@ export default function useColors() {
 
   // Sync themeSettings in DB when presetColors, themeColor or theme change
   useEffect(() => {
+
     if (loading) return;
     async function saveThemeSettings() {
       try {
+        const themeConfiguration = {
+          presetColors,
+          themeColor,
+          theme
+        };
         const res = await dispatch(createVariable({ variableData: {
           title: "themeSettings",
           category: THEME_SETTINGS_CATEGORY,
-          value: {
-            presetColors,
-            themeColor,
-            theme
-          }
+          value: themeConfiguration
         }}));
-        console.log("jjj createVariable themeSettings", res);
+        console.log("jjj createVariable themeSettings", themeConfiguration, res);
       } catch (e) {
         console.log("jjj error createVariable themeSettings", e);
       }

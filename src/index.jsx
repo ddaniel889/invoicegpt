@@ -103,12 +103,12 @@ const Layout = () => {
       const color5 = color2;
       const color6 = base.clone().lighten(10).setAlpha(0.18).toHex8String();
 
-      const baseDark = base.clone().darken(10).toHexString();
+      const baseDarken = base.clone().darken(10).toHexString();
       return {
         '--_10a37f-background': base.toHexString(), //used in almost everything!
 
         '--10b981-background': base.toHexString(), //used in stats bars
-        '--_0b745a-background': baseDark, //used in hover of btns
+        '--_0b745a-background': baseDarken, //used in hover of btns
 
 
         '--_10a37f-background-2': color2, //used in the bg of btns with alpha 0.2

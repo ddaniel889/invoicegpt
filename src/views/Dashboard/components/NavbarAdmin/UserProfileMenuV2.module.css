@@ -211,11 +211,11 @@
 }
 
 .workspaceItem:hover {
-  background: #f9fafb;
+  background: var(--gray-100);
 }
 
 .workspaceItem.selected {
-  background: #f0f9ff;
+  background: var(--gray-200);
   border: 1px solid #0ea5e9;
 }
 
@@ -269,7 +269,7 @@
 }
 
 .newWorkspaceItem:hover {
-  background: #f9fafb;
+  background: var(--gray-300);
   border-color: #9ca3af;
 }
 
@@ -305,11 +305,12 @@
 }
 
 .menuItem:hover {
-  background: #f9fafb;
+  background: var(--gray-300);
 }
 
 .menuItem.highlighted {
-  background: #f0fdf4;
+  background: var(--gray-100);
+  /* #f0fdf4; */
   color: var(--_10a37f-background);
 }
 
@@ -402,53 +403,62 @@
 
 /* Dark mode support - Solo cuando el tema es dark */
 .menuContainer[data-theme="dark"] {
-  background: #1f2937;
-  border-color: #374151;
+  background: var(--gray-50);
+  border-color: var(--gray-100);
 }
 
 .menuContainer[data-theme="dark"] .userHeader,
 .menuContainer[data-theme="dark"] .workspaceSection,
 .menuContainer[data-theme="dark"] .menuSection {
-  border-color: #374151;
+  border-color: var(--gray-100);
 }
 
 .menuContainer[data-theme="dark"] .userName {
-  color: #f9fafb;
+  color: var(--gray-700);
 }
 
 .menuContainer[data-theme="dark"] .userEmail {
-  color: #9ca3af;
+  color: var(--gray-400);
 }
 
 .menuContainer[data-theme="dark"] .sectionTitle {
-  color: #9ca3af;
+  color: var(--gray-400);
 }
 
 .menuContainer[data-theme="dark"] .workspaceName {
-  color: #f9fafb;
+  color: var(--gray-700);
 }
 
 .menuContainer[data-theme="dark"] .workspaceRole {
-  color: #9ca3af;
+  color: var(--gray-400);
 }
 
 .menuContainer[data-theme="dark"] .menuItem {
-  color: #d1d5db;
+  color: var(--gray-500);
 }
 
 .menuContainer[data-theme="dark"] .menuItem:hover {
-  background: #374151;
+  background: var(--gray-100);
 }
 
-.menuContainer[data-theme="dark"] .menuIcon {
-  color: #9ca3af;
+.menuContainer[data-theme="dark"] .menuIcon, .menuIcon path {
+  color: var(--gray-700);
+  fill: var(--gray-700);
+}
+.noFill path:nth-child(1) {
+  fill: none ;
+}
+
+.plusStar path {
+  fill: var(--_10a37f-background);
+  stroke: var(--_10a37f-background);
 }
 
 .menuContainer[data-theme="dark"] .menuItem:hover .menuIcon {
-  color: #d1d5db;
+  color: var(--gray-500);
 }
 
 .menuContainer[data-theme="dark"] .shortcut {
-  background: #374151;
-  color: #9ca3af;
+  background: var(--gray-100);
+  color: var(--gray-400);
 }

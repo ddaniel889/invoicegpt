@@ -43,7 +43,7 @@
   width: 70%;
 }
 .green{
-  color: VAR(--_10A37F-BACKGROUND);
+  color: var(--_10a37f-background);
 }
 
 
@@ -562,9 +562,9 @@
     color: #000000;
     cursor: pointer;
     &:hover{
-      color: VAR(--_10A37F-BACKGROUND);
+      color: var(--_10a37f-background);
       svg{
-        fill: VAR(--_10A37F-BACKGROUND);
+        fill: var(--_10a37f-background);
       }
     }
   }
@@ -640,7 +640,7 @@ font-weight: 500;
 font-size: 30px;
    }
    .green{
-    color: VAR(--_10A37F-BACKGROUND);
+    color: var(--_10a37f-background);
    }
 }
 

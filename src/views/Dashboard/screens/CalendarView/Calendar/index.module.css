@@ -1256,7 +1256,7 @@ padding: 8px;
 
 .timelineEvent {
 	background-color: #cfe9ff;
-	color: #000;
+	color:var(--black);
 	justify-content: center;
 	border-radius: 5px;
 	text-align: center;
