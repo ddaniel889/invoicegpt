@@ -356,6 +356,13 @@
   left: 50%;
   background-color: var(--white-color);
   z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+
+  &.closing {
+    transform: translate(-50%, -50%) scale(0.01);
+    opacity: 0.5;
+  }
 }
 .popupNewContaier {
   display: flex;

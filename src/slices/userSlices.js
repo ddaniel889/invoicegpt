@@ -75,6 +75,7 @@ const userSlices = createSlice({
     tutorialAgain:false,
     currentTableNew:[],
     globalSearch:'',
+    isAppleOS:false,
     categories: [{
       ref: "editNote",
       name: "Editar nota",
@@ -167,6 +168,9 @@ const userSlices = createSlice({
     },
     setGlobalSearch: (state, action) => {
       state.globalSearch = action.payload;
+    },
+    setIsAppleOS: (state, action) => {
+      state.isAppleOS = action.payload;
     },
     
   },
@@ -439,6 +443,7 @@ export const { setuser,
   setCurrentTableNew,
   setTutorialAgain,
   setGlobalSearch,
+  setIsAppleOS,
   setNotes,
   setCategories
 } = userSlices.actions;

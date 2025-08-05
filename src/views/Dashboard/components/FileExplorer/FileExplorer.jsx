@@ -356,6 +356,48 @@ export default function FileExplorer({
     return fileIcon;
   };
 
+  const getFileBackground = (key) => {
+    if (key.endsWith("/")) {
+      return "#ADD8E6"; // Azul claro para carpetas
+    }
+
+    const extension = key.split(".").pop().toLowerCase();
+
+    if (["svg", "gif"].includes(extension)) {
+      return "#7FFFD4"; // Aguamarina para SVG/GIF
+    }
+
+    if (["jpg", "jpeg"].includes(extension)) {
+      return "#90EE90"; // Verde claro para JPG/JPEG
+    }
+
+    if (["js", "css", "java"].includes(extension)) {
+      return "#B0C4DE"; // Azul pizarra para JS/CSS/Java
+    }
+
+    if (["pdf"].includes(extension)) {
+      return "#FFB6C1"; // Rosa claro para PDF
+    }
+
+    if (["xml"].includes(extension)) {
+      return "#DAA520"; // Oro para XML
+    }
+
+    if (["html"].includes(extension)) {
+      return "#FFA07A"; // Salmón claro para HTML
+    }
+
+    if (["json"].includes(extension)) {
+      return "#D8BFD8"; // Cardo para JSON
+    }
+
+    if (["png"].includes(extension)) {
+      return "#ADFF2F"; // Verde amarillo para PNG
+    }
+
+    return "#D3D3D3"; // Gris claro por defecto para otros archivos
+  };
+
   const renderBreadcrumbs = () => {
     if (!currentPath) return null;
 
@@ -1062,6 +1104,7 @@ export default function FileExplorer({
                       }}
                       onDragEnd={handleDragEnd}
                       className={styles.fileItem}
+                      style={{background:`${getFileBackground(item.Key)}`}}
                     >
                       <div onMouseEnter={() => setTruncateActive(index)}
                         onMouseLeave={() => setTruncateActive(false)}

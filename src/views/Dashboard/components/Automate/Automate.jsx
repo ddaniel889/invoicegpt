@@ -55,7 +55,7 @@ const Automate = ({
 }) => {
   const data = AutomateDataComponent();
   const [t] = useTranslation("Automate");
-  const { showModal } = useSelector((state) => state.user);
+  const { showModal, isAppleOS } = useSelector((state) => state.user);
   const { userAutomations } = useSelector((state) => state.automate);
   const { user } = useSelector((state) => state.user);
   const [selectedType, setSelectedType] = useState(t("all"));
@@ -330,7 +330,7 @@ const Automate = ({
                   selectedFilters={selectedOption}
                   options={options}
                 />
-                <FilterIcon1InExplore />
+              {isAppleOS &&  <FilterIcon1InExplore />}
                 <div
                   style={{ marginLeft: "7px" }}
                   className={styles.searchIconsWrappers}

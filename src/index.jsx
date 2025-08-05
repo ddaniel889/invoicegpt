@@ -71,6 +71,7 @@ import PanelTemplateWrapper from "./views/Dashboard/components/PanelTemplate/Pan
 import ExploreCommuniti from "./views/Dashboard/screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
 
 import InvoicePDF from "./views/Dashboard/screens/InvoicePDF/InvoicePDF.jsx";
+import { setIsAppleOS } from "./slices/userSlices.js";
 
 
 const Layout = () => {
@@ -264,6 +265,13 @@ const Layout = () => {
         localStorage.setItem('language', user.language);
       }
     }, [user?.language]);
+
+    useEffect(() => {
+      if (typeof window !== "undefined") {
+        const isApple = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+        dispatch(setIsAppleOS(isApple))
+      }
+    }, []);
 
     useEffect(() => {
       if (theme === "custom" && colorCustom) {

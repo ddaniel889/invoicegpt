@@ -38,7 +38,7 @@ const ExploreCommuniti = ({
   const [typeYear, setTypeYear] = useState("Año completo")
   const [year, setYear] = useState("2025")
   const dispatch = useDispatch()
-  
+  const {isAppleOS} = useSelector(state => state.user)
   const { publicAgents} = useSelector((state) => state.chat);
   const [selectedOption, setSelectedOption] = useState({
     [t("alphabeticOrder")]: "A-Z",
@@ -311,7 +311,7 @@ const ExploreCommuniti = ({
                 options={options}
               />
               </div>
-              <FilterIcon1InExplore />
+             {isAppleOS &&  <FilterIcon1InExplore />}
               <div onClick={() => searchInputRef.current.focus()}
                 style={{ marginLeft: "7px" }}
                 className={styles.searchIconsWrappers}
@@ -348,7 +348,7 @@ const ExploreCommuniti = ({
                 options={options}
               />
               </div>
-              <FilterIcon1InExplore />
+              {isAppleOS &&  <FilterIcon1InExplore />}
               <div onClick={() => searchInputRef.current.focus()}
                 style={{ marginLeft: "7px" }}
                 className={styles.searchIconsWrappers}
@@ -400,7 +400,7 @@ const ExploreCommuniti = ({
                 options={options}
               />
               </div>
-              <FilterIcon1InExplore />
+              {isAppleOS &&  <FilterIcon1InExplore />}
               <div onClick={() => searchInputRef.current.focus()}
                 style={{ marginLeft: "7px" }}
                 className={styles.searchIconsWrappers}
