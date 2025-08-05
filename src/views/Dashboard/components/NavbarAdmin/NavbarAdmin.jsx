@@ -80,7 +80,7 @@ import { setSelectedWorkspaceId } from "../../../../slices/workspaces.js";
 import { createWorkspacesAction, getSelectedWorkspace, getWorkspacesByIdAction, updateWorkspaceAction } from "../../../../actions/workspaces.js";
 import useColors from "../../../../hooks/NavbarAdmin/useColors.js";
 
-// import { setShowModal } from "../../../../slices/userSlices";
+import { setTheme, setThemeColor  } from "../../../../slices/themeSlices";
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const dispatch = useDispatch();
@@ -134,17 +134,9 @@ const [workspaceData, setWorkspaceData] = useState({
   const [elapsedTime, setElapsedTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
 
-  
 
 
-  const { workspaceSelected } = useSelector(
-    (state) => state.workspace
-  );
-  
-  useEffect(() => {
-    dispatch(getSelectedWorkspace())
-  }, [])
-  
+
 
   const getAllNotificationsFn = async () => {
     const response = await dispatch(
@@ -1499,6 +1491,7 @@ const [workspaceData, setWorkspaceData] = useState({
               setShowSidebar={() => dispatch(setShowModal(false))}
               setDeleteChats={setDeleteChats}
               secondaryColor={secondaryColor}
+              // openModalAutomate={openModalAutomate}
               setSeeBill={setSeeBill}
               setTypeDelete={setTypeDelete}
               setShowTokenModal={setShowTokenModal}

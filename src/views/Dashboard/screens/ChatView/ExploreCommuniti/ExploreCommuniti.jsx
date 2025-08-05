@@ -298,55 +298,101 @@ const ExploreCommuniti = ({
                 selectedFilters={selectedOption}
                 options={options}
               />
-            </div>
-            <FilterIcon1InExplore />
-            <div onClick={() => searchInputRef.current.focus()}
-              style={{ marginLeft: "7px" }}
-              className={styles.searchIconsWrappers}
-            >
-              <img src={k} alt="kIcon" />
-            </div>
-          </div>
-          <FilterIcon2InExplore style={{ paddingRight: "15px" }} />
-        </div>
-
-        <div>
-          <div className={styles.subTitleContainer}>
-            <div className={styles.subTitle}>
-              <AgentMarketplace width={15} height={15} /> <h5>{t('bots')}</h5>
-            </div>
-            <div>
-              <div className={styles.searchContainer}>
-                <div className={styles.searchInputWrapper}>
-                  <div className={styles.searchIcon}>
-                    <img src={searchMagnify} alt="searchMagnify" />
-                  </div>
-                  <input
-                    ref={searchInputBotsRef}
-                    type="text"
-                    placeholder={t('search')}
-                    className={styles.searchInput}
-                    value={inputValueBots}
-                    onChange={(e) => setInputValueBots(e.target.value)}
-                  />
-                  <div>
-                    <FiltersDropdownContainer
-                      setSelectedFilters={setSelectedOption}
-                      selectedFilters={selectedOption}
-                      options={options}
-                    />
-                  </div>
-                  <FilterIcon1InExplore />
-                  <div onClick={() => searchInputRef.current.focus()}
-                    style={{ marginLeft: "7px" }}
-                    className={styles.searchIconsWrappers}
-                  >
-                    <span className={styles.IconA} >A</span>
-                  </div>
-                </div>
+              </div>
+              <FilterIcon1InExplore />
+              <div onClick={() => searchInputRef.current.focus()}
+                style={{ marginLeft: "7px" }}
+                className={styles.searchIconsWrappers}
+              >
+                <img src={k} alt="kIcon" />
               </div>
             </div>
+            <FilterIcon2InExplore style={{ paddingRight: "15px" }} />
           </div>
+          <div className={styles.buttonsContainer}>
+          <div id="typeContact" className={`${styles.typeContact}`}>
+
+            <React.Fragment >
+              <button
+                className={`${styles.categoryButton} ${selected == 1 && styles.selected}`}
+                onClick={() => setSelected(1)}
+                type="button"
+              >
+                {t('allSingular')}
+              </button>
+            </React.Fragment>
+            <React.Fragment >
+              <button
+                className={`${styles.categoryButton} ${selected == 2 && styles.selected}`}
+                onClick={() => setSelected(2)}
+                type="button"
+              >
+                {t('categoryAZ')}
+              </button>
+            </React.Fragment>
+            <React.Fragment >
+              <button
+                className={`${styles.categoryButton} ${selected == 3 && styles.selected}`}
+                onClick={() => setSelected(3)}
+                type="button"
+              >
+                {t('popularCategory')}
+              </button>
+            </React.Fragment>
+
+          </div>
+          <div className={styles.buttonsRight}>
+            <Button type='white'  headerStyle={{borderRadius:"40px", zIndex:"1",fontWeight: "bold",
+    fontSize: "12px", padding:"5px"}} action={() => console.log()}>
+                        {" "}
+                       <CircleInternetIcon fill={"var(--_030303-color)"}/> {t('published')} 
+                      </Button>
+                      <Button type='white'  headerStyle={{borderRadius:"40px", zIndex:"1",fontWeight: "bold",
+    fontSize: "12px", background:"#4F5660",padding:"5px"}} action={() => console.log()}>
+                        {" "}
+                     <CircleInternetIcon fill={"white"}/>  {t('published')}
+                      </Button>
+          </div>
+          </div>
+          <div>
+            <div className={styles.subTitleContainer}>
+          <div className={styles.subTitle}>
+            <AgentMarketplace width={15} height={15}/> <h5>{t('bots')}</h5>
+          </div>
+          <div>
+            <div className={styles.searchContainer}>
+            <div className={styles.searchInputWrapper}>
+              <div className={styles.searchIcon}>
+                <img src={searchMagnify} alt="searchMagnify" />
+              </div>
+              <input
+                ref={searchInputBotsRef}
+                type="text"
+                placeholder={t('search')}
+                className={styles.searchInput}
+                value={inputValueBots}
+                onChange={(e) => setInputValueBots(e.target.value)}
+              />
+              <div>
+              <FiltersDropdownContainer
+                setSelectedFilters={setSelectedOption}
+                selectedFilters={selectedOption}
+                options={options}
+              />
+              </div>
+              <FilterIcon1InExplore />
+              <div onClick={() => searchInputRef.current.focus()}
+                style={{ marginLeft: "7px" }}
+                className={styles.searchIconsWrappers}
+              >
+                <span className={styles.IconA} >A</span>
+                {/* <img src={k} alt="kIcon" /> */}
+              </div>
+            </div>
+            {/* <FilterIcon2InExplore style={{ paddingRight: "15px" }} /> */}
+          </div>
+          </div>
+            </div>
           <div className={`${styles.cardsContainer} ${botsOpen && styles.cardContainerOpen} ${animationBots && styles.animation}`}>
             {publicAgents.map((agent) => (
               <CardExplore review={4.5} name={agent?.name} imageUrl={agent.image} creator={agent.creator} />

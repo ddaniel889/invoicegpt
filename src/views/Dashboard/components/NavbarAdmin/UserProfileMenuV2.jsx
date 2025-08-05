@@ -43,79 +43,80 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
     }
   }
 
-  // const allWorkspaces = [
-  //   {
-  //     id: 'workspace1',
-  //     name: 'Workspace',
-  //     icon: (
-  //       <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
-  //         <path d="M25 12.5V11.25C25 10.0875 25 9.5063 24.8723 9.02942C24.5255 7.73534 23.5146 6.72452 22.2206 6.37778C21.7438 6.25 21.1625 6.25 20 6.25" stroke="#10A37F" strokeWidth="3.33" strokeLinejoin="round" />
-  //         <path d="M25 17.5V18.75C25 19.9125 25 20.4938 24.8723 20.9706C24.5255 22.2646 23.5146 23.2755 22.2206 23.6222C21.7438 23.75 21.1625 23.75 20 23.75" stroke="#10A37F" strokeWidth="3.33" strokeLinejoin="round" />
-  //         <path d="M12.5 23.75H11.25C8.91346 23.75 7.74519 23.75 6.875 23.2476C6.30493 22.9185 5.83154 22.4451 5.5024 21.875C5 21.0047 5 19.8365 5 17.5" stroke="#10A37F" strokeWidth="3.33" strokeLinejoin="round" />
-  //         <path d="M12.5 6.25H11.25C8.91346 6.25 7.74519 6.25 6.875 6.7524C6.30493 7.08154 5.83154 7.55492 5.5024 8.125C5 8.99519 5 10.1635 5 12.5" stroke="#10A37F" strokeWidth="3.33" strokeLinejoin="round" />
-  //         <path d="M12.5 26.25V3.75" stroke="#10A37F" strokeWidth="3.33" strokeLinecap="square" strokeLinejoin="round" />
-  //       </svg>
-  //     ),
-  //     role: '+ Rol'
-  //   },
-  //   {
-  //     id: 'workspace2',
-  //     name: 'Workspace',
-  //     icon: (
-  //       <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
-  //         <g clipPath="url(#clip0_4319_27097)">
-  //           <rect width="30" height="30" fill="#D5D7DB" />
-  //           <path fillRule="evenodd" clipRule="evenodd" d="M15 30C23.2843 30 30 23.2843 30 15C30 6.71573 23.2843 0 15 0C6.71573 0 0 6.71573 0 15C0 23.2843 6.71573 30 15 30ZM13.8148 16.8452L10.8518 13.2778L6.70367 18.6111H23.2963L17.9629 11.5L13.8148 16.8452Z" fill="#D5D7DB" />
-  //           <path d="M10.8518 13.2778L13.8148 16.8452L17.9629 11.5L23.2963 18.6111H6.70367L10.8518 13.2778Z" fill="black" />
-  //         </g>
-  //         <defs>
-  //           <clipPath id="clip0_4319_27097">
-  //             <rect width="30" height="30" fill="white" />
-  //           </clipPath>
-  //         </defs>
-  //       </svg>
-  //     ),
-  //     role: '+ Rol'
-  //   },
-  //   {
-  //     id: 'workspace3',
-  //     name: 'Workspace',
-  //     icon: (
-  //       <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
-  //         <g clipPath="url(#clip0_4319_27097)">
-  //           <rect width="30" height="30" fill="#D5D7DB" />
-  //           <path fillRule="evenodd" clipRule="evenodd" d="M15 30C23.2843 30 30 23.2843 30 15C30 6.71573 23.2843 0 15 0C6.71573 0 0 6.71573 0 15C0 23.2843 6.71573 30 15 30ZM13.8148 16.8452L10.8518 13.2778L6.70367 18.6111H23.2963L17.9629 11.5L13.8148 16.8452Z" fill="#D5D7DB" />
-  //           <path d="M10.8518 13.2778L13.8148 16.8452L17.9629 11.5L23.2963 18.6111H6.70367L10.8518 13.2778Z" fill="black" />
-  //         </g>
-  //         <defs>
-  //           <clipPath id="clip0_4319_27097">
-  //             <rect width="30" height="30" fill="white" />
-  //           </clipPath>
-  //         </defs>
-  //       </svg>
-  //     ),
-  //     role: '+ Rol'
-  //   },
-  //   {
-  //     id: 'workspace4',
-  //     name: 'Workspace 99',
-  //     icon: (
-  //       <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
-  //         <g clipPath="url(#clip0_4319_27097)">
-  //           <rect width="30" height="30" fill="#D5D7DB" />
-  //           <path fillRule="evenodd" clipRule="evenodd" d="M15 30C23.2843 30 30 23.2843 30 15C30 6.71573 23.2843 0 15 0C6.71573 0 0 6.71573 0 15C0 23.2843 6.71573 30 15 30ZM13.8148 16.8452L10.8518 13.2778L6.70367 18.6111H23.2963L17.9629 11.5L13.8148 16.8452Z" fill="#D5D7DB" />
-  //           <path d="M10.8518 13.2778L13.8148 16.8452L17.9629 11.5L23.2963 18.6111H6.70367L10.8518 13.2778Z" fill="black" />
-  //         </g>
-  //         <defs>
-  //           <clipPath id="clip0_4319_27097">
-  //             <rect width="30" height="30" fill="white" />
-  //           </clipPath>
-  //         </defs>
-  //       </svg>
-  //     ),
-  //     role: '+ Rol'
-  //   },
-  // ]
+  // Workspaces hardcodeados para demo con iconos SVG exactos
+  const allWorkspaces = [
+    { 
+      id: 'workspace1', 
+      name: 'Workspace', 
+      icon: (
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M25 12.5V11.25C25 10.0875 25 9.5063 24.8723 9.02942C24.5255 7.73534 23.5146 6.72452 22.2206 6.37778C21.7438 6.25 21.1625 6.25 20 6.25" stroke="var(--_10a37f-background)" strokeWidth="3.33" strokeLinejoin="round"/>
+          <path d="M25 17.5V18.75C25 19.9125 25 20.4938 24.8723 20.9706C24.5255 22.2646 23.5146 23.2755 22.2206 23.6222C21.7438 23.75 21.1625 23.75 20 23.75" stroke="var(--_10a37f-background)" strokeWidth="3.33" strokeLinejoin="round"/>
+          <path d="M12.5 23.75H11.25C8.91346 23.75 7.74519 23.75 6.875 23.2476C6.30493 22.9185 5.83154 22.4451 5.5024 21.875C5 21.0047 5 19.8365 5 17.5" stroke="var(--_10a37f-background)" strokeWidth="3.33" strokeLinejoin="round"/>
+          <path d="M12.5 6.25H11.25C8.91346 6.25 7.74519 6.25 6.875 6.7524C6.30493 7.08154 5.83154 7.55492 5.5024 8.125C5 8.99519 5 10.1635 5 12.5" stroke="var(--_10a37f-background)" strokeWidth="3.33" strokeLinejoin="round"/>
+          <path d="M12.5 26.25V3.75" stroke="var(--_10a37f-background)" strokeWidth="3.33" strokeLinecap="square" strokeLinejoin="round"/>
+        </svg>
+      ), 
+      role: '+ Rol' 
+    },
+    { 
+      id: 'workspace2', 
+      name: 'Workspace', 
+      icon: (
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g clipPath="url(#clip0_4319_27097)">
+            <rect width="30" height="30" fill="#D5D7DB"/>
+            <path fillRule="evenodd" clipRule="evenodd" d="M15 30C23.2843 30 30 23.2843 30 15C30 6.71573 23.2843 0 15 0C6.71573 0 0 6.71573 0 15C0 23.2843 6.71573 30 15 30ZM13.8148 16.8452L10.8518 13.2778L6.70367 18.6111H23.2963L17.9629 11.5L13.8148 16.8452Z" fill="#D5D7DB"/>
+            <path d="M10.8518 13.2778L13.8148 16.8452L17.9629 11.5L23.2963 18.6111H6.70367L10.8518 13.2778Z" fill="black"/>
+          </g>
+          <defs>
+            <clipPath id="clip0_4319_27097">
+              <rect width="30" height="30" fill="white"/>
+            </clipPath>
+          </defs>
+        </svg>
+      ), 
+      role: '+ Rol' 
+    },
+    { 
+      id: 'workspace3', 
+      name: 'Workspace', 
+      icon: (
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g clipPath="url(#clip0_4319_27097)">
+            <rect width="30" height="30" fill="#D5D7DB"/>
+            <path fillRule="evenodd" clipRule="evenodd" d="M15 30C23.2843 30 30 23.2843 30 15C30 6.71573 23.2843 0 15 0C6.71573 0 0 6.71573 0 15C0 23.2843 6.71573 30 15 30ZM13.8148 16.8452L10.8518 13.2778L6.70367 18.6111H23.2963L17.9629 11.5L13.8148 16.8452Z" fill="#D5D7DB"/>
+            <path d="M10.8518 13.2778L13.8148 16.8452L17.9629 11.5L23.2963 18.6111H6.70367L10.8518 13.2778Z" fill="black"/>
+          </g>
+          <defs>
+            <clipPath id="clip0_4319_27097">
+              <rect width="30" height="30" fill="white"/>
+            </clipPath>
+          </defs>
+        </svg>
+      ), 
+      role: '+ Rol' 
+    },
+    { 
+      id: 'workspace4', 
+      name: 'Workspace 99', 
+      icon: (
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g clipPath="url(#clip0_4319_27097)">
+            <rect width="30" height="30" fill="#D5D7DB"/>
+            <path fillRule="evenodd" clipRule="evenodd" d="M15 30C23.2843 30 30 23.2843 30 15C30 6.71573 23.2843 0 15 0C6.71573 0 0 6.71573 0 15C0 23.2843 6.71573 30 15 30ZM13.8148 16.8452L10.8518 13.2778L6.70367 18.6111H23.2963L17.9629 11.5L13.8148 16.8452Z" fill="#D5D7DB"/>
+            <path d="M10.8518 13.2778L13.8148 16.8452L17.9629 11.5L23.2963 18.6111H6.70367L10.8518 13.2778Z" fill="black"/>
+          </g>
+          <defs>
+            <clipPath id="clip0_4319_27097">
+              <rect width="30" height="30" fill="white"/>
+            </clipPath>
+          </defs>
+        </svg>
+      ), 
+      role: '+ Rol' 
+    },
+  ]
 
   // const workspaces = [
   //   ...allWorkspaces.filter(w => w.id === selectedWorkspace),
