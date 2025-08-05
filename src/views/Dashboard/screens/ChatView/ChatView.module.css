@@ -115,7 +115,7 @@
   box-sizing: border-box;
   display: inline-flex;
   flex-direction: column;
-  height: 100%;
+  /* height: 100%; */
   /* background: var(--f5-chatAdmin-background); */
   /* border-radius: 20px; */
 
@@ -173,10 +173,36 @@
         font-size: clamp(20px, 5vw, 28px);
         font-style: normal;
         font-weight: 400;
-        line-height: 28px;
+        line-height: 38px;
         margin-top: 16px;
       }
+
+      .initialMessageContainer {
+        width: 100%;
+        height: 100%;
+        margin-top: auto;
+
+        >div {
+          display: flex;
+          flex-direction: column;
+          gap: 40px;
+
+          b {
+            font-size: 26px;
+            text-align: center;
+            font-weight: 400;
+            line-height: 38px;
+            /* line-height: 24px; */
+            color: var(--_2-color);
+
+            strong {
+              color: var(--black);
+            }
+          }
+        }
+      }
     }
+
 
     .facturaGPTLogo {
       display: flex;
@@ -187,6 +213,7 @@
       svg {
         width: 200px;
         stroke: var(--_10a37f-background);
+        /* stroke: var(--_16c0982e-background); */
       }
     }
   }
@@ -643,6 +670,7 @@
     border-radius: 20px;
     color: #fff;
     flex-direction: column;
+
     &.appHint {
       background: linear-gradient(135deg, #414443 0%, #000000 100%);
       border-radius: 20px 20px 0px 0px;
@@ -3952,6 +3980,7 @@
     opacity: 0;
     transform: translateY(-20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -3960,62 +3989,62 @@
 
 /* ===== ESTILOS PARA SCRAPING ===== */
 .scrapingButtonContainer {
-    margin-top: 30px;
-    text-align: center;
+  margin-top: 30px;
+  text-align: center;
 }
 
 .scrapingButton {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border: none;
-    border-radius: 12px;
-    padding: 15px 30px;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 15px 30px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .scrapingButton:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
 }
 
 .scrapingButton:active {
-    transform: translateY(0);
+  transform: translateY(0);
 }
 
 .scrapingMessage {
-    margin: 20px 0;
-    padding: 20px;
-    background: #f8f9fa;
-    border-radius: 12px;
-    border: 1px solid #e9ecef;
+  margin: 20px 0;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 12px;
+  border: 1px solid #e9ecef;
 }
 
 .scrapingMessage .scrapingContainer {
-    max-width: none;
-    margin: 0;
-    padding: 0;
-    background: transparent;
-    box-shadow: none;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 /* Responsive para scraping */
 @media (max-width: 768px) {
-    .scrapingButton {
-        padding: 12px 24px;
-        font-size: 14px;
-    }
-    
-    .scrapingMessage {
-        margin: 15px 0;
-        padding: 15px;
-    }
+  .scrapingButton {
+    padding: 12px 24px;
+    font-size: 14px;
+  }
+
+  .scrapingMessage {
+    margin: 15px 0;
+    padding: 15px;
+  }
 }
 
 .appIndicatorContainer {

@@ -175,7 +175,7 @@ export const ChatBody = ({
   chatList,
 }) => {
 
-console.log('messages desde chatbody',agentId)
+  console.log('messages desde chatbody', agentId)
   const [t] = useTranslation(["ChatView", "Preview"]);
 
   const navigate = useNavigate();
@@ -1002,7 +1002,7 @@ console.log('messages desde chatbody',agentId)
       setIsNavigatingHistory(true);
 
       if (newIndex === messageHistory.length) {
-        setInputValue(''); 
+        setInputValue('');
       } else {
         setInputValue(messageHistory[newIndex]);
       }
@@ -1038,7 +1038,7 @@ console.log('messages desde chatbody',agentId)
         currentHistory.push(message.trim());
 
         if (currentHistory.length > 50) {
-          currentHistory.shift(); 
+          currentHistory.shift();
         }
 
         setMessageHistory(currentHistory);
@@ -1075,7 +1075,7 @@ console.log('messages desde chatbody',agentId)
       if (stored) {
         const history = JSON.parse(stored);
         setMessageHistory(history);
-        setHistoryIndex(history.length); 
+        setHistoryIndex(history.length);
       }
     } catch (error) {
       console.error('Error loading message history:', error);
@@ -1226,7 +1226,7 @@ console.log('messages desde chatbody',agentId)
 
           const processStream = async () => {
             while (true) {
-  
+
 
               const { done, value } = await readerMessageRef.current.read();
               if (done) {
@@ -1919,7 +1919,7 @@ console.log('messages desde chatbody',agentId)
     };
 
     container.addEventListener("scroll", handleScroll);
-    handleScroll(); 
+    handleScroll();
 
     return () => container.removeEventListener("scroll", handleScroll);
   }, [messages]);
@@ -2056,7 +2056,7 @@ console.log('messages desde chatbody',agentId)
 
     if (isInitialLoad) {
       console.log('🚫 FolderIndicator: Bloqueado por carga inicial');
-      setShowFolderIndicator(false); 
+      setShowFolderIndicator(false);
       return;
     }
 
@@ -2101,7 +2101,7 @@ console.log('messages desde chatbody',agentId)
     const timer = setTimeout(() => {
       console.log('✅ FolderIndicator: Timer completado, permitiendo mostrar');
       setIsInitialLoad(false);
-    }, 3000); 
+    }, 3000);
     return () => clearTimeout(timer);
   }, []);
 
@@ -2232,7 +2232,7 @@ console.log('messages desde chatbody',agentId)
 
     } catch (error) {
       console.error('❌ Error creating document:', error);
-      throw error; 
+      throw error;
     }
   }, [messages, dispatch, handleFileUpdate]);
 
@@ -2629,20 +2629,34 @@ console.log('messages desde chatbody',agentId)
               </div>
             )}
 
+
+
             {!agentId ? (
               <div className={`${styles.initialMessage}`}>
                 {isAgentPopup ? (
                   <div>{t("testYourGpt")}</div>
                 ) : inputValue.length >= 1 ? (
-                  <h2>{t("howCanHelpYou")}</h2>
+                  <div className={styles.initialMessageContainer}>
+                    <div>
+                      <b>
+                        Obtén <strong>respuestas</strong>.
+                        Encuentra <strong>inspiración</strong>.
+                        Aumente su <strong>productividad</strong>.
+                      </b>
+                      <b>
+                        ¿En qué puedo ayudarte?
+                      </b>
+                    </div>
+                    {/* <h2>{t("howCanHelpYou")}</h2> */}
+                  </div>
                 ) : (
                   <>
                     <div className={styles.facturaGPTLogo}>
                       <IconFacturaGPT />
                     </div>
-                    <h2 className={styles.singleLine}>
+                    {/* <h2 className={styles.singleLine}>
                       {t("getAnswersAndIncreaseYourProductivity")}
-                    </h2>
+                    </h2> */}
                     <h2 className={styles.lineBreak}>{t("getAnswers")}</h2>
                     <h2
                       className={styles.lineBreak}
@@ -2655,7 +2669,7 @@ console.log('messages desde chatbody',agentId)
                       <span>{t("allNecessaryDataIsPresent")}</span>
                     </div>
 
-              
+
                   </>
                 )}
               </div>
@@ -2922,7 +2936,7 @@ console.log('messages desde chatbody',agentId)
                                 </div>
                               ) : message.scrapId ? (
                                 <div className={styles.isScraping}>
-                            
+
                                   <ScrapingContainer />
                                   {/* <p>
                                     {message.text}
@@ -3302,25 +3316,25 @@ console.log('messages desde chatbody',agentId)
           </div>
 
           {messages?.length === 0 && (
-  <div className={styles.buttonContainer}>
-    {(selectedAgent?.instructions?.length > 0
-      ? selectedAgent.instructions
-      : userData?.instructions
-    )?.map((instruction, index) => (
-      <button
-        key={index}
-        onClick={() =>
-          handleChat({
-            text: instruction.title,
-            agent: selectedAgent?.name || null,
-          })
-        }
-      >
-        {instruction.title}
-      </button>
-    ))}
-  </div>
-)}
+            <div className={styles.buttonContainer}>
+              {(selectedAgent?.instructions?.length > 0
+                ? selectedAgent.instructions
+                : userData?.instructions
+              )?.map((instruction, index) => (
+                <button
+                  key={index}
+                  onClick={() =>
+                    handleChat({
+                      text: instruction.title,
+                      agent: selectedAgent?.name || null,
+                    })
+                  }
+                >
+                  {instruction.title}
+                </button>
+              ))}
+            </div>
+          )}
 
           <div
             ref={chatTextContainerRef}
@@ -3589,7 +3603,7 @@ console.log('messages desde chatbody',agentId)
                           agentName: selectedAgent?.name,
                           agentId: selectedAgent?._id,
                           isRAG: items,
-                   
+
                         });
                       } else {
                         handleChat({
@@ -4485,7 +4499,7 @@ const ChatView = ({ }) => {
                           return message
                         }).filter(Boolean)
                         setMessages(updateMessages)
-                      } else if (text && text.status == 201) { 
+                      } else if (text && text.status == 201) {
                         const updateMessages = messages.map(message => {
                           if (message.timestamp !== text.timestamp) {
                             return message
@@ -4570,7 +4584,7 @@ const ChatView = ({ }) => {
         agent: action.agent || selectedAgent?.name,
         agentId: action.agentId || selectedAgent?._id,
         file: filePayload,
-        scrapingTemplate: action.template 
+        scrapingTemplate: action.template
       };
     }
   };
@@ -4781,7 +4795,7 @@ const ChatView = ({ }) => {
       {showCorporativeModal && (
         <SelectAgentModal
           setState={setShowCorporativeModal}
-       
+
         />
       )}
 

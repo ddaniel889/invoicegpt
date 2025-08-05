@@ -417,7 +417,7 @@
 
 .asideBar {
     background: linear-gradient(0deg, var(--e9e9e96d-background) 21%, var(--f5-background) 100%);
-    height: 0px;
+    height: 100%;
     box-sizing: border-box;
     top: 0;
     z-index: 2;

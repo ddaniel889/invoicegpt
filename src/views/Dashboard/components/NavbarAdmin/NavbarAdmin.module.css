@@ -12,7 +12,7 @@
   z-index: 2;
 }
 
-@media (width >=950px) {
+@media (width >=600px) {
   .MenuMobileIcon {
     display: none;
   }
@@ -46,7 +46,7 @@
   padding: 10px 8px;
   box-sizing: border-box;
   height: 50px;
-  @media (width<=800px) {
+  @media (width<=600px) {
     flex-direction: row-reverse;
   }
   .name {
@@ -775,7 +775,7 @@
   }
 }
 
-@media screen and (width <=950px) {
+@media screen and (width <=600px) {
   .hiddenMobile {
     display: none;
   }
