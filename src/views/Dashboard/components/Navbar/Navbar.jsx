@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import styles from "./Navbar.module.css";
 import facturaLogo from "../../assets/facturaGPTBlackIcon.svg";
-// import FacturaGPTBlack from "../../assets/FacturaGPTBlack.svg";
 import menuIcon from "../../assets/menuIconBlack.svg"; 
 import { useNavigate, useLocation, useParams } from "react-router-dom";
 import { ReactComponent as ArrowGray } from "../../assets/arrowDownGray.svg";
@@ -75,7 +74,6 @@ const [width, setWidth] = useState(window.innerWidth);
   const [showlanguageMobile, setShowlanguageMobile] = useState(false);
 
 
-  // const params = useParams();
 
   const [idVariant, setIdVariant] = useState(() => {
     
@@ -133,7 +131,6 @@ const [width, setWidth] = useState(window.innerWidth);
       >
         <div className={styles.navFlex}>
           <div className={styles.nav}>
-            {/* {["product","SaaS","solutions", "contact", "pricing",  "language"].map( */}
             {["product","SaaS","solutions", "pricing",  "language"].map(
               (link, index) => (
                 <div

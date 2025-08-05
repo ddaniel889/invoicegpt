@@ -6,7 +6,7 @@
 </g>
 <defs>
 <linearGradient id="paint0_linear_491_6634" x1="20.6753" y1="18.1454" x2="43.3549" y2="26.5642" gradientUnits="userSpaceOnUse">
-<stop stop-color="#11A380"/>
+<stop stop-color="var(--_10a37f-background)"/>
 <stop offset="1" stop-color="#16C098"/>
 </linearGradient>
 <linearGradient id="paint1_linear_491_6634" x1="16.1015" y1="21.0273" x2="26.4113" y2="49.3561" gradientUnits="userSpaceOnUse">

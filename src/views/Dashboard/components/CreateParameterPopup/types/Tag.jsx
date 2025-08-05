@@ -19,10 +19,8 @@ const Tag = ({
   const [t] = useTranslation("Contacts");
   
   function lightenHexColor(hex, percent) {
-    // Elimina el "#" si existe
     hex = hex.replace(/^#/, "");
   
-    // Si es shorthand (#abc), lo expandimos a #aabbcc
     if (hex.length === 3) {
       hex = hex.split("").map((c) => c + c).join("");
     }
@@ -76,7 +74,6 @@ const Tag = ({
             setSelectedOption={(option) =>
               handleChange({ name: "selectedOptionTag", newValue: option })
             }
-            // father={"automate"}
           />
 </div>
   </div>

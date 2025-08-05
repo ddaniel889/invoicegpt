@@ -4,18 +4,14 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
-console.log('🚀 Creando proyecto React compilable...');
 
-// Obtener argumentos
 const projectName = process.argv[2] || 'react-project';
 const outputDir = path.join(process.cwd(), projectName);
 
-// Crear directorio del proyecto
 if (!fs.existsSync(outputDir)) {
   fs.mkdirSync(outputDir, { recursive: true });
 }
 
-// Crear package.json
 const packageJson = {
   name: projectName,
   version: "1.0.0",
@@ -26,7 +22,7 @@ const packageJson = {
   },
   dependencies: {
     react: "^18.2.0",
-    react-dom: "^18.2.0"
+    "react-dom": "^18.2.0"
   },
   devDependencies: {
     "parcel": "^2.9.0"
@@ -38,11 +34,9 @@ fs.writeFileSync(
   JSON.stringify(packageJson, null, 2)
 );
 
-// Crear directorio src
 const srcDir = path.join(outputDir, 'src');
 fs.mkdirSync(srcDir, { recursive: true });
 
-// Crear index.html
 const indexHtml = `<!DOCTYPE html>
 <html>
 <head>
@@ -58,7 +52,6 @@ const indexHtml = `<!DOCTYPE html>
 
 fs.writeFileSync(path.join(srcDir, 'index.html'), indexHtml);
 
-// Crear main.jsx
 const mainJsx = `import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
@@ -71,7 +64,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 
 fs.writeFileSync(path.join(srcDir, 'main.jsx'), mainJsx);
 
-// Crear App.jsx de ejemplo
 const appJsx = `import React, { useState } from 'react';
 import './App.css';
 
@@ -98,7 +90,6 @@ export default App;`;
 
 fs.writeFileSync(path.join(srcDir, 'App.jsx'), appJsx);
 
-// Crear App.css
 const appCss = `.App {
   text-align: center;
   padding: 20px;
@@ -138,7 +129,6 @@ button:hover {
 
 fs.writeFileSync(path.join(srcDir, 'App.css'), appCss);
 
-// Crear README
 const readme = `# ${projectName}
 
 Este es un proyecto React creado con Parcel.

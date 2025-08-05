@@ -30,7 +30,6 @@ const AutomatesComponentIn = ({
   setShowVariableListModal,
   showVariableModalIn,
   setShowVariableModalIn,cardSelected,
-  // setQuestion,
   selectedAgent,
   configuration,
   setConfiguration,
@@ -43,14 +42,12 @@ const AutomatesComponentIn = ({
   const [showFormtoGetQr, setShowFormtoGetQr] = useState(true);
   const [deviceName, setDeviceName] = useState("");
   const { user } = useSelector((state) => state.user);
-  // const gloabalstate = useSelector((state) => state.automate);
   const dispatch = useDispatch();
 
   const [showQrWhatsApp, setShowQrWhatsApp] = useState(false);
   const [qr, setQr] = useState("");
   const whatsappQr = useSelector((state) => state.automate.whatsappQr);
 
-// console.log("cardSelected", cardSelected);
 
 
   useEffect(() => {
@@ -61,365 +58,6 @@ const AutomatesComponentIn = ({
   }, [whatsappQr]);
 
 
-  // const [gmailConfiguration, setGmailConfiguration] = useState({
-  //   type: "Gmail",
-  //   folderLocation: "/Inicio/",
-  //   includeAllRemitents: true,
-  //   subjectExactMatch: true,
-  //   bodyExactMatch: true,
-  //   attachmentExactMatch: true,
-  //   selectedTypes: [],
-  //   addedRemitents: [],
-  //   subjectKeyWords: [],
-  //   bodyKeyWords: [],
-  //   emailConnectionData: [],
-  //   selectedEmailConnection: "",
-  //   fileName: "",
-  //   tags: "",
-  //   notificateAfterExport: false,
-  //   notificateGmail: false,
-  //   notificateWhatsApp: false,
-  //   gmailTo: "",
-  //   gmailSubject: "",
-  //   gmailBody: "",
-  //   whatsAppToNotificate: "",
-  //   whatsAppMessage: "",
-  //   totalAmount: {
-  //     currency: "USD",
-  //     min: 0,
-  //     max: 0,
-  //   },
-
-  //   inputType: true,
-
-  //   labels: null,
-  //   filesExactMatch: false,
-  //   phoneListNotificate: [],
-  //   showContentSelectInfoToProcess: null,
-  //   showContentImport: null,
-  //   showContentExport: null,
-  //   shotContentNotification: null,
-  //   emailListColab: [],
-  //   showContent: {
-  //     info1: false,
-  //     info2: false,
-  //     info3: false,
-  //     info4: false,
-  //     info5: false,
-  //     info6: false,
-  //     info7: false,
-  //     info8: false,
-  //     info9: false,
-  //   },
-  //   actionFrequency: null,
-  // });
-
-  // const [outlookConfiguration, setOutlookConfiguration] = useState({
-  //   type: "Outlook",
-  //   folderLocation: "/Inicio/",
-  //   includeAllRemitents: true,
-  //   subjectExactMatch: true,
-  //   bodyExactMatch: true,
-  //   attachmentExactMatch: true,
-  //   selectedTypes: [],
-  //   addedRemitents: [],
-  //   subjectKeyWords: [],
-  //   bodyKeyWords: [],
-  //   emailConnectionData: [],
-  //   selectedEmailConnection: "",
-  //   fileName: "",
-  //   tags: "",
-  //   notificateAfterExport: false,
-  //   notificateGmail: false,
-  //   notificateWhatsApp: false,
-  //   gmailTo: "",
-  //   gmailSubject: "",
-  //   gmailBody: "",
-  //   whatsAppToNotificate: "",
-  //   whatsAppMessage: "",
-
-  //   inputType: true,
-
-  //   totalAmount: {
-  //     currency: "USD",
-  //     min: 0,
-  //     max: 0,
-  //   },
-  //   labels: null,
-  //   filesExactMatch: false,
-  //   phoneListNotificate: [],
-  //   showContentSelectInfoToProcess: null,
-  //   showContentImport: null,
-  //   showContentExport: null,
-  //   shotContentNotification: null,
-  //   emailListColab: [],
-  //   showContent: {
-  //     info1: false,
-  //     info2: false,
-  //     info3: false,
-  //     info4: false,
-  //     info5: false,
-  //     info6: false,
-  //     info7: false,
-  //     info8: false,
-  //     info9: false,
-  //   },
-  //   actionFrequency: null,
-  // });
-
-  // const [smtpConfiguration, setSmtpConfiguration] = useState({
-  //   type: "SMTP",
-  //   folderLocation: "/Inicio/",
-  //   includeAllRemitents: true,
-  //   subjectExactMatch: true,
-  //   bodyExactMatch: true,
-  //   attachmentExactMatch: true,
-  //   selectedTypes: [],
-  //   addedRemitents: [],
-  //   subjectKeyWords: [],
-  //   bodyKeyWords: [],
-  //   emailConnectionData: [],
-  //   selectedEmailConnection: "",
-  //   fileName: "",
-  //   tags: "",
-  //   notificateAfterExport: false,
-  //   notificateGmail: false,
-  //   notificateWhatsApp: false,
-  //   gmailTo: "",
-  //   gmailSubject: "",
-  //   gmailBody: "",
-  //   whatsAppToNotificate: "",
-  //   whatsAppMessage: "",
-
-  //   inputType: true,
-
-  //   totalAmount: {
-  //     currency: "USD",
-  //     min: 0,
-  //     max: 0,
-  //   },
-  //   labels: null,
-  //   filesExactMatch: false,
-  //   phoneListNotificate: [],
-  //   showContentSelectInfoToProcess: null,
-  //   showContentImport: null,
-  //   showContentExport: null,
-  //   shotContentNotification: null,
-  //   emailListColab: [],
-  //   showContent: {
-  //     info1: false,
-  //     info2: false,
-  //     info3: false,
-  //     info4: false,
-  //     info5: false,
-  //     info6: false,
-  //     info7: false,
-  //     info8: false,
-  //     info9: false,
-  //   },
-  //   actionFrequency: null,
-  // });
-
-  // const [whatsAppConfiguration, setWhatsAppConfiguration] = useState({
-  //   type: "WhatsApp",
-  //   phoneNumber: "",
-  //   folderLocation: "/Inicio/",
-  //   selectedWhatsAppConnection: "",
-  //   whatsAppConnectionData: [],
-  //   phoneNumbers: [],
-  //   notificateAfterExport: false,
-  //   notificateGmail: false,
-  //   notificateWhatsApp: false,
-  //   gmailTo: "",
-  //   gmailSubject: "",
-  //   gmailBody: "",
-  //   whatsAppMessage: "",
-  //   inputType: true,
-  //   showContent: {
-  //     info1: false,
-  //     info2: false,
-  //     info3: false,
-  //     info4: false,
-  //     info5: false,
-  //     info6: false,
-  //     info7: false,
-  //     info8: false,
-  //     info9: false,
-  //   },
-  //   actionFrequency: null,
-  // });
-
-  // const [googleDriveConfiguration, setGoogleDriveConfiguration] = useState({
-  //   type: "Google Drive",
-  //   folderLocation: "/Inicio/",
-  //   selectedGoogleDriveConnection: "",
-  //   googleDriveConnectionData: [],
-  //   filesKeyWords: [],
-  //   filesKeyWordsExactMatch: true,
-  //   selectedFileTypes: [],
-  //   allowAllFileTypes: true,
-  //   changeFileName: false,
-  //   fileName: "",
-  //   notificateAfterExport: true,
-  //   notificateGmail: false,
-  //   notificateWhatsApp: false,
-  //   gmailTo: "",
-  //   gmailSubject: "",
-  //   gmailBody: "",
-  //   whatsAppToNotificate: "",
-  //   whatsAppMessage: "",
-  //   inputType: true,
-  //   showContent: {
-  //     info1: false,
-  //     info2: false,
-  //     info3: false,
-  //     info4: false,
-  //     info5: false,
-  //     info6: false,
-  //     info7: false,
-  //     info8: false,
-  //     info9: false,
-  //   },
-  //   actionFrequency: null,
-  // });
-
-  // const [dropBoxConfiguration, setDropBoxConfiguration] = useState({
-  //   type: "Dropbox",
-  //   folderLocation: "/Inicio/",
-  //   selectedDropboxConnection: "",
-  //   dropboxConnectionData: [],
-  //   filesKeyWords: [],
-  //   filesKeyWordsExactMatch: true,
-  //   selectedFileTypes: [],
-  //   allowAllFileTypes: true,
-  //   changeFileName: false,
-  //   fileName: "",
-  //   notificateAfterExport: true,
-  //   notificateGmail: false,
-  //   notificateWhatsApp: false,
-  //   gmailTo: "",
-  //   gmailSubject: "",
-  //   gmailBody: "",
-  //   whatsAppToNotificate: "",
-  //   whatsAppMessage: "",
-  //   inputType: true,
-  //   showContent: {
-  //     info1: false,
-  //     info2: false,
-  //     info3: false,
-  //     info4: false,
-  //     info5: false,
-  //     info6: false,
-  //     info7: false,
-  //     info8: false,
-  //     info9: false,
-  //   },
-  //   actionFrequency: null,
-  // });
-
-  // const [oneDriveConfiguration, setOneDriveConfiguration] = useState({
-  //   type: "One Drive",
-  //   folderLocation: "/Inicio/",
-  //   includeAllRemitents: true,
-  //   subjectExactMatch: true,
-  //   bodyExactMatch: true,
-  //   attachmentExactMatch: true,
-  //   selectedTypes: [],
-  //   addedRemitents: [],
-  //   subjectKeyWords: [],
-  //   bodyKeyWords: [],
-  //   emailConnectionData: [],
-  //   selectedEmailConnection: "",
-  //   fileName: "",
-  //   tags: "",
-  //   notificateAfterExport: false,
-  //   notificateGmail: false,
-  //   notificateWhatsApp: false,
-  //   gmailTo: "",
-  //   gmailSubject: "",
-  //   gmailBody: "",
-  //   whatsAppToNotificate: "",
-  //   whatsAppMessage: "",
-  //   totalAmount: {
-  //     currency: "USD",
-  //     min: 0,
-  //     max: 0,
-  //   },
-
-  //   inputType: true,
-
-  //   labels: null,
-  //   filesExactMatch: false,
-  //   phoneListNotificate: [],
-  //   showContentSelectInfoToProcess: null,
-  //   showContentImport: null,
-  //   showContentExport: null,
-  //   shotContentNotification: null,
-  //   emailListColab: [],
-  //   showContent: {
-  //     info1: false,
-  //     info2: false,
-  //     info3: false,
-  //     info4: false,
-  //     info5: false,
-  //     info6: false,
-  //     info7: false,
-  //     info8: false,
-  //     info9: false,
-  //   },
-  //   actionFrequency: null,
-  // });
-
-  // const [sharepointConfiguration, setSharepointConfiguration] = useState({
-  //   type: "Sharepoint",
-  //   folderLocation: "/Inicio/",
-  //   includeAllRemitents: true,
-  //   subjectExactMatch: true,
-  //   bodyExactMatch: true,
-  //   attachmentExactMatch: true,
-  //   selectedTypes: [],
-  //   addedRemitents: [],
-  //   subjectKeyWords: [],
-  //   bodyKeyWords: [],
-  //   emailConnectionData: [],
-  //   selectedEmailConnection: "",
-  //   fileName: "",
-  //   tags: "",
-  //   notificateAfterExport: false,
-  //   notificateGmail: false,
-  //   notificateWhatsApp: false,
-  //   gmailTo: "",
-  //   gmailSubject: "",
-  //   gmailBody: "",
-  //   whatsAppToNotificate: "",
-  //   whatsAppMessage: "",
-  //   totalAmount: {
-  //     currency: "USD",
-  //     min: 0,
-  //     max: 0,
-  //   },
-  //   actionFrequency: null,
-  //   inputType: true,
-  //   labels: null,
-  //   filesExactMatch: false,
-  //   phoneListNotificate: [],
-  //   showContentSelectInfoToProcess: null,
-  //   showContentImport: null,
-  //   showContentExport: null,
-  //   shotContentNotification: null,
-  //   emailListColab: [],
-  //   showContent: {
-  //     info1: false,
-  //     info2: false,
-  //     info3: false,
-  //     info4: false,
-  //     info5: false,
-  //     info6: false,
-  //     info7: false,
-  //     info8: false,
-  //     info9: false,
-  //   },
-  // });
 
   useEffect(() => {
     function clearObject(obj) {
@@ -436,55 +74,13 @@ const AutomatesComponentIn = ({
       return newConfigurationData;
     });
 
-    // setSharepointConfiguration((prev) => {
-    //   const newConfigurationData = clearObject(prev);
-    //   return newConfigurationData;
-    // });
-    // setDropBoxConfiguration((prev) => {
-    //   const newConfigurationData = clearObject(prev);
-    //   return newConfigurationData;
-    // });
-    // setOneDriveConfiguration((prev) => {
-    //   const newConfigurationData = clearObject(prev);
-    //   return newConfigurationData;
-    // });
-    // setGoogleDriveConfiguration((prev) => {
-    //   const newConfigurationData = clearObject(prev);
-    //   return newConfigurationData;
-    // });
-    // setGmailConfiguration((prev) => {
-    //   const newConfigurationData = clearObject(prev);
-    //   return newConfigurationData;
-    // });
-    // setOutlookConfiguration((prev) => {
-    //   const newConfigurationData = clearObject(prev);
-    //   return newConfigurationData;
-    // });
-    // setWhatsAppConfiguration((prev) => {
-    //   const newConfigurationData = clearObject(prev);
-    //   return newConfigurationData;
-    // });
 
   }, [type]);
 
   useEffect(() => {
     if (automationData) {
       setConfiguration(automationData)
-      // if (automationData.type === "WhatsApp") {
-      //   setWhatsAppConfiguration(automationData);
-      // } else if (automationData.type === "Gmail") {
-      //   setGmailConfiguration(automationData);
-      // } else if (automationData.type === "Outlook") {
-      //   setOutlookConfiguration(automationData);
-      // } else if (automationData.type === "Google Drive") {
-      //   setGoogleDriveConfiguration(automationData);
-      // } else if (automationData.type === "Dropbox") {
-      //   setDropBoxConfiguration(automationData);
-      // } else if (automationData.type === "One Drive") {
-      //   setOneDriveConfiguration(automationData);
-      // } else if (automationData.type === "Sharepoint") {
-      //   setSharepointConfiguration(automationData);
-      // }
+     
     }
   }, [automationData]);
 
@@ -497,42 +93,7 @@ const AutomatesComponentIn = ({
           ...configuration,
           type: type,
         }
-        // if (type === "Gmail") {
-        //   selectedAutomationData = {
-        //     ...gmailConfiguration,
-        //     type: type,
-        //   };
-        // } else if (type === "Outlook") {
-        //   selectedAutomationData = {
-        //     ...outlookConfiguration,
-        //     type: type,
-        //   };
-        // } else if (type === "WhatsApp") {
-        //   selectedAutomationData = {
-        //     ...whatsAppConfiguration,
-        //     type: type,
-        //   };
-        // } else if (type === "Google Drive") {
-        //   selectedAutomationData = {
-        //     ...googleDriveConfiguration,
-        //     type: type,
-        //   };
-        // } else if (type === "Dropbox") {
-        //   selectedAutomationData = {
-        //     ...dropBoxConfiguration,
-        //     type: type,
-        //   };
-        // } else if (type === "One Drive") {
-        //   selectedAutomationData = {
-        //     ...oneDriveConfiguration,
-        //     type: type,
-        //   };
-        // } else if (type === "Sharepoint") {
-        //   selectedAutomationData = {
-        //     ...sharepointConfiguration,
-        //     type: type,
-        //   };
-        // }
+      
         if (
           type === "Gmail" ||
           type === "Outlook" ||
@@ -543,7 +104,6 @@ const AutomatesComponentIn = ({
           type === "Sharepoint"
         ) {
           if (user && selectedAutomationData?.id) {
-            console.log('actualizando automatizacoin',selectedAutomationData)
             dispatch(
               updateAutomation({
                 automationId: selectedAutomationData?._id,
@@ -552,7 +112,6 @@ const AutomatesComponentIn = ({
               })
             );
           } else if (user) {
-            console.log('creando automatizacion')
             dispatch(
               createAutomation({
                 userId: user?.id,
@@ -613,177 +172,11 @@ const AutomatesComponentIn = ({
                 setShowVariableListModal={setShowVariableListModal}
                 showVariableModal={showVariableModalIn}
                 setShowVariableModal={setShowVariableModalIn}
-                // setQuestion={setQuestion}
                 selectedAgent={selectedAgent}
                 toggleChatSettings={toggleChatSettings}
                 setToggleChatSettings={setToggleChatSettings}
               />
-      {/* {(() => {
-        switch (type) {
-          case "Gmail":
-            return (
-              <AutomateCreateIn
-                type={type}
-                configuration={gmailConfiguration}
-                setConfiguration={setGmailConfiguration}
-                setShowCategory={handlePopUps}
-                formAutomateContainerRef={formAutomateContainerRef}
-                iconType={<GmailIcon height={"25px"} width={"25px"} />}
-                IconHeaderModAddConnection={GmailIcon}
-                typeVariableModal={typeVariableModal}
-                setTypeVariableModal={setTypeVariableModal}
-                showVariableListModal={showVariableListModal}
-                setShowVariableListModal={setShowVariableListModal}
-                showVariableModal={showVariableModalIn}
-                setShowVariableModal={setShowVariableModalIn}
-                // setQuestion={setQuestion}
-                selectedAgent={selectedAgent}
-              />
-            );
-          case "Outlook":
-            return (
-              <AutomateCreateIn
-                type={type}
-                configuration={outlookConfiguration}
-                setConfiguration={setOutlookConfiguration}
-                setShowCategory={handlePopUps}
-                formAutomateContainerRef={formAutomateContainerRef}
-                iconType={<OutlookIcon height={"25px"} width={"25px"} />}
-                IconHeaderModAddConnection={OutlookIcon}
-                typeVariableModal={typeVariableModal}
-                setTypeVariableModal={setTypeVariableModal}
-                showVariableListModal={showVariableListModal}
-                setShowVariableListModal={setShowVariableListModal}
-                showVariableModal={showVariableModalIn}
-                setShowVariableModal={setShowVariableModalIn}
-                // setQuestion={setQuestion}
-                selectedAgent={selectedAgent}
-              />
-            );
-          case "SMTP":
-            return (
-              <AutomateCreateIn
-                type={type}
-                configuration={smtpConfiguration}
-                setConfiguration={setSmtpConfiguration}
-                setShowCategory={handlePopUps}
-                formAutomateContainerRef={formAutomateContainerRef}
-                iconType={<EmailIcon height={"25px"} width={"25px"} />}
-                IconHeaderModAddConnection={EmailIcon}
-                typeVariableModal={typeVariableModal}
-                setTypeVariableModal={setTypeVariableModal}
-                showVariableListModal={showVariableListModal}
-                setShowVariableListModal={setShowVariableListModal}
-                showVariableModal={showVariableModalIn}
-                setShowVariableModal={setShowVariableModalIn}
-                // setQuestion={setQuestion}
-                selectedAgent={selectedAgent}
-              />
-            );
-          case "Google Drive":
-            return (
-              <AutomateCreateIn
-                type={type}
-                configuration={googleDriveConfiguration}
-                setConfiguration={setGoogleDriveConfiguration}
-                setShowCategory={handlePopUps}
-                formAutomateContainerRef={formAutomateContainerRef}
-                iconType={<DriveIcon height={"25px"} width={"25px"} />}
-                IconHeaderModAddConnection={DriveIcon}
-                typeVariableModal={typeVariableModal}
-                setTypeVariableModal={setTypeVariableModal}
-                showVariableListModal={showVariableListModal}
-                setShowVariableListModal={setShowVariableListModal}
-                showVariableModal={showVariableModalIn}
-                setShowVariableModal={setShowVariableModalIn}
-                // setQuestion={setQuestion}
-                selectedAgent={selectedAgent}
-              />
-            );
-          case "Dropbox":
-            return (
-              <AutomateCreateIn
-                type={type}
-                configuration={dropBoxConfiguration}
-                setConfiguration={setDropBoxConfiguration}
-                setShowCategory={handlePopUps}
-                formAutomateContainerRef={formAutomateContainerRef}
-                iconType={<DropboxIcon height={"25px"} width={"25px"} />}
-                IconHeaderModAddConnection={DropboxIcon}
-                typeVariableModal={typeVariableModal}
-                setTypeVariableModal={setTypeVariableModal}
-                showVariableListModal={showVariableListModal}
-                setShowVariableListModal={setShowVariableListModal}
-                showVariableModal={showVariableModalIn}
-                setShowVariableModal={setShowVariableModalIn}
-                // setQuestion={setQuestion}
-                selectedAgent={selectedAgent}
-              />
-            );
-          case "WhatsApp":
-            return (
-              <AutomateCreateIn
-                type={type}
-                configuration={whatsAppConfiguration}
-                setConfiguration={setWhatsAppConfiguration}
-                setShowCategory={handlePopUps}
-                formAutomateContainerRef={formAutomateContainerRef}
-                iconType={<WhatsAppIcon height={"28px"} width={"28px"} />}
-                IconHeaderModAddConnection={WhatsAppIcon}
-                typeVariableModal={typeVariableModal}
-                setTypeVariableModal={setTypeVariableModal}
-                showVariableListModal={showVariableListModal}
-                setShowVariableListModal={setShowVariableListModal}
-                showVariableModal={showVariableModalIn}
-                setShowVariableModal={setShowVariableModalIn}
-                // setQuestion={setQuestion}
-                selectedAgent={selectedAgent}
-              />
-            );
-          case "One Drive":
-            return (
-              <AutomateCreateIn
-                type={type}
-                configuration={oneDriveConfiguration}
-                setConfiguration={setOneDriveConfiguration}
-                setShowCategory={handlePopUps}
-                formAutomateContainerRef={formAutomateContainerRef}
-                iconType={<OneDriveIcon height={"25px"} width={"25px"} />}
-                IconHeaderModAddConnection={OneDriveIcon}
-                typeVariableModal={typeVariableModal}
-                setTypeVariableModal={setTypeVariableModal}
-                showVariableListModal={showVariableListModal}
-                setShowVariableListModal={setShowVariableListModal}
-                showVariableModal={showVariableModalIn}
-                setShowVariableModal={setShowVariableModalIn}
-                // setQuestion={setQuestion}
-                selectedAgent={selectedAgent}
-              />
-            );
-          case "Sharepoint":
-            return (
-              <AutomateCreateIn
-                type={type}
-                configuration={sharepointConfiguration}
-                setConfiguration={setSharepointConfiguration}
-                setShowCategory={handlePopUps}
-                formAutomateContainerRef={formAutomateContainerRef}
-                iconType={<SharepointIcon height={"25px"} width={"25px"} />}
-                IconHeaderModAddConnection={SharepointIcon}
-                typeVariableModal={typeVariableModal}
-                setTypeVariableModal={setTypeVariableModal}
-                showVariableListModal={showVariableListModal}
-                setShowVariableListModal={setShowVariableListModal}
-                showVariableModal={showVariableModalIn}
-                setShowVariableModal={setShowVariableModalIn}
-                // setQuestion={setQuestion}
-                selectedAgent={selectedAgent}
-              />
-            );
-          default:
-            return <></>;
-        }
-      })()} */}
+     
        <VariableModal
                 setShowVariableModal={setShowCategory}
                 VariableModal={showCategory}
@@ -791,89 +184,7 @@ const AutomatesComponentIn = ({
                 configuration={configuration}
                 setConfiguration={setConfiguration}
               />
-      {/* {(() => {
-        switch (type) {
-          case "Gmail":
-            return (
-              <VariableModal
-                setShowVariableModal={setShowCategory}
-                VariableModal={showCategory}
-                type={"category"}
-                configuration={gmailConfiguration}
-                setConfiguration={setGmailConfiguration}
-              />
-
-            );
-          case "Outlook":
-            return (
-              <VariableModal
-                setShowVariableModal={setShowCategory}
-                VariableModal={showCategory}
-                type={"category"}
-                configuration={outlookConfiguration}
-                setConfiguration={setOutlookConfiguration}
-              />
-              
-            );
-          case "Google Drive":
-            return (
-              <VariableModal
-                setShowVariableModal={setShowCategory}
-                VariableModal={showCategory}
-                type={"category"}
-                configuration={googleDriveConfiguration}
-                setConfiguration={setGoogleDriveConfiguration}
-              />
-              
-            );
-          case "Dropbox":
-            return (
-              <VariableModal
-                setShowVariableModal={setShowCategory}
-                VariableModal={showCategory}
-                type={"category"}
-                configuration={dropBoxConfiguration}
-                setConfiguration={setDropBoxConfiguration}
-              />
-              
-            );
-          case "WhatsApp":
-            return (
-              <VariableModal
-                setShowVariableModal={setShowCategory}
-                VariableModal={showCategory}
-                type={"category"}
-                configuration={whatsAppConfiguration}
-                setConfiguration={setWhatsAppConfiguration}
-              />
-              
-            );
-          case "One Drive":
-            return (
-              <VariableModal
-                setShowVariableModal={setShowCategory}
-                VariableModal={showCategory}
-                type={"category"}
-                configuration={oneDriveConfiguration}
-                setConfiguration={setOneDriveConfiguration}
-              />
-              
-            );
-          case "Sharepoint":
-            return (
-              <VariableModal
-                setShowVariableModal={setShowCategory}
-                VariableModal={showCategory}
-                type={"category"}
-                configuration={sharepointConfiguration}
-                setConfiguration={setSharepointConfiguration}
-              />
-              
-            );
-          default:
-            return null;
-        }
-      })()} */}
+      
 
       {showQrWhatsApp && (
         <AddConnectionModal
@@ -883,7 +194,6 @@ const AutomatesComponentIn = ({
           IconHeader={<WhatsAppIcon height={"30px"} width={"30px"} />}
           custonHeight="auto"
           customCss={"customCss"}
-          // setQuestion={setQuestion}
           selectedAgent={selectedAgent}
         >
           {qr ? (

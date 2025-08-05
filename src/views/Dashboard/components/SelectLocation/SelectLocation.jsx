@@ -3,7 +3,6 @@ import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import styles from "./SelectLocation.module.css";
-// import closeGray from "../../assets/closeGray.svg";
 import folderIcon from "../../assets/S3/folderIcon.svg";
 import curvedLine from "../../assets/S3/curvedLine.svg";
 import CustomCheckboxWithLabel from "../CustomCheckboxWithLabel/CustomCheckboxWithLabel";
@@ -183,9 +182,6 @@ const SelectLocation = ({
               )}
 
               <span>
-                {/* {folderName === `${user?.id}` ? "/Inicio" : `/${renderFolderName(folderName)}`} */}
-                {/* {folderName === `${user?.id}` ? "/Inicio" : `/${currentPath}`} */}
-                {/* {folderName === `${user?.id}` ? "/Inicio" : `/${path.split("/").pop() || "Not found"}`} */}
                  {folderName === `${user?.id}` ? "/Inicio" : `/${currentPath?.split("/")?.slice(1,2)?.join("") || "Not found"}`}
               </span>
             </div>
@@ -241,7 +237,6 @@ const SelectLocation = ({
         const userLocalStorage = localStorage.getItem("user");
         const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
 
-        console.log('esto es selectedLocation',selectedLocation)
        
         await handleFileUpload(file, location,"","","","",selectedLocation);
         await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken }));

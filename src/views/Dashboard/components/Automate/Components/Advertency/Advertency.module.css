@@ -4,8 +4,8 @@
   gap: 20px;
   padding: 5px;
   padding-left: 20px;
-  border-left: 2px solid #11a380;
-  background-color: #16c09816;
+  border-left: 2px solid var(--_10a37f-background);
+  background-color: var(--_16c09816-background);
   color: #4f5660;
   font-size: 12px;
   margin-top: 10px;
@@ -18,7 +18,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #11a380;
+  background-color: var(--_10a37f-background);
   min-width: 15px;
   max-width: 15px;
   height: 15px;

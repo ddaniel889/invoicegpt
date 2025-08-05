@@ -190,7 +190,7 @@
   min-width: 20px;
   height: 20px;
      font-size: 16px;
-     background-color: #ECECF1;
+     background-color: var(--f0-border);
      display: flex;
      align-items: center;
      justify-content: center;
@@ -238,7 +238,7 @@ display: flex;
     gap: 5px;
 
     span{
-      color: #10a37f;
+      color: var(--_10a37f-background);
     }
 }
 .textAndDragContainer{
@@ -308,6 +308,9 @@ display: flex;
                 span {
                     display: none;
                 }
+            }
+            .iconTable path:last-child {
+                fill: var(--white);
             }
 
             .menuItemIcon {
@@ -385,7 +388,7 @@ display: flex;
   
               label {
                   font-size: 10px;
-                  color: var(--d9d9e3-border);
+                  color: var(--white);
                   margin-left: auto;
                   background: red;
                   margin: 0px;

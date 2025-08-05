@@ -37,9 +37,6 @@ const SelectAgentModal = ({ close, setState  }) => {
      const [searchTerm, setSearchTerm] = useState("");
      const [selectedOption, setSelectedOption] = useState({});
 
-  // const close = () => {
-  //   setState(false);
-  // };
 
   const fetchImages = async (agentIds) => {
     try {
@@ -147,7 +144,7 @@ const SelectAgentModal = ({ close, setState  }) => {
                  <Button
                                headerStyle={{
                                  all: "unset",
-                                 background: "#ececf1",
+                                 background: "var(--f0-border)",
                                  color: "var(--_6-color)",
                                  padding: "1.5px 4.5px",
                                  borderRadius: "4px", fontWeight: 300, cursor: "pointer", fontSize: "12px", marginRight: "4px"
@@ -183,7 +180,6 @@ const SelectAgentModal = ({ close, setState  }) => {
             <div
               className={styles.agentInfo}
               onClick={() => {
-                console.log('seleccionando este agente:',agent)
                 dispatch(setSelectedAgent({
                   _id: agent._id,
                   ImageEmpty: agent.image,
@@ -193,7 +189,6 @@ const SelectAgentModal = ({ close, setState  }) => {
                 }));
                 navigate(`/admin/chat/${agent._id}/${uuidv4()}`, {
                   state: {
-                    // rowId: question,
                     typeAutomate: true,
                   },
                 });

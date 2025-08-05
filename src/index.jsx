@@ -20,8 +20,6 @@ import { loginToManager, getAllNotificationsNotViewed } from "./actions/user";
 import { getAllUserAutomations } from "./actions/automate";
 import { getUserFiles } from "./actions/scaleway";
 
-
-// import { AppProvider } from "./context/AppContext.js";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 
 import store from "./utils/store";
@@ -34,7 +32,6 @@ import FreeTrial from "./views/Dashboard/screens/FreeTrial/FreeTrial.jsx";
 import DashboardLogin from "./views/Dashboard/screens/DashboardLogin/DashboardLogin.jsx";
 
 import Transactions from "./views/Dashboard/screens/Transactions/Transactions.jsx";
-// import UnPayment from "./views/Dashboard/screens/UnPayment/UnPayment.jsx";
 import ArticlesTransactions from "./views/Dashboard/screens/ArticlesTransactions/ArticlesTransactions.jsx";
 import Assets from "./views/Dashboard/screens/Assets/Assets.jsx";
 import NewAsset from "./views/Dashboard/components/NewAsset/NewAsset.jsx"
@@ -62,10 +59,6 @@ import CalendarView from "./views/Dashboard/screens/CalendarView/CalendarView.js
 
 import NewsView from "./views/Dashboard/screens/News/News.jsx";
 
-// import NotificationDemo from "./components/NotificationDemo.jsx";
-
-
-
 import PanelTemplateWrapper from "./views/Dashboard/components/PanelTemplate/PanelTemplateWrapper.jsx";
 
 import ExploreCommuniti from "./views/Dashboard/screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
@@ -80,46 +73,65 @@ const Layout = () => {
     const navigate = useNavigate();
 
     const { user, loading } = useAuth();
-    const { theme, colorCustom } = useSelector(state => state.theme);
+    const { theme, themeColor } = useSelector(state => state.theme);
     const [init, setInit] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const location = useLocation();
     const backgroundLocation = location.state?.backgroundLocation;
     const {userFiles} =    useSelector((state) => state.scaleway);
-    // const state = location.state;
 
     const dispatch = useDispatch();
 
-    function generarColoresDesdeBase(baseHex) {
+    function generateColorsFromBase(baseHex) {
       const base = tinycolor(baseHex);
 
       const color2 = base.clone().lighten(10).toHexString();
+      // create variants with .8 .6 .5 alpha
+      const color2_8 = base.clone().lighten(10).setAlpha(0.8).toHex8String();
+      const color2_6 = base.clone().lighten(10).setAlpha(0.6).toHex8String();
+      const color2_5 = base.clone().lighten(10).setAlpha(0.5).toHex8String();
+      const color2_4 = base.clone().lighten(10).setAlpha(0.4).toHex8String();
+
       const color3 = tinycolor.mix('#ffffff', base, 90).toHexString();
       const color4 = base.clone().lighten(10).setAlpha(0.13).toHex8String();
       const color5 = color2;
       const color6 = base.clone().lighten(10).setAlpha(0.18).toHex8String();
 
+      const baseDarken = base.clone().darken(10).toHexString();
       return {
-        '--_10a37f-background': base.toHexString(),
+        '--_10a37f-background': base.toHexString(), //used in almost everything!
+
+        '--10b981-background': base.toHexString(), //used in stats bars
+        '--_0b745a-background': baseDarken, //used in hover of btns
+
+
+        '--_10a37f-background-2': color2, //used in the bg of btns with alpha 0.2
+        '--_10a37f-background-4': color2_4, //used in the bg of btns with alpha 0.4
+        '--_10a37f-background-5': color2_5, //used in the bg of btns with alpha 0.5
+        '--_10a37f-background-6': color2_6, //used in the bg of btns with alpha 0.6
+        '--_10a37f-background-8': color2_8, //used in the bg of btns with alpha 0.8
+
         '--_16c098-background': color2,
         '--e6fff9-background': color3,
         '--_16c09821-background': color4,
+
         '--_16c098-color': color5,
-        '--_16c0982e-background': color6
+
+        '--_16c0982e-background': color6,
+
+        '--16C097-fill': color2, //used in the fill of icons
+        
       };
     }
 
     let component = <Loading />;
 
 
-    // let userData = null;
-
     useEffect(() => {
       const checkUser = async () => {
         let user = await localStorage.getItem("user");
         if (user) {
           const userData = JSON.parse(user);
-          console.log('userData', userData)
 
           if (userData?.accessToken) {
             dispatch(
@@ -136,8 +148,6 @@ const Layout = () => {
     }, []);
 
 
-    // -------------------------------------------------------------
-
     const getNotificationsFnPending = async () => {
       try {
         const response = await dispatch(
@@ -147,58 +157,6 @@ const Layout = () => {
         console.error("Error fetching notifications:", error);
       }
     };
-
-
-    // useEffect(() => {
-    //   const checkUser = async () => {
-    //     let user = await localStorage.getItem("user");
-    //     if (user) {
-    //       const userData = JSON.parse(user);
-
-    //       if (userData?.accessToken) {
-    //         dispatch(
-    //           loginToManager({
-    //             accessToken: userData?.accessToken,
-    //           })
-    //         );
-
-    //         // dispatch(
-    //         //   getAllUserAutomations({
-    //         //     userId: user.id,
-    //         //     token: parsedUser.accessToken,
-    //         //   })
-    //         // );
-    //         // dispatch(
-    //         //   getUserFiles({ userId: user.id, token: parsedUser.accessToken })
-    //         // );
-
-    //         // getNotificationsFnPending().then()
-
-    //       }
-    //     }
-    //   };
-    //   checkUser();
-    // }, []);
-
-    // useEffect(() => {
-    //   const userLocalStorage = localStorage.getItem("user");
-    //   const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
-
-    //   if (user && user.id && parsedUser && parsedUser.accessToken) {
-    //     // dispatch(
-    //     //   getAllUserAutomations({
-    //     //     userId: user.id,
-    //     //     token: parsedUser.accessToken,
-    //     //   })
-    //     // );
-    //     // dispatch(
-    //     //   getUserFiles({ userId: user.id, token: parsedUser.accessToken })
-    //     // );
-    //     //   getNotificationsFnPending().then()
-    //   }
-    // }, [user, localStorage.getItem("user")]);
-
-    // -------------------------------------------------------------
 
 
     useEffect(() => {
@@ -214,41 +172,22 @@ const Layout = () => {
 
       }, 666);
 
-      // ---------------
-      // if (user) {
-      //   console.log('automate', user)
-      //   dispatch(
-      //     getAllUserAutomations({
-      //       userId: user.id,
-      //       token: user.accessToken,
-      //     })
-      //   );
-      //   dispatch(
-      //     getUserFiles({
-      //       userId: user.id,
-      //       token: user.accessToken
-      //     })
-      //   );
-
-      //   getNotificationsFnPending().then()
-      // }
+     
 
       return () => clearTimeout(timer);
     }, [user]);
 
     useEffect(() => {
-      console.log('entra en useEffect de index')
       if (user) {
         const userLocalStorage = localStorage.getItem("user");
         const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
-        console.log('automate', user)
         dispatch(
           getAllUserAutomations({
             userId: user.id,
             token: parsedUser.accessToken,
           })
         );
-        if(userFiles.length == 0){
+        if(userFiles?.length == 0){
         dispatch(
           getUserFiles({
             userId: user.id,
@@ -274,38 +213,26 @@ const Layout = () => {
     }, []);
 
     useEffect(() => {
-      if (theme === "custom" && colorCustom) {
-        const colors = generarColoresDesdeBase(colorCustom);
-        Object.entries(colors).forEach(([key, value]) => { document.documentElement.style.setProperty(key, value); });
-      }
+     // if (theme === "custom" && colorCustom) {
+     //   const colors = generarColoresDesdeBase(colorCustom);
+     //   Object.entries(colors).forEach(([key, value]) => { document.documentElement.style.setProperty(key, value); });
+     // }
 
+      // get theme color and update it
+      const colors = generateColorsFromBase(themeColor);
+      Object.entries(colors).forEach(([key, value]) => { document.documentElement.style.setProperty(key, value); });
+
+
+      // set theme in html tag
       document.documentElement.setAttribute("data-theme", theme);
-      if (theme === "light") {
-        document.documentElement.style.setProperty("--_10a37f-background", "#10a37f");
-        document.documentElement.style.setProperty("--_16c098-background", "#16c098");
-        document.documentElement.style.setProperty("--e6fff9-background", "#e6fff9");
-        document.documentElement.style.setProperty("--_16c09821-background", "#16c09821");
-        document.documentElement.style.setProperty("--_16c098-color", "#16c098");
-        document.documentElement.style.setProperty("--_16c0982e-background", "#16c0982e");
-      }
-    }, [theme, colorCustom]);
-
-    // const [isLoading, setIsLoading] = useState(true);
+      
+    }, [theme, themeColor]);
 
     if (!init || isLoading || loading) {
       return component;
-      // if(isLoading) {
-      //   return <Loading />;
-      // } 
+ 
     }
 
-    // if (!user) {
-    //   return (
-    //     <Routes>
-    //       <Route path="*" element={<LandingPage />} />
-    //     </Routes>
-    //   );
-    // }
 
     return (
       <>
@@ -315,7 +242,6 @@ const Layout = () => {
           <Route path="/tables/:id/settings/*" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
           <Route path="/tables/:id" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
 
-          {/* <Route path="/api" element={<PanelTemplateWrapper><ApiPage /></PanelTemplateWrapper>}></Route> */}
 
           <Route path="/news" element={<PanelTemplateWrapper><NewsView /></PanelTemplateWrapper>}></Route>
           <Route path="/news/*" element={<PanelTemplateWrapper><NewsView /></PanelTemplateWrapper>}></Route>
@@ -375,7 +301,6 @@ const Layout = () => {
       <I18nextProvider i18n={i18n}>
         <DndProvider backend={HTML5Backend}>
           <Provider store={store}>
-            {/* <AppProvider> */}
             <AuthProvider>
               <BrowserRouter>
                 <Routes >
@@ -406,7 +331,6 @@ const Layout = () => {
                 </Routes>
               </BrowserRouter>
             </AuthProvider>
-            {/* </AppProvider> */}
           </Provider>
         </DndProvider>
       </I18nextProvider>

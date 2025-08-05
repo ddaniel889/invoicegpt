@@ -79,13 +79,13 @@
          stroke:#0D0D0D
       }
       .activeIcon {
-        color: #10a37f;
-        fill: #10a37f;
-        /* stroke:#10a37f; */
+        color: var(--_10a37f-background);
+        fill: var(--_10a37f-background);
+        /* stroke:var(--_10a37f-background); */
       }
       .activeIconStoke{
-         color: #10a37f;
-          stroke:#10a37f; 
+         color: var(--_10a37f-background);
+          stroke:var(--_10a37f-background); 
       }
     
     }

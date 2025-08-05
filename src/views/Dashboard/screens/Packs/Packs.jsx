@@ -8,7 +8,6 @@ import SubtitleTemplate from "../../components/SubtitleTemplate/SubtitleTemplate
 import { ReactComponent as EntradaIcon } from "../../assets/entradaIcon.svg";
 import { ReactComponent as EstructuracionIcon } from "../../assets/estructuracionIcon.svg";
 import { ReactComponent as SalidaIcon } from "../../assets/salidaIcon.svg";
-// Función para envolver la primera palabra en un span
 const wrapFirstWordInSpan = (text) => {
   if (!text) return "";
   const words = text.split(" ");

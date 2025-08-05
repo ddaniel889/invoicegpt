@@ -22,22 +22,7 @@ const {
   getAllUserAutomationsByInputSeachController,
   filterGptController,
   filterImageGptController,
-
-
-
-  // driveAuthController,
-  // driveRedirectController,
-  // driveIsAuthenticatedController,
-  // driveLogOutController,
-  // driveFiles,
-
   importConnectionAttachmentController,
-
-
-  // getTelematelTokenController,
-  // telematelIsAuthenticatedController,
-  // telematelFilesController,
-
   promptAutomateController,
   getSelectedAutomationsController,
 } = require("../controllers/automate");

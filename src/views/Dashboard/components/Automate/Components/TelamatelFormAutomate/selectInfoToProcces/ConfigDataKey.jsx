@@ -57,7 +57,6 @@ const ConfigDataKey = ({
   setRoleAutomate,
   selectedAutomates,
   setSelectedAutomates
-  // setTypeAutomate={setTypeAutomate}
 }) => {
   const [t] = useTranslation("AutomatesComponent");
   const data = AutomateDataComponent();
@@ -295,9 +294,6 @@ const ConfigDataKey = ({
   const getSelectedAutomation = async () => {
    const res = await dispatch(getSelectedAutomationsAction({ids:configuration?.automateSelected}))
    setSelectedAutomates(res.payload.data)
-  //  if(res?.payload?.success){
-  //  }
-   console.log('getSelectedAutomation',res)
   }
 
   useEffect(() => {
@@ -325,7 +321,6 @@ const ConfigDataKey = ({
             style={{
               display: "flex",
               alignItems: "center",
-              // gap: "10px",
             }}
           >
             {showContent.info1 && <SearchGreen />}
@@ -368,16 +363,7 @@ const ConfigDataKey = ({
             ref={searchInputRef}
             searchTerm={searchInputValue}
             setSearchTerm={setSearchInputValue}
-            // count={filtersCount}
-            // iconRight={
-            //   userFilters &&
-            //     Object.keys(userFilters).length > 0 &&
-            //     hasActiveFilters
-            //     ? filterIconGreen
-            //     : filterIcon
-            // }
             classNameIconRight={styles.searchContainerL}
-            // onClickIconRight={() => setIsFilterOpen(true)}
             onFocusP={() => setIsInputFocused(true)} 
           >
               <img
@@ -387,22 +373,7 @@ const ConfigDataKey = ({
               />
           </SearchIconWithIcon>
         </div>
-                {/* <div
-                  onClick={handleDivClick}
-                  className={styles.searchAutomateContainer}
-                >
-                  <input
-                    ref={inputRef}
-                    type="text"
-                    value={searchInputValue}
-                    onChange={(e) => setSearchInputValue(e.target.value)}
-                    style={{ flex: 1 }}
-                    onFocus={() => setIsInputFocused(true)}
-                    placeholder={t("selectAutomate")}
-                  />
-                  <SearchGray />
-                </div> */}
-
+              
                 <div className={styles.automates}>
                   {isInputFocused &&
                     automateSelected
@@ -438,26 +409,19 @@ const ConfigDataKey = ({
                               prueba="elementoPrueba"
                               pencilUniqueClickeable={true}
                               selectAutomate={(automate) => {
-                                const automateId = automate._id; // Extraemos el _id
+                                const automateId = automate._id; 
                               
-                                // Obtenemos el arreglo actual, o un arreglo vacío si no existe
                                 const current = Array.isArray(configuration.automateSelected)
                                   ? configuration.automateSelected
                                   : [];
                               
-                                // Verificamos si ya está presente el id
                                 const alreadyExists = current.includes(automateId);
                               
-                                console.log('currentcurrentcurrent', current);
-                              
-                                // Actualizamos el arreglo solo con los ids
                                 const updatedArray = alreadyExists
                                   ? current
                                   : [...current, automateId];
                               
-                                console.log('seleccionando esto:', updatedArray);
                               
-                                // Guardamos el arreglo de ids
                                 handleConfigurationChange("automateSelected", updatedArray);
                                 setIsInputFocused(false);
                               }}
@@ -493,8 +457,6 @@ const ConfigDataKey = ({
                       key={ele.id}
                       style={{
                         display: "flex",
-                        // alignItems: "center",
-                        // gap: "10px",
                         position: "relative",
                         flexDirection:"column"
                       }}
@@ -506,10 +468,8 @@ const ConfigDataKey = ({
                           checked={true}
                           onChange={() => {
                             const idToRemove = automate._id;
-                            console.log('typeof automate._id', typeof automate._id); // debe ser "string"
-                            console.log('typeof configuration.automateSelected[0]', configuration.automateSelected); // también "string"
                             
-                            if (!idToRemove) return; // no hagas nada si no hay ID
+                            if (!idToRemove) return; 
                           
                             const automateFilter = configuration?.automateSelected?.filter(
                               (id) => id !== idToRemove
@@ -524,7 +484,6 @@ const ConfigDataKey = ({
                           className={styles.image}
                           src={ele.image}
                           alt="logo"
-                          // onLoad={() => setIconSkeleton(true)}
                           style={true && { width: "34px", height: "34px" }}
                         />
                         <div
@@ -533,7 +492,6 @@ const ConfigDataKey = ({
                           }}
                         >
                           {automate.inputValue || t("automationName")}
-                          {/* {searchTerm ? findTerm(automate.inputValue || t("automationName"), searchTerm) : nameTitle}{" "} */}
                           <span className={styles.dateAutomate}>
                             {" "}
                             {(automate?.updatedAt || automate?.createdAt) &&
@@ -560,7 +518,6 @@ const ConfigDataKey = ({
                                 "automateSelected",
                                 automateFilter
                               );
-                              // setShowDeletePopup(true);
                             }}
                           />
                         </div>
@@ -579,30 +536,7 @@ const ConfigDataKey = ({
                           </div>
                         ))}
                       </div>
-                      {/* <CardAutomate
-                        fullContent={false}
-                        type={ele.type}
-                        typeContent={typeContent}
-                        key={ele.id}
-                        name={""}
-                        nameTitle={automate.inputValue || t("automationName")}
-                        image={ele.image}
-                        automationData={automate}
-                        isBorders={true}
-                        last={
-                          index === data.length - 1 &&
-                          ele.id === filteredAutomates.slice(-1)[0]?.id
-                        }
-                        showDelete={false}
-                        contentTelematel={"contentTelematel"}
-                        id={ele.id}
-                        prueba="elementoPrueba"
-                        labelsNames={automate.labels}
-                        actionsVariables={(variable) => {
-                          dispatch(setVariables(variable));
-                          dispatch(setVariablesSelectedToRenameFiles(variable));
-                        }}
-                      /> */}
+                     
 
                       {showDeletePopup && (
                         <ConfirmationPopup

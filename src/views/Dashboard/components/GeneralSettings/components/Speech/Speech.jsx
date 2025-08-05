@@ -9,14 +9,9 @@ const Speech = ({ userData, setUserData
 
 }) => {
   const { t } = useTranslation("accountSetting")
-  // const [date, setDate] = useState(`${t('woman')}/${t('man')}`)
-  // const [hour, setHour] = useState(`${t('auto')}/${t('detect')}`)
-
-  // console.log('esto es userdata',userData)
 
   const changeLenguage = useCallback(
       (lenguage) => {
-        console.log('esto es lenguage',lenguage)
         setUserData((prevUserData) => ({
           ...prevUserData,
           speechLenguage: lenguage,
@@ -27,7 +22,6 @@ const Speech = ({ userData, setUserData
 
       const changeVoice = useCallback(
       (voice) => {
-        console.log('esto es voice',voice)
         setUserData((prevUserData) => ({
           ...prevUserData,
           speechVoice: voice,
@@ -69,8 +63,6 @@ const Speech = ({ userData, setUserData
         options={[t('auto'), t('detect')]}
         selectedOption={userData?.speechLenguage || `${t('auto')}/${t('detect')}`}
         setSelectedOption={changeLenguage}
-        // selectedCountry={userData?.language}
-        //     setSelectedCountry={changeCountry}
         father={"general"}/>
           </div>        
         </div>

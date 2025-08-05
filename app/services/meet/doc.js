@@ -9,37 +9,13 @@ const meetDoc = async ({
     conf
 }) => {
     try {
-       // const thread = await connectDB(`db_${id}_thread`).get(threadId)
-        // if(thread.data.info.end) {
-        //   resolve({
-        //     success: true,
-        //     text: response.text
-        //   })
-        // }
-
-        // if (json_response?.type === 'add-docs') {
             if (true) {
-                console.log('add_docs - Generating HTML document')
-      
-                /*
-                Esto se va a llamar plantillas
-                isDoc = @id de la plantilla
-                si la plantilla existe y el status no es 200 el asistente esta actualizandose
-                si la plantilla no existe se cra la plantilal con 202
-                si ocurre un error pasa al error 500
-                si la plantilla existe y el status es 200 el asistente esta actualizado
-                */
-      
-                console.log('threadIdthreadId', threadId)
                 try {
                   const dbTemplate = await connectDB(`db_${id}_template`)
       
                   let template = null
-                  console.log('docId!!!', docId)
-                  // const template = await dbTemplate.get(isDoc.id)
       
                   if (!docId) {
-                    console.log('efrtgrfecvt')
                     await assistantAgent({
                       res,
                       token,
@@ -49,7 +25,6 @@ const meetDoc = async ({
                       agentId,
                       chatId,
                       docId,
-                      // threadId,
                       action: {
                         text: `Gracias por proporcionar la información. Ahora puedes generar el documento o realizar otras acciones.`,
                         view: 'minimized',
@@ -82,21 +57,9 @@ const meetDoc = async ({
                           "required": true,
                           "type": "ejemplo.pdf"
                         },
-                        // "hasModule": {
-                        //   "description": "Pregunta si tiene o quiere un módulo de FacturaGPT",
-                        //   "required": true,
-                        //   "type": "true or false"
-                        // },
-                        // "module": {
-                        //   "description": "Qué módulo es el que tiene FacturaGPT",
-                        //   "required": true,
-                        //   "end": true,
-                        //   "has": "hasModule",
-                        //   "type": "string"
-                        // },
+                      
                         "themeDocument": {
                           "description": "Explicación corta del tema de estos documentos",
-                          // "required": true,
                           "type": "string"
                         },
                         "pageDocument": {
@@ -107,7 +70,6 @@ const meetDoc = async ({
                       }
                     })
                   } else if (template && template.status == 200) {
-                    // Verificar si hay un ID de documento existente para edición
                     const existingDocId = isDoc ? isDoc.id : null
                     const existingHtml = isDoc ? isDoc.html : null
       
@@ -159,7 +121,7 @@ const meetDoc = async ({
       
               }  
     } catch (error) {
-        console.log(error)
+        console.error(error)
     }
 }
 

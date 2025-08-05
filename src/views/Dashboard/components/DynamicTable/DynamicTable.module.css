@@ -108,7 +108,7 @@
   gap: 10px;
   height: 40px;
   width: 40px;
-  background-color: var(--_10A37F-background);
+  background-color: var(--_10a37f-background);
   color: var(--white-color);
   border: none;
   cursor: pointer;
@@ -230,7 +230,6 @@
 
     &:first-of-type {
       display: inline-table;
-      background: var(--white-color);
       margin-top: 13px;
       min-width: 20px;
       width: 20px;

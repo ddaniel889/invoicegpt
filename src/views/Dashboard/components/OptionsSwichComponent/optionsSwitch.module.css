@@ -40,7 +40,7 @@ input:checked + .slider {
   background-color: var(--_16c098-background);
 }
 input:checked + .bgBlack {
-  background-color: #000000;
+  background-color: var(--black);
 }
 
 input:checked + .slider:before {

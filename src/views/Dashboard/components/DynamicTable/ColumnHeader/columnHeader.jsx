@@ -104,8 +104,6 @@ const ColumnHeader = ({ column,
 
   useEffect(() => {
     if (db === null) return;
-    // console.log('esto es el useEfect de db', db)
-
 
     const timeout = setTimeout(() => {
       setWidthColumn(db, tableId);
@@ -116,9 +114,6 @@ const ColumnHeader = ({ column,
 
   useEffect(() => {
   if (Object.keys(columnWidths).length > 0) {
-    // console.log('entra el if de cambio de columnWidths')
-    // console.log('esto es columnWidths',columnWidths)
-    // console.log('esto es db', db)
     setDb(columnWidths);
   }
 }, [columnWidths]);
@@ -132,16 +127,12 @@ const ColumnHeader = ({ column,
 
     const handleMouseMove = (e) => {
       const newWidth = startWidth + (e.clientX - startX);
-      // setColumnWidths((prev) =>({ ...prev, [key]: `${newWidth}px` }));
 
       const currentWidth = tableView
 
-      console.log('esto es current width',currentWidth )
-      console.log('esto es newWidth',newWidth)
        setColumnWidths((prev) => {
     const current = prev[key];
 
-    // Solo actualizamos si cambió realmente el valor
     const newValue = `${newWidth}px`;
     if (current === newValue) return prev;
 

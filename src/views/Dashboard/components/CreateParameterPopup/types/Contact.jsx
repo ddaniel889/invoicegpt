@@ -34,7 +34,6 @@ const Contact = ({
     }));
   };
 
-  // Manejar clics fuera del contenedor de contactos
   const handleBlur = (event) => {
     setTimeout(() => {
       if (
@@ -102,7 +101,7 @@ const Contact = ({
               const bills = contact?.infoBill || [];
               const selectedBill = bills.find((b) => b.default) || bills[0];
 
-              if (!selectedBill) return null; // No hay infoBill
+              if (!selectedBill) return null;
 
               return (
                 <div>

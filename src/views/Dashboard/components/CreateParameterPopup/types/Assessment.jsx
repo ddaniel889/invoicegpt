@@ -48,7 +48,6 @@ const Assessment = ({
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
 
-  // ⚠️ Cargar el valor desde parameterData.assessment si existe
   useEffect(() => {
     if (parameterData?.assessment) {
       setRating(parameterData.assessment);
@@ -70,7 +69,6 @@ const Assessment = ({
     const value = percentage <= 0.5 ? index - 0.5 : index;
     setRating(value);
 
-    // ✅ Guardar en parameterData.assessment
     setParameterData((prev) => ({
       ...prev,
       assessment: value,

@@ -62,8 +62,7 @@ export const getAgents = createAsyncThunk(
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
-//  console.log('esto es search', search)
-console.log('esto es orderByType', orderByType)
+
     try {
 
       const res = await apiBackend.get(`/chat/get-agents?search=${search}&sortDate=${sortDate}&dateOrder=${dateOrder}&orderByType=${orderByType}&sortAlpha=${sortAlpha}`, {

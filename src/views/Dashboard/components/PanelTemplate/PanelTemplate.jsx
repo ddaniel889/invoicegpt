@@ -29,7 +29,6 @@ const PanelTemplate = ({
   const { t } = useTranslation("PanelTemplate");
   const navigate = useNavigate();
   const dispatch = useDispatch()
-  // const [isOpen, setIsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { user } = useSelector((state) => state.user);
   const [clickCount, setClickCount] = useState(0);
@@ -38,7 +37,6 @@ const PanelTemplate = ({
   const [numNotification, setNumNotification] = useState(0);
   const params = useParams();
 
-  // Scroll state management
   const [isAtBottom, setIsAtBottom] = useState(false);
   const [isAtTop, setIsAtTop] = useState(true);
   const [scrollPercentage, setScrollPercentage] = useState(0);
@@ -113,7 +111,6 @@ const PanelTemplate = ({
     };
   }, []);
 
-  // }
 
   useEffect(() => {
     localStorage.setItem("lastPath", fromPath);
@@ -135,7 +132,6 @@ const PanelTemplate = ({
       } else if (agentId && fromPath === 'chat') {
         navigate(`/admin/${fromPath}/${agentId}`);
       } else {
-        console.log('esto es el else del useEffect de path');
         navigate(`/admin/${fromPath}`);
       }
     }
@@ -155,15 +151,15 @@ const PanelTemplate = ({
 
   useEffect(() => {
     const contentElement = contentRef.current;
-    
+
     if (!contentElement) return;
 
     const handleScroll = () => {
       const { scrollTop, scrollHeight, clientHeight } = contentElement;
       const currentScrollPercentage = (scrollTop / (scrollHeight - clientHeight)) * 100;
-      const isBottom = scrollTop + clientHeight >= scrollHeight - 10; // 10px threshold
-      const isTop = scrollTop <= 10; // 10px threshold for top
-      
+      const isBottom = scrollTop + clientHeight >= scrollHeight - 10; 
+      const isTop = scrollTop <= 10; 
+
       setIsAtBottom(isBottom);
       setIsAtTop(isTop);
       setScrollPercentage(Math.round(currentScrollPercentage));
@@ -171,7 +167,7 @@ const PanelTemplate = ({
     };
 
     contentElement.addEventListener('scroll', handleScroll, { passive: true });
-    
+
     handleScroll();
 
     return () => {
@@ -247,21 +243,15 @@ const PanelTemplate = ({
 
 
   useEffect(() => {
-    console.log("path", path);
     if (path && path.includes('panel')) {
       setActiveFileExplore(true);
     }
 
-    // Check URL params for ?open to activate chat explorer
     const params = new URLSearchParams(window.location.search);
     if (params.get('open')) {
-      console.log("params", params);
       setActiveFileExplore(false);
       setIsOpen(true);
     }
-    // else {
-    //   setActiveFileExplore(false);
-    // }
 
     setPath(window.location.pathname.split("/")[2]);
   }, [window.location.pathname]);
@@ -279,7 +269,6 @@ const PanelTemplate = ({
     if (touchStartX.current !== null) {
       const touchEndX = e.changedTouches[0].clientX;
       const diffX = touchEndX - touchStartX.current;
-      // Swipe de izquierda a derecha, solo si empieza cerca del borde
       if (diffX > 60 && touchStartX.current < 40) {
         setSidebarOpen(true);
       }
@@ -287,31 +276,28 @@ const PanelTemplate = ({
     }
   };
 
-  const handleSidebarClose = () => {setSidebarOpen(false)};
+  const handleSidebarClose = () => { setSidebarOpen(false) };
 
 
   return (
     <div
-     ref={contentRef}
-     className={styles.body}
-      // style={{ display: "flex", flexDirection: "column", width: "100%" }}
+      ref={contentRef}
+      className={styles.body}
       onTouchStart={isMobile ? handleTouchStart : undefined}
       onTouchEnd={isMobile ? handleTouchEnd : undefined}
     >
       <NavbarAdmin fromPath={fromPath} setFromPath={setFromPath} />
       <div className={styles.container}>
         <HomeExplorer
-          isOpen={(isMobile && sidebarOpen) ? false  : isOpen}
+          isOpen={(isMobile && sidebarOpen) ? false : isOpen}
           setIsOpen={(isMobile && sidebarOpen) ? () => handleSidebarClose() : setIsOpen}
           handleSidebarClose={handleSidebarClose}
           isTransparent={!activeFileExplore && (activeExpand.includes(path) || !isOpen && activeChatExplorer.includes(path))}
           activeFileExplore={activeFileExplore}
           setActiveFileExplore={setActiveFileExplore}
-          zIndex={(isMobile && sidebarOpen) ? {zIndex:"1001",background: "#F5F5F5", width:"100%"}:undefined}
-          expanded = {(isMobile && sidebarOpen) && true}
-          
+          zIndex={(isMobile && sidebarOpen) ? { zIndex: "1001", background: "#F5F5F5", width: "100%" } : undefined}
+          expanded={(isMobile && sidebarOpen) && true}
         />
-        {/* Overlay para cerrar el sidebar en móvil */}
         {isMobile && sidebarOpen && (
           <div
             className={styles.mobileSidebarOverlay}
@@ -344,10 +330,11 @@ const PanelTemplate = ({
         />
         }
 
-        {isOpen && !activeFileExplore && activeChatExplorer.includes(path) && (
-            <ChatExplorer leftWidth={leftWidth}
-            />
-        )}
+ 
+        <ChatExplorer
+          isOpen={(isOpen && !activeFileExplore && activeChatExplorer.includes(path))}
+          leftWidth={leftWidth}
+        />
 
 
 
@@ -370,19 +357,17 @@ const PanelTemplate = ({
               setMenuOpen(false);
             }}
           />
-          {/* <ChatExplorer
-
-          /> */}
+    
         </>
 
 
         <div
-         
+
           className={`${styles.contentTemplate}  ${isAtBottom ? styles.isAtBottom : ''}`}
           style={customContentTemplate}
 
         >
-         
+
           {children}
         </div>
       </div>

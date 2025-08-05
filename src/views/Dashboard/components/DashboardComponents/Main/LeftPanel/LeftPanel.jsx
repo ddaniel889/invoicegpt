@@ -146,17 +146,12 @@ const SearchBar = ({ searchQuery, onSearchChange, setSelectedOption, selectedOpt
           K
         </span>
       </div>
-      {/* <button className={style.filterButton}>
-                <IconFilter />
-            </button> */}
     </div>
   );
 };
 
 
 const IncomeSection = ({ incomes, t , incomeRef}) => {
-  // const [t] = useTranslation("Contacts");
-
   const [selected, setSelected] = useState(1)
 
 
@@ -219,20 +214,6 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
   userFiles
  }) => {
 
- 
-  //  const { 
-  //   // currentPath,
-  //   userFiles: globalUserFiles,
-  //     getFilesLoading, uploadingFilesLoading, homeUserFiles } =
-  // useSelector((state) => state.scaleway);
-
-  // console.log('esto es homeUserFiles',homeUserFiles)
-  // console.log('esto es globalUserFiles',globalUserFiles)
-
-
-  // const userFiles = homeUserFiles
-  console.log('esto es userFiles',userFiles)
-  
 
   const { id } = useParams();
   const dispatch = useDispatch()
@@ -311,7 +292,6 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
           {index < pathSegments.length - 1 && (
             <span className={style.firstSpan}>
               {" "} {`>`}
-              {/* <ArrowRightText />{" "} */}
             </span>
           )}
         </span>
@@ -333,7 +313,6 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
     );
   };
   const handleBreadcrumbClick = (path) => {
-    // dispatch(setCurrentPath(path));
     setCurrentPath(path)
     dispatch(setFromHome(true))
   };
@@ -356,10 +335,6 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
 
   return (
     <div className={style.contentSection} ref={documentsRef} name={'documents'}>
-      {/* <div className={style.sectionHeader}>
-        <span className={style.sectionTitle}>Documento</span>
-        <span className={style.sectionTitle}>Importe</span>
-      </div> */}
       <div className={style.documentsRoutes}>
       {currentPath?.split("/").filter(Boolean).length >= 2 && (
             <div
@@ -373,8 +348,6 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
               <div
                 className={style.houseContainer}
                 onClick={() => {
-                  // navigate("/admin/panel/");
-                  // dispatch(setCurrentPath(user.id + "/"));
                   setCurrentPath(user.id + "/")
                   dispatch(setFromHome(true))
 
@@ -382,8 +355,6 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
               >
                 <HouseIcon
                   onClick={() => {
-                    // navigate("/admin/panel/");
-                    // dispatch(setCurrentPath(user.id + "/"));
                     setCurrentPath(user.id + "/")
                     dispatch(setFromHome(true))
                   }}
@@ -394,27 +365,19 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
               {renderBreadcrumbs()}
             </div>
           )}
-       {/* <HouseIcon/> <span className={style.firstSpan}> {`Home`}</span> <span className={style.firstSpan}> {`>`}</span> <span>{`Q1`}</span> */}
       </div>
       <div className={style.filesContainer}>
           <div className={style.fileListt}>
-            {/* {getFilesLoading && ( */}
               {true && (
               ((userFiles?.length === 0 || !userFiles) &&
                 (hasActiveFilters || searchQuery !== "") && (
                   <div className={style.noFilesContainerMessage}>
-                    {/* <h4>{t("noResultsFound")}</h4>
-                    <h4>{t("toAddDocumentDragHere")}</h4> */}
                   </div>
                 )) ||
               (userFiles?.length === 0 && (
                 <div 
-                // onClick={() => setShowLocationModal(true)}
-                  // style={{ background: dragingOverContainer && "#ECECF1" }}
                   className={style.noFilesContainer}
                 >
-                  {/* <h3>{t("dragYourFilesHereToUpload")}</h3>
-                  <DownloadIcon /> */}
                 </div>
 
               )) ||
@@ -449,10 +412,6 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
     </div>
   );
 };
-
-// {documents?.length > 0 ? documents?.slice(0,1).map((doc) => (
-//   <DocumentItem t={t} key={doc.id} document={doc} searchQuery={searchQuery} user={user} />
-// )) : null }
 
 
 
@@ -518,16 +477,7 @@ const DocumentItem = ({t, key, document,searchQuery,user,
   index,isFolder,fileName,uuid,draggedItemRef, id,handleDownload,
   setCurrentPath,currentPath,userFiles}) => {
 
-    // console.log('esto es item', item)
-    // console.log('esto es isFolder', isFolder)
-    // console.log('esto es currentPath', currentPath)
 
-
-  // const { 
-  //   // currentPath,
-  //    userFiles, getFilesLoading, uploadingFilesLoading } =
-  // useSelector((state) => state.scaleway);
-  
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
@@ -545,13 +495,10 @@ const DocumentItem = ({t, key, document,searchQuery,user,
     const optionsButtonRefs = useRef([]);
 
     useEffect(() => {
-      // console.log('entra en el useEffect de item')
       const fn = async () => {
         const metadata = await fetchMetadataPDF(item.ETag.replace(/^"|"$/g, ''));
-        // console.log('esto es metadata',metadata)
         setMetadataFiles(metadata)
         setOptionSelected(metadata?.stateStripe === "undefined" ? "Seleccione estado" : metadata?.stateStripe ? metadata?.stateStripe : "Seleccione estado")
-        // setInitialColor(colors[options.findIndex(option => option == metadata.stateStripe)])
         setSelectedColor(colors[options.findIndex(option => option == metadata?.stateStripe)])
       }
       !metadataFiles && !isFolder &&  fn()
@@ -740,39 +687,27 @@ const inputRefs = useRef({});
     const iconToUserFiles = (key) => {
       return (<>
         <div
-          // style={iconSkeleton ? { opacity: "0" } : { opacity: "1" }}
           className={style.loadingImage}
         />
-        {/* {JSON.stringify(key)} */}
         {getFileIcon(key)}
-        {/* <img
-          src={getFileIcon(key)}
-          className={`${style.iconImages} ${key.split('/').pop() == "" ? style.iconClosed : ""}`}
-          // onLoad={() => setIconSkeleton(true)}
-          alt="file-icon"
-        /> */}
+
       </>)
     };
 
     const getFileIcon = (key) => {
       if (key.endsWith("/")) {
-        // return folderIcon;
        return  <Folder/>
       }
 
-     // {document.type == "folder" ? <Folder/> : document.termination == ".jpg"? <ImageIcon/> : 
-        //      ( document.termination == ".pdf" || document.termination == ".txt") ? <DocumentIcon/> :<></>}
   
       const extension = key.split(".").pop().toLowerCase();
   
       if (["svg", "gif"].includes(extension)) {
         return <ImageIcon/>
-        // return imageIcon2;
       }
   
       if (["jpg", "jpeg", "JPG", "JPEG"].includes(extension)) {
         return <ImageIcon/>
-        // return imageIcon2;
       }
   
       if (["js", "css", "java"].includes(extension)) {
@@ -781,7 +716,6 @@ const inputRefs = useRef({});
   
       if (["pdf", "PDF"].includes(extension)) {
         return <DocumentIcon/>
-        // return pdfIcon2;
       }
   
       if (["xml", "XML"].includes(extension)) {
@@ -798,12 +732,10 @@ const inputRefs = useRef({});
   
       if (["png", "PNG"].includes(extension)) {
         return  <ImageIcon/>
-        // return imageIcon2;
       }
 
       return <DocumentIcon/>
   
-      // return fileIcon;
     };
 
     const handleDragEnd = (e) => {
@@ -839,7 +771,6 @@ const inputRefs = useRef({});
     };
 
     const handleDelete = (item) => {
-    console.log("→ item for delete", item)
     const oldUserFiles = userFiles;
     const newUserFiles = removeItemLocally(oldUserFiles, item);
 
@@ -862,8 +793,6 @@ const inputRefs = useRef({});
     if (id === item.ETag) {
       dispatch(selectDocument(null));
       setSelectedFileS3(null)
-      // navigate("/admin/panel");
-
     }
 
   };
@@ -931,14 +860,15 @@ useEffect(() => {
         setFolderSize(response.totalSize); // Asegúrate de que response.totalSize es el valor correcto
       } catch (error) {
         console.error("Error al obtener el peso de la carpeta:", error);
-        setFolderSize(0); // O manejar el error de otra manera, por ejemplo, mostrar un guion
+        setFolderSize(0); 
       }
     };
     getFolderSize();
   }
-}, [isFolder, item.Key, item]); // Dependencias: isFolder y item.Key
 
-  console.log('esto es folderSize',folderSize) // Este console.log ahora reflejará el estado después de la llamada asíncrona
+}, [isFolder, item.Key, item]); 
+
+
   const options =[t('Paid'), t('pending'),t('defaulted'),t('due'),t('voided'),t('draft')]
 
     const colors = ["#009F7A",
@@ -948,22 +878,16 @@ useEffect(() => {
       "#8A0300",
        "#4F5660",]
 
-      // let indexColor = null
-      // indexColor = customOptions.findIndex(option => option.key == document?.statusColor)
-
   const [optionSelected, setOptionSelected] = useState(() => {
     const value = metadataFiles?.stateStripe;
     return (!value || value === "undefined") ? "Seleccione estado" : value;
   });
-  // const [customOption, setCustomOption] = useState(document?.statusColor ? customOptions.find(option => option.key == document.statusColor)?.label : "")
   const [selectedColor, setSelectedColor] = useState("")
   const [currentIcon, setCurrentIcon] = useState(null)
   useEffect(()=> {
     if(optionSelected?.type == "span") return
     else setCurrentIcon(optionSelected)
   },[optionSelected])
-
-  // console.log('esto es metadataFiles',metadataFiles)
 
   return (
                     <div
@@ -979,13 +903,10 @@ useEffect(() => {
                       className={style.documentItem}
                     >
                       <div 
-                      // onMouseEnter={() => setTruncateActive(index)}
-                      //   onMouseLeave={() => setTruncateActive(false)}
                         className={style.left}
                         onClick={(e) => {
                           e.stopPropagation();
                           if (isFolder) {
-                            // dispatch(setCurrentPath(item.Key));
                             setCurrentPath(item.Key)
                             dispatch(setFromHome(true))
 
@@ -1114,9 +1035,7 @@ useEffect(() => {
                     selectedOption={optionSelected}
                     setSelectedOption={(options) => setOptionSelected(options)}
                     father={"docHome"}
-                    // type={'pagination'}
                     generalStyleFilterSort={{background: "transparent",flexDirection: "row-reverse", minWidth: "10px"}}
-                    // arrowColorCustom={index != null  && colors[index]}
                     arrowSizeCustom={12}
                     stateStripe={true}
                     generalDropdownHeader={{fontWeight: "bold"}}
@@ -1156,7 +1075,6 @@ useEffect(() => {
                               setSTypeDeleteChatsAgents("folder");
                               setVarianteDeleteChatsAgent('simple')
                               setSelectedOptionToDelete(item)
-                              // handleDelete(item)
                             }}
                             style={{
                               position: "fixed",
@@ -1185,10 +1103,6 @@ useEffect(() => {
                               dispatch(selectDocument({ item }));
                               navigate("/admin/panel/" + (uuid || item.ETag.replace(/"/g, "")));
 
-                              // navigate(`/admin/panel/${item.ETag.replace(/^"|"$/g, "")}`);
-                              // setSelectedFileS3(item);
-                              // dispatch(selectDocument({ item }));
-                              // setFileNameS3(item.Key.split("/").pop());
                             }}
                             onClose={() => setActivePopup(null)}
                             style={{
@@ -1205,20 +1119,18 @@ useEffect(() => {
             user={user}
             setDeleteChats={setShowDeleteChatsAgents}
             type={typeDeleteChatsAgents}
-            // selectedOption={selectedOptionToDelete}
             deleteFileS3={() => {
               const key = selectedOptionToDelete.Key.split("/").pop(); // obtiene "FILE-uuid_nombre.ext"
               const match = key.match(/^FILE-([a-f0-9\-]+)/i);
 
               if (match && match[1]) {
                 const cleanId = match[1];
-                deletePDF(cleanId); // ← aquí lo pasas limpio
+                deletePDF(cleanId); 
               } else {
                 console.error("No se pudo extraer el ID desde el key:", selectedOptionToDelete.Key);
               }
 
               handleDelete(selectedOptionToDelete);
-              // navigate("/admin/panel");
             }}
             deleteFolder={() => {
               handleDelete(selectedOptionToDelete)
@@ -1234,64 +1146,6 @@ useEffect(() => {
       
 
 
-    // <div className={style.documentItem}>
-    //   <div className={style.left}>
-    //       {document.type == "folder" ? <Folder/> : document.termination == ".jpg"? <ImageIcon/> : 
-    //      ( document.termination == ".pdf" || document.termination == ".txt") ? <DocumentIcon/> :<></>}
-    //     {document.type == "folder" && <span>{document.title}</span>}
-    //     {document.type != "folder" && <div className={style.textContainer}>
-    //       <span>{document.termination}</span>
-    //       <div>
-    //         <span className={style.firstSpan}>{document.category}</span> <span className={style.secondSpan}>{document.concept}</span>
-    //       </div>
-    //       </div>}
-    //   </div>
-    //   <div className={style.right}>
-    //     <div className={style.firstPart}>
-    //       <div className={style.textContainer}>
-    //         <span>{`${t('modifiedLastTimeFor')} [${document.username}] ${t('does')}`}</span> 
-    //         <span className={style.clear}>{`${t('createdBy')} [${document.username}] ${t('does')} [${document.date}]`}</span>
-    //       </div>
-    //       <div className={ document.separation == "point" && style.pointSeparator} style={{marginLeft:"5px"}}></div>
-    //       <span style={{borderRight: document.type == "folder" && "none", paddingRight: document.type == "folder" &&"10px" }} className={ document.separation == "bar" ? style.barSeparator : document.separation == "point" ? style.pointsSeparator : style.lessSeparator }>{document.capacity}</span>
-    //      {document.type != "folder" &&  <div className={document.separation == "point" && style.pointSeparator} style={{marginRight:"10px"}}></div>}
-    //     </div>
-    //   {document.type != "folder" &&   
-      
-    //   <div className={style.secondPart} style={{display: "flex",    alignItems: "center",    gap: "5px", marginRight:"20px"}}>
-    //         {currentIcon == null ? (document.statusColor == "paid"? <Paid/> : document.statusColor == "fail"? <Fail/> :document.statusColor == "canceled"? <Canceled/> :
-    //         document.statusColor == "draft"? <Draft/> :document.statusColor == "defeated"? <Defeated/> :document.statusColor == "pending"? <IconPending/>  :<></>):
-    //         (currentIcon == t('Paid')? <Paid/> : currentIcon == t('defaulted')? <Fail/> :currentIcon == t('voided')? <Canceled/> :
-    //         currentIcon == t('draft')? <Draft/> :currentIcon == t('due')? <Defeated/> :currentIcon == t('pending')? <IconPending/>  :<></>)
-    //         }
-    //       <div>
-    //          <CustomDropdown
-    //                 height="25px"
-    //                 options={options}
-    //                 selectedOption={optionSelected}
-    //                 setSelectedOption={(options) => setOptionSelected(options)}
-    //                 father={"docHome"}
-    //                 // type={'pagination'}
-    //                 generalStyleFilterSort={{background: "transparent",flexDirection: "row-reverse", minWidth: "10px"}}
-    //                 // arrowColorCustom={index != null  && colors[index]}
-    //                 arrowSizeCustom={12}
-    //                 stateStripe={true}
-    //                 generalDropdownHeader={{fontWeight: "bold"}}
-    //                 selectedColor={selectedColor}
-    //                 setSelectedColor={setSelectedColor}
-    //               />
-    //       </div>
-    //       <CheckGreen/>
-    //       <span></span>
-    //       <Button headerStyle={{padding:"6px 12px"}}> <Padlock  width={9} height={9}/> {t('approve')} </Button>
-    //     </div>
-        
-    //     }
-    //     <div className={style.thirdPart} style={{width:"10px"}}>
-    //       <ThreeVerticalPoints/>
-    //     </div>
-    //   </div>
-    // </div>
   
 };
 
@@ -1300,10 +1154,7 @@ const ContactsSection = ({ contacts,  t, handleSelectCard, result, contactsRef  
 
   return (
     <div className={style.contentSection} ref={contactsRef} name={'contacts'}>
-      {/* <div className={style.sectionHeader}>
-                <span className={style.sectionTitle}>Contacto</span>
-                <span className={style.sectionTitle}>Importe</span>
-            </div> */}
+   
       {result?.contacts?.length > 0 ? result.contacts.map((contact, index) => (
         <ContactItem key={index} contact={contact} t={t} handleSelectCard={handleSelectCard}
         />
@@ -1368,7 +1219,6 @@ const ContactItem = ({ contact, t, handleSelectCard }) => {
 
   return (
     <div className={style.contactItem}
-    //  onClick={() => handleSelectCard(contact, "contact")}
     >
       <div className={style.contactAvatar}>
         <img onError={(e) => {
@@ -1544,7 +1394,6 @@ const AssetItem = ({ asset, t, handleSelectCard }) => {
 
   return (
     <div className={style.contactItem}
-    //  onClick={() => handleSelectCard(asset, "asset")}
     >
       <div className={style.contactAvatar} style={{ borderRadius: "4px" }}>
         <img style={{ borderRadius: "0px" }} onError={(e) => {
@@ -1586,7 +1435,6 @@ const AssetItem = ({ asset, t, handleSelectCard }) => {
                             e.stopPropagation()
                             setShowAddTags(true);
                           }}
-                            // className={showAddTagsContact && style.activeBtn}
                           />
                       </div>
                           <div className={style.contactAmount} >
@@ -1670,7 +1518,6 @@ const TeamItem = ({team, key, t, handleSelectCard }) => {
 
   return (
     <div className={style.teamItem}
-    //  onClick={() => handleSelectCard(contact, "contact")}
     >
       <div className={style.teamLeftColumn}>
       <div className={style.contactAvatar} style={{position:"relative"}}>
@@ -1688,7 +1535,7 @@ const TeamItem = ({team, key, t, handleSelectCard }) => {
           height="30"
         />
         }
-       { team.statusColor &&  <div className={style.statusColor} style={{background:team.statusColor == "green" ? "#10A37F" : team.statusColor == "grey" ? "#c3c3c3" :""}}></div>}
+       { team.statusColor &&  <div className={style.statusColor} style={{background:team.statusColor == "green" ? "var(--_10a37f-background)" : team.statusColor == "grey" ? "#c3c3c3" :""}}></div>}
       </div>
             <div className={style.textContainer}>
                 <div className={style.topPart}>{team.my ? t('you') : team.status == "pending" ? team.email : t('memberName')}
@@ -1808,8 +1655,6 @@ const LeftPanel = ( {incomeRef,
 
 
   const handleVisible = (nombre) => {
-    // console.log(`${nombre} llegó al tope (con margen)`);
-    // // Llamá a tu función acá
     setTabEffect(nombre)
   };
 
@@ -1820,7 +1665,6 @@ useEffect(() => {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            // console.log("Elemento visible:", entry.target);
             const nombre = entry.target.getAttribute("name");
             handleVisible(nombre);
           }
@@ -1927,14 +1771,12 @@ useEffect(() => {
 
   const handleSelectCard = (team, type) => {
     if (type === 'asset') {
-      // sessionStorage.setItem("internalNavigation", "true");
       dispatch(setFatherNewAsset('home'))
       dispatch(setAsset(team));
       dispatch(setTab(t('assets')))
       navigate(`/admin/assets/${team._id}`, { state: { backgroundLocation: location } })
 
     } else if (type === 'contact') {
-      // sessionStorage.setItem("internalNavigation", "true");
       dispatch(setContact(team));
       dispatch(setTab(t('contacts')))
       dispatch(setFatherNewContact('home'))
@@ -1947,19 +1789,6 @@ useEffect(() => {
     }
   };
 
-  // useEffect(() => {
-  //   const getFilesS3 = async () => {
-  //     const userLocalStorage = localStorage.getItem("user");
-  //     const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
-  //     dispatch(setFromHome(true))
-  //    await dispatch(
-  //       getUserFiles({ userId: user?.id, token: parsedUser?.accessToken })
-  //     );
-  //     dispatch(setFromHome(false))
-  //   }
-
-  //   getFilesS3()
-  // }, [user, localStorage.getItem("user")])
 
 
   useEffect(() => {
@@ -2028,13 +1857,12 @@ useEffect(() => {
  
   
   const filteredDocuments = useMemo(() => {
-    let processedDocuments = homeUserFiles || []; // Inicia con todos los documentos o un array vacío
+    let processedDocuments = homeUserFiles || []; 
 
     const dateOrder = selectedOption.dateOrder
     const sortAlpha = selectedOption["Orden Alfabético"]
     const sortDate = selectedOption.dateFilter
   
-    // 1. Aplicar filtro de búsqueda
     if(searchQuery){
       processedDocuments = processedDocuments.filter(file => {
         const isFolder = file?.Key?.endsWith("/");
@@ -2045,7 +1873,6 @@ useEffect(() => {
       });
     } 
 
-    // 2. Aplicar filtro por fecha
     if (sortDate) {
       const now = new Date();
       let limitDate = new Date();
@@ -2063,19 +1890,17 @@ useEffect(() => {
       }
     }
 
-    // 3. Aplicar ordenamiento por fecha
     if (dateOrder) {
       processedDocuments = [...processedDocuments].sort((a, b) => {
-        const aDate = a.LastModified ? new Date(a.LastModified) : new Date(0); // Usar fecha mínima para nulos
+        const aDate = a.LastModified ? new Date(a.LastModified) : new Date(0);
         const bDate = b.LastModified ? new Date(b.LastModified) : new Date(0);
 
-        return dateOrder === "falling" // 'descendant'
+        return dateOrder === "falling" 
           ? bDate.getTime() - aDate.getTime()
           : aDate.getTime() - bDate.getTime();
       });
     }
 
-    // 4. Aplicar ordenamiento alfabético
     if (sortAlpha) {
       processedDocuments = [...processedDocuments].sort((a, b) => {
         const getFileName = (item) => {
@@ -2092,8 +1917,8 @@ useEffect(() => {
     }
 
 
-    return processedDocuments; // Retorna los documentos después de aplicar todos los filtros y ordenamientos
-  }, [searchQuery, homeUserFiles, selectedOption]); // Dependencias del useMemo
+    return processedDocuments; 
+  }, [searchQuery, homeUserFiles, selectedOption]); 
   
 
     const filteredTeam = useMemo(() => {
@@ -2213,30 +2038,7 @@ useEffect(() => {
           type: "pay",
           category: "expense"
         },
-        // {
-        //   title: t('productSales'),
-        //   amount: "0,00€",
-        //   percentage: "0%",
-        //   subCategory: "product_sales",
-        //   type: "pay",
-        //   category: "expense"
-        // },
-        // {
-        //   title: t('incomeFromServices'),
-        //   amount: "0,00€",
-        //   percentage: "0%",
-        //   subCategory: "service_income",
-        //   type: "pay",
-        //   category: "expense"
-        // },
-        // {
-        //   title: t('bankInterest'),
-        //   amount: "0,00€",
-        //   percentage: "0%",
-        //   subCategory: "bank_interest",
-        //   type: "pay",
-        //   category: "expense"
-        // },
+       
       ];
     } else {
       return [];
@@ -2281,11 +2083,7 @@ useEffect(() => {
       });
     }
 
-    // if (agentsChats.length > 0) {
-    //     tabsWithData.push({
-    //         title: 'Chats',
-    //         value: 'chat'
-    //     });
+
     if (agentsChats.length > 0) {
       tabsWithData.push({
         title: t('team'),
@@ -2307,8 +2105,6 @@ useEffect(() => {
     else if(activeTab == "assets") setTotalPagination(resultAssets.total)
   }, [tabs, activeTab]);
 
-  // console.log('esto es activetab', activeTab)
-  // console.log('esto es filteredDocuments', filteredDocuments)
 
   const handleDownload = (item) => {
     const location = `https://s3.fr-par.scw.cloud/factura-gpt/${item.Key}`;
@@ -2338,7 +2134,6 @@ useEffect(() => {
           assets={filteredAssets} t={t} handleSelectCard={handleSelectCard} /> , hasData: filteredAssets.length > 0 
       },
        { id: 'team', component: <TeamSection t={t} handleSelectCard={handleSelectCard} teams={filteredTeam} teamRef={teamRef} />, hasData: filteredTeam.length > 0 },
-      // { id: 'chat', component: <ChatSection t={t} handleSelectCard={handleSelectCard} agentsChats={agentsChats} />, hasData: agentsChats.length > 0 }
     ];
 
 
@@ -2400,16 +2195,9 @@ useEffect(() => {
           <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} options={options} selectedOption={selectedOption} setSelectedOption={setSelectedOption} />
         </div>
       </div>
-        {/* <div>
-                <NavigationTabs tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} totalPagination={totalPagination[activeTab]}
-                limit={limit} setLimit={setLimit} page={page} setPage={setPage}    />
-                <div className={style.searchContainer}>
-                <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
-                </div>
-                </div> */}
+    
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
-        //  ref={contenedorRef}
          >
           {getOrderedSections()}
         </div>
@@ -2417,11 +2205,7 @@ useEffect(() => {
       <ActionButtons />
 
       {!hasAnyData() && (
-        // <div className={style.messageDafault}>
-        //   <NoData />
-        //   <p className={style.titleMessage}>{t('noDataInTheSelectedRange')}</p>
-        //   <p className={style.descriptionMessage} >{t('NoResultsHaveBeenFoundWithTheseSpecifications')}</p>
-        // </div>
+
         <div className={style.documentsDontFound}>
         <DocumentsDontFound/>
         <span>{t('NoResultsHaveBeenFoundWithTheseSpecifications')}</span>

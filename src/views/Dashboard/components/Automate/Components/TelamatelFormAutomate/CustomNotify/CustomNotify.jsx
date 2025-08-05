@@ -261,9 +261,9 @@ const CustomNotify = ({
                   >
                     {selectFileFromGmail?.name && (
                       <FileSelect
-                        stroke="#10A37F"
-                        style={{ color: "#10A37F", backgroundColor: "#10A37F" }}
-                        fill="#10A37F"
+                        stroke="var(--_10a37f-background)"
+                        style={{ color: "var(--_10a37f-background)", backgroundColor: "var(--_10a37f-background)" }}
+                        fill="var(--_10a37f-background)"
                       />
                     )}
                     <div

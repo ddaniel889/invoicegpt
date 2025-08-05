@@ -51,7 +51,7 @@
 
         b {
           font-size: 30px;
-          color: #000;
+          color:var(--black);
         }
 
         span {
@@ -986,7 +986,7 @@ input:checked+.slider:before {
 }
 
 .succeeded{
-  color: rgb(0, 159, 122);
+  color: var(--_10a37f-background);
 }
 .failed{
   color: rgb(197, 34, 31);

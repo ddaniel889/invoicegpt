@@ -14,10 +14,8 @@ const CorporativeModalText = ({ title, message, setState, action, setAction, fat
     setState(false);
   };
 
-  // Add keyboard event listeners for Y and N keys
   useEffect(() => {
     const handleKeyPress = (event) => {
-      console.log(event.key.toLowerCase())
       if (event.key.toLowerCase() === 'y') {
         setAction(true);
       } else if (event.key.toLowerCase() === 'n') {
@@ -25,12 +23,10 @@ const CorporativeModalText = ({ title, message, setState, action, setAction, fat
       }
     };
 
-    // Only add event listener if action is available (logout modal)
     if (action) {
       document.addEventListener('keydown', handleKeyPress);
     }
 
-    // Cleanup event listener on component unmount
     return () => {
       document.removeEventListener('keydown', handleKeyPress);
     };

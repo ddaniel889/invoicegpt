@@ -11,9 +11,6 @@ const {
 
 const scrapingRouter = Router();
 
-// ===== ENDPOINT PARA SCRAPING VISUAL =====
-
-// Iniciar scraping visual interactivo
 scrapingRouter.post("/visual", authenticateToken, async (req, res) => {
     try {
         const { websiteUrl, userId, agentId, chatId } = req.body;
@@ -25,7 +22,6 @@ scrapingRouter.post("/visual", authenticateToken, async (req, res) => {
             });
         }
 
-        // Configurar headers para streaming
         res.setHeader('Content-Type', 'text/plain');
         res.setHeader('Cache-Control', 'no-cache');
         res.setHeader('Connection', 'keep-alive');
@@ -57,9 +53,7 @@ scrapingRouter.post("/visual", authenticateToken, async (req, res) => {
     }
 });
 
-// ===== ENDPOINTS PARA TEMPLATES =====
 
-// Guardar template
 scrapingRouter.post("/template/save", authenticateToken, async (req, res) => {
     try {
         const { template } = req.body;
@@ -88,7 +82,6 @@ scrapingRouter.post("/template/save", authenticateToken, async (req, res) => {
     }
 });
 
-// Cargar todos los templates del usuario
 scrapingRouter.get("/templates", authenticateToken, async (req, res) => {
     try {
         const userId = req.user.id;
@@ -108,7 +101,6 @@ scrapingRouter.get("/templates", authenticateToken, async (req, res) => {
     }
 });
 
-// Cargar template específico
 scrapingRouter.get("/templates/:templateId", authenticateToken, async (req, res) => {
     try {
         const userId = req.user.id;
@@ -130,7 +122,6 @@ scrapingRouter.get("/templates/:templateId", authenticateToken, async (req, res)
     }
 });
 
-// Eliminar template
 scrapingRouter.delete("/templates/:templateId", authenticateToken, async (req, res) => {
     try {
         const userId = req.user.id;
@@ -152,7 +143,6 @@ scrapingRouter.delete("/templates/:templateId", authenticateToken, async (req, r
     }
 });
 
-// Ejecutar template
 scrapingRouter.post("/execute", authenticateToken, async (req, res) => {
     try {
         const { template, userId, agentId, chatId } = req.body;
@@ -164,7 +154,6 @@ scrapingRouter.post("/execute", authenticateToken, async (req, res) => {
             });
         }
 
-        // Configurar headers para streaming
         res.setHeader('Content-Type', 'text/plain');
         res.setHeader('Cache-Control', 'no-cache');
         res.setHeader('Connection', 'keep-alive');

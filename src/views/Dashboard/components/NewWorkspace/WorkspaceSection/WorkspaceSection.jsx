@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./WorkspaceSection.module.css";
 import ProfileModalTemplate from "../../ProfileModalTemplate/ProfileModalTemplate";
 import EditableInput from "../../AccountSettings/EditableInput/EditableInput";
@@ -15,6 +15,7 @@ import InputWithTitle from "../../InputWithTitle/InputWithTitle";
 import Tab from "../../NewAgentComponent/Tab";
 import { Pencil } from "lucide-react";
 import AvailableRoles from "./AvailableRoles";
+import { getVariable } from "../../../../../actions/user";
 const WorkspaceSection = ({
   setSelectedOption,
   newWorkspace,
@@ -23,25 +24,41 @@ const WorkspaceSection = ({
   setShowInviteToWorkspace,
   errorMessage
 }) => {
-  const [t] = useTranslation("accountSetting");
+  const [t,i18n] = useTranslation("accountSetting");
   const [editingName, setEditingName] = useState(false);
   const [editingPassword, setEditingPassword] = useState(false);
   const [togglePasswordInput, setTogglePasswordInput] = useState(false);
 
   const { user } = useSelector((state) => state.user);
   const variables = useSelector((state) => state.variables.variables);
-
+const dispatch = useDispatch()
   const handleChangeImage = (key, value) => {
     setWorkspaceData((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleChange = ({ name, newValue }) => {
-    const updatedData = { ...workspaceData, [name]: newValue };
-    setWorkspaceData(updatedData);
+ 
+  
+  useEffect(() => {
+    dispatch(getVariable({ type: 'category' }));
+  }, [dispatch]);
+
+
+  console.log('workspaceData',workspaceData)
+  const languageMap = {
+    Español: "es-ES",
+    English: "en-US",
+    Français: "fr-FR",
+    Italiano: "it-IT",
+    Deutsch: "de-DE",
+    Português: "pt-PT",
+    普通话: "zh-CN",
+    日本語: "ja-JP",
   };
 
-  
+  const currentLanguageDisplayName = i18n.language; // Suponiendo que devuelve "Español", "Inglés", etc.
 
+// Mapea al código real
+const locale = languageMap[currentLanguageDisplayName] || "es-ES";
   return (
     <div>
       <div
@@ -61,7 +78,6 @@ const WorkspaceSection = ({
             padding: "2px",
           }}
         />
-        {/* {workspaceData?.workspace} */}
 
         <div className={styles.workspaceDataInfo}>
           <div className={styles.workspaceNameContainer}>
@@ -89,15 +105,7 @@ const WorkspaceSection = ({
           <span>50 {t("access")}</span>
           </div>
         </div>
-        {/* <EditableInput
-          placeholder={t("unknow")}
-          // label={t("workspace")}
-          value={workspaceData?.name}
-          name="name"
-          onSave={handleChange}
-          oneRow={true}
-          customStyles={styles.noPadding}
-        /> */}
+
       </div>
 
       <div className={styles.workspaceSectionLabel}>
@@ -118,49 +126,50 @@ const WorkspaceSection = ({
         </div>
       </div>
 
-      {/* <div className={styles.workspaceSectionLabel}>
-        <div>
-          <p>{t("team")}</p>
-          <span className={styles.descSection}>50 {t("access")}</span>
-        </div>
+     
 
-        <Button
-          type="white"
-          headerStyle={{ borderRadius: "999px" }}
-          action={() => setSelectedOption(1)}
-        >
-          {t("manage")}
-        </Button>
-      </div> */}
+<div className={styles.workspaceSectionLabel}>
+  <p>{t("creationDate")}</p>
+  <span className={styles.descSection}>
+    {workspaceData?.createdAt
+      ? new Date(workspaceData.createdAt).toLocaleString(locale, {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: false, // Usa 24h por defecto; si quieres 12h en EN/ES, puedes condicionar
+        })
+      : new Date().toLocaleString(locale, {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: false,
+        })
+    }
+  </span>
+</div>
 
-      <div className={styles.workspaceSectionLabel}>
-        <p>{t("creationDate")}</p>
-
-        <span className={styles.descSection}>
-          {new Date().toLocaleString("es-ES", {
+{(workspaceData?.currentMember?.role?.type !== 'owner' && workspaceData?.currentMember?.role?.type) && (
+  <div className={styles.workspaceSectionLabel}>
+    <p>{t("incorporationDate")}</p>
+    <span className={styles.descSection}>
+      {workspaceData?.currentMember?.memberSince
+        ? new Date(workspaceData.currentMember.memberSince).toLocaleString(locale, {
             day: "numeric",
             month: "long",
             year: "numeric",
             hour: "numeric",
             minute: "2-digit",
-            hour12: true,
-          })}
-        </span>
-      </div>
-      <div className={styles.workspaceSectionLabel}>
-        <p>{t("incorporationDate")}</p>
-
-        <span className={styles.descSection}>
-          {new Date().toLocaleString("es-ES", {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-            hour: "numeric",
-            minute: "2-digit",
-            hour12: true,
-          })}
-        </span>
-      </div>
+            hour12: false,
+          })
+        : "-"
+      }
+    </span>
+  </div>
+)}
       <div className={styles.communitySection}>
         <div className={styles.headerCommunity}>
           <p className={styles.subTitle}>{t("community")}</p>
@@ -181,16 +190,15 @@ const WorkspaceSection = ({
                 {t("public")}
               </>
             )}
-            {/* {workspaceData?.notificationSound ? <NotificationSoundActive/> : <NotificationSoundDisabled/>} */}
             <OptionsSwitchComponent
               border="none"
               marginLeft="auto"
-              isChecked={workspaceData.type === "public"} // true si es 'public', false si es 'private'
+              isChecked={workspaceData.type === "public"}
               blackBg={true}
               setIsChecked={(isChecked) =>
                 setWorkspaceData((prev) => ({
                   ...prev,
-                  type: isChecked ? "public" : "private", // Convertir booleano a string
+                  type: isChecked ? "public" : "private", 
                 }))
               }
             />
@@ -220,7 +228,6 @@ const WorkspaceSection = ({
                 }))
               }
             />
-            {/* {workspaceData.type === "private" && ( */}
             {false && (
               <div>
                 <div className={styles.activateKeyContainer}>
@@ -239,7 +246,6 @@ const WorkspaceSection = ({
                   <p>{t("key")}</p>
                   <span>{t("peopleKnowKey")}</span>
                 </div>
-                {/* {workspaceData.activateKey && ( */}
                 {true && (
                   <InputWithTitle
                     bgColor="var(--f4-background)"
@@ -310,19 +316,7 @@ const WorkspaceSection = ({
             </div>
             {workspaceData.typePay != "free" && (
               <div className={styles.customLabel}>
-                {/* <Button
-                            type="transparent"
-                            action={() => setDiscountState(true)}
-                            headerStyle={{
-                              borderRadius: "3.2px",
-                              border: " 1px solid #CED4DA",
-                              background: "#FAFAFA",
-                              width: "100%",
-                              justifyContent: "start",
-                            }}
-                          >
-                            {t("addPricing")}
-                          </Button> */}
+           
                 <div className={styles.infoCustomLabel}>
                   <InputWithTitle
                     bgColor="var(--f4-background)"
@@ -346,14 +340,7 @@ const WorkspaceSection = ({
                     }
                     value={workspaceData.price}
                   />
-                  {/* <div className={styles.btnContainer}>
-                              <Button
-                                type="button"
-                                action={() => setRetention((prev) => !prev)}
-                              >
-                                <Pencil />
-                              </Button>
-                            </div> */}
+           
                 </div>
               </div>
             )}
@@ -422,7 +409,6 @@ const WorkspaceSection = ({
           </div>
         </div>
       </div>
-
       {!newWorkspace && (
         <div className={styles.workspaceSectionLabel}>
           <p>{t("invite")}</p>
@@ -450,11 +436,11 @@ const WorkspaceSection = ({
             border="none"
             marginLeft="auto"
             blackBg={true}
-            isChecked={workspaceData?.restrictThirdPartyBots} // true si es 'public', false si es 'private'
+            isChecked={workspaceData?.restrictThirdPartyBots} 
             setIsChecked={(isChecked) => {
               setWorkspaceData((prev) => ({
                 ...prev,
-                restrictThirdPartyBots: isChecked, // Convertir booleano a string
+                restrictThirdPartyBots: isChecked,
               }));
             }}
           />

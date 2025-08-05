@@ -28,7 +28,6 @@ import { setNotification } from "@src/actions/user";
 import { filterImageGpt } from "@src/actions/automate";
 
 import FilterDocs from "./FilterDocs.jsx";
-// import { input } from "@tensorflow/tfjs";
 
 const SelectInfoToProcess = ({
   configuration,

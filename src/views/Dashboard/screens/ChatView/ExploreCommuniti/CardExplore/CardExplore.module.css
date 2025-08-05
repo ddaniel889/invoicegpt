@@ -52,7 +52,7 @@
   object-fit: cover;
   flex-shrink: 0;
   margin-right: 16px;
-  background-color: var(--10b981-background);
+  background-color: var(var(--10b981-background));
 }
 
 .texts {

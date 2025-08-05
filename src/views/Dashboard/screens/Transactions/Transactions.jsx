@@ -266,7 +266,6 @@ const Docs = () => {
   useEffect(() => {
     const getOneContactFn = async () => {
       const response = await dispatch(getOneContact({ clientId: id }));
-      console.log('getOneContactFn', response)
     };
     getOneContactFn();
   }, [id]);
@@ -808,7 +807,6 @@ const Docs = () => {
   const parameterTypes = [...new Set(contact?.parameters?.map(p => p.type))];
   const iconsToRender = agentItems.filter(item => parameterTypes.includes(item.id));
 
-  console.log('contact', contact)
 
   return (
     <>
@@ -882,7 +880,6 @@ const Docs = () => {
                 </Button>
                 <Button
                   action={() => {
-                    // setShowEditContact(true);
                   }}
                   type="lightGray"
                   headerStyle={{ borderRadius: "12px", padding: "16px 4px" }}

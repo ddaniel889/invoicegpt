@@ -366,6 +366,7 @@
     padding: 4px 12px;
     font-size: 13px;
     cursor: pointer;
+    color: var(--black);
 }
 
 .coverageButton {

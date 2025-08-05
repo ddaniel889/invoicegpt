@@ -75,19 +75,15 @@ const updateWorkspaceController = async (req, res) => {
       return res.status(404).json({ message: "Workspace not found." });
     }
 
-    // Merge: conservar lo que no se actualiza explícitamente
     const updatedWorkspace = {
       ...existing,
       ...workspaceUpdates,
-      // Si en workspaceUpdates viene members o countMembers, se aplican; si no, se mantienen los actuales.
-      // Si no quieres permitir que ciertos campos se sobrescriban aquí (ej. createdBy), puedes filtrarlos.
       updatedAt: new Date().toISOString(),
-      _rev: existing._rev, // necesario para que CouchDB acepte la actualización
+      _rev: existing._rev,
     };
 
     const insertResult = await db.insert(updatedWorkspace);
 
-    // actualizar _rev en el objeto devuelto
     updatedWorkspace._rev = insertResult.rev;
 
     res.status(200).json({
@@ -190,7 +186,6 @@ const inviteUsersToWorkspaceController = async (req, res) => {
     });
 
     const foundAccounts = accountsRes.docs || [];
-    console.log("foundAccounts", foundAccounts);
     const foundEmails = foundAccounts.map((a) => a.email);
     const notFoundEmails = emails.filter((e) => !foundEmails.includes(e));
     if (foundAccounts.length === 0) {
@@ -351,7 +346,6 @@ const getMembersSelectedWorkspacesController = async (req, res) => {
     res.status(500).json({ message: "Internal server error." });
   }
 };
-// memberSince:new Date().toISOString()
 const updateMemberStatusController = async (req, res) => {
   try {
     const { userId, workspaceId, type } = req.body;
@@ -391,29 +385,23 @@ const updateMemberStatusController = async (req, res) => {
         .json({ message: "Member not found in workspace." });
     }
 
-    // Clonar para no mutar directamente
     const updatedMembers = [...existingMembers];
     let shouldIncrement = false;
     if (type === "denied") {
-      // Remover el miembro
-      updatedMembers.splice(memberIndex, 1);
     } else if (type === "accepted") {
       const member = { ...updatedMembers[memberIndex] };
 
       const wasPending = member.status === "pending";
-      // eliminar status si existía
       if ("status" in member) {
         delete member.status;
       }
 
-      // si no tenía memberSince, se considera primera vez aceptando (pero también se checa historial)
       if (!member.memberSince) {
         member.memberSince = new Date().toISOString();
       }
 
       updatedMembers[memberIndex] = member;
 
-      // decidir si aumentar countMembers: solo si userId no está en historicalMembers
       const historical = Array.isArray(workspaceDoc.historicalMembers)
         ? workspaceDoc.historicalMembers
         : [];
@@ -467,7 +455,6 @@ const deleteWorkspaceController = async (req, res) => {
 
     const db = await connectDB("db_workspaces");
 
-    // Obtener documento para obtener _rev
     const doc = await db.get(workspaceId).catch((err) => {
       if (err.statusCode === 404) {
         return null;
@@ -479,12 +466,196 @@ const deleteWorkspaceController = async (req, res) => {
       return res.status(404).json({ message: "Workspace not found." });
     }
 
-    // Eliminar documento
     await db.destroy(workspaceId, doc._rev);
 
     return res.status(200).json({ message: "Workspace deleted successfully." });
   } catch (error) {
     console.error("Error deleting workspace:", error);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+};
+const getSelectedWorkspaceController = async (req, res) => {
+  try {
+    const { user } = req; // Suponiendo que `user` viene del middleware de autenticación
+    const userId = user?._id;
+
+    // Alternativa: si usas params en lugar del user del token
+    // const { userId } = req.params;
+
+    if (!userId) {
+      return res.status(400).json({ message: "Missing userId." });
+    }
+
+    const accountsDb = await connectDB("db_accounts");
+    const workspacesDb = await connectDB("db_workspaces");
+
+    // 1. Obtener la cuenta del usuario
+    const account = await accountsDb.get(userId).catch((err) => {
+      if (err.statusCode === 404) return null;
+      throw err;
+    });
+
+    if (!account) {
+      return res.status(404).json({ message: "Account not found." });
+    }
+
+    const { selectedWorkspace } = account;
+    if (!selectedWorkspace) {
+      return res.status(400).json({
+        message: "User does not have a selected workspace.",
+      });
+    }
+
+    // 2. Obtener el workspace completo usando el selectedWorkspace como _id
+    const workspace = await workspacesDb.get(selectedWorkspace).catch((err) => {
+      if (err.statusCode === 404) return null;
+      throw err;
+    });
+
+    if (!workspace) {
+      return res.status(404).json({ message: "Selected workspace not found in database." });
+    }
+
+  
+
+    // 4. Retornar el workspace completo + información útil
+    return res.status(200).json({
+      workspace, // ← Todo el objeto del workspace
+    });
+  } catch (error) {
+    console.error("Error fetching selected workspace:", error);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+};
+const updateMemberRoleController = async (req, res) => {
+  try {
+    const { workspaceId, memberId } = req.params;
+    const { role } = req.body;
+
+    // Validaciones
+    if (!workspaceId || !memberId) {
+      return res.status(400).json({
+        message: "Missing workspaceId or memberId in URL parameters.",
+      });
+    }
+
+    if (!role) {
+      return res.status(400).json({
+        message: "Missing role in request body.",
+      });
+    }
+
+    const db = await connectDB("db_workspaces"); // Asume que tienes una función connectDB
+
+    // 1. Obtener el workspace
+    let workspace;
+    try {
+      workspace = await db.get(workspaceId);
+    } catch (err) {
+      if (err.statusCode === 404) {
+        return res.status(404).json({ message: "Workspace not found." });
+      }
+      throw err;
+    }
+
+    // 2. Verificar que tenga miembros
+    if (!Array.isArray(workspace.members)) {
+      return res.status(400).json({ message: "Workspace has no members list." });
+    }
+console.log('memberId',memberId)
+    // 3. Buscar y actualizar el miembro
+    const memberIndex = workspace.members.findIndex(m => m._id === memberId);
+
+    if (memberIndex === -1) {
+      return res.status(404).json({ message: "Member not found in workspace." });
+    }
+
+    // Actualizar el rol
+    workspace.members[memberIndex].role = role;
+    workspace.updatedAt = new Date().toISOString(); // Opcional: actualizar timestamp
+
+    // 4. Guardar el documento actualizado
+    try {
+      const response = await db.insert(workspace);
+      return res.status(200).json({
+        message: "Member role updated successfully.",
+        rev: response.rev,
+        workspaceId,
+        memberId,
+        role,
+      });
+    } catch (err) {
+      console.error("Error saving updated workspace:", err);
+      return res.status(500).json({ message: "Failed to save updated workspace." });
+    }
+  } catch (error) {
+    console.error("Error in updateMemberRoleController:", error);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+
+const removeMemberFromWorkspaceController = async (req, res) => {
+  try {
+    const { workspaceId, memberId } = req.params;
+
+    // Validaciones iniciales
+    if (!workspaceId || !memberId) {
+      return res.status(400).json({
+        message: "Missing workspaceId or memberId in URL parameters.",
+      });
+    }
+
+    const db = await connectDB("db_workspaces"); // Asume que tienes connectDB
+
+    let workspace;
+    try {
+      workspace = await db.get(workspaceId);
+    } catch (err) {
+      if (err.statusCode === 404) {
+        return res.status(404).json({ message: "Workspace not found." });
+      }
+      throw err;
+    }
+
+    // Verificar que el campo `members` exista y sea un array
+    if (!Array.isArray(workspace.members)) {
+      return res.status(400).json({ message: "Invalid members list." });
+    }
+
+    // Buscar el índice del miembro
+    const memberIndex = workspace.members.findIndex(m => m._id === memberId);
+
+    if (memberIndex === -1) {
+      return res.status(404).json({ message: "Member not found in workspace." });
+    }
+
+    // ⚠️ Opcional: Evitar eliminar al creador del workspace
+    if (workspace.createdBy === memberId) {
+      return res.status(400).json({
+        message: "Cannot remove the creator of the workspace.",
+      });
+    }
+
+    // Eliminar al miembro del array
+    workspace.members.splice(memberIndex, 1);
+    workspace.updatedAt = new Date().toISOString();
+
+    // Guardar el documento actualizado
+    try {
+      const response = await db.insert(workspace);
+      return res.status(200).json({
+        message: "Member removed successfully.",
+        rev: response.rev,
+        workspaceId,
+        memberId,
+      });
+    } catch (err) {
+      console.error("Error saving updated workspace:", err);
+      return res.status(500).json({ message: "Failed to save changes." });
+    }
+  } catch (error) {
+    console.error("Error in removeMemberFromWorkspaceController:", error);
     return res.status(500).json({ message: "Internal server error." });
   }
 };
@@ -504,4 +675,7 @@ module.exports = {
   updateMemberStatusController: catchedAsync(updateMemberStatusController),
   updateWorkspaceController: catchedAsync(updateWorkspaceController),
   deleteWorkspaceController: catchedAsync(deleteWorkspaceController),
+  getSelectedWorkspaceController: catchedAsync(getSelectedWorkspaceController),
+  updateMemberRoleController: catchedAsync(updateMemberRoleController),
+  removeMemberFromWorkspaceController: catchedAsync(removeMemberFromWorkspaceController),
 };

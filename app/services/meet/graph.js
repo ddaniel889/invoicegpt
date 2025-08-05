@@ -105,7 +105,7 @@ Elige el tipo de visualización más apropiado basándote en los datos y el cont
         }
 
     } catch (error) {
-        console.log(error)
+        console.error(error)
     }
 }
 

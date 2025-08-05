@@ -4,7 +4,6 @@ import styles from "./DetailsBillLabel.module.css";
 import DetailsBillInputs from "../DetailsBillInputs/DetailsBillInputs";
 import DeleteButton from "../../DeleteButton/DeleteButton";
 import { useDispatch, useSelector } from "react-redux";
-// import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { deleteBillingDetail } from "../../../../../actions/user";
 import Button from "../../Button/Button";

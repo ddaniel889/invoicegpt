@@ -5,7 +5,6 @@ import { useNavigate } from "react-router-dom";
 const PricingPlanCard = ({
   title,
   price,
-  // documentPrices,
   features,
   priceTag,
   sliderValue,

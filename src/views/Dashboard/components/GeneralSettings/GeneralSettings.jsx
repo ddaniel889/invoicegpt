@@ -26,9 +26,11 @@ import GetPlus from "./components/GetPlus/GetPlus";
 import { useLocation, useNavigate } from "react-router-dom";
 import { defaultPaymentIntent, deletePaymentIntent } from "../../../../actions/stripe";
 import Workspace from "./components/Workspace/Workspace";
-// import Device from "./components/Device/Device";
 import Device from "./components/Device/Device.jsx";
-// import { ReactComponent as DeviceIcon } from "../../assets/DeviceIcon.svg";
+
+import WorkspaceSection from "../NewWorkspace/WorkspaceSection/WorkspaceSection.jsx";
+import { createWorkspacesAction, getSelectedWorkspace, getWorkspacesByIdAction, updateWorkspaceAction } from "../../../../actions/workspaces.js";
+
 
 
 const GeneralSettings = ({
@@ -36,7 +38,6 @@ const GeneralSettings = ({
   setShowSidebar,
   setDeleteChats,
   setShowColorPicker,
-  colors,
   openModalAutomate,
   setSeeBill,
   setTypeDelete,
@@ -58,7 +59,10 @@ const GeneralSettings = ({
   configuration,
   setConfiguration,
   setNewWorkspace,
-  setWorkspaceData
+  newWorkspace,
+  workspaceData, 
+  setWorkspaceData,
+  secondaryColor,
 }) => {
   const [t] = useTranslation("accountSetting");
   const dispatch = useDispatch();
@@ -68,6 +72,8 @@ const GeneralSettings = ({
   const { user } = useSelector((state) => state.user);
   const [defaultPayMethod, setDefaultPayMethod] = useState(null)
   const [deletePayMethods, setDeletePayMethods] = useState([])
+  const [errorMessage,setErrorMessage] = useState(null)
+
   const [selectedLanguage, setSelectedLanguage] = useState(
     user?.language || "Español"
   );
@@ -76,7 +82,6 @@ const GeneralSettings = ({
 
 
   const handleClick = useCallback((id) => {
-    console.log('id', id)
     let basePath = location.pathname;
 
     basePath = basePath.replace(/\/settings\/[^\/]+/, '');
@@ -98,15 +103,6 @@ const GeneralSettings = ({
   }, [currentSetting])
 
   useEffect(() => {
-    if (userData) {
-      setUserData((prevUserData) => ({
-        ...prevUserData, 
-        colorPrimary: colors?.color1,
-        colorSecundary: colors?.color2,
-      }));
-    }
-  }, [colors]); 
-  useEffect(() => {
     if (userData && initialUserData) {
       const hasDataChanged = JSON.stringify(userData) !== JSON.stringify(initialUserData);
       setHasChanges(hasDataChanged);
@@ -123,10 +119,10 @@ const GeneralSettings = ({
      label: t("speech"),
    },
     // { id: "team", icon: <TeamSettingIcon />, label: t("team") },
-    { id: "getPlus", icon: <SubscriptionIcon />, label: t("getPlus") },
+    { id: "getPlus", icon: <SubscriptionIcon className={styles.themed} />, label: t("getPlus") },
     {
       id: "workspace",
-      icon: <WorkspaceIcon />,
+      icon: <WorkspaceIcon className={styles.noFill} />,
       label: t("Workspace"),
     },
     {
@@ -148,12 +144,12 @@ const GeneralSettings = ({
     { id: "security", icon: <SecuritySettingIcon />, label: t("security") },
   ];
 
+  
+
   const settingsComponents = {
     general: () => (
       <General
         setDeleteChats={setDeleteChats}
-        setShowColorPicker={setShowColorPicker}
-        colors={colors}
         userData={userData}
         setUserData={setUserData}
         setSelectedCurrency={setSelectedCurrency}
@@ -165,7 +161,8 @@ const GeneralSettings = ({
         editingCurrency={editingCurrency}
         maxAccount={maxAccount}
         configuration={configuration}
-          setConfiguration={setConfiguration}
+        setConfiguration={setConfiguration}
+        secondaryColor={secondaryColor}
       />
     ),
     account: () => (
@@ -180,14 +177,22 @@ const GeneralSettings = ({
     ),
     devices: () => (<Device />),
     speech:() => (<Speech userData={userData} setUserData={setUserData}/>),
-    team: () => (<Team />),
+    // team: () => (<Team />),
     getPlus: () => (<GetPlus />),
-    workspace: () => (<Workspace showWorkspace={showWorkspace} setShowWorkspace={setShowWorkspace} setNewWorkspace={setNewWorkspace} setShowInviteToWorkspace={setShowInviteToWorkspace} setWorkspaceData={setWorkspaceData}/>),
+    // workspace: () => (<Workspace showWorkspace={showWorkspace} setShowWorkspace={setShowWorkspace} setNewWorkspace={setNewWorkspace} setShowInviteToWorkspace={setShowInviteToWorkspace} setWorkspaceData={setWorkspaceData}/>),
     dataControls: () => (<DataControls setDeleteChats={setDeleteChats} setTypeDelete={setTypeDelete} setShowSidebar={setShowSidebar} />),
     connectedApps: () => ( <ConnectedApps openModalAutomate={openModalAutomate} setShowTokenModal={setShowTokenModal} /> ),
     security: () => (<Security />),
+    // newWorkspace: () => (    <WorkspaceSection
+    //   setSelectedOption={setSelectedOption}
+    //   newWorkspace={newWorkspace}
+    //   setWorkspaceData={setWorkspaceData}
+    //   workspaceData={workspaceData}
+    //   setShowInviteToWorkspace={setShowInviteToWorkspace}
+    //   errorMessage={errorMessage}
+    // />),
   };
-
+console.log('testtt111534')
   const renderedOptions = useMemo(
     () =>
       settingsOptions.map(({ id, icon, label }) => (
@@ -203,25 +208,12 @@ const GeneralSettings = ({
   );
 
 
-  // let SelectedComponent = null;
-  // // const [SelectedComponent, setSelectedComponent] = useState(null);
-
-  // useEffect(() => {
-  //   if(selectedOption){
-  //     SelectedComponent = settingsComponents[selectedOption]
-  //   } else {
-  //     SelectedComponent = null
-  //   }
-  // }, [selectedOption]);
-
-
   const SelectedComponent = selectedOption
     ? settingsComponents[selectedOption]
     : null;
 
 
   const handleSave = async () => {
-    console.log('esto es userData',userData)
     const userDataToSave = {
       ...userData,
 
@@ -229,7 +221,6 @@ const GeneralSettings = ({
     };
     i18n.changeLanguage(userData?.language);
     localStorage.setItem("language", userData?.language);
-    console.log('esto es userDataToSave',userDataToSave)
     dispatch(updateAccount({ data: userDataToSave }));
     setInitialUserData(userData); 
     setHasChanges(false);
@@ -242,6 +233,55 @@ const GeneralSettings = ({
       await dispatch(defaultPaymentIntent({ paymentMethodId: defaultPayMethod }));
     }
   };
+  const close = () => {
+    handleClick('workspace');
+    setWorkspaceData({
+      type: "private",
+      typePay: "free",
+    })
+  };
+
+
+  const createWorkspaces = async () => {
+    const res = await dispatch(
+      createWorkspacesAction({ workspace: workspaceData, createdBy: user.id,owner:user })
+    );
+    console.log("respuesta de crear workspace", res);
+    if (res?.meta?.requestStatus == "fulfilled") {
+      close();
+      dispatch(getWorkspacesByIdAction({ userId: user.id }));
+    }
+  };
+  const updateWorkspaces = async () => {
+    const { currentMember, ...workspaceToSend } = workspaceData;
+    const res = await dispatch(
+      updateWorkspaceAction({ workspace: workspaceToSend, workspaceId: workspaceData._id })
+    );
+    console.log("respuesta de actualizar workspace", res);
+    if (res?.meta?.requestStatus == "fulfilled") {
+      close();
+      dispatch(getWorkspacesByIdAction({ userId: user.id }));
+      dispatch(getSelectedWorkspace())
+    }
+  };
+
+  const handleCreateUpdateWorkspaces = () => {
+    if(!workspaceData.title) {
+      setErrorMessage({
+        message:t('workspaceNeedName'),
+        type:"title"
+      })
+      return
+    }
+ 
+    if (newWorkspace) {
+      createWorkspaces()
+    } else {
+      updateWorkspaces()
+    }
+  };
+
+
   return (
     <div className={styles.GeneralSettings}>
       <HeaderCard title={t("setting")} setState={(value) => {
@@ -254,13 +294,23 @@ const GeneralSettings = ({
       }}>
         {currentSetting === 'workspace' ? (
           <Button type="white" headerStyle={{ borderRadius: "999px" }} action={() => {
-            setShowWorkspace(true)
+            // setShowWorkspace(true)
             setNewWorkspace(true)
+            handleClick('newWorkspace')
           }}><WorkspaceIcon /> {t('newWorkspace')}</Button>
-        ) :
+        ) : currentSetting == 'newWorkspace' ? (
+            <Button type="green" action={handleCreateUpdateWorkspaces}>
+              {newWorkspace ? t("save") : t('update')}
+            </Button>
+            // <Button type="green" action={() => setShowInviteToWorkspace(true)}>
+            //   {t("invite")}
+            // </Button>
+          
+        ):
 
           hasChanges && <Button action={handleSave}>{t("save")}</Button>
         }
+
       </HeaderCard>
       <div className={styles.GeneralSettingsContent}>
         <div className={styles.leftGeneralSetting}>
@@ -270,8 +320,27 @@ const GeneralSettings = ({
           </div>
         </div>
         <div className={styles.rightGeneralSetting}>
-          {SelectedComponent ? <SelectedComponent /> : t("selectAnOption")}
-        </div>
+  {selectedOption === "newWorkspace" ? (
+    <WorkspaceSection
+      newWorkspace={newWorkspace}
+      setWorkspaceData={setWorkspaceData}
+      workspaceData={workspaceData}
+      setShowInviteToWorkspace={setShowInviteToWorkspace}
+      errorMessage={errorMessage}
+      setSelectedOption={setSelectedOption} // para volver atrás desde dentro
+    />
+  ) :selectedOption === "workspace" ?(
+    <Workspace showWorkspace={showWorkspace} setShowWorkspace={setShowWorkspace} setNewWorkspace={setNewWorkspace} setShowInviteToWorkspace={setShowInviteToWorkspace} setWorkspaceData={setWorkspaceData}/>
+
+  ) :selectedOption === "team" ?(
+    <Team/>
+  ): SelectedComponent ? (
+    <SelectedComponent />
+  ) : (
+    t("selectAnOption")
+  )}
+</div>
+
       </div>
     </div>
   );

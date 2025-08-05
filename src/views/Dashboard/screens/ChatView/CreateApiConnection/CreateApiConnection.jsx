@@ -44,7 +44,6 @@ import { ReactComponent as PlayIcon } from "../../../assets/PlayIcon.svg";
 const CreateApiConnection = ({selectedAutomate}) => {
   const [step, setStep] = useState(1);
   const [t] = useTranslation();
-console.log('selectedAutomate',selectedAutomate)
   const [describeTaskValue, setDescribeTaskValue] = useState("");
   const [searchEndpoint, setSearchEndpoint] = useState("");
   const searchInputRef = useRef(null);
@@ -146,7 +145,7 @@ console.log('selectedAutomate',selectedAutomate)
           <div className={`${styles.describeContainer} ${styles.describeContainerStep2}`}>
        
           <textarea placeholder={t("whatAutomationWantCreate")}></textarea>
-          <Button action={() => setStep(2)} type="white" headerStyle={{marginLeft:"auto",color:"#10A37F",fontWeight:"400",border:"transparent"}}> 2 {t("matchs")}<StarsIcon/></Button>
+          <Button action={() => setStep(2)} type="white" headerStyle={{marginLeft:"auto",color:"var(--_10a37f-background)",fontWeight:"400",border:"transparent"}}> 2 {t("matchs")}<StarsIcon/></Button>
        </div>
           <SearchIconWithIcon
             searchTerm={searchEndpoint}
@@ -161,29 +160,12 @@ console.log('selectedAutomate',selectedAutomate)
               >
                 <img src={KIcon} alt="kIcon" />
               </div>
-              {/* <FiltersDropdownContainer
-                    setSelectedFilters={setSelectedOption}
-                    selectedFilters={selectedOption}
-                    options={options}
-                    setLastSelectedOption={setLastSelectedOption}
-                  /> */}
             </>
           </SearchIconWithIcon>
           <span className={styles.noConnection}>
             {t("noDetectedConnection")}
           </span>
-{/* 
-          <div className={styles.servicesContainer}>
-            {services.map((service, index) => (
-              <div
-                key={index}
-                className={`${styles.serviceItem} ${selectedService == service.name && styles.activeService}`}
-                onClick={() => setSelectedService(service.name)}
-              >
-                {service.icon}
-              </div>
-            ))}
-          </div> */}
+
 
           <Button action={() => setStep(3)}>{t("goToProducction")} <PlayIcon height={15} width={15}/></Button>
         </div>
@@ -244,7 +226,6 @@ console.log('selectedAutomate',selectedAutomate)
               workflow.
             </p>
 
-            {/* 🔋 Barra de progreso visual */}
             <div className={styles.progressBarWrapper}>
               <div className={styles.progressBarFill}></div>
             </div>

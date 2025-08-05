@@ -7,7 +7,6 @@ import { ReactComponent as TtWhite } from "../../assets/TtWhite.svg";
 import { ReactComponent as SettingsGreen } from "../../assets/SettingsGreen.svg";
 import { ReactComponent as SettingsWhite } from "../../assets/SettingsWhite.svg";
 import { ReactComponent as GreenFileDir } from "../../assets/GreenFileDesk.svg";
-// import { ReactComponent as Plus } from "../../assets/plus.svg";
 import styles from "./SaveProcessDocument.module.css";
 import React, { useEffect, useState } from "react";
 import InputComponent from "../InputComponent/InputComponent";
@@ -16,7 +15,6 @@ import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchCompon
 import Advertency from "../Automate/Components/Advertency/Advertency";
 import Button from "../Button/Button";
 import SelectLocation from "../SelectLocation/SelectLocation";
-// import HeaderCard from "../HeaderCard/HeaderCard";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import DeleteButton from "../DeleteButton/DeleteButton";
@@ -27,7 +25,6 @@ import ColorPicker from "../ColorPicker/ColorPicker";
 const SaveProcessDocument = ({
   configuration,
   handleConfigurationChange,
-  // setShowCategory,
   formAutomateContainerRef,
   typeVariableModal,
   setTypeVariableModal,

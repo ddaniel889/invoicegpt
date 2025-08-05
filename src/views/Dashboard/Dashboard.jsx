@@ -521,39 +521,6 @@ const Dashboard = () => {
   const teamRef = useRef(null);
 
 
-  // const handleVisible = (nombre) => {
-  //   console.log(`${nombre} llegó al tope (con margen)`);
-  //   // Llamá a tu función acá
-  // };
-
-  // useEffect(() => {
-  //   const observer = new IntersectionObserver(
-  //     (entries) => {
-  //       entries.forEach((entry) => {
-  //         if (entry.isIntersecting) {
-  //           const nombre = entry.target.getAttribute("data-name");
-  //           handleVisible(nombre);
-  //         }
-  //       });
-  //     },
-  //     {
-  //       root: contenedorRef.current,
-  //       rootMargin: "-20px 0px 0px 0px", // offset desde el top
-  //       threshold: 0.1,
-  //     }
-  //   );
-
-  //   [incomeRef, documentsRef, contactsRef, assetsRef, teamRef].forEach((ref) => {
-  //     if (ref.current) observer.observe(ref.current);
-  //   });
-
-  //   return () => {
-  //     [incomeRef, documentsRef, contactsRef, assetsRef, teamRef].forEach((ref) => {
-  //       if (ref.current) observer.unobserve(ref.current);
-  //     });
-  //   };
-  // }, []);
-
 
   return (
 

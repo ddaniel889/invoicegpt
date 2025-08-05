@@ -72,8 +72,29 @@ export const getWorkspacesByIdAction = createAsyncThunk(
     } catch (error) {
       console.error("Error sending message:", error);
 
-      if (error.response?.status === 501 || error.response?.status === 502)
-        logout();
+    }
+  }
+);
+export const getSelectedWorkspace = createAsyncThunk(
+  "workspace/get-selected-workspace",
+  async (_, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const res = await apiBackend.get(
+        `/workspace/get-selected-workspace`,
+
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      return res.data;
+    } catch (error) {
+      console.error("Error sending message:", error);
+
     }
   }
 );
@@ -93,7 +114,6 @@ export const inviteMembersToWorkspaceAction = createAsyncThunk(
           headers: { Authorization: `Bearer ${token}` },
         }
       );
-console.log('desde el action invitando',res)
       return res.data ;
     } catch (error) {
       console.error("Error sending message:", error);
@@ -178,3 +198,51 @@ export const getMembersSelectedWorkspacesAction = createAsyncThunk(
       }
     }
   );
+    export const updateMemberRole = createAsyncThunk(
+      "workspace/update-member-role",
+      async ({workspaceId, memberId,role}, { rejectWithValue }) => {
+        try {
+          console.log('role',role)
+          const user = localStorage.getItem("user");
+          const userJson = JSON.parse(user);
+          const token = userJson.accessToken;
+    
+          const res = await apiBackend.post(
+            `/workspace/update-member-role/${workspaceId}/${memberId}`,
+            {role},
+            {
+              headers: { Authorization: `Bearer ${token}` },
+            }
+          );
+    
+          return res.data;
+        } catch (error) {
+          console.error("Error sending message:", error);
+    
+      
+        }
+      }
+    );
+    export const removeMemberWorkspace = createAsyncThunk(
+      "workspace/remove-member-workspace",
+      async ({workspaceId, memberId}, { rejectWithValue }) => {
+        try {
+          const user = localStorage.getItem("user");
+          const userJson = JSON.parse(user);
+          const token = userJson.accessToken;
+    
+          const res = await apiBackend.delete(
+            `/workspace/remove-member-workspace/${workspaceId}/${memberId}`,
+            {
+              headers: { Authorization: `Bearer ${token}` },
+            }
+          );
+    
+          return res.data;
+        } catch (error) {
+          console.error("Error sending message:", error);
+    
+      
+        }
+      }
+    );

@@ -1,5 +1,4 @@
 import React from "react";
-// import closeMenu from "../../assets/closeMenu.svg";
 import styles from "./HeaderCard.module.css";
 import { ReactComponent as Arrow } from "../../assets/ArrowLeftWhite.svg";
 import Button from "../Button/Button";

@@ -9,7 +9,6 @@ const meetGym = async ({
     conf
 }) => {
     try {       
-        console.log('User requested to exit agent')
 
         await assistantAgent({
           res,
@@ -111,7 +110,7 @@ const meetGym = async ({
         })
 
     } catch (error) {
-        console.log(error)
+        console.error(error)
     }
 }
 

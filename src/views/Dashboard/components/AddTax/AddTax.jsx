@@ -7,15 +7,11 @@ import DiscardChange from "../DiscardChange/DiscardChange";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { createVariable, getVariable } from "../../../../actions/user";
 import { useDispatch, useSelector } from "react-redux";
-// import { t } from "i18next";
 import { useTranslation } from "react-i18next";
 const AddTax = ({
-  // showTaxModal,
   setShowTaxModal,
   isAnimating,
   setTaxQuantity,
-  // setIsAnimating,
-  // handlePercentageChange,
   setEditingTax
 }) => {
   const [t] = useTranslation("InfoBill");

@@ -10,10 +10,8 @@ import { createVariable, getVariable,deleteVariable} from "../../../../actions/u
 import { useTranslation } from "react-i18next";
 
 const AddDiscount = ({
-  // showDiscountModal,
   setShowDiscountModal,
   isAnimating,
-  // setIsAnimating,
   setDiscountQuantity,
   fatherSelectedDiscount,
   setEditingDiscount,

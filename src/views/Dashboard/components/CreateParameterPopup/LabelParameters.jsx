@@ -6,7 +6,6 @@ import { ReactComponent as PencilEdit } from '../../assets/pencilEdit.svg';
 const LabelParameters = ({
   value,
   text, 
-  // parameterData, 
   editingInput, 
   setEditingInput, 
   children,

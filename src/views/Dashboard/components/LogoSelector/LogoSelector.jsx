@@ -15,7 +15,6 @@ const LogoSelector = ({
   onFileChange,
   text,
   buttonDown = false,
-  // userLogos
 }) => {
   const [t] = useTranslation("Preview");
   const { user } = useSelector((state) => state.user)

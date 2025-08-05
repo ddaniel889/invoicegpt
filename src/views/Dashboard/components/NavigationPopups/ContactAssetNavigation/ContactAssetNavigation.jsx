@@ -19,7 +19,6 @@ import { useTranslation } from "react-i18next";
 import SearchIconWithIcon from "../../SearchIconWithIcon/SearchIconWithIcon";
 import useFocusShortcut from "../../../../../utils/useFocusShortcut";
 import { clearDoc } from "@src/slices/docsSlices";
-// import KIcon from "../../../assets/KIcon.svg";
 import lIcon from "../../../assets/lIcon.svg";
 import { ReactComponent as RedTrash } from "../../../assets/redTrash.svg";
 import { ReactComponent as Phone } from "../../../assets/phoneIcon.svg";
@@ -29,19 +28,12 @@ import { ReactComponent as GreenPhoneIcon } from "../../../assets/greenPhoneIcon
 import { ReactComponent as GrayTagIcon } from "../../../assets/tagNewIcon.svg";
 import { ReactComponent as GreenCopyIcon } from "../../../assets/greenCopyIcon.svg";
 import { ReactComponent as LocationParamIcon } from "../../../assets/LocationParamIcon.svg";
-// import { ReactComponent as Pencil } from "../../../assets/pencilEdit.svg";
-// import { ReactComponent as BlackCheckboxIcon } from "../../../assets/blackCheckboxIcon.svg";
 import { ReactComponent as ArrowDown } from "../../../assets/arrowDownGray.svg";
-// import { ReactComponent as AddBlack } from "../../../assets/addBlack.svg";
-// import { ReactComponent as EyePassword } from "../../../assets/eyePassword.svg";
-// import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
-// import { ReactComponent as EyePasswordSlash } from "../../../assets/eyePasswordSlash.svg";
 import ItemNavigation from "../ItemNavigation/ItemNavigation";
 import { ReactComponent as ContactIdentification } from "../../../assets/contactIdentificationIcon.svg";
 import { ReactComponent as BillingDetailIcon } from "../../../assets/billingDetailIcon.svg";
 import { ReactComponent as ParametersIcon } from "../../../assets/parametersIcon.svg";
 import { ReactComponent as IconForSee } from "../../../assets/iconForSee.svg";
-// import { ReactComponent as PencilForPopup } from "../../../assets/pencilForPopup.svg";
 import { ReactComponent as FilterIcon1InExplore } from "../../../assets/filterIcon1InExplore.svg"
 import k from "../../../assets/k.svg";
 import { ReactComponent as ComplementaryAndSubstitute } from "../../../assets/complementaryAndSubstituteIcon.svg";
@@ -65,13 +57,11 @@ const ContactAssetNavigation = ({
   setShowCreateParameter,
   showCreateParameter,
   data,
-  // setData,
   setImage,
   handleBtnsActions,
   setShowAddTags,
   showAddTags,
   copyClipboard,
-  // setSelectedTags,
   setTypeLocation,
   setLocationState,
   typeContainer,
@@ -102,20 +92,12 @@ const ContactAssetNavigation = ({
 
   const dispatch = useDispatch()
 
-  // console.log('esto es tableView',tableView)
-
-  // console.log('esto es contactTableId',contactTableId)
-
-
   const addParameterColumn = async (parameter, id, type) => {
 
 
     const now = new Date().toISOString();
     if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
       if (!(tableView?.tables?.[assetTableId]?.find(param => param.key == parameter))) {
-        // console.log('esto es tables',tableView)
-        // console.log('esto es assetTableId',assetTableId)
-        // console.log('esto es tableView?.tables?.[assetTableId]',tableView?.tables?.[assetTableId])
         const index = tableView?.parametersTables?.[assetTableId]?.findIndex(param => param.id == id)
         dispatch(setCurrentTableNew([...currentTableNew, assetTableId]))
         await dispatch(createVariable({
@@ -161,9 +143,6 @@ const ContactAssetNavigation = ({
       if (!(tableView?.tables?.[contactTableId]?.find(param => param.key == parameter))) {
         const index = tableView?.parametersTables?.[contactTableId]?.findIndex(param => param.id == id)
         dispatch(setCurrentTableNew([...currentTableNew, contactTableId]))
-        // console.log('esto es tableView?.tables?.[contactTableId]',tableView?.tables?.[contactTableId])
-
-        // if(tableView?.tables?.[contactTableId]?.length > 0){
         await dispatch(createVariable({
           variableData: {
             category: "tableView", title: "tableView", type: "tableView", tables: { ...tableView?.tables, [contactTableId]: [{ label: parameter, key: parameter, createdAt: now, hidden: false, type: type },  ...tableView?.tables?.[contactTableId]] },
@@ -174,19 +153,6 @@ const ContactAssetNavigation = ({
             }
           }
         }))
-      // }
-        // else {
-        //   await dispatch(createVariable({
-        //     variableData: {
-        //       category: "tableView", title: "tableView", type: "tableView", tables: { ...tableView?.tables, [contactTableId]: [{ label: parameter, key: parameter, createdAt: now, hidden: false, type: type }] },
-        //       parametersTables: {
-        //         ...tableView?.parametersTables, [contactTableId]: tableView.parametersTables[contactTableId].map((item, i) =>
-        //           i === index ? { ...item, hidden: false } : item
-        //         )
-        //       }
-        //     }
-        //   }))
-        // }
 
 
 
@@ -337,7 +303,6 @@ const ContactAssetNavigation = ({
   ];
 
   const addParameter = () => {
-    // console.log('esta entrando al addParameter')
     if (typeof showCreateParameter !== "undefined") {
       if (typeContainer == "popup") setShowCreateParameterFromPopup(true)
       else setShowCreateParameter(true);
@@ -352,7 +317,6 @@ const ContactAssetNavigation = ({
     }
   };
 
-// console.log('parameters', parameters)
 
   useEffect(() => {
 
@@ -408,8 +372,6 @@ const ContactAssetNavigation = ({
     }
     else if (location?.pathname?.split("/")?.find(path => path == "contacts") || tableType == "contacts") {
       if (contactTableId) {
-        // console.log('esto es contactTableId',contactTableId)
-        // console.log('esto es  tableView?.parametersTables?', tableView?.parametersTables)
 
         let newParameters = []
         tableView?.parametersTables?.[contactTableId]?.forEach(parameter => {
@@ -431,7 +393,6 @@ const ContactAssetNavigation = ({
           parameters: ordenado
         }));
       } else {
-        // console.log("no entra aca o si")
         let newParameters = []
         tableView?.parametersContacts?.forEach(parameter => {
           newParameters = [...newParameters, parameter]
@@ -456,15 +417,13 @@ const ContactAssetNavigation = ({
 
   },
     [
-      // ✅ Dependencias seguras:
       tableView?.parametersContacts,
       tableView?.parametersAssets,
-      tableView?.parametersTables, // ← Solo hasta el objeto, NO usamos [contactTableId] aquí
+      tableView?.parametersTables, 
       contactTableId,
       tableType,
       location.pathname
     ]);
-  //  [tableView?.parametersContacts, tableView?.parametersAssets,tableView?.parametersTables[contactTableId]])
 
   useEffect(() => {
     if (location?.pathname?.split("/")?.find(path => path === "assets") || tableType == "assets") {
@@ -594,8 +553,6 @@ const ContactAssetNavigation = ({
             parameters: ordenado
           }));
 
-
-          // }
         }
       } else {
 
@@ -629,8 +586,6 @@ const ContactAssetNavigation = ({
 
     } else if (location?.pathname?.split("/")?.find(path => path === "contacts") || tableType == "contacts") {
       if (contactTableId) {
-        // console.log('esto es tableView?.parametersTables?.[assetTableId]?.length',tableView?.parametersTables?.[assetTableId]?.length)
-        // console.log('esto es parameters?.length',parameters?.length)
         if (tableView?.parametersTables?.[contactTableId]?.length > 0 && parameters?.length !== tableView?.parametersTables?.[contactTableId]?.length) {
 
           let newParameters = []
@@ -655,8 +610,6 @@ const ContactAssetNavigation = ({
             parameters: ordenado
           }));
 
-
-          // }
         }
       }
 
@@ -686,7 +639,6 @@ const ContactAssetNavigation = ({
           }));
 
 
-          // }
         }
       }
     }
@@ -879,7 +831,6 @@ const ContactAssetNavigation = ({
         if (tableView?.assets?.find(param => param.key == parameter.name)) {
           const newAssets = tableView.contacts.filter(param => param.key !== parameter.name)
           const parameterIndex = tableView?.parametersAssets.findIndex(param => param.id == parameter.id)
-          // const newParameters = tableView.parametersAssets.filter(param => param.name !== parameter.name)
 
           await dispatch(createVariable({
             variableData: {
@@ -1283,13 +1234,7 @@ const ContactAssetNavigation = ({
               className={showAddTags && styles.activeBtn}
             />
           </Button>
-          {/* <Button
-            headerStyle={{ all: "unset", cursor: "pointer" }}
-            type="border"
-            action={() => console.log("")}
-          >
-            <PencilForPopup />
-          </Button> */}
+   
         </div>
       )}
       {typeContainer !== "popup" &&
@@ -1309,33 +1254,7 @@ const ContactAssetNavigation = ({
       }
 
 
-      {/* { typeContainer === "popup" &&
-      <div style={{pointerEvents: "auto"}}>
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEndText}>
-      <SortableContext items={arrayText} strategy={verticalListSortingStrategy}>
-         {arrayText.map((parameter, index) => (
-            <SortableItem
-              key={parameter.id}
-              parameter={parameter}
-              index={index}
-              showEyes={showEyes}
-              setShowEyes={setShowEyes}
-              showButtonAdd={showButtonAdd}
-              setShowButtonAdd={setShowButtonAdd}
-              setShowEye={setShowEye}
-              showEye={showEye}
-              handleHidden={handleHidden}
-              addParameterColumn={addParameterColumn}
-              type={typeContainer}
-              deleteParameter={deleteParameter}
-
-            />
-        ))}
-      </SortableContext>
-      </DndContext>
-      </div>
-      } */}
-
+    
       <div style={{ pointerEvents: "auto" }}>
 
         <ItemNavigation items={type === "contact" ? contactItems : assetItems}
@@ -1351,25 +1270,14 @@ const ContactAssetNavigation = ({
             <button onClick={(e) => {
               e.stopPropagation();
               dispatch(clearDoc());
-              // dispatch(
-              //   setPaginationSlice({
-              //     contactLimitSlice: limit,
-              //     contactPageSlice: page,
-              //   })
-              // );
+      
               handleGetOneContact(contactId);
             }} className={styles.buttonForSee} >
 
               <IconForSee /> {t('seeDocuments')} {`(${data.totalDocs})`}
             </button>
           }
-          {/* <button className={styles.buttonForSee} >
 
-      <IconForSee /> {t('seeTable')} {"(99)"}
-    </button>
-    <button className={styles.buttonForSee}>
-      <IconForSee /> {t('seeTransactions')} {"(22)"}
-    </button> */}
         </div>
       }
       <div style={{ pointerEvents: "auto" }}>
@@ -1415,7 +1323,6 @@ const ContactAssetNavigation = ({
       </div>
       <div className={`${styles.expandableContainer} ${searchTerm.length > 0 && styles.searchOpen}`}>
         <ul>
-          {/* {console.log("filteredParameters", filteredParameters)} */}
           {filteredParameters?.map((parameter, index) => {
             return <li key={parameter.id} className={styles.parameterItem}>
               {!(parameter.noDelete) && <DeleteButton action={() => deleteParameterDB(parameter)} />}
@@ -1431,32 +1338,7 @@ const ContactAssetNavigation = ({
         </ul>
       </div>
 
-      {/* {
-  typeContainer === "popup" &&
-  <div style={{ pointerEvents: "auto" }}>
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEndText}>
-      <SortableContext items={arrayText} strategy={verticalListSortingStrategy}>
-        {arrayText.map((parameter, index) => (
-          <SortableItem
-            key={parameter.id}
-            parameter={parameter}
-            index={index}
-            showEyes={showEyes}
-            setShowEyes={setShowEyes}
-            showButtonAdd={showButtonAdd}
-            setShowButtonAdd={setShowButtonAdd}
-            setShowEye={setShowEye}
-            showEye={showEye}
-            handleHidden={handleHidden}
-            addParameterColumn={addParameterColumn}
-            type={typeContainer}
-          />
-        ))}
-      </SortableContext>
-    </DndContext>
-  </div>
-} */}
-
+  
 
 
       <div
@@ -1493,10 +1375,7 @@ const ContactAssetNavigation = ({
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={filteredParameters?.length > 0 ? filteredParameters.map(p => p.id) : []} strategy={verticalListSortingStrategy}>
             <ul>
-              {/* {console.log("parameters", parameters)  }
-          {console.log(parameters?.filter((item) =>
-            item.name.toLowerCase().includes(searchTerm.toLowerCase()) && item.delete == false
-          ))} */}
+           
               {parameters?.filter((item) =>
                 item.name.toLowerCase().includes(searchTerm.toLowerCase()) && item.delete == false
               ).map((parameter, index) => (

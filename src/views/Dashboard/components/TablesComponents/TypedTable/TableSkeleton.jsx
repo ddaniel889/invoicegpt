@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-// import './TableSkeleton.module.css';
 import './TableSkeleton.css';
 
 import fn from './fn';
@@ -15,34 +14,29 @@ const TableSkeleton = ({
   const [formulaMode, setFormulaMode] = useState(false);
   const [hoveredCell, setHoveredCell] = useState(null);
   const [loadingState, setLoadingState] = useState('loading');
-  const [selectedOperation, setSelectedOperation] = useState('sum'); // 'sum', 'subtract', 'average', 'multiply'
+  const [selectedOperation, setSelectedOperation] = useState('sum');
   const [showOperationPopup, setShowOperationPopup] = useState(false);
 
-  // Nuevos estados para columnas dinámicas
   const [columnMapping, setColumnMapping] = useState({
-    sourceA: 'A', // Primera columna de origen
-    sourceB: 'B', // Segunda columna de origen
-    target: 'C'   // Columna de destino
+    sourceA: 'A', 
+    sourceB: 'B', 
+    target: 'C'  
   });
   const [showColumnInputs, setShowColumnInputs] = useState(false);
 
-  // Función para convertir letra de columna a índice
   const columnLetterToIndex = (letter) => {
-    return letter.toUpperCase().charCodeAt(0) - 65; // A=0, B=1, C=2, etc.
+    return letter.toUpperCase().charCodeAt(0) - 65;
   };
 
-  // Función para convertir índice a letra de columna
   const indexToColumnLetter = (index) => {
-    return String.fromCharCode(65 + index); // 0=A, 1=B, 2=C, etc.
+    return String.fromCharCode(65 + index); 
   };
 
-  // Función para validar si una letra de columna es válida
   const isValidColumnLetter = (letter) => {
     const index = columnLetterToIndex(letter);
-    return index >= 0 && index < 6; // Asumiendo 6 columnas máximo
+    return index >= 0 && index < 6;
   };
 
-  // Función para obtener los índices de las columnas actuales
   const getCurrentColumnIndices = () => {
     return {
       sourceA: columnLetterToIndex(columnMapping.sourceA),
@@ -51,9 +45,7 @@ const TableSkeleton = ({
     };
   };
 
-  // Función para actualizar el mapeo de columnas
   const updateColumnMapping = (field, value) => {
-    // Permitir escribir cualquier cosa, pero solo aceptar letras válidas
     const upperValue = value.toUpperCase();
     if (upperValue === '' || /^[A-F]$/.test(upperValue)) {
       setColumnMapping(prev => ({
@@ -63,7 +55,6 @@ const TableSkeleton = ({
     }
   };
 
-  // Función para obtener el símbolo de la operación
   const getOperationSymbol = () => {
     switch (selectedOperation) {
       case 'sum': return '+';
@@ -84,7 +75,6 @@ const TableSkeleton = ({
     }
   };
 
-  // Configuración por defecto si no se proporciona
   const config = skeletonConfig || {
     rows: 8,
     columns: 6,
@@ -128,7 +118,6 @@ const TableSkeleton = ({
     ]
   };
 
-  // Efecto de animación del gradiente
   useEffect(() => {
     if (!isAnimating) return;
 
@@ -139,7 +128,6 @@ const TableSkeleton = ({
     return () => clearInterval(interval);
   }, [isAnimating]);
 
-  // Efecto de simulación de carga
   useEffect(() => {
     const timer = setTimeout(() => {
       setLoadingState('loaded');
@@ -172,7 +160,6 @@ const TableSkeleton = ({
 
     let baseStyle = {
       position: 'relative',
-      // borderBottom: '1px solid #e0e0e0',
       width: '100%',
       minWidth: '100px',
       padding: '0px 12px',
@@ -188,12 +175,9 @@ const TableSkeleton = ({
       overflow: 'hidden'
     };
 
-    // Obtener índices de columnas actuales para estilos dinámicos
     const columnIndices = getCurrentColumnIndices();
 
-    // Estilos específicos por columna (tabla)
     if (colIndex === 0) {
-      // Primera columna de origen - Azul
       baseStyle = {
         ...baseStyle,
         background: loadingState === 'loading'
@@ -205,7 +189,6 @@ const TableSkeleton = ({
         position: 'relative'
       };
 
-      // Indicador de columna activa
       if (loadingState !== 'loading') {
         baseStyle = {
           ...baseStyle,
@@ -225,7 +208,6 @@ const TableSkeleton = ({
         };
       }
     } else if (colIndex === 1) {
-      // Segunda columna de origen - Verde
       baseStyle = {
         ...baseStyle,
         background: loadingState === 'loading'
@@ -237,7 +219,6 @@ const TableSkeleton = ({
         position: 'relative'
       };
 
-      // Indicador de columna activa
       if (loadingState !== 'loading') {
         baseStyle = {
           ...baseStyle,
@@ -257,7 +238,6 @@ const TableSkeleton = ({
         };
       }
     } else if (colIndex === 2) {
-      // Resultado - Color dinámico según operación
       const getResultColor = () => {
         switch (selectedOperation) {
           case 'sum': return { bg: '#ffe6e6', border: '#ff6b6b' };
@@ -281,24 +261,18 @@ const TableSkeleton = ({
       baseStyle = {
         ...baseStyle,
         background: 'linear-gradient(45deg, #10a37f, #2ecda6, #7cdec6, #22c69e42)',
-        // background: loadingState === 'loading' 
-        //   ? `linear-gradient(90deg, ${colors.bg} 25%, ${colors.border} 50%, ${colors.bg} 75%)`
-        //   : `linear-gradient(135deg, ${colors.bg} 0%, ${colors.border} 100%)`,
         backgroundSize: loadingState === 'loading' ? '200% 100%' : '100% 100%',
         animation: loadingState === 'loading' ? 'skeletonShimmer 1.5s infinite' : 'none',
-        // borderColor: colors.border,
         boxShadow: `0 2px 8px ${colors.border}30`
       };
     } else if (colIndex === 3) {
       baseStyle = {
         ...baseStyle,
-        // background: 'linear-gradient(45deg, #10a37f, #2ecda6, #7cdec6, #22c69e42)',
         background: 'red',
         backgroundSize: loadingState === 'loading' ? '200% 100%' : '100% 100%',
         animation: loadingState === 'loading' ? 'skeletonShimmer 1.5s infinite' : 'none',
       };
     } else {
-      // Skeleton columns - Gris
       baseStyle = {
         ...baseStyle,
         background: loadingState === 'loading'
@@ -306,23 +280,17 @@ const TableSkeleton = ({
           : 'linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%)',
         backgroundSize: loadingState === 'loading' ? '200% 100%' : '100% 100%',
         animation: loadingState === 'loading' ? 'skeletonShimmer 1.5s infinite' : 'none',
-        // borderColor: '#dedede'
       };
     }
 
     if (formula) {
       baseStyle = {
         ...baseStyle,
-        // background: `red`,
-        // background: `linear-gradient(135deg, ${formula.color}15, ${formula.color}25, ${formula.color}15)`,
-        // border: `2px solid ${formula.color}`,
-        // fontWeight: '600',
         boxShadow: `0 4px 20px ${formula.color}30`
       };
     } else if (isSelected) {
       baseStyle = {
         ...baseStyle,
-        // background: 'linear-gradient(135deg, #667eea, #764ba2)',
         color: 'white',
         transform: 'scale(1.02)',
         boxShadow: '0 8px 25px rgba(102, 126, 234, 0.4)',
@@ -352,9 +320,6 @@ const TableSkeleton = ({
           height: '100%',
           pointerEvents: 'none',
           zIndex: 10,
-          // width: '100%',
-          // top: -32,
-          // overflow: 'visible'
         }}
       >
         <defs>
@@ -383,35 +348,28 @@ const TableSkeleton = ({
           const [fromRow, fromCol] = connection.from.split(',').map(Number);
           const [toRow, toCol] = connection.to.split(',').map(Number);
 
-          // Calculate cell dimensions
           const cellWidth = 100 / config.columns;
-          const cellHeight = 100 / (config.rows + 1); // +1 for header row
+          const cellHeight = 100 / (config.rows + 1); 
 
-          // Calculate center points of cells (add 1 to row for header offset)
           const fromX = (fromCol * cellWidth) + (cellWidth / 2);
           const fromY = ((fromRow + 1) * cellHeight) + (cellHeight / 2);
           const toX = (toCol * cellWidth) + (cellWidth / 2);
           const toY = ((toRow + 1) * cellHeight) + (cellHeight / 2);
 
-          // Calculate midpoint for image placement
           const midX = (fromX + toX) / 2;
           const midY = (fromY + toY) / 2;
 
-          // Calculate position for image at bottom right of connection
-          const imageX = toX + (cellWidth / 2) - 2; // Esquina derecha de la celda destino
-          const imageY = toY + (cellHeight / 2) - 2; // Esquina inferior de la celda destino
+          const imageX = toX + (cellWidth / 2) - 2; 
+          const imageY = toY + (cellHeight / 2) - 2; 
 
-          // Para la celda de promedio (7,4), posicionar en esquina inferior derecha
           const isAverageCell = connection.to === '7,4';
-          const finalImageX = isAverageCell ? toX + (cellWidth / 2) + 5 : imageX; // Más a la derecha
-          const finalImageY = isAverageCell ? toY + (cellHeight / 2) + 5 : imageY; // Más abajo
+          const finalImageX = isAverageCell ? toX + (cellWidth / 2) + 5 : imageX;
+          const finalImageY = isAverageCell ? toY + (cellHeight / 2) + 5 : imageY;
 
-          // Add some offset to make lines more visible
           const offset = 2;
 
           return (
             <g key={index}>
-              {/* Main connection line */}
               <line
                 x1={`${fromX}%`}
                 y1={`${fromY}%`}
@@ -431,7 +389,6 @@ const TableSkeleton = ({
                 />
               </line>
 
-              {/* Connection points - BOLAS instead of arrows */}
               <circle
                 cx={`${fromX}%`}
                 cy={`${fromY}%`}
@@ -455,40 +412,10 @@ const TableSkeleton = ({
                 />
               </circle>
 
-              {/* <image
-                href="/logoGPTGmail.png"
-                x={`${toX - 6}%`} 
-                y={`${toY - 6}%`}
-                width="12"
-                height="12"
-                opacity="0.9"
-                filter="drop-shadow(0 1px 2px rgba(0,0,0,0.3))"
-                className="connection-ball"
-             /> */}
-              {/* <animate
-                  attributeName="width" 
-                  values="12;16;12"
-                  dur="1.5s"
-                  repeatCount="indefinite"
-                />
-                <animate
-                  attributeName="height"
-                  values="12;16;12" 
-                  dur="1.5s"
-                  repeatCount="indefinite"
-                />
-                <animate
-                  attributeName="opacity"
-                  values="0.9;1;0.9"
-                  dur="2s"
-                  repeatCount="indefinite"
-                />
-              </circle> */}
+            
 
-              {/* IMAGEN solo para operaciones de promedio - en esquina inferior derecha */}
               {connection.type === 'average' && connection.to === '7,4' && (
                 <g transform={`translate(${finalImageX}%, ${finalImageY}%)`} className="union-image">
-                  {/* Círculo de fondo para la imagen */}
                   <image
                     href="/logoGPTGmail.png"
                     x={`${toX - 6}%`}
@@ -510,25 +437,8 @@ const TableSkeleton = ({
                     filter="drop-shadow(0 2px 4px rgba(0,0,0,0.3))"
                   />
 
-                  {/* Ícono SVG de unión en lugar de imagen externa */}
-                  {/* <g transform="scale(0.6)">
-                    <path
-                      d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM12 8C13.1 8 14 8.9 14 10C14 11.1 13.1 12 12 12C10.9 12 10 11.1 10 10C10 8.9 10.9 8 12 8ZM12 14C13.1 14 14 14.9 14 16C14 17.1 13.1 18 12 18C10.9 18 10 17.1 10 16C10 14.9 10.9 14 12 14Z"
-                      fill="#667eea"
-                      opacity="0.9"
-                    />
-                    <text
-                      x="24"
-                      y="12" 
-                      fill="#667eea"
-                      fontSize="8"
-                      textAnchor="middle"
-                    >
-                      Promedio
-                    </text>
-                  </g> */}
+           
 
-                  {/* Animación de pulso para la imagen */}
                   <animate
                     attributeName="r"
                     values="12;14;12"
@@ -544,7 +454,6 @@ const TableSkeleton = ({
                 </g>
               )}
 
-              {/* Línea discontinua adicional para conexiones de promedio */}
               {connection.type === 'average' && (
                 <line
                   x1={`${fromX}%`}
@@ -574,7 +483,6 @@ const TableSkeleton = ({
 
 
 
-  // Función para obtener el nombre de la operación
   const getOperationName = () => {
     switch (selectedOperation) {
       case 'sum': return 'Suma';
@@ -592,13 +500,12 @@ const TableSkeleton = ({
       case 'stddev': return 'Desviación estándar';
       case 'variance': return 'Varianza';
       case 'concat': return 'Concatenación';
-      case 'matching': return 'Coincidencia de datos'; // Comparar valores comunes entre tablas
+      case 'matching': return 'Coincidencia de datos';
 
       default: return 'Suma';
     }
   };
 
-  // Función para obtener la descripción detallada de la operación
   const getOperationDescription = () => {
     switch (selectedOperation) {
       case 'sum':
@@ -634,26 +541,21 @@ const TableSkeleton = ({
     }
   };
 
-  // Datos simulados para mostrar en la tabla
   const getSimulatedData = (rowIndex, colIndex) => {
-    // Datos para todas las columnas
     const allColumnData = [
-      [150, 230, 180, 320, 190, 280, 210, 350], // Columna A - Productos
-      [120, 200, 160, 280, 170, 250, 190, 310], // Columna B - Servicios
-      [80, 150, 120, 200, 140, 180, 160, 220],  // Columna C - Gastos
-      [200, 300, 250, 400, 280, 350, 320, 450], // Columna D - Ingresos
-      [90, 180, 140, 250, 160, 220, 190, 280],  // Columna E - Costos
-      [110, 220, 170, 290, 200, 270, 240, 330]  // Columna F - Utilidades
+      [150, 230, 180, 320, 190, 280, 210, 350], 
+      [120, 200, 160, 280, 170, 250, 190, 310], 
+      [80, 150, 120, 200, 140, 180, 160, 220],  
+      [200, 300, 250, 400, 280, 350, 320, 450], 
+      [90, 180, 140, 250, 160, 220, 190, 280], 
+      [110, 220, 170, 290, 200, 270, 240, 330] 
     ];
 
-    // Obtener índices de columnas actuales
     const columnIndices = getCurrentColumnIndices();
 
-    // Obtener datos de las columnas de origen
     const sourceAData = allColumnData[columnIndices.sourceA] || allColumnData[0];
     const sourceBData = allColumnData[columnIndices.sourceB] || allColumnData[1];
 
-    // Calcular resultado según la operación seleccionada
     const calculateResult = (val1, val2, operation) => {
       switch (operation) {
         case 'sum':
@@ -691,19 +593,17 @@ const TableSkeleton = ({
       }
     };
 
-    // Calcular resultados usando las columnas dinámicas
     const newDataValues = sourceAData.map((val, idx) =>
       calculateResult(val, sourceBData[idx], selectedOperation)
     );
 
-    // Obtener nombres de columnas para mostrar
     const getColumnName = (index) => {
       const names = ['Productos', 'Servicios', 'Gastos', 'Ingresos', 'Costos', 'Utilidades'];
       return names[index] || `Columna ${indexToColumnLetter(index)}`;
     };
 
     switch (colIndex) {
-      case 0: // Primera columna de origen
+      case 0: 
         return loadingState === 'loading' ? null : (
           <div className="cell-data-container">
             <div className="cell-column-name">
@@ -712,7 +612,7 @@ const TableSkeleton = ({
             <div className="cell-value sourceA">${sourceAData[rowIndex]}</div>
           </div>
         );
-      case 1: // Segunda columna de origen
+      case 1: 
         return loadingState === 'loading' ? null : (
           <div className="cell-data-container">
             <div className="cell-column-name">
@@ -721,7 +621,7 @@ const TableSkeleton = ({
             <div className="cell-value sourceB">${sourceBData[rowIndex]}</div>
           </div>
         );
-      case 2: // Operación
+      case 2: 
         return loadingState === 'loading' ? null : (
           <div className="cell-data-container">
             <div className="cell-operation-formula">
@@ -732,7 +632,7 @@ const TableSkeleton = ({
             </div>
           </div>
         );
-      case 3: // Resultado
+      case 3: 
         return loadingState === 'loading' ? null : (
           <div className="cell-data-container">
             <div className="cell-result-target">
@@ -743,14 +643,14 @@ const TableSkeleton = ({
             </div>
           </div>
         );
-      default: // Skeleton columns
+      default: 
         return null;
     }
   };
 
   const renderSkeletonContent = (rowIndex, colIndex) => {
     if (loadingState === 'loading') {
-      const skeletonCount = colIndex >= 3 ? Math.floor(Math.random() * 3) + 2 : 1; // Mínimo 2 skeleton en columnas 3+
+      const skeletonCount = colIndex >= 3 ? Math.floor(Math.random() * 3) + 2 : 1; 
       return (
         <div className="skeleton-content">
           {Array.from({ length: skeletonCount }, (_, i) => (
@@ -786,7 +686,6 @@ const TableSkeleton = ({
         data-formula={formula ? "true" : "false"}
         className={`table-cell ${formula ? 'formula-cell' : 'data-cell'}`}
       >
-        {/* Indicador de columna activa */}
         {loadingState !== 'loading' && (colIndex === 0 || colIndex === 1) && (
           <div className={`column-indicator ${colIndex === 0 ? 'sourceA' : 'sourceB'}`}>
             {colIndex === 0 ? columnMapping.sourceA : columnMapping.sourceB}
@@ -800,21 +699,6 @@ const TableSkeleton = ({
             <div className="formula-value">
               {simulatedData}
             </div>
-            {/* <div className="formula-type">
-              {formula.type.toUpperCase()}
-            </div> */}
-            {/* <div className="formula-description">
-              {formula.description}
-            </div> */}
-            {/* <button
-              onClick={(e) => {
-                e.stopPropagation();
-                handleFormulaClick(formula);
-              }}
-              className="formula-button"
-            >
-              Aplicar
-            </button> */}
           </div>
         ) : (
           <div className="cell-content">
@@ -828,35 +712,8 @@ const TableSkeleton = ({
   return (
     <div className="table-skeleton-container">
       <div className="table-skeleton-header">
-        {/* <h3>Operaciones entre Tablas - {getOperationName()}</h3> */}
-        {/* <div className="header-content">
-          
-          <div className="operation-description">
-            <p className="description-short">{getOperationDescription().short}</p>
-            
-            <button
-              onClick={() => setShowOperationPopup(true)}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#007bff',
-                cursor: 'pointer',
-                fontSize: '14px',
-                textDecoration: 'underline',
-                marginTop: '8px',
-                padding: '0',
-                fontFamily: 'inherit',
-                transition: 'color 0.3s ease'
-              }}
-              onMouseEnter={(e) => e.target.style.color = '#0056b3'}
-              onMouseLeave={(e) => e.target.style.color = '#007bff'}
-            >
-              Ver detalles completos
-            </button>
-          </div>
-        </div> */}
+    
         <div className="header-controls">
-          {/* Botón para mostrar/ocultar controles de columnas */}
           <div style={{ marginBottom: '10px' }}>
             <button
               onClick={() => setShowColumnInputs(!showColumnInputs)}
@@ -866,7 +723,6 @@ const TableSkeleton = ({
             </button>
           </div>
 
-          {/* Controles de columnas dinámicas */}
           {showColumnInputs && (
             <div className="column-mapping-controls-container">
               <div className="column-mapping-controls">
@@ -1068,7 +924,6 @@ Crar una nueva tabla
                           <div className="skeleton-line" style={{ width: '80%', height: '16px' }}></div>
                         ) : (
                           <div className={`dynamic-header ${headerClass}`}>
-                            {/* Letra de columna o indicador */}
                             <div className={`header-column-badge ${headerClass} ${
                               (index === 0 && !isValidColumnLetter(columnMapping.sourceA)) ||
                               (index === 1 && !isValidColumnLetter(columnMapping.sourceB)) ? 'invalid' : ''
@@ -1079,12 +934,10 @@ Crar una nueva tabla
                                     index === 3 ? `→ ${columnMapping.target}` : ''}
                             </div>
 
-                            {/* Nombre de la columna */}
                             <div className="header-column-name">
                               {headerText}
                             </div>
 
-                            {/* Fórmula en la columna de operación */}
                             {index === 2 && (
                               <div className="header-operation-formula">
                                 {columnMapping.sourceA} {getOperationSymbol()} {columnMapping.sourceB}
@@ -1111,7 +964,6 @@ Crar una nueva tabla
         </div>
       </div>
 
-      {/* Popup para mostrar la descripción completa de la operación */}
       {showOperationPopup && (
         <div
           className="operation-popup-overlay"

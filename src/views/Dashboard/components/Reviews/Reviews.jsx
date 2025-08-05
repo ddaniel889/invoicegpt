@@ -1,7 +1,6 @@
 import React from "react";
 import styles from "./Reviews.module.css";
 import Carousel from "../Carousel/Carousel";
-// import ContactForm from "../ContactForm/ContactForm";
 import FAQ from "../Faqs/Faqs";
 import diagonalArrow from "../../assets/diagonalArrow.svg";
 import { useTranslation } from "react-i18next";
@@ -24,7 +23,6 @@ const Reviews = () => {
           {t("priceSubTitle")}
         </div>
         <div className={styles.price}>
-          {/* €3’99 <span>/{t("priceTime")}</span> */}
           €15 <span>/{t("priceTime")}</span>
         </div>
         <SubtitleTemplate

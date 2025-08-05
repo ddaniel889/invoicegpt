@@ -148,12 +148,6 @@ const BillNavigation = ({
       setIcon(iconIndex);
     }
   
-    console.log('actualizando:', {
-      stateKey,
-      translatedState,
-      newColor,
-      iconIndex,
-    });
   }, [infoBill.stateStripe, t]);
   
   const [language, setlanguage] = useState();
@@ -373,8 +367,6 @@ const BillNavigation = ({
     }
   };
 
-
-// console.log('infoBill desde navigation',infoBill)
 
   return (
     <div className={styles.BillNavigation}>
@@ -629,7 +621,7 @@ const BillNavigation = ({
           <div>
             <span
               style={{
-                background: 'linear-gradient(to right, #10A37F, black)',
+                background: 'linear-gradient(to right, var(--_10a37f-background), black)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
                 fontWeight: 'bold',

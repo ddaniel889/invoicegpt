@@ -93,8 +93,8 @@
 }
 
 .chatButton:hover {
-  background: #059669;
-  border-color: #059669;
+  background: var(--_10a37f-background);
+  border-color: var(--_10a37f-background);
   transform: scale(1.02);
 }
 

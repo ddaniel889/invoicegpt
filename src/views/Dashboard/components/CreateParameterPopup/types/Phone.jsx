@@ -47,7 +47,6 @@ const Phone = ({
           }
           customStyles={styles.FlagsDropdown}
           editing={true}
-          // hasObject={true}
           options={options}
           selectedOption={parameterData?.countryCode || t("selectCountry")}
         />

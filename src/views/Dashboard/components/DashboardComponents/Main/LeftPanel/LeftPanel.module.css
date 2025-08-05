@@ -147,7 +147,7 @@
     margin-right: 12px;
     width: 16px;
     height: 16px;
-    accent-color: var(--10b981-background);
+    accent-color: var(var(--10b981-background));
 }
 
 
@@ -734,7 +734,7 @@
     }
 
     .selected {
-        background-color: #f4f4f4;
+        background-color: var(--gray-100);
         /* color: var(--_0d-color); */
         border-radius: 8px;
         border: none !important;
@@ -758,7 +758,7 @@
     width: 2px; */
     padding: 3.5px;
     border-radius: 100%;
-    background-color: #10A37F;
+    background-color: var(--_10a37f-background);
 }
 
 .teamRightColumn {
@@ -819,7 +819,7 @@
 
 .imageProfileDefault {
     padding: 20px;
-    background-color: #10A37F;
+    background-color: var(--_10a37f-background);
     border-radius: 100%;
 }
 

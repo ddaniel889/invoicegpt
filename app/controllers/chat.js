@@ -1,4 +1,3 @@
-// const { connectDB, validateToken } = require("./utils");
 const { connectDB, validateToken} = require("../services/automate/utils");
 const { meetGPT } = require("../services/gpt-meet");
 const { v4: uuidv4 } = require("uuid");
@@ -14,10 +13,11 @@ const { sendTextData } = require("../services/processChat.js");
 const getChatListController = async (req, res) => {
   const user = req.user;
   const search = req.query.search || "";
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
   const id = user._id.split("_").pop();
   try {
-    const dbName = `db_${id}_chat`;
+    const dbName = `db_${selectedWorkspace}_chat`;
     const db = await connectDB(dbName);
 
     const selector = {
@@ -78,7 +78,9 @@ const getChatMessagesController = async (req, res) => {
   const id = user._id.split("_").pop();
 
   try {
-    const dbName = `db_${id}_chat`;
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbName = `db_${selectedWorkspace}_chat`;
     const db = await connectDB(dbName);
 
     const result = await db.find({
@@ -116,8 +118,9 @@ const getChatAgentsController = async (req, res) => {
   const user = req.user;
   const { agentName, type = "agentConfiguration" } = req.params;
   const id = user._id.split("_").pop();
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
-    const dbName = `db_${id}_chat`;
+    const dbName = `db_${selectedWorkspace}_chat`;
     const db = await connectDB(dbName);
 
     const result = await db.find({
@@ -149,8 +152,9 @@ const deleteChatController = async (req, res) => {
 
   const id = user._id.split("_").pop();
 
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
-    const dbName = `db_${id}_chat`;
+    const dbName = `db_${selectedWorkspace}_chat`;
     const db = await connectDB(dbName);
 
     const result = await db.find({
@@ -189,8 +193,9 @@ const emptyChatController = async (req, res) => {
 
   const id = user._id.split("_").pop();
 
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
-    const dbName = `db_${id}_chat`;
+    const dbName = `db_${selectedWorkspace}_chat`;
     const db = await connectDB(dbName);
 
     const result = await db.find({
@@ -232,8 +237,9 @@ const restartLastMessageController = async (req, res) => {
 
   const id = user._id.split("_").pop();
 
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
-    const dbName = `db_${id}_chat`;
+    const dbName = `db_${selectedWorkspace}_chat`;
     const db = await connectDB(dbName);
 
     const result = await db.find({
@@ -277,8 +283,9 @@ const searchInWebController = async (req, res) => {
 
   const id = user._id.split("_").pop();
 
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
-    const dbName = `db_${id}_chat`;
+    const dbName = `db_${selectedWorkspace}_chat`;
     const db = await connectDB(dbName);
 
     const result = await db.find({
@@ -320,8 +327,6 @@ const searchInWebController = async (req, res) => {
 const validateTokenGPT = async (req, res) => {
   const user = req?.user;
 
-  // console.log('entra en validateTokenGPT')
-
   if (!res?.send) {
     return true;
   }
@@ -344,15 +349,12 @@ const sendMessageController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
   const { agentId, chatId } = req.params;
-console.log('recibiendo esto:',agentId)
-  // console.log('esto es sendMessageController')
 
   const {
     type,
     timestamp,
     isAutomate,
     isRAG,
-    // isDoc,
     automate,
     text,
     record,
@@ -365,8 +367,9 @@ console.log('recibiendo esto:',agentId)
     typeChat
   } = JSON.parse(req.body);
 
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-  const dbAgent = await connectDB(`db_${id}_agents`);
+  const dbAgent = await connectDB(`db_${selectedWorkspace}_agents`);
 
   let agent = await dbAgent.find({
     selector: {
@@ -383,20 +386,7 @@ console.log('recibiendo esto:',agentId)
 
   agent = agent.docs[0];
 
-  // const {
-  //   _id: agentID,
-  //   name: agentName,
-  //   tone: agentTone,
-  //   answer: agentAnswer,
-  //   description: agentDescription,
-  //   language: agentLanguage,
-  //   scheduledResponses: agentResponses
-  // } = agent;
-
-  console.log('type', type)
-
   if(type !== 'fn'){
-    console.log('4kfjnjfvnjc')
     
     await sendTextData({
       res,
@@ -415,7 +405,6 @@ console.log('recibiendo esto:',agentId)
     })
   }
 
-  console.log('step1111111')
 
   if (isAutomate) {
     await sendTextData({
@@ -466,9 +455,9 @@ console.log('recibiendo esto:',agentId)
     
     let { productList, ...rest } = processedData;
 
-    const dbContacts = await connectDB(`db_${id}_contacts`);
-    const dbActives = await connectDB(`db_${id}_actives`);
-    const dbDocs = await connectDB(`db_${id}_docs`);
+    const dbContacts = await connectDB(`db_${selectedWorkspace}_contacts`);
+    const dbActives = await connectDB(`db_${selectedWorkspace}_actives`);
+    const dbDocs = await connectDB(`db_${selectedWorkspace}_docs`);
 
     const repeatData = {
       contacts: [],
@@ -517,7 +506,7 @@ console.log('recibiendo esto:',agentId)
 
     automate[2].data.parameters = Object.keys(processedData).length
     automate[2].data.type = 'vars'
-    automate[2].data.time = 500 + (new Date().getTime() - time) // 200ms + time processing
+    automate[2].data.time = 500 + (new Date().getTime() - time) 
     
     automate[3].data.documents = 1
     automate[3].data.contacts = 1
@@ -571,14 +560,13 @@ console.log('recibiendo esto:',agentId)
 
     return false
 
-  // } else if (docId1) {
   } else if (false) {
     const tokenGPT = user.tokenGPT;
 
     try {
-      const dbContacts = await connectDB(`db_${id}_contacts`);
-      const dbAssets = await connectDB(`db_${id}_assets`);
-      const dbDocs = await connectDB(`db_${id}_docs`);
+      const dbContacts = await connectDB(`db_${selectedWorkspace}_contacts`);
+      const dbAssets = await connectDB(`db_${selectedWorkspace}_assets`);
+      const dbDocs = await connectDB(`db_${selectedWorkspace}_docs`);
 
 
       const contactId = ""
@@ -620,8 +608,6 @@ console.log('recibiendo esto:',agentId)
   }
 
 
-  console.log('aaaaaa')
-
   const result_meet = await meetGPT({
     res,
     prompt: text,
@@ -629,11 +615,6 @@ console.log('recibiendo esto:',agentId)
     id: id,
     agentId: agent?._id || agentId,
     agent: agent,
-    // language: agentLanguage,
-    // description: agentDescription,
-    // tone: agentTone,
-    // answer: agentAnswer,
-    // agentId: agentID,
     chatId: chatId,
     timestamp: timestamp,
     threadId: threadId,
@@ -642,13 +623,9 @@ console.log('recibiendo esto:',agentId)
     scrapId: scrapId,
     replyId: replyId,
     isRAG: isRAG,
-    // isDoc: isDoc,
     typeChat
   });
 
-  // console.log('eeeeee')
-
-  // console.log('esto es result_meet ',result_meet)
 };
 
 
@@ -658,8 +635,9 @@ const updateChatsAgentsController = async (req, res) => {
   const { automationId, userId, agents } = req.body;
 
 
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
-    const dbAgent = await connectDB(`db_${id}_agents`);
+    const dbAgent = await connectDB(`db_${selectedWorkspace}_agents`);
 
     const selectedAgents = await dbAgent.find({
       selector: {
@@ -715,8 +693,9 @@ const createAgentController = async (req, res) => {
   const id = user._id.split("_").pop();
   const { agent } = req.body;
 
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
-    const dbAgent = await connectDB(`db_${id}_agents`);
+    const dbAgent = await connectDB(`db_${selectedWorkspace}_agents`);
     const dbPlubicAgent = await connectDB(`db_agents`);
 
     const newAgent = {
@@ -734,7 +713,6 @@ const createAgentController = async (req, res) => {
     if (agent.type === 'public' || agent.type === 'key') {
       resultPublic = await dbPlubicAgent.insert(newAgent);
 
-      // Guardar imagen solo si es pública y tenemos resultPublic
       if (agent.image && agent.image.startsWith("data:image")) {
         const matches = agent.image.match(/^data:(.+);base64,(.+)$/);
 
@@ -744,7 +722,6 @@ const createAgentController = async (req, res) => {
           const buffer = Buffer.from(base64Data, "base64");
 
           try {
-            // Guardar en dbAgent
             await dbAgent.attachment.insert(
               result.id,
               "profile.jpg",
@@ -753,7 +730,6 @@ const createAgentController = async (req, res) => {
               { rev: result.rev }
             );
 
-            // Guardar en dbPlubicAgent
             await dbPlubicAgent.attachment.insert(
               resultPublic.id,
               "profile.jpg",
@@ -768,7 +744,6 @@ const createAgentController = async (req, res) => {
         }
       }
     } else {
-      // Si no es público y tiene imagen, guárdala solo en dbAgent
       if (agent.image && agent.image.startsWith("data:image")) {
         const matches = agent.image.match(/^data:(.+);base64,(.+)$/);
 
@@ -816,8 +791,9 @@ const getAgentsController = async (req, res) => {
   console.log('esto es orderByType',orderByType)
   console.log('esto es sortAlpha',sortAlpha)
 
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
-    const dbAgent = await connectDB(`db_${id}_agents`);
+    const dbAgent = await connectDB(`db_${selectedWorkspace}_agents`);
     
     // Crear índices si no existen
     await dbAgent.createIndex({
@@ -879,7 +855,7 @@ const getAgentsController = async (req, res) => {
 
     const result = await dbAgent.find({ selector, sort, limit: parseInt(limit), skip: parseInt(skip) || 0 });
 
-    const dbChat = await connectDB(`db_${id}_chat`);
+    const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
 
     // console.log('esto es result', result)
 
@@ -888,7 +864,6 @@ const getAgentsController = async (req, res) => {
         const cloned = { ...agent };
         delete cloned.image;
 
-        // Buscar chats por agent = agent._id
         const chatResult = await dbChat.find({
           selector: {
             agent: agent._id,
@@ -947,8 +922,9 @@ const getAgentsByIdsController = async (req, res) => {
 
   const { ids } = req.body;
 
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
-    const dbAgent = await connectDB(`db_${id}_agents`);
+    const dbAgent = await connectDB(`db_${selectedWorkspace}_agents`);
 
     const result = await dbAgent.find({
       selector: {
@@ -976,9 +952,10 @@ const getPublicAgentsController = async (req, res) => {
   const { searchTerm } = req.params; 
   const user = req.user;
   const id = user._id.split("_").pop();
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
     const dbAgent = await connectDB("db_agents");
-    const dbChat = await connectDB(`db_${id}_chat`);
+    const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
     if (!searchTerm || searchTerm.trim() === "") {
       return res.status(200).json({
         success: true,
@@ -1039,8 +1016,9 @@ const getAgentByIdController = async (req, res) => {
   const id = user._id.split("_").pop();
   const { agentId } = req.params; 
 
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
-    const dbAgent = await connectDB(`db_${id}_agents`);
+    const dbAgent = await connectDB(`db_${selectedWorkspace}_agents`);
 
     const result = await dbAgent.find({
       selector: { _id: agentId }, 
@@ -1077,8 +1055,9 @@ const updateAgentPinnedController = async (req, res) => {
   const { agentId } = req.params; 
   const { pinned } = req.body; 
 
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
-    const dbAgent = await connectDB(`db_${id}_agents`);
+    const dbAgent = await connectDB(`db_${selectedWorkspace}_agents`);
 
     const agent = await dbAgent.get(agentId);
 
@@ -1133,8 +1112,9 @@ const updateAgentController = async (req, res) => {
     workspaces
   } = req.body.agent;
 
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {   
-    const dbAgent = await connectDB(`db_${id}_agents`);
+    const dbAgent = await connectDB(`db_${selectedWorkspace}_agents`);
     const dbPlubicAgent = await connectDB(`db_agents`);
 
     const existingAgent = await dbAgent.get(agentId);
@@ -1186,7 +1166,7 @@ const updateAgentController = async (req, res) => {
 
 
 
-    const dbChat = await connectDB(`db_${id}_chat`);
+    const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
 
     const chatDocs = await dbChat.find({
       selector: {
@@ -1224,9 +1204,10 @@ const updateChatPinnedController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params; 
   const { pinned } = req.body; 
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
     const id = user._id.split("_").pop();
-    const dbName = `db_${id}_chat`;
+    const dbName = `db_${selectedWorkspace}_chat`;
     const db = await connectDB(dbName);
 
     const result = await db.find({
@@ -1277,9 +1258,10 @@ const updateMessagePinLikeController = async (req, res) => {
     });
   }
 
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
     const id = user._id.split("_").pop();
-    const dbName = `db_${id}_chat`;
+    const dbName = `db_${selectedWorkspace}_chat`;
     const db = await connectDB(dbName);
 
     const result = await db.find({
@@ -1329,9 +1311,10 @@ const updateChatNameController = async (req, res) => {
   const { chatId } = req.params; 
   const { name } = req.body; 
 
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
     const id = user._id.split("_").pop();
-    const dbName = `db_${id}_chat`;
+    const dbName = `db_${selectedWorkspace}_chat`;
     const db = await connectDB(dbName);
 
     const result = await db.find({
@@ -1377,9 +1360,10 @@ const deleteAgentController = async (req, res) => {
   const { agentName } = req.body;
 
 
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
-    const dbAgent = await connectDB(`db_${id}_agents`);
-    const dbChat = await connectDB(`db_${id}_chat`);
+    const dbAgent = await connectDB(`db_${selectedWorkspace}_agents`);
+    const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
 
 
     const agent = await dbAgent.get(agentId);
@@ -1425,9 +1409,10 @@ const deleteChatAgentController = async (req, res) => {
   const { name } = req.params;
 
 
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
 
-    const dbChat = await connectDB(`db_${id}_chat`);
+    const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
 
 
     const queryResult = await dbChat.find({
@@ -1472,9 +1457,10 @@ const deleteMessageController = async (req, res) => {
   const { chatId } = req.params;
   const { timestamp } = req.body;
 
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
     const id = user._id.split("_").pop();
-    const dbName = `db_${id}_chat`;
+    const dbName = `db_${selectedWorkspace}_chat`;
     const db = await connectDB(dbName);
 
     const result = await db.find({
@@ -1544,14 +1530,15 @@ const deleteAllChatsAgentsController = async (req, res) => {
         rows.map(({ doc }) => db.destroy(doc._id, doc._rev))
       );
     };
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     if (type === "all" || type === "chats") {
-      const dbChat = await connectDB(`db_${id}_chat`);
+      const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
       await deleteAllDocs(dbChat);
     }
 
     if (type === "all" || type === "agents") {
-      const dbAgents = await connectDB(`db_${id}_agents`);
+      const dbAgents = await connectDB(`db_${selectedWorkspace}_agents`);
       await deleteAllDocs(dbAgents);
     }
 
@@ -1579,8 +1566,9 @@ const getAgentImagesController = async (req, res) => {
     agentIds = [agentIds];
   }
 
+  const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
-    const dbAgent = await connectDB(`db_${id}_agents`);
+    const dbAgent = await connectDB(`db_${selectedWorkspace}_agents`);
 
 
     const result = await dbAgent.find({
@@ -1612,8 +1600,9 @@ const duplicateAgent = async (req, res) => {
     if (!agent || typeof agent !== "object") {
       return res.status(400).json({ error: "Agente no válido" });
     }
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const dbName = `db_${id}_agents`;
+    const dbName = `db_${selectedWorkspace}_agents`;
     const db = await connectDB(dbName);
 
     const newAgent = {
@@ -1645,11 +1634,11 @@ const getAllAgentsWithCreatorController = async (req, res) => {
     const { search } = req.body;
     const user = req.user;
     const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const dbAgents = await connectDB(`db_${id}_agents`);
+    const dbAgents = await connectDB(`db_${selectedWorkspace}_agents`);
     const dbAccounts = await connectDB("db_accounts");
 
-    // Obtener todos los agentes públicos
     const agentsResponse = await dbAgents.find({
       selector: {
         isPublic: true,
@@ -1658,13 +1647,11 @@ const getAllAgentsWithCreatorController = async (req, res) => {
 
     const agents = agentsResponse.docs;
 
-    // Extraer IDs únicos de creadores
     const creatorIds = [...new Set(agents.map((agent) => agent.createdBy).filter(Boolean))];
 
     let creatorsMap = {};
 
     if (creatorIds.length > 0) {
-      // Buscar todas las cuentas correspondientes en una sola llamada
       const accountsResponse = await dbAccounts.find({
         selector: {
           _id: {
@@ -1675,7 +1662,6 @@ const getAllAgentsWithCreatorController = async (req, res) => {
 
       const accountDocs = accountsResponse.docs;
 
-      // Mapear por _id para acceso rápido
       creatorsMap = accountDocs.reduce((map, account) => {
         map[account._id] = {
           _id: account._id,
@@ -1687,7 +1673,6 @@ const getAllAgentsWithCreatorController = async (req, res) => {
       }, {});
     }
 
-    // Construir respuesta final y aplicar filtro
     let agentsWithCreators = agents.map((agent) => {
       const creator = agent.createdBy ? creatorsMap[agent.createdBy] : null;
 
@@ -1702,7 +1687,6 @@ const getAllAgentsWithCreatorController = async (req, res) => {
       };
     });
 
-    // Aplicar filtro de búsqueda si existe
     if (search && typeof search === "string" && search.trim() !== "") {
       const searchTerm = search.trim().toLowerCase();
 
@@ -1727,16 +1711,14 @@ const getAllAgentsWithCreatorController = async (req, res) => {
   }
 };
 
-// Controlador para el scraping de páginas web
 const scrapingController = async (req, res) => {
   try {
     const { url, action } = JSON.parse(req.body);
     const user = req.user;
     const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    console.log('scrapingController - action:', action, 'url:', url);
 
-    // Configurar headers para streaming
     res.writeHead(200, {
       'Content-Type': 'text/plain',
       'Transfer-Encoding': 'chunked',
@@ -1744,16 +1726,14 @@ const scrapingController = async (req, res) => {
       'Connection': 'keep-alive'
     });
 
-    // Importar el servicio de scraping
     const { performWebScraping } = require('../services/meet/scraping');
 
-    console.log('3er4i8hfyvbghujnghjidsewkuewkuujberfhycv', action)
     
-    // Si es una validación de página, hacer una validación rápida
     if (action === 'validatePage') {
       try {
-        // Crear un chat temporal para la validación
-        const dbChat = await connectDB(`db_${id}_chat`);
+
+        const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
+
         const tempChatId = uuidv4();
         
         const tempChat = {
@@ -1781,7 +1761,6 @@ const scrapingController = async (req, res) => {
 
         await dbChat.insert(tempChat);
 
-        // Ejecutar validación rápida
         await performWebScraping({
           res,
           token: user.tokenGPT,
@@ -1795,7 +1774,7 @@ const scrapingController = async (req, res) => {
             chatId: tempChatId,
             scrapId: tempChatId
           },
-          isValidation: true // Nueva bandera para validación
+          isValidation: true 
         });
 
         res.end();
@@ -1803,7 +1782,6 @@ const scrapingController = async (req, res) => {
       } catch (validationError) {
         console.error('Validation error:', validationError);
         
-        // Enviar error de validación
         const errorData = JSON.stringify({
           type: 'info',
           timestamp: new Date().toISOString(),
@@ -1828,8 +1806,8 @@ const scrapingController = async (req, res) => {
       }
     }
 
-    // Crear un chat temporal para el scraping
-    const dbChat = await connectDB(`db_${id}_chat`);
+    const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
+
     const tempChatId = uuidv4();
     
     const tempChat = {
@@ -1857,7 +1835,6 @@ const scrapingController = async (req, res) => {
 
     await dbChat.insert(tempChat);
 
-    // Ejecutar el scraping directamente
     await performWebScraping({
       res,
       token: user.tokenGPT,
@@ -1878,7 +1855,6 @@ const scrapingController = async (req, res) => {
   } catch (error) {
     console.error('Error en scrapingController:', error);
     
-    // Enviar error al cliente
     const errorData = JSON.stringify({
       type: 'info',
       timestamp: new Date().toISOString(),
@@ -1907,8 +1883,9 @@ const templateSaveController = async (req, res) => {
     const { template } = req.body;
     const user = req.user;
     const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const dbTemplate = await connectDB(`db_${id}_templates`);
+    const dbTemplate = await connectDB(`db_${selectedWorkspace}_templates`);
 
     const newTemplate = {
       ...template,

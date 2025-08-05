@@ -132,7 +132,7 @@ const FilterInfoDateKey = ({
           }}
         >
           {showContent.info9 && (
-            <SearchGreen stroke="#10A37F" style={{ color: "#10A37F" }} />
+            <SearchGreen stroke="var(--_10a37f-background)" style={{ color: "var(--_10a37f-background)" }} />
           )}
           <div className={styles.infoContainer}>
             <div>{t("configureKeyDataIdentification")}</div>
@@ -162,7 +162,6 @@ const FilterInfoDateKey = ({
                 <InputComponent
                   value={configuration?.inputValue}
                   setValue={(value) => {
-                    // setAutomateTile(value)
                     handleConfigurationChange('inputValue',value)
                   }}
                   placeholder={t('titleAutomate')}
@@ -239,7 +238,7 @@ const FilterInfoDateKey = ({
               )}
               <CheckboxWithText
                 marginTop="10px"
-                color="#10A37F"
+                color="var(--_10a37f-background)"
                 state={configuration?.allRemitentes || false}
                 setState={(value) => {
                   handleConfigurationChange("allRemitentes", value);
@@ -311,7 +310,7 @@ const FilterInfoDateKey = ({
             )}
             <CheckboxWithText
               marginTop="10px"
-              color="#10A37F"
+              color="var(--_10a37f-background)"
               state={configuration?.allRemitentes || false}
               setState={(value) => {
                 handleConfigurationChange("allRemitentes", value);
@@ -390,7 +389,7 @@ const FilterInfoDateKey = ({
             {type !== "Google Drive" && (
               <CheckboxWithText
               marginTop="10px"
-              color="#10A37F"
+              color="var(--_10a37f-background)"
               state={configuration?.allRemitentes || false}
               setState={(value) => {
                 handleConfigurationChange("allRemitentes", value);
@@ -454,7 +453,7 @@ const FilterInfoDateKey = ({
             />
             <CheckboxWithText
               marginTop="10px"
-              color="#10A37F"
+              color="var(--_10a37f-background)"
               state={configuration?.filesExactMatch || false}
               setState={(value) =>
                 handleConfigurationChange("filesExactMatch", value)
@@ -510,7 +509,7 @@ const FilterInfoDateKey = ({
             />
             <CheckboxWithText
               marginTop="10px"
-              color="#10A37F"
+              color="var(--_10a37f-background)"
               state={configuration?.bodyCoincidenceExact || false}
               setState={(value) =>
                 handleConfigurationChange("bodyCoincidenceExact", value)
@@ -577,7 +576,7 @@ const FilterInfoDateKey = ({
           )}
           <CheckboxWithText
             marginTop="10px"
-            color="#10A37F"
+            color="var(--_10a37f-background)"
             state={configuration?.allowAllFileTypes || false}
             setState={(value) => {
               handleConfigurationChange("allowAllFileTypes", value);
@@ -600,7 +599,7 @@ const FilterInfoDateKey = ({
           </p>
           <CheckboxWithText
             marginTop="10px"
-            color="#10A37F"
+            color="var(--_10a37f-background)"
             state={configuration?.filterByPeriod || false}
             setState={(value) => {
               setShowStartDate(false);
@@ -746,7 +745,7 @@ const FilterInfoDateKey = ({
                 }}
               >
                 {configuration?.actionFrequency && (
-                  <GreenClock stroke="#10A37F" style={{ color: "#10A37F" }} />
+                  <GreenClock stroke="var(--_10a37f-background)" style={{ color: "var(--_10a37f-background)" }} />
                 )}
                 <div className={styles.infoContainer}>
                   <div>{t("selectFrequencyActionExecuted")}</div>

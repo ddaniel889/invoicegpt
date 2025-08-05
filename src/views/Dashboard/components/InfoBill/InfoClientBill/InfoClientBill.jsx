@@ -203,16 +203,8 @@ const InfoClientBill = ({
             setSearchTerm={setInputValue}
             onFocusP={() => setIsFocused(true)}
             onBlurP={handleBlur}
-            // count={filtersCount}
-            // iconRight={
-            //   userFilters &&
-            //     Object.keys(userFilters).length > 0 &&
-            //     hasActiveFilters
-            //     ? filterIconGreen
-            //     : filterIcon
-            // }
+ 
             classNameIconRight={styles.searchContainerL}
-            // onClickIconRight={() => setIsFilterOpen(true)}
           >
               <img
                 src={lIcon}
@@ -221,17 +213,7 @@ const InfoClientBill = ({
               />
           </SearchIconWithIcon>
         </div>
-          {/* <Lupa />
-          <input
-            type="text"
-            placeholder={placeholderInput}
-            disabled={!editing}
-            onFocus={() => setIsFocused(true)}
-            onBlur={handleBlur}
-            onChange={(e) => setInputValue(e.target.value)}
-            value={inputValue}
-            className={styles.searchContactInput}
-          /> */}
+
           {isFocused && inputValue.length > 0 && (
             <ContactsPopup
               ref={contactsRef}

@@ -119,7 +119,7 @@ useEffect(() => {
   top: 0;
   bottom: 0;
   width: 4px;
-  background: linear-gradient(180deg, #16c098 0%, #10a37f 100%);
+  background: linear-gradient(180deg, #16c098 0%, var(--_10a37f-background) 100%);
   border-radius: 2px;
   animation: sectionGlow 2s ease-in-out infinite alternate;
 }

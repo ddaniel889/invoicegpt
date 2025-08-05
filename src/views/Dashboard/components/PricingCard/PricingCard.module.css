@@ -132,7 +132,7 @@
   .cardBody {
     p,
     span {
-      color: #10a37f !important;
+      color: var(--_10a37f-background) !important;
     }
     .ThousandCharacters{
       color: #AAAAAA !important; 

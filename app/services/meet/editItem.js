@@ -12,9 +12,7 @@ const meetEditItem = async ({
     try {
         const type = json_response?.type.split('-')[1]
 
-        // Manejo especial para documentos HTML
         if (type === 'docs') {
-          console.log('edit-docs - Editing HTML document')
 
           try {
             const dbDocs = await connectDB(`db_${id}_docs`)
@@ -49,7 +47,6 @@ const meetEditItem = async ({
             const existingHtml = existingDoc.html || ''
             const existingCode = existingDoc.code || ''
 
-            // Construir el prompt para editar el documento
             let documentPrompt = `
 Eres un asistente especializado en la creación y edición de documentos profesionales con múltiples páginas utilizando un conjunto de funciones HTML predefinidas.
 
@@ -152,7 +149,6 @@ section(
 , "main-section")
 `
 
-            // Llamar a OpenAI para editar el documento
             const documentResponse = await axios.post("https://api.openai.com/v1/chat/completions", {
               model: "gpt-4o-mini",
               temperature: 0.7,
@@ -169,12 +165,9 @@ section(
             });
 
             const generatedCode = documentResponse.data.choices[0].message.content
-            console.log('Generated edited document code:', generatedCode)
 
-            // El código ya viene sin bloques markdown, usarlo directamente
             const documentCode = generatedCode.trim()
 
-            // Verificar si el usuario quiere eliminar el documento
             if (documentCode.toLowerCase().includes('delete-docs') || json_response?.data?.removeField === 'all') {
               await dbDocs.destroy(existingDoc._id, existingDoc._rev)
 
@@ -196,9 +189,7 @@ section(
               return false
             }
 
-            // Ejecutar el código JavaScript para generar el HTML
             const htmlFunctions = {
-              // Nuevas funciones para páginas
               page: (content, pageNumber, title) => `
                 <div class="page" id="page-${pageNumber}" data-page="${pageNumber}" data-title="${title}">
                   <div class="page-content">
@@ -225,7 +216,6 @@ section(
               `,
               pageBreak: () => '<section id="page-break-' + uuidv4() + '" class="page-break"></section>',
 
-              // Funciones HTML existentes - todas envueltas en secciones con uuidv4
               title1: (text, id = null) => `<section id="${id || 'title1-' + uuidv4()}"><h1>${text}</h1></section>`,
               title2: (text, id = null) => `<section id="${id || 'title2-' + uuidv4()}"><h2>${text}</h2></section>`,
               title3: (text, id = null) => `<section id="${id || 'title3-' + uuidv4()}"><h3>${text}</h3></section>`,
@@ -268,244 +258,20 @@ section(
               option: (text, value) => `<section id="option-' + uuidv4() + '"><option value="${value}">${text}</option></section>`
             }
 
-            // Ejecutar el código del documento de manera segura
             const generatedHtml = (function () {
               const { page, pageHeader, pageFooter, pageBreak, title1, title2, title3, title4, title5, title6, paragraph, strong, em, code, pre, blockquote, ul, ol, li, a, img, div, span, section, article, aside, header, footer, nav, main, table, hr, br, form, input, textarea, button, label, select, option } = htmlFunctions;
               return eval(documentCode);
             })()
 
-            console.log('Generated edited HTML:', generatedHtml)
 
-            // Agregar CSS y JavaScript para la navegación de páginas (mismo que en creación)
-            // const pageStyles = `
-            //   <style>
-            //     .document-container {
-            //       max-width: 800px;
-            //       margin: 0 auto;
-            //       font-family: 'Arial', sans-serif;
-            //       line-height: 1.6;
-            //     }
-
-            //     .page {
-            //       background: white;
-            //       margin: 20px 0;
-            //       padding: 40px;
-            //       border: 1px solid #ddd;
-            //       border-radius: 8px;
-            //       box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            //       min-height: 800px;
-            //       position: relative;
-            //     }
-
-            //     .page-content {
-            //       margin-bottom: 60px;
-            //     }
-
-            //     .page-header {
-            //       text-align: center;
-            //       margin-bottom: 30px;
-            //       border-bottom: 2px solid #333;
-            //       padding-bottom: 20px;
-            //     }
-
-            //     .document-title {
-            //       color: #2c3e50;
-            //       margin: 0 0 10px 0;
-            //       font-size: 2.5em;
-            //     }
-
-            //     .document-subtitle {
-            //       color: #7f8c8d;
-            //       margin: 0;
-            //       font-size: 1.2em;
-            //       font-weight: normal;
-            //     }
-
-            //     .header-divider {
-            //       border: none;
-            //       height: 2px;
-            //       background: linear-gradient(to right, #3498db, #2ecc71);
-            //       margin: 20px 0;
-            //     }
-
-            //     .page-footer {
-            //       position: absolute;
-            //       bottom: 20px;
-            //       left: 40px;
-            //       right: 40px;
-            //     }
-
-            //     .footer-divider {
-            //       border: none;
-            //       height: 1px;
-            //       background: #bdc3c7;
-            //       margin-bottom: 15px;
-            //     }
-
-            //     .footer-content {
-            //       display: flex;
-            //       justify-content: space-between;
-            //       font-size: 0.9em;
-            //       color: #7f8c8d;
-            //     }
-
-            //     .page-navigation {
-            //       display: flex;
-            //       justify-content: space-between;
-            //       align-items: center;
-            //       margin-top: 20px;
-            //       padding: 15px;
-            //       background: #f8f9fa;
-            //       border-radius: 5px;
-            //     }
-
-            //     .nav-btn {
-            //       background: #3498db;
-            //       color: white;
-            //       border: none;
-            //       padding: 8px 16px;
-            //       border-radius: 4px;
-            //       cursor: pointer;
-            //       font-size: 0.9em;
-            //       transition: background 0.3s;
-            //     }
-
-            //     .nav-btn:hover {
-            //       background: #2980b9;
-            //     }
-
-            //     .nav-btn:disabled {
-            //       background: #bdc3c7;
-            //       cursor: not-allowed;
-            //     }
-
-            //     .page-indicator {
-            //       font-weight: bold;
-            //       color: #2c3e50;
-            //     }
-
-            //     .page-break {
-            //       page-break-after: always;
-            //       height: 0;
-            //       margin: 0;
-            //       border: 0;
-            //     }
-
-            //     h1, h2, h3, h4, h5, h6 {
-            //       color: #2c3e50;
-            //       margin-top: 25px;
-            //       margin-bottom: 15px;
-            //     }
-
-            //     p {
-            //       margin-bottom: 15px;
-            //       text-align: justify;
-            //     }
-
-            //     table {
-            //       width: 100%;
-            //       border-collapse: collapse;
-            //       margin: 20px 0;
-            //     }
-
-            //     th, td {
-            //       border: 1px solid #ddd;
-            //       padding: 12px;
-            //       text-align: left;
-            //     }
-
-            //     th {
-            //       background-color: #f8f9fa;
-            //       font-weight: bold;
-            //     }
-
-            //     ul, ol {
-            //       margin: 15px 0;
-            //       padding-left: 30px;
-            //     }
-
-            //     li {
-            //       margin-bottom: 8px;
-            //     }
-
-            //     blockquote {
-            //       border-left: 4px solid #3498db;
-            //       margin: 20px 0;
-            //       padding: 15px 20px;
-            //       background: #f8f9fa;
-            //       font-style: italic;
-            //     }
-
-            //     code {
-            //       background: #f1f2f6;
-            //       padding: 2px 6px;
-            //       border-radius: 3px;
-            //       font-family: 'Courier New', monospace;
-            //     }
-
-            //     pre {
-            //       background: #2c3e50;
-            //       color: #ecf0f1;
-            //       padding: 15px;
-            //       border-radius: 5px;
-            //       overflow-x: auto;
-            //     }
-            //   </style>
-            // `
+           
 
             const pageStyles = ``
-            // const pageScript = `
-            //   <script>
-            //     function goToPage(pageNumber) {
-            //       const pages = document.querySelectorAll('.page');
-            //       const targetPage = document.querySelector(\`[data-page="\${pageNumber}"]\`);
-
-            //       if (targetPage) {
-            //         pages.forEach(page => page.style.display = 'none');
-            //         targetPage.style.display = 'block';
-
-            //         // Actualizar botones de navegación
-            //         updateNavigation(pageNumber, pages.length);
-            //       }
-            //     }
-
-            //     function updateNavigation(currentPage, totalPages) {
-            //       const prevBtn = document.querySelector('.prev-btn');
-            //       const nextBtn = document.querySelector('.next-btn');
-
-            //       if (prevBtn) {
-            //         prevBtn.disabled = currentPage <= 1;
-            //         prevBtn.onclick = () => goToPage(currentPage - 1);
-            //       }
-
-            //       if (nextBtn) {
-            //         nextBtn.disabled = currentPage >= totalPages;
-            //         nextBtn.onclick = () => goToPage(currentPage + 1);
-            //       }
-            //     }
-
-            //     // Inicializar navegación
-            //     document.addEventListener('DOMContentLoaded', function() {
-            //       const pages = document.querySelectorAll('.page');
-            //       if (pages.length > 0) {
-            //         // Mostrar solo la primera página inicialmente
-            //         pages.forEach((page, index) => {
-            //           page.style.display = index === 0 ? 'block' : 'none';
-            //         });
-
-            //         updateNavigation(1, pages.length);
-            //       }
-            //     });
-            //   </script>
-            // `
-
-            // Combinar HTML generado con estilos y scripts
-
+           
             const pageScript = ``
 
             const completeHtml = pageStyles + '<div class="document-container">' + generatedHtml + '</div>' + pageScript
 
-            // Actualizar el documento en la base de datos
             const updatedDocData = {
               ...existingDoc,
               html: completeHtml,
@@ -517,7 +283,6 @@ section(
 
             await dbDocs.insert(updatedDocData)
 
-            // Enviar respuesta al frontend
             await sendTextData({
               res,
               data: {
@@ -563,7 +328,6 @@ section(
           }
         }
 
-        // Manejo para otros tipos (assets, contacts, agents)
         let db = null
         if (type === 'assets') {
           db = await connectDB(`db_${id}_assets`)
@@ -646,7 +410,7 @@ ${Object.entries(responseRAG).map(([key, value]) => `${key}: ${value}`).join('\n
         return false
 
     } catch (error) {
-        console.log(error)
+        console.error(error)
     }
 }
 

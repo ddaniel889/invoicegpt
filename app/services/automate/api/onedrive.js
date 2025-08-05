@@ -144,7 +144,6 @@ const oneDriveIsAuthenticatedController = async (req, res) => {
 const oneDriveFiles = async (req, res) => {
   const { automationId } = req.body;
   const user = req.user;
-  console.log('buscando archivos de one drive')
   const id = user._id.split("_").pop();
   const deviceId = user._id.split("@")[0];
   const dbAutomations = await connectDB(`db_automations`);
@@ -165,7 +164,6 @@ const oneDriveFiles = async (req, res) => {
     whatsAppMessage,
     selectedNumberCustomNotify,
   } = automate.docs[0];
-console.log('automate',automate)
   try {
     let attachments;
     try {
@@ -340,11 +338,9 @@ async function getOneDriveFiles(automate) {
     
       for (const item of response.data.value) {
         if (item.folder) {
-          // Es una carpeta: buscar recursivamente dentro
           const archivosDentro = await obtenerTodosLosArchivos(item.id);
           archivos.push(...archivosDentro);
         } else {
-          // Es un archivo
           archivos.push(item);
         }
       }
@@ -385,8 +381,7 @@ async function getOneDriveFiles(automate) {
             return modifiedDate >= start && modifiedDate <= end;
           });
         }else {
-          // date es tipo "1Day", "2Days", ..., "5Days"
-          const match = date.match(/^(\d+)Days?$/i); // Extrae el número de días
+          const match = date.match(/^(\d+)Days?$/i); 
           if (match) {
             const days = parseInt(match[1], 10);
             const now = new Date();
@@ -404,8 +399,7 @@ async function getOneDriveFiles(automate) {
         todosArchivos.push(...archivos);
       }
     } else {
-      // Obtener todos los archivos recorriendo OneDrive entero
-      let archivos = await obtenerTodosLosArchivos(); // Recursivo
+      let archivos = await obtenerTodosLosArchivos(); 
     
       if (!noNombre) {
         archivos = archivos.filter((item) =>
@@ -414,8 +408,8 @@ async function getOneDriveFiles(automate) {
             const searchName = n.toLowerCase();
       
             return exactNameMatch
-              ? itemName === searchName // Coincidencia exacta
-              : itemName.startsWith(searchName); // Coincidencia parcial
+              ? itemName === searchName 
+              : itemName.startsWith(searchName); 
           })
         );
       }
@@ -438,8 +432,7 @@ async function getOneDriveFiles(automate) {
           return modifiedDate >= start && modifiedDate <= end;
         });
       }else {
-        // date es tipo "1Day", "2Days", ..., "5Days"
-        const match = date.match(/^(\d+)Days?$/i); // Extrae el número de días
+        const match = date.match(/^(\d+)Days?$/i); 
         if (match) {
           const days = parseInt(match[1], 10);
           const now = new Date();

@@ -6,7 +6,6 @@ const fs = require('fs');
 const path = require('path');
 const puppeteer = require('puppeteer');
 const stripe = require("stripe")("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");
-// const stripe = require("stripe")("sk_test_51RN35zQ4aaP8AJy7lQ2w0c8ZGr4hsI1q7S8ERbq68OegYNLUxz9xH2izcT6X4xV3Nb1CChQj4lxXJ969QKY1FBnD00227UTR9F");
 
 
 const createSetupIntentController = async (req, res) => {
@@ -48,24 +47,18 @@ const createSetupIntentController = async (req, res) => {
 
     for (let account of accounts) {
       if (!account.tokenMonth) continue
-      // if (!account.tokenUse) account.tokenUse = 1000
 
       try {
-        
+
         processedCount++;
         const progress = Math.round((processedCount / totalAccounts) * 100);
         const barLength = 30;
         const filledLength = Math.round((progress / 100) * barLength);
         const bar = '█'.repeat(filledLength) + '░'.repeat(barLength - filledLength);
-        
-        // process.stdout.write('\r');
-        // process.stdout.write(`Progreso: [${bar}] ${progress}% (${processedCount}/${totalAccounts})`);
-        // process.stdout.write(` | Pagos exitosos: ${successfulPayments} | Total: ${totalAmount.toFixed(2)}€`);
 
 
         let customer;
         try {
-          console.log('test',account.email)
           customer = await stripe.customers.search({
             query: `email:'${account.email}'`,
           });
@@ -79,7 +72,7 @@ const createSetupIntentController = async (req, res) => {
 
           } else {
             customer = customer.data[0];
-            
+
             try {
               const customerDetails = await stripe.customers.retrieve(customer.id);
 
@@ -91,7 +84,6 @@ const createSetupIntentController = async (req, res) => {
                 const currentMonth = (currentDate.getMonth() + 1).toString().padStart(2, '0');
 
                 if (lastYear === currentYear.toString() && lastMonth === currentMonth) {
-                  console.log(`Cuenta ${account.email} ya tiene pago este mes, saltando.`);
                   continue;
                 }
               }
@@ -112,7 +104,6 @@ const createSetupIntentController = async (req, res) => {
           continue;
         }
 
-        // Get payment methods
         const paymentMethods = await stripe.paymentMethods.list({
           customer: customer.id,
           type: 'card'
@@ -133,44 +124,18 @@ const createSetupIntentController = async (req, res) => {
             });
           }
         } else {
-// SI EL USUARIO NO TENIA METODO DE PAGO, ENTONCES SE LE CREA UNO
-          // const paymentMethod = await stripe.paymentMethods.create({
-          //   type: 'card',
-          //   card: {
-          //     token: 'tok_visa'
-          //   },
-          // });
-
-          // await stripe.paymentMethods.attach(paymentMethod.id, {
-          //   customer: customer.id,
-          // });
-
-          // await stripe.customers.update(customer.id, {
-          //   invoice_settings: {
-          //     default_payment_method: paymentMethod.id
-          //   }
-          // });
-
-          // const updatedPaymentMethods = await stripe.paymentMethods.list({
-          //   customer: customer.id,
-          //   type: 'card'
-          // });
-
-          // defaultPaymentMethodId = updatedPaymentMethods.data[0].id;
         }
         if (!defaultPaymentMethodId) {
-          // Si no hay método de pago, crear factura con status "failed"
           await createInvoice(account, "failed", null);
-          console.log(`No payment method for ${account.email}, invoice marcada como fallida.`);
-        
-          account.statusLastInvoice = 'failed'; // Actualizar estado
+
+          account.statusLastInvoice = 'failed'; 
           await dbAccounts.insert(account);
 
-          continue; // pasa al siguiente usuario
+          continue; 
         }
         try {
           const paymentIntent = await stripe.paymentIntents.create({
-            amount: Math.round(account.tokenMonth * 100), 
+            amount: Math.round(account.tokenMonth * 100),
             currency: 'eur',
             customer: customer.id,
             payment_method: defaultPaymentMethodId,
@@ -178,14 +143,14 @@ const createSetupIntentController = async (req, res) => {
             confirm: true
           });
 
-          const paymentMethod = paymentMethods.data[0]; // el método usado
+          const paymentMethod = paymentMethods.data[0]; 
 
           const invoiceResult = await createInvoice(account, paymentIntent.status, paymentMethod);
 
 
-          const today = new Date().toISOString().split('T')[0]; 
+          const today = new Date().toISOString().split('T')[0];
           const amount = account.tokenMonth.toFixed(2).replace('.', ',');
-          const formattedAmount = amount.padStart(6, '0'); 
+          const formattedAmount = amount.padStart(6, '0');
 
           await stripe.customers.update(customer.id, {
             metadata: {
@@ -198,27 +163,22 @@ const createSetupIntentController = async (req, res) => {
 
           account.lastPayment = new Date().toISOString();
           account.typePlan = "plus";
-          account.tokenMonth = 0;           // Reiniciar tokenMonth
-        
-        if (paymentMethod) {
-          account.statusLastInvoice = paymentIntent.status; // Actualizar estado
-        }    
+          account.tokenMonth = 0;         
+
+          if (paymentMethod) {
+            account.statusLastInvoice = paymentIntent.status;
+          }
           await dbAccounts.insert(account);
 
 
           successfulPayments++;
           totalAmount += account.tokenMonth;
 
-
-          // process.stdout.write('\r');
-          // process.stdout.write(`Progreso: [${bar}] ${progress}% (${processedCount}/${totalAccounts})`);
-          // process.stdout.write(` | Pagos exitosos: ${successfulPayments} | Total: ${totalAmount.toFixed(2)}€`);
-          
         } catch (err) {
           console.error(`\n\x1b[31mPayment failed for ${account.email}: ${err.message}\x1b[0m`);
           return res.status(500).json({ error: 'Error interno del servidor', details: err.message });
         }
-        
+
       } catch (err) {
         console.error(`\n\x1b[31mError processing account ${account.email}: ${err.message}\x1b[0m`);
         return res.status(500).json({ error: 'Error interno del servidor', details: err.message });
@@ -235,46 +195,39 @@ const createSetupIntentController = async (req, res) => {
   } catch (err) {
     console.error(`\x1b[31mError in createSetupIntentController: ${err.message}\x1b[0m`);
     return res.status(500).json({ error: 'Error interno del servidor', details: err.message });
-        
+
   }
 };
 
 
-const createInvoice = async (account, status,paymentMethod) => {
+const createInvoice = async (account, status, paymentMethod) => {
   try {
-    console.log('creando invoice')
     if (!paymentMethod || !paymentMethod.card) {
       status = "failed";
-      sendInvoiceEmail(account.nombre,account.email,account.language)
-    }else{
-      sendBillEmail(account.nombre,account.email,account.language)
+      sendInvoiceEmail(account.nombre, account.email, account.language)
+    } else {
+      sendBillEmail(account.nombre, account.email, account.language)
     }
     const id = account._id.split('_').pop();
     const invoicesDB = await connectDB(`db_${id}_invoice`);
-    // const invoicesDBGeneral = await connectDB(`db_invoice`);
 
 
-    // Asegúrate de que sean números
     const tokenMonth = Number(account.tokenMonth);
     const discountPercent = Number(account.discount) || 0;
-    // Calcular monto del descuento
     const discountAmount = tokenMonth * discountPercent / 100;
 
-    // Subtotal con descuento aplicado
     const subtotal = tokenMonth - discountAmount;
 
-    // IVA del 21%
     const vat = subtotal * 0.21;
 
-    // Total final
     const total = subtotal + vat;
 
     const newInvoice = {
       contactId: account._id,
       date: new Date().toISOString(),
       tokenMonth: tokenMonth,
-      discount: discountPercent,           // porcentaje (%)
-      discountAmount: parseFloat(discountAmount.toFixed(2)), // monto real ($)
+      discount: discountPercent,          
+      discountAmount: parseFloat(discountAmount.toFixed(2)),
       subtotal: parseFloat(subtotal.toFixed(2)),
       vat: parseFloat(vat.toFixed(2)),
       total: parseFloat(total.toFixed(2)),
@@ -289,7 +242,7 @@ const createInvoice = async (account, status,paymentMethod) => {
     };
     const pdfBuffer = await generateInvoicePDF(newInvoice, account);
     const insertResult = await invoicesDB.insert(newInvoice);
-    
+
     await invoicesDB.attachment.insert(
       insertResult.id,
       'invoice.pdf',
@@ -297,7 +250,7 @@ const createInvoice = async (account, status,paymentMethod) => {
       'application/pdf',
       { rev: insertResult.rev }
     );
-    
+
 
 
     return {
@@ -320,16 +273,15 @@ const createInvoice = async (account, status,paymentMethod) => {
 const generateInvoicePDF = async (invoice, account) => {
   const path = require('path');
 
-const templatePath = path.join(
-  __dirname,
-  '..', '..',                      // subes desde, por ejemplo, /controllers/facturacion/
-  'src', 'views', 'Dashboard', 'components', 'FacturaTemplate',
-  'FacturaTemplate.html'           // nombre del archivo
-);
+  const templatePath = path.join(
+    __dirname,
+    '..', '..',                      
+    'src', 'views', 'Dashboard', 'components', 'FacturaTemplate',
+    'FacturaTemplate.html'
+  );
 
   let html = fs.readFileSync(templatePath, 'utf8');
 
-  // Reemplazar marcadores
   html = html
     .replace(/{{nombre}}/g, account.nombre)
     .replace(/{{email}}/g, account.email)
@@ -341,13 +293,12 @@ const templatePath = path.join(
     .replace(/{{total}}/g, invoice.total.toFixed(2))
     .replace(/{{estado}}/g, invoice.status);
 
-  // Generar el PDF
   const browser = await puppeteer.launch();
   const page = await browser.newPage();
   await page.setContent(html, { waitUntil: 'networkidle0' });
   const pdfBuffer = await page.pdf({
     format: 'A4',
-    printBackground: true // 👈 esto es clave
+    printBackground: true 
   });
   await browser.close();
 
@@ -367,7 +318,6 @@ const attachCustomPaymentMethodController = async (req, res) => {
     const dbAccounts = await connectDB("db_accounts");
     let account = await dbAccounts.get(user._id);
 
-    console.log('create', account)
     if (!account) {
       return res
         .status(404)
@@ -377,17 +327,16 @@ const attachCustomPaymentMethodController = async (req, res) => {
     await dbAccounts.insert({
       ...account,
       payMethod: [
-        ...(account.payMethod || []),   
+        ...(account.payMethod || []),
         payMethod
       ],
     })
 
     let stripeCustomerId = account.stripeCustomerId;
-    console.log('stripeCustomerId', stripeCustomerId)
     if (!stripeCustomerId) {
       const customer = await stripe.customers.create({
         email: account.email,
-        metadata: { userId: id }, 
+        metadata: { userId: id },
         description: `Customer for ${account.email}`,
       });
 
@@ -403,7 +352,7 @@ const attachCustomPaymentMethodController = async (req, res) => {
           updateSuccessful = true;
         } catch (conflictError) {
           if (conflictError.statusCode === 409) {
-            account = await dbAccounts.get(user._id); 
+            account = await dbAccounts.get(user._id);
           } else {
             throw conflictError;
           }
@@ -412,9 +361,6 @@ const attachCustomPaymentMethodController = async (req, res) => {
     }
 
 
-    console.log('paymentMethodId', payMethod.id)
- 
-
     const attachmentResponse = await stripe.paymentMethods.attach(
       payMethod.id,
       {
@@ -422,7 +368,6 @@ const attachCustomPaymentMethodController = async (req, res) => {
       }
     );
 
-    console.log('attachmentResponse', attachmentResponse)
 
     const updatedCustomer = await stripe.customers.update(stripeCustomerId, {
       invoice_settings: {
@@ -430,7 +375,7 @@ const attachCustomPaymentMethodController = async (req, res) => {
       },
     });
 
- 
+
     return res.status(200).send({
       success: true,
       message: "Payment method attached successfully.",
@@ -501,15 +446,15 @@ const createCustomPaymentIntentController = async (req, res) => {
 
 const deletePaymentMethod = async (req, res) => {
   const { paymentMethodId } = req.body;
-  const user = req.user; 
+  const user = req.user;
 
 
 
   try {
-    
+
     const detached = await stripe.paymentMethods.detach(paymentMethodId);
-    
-    res.status(200).json({ success: true, detached,});
+
+    res.status(200).json({ success: true, detached, });
   } catch (error) {
     console.error('Error al eliminar el método de pago:', error);
     res.status(500).json({ success: false, error: error.message });
@@ -524,13 +469,13 @@ const setDefaultPaymentMethod = async (req, res) => {
 
     const dbUser = await db.get(user._id);
 
-  
 
-        const updatedCustomer = await stripe.customers.update(dbUser.stripeCustomerId, {
-          invoice_settings: {
-            default_payment_method: paymentMethodId,
-          },
-        });
+
+    const updatedCustomer = await stripe.customers.update(dbUser.stripeCustomerId, {
+      invoice_settings: {
+        default_payment_method: paymentMethodId,
+      },
+    });
     res.status(200).json({
       success: true,
       message: "Método de pago establecido como predeterminado.",
