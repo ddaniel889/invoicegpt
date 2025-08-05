@@ -271,7 +271,7 @@
   }
 }
 .greenWordDescription{
-  color: #10A37F;
+  color: var(--_10a37f-background);
 }
 @media (width <= 660px) {
   .stepsContent {

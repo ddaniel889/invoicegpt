@@ -90,8 +90,8 @@
       left: 50%;
       transform: translateX(-50%);
       padding: 5px 10px;
-      background: var(--_000000cc-background);
-      color: var(--white-color);
+      background: var(--white);
+      color: var(--black);
       border-radius: 4px;
       font-size: 12px;
       white-space: nowrap;
@@ -337,27 +337,27 @@
 
 
 .profileImageOff {
-  outline: 2px solid #000;
+  outline: 2px solidvar(--black);
 
   &.active {
-    outline: 2px solid #10a37f;
+    outline: 2px solid var(--_10a37f-background);
     border-radius: 24px;
     width: 40px;
     height: 40px;
     animation: pulseGlow 1.5s ease-in-out;
 
     &:hover {
-      outline: 2px solid #000;
+      outline: 2px solid var(--_10a37f-background);
       animation: unset !important;
     }
 
     &::after {
-      background: linear-gradient(45deg, rgba(16, 163, 127, 0.8), rgba(239, 68, 68, 0.6), rgba(16, 163, 127, 0.4));
+      background: linear-gradient(45deg, var(--_10a37f-background-8), rgba(239, 68, 68, 0.6), var(--_10a37f-background-4));
       animation: pulseExpandActive 1.5s ease-in-out;
     }
 
     &::before {
-      background: linear-gradient(45deg, rgba(16, 163, 127, 0.6), rgba(239, 68, 68, 0.4), rgba(16, 163, 127, 0.2));
+      background: linear-gradient(45deg, var(--_10a37f-background-6), rgba(239, 68, 68, 0.4), var(--_10a37f-background-2));
       animation: pulseExpandActive 1.5s ease-in-out 0.3s;
     }
   }
@@ -390,11 +390,14 @@
 
   0%,
   100% {
-    box-shadow: 0 0 5px rgba(16, 163, 127, 0.5);
+    /* 0.5 */
+    box-shadow: 0 0 5px var(--_10a37f-background-5) ; 
+    
   }
 
   50% {
-    box-shadow: 0 0 20px rgba(16, 163, 127, 0.8), 0 0 30px rgba(16, 163, 127, 0.6);
+    /* 0.8 - 0.6 */
+    box-shadow: 0 0 20px var(--_10a37f-background-8), 0 0 30px var(--_10a37f-background-6);
   }
 }
 
@@ -986,7 +989,7 @@
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: #ececf121;
+    background: var(--f0-border)21;
     position: absolute;
     top: 7px;
     right: 15px;
@@ -995,7 +998,7 @@
     justify-content: center;
 
     &:hover {
-      background: #ececf140;
+      background: var(--f0-border)40;
     }
   }
 

@@ -6,7 +6,6 @@ import styles from "./ColorPicker.module.css";
 import { SketchPicker } from "react-color";
 import { useTranslation } from "react-i18next";
 import { useDispatch } from "react-redux";
-import { setTheme } from "../../../../slices/themeSlices";
 
 const ColorPicker = ({
   color,
@@ -23,7 +22,6 @@ const ColorPicker = ({
   const handleColorChange = (newColor) => {
     const { r, g, b, a } = newColor.rgb; 
     setTempColor(`rgba(${r}, ${g}, ${b}, ${a})`); 
-    dispatch(setTheme('custom'))
   };
 
   const confirmColorSelection = () => {

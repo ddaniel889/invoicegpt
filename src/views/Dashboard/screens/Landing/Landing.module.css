@@ -4,12 +4,12 @@
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: var(--e2-background);
+  background-color: var(--f5-background);
   border-radius: 12px;
 }
 
 *::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--white);
 }
 
 .landingContainer {

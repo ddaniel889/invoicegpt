@@ -621,7 +621,7 @@ const BillNavigation = ({
           <div>
             <span
               style={{
-                background: 'linear-gradient(to right, #10A37F, black)',
+                background: 'linear-gradient(to right, var(--_10a37f-background), black)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
                 fontWeight: 'bold',

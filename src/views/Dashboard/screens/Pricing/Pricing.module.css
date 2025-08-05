@@ -43,7 +43,7 @@
   width: 70%;
 }
 .green{
-  color: #10A37F;
+  color: var(--_10a37f-background);
 }
 
 
@@ -562,9 +562,9 @@
     color: #000000;
     cursor: pointer;
     &:hover{
-      color: #10A37F;
+      color: var(--_10a37f-background);
       svg{
-        fill: #10A37F;
+        fill: var(--_10a37f-background);
       }
     }
   }
@@ -640,7 +640,7 @@ font-weight: 500;
 font-size: 30px;
    }
    .green{
-    color: #10A37F;
+    color: var(--_10a37f-background);
    }
 }
 

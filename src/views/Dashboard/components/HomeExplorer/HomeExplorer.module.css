@@ -96,7 +96,7 @@
 
             label {
                 font-size: 10px;
-                color: var(--d9d9e3-border);
+                color: var(--black);
                 margin-left: auto;
                 background: red;
                 margin: 0px;
@@ -122,11 +122,17 @@
                     width: 21px;
                     height: 21px;
                     position: relative;
-                    fill: #000;
+                    fill:var(--black);
+                    color: var(--black);
 
-                    /* fill: var(--_030303-color);
+                    /* fill: var( );
                     color: var(--_030303-color); */
                 }
+
+                svg.noFill {
+                    fill: none;
+                }
+
 
                 label{
                         position: absolute;
@@ -135,12 +141,14 @@
                 }
 
             }
-            .tablesIcon{
-                svg{
-                /* fill: var(--_0b745a-background);
-                color: var(--_0b745a-background); */
-                }
+
+            .iconTable{
+                color: var(--black);
             }
+            .iconTable path:last-child {
+                fill: var(--white);
+            }
+
         }
     }
 
@@ -192,8 +200,8 @@
 
 .tooltip {
     display: none;
-    background: #000;
-    color: #fff;
+    background:var(--white);
+    color: var(--black);
     font-size: 12px;
     padding: 2px 5px;
     border-radius: 6px;

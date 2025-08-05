@@ -3,28 +3,28 @@
 <rect x="42.6953" y="22.0039" width="198.759" height="61.6081" rx="5.86743" fill="white"/>
 <g clip-path="url(#clip0_936_5887)">
 <rect width="17.6023" height="17.6023" transform="translate(64.6953 44.0068)" fill="white"/>
-<rect x="64.6953" y="44.0068" width="17.6023" height="17.6023" rx="8.80115" fill="#10A37F"/>
-<rect x="66.1602" y="45.5166" width="14.6686" height="13.8922" rx="6.94611" fill="#10A37F"/>
+<rect x="64.6953" y="44.0068" width="17.6023" height="17.6023" rx="8.80115" fill="var(--_10a37f-background)"/>
+<rect x="66.1602" y="45.5166" width="14.6686" height="13.8922" rx="6.94611" fill="var(--_10a37f-background)"/>
 </g>
 <rect x="100.637" y="38.5049" width="31.5375" height="8.98451" rx="4.49226" fill="#16C098" fill-opacity="0.45"/>
 <rect x="100.637" y="54.6406" width="92.4121" height="8.98451" rx="4.49226" fill="#16C098" fill-opacity="0.45"/>
 <rect x="43.2656" y="202" width="198.759" height="61.6081" rx="5.86743" fill="white"/>
 <g clip-path="url(#clip1_936_5887)">
 <rect width="17.6023" height="17.6023" transform="translate(65.2656 224.002)" fill="white"/>
-<rect x="65.2656" y="224.003" width="17.6023" height="17.6023" rx="8.80115" fill="#10A37F"/>
-<rect x="66.7344" y="225.513" width="14.6686" height="13.8922" rx="6.94611" fill="#10A37F"/>
+<rect x="65.2656" y="224.003" width="17.6023" height="17.6023" rx="8.80115" fill="var(--_10a37f-background)"/>
+<rect x="66.7344" y="225.513" width="14.6686" height="13.8922" rx="6.94611" fill="var(--_10a37f-background)"/>
 </g>
 <rect x="101.207" y="218.501" width="31.5375" height="8.98451" rx="4.49226" fill="#16C098" fill-opacity="0.45"/>
 <rect x="101.207" y="234.637" width="92.4121" height="8.98451" rx="4.49226" fill="#16C098" fill-opacity="0.45"/>
 <rect x="202.109" y="105" width="116" height="62" rx="5.86743" fill="white"/>
 <rect x="212.109" y="117" width="89" height="9" rx="4.5" fill="#16C098" fill-opacity="0.45"/>
 <rect x="212.109" y="131" width="45" height="9" rx="4.5" fill="#16C098" fill-opacity="0.45"/>
-<path d="M289.11 151.17L284.94 147L283.52 148.41L289.11 154L301.11 142L299.7 140.59L289.11 151.17Z" fill="#10A37F"/>
+<path d="M289.11 151.17L284.94 147L283.52 148.41L289.11 154L301.11 142L299.7 140.59L289.11 151.17Z" fill="var(--_10a37f-background)"/>
 <rect x="82.1094" y="106" width="114" height="60" rx="4.86743" stroke="white" stroke-width="2" stroke-dasharray="2 2"/>
 <path d="M146.109 137H140.109V143H138.109V137H132.109V135H138.109V129H140.109V135H146.109V137Z" fill="white"/>
 <defs>
 <clipPath id="paint0_diamond_936_5887_clip_path"><circle cx="128.141" cy="127.25" r="127.25"/></clipPath><linearGradient id="paint0_diamond_936_5887" x1="0" y1="0" x2="500" y2="500" gradientUnits="userSpaceOnUse">
-<stop stop-color="#10A37F"/>
+<stop stop-color="var(--_10a37f-background)"/>
 <stop offset="0.65" stop-color="#E8E9ED"/>
 <stop offset="0.652065" stop-color="#E8E9ED"/>
 </linearGradient>

@@ -11,10 +11,10 @@ const ActionButtons = () => {
     const navigate = useNavigate()
     const dispatch = useDispatch()
     const actions = [
-        {icon: <MdEditNote color='#10A37F' size={24} /> ,label: 'Nueva Transacción', primary: false, action:() =>  dispatch(setShowModal('newBill')),shortCut: "Ctrl + D" },
-        {icon: <FaUsers color='#10A37F' size={22}/> , label: 'Nuevo Contacto', primary: false, action:() =>   dispatch(setShowModal('newContact')),shortCut: "Ctrl + C", },
-        { icon: <MdAttachFile color='#10A37F' size={22}/>, label: 'Subir Documento', primary: false,action:() =>    dispatch(setShowModal('location')) },
-        {icon: <LuGitPullRequestArrow color='#10A37F' size={22}/> , label: 'Automatiza', primary: false,action:() => navigate('/admin/workflow'), shortCut: "Ctrl + F", }
+        {icon: <MdEditNote color='var(--_10a37f-background)' size={24} /> ,label: 'Nueva Transacción', primary: false },
+        {icon: <FaUsers color='var(--_10a37f-background)' size={22}/> , label: 'Nuevo Contacto', primary: false },
+        { icon: <MdAttachFile color='var(--_10a37f-background)' size={22}/>, label: 'Subir Documento', primary: false },
+        {icon: <LuGitPullRequestArrow color='var(--_10a37f-background)' size={22}/> , label: 'Automatiza', primary: false }
     ];
 
     return (

@@ -145,7 +145,7 @@ const CreateApiConnection = ({selectedAutomate}) => {
           <div className={`${styles.describeContainer} ${styles.describeContainerStep2}`}>
        
           <textarea placeholder={t("whatAutomationWantCreate")}></textarea>
-          <Button action={() => setStep(2)} type="white" headerStyle={{marginLeft:"auto",color:"#10A37F",fontWeight:"400",border:"transparent"}}> 2 {t("matchs")}<StarsIcon/></Button>
+          <Button action={() => setStep(2)} type="white" headerStyle={{marginLeft:"auto",color:"var(--_10a37f-background)",fontWeight:"400",border:"transparent"}}> 2 {t("matchs")}<StarsIcon/></Button>
        </div>
           <SearchIconWithIcon
             searchTerm={searchEndpoint}

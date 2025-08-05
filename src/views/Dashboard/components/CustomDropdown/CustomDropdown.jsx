@@ -179,7 +179,7 @@ const CustomDropdown = ({
   };
   const tablesColorMap = {
     [t("#0000ff")]: "#0000ff",
-    [t("#10A37f")]: "#10A37f",
+    [t("var(--_10a37f-background)")]: "var(--_10a37f-background)",
     [t("#F6851b")]: "#F6851b",
     [t("#000000")]: "#000000",
     [t("#d4af37")]: "#d4af37",

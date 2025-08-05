@@ -87,7 +87,7 @@
     color: white;
     font-size: 12px;
     font-weight: bold;
-    border: 1px solid #ececf1;
+    border: 1px solid var(--f0-border);
     border-radius: 12px;
     svg {
       height: 90%;
@@ -122,7 +122,7 @@
   }
 
   .activeService {
-    background-color: #ececf1;
+    background-color: var(--f0-border);
   }
 }
 
@@ -207,7 +207,7 @@
 .progressBarFill {
   width: 45%; /* valor estático por ahora */
   height: 100%;
-  background-color: #10A37F; /* verde */
+  background-color: var(--_10a37f-background); /* verde */
   transition: width 0.3s ease;
   border-radius: 4px;
 }
@@ -309,7 +309,7 @@ font-weight: 500;
 }
 
 .automateStep1Container{
-  border: 1px solid #ECECF1;
+  border: 1px solid var(--f0-border);
   padding: 8px 16px;
   border-radius: 8px;
   text-align: center;
@@ -328,7 +328,7 @@ font-weight: 500;
 }
 .describeContainerStep2{
   svg{
-    fill: #10A37F;
+    fill: var(--_10a37f-background);
   }
 }
 .iconContainer{

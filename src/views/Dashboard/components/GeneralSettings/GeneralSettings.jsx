@@ -38,7 +38,6 @@ const GeneralSettings = ({
   setShowSidebar,
   setDeleteChats,
   setShowColorPicker,
-  colors,
   openModalAutomate,
   setSeeBill,
   setTypeDelete,
@@ -62,7 +61,8 @@ const GeneralSettings = ({
   setNewWorkspace,
   newWorkspace,
   workspaceData, 
-  setWorkspaceData
+  setWorkspaceData,
+  secondaryColor,
 }) => {
   const [t] = useTranslation("accountSetting");
   const dispatch = useDispatch();
@@ -103,15 +103,6 @@ const GeneralSettings = ({
   }, [currentSetting])
 
   useEffect(() => {
-    if (userData) {
-      setUserData((prevUserData) => ({
-        ...prevUserData, 
-        colorPrimary: colors?.color1,
-        colorSecundary: colors?.color2,
-      }));
-    }
-  }, [colors]); 
-  useEffect(() => {
     if (userData && initialUserData) {
       const hasDataChanged = JSON.stringify(userData) !== JSON.stringify(initialUserData);
       setHasChanges(hasDataChanged);
@@ -127,10 +118,11 @@ const GeneralSettings = ({
      icon: <SpeechIcon />,
      label: t("speech"),
    },
-    { id: "getPlus", icon: <SubscriptionIcon />, label: t("getPlus") },
+    // { id: "team", icon: <TeamSettingIcon />, label: t("team") },
+    { id: "getPlus", icon: <SubscriptionIcon className={styles.themed} />, label: t("getPlus") },
     {
       id: "workspace",
-      icon: <WorkspaceIcon />,
+      icon: <WorkspaceIcon className={styles.noFill} />,
       label: t("Workspace"),
     },
     {
@@ -158,8 +150,6 @@ const GeneralSettings = ({
     general: () => (
       <General
         setDeleteChats={setDeleteChats}
-        setShowColorPicker={setShowColorPicker}
-        colors={colors}
         userData={userData}
         setUserData={setUserData}
         setSelectedCurrency={setSelectedCurrency}
@@ -171,7 +161,8 @@ const GeneralSettings = ({
         editingCurrency={editingCurrency}
         maxAccount={maxAccount}
         configuration={configuration}
-          setConfiguration={setConfiguration}
+        setConfiguration={setConfiguration}
+        secondaryColor={secondaryColor}
       />
     ),
     account: () => (

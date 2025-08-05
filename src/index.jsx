@@ -72,7 +72,7 @@ const Layout = () => {
     const navigate = useNavigate();
 
     const { user, loading } = useAuth();
-    const { theme, colorCustom } = useSelector(state => state.theme);
+    const { theme, themeColor } = useSelector(state => state.theme);
     const [init, setInit] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const location = useLocation();
@@ -81,22 +81,45 @@ const Layout = () => {
 
     const dispatch = useDispatch();
 
-    function generarColoresDesdeBase(baseHex) {
+    function generateColorsFromBase(baseHex) {
       const base = tinycolor(baseHex);
 
       const color2 = base.clone().lighten(10).toHexString();
+      // create variants with .8 .6 .5 alpha
+      const color2_8 = base.clone().lighten(10).setAlpha(0.8).toHex8String();
+      const color2_6 = base.clone().lighten(10).setAlpha(0.6).toHex8String();
+      const color2_5 = base.clone().lighten(10).setAlpha(0.5).toHex8String();
+      const color2_4 = base.clone().lighten(10).setAlpha(0.4).toHex8String();
+
       const color3 = tinycolor.mix('#ffffff', base, 90).toHexString();
       const color4 = base.clone().lighten(10).setAlpha(0.13).toHex8String();
       const color5 = color2;
       const color6 = base.clone().lighten(10).setAlpha(0.18).toHex8String();
 
+      const baseDarken = base.clone().darken(10).toHexString();
       return {
-        '--_10a37f-background': base.toHexString(),
+        '--_10a37f-background': base.toHexString(), //used in almost everything!
+
+        '--10b981-background': base.toHexString(), //used in stats bars
+        '--_0b745a-background': baseDarken, //used in hover of btns
+
+
+        '--_10a37f-background-2': color2, //used in the bg of btns with alpha 0.2
+        '--_10a37f-background-4': color2_4, //used in the bg of btns with alpha 0.4
+        '--_10a37f-background-5': color2_5, //used in the bg of btns with alpha 0.5
+        '--_10a37f-background-6': color2_6, //used in the bg of btns with alpha 0.6
+        '--_10a37f-background-8': color2_8, //used in the bg of btns with alpha 0.8
+
         '--_16c098-background': color2,
         '--e6fff9-background': color3,
         '--_16c09821-background': color4,
+
         '--_16c098-color': color5,
-        '--_16c0982e-background': color6
+
+        '--_16c0982e-background': color6,
+
+        '--16C097-fill': color2, //used in the fill of icons
+        
       };
     }
 
@@ -182,21 +205,14 @@ const Layout = () => {
     }, [user?.language]);
 
     useEffect(() => {
-      if (theme === "custom" && colorCustom) {
-        const colors = generarColoresDesdeBase(colorCustom);
-        Object.entries(colors).forEach(([key, value]) => { document.documentElement.style.setProperty(key, value); });
-      }
+      // get theme color and update it
+      const colors = generateColorsFromBase(themeColor);
+      Object.entries(colors).forEach(([key, value]) => { document.documentElement.style.setProperty(key, value); });
 
+      // set theme in html tag
       document.documentElement.setAttribute("data-theme", theme);
-      if (theme === "light") {
-        document.documentElement.style.setProperty("--_10a37f-background", "#10a37f");
-        document.documentElement.style.setProperty("--_16c098-background", "#16c098");
-        document.documentElement.style.setProperty("--e6fff9-background", "#e6fff9");
-        document.documentElement.style.setProperty("--_16c09821-background", "#16c09821");
-        document.documentElement.style.setProperty("--_16c098-color", "#16c098");
-        document.documentElement.style.setProperty("--_16c0982e-background", "#16c0982e");
-      }
-    }, [theme, colorCustom]);
+      
+    }, [theme, themeColor]);
 
     if (!init || isLoading || loading) {
       return component;

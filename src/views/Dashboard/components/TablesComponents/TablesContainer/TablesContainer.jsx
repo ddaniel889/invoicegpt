@@ -71,7 +71,7 @@ export default function TablesContainer ({
             generalStyleFilterSort={{
               background: "transparent",
               minWidth: "10px",
-              color: "black",
+              color: "var(--black)",
             }}
             arrowSizeCustom={12}
             stateStripe={false}
@@ -177,7 +177,7 @@ export default function TablesContainer ({
             action={() => { setActiveSelectIndex( index === activeSelectIndex ? null : index) } }
             headerStyle={{
             padding: "12px 0px",
-            background: "#ECECF1",
+            background: "var(--f0-border)",
             borderRadius: "12px",
             }}
             >

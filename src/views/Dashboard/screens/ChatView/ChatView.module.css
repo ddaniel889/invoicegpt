@@ -637,7 +637,7 @@
   >p {
     font-size: 14px;
     /* background: var(--e6fff9-background); */
-    background: linear-gradient(135deg, #10a37f 0%, #16c098 100%);
+    background: linear-gradient(135deg, var(--_10a37f-background) 0%, #16c098 100%);
     padding: 10px;
     line-height: 20px;
     border-radius: 20px;
@@ -770,7 +770,7 @@
         cursor: pointer;
 
         &.saveButton {
-          background: #10a37f;
+          background: var(--_10a37f-background);
           color: var(--white-color);
           border: none;
           font-size: 12px;
@@ -3549,7 +3549,7 @@
         }
 
         .viewDocButton {
-          background: #10a37f;
+          background: var(--_10a37f-background);
           color: white;
           border: none;
           padding: 8px 16px;
@@ -3604,7 +3604,7 @@
         border-radius: 10px;
         border: 1px solid var(--e9e9e9-background);
         z-index: 9;
-        color: #10a37f;
+        color: var(--_10a37f-background);
 
         svg {
           width: 10px;
@@ -3630,7 +3630,7 @@
         position: absolute;
         width: 95%;
         height: 2px;
-        background: #10a37f;
+        background: var(--_10a37f-background);
         border-radius: 4px;
         z-index: 1;
       }

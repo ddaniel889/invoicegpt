@@ -176,7 +176,7 @@
 }
 
 .btnSuccess:hover:not(:disabled) {
-  background-color: #059669;
+  background-color: var(--_10a37f-background);
 }
 
 .btnPurple {

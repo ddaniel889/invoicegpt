@@ -238,7 +238,7 @@ const HomeExplorer = ({
         }
     }, {
         name: t('newWorkflow'),
-        icon: <IconAddWorkflow />,
+        icon: <IconAddWorkflow  className={styles.noFill} />,
         disabled: true,
         action: () => {
             dispatch(setShowModal('automate'));
@@ -271,7 +271,8 @@ const HomeExplorer = ({
 
     const [menuTables, setMenuTables] = useState([{
         name: t('tables'),
-        icon: <TableIconColor />,
+        icon: <TableIconColor className={styles.iconTable} />,
+        // icon: <IconTables />,
         action: () => {
             navigate("/admin/tables");
         }

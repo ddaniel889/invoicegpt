@@ -279,7 +279,7 @@ const Tables = () => {
         <Button
           headerStyle={{
             all: "unset",
-            background: "#ececf1",
+            background: "var(--f0-border)",
             color: "var(--_6-color)",
             padding: "1.5px 4.5px",
             borderRadius: "4px",

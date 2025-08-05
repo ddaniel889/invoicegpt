@@ -50,7 +50,6 @@ import SelectLocation from "../SelectLocation/SelectLocation";
 import MobileAsidebarNavigation from "./MobileAsidebarNavigation/MobileAsidebarNavigation";
 
 import { deleteAutomation } from "../../../../actions/automate";
-import { setTheme } from "../../../../slices/themeSlices";
 import ConfirmationPopup from "../ConfirmationPopup/ConfirmationPopup";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 import SelectAgentModal from "../../screens/ChatView/SelectAgentModal/SelectAgentModal";
@@ -79,6 +78,9 @@ import MessageDoc from "../MessageDoc/MessageDoc";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate.jsx";
 import { setSelectedWorkspaceId } from "../../../../slices/workspaces.js";
 import { createWorkspacesAction, getSelectedWorkspace, getWorkspacesByIdAction, updateWorkspaceAction } from "../../../../actions/workspaces.js";
+import useColors from "../../../../hooks/NavbarAdmin/useColors.js";
+
+import { setTheme, setThemeColor  } from "../../../../slices/themeSlices";
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const dispatch = useDispatch();
@@ -133,14 +135,8 @@ const [workspaceData, setWorkspaceData] = useState({
   const [isPlaying, setIsPlaying] = useState(false);
 
 
-  const { workspaceSelected } = useSelector(
-    (state) => state.workspace
-  );
-  
-  useEffect(() => {
-    dispatch(getSelectedWorkspace())
-  }, [])
-  
+
+
 
   const getAllNotificationsFn = async () => {
     const response = await dispatch(
@@ -566,20 +562,14 @@ const [workspaceData, setWorkspaceData] = useState({
   const [isLoading, setIsLoading] = useState(false);
 
 
-  const [colors, setColors] = useState({
-    color1: user?.colorPrimary || "#000000",
-    color2: user?.colorSecundary || "#10A37F",
-  });
+  const { 
+    presetColors,
+    updatePresetColors: setPresetColors,
+    secondaryColor,
+  } = useColors();
 
-  const [presetColors, setPresetColors] = useState([]);
 
-
-  const handleSetColor = (key, newColor) => {
-    setColors((prevColors) => ({
-      ...prevColors,
-      [key]: newColor,
-    }));
-  };
+  // const [showCorporativeModal, setShowCorporativeModal] = useState(false);
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
   const [logout, setLogout] = useState(false);
@@ -794,14 +784,6 @@ const [workspaceData, setWorkspaceData] = useState({
     }
   }
 
-  const getTheme = async () => {
-    try {
-      const colorPrimary = await dispatch(getVariable({ type: "theme" }));
-      dispatch(setTheme(colorPrimary?.payload?.data?.[0]?.description || "light"));
-    } catch (e) {
-      console.error("Error getting theme:", e);
-    }
-  }
 
   useEffect(() => {
     if (user) {
@@ -830,15 +812,12 @@ const [workspaceData, setWorkspaceData] = useState({
         language: user?.language || "Español",
         selectedCurrency: user?.selectedCurrency || "Español",
         tokenGPT: user?.tokenGPT || "",
-        colorPrimary: user?.colorPrimary || colors?.color1,
-        colorSecundary: user?.colorSecundary || colors?.color2,
         billingDetails: user?.billingDetails || "",
         speechVoice: user?.speechVoice || "",
         speechLenguage: user?.speechLenguage || ""
       };
       setUserData(newUserData);
       setInitialUserData(newUserData);
-      getTheme().then()
     }
   }, [user]);
 
@@ -854,6 +833,8 @@ const [workspaceData, setWorkspaceData] = useState({
     } else {
       setIsMenuOpen(false);
     }
+
+
   }, [showModal]);
 
   const menuItems = [
@@ -1509,8 +1490,8 @@ const [workspaceData, setWorkspaceData] = useState({
             <GeneralSettings
               setShowSidebar={() => dispatch(setShowModal(false))}
               setDeleteChats={setDeleteChats}
-              setShowColorPicker={setShowColorPicker}
-              colors={colors}
+              secondaryColor={secondaryColor}
+              // openModalAutomate={openModalAutomate}
               setSeeBill={setSeeBill}
               setTypeDelete={setTypeDelete}
               setShowTokenModal={setShowTokenModal}
@@ -1648,14 +1629,24 @@ const [workspaceData, setWorkspaceData] = useState({
 
       {showModal == 'colorPicker' && (
         <ColorPicker
-          setShowColorPicker={() => {
-            setShowColorPicker(null)
-            dispatch(setShowModal('settings'))
-          }}
-          color={colors[showColorPicker]}
-          setColor={(newColor) => handleSetColor(showColorPicker, newColor)}
+          color={presetColors[presetColors.length - 1]}
+          setColor={
+            (tempColor) => {
+              console.log("jjj Color selected:", tempColor);
+              dispatch(setThemeColor(tempColor))
+              if(!presetColors.includes(tempColor)){
+                setPresetColors([...presetColors, tempColor]);
+                dispatch(setShowModal('settings'))
+                setShowColorPicker(null);
+              }
+            }
+          }
           presetColors={presetColors}
           setPresetColors={setPresetColors}
+          setShowColorPicker={()=>{
+            dispatch(setShowModal(false))
+            dispatch(setShowModal('settings'))
+          }}
         />
       )}
 

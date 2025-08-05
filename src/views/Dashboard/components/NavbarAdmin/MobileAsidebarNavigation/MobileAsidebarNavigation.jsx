@@ -100,11 +100,6 @@ const MobileAsidebarNavigation = ({
     try {
       dispatch(setTheme(theme));
       localStorage.setItem("theme", theme);
-      const data = await dispatch(
-        createVariable({
-          variableData: { type: "theme", title: "theme", description: theme },
-        })
-      );
     } catch (e) {
       console.error("Error setting theme:", e);
     }
@@ -428,18 +423,21 @@ const MobileAsidebarNavigation = ({
           </li>
           {showTables && (
             <div className={styles.moreOptionsContainer}>
-              {tablesSidebar.map((item) => (
-                <li
-                  key={item._id}
-                  className={styles.menuItem}
-                  onClick={() => {
-                    navigate(`/admin/tables/${item._id}`)
-                  }}
-                >
-                  <div className={`${styles.menuItemIcon} ${styles.tablesIcon}`} style={{ color: item.color }}>
-                    <div className={`${styles.svgContainer} ${styles[item.type] || ''}`}>
-                      {typeIcons[item.type] || typeIcons['contacts']}
-                    </div>
+               {tablesSidebar.map((item) => (
+                        <li
+                            key={item._id}
+                            className={styles.menuItem}
+                            onClick={() => {navigate(`/admin/tables/${item._id}`)
+                        }}
+                            // style={{
+                            //     display: item.disabled ? "none" : "flex"
+                            // }}
+                        >
+                            <div className={`${styles.menuItemIcon} ${styles.iconTable}`} style={{color:item.color}}>
+                                {/* {console.log('esto es item', item)} */}
+                                <div className={`${styles.svgContainer} ${styles[item.type] || ''}`}>
+  {typeIcons[item.type] || typeIcons['contacts']}
+</div>
 
 
                   </div>

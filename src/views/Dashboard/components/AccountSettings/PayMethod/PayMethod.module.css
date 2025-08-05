@@ -18,7 +18,7 @@
     align-items: center;
     p {
       margin: 5px 0;
-      color: #000 !important;
+      color:var(--black) !important;
       margin: 0;
       font-weight: 500;
       font-size: 18px;

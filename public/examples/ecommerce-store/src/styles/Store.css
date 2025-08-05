@@ -109,7 +109,7 @@
 }
 
 .cart-btn:hover {
-  background: #059669;
+  background: var(--_10a37f-background);
 }
 
 /* Main Content */
