@@ -1294,9 +1294,9 @@ export default function useTables({ id, styles }) {
                 gap: "5px",
               }}
             >
-              <span className={getStateClass(row.state?.[0] || "default")}>
+              {/* <span className={getStateClass(row.state?.[0] || "default")}>
                 &bull;
-              </span>
+              </span> */}
 
               <div
                 style={{
@@ -1313,7 +1313,7 @@ export default function useTables({ id, styles }) {
                         fontWeight: itemIndex === 1 ? "600" : "inherit",
                         margin: "0",
                       }}
-                      className={getStateClass(row.state[0])}
+                      // className={getStateClass(row.state[0])}
                     >
                       {item}
                     </p>

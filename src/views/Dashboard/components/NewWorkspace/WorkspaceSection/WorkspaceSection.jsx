@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./WorkspaceSection.module.css";
 import ProfileModalTemplate from "../../ProfileModalTemplate/ProfileModalTemplate";
 import EditableInput from "../../AccountSettings/EditableInput/EditableInput";
@@ -15,6 +15,7 @@ import InputWithTitle from "../../InputWithTitle/InputWithTitle";
 import Tab from "../../NewAgentComponent/Tab";
 import { Pencil } from "lucide-react";
 import AvailableRoles from "./AvailableRoles";
+import { getVariable } from "../../../../../actions/user";
 const WorkspaceSection = ({
   setSelectedOption,
   newWorkspace,
@@ -23,25 +24,41 @@ const WorkspaceSection = ({
   setShowInviteToWorkspace,
   errorMessage
 }) => {
-  const [t] = useTranslation("accountSetting");
+  const [t,i18n] = useTranslation("accountSetting");
   const [editingName, setEditingName] = useState(false);
   const [editingPassword, setEditingPassword] = useState(false);
   const [togglePasswordInput, setTogglePasswordInput] = useState(false);
 
   const { user } = useSelector((state) => state.user);
   const variables = useSelector((state) => state.variables.variables);
-
+const dispatch = useDispatch()
   const handleChangeImage = (key, value) => {
     setWorkspaceData((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleChange = ({ name, newValue }) => {
-    const updatedData = { ...workspaceData, [name]: newValue };
-    setWorkspaceData(updatedData);
+ 
+  
+  useEffect(() => {
+    dispatch(getVariable({ type: 'category' }));
+  }, [dispatch]);
+
+
+  console.log('workspaceData',workspaceData)
+  const languageMap = {
+    Español: "es-ES",
+    English: "en-US",
+    Français: "fr-FR",
+    Italiano: "it-IT",
+    Deutsch: "de-DE",
+    Português: "pt-PT",
+    普通话: "zh-CN",
+    日本語: "ja-JP",
   };
 
-  
+  const currentLanguageDisplayName = i18n.language; // Suponiendo que devuelve "Español", "Inglés", etc.
 
+// Mapea al código real
+const locale = languageMap[currentLanguageDisplayName] || "es-ES";
   return (
     <div>
       <div
@@ -133,34 +150,48 @@ const WorkspaceSection = ({
         </Button>
       </div> */}
 
-      <div className={styles.workspaceSectionLabel}>
-        <p>{t("creationDate")}</p>
+<div className={styles.workspaceSectionLabel}>
+  <p>{t("creationDate")}</p>
+  <span className={styles.descSection}>
+    {workspaceData?.createdAt
+      ? new Date(workspaceData.createdAt).toLocaleString(locale, {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: false, // Usa 24h por defecto; si quieres 12h en EN/ES, puedes condicionar
+        })
+      : new Date().toLocaleString(locale, {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: false,
+        })
+    }
+  </span>
+</div>
 
-        <span className={styles.descSection}>
-          {new Date().toLocaleString("es-ES", {
+{(workspaceData?.currentMember?.role?.type !== 'owner' && workspaceData?.currentMember?.role?.type) && (
+  <div className={styles.workspaceSectionLabel}>
+    <p>{t("incorporationDate")}</p>
+    <span className={styles.descSection}>
+      {workspaceData?.currentMember?.memberSince
+        ? new Date(workspaceData.currentMember.memberSince).toLocaleString(locale, {
             day: "numeric",
             month: "long",
             year: "numeric",
             hour: "numeric",
             minute: "2-digit",
-            hour12: true,
-          })}
-        </span>
-      </div>
-      <div className={styles.workspaceSectionLabel}>
-        <p>{t("incorporationDate")}</p>
-
-        <span className={styles.descSection}>
-          {new Date().toLocaleString("es-ES", {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-            hour: "numeric",
-            minute: "2-digit",
-            hour12: true,
-          })}
-        </span>
-      </div>
+            hour12: false,
+          })
+        : "-"
+      }
+    </span>
+  </div>
+)}
       <div className={styles.communitySection}>
         <div className={styles.headerCommunity}>
           <p className={styles.subTitle}>{t("community")}</p>
@@ -422,7 +453,6 @@ const WorkspaceSection = ({
           </div>
         </div>
       </div>
-
       {!newWorkspace && (
         <div className={styles.workspaceSectionLabel}>
           <p>{t("invite")}</p>

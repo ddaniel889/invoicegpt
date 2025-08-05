@@ -81,7 +81,9 @@ const ChatExplorer = ({
     (state) => state.chat
   );
 
-
+  const { workspaceSelected } = useSelector(
+    (state) => state.workspace
+  );
   // let leftWidth = 250;
 
   const { user, globalSearch } = useSelector((state) => state.user);
@@ -272,15 +274,15 @@ const ChatExplorer = ({
     if (token) {
       dispatch(getAgents({ token }));
     }
-  }, [dispatch, token]);
+  }, [dispatch, token,workspaceSelected]);
 
 
 
   useEffect(() => {
     const filtered =
       searchTerm.trim() === ""
-        ? agents.agents
-        : agents.agents.filter((agent) =>
+        ? agents?.agents
+        : agents?.agents.filter((agent) =>
           agent.name.toLowerCase().includes(searchTerm.toLowerCase())
         );
 
@@ -310,7 +312,7 @@ const ChatExplorer = ({
     } else {
       setPrivateAgentsFiltered(filtered);
     }
-  }, [searchTerm, agents, dispatch]);
+  }, [searchTerm, agents, dispatch,workspaceSelected]);
 
   useEffect(() => {
     const searchPublicAgent = async () => {
@@ -327,7 +329,7 @@ const ChatExplorer = ({
     };
 
     searchPublicAgent();
-  }, [searchTerm]);
+  }, [searchTerm,workspaceSelected]);
 
   useEffect(() => {
     setFilteredAgents([

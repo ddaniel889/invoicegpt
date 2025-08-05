@@ -33,7 +33,6 @@ const authenticateToken = async (req, res, next) => {
     }
 
     const user = resp.docs[0];
-
     req.user = user;
 
     next();

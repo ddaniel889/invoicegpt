@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { useDispatch, useSelector } from 'react-redux'
+import { shallowEqual, useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { ReactComponent as DashboardBlackIcon } from "../../assets/DashboardBlackIcon.svg";
 import { ReactComponent as SettingBlackIcon } from "../../assets/SettingBlackIcon.svg";
@@ -13,9 +13,13 @@ import { IconSettings, IconHelp } from "./icons";
 import { MdLightMode } from 'react-icons/md'
 import styles from './UserProfileMenuV2.module.css'
 import ProfileModalTemplate from '../ProfileModalTemplate/ProfileModalTemplate'
-import { updateAccount, createVariable } from '../../../../actions/user'
+import { updateAccount, createVariable, selectedWorkspaceUserId } from '../../../../actions/user'
 import { setShowModal } from '../../../../slices/userSlices'
 import { setTheme } from '../../../../slices/themeSlices'
+import ImageEmpty from "../../assets/ImageEmpty.svg";
+import { setSelectedWorkspaceId } from '../../../../slices/workspaces';
+import { getSelectedWorkspace, getWorkspacesByIdAction } from '../../../../actions/workspaces';
+import SkeletonScreen from '../SkeletonScreen/SkeletonScreen';
 
 const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
   const { t } = useTranslation()
@@ -40,85 +44,10 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
   }
 
   // Workspaces hardcodeados para demo con iconos SVG exactos
-  const allWorkspaces = [
-    { 
-      id: 'workspace1', 
-      name: 'Workspace', 
-      icon: (
-        <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M25 12.5V11.25C25 10.0875 25 9.5063 24.8723 9.02942C24.5255 7.73534 23.5146 6.72452 22.2206 6.37778C21.7438 6.25 21.1625 6.25 20 6.25" stroke="#10A37F" strokeWidth="3.33" strokeLinejoin="round"/>
-          <path d="M25 17.5V18.75C25 19.9125 25 20.4938 24.8723 20.9706C24.5255 22.2646 23.5146 23.2755 22.2206 23.6222C21.7438 23.75 21.1625 23.75 20 23.75" stroke="#10A37F" strokeWidth="3.33" strokeLinejoin="round"/>
-          <path d="M12.5 23.75H11.25C8.91346 23.75 7.74519 23.75 6.875 23.2476C6.30493 22.9185 5.83154 22.4451 5.5024 21.875C5 21.0047 5 19.8365 5 17.5" stroke="#10A37F" strokeWidth="3.33" strokeLinejoin="round"/>
-          <path d="M12.5 6.25H11.25C8.91346 6.25 7.74519 6.25 6.875 6.7524C6.30493 7.08154 5.83154 7.55492 5.5024 8.125C5 8.99519 5 10.1635 5 12.5" stroke="#10A37F" strokeWidth="3.33" strokeLinejoin="round"/>
-          <path d="M12.5 26.25V3.75" stroke="#10A37F" strokeWidth="3.33" strokeLinecap="square" strokeLinejoin="round"/>
-        </svg>
-      ), 
-      role: '+ Rol' 
-    },
-    { 
-      id: 'workspace2', 
-      name: 'Workspace', 
-      icon: (
-        <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <g clipPath="url(#clip0_4319_27097)">
-            <rect width="30" height="30" fill="#D5D7DB"/>
-            <path fillRule="evenodd" clipRule="evenodd" d="M15 30C23.2843 30 30 23.2843 30 15C30 6.71573 23.2843 0 15 0C6.71573 0 0 6.71573 0 15C0 23.2843 6.71573 30 15 30ZM13.8148 16.8452L10.8518 13.2778L6.70367 18.6111H23.2963L17.9629 11.5L13.8148 16.8452Z" fill="#D5D7DB"/>
-            <path d="M10.8518 13.2778L13.8148 16.8452L17.9629 11.5L23.2963 18.6111H6.70367L10.8518 13.2778Z" fill="black"/>
-          </g>
-          <defs>
-            <clipPath id="clip0_4319_27097">
-              <rect width="30" height="30" fill="white"/>
-            </clipPath>
-          </defs>
-        </svg>
-      ), 
-      role: '+ Rol' 
-    },
-    { 
-      id: 'workspace3', 
-      name: 'Workspace', 
-      icon: (
-        <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <g clipPath="url(#clip0_4319_27097)">
-            <rect width="30" height="30" fill="#D5D7DB"/>
-            <path fillRule="evenodd" clipRule="evenodd" d="M15 30C23.2843 30 30 23.2843 30 15C30 6.71573 23.2843 0 15 0C6.71573 0 0 6.71573 0 15C0 23.2843 6.71573 30 15 30ZM13.8148 16.8452L10.8518 13.2778L6.70367 18.6111H23.2963L17.9629 11.5L13.8148 16.8452Z" fill="#D5D7DB"/>
-            <path d="M10.8518 13.2778L13.8148 16.8452L17.9629 11.5L23.2963 18.6111H6.70367L10.8518 13.2778Z" fill="black"/>
-          </g>
-          <defs>
-            <clipPath id="clip0_4319_27097">
-              <rect width="30" height="30" fill="white"/>
-            </clipPath>
-          </defs>
-        </svg>
-      ), 
-      role: '+ Rol' 
-    },
-    { 
-      id: 'workspace4', 
-      name: 'Workspace 99', 
-      icon: (
-        <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <g clipPath="url(#clip0_4319_27097)">
-            <rect width="30" height="30" fill="#D5D7DB"/>
-            <path fillRule="evenodd" clipRule="evenodd" d="M15 30C23.2843 30 30 23.2843 30 15C30 6.71573 23.2843 0 15 0C6.71573 0 0 6.71573 0 15C0 23.2843 6.71573 30 15 30ZM13.8148 16.8452L10.8518 13.2778L6.70367 18.6111H23.2963L17.9629 11.5L13.8148 16.8452Z" fill="#D5D7DB"/>
-            <path d="M10.8518 13.2778L13.8148 16.8452L17.9629 11.5L23.2963 18.6111H6.70367L10.8518 13.2778Z" fill="black"/>
-          </g>
-          <defs>
-            <clipPath id="clip0_4319_27097">
-              <rect width="30" height="30" fill="white"/>
-            </clipPath>
-          </defs>
-        </svg>
-      ), 
-      role: '+ Rol' 
-    },
-  ]
+ 
 
   // Reorganizar workspaces para que el seleccionado aparezca al inicio
-  const workspaces = [
-    ...allWorkspaces.filter(w => w.id === selectedWorkspace),
-    ...allWorkspaces.filter(w => w.id !== selectedWorkspace)
-  ]
+
 
   // Todas las opciones del menú en el orden correcto según Figma
   const allMenuOptions = [
@@ -276,10 +205,37 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
     return () => document.removeEventListener('keydown', handleKeyPress)
   }, [isOpen, allMenuOptions])
 
+
+  const { workspaces, selectedWorkspaceId } = useSelector(
+    (state) => ({
+      workspaces: state.workspace.workspaces,
+      selectedWorkspaceId: state.workspace.selectedWorkspaceId,
+    }),
+    shallowEqual
+  );
+  console.log('workspacesworkspaces',workspaces)
+
+  const handleSaveUpgrade = async (workspace,workspaceId) => {
+    await dispatch(selectedWorkspaceUserId({ workspaceId: workspaceId }));
+    await dispatch(setSelectedWorkspaceId(workspaceId));
+    //await dispatch(setSelectWorkspace(workspace));
+    await dispatch(getSelectedWorkspace())
+  };
+
+  const newWorkspace = () => {
+    let basePath = location.pathname;
+
+    basePath = basePath.replace(/\/settings\/[^\/]+/, '');
+
+    basePath = basePath.replace(/\/$/, '');
+
+    const newPath = `${basePath}/settings/newWorkspace`;
+
+    navigate(newPath);
+  }
   if (!isOpen) {
     return null;
   }
-  
   return (
     <div style={{
       position: 'fixed',
@@ -329,23 +285,40 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
         <div className={styles.workspaceSection}>
           <h4 className={styles.sectionTitle}>Switch Workspace</h4>
           <div className={styles.workspaceList}>
-                         {workspaces.map((workspace) => (
+          {workspaces && workspaces.length > 0 ?[...workspaces]
+              .sort((a, b) =>
+                a._id === selectedWorkspaceId
+                  ? -1
+                  : b._id === selectedWorkspaceId
+                    ? 1
+                    : 0
+              ).map((workspace) => (
                <div
-                 key={workspace.id}
-                 className={`${styles.workspaceItem} ${selectedWorkspace === workspace.id ? styles.selected : ''}`}
-                 onClick={() => setSelectedWorkspace(workspace.id)}
+                 className={`${styles.workspaceItem} ${selectedWorkspaceId === workspace._id ? styles.selected : ''}`}
+                 onClick={() =>  workspace?.currentMember.status !== "pending" &&
+                  handleSaveUpgrade(workspace,workspace._id)}
                >
-                 <div className={styles.workspaceIcon}>{workspace.icon}</div>
-                 <div className={styles.workspaceInfo}>
-                   <span className={styles.workspaceName}>{workspace.name}</span>
-                   <span className={styles.workspaceRole}>{workspace.role}</span>
+                 <div className={styles.workspaceIcon}>
+                 <img src={workspace?.image || ImageEmpty} alt="" />
                  </div>
-                 {selectedWorkspace === workspace.id && (
+                 <div className={styles.workspaceInfo}>
+                   <span className={styles.workspaceName}>{workspace.title}</span>
+                   <span className={styles.workspaceRole}>{workspace.currentMember.role.title || workspace.currentMember.role.type}</span>
+                 </div>
+                 {selectedWorkspaceId === workspace._id && (
                    <div className={styles.checkmark}>✓</div>
                  )}
                </div>
-             ))}
-            <div className={styles.newWorkspaceItem}>
+             )): (
+              <div className={styles.SkeletonScreenContainer}>
+                <SkeletonScreen
+                  labelText={t("workspacesNotFound")}
+                  helperText={t("workspacesListedHere")}
+                  showInput={true}
+                  enableLabelClick={false}
+                />
+              </div>)}
+            <div className={styles.newWorkspaceItem} onClick={newWorkspace}>
               <div className={styles.workspaceIcon}>+</div>
               <span className={styles.workspaceName}>New Workspace</span>
             </div>
