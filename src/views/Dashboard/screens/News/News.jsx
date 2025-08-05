@@ -140,6 +140,108 @@ const PopUpNews = ({ }) => {
 
 
   return (
+    <>
+      <div>
+        <div>
+          icon filter
+          Cambiar categoría: 
+          Noticias
+          icono array
+
+
+          Seguir oportunidad
+          Cobertura completa
+          icon magic
+
+          martes, 22 de julio
+          Encuenta las mejoras noticías 
+
+          icono grid
+          icono lines
+        </div>
+
+        <div>
+          el que ya hay 
+        </div>
+        <div>
+          oportunidades encontradas
+
+          iconos delete| chat | contacta | magic | upload | view | info 
+
+          Audi A4 2019 oportunidad única 
+
+          €28.500
+
+          Audi A4 con mantenimiento completo, único propietario, 100.000 km, 2019
+          
+          bmw, sedán, automático, diesel
+
+          hace 15 minutos
+          autoocasion.com
+
+
+
+          ¿Qué tipo de vehículo buscas?
+          Coches
+          Motos
+          Caravanas
+          Furgonetas
+
+          Otros 
+
+          Generar búsqueda
+        </div>
+
+        <div>
+          Noticias
+          Vehículos
+          Tecnología
+          Empleo
+          Salud
+          Finanzas
+          Salud
+          Deporte
+          Viajes
+          Vivienda
+          Compras
+          Educación
+          Comida
+          Entretenimiento
+          Belleza
+          Literatura
+          Eventos
+          Mascotas
+          Hogar
+          Arte
+          Moda
+          Música
+          Servicios
+          Seguros
+          Legal
+          Consultoría 
+          Reparaciones
+          Construcción
+          Agricultura
+          Energía 
+          Transporte
+          Comunicación
+          Seguridad
+          Medio ambiente
+          Ciencia
+          Espiritualidad
+          Negocios
+          Inversiones
+          Inmobiliario
+          Startups
+          Fotografía
+        </div>
+      </div>
+    
+    </>
+  )
+
+
+  return (
     <div className={styles.popUpNewsContainer}>
       <div className={styles.popUpNewsContainerHeader}>
         <div

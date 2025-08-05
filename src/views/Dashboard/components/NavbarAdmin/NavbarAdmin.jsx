@@ -89,6 +89,8 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const { unseenCount } = useSelector((state) => state.notifications)
 
+  const { workspaceSelected } = useSelector((state) => state.workspace)
+
   const [themeStyles, setThemeStyles] = useState(
     document.documentElement?.getAttribute("data-theme")
   );
