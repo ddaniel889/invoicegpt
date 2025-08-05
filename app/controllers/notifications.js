@@ -3,31 +3,15 @@ const { connectDB } = require("./utils");
 
 const { catchedAsync } = require("../utils/err");
 
-// const VAPID_PUBLIC_KEY = 'TU_CLAVE_PUBLICA_VAPID';
-// const VAPID_PRIVATE_KEY = 'TU_CLAVE_PRIVADA_VAPID';
-
-// Public Key:
-// BKyvE1esLMUvLrYRB7c2oQ9dOb96-UARL6Z-FD-Wa0_J92UREJ-Q5We3BHFAHywpFz2TEoBYW5Ah_L2ZfNDBvck
-
-// Private Key:
-// y53UHwcZskwbvWJvu5_Sh1m7JhfQ-NR_EaFbtNfJ5U0
-
-// const webpush = require('web-push');
-
-// Generar las claves VAPID
-// const vapidKeys = webpush.generateVAPIDKeys();
 
 const vapidKeys = {
     publicKey: 'BDULC8Zkoa2EVdJZn-CMkJAYbPWDzAhON8l00yvhOIQLyx7auPzCptaVZFz9ZabWq7SFT_oIWbTWe3Cj31bbENQ',
     privateKey: 'b3daa92zFnWZ24xuid8pdGV-hQ3MveFmKaiJ9oqgOFE'
 }
-console.log('\n\nvapidKeys', vapidKeys)
 
 
 webpush.setVapidDetails(
   'mailto:tu@email.com',
-  // 'BKyvE1esLMUvLrYRB7c2oQ9dOb96-UARL6Z-FD-Wa0_J92UREJ-Q5We3BHFAHywpFz2TEoBYW5Ah_L2ZfNDBvck',
-  // 'y53UHwcZskwbvWJvu5_Sh1m7JhfQ-NR_EaFbtNfJ5U0'
   vapidKeys.publicKey,
   vapidKeys.privateKey
 );
@@ -76,7 +60,6 @@ const updateViewNotification = async (req, res) => {
 
     res.status(200).json({ success: true, message: 'Notificación vista' });
   } catch (error) {
-    // console.error('Error:', error);
     res.status(500).json({ success: false, error: error.message, code: '255' });
   }
 };
@@ -117,11 +100,7 @@ const getNotificationsStatusNotViewed = async (req, res) => {
 const updateSubscriptionController = async (req, res) => {
   try {
     const user = req.user;
-    // const id = user._id.split("_").pop();
     const { subscription, deviceInfo } = req.body;
-    console.log('\n\nsubscription', subscription)
-    console.log('\n\ndeviceInfo', deviceInfo)
-    console.log('\n\nuser', user)
 
     const db = await connectDB(`db_accounts`);
 
@@ -134,7 +113,6 @@ const updateSubscriptionController = async (req, res) => {
       });
     }
 
-    console.log('\n\naccount.subscription', account)
 
     if (!account.subscription) {
       account.subscription = [];
@@ -142,9 +120,7 @@ const updateSubscriptionController = async (req, res) => {
 
     const index = account.subscription.findIndex(item => item.keys.endpoint === subscription.endpoint);
 
-    console.log('\n\nindex', index)
     if (index !== -1) {
-      // account.subscription[index] = subscription;
       return res.status(200).json({
         success: false,
         message: "Suscripción ya existe"
@@ -155,18 +131,9 @@ const updateSubscriptionController = async (req, res) => {
 
     account.subscription.push({ keys: subscription, deviceInfo });
 
-    // account.subscription = subscription;
-    // await db.insert(account);
 
-    console.log('\n\naccount', account)
-
-    // return res.status(200).json({ 
-    //   success: true, 
-    //   message: "Suscripción actualizada correctamente" 
-    // });
 
     const result = await db.insert(account);
-    console.log('\n\nresult', result)
 
     return res.status(200).json({
       success: true,
@@ -200,7 +167,6 @@ const deleteSubscriptionController = async (req, res) => {
 
     const index = account.subscription.findIndex(item => item.keys.endpoint === endpoint);
 
-    console.log('\n\nindex', index)
 
     if (index === -1) {
       return res.status(404).json({
@@ -211,7 +177,6 @@ const deleteSubscriptionController = async (req, res) => {
 
     let newSubscription = account.subscription.filter(item => item.keys.endpoint !== endpoint);
 
-    console.log('\n\nnewSubscription', newSubscription)
 
     account.subscription = newSubscription;
 
@@ -237,10 +202,7 @@ const addSubscriptionController = async (req, res) => {
 
     const { title, message } = req.body;
 
-    // const payload = JSON.stringify({
-    //   title: "123456",
-    //   message: "error"
-    // });
+
     const payload = JSON.stringify({
       title: "¡Hola!",
       body: "Tienes una nueva notificación",
@@ -248,7 +210,6 @@ const addSubscriptionController = async (req, res) => {
       data: { url: 'https://tusitio.com/ofertas' }
     });
 
-    console.log('\n\npayload', payload)
 
     const db = await connectDB(`db_accounts`);
 
@@ -262,9 +223,7 @@ const addSubscriptionController = async (req, res) => {
     }
 
     for (const sub of account.subscription) {
-      console.log('\n\nsub', sub)
       const resp = await webpush.sendNotification(sub.keys, payload);
-      console.log('\n\nres', resp)
     }
 
     return res.status(200).json({

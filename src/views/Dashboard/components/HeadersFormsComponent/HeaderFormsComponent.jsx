@@ -49,9 +49,6 @@ const HeaderFormsComponent = ({
       )}>
         {toggleChatSettings === 'setting' ? 'setting' : 'chat'}
       </p>
-      {/* <p className={isOpenAutomate ? styles.active : ''} onClick={() => setIsOpenAutomate(prev => !prev)}>
-        Ver stats
-      </p> */}
       {<p className={styles.active} onClick={() => type !== "XML" && action()}>
         {type !== "XML" ? t('addConnection') : ""}
       </p>}

@@ -258,7 +258,7 @@ const setDocIdInAsset = async (req, res) => {
 
 const createAsset = async (req, res) => {
   try {
-    const assetData = req.body; // Datos enviados en la petición
+    const assetData = req.body;
     const user = req.user;
 
 
@@ -401,7 +401,6 @@ const getAssetsStatusViewed = async (req, res) => {
     const { user } = req;
     const extractedId = user._id.split("_").pop();
     const dbAsset = await connectDB(`db_${extractedId}_assets`);
-    // Buscar assets con seen === false o sin el campo seen
     const result = await dbAsset.find({
       selector: {
         $or: [

@@ -72,7 +72,6 @@ const syncNews = async (req, res) => {
 
   try {
     const dbName = `db_${getFormattedDate()}_notices`;
-    console.log('dbName', dbName)
     const db = await connectDB(dbName);
 
     const user_category = [

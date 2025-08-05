@@ -1,7 +1,5 @@
-// Utilidades para generar métricas simuladas del dashboard
 
 export const getMetrics = async (view) => {
-  // Simular delay de API
   await new Promise(resolve => setTimeout(resolve, 500));
   
   const metrics = {

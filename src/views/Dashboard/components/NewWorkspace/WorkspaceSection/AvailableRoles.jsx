@@ -9,21 +9,20 @@ import { ReactComponent as SearchSVG } from "../../../assets/searchGray.svg";
 import { ReactComponent as CloseXIcon } from "../../../assets/CloseXIcon.svg";
 import InputComponent from "../../InputComponent/InputComponent";
 
-// presets de permisos por tipo
 const ROLE_PRESETS = {
   admin: {
-    generalAccess: 3, // ambos permisos activos (1 + 2)
+    generalAccess: 3, 
     dataManagement: 3,
-    restrictions: 0, // sin restricciones
+    restrictions: 0, 
   },
   editor: {
-    generalAccess: 1, // solo approve/cancel
-    dataManagement: 0, // crear/modificar + borrar
+    generalAccess: 1, 
+    dataManagement: 0, 
     restrictions: 0,
   },
   colaborator: {
     generalAccess: 0,
-    dataManagement: 1, // solo crear/modificar por ejemplo
+    dataManagement: 1, 
     restrictions: 0,
   },
 };
@@ -41,24 +40,21 @@ const AvailableRoles = ({
   const [role, setRole] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
 
-  // helpers de codificación
   const encodeGroup = (perm1, perm2) => (perm1 ? 1 : 0) + (perm2 ? 2 : 0);
   const decodeGroup = (value = 0) => ({
     first: Boolean(value & 1),
     second: Boolean(value & 2),
   });
 
-  // Derivar estados individuales desde role (puede ser null al inicio)
   const general = decodeGroup(role?.generalAccess);
   const dataManagement = decodeGroup(role?.dataManagement);
   const restrictions = decodeGroup(role?.restrictions);
 
-  // cuando el usuario altera un switch manualmente, se elimina el type (custom)
   const clearTypeIfPreset = () => {
     setRole((prev) => {
       if (!prev) return prev;
       if (prev.type && prev.type !== "custom") {
-        return { ...prev, type: "custom" }; // marca como custom en vez de eliminar el type
+        return { ...prev, type: "custom" }; 
       }
       return prev;
     });
@@ -96,7 +92,7 @@ const AvailableRoles = ({
                   const fullRole = (workspaceData?.roles || []).find(
                     (r) => r.title === selectedTitle
                   );
-                  if (!fullRole) return; // título inválido, no hacer nada
+                  if (!fullRole) return; 
                   setUserToInvite((prev) => ({
                     ...prev,
                     role: fullRole,
@@ -118,7 +114,6 @@ const AvailableRoles = ({
                 marginLeft: "auto",
               }}
               action={() => {
-                // if (!role?.title) return;
                 if (!role?.title) {
                   setErrorMessage({
                     message: t("roleNeedName"),

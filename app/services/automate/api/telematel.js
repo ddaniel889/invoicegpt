@@ -390,7 +390,6 @@ const getTelematelTokenController = async (req, res) => {
       },
     });
 
-    console.log("→ existingAuth for telematel", existingAuth)
     if (existingAuth.docs.length > 0) {
       return res.status(400).send({
         success: false,
@@ -413,7 +412,6 @@ const getTelematelTokenController = async (req, res) => {
       }
     );
 
-    console.log("→ response for telematel", response)
 
     const authData = {
       j_username,
@@ -445,7 +443,6 @@ const getTelematelTokenController = async (req, res) => {
       type: "Telematel",
     });
   } catch (error) {
-    // console.error("error", error);
     return res
       .status(500)
       .send({ message: "Error al obtener el token", success: false });

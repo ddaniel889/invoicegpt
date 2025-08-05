@@ -75,7 +75,7 @@ ${Object.entries(responseRAG).map(([key, value]) => `${key}: ${value}`).join('\n
         }
 
     } catch (error) {
-        console.log(error)
+        console.error(error)
     }
 }
 

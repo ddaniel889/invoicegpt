@@ -74,7 +74,7 @@ const meetAudio = async ({
           text: 'Mira tu nuevo audio'
         }
     } catch (error) {
-        console.log(error)
+        console.error(error)
     }
 }
 

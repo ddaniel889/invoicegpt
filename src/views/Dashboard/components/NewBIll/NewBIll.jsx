@@ -1,26 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import styles from "./NewBIll.module.css";
-// import InvoiceForm from "../InvoiceForm/InvoiceForm";
-// import Preview from "../Preview/Preview";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-// import Factura from "../../assets/facturaEjemplo.png";
-// import HeaderCard from "../HeaderCard/HeaderCard";
 import { FaChevronDown } from "react-icons/fa";
 import Button, { ButtonDiferentContentScreen } from "../Button/Button";
 import profileImage from "../../assets/profileIcon.svg";
 import { getOneDocsById } from "@src/actions/docs";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { useTranslation } from "react-i18next";
-// import { FaClock } from "react-icons/fa";
-// import { FaCheckCircle } from "react-icons/fa";
-// import { TbAlertTriangleFilled } from "react-icons/tb";
-// import { GoXCircleFill } from "react-icons/go";
-// import { LuTrash2 } from "react-icons/lu";
 import SearchSVG from "../Automate/svgs/SearchSVG";
-// import SendEmailModal from "../SendEmailModal/SendEmailModal";
-// import { getOneContact } from "../../../../actions/contacts";
 import ModalTemplate from "../ModalTemplate/ModalTemplate";
 import NavigationPopups from "../NavigationPopups/NavigationPopups";
 import { ReactComponent as ArrowSquare } from "../../assets/whiteArrowSquareIn.svg";
@@ -29,18 +18,15 @@ import KIcon from "../../assets/KIcon.svg";
 
 import { ReactComponent as AddBlack } from "../../assets/addBlack.svg";
 import { ReactComponent as GreenMailIcon } from "../../assets/greenMailIcon.svg";
-// import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
 import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import AiIcon2 from "../../assets/AIcon.svg";
 import { ReactComponent as CloseXIcon } from "../../assets/CloseXIcon.svg";
 import { ReactComponent as WhiteFolder } from "../../assets/whiteFolder.svg";
 import { ReactComponent as BlackCheckboxIcon } from "../../assets/blackCheckboxIcon.svg";
 
-// import CurrencyDropdownBtn from "../CurrencyDropdownBtn/CurrencyDropdownBtn";
 import InputComponent from "../InputComponent/InputComponent";
 import Advertency from "../Automate/Components/Advertency/Advertency";
 import InfoClientBill from "../InfoBill/InfoClientBill/InfoClientBill";
-// import NewContact from "../NewContact/NewContact";
 import CustomAutomationsWrapper from "../CustomAutomationsWrapper/CustomAutomationsWrapper";
 import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
 import LogoSelector from "../LogoSelector/LogoSelector";
@@ -57,13 +43,8 @@ import VariableModal from "../VariableModal/VariableModal";
 import SelectLocation from "../SelectLocation/SelectLocation";
 import AddDiscount from "../AddDiscount/AddDiscount";
 import AddTax from "../AddTax/AddTax";
-// import { addDoc, updateDoc } from "../../../../actions/docs";
 import { getUserFiles } from "../../../../actions/scaleway";
 import CorporativeModalText from "../CorporativeModalText/CorporativeModalText";
-// import ApproveDocument from "../ApproveDocument/ApproveDocument";
-// import BeforeApprovingPopup from "../BeforeApprovingPopup/BeforeApprovingPopup";
-// import WantCancelDocument from "../WantCancelDocument/WantCancelDocument";
-// import CancelDocument from "../CancelDocument/CancelDocument";
 import NewTag from "../NewTag/NewTag";
 import { handleFileUpload } from "../../../../utils/pdfUtils";
 import { createTable, createTableData, getTableDataById, getTableDataFiltered, getTables, refreshTableInfo } from "../../../../actions/user";
@@ -74,7 +55,6 @@ const NewBIll = ({ setShowNewBill,
   customStyleOverlay,
   customStyleNewContactContainer,
   customStylePopupNewContaier,
-  // customStyleContactinfo,
   customStyleColumnRightContactInfo,
   customStyleModalTemplateHeader,
   customStyleLeftSide,
@@ -100,21 +80,15 @@ const NewBIll = ({ setShowNewBill,
   const [hasNote, setHasNote] = useState(false);
   const [noteText, setNoteText] = useState("");
   const [isEditingNote, setIsEditingNote] = useState(false);
-  // const [selectedCurrency, setSelectedCurrency] = useState("USD");
-  // const [showInfoMobileBill, setShowInfoMobileBill] = useState(false);
-  // const [stateContact, setStateContact] = useState({});
   const [showVariableModal, setShowVariableModal] = useState(false);
   const [typeVariableModal, setTypeVariableModal] = useState("category");
   const [showVariableListModal, setShowVariableListModal] = useState(false);
   const [beforeApproveDocument,setBeforeApproveDocument] = useState(false)
   const [seeBill, setSeeBill] = useState(false);
 
-  // const [showSelectLocation, setShowSelectLocation] = useState(false);
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
   const [tags, setTags] = useState([]);
-  // const [isEditing, setIsEditing] = useState(false);
-  // const [selectedLocationNew, setSelectedLocationNew] = useState( user?.id + "/" );
   const [updatingDoc, setUpdatingDoc] = useState(fatherDoc ? true  : false);
 
   const [isLoading, setIsLoading] = useState(false);
@@ -131,7 +105,6 @@ const NewBIll = ({ setShowNewBill,
     status: 'draft'
   });
 
-// console.log('esto es fatherDoc', fatherDoc)
 
   useEffect(() => {
     if (docsId || idDOcument) {
@@ -173,17 +146,7 @@ const NewBIll = ({ setShowNewBill,
     setNoteText("");
   };
 
-  // const handleEditNote = () => {
-  //   setIsEditingNote((prev) => !prev);
-  // };
 
-  // const handleNoteChange = (e) => {
-  //   setNoteText(e.target.value);
-  // };
-
-  // const handleNoteBlur = () => {
-  //   setIsEditingNote(false);
-  // };
 
 
   const [editingNote, setEditingNote] = useState(false);
@@ -194,14 +157,11 @@ const NewBIll = ({ setShowNewBill,
   const [noteColor, setNoteColor] = useState("tagGreen");
   const [fileUploaded, setFileUploaded] = useState(false);
   const [approveDocument, setApproveDocument] = useState(false);
-  // const [sendEmail, setSendEmail] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
-  // const [fileNameS3, setFileNameS3] = useState(null);
   const [showNewContactPopup, setShowNewContactPopup] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
 
 
-  // useCloseOnEsc(setShowNewBill, `/admin/docs/${contactId}`);
   useCloseOnEsc(setShowNewBill, `/admin/tables`);
 
 
@@ -407,11 +367,6 @@ const NewBIll = ({ setShowNewBill,
   const [editBaseImport, setEditBaseImport] = useState({});
   const [editQuantity, setEditQuantity] = useState({});
   const [editTotal, setEditTotal] = useState({});
-  // const [seeParameters, setSeeParameters] = useState(true);
-  // const [seeArticles, setSeeArticles] = useState(true);
-  // const [articlesTags, setArticlesTags] = useState({});
-  // const [parameters, setParameters] = useState([]);
-  // const [articles, setArticles] = useState([]);
   const [showTaxModal, setShowTaxModal] = useState(false);
   const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [showTaxModalNavigation, setShowTaxModalNavigation] = useState(false);
@@ -422,12 +377,6 @@ const NewBIll = ({ setShowNewBill,
   const [discountQuantity, setDiscountQuantity] = useState();
   const [editingDiscount, setEditingDiscount] = useState(false);
   const [existCreateFolder, setExistCreateFolder] = useState(false);
-  // const toggleEditing = (id) => {
-  //   setParametersEditing((prev) => ({
-  //     ...prev,
-  //     [id]: !prev[id],
-  //   }));
-  // };
 
   const toggleArticleEditing = (id) => {
     setArticlesEditing((prev) => ({
@@ -569,43 +518,6 @@ const NewBIll = ({ setShowNewBill,
      setIsLoading(true);
  
      try {
- 
-       // let response;
- 
-       // if (updatingDoc) {
-       //   response = await dispatch(
-       //     updateDoc({
-       //       docId: infoBill._id,
-       //       updates: infoBill,
-       //     })
-       //   );
-       // } else {
-       //   response = await dispatch(
-       //     addDoc({ doc: infoBill, files: [infoBill.pdfFile] })
-       //   );
-       //   const etag = response?.payload?.etag?.replace(/"/g, "");
- 
-       //   setInfoBill((prev) => ({
-       //     ...prev,
-       //     ETag: etag,
-       //     uploaded: true,
-       //   }));
-       // }
- 
-       // // Si no hay archivo en pdfFile, se asume que ya fue subido
-       // if (!infoBill.pdfFile) {
-       //   const userLocalStorage = localStorage.getItem("user");
-       //   const parsedUser = userLocalStorage
-       //     ? JSON.parse(userLocalStorage)
-       //     : null;
- 
-       //   if (parsedUser) {
-       //     await dispatch(
-       //       getUserFiles({ userId: user.id, token: parsedUser.accessToken })
-       //     ).unwrap();
-       //   }
-       // }
-      //  handleUploadFile(infoBill.documentTitle,id,type || 'approved',infoBill)
 
 
       const fn = async () => {
@@ -634,7 +546,6 @@ if (table.type === "docs") {
 }
 
 
-console.log('esto es filteredTable',filteredTable)
 
 if(!filteredTable){
   await dispatch(createTable({ headers: headerTable, name: "", type: "docs" })); 
@@ -653,9 +564,6 @@ const res = await dispatch(getTables())
   }
 }
 }
-
-console.log('esto es filteredTable',filteredTable)
-
 
 await dispatch(
 createTableData({ tableId: filteredTable._id, headers: filteredTable.headers, data: infoBill, type:'docs' })
@@ -759,7 +667,6 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
     const parsedUser = userLocalStorage
       ? JSON.parse(userLocalStorage)
       : null;
-      console.log('type en handle',type)
 
 
       if (parsedUser) {
@@ -874,7 +781,6 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
                   <h3 id="generalInformation">{t("generalInformation")}</h3>
                   <div className={styles.infoLabelIdentification}>
                     <div className={styles.documentTitle}>
-                      {/* <FileIcon />{" "} */}
 
                       <EditableInput
                           label={t("documentTitle")}

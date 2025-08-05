@@ -271,8 +271,6 @@ const getGPTDataTelematel = async ({ attach, token }) => {
     const fileBuffer = attach.buffer;
     let imageBuffers = [];
 
-    // console.log('\n\nattach')
-
     if (
       attach.mimetype === "application/pdf" ||
       attach.mimeType === "application/pdf"
@@ -289,7 +287,6 @@ const getGPTDataTelematel = async ({ attach, token }) => {
     let documentType = null;
     let documentTypeChanged = false;
 
-    // console.log('\n\nimageBuffers', imageBuffers)
     if (imageBuffers.length > 0) {
       const firstPageBuffer = imageBuffers[0];
       
@@ -327,7 +324,6 @@ const getGPTDataTelematel = async ({ attach, token }) => {
           });
         }
 
-        console.log(`\n\nattemptResult ${attempts}:`, attemptResult)
 
         totalTokens += attemptResult.totalTokens || 0;
         totalPrice += attemptResult.totalPrice || 0;
@@ -366,19 +362,14 @@ const getGPTDataTelematel = async ({ attach, token }) => {
         }
       }
 
-      // console.log('documentType', documentType)
-
       if (documentTypeChanged) {
         return {
           error: "Document type changed, stopping processing",
         };
       }
 
-      // console.log('\n\nfirstPageResult')
-
       let { products, tokens, price } = await processProductsSection(firstPageBuffer, token);
      
-      // console.log('\n\nproducts', products)
       firstPageResult.productList = products ? JSON.parse(products) : [];
 
       totalTokens += tokens;
@@ -386,8 +377,6 @@ const getGPTDataTelematel = async ({ attach, token }) => {
 
       allResults.push(firstPageResult);
     }
-
-    // console.log('\n\allResults 2', allResults)
 
     if (imageBuffers.length > 1) {
       const remainingPages = imageBuffers.slice(1);

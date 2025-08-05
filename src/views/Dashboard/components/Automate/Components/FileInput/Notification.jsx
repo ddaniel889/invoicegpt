@@ -3,24 +3,10 @@ import React, { useEffect, useState } from "react";
 import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 
 import styles from "./FileInput.module.css";
-
-// import AddEmailsInput from "../AddEmailsInput/AddEmailsInput";
-// import CheckboxWithText from "../../../CheckboxWithText/CheckboxWithText";
-// import InputComponent from "../../../InputComponent/InputComponent";
-// import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
-
 import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitchComponent";
 import { AutomateDataComponent } from "../../utils/automatesJson";
-
-// import { ReactComponent as WhiteBolt } from "../../../../assets/whiteBolt.svg";
-// import { ReactComponent as WhiteBell } from "../../../../assets/whiteBell.svg";
 import { ReactComponent as GreenBell } from "../../../../assets/GreenBell.svg";
 import { ReactComponent as CampanaBordes } from "../../../../assets/CampanaBordes.svg";
-
-// import { ReactComponent as GmailIcon } from "../../../../assets/gmailwithoutbg.svg";
-// import { ReactComponent as OutlookIcon } from "../../../../assets/outlook.svg";
-
-// import { ReactComponent as WhatsAppIcon } from "../../../../assets/whatsappIcon.svg";
 import EmailConfiguration from "../TelamatelFormAutomate/EmailConfiguration/EmailConfiguration";
 import { useTranslation } from "react-i18next";
 

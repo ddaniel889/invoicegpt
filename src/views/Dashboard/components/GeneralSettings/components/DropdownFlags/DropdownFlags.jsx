@@ -11,10 +11,9 @@ const [t] = useTranslation('navbarAdmin')
     code: "default",
     text: t("accountDefault"),
     flag: <AccountDefaultIcon/>,
-    label: t("accountDefault"), // Puedes traducirlo como "Idioma automático"
+    label: t("accountDefault"), 
   };
 
-  // Determinar qué lista usar según el tipo
 
   const options =
   type === "country"

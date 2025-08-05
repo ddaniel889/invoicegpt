@@ -7,19 +7,12 @@ const { sendTextData } = require("../processChat.js");
 const { assistantAgent } = require("../automate/utils.js");
 const { connectDB } = require("../../controllers/utils");
 
-// Guardar screenshot redimensionado
 const sharp = require('sharp');
-// const fs = require('fs').promises;
 
-
-// ===== FUNCIONES PARA TEMPLATES DINÁMICOS =====
-
-// Guardar template en CouchDB
 const saveTemplate = async (userId, template) => {
     try {
         const dbTemplates = await connectDB(`db_${userId}_templates`);
 
-        // Si el template ya existe, actualizarlo
         if (template._id) {
             const existingTemplate = await dbTemplates.get(template._id);
             template._rev = existingTemplate._rev;
@@ -43,7 +36,6 @@ const saveTemplate = async (userId, template) => {
     }
 };
 
-// Cargar templates del usuario
 const loadTemplates = async (userId) => {
     try {
         const dbTemplates = await connectDB(`db_${userId}_templates`);
@@ -68,7 +60,6 @@ const loadTemplates = async (userId) => {
     }
 };
 
-// Cargar template específico
 const loadTemplate = async (userId, templateId) => {
     try {
         const dbTemplates = await connectDB(`db_${userId}_templates`);
@@ -87,7 +78,6 @@ const loadTemplate = async (userId, templateId) => {
     }
 };
 
-// Eliminar template
 const deleteTemplate = async (userId, templateId) => {
     try {
         const dbTemplates = await connectDB(`db_${userId}_templates`);
@@ -106,7 +96,6 @@ const deleteTemplate = async (userId, templateId) => {
     }
 };
 
-// Ejecutar template de scraping
 const executeTemplate = async ({
     res,
     token,
@@ -130,7 +119,6 @@ const executeTemplate = async ({
         const results = [];
         const startTime = Date.now();
 
-        // Configurar browser
         const browser = await chromium.launch({
             headless: true,
             args: [
@@ -147,7 +135,6 @@ const executeTemplate = async ({
         const page = await browser.newPage();
         await page.setViewportSize({ width: 1920, height: 1080 });
 
-        // Ejecutar pasos del template
         for (let i = 0; i < template.steps.length; i++) {
             const step = template.steps[i];
 
@@ -187,7 +174,6 @@ const executeTemplate = async ({
 
         const executionTime = (Date.now() - startTime) / 1000;
 
-        // Guardar resultados en la base de datos
         const dbChat = await connectDB(`db_${userId}_chat`);
         let chat = await dbChat.get(chatId);
 
@@ -232,7 +218,6 @@ const executeTemplate = async ({
     }
 };
 
-// Ejecutar un paso específico del template
 const executeStep = async (page, step, selectors) => {
     switch (step.type) {
         case 'action':
@@ -248,7 +233,6 @@ const executeStep = async (page, step, selectors) => {
     }
 };
 
-// Ejecutar acción (click, extract, wait, etc.)
 const executeAction = async (page, step, selectors) => {
     const { action, parameters } = step;
 
@@ -298,7 +282,6 @@ const executeAction = async (page, step, selectors) => {
     }
 };
 
-// Ejecutar condición
 const executeCondition = async (page, step, selectors) => {
     const { condition, parameters } = step;
 
@@ -325,7 +308,6 @@ const executeCondition = async (page, step, selectors) => {
             };
 
         case 'custom':
-            // Ejecutar condición personalizada usando NLP
             const customResult = await evaluateCustomCondition(page, parameters.prompt, selectors);
             return {
                 message: `Condición personalizada evaluada`,
@@ -337,7 +319,6 @@ const executeCondition = async (page, step, selectors) => {
     }
 };
 
-// Ejecutar bucle
 const executeLoop = async (page, step, selectors) => {
     const { loopType, parameters, steps } = step;
 
@@ -381,7 +362,6 @@ const executeLoop = async (page, step, selectors) => {
     }
 };
 
-// Ejecutar variable
 const executeVariable = async (page, step, selectors) => {
     const { variableType, parameters } = step;
 
@@ -409,13 +389,11 @@ const executeVariable = async (page, step, selectors) => {
     }
 };
 
-// Ejecutar pasos en un elemento específico
 const executeStepsOnElement = async (page, steps, element, selectors) => {
     const results = [];
 
     for (const step of steps) {
         try {
-            // Si tenemos un elemento específico, usarlo en lugar de buscar en toda la página
             if (element) {
                 const result = await executeStepOnElement(element, step, selectors);
                 results.push(result);
@@ -435,7 +413,6 @@ const executeStepsOnElement = async (page, steps, element, selectors) => {
     return results;
 };
 
-// Ejecutar paso en un elemento específico
 const executeStepOnElement = async (element, step, selectors) => {
     const { action, parameters } = step;
 
@@ -460,12 +437,9 @@ const executeStepOnElement = async (element, step, selectors) => {
     }
 };
 
-// Evaluar condición personalizada usando NLP
 const evaluateCustomCondition = async (page, prompt, selectors) => {
     try {
-        // Extraer información de la página
         const pageInfo = await page.evaluate(() => {
-            // Función para obtener estilos computados de un elemento
             const getComputedStyles = (element) => {
                 const styles = window.getComputedStyle(element);
                 return {
@@ -489,7 +463,6 @@ const evaluateCustomCondition = async (page, prompt, selectors) => {
                 };
             };
 
-            // Función para serializar elementos con sus estilos
             const serializeElement = (element) => {
                 if (!element) return null;
                 
@@ -517,10 +490,8 @@ const evaluateCustomCondition = async (page, prompt, selectors) => {
                 };
             };
 
-            // Obtener elementos interactivos
             const interactiveElements = [];
             
-            // Botones
             document.querySelectorAll('button, input[type="button"], input[type="submit"], a.btn, .btn').forEach(el => {
                 const serialized = serializeElement(el);
                 if (serialized && serialized.isVisible) {
@@ -529,7 +500,6 @@ const evaluateCustomCondition = async (page, prompt, selectors) => {
                 }
             });
 
-            // Enlaces
             document.querySelectorAll('a').forEach(el => {
                 const serialized = serializeElement(el);
                 if (serialized && serialized.isVisible && !el.classList.contains('btn')) {
@@ -538,7 +508,6 @@ const evaluateCustomCondition = async (page, prompt, selectors) => {
                 }
             });
 
-            // Inputs
             document.querySelectorAll('input, textarea, select').forEach(el => {
                 const serialized = serializeElement(el);
                 if (serialized && serialized.isVisible) {
@@ -547,7 +516,6 @@ const evaluateCustomCondition = async (page, prompt, selectors) => {
                 }
             });
 
-            // Imágenes
             document.querySelectorAll('img').forEach(el => {
                 const serialized = serializeElement(el);
                 if (serialized && serialized.isVisible) {
@@ -556,17 +524,14 @@ const evaluateCustomCondition = async (page, prompt, selectors) => {
                 }
             });
 
-            // Obtener el HTML completo con estilos inline
             const getHTMLWithStyles = () => {
                 const clone = document.cloneNode(true);
                 
-                // Función recursiva para agregar estilos inline
                 const addInlineStyles = (element) => {
                     if (element.nodeType === Node.ELEMENT_NODE) {
                         const styles = window.getComputedStyle(element);
                         let inlineStyles = '';
                         
-                        // Propiedades importantes para la visualización
                         const importantProps = [
                             'width', 'height', 'position', 'top', 'left', 'right', 'bottom',
                             'backgroundColor', 'color', 'fontSize', 'fontFamily', 'fontWeight',
@@ -586,7 +551,6 @@ const evaluateCustomCondition = async (page, prompt, selectors) => {
                             element.setAttribute('style', inlineStyles);
                         }
                         
-                        // Procesar hijos
                         Array.from(element.children).forEach(addInlineStyles);
                     }
                 };
@@ -610,8 +574,6 @@ const evaluateCustomCondition = async (page, prompt, selectors) => {
             };
         });
 
-        // Aquí podrías usar un modelo de NLP para evaluar la condición
-        // Por ahora, simulamos una evaluación básica
         const conditionMet = prompt.toLowerCase().includes('existe') ||
             prompt.toLowerCase().includes('visible') ||
             prompt.toLowerCase().includes('presente');
@@ -623,7 +585,6 @@ const evaluateCustomCondition = async (page, prompt, selectors) => {
     }
 };
 
-// Función para generar UUID (si no tienes uuid instalado)
 const uuidv4 = () => {
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
         const r = Math.random() * 16 | 0;
@@ -631,8 +592,6 @@ const uuidv4 = () => {
         return v.toString(16);
     });
 };
-
-// ===== FUNCIONES EXISTENTES MODIFICADAS =====
 
 const meetScraping = async ({
     res,
@@ -649,10 +608,8 @@ const meetScraping = async ({
             scrapId: _scrapId
         } = conf;
 
-        console.log('meetScraping - conf', _scrapId)
 
         let scrapId = _scrapId
-        // Conectar a la base de datos del chat
         const dbChat = await connectDB(`db_${userId}_chat`);
         let chat = await dbChat.get(chatId);
 
@@ -661,7 +618,6 @@ const meetScraping = async ({
         }
 
 
-        // Inicializar el estado de scraping si no existe
         if (!chat.state || !chat.data.websiteUrl) {
             chat.state = {
                 step: 'initial',
@@ -677,21 +633,16 @@ const meetScraping = async ({
             };
             const response = await dbChat.insert(chat);
 
-            console.log('!!!!!!!!response', response)
             scrapId = response.id;
         }
 
         const currentState = chat.state;
 
-        console.log('currentState', currentState)
-        // Paso 1: Si es el inicio, usar assistantAgent para pedir la URL
         if (currentState.step === 'initial') {
-            console.log('scraping initial', scrapId)
             const response = await assistantAgent({
                 res,
                 token,
                 prompt,
-                // : "Necesito que me proporciones la URL de la página web que quieres que analice. Una vez que tenga la URL, podré hacer una captura de pantalla y extraer información para compararla con lo que me envíes después.",
                 agent: {
                     tone: 70,
                     answer: 60,
@@ -713,8 +664,6 @@ const meetScraping = async ({
             });
 
 
-            console.log('Puto bot terminado', response)
-            console.log('chat.data.websiteUrl', chat.data)
 
             if (response.success) {
                 switch (response.action) {
@@ -742,7 +691,6 @@ const meetScraping = async ({
             return;
         }
 
-        // Paso 2: Si tenemos URL pero no screenshot, hacer scraping
         if (currentState.websiteUrl && !currentState.websiteScreenshot) {
             await performWebScraping({
                 res,
@@ -756,7 +704,6 @@ const meetScraping = async ({
             return;
         }
 
-        // Paso 3: Si tenemos screenshot pero no datos del usuario, pedir información
         if (currentState.websiteScreenshot && !currentState.userScreenshot) {
             const userData = {
                 userScreenshot: {
@@ -775,7 +722,6 @@ const meetScraping = async ({
                 res,
                 token,
                 prompt,
-                // : "Perfecto, ya tengo la captura de la página web. Ahora necesito que me envíes una captura de pantalla del elemento específico que quieres que identifique, junto con una descripción de lo que buscas.",
                 agent: {
                     tone: 60,
                     answer: 70,
@@ -791,7 +737,6 @@ const meetScraping = async ({
             return;
         }
 
-        // Paso 4: Si tenemos todo, comparar y extraer información
         if (currentState.websiteScreenshot && currentState.userScreenshot && currentState.userText) {
             await compareAndExtract({
                 res,
@@ -826,13 +771,11 @@ const meetScraping = async ({
     }
 };
 
-// Función para obtener favicon de una URL
 const getFavicon = async (url) => {
     try {
         const urlObj = new URL(url);
         const baseUrl = `${urlObj.protocol}//${urlObj.hostname}`;
         
-        // Intentar diferentes ubicaciones comunes del favicon
         const faviconUrls = [
             `${baseUrl}/favicon.ico`,
             `${baseUrl}/favicon.png`,
@@ -851,12 +794,10 @@ const getFavicon = async (url) => {
             }
         }
 
-        // Si no se encuentra, intentar extraer del HTML
         try {
             const response = await axios.get(url, { timeout: 10000 });
             const html = response.data;
             
-            // Buscar favicon en el HTML
             const faviconMatch = html.match(/<link[^>]*rel=["'](?:icon|shortcut icon|apple-touch-icon)["'][^>]*href=["']([^"']+)["']/i);
             if (faviconMatch) {
                 const faviconPath = faviconMatch[1];
@@ -879,10 +820,8 @@ const getFavicon = async (url) => {
     }
 };
 
-// Función para crear overlay de selección visual
 const createSelectionOverlay = async (page) => {
     await page.addInitScript(() => {
-        // Crear overlay de selección
         const overlay = document.createElement('div');
         overlay.id = 'scraping-overlay';
         overlay.style.cssText = `
@@ -897,14 +836,12 @@ const createSelectionOverlay = async (page) => {
         `;
         document.body.appendChild(overlay);
 
-        // Variables globales
         window.scrapingData = {
             selectedElements: [],
             isSelecting: false,
             highlightElement: null
         };
 
-        // Función para generar selector único
         const generateUniqueSelector = (element) => {
             if (element.id) {
                 return `#${element.id}`;
@@ -923,7 +860,6 @@ const createSelectionOverlay = async (page) => {
                     }
                 }
                 
-                // Agregar nth-child si es necesario
                 const siblings = Array.from(current.parentNode.children);
                 const index = siblings.indexOf(current) + 1;
                 if (siblings.length > 1) {
@@ -937,7 +873,6 @@ const createSelectionOverlay = async (page) => {
             return path.join(' > ');
         };
 
-        // Función para resaltar elemento
         const highlightElement = (element) => {
             if (window.scrapingData.highlightElement) {
                 window.scrapingData.highlightElement.style.outline = '';
@@ -951,7 +886,6 @@ const createSelectionOverlay = async (page) => {
             }
         };
 
-        // Función para seleccionar elemento
         const selectElement = (element) => {
             const rect = element.getBoundingClientRect();
             const selector = generateUniqueSelector(element);
@@ -975,7 +909,6 @@ const createSelectionOverlay = async (page) => {
                 computedStyles: {}
             };
 
-            // Obtener atributos importantes
             const importantAttributes = ['title', 'alt', 'data-*', 'aria-*'];
             for (let attr of element.attributes) {
                 if (importantAttributes.some(important => attr.name.startsWith(important.replace('*', '')))) {
@@ -983,7 +916,6 @@ const createSelectionOverlay = async (page) => {
                 }
             }
 
-            // Obtener estilos computados
             const styles = window.getComputedStyle(element);
             elementData.computedStyles = {
                 color: styles.color,
@@ -998,7 +930,6 @@ const createSelectionOverlay = async (page) => {
 
             window.scrapingData.selectedElements.push(elementData);
             
-            // Crear indicador visual de selección
             const indicator = document.createElement('div');
             indicator.style.cssText = `
                 position: absolute;
@@ -1022,7 +953,6 @@ const createSelectionOverlay = async (page) => {
             overlay.appendChild(indicator);
         };
 
-        // Event listeners
         document.addEventListener('mouseover', (e) => {
             if (window.scrapingData.isSelecting) {
                 highlightElement(e.target);
@@ -1043,7 +973,6 @@ const createSelectionOverlay = async (page) => {
             }
         });
 
-        // Función para activar/desactivar selección
         window.startElementSelection = () => {
             window.scrapingData.isSelecting = true;
             overlay.style.pointerEvents = 'auto';
@@ -1068,7 +997,6 @@ const createSelectionOverlay = async (page) => {
 
         window.removeElementSelection = (elementId) => {
             window.scrapingData.selectedElements = window.scrapingData.selectedElements.filter(el => el.id !== elementId);
-            // Recrear indicadores visuales
             overlay.innerHTML = '';
             window.scrapingData.selectedElements.forEach((el, index) => {
                 const indicator = document.createElement('div');
@@ -1096,7 +1024,6 @@ const createSelectionOverlay = async (page) => {
     });
 };
 
-// Función para scraping con selección visual
 const performVisualScraping = async ({
     res,
     token,
@@ -1120,16 +1047,12 @@ const performVisualScraping = async ({
 
         const page = await context.newPage();
 
-        // Navegar a la página
         await page.goto(websiteUrl, { waitUntil: 'networkidle' });
 
-        // Obtener favicon
         const favicon = await getFavicon(websiteUrl);
 
-        // Crear overlay de selección
         await createSelectionOverlay(page);
 
-        // Si hay elementos pre-seleccionados, aplicarlos
         if (selectedElements.length > 0) {
             await page.evaluate((elements) => {
                 window.scrapingData.selectedElements = elements;
@@ -1158,10 +1081,8 @@ const performVisualScraping = async ({
             }, selectedElements);
         }
 
-        // Tomar screenshot
         const screenshot = await page.screenshot({ fullPage: true });
 
-        // Obtener información de la página
         const pageInfo = await page.evaluate(() => {
             return {
                 title: document.title,
@@ -1173,7 +1094,6 @@ const performVisualScraping = async ({
             };
         });
 
-        // Preparar respuesta
         const response = {
             success: true,
             data: {
@@ -1220,7 +1140,6 @@ const performVisualScraping = async ({
     }
 };
 
-// Función para realizar web scraping
 const performWebScraping = async ({
     res,
     token,
@@ -1229,12 +1148,9 @@ const performWebScraping = async ({
     agentId,
     chatId,
     conf,
-    // isValidation = false
 }) => {
     try {
-        console.log('inicio 1234')
 
-        // if (isValidation) {
         await sendTextData({
             res,
             data: {
@@ -1244,19 +1160,7 @@ const performWebScraping = async ({
             type: 'scraping',
             conf
         });
-        // } else {
-        //     await sendTextData({
-        //         res,
-        //         data: {
-        //             text: "🔄 Iniciando análisis de la página web...",
-        //             status: "scraping"
-        //         },
-        //         type: 'scraping',
-        //         conf
-        //     });
-        // }
 
-        // Configuración para entornos Linux sin interfaz gráfica
         const browser = await chromium.launch({
             headless: true,
             args: [
@@ -1272,33 +1176,26 @@ const performWebScraping = async ({
 
         const page = await browser.newPage();
 
-        // Configurar viewport para captura consistente
         await page.setViewportSize({ width: 1920, height: 1080 });
 
-        // Navegar a la página con timeout más corto para validación
-        const timeout = 15000; // 10s para validación, 30s para scraping completo
+        const timeout = 15000;
         await page.goto(websiteUrl, {
             waitUntil: 'networkidle',
             timeout: timeout
         });
 
-        // Para validación, solo verificar que la página carga correctamente
-        // if (isValidation) {
-        // Verificar que la página tiene contenido
         const pageTitle = await page.title();
         const hasContent = await page.evaluate(() => {
             return document.body && document.body.innerText.length > 0;
         });
 
 
-        // Tomar screenshot
         const screenshotBuffer = await page.screenshot({
             fullPage: true,
             type: 'png'
         });
 
         const pageData = await page.evaluate(() => {
-            // Función para obtener estilos computados de un elemento
             const getComputedStyles = (element) => {
                 const styles = window.getComputedStyle(element);
                 return {
@@ -1322,7 +1219,6 @@ const performWebScraping = async ({
                 };
             };
 
-            // Función para serializar elementos con sus estilos
             const serializeElement = (element) => {
                 if (!element) return null;
                 
@@ -1350,10 +1246,8 @@ const performWebScraping = async ({
                 };
             };
 
-            // Obtener elementos interactivos
             const interactiveElements = [];
             
-            // Botones
             document.querySelectorAll('button, input[type="button"], input[type="submit"], a.btn, .btn').forEach(el => {
                 const serialized = serializeElement(el);
                 if (serialized && serialized.isVisible) {
@@ -1362,7 +1256,6 @@ const performWebScraping = async ({
                 }
             });
 
-            // Enlaces
             document.querySelectorAll('a').forEach(el => {
                 const serialized = serializeElement(el);
                 if (serialized && serialized.isVisible && !el.classList.contains('btn')) {
@@ -1371,7 +1264,6 @@ const performWebScraping = async ({
                 }
             });
 
-            // Inputs
             document.querySelectorAll('input, textarea, select').forEach(el => {
                 const serialized = serializeElement(el);
                 if (serialized && serialized.isVisible) {
@@ -1380,7 +1272,6 @@ const performWebScraping = async ({
                 }
             });
 
-            // Imágenes
             document.querySelectorAll('img').forEach(el => {
                 const serialized = serializeElement(el);
                 if (serialized && serialized.isVisible) {
@@ -1389,17 +1280,14 @@ const performWebScraping = async ({
                 }
             });
 
-            // Obtener el HTML completo con estilos inline
             const getHTMLWithStyles = () => {
                 const clone = document.cloneNode(true);
                 
-                // Función recursiva para agregar estilos inline
                 const addInlineStyles = (element) => {
                     if (element.nodeType === Node.ELEMENT_NODE) {
                         const styles = window.getComputedStyle(element);
                         let inlineStyles = '';
                         
-                        // Propiedades importantes para la visualización
                         const importantProps = [
                             'width', 'height', 'position', 'top', 'left', 'right', 'bottom',
                             'backgroundColor', 'color', 'fontSize', 'fontFamily', 'fontWeight',
@@ -1419,7 +1307,6 @@ const performWebScraping = async ({
                             element.setAttribute('style', inlineStyles);
                         }
                         
-                        // Procesar hijos
                         Array.from(element.children).forEach(addInlineStyles);
                     }
                 };
@@ -1444,7 +1331,6 @@ const performWebScraping = async ({
                 htmlWithStyles: getHTMLWithStyles()
             };
         });
-        console.log('pageData', pageData.info)
 
         if (!hasContent) {
             throw new Error('La página no tiene contenido visible');
@@ -1468,10 +1354,8 @@ const performWebScraping = async ({
                 status: "ready-info"
             },
             type: 'scraping',
-            // conf
         });
 
-        // Enviar HTML con estilos para renderización
         await sendTextData({
             res,
             data: {
@@ -1481,7 +1365,6 @@ const performWebScraping = async ({
                 status: "ready-html"
             },
             type: 'scraping',
-            // conf
         });
 
         await sendTextData({
@@ -1492,12 +1375,10 @@ const performWebScraping = async ({
                 status: "ready-screenshot"
             },
             type: 'scraping',
-            // conf
         });
 
 
 
-        // Actualizar estado en la base de datos
         const dbChat = await connectDB(`db_${userId}_chat`);
         let chat = await dbChat.get(chatId);
 
@@ -1507,8 +1388,6 @@ const performWebScraping = async ({
             ...chat.state,
             step: 'scraped',
             websiteScreenshot: websiteScreenshot,
-            // websiteScreenshot: screenshotBase64,
-            // websitePdf: pdfBase64,
             info: pageData.info
         };
 
@@ -1517,7 +1396,6 @@ const performWebScraping = async ({
     } catch (error) {
         console.error('Error in performWebScraping:', error);
 
-        // Determinar el tipo de error para dar mensajes más específicos
         let errorMessage = "❌ Error al analizar la página web. Verifica que la URL sea correcta y accesible.";
 
         if (error.message.includes('net::ERR_NAME_NOT_RESOLVED')) {
@@ -1547,7 +1425,6 @@ const performWebScraping = async ({
     }
 };
 
-// Función para comparar imágenes y extraer información
 const compareAndExtract = async ({
     res,
     token,
@@ -1571,7 +1448,6 @@ const compareAndExtract = async ({
             conf
         });
 
-        // Usar GPT-4o-mini para comparar las imágenes
         const comparisonPrompt = `
         Analiza estas dos imágenes y responde en formato JSON:
 
@@ -1648,7 +1524,6 @@ const compareAndExtract = async ({
             };
         }
 
-        // Actualizar estado en la base de datos
         const dbChat = await connectDB(`db_${userId}_chat`);
         let chat = await dbChat.get(chatId);
 
@@ -1666,7 +1541,6 @@ const compareAndExtract = async ({
 
         await dbChat.insert(chat);
 
-        // Enviar resultado
         await sendTextData({
             res,
             data: {
@@ -1695,113 +1569,10 @@ const compareAndExtract = async ({
     }
 };
 
-// Función para procesar respuestas del assistantAgent
-// const processScrapingResponse = async ({
-//     res,
-//     token,
-//     prompt,
-//     conf,
-//     chat
-// }) => {
-//     try {
-//         const currentState = chat.scrapingState;
-
-//         // Procesar respuesta según el paso actual
-//         if (currentState.step === 'initial' && !currentState.websiteUrl) {
-//             // Extraer URL de la respuesta
-//             const urlMatch = prompt.match(/https?:\/\/[^\s]+/);
-//             if (urlMatch) {
-//                 const websiteUrl = urlMatch[0];
-
-//                 // Actualizar estado
-//                 const dbChat = await connectDB(`db_${conf.userId}_chat`);
-//                 chat.scrapingState.websiteUrl = websiteUrl;
-//                 chat.scrapingState.step = 'url_received';
-//                 await dbChat.insert(chat);
-
-//                 // Continuar con el scraping
-//                 await performWebScraping({
-//                     res,
-//                     token,
-//                     websiteUrl,
-//                     userId: conf.userId,
-//                     agentId: conf.agentId,
-//                     chatId: conf.chatId,
-//                     conf
-//                 });
-//             }
-//         } else if (currentState.step === 'scraped' && !currentState.userScreenshot) {
-//             // Procesar captura de pantalla del usuario
-//             // Aquí se procesaría la imagen enviada por el usuario
-//             // Por ahora, asumimos que se envía como base64 en el prompt
-
-//             const dbChat = await connectDB(`db_${conf.userId}_chat`);
-//             chat.scrapingState.userScreenshot = prompt; // Asumiendo que es base64
-//             chat.scrapingState.userText = prompt; // Aquí debería ser el texto descriptivo
-//             await dbChat.insert(chat);
-
-//             // Continuar con la comparación
-//             await compareAndExtract({
-//                 res,
-//                 token,
-//                 websiteScreenshot: currentState.websiteScreenshot,
-//                 userScreenshot: prompt,
-//                 userText: prompt,
-//                 websiteUrl: currentState.websiteUrl,
-//                 userId: conf.userId,
-//                 agentId: conf.agentId,
-//                 chatId: conf.chatId,
-//                 conf
-//             });
-//         }
-
-//     } catch (error) {
-//         console.error('Error in processScrapingResponse:', error);
-//         await sendTextData({
-//             res,
-//             data: {
-//                 text: "❌ Error al procesar la respuesta. Por favor, intenta de nuevo.",
-//                 error: error.message
-//             },
-//             type: 'error',
-//             conf
-//         });
-//     }
-// };
-
-// Función para reiniciar el estado de scraping
-// const resetScrapingState = async (userId, chatId) => {
-//     try {
-//         const dbChat = await connectDB(`db_${userId}_chat`);
-//         let chat = await dbChat.get(chatId);
-
-//         if (chat) {
-//             chat.scrapingState = {
-//                 step: 'initial',
-//                 websiteUrl: null,
-//                 websiteScreenshot: null,
-//                 websitePdf: null,
-//                 userScreenshot: null,
-//                 userText: null,
-//                 matchedComponent: null,
-//                 extractedData: {},
-//                 templates: [],
-//                 currentTemplate: null
-//             };
-//             await dbChat.insert(chat);
-//         }
-//     } catch (error) {
-//         console.error('Error resetting scraping state:', error);
-//     }
-// };
-
 module.exports = {
     meetScraping,
     performWebScraping,
     compareAndExtract,
-    // processScrapingResponse,
-    // resetScrapingState,
-    // Nuevas funciones para templates
     saveTemplate,
     loadTemplates,
     loadTemplate,

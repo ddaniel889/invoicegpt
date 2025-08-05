@@ -564,7 +564,6 @@ const Contacts = () => {
 
   useEffect(() => {
     if (selectedAgent?._id) {
-      // console.log('talkToAIContactInfo', talkToAIContactInfo)
       navigate(`/admin/chat/${selectedAgent._id}`, {
         state: {
           rowId: 'Necesito más información sobre el contacto @' + talkToAIContactInfo._id,
@@ -747,7 +746,6 @@ const Contacts = () => {
 
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [fileNameS3, setFileNameS3] = useState(null);
-  {/* className={[showPopupNewContact ? styles.sectionTableMore : styles.containerMain]}  */}
 
 
 
@@ -934,7 +932,6 @@ const Contacts = () => {
         {showSelectAgent && (
           <SelectAgentModal
             setState={setShowSelectAgent}
-            // setSelectedAgent={setSelectedAgent}
           />
         )}
         {showNewBill && <NewBIll setShowNewBill={setShowNewBill} />}

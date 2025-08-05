@@ -1,6 +1,4 @@
-// Configuraciones de ejemplo para TableSkeleton
 
-// Ejemplo de cómo crear una tabla con tipo 'skeleton' para activar el TableSkeleton
 export const createSkeletonTable = (config = basicSkeletonConfig) => {
   return {
     _id: 'skeleton-table',
@@ -396,7 +394,6 @@ export const financialSkeletonConfig = {
 }
 
 
-// Nueva configuración moderna y avanzada
 export const modernSkeletonConfig = {
   rows: 10,
   columns: 8,
@@ -566,7 +563,6 @@ export const modernSkeletonConfig = {
     }
   },
   connections: [
-    // Conexiones para totales de gastos por proyecto
     { from: '0,2', to: '0,6', type: 'sum' },
     { from: '0,3', to: '0,6', type: 'sum' },
     { from: '0,4', to: '0,6', type: 'sum' },
@@ -607,7 +603,6 @@ export const modernSkeletonConfig = {
     { from: '9,3', to: '9,6', type: 'sum' },
     { from: '9,4', to: '9,6', type: 'sum' },
     { from: '9,5', to: '9,6', type: 'sum' },
-    // Conexiones para balances
     { from: '0,1', to: '0,7', type: 'subtract' },
     { from: '0,6', to: '0,7', type: 'subtract' },
     { from: '1,1', to: '1,7', type: 'subtract' },
@@ -628,7 +623,6 @@ export const modernSkeletonConfig = {
     { from: '8,6', to: '8,7', type: 'subtract' },
     { from: '9,1', to: '9,7', type: 'subtract' },
     { from: '9,6', to: '9,7', type: 'subtract' },
-    // Conexiones para totales por columna
     { from: '0,1', to: '9,1', type: 'sum' },
     { from: '1,1', to: '9,1', type: 'sum' },
     { from: '2,1', to: '9,1', type: 'sum' },
@@ -695,7 +689,6 @@ export const modernSkeletonConfig = {
   ]
 };
 
-// Configuración para tablas mezcladas
 export const mixedTablesSkeletonConfig = {
   rows: 8,
   columns: 6,
@@ -757,7 +750,6 @@ export const mixedTablesSkeletonConfig = {
     }
   },
   connections: [
-    // Conexiones de Tabla 1 a Datos Nuevos
     { from: '0,0', to: '0,2', type: 'sum' },
     { from: '1,0', to: '1,2', type: 'sum' },
     { from: '2,0', to: '2,2', type: 'sum' },
@@ -766,7 +758,6 @@ export const mixedTablesSkeletonConfig = {
     { from: '5,0', to: '5,2', type: 'sum' },
     { from: '6,0', to: '6,2', type: 'sum' },
     { from: '7,0', to: '7,2', type: 'sum' },
-    // Conexiones de Tabla 2 a Datos Nuevos
     { from: '0,1', to: '0,2', type: 'sum' },
     { from: '1,1', to: '1,2', type: 'sum' },
     { from: '2,1', to: '2,2', type: 'sum' },
@@ -775,7 +766,6 @@ export const mixedTablesSkeletonConfig = {
     { from: '5,1', to: '5,2', type: 'sum' },
     { from: '6,1', to: '6,2', type: 'sum' },
     { from: '7,1', to: '7,2', type: 'sum' },
-    // Conexiones de Datos Nuevos al Promedio
     { from: '0,2', to: '7,3', type: 'average' },
     { from: '1,2', to: '7,3', type: 'average' },
     { from: '2,2', to: '7,3', type: 'average' },
@@ -787,7 +777,6 @@ export const mixedTablesSkeletonConfig = {
   ]
 };
 
-// Función helper para crear configuraciones dinámicas
 export const createSkeletonConfig = (rows, columns, headers, formulas, connections) => {
   return {
     rows,
@@ -798,12 +787,10 @@ export const createSkeletonConfig = (rows, columns, headers, formulas, connectio
   };
 };
 
-// Función para generar configuraciones automáticamente
 export const generateAutoSkeletonConfig = (rows, columns, headers) => {
   const formulas = {};
   const connections = [];
   
-  // Generar fórmulas automáticamente para la última columna (total)
   for (let row = 0; row < rows - 1; row++) {
     const formulaKey = `${row},${columns - 1}`;
     const sources = [];

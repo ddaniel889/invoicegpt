@@ -75,19 +75,15 @@ const updateWorkspaceController = async (req, res) => {
       return res.status(404).json({ message: "Workspace not found." });
     }
 
-    // Merge: conservar lo que no se actualiza explícitamente
     const updatedWorkspace = {
       ...existing,
       ...workspaceUpdates,
-      // Si en workspaceUpdates viene members o countMembers, se aplican; si no, se mantienen los actuales.
-      // Si no quieres permitir que ciertos campos se sobrescriban aquí (ej. createdBy), puedes filtrarlos.
       updatedAt: new Date().toISOString(),
-      _rev: existing._rev, // necesario para que CouchDB acepte la actualización
+      _rev: existing._rev,
     };
 
     const insertResult = await db.insert(updatedWorkspace);
 
-    // actualizar _rev en el objeto devuelto
     updatedWorkspace._rev = insertResult.rev;
 
     res.status(200).json({
@@ -190,7 +186,6 @@ const inviteUsersToWorkspaceController = async (req, res) => {
     });
 
     const foundAccounts = accountsRes.docs || [];
-    console.log("foundAccounts", foundAccounts);
     const foundEmails = foundAccounts.map((a) => a.email);
     const notFoundEmails = emails.filter((e) => !foundEmails.includes(e));
     if (foundAccounts.length === 0) {
@@ -351,7 +346,6 @@ const getMembersSelectedWorkspacesController = async (req, res) => {
     res.status(500).json({ message: "Internal server error." });
   }
 };
-// memberSince:new Date().toISOString()
 const updateMemberStatusController = async (req, res) => {
   try {
     const { userId, workspaceId, type } = req.body;
@@ -391,29 +385,23 @@ const updateMemberStatusController = async (req, res) => {
         .json({ message: "Member not found in workspace." });
     }
 
-    // Clonar para no mutar directamente
     const updatedMembers = [...existingMembers];
     let shouldIncrement = false;
     if (type === "denied") {
-      // Remover el miembro
-      updatedMembers.splice(memberIndex, 1);
     } else if (type === "accepted") {
       const member = { ...updatedMembers[memberIndex] };
 
       const wasPending = member.status === "pending";
-      // eliminar status si existía
       if ("status" in member) {
         delete member.status;
       }
 
-      // si no tenía memberSince, se considera primera vez aceptando (pero también se checa historial)
       if (!member.memberSince) {
         member.memberSince = new Date().toISOString();
       }
 
       updatedMembers[memberIndex] = member;
 
-      // decidir si aumentar countMembers: solo si userId no está en historicalMembers
       const historical = Array.isArray(workspaceDoc.historicalMembers)
         ? workspaceDoc.historicalMembers
         : [];
@@ -467,7 +455,6 @@ const deleteWorkspaceController = async (req, res) => {
 
     const db = await connectDB("db_workspaces");
 
-    // Obtener documento para obtener _rev
     const doc = await db.get(workspaceId).catch((err) => {
       if (err.statusCode === 404) {
         return null;
@@ -479,7 +466,6 @@ const deleteWorkspaceController = async (req, res) => {
       return res.status(404).json({ message: "Workspace not found." });
     }
 
-    // Eliminar documento
     await db.destroy(workspaceId, doc._rev);
 
     return res.status(200).json({ message: "Workspace deleted successfully." });

@@ -38,35 +38,35 @@ const ExploreCommuniti = ({
   const [typeYear, setTypeYear] = useState("Año completo")
   const [year, setYear] = useState("2025")
   const dispatch = useDispatch()
-  
-  const { publicAgents} = useSelector((state) => state.chat);
+
+  const { publicAgents } = useSelector((state) => state.chat);
   const [selectedOption, setSelectedOption] = useState({
     [t("alphabeticOrder")]: "A-Z",
     "# Transacciones": "Mayor a menos",
   });
 
   useEffect(() => {
-    if(botsOpen){
-    setTimeout(()=>{
-      setAnimationBots(true)
-    },200)
-  } else {
-     setTimeout(()=>{
-      setAnimationBots(false)
-    },200)
-  }
-  },[botsOpen])
-   useEffect(() => {
-    if(workspacesOpen){
-    setTimeout(()=>{
-      setAnimationWorkspaces(true)
-    },200)
-  } else {
-     setTimeout(()=>{
-      setAnimationWorkspaces(false)
-    },200)
-  }
-  },[workspacesOpen])
+    if (botsOpen) {
+      setTimeout(() => {
+        setAnimationBots(true)
+      }, 200)
+    } else {
+      setTimeout(() => {
+        setAnimationBots(false)
+      }, 200)
+    }
+  }, [botsOpen])
+  useEffect(() => {
+    if (workspacesOpen) {
+      setTimeout(() => {
+        setAnimationWorkspaces(true)
+      }, 200)
+    } else {
+      setTimeout(() => {
+        setAnimationWorkspaces(false)
+      }, 200)
+    }
+  }, [workspacesOpen])
 
 
 
@@ -112,44 +112,26 @@ const ExploreCommuniti = ({
 
   ];
 
-  // const close = () => {
-  //     setShowExplore(false)
-  // }
+
 
   useEffect(() => {
     const getPublicAgents = async () => {
-     const res = await dispatch(getAllAgentsWithCreator({search: inputValueBots}))
+      const res = await dispatch(getAllAgentsWithCreator({ search: inputValueBots }))
     }
     getPublicAgents()
-  
+
   }, [inputValueBots])
-  
-  console.log('publicAgents',publicAgents)
+
 
   return (
     <>
- 
-        <div
-          onClick={(e) => e.stopPropagation()}
-        className={`${styles.exploreContainer} ${styles.iniAutomateContainer}`}
-        >
-          {/* <HeaderCard
-            headerStyle={{ padding: "4px 8px" }}
-            title={"Marketplace de Orquestadores"}
-            setState={close}
-          >
-            <>
-              <Button type="white" action={() => console.log()}>
-                {"Descartar"}
-              </Button>
-              <Button action={() => console.log()}>
-                {" "}
-                {"Publicar proyecto"} <StarExploreWhite />
-              </Button>
-            </>
 
-          </HeaderCard> */}
-          <div className={styles.buttonsContainer}>
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className={`${styles.exploreContainer} ${styles.iniAutomateContainer}`}
+      >
+
+        <div className={styles.buttonsContainer}>
           <div id="typeContact" className={`${styles.typeContact}`}>
 
             <React.Fragment >
@@ -183,103 +165,109 @@ const ExploreCommuniti = ({
           </div>
 
           <div className={styles.chartControls}>
-                     <CustomDropdown
-        height="25px"
-        options={[1,2]}
-        selectedOption={<><HomeClock/><span >{typeYear}</span></>}
-        setSelectedOption={(option) => setTypeYear(option)}
-        generalDropdownHeader={{color:"#6E6E80"}}
-        generalStyleFilterSort={{whiteSpace: "nowrap", padding:"0px 6px 0px 0px"}}
-        arrowColorCustom={"#6E6E80"}
-        arrowSizeCustom={12}
-        
-        
-        // father={father}
-        // type={'pagination'}
-      />
-       <CustomDropdown
-        height="25px"
-        options={[1,2]}
-        selectedOption={year}
-        setSelectedOption={(option) => setYear(option)}
-        backgroundColor={"transparent"}
-        generalDropdownHeader={{color:"#6E6E80"}}
-        generalStyleFilterSort={{justifyContent:"end"}}
-        arrowColorCustom={"#6E6E80"}
-        arrowSizeCustom={12}
-        // father={father}
-        type={'pagination'}
-      />
-                    {/* 🗓 Año completo ▼ 2025 ▼ */}
-                </div>
+            <CustomDropdown
+              height="25px"
+              options={[1, 2]}
+              selectedOption={<><HomeClock /><span >{typeYear}</span></>}
+              setSelectedOption={(option) => setTypeYear(option)}
+              generalDropdownHeader={{ color: "#6E6E80" }}
+              generalStyleFilterSort={{ whiteSpace: "nowrap", padding: "0px 6px 0px 0px" }}
+              arrowColorCustom={"#6E6E80"}
+              arrowSizeCustom={12}
+
+
+            />
+            <CustomDropdown
+              height="25px"
+              options={[1, 2]}
+              selectedOption={year}
+              setSelectedOption={(option) => setYear(option)}
+              backgroundColor={"transparent"}
+              generalDropdownHeader={{ color: "#6E6E80" }}
+              generalStyleFilterSort={{ justifyContent: "end" }}
+              arrowColorCustom={"#6E6E80"}
+              arrowSizeCustom={12}
+              type={'pagination'}
+            />
+          </div>
 
 
           <div className={styles.buttonsRight}>
-            <Button type='white'  headerStyle={{borderRadius:"40px", zIndex:"1",fontWeight: "bold",
-    fontSize: "12px", padding:"5px"}} action={() => console.log()}>
-                        {" "}
-                       <CircleInternetIcon fill={"#030303"}/> {t('published')} 
-                      </Button>
-                      <Button type='white'  headerStyle={{borderRadius:"40px", zIndex:"1",fontWeight: "bold",
-    fontSize: "12px", background:"#4F5660",padding:"5px"}} action={() => console.log()}>
-                        {" "}
-                     <CircleInternetIcon fill={"white"}/>  {t('published')}
-                      </Button>
+            <Button type='white'
+              headerStyle={{
+                borderRadius: "40px", zIndex: "1", fontWeight: "bold",
+                fontSize: "12px", padding: "5px"
+              }}
+              action={() => console.log()}
+            >
+              {" "}
+              <CircleInternetIcon fill={"#030303"} /> {t('published')}
+            </Button>
+            <Button type='white'
+              headerStyle={{
+                borderRadius: "40px", zIndex: "1", fontWeight: "bold",
+                fontSize: "12px", background: "#4F5660", padding: "5px"
+              }}
+              action={() => console.log()}
+            >
+              {" "}
+              <CircleInternetIcon fill={"white"} />  {t('published')}
+            </Button>
           </div>
-          </div>
-          <div className={styles.boxContainer} >
+        </div>
+        <div className={styles.boxContainer} >
 
-            <div className={styles.box}>
+          <div className={styles.box}>
             <div className={styles.firstLine}>
               <div className={styles.left}>
                 <span>{t('publishedBots')}</span>
               </div>
               <div className={styles.right}>
                 <span className={styles.colorGreen}>0,00 €</span>
-                <span  className={styles.colorGrey}> {t('incredits')} </span>
+                <span className={styles.colorGrey}> {t('incredits')} </span>
               </div>
             </div>
             <div className={styles.secondLine}>
               <div className={styles.left}>
-                <AgentMarketplace/>
+                <AgentMarketplace />
               </div>
 
               <div className={styles.right}>
                 00
               </div>
             </div>
-            </div>
-            <div className={styles.box}>
+          </div>
+          <div className={styles.box}>
             <div className={styles.firstLine}>
               <div className={styles.left}>
                 <span>{t('publishedWorkspaces')}</span>
               </div>
               <div className={styles.right}>
                 <span className={styles.colorGreen}>0,00 €</span>
-                <span  className={styles.colorGrey}> {t('incredits')} </span>
+                <span className={styles.colorGrey}> {t('incredits')} </span>
               </div>
             </div>
             <div className={styles.secondLine}>
               <div className={styles.left}>
-                <CubeMarketplace/>
+                <CubeMarketplace />
               </div>
 
               <div className={styles.right}>
                 00
               </div>
             </div>
-            </div>
-            <div className={styles.box}>
+          </div>
+          <div className={styles.box}>
             <div className={styles.firstLine}>
               <div className={styles.left}>
                 <span>{t('documents')}</span>
               </div>
               <div className={styles.right}>
                 <span className={styles.colorGreen}>0,00 €</span>
-                <span  className={styles.colorGrey}> {t('incredits')} </span>
+                <span className={styles.colorGrey}> {t('incredits')} </span>
               </div>
             </div>
-            <div className={styles.secondLine} style={{height: "50px"}}>
+            <div className={styles.secondLine} style={{ height: "50px" }}>
               <div className={styles.left}>
                 <CommunityDocIcon />
               </div>
@@ -288,155 +276,140 @@ const ExploreCommuniti = ({
                 00
               </div>
             </div>
-            </div>
-           
           </div>
-          <div className={styles.searchContainer}>
-            <div className={styles.searchInputWrapper}>
-              <div className={styles.searchIcon}>
-                <img src={searchMagnify} alt="searchMagnify" />
-              </div>
-              <input
-                ref={searchInputRef}
-                type="text"
-                placeholder={t('searchForBotsAndWorkspaces')}
-                className={styles.searchInput}
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-              />
-              <div>
+
+        </div>
+        <div className={styles.searchContainer}>
+          <div className={styles.searchInputWrapper}>
+            <div className={styles.searchIcon}>
+              <img src={searchMagnify} alt="searchMagnify" />
+            </div>
+            <input
+              ref={searchInputRef}
+              type="text"
+              placeholder={t('searchForBotsAndWorkspaces')}
+              className={styles.searchInput}
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+            />
+            <div>
               <FiltersDropdownContainer
                 setSelectedFilters={setSelectedOption}
                 selectedFilters={selectedOption}
                 options={options}
               />
-              </div>
-              <FilterIcon1InExplore />
-              <div onClick={() => searchInputRef.current.focus()}
-                style={{ marginLeft: "7px" }}
-                className={styles.searchIconsWrappers}
-              >
-                <img src={k} alt="kIcon" />
+            </div>
+            <FilterIcon1InExplore />
+            <div onClick={() => searchInputRef.current.focus()}
+              style={{ marginLeft: "7px" }}
+              className={styles.searchIconsWrappers}
+            >
+              <img src={k} alt="kIcon" />
+            </div>
+          </div>
+          <FilterIcon2InExplore style={{ paddingRight: "15px" }} />
+        </div>
+
+        <div>
+          <div className={styles.subTitleContainer}>
+            <div className={styles.subTitle}>
+              <AgentMarketplace width={15} height={15} /> <h5>{t('bots')}</h5>
+            </div>
+            <div>
+              <div className={styles.searchContainer}>
+                <div className={styles.searchInputWrapper}>
+                  <div className={styles.searchIcon}>
+                    <img src={searchMagnify} alt="searchMagnify" />
+                  </div>
+                  <input
+                    ref={searchInputBotsRef}
+                    type="text"
+                    placeholder={t('search')}
+                    className={styles.searchInput}
+                    value={inputValueBots}
+                    onChange={(e) => setInputValueBots(e.target.value)}
+                  />
+                  <div>
+                    <FiltersDropdownContainer
+                      setSelectedFilters={setSelectedOption}
+                      selectedFilters={selectedOption}
+                      options={options}
+                    />
+                  </div>
+                  <FilterIcon1InExplore />
+                  <div onClick={() => searchInputRef.current.focus()}
+                    style={{ marginLeft: "7px" }}
+                    className={styles.searchIconsWrappers}
+                  >
+                    <span className={styles.IconA} >A</span>
+                  </div>
+                </div>
               </div>
             </div>
-            <FilterIcon2InExplore style={{ paddingRight: "15px" }} />
           </div>
-          
-          <div>
-            <div className={styles.subTitleContainer}>
-          <div className={styles.subTitle}>
-            <AgentMarketplace width={15} height={15}/> <h5>{t('bots')}</h5>
-          </div>
-          <div>
-            <div className={styles.searchContainer}>
-            <div className={styles.searchInputWrapper}>
-              <div className={styles.searchIcon}>
-                <img src={searchMagnify} alt="searchMagnify" />
-              </div>
-              <input
-                ref={searchInputBotsRef}
-                type="text"
-                placeholder={t('search')}
-                className={styles.searchInput}
-                value={inputValueBots}
-                onChange={(e) => setInputValueBots(e.target.value)}
-              />
-              <div>
-              <FiltersDropdownContainer
-                setSelectedFilters={setSelectedOption}
-                selectedFilters={selectedOption}
-                options={options}
-              />
-              </div>
-              <FilterIcon1InExplore />
-              <div onClick={() => searchInputRef.current.focus()}
-                style={{ marginLeft: "7px" }}
-                className={styles.searchIconsWrappers}
-              >
-                <span className={styles.IconA} >A</span>
-                {/* <img src={k} alt="kIcon" /> */}
-              </div>
-            </div>
-            {/* <FilterIcon2InExplore style={{ paddingRight: "15px" }} /> */}
-          </div>
-          </div>
-            </div>
           <div className={`${styles.cardsContainer} ${botsOpen && styles.cardContainerOpen} ${animationBots && styles.animation}`}>
             {publicAgents.map((agent) => (
-              <CardExplore review={4.5}  name={agent?.name} imageUrl={agent.image} creator={agent.creator}/>
+              <CardExplore review={4.5} name={agent?.name} imageUrl={agent.image} creator={agent.creator} />
             ))}
-            {/* <CardExplore shield={true} /> */}
           </div>
 
           <div onClick={() => setBotsOpen(!botsOpen)} className={styles.showMoreContainer}>
             <div className={styles.linea}></div>
-          <div className={styles.showMore}>{t('showMore')} <FaChevronDown size={16} fill={"#10A37F"} className={`${styles.chevronIcon} ${botsOpen && styles.rotated}`} style={{ opacity: 1 }} /></div>
+            <div className={styles.showMore}>{t('showMore')} <FaChevronDown size={16} fill={"#10A37F"} className={`${styles.chevronIcon} ${botsOpen && styles.rotated}`} style={{ opacity: 1 }} /></div>
             <div className={styles.linea}></div>
-        </div>
+          </div>
 
 
           <div className={styles.subTitleContainer}>
-        <div className={styles.subTitle}>
-            <CubeMarketplace width={15} height={15}/> <h5>{t('workspaces')}</h5>
-          </div>
-          <div>
-            <div className={styles.searchContainer}>
-            <div className={styles.searchInputWrapper}>
-              <div className={styles.searchIcon}>
-                <img src={searchMagnify} alt="searchMagnify" />
-              </div>
-              <input
-                ref={searchInputRef}
-                type="text"
-                placeholder={t('search')}
-                className={styles.searchInput}
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-              />
-              <div>
-              <FiltersDropdownContainer
-                setSelectedFilters={setSelectedOption}
-                selectedFilters={selectedOption}
-                options={options}
-              />
-              </div>
-              <FilterIcon1InExplore />
-              <div onClick={() => searchInputRef.current.focus()}
-                style={{ marginLeft: "7px" }}
-                className={styles.searchIconsWrappers}
-              >
-                <span className={styles.IconA} >A</span>
-                {/* <img src={k} alt="kIcon" /> */}
+            <div className={styles.subTitle}>
+              <CubeMarketplace width={15} height={15} /> <h5>{t('workspaces')}</h5>
+            </div>
+            <div>
+              <div className={styles.searchContainer}>
+                <div className={styles.searchInputWrapper}>
+                  <div className={styles.searchIcon}>
+                    <img src={searchMagnify} alt="searchMagnify" />
+                  </div>
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    placeholder={t('search')}
+                    className={styles.searchInput}
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)}
+                  />
+                  <div>
+                    <FiltersDropdownContainer
+                      setSelectedFilters={setSelectedOption}
+                      selectedFilters={selectedOption}
+                      options={options}
+                    />
+                  </div>
+                  <FilterIcon1InExplore />
+                  <div onClick={() => searchInputRef.current.focus()}
+                    style={{ marginLeft: "7px" }}
+                    className={styles.searchIconsWrappers}
+                  >
+                    <span className={styles.IconA} >A</span>
+                  </div>
+                </div>
               </div>
             </div>
-            {/* <FilterIcon2InExplore style={{ paddingRight: "15px" }} /> */}
           </div>
-          </div>
-            </div>
           <div className={`${styles.cardsContainer} ${workspacesOpen && styles.cardContainerOpen} ${animationWorkspaces && styles.animation}`}>
-            <CardExplore father={'workspace'} review={4.5}  />
+            <CardExplore father={'workspace'} review={4.5} />
           </div>
 
           <div onClick={() => setWorkspacesOpen(!workspacesOpen)} className={styles.showMoreContainer}>
-  <div className={styles.linea}></div>
-          <div className={styles.showMore}>{t('showMore')} <FaChevronDown size={16} fill={"#10A37F"} className={`${styles.chevronIcon} ${workspacesOpen && styles.rotated}`} style={{ opacity: 1 }} /></div>
-  <div className={styles.linea}></div>
-</div>
-
-                          
+            <div className={styles.linea}></div>
+            <div className={styles.showMore}>{t('showMore')} <FaChevronDown size={16} fill={"#10A37F"} className={`${styles.chevronIcon} ${workspacesOpen && styles.rotated}`} style={{ opacity: 1 }} /></div>
+            <div className={styles.linea}></div>
           </div>
-          {/* <div className={styles.paginationTableContainer}>
-            <PaginationTables
-              totalData={100}
-              limit={limit}
-              page={page}
-              setPage={setPage}
-              setLimit={setLimit}
-              father={'automate'}
-              customStyleExplore={{ padding: "0px 15px 15px 15px" }}
-            />
-          </div> */}
+
+
         </div>
+
+      </div>
 
     </>
   );

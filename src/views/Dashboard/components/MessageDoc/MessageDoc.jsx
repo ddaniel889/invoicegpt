@@ -27,7 +27,6 @@ const MessageDoc = () => {
   const [initialSize, setInitialSize] = useState({ width: 0, height: 0 });
   const [initialPosition, setInitialPosition] = useState({ x: 0, y: 0 });
 
-  // Editor states
   const [isEditing, setIsEditing] = useState(false);
   const [formatState, setFormatState] = useState({
     bold: false,
@@ -58,41 +57,33 @@ const MessageDoc = () => {
   const cursorPositionRef = useRef(null);
   const isUserTypingRef = useRef(false);
 
-  // Emojis array
   const emojis = [
     '😊', '😂', '🤣', '❤️', '😍', '🙌', '👍', '😒', '😘', '💪',
     '😎', '🎉', '🔥', '😅', '✨', '💯', '⭐', '🙏', '👏', '🤔',
     '😭', '🥺', '😤', '💕', '😀', '😃', '😄', '😁', '😆', '😉'
   ];
 
-  // Colors array
   const colors = [
     '#000000', '#FF0000', '#00FF00', '#0000FF', '#FFFF00', '#FF00FF', '#00FFFF',
     '#FFA500', '#800080', '#008000', '#FFC0CB', '#A52A2A', '#808080', '#FFFFFF'
   ];
 
-  // Font families
   const fontFamilies = [
     'Arial', 'Times New Roman', 'Courier New', 'Georgia', 'Verdana', 'Helvetica'
   ];
 
-  // Font sizes
   const fontSizes = ['12px', '14px', '16px', '18px', '20px', '24px', '28px', '32px'];
 
-  // Handle section selection
   const handleSectionClick = (e) => {
     const section = e.target.closest('section');
     if (section && section.id) {
-      // Dispatch the selected section ID to Redux
       dispatch(setMessageDocsSelectedSection(section.id));
       
-      // Scroll to section if needed
       section.scrollIntoView({ 
         behavior: 'smooth', 
         block: 'center' 
       });
       
-      // Add visual feedback
       section.classList.add(styles.sectionClicked);
       setTimeout(() => {
         section.classList.remove(styles.sectionClicked);
@@ -100,34 +91,24 @@ const MessageDoc = () => {
     }
   };
 
-  // Effect to apply selected section styling
   useEffect(() => {
     if (editorRef.current) {
-      // Remove selected class from all sections
       const allSections = editorRef.current.querySelectorAll('section');
       allSections.forEach(section => {
         section.classList.remove(styles.selected);
       });
       
-      // Add selected class to the current selected section
       if (selectedSectionId) {
         const selectedSection = editorRef.current.querySelector(`#${selectedSectionId}`);
         if (selectedSection) {
           selectedSection.classList.add(styles.selected);
           
-          // Log the selected section info for debugging
-          console.log('Selected section:', {
-            id: selectedSectionId,
-            tagName: selectedSection.tagName,
-            className: selectedSection.className,
-            textContent: selectedSection.textContent?.substring(0, 100) + '...'
-          });
+   
         }
       }
     }
   }, [selectedSectionId]);
 
-  // Function to get section information
   const getSectionInfo = (sectionId) => {
     if (editorRef.current && sectionId) {
       const section = editorRef.current.querySelector(`#${sectionId}`);
@@ -145,7 +126,6 @@ const MessageDoc = () => {
     return null;
   };
 
-  // Function to navigate to next/previous section
   const navigateSection = (direction = 'next') => {
     if (editorRef.current) {
       const sections = Array.from(editorRef.current.querySelectorAll('section'));
@@ -168,12 +148,9 @@ const MessageDoc = () => {
     }
   };
 
-  // Handle mouse events for dragging
   const handleMouseDown = (e) => {
-    // Prevent dragging when clicking on controls
     if (e.target.closest('.resize-handle') || e.target.closest('.controlButton')) return;
 
-    // Prevent dragging when clicking inside the editor area
     if (e.target.closest('.content') || e.target.closest('.editor')) return;
 
     setIsDragging(true);
@@ -189,7 +166,6 @@ const MessageDoc = () => {
       const newX = e.clientX - dragOffset.x;
       const newY = e.clientY - dragOffset.y;
 
-      // Keep within viewport bounds
       const maxX = window.innerWidth - size.width;
       const maxY = window.innerHeight - size.height;
 
@@ -229,14 +205,12 @@ const MessageDoc = () => {
         }
       }
 
-      // Keep within viewport bounds
       const maxWidth = window.innerWidth - newX;
       const maxHeight = window.innerHeight - newY;
 
       newWidth = Math.min(newWidth, maxWidth);
       newHeight = Math.min(newHeight, maxHeight);
 
-      // Ensure position doesn't go off-screen
       newX = Math.max(0, newX);
       newY = Math.max(0, newY);
 
@@ -251,7 +225,6 @@ const MessageDoc = () => {
     setResizeDirection(null);
   };
 
-  // Handle resize
   const handleResizeStart = (e, direction) => {
     e.stopPropagation();
     setIsResizing(true);
@@ -260,7 +233,6 @@ const MessageDoc = () => {
     setInitialPosition({ x: e.clientX, y: e.clientY });
   };
 
-  // Editor functions
   const execCommand = (command, value = null) => {
     if (!editorRef.current) return;
 
@@ -320,7 +292,6 @@ const MessageDoc = () => {
   };
 
   const handleFormat = (type, value = null) => {
-    // Guardar posición del cursor antes de aplicar formato
     const savedPosition = saveCursorPosition();
     
     switch (type) {
@@ -354,7 +325,6 @@ const MessageDoc = () => {
         break;
       case 'code':
         if (formatState.code) {
-          // Remove code formatting
           const selection = window.getSelection();
           if (selection.rangeCount > 0) {
             const range = selection.getRangeAt(0);
@@ -370,7 +340,6 @@ const MessageDoc = () => {
             }
           }
         } else {
-          // Add code formatting
           const selection = window.getSelection();
           if (selection.toString().length > 0) {
             const range = selection.getRangeAt(0);
@@ -417,7 +386,6 @@ const MessageDoc = () => {
         break;
     }
     
-    // Restaurar posición del cursor después de aplicar formato
     if (savedPosition) {
       setTimeout(() => {
         restoreCursorPosition(savedPosition);
@@ -442,7 +410,6 @@ const MessageDoc = () => {
     setShowEmojiPicker(false);
     updateFormatState();
     
-    // Restaurar posición del cursor después de insertar emoji
     if (savedPosition) {
       setTimeout(() => {
         restoreCursorPosition(savedPosition);
@@ -469,7 +436,6 @@ const MessageDoc = () => {
     setLinkUrl('');
     updateFormatState();
     
-    // Restaurar posición del cursor después de insertar enlace
     if (savedPosition) {
       setTimeout(() => {
         restoreCursorPosition(savedPosition);
@@ -497,7 +463,6 @@ const MessageDoc = () => {
     setImageUrl('');
     updateFormatState();
     
-    // Restaurar posición del cursor después de insertar imagen
     if (savedPosition) {
       setTimeout(() => {
         restoreCursorPosition(savedPosition);
@@ -531,7 +496,6 @@ const MessageDoc = () => {
     }
     updateFormatState();
     
-    // Restaurar posición del cursor después de insertar tabla
     if (savedPosition) {
       setTimeout(() => {
         restoreCursorPosition(savedPosition);
@@ -541,7 +505,6 @@ const MessageDoc = () => {
 
 
 
-  // Save cursor position
   const saveCursorPosition = () => {
     const selection = window.getSelection();
     if (selection.rangeCount > 0) {
@@ -556,13 +519,11 @@ const MessageDoc = () => {
     return null;
   };
 
-  // Restore cursor position
   const restoreCursorPosition = (savedPosition) => {
     if (savedPosition && editorRef.current) {
       const selection = window.getSelection();
       
       try {
-        // Check if the saved nodes still exist in the DOM
         if (savedPosition.startContainer && savedPosition.startContainer.parentNode) {
           const range = document.createRange();
           range.setStart(savedPosition.startContainer, savedPosition.startOffset);
@@ -576,31 +537,23 @@ const MessageDoc = () => {
           selection.removeAllRanges();
           selection.addRange(range);
         } else {
-          // If nodes don't exist, just focus the editor
           editorRef.current.focus();
         }
       } catch (error) {
-        // If position restoration fails, just focus the editor
         editorRef.current.focus();
       }
     }
   };
 
-  // Handle text selection
   const handleTextSelection = () => {
     const selection = window.getSelection();
     if (selection.toString().length > 0) {
-      // Get the selected HTML content
       const range = selection.getRangeAt(0);
       const container = document.createElement('div');
       container.appendChild(range.cloneContents());
       const selectedHtml = container.innerHTML;
       
-      console.log('Selected HTML:', selectedHtml);
-      console.log('Selected text:', selection.toString());
       
-      // Here you can dispatch to your slice with the selected HTML
-      // dispatch(setSelectedText(selectedHtml));
     }
   };
 
@@ -609,7 +562,6 @@ const MessageDoc = () => {
       isUserTypingRef.current = true;
       const content = editorRef.current.innerHTML;
       
-      // Guardar posición del cursor
       const selection = window.getSelection();
       if (selection.rangeCount > 0) {
         const range = selection.getRangeAt(0);
@@ -621,7 +573,6 @@ const MessageDoc = () => {
         };
       }
       
-      // Debounce para actualizar Redux
       if (editorRef.current.timeoutId) {
         clearTimeout(editorRef.current.timeoutId);
       }
@@ -629,7 +580,6 @@ const MessageDoc = () => {
       editorRef.current.timeoutId = setTimeout(() => {
         dispatch(setMessageDocsData(content));
         
-        // Sincronizar con el ChatView si hay un docId
         if (docId) {
           dispatch(updateMessageByDocId({ docId, newText: content }));
         }
@@ -643,15 +593,12 @@ const MessageDoc = () => {
     setIsEditing(true);
   };
 
-  // Initialize editor content
   useEffect(() => {
     if (editorRef.current && data) {
-      // Solo actualizar si el usuario no está escribiendo y el contenido es diferente
       if (!isUserTypingRef.current && editorRef.current.innerHTML !== data) {
         const savedPosition = saveCursorPosition();
         editorRef.current.innerHTML = data;
         
-        // Restaurar posición del cursor después de actualizar contenido
         if (savedPosition) {
           setTimeout(() => {
             restoreCursorPosition(savedPosition);
@@ -668,12 +615,10 @@ const MessageDoc = () => {
     updateFormatState();
   };
 
-  // Handle editor click to prevent drag interference
   const handleEditorClick = (e) => {
     e.stopPropagation();
   };
 
-  // Handle keyboard navigation
   const handleKeyDown = (e) => {
     if (e.target === editorRef.current || editorRef.current?.contains(e.target)) {
       switch (e.key) {
@@ -695,9 +640,7 @@ const MessageDoc = () => {
     }
   };
 
-  // Handle refresh
   const handleRefresh = () => {
-    // Limpiar el estado local del editor
     setIsEditing(false);
     setShowEmojiPicker(false);
     setShowColorPicker(false);
@@ -706,18 +649,14 @@ const MessageDoc = () => {
     setLinkUrl('');
     setImageUrl('');
     
-    // Limpiar el contenido del editor si existe
     if (editorRef.current) {
       editorRef.current.innerHTML = '';
     }
     
-    // Resetear el estado en Redux
     dispatch(resetMessageDocs());
   };
 
-  // Handle cancel
   const handleCancel = () => {
-    // Limpiar el estado local del editor
     setIsEditing(false);
     setShowEmojiPicker(false);
     setShowColorPicker(false);
@@ -726,11 +665,9 @@ const MessageDoc = () => {
     setLinkUrl('');
     setImageUrl('');
     
-    // Cerrar el MessageDoc
     dispatch(clearMessageDocs());
   };
 
-  // Handle print
   const handlePrint = async () => {
     if (!editorRef.current || !editorRef.current.innerHTML) return;
 
@@ -750,25 +687,20 @@ const MessageDoc = () => {
     }
   };
 
-  // Handle expand/minimize
   const handleToggleSize = () => {
     if (status === 'minimized') {
       dispatch(setMessageDocsStatus('expanded'));
       dispatch(setMessageDocsSize({ width: 800, height: 600 }));
 
-      // Calculate new position to avoid going off-screen
       const newWidth = 800;
       const newHeight = 600;
       let newX = position.x;
       let newY = position.y;
 
-      // Check if expanding to the right would go off-screen
       if (position.x + newWidth > window.innerWidth) {
-        // Expand towards the left instead
         newX = Math.max(10, window.innerWidth - newWidth - 10);
       }
 
-      // Check if expanding down would go off-screen
       if (position.y + newHeight > window.innerHeight) {
         newY = Math.max(10, window.innerHeight - newHeight - 10);
       }
@@ -784,7 +716,6 @@ const MessageDoc = () => {
     } else {
       dispatch(setMessageDocsStatus('minimized'));
       dispatch(setMessageDocsSize({ width: 400, height: 300 }));
-      // Position in top-right corner
       dispatch(setMessageDocsPosition({
         x: window.innerWidth - 420,
         y: 20
@@ -792,7 +723,6 @@ const MessageDoc = () => {
     }
   };
 
-  // Add global event listeners
   useEffect(() => {
     if (isDragging || isResizing) {
       document.addEventListener('mousemove', handleMouseMove);
@@ -805,7 +735,6 @@ const MessageDoc = () => {
     }
   }, [isDragging, isResizing, dragOffset, initialSize, initialPosition, resizeDirection]);
 
-  // Add keyboard event listener for section navigation
   useEffect(() => {
     document.addEventListener('keydown', handleKeyDown);
     return () => {
@@ -813,7 +742,6 @@ const MessageDoc = () => {
     };
   }, [selectedSectionId]);
 
-  // Handle clicks outside emoji picker and color picker
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (emojiPickerRef.current && !emojiPickerRef.current.contains(event.target)) {
@@ -830,15 +758,12 @@ const MessageDoc = () => {
 
 
 
-  // Handle component mount/unmount and show state changes
   useEffect(() => {
     if (show && data) {
-      // Cuando se muestra el componente y hay datos, asegurar que el editor tenga el contenido
       if (editorRef.current) {
         editorRef.current.innerHTML = data;
       }
     } else if (!show) {
-      // Cuando se oculta el componente, limpiar el estado local
       setIsEditing(false);
       setShowEmojiPicker(false);
       setShowColorPicker(false);
@@ -849,22 +774,18 @@ const MessageDoc = () => {
     }
   }, [show, data]);
 
-  // Effect para aplicar estilos a las secciones seleccionadas
   useEffect(() => {
     if (editorRef.current) {
-      // Remover la clase selected de todas las secciones
       const allSections = editorRef.current.querySelectorAll('section');
       allSections.forEach(section => {
         section.classList.remove('selected');
       });
 
-      // Aplicar la clase selected a la sección seleccionada
       if (selectedSectionId) {
         const selectedSection = editorRef.current.querySelector(`#${selectedSectionId}`);
         if (selectedSection) {
           selectedSection.classList.add('selected');
           
-          // Scroll suave a la sección seleccionada
           selectedSection.scrollIntoView({
             behavior: 'smooth',
             block: 'center'
@@ -874,10 +795,8 @@ const MessageDoc = () => {
     }
   }, [selectedSectionId]);
 
-  // Cleanup on unmount
   useEffect(() => {
     return () => {
-      // Limpiar el estado local cuando el componente se desmonte
       setIsEditing(false);
       setShowEmojiPicker(false);
       setShowColorPicker(false);
@@ -893,11 +812,11 @@ const MessageDoc = () => {
   const getStatusIcon = () => {
     switch (status) {
       case 'fullscreen':
-        return '⤓'; // Minimize icon
+        return '⤓'; 
       case 'expanded':
-        return '⤢'; // Fullscreen icon
+        return '⤢'; 
       default:
-        return '⤢'; // Expand icon
+        return '⤢'; 
     }
   };
 
@@ -1198,7 +1117,6 @@ const MessageDoc = () => {
           onClick={(e) => {
             handleEditorClick(e);
             handleSectionClick(e);
-            // Guardar posición del cursor cuando el usuario hace clic
             setTimeout(() => {
               const selection = window.getSelection();
               if (selection.rangeCount > 0) {
@@ -1214,7 +1132,6 @@ const MessageDoc = () => {
           }}
           onKeyUp={(e) => {
             updateFormatState();
-            // Guardar posición del cursor después de cada tecla
             setTimeout(() => {
               const selection = window.getSelection();
               if (selection.rangeCount > 0) {

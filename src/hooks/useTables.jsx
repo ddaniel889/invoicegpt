@@ -91,7 +91,6 @@ export default function useTables({ id, styles }) {
     );
     getAllTables();
     const res = await dispatch(getTablesWithCounts());
-    console.log("res", res);
     if (id) {
       navigate("/admin/tables");
     }
@@ -133,39 +132,24 @@ export default function useTables({ id, styles }) {
     useSelector((state) => state.user);
   const navigate = useNavigate();
 
-  /**
-   * Handles the selection of the elements grouped by the table.
-   */
   const [selectedElements, setSelectedElements] = useState({
-    /*
-    "table-id" : {
-      "row-id": {
-        ...rowData,
-      }
-    }
-    */
+ 
   });
 
-  /**
-   * when contactSelected changes, update selectedElements
-   */
+
   useEffect(() => {
-    // Centralize selected elements based on contactSelected
     setSelectedElements((prevSelectedAssets) => {
       const newSelectedAssets = { ...prevSelectedAssets };
       Object.entries(contactSelected).forEach(([tableId, selectedIds]) => {
         if (!newSelectedAssets[tableId]) {
           newSelectedAssets[tableId] = {};
         }
-        // Remove deselected assets
         Object.keys(newSelectedAssets[tableId]).forEach((rowId) => {
           if (!selectedIds.includes(rowId)) {
             delete newSelectedAssets[tableId][rowId];
           }
         });
-        // Add selected assets (row data must be available in tableDataMap)
         selectedIds.forEach((rowId) => {
-          // Busca el row en tableDataMap si existe
           const rowData = tableDataMap?.[tableId]?.find(
             (row) => row._id === rowId
           );
@@ -178,12 +162,10 @@ export default function useTables({ id, styles }) {
     });
   }, [contactSelected]);
 
-  // --------------------------------------------------------------------------------------------------------
 
   const onShareAssetLink = (e, assetId) => {
       e.stopPropagation();
       const url = `${window.location.href.replace("tables", "assets")}/${assetId}`;
-      // Use Web Share API if available
       if (navigator.share) {
         navigator
           .share({
@@ -192,7 +174,6 @@ export default function useTables({ id, styles }) {
             url: url,
           })
           .catch((error) => {
-            // fallback to clipboard if user cancels or error occurs
             navigator.clipboard.writeText(url);
           });
       } else {
@@ -242,8 +223,7 @@ export default function useTables({ id, styles }) {
     if (id) {
       res = await dispatch(getTableById({ tableId: id }));
       if (res.payload?.table) {
-        console.log("esta es la nueva tabla", res?.payload?.table);
-        tables = [res.payload.table]; // Convertimos en array para iterar igual
+        tables = [res.payload.table]; 
       }
     } else {
       res = await dispatch(getTables());
@@ -252,7 +232,6 @@ export default function useTables({ id, styles }) {
       }
     }
 
-    console.log("tables", tables);
     if (tables.length > 0) {
       for (let table of tables) {
         await fetchTableData(table._id);
@@ -282,7 +261,6 @@ export default function useTables({ id, styles }) {
     if (editingTableId === table._id) {
       setEditingTableId(null);
       handleSaveName(table);
-      console.log("Guardando nombre de la tabla:", table.name);
     } else {
       setEditingTableId(table._id);
       setEditedTableName(table.name || "");
@@ -311,21 +289,16 @@ export default function useTables({ id, styles }) {
     getAllTables
   ) => {
     const newType = e.target.value;
-    // Si no seleccionó nada, no hagas nada
     if (!newType) return;
-    // Si hay headers definidos para ese tipo, los pasamos
-    // const newHeaders = headersByType[newType] || headersTable;
 
     const resUpdate = await dispatch(
       updateTableType({
         tableId: table._id,
         newType,
-        // ...(newHeaders ? { newHeaders } : {}),
       })
     );
 
     if (resUpdate?.payload?.success) {
-      console.log("ya se actualizo");
       await getAllTables();
     }
   };
@@ -366,13 +339,11 @@ export default function useTables({ id, styles }) {
       setShowNewContact(true);
       hide(table);
 
-      // dispatch(setContactTableId(table._id));
     } else if (table.type === "assets") {
       dispatch(setAsset(null));
       setShowNewAsset(true);
       hide(table);
 
-      // dispatch(setContactTableId(table._id));
     } else if (table.type === "docs") {
       setShowNewBill(true);
       hide(table);
@@ -381,17 +352,7 @@ export default function useTables({ id, styles }) {
     }
   };
 
-  /**
-   * Creates a function that deletes a table and updates the table view.
-   *
-   * @param {Function} dispatch - Redux dispatch function
-   * @param {Object} table - The table object to be deleted
-   * @param {Object} tableView - The current table view containing tables, parametersTables, and widthTables
-   * @param {Function} setActiveSelectIndex - Function to update the active selection index
-   * @param {string|null} id - Optional ID parameter that determines navigation behavior
-   * @param {Function} navigate - React Router navigation function
-   * @returns {Function} An async function that performs the deletion and view update
-   */
+ 
   const deleteTableAndUpdateView = async (
     dispatch,
     table,
@@ -421,7 +382,6 @@ export default function useTables({ id, styles }) {
             }, {}),
           widthTables: Object.entries(
             tableView.widthTables
-            // there is a bug here, tableView.widthTables is not defined
           )
             .filter(([id, _]) => id !== table._id)
             .reduce((acc, [id, data]) => {
@@ -445,7 +405,6 @@ export default function useTables({ id, styles }) {
     await dispatch(createTableData({ tableId, headers, data, type }));
     await fetchTableData(tableId);
     const response = await dispatch(refreshTableInfo({ tableId: tableId }));
-    console.log("ress", response);
   };
 
   /**
@@ -555,18 +514,13 @@ export default function useTables({ id, styles }) {
     dispatch(getTableData(tableId));
   };
 
-  /**
-   * Opens agent selection modal for "Talk to AI" action.
-   */
+
   const talkToAi = () => {
     setShowSelectAgent(true);
   };
 
-  /**
-   * Duplicates an asset/contact/doc row in the table.
-   */
+
   const handleDoubleAsset = async (tableId, columns, assetData, type) => {
-    // Helper to clean asset data
     const cleanAsset = (data) => {
       const newAsset = { ...data };
       delete newAsset._id;
@@ -578,7 +532,6 @@ export default function useTables({ id, styles }) {
     };
 
     const selectedRows = Object.values(selectedElements[tableId] || {});
-    // Si solo hay uno o ninguno seleccionado, duplica el assetData
     if (checkIfDuplicatingOnlyOne(tableId)) {
       try {
         await createData(tableId, columns, cleanAsset(assetData), type);
@@ -599,13 +552,10 @@ export default function useTables({ id, styles }) {
       console.warn("No rows selected for duplication");
     }
 
-    // unselect from the table
     setContactSelected((prevItem) => ({ ...prevItem, [tableId]: [] }));
   };
 
-  /**
-   * Renders a row for contacts table, with actions and selection.
-   */
+
   const contactRenderRow = (
     row,
     index,
@@ -640,7 +590,6 @@ export default function useTables({ id, styles }) {
               onChange={() => {}}
               onClick={(e) => {
                 e.stopPropagation();
-                console.log("checkbox clicked", row._id, e.target.checked);
                 updateSelectedAsset(
                   tableId,
                   row,
@@ -655,20 +604,8 @@ export default function useTables({ id, styles }) {
               className={styles.inputContainer}
               onClick={(e) => {
                 e.stopPropagation();
-                // toggleContactSelection(row?._id)
                 selectContact(index, row, tableId);
-                // setAllAssetsInfo((prevState) => {
-                //   const exists = prevState.some(
-                //     (asset) => asset._id === row._id
-                //   );
-
-                //   if (exists) {
-                //     return prevState.filter((asset) => asset._id !== row._id);
-                //   } else {
-                //     return [...prevState, row];
-                //   }
-                // });
-                // handleDivClick()
+ 
               }}
             ></div>
           </div>
@@ -860,7 +797,6 @@ export default function useTables({ id, styles }) {
     >
       <td
         style={{
-          // position: selectedRowIndex === index && 'static'
           position:
             selectedRowIndex === index &&
             currentTableId === tableId &&
@@ -883,7 +819,6 @@ export default function useTables({ id, styles }) {
               className={styles.inputContainer}
               onClick={(e) => {
                 e.stopPropagation();
-                // toggleClientSelection(row?._id)
                 selectContact(index, row, tableId);
                 setAllAssetsInfo((prevState) => {
                   const exists = prevState.some(
@@ -896,7 +831,6 @@ export default function useTables({ id, styles }) {
                     return [...prevState, row];
                   }
                 });
-                // handleDivClick()
               }}
             ></div>
           </div>
@@ -949,8 +883,6 @@ export default function useTables({ id, styles }) {
                   label: t("edit"),
                   onClick: (e) => {
                     e.stopPropagation();
-                    // setCreatingBill(false);
-                    // setNewContact(false);
                     setSelectedRowIndex(null);
                     dispatch(setAsset(row));
                     dispatch(
@@ -1133,9 +1065,7 @@ export default function useTables({ id, styles }) {
               className={styles.inputContainer}
               onClick={(e) => {
                 e.stopPropagation();
-                // toggleTransactionSelection(row._id);
                 selectContact(index, row, tableId);
-                // selectContact(row._id);
                 setAllTransactionsInfo((prevState) => {
                   const exists = prevState.some(
                     (asset) => asset._id === row._id
@@ -1147,7 +1077,6 @@ export default function useTables({ id, styles }) {
                     return [...prevState, row];
                   }
                 });
-                // handleDivClick();
               }}
             ></div>
           </div>
@@ -1162,8 +1091,6 @@ export default function useTables({ id, styles }) {
               }}
               onClick={(e) => {
                 e.stopPropagation();
-                // toggleTransactionSelection(row.id);
-                console.log("entra aca");
                 handleActions(index, row, tableId);
               }}
               className={styles.dotsOptions}
@@ -1376,19 +1303,13 @@ export default function useTables({ id, styles }) {
     );
   };
 
-  /**
-   * Loads table view configuration from backend.
-   */
+
   const fnTableView = async () => {
     await dispatch(getVariable({ type: "tableView" }));
   };
 
-  /**
-   * Saves ordered columns configuration for a table.
-   */
+ 
   const setOrderedTable = async (orderedColumns, key, id) => {
-    // console.log('esto es  orderedColumns entra en setOrderedTable',orderedColumns)
-    // console.log('esto es id entra en setOrderedTable',id)
     if (key) {
       await dispatch(
         createVariable({
@@ -1426,12 +1347,8 @@ export default function useTables({ id, styles }) {
       fnTableView();
     }
   };
-  /**
-   * Saves column widths configuration for a table.
-   */
+
   const setWidthColumn = async (columnWidths, id) => {
-    // console.log('esto es columnWidths en  setWidthColumn',columnWidths)
-    // console.log('esto es id wn  setWidthColumn',id)
     await dispatch(
       createVariable({
         variableData: {
@@ -1461,7 +1378,6 @@ export default function useTables({ id, styles }) {
         setCurrentTableId(tableId);
         setCurrentTableType(tableType);
         dispatch(setContactTableId(tableId));
-        // setNewContact(false);
         setShowPopupNewContact(true);
         setShowPopupNewAsset(false);
         setShowPopupNewTransaction(false);
@@ -1520,7 +1436,6 @@ export default function useTables({ id, styles }) {
       });
     } else if (tableType === "docs") {
       setShowPopupNewTransaction(false);
-      // setShowNewContact(true);
       dispatch(setFatherNewBill("tables"));
       dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
       navigate(`/admin/docs/${id}/${row._id}`);
@@ -1600,8 +1515,7 @@ export default function useTables({ id, styles }) {
     );
 
     if (resUpdate?.payload?.success) {
-      console.log("ya se actualizo");
-      await getAllTables(); // refrescar datos
+      await getAllTables();
     }
   };
 
@@ -1620,7 +1534,6 @@ export default function useTables({ id, styles }) {
     );
   };
 
-  // constants
   const options = [
     {
       name: "Orden Alfabético",

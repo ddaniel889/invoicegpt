@@ -194,7 +194,6 @@ async function sendOtpEmail(nombre, email, otp, language = "Español",type="send
   }
 }
 async function sendInvoiceEmail(nombre, email, language = "Español") {
-  console.log('enviando correo invoice')
   const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: {
@@ -244,7 +243,6 @@ async function sendInvoiceEmail(nombre, email, language = "Español") {
   }
 }
 async function sendBillEmail(nombre, email, language = "Español") {
-  console.log('enviando correo factura')
   const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: {
@@ -295,7 +293,6 @@ async function sendBillEmail(nombre, email, language = "Español") {
 }
 
 async function sendWelcomeEmail(nombre, email, language = "Español") {
-  console.log('enviando correo bienvenida a:',email)
   const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: {
@@ -348,7 +345,6 @@ async function sendWorkspacesInvitation(
   language = "Español",
   workspaceId
 ) {
-  console.log("enviando correo invitacion workspace a:", email);
   const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: {
@@ -367,10 +363,8 @@ async function sendWorkspacesInvitation(
   );
   let htmlTemplate = fs.readFileSync(templatePath, "utf8");
 
-  // URL simple con workspaceId
   const acceptUrl = `http://localhost:3005/admin/home/accept-invite/${workspaceId}/settings/workspace`;
 
-  // Reemplazar {{nombre}} y {{inviteLink}} en el HTML
   const htmlContent = htmlTemplate
     .replace(/{{\s*nombre\s*}}/g, nombre)
     .replace(/{{\s*inviteLink\s*}}/g, acceptUrl);

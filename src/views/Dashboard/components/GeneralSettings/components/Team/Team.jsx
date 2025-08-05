@@ -46,6 +46,7 @@ const Team = () => {
   const searchInputRef = useRef();
   useFocusShortcut(searchInputRef, "k");
 
+
   const menuRef = useRef(null);
 
   useEffect(() => {

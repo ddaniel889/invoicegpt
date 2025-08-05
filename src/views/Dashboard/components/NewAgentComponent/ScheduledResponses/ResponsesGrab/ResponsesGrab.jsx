@@ -5,8 +5,7 @@ import { ReactComponent as GrabIcon } from "../../../../assets/grabIcon.svg";
 import { ReactComponent as AddGreen } from "../../../../assets/AddGreenOutline.svg";
 import { ReactComponent as PencilEdit } from "../../../../assets/pencilEdit.svg";
 import { ReactComponent as BlackDeleteButton } from "../../../../assets/BlackDeleteButton.svg";
-// import { ReactComponent as DetailGreenIcon } from "../../../../assets/DetailGreenIcon.svg";
-import {ReactComponent as ArrowDown} from "../../../../assets/arrowDownBold.svg";
+import { ReactComponent as ArrowDown } from "../../../../assets/arrowDownBold.svg";
 import { ReactComponent as GrayClock } from "../../../../assets/GrayClock.svg";
 import { CSS } from "@dnd-kit/utilities";
 
@@ -33,9 +32,9 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((item) => item.id === id);
     if (index === -1) return;
-  
+
     updated[index].entries[entryIndex].question = value;
-  
+
     setUserData((prev) => ({
       ...prev,
       scheduledResponses: updated,
@@ -45,16 +44,15 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((item) => item.id === id);
     if (index === -1) return;
-  
+
     updated[index].entries[entryIndex].responses[responseIndex] = value;
-  
+
     setUserData((prev) => ({
       ...prev,
       scheduledResponses: updated,
     }));
   };
 
-  console.log('userData.scheduledResponses',userData.scheduledResponses)
   const handleAddResponse = (id) => {
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((item) => item.id === id);
@@ -93,18 +91,16 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((item) => item.id === id);
     if (index === -1) return;
-  
-    // Si entries no existe, la creamos como un array vacío
+
     if (!updated[index].entries) {
       updated[index].entries = [];
     }
-  
-    // Ahora sí podemos agregar un nuevo entry
+
     updated[index].entries.push({
       question: "",
       responses: [""],
     });
-  
+
     setUserData((prev) => ({
       ...prev,
       scheduledResponses: updated,
@@ -115,9 +111,9 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((item) => item.id === id);
     if (index === -1) return;
-  
+
     updated[index].entries.splice(entryIndex, 1);
-  
+
     setUserData((prev) => ({
       ...prev,
       scheduledResponses: updated,
@@ -127,13 +123,11 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((item) => item.id === id);
     if (index === -1) return;
-  
-    // Asegurarse que el entry existe
+
     if (!updated[index].entries || !updated[index].entries[entryIndex]) return;
-  
-    // Agregar una nueva respuesta vacía
+
     updated[index].entries[entryIndex].responses.push("");
-  
+
     setUserData((prev) => ({
       ...prev,
       scheduledResponses: updated,
@@ -144,11 +138,10 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
     const updated = [...userData.scheduledResponses];
     const index = updated.findIndex((item) => item.id === id);
     if (index === -1) return;
-  
-    // Eliminar solo si hay más de una respuesta
+
     if (updated[index].entries[entryIndex].responses.length > 1) {
       updated[index].entries[entryIndex].responses.splice(responseIdx, 1);
-  
+
       setUserData((prev) => ({
         ...prev,
         scheduledResponses: updated,
@@ -167,7 +160,7 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
           <button {...attributes} {...listeners} className={styles.grabIcon}>
             <GrabIcon className={styles.icon} {...attributes} {...listeners} />
           </button>
-          <ArrowDown  onClick={() => setShowResponses((prev) => !prev)}    className={`${showResponses ? styles.rotatedArrow : ""} ${styles.ArrowDown}`}/>
+          <ArrowDown onClick={() => setShowResponses((prev) => !prev)} className={`${showResponses ? styles.rotatedArrow : ""} ${styles.ArrowDown}`} />
           <input
             type="text"
             placeholder={item.title || `${t("scheduledResponse")} ${index + 1}`}
@@ -186,11 +179,11 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
               }
             }}
           />
-            <PencilEdit onClick={() => setEditing((prev) => !prev)} style={{cursor:"pointer"}}/>
+          <PencilEdit onClick={() => setEditing((prev) => !prev)} style={{ cursor: "pointer" }} />
         </div>
 
         <div className={styles.optionsResponsesGrab}>
-        
+
           <Button
             type="border"
             action={() => {
@@ -204,151 +197,138 @@ const ResponsesGrab = ({ item, setUserData, userData, index }) => {
                 }));
               }
             }}
-            headerStyle={{padding:"4px"}}
-          > <GrayClock height={'15'} width={'15'}/>
-              {item.selected && (
-            <CustomDropdown
-              customStylesOptions={{
-                overflow: "scroll",
-                height: "100px",
-              }}
-              generalStyleFilterSort={{
-                padding:"4px 0px",
-              }}
-         
-              height="20px"
-              placeholder={(
-                <>
-               
-                {t('frequencyMessage')}</>
-              )}
-              options={[
-                t("30Min"),
-                t("1H"),
-                t("6H"),
-                t("12H"),
-                t("1Day"),
-                t("random"),
-              ]}
-              customStyles={styles.noPadding}
-              selectedOption={item?.frequency}
-              setSelectedOption={(option) => {
-                const updated = [...userData.scheduledResponses];
-                const idx = updated.findIndex((el) => el.id === item.id);
-                if (idx !== -1) {
-                  updated[idx].frequency = option;
-                  setUserData((prev) => ({
-                    ...prev,
-                    scheduledResponses: updated,
-                  }));
-                }
-              }}
-            />
-          )}
-              <label
-                className={styles.toggleSwitch}
-              
-              >
-                <input
-                  type="checkbox"
-                  checked={item.selected}
-                  disabled={!editing}
-                  onChange={() => {
-                    const updated = [...userData.scheduledResponses];
-                    const idx = updated.findIndex((el) => el.id === item.id);
-                    if (idx !== -1) {
-                      updated[idx].selected = !updated[idx].selected;
-                      setUserData((prev) => ({
-                        ...prev,
-                        scheduledResponses: updated,
-                      }));
-                    }
-                  }}
-                />
-                <span className={styles.slider}></span>
-              </label>
+            headerStyle={{ padding: "4px" }}
+          > <GrayClock height={'15'} width={'15'} />
+            {item.selected && (
+              <CustomDropdown
+                customStylesOptions={{
+                  overflow: "scroll",
+                  height: "100px",
+                }}
+                generalStyleFilterSort={{
+                  padding: "4px 0px",
+                }}
+
+                height="20px"
+                placeholder={(
+                  <>
+
+                    {t('frequencyMessage')}</>
+                )}
+                options={[
+                  t("30Min"),
+                  t("1H"),
+                  t("6H"),
+                  t("12H"),
+                  t("1Day"),
+                  t("random"),
+                ]}
+                customStyles={styles.noPadding}
+                selectedOption={item?.frequency}
+                setSelectedOption={(option) => {
+                  const updated = [...userData.scheduledResponses];
+                  const idx = updated.findIndex((el) => el.id === item.id);
+                  if (idx !== -1) {
+                    updated[idx].frequency = option;
+                    setUserData((prev) => ({
+                      ...prev,
+                      scheduledResponses: updated,
+                    }));
+                  }
+                }}
+              />
+            )}
+            <label
+              className={styles.toggleSwitch}
+
+            >
+              <input
+                type="checkbox"
+                checked={item.selected}
+                disabled={!editing}
+                onChange={() => {
+                  const updated = [...userData.scheduledResponses];
+                  const idx = updated.findIndex((el) => el.id === item.id);
+                  if (idx !== -1) {
+                    updated[idx].selected = !updated[idx].selected;
+                    setUserData((prev) => ({
+                      ...prev,
+                      scheduledResponses: updated,
+                    }));
+                  }
+                }}
+              />
+              <span className={styles.slider}></span>
+            </label>
           </Button>
-      
+
           <DeleteButton action={() => handleRemoveScheduledResponse(item.id)} />
         </div>
       </div>
 
-     <div className={styles.responsesBlock}>
-      {item?.entries?.length == 0 && (
+      <div className={styles.responsesBlock}>
+        {item?.entries?.length == 0 && (
           <button className={styles.addResponse} onClick={() => handleAddNewEntry(item.id)}>
-          <AddGreen /> 
-        </button>
-      )}
-  {item?.entries?.map((entry, entryIndex) => (
-    <div key={entryIndex} className={styles.questionGroup}>
-      {/* Pregunta */}
-       {/* Botón para agregar nueva pregunta */}
-  <div className={styles.EntryContainer}>
-  <button className={styles.addResponse} onClick={() => handleAddNewEntry(item.id)}>
-    <AddGreen /> 
-  </button>
-      <textarea
-        type="text"
-        placeholder={t("whenUserAsks")}
-        disabled={!editing}
-        value={entry.question}
-        onChange={(e) => handleChangeQuestion(item.id, entryIndex, e.target.value)}
-      />
- <DeleteButton
-              action={() => {
-                handleRemoveEntry(item.id, entryIndex)
-              }}
-            />
-  </div>
-      {/* Respuestas */}
-      {entry.responses.map((resp, respIdx) => (
-        <div key={respIdx} className={styles.responseItem}>
-          <input
-            type="text"
-            placeholder={t("botAnswerAbout")}
-            disabled={!editing}
-            value={resp}
-            onChange={(e) =>
-              handleChangeResponse(item.id, entryIndex, respIdx, e.target.value)
-            }
-          />
-            <BlackDeleteButton
-              className={styles.deleteButtonBlack}
-              onClick={() => {
-                const updated = [...userData.scheduledResponses];
-                const index = updated.findIndex((el) => el.id === item.id);
-                if (index !== -1) {
-                  updated[index].entries[entryIndex].responses.splice(respIdx, 1);
-                  setUserData({ ...userData, scheduledResponses: updated });
-                }
-              }}
-            />
-        </div>
-      ))}
+            <AddGreen />
+          </button>
+        )}
+        {item?.entries?.map((entry, entryIndex) => (
+          <div key={entryIndex} className={styles.questionGroup}>
+            <div className={styles.EntryContainer}>
+              <button className={styles.addResponse} onClick={() => handleAddNewEntry(item.id)}>
+                <AddGreen />
+              </button>
+              <textarea
+                type="text"
+                placeholder={t("whenUserAsks")}
+                disabled={!editing}
+                value={entry.question}
+                onChange={(e) => handleChangeQuestion(item.id, entryIndex, e.target.value)}
+              />
+              <DeleteButton
+                action={() => {
+                  handleRemoveEntry(item.id, entryIndex)
+                }}
+              />
+            </div>
+            {entry.responses.map((resp, respIdx) => (
+              <div key={respIdx} className={styles.responseItem}>
+                <input
+                  type="text"
+                  placeholder={t("botAnswerAbout")}
+                  disabled={!editing}
+                  value={resp}
+                  onChange={(e) =>
+                    handleChangeResponse(item.id, entryIndex, respIdx, e.target.value)
+                  }
+                />
+                <BlackDeleteButton
+                  className={styles.deleteButtonBlack}
+                  onClick={() => {
+                    const updated = [...userData.scheduledResponses];
+                    const index = updated.findIndex((el) => el.id === item.id);
+                    if (index !== -1) {
+                      updated[index].entries[entryIndex].responses.splice(respIdx, 1);
+                      setUserData({ ...userData, scheduledResponses: updated });
+                    }
+                  }}
+                />
+              </div>
+            ))}
 
-      {/* Botón para agregar más respuestas */}
-      <button
-        className={styles.addResponse}
-        onClick={() => handleAddAnswer(item.id, entryIndex)}
-      >
-        <AddGreen />
-      </button>
+            <button
+              className={styles.addResponse}
+              onClick={() => handleAddAnswer(item.id, entryIndex)}
+            >
+              <AddGreen />
+            </button>
 
-      {/* Botón para eliminar pregunta completa */}
-      {/* {item.entries.length > 1 && (
-        <button
-          onClick={() => handleRemoveEntry(item.id, entryIndex)}
-          style={{ color: "red" }}
-        >
-          Eliminar pregunta
-        </button>
-      )} */}
-    </div>
-  ))}
 
- 
-    {/* {t("addNewQuestion")} */}
-</div>
+          </div>
+        ))}
+
+
+      </div>
     </div>
   );
 };

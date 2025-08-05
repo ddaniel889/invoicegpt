@@ -24,7 +24,6 @@ const checkApiStatus = async () => {
       );
     } 
   } catch (error) {
-    console.log('not owrkin');
     console.error('API Check Failed:', error.message);
     await sendEmail(
       'info@aythen.com',

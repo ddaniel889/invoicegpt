@@ -58,7 +58,7 @@ const Status = ({
         s.id === id ? { ...s, status: newStatus } : s
       ),
     }));
-    setActivePopupId(null); // cerrar el popup
+    setActivePopupId(null); 
   };
 
   useEffect(() => {
@@ -142,7 +142,6 @@ const Status = ({
               }}
             />
 
-            {/* Popup de opciones de status */}
             {editing && activePopupId === statusItem.id && (
               <div className={styles.statusPopup} ref={popupRef}>
                 {statusOptions.map((option) => (
@@ -155,7 +154,6 @@ const Status = ({
                     }`}
                     onClick={() => handleStatusChange(statusItem.id, option)}
                   >
-                    {/* {t(option)} */}
                   </div>
                 ))}
               </div>

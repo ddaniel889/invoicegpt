@@ -6,13 +6,13 @@ import {
     useSensor,
     useSensors,
     PointerSensor,
-  } from "@dnd-kit/core";
-  import {
+} from "@dnd-kit/core";
+import {
     arrayMove,
     SortableContext,
     useSortable,
     verticalListSortingStrategy,
-  } from "@dnd-kit/sortable";
+} from "@dnd-kit/sortable";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -59,17 +59,17 @@ import { setShowModal } from "../../../../slices/userSlices";
 import { getTablesWithCounts, reorderedTable } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
 
-const HomeExplorer = ({ 
-    isOpen, 
-    setIsOpen, 
-    isTransparent, 
+const HomeExplorer = ({
+    isOpen,
+    setIsOpen,
+    isTransparent,
     setActiveFileExplore,
     activeFileExplore,
     zIndex,
     expanded,
     handleSidebarClose
 }) => {
-    const { t } = useTranslation(["Contacts","Assets"]);
+    const { t } = useTranslation(["Contacts", "Assets"]);
 
     const navigate = useNavigate();
     const dispatch = useDispatch();
@@ -80,16 +80,16 @@ const HomeExplorer = ({
         tablesSidebar
     } = useSelector((state) => state.user);
 
-    const sortByOrder = (arr) =>  {
+    const sortByOrder = (arr) => {
         if (!arr || !Array.isArray(arr)) return [];
         return [...arr].sort((a, b) => a.order - b.order);
-      }
-      const ordered = sortByOrder(tablesSidebar)
+    }
+    const ordered = sortByOrder(tablesSidebar)
     const [tables, setTables] = useState(ordered)
 
     useEffect(() => {
         setTables(ordered)
-    },[tablesSidebar])
+    }, [tablesSidebar])
 
 
     let isExpanded = isOpen;
@@ -97,7 +97,7 @@ const HomeExplorer = ({
     const [menuSections, setMenuSections] = useState([{
         name: t('expand'),
         icon: <IconExpand />,
-        iconContracted: <IconContracted style={{width:"30px", height:"30px"}}/>,
+        iconContracted: <IconContracted style={{ width: "30px", height: "30px" }} />,
         action: () => {
             if (isExpanded) {
                 setIsOpen(false);
@@ -109,15 +109,12 @@ const HomeExplorer = ({
         }
     }, {
         name: t('Panel'),
-        // label: "Panel",
         icon: <IconPanel />,
         action: () => {
-            // setIsOpen(false);
             navigate("/admin/home");
         }
     }, {
         name: t('Workflows'),
-        // label: "Workflows",
         icon: <IconWorkflows />,
         label: 200,
         action: () => {
@@ -126,10 +123,8 @@ const HomeExplorer = ({
         }
     }, {
         name: t('bots'),
-        // label: "Bots",
         icon: <IconBots />,
         action: () => {
-            // navigate("/admin/bot");
             dispatch(setShowModal('selectAgent'));
         }
     }, {
@@ -150,15 +145,7 @@ const HomeExplorer = ({
         action: () => {
             setIsOpen(true);
 
-            console.log('activeFileExplore', activeFileExplore)
             setActiveFileExplore(prev => !prev);
-            // if(activeFileExplore) {
-            //     setActiveFileExplore(false);
-            // } else {
-            // }
-            // setIsOpen(true);
-            // navigate("/admin/chats");
-            // setIsOpen(true);
         }
     }, {
         name: t('calendar'),
@@ -174,15 +161,12 @@ const HomeExplorer = ({
         name: t('newDocument'),
         icon: <IconAddTransaction />,
         action: () => {
-            // navigate("/admin/bill");
             dispatch(setShowModal('newBill'));
         }
     }, {
         name: t('uploadFile'),
         icon: <IconUpload />,
         action: () => {
-            // console.log("Upload");
-            // navigate("/admin/assets");
             dispatch(setShowModal('location'));
 
         }
@@ -190,10 +174,6 @@ const HomeExplorer = ({
         name: t('more'),
         icon: <IconMore />,
         action: () => {
-            console.log("More");
-            // setActiveTab(true);
-            // dispatch(setShowModal('more'));
-
 
             setMenuPoints(prevMenuPoints => {
                 const arr = prevMenuPoints.filter(item => item.disabled == false);
@@ -226,7 +206,6 @@ const HomeExplorer = ({
         icon: <IconAddTable />,
         disabled: true,
         action: () => {
-            console.log("Tables");
             navigate("/admin/tables");
         }
     }, {
@@ -234,8 +213,6 @@ const HomeExplorer = ({
         icon: <IconAddFolder />,
         disabled: true,
         action: () => {
-            console.log("Tables");
-            // alert(1)
             dispatch(setShowModal('createFolder'));
         }
     }, {
@@ -243,8 +220,6 @@ const HomeExplorer = ({
         icon: <IconAddContact />,
         disabled: true,
         action: () => {
-            console.log("Tables");
-            // navigate("/admin/contacts");
             dispatch(setShowModal('newContact'));
         }
     }, {
@@ -252,8 +227,6 @@ const HomeExplorer = ({
         icon: <IconAddAsset />,
         disabled: true,
         action: () => {
-            console.log("Tables");
-            // navigate("/admin/assets");
             dispatch(setShowModal('newAsset'));
         }
     }, {
@@ -261,18 +234,13 @@ const HomeExplorer = ({
         icon: <IconAddChat />,
         disabled: true,
         action: () => {
-            console.log("Tables");
-            // alert(2)
             navigate("/admin/chats");
-            // dispatch(setShowModal('newChat'));
         }
     }, {
         name: t('newWorkflow'),
         icon: <IconAddWorkflow />,
         disabled: true,
         action: () => {
-            console.log("Tables");
-            // alert(3)
             dispatch(setShowModal('automate'));
         }
     }, {
@@ -280,9 +248,6 @@ const HomeExplorer = ({
         icon: <IconAddEvent />,
         disabled: true,
         action: () => {
-            console.log("Tables");
-            // alert(5)
-            // dispatch(setShowModal('newEvent'));
             navigate("/admin/calendar/week");
         }
     }])
@@ -292,77 +257,36 @@ const HomeExplorer = ({
         name: t('less'),
         icon: <IconMore />,
         action: () => {
-            setMenuTable((prev) => prev - 1 )
+            setMenuTable((prev) => prev - 1)
         }
     }])
     const [more, setMore] = useState([
-    {
-        name: t('more'),
-        icon: <IconMore />,
-        action: () => {
-            setMenuTable((prev) => prev +1 )
-        }
-    }])
+        {
+            name: t('more'),
+            icon: <IconMore />,
+            action: () => {
+                setMenuTable((prev) => prev + 1)
+            }
+        }])
 
     const [menuTables, setMenuTables] = useState([{
         name: t('tables'),
         icon: <TableIconColor />,
-        // icon: <IconTables />,
         action: () => {
-            console.log("Tables");
-            // setActiveTab(true);
             navigate("/admin/tables");
         }
     },
-        //  {
-        //     name: "Documentos",
-        //     icon: <IconDocument />,
-        //     disabled: false,
-        //     label: 200,
-        //     action: () => {
-        //         // console.log("Tables");
-        //         navigate("/admin/docs/allDocs");
-        //     }
-        // }, {
-        //     name: "Activos",
-        //     icon: <IconAsset />,
-        //     disabled: false,
-        //     label: 300,
-        //     action: () => {
-        //         console.log("Tables");
-        //         navigate("/admin/assets");
-        //     }
-        // }, {
-        //     name: "Contactos",
-        //     icon: <IconContact />,
-        //     disabled: false,
-        //     label: 400,
-        //     action: () => {
-        //         console.log("Tables");
-        //         navigate("/admin/contacts");
-        //     }
-        // }, {
-        //     name: "Tabla",
-        //     icon: <IconAddFolder />,
-        //     disabled: false,
-        //     label: 500,
-        //     action: () => {
-        //         console.log("Tables");
-        //         navigate("/admin/tables");
-        //     }
-        // }
+
     ])
 
     const [menuMore, setMenuMore] = useState([{
         name: t('explorerCommunity'),
         icon: <IconExploreCommunity />,
         action: () => {
-            console.log("Tables");
             navigate('/admin/marketplace')
-            // dispatch(setShowModal('exploreCommunity'));
         }
     }, {
-        name: t('getPlus'), // Plan Plus
+        name: t('getPlus'),
         icon: <IconStar />,
         action: () => {
             dispatch(setShowModal('plus'));
@@ -371,10 +295,8 @@ const HomeExplorer = ({
         name: t('setting'),
         icon: <IconConf />,
         action: () => {
-            // console.log("Tables");
             let path = location.pathname.split("/");
 
-            console.log('path', path)
             if (path[2]) {
                 path = '/' + path[2]
             }
@@ -386,16 +308,12 @@ const HomeExplorer = ({
         name: t('helpCenter'),
         icon: <IconHelp />,
         action: () => {
-            // console.log("Tables");
-            // navigate("/help");
             window.open('/help', '_blank');
         }
     }, {
         name: t('sendSuggestion'),
         icon: <IconSuggestion />,
         action: () => {
-            // console.log("Tables");
-            // navigate("/contacts");
             window.open('/contacts', '_blank');
         }
     }
@@ -412,14 +330,10 @@ const HomeExplorer = ({
     }
 
     const typeIcons = {
-        // contacts: <IconContact />,
-        // docs: <IconDocument />,
-        // assets: <IconAsset />,
-        // blank: <IconTables />,
-        contacts: <ContactIconColor/>,
-    docs: <DocIconColor />,
-    assets: <AssetIconColor />,
-    blank: <TableIconColor />,
+        contacts: <ContactIconColor />,
+        docs: <DocIconColor />,
+        assets: <AssetIconColor />,
+        blank: <TableIconColor />,
     };
 
     useEffect(() => {
@@ -437,75 +351,19 @@ const HomeExplorer = ({
         if (!over) return;
 
         if (active.id !== over.id) {
-          const oldIndex = tables.findIndex((p) => p._id === active.id);
-          const newIndex = tables.findIndex((p) => p._id === over.id);
+            const oldIndex = tables.findIndex((p) => p._id === active.id);
+            const newIndex = tables.findIndex((p) => p._id === over.id);
 
-          const reordered = arrayMove(tables, oldIndex, newIndex);
+            const reordered = arrayMove(tables, oldIndex, newIndex);
 
 
-          setTables(reordered);
+            setTables(reordered);
 
             dispatch(reorderedTable(reordered))
-    
-        //   if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
-        //     if (assetTableId) {
-        //       const fn = async () => {
-        //         await dispatch(createVariable({
-        //           variableData: {
-        //             category: "tableView", title: "tableView",
-        //             type: "tableView",
-        //             parametersTables: { ...tableView.parametersTables, [assetTableId]: reordered }
-        //           }
-        //         }));
-        //         dispatch(getVariable({ type: 'tableView' }))
-        //       }
-        //       fn()
-        //     }
-        //     else {
-        //       const fn = async () => {
-        //         await dispatch(createVariable({
-        //           variableData: {
-        //             category: "tableView", title: "tableView",
-        //             type: "tableView",
-        //             parametersAssets: reordered
-        //           }
-        //         }));
-        //         dispatch(getVariable({ type: 'tableView' }))
-        //       }
-        //       fn()
-        //     }
-        //   }
-        //   else if (location?.pathname?.split("/")?.find(path => path == "contacts") || tableType == "contacts") {
-    
-        //     if (contactTableId) {
-        //       const fn = async () => {
-        //         await dispatch(createVariable({
-        //           variableData: {
-        //             category: "tableView", title: "tableView",
-        //             type: "tableView",
-        //             parametersTables: { ...tableView.parametersTables, [contactTableId]: reordered }
-        //           }
-        //         }));
-        //         dispatch(getVariable({ type: 'tableView' }))
-        //       }
-        //       fn()
-        //     } else {
-    
-        //       const fn = async () => {
-        //         await dispatch(createVariable({
-        //           variableData: {
-        //             category: "tableView", title: "tableView",
-        //             type: "tableView",
-        //             parametersContacts: reordered
-        //           }
-        //         }));
-        //         dispatch(getVariable({ type: 'tableView' }))
-        //       }
-        //       fn()
-        //     }
-        //   }
+
+
         }
-      };
+    };
 
 
     return (
@@ -541,10 +399,10 @@ const HomeExplorer = ({
                             onMouseLeave={(e) => isHover(null)}
                         >
                             <div className={styles.menuItemIcon}>
-                                {item.name ==  t('expand') && isOpen ? item.iconContracted : item.icon}
-                                {item.label && isOpen &&  (
-                                <label>{item.label}</label>
-                            )}
+                                {item.name == t('expand') && isOpen ? item.iconContracted : item.icon}
+                                {item.label && isOpen && (
+                                    <label>{item.label}</label>
+                                )}
                             </div>
                             <span>{item.name}</span>
                             {item.label && (
@@ -583,7 +441,8 @@ const HomeExplorer = ({
                         <div
                             key={item.name}
                             className={styles.menuItem}
-                            onClick={() => {item.action()
+                            onClick={() => {
+                                item.action()
                                 handleSidebarClose && handleSidebarClose()
                             }}
                             style={{
@@ -592,113 +451,92 @@ const HomeExplorer = ({
                             onMouseEnter={(e) => isHover(e, item.name)}
                             onMouseLeave={(e) => isHover(null)}
                         >
-                            <div className={styles.menuItemIcon} style={{color:item.color}} >
+                            <div className={styles.menuItemIcon} style={{ color: item.color }} >
                                 {item.icon}
                             </div>
                             <span>{item.name}</span>
                             {item.label && (
                                 <label>{item.label}</label>
-                            )} 
+                            )}
                         </div>
                     ))}
 
 
 
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={tables?.length > 0 ? tables?.slice(0,( menuTable + 1) * tablePagination ).map(p => p._id) : []} strategy={verticalListSortingStrategy}>
-            <ul>
-              {/* {console.log("parameters", parameters)  }
-          {console.log(parameters?.filter((item) =>
-            item.name.toLowerCase().includes(searchTerm.toLowerCase()) && item.delete == false
-          ))} */}
-              {tables?.slice(0,( menuTable + 1) * tablePagination ).map((table, index) => (
-                <SortableItem
-                  key={table._id}
-                  parameter={table}
-                  index={index}
-                  action={() => {navigate(`/admin/tables/${table._id}`)
-                  handleSidebarClose && handleSidebarClose()}}
-                father={'homeExplorerTable'}
-                TruncatedText={TruncatedText}
-                typeIcons={typeIcons}
-                isOpen={isOpen}
-                isHover={isHover}
-                />
-              ))}
-            </ul>
-          </SortableContext>
-        </DndContext>
+                    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                        <SortableContext items={tables?.length > 0 ? tables?.slice(0, (menuTable + 1) * tablePagination).map(p => p._id) : []} strategy={verticalListSortingStrategy}>
+                            <ul>
+
+                                {tables?.slice(0, (menuTable + 1) * tablePagination).map((table, index) => (
+                                    <SortableItem
+                                        key={table._id}
+                                        parameter={table}
+                                        index={index}
+                                        action={() => {
+                                            navigate(`/admin/tables/${table._id}`)
+                                            handleSidebarClose && handleSidebarClose()
+                                        }}
+                                        father={'homeExplorerTable'}
+                                        TruncatedText={TruncatedText}
+                                        typeIcons={typeIcons}
+                                        isOpen={isOpen}
+                                        isHover={isHover}
+                                    />
+                                ))}
+                            </ul>
+                        </SortableContext>
+                    </DndContext>
 
 
-                    {/* {tablesSidebar.slice(0,( menuTable + 1) * tablePagination ).map((item) => (
-                        <div
-                            key={item._id}
-                            className={styles.menuItem}
-                            onClick={() => {navigate(`/admin/tables/${item._id}`)
-                            handleSidebarClose && handleSidebarClose()}}
-                            onMouseEnter={(e) => isHover(e, item.name)}
-                            onMouseLeave={(e) => isHover(null)}
-                        >
-                            <div className={`${styles.menuItemIcon} ${styles.tablesIcon}`} style={{color:item.color}}>
-                                {typeIcons[item.type] || typeIcons['contacts']}
-                                 {item.rowCount > 0 && isOpen &&  (
-                                <label>{item.rowCount}</label>
-                            )}
+
+                    {menuTable > 0 &&
+                        (less.map((item) => (
+                            <div
+                                key={item.name}
+                                className={styles.menuItem}
+                                onClick={() => {
+                                    item.action()
+                                    handleSidebarClose && handleSidebarClose()
+                                }}
+                                style={{
+                                    display: item.disabled ? "none" : "flex"
+                                }}
+                                onMouseEnter={(e) => isHover(e, item.name)}
+                                onMouseLeave={(e) => isHover(null)}
+                            >
+                                <div className={styles.menuItemIcon}>
+                                    <p style={{ fontSize: "40px" }}>-</p>
+                                </div>
+                                <span>{item.name}</span>
+                                {item.label && (
+                                    <label>{item.label}</label>
+                                )}
                             </div>
-                           { !isOpen && <TruncatedText style={{ width: "100%" }} text={item.name || t(item.type)} />}
-                            {item.rowCount > 0 && (
-                                <label>{item.rowCount}</label>
-                            )}
-                        </div>
-                    ))} */}
-                    {menuTable > 0 &&  
-                      (  less.map((item) => (
-                         <div
-                         key={item.name}
-                         className={styles.menuItem}
-                         onClick={() => {
-                             item.action()
-                             handleSidebarClose && handleSidebarClose()
-                         }}
-                         style={{
-                             display: item.disabled ? "none" : "flex"
-                         }}
-                         onMouseEnter={(e) => isHover(e, item.name)}
-                         onMouseLeave={(e) => isHover(null)}
-                     >
-                         <div className={styles.menuItemIcon}>
-                             {/* {item.icon} */} <p style={{fontSize:"40px"}}>-</p> 
-                         </div>
-                         <span>{item.name}</span>
-                         {item.label && (
-                             <label>{item.label}</label>
-                         )}
-                     </div>
-                    )))}
-                     {(tables.length > 4 &&  (menuTable + 1) * tablePagination < tables.length )&& 
-                      (  more.map((item) => (
-                         <div
-                         key={item.name}
-                         className={styles.menuItem}
-                         onClick={() => {
-                             item.action()
-                             handleSidebarClose && handleSidebarClose()
-                         }}
-                         style={{
-                             display: item.disabled ? "none" : "flex"
-                         }}
-                         onMouseEnter={(e) => isHover(e, item.name)}
-                         onMouseLeave={(e) => isHover(null)}
-                     >
-                         <div className={styles.menuItemIcon}>
-                             {item.icon}
-                         </div>
-                         <span>{item.name}</span>
-                         {item.label && (
-                             <label>{item.label}</label>
-                         )}
-                     </div>
-                    )))}
+                        )))}
+                    {(tables.length > 4 && (menuTable + 1) * tablePagination < tables.length) &&
+                        (more.map((item) => (
+                            <div
+                                key={item.name}
+                                className={styles.menuItem}
+                                onClick={() => {
+                                    item.action()
+                                    handleSidebarClose && handleSidebarClose()
+                                }}
+                                style={{
+                                    display: item.disabled ? "none" : "flex"
+                                }}
+                                onMouseEnter={(e) => isHover(e, item.name)}
+                                onMouseLeave={(e) => isHover(null)}
+                            >
+                                <div className={styles.menuItemIcon}>
+                                    {item.icon}
+                                </div>
+                                <span>{item.name}</span>
+                                {item.label && (
+                                    <label>{item.label}</label>
+                                )}
+                            </div>
+                        )))}
                     <div>
 
                         imposible
@@ -709,7 +547,8 @@ const HomeExplorer = ({
                         <div
                             key={item.name}
                             className={styles.menuItem}
-                            onClick={() => {item.action()
+                            onClick={() => {
+                                item.action()
                                 handleSidebarClose && handleSidebarClose()
                             }}
                             style={{
@@ -729,14 +568,12 @@ const HomeExplorer = ({
                     ))}
                 </div>
             </div>
-            {/* {isHoverPoint && ( */}
             {isHoverPoint && (
                 <div
                     className={`${styles.tooltip} ${isOpen ? styles.active : ""}`}
                     style={{
                         position: "absolute",
                         top: isHoverPoint?.y || 100,
-                        // left: isHoverPoint?.x || 40,
                         left: 64,
                         zIndex: 1000
                     }}>
@@ -745,7 +582,6 @@ const HomeExplorer = ({
             )}
 
 
-            {/* <TableInfo /> */}
         </>
     );
 };

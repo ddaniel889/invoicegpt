@@ -73,10 +73,8 @@ export default function TablesContainer ({
               minWidth: "10px",
               color: "black",
             }}
-            // arrowColorCustom={index != null  && colors[index]}
             arrowSizeCustom={12}
             stateStripe={false}
-            // generalDropdownHeader={{fontWeight: "bold"}}
             tableSelectedColor={tableSelectedColor}
             setTableSelectedColor={setTableSelectedColor} />
         </div>

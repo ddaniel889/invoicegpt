@@ -74,11 +74,8 @@ const Device = ({
 
 
           const subscription = await registration.pushManager.getSubscription();
-          console.log('\n\nconvertedVapidKey', subscription)
 
           if (subscription) {
-
-            // Get device info
             const userAgent = navigator.userAgent;
             const deviceInfo = {
               type: (() => {
@@ -113,14 +110,11 @@ const Device = ({
               })()
             };
 
-            // subscription.deviceInfo = await deviceInfo;
-            // console.log('\n\nsubscription', subscription)
 
             const response = await dispatch(updateSubscription({
               subscription,
               deviceInfo
             }))
-            console.log('\n\nresponse', response)
           } else {
             const response = await fetch('/api/notifications/vapidPublicKey');
             const vapidPublicKey = await response.text();
@@ -150,7 +144,6 @@ const Device = ({
       }
 
       const permission = await Notification.requestPermission();
-      console.log('\n\npermission', permission)
       if (permission !== 'granted') {
         throw new Error('Permiso denegado');
       }
@@ -163,7 +156,6 @@ const Device = ({
         id: Math.random().toString(36).substr(2, 9)
       };
 
-      console.log('\n\ntestData', testData)
 
       swRegistration.active.postMessage({
         type: 'NOTIFICATION_SENT',
@@ -184,7 +176,6 @@ const Device = ({
   };
 
   navigator.serviceWorker.getRegistration().then(reg => {
-    console.log('Service Worker registrado:', reg);
   });
 
   return (

@@ -216,18 +216,10 @@ const addDoc = async ({
     try {
 
         const dbTemplate = await connectDB(`db_${userId}_template`)
-        // const template = await dbTemplate.get(docId)
-
-        // console.log('template', template)
-
 
         const existingDocId = null
         const existingHtml = null
 
-        // console.log('existingDocId', existingDocId)
-        // console.log('existingHtml', existingHtml)
-
-        // Construir el prompt para el generador de documentos
         let documentPrompt = `
   Eres un asistente especializado en la creación de documentos profesionales con múltiples páginas utilizando un conjunto de funciones HTML predefinidas.
   
@@ -397,7 +389,6 @@ const addDoc = async ({
   , 1, "Página Principal")
   `
 
-        // Llamar a OpenAI para generar el documento
         const documentResponse = await axios.post("https://api.openai.com/v1/chat/completions", {
             model: "gpt-4o-mini",
             temperature: 0.7,
@@ -414,14 +405,10 @@ const addDoc = async ({
         });
 
         const generatedCode = documentResponse.data.choices[0].message.content
-        console.log('Generated document code:', generatedCode)
 
-        // El código ya viene sin bloques markdown, usarlo directamente
         const documentCode = generatedCode.trim()
 
-        // Ejecutar el código JavaScript para generar el HTML
         const htmlFunctions = {
-            // Nuevas funciones para páginas
             page: (content, pageNumber, title) => `
        <div class="page" id="page-${pageNumber}" data-page="${pageNumber}" data-title="${title}">
          <div class="page-content">
@@ -448,7 +435,6 @@ const addDoc = async ({
      `,
             pageBreak: () => '<section id="page-break-' + uuidv4() + '" class="page-break"></section>',
 
-            // Funciones HTML existentes - todas envueltas en secciones con uuidv4
             title1: (text, id = null) => `<section id="${id || 'title1-' + uuidv4()}"><h1>${text}</h1></section>`,
             title2: (text, id = null) => `<section id="${id || 'title2-' + uuidv4()}"><h2>${text}</h2></section>`,
             title3: (text, id = null) => `<section id="${id || 'title3-' + uuidv4()}"><h3>${text}</h3></section>`,
@@ -491,17 +477,12 @@ const addDoc = async ({
             option: (text, value) => `<section id="option-' + uuidv4() + '"><option value="${value}">${text}</option></section>`
         }
 
-        // Ejecutar el código del documento de manera segura
         const generatedHtml = (function () {
             const { page, pageHeader, pageFooter, pageBreak, title1, title2, title3, title4, title5, title6, paragraph, strong, em, code, pre, blockquote, ul, ol, li, a, img, div, span, section, article, aside, header, footer, nav, main, table, hr, br, form, input, textarea, button, label, select, option } = htmlFunctions;
             return eval(documentCode);
         })()
 
-        console.log('Generated HTML:', generatedHtml)
 
-        // Agregar CSS y JavaScript para la navegación de páginas
-
-        // Combinar HTML generado con estilos y scripts
         const completeHtml = '<div class="document-container">' + generatedHtml + '</div>'
 
 
@@ -510,7 +491,6 @@ const addDoc = async ({
             html: completeHtml,
             code: documentCode,
             prompt: prompt,
-            // data: json_response.data || {},
             createdAt: existingDocId ? undefined : new Date().toISOString(),
             updatedAt: new Date().toISOString(),
         }
@@ -538,34 +518,7 @@ const addDoc = async ({
         })
 
 
-        // Guardar el documento en la base de datos
-        //  const dbDocs = await connectDB(`db_${id}_docs`)
-        //  const docData = {
-        //    _id: existingDocId || uuidv4(),
-        //    html: completeHtml,
-        //    code: documentCode,
-        //    prompt: prompt,
-        //    data: json_response.data || {},
-        //    createdAt: existingDocId ? undefined : new Date().toISOString(),
-        //    updatedAt: new Date().toISOString(),
-        //  }
 
-        //  await dbDocs.insert(docData)
-
-
-
-
-        // -----
-
-        // await sendTextData({
-        //   res,
-        //   data: {
-        //     timestamp: timestamp,
-        //     status: 200,
-        //     message: 'addDoc',
-        //   },
-        //   type: 'doc',
-        // })
 
         const dbChat = await connectDB(`db_${userId}_chat`)
         const chat = await dbChat.get(chatId)
@@ -589,15 +542,6 @@ const addDoc = async ({
 
         await dbChat.insert(chat)
 
-        // await sendTextData({
-        //   res,
-        //   data: {
-        //     timestamp: timestamp,
-        //     status: 201,
-        //     message: 'addDoc',
-        //   },
-        //   type: 'fn',
-        // })
     } catch (error) {
         console.error('Error in addDoc:', error);
     }
@@ -647,15 +591,6 @@ const openDoc = async ({
 
         await dbChat.insert(chat)
 
-        // await sendTextData({
-        //   res,
-        //   data: {
-        //     timestamp: timestamp,
-        //     status: 201,
-        //     message: 'openDoc',
-        //   },
-        //   type: 'fn',
-        // })
 
     } catch (error) {
         console.error('Error in openDoc:', error);

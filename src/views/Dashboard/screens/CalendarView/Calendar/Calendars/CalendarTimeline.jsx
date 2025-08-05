@@ -301,7 +301,6 @@ const CalendarTimeline = ({scrollX}) => {
 			setTimeout(() => {
 			handleEvent()
 		}, 200)
-			// // dispatch(setModal(<EventCreationPopUp />))
 		}
 	}
 
@@ -341,7 +340,6 @@ const CalendarTimeline = ({scrollX}) => {
 							}}
 							className={styles.hourItem}
 						>
-							{console.log('esto es scrollX',scrollX)}
 							<div className={scrollX < 60 ? styles.hourTextAbsolute : styles.hourText} style={ {left: scrollX < 60  && `${-50 + scrollX }px`}}>
 								{hourFormat === '1:00pm' ? hour : convertTo24Hour(hour)}
 							</div>

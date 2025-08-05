@@ -33,7 +33,6 @@ const InviteToWorkspace = ({
   };
 
   const isValidEmail = (email) => {
-    // validación básica de email
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   };
   
@@ -54,34 +53,31 @@ const InviteToWorkspace = ({
       setErrorMessage(null);
     }
   
-    // Normalizar y validar emails (puede ser uno o varios separados por coma)
     const raw = userToInvite.userEmail;
     const emails = raw
       .split(",")
       .map((e) => e.trim())
-      .filter((e) => e); // quitar vacíos por si hay comas extra
+      .filter((e) => e);
   
     const invalid = emails.filter((e) => !isValidEmail(e));
     if (invalid.length > 0) {
       setErrorMessage({
-        message: t("invalidEmails", { emails: invalid.join(", ") }), // puedes tener clave i18n
+        message: t("invalidEmails", { emails: invalid.join(", ") }), 
         type: "email",
       });
       return;
     }
   
-    // todo bien, invitar
     const res = await dispatch(
       inviteMembersToWorkspaceAction({
-        emails: emails, // puede ser string o array según tu backend acepte
+        emails: emails, 
         workspaceId: workspaceData._id,
         role: userToInvite.role,
       })
     );
-    console.log("respuesta de invitar miembros", res);
     if(res?.payload?.notFoundEmails?.length > 0 || res?.payload?.code == 'NO_ACCOUNTS_FOUND') {
       setErrorMessage({
-        message: t("someEmailsNotFound", { emails: res?.payload?.notFoundEmails.join(", ") }), // puedes tener clave i18n
+        message: t("someEmailsNotFound", { emails: res?.payload?.notFoundEmails.join(", ") }),
         type: "emailsNotFound",
       });
     }else{

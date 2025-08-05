@@ -20,8 +20,6 @@ import { loginToManager, getAllNotificationsNotViewed } from "./actions/user";
 import { getAllUserAutomations } from "./actions/automate";
 import { getUserFiles } from "./actions/scaleway";
 
-
-// import { AppProvider } from "./context/AppContext.js";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 
 import store from "./utils/store";
@@ -34,7 +32,6 @@ import FreeTrial from "./views/Dashboard/screens/FreeTrial/FreeTrial.jsx";
 import DashboardLogin from "./views/Dashboard/screens/DashboardLogin/DashboardLogin.jsx";
 
 import Transactions from "./views/Dashboard/screens/Transactions/Transactions.jsx";
-// import UnPayment from "./views/Dashboard/screens/UnPayment/UnPayment.jsx";
 import ArticlesTransactions from "./views/Dashboard/screens/ArticlesTransactions/ArticlesTransactions.jsx";
 import Assets from "./views/Dashboard/screens/Assets/Assets.jsx";
 import NewAsset from "./views/Dashboard/components/NewAsset/NewAsset.jsx"
@@ -62,10 +59,6 @@ import CalendarView from "./views/Dashboard/screens/CalendarView/CalendarView.js
 
 import NewsView from "./views/Dashboard/screens/News/News.jsx";
 
-// import NotificationDemo from "./components/NotificationDemo.jsx";
-
-
-
 import PanelTemplateWrapper from "./views/Dashboard/components/PanelTemplate/PanelTemplateWrapper.jsx";
 
 import ExploreCommuniti from "./views/Dashboard/screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
@@ -85,7 +78,6 @@ const Layout = () => {
     const location = useLocation();
     const backgroundLocation = location.state?.backgroundLocation;
     const {userFiles} =    useSelector((state) => state.scaleway);
-    // const state = location.state;
 
     const dispatch = useDispatch();
 
@@ -111,14 +103,11 @@ const Layout = () => {
     let component = <Loading />;
 
 
-    // let userData = null;
-
     useEffect(() => {
       const checkUser = async () => {
         let user = await localStorage.getItem("user");
         if (user) {
           const userData = JSON.parse(user);
-          console.log('userData', userData)
 
           if (userData?.accessToken) {
             dispatch(
@@ -135,8 +124,6 @@ const Layout = () => {
     }, []);
 
 
-    // -------------------------------------------------------------
-
     const getNotificationsFnPending = async () => {
       try {
         const response = await dispatch(
@@ -146,58 +133,6 @@ const Layout = () => {
         console.error("Error fetching notifications:", error);
       }
     };
-
-
-    // useEffect(() => {
-    //   const checkUser = async () => {
-    //     let user = await localStorage.getItem("user");
-    //     if (user) {
-    //       const userData = JSON.parse(user);
-
-    //       if (userData?.accessToken) {
-    //         dispatch(
-    //           loginToManager({
-    //             accessToken: userData?.accessToken,
-    //           })
-    //         );
-
-    //         // dispatch(
-    //         //   getAllUserAutomations({
-    //         //     userId: user.id,
-    //         //     token: parsedUser.accessToken,
-    //         //   })
-    //         // );
-    //         // dispatch(
-    //         //   getUserFiles({ userId: user.id, token: parsedUser.accessToken })
-    //         // );
-
-    //         // getNotificationsFnPending().then()
-
-    //       }
-    //     }
-    //   };
-    //   checkUser();
-    // }, []);
-
-    // useEffect(() => {
-    //   const userLocalStorage = localStorage.getItem("user");
-    //   const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
-
-    //   if (user && user.id && parsedUser && parsedUser.accessToken) {
-    //     // dispatch(
-    //     //   getAllUserAutomations({
-    //     //     userId: user.id,
-    //     //     token: parsedUser.accessToken,
-    //     //   })
-    //     // );
-    //     // dispatch(
-    //     //   getUserFiles({ userId: user.id, token: parsedUser.accessToken })
-    //     // );
-    //     //   getNotificationsFnPending().then()
-    //   }
-    // }, [user, localStorage.getItem("user")]);
-
-    // -------------------------------------------------------------
 
 
     useEffect(() => {
@@ -213,34 +148,15 @@ const Layout = () => {
 
       }, 666);
 
-      // ---------------
-      // if (user) {
-      //   console.log('automate', user)
-      //   dispatch(
-      //     getAllUserAutomations({
-      //       userId: user.id,
-      //       token: user.accessToken,
-      //     })
-      //   );
-      //   dispatch(
-      //     getUserFiles({
-      //       userId: user.id,
-      //       token: user.accessToken
-      //     })
-      //   );
-
-      //   getNotificationsFnPending().then()
-      // }
+     
 
       return () => clearTimeout(timer);
     }, [user]);
 
     useEffect(() => {
-      console.log('entra en useEffect de index')
       if (user) {
         const userLocalStorage = localStorage.getItem("user");
         const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
-        console.log('automate', user)
         dispatch(
           getAllUserAutomations({
             userId: user.id,
@@ -282,22 +198,11 @@ const Layout = () => {
       }
     }, [theme, colorCustom]);
 
-    // const [isLoading, setIsLoading] = useState(true);
-
     if (!init || isLoading || loading) {
       return component;
-      // if(isLoading) {
-      //   return <Loading />;
-      // } 
+ 
     }
 
-    // if (!user) {
-    //   return (
-    //     <Routes>
-    //       <Route path="*" element={<LandingPage />} />
-    //     </Routes>
-    //   );
-    // }
 
     return (
       <>
@@ -307,7 +212,6 @@ const Layout = () => {
           <Route path="/tables/:id/settings/*" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
           <Route path="/tables/:id" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
 
-          {/* <Route path="/api" element={<PanelTemplateWrapper><ApiPage /></PanelTemplateWrapper>}></Route> */}
 
           <Route path="/news" element={<PanelTemplateWrapper><NewsView /></PanelTemplateWrapper>}></Route>
           <Route path="/news/*" element={<PanelTemplateWrapper><NewsView /></PanelTemplateWrapper>}></Route>
@@ -367,7 +271,6 @@ const Layout = () => {
       <I18nextProvider i18n={i18n}>
         <DndProvider backend={HTML5Backend}>
           <Provider store={store}>
-            {/* <AppProvider> */}
             <AuthProvider>
               <BrowserRouter>
                 <Routes >
@@ -398,7 +301,6 @@ const Layout = () => {
                 </Routes>
               </BrowserRouter>
             </AuthProvider>
-            {/* </AppProvider> */}
           </Provider>
         </DndProvider>
       </I18nextProvider>

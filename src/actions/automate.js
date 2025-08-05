@@ -130,7 +130,6 @@ export const getAllUserAutomations = createAsyncThunk(
         }
       );
 
-      console.log('res.data automate', res.data)
 
       return res.data;
     } catch (error) {
@@ -895,10 +894,6 @@ export const telematelFiles = createAsyncThunk("automate/telematelFiles", async 
 });
 
 
-
-
-/***********************************/
-
 export const scrapApi = 
 createAsyncThunk("automate/scrapApi", async (data, { rejectWithValue }) => {
   try {
@@ -914,7 +909,6 @@ createAsyncThunk("automate/scrapApi", async (data, { rejectWithValue }) => {
       },
     });
 
-    console.log("res", res);
 
     return res.data;
   } catch (error) {

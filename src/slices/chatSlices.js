@@ -26,7 +26,6 @@ const chatSlice = createSlice({
   },
   reducers: {
     setSelectedAgent: (state, action) => {
-      console.log("action.payload", action.payload);
       state.selectedAgent = action.payload;
     },
     setMessages: (state, action) => {
@@ -55,7 +54,6 @@ const chatSlice = createSlice({
     },
     updateMessageByDocId: (state, action) => {
       const { docId, newText } = action.payload;
-      // Actualizar en currentChat.messages
       if (state.currentChat.messages) {
         const messageIndex = state.currentChat.messages.findIndex(
           message => message.docId === docId
@@ -67,7 +65,6 @@ const chatSlice = createSlice({
           };
         }
       }
-      // Actualizar en messages (para compatibilidad)
       if (state.messages) {
         const messageIndex = state.messages.findIndex(
           message => message.docId === docId

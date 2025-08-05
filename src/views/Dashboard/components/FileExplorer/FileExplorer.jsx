@@ -8,22 +8,12 @@ import { ReactComponent as DownloadIcon } from "../../assets/downloadIconGray.sv
 import horizontalDots from "../../assets/S3/horizontalDots.svg";
 import filterIcon from "../../assets/S3/filterIconBars.svg";
 import filterIconGreen from "../../assets/filtersIconBarGreen.svg";
-// import Image from "../../assets/image-icon.svg";
 
 import { MutatingDots } from "react-loader-spinner";
-// import pdfIcon from "../../assets/PdfCircle.svg";
-// import xmlIcon from "../../assets/XmlsCircle.svg";
-// import htmlIcon from "../../assets/htmlIcon.svg";
-// import jsonIcon from "../../assets/jsonIcon.svg";
-// import pngIcon from "../../assets/pngIcon.svg";
 import { ReactComponent as HouseIcon } from "../../assets/HouseIcon.svg";
 import { ReactComponent as ArrowRightText } from "../../assets/arrowRightText.svg";
 import pdfIcon2 from "../../assets/pdfIcon2.svg";
 import imageIcon2 from "../../assets/imageIcon2.svg";
-// import menuIcon from "../../assets/menuIconBlack.svg";
-// import ImageEmpty from "../../assets/ImageEmpty.svg";
-// import { FaRegFilePdf } from "react-icons/fa";
-// import { TbFileTypeXml, TbFileTypeHtml } from "react-icons/tb";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -32,17 +22,12 @@ import {
   setUserFiles,
 } from "../../../../slices/scalewaySlices";
 import l from "../../assets/lIcon.svg";
-// import cmd from "../../assets/cmd.svg";
 import {
-  // createFolder,
   deleteObject,
   duplicateFolderFiles,
   getUserFiles,
-  // getUserFiles,
   moveObject,
-  // updateNameFileS3,
   updateNameFolderS3,
-  // updateObjectNameInS3,
   uploadFiles,
 } from "../../../../actions/scaleway";
 import SelectLocation from "../SelectLocation/SelectLocation";
@@ -52,9 +37,9 @@ import FilesFilterModal from "../FilesFilterModal/FilesFilterModal";
 import SearchIconWithIcon from "../SearchIconWithIcon/SearchIconWithIcon";
 import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
-// import GetPlusButton from "../GetPlusButton/GetPlusButton";
-// import useSwipe from "../../../../utils/useSwipe";
+
 import { deleteManyPDF, deletePDF, fetchMetadataPDF, handleFileUpdate, handleFileUpload, moveManyFileLocally } from "../../../../utils/pdfUtils";
+
 import { useTranslation } from "react-i18next";
 import { selectDocument,setGlobalSearch} from "../../../../slices/userSlices";
 import TruncatedText from "./TruncatedText/TruncatedText";
@@ -62,14 +47,7 @@ import { getAssetsByTags } from "../../../../actions/assets";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
 export default function FileExplorer({
   isOpen,
-  // setIsOpen,
-  // toggleMenu,
-  // setMobileSelectedDocument,
-  // mobileSelectedDocument,
-  // pagePath,
-  // setSwiped,
   swiped,
-  // setSelectedPdf,
   leftWidth,
   setSelectedFileS3,
   setFileNameS3,
@@ -444,54 +422,9 @@ export default function FileExplorer({
   const filteredFiles = useMemo(() => {
     if (!userFiles) return [];
 
-    let processedFiles = userFiles; // Ahora la lógica de filtrado se aplicará a esta variable
+    let processedFiles = userFiles; 
     
-    console.log('\n\nuserFiles', userFiles)
-    console.log('\n\nuserFilters', userFilters)
-    // if (!userFilters) {
-    //   const lowerSearchTerm = searchTerm.trim().toLowerCase();
-    //   const result = userFiles.filter((item) => {
-    //     const isFolder = item.Key.endsWith("/");
-    //     const fileName = isFolder
-    //       ? item.Key.split("/").slice(-2, -1)[0]
-    //       : item.Key.split("/").pop();
 
-    //     const normalizedCurrentPath = currentPath?.replace(/\/$/, "");
-    //     const normalizedItemPath = item?.Key?.replace(/\/$/, "");
-
-    //     const currentSegments = normalizedCurrentPath?.split("/");
-    //     const itemSegments = normalizedItemPath?.split("/");
-
-    //     const isChildOfCurrent =
-    //       itemSegments?.slice(0, currentSegments?.length).join("/") ===
-    //       currentSegments?.join("/");
-
-    //     const isOneLevelDeeper =
-    //       itemSegments?.length === currentSegments?.length + 1;
-
-    //     const isNotSameAsCurrent = normalizedItemPath !== normalizedCurrentPath;
-
-    //     const nameMatches =
-    //       !lowerSearchTerm || fileName?.toLowerCase().includes(lowerSearchTerm);
-
-    //     return (
-    //       isChildOfCurrent &&
-    //       isOneLevelDeeper &&
-    //       isNotSameAsCurrent &&
-    //       nameMatches
-    //     );
-    //   });
-
-    //   result.sort((a, b) => {
-    //     const isFolderA = a.Key.endsWith("/");
-    //     const isFolderB = b.Key.endsWith("/");
-    //     if (isFolderA && !isFolderB) return -1;
-    //     if (!isFolderA && isFolderB) return 1;
-    //     return 0;
-    //   });
-
-    //   return result;
-    // }
 
     const {
       keyWord = "",
@@ -506,15 +439,13 @@ export default function FileExplorer({
     const lowerKeyWord = keyWord.toLowerCase().trim();
     const lowerSearchTerm = searchTerm.trim().toLowerCase();
 
-    let filesWithNames = processedFiles.map(item => { // Usar processedFiles aquí
+    let filesWithNames = processedFiles.map(item => {
       const isFolder = item.Key.endsWith("/");
       const fileName = isFolder
         ? item.Key.split("/").slice(-2, -1)[0]
         : item.Key.split("/").pop().split("_").slice(1).join("_");
       return { ...item, fileName: fileName }
     })
-    // Después del mapeo
-    console.log("→ filesWithNames", filesWithNames.length);
     let baseFiltered = filesWithNames.filter((item) => {
       const isFolder = item.Key.endsWith("/");
       const fileName = isFolder
@@ -528,8 +459,6 @@ export default function FileExplorer({
       }
     });
 
-    // Después del filtro por `searchTerm`
-    console.log("→ baseFiltered", baseFiltered.length);
     let finalFiltered = baseFiltered.filter((item) => {
       const isFolder = item.Key.endsWith("/");
       const fileName = isFolder
@@ -538,30 +467,17 @@ export default function FileExplorer({
 
 
       if (lowerKeyWord) {
-        console.log('3333')
         if (!fileName.toLowerCase().includes(lowerKeyWord)) {
-          console.log('444')
           return false;
         }
       }
 
-      // if (selectedTags.length > 0) {
-      //   const hasAtLeastOneTag = selectedTags.some((tag) =>
-      //     fileName.toLowerCase().includes(tag.toLowerCase())
-      //   );
-      //   if (!hasAtLeastOneTag) {
-      //     return false;
-      //   }
-      // }
-      // ✅ Filtrar por IDs si hay resultados de getAssetsByTags
       if (Array.isArray(filteredAssetIds)) {
         if (filteredAssetIds.length === 0) {
-          // Si filteredAssetIds está vacío, y hay un filtro activo, no debe retornar nada.
-          // De lo contrario, si no hay filtro, debe retornar todos los archivos.
           if (userFilters && (userFilters?.selectedTags?.length > 0)) {
-            return false; // Si hay filtro de tags y no hay coincidencias, no mostrar el archivo
+            return false; 
           } else {
-            return true; // No hay filtro de tags o el filtro no tiene nada seleccionado
+            return true; 
           }
         }
         const fileKeyName = item.Key.split("/").pop(); // ej: FILE-uuid_nombre.pdf
@@ -576,21 +492,18 @@ export default function FileExplorer({
       if (selectedCategory === "Imagenes") {
         const extension = fileName.split(".").pop()?.toLowerCase() || "";
         const imageExtensions = ["png", "jpg", "jpeg", "svg", "gif"];
-        console.log('111')
         if (!imageExtensions.includes(extension)) {
           return false;
         }
       } else if (selectedCategory === "Documentos") {
         const extension = fileName.split(".").pop()?.toLowerCase() || "";
         const docExtensions = ["pdf", "doc", "docx", "xlsx"];
-        console.log('222')
         if (!docExtensions.includes(extension)) {
           return false;
         }
       }
 
       if (selectedTypes.length > 0) {
-        console.log('5lkj3')
         const extension = fileName.split(".").pop()?.toLowerCase();
         const extensionMap = {
           PDF: ["pdf"],
@@ -605,21 +518,17 @@ export default function FileExplorer({
         for (const t of selectedTypes) {
           const exts = extensionMap[t] || [];
           if (exts.includes(extension)) {
-            console.log('si se selecciono por un tipo')
             matchesType = true;
             break;
           }
         }
         if (!matchesType) {
-          console.log('no se selecciona')
           return false;
         }
       }
 
       return true;
     });
-    // Después del filtro principal
-    console.log("→ finalFiltered", finalFiltered.length);
 
     finalFiltered.sort((a, b) => {
       const isFolderA = a.Key.endsWith("/");
@@ -636,8 +545,6 @@ export default function FileExplorer({
         return selectedOption["Orden Alfabético"] === "A-Z"
         ?isFolderB.localeCompare(isFolderA)
         :isFolderA.localeCompare(isFolderB)
-          // ? isFolderA.localeCompare(isFolderB)
-          // : isFolderB.localeCompare(isFolderA);
       });
     }
     let definitiveFiltered
@@ -671,7 +578,6 @@ export default function FileExplorer({
       }
     }
 
-    console.log("→ definitiveFiltered", definitiveFiltered)
     if (selectedOption.date && definitiveFiltered) {
       return definitiveFiltered;
     } else {
@@ -733,7 +639,6 @@ export default function FileExplorer({
   };
   const { id } = useParams();
   const handleDelete = (item) => {
-    console.log("→ item for delete", item)
     const oldUserFiles = userFiles;
     const newUserFiles = removeItemLocally(oldUserFiles, item);
 
@@ -862,7 +767,6 @@ export default function FileExplorer({
     }
   };
   const handleApplyFilters = (filters) => {
-    console.log('aplicando',filters)
     setUserFilters(filters);
   };
 
@@ -927,11 +831,6 @@ export default function FileExplorer({
       />
     </>)
   };
-
-  // const userLocalStorage = localStorage.getItem("user");
-  //   const parsedUser = userLocalStorage
-  //     ? JSON.parse(userLocalStorage)
-  //     : null;
 
   return (
     <>
@@ -1035,7 +934,7 @@ export default function FileExplorer({
                 </div>
 
               )) ||
-              filteredFiles // Usar filteredFiles aquí
+              filteredFiles
                 .map((item, index) => {
                   const isFolder = item?.Key?.endsWith("/");
                   let fileName = isFolder
@@ -1115,7 +1014,6 @@ export default function FileExplorer({
                                 const newFolder = tempFileNames[item.Key];
 
                                 setRenameFolder(null);
-                                //aca
                                 await dispatch(
                                   updateNameFolderS3({
                                     userId,
@@ -1196,7 +1094,6 @@ export default function FileExplorer({
                               setSTypeDeleteChatsAgents("folder");
                               setVarianteDeleteChatsAgent('simple')
                               setSelectedOptionToDelete(item)
-                              // handleDelete(item)
                             }}
                             style={{
                               position: "fixed",
@@ -1223,11 +1120,6 @@ export default function FileExplorer({
                               setFileNameS3(item.Key.split("/").pop());
                               dispatch(selectDocument({ item }));
                               navigate("/admin/panel/" + (uuid || item.ETag.replace(/"/g, "")));
-
-                              // navigate(`/admin/panel/${item.ETag.replace(/^"|"$/g, "")}`);
-                              // setSelectedFileS3(item);
-                              // dispatch(selectDocument({ item }));
-                              // setFileNameS3(item.Key.split("/").pop());
                             }}
                             onClose={() => setActivePopup(null)}
                             style={{
@@ -1326,20 +1218,18 @@ export default function FileExplorer({
             user={user}
             setDeleteChats={setShowDeleteChatsAgents}
             type={typeDeleteChatsAgents}
-            // selectedOption={selectedOptionToDelete}
             deleteFileS3={() => {
-              const key = selectedOptionToDelete.Key.split("/").pop(); // obtiene "FILE-uuid_nombre.ext"
+              const key = selectedOptionToDelete.Key.split("/").pop();
               const match = key.match(/^FILE-([a-f0-9\-]+)/i);
 
               if (match && match[1]) {
                 const cleanId = match[1];
-                deletePDF(cleanId); // ← aquí lo pasas limpio
+                deletePDF(cleanId); 
               } else {
                 console.error("No se pudo extraer el ID desde el key:", selectedOptionToDelete.Key);
               }
 
               handleDelete(selectedOptionToDelete);
-              // navigate("/admin/panel");
             }}
             deleteFolder={() => {
               handleDelete(selectedOptionToDelete)

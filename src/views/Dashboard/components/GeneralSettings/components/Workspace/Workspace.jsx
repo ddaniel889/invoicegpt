@@ -95,7 +95,7 @@ const Workspace = ({
     }),
     shallowEqual
   );
-  console.log("searchTerm", searchTerm);
+
   useEffect(() => {
     console.log("🚀 useEffect ejecutado");
     const getWorkspaces = async () => {
@@ -123,8 +123,8 @@ const Workspace = ({
 const navigate= useNavigate()
   const handleEdit = (workspace) => {
     setWorkspaceData(workspace);
-    // setShowWorkspace(true);
     setNewWorkspace(false);
+
     let basePath = location.pathname;
 
     basePath = basePath.replace(/\/settings\/[^\/]+/, '');
@@ -134,7 +134,7 @@ const navigate= useNavigate()
     const newPath = `${basePath}/settings/${'newWorkspace'}`;
 
     navigate(newPath);
-    // setActiveMenuId(null);
+
   };
 
   const handleSaveUpgrade = async (workspace,workspaceId) => {

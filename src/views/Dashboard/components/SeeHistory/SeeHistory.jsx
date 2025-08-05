@@ -2,8 +2,6 @@ import React, { useEffect, useState } from "react";
 import styles from "./SeeHistory.module.css";
 import arrow from "../../assets/arrow.svg";
 import pdfIcon from "../../assets/pdfmask.svg";
-// import optionDots from "../../assets/optionDots.svg";
-// import HeaderCard from "../HeaderCard/HeaderCard";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { getAllInvoices } from "../../../../actions/user";
@@ -91,12 +89,11 @@ const SeeHistory = ({
   useEffect(() => {
     const fetchInvoices = async () => {
       const res = await dispatch(getAllInvoices());
-      console.log('test',res)
       setInvoices(res?.payload?.invoices)
     };
   
     fetchInvoices();
-  }, []); // opcional incluir 'dispatch' en dependencias
+  }, []); 
   
   
 
@@ -139,14 +136,13 @@ const SeeHistory = ({
     Português: "pt",
   };
   
-  const langCode = languageMap[i18n.language] || "es"; // por defecto en inglés
+  const langCode = languageMap[i18n.language] || "es"; 
 
   const getDocumentsRange = (tokenMonth) => {
     if (tokenMonth > 100 && tokenMonth < 500) return "20-50";
     if (tokenMonth >= 1000 && tokenMonth < 2000) return "100-300";
     if (tokenMonth >= 2000 && tokenMonth < 4000) return "500-2000";
-    // Puedes agregar más condiciones aquí si quieres
-    return "0"; // valor por defecto
+    return "0"; 
   };
   
 
@@ -244,12 +240,7 @@ const SeeHistory = ({
                   <p className={styles.priceTotal}>{item.total}$</p>
                 </div>
               </div>
-              {/* {item.status == 'failed' && (
-                <div className={styles.section}>
-                  {t('thisInvoiceHasNotBeenPaid')}
-                <Button>{t('payBill')}</Button>
-              </div>
-              )} */}
+           
             </div>
             )
           })}

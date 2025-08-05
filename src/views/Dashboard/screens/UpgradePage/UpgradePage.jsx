@@ -43,85 +43,7 @@ const UpgradePage = () => {
 
 
   const [isLoading, setIsLoading] = useState(false);
-  // const [notes, setNotes] = useState([]);
-  // const categories = [
-  //   {
-  //     id: "editNote",
-  //     name: "Editar nota",
-  //     articles: [
-  //       { title: "Editar nota" },
-  //     ],
-  //   },
-  //   {
-  //     id: "yourAccount",
-  //     name: t("yourAccount"),
-  //     articles: [
-  //       { title: t("currentPlanHistory") },
-  //       { title: t("language") },
-  //       { title: t("currency") },
-  //       { title: t("chats") },
-  //       { title: t("connections") },
-  //     ],
-  //   },
-  //   {
-  //     id: "team",
-  //     name: t("team"),
-  //     articles: [
-  //       { title: t("accessPermissions") },
-  //       { title: t("timeTrackingDigitalSignConfig") },
-  //       { title: t("mergePlan") },
-  //     ],
-  //   },
-  //   {
-  //     id: "Apps",
-  //     name: t("Apps"),
-  //     articles: [
-  //       { title: t("createYourGPTs") },
-  //       { title: t("automate") },
-  //       { title: t("notifications") },
-  //     ],
-  //   },
-
-  // ];
-
-  // useEffect(() => {
-  //   console.log('categories %', categories);
-  //   const updatedFilteredCategories = categories
-  //     .map((category) => {
-  //       const matchesCategory = category?.name
-  //         ?.toLowerCase()
-  //         ?.includes(searchTerm.toLowerCase());
-
-
-
-  //       if (matchesCategory) {
-  //         return category;
-  //       }
-
-  //       return null;
-  //     })
-  //     .filter(Boolean);
-
-  //   setFilteredCategories(updatedFilteredCategories);
-  // }, [searchTerm, categories]);
-
-  // useEffect(() => {
-  //   // if (!categoryId) return;
-
-  //   // const matched = categories.find(
-  //   //   (cat) => cat?._id?.toLowerCase() === categoryId?.toLowerCase()
-  //   // );
-
-  //   // if (matched) {
-  //   //   setSelectedCategory(matched._id);
-  //   // }
-
-
-  //   if (categoryId) {
-  //     // setSelectedCategory(categoryId);
-  //     fn()
-  //   }
-  // }, [categoryId]);
+ 
 
 
   React.useEffect(
@@ -140,7 +62,6 @@ const UpgradePage = () => {
 
     setIsLoading(true);
 
-    console.log('!note', note)
 
     await dispatch(upgradeNote({
       lan: language,
@@ -156,9 +77,6 @@ const UpgradePage = () => {
 
 
     setIsLoading(false);
-    // if (response && response.payload && response.payload.success) {
-    //   setNotes([...notes, response.payload.data]);
-    // }
   }
 
   const handleDeleteCategory = async (id) => {
@@ -174,7 +92,6 @@ const UpgradePage = () => {
       dispatch(deleteUpgradeNote({ id: 'all' }));
       dispatch(setNotes([]));
     } else {
-      console.log('deleteNote', id)
       dispatch(deleteUpgradeNote({
         id: id,
         lan: localStorage.getItem("language").toLowerCase() || "español"
@@ -191,7 +108,6 @@ const UpgradePage = () => {
   const fn = async () => {
     const language = localStorage.getItem("language").toLowerCase() || "español";
 
-    console.log('selectedCategory', selectedCategory, language)
     const response = await dispatch(getUpgradeNotes({
       lan: language,
       category: selectedCategory || categoryId,
@@ -204,7 +120,6 @@ const UpgradePage = () => {
 
     if (searchTerm) {
       setIsSearching(true);
-      // setRef(searchTerm);
       navigate(`/upgrade?search=${encodeURIComponent(searchTerm)}`);
     } else if (isSearching && !searchTerm.trim()) {
       setIsSearching(false);
@@ -214,10 +129,8 @@ const UpgradePage = () => {
       setNote(null);
       setTitle(null);
       setSelectedCategory(null);
-      // navigate(`/upgrade`);
     }
 
-    // setRef(selectedCategory || categoryId);
   }
 
   useEffect(() => {
@@ -256,9 +169,7 @@ const UpgradePage = () => {
               {(user?.role === 'superadmin' && selectedCategory && selectedCategory !== 'editNote') && (
                 <div className={styles.upgradeNotesItemButtons}>
                   <button onClick={() => {
-                    // setEditNote(note);
                     setSelectedCategory('editNote');
-                    // setEditNote(note);
                     setCategory(category);
                     setDescription(description);
                     setNote(note.data);
@@ -306,7 +217,6 @@ const UpgradePage = () => {
                 searchTerm={searchTerm}
                 setSearchTerm={setSearchTerm}
                 classNameIconRight={styles.searchContainerL}
-                // placeholder={t("searchPlaceholder")}
                 placeholder={"Buscar upgrade por título o fecha"}
                 onFocusP={() => setIsFocused(true)}
                 onBlurP={() => setIsFocused(false)}
@@ -357,7 +267,6 @@ const UpgradePage = () => {
                     className={styles.addButton}
                     onClick={() => {
                       setSelectedCategory('editNote');
-                      // setRef(uuidv4());
                       navigate(`/upgrade/${ref}`);
 
                       const index = categories.findIndex(category => category.ref === ref);
@@ -376,7 +285,6 @@ const UpgradePage = () => {
           </div>
 
           <div className={styles.HelpPageBodyComponent}>
-            {/* render Componenrt */}
             {renderComponent()}
           </div>
         </div>
@@ -393,20 +301,6 @@ const UpgradePage = () => {
         </div>
       </div>
 
-
-      {/* {editNote && (
-        <div>
-          <EditUpgradeNote
-            notes={notes}
-            handleDeleteNote={handleDeleteNote}
-            handleSaveNote={handleSaveNote}
-            title={title}
-            setTitle={setTitle}
-            category={category}
-            setCategory={setCategory}
-          />
-        </div>
-      )} */}
 
       <FooterLanding />
     </div>
@@ -441,7 +335,6 @@ const MenuCategories = ({
           <div
             key={index}
             onClick={() => {
-              console.log('dceecrv', category.id);
               setCategory(category.name);
               setDescription(category.description);
 
@@ -490,8 +383,6 @@ const EditUpgradeNote = ({
   setSelectedCategory,
   isLoading,
 }) => {
-  // const [note, setNote] = useState("");
-  // const [editNote, setEditNote] = useState(null);
 
   const navigate = useNavigate();
 
@@ -499,24 +390,16 @@ const EditUpgradeNote = ({
   const editorRef = useRef(null);
   const descriptionRef = useRef(null);
 
-  // useEffect(() => {
-  //   if (editNote) {
-  //     setCategory(editNote.category);
-  //     setDescription(editNote.description);
-  //     setNote(editNote.descriptionHTML || editNote.description);
-  //   }
-  // }, [editNote]);
 
   const autoResize = () => {
     if (editorRef.current) {
       const editor = editorRef.current;
       editor.style.height = 'auto';
       const scrollHeight = editor.scrollHeight;
-      const maxHeight = 400; // Maximum height in pixels
+      const maxHeight = 400; 
       const newHeight = Math.min(scrollHeight, maxHeight);
       editor.style.height = `${newHeight}px`;
 
-      // Show scrollbar if content exceeds max height
       if (scrollHeight > maxHeight) {
         editor.style.overflowY = 'auto';
       } else {
@@ -530,11 +413,10 @@ const EditUpgradeNote = ({
       const textarea = descriptionRef.current;
       textarea.style.height = 'auto';
       const scrollHeight = textarea.scrollHeight;
-      const maxHeight = 200; // Maximum height in pixels for description
+      const maxHeight = 200; 
       const newHeight = Math.min(scrollHeight, maxHeight);
       textarea.style.height = `${newHeight}px`;
 
-      // Show scrollbar if content exceeds max height
       if (scrollHeight > maxHeight) {
         textarea.style.overflowY = 'auto';
       } else {
@@ -563,24 +445,12 @@ const EditUpgradeNote = ({
     autoResizeDescription();
   };
 
-  // const handleEditNote = (note) => {
-  //   setEditNote(note);
-  // }
 
   const handleSave = async () => {
     await handleSaveNote();
-    // setNote("");
-    // setCategory("");
-    // setDescription("");
-    // setSelectedCategory(categories[1].id);
-    // Limpiar el editor
-    // if (editorRef.current) {
-    //   editorRef.current.innerHTML = '';
-    //   autoResize();
-    // }
+
   }
 
-  // Auto-resize when note content changes
   useEffect(() => {
     if (editorRef.current && note && !isUserTyping && editorRef.current.innerHTML !== note) {
       editorRef.current.innerHTML = note;
@@ -589,7 +459,6 @@ const EditUpgradeNote = ({
     setIsUserTyping(false);
   }, [note, isUserTyping]);
 
-  // Auto-resize when description content changes
   useEffect(() => {
     if (descriptionRef.current && description) {
       autoResizeDescription();
@@ -609,12 +478,7 @@ const EditUpgradeNote = ({
         <div className={styles.upgradeNotesContainer}>
           <div className={styles.formActions}>
             <button
-              // className={styles.saveButton}
-              // onClick={handleSave}
-              // disabled={!(note.trim() && category.trim())}
               onClick={() => {
-                // setEditNote(null);
-                // setCategory(categories[categories.length - 1]);
                 if (categories.length > 1) {
                   setSelectedCategory(null);
                   navigate(`/upgrade`);

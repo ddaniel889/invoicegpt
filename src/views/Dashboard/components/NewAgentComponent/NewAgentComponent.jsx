@@ -41,20 +41,14 @@ import {
   updateAgent,
 } from "../../../../actions/chat";
 import { useTranslation } from "react-i18next";
-// import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate";
 import { setSelectedAgentSlice } from "../../../../slices/agentSlices";
 import CheckboxWithText from "../CheckboxWithText/CheckboxWithText";
 import InputWithTitle from "../InputWithTitle/InputWithTitle";
-// import ItemNavigation from "../NavigationPopups/ItemNavigation/ItemNavigation";
-// import { ParametersLabel } from "../ParametersLabel/ParametersLabel";
-// import VolumeSlider from "../VolumeSlider/VolumeSlider";
-// import Formulario from "./Formulario";
 import Title from "./Ttitle";
 import Tab from "./Tab";
 import SliderRangeControl, {
   SliderRangeControlWithoutButtons,
 } from "./SliderRangeControl/SliderRangeControl";
-// import DeleteButton from "../DeleteButton/DeleteButton";
 import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
 import NavigationPopups from "../NavigationPopups/NavigationPopups";
 import KnowledgeAndSkills from "./KnowledgeAndSkills/KnowledgeAndSkills";
@@ -63,34 +57,9 @@ import { languageFlags } from "../../../../utils/flags";
 import { getVariable } from "../../../../actions/user";
 import AddDiscount from "../AddDiscount/AddDiscount";
 
-// const fileTypes = ["PDF", "PNG", "JPEG", "SVG", "XLS"];
-
-// const AgentTypes = [
-//   {
-//     name: "Agante de resumen",
-//     type: "summary",
-//   },
-//   {
-//     name: "Agente de detección de objetos",
-//     type: "object_detection",
-//   },
-//   {
-//     name: "Agente redactor",
-//     type: "redactor",
-//   },
-//   {
-//     name: "Agente de transcripción",
-//     type: "transcription",
-//   },
-//   {
-//     name: "Agente de clasificación y etiquetado",
-//     type: "classification",
-//   },
-// ];
 
 const NewAgentComponent = ({
   setShowNewAgent,
-  // idSelectedAgent,
   userData,
   setUserData,
   chatAgentId,
@@ -132,10 +101,6 @@ const NewAgentComponent = ({
   );
 
   const [idSelectedAgent, setIdSelectedAgent] = useState(null);
-
-  useEffect(() => {
-    console.log("selectedAgent", selectedAgent);
-  }, [selectedAgent]);
 
   const [allFiles, setAllFiles] = useState(false);
 
@@ -282,7 +247,6 @@ const NewAgentComponent = ({
   const { agentId, chatId } = useParams();
 
   const [isPaused, setIsPaused] = useState(false);
-  // const [stateAutomate, setStateAutomate] = useState(null)
 
   const isPausedRef = useRef(false);
 
@@ -318,8 +282,6 @@ const NewAgentComponent = ({
     }
 
     if (agentName == "" || agentName == undefined) {
-      // Guardar mensaje pendiente
-      console.log("no hay agente, colocando en pendiente esto:", text);
       setPendingMessage({
         text,
         type,
@@ -340,26 +302,17 @@ const NewAgentComponent = ({
       setIsLoadBot(true);
       setFinishedResponseBot(false);
 
-      // const lastMessage = messages[messages.length - 1]
-
-      // const lastMessage = messages.pop()
-      // const lastBotMessage = messages.filter(message => message.type === 'bot').pop()
-
-      // if (autoClear && !lastMessage?.threadId) {
       if (autoClear && type !== "fn") {
         setMessages([]);
       }
 
-      console.log("type", type);
 
       if (type !== "fn" && (text || showReply?.timestamp || record)) {
-        console.log("erftghythgthtrfdef");
         setMessages((prevMessages) => {
           const newMessages = [
             ...prevMessages,
             {
               text: text || "",
-              // type: "me",
               type: type || "me",
               agent: agentName,
               fileName: file?.name,
@@ -387,14 +340,11 @@ const NewAgentComponent = ({
       if (!chatId) selectedChat = `agentConfiguration${selectedAgent._id}`;
       else selectedChat = chatId;
 
-      // navigate(`/admin/chat/${agentId}/${selectedChat}`);
-
       let threadId = null;
       let docId = null;
       let appId = null;
       let scrapId = null;
 
-      console.log("last message", messages[messages.length - 1]);
       if (newChat) {
         setMessages("");
       } else {
@@ -405,14 +355,7 @@ const NewAgentComponent = ({
         scrapId = lastMessage?.scrapId || null;
       }
 
-      // Si existe selectedSectionId, modificar el docId
-      // if (selectedSectionId) {
-      //   docId = `docId_${selectedSectionId}`
-      //   console.log('Enviando docId con sección:', docId)
-      // }
-
       const startTime = Date.now();
-      console.log("selectedAgent", selectedAgent);
       await fetch(
         `${apiUrl}/api/chat/${selectedAgent._id}/${selectedChat}/messages`,
         {
@@ -426,10 +369,6 @@ const NewAgentComponent = ({
             ...(isRAG && { isRAG: isRAG }),
             ...(showReply.timestamp && { replyId: showReply }),
             typeChat: "agentConfiguration",
-            // ...(threadId && { threadId: threadId }),
-            // ...(docId && { docId: docId }),
-            // ...(appId && { appId: appId }),
-            // ...(scrapId && { scrapId: scrapId }),
           }),
           headers: {
             "Content-Type": "application/octet-stream",
@@ -438,7 +377,6 @@ const NewAgentComponent = ({
         }
       ).then((response) => {
         if (response.ok) {
-          // const reader = response.body.getReader();
           readerMessageRef.current = response.body.getReader();
 
           const decoder = new TextDecoder();
@@ -514,11 +452,9 @@ const NewAgentComponent = ({
                   (newMessages[newMessages.length - 1].isOnline = isOnline);
                 isViewer &&
                   (newMessages[newMessages.length - 1].isViewer = isViewer);
-                // isDoc && (newMessages[newMessages.length - 1].isDoc = isDoc);
                 isRAG && (newMessages[newMessages.length - 1].isRAG = isRAG);
                 threadId &&
                   (newMessages[newMessages.length - 1].threadId = threadId);
-                // docId && (newMessages[newMessages.length - 1].docId = docId);
                 replyId &&
                   (newMessages[newMessages.length - 1].replyId = replyId);
                 docId && (newMessages[newMessages.length - 1].docId = docId);
@@ -541,7 +477,6 @@ const NewAgentComponent = ({
                   ...(isAudio && { isAudio: isAudio }),
                   ...(isOnline && { isOnline: isOnline }),
                   ...(isViewer && { isViewer: isViewer }),
-                  // ...(isDoc && { isDoc: isDoc }),
                   ...(isRAG && { isRAG: isRAG }),
                   ...(threadId && { threadId: threadId }),
                   ...(docId && { docId: docId }),
@@ -556,7 +491,6 @@ const NewAgentComponent = ({
 
           const processStream = async () => {
             while (true) {
-              // Verificar si está pausado antes de leer
               if (isPausedRef.current) {
                 await new Promise((resolve) => setTimeout(resolve, 100));
                 continue;
@@ -568,7 +502,6 @@ const NewAgentComponent = ({
                 setIsLoadBot(false);
                 dispatch(fetchByMenu({ query: searchTermState }));
                 dispatch(getAgents({ token }));
-                console.log("buscando chat");
                 break;
               }
 
@@ -597,13 +530,7 @@ const NewAgentComponent = ({
                         Number(prev || 0) + Number(chunk?.data?.output.token)
                     );
 
-                    console.log("chunk", text);
-                    console.log("threadId", threadId);
-                    console.log("docId", docId);
-                    console.log("appId", appId);
-                    console.log("streamId", streamId);
-                    console.log("type", type);
-
+       
                     setShowInfoMessage(true);
 
                     const firstBackendResponseTime = Date.now();
@@ -701,7 +628,6 @@ const NewAgentComponent = ({
                         });
                       }
                     } else if (type == "table") {
-                      console.log("table", text);
                       insertMessage({
                         text,
                         isTable: true,
@@ -716,9 +642,6 @@ const NewAgentComponent = ({
                         timestamp,
                       });
                     } else if (type === "api") {
-                      console.log(
-                        "is api consulta nueva en axios para que funcione lo nuevo ver donde se ejcuta"
-                      );
                       insertMessage({
                         text,
                         isApi: true,
@@ -788,8 +711,6 @@ const NewAgentComponent = ({
                         timestamp,
                       });
                     } else if (type == "doc") {
-                      // Activar el componente MessageDoc con el contenido del documento
-                      // console.log('doccccccc', text)
                       let html = "";
                       if (text.status == 200) {
                         html = text.html;
@@ -814,16 +735,11 @@ const NewAgentComponent = ({
                         setMessages(updateMessages);
                       }
 
-                      // dispatch(setMessageDocsShow(true));
-                      // dispatch(setMessageDocsData(html));
                       insertMessage({ text, docId: text.id, timestamp });
                     } else if (type == "app") {
-                      console.log("type app", text);
-                      console.log("type app", appId);
                       insertMessage({ text, appId, timestamp });
                     } else if (type == "fn") {
                       if (text && text.status == 500) {
-                        // cancelApiScraping
                         const updateMessages = messages
                           .map((message) => {
                             if (message.timestamp === text.timestamp) {
@@ -840,7 +756,6 @@ const NewAgentComponent = ({
                           .filter(Boolean);
                         setMessages(updateMessages);
                       } else if (text && text.status == 201) {
-                        // createApiScraping
                         const updateMessages = messages
                           .map((message) => {
                             if (message.timestamp !== text.timestamp) {
@@ -850,7 +765,6 @@ const NewAgentComponent = ({
                           .filter(Boolean);
                         setMessages(updateMessages);
                       } else if (text && text.status == 202) {
-                        // createTableFromApi
                         const updateMessages = messages
                           .map((message) => {
                             if (message.timestamp !== text.timestamp) {
@@ -999,7 +913,6 @@ const NewAgentComponent = ({
       const res = await dispatch(
         getChatAgents({ agentName: localAgent._id, type: "agentConfiguration" })
       );
-      console.log("probandoo", res);
       setMessages(res?.payload?.messages || []);
     };
     search();
@@ -1256,9 +1169,9 @@ const NewAgentComponent = ({
     }));
   };
   const soundFiles = {
-    sound1: "/Ringtones/sound1.mp3", // Ruta relativa a la carpeta public
-    sound2: "/Ringtones/sound2.mp3", // Ruta relativa a la carpeta public
-    sound3: "/Ringtones/sound3.mp3", // Ruta relativa a la carpeta public
+    sound1: "/Ringtones/sound1.mp3", 
+    sound2: "/Ringtones/sound2.mp3", 
+    sound3: "/Ringtones/sound3.mp3", 
   };
 
   const audioRef = useRef(null);
@@ -1273,11 +1186,8 @@ const NewAgentComponent = ({
 
     const src = soundFiles[selectedSound];
 
-    // Si ya hay un audio cargado
     if (audioRef.current) {
-      // Si está pausado o terminado → reiniciamos y reproducimos
       if (audioRef.current.paused) {
-        // Cambiamos de fuente por si cambió el sonido
         if (audioRef.current.src !== src) {
           audioRef.current.src = src;
         }
@@ -1286,11 +1196,9 @@ const NewAgentComponent = ({
           console.error("Error al reproducir el sonido:", error);
         });
       } else {
-        // Si está reproduciéndose → pausamos
         audioRef.current.pause();
       }
     } else {
-      // Primera vez: crear nuevo audio
       const audio = new Audio(src);
       audioRef.current = audio;
       audio.play().catch((error) => {
@@ -1340,30 +1248,10 @@ const NewAgentComponent = ({
                 />
 
                 <div className={styles.newAgentSection}>
-                  {/* <InputWithTitle
-                    value={localAgent.name}
-                    onChange={(e) =>
-                      handleChange({ name: "name", newValue: e.target.value })
-                    }
-                    bgColor="var(--f4-background)"
-                    titleColor="var(--_18181b-color)"
-                    placeholder={t('nameYourGpt')}
-                    // textStyles={{
-                    //   display: "flex",
-                    //   gap: "5px",
-                    //   fontWeight: 500,
-                    //   color: "var(--black-color)",
-
-                    //   userSelect: "none",
-                    // }}
-                    inputHeight="31px"
-                    title={t('name')}
-                    inputClassname={styles.textareaEditableInput}
-                  /> */}
+                 
                   <EditableInput
                     label={t("name")}
                     placeholder={t("nameYourGpt")}
-                    // isTextarea={true}
                     value={localAgent?.name || ""}
                     name={"name"}
                     onSave={(value) => {
@@ -1372,8 +1260,6 @@ const NewAgentComponent = ({
                         name: value.newValue,
                       }));
                     }}
-                    // limit={500}
-                    // showLimit={true}
                     labelClassName={styles.labelName}
                     textareaInputClassname={styles.textareaEditableInput}
                   />
@@ -1395,23 +1281,7 @@ const NewAgentComponent = ({
                     textareaInputClassname={styles.textareaEditableInput}
                   />
 
-                  {/* <InputWithTitle
-                    value={localAgent.description}
-                    onSave={handleChange}
-                    bgColor="var(--f4-background)"
-                    titleColor="var(--_18181b-color)"
-                    placeholder={t('addDescription')}
-                    textStyles={{
-                      display: "flex",
-                      gap: "5px",
-                      fontWeight: 500,
-                      color: "var(--black-color)",
-
-                      userSelect: "none",
-                    }}
-                    inputHeight="31px"
-                    title={t('description')}
-                  /> */}
+               
                   <InputWithTitle
                     bgColor="var(--f4-background)"
                     titleColor="var(--_18181b-color)"
@@ -1497,14 +1367,6 @@ const NewAgentComponent = ({
                       {t("testSound")}
                     </Button>
                     <CustomDropdown
-                      // placeholder={
-                      //   <>
-                      //     <LanguageIcon
-                      //       className={styles.detectAutomaticallyIcon}
-                      //     />
-                      //     {t("detectAutomatically")}
-                      //   </>
-                      // }
                       options={["sound1", "sound2", "sound3"]}
                       selectedOption={localAgent?.selectedSound}
                       height="31px"
@@ -1599,54 +1461,21 @@ const NewAgentComponent = ({
                           {t('public')}
                         </>
                       )}
-                      {/* {localAgent?.notificationSound ? <NotificationSoundActive/> : <NotificationSoundDisabled/>} */}
                       <OptionsSwitchComponent
                         border="none"
                         marginLeft="auto"
-                        isChecked={localAgent.type === "public"} // true si es 'public', false si es 'private'
+                        isChecked={localAgent.type === "public"}
                         blackBg={true}
                         setIsChecked={(isChecked) =>
                           setLocalAgent((prev) => ({
                             ...prev,
-                            type: isChecked ? "public" : "private", // Convertir booleano a string
+                            type: isChecked ? "public" : "private",
                           }))
                         }
                       />
                     </div>
                   </div>
-                  {/* <div className={`${styles.typeContact}`}>
-                    <Tab
-                      className={
-                        localAgent.type == "private" && styles.selected
-                      }
-                      setLocalAgent={() =>
-                        setLocalAgent((prev) => ({ ...prev, type: "private" }))
-                      }
-                      title={
-                        <>
-                          <ClosedEyeIcon
-                            className={`${styles.typeIcon} ${localAgent.type == "private" && styles.selectedTypeicon}`}
-                          />{" "}
-                          {t("private")}
-                        </>
-                      }
-                    />
-
-                    <Tab
-                      className={localAgent.type == "public" && styles.selected}
-                      setLocalAgent={() =>
-                        setLocalAgent((prev) => ({ ...prev, type: "public" }))
-                      }
-                      title={
-                        <>
-                          <WorldIcon
-                            className={`${styles.typeIcon} ${localAgent.type == "public" && styles.selectedTypeicon}`}
-                          />{" "}
-                          {t("public")}
-                        </>
-                      }
-                    />
-                  </div> */}
+                  
                   {(localAgent.type === "private" ||
                     localAgent.type === "public") && (
                     <>
@@ -1762,19 +1591,7 @@ const NewAgentComponent = ({
                       </div>
                       {localAgent.typePay != "free" && (
                         <div className={styles.customLabel}>
-                          {/* <Button
-                            type="transparent"
-                            action={() => setDiscountState(true)}
-                            headerStyle={{
-                              borderRadius: "3.2px",
-                              border: " 1px solid #CED4DA",
-                              background: "#FAFAFA",
-                              width: "100%",
-                              justifyContent: "start",
-                            }}
-                          >
-                            {t("addPricing")}
-                          </Button> */}
+                         
                           <div className={styles.infoCustomLabel}>
                           <InputWithTitle
                             bgColor="var(--f4-background)"
@@ -1798,14 +1615,6 @@ const NewAgentComponent = ({
                             }
                             value={localAgent.price}
                           />
-                            {/* <div className={styles.btnContainer}>
-                              <Button
-                                type="button"
-                                action={() => setRetention((prev) => !prev)}
-                              >
-                                <Pencil />
-                              </Button>
-                            </div> */}
                           </div>
                         </div>
                       )}
@@ -1820,26 +1629,7 @@ const NewAgentComponent = ({
               id={"instructions"}
               rightSide={
                 <>
-                  {/* <div>
-                <CustomDropdown
-                  placeholder={t('detectAutomatically')}
-                  options={languageFlags.map(item => item.text)}
-                  selectedOption={localAgent?.language}
-                  height="31px"
-                  textStyles={{
-                    display: "flex",
-                    fontWeight: 300,
-
-                    userSelect: "none",
-                  }}
-                  setSelectedOption={(selected) =>
-                    setLocalAgent((prev) => ({
-                      ...prev,
-                      language: selected
-                    }))
-                  }
-                />
-              </div> */}
+                 
                 </>
               }
             />

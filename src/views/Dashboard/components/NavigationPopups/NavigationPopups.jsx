@@ -48,7 +48,6 @@ const NavigationPopups = ({
   parameterAssetRef,
   contactId,
   setShowCreateParameterFromPopup,
-  // customStyleNavigationPopupsContainer
   setSeeBill,
   seeBill,
   tableType,

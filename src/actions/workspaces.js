@@ -114,7 +114,6 @@ export const inviteMembersToWorkspaceAction = createAsyncThunk(
           headers: { Authorization: `Bearer ${token}` },
         }
       );
-console.log('desde el action invitando',res)
       return res.data ;
     } catch (error) {
       console.error("Error sending message:", error);

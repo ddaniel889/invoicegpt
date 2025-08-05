@@ -23,7 +23,6 @@ const CodeEditor = ({
     const newValue = e.target.value;
     onChange(newValue);
     
-    // Auto-resize
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
       textareaRef.current.style.height = textareaRef.current.scrollHeight + 'px';
@@ -59,36 +58,7 @@ const CodeEditor = ({
 
   return (
     <div className={`${styles.editorContainer} ${isFocused ? styles.focused : ''}`}>
-      {/* <div className={styles.editorHeader}>
-        <span className={styles.languageBadge}>{language.toUpperCase()}</span>
-        <div className={styles.editorActions}>
-          <button 
-            className={styles.actionButton}
-            onClick={() => {
-              if (textareaRef.current) {
-                textareaRef.current.select();
-                document.execCommand('copy');
-              }
-            }}
-            title="Copiar"
-          >
-            📋
-          </button>
-          <button 
-            className={styles.actionButton}
-            onClick={() => {
-              if (textareaRef.current) {
-                const text = textareaRef.current.value;
-                const formatted = text.replace(/\t/g, '  ').replace(/\n\s*\n/g, '\n');
-                onChange(formatted);
-              }
-            }}
-            title="Formatear"
-          >
-            🎨
-          </button>
-        </div>
-      </div> */}
+    
       <div className={styles.editorContent}>
         <textarea
           ref={textareaRef}

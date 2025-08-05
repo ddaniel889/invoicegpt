@@ -71,9 +71,9 @@ const NewUserInformation = () => {
 
   const stepComponents = [<Step1 />, <Step2 />, <Step3 />];
   const titles = [
-    t('personalInfo'),   // step 0
-    t('workspace'),      // step 1
-    t('doneFirstname'),  // step 2
+    t('personalInfo'),   
+    t('workspace'),      
+    t('doneFirstname'),  
   ];
   
 

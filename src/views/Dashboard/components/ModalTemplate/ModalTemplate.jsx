@@ -2,7 +2,6 @@ import React, { useEffect, useRef,useState } from "react";
 import styles from "./ModalTemplate.module.css";
 import Button from "../Button/Button";
 import { ReactComponent as ArrowDown } from "../../assets/ArrowLeftWhite.svg";
-// import { ReactComponent as RedTrash } from "../../assets/redTrash.svg";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -22,20 +21,15 @@ const ModalTemplate = ({
   isAnimating,
   newContact,
   selectedContact,
-  // typeTextHeader = "Nuevo",
   reverseMobile,
-  // handleDelete,
   setShowNewBill,
   assets,
-  // contact,
   profileImageCenter,
-  // setShowNewContact,
   bill,
   saveDocument,
   type,
   customStyleModalTemplateHeader,
   customStyleContentContainer,
-  // customStyleButtonContainer,
   customStyleButtonHeader,
   customStyleModalTemplate,
   father,
@@ -57,7 +51,6 @@ const ModalTemplate = ({
   const [showOptionsPopup, setShowOptionsPopup] = useState(false)
   const popupButtonRef = useRef(null)
 
-  // console.log('esto es conatctId', contactId)
 
 
    const scrollRef = useRef();
@@ -91,7 +84,6 @@ const ModalTemplate = ({
           await dispatch(deleteRowTable({tableId,rowId:clientSelected} ))
           dispatch(getTableData(tableId))
         } else if(father == "contact"){
-          // console.log('esto es clientSelected',clientSelected)
             await dispatch(
             deleteContacts({contactsSelected: clientSelected })
           ).unwrap(); 

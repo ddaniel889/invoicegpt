@@ -1,19 +1,16 @@
 import React from 'react';
 
 const App = ({ name, files = {} }) => {
-  // Extraer y aplicar CSS
   const cssFiles = Object.entries(files)
     .filter(([fileName]) => fileName.endsWith('.css'))
     .map(([fileName, content]) => content)
     .join('\n');
 
-  // Buscar archivo principal (App.tsx, App.jsx, index.tsx, etc.)
   const mainFile = Object.entries(files).find(([fileName]) => 
     fileName.toLowerCase().includes('app') || 
     fileName.toLowerCase().includes('index')
   );
 
-  // Aplicar CSS dinámicamente
   React.useEffect(() => {
     if (cssFiles) {
       const styleElement = document.createElement('style');
@@ -26,15 +23,9 @@ const App = ({ name, files = {} }) => {
     }
   }, [cssFiles]);
 
-  // Si hay archivo principal, intentar renderizarlo
   if (mainFile) {
-
-    console.log('mainFile', mainFile);
     try {
-      // Crear un componente dinámico simple
       const DynamicComponent = () => {
-        // Aquí podrías evaluar el contenido del archivo TSX/JSX
-        // Por ahora, creamos un componente básico
         return React.createElement('div', {
           className: 'dynamic-app',
           style: { padding: '20px' }
@@ -50,7 +41,6 @@ const App = ({ name, files = {} }) => {
     }
   }
 
-  // Fallback simple
   return React.createElement('div', {
     style: { padding: '20px', fontFamily: 'Arial, sans-serif' }
   }, [

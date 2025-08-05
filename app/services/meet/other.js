@@ -26,7 +26,7 @@ const meetOther = async ({
             coherence = "",
             emotionalLanguage = "",
             scheduledResponses = []
-          } = agent || {}; // ← esto evita el error si agent es undefined
+          } = agent || {};
   
           const {
             userId,
@@ -40,10 +40,7 @@ const meetOther = async ({
             responses += `Si el usuario te habla sobre algun tema que está en el listado, vas a hablar sobre ellos teniendo en cuenta todos los puntos que te indico para cada uno de ellos:\n`
   
             scheduledResponses.map((resp0) => {
-              // console.log('resp0', resp0)
               responses += `\n Tema ${resp0.whenuseraskabout}:\n`
-              // responses += `\n Lo que vas a hacer es hablar sobre estas ${resp0.responses.length} temas\n`
-              // console.log('response%%%%', resp0)
               resp0.responses.map((resp1, index) => {
                 responses += `- Punto ${index + 1}: ${resp1}\n`
               })
@@ -162,10 +159,7 @@ const meetOther = async ({
             chatId
           })
   
-        //   resolve({
-        //     success: true,
-        //     text: text
-        //   })
+
 
         return {
             success: true,
@@ -173,7 +167,7 @@ const meetOther = async ({
         }
   
     } catch (error) {
-        console.log(error)
+        console.error(error)
     }
 }
 

@@ -1,4 +1,3 @@
-// const { connectDB, validateToken } = require("./utils");
 const { connectDB, validateToken} = require("../services/automate/utils");
 const { meetGPT } = require("../services/gpt-meet");
 const { v4: uuidv4 } = require("uuid");
@@ -328,8 +327,6 @@ const searchInWebController = async (req, res) => {
 const validateTokenGPT = async (req, res) => {
   const user = req?.user;
 
-  // console.log('entra en validateTokenGPT')
-
   if (!res?.send) {
     return true;
   }
@@ -352,15 +349,12 @@ const sendMessageController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
   const { agentId, chatId } = req.params;
-console.log('recibiendo esto:',agentId)
-  // console.log('esto es sendMessageController')
 
   const {
     type,
     timestamp,
     isAutomate,
     isRAG,
-    // isDoc,
     automate,
     text,
     record,
@@ -392,20 +386,7 @@ console.log('recibiendo esto:',agentId)
 
   agent = agent.docs[0];
 
-  // const {
-  //   _id: agentID,
-  //   name: agentName,
-  //   tone: agentTone,
-  //   answer: agentAnswer,
-  //   description: agentDescription,
-  //   language: agentLanguage,
-  //   scheduledResponses: agentResponses
-  // } = agent;
-
-  console.log('type', type)
-
   if(type !== 'fn'){
-    console.log('4kfjnjfvnjc')
     
     await sendTextData({
       res,
@@ -424,7 +405,6 @@ console.log('recibiendo esto:',agentId)
     })
   }
 
-  console.log('step1111111')
 
   if (isAutomate) {
     await sendTextData({
@@ -526,7 +506,7 @@ console.log('recibiendo esto:',agentId)
 
     automate[2].data.parameters = Object.keys(processedData).length
     automate[2].data.type = 'vars'
-    automate[2].data.time = 500 + (new Date().getTime() - time) // 200ms + time processing
+    automate[2].data.time = 500 + (new Date().getTime() - time) 
     
     automate[3].data.documents = 1
     automate[3].data.contacts = 1
@@ -580,7 +560,6 @@ console.log('recibiendo esto:',agentId)
 
     return false
 
-  // } else if (docId1) {
   } else if (false) {
     const tokenGPT = user.tokenGPT;
 
@@ -629,8 +608,6 @@ console.log('recibiendo esto:',agentId)
   }
 
 
-  console.log('aaaaaa')
-
   const result_meet = await meetGPT({
     res,
     prompt: text,
@@ -638,11 +615,6 @@ console.log('recibiendo esto:',agentId)
     id: id,
     agentId: agent?._id || agentId,
     agent: agent,
-    // language: agentLanguage,
-    // description: agentDescription,
-    // tone: agentTone,
-    // answer: agentAnswer,
-    // agentId: agentID,
     chatId: chatId,
     timestamp: timestamp,
     threadId: threadId,
@@ -651,13 +623,9 @@ console.log('recibiendo esto:',agentId)
     scrapId: scrapId,
     replyId: replyId,
     isRAG: isRAG,
-    // isDoc: isDoc,
     typeChat
   });
 
-  // console.log('eeeeee')
-
-  // console.log('esto es result_meet ',result_meet)
 };
 
 
@@ -745,7 +713,6 @@ const createAgentController = async (req, res) => {
     if (agent.type === 'public' || agent.type === 'key') {
       resultPublic = await dbPlubicAgent.insert(newAgent);
 
-      // Guardar imagen solo si es pública y tenemos resultPublic
       if (agent.image && agent.image.startsWith("data:image")) {
         const matches = agent.image.match(/^data:(.+);base64,(.+)$/);
 
@@ -755,7 +722,6 @@ const createAgentController = async (req, res) => {
           const buffer = Buffer.from(base64Data, "base64");
 
           try {
-            // Guardar en dbAgent
             await dbAgent.attachment.insert(
               result.id,
               "profile.jpg",
@@ -764,7 +730,6 @@ const createAgentController = async (req, res) => {
               { rev: result.rev }
             );
 
-            // Guardar en dbPlubicAgent
             await dbPlubicAgent.attachment.insert(
               resultPublic.id,
               "profile.jpg",
@@ -779,7 +744,6 @@ const createAgentController = async (req, res) => {
         }
       }
     } else {
-      // Si no es público y tiene imagen, guárdala solo en dbAgent
       if (agent.image && agent.image.startsWith("data:image")) {
         const matches = agent.image.match(/^data:(.+);base64,(.+)$/);
 
@@ -845,7 +809,6 @@ const getAgentsController = async (req, res) => {
         const cloned = { ...agent };
         delete cloned.image;
 
-        // Buscar chats por agent = agent._id
         const chatResult = await dbChat.find({
           selector: {
             agent: agent._id,
@@ -1621,7 +1584,6 @@ const getAllAgentsWithCreatorController = async (req, res) => {
     const dbAgents = await connectDB(`db_${selectedWorkspace}_agents`);
     const dbAccounts = await connectDB("db_accounts");
 
-    // Obtener todos los agentes públicos
     const agentsResponse = await dbAgents.find({
       selector: {
         isPublic: true,
@@ -1630,13 +1592,11 @@ const getAllAgentsWithCreatorController = async (req, res) => {
 
     const agents = agentsResponse.docs;
 
-    // Extraer IDs únicos de creadores
     const creatorIds = [...new Set(agents.map((agent) => agent.createdBy).filter(Boolean))];
 
     let creatorsMap = {};
 
     if (creatorIds.length > 0) {
-      // Buscar todas las cuentas correspondientes en una sola llamada
       const accountsResponse = await dbAccounts.find({
         selector: {
           _id: {
@@ -1647,7 +1607,6 @@ const getAllAgentsWithCreatorController = async (req, res) => {
 
       const accountDocs = accountsResponse.docs;
 
-      // Mapear por _id para acceso rápido
       creatorsMap = accountDocs.reduce((map, account) => {
         map[account._id] = {
           _id: account._id,
@@ -1659,7 +1618,6 @@ const getAllAgentsWithCreatorController = async (req, res) => {
       }, {});
     }
 
-    // Construir respuesta final y aplicar filtro
     let agentsWithCreators = agents.map((agent) => {
       const creator = agent.createdBy ? creatorsMap[agent.createdBy] : null;
 
@@ -1674,7 +1632,6 @@ const getAllAgentsWithCreatorController = async (req, res) => {
       };
     });
 
-    // Aplicar filtro de búsqueda si existe
     if (search && typeof search === "string" && search.trim() !== "") {
       const searchTerm = search.trim().toLowerCase();
 
@@ -1699,7 +1656,6 @@ const getAllAgentsWithCreatorController = async (req, res) => {
   }
 };
 
-// Controlador para el scraping de páginas web
 const scrapingController = async (req, res) => {
   try {
     const { url, action } = JSON.parse(req.body);
@@ -1707,9 +1663,7 @@ const scrapingController = async (req, res) => {
     const id = user._id.split("_").pop();
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    console.log('scrapingController - action:', action, 'url:', url);
 
-    // Configurar headers para streaming
     res.writeHead(200, {
       'Content-Type': 'text/plain',
       'Transfer-Encoding': 'chunked',
@@ -1717,16 +1671,14 @@ const scrapingController = async (req, res) => {
       'Connection': 'keep-alive'
     });
 
-    // Importar el servicio de scraping
     const { performWebScraping } = require('../services/meet/scraping');
 
-    console.log('3er4i8hfyvbghujnghjidsewkuewkuujberfhycv', action)
     
-    // Si es una validación de página, hacer una validación rápida
     if (action === 'validatePage') {
       try {
-        // Crear un chat temporal para la validación
+
         const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
+
         const tempChatId = uuidv4();
         
         const tempChat = {
@@ -1754,7 +1706,6 @@ const scrapingController = async (req, res) => {
 
         await dbChat.insert(tempChat);
 
-        // Ejecutar validación rápida
         await performWebScraping({
           res,
           token: user.tokenGPT,
@@ -1768,7 +1719,7 @@ const scrapingController = async (req, res) => {
             chatId: tempChatId,
             scrapId: tempChatId
           },
-          isValidation: true // Nueva bandera para validación
+          isValidation: true 
         });
 
         res.end();
@@ -1776,7 +1727,6 @@ const scrapingController = async (req, res) => {
       } catch (validationError) {
         console.error('Validation error:', validationError);
         
-        // Enviar error de validación
         const errorData = JSON.stringify({
           type: 'info',
           timestamp: new Date().toISOString(),
@@ -1801,8 +1751,8 @@ const scrapingController = async (req, res) => {
       }
     }
 
-    // Crear un chat temporal para el scraping
     const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
+
     const tempChatId = uuidv4();
     
     const tempChat = {
@@ -1830,7 +1780,6 @@ const scrapingController = async (req, res) => {
 
     await dbChat.insert(tempChat);
 
-    // Ejecutar el scraping directamente
     await performWebScraping({
       res,
       token: user.tokenGPT,
@@ -1851,7 +1800,6 @@ const scrapingController = async (req, res) => {
   } catch (error) {
     console.error('Error en scrapingController:', error);
     
-    // Enviar error al cliente
     const errorData = JSON.stringify({
       type: 'info',
       timestamp: new Date().toISOString(),

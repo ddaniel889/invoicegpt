@@ -10,8 +10,6 @@ const meetAction = async ({
     conf
 }) => {
     try {
-        // } else if (json_response?.type === 'action' || json_response?.type === 'automate') {
-
         const systemPrompt1 = [{
             role: 'user',
             content: `Dame un texto de 20 palabras como respuesta a la siguiente pregunta:`
@@ -106,7 +104,7 @@ const meetAction = async ({
         })
         return false
     } catch (error) {
-        console.log(error)
+        console.error(error)
     }
 }
 

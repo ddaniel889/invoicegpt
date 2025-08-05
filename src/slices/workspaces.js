@@ -1,4 +1,3 @@
-// slices/workspaceSlice.js
 import { createSlice } from "@reduxjs/toolkit";
 import { getMembersSelectedWorkspacesAction, getSelectedWorkspace, getWorkspacesByIdAction } from "../actions/workspaces";
 
