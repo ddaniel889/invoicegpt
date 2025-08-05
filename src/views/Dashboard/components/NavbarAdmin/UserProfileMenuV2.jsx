@@ -117,6 +117,8 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
   //   },
   // ]
 
+  
+
   // const workspaces = [
   //   ...allWorkspaces.filter(w => w.id === selectedWorkspace),
   //   ...allWorkspaces.filter(w => w.id !== selectedWorkspace)
