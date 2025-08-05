@@ -118,5 +118,6 @@ export default function useColors() {
     secondaryColor,
     setSecondaryColor,
     loading,
+    theme,
   };
 }
