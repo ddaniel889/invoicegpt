@@ -27,6 +27,7 @@ import { useNavigate } from "react-router-dom";
 
 import { setChatList, setEmptyChat } from "../../../../slices/chatSlices";
 import { setShowModal } from "../../../../slices/userSlices";
+import { deleteWorkspace, getWorkspacesByIdAction } from "../../../../actions/workspaces";
 
 const DeleteChatAgents = ({
   type,
@@ -42,7 +43,8 @@ const DeleteChatAgents = ({
   deleteFolder,
   deleteFileS3,
   agent,
-  currentChat
+  currentChat,
+  idWorkspace
 }) => {
   const { t } = useTranslation("navbarAdmin");
   const dispatch = useDispatch();
@@ -129,6 +131,9 @@ const DeleteChatAgents = ({
       } else if (type == "emptyChat") {
                await dispatch(emptyChat({chatId: currentChat.id}))
                  await dispatch(setEmptyChat(currentChat.id))
+      } else if(type == 'deleteWorkspace') {
+        await dispatch(deleteWorkspace({ workspaceId: idWorkspace }));
+        await dispatch(getWorkspacesByIdAction({ userId: user?.id }));
       } else {
         dispatch(getAgents({}));
         await dispatch(deleteAllChatsAgent({ type: "all" }));
@@ -208,6 +213,10 @@ const DeleteChatAgents = ({
     emptyChat: {
       title: t("emptyChatTitle"),
       description: t("emptyChatDescription"),
+    },
+    deleteWorkspace: {
+      title: t("deleteWorkspaceTitle"),
+      description: t("deleteWorkspaceDescription"),
     },
   };
   const texts = textsByType[type];

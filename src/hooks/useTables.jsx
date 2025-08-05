@@ -1296,11 +1296,13 @@ export default function useTables({ id, styles }) {
                 gap: "5px",
               }}
             >
+
               <span 
               // className={getStateClass(row.state?.[0] || "default")}
               >
+
                 &bull;
-              </span>
+              </span> */}
 
               <div
                 style={{

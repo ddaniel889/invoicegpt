@@ -86,6 +86,7 @@ import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCom
 import MessageDoc from "../MessageDoc/MessageDoc";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate.jsx";
 import { setSelectedWorkspaceId } from "../../../../slices/workspaces.js";
+import { createWorkspacesAction, getSelectedWorkspace, getWorkspacesByIdAction, updateWorkspaceAction } from "../../../../actions/workspaces.js";
 
 // import { setShowModal } from "../../../../slices/userSlices";
 
@@ -105,7 +106,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [editingCurrency, setEditingCurrency] = useState(false);
   const [currentSetting, setCurrentSetting] = useState(null);
   const [showWorkspace, setShowWorkspace] = useState(false);
-const [newWorkspace,setNewWorkspace] = useState(false)
+const [newWorkspace,setNewWorkspace] = useState(true)
 const [workspaceData, setWorkspaceData] = useState({
   type: "private",
   typePay: "free",
@@ -132,6 +133,7 @@ const [workspaceData, setWorkspaceData] = useState({
     "dataControls",
     "connectedApps",
     "security",
+    'newWorkspace'
   ];
 
   const { unseenCount: unseenCountContact } = useSelector((state) => state.contacts);
@@ -143,8 +145,14 @@ const [workspaceData, setWorkspaceData] = useState({
   const [isPlaying, setIsPlaying] = useState(false);
 
 
-
-
+  const { workspaceSelected } = useSelector(
+    (state) => state.workspace
+  );
+  
+  useEffect(() => {
+    dispatch(getSelectedWorkspace())
+  }, [])
+  
 
   const getAllNotificationsFn = async () => {
     const response = await dispatch(
@@ -234,6 +242,7 @@ console.log('lastSegment',lastSegment)
       const matchedOption = settingsOptions.find(
         (option) => option === lastSegment
       );
+      // setNewWorkspace(true)
       console.log('matchedOption',matchedOption)
       setCurrentSetting(matchedOption || null);
       // setShowSidebar(true); // This line was removed as per the new_code
@@ -347,7 +356,13 @@ console.log('lastSegment',lastSegment)
   const { theme } = useSelector((state) => state.theme);
   const { t } = useTranslation("navbarAdmin");
 
-
+  useEffect(() => {
+    const getWorkspaces = async () => {
+      await dispatch(getWorkspacesByIdAction({ userId: user?.id,  }));
+    };
+  
+    getWorkspaces();
+  }, [user?.id,  dispatch]);
 
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -1190,7 +1205,7 @@ console.log('lastSegment',lastSegment)
                   <IconWorkspace />
                 </div>
                 <b>
-                  Workspace 1
+                  {workspaceSelected?.title || 'FacturaGPT'}
                 </b>
                 <IconStar />
               </div>
@@ -1649,13 +1664,15 @@ console.log('lastSegment',lastSegment)
               configuration={configuration}
               setConfiguration={setConfiguration}
               setNewWorkspace={setNewWorkspace}
+              workspaceData={workspaceData}
               setWorkspaceData={setWorkspaceData}
+              newWorkspace={newWorkspace}
             />
           </div>
         </ModalBlackBgTemplate>
       )}
 
-      {showWorkspace && (
+      {/* {showWorkspace && (
         <NewWorkspace
           setShowWorkspace={setShowWorkspace}
           setShowInviteToWorkspace={setShowInviteToWorkspace}
@@ -1664,7 +1681,7 @@ console.log('lastSegment',lastSegment)
           setWorkspaceData={setWorkspaceData}
           workspaceData={workspaceData}
         />
-      )}
+      )} */}
 
       {showInviteToWorkspace && (
         <InviteToWorkspace
@@ -1761,6 +1778,7 @@ console.log('lastSegment',lastSegment)
           currentChat={paramModal.currentChat}
           agent={paramModal.agent}
           selectedOption={paramModal.selectedOption}
+          idWorkspace={paramModal.idWorkspace}
         // chats={paramModal.chats}
         // variant={paramModal.type}
         // setVariant={paramModal.variant}
