@@ -3442,6 +3442,7 @@ const reorderedTableController = async (req, res) => {
 
 const updateTableNameController = async (req, res) => {
   try {
+    const { user } = req
     const { tableId, newName } = req.body;
     const idFormated = req.user._id.split("_").pop();
 
@@ -3925,8 +3926,9 @@ const createTableWithInitialDataController = async (req, res) => {
 };
 const updateTableTypeController = async (req, res) => {
   try {
+    const { user } = req
     const { tableId, newType, newHeaders, color } = req.body;
-    const idFormated = req.user._id.split("_").pop();
+    const idFormated = user._id.split("_").pop();
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const db = await connectDB(`db_${selectedWorkspace}_table`);
