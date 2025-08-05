@@ -193,8 +193,6 @@ const automateGPT = async ({
   prompt,
 }) => {
 
-  console.log('prompt', prompt) 
-  console.log('token', token)
  
   let systemPrompt = `Tu tarea es crear una configuración de automatización basada en el prompt del usuario. Debes generar un objeto JSON completo con todos los campos necesarios para configurar una automatización en el sistema.
 
@@ -334,10 +332,6 @@ Devuelve ÚNICAMENTE un objeto JSON válido con todos los campos mencionados, ad
     );
   
 
-    // 
-
-
-
 
   let [codeType0, cleanedCode0] = await extractCodeBlocks(response0.data.choices[0].message.content);
   let [codeType1, cleanedCode1] = await extractCodeBlocks(response1.data.choices[0].message.content);
@@ -355,8 +349,6 @@ Devuelve ÚNICAMENTE un objeto JSON válido con todos los campos mencionados, ad
     if (parsedResponse.error) {
       return {
         error: parsedResponse?.error,
-        // totalTokens,
-        // totalPrice: totalCost
       };
     }
 

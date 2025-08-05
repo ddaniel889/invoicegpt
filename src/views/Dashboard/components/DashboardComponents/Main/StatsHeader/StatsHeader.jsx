@@ -26,12 +26,11 @@ const StatCard = ({ id, title, value, subtitle, color, border, container,end,min
 
 
 const StatsHeader = ({ statistics }) => {
-    console.log("statistics 11235", statistics);
     const stats = [
         {
             id: 'storage',
             title: 'Almacenamiento',
-            value: statistics.find(stat => stat.key === 's3_usage_gb')?.total + 'GB' || '0,00GB',
+            value: ((statistics.find(stat => stat.key === 's3_usage_gb')?.total) || "0,00" ) + 'GB' || '0,00GB',
             subtitle: { value: '100GB', text: 'libres' },
             color: 'default',
             border: true,
@@ -41,7 +40,7 @@ const StatsHeader = ({ statistics }) => {
         {
             id: 'total-facturado',
             title: 'Total Facturado',
-            value: `${statistics.find(stat => stat.key === 'sales')?.total}€` || '0,00€',
+            value: ((statistics.find(stat => stat.key === 'sales')?.total) || "0,00") + "€" || '0,00€',
             subtitle: { value: '0,0€', text: 'cobrado' },
             color: 'green',
             border: true,
@@ -50,7 +49,7 @@ const StatsHeader = ({ statistics }) => {
         {
             id: 'total-gastos',
             title: 'Total Gastos',
-            value: `${statistics.find(stat => stat.key === 'bills')?.total}€` || '0,00€',
+            value: ((statistics.find(stat => stat.key === 'bills')?.total) || "0,00") + "€" || '0,00€',
             subtitle: '.',
             color: 'default',
             border: true,
@@ -59,7 +58,7 @@ const StatsHeader = ({ statistics }) => {
         {
             id: 'balance-total',
             title: 'Balance total',
-            value: `${statistics.find(stat => stat.key === 'benefits')?.total}€` || '0,00€',
+            value: ((statistics.find(stat => stat.key === 'benefits')?.total) || "0,00") + "€" || '0,00€',
             subtitle: '',
             color: 'green-bg',
             border: false,
@@ -70,7 +69,7 @@ const StatsHeader = ({ statistics }) => {
         {
             id: 'estimacion-iva',
             title: 'Estimación IVA a liquidar',
-            value: `${statistics.find(stat => stat.key === 'benefits')?.total}€` || '0,00€',
+            value: ((statistics.find(stat => stat.key === 'benefits')?.total) || "0,00") + "€" || '0,00€',
             subtitle: '',
             color: 'default',
             border: false,

@@ -86,11 +86,7 @@ const SelectCurrencyPopup = ({
     height: "0%",
     width: "70%"}}
       >
-      
-      {/* <div
-        className={styleFixed ? styles.bgFixed : styles.bg} 
-        onClick={() => {setShowSelectCurrencyPopup(false),setStyleFixed(false)}}
-      ></div> */}
+
       <div className={styles.ShowSelectCurrencyPopup} style={{padding:" 0px 0px 8px", position: "relative",marginTop: "50%", top: 0}}>
         <HeaderCard
           title={t('selectCurrency')}

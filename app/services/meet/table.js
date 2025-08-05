@@ -197,9 +197,8 @@ const meetTable = async ({
             text: 'Mira tu nueva tabla'
         }
   
-        // return false
     } catch (error) {
-        console.log(error)
+        console.error(error)
     }
 }
 

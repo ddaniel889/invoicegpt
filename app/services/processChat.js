@@ -13,8 +13,6 @@ const sendTextData = async ({
 }) => {
   try {
     const {
-      // tokenInput = 0,
-      // tokenInputCost = 0,
       tokenOutputCost = 0,
       userId,
       agentId,
@@ -39,7 +37,6 @@ const sendTextData = async ({
 
     const timestamp = new Date().toISOString()
 
-    // console.log('type sendtextdata', type)
     if (userId && chatId) {
       const dbChat = await connectDB(`db_${userId}_chat`);
       let chat;
@@ -48,7 +45,6 @@ const sendTextData = async ({
         chat = await dbChat.get(chatId);
       } catch (err) {
         if (err.statusCode === 404) {
-          // No existe, lo creamos
           chat = {
             _id: chatId,
             agent: agentId || 'default',
@@ -59,20 +55,16 @@ const sendTextData = async ({
             updatedAt: new Date().toISOString(),
           };
 
-          console.log('Creando nuevo chat:', chat);
           const newChat = await dbChat.insert(chat);
           chat._rev = newChat.rev;
         } else {
           console.error("Error inesperado al buscar el chat:", err);
-          throw err; // Re-lanza si no es un error 404
+          throw err; 
         }
       }
 
-      // if (type == "me" && chat?.autoClear && !threadId) chat.messages = []
       if (type == "me" && chat?.autoClear) chat.messages = []
 
-      console.log("type threadId", threadId)
-      console.log("type appId", appId)
       const message = {
         type: type == "me" ? "me" : "bot",
         userId: "1234",
@@ -101,11 +93,8 @@ const sendTextData = async ({
 
       chat.updatedAt = new Date().toISOString()
 
-      // console.log('3i44u8848888888')
       const result = await dbChat.insert(chat)
 
-      //  console.log('44444444444444', result)
-      // console.log('11111222233344455', result)
     }
 
 
@@ -137,7 +126,6 @@ const sendTextData = async ({
     let n = 1
 
     if (
-      // type == "scraping" ||
       type == "app" ||
       type == "doc" ||
       type == "fn" ||
@@ -232,7 +220,6 @@ const sendRealTime = async ({
           if (line.startsWith('data: ')) {
             const jsonStr = line.replace('data: ', '');
             if (jsonStr === '[DONE]') {
-              // Send any remaining buffer content
               if (buffer.length > 0) {
                 await sendTextData({
                   res,
@@ -336,7 +323,7 @@ const getUserById =  async  (id) => {
   const db = await connectDB("db_accounts");
   const result = await db.find({
     selector: {
-      _id: { $regex: `${id}$` } // Buscar que termine con el fragmento
+      _id: { $regex: `${id}$` } 
     },
     limit: 1,
   });
@@ -360,7 +347,6 @@ const updateAccount = async ({data}) => {
 const updateTokens = async ({data,id}) => {
 
     const db = await connectDB(`db_${id}_auth`);
-    console.log('data', data)
     let updatedDoc;
 
     if (data?.id) {
@@ -373,13 +359,11 @@ const updateTokens = async ({data,id}) => {
 
     }  else {
         const accountId = uuidv4();
-        // const docId = `account_${data.email}_${accountId}`;
 
         updatedDoc = {
           ...data,
           _id: accountId,
           id: accountId,
-          // role: data.email === "info@aythen.com" ? "superadmin" : "user",
           bucketCreated: false,
         
       }

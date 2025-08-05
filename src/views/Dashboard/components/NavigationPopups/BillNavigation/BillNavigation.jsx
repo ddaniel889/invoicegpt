@@ -148,12 +148,6 @@ const BillNavigation = ({
       setIcon(iconIndex);
     }
   
-    console.log('actualizando:', {
-      stateKey,
-      translatedState,
-      newColor,
-      iconIndex,
-    });
   }, [infoBill.stateStripe, t]);
   
   const [language, setlanguage] = useState();
@@ -373,8 +367,6 @@ const BillNavigation = ({
     }
   };
 
-
-// console.log('infoBill desde navigation',infoBill)
 
   return (
     <div className={styles.BillNavigation}>

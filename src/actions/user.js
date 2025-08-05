@@ -3,11 +3,6 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import { setNotification as _setNotification, setNotificationNotViewed } from "../slices/userSlices";
 import { getNotificationsViewed } from "../utils/notification";
 
-// import { logout } from "./user";
-
-
-
-
 
 export const getBackup = createAsyncThunk(
   "user/getBackup",
@@ -235,7 +230,6 @@ export const updateAccount = createAsyncThunk(
     data
   }) => {
     try {
-
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
@@ -243,6 +237,35 @@ export const updateAccount = createAsyncThunk(
         `/user/updateAccount`,
         {
           data
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error) {
+      console.error("Error updating account:", error);
+      if (error.response.status === 501) logout();
+
+      throw new Error("Failed to update account");
+    }
+  }
+);
+export const selectedWorkspaceUserId = createAsyncThunk(
+  "user/selectedWorkspace",
+  async ({
+    workspaceId
+  }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+      const res = await apiBackend.put(
+        `/user/selectedWorkspace`,
+        {
+          workspaceId
         },
         {
           headers: {
@@ -526,18 +549,12 @@ export const sendRecoveryCode = createAsyncThunk(
   "user/send-recovery-code",
   async ({ email, language, name }, { rejectWithValue }) => {
     try {
-      // const user = localStorage.getItem("user");
-      // const userJson = JSON.parse(user);
-      // const token = userJson.accessToken;
 
       const res = await apiBackend.post(`/user/send-recovery-code`, {
         email,
         language,
         name,
       }, {
-        // headers: {
-        //   Authorization: `Bearer ${token}`,
-        // },
       });
       return res.data;
     } catch (error) {
@@ -751,9 +768,7 @@ export const getAllNotifications = createAsyncThunk(
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
-      console.log('token/////', userJson)
       if(!userJson) {
-        // console.log('logout/////')
         logout();
 
         return {
@@ -775,9 +790,7 @@ export const getAllNotifications = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error fetching user automations:", error);
-      // return rejectWithValue(
-      //   error.response?.data || "Failed to get all notifications"
-      // );
+
 
       if (error.response.status === 501) logout();
       throw error;
@@ -798,9 +811,7 @@ export const getAllNotificationsNotViewed = createAsyncThunk(
       };
     } catch (error) {
       console.error("Error fetching user automations:", error);
-      // return rejectWithValue(
-      //   error.response?.data || "Failed to get all notifications"
-      // );
+
     }
   }
 );
@@ -829,9 +840,7 @@ export const deleteNotification = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error deleting notification:", error);
-      // return rejectWithValue(
-      //   error.response?.data || "Failed to delete notification"
-      // );
+
     }
   }
 );
@@ -1014,9 +1023,7 @@ export const addRandom = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error adding notification:", error);
-      // return rejectWithValue(
-      //   error.response?.data || "Failed to add notification"
-      // );
+
     }
   }
 );
@@ -1042,9 +1049,7 @@ export const deleteRandom = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error adding notification:", error);
-      // return rejectWithValue(
-      //   error.response?.data || "Failed to add notification"
-      // );
+
     }
   }
 );
@@ -1073,9 +1078,7 @@ export const updateSecondFactorAuth = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error setting Factor Auth:", error);
-      // return rejectWithValue(
-      //   error.response?.data || "Failed to set second factor auth"
-      // );
+ 
     }
   }
 );
@@ -1104,9 +1107,7 @@ export const seenNotification = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error setting Factor Auth:", error);
-      // return rejectWithValue(
-      //   error.response?.data || "Failed to set second factor auth"
-      // );
+
     }
   }
 );
@@ -1135,14 +1136,11 @@ export const upgradeNote = createAsyncThunk(
         }
       );
 
-      console.log('res!!', res)
 
       return res.data;
     } catch (error) {
       console.error("Error deleting notification:", error);
-      // return rejectWithValue(
-      //   error.response?.data || "Failed to delete notification"
-      // );
+
     }
   }
 );
@@ -1151,7 +1149,6 @@ export const getUpgradeNotes = createAsyncThunk(
   "user/getUpgradeNotes",
   async ({lan, category, search }, { rejectWithValue }) => {
     try {
-      console.log('getUpgradeNotes');
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
@@ -1166,7 +1163,6 @@ export const getUpgradeNotes = createAsyncThunk(
           Authorization: `Bearer ${token}`,
         },
       });
-      console.log('response', response);
       return response.data;
 
     } catch (error) {
@@ -1181,7 +1177,6 @@ export const deleteCategoryNote = createAsyncThunk(
   "user/deleteCategoryNote",
   async ({ id, lan }, { rejectWithValue }) => {
     try {
-      console.log('deleteUpgradeNote', id, lan);
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
@@ -1195,14 +1190,11 @@ export const deleteCategoryNote = createAsyncThunk(
         },
       });
 
-      console.log('response', response)
       return response.data;
 
     } catch (error) {
       console.error("Error deleting notification:", error);
-      // return rejectWithValue(
-      //   error.response?.data || "Failed to delete notification"
-      // );
+
     }
   }
 );
@@ -1227,9 +1219,7 @@ export const deleteUpgradeNote = createAsyncThunk(
 
     } catch (error) {
       console.error("Error deleting notification:", error);
-      // return rejectWithValue(
-      //   error.response?.data || "Failed to delete notification"
-      // );
+ 
     }
   }
 );
@@ -1252,9 +1242,7 @@ export const getAllInvoices = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
-      // return rejectWithValue(
-      //   error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
-      // );
+
     }
   }
 );
@@ -1276,9 +1264,7 @@ export const getAllInvoicesById = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
-      // return rejectWithValue(
-      //   error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
-      // );
+
     }
   }
 );
@@ -1291,7 +1277,6 @@ export const getInvoicePdf = createAsyncThunk(
       const token = userJson.accessToken;
 
       const response = await apiBackend.get(`/user/get-invoice-pdf/${invoiceId}`, {
-        // responseType: 'blob',
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -1301,9 +1286,7 @@ export const getInvoicePdf = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
-      // return rejectWithValue(
-      //   error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
-      // );
+   
     }
   }
 );
@@ -1328,9 +1311,7 @@ export const reorderedTable = createAsyncThunk(
 
     } catch (error) {
       console.error("Error reorderedTable:", error);
-      // return rejectWithValue(
-      //   error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
-      // );
+
     }
   }
 );
@@ -1354,9 +1335,7 @@ export const createTable = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
-      // return rejectWithValue(
-      //   error.response?.data?.error || error.message || "Error desconocido al obtener invoices"
-      // );
+
     }
   }
 );
@@ -1523,7 +1502,6 @@ export const getTablesWithCounts = createAsyncThunk(
 );
 
 
-// actions/user.js
 export const getTableData = createAsyncThunk(
   "user/get-table-data",
   async (tableId, { rejectWithValue }) => {
@@ -1539,7 +1517,7 @@ export const getTableData = createAsyncThunk(
 
       return {
         tableId,
-        data: response.data.rows // <-- este es el array con los documentos tipo "row"
+        data: response.data.rows
       };
     } catch (error) {
     }
@@ -1561,7 +1539,7 @@ export const getTableDataById = createAsyncThunk(
 
       return {
         tableId,
-        data: response.data.rows // <-- este es el array con los documentos tipo "row"
+        data: response.data.rows 
       };
     } catch (error) {
     }
@@ -1584,7 +1562,7 @@ export const getTableDataFiltered = createAsyncThunk(
       return {
         tableId,
         total: response.data.total,
-        data: response.data.row // <-- este es el array con los documentos tipo "row"
+        data: response.data.row 
       };
     } catch (error) {
        return rejectWithValue(error.response?.data || error.message);

@@ -72,9 +72,7 @@ const Kanban = ({ isShowGPT }) => {
 		)
 	}
 
-	useEffect(() => {
-		console.log('kanbans', kanbans)
-	}, [])
+	
 
 	const [waitSaveKanban, setWaitSaveKanban] = useState(false)
 
@@ -383,7 +381,6 @@ const Kanban = ({ isShowGPT }) => {
 	}
 
 	const handleDrop = (e, targetTicket) => {
-		console.log('1111', draggedTask, draggedItem)
 		setDraggedTask(null)
 
 		if (draggedTask) {
@@ -453,7 +450,6 @@ const Kanban = ({ isShowGPT }) => {
 	}
 
 	const handleDropTask = (e, targetTicket, targetTask) => {
-		console.log('222', draggedTask, draggedItem)
 		e.preventDefault()
 
 		if (!draggedTask || !draggedItem) return
@@ -481,10 +477,8 @@ const Kanban = ({ isShowGPT }) => {
 
 		const movedTask = updatedTickets[draggedTicketIndex].tasks[draggedIndex]
 
-		// Eliminamos la tarea arrastrada de su ubicación original
 		updatedTickets[draggedTicketIndex].tasks.splice(draggedIndex, 1)
 
-		// Calculamos dónde insertar la tarea movida en el ticket de destino
 		const adjustedTargetIndex =
 			draggedIndex < targetIndex ? targetIndex + 1 : targetIndex
 
@@ -576,7 +570,6 @@ const Kanban = ({ isShowGPT }) => {
 	}, [selectedPriority])
 
 	useEffect(() => {
-		console.log('eee··············', selectedStatus)
 		if (selectedStatus.value && selectedStatus.indexTicket > -1) {
 			const value = selectedStatus.value
 
@@ -602,7 +595,6 @@ const Kanban = ({ isShowGPT }) => {
 		}
 	}, [selectedStatus])
 
-	//
 	const textAreaRefs = useRef([])
 
 	const adjustHeight = (index) => {
@@ -626,7 +618,6 @@ const Kanban = ({ isShowGPT }) => {
 
 	return (
 		<div className={styles.containerKanban}>
-			{/* {barKanban && ( */}
 			{true && (
 				<div className={styles.header}>
 					<ul className={styles.listKanbans}>
@@ -665,17 +656,9 @@ const Kanban = ({ isShowGPT }) => {
 							</li>
 						))}
 					</ul>
-					{/* <ul className={styles.listCollaborators}>
-						<li>{'1'}</li>
-						<li>{'2'}</li>
-					</ul> */}
+				
 					<div className={styles.buttons}>
-						{/* <button onClick={() => handleCalendar()}>Calendario</button> */}
-						{/* {kanban && (
-							<button onClick={() => handleModalLink()}>
-								{t('kanban.t1')}
-							</button>
-						)} */}
+		
 						<button onClick={() => handleShowNewKanban()}>
 							{t('kanban.t2')}
 						</button>

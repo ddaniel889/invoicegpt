@@ -1,11 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-// import axios from 'axios';
 import styles from "./ScrapingContainer.module.css";
 import { apiUrl } from '../../../../../apiBackend';
 
 import { templateSave } from '../../../../../actions/chat';
-// Componentes de iconos (puedes importar los que necesites)
 const IconPlus = () => <span>+</span>;
 const IconTrash = () => <span>🗑️</span>;
 const IconEdit = () => <span>✏️</span>;
@@ -16,36 +14,23 @@ const IconCheck = () => <span>✅</span>;
 const IconClose = () => <span>❌</span>;
 
 const ScrapingContainer = ({
-    // status,
-    // onStatusChange,
-    // onTemplateSave,
-    // onScrapingExecute,
-    // initialUrl = '',
-    // initialScreenshot = null
-}) => {
 
-    // const [status, setStatus] = useState(null);
+}) => {
     const [status, onStatusChange] = useState(null);
     const [onTemplateSave, setOnTemplateSave] = useState(null);
-    // const onScrapingExecute, setOnScrapingExecute] = useState(null); 
     const [initialUrl, setInitialUrl] = useState('');
     const [initialScreenshot, setInitialScreenshot] = useState(null);
 
 
-
-
-    // Estados principales
     const [currentUrl, setCurrentUrl] = useState(initialUrl);
     const [screenshot, setScreenshot] = useState(initialScreenshot);
     const [loadingProgress, setLoadingProgress] = useState(0);
     const [isLoading, setIsLoading] = useState(false);
 
-    // Estados del selector
     const [selectors, setSelectors] = useState([]);
     const [selectedElement, setSelectedElement] = useState(null);
     const [isSelecting, setIsSelecting] = useState(false);
 
-    // Estados del template
     const [template, setTemplate] = useState({
         id: uuidv4(),
         name: 'Nuevo Template',
@@ -55,16 +40,13 @@ const ScrapingContainer = ({
         conditions: []
     });
 
-    // Estados del example
     const [scrapingResults, setScrapingResults] = useState([]);
     const [isExecuting, setIsExecuting] = useState(false);
     const [executionTime, setExecutionTime] = useState(0);
 
-    // Referencias
     const screenshotRef = useRef(null);
     const selectorOverlayRef = useRef(null);
 
-    // ===== ESTADO LOADING =====
     const LoadingState = () => {
         const [urlInput, setUrlInput] = useState(currentUrl);
 
@@ -74,7 +56,6 @@ const ScrapingContainer = ({
             setIsLoading(true);
             setLoadingProgress(0);
 
-            // Simular progreso de carga
             const progressInterval = setInterval(() => {
                 setLoadingProgress(prev => {
                     if (prev >= 90) {
@@ -89,17 +70,7 @@ const ScrapingContainer = ({
                 const user = localStorage.getItem("user");
                 const userJson = JSON.parse(user);
                 const token = userJson.accessToken;
-                // Llamada real al backend para obtener la captura de pantalla
-                // const response = await axios.post('/api/chat/scraping', {
-                //     url: urlInput,
-                //     action: 'loadPage'
-                // }, {
-                //     responseType: 'stream',
-                //     headers: {
-                //         'Content-Type': 'application/json',
-                //         'Authorization': `Bearer ${token}`
-                //     }
-                // });
+
 
                 await fetch(`${apiUrl}/api/chat/scraping`, {
                     method: "POST",
@@ -112,8 +83,6 @@ const ScrapingContainer = ({
                         Authorization: `Bearer ${token}`,
                     },
                 }).then((response) => {
-                    console.log('!!!response', response)
-
                     if (response.ok) {
                         const reader = response.body.getReader();
                         const decoder = new TextDecoder();
@@ -127,7 +96,6 @@ const ScrapingContainer = ({
                                     break;
                                 }
 
-                                // console.log('!!!value', value)
                                 const chunk = decoder.decode(value, { stream: true });
                                 result += chunk;
 
@@ -139,19 +107,11 @@ const ScrapingContainer = ({
                                         try {
                                             const chunk = JSON.parse(line);
                                             const { text, type, scrapId, timestamp } = chunk.data;
-                                            //    setTokenOutput((prev) => Number(prev || 0) + Number(chunk?.data?.output.token));
-
-                                            console.log("app chunkdata", chunk.data)
-                                            console.log("app chunk", text)
-
-
-                                            // Actualizar progreso
                                             if (text.status === 'scraping') {
                                                 setLoadingProgress(50);
                                             } else if (text.status === 'ready') {
                                                 setLoadingProgress(100);
 
-                                                // Guardar la captura de pantalla real
                                                 if (text.screenshot) {
                                                     const screenshotData = `data:image/png;base64,${text.screenshot}`;
                                                     setScreenshot(screenshotData);
@@ -164,7 +124,6 @@ const ScrapingContainer = ({
 
                                                 if (text.pageInfo) {
                                                     const pageInfo = text.pageInfo;
-                                                    console.log('!!!pageInfo', pageInfo)
                                                 }
                                             }
 
@@ -184,71 +143,10 @@ const ScrapingContainer = ({
                     }
                 })
 
-                console.log('!!!response', response)
-
-                // let screenshotData = null;
-                // let pageInfo = null;
-
-                // // Procesar el stream de respuesta
-                // response.data.on('data', (chunk) => {
-                //     const lines = chunk.toString().split('\n').filter(line => line.trim() !== '');
-
-                //     for (const line of lines) {
-                //         try {
-                //             const data = JSON.parse(line);
-                //             console.log('!!!data', data)
-
-                //             if (data.type === 'info' && data.data.type === 'scraping') {
-                //                 const scrapingData = data.data.text;
-
-                //                 // Actualizar progreso
-                //                 if (scrapingData.status === 'scraping') {
-                //                     setLoadingProgress(50);
-                //                 } else if (scrapingData.status === 'ready') {
-                //                     setLoadingProgress(100);
-
-                //                     // Guardar la captura de pantalla real
-                //                     if (scrapingData.screenshot) {
-                //                         screenshotData = `data:image/png;base64,${scrapingData.screenshot}`;
-                //                     }
-
-                //                     if (scrapingData.pageInfo) {
-                //                         pageInfo = scrapingData.pageInfo;
-                //                     }
-                //                 }
-                //             }
-                //         } catch (parseError) {
-                //             console.error('Error parsing stream data:', parseError);
-                //         }
-                //     }
-                // });
-
-                // // Esperar a que termine el stream
-                // await new Promise((resolve, reject) => {
-                //     response.data.on('end', () => {
-                //         if (screenshotData) {
-                //             setScreenshot(screenshotData);
-                //             setCurrentUrl(urlInput);
-                //         }
-                //         resolve();
-                //     });
-
-                //     response.data.on('error', (error) => {
-                //         console.error('Stream error:', error);
-                //         reject(error);
-                //     });
-                // });
-
-                // setTimeout(() => {
-                //     setIsLoading(false);
-                //     onStatusChange('selector');
-                // }, 500);
-
             } catch (error) {
                 console.error('Error loading page:', error);
                 setIsLoading(false);
 
-                // En caso de error, usar un fallback
                 const fallbackScreenshot = `data:image/svg+xml;base64,${btoa(`
                     <svg width="800" height="600" xmlns="http://www.w3.org/2000/svg">
                         <rect width="100%" height="100%" fill="#ffebee"/>
@@ -317,13 +215,12 @@ const ScrapingContainer = ({
         );
     };
 
-    // ===== ESTADO SELECTOR =====
     const SelectorState = () => {
         const [newSelector, setNewSelector] = useState({
             name: '',
             selector: '',
             prompt: '',
-            type: 'text' // text, click, wait, condition
+            type: 'text' 
         });
 
         const handleElementSelect = useCallback((event) => {
@@ -347,7 +244,6 @@ const ScrapingContainer = ({
         }, [isSelecting, selectors.length]);
 
         const generateSelector = (element) => {
-            // Generar selector CSS básico
             if (element.id) {
                 return `#${element.id}`;
             }
@@ -536,12 +432,11 @@ const ScrapingContainer = ({
         );
     };
 
-    // ===== ESTADO TEMPLATE =====
     const TemplateState = () => {
         const [editingStep, setEditingStep] = useState(null);
         const [newStep, setNewStep] = useState({
             name: '',
-            type: 'action', // action, condition, loop, variable
+            type: 'action',
             action: '',
             parameters: {},
             conditions: []
@@ -702,17 +597,14 @@ const ScrapingContainer = ({
         );
     };
 
-    // ===== ESTADO EXAMPLE =====
     const ExampleState = () => {
         const executeScraping = async () => {
             setIsExecuting(true);
             const startTime = Date.now();
 
             try {
-                // Simular ejecución del scraping
                 await new Promise(resolve => setTimeout(resolve, 2000));
 
-                // Simular resultados
                 const mockResults = selectors.map(selector => ({
                     id: uuidv4(),
                     selector: selector.name,
@@ -807,7 +699,6 @@ const ScrapingContainer = ({
         );
     };
 
-    // Renderizado principal
     const renderCurrentState = () => {
         switch (status) {
             case 'loading':

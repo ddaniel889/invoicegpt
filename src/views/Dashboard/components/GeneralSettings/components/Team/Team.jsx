@@ -1,11 +1,10 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Button from "../../../Button/Button";
 import styles from "./Team.module.css";
 import SearchIconWithIcon from "../../../SearchIconWithIcon/SearchIconWithIcon";
 import KIcon from "../../../../assets/KIcon.svg";
 import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
 import { ReactComponent as RedTrash } from "../../../../assets/redTrash.svg";
-import { ReactComponent as TeamGreenIcon } from "../../../../assets/TeamGreenIcon.svg";
 import { ReactComponent as PencilEdit } from "../../../../assets/pencilEdit.svg";
 import ModalBlackBgTemplate from "../../../ModalBlackBgTemplate/ModalBlackBgTemplate";
 import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
@@ -13,481 +12,274 @@ import HeaderCard from "../../../HeaderCard/HeaderCard";
 import { ReactComponent as GreenStarIcon } from "../../../../assets/GreenStarIcon.svg";
 import { ReactComponent as SearchGray } from "../../../../assets/searchGray.svg";
 import { ReactComponent as AddGrayIcon } from "../../../../assets/AddGrayIcon.svg";
+import { ReactComponent as OptionsDots } from "../../../../assets/S3/horizontalDots.svg";
 import DeleteButton from "../../../DeleteButton/DeleteButton";
 import { useTranslation } from "react-i18next";
+import {
+  getMembersSelectedWorkspacesAction,
+  getWorkspacesByIdAction,
+  removeMemberWorkspace,
+  updateMemberRole,
+} from "../../../../../../actions/workspaces";
+import { useDispatch, useSelector } from "react-redux";
+import { formatAgoDate } from "../../../../../../utils/agoDateUtil";
+import SkeletonScreen from "../../../SkeletonScreen/SkeletonScreen";
 const Team = () => {
-  const [t] = useTranslation("accountSetting");
-
+  const [t] = useTranslation(["accountSetting", "Preview"]);
+  const [activeMenuId, setActiveMenuId] = useState(null);
+  const { user } = useSelector((state) => state.user);
+  const dispatch = useDispatch();
   const [searchTerm, setSearchTerm] = useState("");
-  const [showInvitation, setShowInvitation] = useState(false);
-  const [accessType, setAccessType] = useState(t("collaborator"));
-  const [timeZone, setTimeZone] = useState("");
-  const [availability, setAvailability] = useState("");
+  const [editingMember, setEditingMember] = useState(null); // Guarda el miembro que se está editando
+  const [newRole, setNewRole] = useState(""); // Nuevo rol seleccionado
+  useEffect(() => {
+    const getWorkspaces = async () => {
+      await dispatch(getMembersSelectedWorkspacesAction({ searchTerm }));
+    };
+
+    getWorkspaces();
+  }, [searchTerm]);
+
+  const { membersWorkspaceSelected, accountInfoInSelectedWorkspace } =
+    useSelector((state) => state.workspace);
+
   const searchInputRef = useRef();
   useFocusShortcut(searchInputRef, "k");
-  const close = () => {
-    setShowInvitation(false);
-  };
-  const accounts = [
-    {
-      id: 0,
-      name: "",
-      email: "info@FacturaGPT.com",
-      typeAccount: "Admin",
-      access: "Acceso Restringido",
-      state: "pending",
-    },
-    {
-      id: 1,
-      name: "FacturaGPT",
-      email: "info@FacturaGPT.com",
-      typeAccount: "Admin",
-      access: "Acceso Completo",
-    },
-    {
-      id: 2,
-      name: "FacturaGPT",
-      email: "info@FacturaGPT.com",
-      typeAccount: "Colaborador",
-      access: "Sin Acceso",
-    },
-  ];
 
-  const getAccessClass = (access) => {
-    switch (access) {
-      case t("restrictedAccess"):
-        return styles.restricted;
-      case t("fullAccess"):
-        return styles.full;
-      case t("noAccess"):
-        return styles.noAccess;
-      default:
-        return "";
-    }
+
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setActiveMenuId(null);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  const handleEditMember = (member) => {
+    setEditingMember(member);
+    setNewRole(member.role?.type); // Inicializa con el rol actual
+  };
+  const handleSaveRole = async (memberId) => {
+    // Aquí llamarías a una acción de Redux o API
+    // Ejemplo:
+    const res = await dispatch(
+      updateMemberRole({
+        workspaceId: workspaceSelected._id,
+        memberId,
+        role: newRole,
+      })
+    );
+    await dispatch(getMembersSelectedWorkspacesAction({ searchTerm }));
+
+    // Cierra el modo edición
+    setEditingMember(null);
+    setActiveMenuId(null); // Cierra el dropdown
   };
 
-  const [image, setImage] = useState(null);
+  const { workspaceSelected } = useSelector((state) => state.workspace);
 
-  const handleFileChange = (event) => {
-    const file = event.target.files[0];
-    if (file && file.type.startsWith("image/")) {
-      const reader = new FileReader();
-      reader.onload = (e) => setImage(e.target.result);
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const handleButtonClick = () => {
-    document.getElementById("fileInput").click();
-  };
-
+  console.log("membersWorkspaceSelected", membersWorkspaceSelected);
   return (
     <div className={styles.teamContainer}>
-      <p>{t("team")}</p>
-      <div className={styles.colaboratorsContainer}>
-        <div className={styles.inputWrapper}>
-          <TeamGreenIcon />
-          <input type="text" />
+      {membersWorkspaceSelected.length == 0 ? (
+        <div className={styles.SkeletonScreenContainer}>
+          <SkeletonScreen
+            labelText={t("membersNotFound")}
+            helperText={t("membersListedHere")}
+            showInput={true}
+            enableLabelClick={false}
+          />
         </div>
-
-        <Button
-          headerStyle={{ borderRadius: "999px" }}
-          action={() => setShowInvitation(true)}
-        >
-          {t("invite")}
-        </Button>
-      </div>
-
-      <div className={styles.yourAccountInfo}>
-        <div className={styles.initial}>A</div>
-        <div className={styles.info}>
-          <div className={styles.row}>
-            <strong>{t("you")}</strong>
-          </div>
-          <div className={styles.row}>
-            <p>{t("superadmin")}</p>
-          </div>
-        </div>
-      </div>
-
-      <SearchIconWithIcon
-        ref={searchInputRef}
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-        stylesComponent={{ padding: "0" }}
-
-        classNameIconRight={styles.searchContainerL}
-      >
-        <img
-          src={KIcon}
-          alt="filterIcon"
-          className={styles.searchContainerIcon}
-        />
-      </SearchIconWithIcon>
-
-      <div className={styles.accounts}>
-        {accounts.map((account) => (
-          <div key={account.id} className={styles.account}>
-            <div className={styles.container}>
-              <div className={styles.initial}>A</div>
-              <div className={styles.infoAccount}>
+      ) : (
+        <>
+          {accountInfoInSelectedWorkspace && (
+            <div className={styles.yourAccountInfo}>
+              {accountInfoInSelectedWorkspace?.profileImage ? (
+                <img src={accountInfoInSelectedWorkspace.profileImage} alt="" />
+              ) : (
+                <div className={styles.initial}>
+                  {accountInfoInSelectedWorkspace?.name?.slice(0, 1)}
+                </div>
+              )}
+              <div className={styles.info}>
                 <div className={styles.row}>
-                  <p>{account.email}</p>{" "}
-                  {account.state && (
-                    <span className={styles.state}>{account.state}</span>
-                  )}
+                  <strong>{t("you")}</strong>
                 </div>
                 <div className={styles.row}>
-                  <p>{account.typeAccount}</p>
-                  <p
-                    className={`${styles.access} ${getAccessClass(account.access)}`}
-                  >
-                    {account.access}
-                  </p>
+                  <p>{accountInfoInSelectedWorkspace?.role?.type}</p>
                 </div>
               </div>
+              <span>
+                {t("member")}{" "}
+                {formatAgoDate({
+                  dateString: accountInfoInSelectedWorkspace?.memberSince,
+                  t,
+                })}
+              </span>
             </div>
-            <PencilEdit />
-          </div>
-        ))}
-      </div>
-      {showInvitation && (
-        <ModalBlackBgTemplate close={close}>
-          <HeaderCard
-            title={`example@email.com + 10 ${t("more")}`}
-            setState={setShowInvitation}
+          )}
+
+          <SearchIconWithIcon
+            ref={searchInputRef}
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            stylesComponent={{ padding: "0" }}
+            classNameIconRight={styles.searchContainerL}
           >
-            <div className={styles.initial}>A</div>
-            FacturaGPT
-            <Button type="white">
-              {t("mergePlan")}
-              <GreenStarIcon />{" "}
-            </Button>
-            <Button>{t("save")}</Button>
-            <Button>{t("invite")}</Button>
-          </HeaderCard>
-          <div className={styles.teamInvitation}>
-            <div className={styles.row}>
-              <p>{t("access")}</p>
-              <div>
-                {" "}
-                <CustomDropdown
-                  options={[t("collaborator"), t("admin"), t("superadmin")]}
-                  placeholder={"Acceso PlaceHolder"}
-                  selectedOption={accessType}
-                  setSelectedOption={setAccessType}
-                />
-              </div>
-            </div>
-            <span>{t("requestAccess")}</span>
-            <span>{t("allowForDocuments")}</span>
-            <p>{t("chooseTheFolder")}</p>
+            <img
+              src={KIcon}
+              alt="filterIcon"
+              className={styles.searchContainerIcon}
+            />
+          </SearchIconWithIcon>
 
-            <div className={styles.inputWrapper}>
-              <SearchGray />
-              <input type="text" placeholder="/NombredelaCuenta" />
-              <Button headerStyle={{ fontSize: "13px", background: "#4F5660" }}>
-                {t('selectLocation')}
-              </Button>
-            </div>
-
-            <div className={styles.optionsTeamInvitation}>
-              <div className={styles.option}>
-                <input type="checkbox" />
-                <span>{t('accessToDeleteDocuments')}</span>
-              </div>
-              <div className={styles.option}>
-                <input type="checkbox" />
-                <span>{t('accessToUploadDocuments')}</span>
-              </div>
-              <div className={styles.option}>
-                <input type="checkbox" />
-                <span>{t('accessToEditDocuments')}</span>
-              </div>
-              <div className={styles.option}>
-                <input type="checkbox" />
-                <span>{t('accessToCreateDocuments')}</span>
-              </div>
-
-              <div className={styles.access}>
-                <div className={styles.advance}>{t('advancedAccess')}</div>
-                <div className={styles.full}>{t('fullAccess')}</div>
-                <div className={styles.restricted}>{t('restrictedAccess')}</div>
-                <div className={styles.noAccess}>{t('noAccess')}</div>
-              </div>
-
-              <div className={styles.option}>
-                <label className={styles.toggleSwitch}>
-                  <input type="checkbox" />
-                  <span className={styles.slider}></span>
-                </label>
-                <p>{t('syncAutomations')}</p>
-              </div>
-
-              <div className={styles.option}>
-                <input type="checkbox" />
-                <span>{t('accessToDeleteAutomations')}</span>
-              </div>
-              <div className={styles.option}>
-                <input type="checkbox" />
-                <span>{t('accessToEditAutomations')}</span>
-              </div>
-              <div className={styles.option}>
-                <input type="checkbox" />
-                <span>{t('accessToCreateAutomations')}</span>
-              </div>
-
-              <div className={styles.option}>
-                <label className={styles.toggleSwitch}>
-                  <input type="checkbox" />
-                  <span className={styles.slider}></span>
-                </label>
-                <p>{t('syncContacts')}</p>
-              </div>
-
-              <div className={styles.option}>
-                <input type="checkbox" />
-                <span>{t('accessToDeleteEditCreateContacts')}</span>
-              </div>
-
-              <div className={styles.option}>
-                <label className={styles.toggleSwitch}>
-                  <input type="checkbox" />
-                  <span className={styles.slider}></span>
-                </label>
-                <p>{t('synchronizeAssets')}</p>
-              </div>
-
-              <div className={styles.option}>
-                <input type="checkbox" />
-                <span>{t('accessToDeleteEditCreateAssets')}</span>
-              </div>
-
-              <div className={styles.option}>
-                <label className={styles.toggleSwitch}>
-                  <input type="checkbox" />
-                  <span className={styles.slider}></span>
-                </label>
-                <p>{t('syncDiscounts')}</p>
-              </div>
-
-              <div className={styles.option}>
-                <input type="checkbox" />
-                <span>{t('accessToDeleteEditCreateDiscounts')}</span>
-              </div>
-
-              <div className={styles.option}>
-                <label className={styles.toggleSwitch}>
-                  <input type="checkbox" />
-                  <span className={styles.slider}></span>
-                </label>
-                <p>{t('syncTax')}</p>
-              </div>
-
-              <div className={styles.option}>
-                <input type="checkbox" />
-                <span>
-                  {t('accessToDeleteEditCreateTaxTypes')}
-                </span>
-              </div>
-            </div>
-
-            <div className={styles.timeTeamInvitation}>
-              <div>
-                <div className={styles.row}>
-                  <p>{t('workSchedule')}</p>
-
-                  <div className={styles.option}>
-                    <label className={styles.toggleSwitch}>
-                      <input type="checkbox" />
-                      <span className={styles.slider}></span>
-                    </label>
-                  </div>
-                </div>
-                <span>
-                  {t('ensuresComplianceWithEpmployeeTime')}
-                </span>
-              </div>
-
-              <div>
-                <p>{t('timeZone')}</p>
-                <CustomDropdown
-                  options={[
-                    "(GMT+02:00) Central European Time - Madrid",
-                    "(GMT+02:00) Central European Time - Madrid",
-                    "(GMT+02:00) Central European Time - Madrid",
-                    "(GMT+02:00) Central European Time - Madrid",
-                    "(GMT+02:00) Central European Time - Madrid",
-                  ]}
-                  selectedOption={timeZone}
-                  setSelectedOption={setTimeZone}
-                />
-              </div>
-              <div>
-                <p>{t('availabilitya')}</p>
-                <CustomDropdown
-                  options={[
-                    t('repeatWeekly'),
-                    t('repeatWeekly'),
-                    t('repeatWeekly'),
-                    t('repeatWeekly'),
-                    t('repeatWeekly'),
-                  ]}
-                  selectedOption={availability}
-                  setSelectedOption={setAvailability}
-                />
-              </div>
-            </div>
-
-            <div className={styles.days}>
-              <div className={styles.row}>
-                <span>{t('Lunes')}</span>
-                <div>
-                  <CustomDropdown options={["9:00", "9:00", "9:00", "9:00"]} />
-                  <CustomDropdown options={["9:00", "9:00", "9:00", "9:00"]} />
-                  <div className={styles.addBtn}>
-                    <AddGrayIcon />
-                  </div>
-                </div>
-              </div>
-              <div className={styles.row}>
-                <span>{t('tuesday')}</span>
-                <div>
-                  <span>{t('notAvailable')}</span>
-                  <div className={styles.addBtn}>
-                    <AddGrayIcon />
-                  </div>
-                </div>
-              </div>
-              <div className={styles.row}>
-                <span>{t('wednesday')}</span>
-                <div>
-                  <span>{t('notAvailable')}</span>
-                  <div className={styles.addBtn}>
-                    <AddGrayIcon />
-                  </div>
-                </div>
-              </div>
-              <div className={styles.row}>
-                <span>{t('thursday')}</span>
-                <div>
-                  <span>{t('notAvailable')}</span>
-                  <div className={styles.addBtn}>
-                    <AddGrayIcon />
-                  </div>
-                </div>
-              </div>
-              <div className={styles.row}>
-                <span>{t('friday')}</span>
-                <div>
-                  <span>{t('notAvailable')}</span>
-                  <div className={styles.addBtn}>
-                    <AddGrayIcon />
-                  </div>
-                </div>
-              </div>
-              <div className={styles.row}>
-                <span>{t('saturday')}</span>
-                <div>
-                  <span>{t('notAvailable')}</span>
-                  <div className={styles.addBtn}>
-                    <AddGrayIcon />
-                  </div>
-                </div>
-              </div>
-              <div className={styles.row}>
-                <span>{t('sunday')}</span>
-                <div>
-                  <span>{t('notAvailable')}</span>
-                  <div className={styles.addBtn}>
-                    <AddGrayIcon />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className={styles.holidays}>
-              <div className={styles.holidaysHeader}>
-                <div>
-                  <p>{t('holidays')}</p>
-                  <span>
-                    {t('configureAndManageHolidays')}
-                  </span>
-                </div>
-                <div className={styles.selectHolidays}>
-                  <CustomDropdown options={["9:00", "9:00", "9:00", "9:00"]} />{" "}
-                  -{" "}
-                  <CustomDropdown options={["9:00", "9:00", "9:00", "9:00"]} />
-                  <Button
-                    type="white"
-                    headerStyle={{
-                      borderRadius: "999px",
-                      fontSize: "13px",
-                      padding: "7px",
-                    }}
-                  >
-                    {t('add')}
-                  </Button>
-                  <div className={styles.addBtn}>
-                    <AddGrayIcon />
-                  </div>
-                </div>
-              </div>
-              <p>{t('useSavedHolidays')}</p>
-              <div className={styles.tagHolidaysContainer}>
-                <div className={styles.tagHoliday}>
-                  25 Dec 2025 - 02 Ene 2026
-                  <DeleteButton />
-                </div>
-                <div className={styles.tagHoliday}>
-                  25 Dec 2025 - 02 Ene 2026
-                  <DeleteButton />
-                </div>
-              </div>
-            </div>
-
-            <div className={styles.signature}>
-              <div>
-                <p>{t('digitalSignature')}</p>
-                <span>{t('configureGuestDigitalSignature')}</span>
-              </div>
-              <input
-                id="fileInput"
-                type="file"
-                accept="image/*"
-                style={{ display: "none" }}
-                onChange={handleFileChange}
-              />
-              <div>
-                <div className={styles.signatureContainer}>
-                  {image ? (
-                    <>
-                      <img
-                        src={image}
-                        alt={t('digitalSignature')}
-                        className={styles.signatureImage}
-                      />
-                      <div className={styles.DeleteButtonContainer}>
-                        <DeleteButton action={() => setImage(null)} />
+          <div className={styles.accounts}>
+            {membersWorkspaceSelected.map((account) => (
+              <div key={account.id} className={styles.account}>
+                <div className={styles.accountHeader}>
+                  <div className={styles.container}>
+                    <div className={styles.profileImage}>
+                      {account?.profileImage ? (
+                        <img src={account.profileImage} alt="" />
+                      ) : (
+                        <div className={styles.initial}>
+                          {account.name.slice(0, 1)}
+                        </div>
+                      )}
+                    </div>
+                    <div className={styles.infoAccount}>
+                      <div className={styles.row}>
+                        <p>
+                          {account?.name} <GreenStarIcon />
+                        </p>{" "}
+                        {account.status && (
+                          <span className={styles.state}>
+                            {account?.status}
+                          </span>
+                        )}
                       </div>
-                    </>
-                  ) : (
-                    <Button
-                      action={handleButtonClick}
-                      type="white"
-                      headerStyle={{ borderRadius: "999px" }}
-                    >
-                      {t('add')}
-                    </Button>
+                      <div className={styles.row}>
+                        <p>{account.email}</p>
+                        <span className={styles.dotName}>.</span>
+                        <p className={`${styles.access}`}>
+                          {account?.role?.title || account?.role?.type}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  {account?.memberSince && (
+                    <span className={styles.agoDate}>
+                      {t("member")}{" "}
+                      {formatAgoDate({ dateString: account?.memberSince, t })}
+                    </span>
+                  )}
+                  {account?._id !== user?.id && (
+                    <OptionsDots
+                      style={{
+                        transform: "rotate(90deg)",
+                        cursor: "pointer",
+                      }}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setActiveMenuId((prev) =>
+                          prev === account._id ? null : account._id
+                        );
+                      }}
+                      className={styles.OptionsDots}
+                    />
+                  )}
+                  {activeMenuId === account._id && (
+                    <div ref={menuRef} className={styles.dropdownMenu}>
+                      <div
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          handleEditMember(account);
+                          setActiveMenuId(null);
+                        }}
+                      >
+                        {t("editMember")}
+                      </div>
+                      {account?._id !== user?.id && (
+                        <div
+                          onClick={async (e) => {
+                            e.stopPropagation();
+                            // handleDeleteWorkspace(account._id);
+                            await dispatch(
+                              removeMemberWorkspace({
+                                workspaceId: workspaceSelected._id,
+                                memberId: account._id,
+                              })
+                            );
+                            await dispatch(
+                              getMembersSelectedWorkspacesAction({ searchTerm })
+                            );
+                          }}
+                        >
+                          {t("removeWorkspace")}
+                        </div>
+                      )}
+                    </div>
                   )}
                 </div>
+                {editingMember && editingMember._id === account._id && (
+                  <div className={styles.editMemberInline}>
+                    <label>
+                      {t("role")}
+                      <CustomDropdown
+                        placeholder={t("category")}
+                        options={(workspaceSelected?.roles ?? []).map(
+                          (role) => role.title
+                        )}
+                        selectedOption={newRole?.title || ""}
+                        height="31px"
+                        textStyles={{
+                          display: "flex",
+                          fontWeight: 300,
+
+                          userSelect: "none",
+                        }}
+                        setSelectedOption={(selectedTitle) => {
+                          const fullRole = (
+                            workspaceSelected?.roles || []
+                          ).find((r) => r.title === selectedTitle);
+                          console.log("fullRole", fullRole);
+                          if (!fullRole) return; // título inválido, no hacer nada
+                          setNewRole(fullRole);
+                        }}
+                      />
+                    </label>
+                    <div className={styles.editActions}>
+                      <Button
+                        action={(e) => {
+                          e.stopPropagation();
+                          setEditingMember(null);
+                        }}
+                      >
+                        {t("cancel")}
+                      </Button>
+                      <Button
+                        action={(e) => {
+                          e.stopPropagation();
+                          handleSaveRole(account._id);
+                        }}
+                      >
+                        {t("save")}
+                      </Button>
+                    </div>
+                  </div>
+                )}
+                {/* <PencilEdit /> */}
               </div>
-            </div>
+            ))}
           </div>
-          <div className={styles.deleteContact}>
-            <RedTrash className={styles.icon} /> {t('deleteAccess')}
-          </div>
-        </ModalBlackBgTemplate>
+        </>
       )}
     </div>
   );

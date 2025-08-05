@@ -2,16 +2,11 @@ const axios = require("axios");
 const { v4: uuidv4 } = require('uuid');
 
 const { 
-  // connectDB, 
-  // validateToken, 
   extractCodeBlocks, 
-  // assistantAgent,
-  // generateReactApp
 } = require("./automate/utils");
 
 
 const { sendTextData, sendRealTime,getTokensById,getUserById,updateAccount,updateTokens } = require('./processChat.js');
-// const { connectDB } = require("../controllers/utils");
 const {
   createApiScraping,
   cancelApiScraping,
@@ -42,7 +37,6 @@ const {
   meetSearchItem,
 } = require("./meet");
 const { Token } = require("aws-sdk");
-// const { getTokensById } = require("../controllers/user.js");
 
 
 
@@ -64,10 +58,6 @@ const meetGPT = async ({
 }) => {
   return new Promise(async (resolve, reject) => {
     try {
-      console.log('prompt', prompt)
-      console.log('scrapId', scrapId)
-      // console.log('meetGPT - prompt', prompt);
-
 
       const skProjRegex = /^sk-proj-[A-Za-z0-9-_]{100,}$/;
       const skClaudeRegex = /^sk-ant-api\d{2}-[A-Za-z0-9_-]{60,}$/;
@@ -79,17 +69,11 @@ const meetGPT = async ({
         : tokenObject = {token: prompt, type:"claudeAnthropic"}
         let text
         
-        // console.log('esto es id', id)
-        
         const tokens = await getTokensById(id)
         
-        // console.log('esto es tokens', tokens)
-
         if(!tokens.tokens.find(tok => tok.token == tokenObject.token)){
 
         const userData = await getUserById(id)
-        
-        // console.log('esto es userData', userData)
         
         const updated =  await updateAccount({
           data: {
@@ -97,8 +81,6 @@ const meetGPT = async ({
             tokenGPT: tokenObject.token
           },
         })
-        
-        // console.log('esto es updated', updated)
         
         await updateTokens({
           data: {
@@ -218,55 +200,6 @@ const meetGPT = async ({
 
       let json_response = null
 
-      // // Manejar operaciones de archivos cuando prompt es un objeto
-      // if (typeof prompt === 'object' && prompt.type) {
-      //   console.log('🔄 Processing file operation:', prompt.type);
-        
-      //   // Extraer información del archivo para el sendTextData
-      //   const fileInfo = {
-      //     operation: prompt.type,
-      //     path: prompt.text?.path || '',
-      //     content: prompt.text?.content || '',
-      //     appId: prompt.appId || appId,
-      //     ...(prompt.text?.oldPath && { oldPath: prompt.text.oldPath }),
-      //     ...(prompt.text?.newPath && { newPath: prompt.text.newPath })
-      //   };
-
-      //   // Enviar información del archivo que se está procesando
-      //   await sendTextData({
-      //     res,
-      //     data: {
-      //       text: `Procesando ${fileInfo.operation} en archivo: ${fileInfo.path}`,
-      //       fileInfo: fileInfo
-      //     },
-      //     type: 'app',
-      //     conf: {
-      //       userId: id,
-      //       agentId: agentId,
-      //       chatId: chatId,
-      //       appId: fileInfo.appId
-      //     }
-      //   });
-
-      //   // Procesar la operación de archivo
-      //   await meetApp({
-      //     res,
-      //     prompt: prompt.text,
-      //     type: prompt.type,
-      //     conf: {
-      //       userId: id,
-      //       agentId: agentId,
-      //       chatId: chatId
-      //     }
-      //   });
-
-      //   resolve({
-      //     success: true,
-      //     text: `Operación ${fileInfo.operation} completada`
-      //   });
-      //   return false;
-      // }
-
       if (!replyId && typeof prompt !== 'object') {
         const pre_response = await axios.post("https://api.openai.com/v1/chat/completions",
           {
@@ -353,7 +286,6 @@ const meetGPT = async ({
           }
         })
       } else if (appId || json_response?.type === 'add-app') {
-        // Usar assistantAgent para obtener detalles de la aplicación
 
         await meetApp({ 
           res,
@@ -367,74 +299,6 @@ const meetGPT = async ({
           }
         })
 
-        // console.log('appId - 1234', appId)
-        // console.log('appId - prompt', prompt)
-        // const assistantResult = await assistantAgent({
-        //   res,
-        //   prompt: `Vamos a crear una aplicación React. Necesito que me ayudes a definir los detalles.`,
-        //   token,
-        //   agent,
-        //   userId: id,
-        //   agentId: agentId,
-        //   chatId: chatId,
-        //   // threadId: null,
-        //   // docId: null,
-        //   appId: appId || 'new-app',
-        //   action: {
-        //     text: 'Aplicación React creada exitosamente',
-        //     automate: []
-        //   },
-        //   data: {
-        //     appName: {
-        //       description: "Nombre de la aplicación",
-        //       type: "text",
-        //       required: true
-        //     },
-        //     appDescription: {
-        //       description: "Descripción de lo que hace la aplicación",
-        //       type: "text",
-        //       required: true
-        //     },
-        //     appType: {
-        //       description: "Tipo de aplicación (web, dashboard, ecommerce, blog, portfolio, etc.)",
-        //       type: "text",
-        //       required: true
-        //     },
-        //     features: {
-        //       description: "Características principales que debe tener la aplicación (separadas por comas)",
-        //       type: "text",
-        //       required: false
-        //     },
-        //     styling: {
-        //       description: "Estilo visual preferido (moderno, minimalista, corporativo, colorido, etc.)",
-        //       type: "text",
-        //       required: false
-        //     },
-        //     components: {
-        //       description: "Componentes específicos que debe incluir (navbar, sidebar, forms, tables, etc.)",
-        //       type: "text",
-        //       required: false
-        //     }
-        //   }
-        // });
-
-        // console.log('assistantResult', assistantResult)
-
-        // if (assistantResult.success && assistantResult.data?.type === 'end-process') {
-        //   // Generar el código React basado en los datos obtenidos
-        //   await generateReactApp({
-        //     res,
-        //     token,
-        //     prompt,
-        //     appData: assistantResult.data,
-        //     conf: {
-        //       userId: id,
-        //       agentId: agentId,
-        //       chatId: chatId,
-        //       appId: appId || 'new-app'
-        //     }
-        //   });
-        // }
       } else if (json_response?.type === 'gym') {
         await meetGym({
           res,
@@ -447,45 +311,7 @@ const meetGPT = async ({
           }
         })
       } 
-      // else if (json_response?.type === 'exit-agent') {
-      //   await meetExitAgent({
-      //     res,
-      //     text: prompt,
-      //     type: 'exit-agent',
-      //     conf: {
-      //       userId: id,
-      //       agentId: agentId,
-      //       chatId: chatId
-      //     }
-      //   })
-      // }
-
-      // else if (threadId && (json_response?.type === 'other' ||
-      //   json_response?.type === 'api' ||
-      //   json_response?.type === 'online' ||
-      //   json_response?.type === 'search-docs' ||
-      //   json_response?.type === 'search-assets' ||
-      //   json_response?.type === 'search-contacts' ||
-      //   json_response?.type === 'search-agents')
-      // ) {
-      //   console.log('jehfbrvgujmnhjmnunejdmik')
-      //   await assistantAgent({
-      //     res,
-      //     token,
-      //     agent,
-      //     prompt,
-      //     userId: id,
-      //     agentId,
-      //     chatId,
-      //     threadId,
-      //   })
-
-      //   resolve({
-      //     success: true,
-      //     text: 'Mira tu nueva tabla'
-      //   })
-      //   return false
-      // } 
+     
 
       else if (json_response?.type == 'api') {
         await meetApi({
@@ -515,7 +341,6 @@ const meetGPT = async ({
 
       } else if (scrapId || json_response?.type === 'scraping') {
 
-        console.log('meet scraping', json_response)
         await meetScraping({
           res,
           token,
@@ -609,33 +434,7 @@ const meetGPT = async ({
         })
       } else if (json_response?.type === 'other') {
 
-        // else if (threadId && (json_response?.type === 'other' ||
-        //   json_response?.type === 'api' ||
-        //   json_response?.type === 'online' ||
-        //   json_response?.type === 'search-docs' ||
-        //   json_response?.type === 'search-assets' ||
-        //   json_response?.type === 'search-contacts' ||
-        //   json_response?.type === 'search-agents')
-        // ) {
-        //   console.log('jehfbrvgujmnhjmnunejdmik')
-        //   await assistantAgent({
-        //     res,
-        //     token,
-        //     agent,
-        //     prompt,
-        //     userId: id,
-        //     agentId,
-        //     chatId,
-        //     threadId,
-        //   })
-
-        //   resolve({
-        //     success: true,
-        //     text: 'Mira tu nueva tabla'
-        //   })
-        //   return false
-        // } 
-
+     
 
         await meetOther({
           res,
@@ -762,22 +561,7 @@ const fnPrompt = async ({
       case 'cancelDoc':
         cancelDoc({ res, userId: id, chatId, timestamp, })
         break
-      // case 'testFileWrite':
-      //   // Test function to write a simple file to ./code/
-      //   await meetApp({
-      //     res,
-      //     prompt: {
-      //       path: 'test.js',
-      //       content: 'console.log("Hello from test file!");'
-      //     },
-      //     type: 'writeToFileSystem',
-      //     conf: {
-      //       userId: id,
-      //       agentId: agentId,
-      //       chatId: chatId
-      //     }
-      //   });
-      //   break
+      
     }
 
     resolve({

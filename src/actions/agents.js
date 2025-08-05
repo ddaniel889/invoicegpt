@@ -61,13 +61,10 @@ export const getAgents = createAsyncThunk(
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
     const token = userJson.accessToken;
-//  console.log('esto es search', search)
     try {
 
       const res = await apiBackend.get(`/chat/get-agents?search=${search}`, {
-        // params: {
-        //   search
-        // },
+  
         headers: {
           Authorization: `Bearer ${token}`,
         },

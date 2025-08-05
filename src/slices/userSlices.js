@@ -32,7 +32,6 @@ const userSlices = createSlice({
     loginLoading: false,
     error: false,
     showNotification: {},
-    // showAutomation: false,
     isWorkBackend: false,
     loading: false,
     totalAccounts: 0,
@@ -83,13 +82,13 @@ const userSlices = createSlice({
   },
   reducers: {
     setShowModal: (state, action) => {
-      console.log("action.payload···", action.payload);
       if (typeof action.payload === 'object') {
         state.showModal = action.payload.modal;
         state.paramModal = {
           type: action.payload.type,
           variant: action.payload.variant,
           selectedOption: action.payload.selectedOption,
+          idWorkspace: action.payload.idWorkspace,
           currentChat: action.payload.currentChat,
           agent: action.payload.agent
         }
@@ -196,16 +195,7 @@ const userSlices = createSlice({
       .addCase(getAllAccounts.rejected, (state, action) => {
         state.error = action.payload;
       })
-      // .addCase(getAllInvoices.pending, (state) => {
-      // })
-      // .addCase(getAllInvoices.fulfilled, (state, action) => {
-      //   console.log('action.payload',action.payload)
-      //   state.invoices = action.payload.invoices;
-      // })
-      // .addCase(getAllInvoices.rejected, (state, action) => {
-      //   state.error = action.payload;
-      // })
-
+    
 
       .addCase(updateAccount.pending, (state) => {
         state.updatingAccountLoading = true;
@@ -227,19 +217,12 @@ const userSlices = createSlice({
         state.error = action.payload;
         state.updatingAccountLoading = false;
       })
-      // .addCase(updateTokens.pending, (state) => {
-      //   state.updatingAccountLoading = true;
-      // })
       .addCase(updateTokens.fulfilled, (state, action) => {
         state.tokens = action.payload;
       })
       .addCase(getTokens.fulfilled, (state, action) => {
         state.tokens = action.payload;
       })
-      // .addCase(updateTokens.rejected, (state, action) => {
-      //   state.error = action.payload;
-      //   state.updatingAccountLoading = false;
-      // })
 
 
       .addCase(getTablesWithCounts.pending, (state, action) => {
@@ -273,13 +256,10 @@ const userSlices = createSlice({
 
       .addCase(deleteTable.fulfilled, (state, action) => {
         const deletedId = action.payload.tableId;
-        console.log('deletedId', deletedId)
         state.tablesSidebar = state.tablesSidebar.filter((table) => table._id !== deletedId);
 
-        // Eliminar de tables
         state.tables = state.tables.filter(table => table._id !== deletedId);
 
-        // Eliminar de tableDataMap
         delete state.tableDataMap[deletedId];
       })
       .addCase(deleteTable.rejected, (state, action) => {
@@ -287,21 +267,15 @@ const userSlices = createSlice({
       })
 
       .addCase(getTableData.fulfilled, (state, action) => {
-        // console.log('esto es action.payload',action.payload )
         const { tableId, data } = action.payload;
-        // console.log('esto es table id en slice',tableId )
-        // console.log('esto es data en slice', data)
         if (tableId && data) {
           state.tableDataMap[tableId] = data;
         }
       })
 
       .addCase(getTableDataFiltered.fulfilled, (state, action) => {
-        // console.log('esto es action.payload',action.payload )
         
         const { tableId, data, total } = action.payload;
-        // console.log('esto es table id en slice',tableId )
-        // console.log('esto es data en slice', data)
         if(total > state.totalPaginationTables ) state.totalPaginationTables = total
         if (tableId && data) {
           state.tableDataMap[tableId] = data;
@@ -332,7 +306,7 @@ const userSlices = createSlice({
         const rawTables = action.payload?.tables || [];
         state.tables = rawTables.map((t) => ({
           ...t,
-          headers: [...t.headers], // mantener referencia segura
+          headers: [...t.headers], 
         }));
       })
       .addCase(getTables.rejected, (state, action) => {
@@ -344,7 +318,7 @@ const userSlices = createSlice({
         if (table) {
           state.tables = [{
             ...table,
-            headers: [...table.headers], // misma lógica que en getTables
+            headers: [...table.headers], 
           }];
         }
       })
@@ -352,8 +326,7 @@ const userSlices = createSlice({
         state.error = action.payload?.error || "Error al eliminar tabla";
       })
       .addCase(getLastPayment.fulfilled, (state, action) => {
-        console.log('action getLastPayment', action)
-        state.lastPayment = action.payload.lastPayment
+        state.lastPayment = action.payload?.lastPayment
       })
       .addCase(getLastPayment.rejected, (state, action) => {
         state.error = action.payload?.error || "Error al eliminar tabla";
@@ -369,9 +342,7 @@ const userSlices = createSlice({
         else if (action.meta.arg.type === 'tableView') state.tableView = action.payload.data[0]
       })
 
-      // -------------------------
       .addCase(upgradeNote.fulfilled, (state, action) => {
-        console.log('upgrade', action)
         if(action.payload.category){
           const index = state.categories.findIndex(category => category.ref === action.payload.category.ref)
           if(index == -1){
@@ -382,8 +353,6 @@ const userSlices = createSlice({
         if(action.payload.data){
           state.notes.push(action.payload.data) 
         }
-        // state.notes = action.payload.notes
-        // state.categories = action.payload.categories
       })
       .addCase(upgradeNote.rejected, (state, action) => {
         state.error = action.payload?.error || "Error al actualizar notas";
@@ -391,7 +360,6 @@ const userSlices = createSlice({
       .addCase(getUpgradeNotes.fulfilled, (state, action) => {
 
         const updatedCategory = [state.categories[0], ...action.payload.categories]
-        // state.notes = [ iniNote, ...action.payload.notes]
         state.categories = updatedCategory
 
 

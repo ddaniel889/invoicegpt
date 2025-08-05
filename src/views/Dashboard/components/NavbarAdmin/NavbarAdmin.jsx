@@ -4,7 +4,6 @@ import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
 import { ReactComponent as FacturaGPTSVG } from "../../assets/facturaGPTBlackIcon.svg";
 import { ReactComponent as Star } from "../../assets/starPlus.svg";
 import styles from "./NavbarAdmin.module.css";
-// import { ReactComponent as AddPlusWhite } from "../../assets/addPlusWhite.svg";
 import { ReactComponent as ChatIcon } from "../../assets/chatIcon.svg";
 import { ReactComponent as DashboardBlackIcon } from "../../assets/DashboardBlackIcon.svg";
 import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
@@ -12,10 +11,8 @@ import { ReactComponent as GptsBlackIcon } from "../../assets/GptsBlackIcon.svg"
 import { ReactComponent as LogoutBlackIcon } from "../../assets/LogoutBlackIcon.svg";
 import { ReactComponent as SettingBlackIcon } from "../../assets/SettingBlackIcon.svg";
 import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
-// import { ReactComponent as PaperMicrophone } from "../../assets/paperMicrophone.svg";
 import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
 import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg";
-// import { ReactComponent as VoiceIcon } from "../../assets/voiceIcon.svg";
 import { ReactComponent as IconStar } from "../../assets/icon-star.svg";
 import { ReactComponent as IconWorkspace } from "../../assets/icon-workspace.svg";
 import { ReactComponent as IconNews } from "../../assets/icon-news.svg";
@@ -46,7 +43,6 @@ import NewBIll from "../NewBIll/NewBIll";
 import NewContact from "../NewContact/NewContact";
 import NewTag from "../NewTag/NewTag";
 import Notification from "../Notification/Notification";
-// import PopUpNews from "../PopUpNews/PopUpNews";
 import SeeBill from "../Preview/SeeBill/SeeBill";
 import SeeHistory from "../SeeHistory/SeeHistory";
 import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
@@ -56,8 +52,6 @@ import MobileAsidebarNavigation from "./MobileAsidebarNavigation/MobileAsidebarN
 import { deleteAutomation } from "../../../../actions/automate";
 import ConfirmationPopup from "../ConfirmationPopup/ConfirmationPopup";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
-// import ChatVoice from "./ChatVoice/ChatVoice";
-// import VariableListModal from "../VariableListModal/VariableListModal";
 import SelectAgentModal from "../../screens/ChatView/SelectAgentModal/SelectAgentModal";
 import NewUserInformation from "../NewUserInformation/NewUserInformation";
 import VariableModal from "../VariableModal/VariableModal";
@@ -67,11 +61,9 @@ import NavbarNews from "./NavbarNews";
 
 import AddPaymethodPopup from "../AddPaymethodPopup/AddPaymethodPopup";
 import TokenModal from "../GeneralSettings/components/ConnectedApps/tokenModal/tokenModal";
-// import { reinitI18n } from "../../../../i18";
 import ConfirmationWithPasswordPopup from "../ConfirmationWithPasswordPopup/ConfirmationWithPasswordPopup";
 import InviteToWorkspace from "../NewWorkspace/InviteToWorkspace/InviteToWorkspace";
 import NewWorkspace from "../NewWorkspace/NewWorkspace";
-// import { apiUrl } from "../../../../apiBackend";
 import { getAssetsStatusViewed } from "../../../../actions/assets";
 import { getAgentById } from "../../../../actions/chat";
 import { getContactsStatusViewed } from "../../../../actions/contacts";
@@ -84,9 +76,11 @@ import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCom
 
 import MessageDoc from "../MessageDoc/MessageDoc";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate.jsx";
+import { setSelectedWorkspaceId } from "../../../../slices/workspaces.js";
+import { createWorkspacesAction, getSelectedWorkspace, getWorkspacesByIdAction, updateWorkspaceAction } from "../../../../actions/workspaces.js";
 import useColors from "../../../../hooks/NavbarAdmin/useColors.js";
 
-import { setTheme, setThemeColor  } from "../../../../slices/themeSlices";
+// import { setShowModal } from "../../../../slices/userSlices";
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const dispatch = useDispatch();
@@ -104,14 +98,17 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [editingCurrency, setEditingCurrency] = useState(false);
   const [currentSetting, setCurrentSetting] = useState(null);
   const [showWorkspace, setShowWorkspace] = useState(false);
-const [newWorkspace,setNewWorkspace] = useState(false)
-
+const [newWorkspace,setNewWorkspace] = useState(true)
+const [workspaceData, setWorkspaceData] = useState({
+  type: "private",
+  typePay: "free",
+});
   const [showInviteToWorkspace, setShowInviteToWorkspace] = useState(false);
-  // const [question,setQuestion] = useState('')
   const [userToInvite, setUserToInvite] = useState({
     mergePlanChecked: false,
   });
   const [showMergePlan, setShowMergePlan] = useState(false);
+  const globalSearchRef = useRef(null)
   const [hideAutomate, setHideAutomate] = useState(false);
   const [variant, setVariant] = useState('')
   const [roleAutomate, setRoleAutomate] = useState('input')
@@ -123,15 +120,16 @@ const [newWorkspace,setNewWorkspace] = useState(false)
     "team",
     "getPlus",
     "workspace",
+    "team",
     "dataControls",
     "connectedApps",
     "security",
+    'newWorkspace'
   ];
 
   const { unseenCount: unseenCountContact } = useSelector((state) => state.contacts);
   const { unseenCount: unseenCountAsset } = useSelector((state) => state.assets);
 
-  // const { unseenCount } = useSelector((state) => state.notifications)
 
   const [elapsedTime, setElapsedTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -139,8 +137,14 @@ const [newWorkspace,setNewWorkspace] = useState(false)
   
 
 
-
-
+  const { workspaceSelected } = useSelector(
+    (state) => state.workspace
+  );
+  
+  useEffect(() => {
+    dispatch(getSelectedWorkspace())
+  }, [])
+  
 
   const getAllNotificationsFn = async () => {
     const response = await dispatch(
@@ -226,22 +230,17 @@ const [newWorkspace,setNewWorkspace] = useState(false)
 
     if (currentPath.includes("settings")) {
       const lastSegment = currentPath.split("/").filter(Boolean).pop();
-
       const matchedOption = settingsOptions.find(
         (option) => option === lastSegment
       );
+
       setCurrentSetting(matchedOption || null);
-      // setShowSidebar(true); // This line was removed as per the new_code
     } else if (location.pathname.includes('news')) {
-      // setCurrentSetting(null); // This line was removed as per the new_code
     } else {
       setCurrentSetting(null);
     }
 
 
-    // if(location.pathname.includes('news')){
-    //   // dispatch(setShowModal('news'))
-    // }
   }, [location]);
 
 
@@ -274,7 +273,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
         setSearchAutomate(valorOriginal);
         setTimeout(() => {
           dispatch(setShowModal('automate'))
-          // addFilterPath(valorOriginal);
         }, 0);
       }
     }
@@ -282,32 +280,13 @@ const [newWorkspace,setNewWorkspace] = useState(false)
 
   useEffect(() => {
     let path = location.pathname.split("/");
-    // console.log('pa667777!', path)
-
-
-    if (path[3] == 'settings') {
+    if (path[3] == 'settings' || (path[3] == 'accept-invite' && path[5] == 'settings')) {
       dispatch(setShowModal('settings'))
-      // switch(path[4]){
-      //   case 'general':
-      //     dispatch(setShowModal('settings'))
-      //     break;
-      //   case 'account':
-      //     dispatch(setShowModal('account'))
-      //     break;
-      // }
+
     }
 
 
-    // if (path?.length == 3) {
-    //   console.log('path!!!!!!!1!', path)
-    //   dispatch(setShowModal('marketplace'))
-    //   // dispatch(setFatherNewAgent(path[2]));
-    // } else if (path?.length == 4) {
-    //   console.log('ppppppp!!!!!!!1!', path)
-    //   dispatch(setShowModal('marketplace'))
-    //   // dispatch(setFatherNewAgent(path[2]));
-    //   path[3] !== "undefined" && dispatch(setIdFatherNewAgent(path[3]));
-    // }
+
   }, [location.pathname]);
 
   useEffect(() => {
@@ -333,10 +312,22 @@ const [newWorkspace,setNewWorkspace] = useState(false)
       shallowEqual
     );
 
+    useEffect(() => {
+      
+      dispatch(setSelectedWorkspaceId(user?.selectedWorkspace));
+    }, [user])
+    
+
   const { theme } = useSelector((state) => state.theme);
   const { t } = useTranslation("navbarAdmin");
 
-
+  useEffect(() => {
+    const getWorkspaces = async () => {
+      await dispatch(getWorkspacesByIdAction({ userId: user?.id,  }));
+    };
+  
+    getWorkspaces();
+  }, [user?.id,  dispatch]);
 
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -380,10 +371,8 @@ const [newWorkspace,setNewWorkspace] = useState(false)
 
 
   useEffect(() => {
-    // alert('edrefuj')
     if (showAutomation) {
       openModalAutomate(true)
-      // dispatch(setShowModal('automate'))
     }
   }, [showAutomation])
 
@@ -401,7 +390,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
   }, [selectedAutomateToDeleteSlice])
 
   useLayoutEffect(() => {
-    // if (isOpen && buttonRef.current) {
     if (showModal == 'floatingMenu' && buttonRef.current) {
 
       const rect = buttonRef.current.getBoundingClientRect();
@@ -411,7 +399,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
 
   const handleCloseNewClient = () => {
     setHideAutomate(false);
-    console.log('cerrando')
     window.history.pushState({}, "", `${window.location.pathname}`);
 
     setTimeout(() => {
@@ -426,7 +413,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
   const handleCloseSetting = () => {
     setIsAnimating(true);
     setTimeout(() => {
-      // setShowSidebar(false); // This line was removed as per the new_code
       setIsAnimating(false);
     }, 300);
   };
@@ -464,18 +450,13 @@ const [newWorkspace,setNewWorkspace] = useState(false)
 
 
   const openModalAutomate = () => {
-    // setIsModalAutomate(true);
-    // setIsOpen(false);
     navigate('/admin/workflow')
     dispatch(setShowModal('automate'))
   };
 
   const closeModalAutomate = () => {
-    console.log("closeModalAutomate");
-
     setTypeContentAutomate("");
     setIsModalAutomate(false);
-    // dispatch(setShowModal(false))
   };
   const [configuration, setConfiguration] = useState({
     type: "Gmail",
@@ -555,9 +536,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
 
   })
   useEffect(() => {
-
-
-    // Actualizar el estado
     setConfiguration((prev) => ({
       ...prev,
       type: typeContentAutomate,
@@ -571,14 +549,10 @@ const [newWorkspace,setNewWorkspace] = useState(false)
     automationData,
     fromSelectedAutomation
   ) => {
-    console.log('este es el type a actualizar', type);
-
-
-    // Usa el `type` directamente en lugar de depender de que se haya actualizado en `configuration`
     if (fromSelectedAutomation) {
       setTypeContentAutomate("");
       setTimeout(() => {
-        setTypeContentAutomate(type); // ← Usa el `type` recibido como parámetro
+        setTypeContentAutomate(type); 
         setSelectedAutomationData(automationData);
       }, 300);
     } else {
@@ -595,9 +569,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
 
   const [isLoading, setIsLoading] = useState(false);
 
-  // const close = () => {
-  //   setDeleteChats(false);
-  // };
 
   const { 
     presetColors,
@@ -620,8 +591,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
   }, [logout]);
 
   const handleLogOut = () => {
-
-    // setShowCorporativeModal(true);
     dispatch(setShowModal('logout'))
     setCorporativeTitle(t("logout"));
     setCorporativeMessage(t("areYouSureLogout"));
@@ -650,7 +619,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
   const [voiceChat, setVoiceChat] = useState(false);
   const [finalTranscript, setFinalTranscript] = useState("");
   const [countdownNumber, setCountdownNumber] = useState(null);
-  // const [shouldSendTranscript, setShouldSendTranscript] = useState(false);
   const finalTranscriptRef = useRef("");
   const countdownNumberRef = useRef(5);
 
@@ -802,14 +770,12 @@ const [newWorkspace,setNewWorkspace] = useState(false)
   };
 
   const handleDelete = async () => {
-    console.log("handleDelete", selectedAutomateToDelete);
     const res = await dispatch(
       deleteAutomation({
         automationId: selectedAutomateToDelete._id,
         userId: selectedAutomateToDelete.userId,
       })
     );
-    console.log("res", res);
     return res;
   };
 
@@ -822,7 +788,7 @@ const [newWorkspace,setNewWorkspace] = useState(false)
       localStorage.setItem('theme', theme);
       const data = await dispatch(createVariable({ variableData: { type: "theme", title: "theme", description: theme } }));
     } catch (e) {
-      console.log("Error setting theme:", e);
+      console.error("Error setting theme:", e);
     }
   }
 
@@ -869,7 +835,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
 
 
 
-  // Sincronizar showModal con isMenuOpen
   useEffect(() => {
     if (showModal === 'profileSetting') {
       setIsMenuOpen(true);
@@ -886,7 +851,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
       text: t("dashboard"),
       action: () => {
         navigate("/admin/home");
-        // setShowOptions(false); // This line was removed as per the new_code
       },
       shortCut: "Alt + H",
 
@@ -896,8 +860,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
       text: t("setting"),
       action: () => {
         dispatch(setShowModal('settings'))
-        // setShowOptions(false); // This line was removed as per the new_code
-        // setShowSidebar(true); // This line was removed as per the new_code
 
         let basePath = location.pathname;
         basePath = basePath.replace(/\/settings\/[^\/]+/, "");
@@ -910,13 +872,11 @@ const [newWorkspace,setNewWorkspace] = useState(false)
 
     {
       icon: <GptsBlackIcon />,
-      // text: t("bots"),
       text: 'Modo Avión',
       action: () => {
         navigate(`/admin/s`, {
           state: { backgroundLocation: location },
         })
-        // setShowOptions(false) // This line was removed as per the new_code
       },
       shortCut: "Alt + B",
     },
@@ -924,9 +884,7 @@ const [newWorkspace,setNewWorkspace] = useState(false)
       icon: <StarPlus />,
       text: t("upgradePlan"),
       action: () => {
-        // setShowOptions(false); // This line was removed as per the new_code
         dispatch(setShowModal('plus'))
-        // setShowPlusModal(true);
       },
       className: styles.upgradePlan,
     },
@@ -948,7 +906,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
       text: t("LogOut"),
       action: () => {
         handleLogOut()
-        // setShowOptions(false) // This line was removed as per the new_code
       },
     },
   ];
@@ -958,37 +915,41 @@ const [newWorkspace,setNewWorkspace] = useState(false)
     const handleKeyPress = (e) => {
       if (e.key === 'Alt') {
         dispatch(setShowModal('profileSetting'))
-        // setIsMenuOpen(true);
         return;
       }
+
+      if(e.shiftKey){
+        if(e.key.toLowerCase() == "/") {
+          e.preventDefault(); // Prevenir el comportamiento predeterminado del navegador
+          e.stopPropagation(); // Detener la propagación del evento
+          globalSearchRef.current.focus()
+          setIsFocus(true)
+
+      }}
 
       if (e.altKey) {
         switch (e.key.toLowerCase()) {
           case 's':
             e.preventDefault();
             menuItems.find(item => item.shortCut === "Alt + S")?.action();
-            // setIsMenuOpen(false);
             dispatch(setShowModal(false))
 
             break;
           case 'h':
             e.preventDefault();
             menuItems.find(item => item.shortCut === "Alt + H")?.action();
-            // setIsMenuOpen(false);
             dispatch(setShowModal(false))
 
             break;
           case 'o':
             e.preventDefault();
             menuItems.find(item => item.shortCut === "Alt + B")?.action();
-            // setIsMenuOpen(false);
             dispatch(setShowModal(false))
 
             break;
           case 'j':
             e.preventDefault();
             menuItems.find(item => item.shortCut === "Alt + J")?.action();
-            // setIsMenuOpen(false);
             dispatch(setShowModal(false))
 
             break;
@@ -998,7 +959,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
 
     const handleKeyUp = (e) => {
       if (e.key === 'Alt') {
-        // setIsMenuOpen(false);
         dispatch(setShowModal(false))
 
       }
@@ -1016,9 +976,7 @@ const [newWorkspace,setNewWorkspace] = useState(false)
   useEffect(() => {
     const handleKeyPress = (e) => {
       if (e.key === 'Control') {
-        console.log('Control')
         setIsOpen(true);
-        // dispatch(setShowModal('marketplace'))
         return;
       }
     };
@@ -1026,7 +984,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
     const handleKeyUp = (e) => {
       if (e.key === 'Control') {
         setIsOpen(false);
-        // dispatch(setShowModal(false))
       }
     };
 
@@ -1042,10 +999,8 @@ const [newWorkspace,setNewWorkspace] = useState(false)
 
   const [isOpenNews, setIsOpenNews] = useState(false);
 
-  // Add search state
   const [searchTerm, setSearchTerm] = useState("");
   const [isFocus, setIsFocus] = useState(false);
-  // Create filtered menu options based on search term
   const filteredMenuOptions = menuOptions.filter((item) => {
     if (!searchTerm.trim()) return true;
 
@@ -1119,7 +1074,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
 
   const clickTimeout = useRef(null);
   
-  
   return (
     <>
       {isOpenNews && (
@@ -1153,7 +1107,7 @@ const [newWorkspace,setNewWorkspace] = useState(false)
                   <IconWorkspace />
                 </div>
                 <b>
-                  Workspace 1
+                  {workspaceSelected?.title || 'FacturaGPT'}
                 </b>
                 <IconStar />
               </div>
@@ -1171,7 +1125,7 @@ const [newWorkspace,setNewWorkspace] = useState(false)
         <div className={styles.NavarSearchExpand}>
           <div className={`${styles.NavarSearchExpandInput} ${isFocus ? styles.isFocus : ''}`}>
             <IconSearch />
-            <input
+            <input ref={globalSearchRef}
               type="text"
               value={globalSearch}
               onChange={(e) => {
@@ -1200,7 +1154,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
                       className={`${styles.categoryButton} ${selected == 1 && styles.selected}`}
                       onClick={() => {
                         setSelected(1)
-                        // setSelectedType(t('all'))
                       }}
                       type="button"
                     >
@@ -1213,7 +1166,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
                       className={`${styles.categoryButton} ${selected == 2 && styles.selected}`}
                       onClick={() => {
                         setSelected(2)
-                        // setSelectedType(t('assets'))
                       }}
                       type="button"
                     >
@@ -1226,7 +1178,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
                       className={`${styles.categoryButton} ${selected == 3 && styles.selected}`}
                       onClick={() => {
                         setSelected(3)
-                        // setSelectedType(t('contacts'))
                       }}
                       type="button"
                     >
@@ -1239,7 +1190,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
                       className={`${styles.categoryButton} ${selected == 4 && styles.selected}`}
                       onClick={() => {
                         setSelected(4)
-                        // setSelectedType(t('otherTables'))
                       }}
                       type="button"
                     >
@@ -1338,9 +1288,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
                           <b className={styles.NavarSearchExpandItemContentTextTitle}>
                             {item.documentTitle}
                           </b>
-                          {/* <p className={styles.NavarSearchExpandItemContentTextDescription}>
-                            {item.description}
-                          </p> */}
                         </div>
                       </div>
                     </li>
@@ -1409,7 +1356,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
             <a
               ref={buttonRef}
               data-tooltip={t("deployOptions")}
-              // onClick={() => setIsOpen((prev) => !prev)}
               onClick={() => dispatch(setShowModal('floatingMenu'))}
               className={`${styles.addIcon} ${isOpen ? styles.active : ""}`}
               style={{ marginBottom: "3px" }}
@@ -1454,38 +1400,7 @@ const [newWorkspace,setNewWorkspace] = useState(false)
               <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
               {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
             </a>
-            {/* <a
-              data-tooltip={t("contacts")}
-              onClick={() => {
-                navigate({
-      pathname: location.pathname,
-      search: "",
-    }, { replace: true }); 
-                setFromPath("contacts");
-                
-
-              }}
-              className={fromPath?.startsWith("contacts") ? styles.active : ""}
-            >
-              {unseenCountContact > 0 && <span className={styles.notificationTotal}>{unseenCountContact >= 100 ? '+99' : unseenCountContact}</span>}
-              <ClientIcon />
-            </a> */}
-            {/* <a
-              data-tooltip={t("assets")}
-              onClick={() => {
-                navigate({
-      pathname: location.pathname,
-      search: "",
-    }, { replace: true }); 
-
-                setFromPath("assets");
-                
-              }}
-              className={fromPath == "assets" ? styles.active : ""}
-              >
-              {unseenCountAsset > 0 && <span className={styles.notificationTotal}>{unseenCountAsset >= 100 ? '+99' : unseenCountAsset}</span>}
-              <BoxIcon />
-            </a> */}
+            
             <a
               data-tooltip={t("notifications")}
               className={`${styles.number} 
@@ -1495,13 +1410,11 @@ const [newWorkspace,setNewWorkspace] = useState(false)
                   pathname: location.pathname,
                   search: "",
                 }, { replace: true });
-                // setFromPath("notification");
                 setFromPath("calendar/schedule");
               }}
 
             >
               <DotsNotification />
-              {/* <CalendarIcon /> */}
               {numNotification !== 0 && <span>{numNotification}</span>}
               {unseenCount > 0 && <span className={styles.notificationTotal}>{unseenCount >= 100 ? '+99' : unseenCount}</span>}
             </a>
@@ -1510,7 +1423,8 @@ const [newWorkspace,setNewWorkspace] = useState(false)
               ref={profileIconRef}
               onClick={(e) => {
                 e.stopPropagation();
-                dispatch(setShowModal('profileSetting'));
+                if(showModal !=='profileSetting' ) dispatch(setShowModal('profileSetting'));
+                else dispatch(setShowModal(false));
               }}
 
               className={styles.profileContainer}
@@ -1518,10 +1432,10 @@ const [newWorkspace,setNewWorkspace] = useState(false)
             >
               <div className={styles.profileText}>
 
-                {user?.nombre?.length >= 23 && <p className={styles.pWithTooltip} data-tooltip={user?.nombre}>{`${user?.nombre.slice(0, 22)}..`}</p>}
+                {user?.nombre?.length >= 23 && <a style={{width: "auto",fontSize:"15px" }} className={styles.pWithTooltip} data-tooltip={user?.nombre} onClick={(e) => e.preventDefault()}>{`${user?.nombre.slice(0, 22)}..`}</a>}
 
-                {user?.nombre?.length <= 22 && <p>{user?.nombre || t("noFound")}</p>}
-                <span onClick={(e) => handleClickRole(e)}>
+                {user?.nombre?.length <= 22 && <a className={styles.pWithTooltip} data-tooltip={user?.nombre} onClick={(e) => e.preventDefault()}>{user?.nombre || t("noFound")}</a>}
+                <span onClick={(e) => handleClickRole(e)} style={{marginTop: "-8px", marginBottom: "8px"}}>
                   {(user?.role === "superadmin" && isWorkBackend) && (
                     <>
                       👑
@@ -1563,11 +1477,9 @@ const [newWorkspace,setNewWorkspace] = useState(false)
         </div>
       </div>
 
-      {/* {showSidebar && ( */}
       {showModal == 'settings' && (
         <ModalBlackBgTemplate
           close={() => {
-            // setShowSidebar(false);
             dispatch(setShowModal(false))
             const path = location.pathname;
 
@@ -1584,12 +1496,9 @@ const [newWorkspace,setNewWorkspace] = useState(false)
         >
           <div className={`${styles.sidebar}`}>
             <GeneralSettings
-              // showSidebar={showSidebar}
-              // setShowSidebar={setShowSidebar}
               setShowSidebar={() => dispatch(setShowModal(false))}
               setDeleteChats={setDeleteChats}
               secondaryColor={secondaryColor}
-              // openModalAutomate={openModalAutomate}
               setSeeBill={setSeeBill}
               setTypeDelete={setTypeDelete}
               setShowTokenModal={setShowTokenModal}
@@ -1610,19 +1519,24 @@ const [newWorkspace,setNewWorkspace] = useState(false)
               configuration={configuration}
               setConfiguration={setConfiguration}
               setNewWorkspace={setNewWorkspace}
+              workspaceData={workspaceData}
+              setWorkspaceData={setWorkspaceData}
+              newWorkspace={newWorkspace}
             />
           </div>
         </ModalBlackBgTemplate>
       )}
 
-      {showWorkspace && (
+      {/* {showWorkspace && (
         <NewWorkspace
           setShowWorkspace={setShowWorkspace}
           setShowInviteToWorkspace={setShowInviteToWorkspace}
           setNewWorkspace={setNewWorkspace}
           newWorkspace={newWorkspace}
+          setWorkspaceData={setWorkspaceData}
+          workspaceData={workspaceData}
         />
-      )}
+      )} */}
 
       {showInviteToWorkspace && (
         <InviteToWorkspace
@@ -1630,6 +1544,8 @@ const [newWorkspace,setNewWorkspace] = useState(false)
           setUserToInvite={setUserToInvite}
           userToInvite={userToInvite}
           setShowMergePlan={setShowMergePlan}
+          setWorkspaceData={setWorkspaceData}
+          workspaceData={workspaceData}
         />
       )}
 
@@ -1677,7 +1593,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
         setShowSidebar={setShowSidebar}
       />
 
-      {/* {showPlusModal && ( */}
       {showModal == 'plus' && (
         <UpgradePlanWrapper
           onClose={() => dispatch(setShowModal(false))}
@@ -1693,12 +1608,10 @@ const [newWorkspace,setNewWorkspace] = useState(false)
 
       <NewUserInformation />
 
-      {/* {showCorporativeModal && ( */}
       {showModal == 'logout' && (
         <CorporativeModalText
           title={corporativeTitle}
           message={corporativeMessage}
-          // setState={setShowCorporativeModal}
           setState={() => dispatch(setShowModal(false))}
           action={true}
           setAction={setLogout}
@@ -1706,24 +1619,21 @@ const [newWorkspace,setNewWorkspace] = useState(false)
         />
       )}
 
-      {/* {deleteChats && ( */}
       {showModal == 'deleteChats' && (
         <DeleteChatAgents
           user={user}
           variant={paramModal.variant}
-          // setDeleteChats={setDeleteChats}
           type={paramModal.type}
           paramModal={paramModal}
           currentChat={paramModal.currentChat}
           agent={paramModal.agent}
           selectedOption={paramModal.selectedOption}
-        // chats={paramModal.chats}
-        // variant={paramModal.type}
-        // setVariant={paramModal.variant}
+
+          idWorkspace={paramModal.idWorkspace}
+
         />
       )}
 
-      {/* {showColorPicker && ( */}
       {showModal == 'colorPicker' && (
         <ColorPicker
           color={presetColors[presetColors.length - 1]}
@@ -1747,7 +1657,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
         />
       )}
 
-      {/* {seeHistory && ( */}
       {showModal == 'seeHistory' && (
         <div className={styles.seeHistoryContainer}>
           <SeeHistory
@@ -1759,7 +1668,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
         </div>
       )}
 
-      {/* {showChangeCurrencyPopup && ( */}
       {showModal == 'changeCurrency' && (
         <SelectCurrencyPopup
           setShowSelectCurrencyPopup={() => dispatch(setShowModal(false))}
@@ -1768,7 +1676,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
         />
       )}
 
-      {/* {editingCurrency && ( */}
       {showModal == 'changeCurrency' && (
         <>
           <div
@@ -1810,7 +1717,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
         </>
       )}
 
-      {/* {isOpen && ( */}
       {(showModal == 'floatingMenu') && (
         <FloatingMenu
           customStyle={{
@@ -1820,13 +1726,11 @@ const [newWorkspace,setNewWorkspace] = useState(false)
             transform: 'translateX(-50%)'
           }}
           ref={popupRef}
-          // isOpen={isOpen}
           setIsOpen={() => {
             setIsOpen(false)
             dispatch(setShowModal(false))
           }}
           openModalAutomate={openModalAutomate}
-          // closeModalAutomate={closeModalAutomate}
           showCreateFolder={showCreateFolder}
           setShowCreateFolder={setShowCreateFolder}
           showNewTagModal={showNewTagModal}
@@ -1842,7 +1746,6 @@ const [newWorkspace,setNewWorkspace] = useState(false)
       )}
 
 
-      {/* {showDeletePopup && ( */}
       {showModal == 'deleteAutomate' && (
         <ConfirmationPopup
           onClose={() => setShowDeletePopup(false)}
@@ -1860,15 +1763,12 @@ const [newWorkspace,setNewWorkspace] = useState(false)
         />
       )}
 
-      {/* {showNewTagModal && ( */}
       {showModal == 'newTag' && (
         <NewTag setShowNewTagModal={setShowNewTagModal} />
       )}
 
-      {/* {showCreateFolder && ( */}
       {showModal == 'createFolder' && (
         <CreateFolderModal
-          // onClose={() => setShowCreateFolder(false)}
           onClose={() => dispatch(setShowModal(false))}
           location={selectedLocationNew}
           setShowLocationModal={setShowLocationModal}
@@ -1878,10 +1778,8 @@ const [newWorkspace,setNewWorkspace] = useState(false)
         />
       )}
 
-      {/* {showLocationModal && ( */}
       {showModal == 'location' && (
         <SelectLocation
-          // onClose={() => setShowLocationModal(false)}
           onClose={() => dispatch(setShowModal(false))}
           setSelectedLocationNew={setSelectedLocationNew}
           selectedLocationNew={selectedLocationNew}
@@ -1894,30 +1792,7 @@ const [newWorkspace,setNewWorkspace] = useState(false)
       )}
 
 
-      {/* {isModalAutomate && ( */}
-      {/* {showModal == 'automate' && (
-        <Automate
-          typeContent={handleShowContentAutomate}
-          // close={closeModalAutomate}
-          close={() => dispatch(setShowModal(false))}
-          isModalAutomate={isModalAutomate}
-          setIsModalAutomate={setIsModalAutomate}
-          isAnimating={isAnimating}
-          setIsAnimating={setIsAnimating}
-          type={typeContentAutomate}
-          // showDeletePopup={showDeletePopup}
-          showDeletePopup={() => dispatch(setShowModal('deleteAutomate'))}
-          setShowDeletePopup={setShowDeletePopup}
-          setSelectedAutomateToDelete={setSelectedAutomateToDelete}
-          search={searchAutomate}
-          setHideAutomate={setHideAutomate}
-          hideAutomate={hideAutomate}
-          setRoleAutomate={setRoleAutomate}
-        />
-      )} */}
-
-
-      {/* {showModal == 'automate' && ( */}
+   
       {typeContentAutomate && (
         <PanelAutomate
           automationData={selectedAutomationData}
@@ -1945,31 +1820,24 @@ const [newWorkspace,setNewWorkspace] = useState(false)
 
           setTypeContentAutomate={setTypeContentAutomate}
           setIsAnimating={setIsAnimating}
-        // setQuestion={setQuestion}
-        // question={question}
         />
       )}
 
-      {/* {seeBill && ( */}
       {showModal == 'seeBill' && (
         <SeeBill
           setSeeBill={() => dispatch(setShowModal(false))}
         />
       )}
 
-      {/* {showNewContact && ( */}
       {showModal == 'newContact' && (
         <NewContact
-          // setShowNewContact={setShowNewContact}
           setShowNewContact={() => dispatch(setShowModal(false))}
           newContactProp={showNewContact}
         />
       )}
 
-      {/* {showNewProduct && ( */}
       {showModal == 'newAsset' && (
         <NewAsset
-          // setShowNewAsset={setShowNewProduct}
           setShowNewAsset={() => dispatch(setShowModal(false))}
           showNewProduct={showNewProduct}
           setShowNewContact={setShowNewContact}
@@ -1977,25 +1845,19 @@ const [newWorkspace,setNewWorkspace] = useState(false)
         />
       )}
 
-      {/* {showNewBill && ( */}
       {showModal == 'newBill' && (
         <NewBIll
-          // setShowNewBill={setShowNewBill} 
           setShowNewBill={() => dispatch(setShowModal(false))}
         />
       )}
 
-      {/* {showSelectAgent && ( */}
       {showModal == 'selectAgent' && (
         <SelectAgentModal
           close={() => dispatch(setShowModal(false))}
           setState={() => dispatch(setShowModal(false))}
-        // setSelectedAgent={setSelectedAgent}
-        // question={question}
         />
       )}
 
-      {/* {showVariableModal && ( */}
       {showVariableModal && (
         <VariableModal
           setShowVariableModal={setShowVariableModal}

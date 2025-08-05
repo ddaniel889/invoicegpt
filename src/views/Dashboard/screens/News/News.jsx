@@ -6,32 +6,15 @@ import ImageExample from "./asset/example-image.png";
 import ImageLogoExample from "./asset/example-logo.png";
 import { syncNews } from "../../../../actions/news";
 
-// import IconTimeSun from "./asset/icon-time-sun.png";
-// import IconTimeSunCloud from "./asset/icon-time-sun-cloud.png";
-// import IconTimeCloud from "./asset/icon-time-cloud.png";
-// import IconTimeRain from "./asset/icon-time-rain.png";
 
-// import { ReactComponent as IconArrowBold } from "./asset/icon-arrow-bold.svg";
-// import { ReactComponent as IconArrowDown } from "./asset/icon-arrow-down.svg";
-// import { ReactComponent as IconArrowUp } from "./asset/icon-arrow-up.svg";
-// import { ReactComponent as IconArrowGreen } from "./asset/icon-arrow-green.svg";
-// import { ReactComponent as IconArrowSmall } from "./asset/icon-arrow-small.svg";
 import { ReactComponent as IconMagic } from "./asset/icon-magic.svg";
-// import { ReactComponent as IconPlus } from "./asset/icon-plus.svg";
 import { ReactComponent as IconSearch } from "./asset/icon-search.svg";
-// import { ReactComponent as IconSettings } from "./asset/icon-settings.svg";
 
 
 const PopUpNews = ({ }) => {
 
-
-  // const [links, setLinks] = useState([
-  //   "Noticias destacadas",
-  //   "Seleccionadas para ti",
-  // ]);
   const dispatch = useDispatch();
 
-  // Estados para la funcionalidad de búsqueda
   const [showSearchInput, setShowSearchInput] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   const [filters, setFilters] = useState([
@@ -39,7 +22,6 @@ const PopUpNews = ({ }) => {
     "Noticias destacadas"
   ]);
 
-  // Funciones para manejar la búsqueda
   const handleSearchClick = () => {
     setShowSearchInput(!showSearchInput);
     if (!showSearchInput) {
@@ -61,7 +43,6 @@ const PopUpNews = ({ }) => {
   };
 
   const handleRemoveFilter = (filterToRemove) => {
-    // No permitir eliminar los filtros base
     if (filterToRemove === "Para ti" || filterToRemove === "Noticias destacadas") {
       return;
     }
@@ -119,34 +100,8 @@ const PopUpNews = ({ }) => {
       }
     };
     getNews();
-    // const theme = localStorage.getItem("theme");
-    // dispatch(setTheme(theme || "light"));
   }, []);
 
-  // const [weathers, setWeathers] = useState([
-  //     {
-  //         day: "Hoy",
-  //         temperatureMin: "8º",
-  //         temperatureMax: "15º",
-  //         type: "sun",
-  //     }, {
-  //         day: "Hoy",
-  //         temperatureMin: "8º",
-  //         temperatureMax: "15º",
-  //         type: "sun-cloud",
-  //     }, {
-  //         day: "Hoy",
-  //         temperatureMin: "8º",
-  //         temperatureMax: "15º",
-  //         type: "cloud",
-  //     }, {
-  //         day: "Hoy",
-  //         temperatureMin: "8º",
-  //         temperatureMax: "15º",
-  //         type: "rain",
-  //     },
-
-  // ]);
 
 
   const [spots, setSpots] = useState([
@@ -183,9 +138,6 @@ const PopUpNews = ({ }) => {
     }
   ])
 
-  // const noticiasParaMostrar = Array.isArray(noticia) && noticia.length > 0 ? noticia : fallbackNews;
-
-  // const noticiaDestacada = noticiasParaMostrar[0];
 
   return (
     <div className={styles.popUpNewsContainer}>
@@ -283,7 +235,6 @@ const PopUpNews = ({ }) => {
                 onClick={() => {
                   navigate(`/admin/chat/${selectedAgent?._id || '' }`, {
                     state: {
-                      // rowId: `${t('automationQuestion', { type })}`,
                       selectedAgentState: selectedAgent || ''
                     },
                   });

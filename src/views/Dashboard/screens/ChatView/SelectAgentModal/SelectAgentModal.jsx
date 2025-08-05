@@ -34,9 +34,6 @@ const SelectAgentModal = ({ close, setState  }) => {
     const [page, setPage] = useState( 0);
      const [searchTerm, setSearchTerm] = useState("");
 
-  // const close = () => {
-  //   setState(false);
-  // };
 
   const fetchImages = async (agentIds) => {
     try {
@@ -123,7 +120,6 @@ const SelectAgentModal = ({ close, setState  }) => {
             <div
               className={styles.agentInfo}
               onClick={() => {
-                console.log('seleccionando este agente:',agent)
                 dispatch(setSelectedAgent({
                   _id: agent._id,
                   ImageEmpty: agent.image,
@@ -133,7 +129,6 @@ const SelectAgentModal = ({ close, setState  }) => {
                 }));
                 navigate(`/admin/chat/${agent._id}/${uuidv4()}`, {
                   state: {
-                    // rowId: question,
                     typeAutomate: true,
                   },
                 });

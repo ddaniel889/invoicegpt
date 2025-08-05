@@ -17,10 +17,8 @@ const ScheduledResponses = ({ userData, setUserData,seeResponses,setSeeResponses
 
 useEffect(() => {
   const total = (debouncedScheduledResponses || []).reduce((acc, item) => {
-    // Aseguramos que 'entries' exista
     const entries = item.entries || [];
 
-    // Recorremos cada entry y sumamos caracteres de question + responses
     let totalChars = 0;
 
     for (const entry of entries) {

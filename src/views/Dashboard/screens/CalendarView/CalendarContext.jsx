@@ -707,7 +707,6 @@ export const CalendarContextProvider = ({ children }) => {
 	const handleCellClick = (day, monthIndicator, fromAppointments) => {
 
 		if (monthIndicator === 'current') {
-			console.log('→ Entró en monthIndicator === "current"');
 		
 			setSelectedHour({
 				start: null,
@@ -715,10 +714,8 @@ export const CalendarContextProvider = ({ children }) => {
 			});
 		
 			if (!fromAppointments) {
-				console.log('→ No viene de Appointments, se usa currentMonth/currentYear');
 				setSelectedDate({ day, month: currentMonth, year: currentYear });
 			} else {
-				console.log('→ Viene de Appointments, se usa currentAppointmentsMonth/currentAppointmentsYear');
 				setSelectedAppointmentsDate({
 					day,
 					month: currentAppointmentsMonth,
@@ -728,13 +725,10 @@ export const CalendarContextProvider = ({ children }) => {
 		}
 		
 		if (calendar === 'week') {
-			console.log('test2')
-
 			const newDate = new Date(currentYear, currentMonth, day)
 			setCurrentWeekStart(newDate)
 		}
 		if (calendar === 'settings') {
-			console.log('test3')
 
 			const lastVisited = localStorage.getItem('lastCalendarSection') || 'month'
 			if (lastVisited === 'week') {
@@ -744,13 +738,11 @@ export const CalendarContextProvider = ({ children }) => {
 			handleCalendar(lastVisited)
 		}
 		if (calendar === 'calendaly' && !fromAppointments) {
-			console.log('test4')
 
 			const lastVisited = localStorage.getItem('lastCalendarSection') || 'month'
 			if (lastVisited === 'week') {
 				const newDate = new Date(currentYear, currentMonth, day)
 				setCurrentWeekStart(newDate)
-			console.log('test5')
 
 			}
 			handleCalendar(lastVisited)
@@ -1013,7 +1005,6 @@ export const CalendarContextProvider = ({ children }) => {
 			rescheduleEventLink: `http://localhost:3000/admin/calendar/rescheduleEvent/${joinId}`,
 			acceptEventLink: `http://localhost:3000/admin/calendar/acceptEvent/${joinId}`,
 			watchCalendarLink: `http://localhost:3000/admin/calendar/watchCalendar/${shareId}`,
-			// aythenMeetLink: `http://localhost:3000/es/v1-1/appadmi/meet/joinMeet/${joinId}`,
 			hour,
 			hourMinus30: reminderHour,
 			participants,

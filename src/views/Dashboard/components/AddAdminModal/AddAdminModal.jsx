@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import styles from "./AddAdminModal.module.css";
-// import { MdClose } from "react-icons/md";
 import { useTranslation } from "react-i18next";
 import { useDispatch } from "react-redux";
 
@@ -47,7 +46,6 @@ const AddAdminModal = ({
   }, [account])
 
 
-  // const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
 
@@ -64,7 +62,6 @@ const AddAdminModal = ({
   const handleAddAdmin = async () => {
     setIsLoading(true);
     if (email.length === 0 || password.length === 0 || nombre.length === 0) {
-      // setError(t('allFieldsAreRequired'));
       setIsLoading(false);
       return;
     }

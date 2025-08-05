@@ -1,4 +1,3 @@
-// const { log } = require("@tensorflow/tfjs");
 const { catchedAsync } = require("../utils/err");
 const { connectDB } = require("./utils");
 
@@ -420,7 +419,6 @@ const getContactsStatusViewed = async (req, res) => {
     const extractedId = user._id.split("_").pop();
     const dbClients = await connectDB(`db_${extractedId}_contacts`);
 
-    // Buscar contactos con seen === false o sin el campo seen
     const result = await dbClients.find({
       selector: {
         $or: [

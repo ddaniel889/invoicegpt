@@ -5,7 +5,6 @@ const RealTimeExample = () => {
   const appFiles = useSelector(state => state.docs.app.files);
   const [lastUpdate, setLastUpdate] = useState(new Date());
 
-  // Actualizar la marca de tiempo cuando cambien los archivos
   useEffect(() => {
     setLastUpdate(new Date());
   }, [appFiles]);

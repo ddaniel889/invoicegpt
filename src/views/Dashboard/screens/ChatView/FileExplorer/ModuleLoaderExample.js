@@ -1,11 +1,8 @@
-// Ejemplo de uso de los diferentes loaders de módulos
-// Este archivo muestra cómo integrar los loaders en ReactPreview
 
 import SystemJSModuleLoader from './SystemJSModuleLoader';
 import ViteModuleLoader from './ViteModuleLoader';
 import ModuleFederationLoader from './ModuleFederationLoader';
 
-// Ejemplo 1: Usando SystemJS Module Loader
 export const useSystemJSLoader = (files) => {
   const loader = new SystemJSModuleLoader();
   
@@ -13,7 +10,6 @@ export const useSystemJSLoader = (files) => {
     try {
       console.log('🚀 Using SystemJS Module Loader...');
       
-      // Cargar el proyecto
       const mainModule = await loader.loadProject(files);
       
       console.log('✅ SystemJS project loaded successfully');
@@ -25,7 +21,6 @@ export const useSystemJSLoader = (files) => {
   };
 };
 
-// Ejemplo 2: Usando Vite-like Module Loader
 export const useViteLoader = (files) => {
   const loader = new ViteModuleLoader();
   
@@ -33,7 +28,6 @@ export const useViteLoader = (files) => {
     try {
       console.log('🚀 Using Vite-like Module Loader...');
       
-      // Cargar el proyecto con HMR habilitado
       const mainModule = await loader.loadProject(files);
       
       console.log('✅ Vite project loaded successfully');
@@ -45,7 +39,6 @@ export const useViteLoader = (files) => {
   };
 };
 
-// Ejemplo 3: Usando Module Federation Loader
 export const useModuleFederationLoader = (files, options = {}) => {
   const loader = new ModuleFederationLoader();
   
@@ -53,7 +46,6 @@ export const useModuleFederationLoader = (files, options = {}) => {
     try {
       console.log('🚀 Using Module Federation Loader...');
       
-      // Configurar opciones por defecto
       const defaultOptions = {
         shared: {
           react: window.React,
@@ -66,7 +58,6 @@ export const useModuleFederationLoader = (files, options = {}) => {
       
       const config = { ...defaultOptions, ...options };
       
-      // Cargar el proyecto
       const mainModule = await loader.loadProject(files, config);
       
       console.log('✅ Module Federation project loaded successfully');
@@ -78,7 +69,6 @@ export const useModuleFederationLoader = (files, options = {}) => {
   };
 };
 
-// Ejemplo 4: Loader automático que elige el mejor método
 export const useAutoLoader = (files, options = {}) => {
   const systemJSLoader = new SystemJSModuleLoader();
   const viteLoader = new ViteModuleLoader();
@@ -88,7 +78,6 @@ export const useAutoLoader = (files, options = {}) => {
     try {
       console.log('🚀 Using Auto Module Loader...');
       
-      // Detectar el tipo de proyecto
       const projectType = detectProjectType(files);
       
       let mainModule;
@@ -119,9 +108,7 @@ export const useAutoLoader = (files, options = {}) => {
   };
 };
 
-// Función para detectar el tipo de proyecto
 const detectProjectType = (files) => {
-  // Buscar indicadores de Vite
   const viteIndicators = [
     'vite.config.js',
     'vite.config.ts',
@@ -129,7 +116,6 @@ const detectProjectType = (files) => {
     'import.meta.hot'
   ];
   
-  // Buscar indicadores de Module Federation
   const federationIndicators = [
     'webpack.config.js',
     'ModuleFederationPlugin',
@@ -139,14 +125,12 @@ const detectProjectType = (files) => {
   
   const fileContents = Object.values(files).join(' ');
   
-  // Verificar Vite
   for (const indicator of viteIndicators) {
     if (fileContents.includes(indicator)) {
       return 'vite';
     }
   }
   
-  // Verificar Module Federation
   for (const indicator of federationIndicators) {
     if (fileContents.includes(indicator)) {
       return 'federation';
@@ -156,7 +140,6 @@ const detectProjectType = (files) => {
   return 'systemjs';
 };
 
-// Ejemplo 5: Integración con ReactPreview
 export const createModuleLoaderForPreview = (type = 'auto') => {
   return (files, options = {}) => {
     switch (type) {
@@ -172,30 +155,3 @@ export const createModuleLoaderForPreview = (type = 'auto') => {
     }
   };
 };
-
-// Ejemplo de uso en ReactPreview:
-/*
-import { createModuleLoaderForPreview } from './ModuleLoaderExample';
-
-const ReactPreview = ({ files, loaderType = 'auto' }) => {
-  const loadProject = createModuleLoaderForPreview(loaderType);
-  
-  useEffect(() => {
-    const loadAndRender = async () => {
-      try {
-        const mainModule = await loadProject(files)();
-        
-        // Renderizar el componente
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(React.createElement(mainModule.default || mainModule));
-      } catch (error) {
-        console.error('Error loading project:', error);
-      }
-    };
-    
-    loadAndRender();
-  }, [files, loaderType]);
-  
-  return <div id="root">Loading...</div>;
-};
-*/ 

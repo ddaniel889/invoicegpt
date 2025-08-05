@@ -13,7 +13,6 @@ const STYLE_GLOB = ['src/**/*.module.{css,scss}'];
 
   const classUsage = new Set();
 
-  // Escanea archivos JS/TS y extrae usos como styles.myClass
   for (const file of componentFiles) {
     const content = fs.readFileSync(file, 'utf-8');
     const matches = content.match(/styles\.([a-zA-Z0-9_]+)/g);
@@ -25,9 +24,7 @@ const STYLE_GLOB = ['src/**/*.module.{css,scss}'];
     }
   }
 
-  console.log('\n🔍 Analizando clases no utilizadas:\n');
 
-  // Revisa clases en archivos .module.css
   for (const cssFile of styleFiles) {
     const cssContent = fs.readFileSync(cssFile, 'utf-8');
     const root = postcss().process(cssContent, { parser: safeParser }).root;

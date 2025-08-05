@@ -10,7 +10,6 @@ const FolderIndicator = ({ selectedPath, isVisible, onClose, onAddDocument, onOp
   const navigate = useNavigate();
   const { agentId, chatId } = useParams();
 
-  // Obtener las líneas seleccionadas del estado de Redux
   const selectedLines = useSelector(state => state.docs.app.selectedLines);
   const selectedAgent = useSelector(state => state.chat.selectedAgent);
 
@@ -21,7 +20,6 @@ const FolderIndicator = ({ selectedPath, isVisible, onClose, onAddDocument, onOp
   const getFolderName = (path) => {
     const parts = path.split('/');
     if (parts.length <= 1) return path;
-    // Si es una carpeta, mostrar el path completo
     if (isFolderPath(path)) {
       return path;
     }
@@ -33,14 +31,12 @@ const FolderIndicator = ({ selectedPath, isVisible, onClose, onAddDocument, onOp
     return parts[parts.length - 1];
   };
 
-  // Función para detectar si un path es una carpeta
   const isFolderPath = (path) => {
     if (!path) return false;
     return path.endsWith('/') || !path.includes('.') || path.split('/').pop().indexOf('.') === -1;
   };
 
   const getFileIcon = (path) => {
-    // Si es una carpeta, mostrar icono de carpeta
     if (isFolderPath(path)) {
       return '📁';
     }
@@ -68,7 +64,6 @@ const FolderIndicator = ({ selectedPath, isVisible, onClose, onAddDocument, onOp
   };
 
   const getFileType = (path) => {
-    // Si es una carpeta, mostrar tipo de carpeta
     if (isFolderPath(path)) {
       return 'Carpeta';
     }
@@ -96,7 +91,6 @@ const FolderIndicator = ({ selectedPath, isVisible, onClose, onAddDocument, onOp
     }
   };
 
-  // Función para formatear las líneas seleccionadas
   const getSelectedLinesText = () => {
     if (!selectedLines) return null;
 
@@ -116,31 +110,26 @@ const FolderIndicator = ({ selectedPath, isVisible, onClose, onAddDocument, onOp
       return;
     }
 
-    // Mostrar estado de carga
     setIsCreating(true);
 
     try {
-      // Crear un nombre simple para el archivo
       const fileName = getFileName(selectedPath);
       const fileExtension = fileName.includes('.') ? fileName.substring(fileName.lastIndexOf('.')) : '';
       const baseName = fileName.replace(/\.[^/.]+$/, '');
       const timestamp = Date.now();
       const newFileName = `${baseName}_new_${timestamp}${fileExtension}`;
 
-      // Obtener el directorio
       const directory = selectedPath.substring(0, selectedPath.lastIndexOf('/'));
       const newFilePath = `${directory}/${newFileName}`;
 
       console.log('📁 Creating new file at:', newFilePath);
 
-      // Llamar a la función para crear el archivo
       await onAddDocument(selectedPath, newFilePath);
 
-      // Mostrar confirmación de éxito
       setShowSuccess(true);
       setTimeout(() => {
         setShowSuccess(false);
-        onClose(); // Cerrar el indicador después de mostrar el éxito
+        onClose(); 
       }, 2000);
 
     } catch (error) {
@@ -151,7 +140,6 @@ const FolderIndicator = ({ selectedPath, isVisible, onClose, onAddDocument, onOp
     }
   };
 
-  // Función para abrir el ChatView con el archivo seleccionado
   const handleOpenChat = () => {
     if (!selectedAgent?._id) {
       console.error('❌ No hay agente seleccionado');
@@ -159,13 +147,10 @@ const FolderIndicator = ({ selectedPath, isVisible, onClose, onAddDocument, onOp
       return;
     }
 
-    // Generar un nuevo chatId si no existe
     const newChatId = chatId || uuidv4();
     
-    // Crear un mensaje inicial más detallado
     let initialMessage = `Necesito ayuda con el archivo: ${selectedPath}`;
     
-    // Agregar información sobre las líneas seleccionadas si existen
     if (selectedLines) {
       const { startLine, endLine } = selectedLines;
       if (startLine === endLine) {
@@ -175,11 +160,9 @@ const FolderIndicator = ({ selectedPath, isVisible, onClose, onAddDocument, onOp
       }
     }
     
-    // Agregar información sobre el tipo de archivo
     const fileType = getFileType(selectedPath);
     initialMessage += `\n\nEs un archivo de tipo: ${fileType}`;
     
-    // Navegar al ChatView con el mensaje inicial
     navigate(`/admin/chat/${selectedAgent._id}/${newChatId}`, {
       state: {
         initialMessage,
@@ -188,13 +171,11 @@ const FolderIndicator = ({ selectedPath, isVisible, onClose, onAddDocument, onOp
       }
     });
 
-    // Cerrar el indicador después de navegar
     onClose();
   };
 
 
   const [items, setItems] = useState([
-    // ACCIONES BÁSICAS DE EDICIÓN
     { icon: '✏️', name: 'Comentar líneas seleccionadas', category: 'basic-edit', fn: 'comment-selected-lines' },
     { icon: '🗑️', name: 'Borrar líneas seleccionadas', category: 'basic-edit', fn: 'delete-selected-lines' },
     { icon: '📋', name: 'Duplicar líneas seleccionadas', category: 'basic-edit', fn: 'duplicate-selected-lines' },
@@ -208,7 +189,6 @@ const FolderIndicator = ({ selectedPath, isVisible, onClose, onAddDocument, onOp
 
 
 
-    // ACCIONES DE NAVEGACIÓN
     { icon: '🏠', name: 'Ir al inicio del archivo', category: 'navigation', fn: 'go-to-start-of-file' },
     { icon: '🏁', name: 'Ir al final del archivo', category: 'navigation', fn: 'go-to-end-of-file' },
     { icon: '📍', name: 'Ir a línea específica', category: 'navigation', fn: 'go-to-line' },
@@ -220,7 +200,6 @@ const FolderIndicator = ({ selectedPath, isVisible, onClose, onAddDocument, onOp
     { icon: '📖', name: 'Ver referencias', category: 'navigation', fn: 'view-references' },
     { icon: '🔍', name: 'Buscar en todos los archivos', category: 'navigation', fn: 'search-in-all-files' },
 
-    // ACCIONES DE REFACTORIZACIÓN
     { icon: '🔄', name: 'Renombrar variable', category: 'refactor', fn: 'rename-variable' },
     { icon: '🔄', name: 'Renombrar función', category: 'refactor', fn: 'rename-function' },
     { icon: '🔄', name: 'Renombrar clase', category: 'refactor', fn: 'rename-class' },
@@ -236,7 +215,6 @@ const FolderIndicator = ({ selectedPath, isVisible, onClose, onAddDocument, onOp
     { icon: '📦', name: 'Crear interfaz', category: 'refactor', fn: 'create-interface' },
     { icon: '📦', name: 'Crear tipo personalizado', category: 'refactor', fn: 'create-custom-type' },
 
-    // ACCIONES DE DEBUGGING
     { icon: '🐛', name: 'Añadir breakpoint', category: 'debug', fn: 'add-breakpoint' },
     { icon: '🐛', name: 'Añadir log de depuración', category: 'debug', fn: 'add-debug-log' },
     { icon: '🔍', name: 'Inspeccionar variable', category: 'debug', fn: 'inspect-variable' },
@@ -250,7 +228,6 @@ const FolderIndicator = ({ selectedPath, isVisible, onClose, onAddDocument, onOp
     { icon: '📋', name: 'Ver variables locales', category: 'debug', fn: 'view-local-variables' },
     { icon: '📋', name: 'Ver variables globales', category: 'debug', fn: 'view-global-variables' },
 
-    // ACCIONES DE GESTIÓN DE ARCHIVOS
     { icon: '📁', name: 'Crear nuevo archivo', category: 'file-management', fn: 'create-new-file' },
     { icon: '📁', name: 'Crear nueva carpeta', category: 'file-management', fn: 'create-new-folder' },
     { icon: '📁', name: 'Renombrar archivo', category: 'file-management', fn: 'rename-file' },
@@ -264,7 +241,6 @@ const FolderIndicator = ({ selectedPath, isVisible, onClose, onAddDocument, onOp
     { icon: '📁', name: 'Crear backup', category: 'file-management', fn: 'create-backup' },
     { icon: '📁', name: 'Restaurar backup', category: 'file-management', fn: 'restore-backup' },
 
-    // ACCIONES DE DOCUMENTACIÓN
     { icon: '📚', name: 'Generar documentación de API', category: 'documentation', fn: 'generate-api-documentation' },
     { icon: '📚', name: 'Crear README', category: 'documentation', fn: 'create-readme' },
     { icon: '📚', name: 'Documentar funciones', category: 'documentation', fn: 'document-functions' },
@@ -287,13 +263,11 @@ const FolderIndicator = ({ selectedPath, isVisible, onClose, onAddDocument, onOp
         <div className={styles.folderInfo}>
           <span className={styles.folderIcon}>📁</span>
           {isFolderPath(selectedPath) ? (
-            // Si es una carpeta, mostrar solo el path de la carpeta
             <>
               <span className={styles.folderPath}>{selectedPath}</span>
               <span className={styles.fileType}>(Carpeta)</span>
             </>
           ) : (
-            // Si es un archivo, mostrar la estructura completa
             <>
               <span className={styles.folderPath}>{getFolderName(selectedPath)}</span>
               <span className={styles.separator}>/</span>

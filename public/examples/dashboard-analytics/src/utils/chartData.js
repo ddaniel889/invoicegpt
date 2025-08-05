@@ -1,7 +1,5 @@
-// Utilidades para generar datos de gráficos simulados
 
 export const getChartData = async (view) => {
-  // Simular delay de API
   await new Promise(resolve => setTimeout(resolve, 300));
   
   const generateRandomData = (count, min, max) => {
@@ -46,7 +44,7 @@ export const getChartData = async (view) => {
 export const generateTimeSeriesData = (days, baseValue, variance) => {
   return Array.from({ length: days }, (_, i) => {
     const randomFactor = 1 + (Math.random() - 0.5) * variance;
-    const trend = Math.sin(i * 0.1) * 0.1; // Tendencia sinusoidal
+    const trend = Math.sin(i * 0.1) * 0.1; 
     return Math.floor(baseValue * randomFactor * (1 + trend));
   });
 };

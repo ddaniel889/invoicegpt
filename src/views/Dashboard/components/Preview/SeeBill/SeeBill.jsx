@@ -57,7 +57,6 @@ const SeeBill = ({ pdfUrl, file, setSeeBill ,setMailModal}) => {
     embed.style.height = `${Math.min(h, maxH)}px`;
   }, [dimensions]);
 
-  console.log('esto es dimensions',dimensions)
 
   const src = file ? URL.createObjectURL(file) : pdfUrl;
 

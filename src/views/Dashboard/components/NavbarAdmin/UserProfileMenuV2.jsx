@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { useDispatch, useSelector } from 'react-redux'
+import { shallowEqual, useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { ReactComponent as DashboardBlackIcon } from "../../assets/DashboardBlackIcon.svg";
 import { ReactComponent as SettingBlackIcon } from "../../assets/SettingBlackIcon.svg";
@@ -13,9 +13,13 @@ import { IconSettings, IconHelp } from "./icons";
 import { MdLightMode } from 'react-icons/md'
 import styles from './UserProfileMenuV2.module.css'
 import ProfileModalTemplate from '../ProfileModalTemplate/ProfileModalTemplate'
-import { updateAccount, createVariable } from '../../../../actions/user'
+import { updateAccount, createVariable, selectedWorkspaceUserId } from '../../../../actions/user'
 import { setShowModal } from '../../../../slices/userSlices'
 import { setTheme } from '../../../../slices/themeSlices'
+import ImageEmpty from "../../assets/ImageEmpty.svg";
+import { setSelectedWorkspaceId } from '../../../../slices/workspaces';
+import { getSelectedWorkspace, getWorkspacesByIdAction } from '../../../../actions/workspaces';
+import SkeletonScreen from '../SkeletonScreen/SkeletonScreen';
 
 const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
   const { t } = useTranslation()
@@ -24,7 +28,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
   const dispatch = useDispatch()
   const { user } = useSelector((state) => state.user)
   const theme = useSelector((state) => state.theme.theme) || 'light'
-  
+
   const menuRef = useRef(null)
   const [selectedWorkspace, setSelectedWorkspace] = useState('workspace1')
   const [imageError, setImageError] = useState(false)
@@ -35,92 +39,90 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
       localStorage.setItem('theme', theme);
       const data = await dispatch(createVariable({ variableData: { type: "theme", title: "theme", description: theme } }));
     } catch (e) {
-      console.log("Error setting theme:", e);
+      console.error("Error setting theme:", e);
     }
   }
 
-  // Workspaces hardcodeados para demo con iconos SVG exactos
-  const allWorkspaces = [
-    { 
-      id: 'workspace1', 
-      name: 'Workspace', 
-      icon: (
-        <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M25 12.5V11.25C25 10.0875 25 9.5063 24.8723 9.02942C24.5255 7.73534 23.5146 6.72452 22.2206 6.37778C21.7438 6.25 21.1625 6.25 20 6.25" stroke="var(--_10a37f-background)" strokeWidth="3.33" strokeLinejoin="round"/>
-          <path d="M25 17.5V18.75C25 19.9125 25 20.4938 24.8723 20.9706C24.5255 22.2646 23.5146 23.2755 22.2206 23.6222C21.7438 23.75 21.1625 23.75 20 23.75" stroke="var(--_10a37f-background)" strokeWidth="3.33" strokeLinejoin="round"/>
-          <path d="M12.5 23.75H11.25C8.91346 23.75 7.74519 23.75 6.875 23.2476C6.30493 22.9185 5.83154 22.4451 5.5024 21.875C5 21.0047 5 19.8365 5 17.5" stroke="var(--_10a37f-background)" strokeWidth="3.33" strokeLinejoin="round"/>
-          <path d="M12.5 6.25H11.25C8.91346 6.25 7.74519 6.25 6.875 6.7524C6.30493 7.08154 5.83154 7.55492 5.5024 8.125C5 8.99519 5 10.1635 5 12.5" stroke="var(--_10a37f-background)" strokeWidth="3.33" strokeLinejoin="round"/>
-          <path d="M12.5 26.25V3.75" stroke="var(--_10a37f-background)" strokeWidth="3.33" strokeLinecap="square" strokeLinejoin="round"/>
-        </svg>
-      ), 
-      role: '+ Rol' 
-    },
-    { 
-      id: 'workspace2', 
-      name: 'Workspace', 
-      icon: (
-        <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <g clipPath="url(#clip0_4319_27097)">
-            <rect width="30" height="30" fill="#D5D7DB"/>
-            <path fillRule="evenodd" clipRule="evenodd" d="M15 30C23.2843 30 30 23.2843 30 15C30 6.71573 23.2843 0 15 0C6.71573 0 0 6.71573 0 15C0 23.2843 6.71573 30 15 30ZM13.8148 16.8452L10.8518 13.2778L6.70367 18.6111H23.2963L17.9629 11.5L13.8148 16.8452Z" fill="#D5D7DB"/>
-            <path d="M10.8518 13.2778L13.8148 16.8452L17.9629 11.5L23.2963 18.6111H6.70367L10.8518 13.2778Z" fill="black"/>
-          </g>
-          <defs>
-            <clipPath id="clip0_4319_27097">
-              <rect width="30" height="30" fill="white"/>
-            </clipPath>
-          </defs>
-        </svg>
-      ), 
-      role: '+ Rol' 
-    },
-    { 
-      id: 'workspace3', 
-      name: 'Workspace', 
-      icon: (
-        <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <g clipPath="url(#clip0_4319_27097)">
-            <rect width="30" height="30" fill="#D5D7DB"/>
-            <path fillRule="evenodd" clipRule="evenodd" d="M15 30C23.2843 30 30 23.2843 30 15C30 6.71573 23.2843 0 15 0C6.71573 0 0 6.71573 0 15C0 23.2843 6.71573 30 15 30ZM13.8148 16.8452L10.8518 13.2778L6.70367 18.6111H23.2963L17.9629 11.5L13.8148 16.8452Z" fill="#D5D7DB"/>
-            <path d="M10.8518 13.2778L13.8148 16.8452L17.9629 11.5L23.2963 18.6111H6.70367L10.8518 13.2778Z" fill="black"/>
-          </g>
-          <defs>
-            <clipPath id="clip0_4319_27097">
-              <rect width="30" height="30" fill="white"/>
-            </clipPath>
-          </defs>
-        </svg>
-      ), 
-      role: '+ Rol' 
-    },
-    { 
-      id: 'workspace4', 
-      name: 'Workspace 99', 
-      icon: (
-        <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <g clipPath="url(#clip0_4319_27097)">
-            <rect width="30" height="30" fill="#D5D7DB"/>
-            <path fillRule="evenodd" clipRule="evenodd" d="M15 30C23.2843 30 30 23.2843 30 15C30 6.71573 23.2843 0 15 0C6.71573 0 0 6.71573 0 15C0 23.2843 6.71573 30 15 30ZM13.8148 16.8452L10.8518 13.2778L6.70367 18.6111H23.2963L17.9629 11.5L13.8148 16.8452Z" fill="#D5D7DB"/>
-            <path d="M10.8518 13.2778L13.8148 16.8452L17.9629 11.5L23.2963 18.6111H6.70367L10.8518 13.2778Z" fill="black"/>
-          </g>
-          <defs>
-            <clipPath id="clip0_4319_27097">
-              <rect width="30" height="30" fill="white"/>
-            </clipPath>
-          </defs>
-        </svg>
-      ), 
-      role: '+ Rol' 
-    },
-  ]
+  // const allWorkspaces = [
+  //   {
+  //     id: 'workspace1',
+  //     name: 'Workspace',
+  //     icon: (
+  //       <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //         <path d="M25 12.5V11.25C25 10.0875 25 9.5063 24.8723 9.02942C24.5255 7.73534 23.5146 6.72452 22.2206 6.37778C21.7438 6.25 21.1625 6.25 20 6.25" stroke="#10A37F" strokeWidth="3.33" strokeLinejoin="round" />
+  //         <path d="M25 17.5V18.75C25 19.9125 25 20.4938 24.8723 20.9706C24.5255 22.2646 23.5146 23.2755 22.2206 23.6222C21.7438 23.75 21.1625 23.75 20 23.75" stroke="#10A37F" strokeWidth="3.33" strokeLinejoin="round" />
+  //         <path d="M12.5 23.75H11.25C8.91346 23.75 7.74519 23.75 6.875 23.2476C6.30493 22.9185 5.83154 22.4451 5.5024 21.875C5 21.0047 5 19.8365 5 17.5" stroke="#10A37F" strokeWidth="3.33" strokeLinejoin="round" />
+  //         <path d="M12.5 6.25H11.25C8.91346 6.25 7.74519 6.25 6.875 6.7524C6.30493 7.08154 5.83154 7.55492 5.5024 8.125C5 8.99519 5 10.1635 5 12.5" stroke="#10A37F" strokeWidth="3.33" strokeLinejoin="round" />
+  //         <path d="M12.5 26.25V3.75" stroke="#10A37F" strokeWidth="3.33" strokeLinecap="square" strokeLinejoin="round" />
+  //       </svg>
+  //     ),
+  //     role: '+ Rol'
+  //   },
+  //   {
+  //     id: 'workspace2',
+  //     name: 'Workspace',
+  //     icon: (
+  //       <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //         <g clipPath="url(#clip0_4319_27097)">
+  //           <rect width="30" height="30" fill="#D5D7DB" />
+  //           <path fillRule="evenodd" clipRule="evenodd" d="M15 30C23.2843 30 30 23.2843 30 15C30 6.71573 23.2843 0 15 0C6.71573 0 0 6.71573 0 15C0 23.2843 6.71573 30 15 30ZM13.8148 16.8452L10.8518 13.2778L6.70367 18.6111H23.2963L17.9629 11.5L13.8148 16.8452Z" fill="#D5D7DB" />
+  //           <path d="M10.8518 13.2778L13.8148 16.8452L17.9629 11.5L23.2963 18.6111H6.70367L10.8518 13.2778Z" fill="black" />
+  //         </g>
+  //         <defs>
+  //           <clipPath id="clip0_4319_27097">
+  //             <rect width="30" height="30" fill="white" />
+  //           </clipPath>
+  //         </defs>
+  //       </svg>
+  //     ),
+  //     role: '+ Rol'
+  //   },
+  //   {
+  //     id: 'workspace3',
+  //     name: 'Workspace',
+  //     icon: (
+  //       <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //         <g clipPath="url(#clip0_4319_27097)">
+  //           <rect width="30" height="30" fill="#D5D7DB" />
+  //           <path fillRule="evenodd" clipRule="evenodd" d="M15 30C23.2843 30 30 23.2843 30 15C30 6.71573 23.2843 0 15 0C6.71573 0 0 6.71573 0 15C0 23.2843 6.71573 30 15 30ZM13.8148 16.8452L10.8518 13.2778L6.70367 18.6111H23.2963L17.9629 11.5L13.8148 16.8452Z" fill="#D5D7DB" />
+  //           <path d="M10.8518 13.2778L13.8148 16.8452L17.9629 11.5L23.2963 18.6111H6.70367L10.8518 13.2778Z" fill="black" />
+  //         </g>
+  //         <defs>
+  //           <clipPath id="clip0_4319_27097">
+  //             <rect width="30" height="30" fill="white" />
+  //           </clipPath>
+  //         </defs>
+  //       </svg>
+  //     ),
+  //     role: '+ Rol'
+  //   },
+  //   {
+  //     id: 'workspace4',
+  //     name: 'Workspace 99',
+  //     icon: (
+  //       <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+  //         <g clipPath="url(#clip0_4319_27097)">
+  //           <rect width="30" height="30" fill="#D5D7DB" />
+  //           <path fillRule="evenodd" clipRule="evenodd" d="M15 30C23.2843 30 30 23.2843 30 15C30 6.71573 23.2843 0 15 0C6.71573 0 0 6.71573 0 15C0 23.2843 6.71573 30 15 30ZM13.8148 16.8452L10.8518 13.2778L6.70367 18.6111H23.2963L17.9629 11.5L13.8148 16.8452Z" fill="#D5D7DB" />
+  //           <path d="M10.8518 13.2778L13.8148 16.8452L17.9629 11.5L23.2963 18.6111H6.70367L10.8518 13.2778Z" fill="black" />
+  //         </g>
+  //         <defs>
+  //           <clipPath id="clip0_4319_27097">
+  //             <rect width="30" height="30" fill="white" />
+  //           </clipPath>
+  //         </defs>
+  //       </svg>
+  //     ),
+  //     role: '+ Rol'
+  //   },
+  // ]
 
-  // Reorganizar workspaces para que el seleccionado aparezca al inicio
-  const workspaces = [
-    ...allWorkspaces.filter(w => w.id === selectedWorkspace),
-    ...allWorkspaces.filter(w => w.id !== selectedWorkspace)
-  ]
+  // const workspaces = [
+  //   ...allWorkspaces.filter(w => w.id === selectedWorkspace),
+  //   ...allWorkspaces.filter(w => w.id !== selectedWorkspace)
+  // ]
 
-  // Todas las opciones del menú en el orden correcto según Figma
+
   const allMenuOptions = [
     {
       id: 'bots',
@@ -153,7 +155,6 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
       ),
       text: 'Explore Community',
       action: () => {
-        // Lógica para explorar comunidad
         onClose()
       }
     },
@@ -161,7 +162,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
       id: 'dashboard',
       icon: (
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path fillRule="evenodd" clipRule="evenodd" d="M8.759 3H15.241C16.046 3 16.711 3 17.251 3.044C17.814 3.09 18.331 3.189 18.816 3.436C19.5686 3.81949 20.1805 4.43139 20.564 5.184C20.811 5.669 20.91 6.186 20.956 6.748C21 7.29 21 7.954 21 8.758V15.241C21 16.046 21 16.711 20.956 17.251C20.91 17.814 20.811 18.331 20.564 18.816C20.1805 19.5686 19.5686 20.1805 18.816 20.564C18.331 20.811 17.814 20.91 17.252 20.956C16.711 21 16.046 21 15.242 21H8.758C7.953 21 7.288 21 6.748 20.956C6.185 20.91 5.668 20.811 5.183 20.564C4.43039 20.1805 3.81849 19.5686 3.435 18.816C3.188 18.331 3.089 17.814 3.043 17.252C3 16.71 3 16.046 3 15.242V8.758C3 7.953 3 7.288 3.044 6.748C3.09 6.185 3.189 5.668 3.436 5.183C3.81949 4.43039 4.43139 3.81849 5.184 3.435C5.669 3.188 6.186 3.089 6.748 3.043C7.29 3 7.955 3 8.759 3ZM5 13V15.2C5 16.057 5 16.639 5.038 17.089C5.073 17.527 5.138 17.752 5.218 17.908C5.40974 18.2843 5.71569 18.5903 6.092 18.782C6.248 18.862 6.472 18.927 6.911 18.962C7.361 19 7.943 19 8.8 19H15.2C16.057 19 16.639 19 17.089 18.962C17.527 18.927 17.752 18.862 17.908 18.782C18.2843 18.5903 18.5903 18.2843 18.782 17.908C18.862 17.752 18.927 17.528 18.962 17.089C18.999 16.639 19 16.057 19 15.2V13H17C16.8408 13 16.6838 12.962 16.5422 12.8891C16.4007 12.8162 16.2785 12.7106 16.186 12.581L14.5 10.221L10.314 16.081C10.2215 16.2106 10.0994 16.3163 9.95779 16.3892C9.8162 16.4621 9.65925 16.5001 9.5 16.5001C9.34075 16.5001 9.1838 16.4621 9.04221 16.3892C8.90063 16.3163 8.7785 16.2106 8.686 16.081L6.486 13H5ZM19 11V8.8C19 7.943 19 7.361 18.962 6.911C18.927 6.473 18.862 6.248 18.782 6.092C18.5903 5.71569 18.2843 5.40974 17.908 5.218C17.752 5.138 17.528 5.073 17.089 5.038C16.639 5 16.057 5 15.2 5H8.8C7.943 5 7.361 5 6.911 5.038C6.473 5.073 6.248 5.138 6.092 5.218C5.71569 5.40974 5.40974 5.71569 5.218 6.092C5.138 6.248 5.073 6.472 5.038 6.911C5 7.361 5 7.943 5 8.8V11H7C7.15924 11 7.31618 11.038 7.45777 11.1109C7.59935 11.1838 7.72148 11.2894 7.814 11.419L9.5 13.779L13.686 7.919C13.7785 7.78937 13.9006 7.68371 14.0422 7.6108C14.1838 7.5379 14.3407 7.49987 14.5 7.49987C14.6593 7.49987 14.8162 7.5379 14.9578 7.6108C15.0994 7.68371 15.2215 7.78937 15.314 7.919L17.514 11H19Z" fill="black"/>
+          <path fillRule="evenodd" clipRule="evenodd" d="M8.759 3H15.241C16.046 3 16.711 3 17.251 3.044C17.814 3.09 18.331 3.189 18.816 3.436C19.5686 3.81949 20.1805 4.43139 20.564 5.184C20.811 5.669 20.91 6.186 20.956 6.748C21 7.29 21 7.954 21 8.758V15.241C21 16.046 21 16.711 20.956 17.251C20.91 17.814 20.811 18.331 20.564 18.816C20.1805 19.5686 19.5686 20.1805 18.816 20.564C18.331 20.811 17.814 20.91 17.252 20.956C16.711 21 16.046 21 15.242 21H8.758C7.953 21 7.288 21 6.748 20.956C6.185 20.91 5.668 20.811 5.183 20.564C4.43039 20.1805 3.81849 19.5686 3.435 18.816C3.188 18.331 3.089 17.814 3.043 17.252C3 16.71 3 16.046 3 15.242V8.758C3 7.953 3 7.288 3.044 6.748C3.09 6.185 3.189 5.668 3.436 5.183C3.81949 4.43039 4.43139 3.81849 5.184 3.435C5.669 3.188 6.186 3.089 6.748 3.043C7.29 3 7.955 3 8.759 3ZM5 13V15.2C5 16.057 5 16.639 5.038 17.089C5.073 17.527 5.138 17.752 5.218 17.908C5.40974 18.2843 5.71569 18.5903 6.092 18.782C6.248 18.862 6.472 18.927 6.911 18.962C7.361 19 7.943 19 8.8 19H15.2C16.057 19 16.639 19 17.089 18.962C17.527 18.927 17.752 18.862 17.908 18.782C18.2843 18.5903 18.5903 18.2843 18.782 17.908C18.862 17.752 18.927 17.528 18.962 17.089C18.999 16.639 19 16.057 19 15.2V13H17C16.8408 13 16.6838 12.962 16.5422 12.8891C16.4007 12.8162 16.2785 12.7106 16.186 12.581L14.5 10.221L10.314 16.081C10.2215 16.2106 10.0994 16.3163 9.95779 16.3892C9.8162 16.4621 9.65925 16.5001 9.5 16.5001C9.34075 16.5001 9.1838 16.4621 9.04221 16.3892C8.90063 16.3163 8.7785 16.2106 8.686 16.081L6.486 13H5ZM19 11V8.8C19 7.943 19 7.361 18.962 6.911C18.927 6.473 18.862 6.248 18.782 6.092C18.5903 5.71569 18.2843 5.40974 17.908 5.218C17.752 5.138 17.528 5.073 17.089 5.038C16.639 5 16.057 5 15.2 5H8.8C7.943 5 7.361 5 6.911 5.038C6.473 5.073 6.248 5.138 6.092 5.218C5.71569 5.40974 5.40974 5.71569 5.218 6.092C5.138 6.248 5.073 6.472 5.038 6.911C5 7.361 5 7.943 5 8.8V11H7C7.15924 11 7.31618 11.038 7.45777 11.1109C7.59935 11.1838 7.72148 11.2894 7.814 11.419L9.5 13.779L13.686 7.919C13.7785 7.78937 13.9006 7.68371 14.0422 7.6108C14.1838 7.5379 14.3407 7.49987 14.5 7.49987C14.6593 7.49987 14.8162 7.5379 14.9578 7.6108C15.0994 7.68371 15.2215 7.78937 15.314 7.919L17.514 11H19Z" fill="black" />
         </svg>
       ),
       text: 'Dashboard',
@@ -178,26 +179,22 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
       shortcut: 'Alt + S',
       action: () => {
         dispatch(setShowModal('settings'))
-        // setShowOptions(false); // This line was removed as per the new_code
-        // setShowSidebar(true); // This line was removed as per the new_code
 
         let basePath = location.pathname;
         basePath = basePath.replace(/\/settings\/[^\/]+/, "");
         basePath = basePath.replace(/\/$/, "");
         const newPath = `${basePath}/settings/general`;
         navigate(newPath);
-        // onClose()
       }
     },
-                                     {
-                   id: 'help',
-                   icon: <IconHelp />,
-                   text: 'Ayuda',
-                   action: () => {
-                     // Lógica para ayuda
-                     onClose()
-                   }
-                 },
+    {
+      id: 'help',
+      icon: <IconHelp />,
+      text: 'Ayuda',
+      action: () => {
+        onClose()
+      }
+    },
     {
       id: 'theme',
       icon: theme === 'dark' ? <MdLightMode size={18} className={styles.noFill}/> : <LunaDarkMode className={styles.noFill}/>,
@@ -214,31 +211,27 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
       text: 'Upgrade plan',
       action: () => {
         dispatch(setShowModal('plus'))
-        // onClose()
       },
       highlight: true
     },
-                    {
-                  id: 'logout',
-                  icon: (
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H9" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                      <path d="M16 17L21 12L16 7" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                      <path d="M21 12H9" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  ),
-                  text: 'Log Out',
-                  action: () => {
-                    // Lógica para logout
-                    onClose()
-                  }
-                }
+    {
+      id: 'logout',
+      icon: (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H9" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M16 17L21 12L16 7" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M21 12H9" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ),
+      text: 'Log Out',
+      action: () => {
+        onClose()
+      }
+    }
   ]
 
-  // Cerrar menú al hacer click fuera
   useEffect(() => {
     const handleClickOutside = (event) => {
-      // Verifica si el clic fue fuera del menú y fuera del trigger
       if (
         menuRef.current &&
         !menuRef.current.contains(event.target) &&
@@ -248,17 +241,16 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
         onClose();
       }
     };
-  
+
     if (isOpen) {
       document.addEventListener('click', handleClickOutside);
     }
-  
+
     return () => {
       document.removeEventListener('click', handleClickOutside);
     };
   }, [isOpen, onClose, menuRef, triggerRef]);
 
-  // Manejar atajos de teclado
   useEffect(() => {
     const handleKeyPress = (e) => {
       if (!isOpen) return
@@ -276,100 +268,147 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
     return () => document.removeEventListener('keydown', handleKeyPress)
   }, [isOpen, allMenuOptions])
 
+
+  const { workspaces, selectedWorkspaceId } = useSelector(
+    (state) => ({
+      workspaces: state.workspace.workspaces,
+      selectedWorkspaceId: state.workspace.selectedWorkspaceId,
+    }),
+    shallowEqual
+  );
+  console.log('workspacesworkspaces',workspaces)
+
+  const handleSaveUpgrade = async (workspace,workspaceId) => {
+    await dispatch(selectedWorkspaceUserId({ workspaceId: workspaceId }));
+    await dispatch(setSelectedWorkspaceId(workspaceId));
+    //await dispatch(setSelectWorkspace(workspace));
+    await dispatch(getSelectedWorkspace())
+  };
+
+  const newWorkspace = () => {
+    let basePath = location.pathname;
+
+    basePath = basePath.replace(/\/settings\/[^\/]+/, '');
+
+    basePath = basePath.replace(/\/$/, '');
+
+    const newPath = `${basePath}/settings/newWorkspace`;
+
+    navigate(newPath);
+  }
   if (!isOpen) {
     return null;
   }
-  
+
+
   return (
     <div style={{
       position: 'fixed',
-      top: '70px',
-      right: '20px',
+      top: '0px',
+      right: '-9px',
       zIndex: 9999
     }}>
       <div ref={menuRef} className={styles.menuContainer} data-theme={theme}>
-                 {/* Header con información del usuario */}
-         <div className={styles.userHeader}>
-           <div className={styles.userAvatar}>
-             <ProfileModalTemplate
-               image={user?.profileImage}
-               handleContactData={({ name, newValue }) => {
-                 // Actualizar la imagen de perfil usando el sistema existente
-                 if (name === 'profileImage' && user) {
-                   dispatch(updateAccount({
-                     data: {
-                       id: user.id || user._id,
-                       profileImage: newValue
-                     }
-                   }))
-                 }
-               }}
-               id={user?._id}
-               initials={true}
-               letters={user?.nombre?.split(' ').map(word => word[0] || 'U').slice(0, 2)}
-               customStyle={{
-                 height: "48px",
-                 width: "48px"
-               }}
-               camStyles={{
-                 padding: "0"
-               }}
-             />
-           </div>
-           <div className={styles.userInfo}>
-             <h3 className={styles.userName}>{user?.nombre || 'Usuario'}</h3>
-             <p className={styles.userEmail}>{user?.email || 'usuario@email.com'}</p>
-           </div>
-         </div>
-         
-         {/* Separador de 15px */}
-         <div className={styles.userHeaderSeparator}></div>
+        {/* Header con información del usuario */}
+        <div className={styles.userHeader}>
+          <div className={styles.userAvatar}>
+            <ProfileModalTemplate
+              image={user?.profileImage}
+              handleContactData={({ name, newValue }) => {
+                if (name === 'profileImage' && user) {
+                  dispatch(updateAccount({
+                    data: {
+                      id: user.id || user._id,
+                      profileImage: newValue
+                    }
+                  }))
+                }
+              }}
+              id={user?._id}
+              initials={true}
+              letters={user?.nombre?.split(' ').map(word => word[0] || 'U').slice(0, 2)}
+              customStyle={{
+                height: "48px",
+                width: "48px"
+              }}
+              camStyles={{
+                padding: "0"
+              }}
+            />
+          </div>
+          <div className={styles.userInfo}>
+            <h3 className={styles.userName}>{user?.nombre || 'Usuario'}</h3>
+            <p className={styles.userEmail}>{user?.email || 'usuario@email.com'}</p>
+          </div>
+        </div>
+
+        {/* Separador de 15px */}
+        <div className={styles.userHeaderSeparator}></div>
 
         {/* Sección de Workspace */}
         <div className={styles.workspaceSection}>
           <h4 className={styles.sectionTitle}>Switch Workspace</h4>
           <div className={styles.workspaceList}>
-                         {workspaces.map((workspace) => (
+
+          {workspaces && workspaces.length > 0 ?[...workspaces]
+              .sort((a, b) =>
+                a._id === selectedWorkspaceId
+                  ? -1
+                  : b._id === selectedWorkspaceId
+                    ? 1
+                    : 0
+              ).map((workspace) => (
                <div
-                 key={workspace.id}
-                 className={`${styles.workspaceItem} ${selectedWorkspace === workspace.id ? styles.selected : ''}`}
-                 onClick={() => setSelectedWorkspace(workspace.id)}
+                 className={`${styles.workspaceItem} ${selectedWorkspaceId === workspace._id ? styles.selected : ''}`}
+                 onClick={() =>  workspace?.currentMember.status !== "pending" &&
+                  handleSaveUpgrade(workspace,workspace._id)}
                >
-                 <div className={styles.workspaceIcon}>{workspace.icon}</div>
-                 <div className={styles.workspaceInfo}>
-                   <span className={styles.workspaceName}>{workspace.name}</span>
-                   <span className={styles.workspaceRole}>{workspace.role}</span>
+                 <div className={styles.workspaceIcon}>
+                 <img src={workspace?.image || ImageEmpty} alt="" />
                  </div>
-                 {selectedWorkspace === workspace.id && (
+                 <div className={styles.workspaceInfo}>
+                   <span className={styles.workspaceName}>{workspace.title}</span>
+                   <span className={styles.workspaceRole}>{workspace.currentMember.role.title || workspace.currentMember.role.type}</span>
+                 </div>
+                 {selectedWorkspaceId === workspace._id && (
                    <div className={styles.checkmark}>✓</div>
                  )}
                </div>
-             ))}
-            <div className={styles.newWorkspaceItem}>
+             )): (
+              <div className={styles.SkeletonScreenContainer}>
+                <SkeletonScreen
+                  labelText={t("workspacesNotFound")}
+                  helperText={t("workspacesListedHere")}
+                  showInput={true}
+                  enableLabelClick={false}
+                />
+              </div>)}
+            <div className={styles.newWorkspaceItem} onClick={newWorkspace}>
+
               <div className={styles.workspaceIcon}>+</div>
               <span className={styles.workspaceName}>New Workspace</span>
             </div>
           </div>
         </div>
 
-                 {/* Opciones del menú */}
-         <div className={styles.menuSection}>
-           {allMenuOptions.map((option) => (
-             <button
-               key={option.id}
-               className={`${styles.menuItem} ${option.highlight ? styles.highlighted : ''}`}
-               onClick={option.action}
-             >
-               <div className={styles.menuItemContent}>
-                 <span className={styles.menuIcon}>{option.icon}</span>
-                 <span className={styles.menuText}>{option.text}</span>
-               </div>
-               {option.shortcut && (
-                 <span className={styles.shortcut}>{option.shortcut}</span>
-               )}
-             </button>
-           ))}
-         </div>
+        {/* Opciones del menú */}
+        <div className={styles.menuSection}>
+          {allMenuOptions.map((option) => (
+            <button
+              key={option.id}
+              className={`${styles.menuItem} ${option.highlight ? styles.highlighted : ''}`}
+              onClick={option.action}
+            >
+              <div className={styles.menuItemContent}>
+                <span className={styles.menuIcon}>{option.icon}</span>
+                <span className={styles.menuText}>{option.text}</span>
+              </div>
+              {option.shortcut && (
+                <span className={styles.shortcut}>{option.shortcut}</span>
+              )}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   )

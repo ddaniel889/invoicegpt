@@ -601,7 +601,6 @@ const formatChatId = (identifier) => {
 
 const getChatDetailsController = async (req, res) => {
   const { automationId } = req.body;
-  console.log('obteniedno los mensajes')
   const user = req.user;
   const userId = user._id.split("@")[0];
   const idUserAuth = user._id.split("_").pop();
@@ -612,7 +611,6 @@ const getChatDetailsController = async (req, res) => {
   try {
     const dbAutomate = await connectDB("db_automations");
     const automation = await dbAutomate.get(automationId);
-    // console.log('automation',automation)
     const deviceId = automation.selectedEmailConnection.email;
     const identifiersArray = automation.filesArrayEmails || [];
     const allRemitentes = automation.allRemitentes || false
@@ -622,7 +620,6 @@ const bodyCoincidenceExact = automation.bodyCoincidenceExact || false;
     const messageLimit = 10; 
 
     if (!deviceId) {
-      console.log('id')
       return res.status(400).json({
         error: "ID de dispositivo requerido.",
       });
@@ -650,7 +647,6 @@ const bodyCoincidenceExact = automation.bodyCoincidenceExact || false;
         deviceDoc.status !== "authenticated" &&
         deviceDoc.status !== "ready"
       ) {
-        console.log('no esta listo')
         return res.status(400).json({
           error: `El dispositivo no está listo (estado: ${deviceDoc.status}). Requiere autenticación.`,
           status: deviceDoc.status,
@@ -773,10 +769,10 @@ const bodyCoincidenceExact = automation.bodyCoincidenceExact || false;
         }
       }
     
-      if (!fromDate || !toDate) return messages; // No filtrado si no hay fechas válidas
+      if (!fromDate || !toDate) return messages; 
     
       return messages.filter(msg => {
-        const msgDate = new Date(msg.timestamp * 1000);// o msg.timestamp
+        const msgDate = new Date(msg.timestamp * 1000);
         return msgDate >= fromDate && msgDate <= toDate;
       });
     };
@@ -785,29 +781,24 @@ const bodyCoincidenceExact = automation.bodyCoincidenceExact || false;
     const results = [];
     const allMessages = [];
     if (allRemitentes || !identifiersArray || identifiersArray.length === 0) {
-console.log('buscando todos los chats')
       const chats = await client.getChats();
       
-      // Ordenamos por el timestamp descendente
       const sortedChats = chats.sort((a, b) => b.timestamp - a.timestamp);
       
       for (const chat of sortedChats) {
-        const messages = await chat.fetchMessages({ limit: 20 }); // puedes ajustar el límite por chat para optimizar
+        const messages = await chat.fetchMessages({ limit: 20 }); 
       
         const receivedMessages = messages.filter((msg) => !msg.fromMe);
       
         allMessages.push(...receivedMessages);
       
-        // Si ya acumulaste 100, cortas
         if (allMessages.length >= 100) break;
       }
       
-      // Ordena todos por timestamp descendente y toma los 50 más recientes
       const last50Messages = allMessages
         .sort((a, b) => b.timestamp - a.timestamp)
         .slice(0, 50);
       
-      // Filtrar los que tengan adjuntos del tipo permitido
       const allowedExtensions = [".xml", ".json", ".pdf", ".png", ".jpg", ".jpeg", ".html"];
       const messagesWithAttachments = last50Messages.filter((msg) => {
         const filename = msg._data?.filename || msg._data?.fileName || msg.filename || "";
@@ -817,8 +808,6 @@ console.log('buscando todos los chats')
         );
       });
       
-// 🔽 Agrega esto justo después:
-// Filtrar por fecha si corresponde
 const dateFilteredMessages = filterMessagesByDate(messagesWithAttachments, {
   filterByPeriod: automation.filterByPeriod,
   startDate: automation.startDate,
@@ -826,11 +815,9 @@ const dateFilteredMessages = filterMessagesByDate(messagesWithAttachments, {
   date: automation.date,
 });
 
-// Luego aplicar filtro por body
 const filteredMessages = filterByBody(dateFilteredMessages);
 
 
-      // Transformarlos a tu formato simplificado
       const simplifiedMessages = filteredMessages.map((msg) => ({
         _data: {
           mimetype: msg._data?.mimetype || null,
@@ -847,16 +834,11 @@ const filteredMessages = filterByBody(dateFilteredMessages);
         senderName: msg._data?.notifyName || msg._data?.sender?.name || null,
       }));
         results.push({
-          // identifier: chatIdentifier,
           status: "success",
-          // searchMethod: searchMethod,
-          // chat: chatData,
           messages: simplifiedMessages,
         });
     }else{
-console.log('buscando chats por numero/nombre')
         for (const identifier of identifiersArray) {
-          console.log('test2')
           const chatIdentifier = identifier?.trim(); 
           if (!chatIdentifier) {
             results.push({
@@ -990,8 +972,6 @@ console.log('buscando chats por numero/nombre')
                 );
               });
               
-              // Tomar los últimos 10 (si hay)
-             // Filtrar primero por fecha
 const dateFilteredMessages = filterMessagesByDate(
   messagesWithAttachments.filter((msg) => !msg.fromMe),
   {
@@ -1002,7 +982,6 @@ const dateFilteredMessages = filterMessagesByDate(
   }
 );
 
-// Luego aplicar filtro por body
 const filteredByBody = filterByBody(dateFilteredMessages);
 
               
@@ -1013,7 +992,6 @@ const filteredByBody = filterByBody(dateFilteredMessages);
         _data: {
           mimetype: msg._data?.mimetype || null,
           filename: msg._data?.filename || null,
-          // cualquier otro dato que quieras exponer
         },
         
         id: msg.id?.id,

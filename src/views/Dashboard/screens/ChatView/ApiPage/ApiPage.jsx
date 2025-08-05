@@ -30,41 +30,31 @@ const ApiPage = ({
     const dispatch = useDispatch();
 
 
-    // console.log('timestamp', timestamp)
     const [step, setStep] = useState(() => {
-        // Si timestamp es mayor a 10 segundos es 3 y sino 0
         if (timestamp) {
             const timestampDate = new Date(timestamp);
             const now = new Date();
-            const timeDifferenceInSeconds = (now - timestampDate) / 1000; // Diferencia en segundos
+            const timeDifferenceInSeconds = (now - timestampDate) / 1000
             return timeDifferenceInSeconds > 10 ? 1 : 0;
         }
         return 0;
     })
-    console.log('step', step, timestamp)
-    // --------------------------------------------------------
-    // const [web, setWeb] = useState("");
     const [scrapingText, setScrapingText] = useState("");
     const [isScrapingActive, setIsScrapingActive] = useState(false);
     const [isWaitingForChunks, setIsWaitingForChunks] = useState(false);
 
-    // --------------------------------------------------------
     const [progress, setProgress] = useState(0);
 
-    // --------------------------------------------------------
-    // Ref para el contenedor de texto de scraping
     const scrapingTextRef = React.useRef(null);
 
-    // --------------------------------------------------------
     const [params, setParams] = useState({
         url: [],
-        workflowImage: null, // Para almacenar la imagen en base64
+        workflowImage: null, 
     });
 
 
 
     let iniShow = {
-        // scrap: false,
         info: false,
         tabs: false,
         scrapping: false,
@@ -82,34 +72,21 @@ const ApiPage = ({
     const [tab, setTab] = useState(null)
 
     useEffect(() => {
-        // if (step === 0) {
-        //     setShow({
-        //         ...iniShow,
-        //         scrap: true,
-        //     })
-        // } else 
-
-
-
-
         if (step === 0) {
             setShow({
                 ...iniShow,
                 scrapping: true,
             })
 
-
-            // Reset progress when starting scraping
             setProgress(0);
             setTimeout(() => {
                 setScrapingText(readmeData || 'hello worldd')
 
             }, 2000)
 
-            // Start progress animation for 10 seconds
             const startTime = Date.now();
             const seconds = 60;
-            const duration = seconds * 1000; // 10 seconds
+            const duration = seconds * 1000; 
 
             const progressInterval = setInterval(() => {
                 const elapsed = Date.now() - startTime;
@@ -119,7 +96,7 @@ const ApiPage = ({
                 if (newProgress >= 100) {
                     clearInterval(progressInterval);
                 }
-            }, 100); // Update every 100ms for smooth animation
+            }, 100);
 
 
             handleScrap()
@@ -136,11 +113,6 @@ const ApiPage = ({
                 logs: true,
             })
 
-            // setTimeout(() => {
-            //     if (messageContainerRef.current) {
-            //         messageContainerRef.current.scrollTop = messageContainerRef.current.scrollHeight;
-            //     }
-            // }, 1000)
         }
     }, [step])
 
@@ -170,27 +142,21 @@ const ApiPage = ({
         }
     }, [tab])
 
-    // --------------------------------------------------------
-    // Efecto para hacer scroll automático continuo y suave
     useEffect(() => {
         let scrollInterval;
 
         if (scrapingTextRef.current && scrapingText) {
             const element = scrapingTextRef.current;
 
-            // Scroll automático rápido optimizado
             scrollInterval = setInterval(() => {
-                // Incrementar scroll en 100 píxeles cada 30ms (rápido pero sin lag)
                 element.scrollTop += 500;
 
-                // Si llegamos al final, volver al inicio
                 if (element.scrollTop >= element.scrollHeight - element.clientHeight) {
                     element.scrollTop = 0;
                 }
             }, 100);
         }
 
-        // Cleanup function - siempre se ejecuta
         return () => {
             if (scrollInterval) {
                 clearInterval(scrollInterval);
@@ -198,11 +164,9 @@ const ApiPage = ({
         };
     }, [scrapingText]);
 
-    // --------------------------------------------------------
 
 
     const handleScrap = async () => {
-        // setStep(0)
 
         const user = localStorage.getItem("user");
         const userJson = JSON.parse(user);
@@ -222,7 +186,7 @@ const ApiPage = ({
 
             if (!response.ok) {
                 console.error("Error en la respuesta:", response.status, response.statusText);
-                setStep(0); // Volver al paso inicial en caso de error
+                setStep(0);
                 return;
             }
 
@@ -234,14 +198,12 @@ const ApiPage = ({
             let hasReceivedChunks = false;
             let scrollCheckInterval;
 
-            // Función para verificar si el scroll ha llegado al final
             const checkScrollEnd = () => {
                 if (scrapingTextRef.current) {
                     const element = scrapingTextRef.current;
-                    const isAtBottom = element.scrollTop >= element.scrollHeight - element.clientHeight - 10; // 10px de margen
+                    const isAtBottom = element.scrollTop >= element.scrollHeight - element.clientHeight - 10; 
 
                     if (isAtBottom && hasReceivedChunks) {
-                        console.log("Scroll llegó al final, finalizando stream");
                         clearTimeout(generalTimeout);
                         clearInterval(scrollCheckInterval);
                         setIsWaitingForChunks(false);
@@ -253,16 +215,13 @@ const ApiPage = ({
                 }
             };
 
-            // Verificar cada 500ms si el scroll llegó al final
             scrollCheckInterval = setInterval(checkScrollEnd, 500);
 
-            // Timeout general como respaldo (2 minutos)
             const generalTimeout = setTimeout(() => {
-                console.log("Timeout general alcanzado, cancelando stream");
                 clearInterval(scrollCheckInterval);
                 readerMessageRef.cancel();
                 setStep(1);
-            }, 120000); // 2 minutos de timeout
+            }, 120000); 
 
             const processStream = async () => {
                 try {
@@ -279,7 +238,6 @@ const ApiPage = ({
                             break;
                         }
 
-                        // Actualizar el tiempo del último chunk recibido
                         lastChunkTime = Date.now();
                         hasReceivedChunks = true;
                         setIsWaitingForChunks(false);
@@ -287,23 +245,19 @@ const ApiPage = ({
                         const chunk = decoder.decode(value, { stream: true });
                         accumulatedChunks += chunk;
 
-                        // Process accumulated chunks by lines (JSON objects are separated by newlines)
                         const lines = accumulatedChunks.split('\n');
 
-                        // Keep the last line (which might be incomplete) in accumulatedChunks
                         accumulatedChunks = lines.pop() || '';
 
                         if (messageContainerRef.current) {
                             messageContainerRef.current.scrollTop = messageContainerRef.current.scrollHeight;
                         }
 
-                        // Process complete lines
                         for (const line of lines) {
                             if (line.trim()) {
                                 try {
                                     const parsedChunk = JSON.parse(line);
                                     const { text, daa } = parsedChunk.data;
-                                    console.log("parsed chunk text:", text)
 
                                     setScrapingText(prev => prev + text)
 
@@ -356,13 +310,12 @@ const ApiPage = ({
         const newEndpoint = {
             id: Date.now(),
             ...endpointData,
-            status: 'pending', // pending, testing, success, error
+            status: 'pending',
             lastTested: null
         };
         setEndpoints(prev => [...prev, newEndpoint]);
     };
 
-    // Función para redimensionar imagen a 500px
     const resizeImage = (file) => {
         return new Promise((resolve) => {
             const canvas = document.createElement('canvas');
@@ -370,7 +323,6 @@ const ApiPage = ({
             const img = new Image();
             
             img.onload = () => {
-                // Calcular nuevas dimensiones manteniendo aspect ratio
                 const maxSize = 500;
                 let { width, height } = img;
                 
@@ -389,10 +341,8 @@ const ApiPage = ({
                 canvas.width = width;
                 canvas.height = height;
                 
-                // Dibujar imagen redimensionada
                 ctx.drawImage(img, 0, 0, width, height);
                 
-                // Convertir a base64
                 const base64 = canvas.toDataURL('image/jpeg', 0.8);
                 resolve(base64);
             };
@@ -401,20 +351,17 @@ const ApiPage = ({
         });
     };
 
-    // Función para manejar el upload de imagen
     const handleImageUpload = async (event) => {
         const file = event.target.files[0];
         if (!file) return;
 
-        // Verificar tipo de archivo
         const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/svg+xml'];
         if (!allowedTypes.includes(file.type)) {
             alert('Por favor selecciona una imagen válida (PNG, JPG, SVG)');
             return;
         }
 
-        // Verificar tamaño del archivo (máximo 5MB)
-        const maxSize = 5 * 1024 * 1024; // 5MB
+        const maxSize = 5 * 1024 * 1024; 
         if (file.size > maxSize) {
             alert('La imagen es demasiado grande. Máximo 5MB permitido.');
             return;
@@ -426,7 +373,6 @@ const ApiPage = ({
             let base64Image;
             
             if (file.type === 'image/svg+xml') {
-                // Para SVG, leer directamente como texto y convertir a base64
                 const reader = new FileReader();
                 reader.onload = (e) => {
                     const svgContent = e.target.result;
@@ -443,7 +389,6 @@ const ApiPage = ({
                 };
                 reader.readAsText(file);
             } else {
-                // Para PNG/JPG, redimensionar y convertir
                 base64Image = await resizeImage(file);
                 setParams(prev => ({
                     ...prev,
@@ -458,7 +403,6 @@ const ApiPage = ({
         }
     };
 
-    // Función para activar el input file
     const triggerImageUpload = () => {
         document.getElementById('imageUpload').click();
     };

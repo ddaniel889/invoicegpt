@@ -162,7 +162,6 @@ const FilterInfoDateKey = ({
                 <InputComponent
                   value={configuration?.inputValue}
                   setValue={(value) => {
-                    // setAutomateTile(value)
                     handleConfigurationChange('inputValue',value)
                   }}
                   placeholder={t('titleAutomate')}

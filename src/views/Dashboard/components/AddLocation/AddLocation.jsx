@@ -1,14 +1,12 @@
 import React, { useEffect, useState } from "react";
 import HeaderCard from "../HeaderCard/HeaderCard";
 import styles from "./AddLocation.module.css";
-// import DeleteButton from "../DeleteButton/DeleteButton";
 import Button from "../Button/Button";
 import DiscardChange from "../DiscardChange/DiscardChange";
 import useCloseOnEsc from "../../../../utils/useClose";
 import { createVariable, getVariable } from "../../../../actions/user";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-// import DetailsBillLabel from "../InfoContact/DetailsBillLabel/DetailsBillLabel";
 import DetailsBillLabelCorporative from "../InfoContact/DetailsBillLabel/DetailsBillLabelCorporative/DetailsBillLabelCorporative";
 const AddLocation = ({
   setShowLocationModal,

@@ -63,10 +63,7 @@ const DataControls = ({ setShowImportContacts, setDeleteChats,setTypeDelete,setS
               modal: 'deleteChats',
               type: 'account',
               variant: 'confirm',
-              // selectedOption: selectedAgent ? selectedAgent : selectedOption?.agent
             }))
-            // setTypeDelete('account')
-            // setDeleteChats(true)
           }}
         >
           {t('delete')}
@@ -80,10 +77,7 @@ const DataControls = ({ setShowImportContacts, setDeleteChats,setTypeDelete,setS
                 modal: 'deleteChats',
                 type: 'contacts',
                 variant: 'confirm',
-                // selectedOption: selectedAgent ? selectedAgent : selectedOption?.agent
               }))
-              // setDeleteChats(true)
-              // setTypeDelete('contacts')
             }}
             type="discard"
             headerStyle={{
@@ -103,10 +97,7 @@ const DataControls = ({ setShowImportContacts, setDeleteChats,setTypeDelete,setS
                   modal: 'deleteChats',
                   type: 'assets',
                   variant: 'confirm',
-                  // selectedOption: selectedAgent ? selectedAgent : selectedOption?.agent
                 }))
-                // setDeleteChats(true)
-                // setTypeDelete('assets')
               }}
             type="discard"
             headerStyle={{
@@ -127,10 +118,7 @@ const DataControls = ({ setShowImportContacts, setDeleteChats,setTypeDelete,setS
                 modal: 'deleteChats',
                 type: 'notifications',
                 variant: 'confirm',
-                // selectedOption: selectedAgent ? selectedAgent : selectedOption?.agent
               }))
-              // setDeleteChats(true)
-              // setTypeDelete('notifications')
             }}
             type="discard"
             headerStyle={{
@@ -151,10 +139,7 @@ const DataControls = ({ setShowImportContacts, setDeleteChats,setTypeDelete,setS
                 modal: 'deleteChats',
                 type: 'allUserInformation',
                 variant: 'confirm',
-                // selectedOption: selectedAgent ? selectedAgent : selectedOption?.agent
               }))
-              // setDeleteChats(true)
-              // setTypeDelete('allUserInformation')
             }}
             type="discard"
             headerStyle={{

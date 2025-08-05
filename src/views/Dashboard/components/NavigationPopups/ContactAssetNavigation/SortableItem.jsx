@@ -2,22 +2,10 @@ import React  from "react";
 import styles from './ContactAssetNavigation.module.css'
 import { FaChevronUp } from "react-icons/fa";
 
-// import {
-//   DndContext,
-//   closestCenter,
-//   useSensor,
-//   useSensors,
-//   PointerSensor,
-// } from "@dnd-kit/core";
 import {
-  // arrayMove,
-  // SortableContext,
   useSortable,
-  // verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import {CSS} from '@dnd-kit/utilities';
-// import Button from "../../Button/Button";
-// import CustomDropdown from "../../CustomDropdown/CustomDropdown";
 import { ReactComponent as PencilForPopup } from "../../../assets/pencilForPopup.svg";
 import { ReactComponent as EyePassword } from "../../../assets/eyePassword.svg";
 import { ReactComponent as GrabIcon } from "../../../assets/grabIcon.svg";
@@ -143,42 +131,15 @@ const SortableItem = ({ parameter,
             {...attributes}
             style={{ cursor: "grab", margin: "0 10px", outline: "none" }}
           />
-          {/* {parameter.id === "cat1" ? (
-            <div className={styles.lessCategory}>
-              <FaChevronUp size={12} fill={"#8E8E93"} />
-              <span>{parameter.name}</span>
-              <PencilForPopup />
-            </div>
-          ) : type === "popup" ? (
-            <div className={styles.textContainer}>
-              {parameter.id === "texto1" ? (
-                <Icon1OfText />
-              ) : parameter.id === "texto2" ? (
-                <Icon2OfText />
-              ) : parameter.id === "texto3" ? (
-                <Icon3OfText />
-              ) : (
-                <Icon4OfText />
-              )}
-              <div className={styles.text}>
-                <span className={styles.span1}>Texto</span>
-                <span className={styles.span2}>Valor</span>
-              </div>
-            </div>
-          ) : (
-            <div className={styles.textParameter}>
-              {itemSelected && itemSelected?.Icon && (
-                <itemSelected.Icon fill={'black'} color={'black'} className={styles.iconParameter} />)}
-             {parameter.name}
-            </div>
-          )} */}
+         
 
            <div className={styles.textParameter}>
               {itemSelected && itemSelected?.Icon && (
                 <itemSelected.Icon fill={'black'} color={'black'} className={styles.iconParameter} />)}
              {parameter.name}
             </div>
-        </div>
+        </div>  
+        <div style={{display: "flex", gap: "5px", alignItems: "center"}}>
         <span
           className={`${styles.icon} ${
             showEyes === index ? styles.visible : ""
@@ -211,13 +172,9 @@ const SortableItem = ({ parameter,
           )}
         <DeleteButton
           action={() => deleteParameter(parameter)}
-          // CustonIcon={WhiteXCloseIcon}
-          // customIconStyles={{
-          //   height: "30px",
-          //   minWidth: "30px",
-          //   background: "#6E6E80",
-          // }}
+
         />
+        </div>
       </li>
     );}
     else if (father == "homeExplorerTable"){
@@ -244,9 +201,6 @@ const SortableItem = ({ parameter,
                             key={parameter._id}
                             className={styles.menuItem}
                             onClick={() => {action()}}
-                            // style={{
-                            //     display: item.disabled ? "none" : "flex"
-                            // }}
                             onMouseEnter={(e) => isHover(e, parameter.name)}
                             onMouseLeave={(e) => isHover(null)}
                         >
@@ -255,10 +209,8 @@ const SortableItem = ({ parameter,
                                  {parameter.rowCount > 0 && isOpen &&  (
                                 <label>{parameter.rowCount}</label>
                             )}
-                                {/* {item.icon} */}
                             </div>
                            { !isOpen && <TruncatedText style={{ width: "100%" }} text={parameter.name || t(parameter.type)} />}
-                            {/* <span>{item.name || t(item.type)}</span> */}
                             {parameter.rowCount > 0 && (
                                 <label>{parameter.rowCount}</label>
                             )}

@@ -14,12 +14,6 @@ import creditCard from "../../../assets/creditCardIcon.png";
 import Button from "../../Button/Button";
 import DeleteButton from "../../DeleteButton/DeleteButton";
 
-// import {
-//   defaultPaymentIntent,
-//   deletePaymentIntent,
-//   deleteSetupIntent,
-// } from "../../../../../actions/stripe";
-
 
 const defaultPaymentMethods = [
   {
@@ -55,17 +49,9 @@ const PayMethod = ({
   const dispatch = useDispatch();
 
 
-  // const updateUserDataPayMethods = (newPayMethods) => {
-  //   setPayMethods(newPayMethods);
-  //   setUserData((prev) => ({
-  //     ...prev,
-  //     payMethod: newPayMethods,
-  //   }));
-  // };
 
 
 
-  // const [editingPayMethod, setEditingPayMethod] = useState(true);
   const [payMethods, setPayMethods] = useState([]);
   const [expandedIndexes, setExpandedIndexes] = useState({});
 

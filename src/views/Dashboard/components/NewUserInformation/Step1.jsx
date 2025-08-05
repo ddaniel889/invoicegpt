@@ -8,21 +8,7 @@ const Step1 = () => {
   return (
     <div className={styles.Step1Container}>
             <ProfileModalTemplate
-            //    image={user?.profileImage}
-            //    handleContactData={({ name, newValue }) => {
-            //      // Actualizar la imagen de perfil usando el sistema existente
-            //      if (name === 'profileImage' && user) {
-            //        dispatch(updateAccount({
-            //          data: {
-            //            id: user.id || user._id,
-            //            profileImage: newValue
-            //          }
-            //        }))
-            //      }
-            //    }}
-            //    id={user?._id}
-            //    letters={user?.nombre?.split(' ').map(word => word[0] || 'U').slice(0, 2)}
-            type='popup'
+           type='popup'
             sticky={true}
                customStyle={{
                  height: "auto",

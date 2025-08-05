@@ -74,7 +74,7 @@ const accessTokenOutlook = async (
         refresh_token: refreshToken,
         grant_type: "refresh_token",
         scope: "Mail.Read Mail.Send User.Read offline_access",
-      }).toString(), 
+      }).toString(),
       {
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
       }
@@ -97,7 +97,7 @@ const accessTokenOutlook = async (
 
 const buildDynamicFilter = (filters) => {
   const queryParts = [];
-  const defaultFileTypes = ["PDF", "PNG", "JPG", "JPEG", "HTML", "XML", "JSON", "WEBP", ];
+  const defaultFileTypes = ["PDF", "PNG", "JPG", "JPEG", "HTML", "XML", "JSON", "WEBP",];
 
   if (filters.remitentes?.length) {
     const remitenteQuery = filters.remitentes
@@ -163,17 +163,12 @@ async function getEmailsFromOutlook(automate) {
       },
     });
 
-    
+
     if (response.status !== 200) {
       throw new Error(response.data.error?.message || "Error en la petición");
     }
-    
+
     let mensajesFiltrados = response.data.value;
-    console.log('mensajesFiltrados',mensajesFiltrados)
-    console.log('sender',mensajesFiltrados[0]?.sender)
-
- 
-
 
     mensajesFiltrados = mensajesFiltrados.map(email => ({
       ...email,
@@ -199,11 +194,11 @@ async function sendEmailWithOutlook({
   userId,
   automate,
   emailHtml,
-  emailTo, 
+  emailTo,
   emailSubject = "Notificacion personalizada",
 }) {
   try {
-  
+
     const accessToken = await accessTokenOutlook(userId, automate, true);
 
     const toRecipients = emailTo.map((email) => ({
@@ -274,13 +269,11 @@ const outlookAuthController = async (req, res) => {
 
   const origin =
     from === "dev" ? REDIRECT_URI_MICROSOFT_DEV : REDIRECT_URI_MICROSOFT_PROD;
-    // Codificar el objeto como string y luego URL encode
 
-    const state = encodeURIComponent(JSON.stringify({ userId, origin, from }));
-    
-    const authUrl = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=${CLIENT_ID_MICROSOFT}&response_type=code&redirect_uri=${origin}&scope=https://graph.microsoft.com/Mail.Read https://graph.microsoft.com/Mail.Send https://graph.microsoft.com/User.Read offline_access&prompt=select_account&state=${state}`;
+  const state = encodeURIComponent(JSON.stringify({ userId, origin, from }));
 
-    // console.log('se hara una redirreccion a ',authUrl)
+  const authUrl = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=${CLIENT_ID_MICROSOFT}&response_type=code&redirect_uri=${origin}&scope=https://graph.microsoft.com/Mail.Read https://graph.microsoft.com/Mail.Send https://graph.microsoft.com/User.Read offline_access&prompt=select_account&state=${state}`;
+
   res.redirect(authUrl);
 };
 
@@ -342,7 +335,7 @@ const outlookRedirectController = async (req, res) => {
       doc.refreshToken = refreshToken;
       doc.expiresIn = expiresIn;
       doc.account = userResponse.data;
-      await dbAuth.insert(doc); 
+      await dbAuth.insert(doc);
       return res.redirect('https://facturagpt.com/admin/accounts');
     } else {
       await dbAuth.insert({
@@ -404,7 +397,7 @@ const outlookEmails = async (req, res) => {
         const doc = await dbDocs.find({
           selector: { attachmentId: attachment.id },
         });
-        
+
         return {
           ...attachment,
           emailId: email.id,
@@ -415,7 +408,7 @@ const outlookEmails = async (req, res) => {
         };
       })
     );
-    
+
     const arrayWasImported = await Promise.all(promises);
 
 
@@ -469,7 +462,7 @@ const outlookLogOutController = async (req, res) => {
     if (err) {
       return res.status(500).send("Error al cerrar sesión");
     }
-    res.redirect("https://facturagpt.com"); 
+    res.redirect("https://facturagpt.com");
   });
 };
 
@@ -480,10 +473,10 @@ module.exports = {
   getFiltersFromAutomationOutlook,
   sendEmailWithOutlook,
   filterOutlook,
-  
+
   outlookAuthController: catchedAsync(outlookAuthController),
   outlookRedirectController: catchedAsync(outlookRedirectController),
-  outlookIsAuthenticatedController: catchedAsync( outlookIsAuthenticatedController ),
+  outlookIsAuthenticatedController: catchedAsync(outlookIsAuthenticatedController),
   outlookLogOutController: catchedAsync(outlookLogOutController),
   outlookEmails: catchedAsync(outlookEmails),
 };

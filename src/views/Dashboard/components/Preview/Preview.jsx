@@ -59,11 +59,6 @@ import WantCancelDocument from "../WantCancelDocument/WantCancelDocument.jsx";
 import CancelDocument from "../CancelDocument/CancelDocument.jsx";
 import QRCodeGenerator from "../QRCodeGenerator/QRCodeGenerator.jsx";
 import { useNavigate, useParams } from "react-router-dom";
-// import { FaClock } from "react-icons/fa";
-// import { FaCheckCircle } from "react-icons/fa";
-// import { TbAlertTriangleFilled } from "react-icons/tb";
-// import { GoXCircleFill } from "react-icons/go";
-// import { LuTrash2 } from "react-icons/lu";
 import DynamicTable from "../DynamicTable/DynamicTable";
 import { formatAgoDate } from "../../../../utils/agoDateUtil"
 
@@ -95,9 +90,6 @@ const workerUrl = new URL(
   'pdfjs-dist/build/pdf.worker.min.mjs',
   import.meta.url
 ).toString();
-
-
-// pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 
 
 try {
@@ -203,7 +195,6 @@ const DocumentPreview = ({
         newKey: XMLConfiguration?.filesSource + fileName,
       })
     ).unwrap();
-    // await dispatch(getUserFiles({ userId: user.id })).unwrap();
   };
 
   const [typeContentAutomate, setTypeContentAutomate] = useState('');
@@ -975,7 +966,6 @@ const DocumentPreview = ({
       const fileWithETag = await getUniqueFileWithPDFBase64(cleanId);
       const metadataFiles = await fetchMetadataPDF(cleanId);
 
-      console.log('esto es metadataFiles',metadataFiles)
       const originalFilename = metadataFiles?.filename || metadataFiles?.documentTitle;
       const parts = originalFilename?.split('-');
       const realFilename = parts?.slice(1).join('-');
@@ -1071,7 +1061,6 @@ const DocumentPreview = ({
     let loadingTask;
     (async () => {
       try {
-        console.log('esto es pdfUrl ',pdfUrl)
         const src = file ? URL.createObjectURL(file) : pdfUrl;
         loadingTask = pdfjsLib.getDocument(src);
         const pdf = await loadingTask.promise;
@@ -1086,7 +1075,6 @@ const DocumentPreview = ({
 
       await page.render({ canvasContext: context, viewport:vp }).promise;
     
-        console.log('esto es vp ',vp)
         setDimensions({ width: vp.width, height: vp.height });
       } catch (e) {
         console.error('Error midiendo PDF:', e);
@@ -1099,54 +1087,6 @@ const DocumentPreview = ({
     };
   }, [file, pdfUrl]);
 
-
-
-  // useEffect(() => {
-  //   const renderPDF = async () => {
-  //     const src = file ? URL.createObjectURL(file) : pdfUrl;
-  //     const loadingTask = pdfjsLib.getDocument(src);
-  //     const pdf = await loadingTask.promise;
-  //     const page = await pdf.getPage(1);
-  //     const viewport = page.getViewport({ scale: 1.5 }); // ajustá el zoom acá
-
-  //     const canvas = canvasRef.current;
-  //     const context = canvas.getContext('2d');
-
-  //     canvas.width = viewport.width;
-  //     canvas.height = viewport.height;
-
-  //     await page.render({ canvasContext: context, viewport }).promise;
-  //   };
-
-  //   renderPDF();
-  // }, [pdfUrl]);
-
-
-  // useEffect(() => {
-  //   const embed = embedRef.current;
-  //   const container = containerRef.current;
-  //   embed.style.height = `${181}px`;
-  //   embed.style.width = `${601}px`;
-  //   if (!embed || !dimensions || !container) return;
-  //   const w = embed.clientWidth;
-  //   const realH = embed.clientHeight
-  //   const wc = container.clientWidth
-  //   const scale = w / wc;
-  //   const h = realH * scale;
-  //   const maxH = container.clientHeight;
-  //   const maxW = container.clientWidth;
-  //   const heightDiference = dimensions.height - maxH
-  //   const widthDiderence = dimensions.width - maxW
-  //   const porcentWidthDiference = 100 - (widthDiderence * 100 / dimensions.width)
-  //   // embed.style.height = `${Math.min(dimensions.height * porcentWidthDiference / 100)}px`;
-  //   // embed.style.width = `${Math.min(dimensions.width * porcentWidthDiference / 100)}px`;
-  //   // embed.style.width = `${Math.min((dimensions.width * porcentWidthDiference / 100) + 16)}px`;
-
-  //   console.log('esto es maxH',maxH)
-  //    console.log('esto es maxW',maxW)
-  //    console.log('esto es porcentWidthDiference',porcentWidthDiference)
-  //   //   console.log('esto es widthDiderence',widthDiderence)
-  // }, [dimensions]);
 
 
   return (
@@ -1288,19 +1228,12 @@ const DocumentPreview = ({
         {pdfUrl ? (
           <div ref={containerRef} className={styles.seeBillContainer} style={{
             display: 'flex',
-            justifyContent: 'center',     // opcional, para centrar horizontalmente
-            alignItems: 'center',         // centra verticalmente
-            height: '93vh',              // o el alto que tengas disponible
+            justifyContent: 'center',     
+            alignItems: 'center',         
+            height: '93vh',              
             width: '100%',
           }} >
             <canvas ref={canvasRef} style={{ maxWidth: '100%', height: 'auto' }} />;
-           {/* <iframe
-              ref={embedRef}
-              src={`${pdfUrl}#toolbar=0`}
-              type='application/pdf'
-            // height='100%'
-            // width='100%'
-            /> */}
             <div
               className={styles.seeBillContent}
               onClick={() => {

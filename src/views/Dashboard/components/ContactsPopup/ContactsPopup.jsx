@@ -14,7 +14,6 @@ import { setFatherNewAsset } from "../../../../slices/assetsSlices";
 const ContactsPopup = forwardRef(
   ({ handleContactClick,
     handleAssetClick, 
-    // setShowNewContact, 
     type, 
     inputValue,
     setNewContact, 

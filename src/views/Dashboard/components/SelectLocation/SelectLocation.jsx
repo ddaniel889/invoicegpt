@@ -3,7 +3,6 @@ import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import styles from "./SelectLocation.module.css";
-// import closeGray from "../../assets/closeGray.svg";
 import folderIcon from "../../assets/S3/folderIcon.svg";
 import curvedLine from "../../assets/S3/curvedLine.svg";
 import CustomCheckboxWithLabel from "../CustomCheckboxWithLabel/CustomCheckboxWithLabel";
@@ -20,6 +19,7 @@ import useCloseOnEsc from "../../../../utils/useClose";
 import { useTranslation } from "react-i18next";
 import { handleFileUpload } from "../../../../utils/pdfUtils";
 import { setShowModal } from "../../../../slices/userSlices";
+import { setFromHome } from "../../../../slices/scalewaySlices";
 
 const SelectLocation = ({
   onClose,
@@ -182,9 +182,6 @@ const SelectLocation = ({
               )}
 
               <span>
-                {/* {folderName === `${user?.id}` ? "/Inicio" : `/${renderFolderName(folderName)}`} */}
-                {/* {folderName === `${user?.id}` ? "/Inicio" : `/${currentPath}`} */}
-                {/* {folderName === `${user?.id}` ? "/Inicio" : `/${path.split("/").pop() || "Not found"}`} */}
                  {folderName === `${user?.id}` ? "/Inicio" : `/${currentPath?.split("/")?.slice(1,2)?.join("") || "Not found"}`}
               </span>
             </div>
@@ -239,9 +236,13 @@ const SelectLocation = ({
    
         const userLocalStorage = localStorage.getItem("user");
         const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
+
        
-        await handleFileUpload(file, location);
+        await handleFileUpload(file, location,"","","","",selectedLocation);
         await dispatch(getUserFiles({ userId: user.id, token: parsedUser.accessToken }));
+        dispatch(setFromHome(true))
+          await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+          dispatch(setFromHome(false))
         img.src = objectUrl;
 
         setIsLoading(false);

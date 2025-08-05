@@ -472,7 +472,7 @@
   display: flex;
   flex-direction: column;
   text-align: end;
-  pointer-events: none;
+  /* pointer-events: none; */ /* Eliminado para permitir eventos de puntero en los hijos */
 
   p {
     font-size: 15px;
@@ -843,11 +843,11 @@
     }
   }
 }
-
-.pWithTooltip {
+.pWithTooltip{
 
   text-decoration: none;
   position: relative;
+  pointer-events: auto; /* Permitir eventos de puntero en este elemento específico */
 
 
   &:last-child {
@@ -857,7 +857,7 @@
   &::before {
     content: attr(data-tooltip);
     position: absolute;
-    top: calc(120% + 4px);
+    top: calc(120% + 1px);
     left: 50%;
     transform: translateX(-50%);
     padding: 5px 10px;
@@ -869,13 +869,13 @@
     opacity: 0;
     visibility: hidden;
     transition: all 0.3s ease;
-
+    z-index: 9999; /* Asegurar que el tooltip esté por encima de otros elementos */
   }
 
   &::after {
     content: "";
     position: absolute;
-    top: calc(100% - 2px);
+    top: calc(100% - 1px);
     left: 50%;
     transform: translateX(-50%);
     border: 5px solid transparent;
@@ -883,6 +883,7 @@
     opacity: 0;
     visibility: hidden;
     transition: all 0.3s ease;
+    z-index: 9999; /* Asegurar que el puntero del tooltip también esté por encima */
   }
 
   &:hover::before,
@@ -890,6 +891,11 @@
     opacity: 1;
     visibility: visible;
   }
+}
+.pWithTooltip:hover{
+  background-color: transparent !important;
+  background: transparent!important;
+  border-radius: 0 !important;
 }
 
 .timeHour {

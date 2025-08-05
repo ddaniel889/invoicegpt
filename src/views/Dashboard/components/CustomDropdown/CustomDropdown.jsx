@@ -17,13 +17,10 @@ import spanish_flag from "../../assets/spain_flag.svg";
 import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
 import Deletebutton from "../DeleteButton/DeleteButton";
 import styles from "./CustomDropdown.module.css";
-// import FlexApi from "twilio/lib/rest/FlexApi";
 
 const CustomDropdown = ({
-  // editing = true,
   editable = true,
   options = [],
-  // optionsLabel = {},
   selectedOption,
   setSelectedOption,
   hasObject,
@@ -44,21 +41,16 @@ const CustomDropdown = ({
   biggerWidth,
   acceptButton = false,
   contentTelematel,
-  // scrollDropdown = false,
-  // heightScroll,
   customOptions,
   CustomDropdownOptionStyles,
   AIModels = false,
   type,
   typeContent,
-  // optionsSecond,
   configuration,
   handleConfigurationChange,
   deleteSelectedEmail,
   formAutomateContainerRef,
-  // emailConnectionsId,
   fromHeader,
-  // icons,
   selectedColor,
   setSelectedColor,
   backgroundColor,
@@ -71,7 +63,8 @@ const CustomDropdown = ({
   arrowSizeCustom,
   translate,
   setTableSelectedColor,
-  tableSelectedColor
+  tableSelectedColor,
+  initialColor
 }) => {
   const [t] = useTranslation(["Preview","AutomatesComponent"]);
   const data = AutomateDataComponent();
@@ -362,7 +355,7 @@ const CustomDropdown = ({
                   </div>
                 );
               })) ||
-              translate ? t(selectedOption) : selectedOption ||
+              translate ? t(selectedOption) :  father == "docHome" ? <span style={{color:initialColor}}> {selectedOption}</span> :  selectedOption ||
             (content.length <= 0 && customOptions && t("noAutomations")) ||
             (emailsDropdown && options.length <= 0 && t("notAddedYet")) ||
             placeholder ||

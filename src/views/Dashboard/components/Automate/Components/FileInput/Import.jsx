@@ -9,12 +9,9 @@ import { ReactComponent as ArrowSquareInGreen } from "../../../../assets/ArrowSq
 import { ReactComponent as GreenFileDesk } from "../../../../assets/GreenFileDesk.svg";
 import { ReactComponent as TorkWhiteIcon } from "../../../../assets/TorkWhiteIcon.svg";
 import { ReactComponent as TorkGreenIcon } from "../../../../assets/TorkGreenIcon.svg";
-// import { ReactComponent as Plus } from "../../../../assets/plus.svg";
 
 import styles from "./FileInput.module.css";
 
-// import AddEmailsInput from "../AddEmailsInput/AddEmailsInput";
-// import CheckboxWithText from "../../../CheckboxWithText/CheckboxWithText";
 import InputComponent from "../../../InputComponent/InputComponent";
 import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 
@@ -23,7 +20,6 @@ import OptionsSwitchComponent from "../../../OptionsSwichComponent/OptionsSwitch
 import SearchSVG from "../../svgs/SearchSVG";
 import DeleteButton from "../../../DeleteButton/DeleteButton";
 import Advertency from "../Advertency/Advertency";
-// import Button from "../../../Button/Button";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import SelectCategoryAndConcept from "../SelectCategoryAndConcept/SelectCategoryAndConcept";
@@ -34,7 +30,6 @@ const FileInputImport = ({
   configuration,
   handleConfigurationChange,
   setShowSelectOutputLocation,
-  // setShowCategory,
   formAutomateContainerRef,
   renderedInBillComponent,
   typeVariableModal,

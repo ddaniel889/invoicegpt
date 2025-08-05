@@ -1,12 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./WorkspaceSection.module.css";
 import ProfileModalTemplate from "../../ProfileModalTemplate/ProfileModalTemplate";
 import EditableInput from "../../AccountSettings/EditableInput/EditableInput";
 import ImageEmpty from "../../../assets/ImageEmpty.svg";
-import {ReactComponent as TwoPeopleWhite} from "../../../assets/twoPeopleWhite.svg";
+import { ReactComponent as TwoPeopleWhite } from "../../../assets/twoPeopleWhite.svg";
 import { useTranslation } from "react-i18next";
 import Button from "../../Button/Button";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import OptionsSwitchComponent from "../../OptionsSwichComponent/OptionsSwitchComponent";
 import { ReactComponent as WorldIcon } from "../../../assets/WorldIcon.svg";
 import { ReactComponent as Padlock } from "../../../assets/PadlockOutlineIcon.svg";
@@ -15,27 +15,55 @@ import InputWithTitle from "../../InputWithTitle/InputWithTitle";
 import Tab from "../../NewAgentComponent/Tab";
 import { Pencil } from "lucide-react";
 import AvailableRoles from "./AvailableRoles";
-const WorkspaceSection = ({ setSelectedOption, newWorkspace }) => {
-  const [t] = useTranslation("accountSetting");
-  const [workspaceData, setWorkspaceData] = useState({
-    type: "private",
-    typePay: "free",
-  });
+import { getVariable } from "../../../../../actions/user";
+const WorkspaceSection = ({
+  setSelectedOption,
+  newWorkspace,
+  workspaceData,
+  setWorkspaceData,
+  setShowInviteToWorkspace,
+  errorMessage
+}) => {
+  const [t,i18n] = useTranslation("accountSetting");
+  const [editingName, setEditingName] = useState(false);
+  const [editingPassword, setEditingPassword] = useState(false);
+  const [togglePasswordInput, setTogglePasswordInput] = useState(false);
+
   const { user } = useSelector((state) => state.user);
   const variables = useSelector((state) => state.variables.variables);
-
+const dispatch = useDispatch()
   const handleChangeImage = (key, value) => {
     setWorkspaceData((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleChange = ({ name, newValue }) => {
-    const updatedData = { ...workspaceData, [name]: newValue };
-    setWorkspaceData(updatedData);
+ 
+  
+  useEffect(() => {
+    dispatch(getVariable({ type: 'category' }));
+  }, [dispatch]);
+
+
+  console.log('workspaceData',workspaceData)
+  const languageMap = {
+    Español: "es-ES",
+    English: "en-US",
+    Français: "fr-FR",
+    Italiano: "it-IT",
+    Deutsch: "de-DE",
+    Português: "pt-PT",
+    普通话: "zh-CN",
+    日本語: "ja-JP",
   };
 
+  const currentLanguageDisplayName = i18n.language; // Suponiendo que devuelve "Español", "Inglés", etc.
+
+// Mapea al código real
+const locale = languageMap[currentLanguageDisplayName] || "es-ES";
   return (
     <div>
-      <div className={styles.workspaceSectionLabel}>
+      <div
+        className={`${styles.workspaceSectionLabel} ${styles.workspaceSectionLabelName}`}
+      >
         <ProfileModalTemplate
           image={workspaceData?.image}
           handleContactData={handleChangeImage}
@@ -50,16 +78,34 @@ const WorkspaceSection = ({ setSelectedOption, newWorkspace }) => {
             padding: "2px",
           }}
         />
-        {workspaceData?.workspace}
-        <EditableInput
-          placeholder={t("unknow")}
-          label={t("workspace")}
-          value={workspaceData?.name}
-          name="name"
-          onSave={handleChange}
-          oneRow={true}
-          customStyles={styles.noPadding}
-        />
+
+        <div className={styles.workspaceDataInfo}>
+          <div className={styles.workspaceNameContainer}>
+            {!editingName ? (
+              <span>{workspaceData?.title || t("workspaceName")}</span>
+            ) : (
+              <input
+                type="text"
+                value={workspaceData?.title}
+                placeholder={"workspaceName"}
+                onChange={(e) =>
+                  setWorkspaceData((prev) => ({
+                    ...prev,
+                    title: e.target.value,
+                  }))
+                }
+              />
+            )}{" "}
+            <Pencil onClick={() => setEditingName((prev) => !prev)} />
+          </div>
+          <div>
+          {errorMessage?.type == 'title' && (
+            <div className={styles.errorMessage}>{errorMessage.message}</div>
+          )}
+          <span>50 {t("access")}</span>
+          </div>
+        </div>
+
       </div>
 
       <div className={styles.workspaceSectionLabel}>
@@ -80,49 +126,50 @@ const WorkspaceSection = ({ setSelectedOption, newWorkspace }) => {
         </div>
       </div>
 
-      <div className={styles.workspaceSectionLabel}>
-        <div>
-          <p>{t("team")}</p>
-          <span className={styles.descSection}>50 {t("access")}</span>
-        </div>
+     
 
-        <Button
-          type="white"
-          headerStyle={{ borderRadius: "999px" }}
-          action={() => setSelectedOption(1)}
-        >
-          {t("manage")}
-        </Button>
-      </div>
+<div className={styles.workspaceSectionLabel}>
+  <p>{t("creationDate")}</p>
+  <span className={styles.descSection}>
+    {workspaceData?.createdAt
+      ? new Date(workspaceData.createdAt).toLocaleString(locale, {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: false, // Usa 24h por defecto; si quieres 12h en EN/ES, puedes condicionar
+        })
+      : new Date().toLocaleString(locale, {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: false,
+        })
+    }
+  </span>
+</div>
 
-      <div className={styles.workspaceSectionLabel}>
-        <p>{t("creationDate")}</p>
-
-        <span className={styles.descSection}>
-          {new Date().toLocaleString("es-ES", {
+{(workspaceData?.currentMember?.role?.type !== 'owner' && workspaceData?.currentMember?.role?.type) && (
+  <div className={styles.workspaceSectionLabel}>
+    <p>{t("incorporationDate")}</p>
+    <span className={styles.descSection}>
+      {workspaceData?.currentMember?.memberSince
+        ? new Date(workspaceData.currentMember.memberSince).toLocaleString(locale, {
             day: "numeric",
             month: "long",
             year: "numeric",
             hour: "numeric",
             minute: "2-digit",
-            hour12: true,
-          })}
-        </span>
-      </div>
-      <div className={styles.workspaceSectionLabel}>
-        <p>{t("incorporationDate")}</p>
-
-        <span className={styles.descSection}>
-          {new Date().toLocaleString("es-ES", {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-            hour: "numeric",
-            minute: "2-digit",
-            hour12: true,
-          })}
-        </span>
-      </div>
+            hour12: false,
+          })
+        : "-"
+      }
+    </span>
+  </div>
+)}
       <div className={styles.communitySection}>
         <div className={styles.headerCommunity}>
           <p className={styles.subTitle}>{t("community")}</p>
@@ -143,16 +190,15 @@ const WorkspaceSection = ({ setSelectedOption, newWorkspace }) => {
                 {t("public")}
               </>
             )}
-            {/* {workspaceData?.notificationSound ? <NotificationSoundActive/> : <NotificationSoundDisabled/>} */}
             <OptionsSwitchComponent
               border="none"
               marginLeft="auto"
-              isChecked={workspaceData.type === "public"} // true si es 'public', false si es 'private'
+              isChecked={workspaceData.type === "public"}
               blackBg={true}
               setIsChecked={(isChecked) =>
                 setWorkspaceData((prev) => ({
                   ...prev,
-                  type: isChecked ? "public" : "private", // Convertir booleano a string
+                  type: isChecked ? "public" : "private", 
                 }))
               }
             />
@@ -182,7 +228,6 @@ const WorkspaceSection = ({ setSelectedOption, newWorkspace }) => {
                 }))
               }
             />
-            {/* {workspaceData.type === "private" && ( */}
             {false && (
               <div>
                 <div className={styles.activateKeyContainer}>
@@ -201,7 +246,6 @@ const WorkspaceSection = ({ setSelectedOption, newWorkspace }) => {
                   <p>{t("key")}</p>
                   <span>{t("peopleKnowKey")}</span>
                 </div>
-                {/* {workspaceData.activateKey && ( */}
                 {true && (
                   <InputWithTitle
                     bgColor="var(--f4-background)"
@@ -272,19 +316,7 @@ const WorkspaceSection = ({ setSelectedOption, newWorkspace }) => {
             </div>
             {workspaceData.typePay != "free" && (
               <div className={styles.customLabel}>
-                {/* <Button
-                            type="transparent"
-                            action={() => setDiscountState(true)}
-                            headerStyle={{
-                              borderRadius: "3.2px",
-                              border: " 1px solid #CED4DA",
-                              background: "#FAFAFA",
-                              width: "100%",
-                              justifyContent: "start",
-                            }}
-                          >
-                            {t("addPricing")}
-                          </Button> */}
+           
                 <div className={styles.infoCustomLabel}>
                   <InputWithTitle
                     bgColor="var(--f4-background)"
@@ -308,137 +340,123 @@ const WorkspaceSection = ({ setSelectedOption, newWorkspace }) => {
                     }
                     value={workspaceData.price}
                   />
-                  {/* <div className={styles.btnContainer}>
-                              <Button
-                                type="button"
-                                action={() => setRetention((prev) => !prev)}
-                              >
-                                <Pencil />
-                              </Button>
-                            </div> */}
+           
                 </div>
               </div>
             )}
           </>
         )}
-          <p className={styles.subTitle}>{t("publicRoleAvailable")}</p>
+        <p className={styles.subTitle}>{t("publicRoleAvailable")}</p>
+        <span className={styles.selectWhichRoleUserCanChoose}>
+          {t("selectWhichRoleUserCanChoose")}
+        </span>
+        <CustomDropdown
+          placeholder={t("category")}
+          options={["admin", "admin"]}
+          selectedOption={workspaceData?.publicRole}
+          height="31px"
+          textStyles={{
+            display: "flex",
+            fontWeight: 300,
 
-           <CustomDropdown
-              placeholder={t("category")}
-              options={['admin','admin']}
-              selectedOption={workspaceData?.publicRole}
-              height="31px"
-              textStyles={{
-                display: "flex",
-                fontWeight: 300,
-
-                userSelect: "none",
-              }}
-              setSelectedOption={(selected) =>
-                setWorkspaceData((prev) => ({
-                  ...prev,
-                  publicRole: selected,
-                }))
-              }
-            />
+            userSelect: "none",
+          }}
+          setSelectedOption={(selected) =>
+            setWorkspaceData((prev) => ({
+              ...prev,
+              publicRole: selected,
+            }))
+          }
+        />
       </div>
 
-<div className={styles.workspaceSectionLabel}>
-<div className={styles.password}>
-  <p>{t('password')}</p>
-  <span>{t('necessaryForModifications')}</span>
-</div>
-<div className={styles.passwordInputContainer}>
-  <div>
-    <Pencil/>
-    <span>**********</span>
-    <p className={styles.see}>{t('see')}</p>
-  </div>
-  <input type="text" placeholder="*******"/>
-</div>
-</div>
-
-<div className={styles.workspaceSectionLabel}>
-  <p>{t('invite')}</p>
-  <Button headerStyle={{borderRadius:"999px"}}>{t('invite')} <TwoPeopleWhite/></Button>
-</div>
-
-<AvailableRoles/>
-
-      {/* <div className={styles.workspaceSectionLabel}>
-        <div>
-          <p>{t("spendingLimit")}</p>
-          <span className={styles.descSection}>
-            {(workspaceData.spendingLimit || 0).toFixed(2)}€ {t("spent")}
-          </span>
+      <div className={styles.workspaceSectionLabel}>
+        <div className={styles.password}>
+          <p>{t("password")}</p>
+          <span>{t("necessaryForModifications")}</span>
         </div>
+        <div className={styles.passwordInputContainer}>
+          <div>
+            <Pencil onClick={() => setEditingPassword((prev) => !prev)} />
 
-        <div className={styles.spendingControls}>
-          <Button
-            headerStyle={{
-              width: "30px",
-              height: "30px",
-              color: "#808080",
-              fontWeight: "bold",
-              borderRadius: "8px",
-            }}
-            type="border"
-            action={() =>
-              setWorkspaceData((prev) => ({
-                ...prev,
-                spendingLimit: Math.max(0, (prev.spendingLimit || 0) - 1),
-              }))
-            }
-          >
-            -
-          </Button>
+            {!editingPassword ? (
+              <span>
+                {togglePasswordInput
+                  ? workspaceData?.password ||
+                    "*".repeat(workspaceData?.password?.length || 7)
+                  : "*".repeat(workspaceData?.password?.length || 7)}
+              </span>
+            ) : (
+              <input
+                type={togglePasswordInput ? "text" : "password"}
+                placeholder="*******"
+                value={workspaceData?.password}
+                onChange={(e) =>
+                  setWorkspaceData((prev) => ({
+                    ...prev,
+                    password: e.target.value,
+                  }))
+                }
+              />
+            )}
 
-          <div className={styles.inputContainer}>
-            <input
-              type="number"
-              value={workspaceData.spendingLimit || 0}
-              onChange={(e) => {
-                const value = parseInt(e.target.value, 10);
-                setWorkspaceData((prev) => ({
-                  ...prev,
-                  spendingLimit: isNaN(value) ? 0 : value,
-                }));
-              }}
-              min={0}
-            />
-            <span className={styles.descSection}>
-              {t("accountMaximum")} {user?.maxAccount}
-            </span>
+            <p
+              className={styles.see}
+              onClick={() => setTogglePasswordInput((prev) => !prev)}
+            >
+              {t("see")}
+            </p>
           </div>
-
+        </div>
+      </div>
+      {!newWorkspace && (
+        <div className={styles.workspaceSectionLabel}>
+          <p>{t("invite")}</p>
           <Button
-            headerStyle={{
-              width: "30px",
-              height: "30px",
-              color: "#808080",
-              fontWeight: "bold",
-              borderRadius: "8px",
-            }}
-            type="border"
-            action={() =>
-              setWorkspaceData((prev) => ({
-                ...prev,
-                spendingLimit: (prev.spendingLimit || 0) + 1,
-              }))
-            }
+            headerStyle={{ borderRadius: "999px" }}
+            action={() => setShowInviteToWorkspace(true)}
           >
-            +
+            {t("invite")} <TwoPeopleWhite />
           </Button>
         </div>
-      </div> */}
-
-      {/* <div className={styles.workspaceSectionLabel}>
-        <p>{t("deleteWorkshop")}</p>
-
-        <Button type="discard" headerStyle={{ borderRadius: "999px" }}>
-          {t("delete")}
+      )}
+      <AvailableRoles
+        workspaceData={workspaceData}
+        setWorkspaceData={setWorkspaceData}
+      />
+      <div className={styles.accessSection}>
+        <div
+          className={`${styles.option} ${styles.restrictThirdPartyBotsOption}`}
+        >
+          <div>
+            <p>{t("restrictThirdPartyBots")}</p>
+            <span>{t("restrictThirdPartyBotsInfo")}</span>
+          </div>
+          <OptionsSwitchComponent
+            border="none"
+            marginLeft="auto"
+            blackBg={true}
+            isChecked={workspaceData?.restrictThirdPartyBots} 
+            setIsChecked={(isChecked) => {
+              setWorkspaceData((prev) => ({
+                ...prev,
+                restrictThirdPartyBots: isChecked,
+              }));
+            }}
+          />
+        </div>
+      </div>
+      <div
+        className={`${styles.accessSection} ${styles.leaveTheWorkspaceSection}`}
+      >
+        <p>{t("leaveTheWorkspace")}</p>
+        <Button headerStyle={{ borderRadius: "999px" }} type="gray">
+          {t("transferProperty")}
         </Button>
-      </div> */}
+        <Button headerStyle={{ borderRadius: "999px" }} type="discard">
+          {t("leave")}
+        </Button>
+      </div>
     </div>
   );
 };

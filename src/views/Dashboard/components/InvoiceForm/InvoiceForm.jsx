@@ -28,7 +28,6 @@ import { ReactComponent as LittleIconStateStripePaid2 } from "../../assets/littl
 import { ReactComponent as LittleIconStateStripeDefaulted2 } from "../../assets/littleIconStateStripeDefaulted2.svg";
 import { ReactComponent as LittleIconStateStripeVoided2 } from "../../assets/littleIconStateStripeVoided2.svg";
 import { ReactComponent as NewChatWithAgent } from "../../assets/WindMagic.svg";
-// import { ReactComponent as EditWithAI } from "../../assets/EditWithAI.svg";
 import { ReactComponent as StateIcon } from "../../assets/StateIcon.svg";
 import Button from "../Button/Button";
 import { updateDoc } from "../../../../actions/docs";
@@ -44,13 +43,9 @@ export default function InvoiceForm({
   customStyles = {},
   noteColor,
   setEditingNote,
-  // idFile,
   showInfoMobileBill,
-  // setShowInfoMobileBill,
   createdNote,
   editorContentFinal,
-  // isEditing,
-  // setIsEditing,
   stateContact,
   setStateContact,
   stateAsset,
@@ -62,10 +57,6 @@ export default function InvoiceForm({
   setShowSelectCurrencyPopup,
   showSelectCurrencyPopup,
   setSymbolSelected,
-  // setSelectedFileS3,
-  // selectedFileS3,
-  // setFileNameS3,
-  // fileNameS3,
   isNewBill,
   selectedFile,
   setSelectedFile
@@ -244,10 +235,7 @@ export default function InvoiceForm({
     const fn = async () => {
       if (!isNewBill) {
         const response = await dispatch(getOneDocsById({ docId: id }));
-        console.log('responseresponse11',response)
         const state = response?.payload?.doc?.stateStripe
-        // if (currentIdDoc !== response?.payload?.doc?._id) {
-          console.log('state',state)
           if (state?.length > 0) {
             setStatesStripe(state)
             setStateStripe(t(state))
@@ -264,7 +252,6 @@ export default function InvoiceForm({
             setStateStripe(optionsName[0])
             setIcon(0)
           }
-        // }
       }
     }
     fn()
@@ -309,7 +296,6 @@ export default function InvoiceForm({
   return (
     <div ref={scrollContainerRef}
       className={`${styles.container} ${showInfoMobileBill && styles.showInfoMobileBill}`}
-      // style={{...customStyles, padding: showPaddingTop ?"0px 20px 0 20px" : "20px 20px 0 20px"}}
       style={{ ...customStyles, padding: "10px" }}
     >
       <div className={styles.secondContainer}>
@@ -670,7 +656,6 @@ export default function InvoiceForm({
 
 {showEditingBill && (
   <NewBIll
-  // setShowNewBill={setShowNewBill} 
   setShowNewBill={() => setShowEditingBill(false)}
   idDOcument={id}
 />
@@ -688,7 +673,6 @@ export default function InvoiceForm({
               ? JSON.parse(userLocalStorage)
               : null;
             const res = await dispatch(duplicateFiles({sourceKey:selectedFile?.Key,location:location,docId:id}))
-            console.log('res',res)
         await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
           }}
      

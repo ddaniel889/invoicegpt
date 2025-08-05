@@ -1,4 +1,3 @@
-// Utilidades para el manejo del carrito de compras
 
 export const addToCart = (cart, product) => {
   const existingItem = cart.find(item => item.id === product.id);
@@ -45,7 +44,7 @@ export const getShippingCost = (subtotal) => {
 };
 
 export const getTaxAmount = (subtotal) => {
-  return subtotal * 0.08; // 8% tax
+  return subtotal * 0.08; 
 };
 
 export const getTotalWithTaxAndShipping = (cart) => {

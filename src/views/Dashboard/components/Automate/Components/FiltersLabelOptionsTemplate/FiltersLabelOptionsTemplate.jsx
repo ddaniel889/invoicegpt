@@ -11,19 +11,12 @@ import { useDispatch, useSelector } from "react-redux";
 import { setShowModal } from "../../../../../../slices/userSlices";
 
 const FiltersLabelOptionsTemplate = ({
-  // conditionCurrency,
-  // setConditionCurrency,
   conditionOperator,
   setConditionOperator,
-  // conditionValue,
-  // setConditionValue,
-  // text,
   optionsFirst,
   optionsSecond,
   formAutomateContainerRef,
-  // placeholder1,
   configuration,
-  // labels,
   index,
   filterIndex,
   handleConfigurationChange,
@@ -43,14 +36,7 @@ const FiltersLabelOptionsTemplate = ({
   }, [dispatch,searchTerm]);
 
   const variables = useSelector((state) => state.variables.variables);
-  // useEffect(() => {
-  //   if (variables?.data) {
-  //     const filtered = variables.data.filter((v) =>
-  //       v.title.toLowerCase().includes(searchTerm.toLowerCase())
-  //     );
-  //     setFilteredVariables(filtered);
-  //   }
-  // }, [searchTerm, variables]);
+
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -172,17 +158,14 @@ const FiltersLabelOptionsTemplate = ({
   }, [showCarousel, formAutomateContainerRef]);
 
   const combinedMentionOptions = [
-    // Desde configuration.labels[index]?.conditions (arreglo de condiciones)
     ...(configuration?.labels?.[index]?.conditions || []),
   
-    // Desde automateSelected[*].labels[*].conditions (cada conditions es un arreglo)
     ...(selectedAutomates || []).flatMap(automate =>
       (automate.labels || []).flatMap(filter =>
         Array.isArray(filter.conditions) ? filter.conditions : []
       )
     )
   ];
-console.log('combinedMentionOptions selectedAutomates',combinedMentionOptions)
   return (
     <div className={styles.FiltersLabelOptionsTemplate}>
       {optionsSecond === "carrusel" ? (
@@ -224,7 +207,6 @@ console.log('combinedMentionOptions selectedAutomates',combinedMentionOptions)
                         false
                       }
                       onChange={() =>{
-                        console.log('esta variable:',variable)
                         handleConfigurationChange(
                           "variables",
                           variable,
@@ -288,7 +270,6 @@ console.log('combinedMentionOptions selectedAutomates',combinedMentionOptions)
           <button
             className={styles.btnNewVariable}
             onClick={() => {
-              // dispatch(setShowModal('variable'))
               setShowVariableModal(true);
               setTypeVariableModal("global");
             }}

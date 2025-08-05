@@ -84,8 +84,8 @@ const CreateParameterPopup = ({
     }
   
     const newParam = {
-      ...parameterData,delete: false, noDelete: false,type: parameterType, // sobrescribe o agrega 'type'
-      id: Date.now().toString(36) +  Math.random().toString(36), // sobrescribe o agrega 'id'
+      ...parameterData,delete: false, noDelete: false,type: parameterType, 
+      id: Date.now().toString(36) +  Math.random().toString(36), 
     };
 
     setState((prev) => ({

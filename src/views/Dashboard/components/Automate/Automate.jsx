@@ -73,18 +73,6 @@ const Automate = ({
   const [selected, setSelected] = useState(1)
   const [selected2, setSelected2] = useState(1)
 
-  // useEffect(() => {
-  //   console.log('showModal', showModal)
-  //   if (showModal == 'automate') {
-  //     setShowIniAutomate(true)
-  //   }
-  // }, [showModal]);
-
-  // const triggerAnimation = () => {
-  //   setAnimate(false);
-  //   setTimeout(() => setAnimate(true), 300);
-  // };
-
   const handleShowContentAutomate = (
     type,
     automationData,
@@ -173,8 +161,6 @@ const Automate = ({
   let filteredData = userAutomations?.filter((item) => {
     if (selectedType == t("all")) return true;
     if (selectedType == t(`${item.role}`)) return true;
-    // if (selectedType == t("output")) return item.role;
-    // return true;
   });
 
   const now = new Date();
@@ -290,16 +276,11 @@ const Automate = ({
     setShowIniAutomate(false);
   };
 
- console.log('esto es filteredData',filteredData)
 
   return (
     <>
-      {/* <div className={styles.container} onClick={handleCloseNewClient}></div> */}
       <div
         style={{ opacity: visible ? 1 : 0 }}
-        // ${animateState === "init" ? styles.scaleInitial : ""}
-        // ${animateState === "in" ? styles.scaleIn : ""}
-        // ${animateState === "out" ? styles.scaleOut : ""}
         className={`
           ${styles.content}
           ${styles.expand}
@@ -479,9 +460,7 @@ const Automate = ({
                         ],
                       },
                     ],
-                    // showContentSelectInfoToProcess:{
-                    //   info9:true
-                    // }
+                   
                   })): handleShowContentAutomate("Gmail", {
                     labels: [
                       {
@@ -510,9 +489,6 @@ const Automate = ({
                         ],
                       },
                     ],
-                    // showContentSelectInfoToProcess:{
-                    //   info9:true
-                    // }
                   })
                   setRoleAutomate ? setRoleAutomate("input"):
                   dispatch(setRoleAutomateSlice("input"))
@@ -588,13 +564,11 @@ const Automate = ({
                     })
                     .slice(page * limit, (page + 1) * limit)
                     .map((card, i) => {
-                      // console.log(i)
                       const filteredAutomation = data.find(
                         (automation) => automation?.type === card?.type
                       );
                       return (
                         <>
-                          {/* {JSON.stringify(card.selectedActionFrequency)} */}
                           <CardAutomate
                           index={i}
                             loadingTime={card.selectedActionFrequency || 0}

@@ -4,8 +4,6 @@ import styles from './StatsAutomate.module.css'
 import { ReactComponent as IconPendent } from './assets/icon-pendent.svg'
 import { ReactComponent as IconSucces } from './assets/icon-pendent.svg'
 import { ReactComponent as IconCancel } from './assets/icon-pendent.svg'
-// import { ReactComponent as IconSucces } from './assets/icon-succes.svg'
-// import { ReactComponent as IconCancel } from './assets/icon-cancel.svg'
 
 
 const StatsAutomate = () => {

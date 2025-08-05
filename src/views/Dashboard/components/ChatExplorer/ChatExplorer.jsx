@@ -7,8 +7,6 @@ import newChatWithAgent from "../../assets/newChatWithAgent.svg"
 import { ReactComponent as NewAgentIconGreen } from "../../assets/newAgentIconGreen.svg";
 import { ReactComponent as NewChatIconGreen } from "../../assets/newChatIconGreen.svg";
 import { v4 as uuidv4 } from "uuid";
-// import { fetchByMenu } from '../../../../slices/chatSlice';
-// import { clearCurrentChat } from '../../../../slices/chatSlice';
 import apiBackend from "@src/apiBackend.js";
 
 
@@ -24,8 +22,6 @@ import { setMessages, setSelectedAgent, clearCurrentChat, setChatList, setEmptyC
 
 import Button from "../../components/Button/Button.jsx";
 import { ReactComponent as ArrowLeft } from "../../assets/ArrowLeftWhite.svg";
-// import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx"
-
 
 import useFocusShortcut from "../../../../utils/useFocusShortcut.js";
 
@@ -36,7 +32,6 @@ import agentNewIcon from "../../assets/agentNewIcon.svg";
 import { ReactComponent as ExploreCommunitiIcon } from "../../assets/exploreCommunitiIcon.svg";
 
 import { duplicateAgent, getAgents } from "../../../../actions/agents.js";
-// import l from "../../assets/lIcon.svg";
 import ImageEmpty from "../../assets/ImageEmpty.svg";
 
 import { ReactComponent as Pinned } from "../../assets/PinnedIcon.svg";
@@ -46,30 +41,19 @@ import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
 import horizontalDots from "../../assets/S3/horizontalDots.svg";
 
 
+
 import { setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
 import { getAgentById } from "../../../../actions/chat";
 import { set } from 'date-fns';
-// import { setSelectedAgent } from "../../../../slices/chatSlices";
 
 
 const ChatExplorer = ({
-  // chatId,
-  // agentId,
+  isOpen, 
+
   leftWidth,
-  // selectedAgent,
-  // setSelectedAgent,
-  // setIdSelectedAgent,
-  // setMessages,
-  // setChatAgentId,
-  // setShowDeleteChatsAgents,
-  // setSTypeDeleteChatsAgents,
-  // setSelectedChatAgentToDelete,
-  // setChats,
-  // chats,
+
   handleSendMessage,
   setNewChat,
-  // user,
-  // setVarianteDeleteChatsAgent,
   
 }) => {
 
@@ -82,10 +66,12 @@ const ChatExplorer = ({
   );
 
 
-  // let leftWidth = 250;
+  const { workspaceSelected } = useSelector(
+    (state) => state.workspace
+  );
+
 
   const { user, globalSearch } = useSelector((state) => state.user);
-  const [showExplore, setShowExplore] = useState(false)
 
   const [agentId, setAgentId] = useState(null);
   const [chatId, setChatId] = useState(null);
@@ -96,22 +82,12 @@ const ChatExplorer = ({
     setSearchTerm(globalSearch)
   },[globalSearch])
 
-  // useEffect(() => {
-  //   console.log("selectedAgent", selectedAgent);
-  //   if (selectedAgent) {
-  //     setAgentId(selectedAgent._id);
-  //   }
-  // }, [selectedAgent]);
-
   useEffect(() => {
-    // console.log("agentIdParam", agentIdParam);
     const fn = async () => {
       if (agentIdParam) {
         const response = await dispatch(
           getAgentById({
             idSelectedAgent: agentIdParam,
-            // setUserData: setSelectedAgent,
-            // setlanguage,
           })
         );
 
@@ -124,7 +100,6 @@ const ChatExplorer = ({
   }, [agentIdParam]);
 
   useEffect(() => {
-    console.log("selectedAgent", selectedAgent);
     if (selectedAgent) {
       setAgentId(selectedAgent._id);
     }
@@ -147,19 +122,17 @@ const ChatExplorer = ({
 
   useEffect(() => {
     
-  console.log('esto es chatList', chatList)
-    if (chatList.length > 0) {
+    if (chatList?.length > 0) {
       dispatch(setChatList(chatList));
-      // setChats(chatList);
     }
   }, [chatList]);
 
   const sortChat =
-    chatList.length === 0
+    chatList?.length === 0
       ? []
       : Object.values(
-        chatList.reduce((acc, chat) => {
-          if (chat.typeChat === "agentConfiguration") return acc;
+        chatList?.reduce((acc, chat) => {
+          if (chat?.typeChat === "agentConfiguration") return acc;
 
           const olderGroup = chat.older || 0;
           if (!acc[olderGroup]) acc[olderGroup] = [];
@@ -258,29 +231,20 @@ const ChatExplorer = ({
   const location = useLocation()
   const [optionsSelectedAgent, setOptionsSelectedAgent] = useState(false);
 
-  // useEffect(() => {
-  //   dispatch(setSelectedAgent(selectedAgentSlice));
-  // //   dispatch(setSelectedAgentSlice(""));
-  // }, [selectedAgentSlice]);
-
-
-
-
-
 
   useEffect(() => {
     if (token) {
       dispatch(getAgents({ token }));
     }
-  }, [dispatch, token]);
+  }, [dispatch, token,workspaceSelected]);
 
 
 
   useEffect(() => {
     const filtered =
       searchTerm.trim() === ""
-        ? agents.agents
-        : agents.agents.filter((agent) =>
+        ? agents?.agents
+        : agents?.agents.filter((agent) =>
           agent.name.toLowerCase().includes(searchTerm.toLowerCase())
         );
 
@@ -310,7 +274,7 @@ const ChatExplorer = ({
     } else {
       setPrivateAgentsFiltered(filtered);
     }
-  }, [searchTerm, agents, dispatch]);
+  }, [searchTerm, agents, dispatch,workspaceSelected]);
 
   useEffect(() => {
     const searchPublicAgent = async () => {
@@ -327,7 +291,7 @@ const ChatExplorer = ({
     };
 
     searchPublicAgent();
-  }, [searchTerm]);
+  }, [searchTerm,workspaceSelected]);
 
   useEffect(() => {
     setFilteredAgents([
@@ -442,15 +406,10 @@ const ChatExplorer = ({
   const agent = selectedAgent || selectedOption?.agent;
 
   const onClicNewChat = (e) => {       
-    console.log('creando nuevo chat')
-    //const handleSendMessage = async (text = false, agent, agentId, file) => {
 
       const new_id = uuidv4();
       localStorage.setItem("selectedChatId", "");
      navigate(`/admin/chat/${agentId}/${new_id}`);
-    // const new_id = uuidv4();
-    // localStorage.setItem("selectedChatId", "");
-  // navigate(`/admin/chat/${agentId}/${new_id}`);
 
   }
 
@@ -462,30 +421,13 @@ const ChatExplorer = ({
         maxWidth: `${leftWidth || 0}px`,
         width: isMobile && "0px",
         minWidth: isMobile && "0px",
+        display: isOpen ? "block" : "none",
       }}
     >
       <div
         className={`${styles.asideBar} ${isMobile ? styles.mobileMenu : ""} ${swiped ? "" : styles.offAsideBar}`}
       >
-        {/* <SearchIconWithIcon
-          ref={searchInputRef}
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          iconRight={agentNewIcon}
-          classNameIconRight={styles.searchContainerL}
-          onClickIconRight={() => addMessage()}
-          selectedAgent={selectedAgent}
-          customShadowContainer={{width: "29px",height: "30px",left: "49%"}}
-        >
-          <div
-            style={{ marginLeft: "5px" }}
-            className={styles.searchIconsWrappers}
-            >
-            /
-          </div>
-
-        </SearchIconWithIcon> */}
-
+      
 
         <div className={styles.chatsContainer}>
           {selectedAgent && (
@@ -528,7 +470,7 @@ const ChatExplorer = ({
                         <img
                           src={horizontalDots}
                           alt="horizontalDots"
-                          className={`${styles.verticalDots} }`}
+                          className={`${styles.verticalDots}`}
                         />
                         <div className={styles.shadowContainer} ></div>
                       </div>
@@ -690,7 +632,6 @@ const ChatExplorer = ({
                             {agent?.name || t("newAgent")}
                             <span>
                               {t("have")}{" "}
-                                {/* numnero de chats */}
                               {
                               agent.totalChats || 0
                               }{" "}
@@ -804,16 +745,10 @@ const ChatExplorer = ({
                     onClick={() => {
                       if (selectedAgent) {
                         dispatch(setSelectedAgent(selectedAgent));
-                        // setIdSelectedAgent(selectedAgent._id);
-                        // setChatAgentId(selectedAgent._id);
                         navigate(`/admin/bot/${selectedAgent._id}`);
-                        // dispatch(setFatherNewAgent("agent"));
                       } else {
                         dispatch(setSelectedAgent(selectedOption.agent));
-                        // setIdSelectedAgent(selectedOption.agent._id);
-                        // setChatAgentId(selectedOption.agent._id);
                         navigate(`/admin/bot/${selectedOption.agent._id}`);
-                        // dispatch(setFatherNewAgent("chat"));
                       }
                       setSelectedOption(null);
                     }}
@@ -861,9 +796,6 @@ const ChatExplorer = ({
                 {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && (
                   <li
                     onClick={async () => {
-                      // setSelectedChatAgentToDelete(
-                      //   selectedAgent ? selectedAgent : selectedOption?.agent
-                      // );
 
                       dispatch(setShowModal({
                         modal: 'deleteChats',
@@ -871,9 +803,6 @@ const ChatExplorer = ({
                         variant: 'confirm',
                         selectedOption: selectedAgent ? selectedAgent : selectedOption?.agent
                       }))
-                      // setShowDeleteChatsAgents(true);
-                      // setSTypeDeleteChatsAgents("agents");
-                      // setVarianteDeleteChatsAgent('confirm')
                       dispatch(setSelectedAgent(null));
                       setSelectedOption(null);
                       dispatch(getAgents({}));
@@ -885,9 +814,7 @@ const ChatExplorer = ({
                 {user?.id?.split("_").pop() === agent?.createdBy && agent?.type !== "public" && (
                   <li
                     onClick={async () => {
-                    //  chatList.forEach((chat) => {
-                    //   if (chat.agent == agent._id) dispatch(deleteChat({ chatId: chat.id }))
-                    //  })
+           
                      dispatch(setShowModal({
                       modal: 'deleteChats',
                       type: 'emptyAgent',
@@ -906,13 +833,6 @@ const ChatExplorer = ({
             ) : (
               <>
                 <li onClick={() => {
-
-                  // dispatch(setShowModal('deleteChats'))
-
-                  // await dispatch(emptyChat({chatId: currentChat.id}))
-                  // await dispatch(setEmptyChat(currentChat.id))
-                  console.log('esto es currentChat',currentChat)
-                  console.log('esto es selectedOption',selectedOption)
                   dispatch(setShowModal({
                     modal: 'deleteChats',
                     type: 'chats',
@@ -920,19 +840,8 @@ const ChatExplorer = ({
                     selectedOption: selectedOption.chat
                   }))
 
-                 
-
-
-                  // setShowDeleteChatsAgents(true)
-                  // setSTypeDeleteChatsAgents("chats");
-                  // setVarianteDeleteChatsAgent('simple')
-                  // setSelectedChatAgentToDelete(
-                  //   selectedOption.chat
-                  // );
-                  // setSelectedOption(null);
-                  // handleDeleteMessage(selectedOption.chat)
+                
                 }}>
-                  {/* showDeleteChatsAgents */}
                   {t("deleteChat")}
                 </li>
                 <li
@@ -956,8 +865,6 @@ const ChatExplorer = ({
                         variant: 'confirm',
                         currentChat: currentChat,
                       }))
-                //  await dispatch(emptyChat({chatId: currentChat.id}))
-                //  await dispatch(setEmptyChat(currentChat.id))
                  setSelectedOption(null);
                   }}>
                   {t("emptyChat")}
@@ -970,43 +877,24 @@ const ChatExplorer = ({
          <div className={styles.imageHover} onClick={(e) => { e.stopPropagation()
           selectedAgent? onClicNewChat(e) : addMessage()
             }}>
-          {/*aca*/}
           {selectedAgent ?  
             <NewChatIconGreen />
-          // <img 
-          // onClick={(e) => { e.stopPropagation();            onClicNewChat(e)}} 
-            // className={styles.searchContainerL} src={newChatWithAgent} alt="newChatIcon" />
             : <>
             <NewAgentIconGreen/>
-            {/* <img
-            src={agentNewIcon}
-            className={styles.searchContainerL}
-            onClick={() => addMessage()}
-            /> */}
-            {/* {count > 0 && (
-                <div className={styles.count}>
-                  {count}
-                </div>
-              )} */}
+            
             </>
           }
-          {/* <div className={styles.shadowContainerSearch} ></div> */}
           <div>{selectedAgent ? t('newChat') : t('newAgent')  }</div>
           </div>
         <div className={styles.communitiContainer}>
           <button onClick={(e) => {
             e.stopPropagation()
-            // setShowExplore(true)
-            // dispatch(setShowModal('exploreCommunity'))
             navigate('/admin/marketplace')
           }} className={styles.communiti}>
             <ExploreCommunitiIcon /> {t("exploreCommunity")}
           </button>
         </div>
       </div>
-      {/* {showExplore && (
-          <ExploreCommuniti setShowExplore={setShowExplore} />
-        )} */}
     </div>
   );
 };

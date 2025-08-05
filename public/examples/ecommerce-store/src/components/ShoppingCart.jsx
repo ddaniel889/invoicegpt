@@ -29,7 +29,7 @@ function ShoppingCart({ cart, total, onUpdateQuantity, onRemoveItem, onCheckout,
   };
 
   const getTax = () => {
-    return getSubtotal() * 0.08; // 8% tax
+    return getSubtotal() * 0.08; 
   };
 
   const getTotal = () => {
