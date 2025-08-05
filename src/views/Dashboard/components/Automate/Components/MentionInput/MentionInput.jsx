@@ -60,7 +60,6 @@ useEffect(() => {
   if (editableRef.current) {
     editableRef.current.innerHTML = textConfiguration;
 
-    // Asignar el evento de eliminar a todos los operadores existentes
     const operatorElements = editableRef.current.querySelectorAll('.operator');
     operatorElements.forEach(operator => {
       const deleteBtn = operator.querySelector('div');
@@ -137,7 +136,6 @@ const handleInput = () => {
   while (walker.nextNode()) {
     const node = walker.currentNode;
   
-    // Evitar duplicados y reemplazos dentro de otros elementos marcados
     if (
       node.parentElement?.closest('.mention') ||
       node.parentElement?.closest('.operator')
@@ -148,7 +146,6 @@ const handleInput = () => {
     mentionOptions.forEach(({ title }) => {
       const regex = new RegExp(`@${title}(?!\\S)`, 'g');
       if (regex.test(node.nodeValue)) {
-        // Verificamos que el nodo siga en el DOM
         if (node.parentNode) {
           const span = document.createElement('span');
           span.className = 'mention';
@@ -212,14 +209,12 @@ const handleMentionSelect = (title) => {
 
   const range = sel.getRangeAt(0);
 
-  // Borrar el texto de @trigger
   const content = element.textContent;
   const currentCaretOffset = caretOffset;
 
   const mentionStart = mentionTriggerIndex;
   const mentionEnd = currentCaretOffset;
 
-  // Recorrer nodos de texto para borrar el contenido entre mentionStart y mentionEnd
   let charIndex = 0;
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, null);
   let startNode = null, endNode = null;
@@ -251,23 +246,19 @@ const handleMentionSelect = (title) => {
     deleteRange.deleteContents();
   }
 
-  // Crear span para la mención
   const span = document.createElement('span');
   span.className = 'mention';
   span.setAttribute('contenteditable', 'false');
   span.textContent = `@${title}`;
 
-  // Insertar la mención
   const newRange = window.getSelection().getRangeAt(0);
   newRange.insertNode(span);
 
-  // Insertar espacio después
   const space = document.createTextNode(' ');
   newRange.setStartAfter(span);
   newRange.collapse(true);
   newRange.insertNode(space);
 
-  // Reposicionar caret después del espacio
   const finalRange = document.createRange();
   finalRange.setStartAfter(space);
   finalRange.collapse(true);
@@ -279,7 +270,7 @@ const handleMentionSelect = (title) => {
   setMentionTriggerIndex(null);
   setMentionSearch('');
 
-  setHtmlContent(element.innerHTML); // actualiza el contenido sin perder nodos
+  setHtmlContent(element.innerHTML);
 };
 
 
@@ -296,7 +287,6 @@ const handleOperatorSelect = (operatorObj) => {
   if (!sel.rangeCount) return;
   const range = sel.getRangeAt(0);
 
-  // Eliminar el texto "#trigger" antes de insertar el operador
   const content = element.textContent;
   const currentCaretOffset = caretOffset;
 
@@ -334,7 +324,6 @@ const handleOperatorSelect = (operatorObj) => {
     deleteRange.deleteContents();
   }
 
-  // Crear el span del operador
   const span = document.createElement('span');
   span.className = 'operator';
   span.setAttribute('contenteditable', 'false');
@@ -344,7 +333,6 @@ const handleOperatorSelect = (operatorObj) => {
   span.style.marginRight = '4px';
   span.style.gap = '4px';
 
-  // Agregar ícono si hay
   if (iconSrc) {
     const img = document.createElement('img');
     img.src = iconSrc;
@@ -354,16 +342,13 @@ const handleOperatorSelect = (operatorObj) => {
     span.appendChild(img);
   }
 
-  // Texto del operador
   const textNode = document.createTextNode(description);
   span.appendChild(textNode);
 
-  // Botón de eliminar (❌)
   const deleteBtn = document.createElement('div');
   deleteBtn.textContent = '-';
   deleteBtn.style.cursor = 'pointer';
   deleteBtn.style.color = 'white';
-  // deleteBtn.style.marginLeft = '4px';
   deleteBtn.style.fontSize = '23px';
   deleteBtn.title = 'Eliminar operador';
   deleteBtn.addEventListener('click', (e) => {
@@ -374,11 +359,9 @@ const handleOperatorSelect = (operatorObj) => {
 
   span.appendChild(deleteBtn);
 
-  // Insertar el operador en el rango actual
   range.deleteContents();
   range.insertNode(span);
 
-  // Insertar un espacio después del operador
   const space = document.createTextNode(' ');
   range.setStartAfter(span);
   range.collapse(true);
@@ -419,23 +402,21 @@ const handleOperatorSelect = (operatorObj) => {
     onInput={handleInput}
     onKeyDown={(e) => {
       if (e.key === 'Enter') {
-        e.preventDefault(); // Evita comportamiento predeterminado si es necesario
+        e.preventDefault(); 
   
         const element = editableRef.current;
         const selection = window.getSelection();
         const range = selection.getRangeAt(0);
   
-        // Inserta una nueva línea
         const br = document.createElement('br');
-        const textNode = document.createTextNode('\u00A0'); // &nbsp; para evitar nodo vacío
+        const textNode = document.createTextNode('\u00A0');
         range.deleteContents();
         range.insertNode(br);
-        range.collapse(false); // colapsa el rango al final
+        range.collapse(false); 
   
-        // Opcional: inserta un espacio para facilitar escritura inmediata
         const newTextNode = document.createTextNode('\u00A0');
         range.insertNode(newTextNode);
-        range.setStartAfter(br); // Coloca el cursor después del <br>
+        range.setStartAfter(br);
         range.collapse(true);
   
         selection.removeAllRanges();
@@ -446,7 +427,6 @@ const handleOperatorSelect = (operatorObj) => {
     style={{
       border: '1px solid #ccc',
       padding: '8px',
-      // minHeight: '100px',
       borderRadius: '4px',
       width: '100%',
       background: "#F4F4F4",

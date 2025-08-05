@@ -1,7 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./AccountSettings.module.css";
-// import shield from "../../assets/shield.svg";
-// import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Elements } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
@@ -37,7 +35,6 @@ const AccountSettings = ({
   useEffect(() => {
     const fetchInvoices = async () => {
       const res = await dispatch(getAllInvoicesById({id:showAccountSettings._id}));
-      console.log('test',res)
       setInvoices(res?.payload?.invoices)
     };
   

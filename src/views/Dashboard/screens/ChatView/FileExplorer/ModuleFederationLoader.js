@@ -1,5 +1,3 @@
-// Module Federation Loader para React Preview
-// Simula el comportamiento de Webpack Module Federation
 
 class ModuleFederationLoader {
   constructor() {
@@ -9,7 +7,6 @@ class ModuleFederationLoader {
     this.loadingPromises = new Map();
   }
 
-  // Configurar módulos compartidos
   setSharedModules(modules) {
     for (const [name, module] of Object.entries(modules)) {
       this.sharedModules.set(name, module);
@@ -17,15 +14,12 @@ class ModuleFederationLoader {
     console.log('📦 Shared modules configured:', Object.keys(modules));
   }
 
-  // Registrar un módulo remoto
   registerRemote(name, url, scope = 'default') {
     this.remoteModules.set(name, { url, scope });
     console.log(`🌐 Remote module registered: ${name} -> ${url}`);
   }
 
-  // Cargar un módulo (local o remoto)
   async loadModule(modulePath) {
-    // Verificar si ya está cargando
     if (this.loadingPromises.has(modulePath)) {
       return await this.loadingPromises.get(modulePath);
     }
@@ -43,25 +37,20 @@ class ModuleFederationLoader {
     }
   }
 
-  // Carga interna del módulo
   async _loadModuleInternal(modulePath) {
-    // Verificar módulos compartidos primero
     if (this.sharedModules.has(modulePath)) {
       return this.sharedModules.get(modulePath);
     }
 
-    // Verificar módulos locales
     if (this.modules.has(modulePath)) {
       return this.modules.get(modulePath);
     }
 
-    // Verificar módulos remotos
     const remoteModule = await this._loadRemoteModule(modulePath);
     if (remoteModule) {
       return remoteModule;
     }
 
-    // Fallbacks para React
     if (modulePath === 'react') {
       return { default: window.React, ...window.React };
     }
@@ -73,7 +62,6 @@ class ModuleFederationLoader {
     return {};
   }
 
-  // Cargar módulo remoto
   async _loadRemoteModule(modulePath) {
     for (const [name, remote] of this.remoteModules.entries()) {
       if (modulePath.startsWith(name + '/')) {
@@ -88,7 +76,6 @@ class ModuleFederationLoader {
     return null;
   }
 
-  // Obtener módulo remoto
   async _fetchRemoteModule(url, modulePath) {
     try {
       const response = await fetch(`${url}/modules/${modulePath}`);
@@ -104,7 +91,6 @@ class ModuleFederationLoader {
     }
   }
 
-  // Registrar módulo local
   register(path, code, options = {}) {
     const moduleId = this.normalizeId(path);
     
@@ -120,7 +106,6 @@ class ModuleFederationLoader {
     console.log(`📦 Local module registered: ${moduleId}`);
   }
 
-  // Normalizar ID del módulo
   normalizeId(id) {
     return id
       .replace(/\.(jsx?|tsx?)$/, '')
@@ -128,9 +113,7 @@ class ModuleFederationLoader {
       .replace(/^src\//, '');
   }
 
-  // Resolver imports con soporte para Module Federation
   async resolve(modulePath, parentPath = '') {
-    // Resolver rutas relativas
     if (modulePath.startsWith('./') || modulePath.startsWith('../')) {
       modulePath = this.resolveRelativePath(modulePath, parentPath);
     }
@@ -138,7 +121,6 @@ class ModuleFederationLoader {
     return await this.loadModule(modulePath);
   }
 
-  // Resolver rutas relativas
   resolveRelativePath(modulePath, parentPath) {
     if (!parentPath) return modulePath;
 
@@ -146,7 +128,6 @@ class ModuleFederationLoader {
     return parentDir + modulePath.substring(2);
   }
 
-  // Ejecutar un módulo
   async executeModule(code, path, module) {
     try {
       const moduleContext = {
@@ -156,7 +137,6 @@ class ModuleFederationLoader {
         __webpack_require__: async (dep) => await this.resolve(dep, path)
       };
 
-      // Función para simular import/export
       const importModule = async (dep) => await this.resolve(dep, path);
       const exportDefault = (value) => {
         moduleContext.exports.default = value;
@@ -167,7 +147,6 @@ class ModuleFederationLoader {
         moduleContext.module.exports[name] = value;
       };
 
-      // Ejecutar el código del módulo
       const moduleFunction = new Function(
         'require', 'exports', 'module', 'import', 'export', 'exportDefault', 'exportNamed', '__webpack_require__',
         code
@@ -191,23 +170,19 @@ class ModuleFederationLoader {
     }
   }
 
-  // Cargar proyecto completo con Module Federation
   async loadProject(files, options = {}) {
     console.log('🚀 Loading project with Module Federation...');
 
-    // Configurar módulos compartidos
     if (options.shared) {
       this.setSharedModules(options.shared);
     }
 
-    // Registrar módulos remotos
     if (options.remotes) {
       for (const [name, remote] of Object.entries(options.remotes)) {
         this.registerRemote(name, remote.url, remote.scope);
       }
     }
 
-    // Registrar todos los archivos locales
     for (const [path, content] of Object.entries(files)) {
       if (path.endsWith('.js') || path.endsWith('.jsx') || path.endsWith('.ts') || path.endsWith('.tsx')) {
         this.register(path, content, {
@@ -217,19 +192,15 @@ class ModuleFederationLoader {
       }
     }
 
-    // Encontrar entry point
     const entryPoint = this.findEntryPoint();
     if (!entryPoint) {
       throw new Error('No se encontró un entry point válido');
     }
 
-    console.log(`🎯 Entry point: ${entryPoint}`);
 
-    // Cargar el módulo principal
     return await this.loadModule(entryPoint);
   }
 
-  // Encontrar entry point
   findEntryPoint() {
     const priorities = [
       'src/main.jsx',
@@ -252,7 +223,6 @@ class ModuleFederationLoader {
       }
     }
 
-    // Buscar cualquier archivo que parezca un entry point
     for (const [path, content] of this.modules.entries()) {
       if (content.code.includes('ReactDOM.createRoot') || 
           content.code.includes('ReactDOM.render') ||
@@ -264,7 +234,6 @@ class ModuleFederationLoader {
     return null;
   }
 
-  // Exponer módulo para Module Federation
   exposeModule(name, modulePath) {
     const module = this.modules.get(this.normalizeId(modulePath));
     if (module) {
@@ -273,7 +242,6 @@ class ModuleFederationLoader {
     }
   }
 
-  // Obtener módulos expuestos
   getExposedModules() {
     const exposed = {};
     for (const [path, module] of this.modules.entries()) {
@@ -284,16 +252,13 @@ class ModuleFederationLoader {
     return exposed;
   }
 
-  // Limpiar cache
   clearCache() {
     this.loadingPromises.clear();
     for (const module of this.modules.values()) {
       module.exports = {};
     }
-    console.log('🧹 Module Federation cache cleared');
   }
 
-  // Obtener estadísticas
   getStats() {
     return {
       localModules: this.modules.size,

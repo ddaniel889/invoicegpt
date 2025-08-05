@@ -1,11 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-// import axios from 'axios';
 import styles from "./ScrapingContainer.module.css";
 import { apiUrl } from '../../../../../apiBackend';
 
 import { templateSave } from '../../../../../actions/chat';
-// Componentes de iconos (puedes importar los que necesites)
 const IconPlus = () => <span>+</span>;
 const IconTrash = () => <span>🗑️</span>;
 const IconEdit = () => <span>✏️</span>;
@@ -19,33 +17,23 @@ const IconArrowLeft = () => <span>←</span>;
 const IconArrowDown = () => <span>↓</span>;
 
 const ScrapingContainer = ({
-    // status,
-    // onStatusChange,
-    // onTemplateSave,
-    // onScrapingExecute,
-    // initialUrl = '',
-    // initialScreenshot = null
+
 }) => {
 
-    // const [status, setStatus] = useState(null);
     const [status, onStatusChange] = useState(null);
     const [onTemplateSave, setOnTemplateSave] = useState(null);
-    // const onScrapingExecute, setOnScrapingExecute] = useState(null); 
     const [initialUrl, setInitialUrl] = useState('');
     const [initialScreenshot, setInitialScreenshot] = useState(null);
 
-    // Estados principales
     const [currentUrl, setCurrentUrl] = useState(initialUrl);
     const [screenshot, setScreenshot] = useState(initialScreenshot);
     const [loadingProgress, setLoadingProgress] = useState(0);
     const [isLoading, setIsLoading] = useState(false);
 
-    // Estados del selector
     const [selectors, setSelectors] = useState([]);
     const [selectedElement, setSelectedElement] = useState(null);
     const [isSelecting, setIsSelecting] = useState(false);
 
-    // Estados para selección visual interactiva
     const [visualSelectionMode, setVisualSelectionMode] = useState(false);
     const [selectedElements, setSelectedElements] = useState([]);
     const [browserPage, setBrowserPage] = useState(null);
@@ -53,29 +41,25 @@ const ScrapingContainer = ({
     const [pageInfo, setPageInfo] = useState(null);
     const [favicon, setFavicon] = useState(null);
 
-    // Estados del template con plantillas
     const [template, setTemplate] = useState({
         id: uuidv4(),
         name: 'Nuevo Template',
         description: '',
-        templates: [], // Array de plantillas
+        templates: [],
         variables: {},
         conditions: []
     });
 
-    // Estados del example
     const [scrapingResults, setScrapingResults] = useState([]);
     const [isExecuting, setIsExecuting] = useState(false);
     const [executionTime, setExecutionTime] = useState(0);
 
-    // Referencias
     const screenshotRef = useRef(null);
     const selectorOverlayRef = useRef(null);
 
     const iframeRef = useRef(null);
-    const loadingIframeRef = useRef(null); // Ref separado para el iframe de loading
+    const loadingIframeRef = useRef(null); 
 
-    // ===== ESTADO LOADING (ahora Plantillas) =====
     const LoadingState = () => {
         const [newTemplate, setNewTemplate] = useState({
             name: '',
@@ -95,10 +79,8 @@ const ScrapingContainer = ({
         };
 
         const addTemplate = async () => {
-            // if (!newTemplate.name.trim() || !newTemplate.url.trim()) return;
             if (!newTemplate.url.trim()) return;
 
-            // Validar formato de URL
             if (!validateUrl(newTemplate.url)) {
                 setValidationError('Por favor, introduce una URL válida (http:// o https://)');
                 return;
@@ -119,14 +101,12 @@ const ScrapingContainer = ({
                 selectors: []
             };
 
-            // Agregar la plantilla inmediatamente y cargar la página después
             setTemplate(prev => {
                 const newTemplateState = {
                     ...prev,
                     templates: [...prev.templates, templateStep]
                 };
 
-                // Usar setTimeout para asegurar que el estado se actualice antes de cargar la página
                 setTimeout(() => {
                     loadTemplatePage(templateStep);
                 }, 0);
@@ -134,7 +114,6 @@ const ScrapingContainer = ({
                 return newTemplateState;
             });
 
-            // Limpiar el formulario
             setNewTemplate({
                 name: '',
                 url: '',
@@ -168,15 +147,12 @@ const ScrapingContainer = ({
         };
 
         const loadTemplatePage = async (templateStep) => {
-            // console.log('templateId', templateId)
-            // const templateStep = template.templates.find(t => t.id === templateId);
 
             if (!templateStep) return;
 
             setIsLoading(true);
             setLoadingProgress(0);
 
-            // Simular progreso de carga
             const progressInterval = setInterval(() => {
                 setLoadingProgress(prev => {
                     if (prev >= 90) {
@@ -230,22 +206,15 @@ const ScrapingContainer = ({
                                         const chunk = JSON.parse(line);
                                         const { text, type, scrapId, timestamp } = chunk.data;
 
-                                        console.log('text', text);
-                                        console.log('templateStep', templateStep)
-
-                                        // Manejar errores
                                         if (type === 'error') {
                                             console.error('Error from backend:', text);
-                                            // clearInterval(progressInterval);
                                             setIsLoading(false);
 
-                                            // Remover la plantilla si hay error
                                             setTemplate(prev => ({
                                                 ...prev,
                                                 templates: prev.templates.filter(t => t.id !== templateStep.id)
                                             }));
 
-                                            // Mostrar mensaje de error
                                             alert(`Error al cargar la página: ${text.error || 'Error desconocido'}`);
                                             return;
                                         } else if (text.status === 'ready-info') {
@@ -263,10 +232,8 @@ const ScrapingContainer = ({
                                         } else if (text.status === 'ready-html') {
                                             setLoadingProgress(75);
 
-                                            console.log('doc ifr', loadingIframeRef)
                                             if (loadingIframeRef.current && loadingIframeRef.current.contentWindow) {
                                                 const doc = loadingIframeRef.current.contentWindow.document;
-                                                console.log('doc', doc)
                                                 doc.open();
                                                 doc.write(text.htmlWithStyles);
                                                 doc.close();
@@ -274,12 +241,7 @@ const ScrapingContainer = ({
                                                 console.error('Loading iframe not available');
                                             }
 
-                                            // // Usar document.write para insertar el contenido HTML completo
-                                            // iframeRef.current.contentWindow.document.open();
-                                            // iframeRef.current.contentWindow.document.write(text.htmlWithStyles);
-                                            // iframeRef.current.contentWindow.document.close();
-
-                                            // Guardar el HTML con estilos y elementos interactivos
+                                           
                                             setTemplate(prev => ({
                                                 ...prev,
                                                 templates: prev.templates.map(t =>
@@ -287,7 +249,6 @@ const ScrapingContainer = ({
                                                         ? {
                                                             ...t,
                                                             htmlWithStyles: text.htmlWithStyles,
-                                                            // interactiveElements: text.interactiveElements
                                                         }
                                                         : t
                                                 )
@@ -296,11 +257,9 @@ const ScrapingContainer = ({
                                         } else if (text.status === 'ready-screenshot') {
                                             setLoadingProgress(100);
 
-                                            console.log('text.screenshot', text.screenshot)
                                             if (text.screenshot) {
                                                 const screenshotData = `data:image/png;base64,${text.screenshot}`;
 
-                                                // Actualizar la plantilla con la captura
                                                 setTemplate(prev => ({
                                                     ...prev,
                                                     templates: prev.templates.map(t =>
@@ -312,7 +271,6 @@ const ScrapingContainer = ({
 
                                                 setTimeout(() => {
                                                     setIsLoading(false);
-                                                    // onStatusChange('selector');
                                                 }, 500);
                                             }
                                         }
@@ -324,10 +282,8 @@ const ScrapingContainer = ({
                         }
                     } catch (error) {
                         console.error('Error in processStream:', error);
-                        // clearInterval(progressInterval);
                         setIsLoading(false);
 
-                        // Remover la plantilla si hay error
                         setTemplate(prev => ({
                             ...prev,
                             templates: prev.templates.filter(t => t.id !== templateStep.id)
@@ -339,11 +295,8 @@ const ScrapingContainer = ({
 
                 await processStream();
             } catch (error) {
-                console.error('Error loading page:', error);
-                // clearInterval(progressInterval);
                 setIsLoading(false);
 
-                // Remover la plantilla si hay error
                 setTemplate(prev => ({
                     ...prev,
                     templates: prev.templates.filter(t => t.id !== templateStep.id)
@@ -367,13 +320,7 @@ const ScrapingContainer = ({
 
 
                         <div className={styles.templateFormRow}>
-                            {/* <input
-                                type="text"
-                                placeholder="Nombre de la plantilla (ej: Producto, Lista, Detalle)"
-                                value={newTemplate.name}
-                                onChange={(e) => setNewTemplate(prev => ({ ...prev, name: e.target.value }))}
-                                className={styles.templateInput}
-                            /> */}
+
                             <input
                                 type="url"
                                 placeholder="https://ejemplo.com"
@@ -382,13 +329,6 @@ const ScrapingContainer = ({
                                 className={styles.templateInput}
                             />
                         </div>
-                        {/* <textarea
-                            placeholder="Descripción de la plantilla (opcional)"
-                            value={newTemplate.description}
-                            onChange={(e) => setNewTemplate(prev => ({ ...prev, description: e.target.value }))}
-                            className={styles.templateTextarea}
-                            rows={2}
-                        /> */}
                         <button
                             onClick={addTemplate}
                             disabled={!newTemplate.url.trim() || isValidating}
@@ -430,7 +370,6 @@ const ScrapingContainer = ({
                                             {templateStep.screenshot ? (
                                                 <div
                                                     className={styles.templateImageContainer}
-                                                    // onClick={() => loadTemplatePage(templateStep)}
                                                     onClick={() => onStatusChange('selector')}
                                                     title="Haz clic para abrir la plantilla"
                                                 >
@@ -577,15 +516,14 @@ const ScrapingContainer = ({
         );
     };
 
-    // ===== ESTADO SELECTOR =====
     const SelectorState = () => {
         const [currentTemplateIndex, setCurrentTemplateIndex] = useState(0);
-        const [viewMode, setViewMode] = useState('screenshot'); // 'screenshot' o 'html'
+        const [viewMode, setViewMode] = useState('screenshot'); 
         const [newSelector, setNewSelector] = useState({
             name: '',
             selector: '',
             prompt: '',
-            type: 'text' // text, click, wait, condition
+            type: 'text'
         });
 
         const currentTemplate = template.templates[currentTemplateIndex];
@@ -611,7 +549,6 @@ const ScrapingContainer = ({
         }, [isSelecting, currentTemplate]);
 
         const generateSelector = (element) => {
-            // Generar selector CSS básico
             if (element.id) {
                 return `#${element.id}`;
             }
@@ -643,7 +580,6 @@ const ScrapingContainer = ({
                 }
             };
 
-            // Actualizar la plantilla actual con el nuevo selector
             setTemplate(prev => ({
                 ...prev,
                 templates: prev.templates.map((t, index) =>
@@ -756,7 +692,6 @@ const ScrapingContainer = ({
                                 onClick={() => setViewMode('html')}
                                 className={`${styles.viewModeButton} ${viewMode === 'html' ? styles.active : ''}`}
                                 title="Vista HTML Renderizado"
-                            // disabled={!currentTemplate.htmlWithStyles}
                             >
                                 🎨 HTML
                             </button>
@@ -792,35 +727,13 @@ const ScrapingContainer = ({
 
                     <div className={styles.screenshotContainer}>
                         <div className={styles.screenshotWrapper}>
-                            {/* {viewMode === 'screenshot' ? (
-                                <img
-                                    ref={screenshotRef}
-                                    src={currentTemplate.screenshot}
-                                    alt={`Página de ${currentTemplate.name}`}
-                                    className={styles.screenshotImage}
-                                    onClick={handleElementSelect}
-                                    style={{ cursor: isSelecting ? 'crosshair' : 'default' }}
-                                />
-                            ) : (
-                                <>
-                                    <iframe
-                                        ref={iframeRef}
-                                        // title={`Página de ${currentTemplate.name}`}
-                                        className={styles.iframe}
-                                        style={{ cursor: isSelecting ? 'crosshair' : 'default' }}
-                                    // style={{ display: 'none' }}
-                                    />
-                                </>
-                            )} */}
+                      
                             <iframe
                                 ref={iframeRef}
-                                // title={`Página de ${currentTemplate.name}`}
                                 className={styles.iframe}
                                 style={{ cursor: isSelecting ? 'crosshair' : 'default' }}
-                            // style={{ display: 'none' }}
                             />
 
-                            {/* Overlay para mostrar selectores */}
                             <div ref={selectorOverlayRef} className={styles.selectorOverlay}>
                                 {currentTemplate.selectors.map(selector => (
                                     <div
@@ -863,7 +776,6 @@ const ScrapingContainer = ({
                                             key={index}
                                             className={styles.interactiveElement}
                                             onClick={() => {
-                                                // Simular selección del elemento
                                                 setSelectedElement({
                                                     element: null,
                                                     rect: element.rect,
@@ -968,16 +880,15 @@ const ScrapingContainer = ({
 
 
 
-    // ===== ESTADO TEMPLATE =====
     const TemplateState = () => {
         const [editingStep, setEditingStep] = useState(null);
         const [newStep, setNewStep] = useState({
             name: '',
-            type: 'action', // action, condition, loop, variable
+            type: 'action', 
             action: '',
             parameters: {},
             conditions: [],
-            templateId: null // Para asociar el paso con una plantilla específica
+            templateId: null 
         });
 
         const addStep = () => {
@@ -1033,14 +944,12 @@ const ScrapingContainer = ({
         };
 
         const saveTemplate = () => {
-            // Aquí iría la lógica para guardar el template
-            console.log('Template a guardar:', template);
         };
 
         return (
             <div className={styles.templateContainer}>
                 <div className={styles.templateContent}>
-                    <div className={styles.templateInfo}>
+                    <div className={styles.templateInfoContent}>
                         <input
                             type="text"
                             placeholder="Nombre del template"
@@ -1124,14 +1033,6 @@ const ScrapingContainer = ({
                                     gap: '10px'
                                 }}
                             >
-                                <input
-                                    type="text"
-                                    placeholder="Nombre del paso"
-                                    value={newStep.name}
-                                    onChange={(e) => setNewStep(prev => ({ ...prev, name: e.target.value }))}
-                                    className={styles.stepInput}
-                                />
-
                                 <select
                                     value={newStep.type}
                                     onChange={(e) => setNewStep(prev => ({ ...prev, type: e.target.value }))}
@@ -1142,6 +1043,14 @@ const ScrapingContainer = ({
                                     <option value="loop">Bucle</option>
                                     <option value="variable">Variable</option>
                                 </select>
+                                <input
+                                    type="text"
+                                    placeholder="Nombre del paso"
+                                    value={newStep.name}
+                                    onChange={(e) => setNewStep(prev => ({ ...prev, name: e.target.value }))}
+                                    className={styles.stepInput}
+                                />
+
                             </div>
 
                             <select
@@ -1159,12 +1068,19 @@ const ScrapingContainer = ({
                     </div>
 
                     <div className={styles.templateActions}>
+                        <button
+                            onClick={() => onStatusChange('selector')}
+                            className={styles.backButton}
+                        >
+                            <IconArrowLeft />
+                        </button>
                         <button onClick={addStep} className={styles.addStepButton}>
-                            <IconPlus /> Añadir Paso
+                            <IconPlus /> Añadir
                         </button>
                         <button onClick={saveTemplate} className={styles.saveButton}>
                             Guardar
                         </button>
+                        
                         <button
                             onClick={() => onStatusChange('example')}
                             className={styles.executeButton}
@@ -1172,29 +1088,20 @@ const ScrapingContainer = ({
                         >
                             <IconPlay /> Ejecutar
                         </button>
-                        <button
-                            onClick={() => onStatusChange('selector')}
-                            className={styles.backButton}
-                        >
-                            <IconArrowLeft />
-                        </button>
                     </div>
                 </div>
             </div>
         );
     };
 
-    // ===== ESTADO EXAMPLE =====
     const ExampleState = () => {
         const executeScraping = async () => {
             setIsExecuting(true);
             const startTime = Date.now();
 
             try {
-                // Simular ejecución del scraping para todas las plantillas
                 await new Promise(resolve => setTimeout(resolve, 2000));
 
-                // Simular resultados para todas las plantillas
                 const allResults = [];
 
                 template.templates.forEach(templateStep => {
@@ -1310,7 +1217,6 @@ const ScrapingContainer = ({
         );
     };
 
-    // Renderizado principal
     const renderCurrentState = () => {
         switch (status) {
             case 'loading':
@@ -1323,15 +1229,7 @@ const ScrapingContainer = ({
                 return <ExampleState />;
             default:
                 return <LoadingState />;
-            // return (
-            //     <div className={styles.errorContainer}>
-            //         <h3>❌ Estado no válido</h3>
-            //         <p>El estado "{status}" no es válido.</p>
-            //         <button onClick={() => onStatusChange('loading')}>
-            //             Volver al inicio
-            //         </button>
-            //     </div>
-            // );
+
         }
     };
 

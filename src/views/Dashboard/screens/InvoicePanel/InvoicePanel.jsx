@@ -68,7 +68,7 @@ export default function InvoicePanel() {
   const handleMouseMove = (e) => {
     if (!isResizing.current) return;
 
-    const offset = e.clientX - startX.current; 
+    const offset = startX.current - e.clientX; 
     const newWidth = leftWidth + (offset / window.innerWidth) * 2000; 
 
     if (newWidth > 200 && newWidth < 700) {
@@ -206,10 +206,11 @@ export default function InvoicePanel() {
   }, [selectedFileS3]);
   const { userFiles } = useSelector((state) => state.scaleway);
   const [selectedFile, setSelectedFile] = useState(null);
-  console.log('userFiles',userFiles)
   useEffect(() => {
     if (userFiles && id) {
-      const found = userFiles.find(file => file.Key.includes(id));
+      let found = userFiles.find(file => file.Key.includes(id));
+      
+      if (!found) found = userFiles.find(file => file?.ETag?.includes(id));
       if (!found) {
         setSelectedFile(null);
         return;
@@ -220,7 +221,7 @@ export default function InvoicePanel() {
       if (title.includes("FILE-")) {
         const parts = title.split("_");
         if (parts.length > 1) {
-          title = parts.slice(1).join("_"); 
+          title = parts.slice(1).join("_");
         }
         
       }
@@ -259,49 +260,8 @@ useEffect(() => {
       ) : (
    
         <>
-          <div style={{ width: `${leftWidth}px` }}>
-            <InvoiceForm
-              handleAddNote={handleAddNote}
-              noteColor={noteColor}
-              setEditingNote={setEditingNote}
-              idFile={id}
-              showInfoMobileBill={showInfoMobileBill}
-              setShowInfoMobileBill={setShowInfoMobileBill}
-              createdNote={createdNote}
-              editorContentFinal={editorContentFinal}
-              isEditing={isEditing}
-              setIsEditing={setIsEditing}
-              stateContact={stateContact}
-              setStateContact={setStateContact}
-              stateAsset={stateAsset}
-              setStateAsset={setStateAsset}
-              stateDoc={stateDoc}
-              setStateDoc={setStateDoc}
-              setSelectedCurrency={setSelectedCurrency}
-              selectedCurrency={selectedCurrency}
-              setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
-              showSelectCurrencyPopup={showSelectCurrencyPopup}
-              setSymbolSelected={setSymbolSelected}
-              selectedFileS3={selectedFileS3}
-              setFileNameS3={setFileNameS3}
-              fileNameS3={fileNameS3}
-              setSelectedFileS3={setSelectedFileS3}
-              selectedFile={selectedFile}
-              setSelectedFile={setSelectedFile}
-            />
-          </div>
-    
-          {showSelectLocation && (
-            <SelectLocation onClose={() => setShowSelectLocation(false)} />
-          )}
-          <div
-            style={{
-              width: "5px",
-              cursor: "col-resize",
-            }}
-            onMouseDown={handleMouseDown}
-          ></div>
-          <div style={{ flex: 1, background: "lightgray" }}>
+
+<div style={{ flex: 1, background: "lightgray" }}>
             <Preview
               companyInfo={company}
               document={Factura}
@@ -332,6 +292,51 @@ useEffect(() => {
               selectedFileS3={selectedFileS3}
             />
           </div>
+         
+    
+          {showSelectLocation && (
+            <SelectLocation onClose={() => setShowSelectLocation(false)} />
+          )}
+          <div
+            style={{
+              width: "5px",
+              cursor: "col-resize",
+            }}
+            onMouseDown={handleMouseDown}
+          ></div>
+         
+         <div style={{ width: `${leftWidth}px` }}>
+            <InvoiceForm
+              handleAddNote={handleAddNote}
+              noteColor={noteColor}
+              setEditingNote={setEditingNote}
+              idFile={id}
+              showInfoMobileBill={showInfoMobileBill}
+              setShowInfoMobileBill={setShowInfoMobileBill}
+              createdNote={createdNote}
+              editorContentFinal={editorContentFinal}
+              isEditing={isEditing}
+              setIsEditing={setIsEditing}
+              stateContact={stateContact}
+              setStateContact={setStateContact}
+              stateAsset={stateAsset}
+              setStateAsset={setStateAsset}
+              stateDoc={stateDoc}
+              setStateDoc={setStateDoc}
+              setSelectedCurrency={setSelectedCurrency}
+              selectedCurrency={selectedCurrency}
+              setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+              showSelectCurrencyPopup={showSelectCurrencyPopup}
+              setSymbolSelected={setSymbolSelected}
+              selectedFileS3={selectedFileS3}
+              setFileNameS3={setFileNameS3}
+              fileNameS3={fileNameS3}
+              setSelectedFileS3={setSelectedFileS3}
+              selectedFile={selectedFile}
+              setSelectedFile={setSelectedFile}
+            />
+          </div>
+
           {hasNote && (
             <CreateNotePopup
               hasNote={hasNote}

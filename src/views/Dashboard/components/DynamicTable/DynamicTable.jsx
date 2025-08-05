@@ -59,10 +59,6 @@ import { useParams } from "react-router-dom";
   
   const dispatch = useDispatch()
 
-// console.log('esto es orderedColumnsInitial',orderedColumnsInitial)
-// console.log('esto es columns',columns)
-// console.log('esto es tableView?.[fatherOrder]',tableView?.[fatherOrder])
-// console.log('esto es tableView?.tables?.[fatherOrder]',tableView?.tables?.[fatherOrder])
 
     const initialOrder = tableView?.[fatherOrder]?.length
   ? tableView[fatherOrder].map((col) => col.key):
@@ -75,8 +71,6 @@ import { useParams } from "react-router-dom";
 
 const [columnOrder, setColumnOrder] = useState(initialOrder);
 
-  // console.log('esto es initialOrder',initialOrder)
-  // console.log('esto es columnOrder',columnOrder)
 
 
 const sensors = useSensors(useSensor(PointerSensor));
@@ -147,11 +141,7 @@ useEffect(() => {
   }
 
   if(Object.keys(columnWidths).length === 0){
-
-
-    // console.log('fatherWidth',fatherWidth)
     const candidate1 = tableView[fatherWidth];
-  //  console.log('candidate1',candidate1)
 
 
   const candidate2 = tableView?.widthTables?.[fatherWidth];
@@ -174,19 +164,6 @@ useEffect(() => {
     }
   },[columnOrder])
 
-  //   useEffect(()=> {
-  //   if (!tableView) return;
-
-  // const handler = setTimeout(() => {
-  //   console.log('esto es el seteador de anchos',columnWidths )
-    
-  //   setWidthColumn && setWidthColumn(columnWidths,tableId);
-  // }, 500);
-
-  // return () => {
-  //   clearTimeout(handler); 
-  // };
-  // },[columnWidths])
 
 
 
@@ -388,14 +365,8 @@ useEffect(() => {
   };
 
   const fetchTableData = async (tableId) => {
-    console.log('recogiendo data de: ', tableId)
     const res = await dispatch(getTableData(tableId));
-    // if (res.payload?.data) {
-    //   setTableDataMap((prev) => ({
-    //     ...prev,
-    //     [tableId]: res.payload.data,
-    //   }));
-    // }
+
   };
 
 
@@ -417,31 +388,18 @@ useEffect(() => {
   };
 
   const createData = async (tableId, headers, data, type) => {
-    // const res = await dispatch(
-    //   createTableData({ tableId, headers, data, type })
-    // );
+
     await fetchTableData(tableId);
     const response = await dispatch(refreshTableInfo({ tableId: tableId }))
-    console.log('ress', response)
   };
 
 
   const createTableByData = async () => {
     const response = await dispatch(createTableWithInitialData({headers:columns, name:'', type:typeTable, initialData:data}))
-    console.log('response',response)
-    // const response = await dispatch(
-    //   createTable({ headers: columns, name: "", type: "contacts" })
-    // );
-    // console.log('response',response)
-    // data.map((dataRow)=> {
-    //   console.log('agregando data de este contacto',dataRow)
-    //   createData(response.payload.tableId, columns,dataRow,'contacts');
-    // })
+
     getAllTables();
-    // console.log('response?.payload?.meta',response)
     if(response?.meta?.requestStatus == "fulfilled"){
       const res = await dispatch(getTablesWithCounts())
-      console.log('obteniendo total:',res)
     }
   }
 

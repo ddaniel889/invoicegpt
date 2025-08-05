@@ -3,11 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { setAppFiles } from '../../../../../slices/docsSlices';
 import styles from './ReactPreview.module.css';
 import { useParams } from 'react-router-dom';
-// import axiosInstance from '../../../../../apiBackend';
 import axiosInstance from '../../../../../apiBackend';
-
-// Importar Babel para compilación de JSX
-
 
 const ReactPreview = ({
   code, isVisible = false,
@@ -29,59 +25,23 @@ const ReactPreview = ({
   const [isResizing, setIsResizing] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [resizeDirection, setResizeDirection] = useState(null);
-  const [updateCounter, setUpdateCounter] = useState(0); // Contador para forzar actualizaciones
+  const [updateCounter, setUpdateCounter] = useState(0); 
   const [resizeStart, setResizeStart] = useState({ x: 0, y: 0, width: 0, height: 0 });
-  const [debugInfo, setDebugInfo] = useState({}); // Estado para información de debug
+  const [debugInfo, setDebugInfo] = useState({}); 
   const [lastLoadedProject, setLastLoadedProject] = useState(null);
-  const [useDirectRender, setUseDirectRender] = useState(true); // Cambiar a true por defecto para usar dangerouslySetInnerHTML
-  const [htmlContent, setHtmlContent] = useState(''); // Estado para almacenar el HTML a renderizar
-  const [iframeContentCreated, setIframeContentCreated] = useState(false); // Bandera para evitar bucle infinito
+  const [useDirectRender, setUseDirectRender] = useState(true); 
+  const [htmlContent, setHtmlContent] = useState(''); 
+  const [iframeContentCreated, setIframeContentCreated] = useState(false); 
 
   const containerRef = useRef(null);
-  const reactContainerRef = useRef(null); // Ref para el contenedor con dangerouslySetInnerHTML
-  const iframeRef = useRef(null); // Ref para el iframe
+  const reactContainerRef = useRef(null); 
+  const iframeRef = useRef(null); 
 
-  // Conectar con Redux para obtener los archivos
   const { appFiles, loading } = useSelector(state => state.docs.app);
   const { user } = useSelector(state => state.user);
   const dispatch = useDispatch();
 
 
-  // Debug inicial cuando el componente se monta
-  // useEffect(() => {
-  //   console.log('🚀 ReactPreview mounted');
-  //   console.log('📊 Initial props:', { code: code ? `Length: ${code.length}` : 'No code', isVisible, autoUpdate });
-  //   console.log('📁 Initial appFiles:', appFiles);
-  //   // console.log('📁 appFiles keys:', Object.keys(appFiles));
-
-  //   // Actualizar debug info
-  //   setDebugInfo({
-  //     mounted: new Date().toISOString(),
-  //     props: { codeLength: code?.length, isVisible, autoUpdate },
-  //     appFilesKeys: Object.keys(appFiles),
-  //     appFilesCount: Object.keys(appFiles).length,
-  //     hasAppJsx: !!appFiles['src/App.jsx'],
-  //     appJsxLength: appFiles['src/App.jsx']?.length || 0
-  //   });
-
-  //   // Solo mostrar información de debug, no cargar automáticamente
-  //   console.log('📊 ReactPreview state:', {
-  //     hasFiles: Object.keys(appFiles).length > 0,
-  //     isVisible,
-  //     currentProject,
-  //     lastLoadedProject
-  //   });
-  // }, [isVisible, appFiles]);
-
-  // Recargar preview cuando cambie el modo de renderizado
-  // useEffect(() => {
-  //   if (isVisible && Object.keys(appFiles).length > 0) {
-  //     console.log('🔄 Render mode changed, reloading preview...');
-  //     setUpdateCounter(prev => prev + 1);
-  //   }
-  // }, [useDirectRender, isVisible, appFiles]);
-
-  // Función para crear y cargar contenido en el iframe
   const fn = async () => {
     try {
       const iframe = iframeRef.current;
@@ -113,7 +73,6 @@ const ReactPreview = ({
 
     if (!user) return;
 
-    // Evitar bucle infinito
     if (iframeContentCreated) {
       console.log('⚠️ Iframe content already created, skipping...');
       return;
@@ -127,7 +86,6 @@ const ReactPreview = ({
     fn()
   }, [user, chatId, appId, currentProject, loading]);
 
-  // Función para recargar scripts en el iframe cuando se carga
   const reloadIframeScripts = useCallback(() => {
     console.log('🚀 reloadIframeScripts called');
 
@@ -139,7 +97,6 @@ const ReactPreview = ({
     try {
       const iframe = iframeRef.current;
 
-      // Intentar diferentes métodos para acceder al documento del iframe
       let iframeDocument = null;
 
       try {
@@ -156,8 +113,6 @@ const ReactPreview = ({
         return;
       }
 
-
-      // Obtener todos los scripts del iframe
       const scripts = iframeDocument.querySelectorAll('script');
 
       if (scripts.length === 0) {
@@ -165,7 +120,6 @@ const ReactPreview = ({
         return;
       }
 
-      // Recargar cada script
       scripts.forEach((script, index) => {
         try {
           if (script.src) {
@@ -222,7 +176,6 @@ const ReactPreview = ({
     }
   }, []);
 
-  // Efecto para resetear la bandera cuando se hace visible
   useEffect(() => {
     if (isVisible) {
       console.log('🎯 Component became visible, resetting iframe content flag...');
@@ -231,167 +184,6 @@ const ReactPreview = ({
   }, [isVisible]);
   
 
-
-  // const extractCSS = (code) => {
-  //   const cssMatches = code.match(/<style[^>]*>([\s\S]*?)<\/style>/gi);
-  //   if (cssMatches) {
-  //     return cssMatches.map(match => {
-  //       const content = match.replace(/<style[^>]*>([\s\S]*?)<\/style>/i, '$1');
-  //       return content;
-  //     }).join('\n');
-  //   }
-  //   return '';
-  // };
-
-
-
-  // const findMainFile = (files) => {
-  //   const priorities = [
-  //     'src/App.jsx',
-  //     'App.jsx',
-  //     'src/App.js',
-  //     'App.js',
-  //     'src/index.jsx',
-  //     'index.jsx',
-  //     'src/index.js',
-  //     'index.js'
-  //   ];
-
-  //   for (const priority of priorities) {
-  //     if (files[priority]) {
-  //       return priority;
-  //     }
-  //   }
-
-  //   // Si no se encuentra ninguno, buscar cualquier archivo que contenga un componente React
-  //   for (const [filePath, content] of Object.entries(files)) {
-  //     if (content.includes('function') || content.includes('const') || content.includes('class')) {
-  //       if (content.includes('return') || content.includes('React.createElement')) {
-  //         return filePath;
-  //       }
-  //     }
-  //   }
-
-  //   return null;
-  // };
-
-  // Función para mantener el código original (sin limpiar imports)
-  // const keepOriginalCode = (code) => {
-  //   console.log('📄 Keeping original code, length:', code.length);
-  //   return code;
-  // };
-
-  // Nueva función para procesar mapFile y extraer imports/exports
-  // const processMapFile = (mapFile) => {
-  //   console.log('🔍 Processing mapFile...');
-
-  //   if (!mapFile || typeof mapFile !== 'object') {
-  //     console.error('❌ mapFile is not valid:', mapFile);
-  //     return { imports: [], cleanedFiles: {} };
-  //   }
-
-  //   const allImports = [];
-  //   const cleanedFiles = {};
-  //   let jsxMain = null;
-  //   const jsxFiles = {};
-
-  //   // Procesar cada archivo en el mapFile
-  //   mapFile.forEach((content, name) => {
-  //     console.log(`🔍 Processing file: ${name} (${content?.length || 0} chars)`);
-
-  //     if (!content || typeof content !== 'string') {
-  //       console.warn(`⚠️ Skipping ${name}: invalid content`);
-  //       return;
-  //     }
-
-  //     // Extraer imports del archivo
-  //     const importMatches = content.match(/import\s+.*?;?\n/g);
-  //     const imports = importMatches ? importMatches.map(imp => imp.trim()) : [];
-
-  //     console.log(`📦 Found ${imports.length} imports in ${name}:`, imports);
-
-  //     // Agregar imports a la lista general (evitando duplicados)
-  //     imports.forEach(imp => {
-  //       if (!allImports.includes(imp)) {
-  //         allImports.push(imp);
-  //       }
-  //     });
-
-  //     // Limpiar el código de imports y exports
-  //     const cleanedCode = content
-  //       .replace(/import\s+.*?;?\n/g, '')
-  //       .replace(/export\s+default\s+.*?;?\n/g, '')
-  //       .replace(/export\s+.*?;?\n/g, '')
-  //       .trim();
-
-  //     console.log(`🧹 Cleaned ${name}: ${content.length} → ${cleanedCode.length} chars`);
-
-  //     // Clasificar el archivo
-  //     if (name.endsWith('App.jsx')) {
-  //       jsxMain = { code: cleanedCode, imports };
-  //     } else if (name.endsWith('.jsx') || name.endsWith('.js')) {
-  //       jsxFiles[name] = { code: cleanedCode, imports };
-  //     }
-
-  //     // Guardar el archivo limpio
-  //     cleanedFiles[name] = cleanedCode;
-  //   });
-
-  //   console.log('✅ MapFile processing completed:');
-  //   console.log(`  - Total files processed: ${cleanedFiles.length}`);
-  //   console.log(`  - Total unique imports found: ${allImports.length}`);
-  //   console.log(`  - JSX files: ${Object.keys(jsxFiles).length}`);
-  //   console.log(`  - Main file: ${jsxMain ? 'App.jsx' : 'Not found'}`);
-
-  //   return {
-  //     imports: allImports,
-  //     cleanedFiles,
-  //     jsxMain,
-  //     jsxFiles
-  //   };
-  // };
-
-  // Función para combinar código procesado (similar a la de app/index.js)
-  // const combineProcessedCode = (processedData) => {
-  //   const { jsxMain, jsxFiles } = processedData;
-
-  //   console.log('🔧 Combining processed code...');
-
-  //   // Inicializar con el código principal si existe
-  //   let combinedContent = jsxMain ? jsxMain.code : '';
-
-  //   // Agregar los imports del archivo principal primero
-  //   if (jsxMain && jsxMain.imports.length > 0) {
-  //     combinedContent = jsxMain.imports.map(imp => {
-  //       // Ignorar imports de componentes locales
-  //       if (imp.includes("from './") || imp.includes("from '../")) {
-  //         return '';
-  //       }
-  //       return `${imp};\n`;
-  //     }).join('') + '\n' + combinedContent;
-  //   }
-
-  //   // Agregar el código de los archivos secundarios
-  //   Object.values(jsxFiles).forEach(file => {
-  //     // Agregar imports del archivo
-  //     if (file.imports.length > 0) {
-  //       combinedContent = file.imports.map(imp => {
-  //         // Ignorar imports de componentes locales  
-  //         if (imp.includes("from './") || imp.includes("from '../")) {
-  //           return '';
-  //         }
-  //         return `${imp};\n`;
-  //       }).join('') + '\n' + combinedContent;
-  //     }
-  //     // Agregar el código del archivo
-  //     combinedContent += '\n' + file.code;
-  //   });
-
-  //   console.log(`✅ Combined code length: ${combinedContent.length} chars`);
-  //   return combinedContent;
-  // };
-
-  // Funciones para drag and drop
   const handleMouseDown = (e) => {
     if (isFullscreen) return;
 
@@ -410,7 +202,6 @@ const ReactPreview = ({
       const newX = e.clientX - dragOffset.x;
       const newY = e.clientY - dragOffset.y;
 
-      // Limitar el movimiento dentro de la ventana
       const maxX = window.innerWidth - size.width;
       const maxY = window.innerHeight - size.height;
 
@@ -427,7 +218,6 @@ const ReactPreview = ({
       let newX = position.x;
       let newY = position.y;
 
-      // Aplicar resize según la dirección
       if (resizeDirection.includes('right')) {
         newWidth = Math.max(300, Math.min(800, resizeStart.width + deltaX));
       }
@@ -458,7 +248,6 @@ const ReactPreview = ({
     setResizeDirection(null);
   };
 
-  // Funciones para resize
   const handleResizeStart = (e, direction) => {
     if (isFullscreen) return;
 

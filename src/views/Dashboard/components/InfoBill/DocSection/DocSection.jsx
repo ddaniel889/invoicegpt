@@ -10,7 +10,6 @@ import EditableInput from '../../AccountSettings/EditableInput/EditableInput';
 import DateInput from '../../Calendar/Calendar';
 import { saveQRConfig, selectQRConfig } from '@src/slices/qrCodeSlice';
 import { saveQRConfigToDb, saveSelectedQRConfigToDoc } from '@src/actions/docs';
-// import { testEmails } from '../../../../../actions/user';
 import { updateDoc } from '../../../../../actions/docs';
 import { InputCalendar } from '../../../screens/CalendarView/Calendar/components/InputCalendar';
 import { CalendarContext, CalendarContextProvider } from '../../../screens/CalendarView/CalendarContext';
@@ -20,7 +19,6 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
   const { user } = useSelector((state) => state.user);
   const { id } = useParams();
   const [test, setTest] = useState(false);
-  // const [selectedDate, setSelectedDate] = useState(null);
   const dispatch = useDispatch();
   const { selectedConfig } = useSelector((state) => state.qrCode);
   useEffect(() => {
@@ -44,14 +42,14 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
   const handleDeleteLogo = async (urlToRemove, key) => {
     const currentArray = stateDoc?.[key] || [];
     const updatedArray = currentArray.filter((item) => item !== urlToRemove);
-  
+
     const updatedDoc = {
       ...stateDoc,
       [key]: updatedArray,
     };
-  
+
     setStateDoc(updatedDoc);
-  
+
     await dispatch(updateDoc({
       docId: updatedDoc._id,
       updates: {
@@ -59,7 +57,7 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
       },
     }));
   };
-  
+
 
   const corporativeFileInputRef = useRef(null);
   const signatureFileInputRef = useRef(null);
@@ -79,20 +77,20 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
   const handleFileChange = (e, type) => {
     const file = e.target.files[0];
     if (!file) return;
-  
+
     const currentPath =
       type === "corporativeLogos"
         ? "corporativeLogos/"
         : type === "signatureImages"
-        ? "signatureImages/"
-        : "profileImages/";
-  
+          ? "signatureImages/"
+          : "profileImages/";
+
     dispatch(uploadFiles({ files: [file], currentPath }))
       .unwrap()
       .then(async (uploadResponse) => {
         const uploadedItem = uploadResponse[0];
         const newLocation = uploadedItem?.Location;
-  
+
         if (type === "profileImage") {
           const updatedDoc = {
             ...stateDoc,
@@ -104,16 +102,15 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
             updates: { profileImage: newLocation },
           }));
         } else {
-          // 👇 Crea la nueva lista manualmente
           const updatedArray = [...(stateDoc?.[type] || []), newLocation];
-  
+
           const updatedDoc = {
             ...stateDoc,
             [type]: updatedArray,
           };
-  
+
           setStateDoc(updatedDoc);
-  
+
           await dispatch(updateDoc({
             docId: updatedDoc._id,
             updates: {
@@ -133,14 +130,14 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
 
 
   const [statusMessage, setStatusMessage] = useState('');
-  
+
   const handleSaveQRConfig = async (config) => {
 
     const configWithName = {
       ...config,
       name: config.name || `Style ${new Date().toLocaleDateString()}`,
     };
-    
+
 
     dispatch(saveQRConfig(configWithName));
 
@@ -154,10 +151,10 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
       setStatusMessage('Error saving QR style');
       setTimeout(() => setStatusMessage(''), 3000);
     }
-  };    const handleSelectQRConfig = async (config) => {
+  }; const handleSelectQRConfig = async (config) => {
 
     dispatch(selectQRConfig(config));
-    
+
     if (id) {
       try {
         await dispatch(saveSelectedQRConfigToDoc({
@@ -178,47 +175,41 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
 
   const handleAddLogoAndUpdate = async (key) => {
     handleAddImageClick(key);
-  
-    // await dispatch(updateDoc({
-    //   docId: stateDoc._id,
-    //   updates: {
-    //     [key]: stateDoc[key],
-    //   },
-    // }));
+
   };
-  
+
   const handleDeleteLogoAndUpdate = async (url, key) => {
     handleDeleteLogo(url, key);
-  
-   
+
+
   };
-  const handleDateTask=()=>{
+  const handleDateTask = () => {
 
   }
 
   const {
-		selectedDate,
-	} = useContext(CalendarContext)
+    selectedDate,
+  } = useContext(CalendarContext)
   useEffect(() => {
-    
+
     setStateDoc((prev) => ({
       ...prev,
       expirationDate: selectedDate,
     }));
-   
+
   }, [selectedDate])
-  
+
   return (
     <div className={styles.DocSection}>
       <div className={styles.qrContainer}>
-        <QRCodeGenerator 
-          url={qrCodeUrl} 
+        <QRCodeGenerator
+          url={qrCodeUrl}
           onSave={handleSaveQRConfig}
           onSelect={handleSelectQRConfig}
           selectedConfig={selectedConfig}
         />
         {statusMessage && (
-          <div 
+          <div
             style={{
               marginTop: '10px',
               padding: '8px 12px',
@@ -235,57 +226,17 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
       </div>
 
 
-  <div className={styles.expirationDateContainer}>
-  <p className={styles.expirationDateContent}><span>{t("expirationDate")}</span> </p>
+      <div className={styles.expirationDateContainer}>
+        <p className={styles.expirationDateContent}><span>{t("expirationDate")}</span> </p>
 
-  {/* selectedDate */}
-	<InputCalendar
-						// taskDate={task?.date}
-						handleDateTask={handleDateTask}
-						fromKanban={false}
-            
-            />
-{/* <DateInput
-  value={stateDoc?.expirationDate}
-  onChange={(date) => {
-    setStateDoc((prev) => ({
-      ...prev,
-      expirationDate: date,
-    }));
-  }}
-  language={'es'}
-/> */}
-{/* <div onClick={async() => {
-      const resp = await dispatch(testEmails({
-        nombre:user?.nombre,
-        email: user?.email,
-        language:'Español',
-        type:"welcome"
-      })).unwrap();
-}}>
-  probar correo bienvenida
-</div>
-<div onClick={async() => {
-      const resp = await dispatch(testEmails({
-        nombre:user?.nombre,
-        email: user?.email,
-        language:'Español',
-        type:"bill"
-      })).unwrap();
-}}>
-  probar correo factura
-</div>
-<div onClick={async() => {
-      const resp = await dispatch(testEmails({
-        nombre:user?.nombre,
-        email: user?.email,
-        language:'Español',
-        type:"impago"
-      })).unwrap();
-}}>
-  probar correo impago
-</div> */}
-  </div>
+        <InputCalendar
+          handleDateTask={handleDateTask}
+          fromKanban={false}
+
+        />
+
+
+      </div>
       <br />
 
       <EditableInput
@@ -304,39 +255,39 @@ const DocSection = ({ stateDoc, setStateDoc }) => {
         showLimit={true}
         labelClassName={styles.labelName}
       />
-   
-   <LogoSelector
-  text={t("corporateLogo")}
-  logos={stateDoc?.corporativeLogos}
-  selectedLogo={stateDoc?.selectedCorporativeLogo}
-  onAddLogo={() => handleAddLogoAndUpdate("corporativeLogos")}
-  onDeleteLogo={(url) => handleDeleteLogoAndUpdate(url, "corporativeLogos")}
-  onSelectLogo={(logo) =>
-    handleChange({ name: "selectedCorporativeLogo", newValue: logo })
-  }
-  fileInputRef={corporativeFileInputRef}
-  onFileChange={(e) => handleFileChange(e, "corporativeLogos")}
-  buttonDown={true}
-  userLogos={true}
-/>
 
-<LogoSelector
-  text={t("signature")}
-  logos={stateDoc?.signatureImages}
-  selectedLogo={stateDoc?.selectedSignatureImage}
-  onAddLogo={() => handleAddLogoAndUpdate("signatureImages")}
-  onDeleteLogo={(url) => handleDeleteLogoAndUpdate(url, "signatureImages")}
-  onSelectLogo={(logo) =>
-    handleChange({ name: "selectedSignatureImage", newValue: logo })
-  }
-  fileInputRef={signatureFileInputRef}
-  onFileChange={(e) => handleFileChange(e, "signatureImages")}
-  buttonDown={true}
-  userLogos={true}
-/>
+      <LogoSelector
+        text={t("corporateLogo")}
+        logos={stateDoc?.corporativeLogos}
+        selectedLogo={stateDoc?.selectedCorporativeLogo}
+        onAddLogo={() => handleAddLogoAndUpdate("corporativeLogos")}
+        onDeleteLogo={(url) => handleDeleteLogoAndUpdate(url, "corporativeLogos")}
+        onSelectLogo={(logo) =>
+          handleChange({ name: "selectedCorporativeLogo", newValue: logo })
+        }
+        fileInputRef={corporativeFileInputRef}
+        onFileChange={(e) => handleFileChange(e, "corporativeLogos")}
+        buttonDown={true}
+        userLogos={true}
+      />
+
+      <LogoSelector
+        text={t("signature")}
+        logos={stateDoc?.signatureImages}
+        selectedLogo={stateDoc?.selectedSignatureImage}
+        onAddLogo={() => handleAddLogoAndUpdate("signatureImages")}
+        onDeleteLogo={(url) => handleDeleteLogoAndUpdate(url, "signatureImages")}
+        onSelectLogo={(logo) =>
+          handleChange({ name: "selectedSignatureImage", newValue: logo })
+        }
+        fileInputRef={signatureFileInputRef}
+        onFileChange={(e) => handleFileChange(e, "signatureImages")}
+        buttonDown={true}
+        userLogos={true}
+      />
 
 
-   </div>
+    </div>
   )
 }
 

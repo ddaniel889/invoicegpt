@@ -510,3 +510,12 @@
   color: #6E6E80;
   font-size: 12px;
 }
+
+.chartControls {
+  font-size: 12px;
+  color: var(--64748b-color);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right:10px
+}

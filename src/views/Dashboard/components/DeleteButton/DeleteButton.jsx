@@ -7,14 +7,15 @@ const DeleteButton = ({
   type,
   disabled, 
   customIconStyles,
-  customStyleAssetLine 
+  customStyleAssetLine ,
+  colorIcon
 }) => {
   return CustonIcon ? (
     <div className={styles.deleteContainer} onClick={action} style={{
       background: type == "black" ? "black" : type == "grey" ? "#4F5660":"",
       ...customIconStyles
     }}>
-      <CustonIcon alt="Icon" style={{ width: "40%", height: "40%" }} />
+      <CustonIcon alt="Icon" style={{ width: "40%", height: "40%",color:colorIcon && colorIcon, fill:colorIcon && colorIcon }} />
     </div>
   ) : (
     <img

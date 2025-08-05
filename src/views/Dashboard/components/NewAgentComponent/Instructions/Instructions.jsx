@@ -12,7 +12,6 @@ const Instructions = ({
   setLocalAgent,
   setTempInstruction,
   tempInstruction,
-  // handleEnterPress,
 }) => {
   const [t] = useTranslation("ChatView");
   const [selectedType, setSelectedType] = useState("prompts");
@@ -65,7 +64,7 @@ const handleDeleteInstruction = (indexToRemove) => {
       setLocalAgent((prev) => ({
         ...prev,
         prompts: [
-          ...(prev.prompts || []), // ← solución aquí
+          ...(prev.prompts || []),
           ...tempPromptInstructions,
         ],
       }));
@@ -160,7 +159,6 @@ const handleDeleteInstruction = (indexToRemove) => {
             token: tokenGPT,
           })
         );
-        console.log('respuesta del generar prompt',res)
         const generatedActions = res?.payload?.data || [];
         
         setTempPromptInstructions((prev) => [
@@ -254,20 +252,7 @@ const handleDeleteInstruction = (indexToRemove) => {
           {(localAgent?.prompts || []).map((agentType, index) => (
   <Button
     key={index}
-    // action={() => {
-    //   setLocalAgent((prev) => ({
-    //     ...prev,
-    //     instructions: [
-    //       ...(prev.instructions || []),
-    //       ...agentType.actions.filter(
-    //         (a) =>
-    //           !(prev.instructions || []).some(
-    //             (inst) => inst.value === a.value
-    //           )
-    //       ),
-    //     ],
-    //   }));
-    // }}
+
     action={() => {
       setLocalAgent((prev) => ({
         ...prev,

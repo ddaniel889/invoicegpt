@@ -610,7 +610,6 @@ const DashboardLogin = () => {
             {isLoading ? t('verifying') : t('verifyCode')}
           </button>
         )}
-        {/* renover contraseña */}
         {forgotPasswordStep === 3 && (
           <label className={styles.label}>
             <input

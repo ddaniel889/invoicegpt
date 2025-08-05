@@ -51,59 +51,9 @@ const meetApi = async ({
                 "type": "string",
                 "required": true
               },
-              // "apiName": {
-              //   "description": "Nombre descriptivo para identificar esta API de scraping",
-              //   "type": "string",
-              //   "required": true
-              // },
-              // "dataToExtract": {
-              //   "description": "Qué datos específicos quieres extraer (ej: precios, títulos, fechas, etc.)",
-              //   "type": "string",
-              //   "required": true
-              // },
-              // "authentication": {
-              //   "description": "¿La API o sitio web requiere autenticación?",
-              //   "type": "boolean"
-              // },
-              // "authType": {
-              //   "description": "Tipo de autenticación requerida",
-              //   "has": "authentication",
-              //   "type": "[api-key, oauth, basic-auth, bearer-token, cookies]"
-              // },
-              // "apiKey": {
-              //   "description": "Clave de API si es necesaria",
-              //   "has": "authentication|authType",
-              //   "type": "string"
-              // },
-              // "username": {
-              //   "description": "Nombre de usuario para autenticación",
-              //   "has": "authentication|authType",
-              //   "type": "string"
-              // },
-              // "password": {
-              //   "description": "Contraseña para autenticación",
-              //   "has": "authentication|authType",
-              //   "type": "string"
-              // },
-              // "outputFormat": {
-              //   "description": "Formato de salida para los datos",
-              //   "type": "[json, csv, xml, excel, database-table]",
-              //   "required": true
-              // },
-              // "dataTransformation": {
-              //   "description": "¿Necesitas transformar o procesar los datos extraídos?",
-              //   "type": "boolean"
-              // },
-              // "transformationRules": {
-              //   "description": "Reglas de transformación para los datos",
-              //   "has": "dataTransformation",
-              //   "type": "string"
-              // }
+             
             }
           })
-  
-          console.log('apiiiii')
-  
   
           resolve({
             success: true,
@@ -112,7 +62,7 @@ const meetApi = async ({
   
           return false
     } catch (error) {
-        console.log(error)
+        console.error(error)
     }
 }
 

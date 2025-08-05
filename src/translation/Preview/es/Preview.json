@@ -97,7 +97,7 @@
   "selectAnOption":"Selecciona una opcion",
   "logo": "Logo",
   "stateHistory": "Historial de estados",
-  "just_now": "justo ahora",
+  "just_now": "Justo ahora",
   "minutes_ago_one": "hace {{count}} minuto",
   "minutes_ago_other": "hace {{count}} minutos",
   "hours_ago_one": "Hace una hora",

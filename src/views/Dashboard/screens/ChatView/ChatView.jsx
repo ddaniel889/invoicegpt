@@ -31,7 +31,6 @@ import { ReactComponent as IconVerify } from "./assets/icon-verify.svg";
 import { ReactComponent as IconCancel } from "./assets/icon-cancel.svg";
 import { ReactComponent as ArrowUp } from "../../assets/arrowUp.svg";
 import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
-// import { ReactComponent as IconVerify } from "./assets/icon-verify.svg";
 import { ReactComponent as IconFacturaGPT } from "../../assets/FacturaLogoIconGreen.svg";
 import { ReactComponent as PauseIcon } from "../../assets/PauseIcon.svg";
 import { ReactComponent as IconAgent } from "./assets/icon-agent.svg";
@@ -140,13 +139,9 @@ export const ChatBody = ({
   inputValue,
   setInputValue,
   userData,
-  // showNewAgent,
-  // setShowNewAgent,
   isAgentPopup,
-  // setUserData,
   hiddeCarousel,
   chatId,
-  // setChatAgentId,
   isAgentModal,
   tokenInput,
   tokenOutput,
@@ -158,11 +153,9 @@ export const ChatBody = ({
   setFilePayload,
   newChat,
   setNewChat,
-  // setContainsArroba,
   containsArroba,
   handleSelectItem,
   windowWidth,
-  // currentChat,
   setSearchInWeb,
   searchInWeb,
   setTokenInput,
@@ -180,7 +173,6 @@ export const ChatBody = ({
   selectedAutomateChat,
   apiUrl,
   chatList,
-  // selectedAgent
 }) => {
 
 console.log('messages desde chatbody',agentId)
@@ -343,31 +335,12 @@ console.log('messages desde chatbody',agentId)
   }])
 
 
-  // const groupedMessages = messages.reduce((acc, message) => {
-  //   let dateKey;
-  //   try {
-  //     const dateObj = new Date(message.timestamp);
-  //     if (isNaN(dateObj.getTime())) throw new Error("Invalid date");
-  //     dateKey = dateObj.toISOString().slice(0, 10);
-  //   } catch {
-  //     dateKey = new Date().toISOString().slice(0, 10);
-  //   }
-
-  //   if (!acc[dateKey]) acc[dateKey] = [];
-  //   acc[dateKey].push(message);
-  //   return acc;
-  // }, {});
-  // const locale = locales[currentLang] || locales['English'];
-
-
 
 
   const [voiceChat, setVoiceChat] = useState(false);
   const [finalTranscript, setFinalTranscript] = useState("");
   const [countdownNumber, setCountdownNumber] = useState(null);
-  // const [shouldSendTranscript, setShouldSendTranscript] = useState(false);
   const finalTranscriptRef = useRef("");
-  // const countdownNumberRef = useRef(5);
   const recognitionRefAudio = useRef(null);
   const countdownRef = useRef(null);
 
@@ -385,11 +358,6 @@ console.log('messages desde chatbody',agentId)
 
 
   const scrollContainerRef = useRef(null);
-
-  // const combinedRef = (el) => {
-  //   messageContainerRef.current = el;
-  //   scrollContainerRef.current = el;
-  // };
 
 
   const [activeDateLabel, setActiveDateLabel] = useState(null);
@@ -423,7 +391,6 @@ console.log('messages desde chatbody',agentId)
   let optionsFiltered = options.filter(option => option?.subOptions?.length > 0)
 
 
-  // let selectedOption = user?.tokens?.find(tok => tok.active)
   const currentToken = tokens?.tokens?.find(tok => tok.active)?.token
 
   const [selectedOption, setSelectedOption] = useState({ [t('tokenOpenAI')]: currentToken });
@@ -435,7 +402,6 @@ console.log('messages desde chatbody',agentId)
 
 
 
-  // Función auxiliar para manejar texto de manera segura
   const safeText = (text) => {
     if (typeof text === 'string') {
       return text;
@@ -449,37 +415,24 @@ console.log('messages desde chatbody',agentId)
     return String(text);
   };
 
-  // Función para formatear texto similar a WhatsApp
   const formatWhatsAppText = (text) => {
     if (!text || typeof text !== 'string') return '';
 
-    // Patrones de formateo similares a WhatsApp
     const patterns = [
-      // **texto** -> negrita
       { regex: /\*\*(.*?)\*\*/g, replacement: '<b>$1</b>' },
-      // *texto* -> cursiva
       { regex: /\*(.*?)\*/g, replacement: '<i>$1</i>' },
-      // __texto__ -> subrayado
       { regex: /__(.*?)__/g, replacement: '<u>$1</u>' },
-      // ~~texto~~ -> tachado
       { regex: /~~(.*?)~~/g, replacement: '<s>$1</s>' },
-      // `texto` -> código inline
       { regex: /`(.*?)`/g, replacement: '<code>$1</code>' },
-      // ```texto``` -> bloque de código
       { regex: /```(.*?)```/gs, replacement: '<pre><code>$1</code></pre>' },
-      // # texto -> h1
       { regex: /^# (.*?)$/gm, replacement: '<h1>$1</h1>' },
-      // ## texto -> h2
       { regex: /^## (.*?)$/gm, replacement: '<h2>$1</h2>' },
-      // ### texto -> h3
       { regex: /^### (.*?)$/gm, replacement: '<h3>$1</h3>' },
-      // Saltos de línea
       { regex: /\n/g, replacement: '<br />' }
     ];
 
     let formattedText = text;
 
-    // Aplicar cada patrón de formateo
     patterns.forEach(pattern => {
       if (typeof formattedText === 'string' && formattedText) {
         formattedText = formattedText.replace(pattern.regex, pattern.replacement);
@@ -538,7 +491,6 @@ console.log('messages desde chatbody',agentId)
           </span>
         );
       }
-      // Preservar saltos de línea convirtiendo \n en elementos <br />
       return part.split('\n').map((line, lineIndex) => (
         <React.Fragment key={`${index}-${lineIndex}`}>
           {lineIndex > 0 && <br />}
@@ -559,7 +511,6 @@ console.log('messages desde chatbody',agentId)
     setMuted(prevMuted => {
       const newMuted = !prevMuted;
 
-      console.log('newMuted', newMuted)
       if (!newMuted) {
         window.speechSynthesis.cancel();
       }
@@ -778,7 +729,6 @@ console.log('messages desde chatbody',agentId)
 
     }).then((response) => {
       if (response.ok) {
-        // const reader = response.body.getReader();
         const reader = response.body.getReader();
 
         const decoder = new TextDecoder();
@@ -958,7 +908,6 @@ console.log('messages desde chatbody',agentId)
       setIsDropping(false);
       setShowImportAttachment(false);
     } catch (error) {
-      // console.log('error', error)
     }
   }
 
@@ -1044,18 +993,16 @@ console.log('messages desde chatbody',agentId)
 
 
 
-  // Función para navegar hacia abajo en la memoria (mensajes más nuevos)
   const navigateHistoryDown = () => {
     if (messageHistory.length === 0) return;
 
-    // Si el input está vacío o estamos navegando, permitir navegación
     if (inputValue === '' || isNavigatingHistory) {
       const newIndex = Math.min(messageHistory.length, historyIndex + 1);
       setHistoryIndex(newIndex);
       setIsNavigatingHistory(true);
 
       if (newIndex === messageHistory.length) {
-        setInputValue(''); // Mensaje vacío al final
+        setInputValue(''); 
       } else {
         setInputValue(messageHistory[newIndex]);
       }
@@ -1064,11 +1011,9 @@ console.log('messages desde chatbody',agentId)
 
 
 
-  // Función para navegar hacia arriba en la memoria (mensajes más antiguos)
   const navigateHistoryUp = () => {
     if (messageHistory.length === 0) return;
 
-    // Si el input está vacío o estamos navegando, permitir navegación
     if (inputValue === '' || isNavigatingHistory) {
       const newIndex = Math.max(0, historyIndex - 1);
       setHistoryIndex(newIndex);
@@ -1083,27 +1028,23 @@ console.log('messages desde chatbody',agentId)
 
 
 
-  // Función para guardar un mensaje en la memoria
   const saveMessageToHistory = (message) => {
     if (!message || message.trim() === '') return;
 
     try {
       const currentHistory = [...messageHistory];
 
-      // Evitar duplicados consecutivos
       if (currentHistory[currentHistory.length - 1] !== message.trim()) {
         currentHistory.push(message.trim());
 
-        // Mantener máximo 50 mensajes
         if (currentHistory.length > 50) {
-          currentHistory.shift(); // Eliminar el más antiguo
+          currentHistory.shift(); 
         }
 
         setMessageHistory(currentHistory);
         localStorage.setItem('chatMessageHistory', JSON.stringify(currentHistory));
       }
 
-      // Resetear el índice al final
       setHistoryIndex(currentHistory.length);
     } catch (error) {
       console.error('Error saving message to history:', error);
@@ -1114,14 +1055,11 @@ console.log('messages desde chatbody',agentId)
     const textarea = textareaRef.current;
     if (!textarea) return;
 
-    // Reset height to auto to get the correct scrollHeight
     textarea.style.height = 'auto';
 
-    // Set the height to match the content
-    const newHeight = Math.min(textarea.scrollHeight, 200); // Max height of 200px
+    const newHeight = Math.min(textarea.scrollHeight, 200);
     textarea.style.height = `${newHeight}px`;
 
-    // Hacer scrollbottom en el contenedor de mensajes
     if (containerRef.current) {
       containerRef.current.scrollTop = containerRef.current.scrollHeight;
 
@@ -1137,7 +1075,7 @@ console.log('messages desde chatbody',agentId)
       if (stored) {
         const history = JSON.parse(stored);
         setMessageHistory(history);
-        setHistoryIndex(history.length); // Índice al final (mensaje vacío)
+        setHistoryIndex(history.length); 
       }
     } catch (error) {
       console.error('Error loading message history:', error);
@@ -1200,10 +1138,8 @@ console.log('messages desde chatbody',agentId)
     setEditingVariableIndices(prev => {
       const isCurrentlyEditing = prev.includes(index);
       if (isCurrentlyEditing) {
-        // Si está editando, desactivar edición
         return prev.filter(i => i !== index);
       } else {
-        // Si no está editando, activar edición
         setEditingVariableValues(prev => ({
           ...prev,
           [index]: originalValue
@@ -1221,8 +1157,6 @@ console.log('messages desde chatbody',agentId)
   };
 
   const handleVariableSave = (index) => {
-    // Aquí podrías guardar el valor editado en el estado del mensaje
-    // Por ahora solo salimos del modo edición
     setEditingVariableIndices(prev => prev.filter(i => i !== index));
   };
 
@@ -1283,23 +1217,16 @@ console.log('messages desde chatbody',agentId)
         },
       }).then((response) => {
 
-        console.log("response apapapap", response)
         if (response.ok) {
-          // const reader = response.body.getReader();
           readerMessageRef.current = response.body.getReader();
 
           const decoder = new TextDecoder();
           let accumulatedChunks = "";
-          // let accumulatedText = "";
 
 
           const processStream = async () => {
             while (true) {
-              // Verificar si está pausado antes de leer
-              // if (isPausedRef.current) {
-              //   await new Promise(resolve => setTimeout(resolve, 100));
-              //   continue;
-              // }
+  
 
               const { done, value } = await readerMessageRef.current.read();
               if (done) {
@@ -1310,7 +1237,6 @@ console.log('messages desde chatbody',agentId)
 
               const chunk = decoder.decode(value, { stream: true });
 
-              // console.log("app chunk", chunk)
               accumulatedChunks += chunk;
 
               let lines = accumulatedChunks.split("\n");
@@ -1323,11 +1249,6 @@ console.log('messages desde chatbody',agentId)
                     const { text, type, appId, timestamp } = chunk.data;
                     setTokenOutput((prev) => Number(prev || 0) + Number(chunk?.data?.output.token));
 
-                    console.log("app chunkdata", chunk.data)
-                    console.log("app chunk", text)
-                    console.log("app appId", appId)
-                    console.log("app type", type)
-                    console.log("app timestamp", timestamp)
 
                     setShowInfoMessage(true)
 
@@ -1343,17 +1264,11 @@ console.log('messages desde chatbody',agentId)
                         return newMessages;
                       });
                     } else if (type == "app") {
-                      console.log('📁 Received app type response:', text);
-
-                      // Si hay información de archivo, mostrarla
                       if (text && typeof text === 'object' && text.buffer) {
                         const fileInfo = text.fileInfo;
-                        console.log('📄 File operation info:', fileInfo);
 
-                        // Mostrar información del archivo que se está procesando
                         const fileMessage = `🔄 ${fileInfo.operation} en archivo: ${fileInfo.path}`;
 
-                        // Actualizar el mensaje local con la información del archivo
                         setMessages(prevMessages => {
                           return prevMessages.map(message => {
                             if (message.appId === appId) {
@@ -1363,7 +1278,7 @@ console.log('messages desde chatbody',agentId)
                                   ...message.text,
                                   fileOperation: fileMessage,
                                   fileInfo: fileInfo,
-                                  buffer: text.buffer // Incluir el buffer con el contenido del archivo
+                                  buffer: text.buffer
                                 }
                               };
                             }
@@ -1371,7 +1286,6 @@ console.log('messages desde chatbody',agentId)
                           });
                         });
                       } else {
-                        // Actualizar el mensaje local con los nuevos archivos
                         setMessages(prevMessages => {
                           return prevMessages.map(message => {
                             if (message.appId === appId) {
@@ -1406,7 +1320,6 @@ console.log('messages desde chatbody',agentId)
 
     } catch (error) {
       console.error('❌ Error updating file:', error);
-      // No lanzar el error para evitar que se borre el archivo local
       console.warn('⚠️ Backend sync failed, but file changes are preserved locally');
     }
   };
@@ -1538,7 +1451,6 @@ console.log('messages desde chatbody',agentId)
       img: orangeAgentIcon,
       text: t("createAnAgent"),
       action: () => {
-        // setIdSelectedAgent(null);
         navigate(`/admin/bot`, { state: { backgroundLocation: location } });
       },
     },
@@ -1783,7 +1695,6 @@ console.log('messages desde chatbody',agentId)
         setLastMessageTime(Date.now())
       }
 
-      // Scroll automático hacia abajo cuando hay nuevos mensajes
       if (messageContainerRef.current) {
         setTimeout(() => {
           messageContainerRef.current.scrollTop = messageContainerRef.current?.scrollHeight;
@@ -1795,18 +1706,15 @@ console.log('messages desde chatbody',agentId)
 
 
   useEffect(() => {
-    // Cancelar cualquier síntesis de voz en curso si está silenciado
     if (muted) {
       window.speechSynthesis.cancel();
       return;
     }
 
-    // Solo reproducir si hay un mensaje nuevo y no está silenciado
     if (lastMessageText && !muted && iniVoice) {
       const timeoutId = setTimeout(() => {
         const currentTime = Date.now()
         if (currentTime - lastMessageTime >= 3000) {
-          console.log('lastMessageText', lastMessageText)
           const currentMessage = lastMessageText?.replaceAll('\n', ' ')
           const utterance = new SpeechSynthesisUtterance(currentMessage)
           utterance.lang = 'es-ES'
@@ -1819,7 +1727,6 @@ console.log('messages desde chatbody',agentId)
       }
     }
 
-    // Inicializar el estado de voz solo una vez
     if (!iniVoice) {
       setIniVoice(true)
     }
@@ -1866,7 +1773,6 @@ console.log('messages desde chatbody',agentId)
     const selectedChatId = localStorage.getItem('selectedChatId');
     const noMessages = messages?.length === 0;
     const shouldShow = !isAgentPopup && !selectedChatId;
-console.log('noMessages',noMessages)
     if (shouldShow) {
       if (windowWidth >= 768) {
         setShouldRenderActions(!inputValue && noMessages);
@@ -1885,12 +1791,10 @@ console.log('noMessages',noMessages)
 
 
 
-  // Cargar la memoria de mensajes al inicializar
   useEffect(() => {
     loadMessageHistory();
   }, []);
 
-  // Inicializar el índice de navegación cuando se carga la memoria
   useEffect(() => {
     if (messageHistory.length > 0) {
       setHistoryIndex(messageHistory.length);
@@ -1944,8 +1848,6 @@ console.log('noMessages',noMessages)
       sendTranscriptIfReady()
     }
 
-    // ----------------------------
-
     return () => {
       recognition.stop();
 
@@ -1968,9 +1870,6 @@ console.log('noMessages',noMessages)
   }, []);
 
 
-  // const messageContainerRef = useRef(null);
-
-
 
   useEffect(() => {
     const container = messageContainerRef.current;
@@ -1985,8 +1884,7 @@ console.log('noMessages',noMessages)
       let closestIndex = -1;
       let smallestDistance = Infinity;
 
-      // Umbral para la distancia mínima al tope del contenedor
-      const threshold = 25; // Pixeles adicionales antes de hacer el cambio
+      const threshold = 25;
 
       for (let i = 0; i < entries.length; i++) {
         const [label, el] = entries[i];
@@ -1994,10 +1892,8 @@ console.log('noMessages',noMessages)
 
         const rect = el.getBoundingClientRect();
 
-        // Distancia entre el top del elemento y el top del contenedor
         const distanceFromTop = rect.top - containerTop;
 
-        // Consideramos solo los elementos que están dentro del umbral
         if (distanceFromTop <= -threshold) {
           const absDistance = Math.abs(distanceFromTop);
 
@@ -2015,7 +1911,6 @@ console.log('noMessages',noMessages)
           setActiveDateLabel(newLabel);
         }
       } else if (entries.length > 0) {
-        // Fallback: si ninguno ha pasado el top, usa el primero
         const [firstLabel] = entries[0];
         if (firstLabel !== activeDateLabel) {
           setActiveDateLabel(firstLabel);
@@ -2024,7 +1919,7 @@ console.log('noMessages',noMessages)
     };
 
     container.addEventListener("scroll", handleScroll);
-    handleScroll(); // Ejecutar inicialmente
+    handleScroll(); 
 
     return () => container.removeEventListener("scroll", handleScroll);
   }, [messages]);
@@ -2060,11 +1955,8 @@ console.log('noMessages',noMessages)
     if (messages?.length > 0) {
       const reversedIndex = messages.slice().reverse().findIndex(message => message.type == "me" && message.text.includes("sk-"));
       const realIndex = reversedIndex === -1 ? -1 : messages?.length - 1 - reversedIndex;
-      // console.log('findToken',realIndex)
       if (messages?.length > realIndex + 1) {
         const tokenAccepted = messages[realIndex + 1].type == "bot" && messages[realIndex + 1].text.includes('El token ha sido ingresado correctamente. ¡Acceso autorizado!')
-        // const tokenAccepted = false
-        // console.log('tokenAccepted',tokenAccepted)
         if (tokenAccepted) {
           const token = messages[realIndex].text
           const fined = tokens?.tokens?.find(tok => tok.token == token)
@@ -2079,7 +1971,6 @@ console.log('noMessages',noMessages)
     }
   }, [messages])
 
-  // const options = user?.tokens?.map(tok => {return {icon: TokenOpenAI, text:tok.token}})
 
 
 
@@ -2091,14 +1982,11 @@ console.log('noMessages',noMessages)
 
   const [expandedMessages, setExpandedMessages] = useState(new Set())
 
-  // Function to navigate between sections in MessageDoc
   const navigateToSection = (direction = 'next') => {
-    // Find the MessageDoc component in the DOM
     const messageDocContainer = document.querySelector('[class^="messageDocContainer"]');
     if (messageDocContainer) {
       const editor = messageDocContainer.querySelector('[class^="editor_"]');
 
-      console.log('editor', editor)
       if (editor) {
         const sections = Array.from(editor.querySelectorAll('section'));
         const currentIndex = sections.findIndex(section => section.id === selectedSectionId);
@@ -2127,19 +2015,14 @@ console.log('noMessages',noMessages)
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [hasBeenManuallyTriggered, setHasBeenManuallyTriggered] = useState(false);
 
-  // Debug: Log state changes
   const [showAppIndicator, setShowAppIndicator] = useState(false);
   const [selectedAppData, setSelectedAppData] = useState(null);
 
-  // Obtener el archivo seleccionado del estado de Redux
   const { selectedFile, selectedLines, status: statusApp } = useSelector(state => state.docs.app);
 
-  // Sincronizar selectedFolderPath con el estado de Redux
   useEffect(() => {
     if (selectedFile && selectedFile !== selectedFolderPath) {
       setSelectedFolderPath(selectedFile);
-      // NO mostrar automáticamente el indicador de carpeta
-      // Solo se mostrará cuando se seleccione una línea en el Monaco Editor
     }
   }, [selectedFile, selectedFolderPath]);
 
@@ -2148,23 +2031,12 @@ console.log('noMessages',noMessages)
     console.log('🔍 statusApp', statusApp);
   }, [statusApp]);
 
-  // useEffect(() => {
-  //   if (status === 'expanded') {
-  //     setShowAppIndicator(true);
-  //   } else {
-  //     setShowAppIndicator(false);
-  //   }
-  // }, [status]);
 
-  // Función para detectar si un path es una carpeta
   const isFolderPath = (path) => {
     if (!path) return false;
-    // Verificar si el path termina con '/' o no tiene extensión de archivo
     return path.endsWith('/') || !path.includes('.') || path.split('/').pop().indexOf('.') === -1;
   };
 
-  // Mostrar folder indicator cuando se selecciona una carpeta o se seleccionan líneas
-  // PERO solo si ya se ha mostrado antes (no al inicio)
   useEffect(() => {
     console.log('🔍 FolderIndicator Debug:', {
       isInitialLoad,
@@ -2174,7 +2046,6 @@ console.log('noMessages',noMessages)
       showFolderIndicator
     });
 
-    // Solo marcar como activado manualmente si hay una selección real de líneas (no solo cursor)
     if (selectedLines && !isInitialLoad && !hasBeenManuallyTriggered) {
       const { startLine, endLine, startColumn, endColumn } = selectedLines;
       if (startLine !== endLine || startColumn !== endColumn) {
@@ -2183,14 +2054,12 @@ console.log('noMessages',noMessages)
       }
     }
 
-    // No mostrar en la carga inicial o si no ha sido activado manualmente
     if (isInitialLoad) {
       console.log('🚫 FolderIndicator: Bloqueado por carga inicial');
-      setShowFolderIndicator(false); // Forzar que esté oculto al inicio
+      setShowFolderIndicator(false); 
       return;
     }
 
-    // Solo mostrar si ha sido activado manualmente O si hay una selección real de líneas
     const hasRealSelection = selectedLines && (() => {
       const { startLine, endLine, startColumn, endColumn } = selectedLines;
       return startLine !== endLine || startColumn !== endColumn;
@@ -2203,64 +2072,51 @@ console.log('noMessages',noMessages)
     }
 
     if (selectedFile) {
-      // Verificar si es una carpeta
       const isFolder = isFolderPath(selectedFile);
 
       if (isFolder) {
-        // Si es una carpeta, mostrar el folder indicator
         console.log('📁 FolderIndicator: Mostrando carpeta');
         setShowFolderIndicator(true);
       } else if (selectedLines) {
-        // Si es un archivo y hay líneas seleccionadas, verificar que hay una selección real
         const { startLine, endLine, startColumn, endColumn } = selectedLines;
         if (startLine !== endLine || startColumn !== endColumn) {
           console.log('📄 FolderIndicator: Mostrando archivo con líneas seleccionadas');
           setShowFolderIndicator(true);
         } else {
-          // Si solo hay cursor (sin selección), mantener el folder indicator visible
-          // para archivos seleccionados
           console.log('📄 FolderIndicator: Mostrando archivo con cursor');
           setShowFolderIndicator(true);
         }
       } else {
-        // Si es un archivo pero no hay líneas seleccionadas, mostrar el folder indicator
-        // para que el usuario pueda interactuar con el archivo
         console.log('📄 FolderIndicator: Mostrando archivo sin líneas');
         setShowFolderIndicator(true);
       }
     } else {
-      // Si no hay archivo seleccionado, ocultar el folder indicator
       console.log('🚫 FolderIndicator: Ocultando - no hay archivo seleccionado');
       setShowFolderIndicator(false);
     }
   }, [selectedLines, selectedFile, isInitialLoad, hasBeenManuallyTriggered]);
 
-  // Marcar que ya no es la carga inicial después de un delay más largo
   useEffect(() => {
     console.log('⏰ FolderIndicator: Iniciando timer de 3 segundos');
     const timer = setTimeout(() => {
       console.log('✅ FolderIndicator: Timer completado, permitiendo mostrar');
       setIsInitialLoad(false);
-    }, 3000); // Aumentado a 3 segundos
+    }, 3000); 
     return () => clearTimeout(timer);
   }, []);
 
-  // Asegurar que el FolderIndicator esté oculto al inicio
   useEffect(() => {
     console.log('🚫 FolderIndicator: Forzando estado inicial a false');
     setShowFolderIndicator(false);
   }, []);
 
-  // Función para manejar clics fuera del área de la aplicación
   const handleClickOutside = useCallback((event) => {
-    // Verificar si el clic fue en el área del chat o en el FileExplorer
     const isChatArea = event.target.closest('[class*="chat"]');
     const isFileExplorer = event.target.closest('[class*="FileExplorer"]');
     const isFolderIndicator = event.target.closest('[class*="folderIndicator"]') ||
       event.target.closest('[class*="FolderIndicator"]') ||
       event.target.closest('[class*="folderIndicatorContainer"]');
 
-    // Solo cerrar si el clic fue fuera del área del chat, FileExplorer y FolderIndicator
     if (!isChatArea && !isFileExplorer && !isFolderIndicator && showFolderIndicator) {
       setShowFolderIndicator(false);
     }
@@ -2279,23 +2135,18 @@ console.log('noMessages',noMessages)
 
   const handleFileUpdateCallback = useCallback(async (operation, path, content, appId, timestamp) => {
 
-    // Solo actualizar el estado local con Redux slices
     try {
       if (operation === 'createFile') {
-        // Añadir nuevo archivo al estado
         dispatch(setAppFiles(prevFiles => ({ ...prevFiles, [path]: content || '' })));
       } else if (operation === 'editFile') {
-        // Actualizar archivo existente
         dispatch(setAppFiles(prevFiles => ({ ...prevFiles, [path]: content || '' })));
       } else if (operation === 'deleteFile') {
-        // Eliminar archivo del estado
         dispatch(setAppFiles(prevFiles => {
           const updatedFiles = { ...prevFiles };
           delete updatedFiles[path];
           return updatedFiles;
         }));
       } else if (operation === 'renameFile') {
-        // Renombrar archivo
         const oldPath = path;
         const newPath = content?.newPath;
         if (newPath) {
@@ -2310,14 +2161,12 @@ console.log('noMessages',noMessages)
         }
       }
 
-      // Actualizar el mensaje específico con el timestamp
       if (timestamp) {
         setMessages(prevMessages => {
           return prevMessages.map(message => {
             if (message.timestamp === timestamp && message.appId === appId) {
               return {
                 ...message,
-                // Preservar el contenido existente y actualizar si es necesario
                 text: message.text || message.text
               };
             }
@@ -2334,7 +2183,6 @@ console.log('noMessages',noMessages)
   const handleAddDocument = useCallback(async (originalFilePath, customNewFilePath = null) => {
 
     try {
-      // Buscar el mensaje que contiene la aplicación actual
       const appMessage = messages.find(msg => msg.appId);
 
       if (!appMessage) {
@@ -2342,26 +2190,21 @@ console.log('noMessages',noMessages)
         return;
       }
 
-      // Obtener el directorio del archivo seleccionado
       const directory = originalFilePath.substring(0, originalFilePath.lastIndexOf('/'));
       const fileName = originalFilePath.split('/').pop();
 
-      // Usar el path personalizado si se proporciona, sino generar uno
       let newFilePath;
       if (customNewFilePath) {
         newFilePath = customNewFilePath;
       } else {
-        // Generar un nombre único para el nuevo archivo
         const timestamp = Date.now();
         const newFileName = `${fileName.replace(/\.[^/.]+$/, '')}_copy_${timestamp}${fileName.includes('.') ? fileName.substring(fileName.lastIndexOf('.')) : ''}`;
         newFilePath = `${directory}/${newFileName}`;
       }
 
-      // Crear archivo vacío directamente en Redux
       dispatch(createAppFile({ path: newFilePath, content: '' }));
 
 
-      // También sincronizar con el backend si es necesario
       if (appMessage.appId) {
         try {
           await handleFileUpdate('createFile', newFilePath, '', appMessage.appId);
@@ -2370,11 +2213,9 @@ console.log('noMessages',noMessages)
         }
       }
 
-      // Actualizar el mensaje local para que el FileExplorer se actualice
       setMessages(prevMessages => {
         return prevMessages.map(message => {
           if (message.appId) {
-            // Asegurarse de que la estructura existe
             const updatedText = message.text || {};
             const updatedFiles = { ...updatedText.files, [newFilePath]: '' };
             return {
@@ -2391,12 +2232,11 @@ console.log('noMessages',noMessages)
 
     } catch (error) {
       console.error('❌ Error creating document:', error);
-      throw error; // Re-lanzar el error para que el FolderIndicator lo maneje
+      throw error; 
     }
   }, [messages, dispatch, handleFileUpdate]);
 
 
-  // Función auxiliar para obtener la extensión del archivo
   const getFileExtension = (filePath) => {
     const ext = filePath.split('.').pop().toLowerCase();
     switch (ext) {
@@ -2421,19 +2261,14 @@ console.log('noMessages',noMessages)
     }
   };
 
-  // Función para abrir el ChatView con el elemento seleccionado
   const handleOpenChatInChatView = useCallback((selectedPath, selectedLines) => {
-    // Crear un mensaje inicial basado en el elemento seleccionado
     let initialMessage = '';
 
     if (isFolderPath(selectedPath)) {
-      // Si es una carpeta
       initialMessage = `Necesito ayuda con la carpeta: ${selectedPath}`;
     } else {
-      // Si es un archivo
       initialMessage = `Necesito ayuda con el archivo: ${selectedPath}`;
 
-      // Agregar información sobre las líneas seleccionadas si existen
       if (selectedLines) {
         const { startLine, endLine } = selectedLines;
         if (startLine === endLine) {
@@ -2443,27 +2278,22 @@ console.log('noMessages',noMessages)
         }
       }
 
-      // Agregar información sobre el tipo de archivo
       const fileType = getFileExtension(selectedPath);
       initialMessage += `\n\nEs un archivo de tipo: ${fileType}`;
     }
 
-    // Establecer el mensaje inicial en el input
     setInputValue(initialMessage);
 
-    // Hacer foco en el textarea
     if (textareaRef.current) {
       textareaRef.current.focus();
     }
 
-    // Cerrar el folder indicator
     setShowFolderIndicator(false);
 
     console.log('🚀 ChatView abierto con mensaje inicial:', initialMessage);
   }, [isFolderPath, getFileExtension, setInputValue, setShowFolderIndicator]);
 
 
-  // Estados para el scraping
   const [scrapingStatus, setScrapingStatus] = useState('loading');
   const [scrapingData, setScrapingData] = useState({
     url: '',
@@ -2473,11 +2303,9 @@ console.log('noMessages',noMessages)
     results: []
   });
 
-  // Funciones para manejar el scraping
   const handleScrapingStatusChange = (newStatus) => {
     setScrapingStatus(newStatus);
 
-    // Si volvemos al estado loading, limpiar datos
     if (newStatus === 'loading') {
       setScrapingData({
         url: '',
@@ -2512,9 +2340,7 @@ console.log('noMessages',noMessages)
 
       if (response.ok) {
         const result = await response.json();
-        console.log('Template guardado:', result);
 
-        // Actualizar el estado local
         setScrapingData(prev => ({
           ...prev,
           template: result.template
@@ -2533,7 +2359,6 @@ console.log('noMessages',noMessages)
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      // Enviar mensaje al chat para ejecutar el scraping
       const scrapingMessage = {
         text: `Ejecutar scraping con template: ${template.name}`,
         type: 'scraping_execute',
@@ -2562,7 +2387,6 @@ console.log('noMessages',noMessages)
       }
     }
 
-    // Chequea al montar y al hacer scroll/resize
     checkPosicion();
     window.addEventListener("scroll", checkPosicion);
     window.addEventListener("resize", checkPosicion);
@@ -3024,7 +2848,6 @@ console.log('noMessages',noMessages)
                                         <button
                                           className={styles.viewDocButton}
                                           onClick={() => {
-                                            console.log('ertyt', message)
                                             dispatch(setMessageDocsShow(true));
                                             dispatch(setMessageDocsData(message.text.html));
                                             dispatch(setMessageDocsDocId(message.docId));
@@ -3608,7 +3431,6 @@ console.log('noMessages',noMessages)
                         <button
                           className={styles.sectionActionBtn}
                           onClick={() => {
-                            // Navigate to previous section
                             navigateToSection('prev');
                           }}
                           title="Previous Section (↑)"
@@ -3618,7 +3440,6 @@ console.log('noMessages',noMessages)
                         <button
                           className={styles.sectionActionBtn}
                           onClick={() => {
-                            // Navigate to next section
                             navigateToSection('next');
                           }}
                           title="Next Section (↓)"
@@ -3700,13 +3521,10 @@ console.log('noMessages',noMessages)
                     setInputValue(e.target.value);
                     setShowInfoMessage(false);
 
-                    // Si el usuario está escribiendo manualmente y no está navegando por memoria,
-                    // resetear el índice de navegación
                     if (!isNavigatingHistory) {
                       setHistoryIndex(messageHistory.length);
                     }
 
-                    // Si el usuario borra todo el texto, permitir navegación
                     if (e.target.value === '') {
                       setIsNavigatingHistory(false);
                     }
@@ -3714,17 +3532,14 @@ console.log('noMessages',noMessages)
                   onKeyDown={(e) => {
                     if (e.ctrlKey || e.altKey) {
                       e.stopPropagation();
-                      // e.preventDefault();
                       return;
                     }
 
-                    // Prevent Shift+/ from opening chat explorer when in textarea
                     if (e.shiftKey && e.key === "/") {
                       e.stopPropagation();
                       return;
                     }
 
-                    // Navegación por la memoria de mensajes
                     if (e.key === "ArrowUp" && !e.shiftKey && !e.ctrlKey && !e.altKey) {
                       e.preventDefault();
                       navigateHistoryUp();
@@ -3737,7 +3552,6 @@ console.log('noMessages',noMessages)
                       return;
                     }
 
-                    // Si el usuario está escribiendo, desactivar la navegación por memoria
                     if (e.key !== "ArrowUp" && e.key !== "ArrowDown" && e.key !== "Enter") {
                       setIsNavigatingHistory(false);
                     }
@@ -3745,7 +3559,6 @@ console.log('noMessages',noMessages)
                     if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault();
 
-                      // Guardar el mensaje en la memoria antes de enviarlo
                       if (inputValue && inputValue.trim() !== '') {
                         saveMessageToHistory(inputValue);
                       }
@@ -3756,13 +3569,6 @@ console.log('noMessages',noMessages)
 
                       if (itemsSelected?.length > 0) {
 
-                        // text = [{
-                        //   text: 'part1',
-                        //   indice: {
-                        //     start: 10,
-                        //     end: 235
-                        //   }
-                        // }]
 
                         const items = itemsSelected.map(item => {
                           if (item.contactName) {
@@ -3783,10 +3589,7 @@ console.log('noMessages',noMessages)
                           agentName: selectedAgent?.name,
                           agentId: selectedAgent?._id,
                           isRAG: items,
-                          // docId: {
-                          //   id: '123',
-                          //   html: '<h2>hello world</h2>'
-                          // }
+                   
                         });
                       } else {
                         handleChat({
@@ -4008,7 +3811,6 @@ console.log('noMessages',noMessages)
                           }
                           className={`${styles.sendMessageBtn}`}
                           onClick={() => {
-                            console.log('isLoadBotisLoadBot', isLoadBot)
                             if (!isLoadBot) {
                               handleChat({
                                 text: inputValue,
@@ -4016,8 +3818,6 @@ console.log('noMessages',noMessages)
                                 agentId: selectedAgent?._id,
                                 file: filePayload,
                               });
-                              // setFilePayload(null);
-                              // setFileInfo(null);
                             } else {
                               setIsPaused((prev) => !prev);
                             }
@@ -4208,18 +4008,11 @@ const ChatView = ({ }) => {
   const { selectedSectionId } = useSelector((state) => state.docs);
 
   const [menuOpenChat, setMenuOpenChat] = useState(false);
-  // const [showDeleteChatsAgents, setShowDeleteChatsAgents] = useState(false);
-  // const [typeDeleteChatsAgents, setSTypeDeleteChatsAgents] = useState(null);
-  // const [varianteDeleteChatsAgent, setVarianteDeleteChatsAgent] = useState('confirm')
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState(``);
-  // const [selectedAgent, setSelectedAgent] = useState(null);
-  // const [selectedLanguage, setlanguage] = useState(null);
-  // const [selectedChatAgentToDelete, setSelectedChatAgentToDelete] = useState(null);
   const { selectedAgent, currentChat, loading, chatList, setChatList, emptyChat } = useSelector((state) => state.chat);
 
   const [chatAgentId, setChatAgentId] = useState(null);
-  // const [chats, setChats] = useState([]);
   const { question, user, totalNotification, showAutomation, tokens } = useSelector((state) => state.user, shallowEqual);
   const location = useLocation();
   const [newChat, setNewChat] = useState()
@@ -4228,7 +4021,6 @@ const ChatView = ({ }) => {
   const [selectItemCount, setSelectItemCount] = useState(0)
   const [showMiniProfileModal, setShowMiniProfileModal] = useState()
   const [itemsSelected, setItemsSelected] = useState([])
-  // const { rowId, selectedAgentState } = location.state || {};
 
   const [isLoadBot, setIsLoadBot] = useState(false);
   const [showCorporativeModal, setShowCorporativeModal] = useState(false);
@@ -4236,16 +4028,12 @@ const ChatView = ({ }) => {
   const [corporativeMessage, setCorporativeMessage] = useState("");
   const [autoClear, setAutoClear] = useState(false)
   const [searchInWeb, setSearchInWeb] = useState(false)
-  // const [groupedMessages, setGroupedMessages] = useState([])
   const [filePayload, setFilePayload] = useState(null);
   const [tokenInput, setTokenInput] = useState(0)
   const [tokenOutput, setTokenOutput] = useState(0)
   const [timeToFinishResponse, setTimeToFinishResponse] = useState(0)
   const [finishedResponseBot, setFinishedResponseBot] = useState(false)
   const [showInfoMessage, setShowInfoMessage] = useState(false)
-
-  // const [showNewContact, setShowNewContact] = useState(false);
-  // const [initialChatTriggered, setInitialChatTriggered] = useState(false);
 
 
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
@@ -4258,7 +4046,6 @@ const ChatView = ({ }) => {
   const [showNewAgent, setShowNewAgent] = useState(
     location.state?.showAgent || false
   );
-  // const [swiped, setSwiped] = useState(false);
   const [idSelectedAgent, setIdSelectedAgent] = useState(null);
   const [userData, setUserData] = useState({
     Capabilities: [],
@@ -4266,10 +4053,6 @@ const ChatView = ({ }) => {
     tone: 3,
     answer: 3,
   });
-  // const [selectedFileS3, setSelectedFileS3] = useState(null);
-  // const [fileNameS3, setFileNameS3] = useState(null);
-
-  // const isMobile = windowWidth <= 768;
 
   const handleSelectItem = (item) => {
     const prev = inputValue.split("@").slice(0, -1).join("@")
@@ -4279,7 +4062,6 @@ const ChatView = ({ }) => {
   }
 
   const [isPaused, setIsPaused] = useState(false);
-  // const [stateAutomate, setStateAutomate] = useState(null)
 
 
   const isPausedRef = useRef(false);
@@ -4287,13 +4069,6 @@ const ChatView = ({ }) => {
   useEffect(() => {
     isPausedRef.current = isPaused;
   }, [isPaused]);
-
-
-  // const waitWhilePaused = async () => {
-  //   while (isPausedRef.current) {
-  //     await new Promise(resolve => setTimeout(resolve, 200));
-  //   }
-  // };
 
 
   const [showReply, setShowReply] = useState({});
@@ -4306,17 +4081,11 @@ const ChatView = ({ }) => {
   const [pendingMessage, setPendingMessage] = useState(null);
   useEffect(() => {
     if (selectedAgent && pendingMessage) {
-      console.log("Reintentando mensaje pendiente...");
       handleChat({
         text: pendingMessage.text,
         agent: selectedAgent?.name,
         agentId: selectedAgent?._id,
       })
-      // handleSendMessage({
-      //   ...pendingMessage,
-      //   agentName: selectedAgent.name,
-      //   agentId: selectedAgent._id,
-      // });
       setPendingMessage(null);
     }
   }, [selectedAgent, pendingMessage]);
@@ -4340,8 +4109,6 @@ const ChatView = ({ }) => {
 
 
     if (agentName == "" || agentName == undefined) {
-      // Guardar mensaje pendiente
-      console.log('no hay agente, colocando en pendiente esto:', text)
       setPendingMessage({
         text,
         type,
@@ -4362,29 +4129,17 @@ const ChatView = ({ }) => {
       setIsLoadBot(true);
       setFinishedResponseBot(false)
 
-      // const lastMessage = messages[messages.length - 1]
-
-      // const lastMessage = messages.pop()
-      // const lastBotMessage = messages.filter(message => message.type === 'bot').pop()
-
-
-      // if (autoClear && !lastMessage?.threadId) {
       if (autoClear && type !== 'fn') {
         setMessages([])
       }
 
 
-      console.log('type', type)
-
       if (type !== 'fn' && (text || showReply?.timestamp || record)) {
-        console.log('erftghythgthtrfdef')
         setMessages((prevMessages) => {
           const newMessages = [
             ...prevMessages,
             {
-
               text: text || "",
-              // type: "me",
               type: type || "me",
               agent: agentName,
               fileName: file?.name,
@@ -4420,7 +4175,6 @@ const ChatView = ({ }) => {
       let appId = null
       let scrapId = null
 
-      console.log('last message', messages[messages.length - 1])
       if (newChat) {
         setMessages("");
       } else {
@@ -4431,10 +4185,8 @@ const ChatView = ({ }) => {
         scrapId = lastMessage?.scrapId || null
       }
 
-      // Si existe selectedSectionId, modificar el docId
       if (selectedSectionId) {
         docId = `docId_${selectedSectionId}`
-        console.log('Enviando docId con sección:', docId)
       }
 
       const startTime = Date.now();
@@ -4461,7 +4213,6 @@ const ChatView = ({ }) => {
       }).then((response) => {
 
         if (response.ok) {
-          // const reader = response.body.getReader();
           readerMessageRef.current = response.body.getReader();
 
           const decoder = new TextDecoder();
@@ -4513,10 +4264,8 @@ const ChatView = ({ }) => {
                 isAudio && (newMessages[newMessages.length - 1].isAudio = isAudio);
                 isOnline && (newMessages[newMessages.length - 1].isOnline = isOnline);
                 isViewer && (newMessages[newMessages.length - 1].isViewer = isViewer);
-                // isDoc && (newMessages[newMessages.length - 1].isDoc = isDoc);
                 isRAG && (newMessages[newMessages.length - 1].isRAG = isRAG);
                 threadId && (newMessages[newMessages.length - 1].threadId = threadId);
-                // docId && (newMessages[newMessages.length - 1].docId = docId);
                 replyId && (newMessages[newMessages.length - 1].replyId = replyId);
                 docId && (newMessages[newMessages.length - 1].docId = docId);
                 appId && (newMessages[newMessages.length - 1].appId = appId);
@@ -4537,7 +4286,6 @@ const ChatView = ({ }) => {
                   ...(isAudio && { isAudio: isAudio }),
                   ...(isOnline && { isOnline: isOnline }),
                   ...(isViewer && { isViewer: isViewer }),
-                  // ...(isDoc && { isDoc: isDoc }),
                   ...(isRAG && { isRAG: isRAG }),
                   ...(threadId && { threadId: threadId }),
                   ...(docId && { docId: docId }),
@@ -4554,7 +4302,6 @@ const ChatView = ({ }) => {
 
           const processStream = async () => {
             while (true) {
-              // Verificar si está pausado antes de leer
               if (isPausedRef.current) {
                 await new Promise(resolve => setTimeout(resolve, 100));
                 continue;
@@ -4566,7 +4313,6 @@ const ChatView = ({ }) => {
                 setIsLoadBot(false);
                 dispatch(fetchByMenu({ query: searchTermState }));
                 dispatch(getAgents({ token }));
-                console.log('buscando chat')
                 break;
               }
 
@@ -4583,13 +4329,6 @@ const ChatView = ({ }) => {
                     const chunk = JSON.parse(line);
                     const { text, type, threadId, docId, appId, scrapId, timestamp } = chunk.data;
                     setTokenOutput((prev) => Number(prev || 0) + Number(chunk?.data?.output.token));
-
-                    console.log("chunk", text)
-                    console.log("threadId", threadId)
-                    console.log("docId", docId)
-                    console.log("appId", appId)
-                    console.log("scrapId", scrapId)
-                    console.log("type", type)
 
                     setShowInfoMessage(true)
 
@@ -4678,12 +4417,10 @@ const ChatView = ({ }) => {
                         });
                       }
                     } else if (type == "table") {
-                      console.log('table', text)
                       insertMessage({ text, isTable: true, threadId, timestamp });
                     } else if (type === "automate") {
                       insertMessage({ text, isAutomate: true, threadId, timestamp });
                     } else if (type === "api") {
-                      console.log('is api consulta nueva en axios para que funcione lo nuevo ver donde se ejcuta')
                       insertMessage({ text, isApi: true, threadId, timestamp, url: text.url });
                     } else if (type == "voice") {
                       insertMessage({ text, isVoice: true, threadId, timestamp });
@@ -4709,8 +4446,6 @@ const ChatView = ({ }) => {
                     } else if (type == "viewer") {
                       insertMessage({ text, isViewer: true, threadId, timestamp });
                     } else if (type == "doc") {
-                      // Activar el componente MessageDoc con el contenido del documento
-                      // console.log('doccccccc', text)
                       let html = ''
                       if (text.status == 200) {
                         html = text.html
@@ -4732,17 +4467,11 @@ const ChatView = ({ }) => {
                         setMessages(updateMessages)
                       }
 
-
-                      // dispatch(setMessageDocsShow(true));
-                      // dispatch(setMessageDocsData(html));
                       insertMessage({ text, docId: text.id, timestamp });
                     } else if (type == "app") {
-
-                      console.log('type app', text)
-                      console.log('type app', appId)
                       insertMessage({ text, appId, timestamp });
                     } else if (type == "fn") {
-                      if (text && text.status == 500) { // cancelApiScraping  
+                      if (text && text.status == 500) {
                         const updateMessages = messages.map(message => {
                           if (message.timestamp === text.timestamp) {
                             return {
@@ -4756,14 +4485,14 @@ const ChatView = ({ }) => {
                           return message
                         }).filter(Boolean)
                         setMessages(updateMessages)
-                      } else if (text && text.status == 201) { // createApiScraping
+                      } else if (text && text.status == 201) { 
                         const updateMessages = messages.map(message => {
                           if (message.timestamp !== text.timestamp) {
                             return message
                           }
                         }).filter(Boolean)
                         setMessages(updateMessages)
-                      } else if (text && text.status == 202) { // createTableFromApi
+                      } else if (text && text.status == 202) {
                         const updateMessages = messages.map(message => {
                           if (message.timestamp !== text.timestamp) {
                             return message
@@ -4799,7 +4528,6 @@ const ChatView = ({ }) => {
 
 
   const handleChat = (action) => {
-    // setIsLoadBot(true);
     if (action.id == 0) {
       navigate(`/admin/bot`, { state: { backgroundLocation: location } });
       setUserData({
@@ -4828,7 +4556,6 @@ const ChatView = ({ }) => {
     } else if (action.id == 6) {
       navigate(`/contact`);
     } else if (action.id !== 0) {
-      console.log('enviando este mensaje:', action)
       handleSendMessage({
         text: action.text,
         agentName: selectedAgent?.name,
@@ -4837,19 +4564,14 @@ const ChatView = ({ }) => {
       });
     }
 
-    // Añadir manejo de mensajes de scraping
     if (action.type === 'scraping_execute') {
-      // El backend manejará la ejecución del scraping
-      // Aquí solo enviamos el mensaje normal
       const messageData = {
         text: action.text,
         agent: action.agent || selectedAgent?.name,
         agentId: action.agentId || selectedAgent?._id,
         file: filePayload,
-        scrapingTemplate: action.template // Añadir el template al mensaje
+        scrapingTemplate: action.template 
       };
-
-      // Continuar con el flujo normal...
     }
   };
 
@@ -4908,21 +4630,9 @@ const ChatView = ({ }) => {
       setContainsArroba(false)
     }
 
-    // Si el input está vacío, permitir navegación por memoria
-    // if (inputValue === '') {
-    //   setIsNavigatingHistory(false);
-    // }
+
   }, [inputValue])
 
-  // useEffect(() => {
-  //   dispatch(
-  //     getAgentById({
-  //       idSelectedAgent: agentId,
-  //       setUserData: setSelectedAgent,
-  //       setlanguage,
-  //     })
-  //   );
-  // }, [agentId]);
 
   useEffect(() => {
     if (emptyChat) {
@@ -4966,9 +4676,7 @@ const ChatView = ({ }) => {
 
 
   useEffect(() => {
-    console.log('134543451111qqqq', question, location?.state?.typeAutomate)
 
-    // if(question && location?.state?.typeAutomate && location?.state?.selectedAgentState){
     if (question && location?.state?.typeAutomate) {
 
       setMessages(prev => [
@@ -4981,12 +4689,10 @@ const ChatView = ({ }) => {
     }
   }, [location.state, question]);
 
-  // Efecto para manejar mensaje inicial desde FolderIndicator
   useEffect(() => {
     console.log('🚀 Enviando mensaje inicial desde FolderIndicator:', location?.state);
     if (location?.state?.initialMessage && selectedAgent?._id) {
 
-      // Enviar el mensaje inicial automáticamente
       handleSendMessage({
         text: location.state.initialMessage,
         agentName: selectedAgent?.name,
@@ -4994,7 +4700,6 @@ const ChatView = ({ }) => {
         newChat: true
       });
 
-      // Limpiar el estado para evitar reenvíos
       navigate(location.pathname, { replace: true });
     }
   }, [location?.state?.initialMessage, selectedAgent?._id]);
@@ -5023,8 +4728,6 @@ const ChatView = ({ }) => {
         itemsSelected={itemsSelected}
         setItemsSelected={setItemsSelected}
         handleSendMessage={handleSendMessage}
-        // stateAutomate={stateAutomate} 
-        // setStateAutomate={setStateAutomate}
         user={user}
         tokens={tokens}
         isLoadBot={isLoadBot}
@@ -5036,13 +4739,9 @@ const ChatView = ({ }) => {
         setMessages={setMessages}
         inputValue={inputValue}
         setInputValue={setInputValue}
-        // setShowNewAgent={setShowNewAgent}
-        // setUserData={setUserData}
         setIdSelectedAgent={setIdSelectedAgent}
-        // setSelectedAgent={setSelectedAgent}
         selectedAgent={selectedAgent}
         userData={userData}
-        // setChatAgentId={setChatAgentId}
         chatId={chatId}
         autoClear={autoClear}
         setAutoClear={setAutoClear}
@@ -5073,39 +4772,16 @@ const ChatView = ({ }) => {
       {showNewAgent && (
         <NewAgentComponent
           setShowNewAgent={setShowNewAgent}
-          // idSelectedAgent={idSelectedAgent}
           setUserData={setUserData}
           userData={userData}
           chatAgentId={chatAgentId}
-        // setSelectedAgent={setSelectedAgent}
         />
       )}
 
       {showCorporativeModal && (
         <SelectAgentModal
           setState={setShowCorporativeModal}
-        // setSelectedAgent={setSelectedAgent}
-        // selectedAgent={selectedAgent}
-        // userData={userData}
-        // setChatAgentId={setChatAgentId}
-        // chatId={chatId}
-        // autoClear={autoClear}
-        // setAutoClear={setAutoClear}
-        // setSearchInWeb={setSearchInWeb}
-        // searchInWeb={searchInWeb}
-        // currentChat={currentChat}
-        // tokenInput={tokenInput}
-        // tokenOutput={tokenOutput}
-        // timeToFinishResponse={timeToFinishResponse}
-        // newChat={newChat}
-        // setNewChat={setNewChat}
-        // filePayload={filePayload} setFilePayload={setFilePayload}
-        // setContainsArroba={setContainsArroba}
-        // containsArroba={containsArroba}
-        // handleSelectItem={handleSelectItem}
-        // setTokenInput={setTokenInput}
-        // setTokenOutput={setTokenOutput}
-        // setTimeToFinishResponse={setTimeToFinishResponse}
+       
         />
       )}
 
@@ -5604,7 +5280,6 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
     }
   };
 
-  // Create blob and URL when component mounts or audioBlob changes
   useEffect(() => {
     if (!audioBlob || !samples || !Array.isArray(samples) || samples.length === 0) {
       return;
@@ -5615,7 +5290,6 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
       const url = URL.createObjectURL(blob);
       setAudioUrl(url);
 
-      // Cleanup function to revoke the URL when component unmounts
       return () => {
         if (url) {
           URL.revokeObjectURL(url);
@@ -5691,7 +5365,6 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
             onClick={handlePause}
             title="Pausar"
             className={styles.voiceMessageBubbleButton}
-          // style={{ background: 'none', border: 'none', outline: 'none', cursor: 'pointer' }}
           >
             ⏸️
           </button>
@@ -5700,7 +5373,6 @@ const VoiceMessageBubble = ({ audioBlob, samples }) => {
             onClick={handlePlay}
             title="Reproducir"
             className={styles.voiceMessageBubbleButton}
-          // style={{ background: 'none', border: 'none', outline: 'none', cursor: 'pointer' }}
           >
             ▶️
           </button>

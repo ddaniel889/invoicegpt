@@ -21,13 +21,7 @@ const InputWithTitle = ({
   onKeyDownProp,
   inputClassname
 }) => {
-//   const placeholderStyle = `
-//   input::placeholder {
-//       font-size: ${textStyles.fontSize};
-//       font-weight: ${textStyles.fontWeight};
-//       color: ${textStyles.color};
-//   }
-// `;
+
   return (
     <div style={{ width }} className={styles.inputWithTitleContainer}>
       {title && (
@@ -39,9 +33,7 @@ const InputWithTitle = ({
         style={{ backgroundColor: bgColor, height: inputHeight }}
         className={styles.inputContainer}
       >
-        {/* <style>{placeholderStyle}</style> */}
         <input
-          // style={textStyles}
           type={type}
           placeholder={placeholder}
           value={value}

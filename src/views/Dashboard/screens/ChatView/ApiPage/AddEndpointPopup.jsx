@@ -1,7 +1,5 @@
 import React, { useState } from "react";
 import styles from "./AddEndpointPopup.module.css";
-// import { ReactComponent as IconPlay } from "./assets/icon-play.svg";
-// import { ReactComponent as IconClose } from "./assets/icon-close.svg";
 
 const AddEndpointPopup = ({ isOpen, onClose, onAddEndpoint }) => {
     const [endpointData, setEndpointData] = useState({
@@ -31,10 +29,8 @@ const AddEndpointPopup = ({ isOpen, onClose, onAddEndpoint }) => {
         setTestResult(null);
 
         try {
-            // Simulate API test - replace with actual API call
             await new Promise(resolve => setTimeout(resolve, 2000));
             
-            // Random test result for demo
             const isSuccess = Math.random() > 0.3;
             setTestResult({
                 success: isSuccess,

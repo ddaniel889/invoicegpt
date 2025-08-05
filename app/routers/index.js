@@ -14,16 +14,15 @@ const notificationRouter = require("./notifications");
 const whatsappTokenRouter = require("./whatsappToken");
 const qrCodeRouter = require("./qrCode");
 const calendarRouter = require("./calendar");
-// const kanbanRouter = require("./kanban");
 const gmailRouter = require("./gmail");
 const scrapingRouter = require("./scraping");
+const workspacesManagerRouter = require("./workspaces");
 
 
 const newsRouter = require("./news");
 
 
 mainRouter.use("/calendar", calendarRouter);
-// mainRouter.use("/kanban", kanbanRouter);
 mainRouter.use("/gmail", gmailRouter);
 
 mainRouter.use("/news", newsRouter);
@@ -42,6 +41,7 @@ mainRouter.use("/automate", automateRouter);
 mainRouter.use("/whatsappToken", whatsappTokenRouter);
 mainRouter.use("/qrCode", qrCodeRouter);
 mainRouter.use("/scraping", scrapingRouter);
+mainRouter.use("/workspace", workspacesManagerRouter);
 
 
 module.exports = mainRouter;

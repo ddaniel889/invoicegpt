@@ -1,6 +1,5 @@
 const jwt = require("jsonwebtoken");
 const { ClientError } = require("../../utils/err/errors");
-// const useragent = require("useragent");
 
 const { connectDB } = require("../../controllers/utils");
 
@@ -33,7 +32,6 @@ const authenticateToken = async (req, res, next) => {
     }
 
     const user = resp.docs[0];
-
     req.user = user;
 
     next();
@@ -49,3 +47,5 @@ const detectIAMMiddleware = (req, res, next, iam) => {
   const reqPath = req.path;
 
 };
+
+

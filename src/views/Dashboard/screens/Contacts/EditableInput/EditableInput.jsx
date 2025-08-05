@@ -181,7 +181,6 @@ const EditableInput = ({
             <div className={styles.textPopupContainer}>
               <span>{value || placeholderInput}</span>
             <div className={styles.buttonEdit} onClick={toggleEditing}>
-                {/* {isEditing ? t('save') : t('edit')} */}
                 <Pencil />
               </div>
             </div>
@@ -190,7 +189,6 @@ const EditableInput = ({
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', justifyContent: 'start' }}>
                <span style={{width:"auto"}}>{value || placeholderInput}</span>
                <div className={styles.buttonEdit} onClick={toggleEditing}>
-                {/* {isEditing ? t('save') : t('edit')} */}
                 <Pencil />
               </div>
                   </div>

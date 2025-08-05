@@ -292,9 +292,6 @@ export const fetchQRConfigurations = createAsyncThunk(
 
 
 
-// --------------------------------------------
-
-
 export const saveAppFiles = createAsyncThunk(
   "app/saveAppFiles",
   async ({ files, appId }, { getState, rejectWithValue }) => {
@@ -304,7 +301,6 @@ export const saveAppFiles = createAsyncThunk(
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
-      console.log('22222220')
       const response = await apiBackend.post('/docs/saveApp', {
         appId: appId,
         files: files,
@@ -312,7 +308,6 @@ export const saveAppFiles = createAsyncThunk(
         headers: { Authorization: `Bearer ${token}` },
       }
       );
-      console.log('response', response)
 
       return response.data.files;
     } catch (err) {
@@ -321,7 +316,6 @@ export const saveAppFiles = createAsyncThunk(
   }
 );
 
-// Obtener todos los archivos
 export const getAllAppFiles = createAsyncThunk(
   "app/getAllAppFiles",
   async (_, { getState, rejectWithValue }) => {
@@ -339,7 +333,6 @@ export const getAllAppFiles = createAsyncThunk(
   }
 );
 
-// Crear archivo
 export const createAppFile = createAsyncThunk(
   "app/createAppFile",
   async ({ path, content }, { getState, rejectWithValue }) => {
@@ -357,7 +350,6 @@ export const createAppFile = createAsyncThunk(
   }
 );
 
-// Editar archivo
 export const editAppFile = createAsyncThunk(
   "app/editAppFile",
   async ({ path, content }, { getState, rejectWithValue }) => {
@@ -375,7 +367,6 @@ export const editAppFile = createAsyncThunk(
   }
 );
 
-// Eliminar archivo
 export const deleteAppFile = createAsyncThunk(
   "app/deleteAppFile",
   async ({ path }, { getState, rejectWithValue }) => {
@@ -393,7 +384,6 @@ export const deleteAppFile = createAsyncThunk(
   }
 );
 
-// Renombrar archivo
 export const renameAppFile = createAsyncThunk(
   "app/renameAppFile",
   async ({ oldPath, newPath }, { getState, rejectWithValue }) => {

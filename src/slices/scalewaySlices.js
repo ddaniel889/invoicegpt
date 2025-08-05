@@ -8,12 +8,14 @@ const scalewaySlices = createSlice({
     uploadingFilesLoading: false,
     createFolderLoading: false,
     userFiles: [],
+    homeUserFiles:[],
     currentPath: null,
     fromHome:false
   },
   reducers: {
     setUserFiles: (state, action) => {
-      state.userFiles = action.payload;
+      if(state.fromHome) state.homeUserFiles = action.payload;
+      else state.userFiles = action.payload;
     },
     setCurrentPath: (state, action) => {
       state.currentPath = action.payload;
@@ -44,25 +46,7 @@ const scalewaySlices = createSlice({
         state.error = action.payload;
         state.uploadingFilesLoading = false;
       })
-      // .addCase(duplicateFolderFiles.pending, (state) => {
-      //   state.uploadingFilesLoading = true;
-      // })
-      // .addCase(duplicateFolderFiles.fulfilled, (state, action) => {
-      //   const newFiles = action.payload;
-      //   newFiles.forEach((file) => {
-      //     const exists = state.userFiles?.some(
-      //       (existingFile) => existingFile.Key === file.Key
-      //     );
      
-      //     state.userFiles.push(file);
-      //   });
-      //   state.uploadingFilesLoading = false;
-      // })
-      // .addCase(duplicateFolderFiles.rejected, (state, action) => {
-      //   state.error = action.payload;
-      //   state.uploadingFilesLoading = false;
-      // })
-
 
       .addCase(getUserFiles.pending, (state) => {
         state.getFilesLoading = true;
@@ -72,7 +56,8 @@ const scalewaySlices = createSlice({
       })
       .addCase(getUserFiles.fulfilled, (state, action) => {
         state.getFilesLoading = false;
-        state.userFiles = action.payload;
+        if(state.fromHome)  state.homeUserFiles = action.payload;
+       else  state.userFiles = action.payload;
       })
       .addCase(changeLocation.fulfilled, (state, action) => {
         state.getFilesLoading = false;
@@ -93,6 +78,7 @@ const scalewaySlices = createSlice({
           );
           if (!exists) {
             state.userFiles.push(file);
+            state.homeUserFiles.push(file);
           }
         });
         state.createFolderLoading = false;

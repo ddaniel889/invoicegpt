@@ -5,7 +5,6 @@ import SelectLocation from "../../../SelectLocation/SelectLocation";
 import { useDispatch, useSelector } from "react-redux";
 
 import EditableInput from "../FileInput/Input";
-// import EditableInput from '../../AccountSettings/EditableInput/EditableInput';
 
 import FileInputNotification from "../FileInput/Notification";
 import FileInputImport from "../FileInput/Import";
@@ -56,7 +55,6 @@ const AutomateCreateIn = ({
   setShowVariableListModal,
   showVariableModal,
   setShowVariableModal,
-  // setQuestion,
   selectedAgent,
   toggleChatSettings,
   setToggleChatSettings
@@ -81,7 +79,6 @@ const AutomateCreateIn = ({
     "One Drive": <OneDriveIcon/>,
   };
   
-  console.log('configurationconfigurationconfiguration',configuration)
 
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
     useState(false);
@@ -106,7 +103,6 @@ const AutomateCreateIn = ({
             const updatedFilters = [...label.filters];
             const filter = { ...updatedFilters[filterIndex] };
     
-            // ✅ Soporte toggle para 'variables' en filtros
             if (field === "variables") {
               const currentArray = Array.isArray(filter.variables) ? [...filter.variables] : [];
               const exists = currentArray.some(v => v._id === value._id);
@@ -115,14 +111,12 @@ const AutomateCreateIn = ({
                 ? currentArray.filter(v => v._id !== value._id)
                 : [...currentArray, value];
             } else {
-              // Resto de campos normales en filtros
               filter[field] = value;
             }
     
             updatedFilters[filterIndex] = filter;
             label.filters = updatedFilters;
           }
-          // ✅ Soporte original para campos directos en label
           else if (["plainTextLabels", "labels", "variables"].includes(field)) {
             label[field] = value;
           }
@@ -135,7 +129,6 @@ const AutomateCreateIn = ({
           };
         }
     
-        // ✅ Fallback global
         return {
           ...prev,
           [field]: value
@@ -276,15 +269,12 @@ const AutomateCreateIn = ({
 
 
   const handlePromptAutomateAI = async () => {
-    console.log('456543456')
     const response = await dispatch(promptAutomate({
       prompt: configuration.inputValue,
     }))
 
-    console.log('response', response)
 
     if (response.payload && response.payload.success) {
-      console.log('configuration', configuration)
 
       setConfiguration({
         ...configuration,
@@ -302,14 +292,8 @@ const AutomateCreateIn = ({
           info4: true
         },
         actionExtractionFrequency: true,
-        // allowAllFileTypes: true,
       })
-      // setConfiguration
 
-
-      // handleConfigurationChange("title", response.payload.data.title)
-      // handleConfigurationChange("description", response.payload.data.description)
-      // handleConfigurationChange("value", response.payload.data.value)
     }
   }
 
@@ -378,16 +362,7 @@ const AutomateCreateIn = ({
         <StatsAutomate/>
 
         <div className={styles.inputContainer}>
-          {/* <EditableInput
-            isTextarea={true}
-            configuration={configuration}
-            handleConfigurationChange={handleConfigurationChange}
-            formAutomateContainerRef={formAutomateContainerRef}
-            limit={500}
-            showLimit={true}
-            editable={true}
-            placeholder={'Inserta el titulo de la automatización'}
-          /> */}
+        
           {configuration?.inputValue?.split(' ').length > 3 && (
             <button
               className={styles.iconMagic}
@@ -467,7 +442,6 @@ const AutomateCreateIn = ({
                   IconLogin={GmailEnG}
                   textLogin={t("signinWithGoogle")}
                   close={() => setShowAddConnection(false)}
-                  // setQuestion={setQuestion}
                   selectedAgent={selectedAgent}
                 />
               );
@@ -478,7 +452,6 @@ const AutomateCreateIn = ({
                   IconHeader={CircleOutlook}
                   close={() => setShowAddConnection(false)}
                   addType={t("imapSmtp")}
-                  // setQuestion={setQuestion}
                   selectedAgent={selectedAgent}
                 />
               );
@@ -493,7 +466,6 @@ const AutomateCreateIn = ({
                   TextLogin2={t("emailConnectionImapSmtp")}
                   close={() => setShowAddConnection(false)}
                   addType={t("imapSmtp")}
-                  // setQuestion={setQuestion}
                   selectedAgent={selectedAgent}
                 />
               );
@@ -506,7 +478,6 @@ const AutomateCreateIn = ({
                   textLogin={t("signinWithMicrosoft")}
                   close={() => setShowAddConnection(false)}
                   addType={t("imapSmtp")}
-                  // setQuestion={setQuestion}
                   selectedAgent={selectedAgent}
                 />
               );
@@ -518,7 +489,6 @@ const AutomateCreateIn = ({
                   IconLogin={GoogleDrive}
                   textLogin={t("signinWithGoogleDrive")}
                   close={() => setShowAddConnection(false)}
-                  // setQuestion={setQuestion}
                   selectedAgent={selectedAgent}
                 />
               );
@@ -529,7 +499,6 @@ const AutomateCreateIn = ({
                   IconHeader={DropBox}
                   textLogin={t("signinWithDropbox")}
                   close={() => setShowAddConnection(false)}
-                  // setQuestion={setQuestion}
                   selectedAgent={selectedAgent}
                 />
               );
@@ -540,7 +509,6 @@ const AutomateCreateIn = ({
                   IconHeader={IconHeaderModAddConnection}
                   textLogin={t("signinWithDropbox")}
                   close={() => setShowAddConnection(false)}
-                  // setQuestion={setQuestion}
                   selectedAgent={selectedAgent}
                 />
               );
@@ -554,7 +522,6 @@ const AutomateCreateIn = ({
           IconLogin={GmailEnG}
           textLogin={t("signinWithGoogle")}
           close={() => setShowGmailModalAddConnection(false)}
-          // setQuestion={setQuestion}
           selectedAgent={selectedAgent}
         />
       )}
@@ -568,7 +535,6 @@ const AutomateCreateIn = ({
           TextLogin2={t("emailConnectionImapSmtp")}
           close={() => setShowOutlookModalAddConnection(false)}
           addType={t("imapSmtp")}
-          // setQuestion={setQuestion}
           selectedAgent={selectedAgent}
         />
       )}

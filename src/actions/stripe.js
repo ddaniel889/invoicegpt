@@ -1,10 +1,8 @@
 import apiBackend from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
-// ==================================== STRIPE ===========================================
 
 
-// ==================================== STRIPE ===========================================
 
 export const attachCustomPaymentMethod = createAsyncThunk(
   "stripe/attachCustomPaymentMethod",

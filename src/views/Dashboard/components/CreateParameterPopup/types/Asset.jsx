@@ -34,7 +34,6 @@ const Asset = ({
       }));
     };
   
-    // Manejar clics fuera del contenedor de contactos
     const handleBlur = (event) => {
       setTimeout(() => {
         if (
@@ -98,22 +97,7 @@ const Asset = ({
         <div className={styles.contactInfo}>
           <p>{asset?.name}</p>
           <span>{asset.description}</span>
-          {/* {(() => {
-            const bills = asset?.infoBill || [];
-            const selectedBill = bills.find((b) => b.default) || bills[0];
-
-            if (!selectedBill) return null; // No hay infoBill
-
-            return (
-              <div>
-                <span>{selectedBill.address || t('address')}</span>
-                <span>{selectedBill.population || t('population')}</span>
-                <span>{selectedBill.province || t('province')}</span>
-                <span>{selectedBill.zipCode || t('zipCode')}</span>
-                <span>{selectedBill.country || t('country')}</span>
-              </div>
-            );
-          })()} */}
+      
         </div>
        </div>
         <DeleteButton

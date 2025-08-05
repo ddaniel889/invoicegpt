@@ -33,7 +33,6 @@ import FiltersDropdownContainer from "../../FiltersDropdownContainer/FiltersDrop
 
 const PanelAutomate = ({
   type,
-  // close,
   typeContent,
   isAnimating,
   automationData,
@@ -48,8 +47,6 @@ const PanelAutomate = ({
   selectedAgent,
   setHideAutomate,
   setShowModal,
-  // setQuestion,
-  // question,
   configuration,
   setConfiguration,
   roleAutomate,
@@ -88,7 +85,6 @@ const PanelAutomate = ({
 
   const close = () => {
     setHideAutomate(false);
-    console.log('cerrando')
     window.history.pushState({}, "", `${window.location.pathname}`);
 
     setTimeout(() => {
@@ -111,11 +107,11 @@ const PanelAutomate = ({
         const automation = response.payload.automations[0];
         const automationType = automation?.type;
   
-        // Buscar en data el que tenga el mismo type
         const matched = data.find(item => item.type === automationType);
   
         if (matched) {
-          setRoleAutomate(matched.role); // 👉 Setear role encontrado
+          setRoleAutomate(matched.role);
+          
         }
   
         if(automation){
@@ -126,8 +122,7 @@ const PanelAutomate = ({
     };
   
     getAutomate();
-  // }, [location.search, data]); // Agrega `data` como dependencia también
-  }, [location.search]); // Agrega `data` como dependencia también
+  }, [location.search]); 
   
   const [selectedOption, setSelectedOption] = useState({
     [t("orderByType")]: t('all'),
@@ -233,38 +228,10 @@ const PanelAutomate = ({
 
   const [activeCard, setActiveCard] = useState(null);
   const [cardSelected, setCardSelected] = useState(dataFilter.find((card) => card.id === 1));
-// console.log('cardSelected',cardSelected)
   const handleCardClick = (cardId) => {
     setActiveCard(cardId);
     const {id,...rest}  = dataFilter.find((card) => card.id === cardId)
-    console.log('rest',rest)
-    // labels: [
-    //   {
-    //     name: "",
-    //     conditions: [
-    //       {
-    //         title: "",
-    //         description: "",
-    //       },
-    //     ],
-    //     newCondition: {
-    //       title: "",
-    //       description: "",
-    //     },
-    //     filters: [
-    //       {
-    //         id: Date.now(),
-    //         conditionCurrency: {
-    //           title: "",
-    //           description: "",
-    //         },
-    //         conditionOperator: "CONTAINS",
-    //         conditionValue: "",
-    //         type: "Condition",
-    //       },
-    //     ],
-    //   },
-    // ],
+   
         setCardSelected(rest)
   };
 
@@ -296,9 +263,7 @@ const PanelAutomate = ({
   }
 
   const handleTestConnection = async () => {
-    console.log('probando conexion de ',type)
     if (type === "Gmail") {
-      console.log('esta es la conexion de gmail test conecction')
       if (automationData.selectedEmailConnection.email) {
         dispatch(tryConnectionAutomate({ id: automationData.id }));
       }
@@ -375,21 +340,6 @@ const PanelAutomate = ({
     }
   };
 
-  // const question = `${i18next.language === 'Español' ? '¿' : ''}${t('automationQuestion', { type })}?`;
-
-  // useEffect(() => {
-  //   console.log('agente chat',selectedAgent)
-  //   if (selectedAgent._id) {
-  //     navigate(`/admin/chat/${selectedAgent._id}`, {
-  //       state: {
-  //         rowId: question,
-  //         selectedAgentState: selectedAgent
-  //       },
-  //     });
-  //   }
-
-
-  // }, [selectedAgent])
 
   const handleShowTestConnection = () => {
     if (type === "Gmail") {
@@ -453,7 +403,6 @@ const PanelAutomate = ({
             setHideAutomate={setHideAutomate}
             childrenLeft={<Button headerStyle={{ all: "unset" }}
               action={() => {
-                // setQuestion(`${t('automationQuestion', { type })}`)
                 if (selectedAgent._id) {
                   navigate(`/admin/chat/${selectedAgent._id}`, {
                     state: {
@@ -465,7 +414,6 @@ const PanelAutomate = ({
                 }else{
                   dispatch(setShowModal('selectAgent'))
                 }
-                // setShowSelectAgent(true)
 
               }}>
                 
@@ -544,7 +492,6 @@ const PanelAutomate = ({
                      {`(${categoryInput})`}
                      {" "}
                     {t("inputAutomations")}
-                     {/* {filterCategory && categoryInput > 0 && <p>{filterCategory}</p>} */}
                   </p>
                   <div className={styles.cardsContainer}>
                     {dataFilter.filter((card) => card.role === "input")
@@ -670,14 +617,12 @@ const PanelAutomate = ({
                         {`(${categoryInput})`}
                         {" "}
                         {t("inputAutomations")}
-                        {/* {filterCategory && categoryInput > 0 &&  <p>{filterCategory}</p>} */}
                       </p>
                     ) : (
                       <p style={{ fontWeight: "bold", fontSize: "14px" }}>
                         {`(${categoryOutput})`}
                         {" "}
                         {t("outputAutomations")}
-                        {/* {filterCategory && categoryOutput > 0 &&  <p>{filterCategory}</p>} */}
                       </p>
                     )}
                   </p>
@@ -802,7 +747,6 @@ const PanelAutomate = ({
                   showVariableModalIn={showVariableModal}
                   configuration={configuration} 
                   setConfiguration={setConfiguration}
-                  // setQuestion={setQuestion}
                   selectedAgent={selectedAgent}
                   setShowVariableModalIn={setShowVariableModal}
                   toggleChatSettings={toggleChatSettings}
@@ -823,7 +767,6 @@ const PanelAutomate = ({
                   setIsModalAutomate={setIsModalAutomate}
                   setHideAutomate={setHideAutomate}
                   cardSelected={cardSelected}
-                  // setQuestion={setQuestion}
                   selectedAgent={selectedAgent}
                   typeVariableModal={typeVariableModal}
                   setTypeVariableModal={setTypeVariableModal}

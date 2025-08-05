@@ -560,16 +560,7 @@ const EventCreationPopUp = ({ fromMeet, fromMonth }) => {
 					/>
 				)}
 
-				{/* <div className={styles.buttons}>
-					<button onClick={() => navigate('/admin/calendar/options')}>
-						Más opciones
-					</button>
-					<button onClick={() => handleCreateEvent()} className={styles.save}>
-						{selectedOption === 'Agenda de citas'
-							? 'Configurar agenda'
-							: 'Guardar'}
-					</button>
-				</div> */}
+		
 			</div>
 		</div>
 	)

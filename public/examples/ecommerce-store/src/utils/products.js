@@ -1,7 +1,5 @@
-// Utilidades para generar productos simulados de la tienda
 
 export const getProducts = async () => {
-  // Simular delay de API
   await new Promise(resolve => setTimeout(resolve, 800));
   
   return [

@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./FloatingMenu.module.css";
-// import FolderModal from "../FolderModal/FolderModal";
-// import TagModal from "../TagModal/TagModal";
 import { ReactComponent as FolderIcon } from "../../assets/folderOutline.svg";
 import { ReactComponent as CameraIcon } from "../../assets/camIconBW.svg";
 import { ReactComponent as NewBill } from "../../assets/penIconOutline.svg";
@@ -18,7 +16,6 @@ import { setShowModal } from "../../../../slices/userSlices";
 
 export default function FloatingMenu({
   openModalAutomate,
-  // isOpen,
   setIsOpen,
   setShowLocationModal,
   setShowCreateFolder,
@@ -39,7 +36,6 @@ export default function FloatingMenu({
     shallowEqual
   );
   const [activeModal, setActiveModal] = useState(null);
-  // const dispach = useDispatch();
   const navigate =useNavigate()
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [isVisible, setIsVisible] = useState(false);
@@ -59,9 +55,7 @@ export default function FloatingMenu({
 
   const closeModal = () => setActiveModal(null);
 
-  // const handleSave = (color) => {
-  //   closeModal();
-  // };
+
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const [isCameraActive, setIsCameraActive] = useState(false);
@@ -101,21 +95,14 @@ export default function FloatingMenu({
       icon: <PaperClipWhite />,
       text: t('uploadDocument'),
       action: () => {
-
-        // setShowLocationModal(true);
-        // dispatch(setShowModal('uploadDocument'))
         dispatch(setShowModal('location'))
-        // setIsOpen(false);
-        // setExistCreateFolder(false)
       },
     },
     {
       icon: <FolderIcon />,
       text: t('newFolder'),
       action: () => {
-        // setShowCreateFolder(true);
         dispatch(setShowModal('createFolder'))
-        // setIsOpen(false);
         setExistCreateFolder(true)
       },
     },
@@ -123,11 +110,7 @@ export default function FloatingMenu({
       icon: <NewBill />,
       text: t('newInvoice'),
       action: () => {
-        // setShowNewBill(true);
         dispatch(setShowModal('newBill'))
-        // setShowNewContact(false);
-        // setShowNewProduct(false);
-        // setIsOpen(false);
       },
       shortCut: "Ctrl + D"
     },
@@ -135,11 +118,7 @@ export default function FloatingMenu({
       icon: <NewActive />,
       text: t('newAsset'),
       action: () => {
-        // setShowNewProduct(true);
-        //  setShowNewContact(false);
-        //  setShowNewBill(false);
         dispatch(setShowModal('newAsset'))
-        // setIsOpen(false);
       },
       shortCut: "Ctrl + A"
     },
@@ -147,11 +126,7 @@ export default function FloatingMenu({
       icon: <NewContact />,
       text: t('newContact'),
       action: () => {
-        // setShowNewContact(true);
-        //  setShowNewProduct(false);
-        //  setShowNewBill(false);
         dispatch(setShowModal('newContact'))
-        // setIsOpen(false);
       },
       shortCut: "Ctrl + C",
     },
@@ -241,8 +216,6 @@ export default function FloatingMenu({
   return (
     <>
       <div style={customStyle} ref={ref} className={styles.fabContainer}>
-        {/* {(isOpen || isVisible) && ( */}
-        {/* ekdiifi */}
           <div className={styles.overlay} onClick={handleClickOutside}>
             <div
               className={`${styles.menuContainer} ${styles.menuOpen}`}
@@ -271,7 +244,6 @@ export default function FloatingMenu({
               ))}
             </div>
           </div>
-        {/* )} */}
       </div>
       {isCameraActive && (
         <>

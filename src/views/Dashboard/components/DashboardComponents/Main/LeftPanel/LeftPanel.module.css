@@ -518,20 +518,30 @@
         display: flex;
         align-items: center;
         gap: 15px;
-        min-width: 30%;
+        min-width: 25%;
 
         .textContainer {
             display: flex;
             flex-direction: column;
 
-            .firstSpan {
-                color: var(--_6-color)
+            .notFolderContainer {
+                display: flex;
+                flex-direction: column;
+
+                span {
+                    font-size: 12px;
+                }
+
+                .firstSpan {
+                    color: var(--_6-color)
+                }
+    
+                .secondSpan {
+                    color: #c2c2c2
+                }
+            }
             }
 
-            .secondSpan {
-                color: #c2c2c2
-            }
-        }
 
     }
 
@@ -866,3 +876,20 @@
   .black{
     color:var(--black-color)
   }
+
+.notFolderContainer{
+    display: flex;
+    flex-direction: column;
+    
+    span {
+        font-size: 12px;
+    }
+
+    .firstSpan {
+        color: var(--_6-color)
+    }
+
+    .secondSpan {
+        color: #c2c2c2
+    }
+}

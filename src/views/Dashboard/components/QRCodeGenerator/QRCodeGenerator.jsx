@@ -116,7 +116,6 @@ const QRCodeGenerator = ({ url, onSave, onSelect, selectedConfig }) => {  const 
       
       {savedConfigs && savedConfigs.length > 0 && (
         <div className={styles.savedConfigsContainer}>
-          {/* <h3>Saved QR Styles</h3> */}
           <div className={styles.savedConfigsList} >
             {savedConfigs.map((config, index) => (
               <div 

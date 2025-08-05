@@ -100,11 +100,8 @@ const FiltersAndVariablesOut2 = ({
       : (value = e.target.value.slice(0, MAX_LENGTH));
     setText(value);
   };
-  // useEffect(() => {
-  //   setLabels(configuration.labels || [])
 
-  // }, [configuration])
-
+  
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = "auto";

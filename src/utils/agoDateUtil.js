@@ -11,7 +11,7 @@ export const formatAgoDate = ({ dateString, t }) => {
   let result = "";
 
   if (diffInSeconds < 60) {
-    result = t("just_now");
+    result = t("just_now", { ns: "Preview", });
   } else if (diffInMinutes < 60) {
     result = t(diffInMinutes === 1 ? "minutes_ago_one" : "minutes_ago_other", { ns: "Preview",count: diffInMinutes });
   } else if (diffInHours < 24) {

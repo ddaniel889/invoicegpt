@@ -196,7 +196,11 @@
   "seeMore":"Ver mas",
   "activateGuidedHelp": "Activar la ayuda guiada",
   "activate":"Activar",
-  "claudeAnthropic":"Claude Anthropic"
-  
+  "claudeAnthropic":"Claude Anthropic",
+    "usedByUsers": "Usado por {{count}} miembros",
+    "usedByUsers_one": "Usado por {{count}} miembro",
+    "invalidEmails": "Los siguientes correos son inválidos: {{emails}}",
+    "someEmailsNotFound": "Alguno de estos correos no se encontró: {{emails}}"
+
 }
 

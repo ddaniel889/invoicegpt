@@ -10,8 +10,6 @@ const s3 = new AWS.S3({
   signatureVersion: 'v4',
   region: 'fr-par'
 });
-// const path = require("path");
-
 
 const doesFolderExist = async (bucketName, folderKey) => {
   try {
@@ -69,7 +67,6 @@ const copyObject = async (bucketName, sourceKey, destinationKey) => {
       Key: destinationKey,
     };
     const response = await s3.copyObject(params).promise();
-    console.log("→ response for copy", response)
     return response
   } catch (error) {
     console.error("Error copying object:", error);
@@ -81,13 +78,11 @@ const deleteObject = async (bucketName, key) => {
   try {
     const params = {
       Bucket: bucketName,
-      Key: key,///${encodeURIComponent(oldKey)}`, 
+      Key: key,
     };
 
-    console.log("→ params for delete", params)
 
     const response = await s3.deleteObject(params).promise();
-    console.log("→ response for delete 2", response)
     return response
   } catch (error) {
     console.error("Error deleting object:", error);
@@ -184,23 +179,23 @@ const getUserFilesController = async (req, res) => {
     const bucketName = "factura-gpt";
     const userPrefix = `${userId}/`;
 
+    const prefixToUse = currentPath || userPrefix; 
+
 const dbDocs = await connectDB(`db_${id}_docs`);
 
 
 
     const params = {
       Bucket: bucketName,
-      Prefix: userPrefix,
+      Prefix: prefixToUse,
+      Delimiter: '/',
     };
 
-        // ✅ Función para obtener el nombre legible
         const getCleanName = (key) => {
           const parts = key.split("/");
           if (key.endsWith("/")) {
-            // Es carpeta => obtener penúltimo segmento
             return parts[parts.length - 2] || "";
           } else {
-            // Es archivo => obtener último segmento sin prefijo FILE-xxx_
             const fileName = parts[parts.length - 1];
             return fileName.replace(/^FILE-[^_]+_/, "");
           }
@@ -209,36 +204,28 @@ const dbDocs = await connectDB(`db_${id}_docs`);
 
     try {
       const data = await s3.listObjectsV2(params).promise();
-      let userData = data.Contents.filter((item) => item.Key !== userPrefix);
-// 📁 Si hay un currentPath (una carpeta seleccionada), filtrar solo su contenido
+
+      const folders = data.CommonPrefixes.map(prefix => ({
+        Key: prefix.Prefix,
+        isFolder: true,
+      }));
+
+      const files = data.Contents.filter(item => item.Key !== prefixToUse);
+      
+      let userData = [...folders, ...files];
+
 if (currentPath) {
   userData = userData.filter((item) => {
-    // Solo archivos que estén dentro de la carpeta actual
     return item.Key.startsWith(currentPath) && item.Key !== currentPath;
   });
 }
 
 
-// 📁 Identificar carpetas (terminan en "/")
-const folderKeys = userData
-  .filter((item) => item.Key.endsWith("/"))
-  .map((folder) => folder.Key); // ej: 'userId/folderName/'
 
-// 📂 Excluir archivos dentro de esas carpetas
-userData = userData.filter((item) => {
-  // Si es una carpeta, mantenerla
-  if (item.Key.endsWith("/")) return true;
-
-  // Si su Key empieza con alguna carpeta, excluir
-  return !folderKeys.some((folderKey) => item.Key.startsWith(folderKey));
-});
-
-      // === Aplicar filtros ===
       const selectedOption = filters?.selectedOption || {};
       const dateFilter = selectedOption?.date;
       const alphaFilter = selectedOption?.["Orden Alfabético"];
 
-      // 1️⃣ FILTRO POR FECHA
       if (dateFilter) {
         const now = new Date();
         let dateLimit = new Date();
@@ -265,7 +252,6 @@ userData = userData.filter((item) => {
         });
       }
 
-      // 3️⃣ FILTRO POR PALABRAS CLAVE EN EL NOMBRE LIMPIO
 const keyWordsList = filters?.keyWordsList || [];
 
 if (Array.isArray(keyWordsList) && keyWordsList.length > 0) {
@@ -278,12 +264,10 @@ if (Array.isArray(keyWordsList) && keyWordsList.length > 0) {
 }
 
 
-// 4️⃣ FILTRO POR CATEGORÍAS USANDO COUCHDB
 const selectedCategories = filters?.selectedCategories || [];
 
 if (Array.isArray(selectedCategories) && selectedCategories.length > 0) {
   try {
-    // Buscar en dbDocs todos los documentos cuya categoría coincida
     const result = await dbDocs.find({
       selector: {
         "category.title": { "$in": selectedCategories }
@@ -293,7 +277,6 @@ if (Array.isArray(selectedCategories) && selectedCategories.length > 0) {
 
     const matchingIds = result.docs.map((doc) => doc._id);
 
-    // Filtrar los archivos de S3 cuyo Key contenga alguno de esos IDs
     userData = userData.filter((file) =>
       matchingIds.some((id) => file.Key.includes(id))
     );
@@ -302,20 +285,18 @@ if (Array.isArray(selectedCategories) && selectedCategories.length > 0) {
   }
 }
 
-// 5️⃣ FILTRO POR TIPO DE ARCHIVO (EXTENSIÓN)
 const selectedTypes = filters?.selectedTypes || [];
 
 if (Array.isArray(selectedTypes) && selectedTypes.length > 0) {
   const loweredTypes = selectedTypes.map((type) => type.toLowerCase());
 
   userData = userData.filter((file) => {
-    const extensionMatch = file.Key.match(/\.(\w+)$/); // Busca la extensión al final
+    const extensionMatch = file.Key.match(/\.(\w+)$/); 
     const fileExt = extensionMatch ? extensionMatch[1].toLowerCase() : null;
     return fileExt && loweredTypes.includes(fileExt);
   });
 }
 
-// 6️⃣ FILTRO POR TAGS (selectedTagsFilters)
 const selectedTagsFilters = filters?.selectedTagsFilters || [];
 
 if (Array.isArray(selectedTagsFilters) && selectedTagsFilters.length > 0) {
@@ -340,8 +321,6 @@ if (Array.isArray(selectedTagsFilters) && selectedTagsFilters.length > 0) {
     console.error("Error filtering by tags:", err);
   }
 }
-
-      // 2️⃣ ORDEN ALFABÉTICO USANDO NOMBRE LIMPIO
       if (alphaFilter === "A-Z" || alphaFilter === "Z-A") {
         userData.sort((a, b) => {
           const nameA = getCleanName(a.Key).toLowerCase();
@@ -551,6 +530,8 @@ const moveObjectController = async (req, res) => {
       });
     }
 
+
+
     const bucketName = "factura-gpt";
 
     if (!destinationKey.endsWith("/")) {
@@ -561,13 +542,11 @@ const moveObjectController = async (req, res) => {
       const fileName = sourceKey.split("/").pop();
       const newKey = `${destinationKey}${fileName}`;
 
-      // console.log("→ newKey for move 1234564334565")
       await copyObject(bucketName, sourceKey, newKey);
 
-      // console.log("→ sourceKey for move 1234564334565")
       await deleteObject(bucketName, sourceKey);
 
-      return { success: true, message: "File moved", newKey };
+      return res.status(200).json({ success: true, message: "File moved", newKey });
     } else {
       if (!sourceKey.endsWith("/")) {
         sourceKey += "/";
@@ -629,8 +608,6 @@ const deleteObjectController = async (req, res) => {
   try {
     const { key, isFolder } = req.body;
 
-    console.log("→ key for delete", key)
-    console.log("→ isFolder for delete", isFolder)
     if (!key) {
       return res
         .status(400)
@@ -817,16 +794,14 @@ const duplicateUserFolderController = async (req, res) => {
     if (!data.Contents || data.Contents.length === 0) {
       return res.status(404).send("No files found in the source folder");
     }
-    // Detectar si el *Key* original de carpeta existe y endsWith("/")
     const isFolder = data.Contents.some(item => item.Key.endsWith("/"));
     
     if (isFolder) {
       destinationBase += ' ' + newText;
     }
     
-    const destinationPath = `${destinationBase}/`; // Siempre con /
+    const destinationPath = `${destinationBase}/`; 
     
-    // ✂️ Función para limpiar el nombre después del UUID
     const cleanAfterUUID = (filename) => {
       return filename.replace(/^(FILE-[a-f0-9\-]+_)+/, "");
     };
@@ -851,7 +826,6 @@ const duplicateUserFolderController = async (req, res) => {
         const fileNameOriginal = pathParts.pop();
         const subfolders = pathParts.length > 0 ? pathParts.join("/") + "/" : "";
     
-        // ✂️ Limpiar y renombrar archivo
         const cleanAfterUUID = (filename) => {
           return filename.replace(/^(FILE-[a-f0-9\-]+_)+/, "");
         };
@@ -873,12 +847,8 @@ const duplicateUserFolderController = async (req, res) => {
           ContentType: fileData.ContentType,
         };
     
-        // 📤 Subir archivo duplicado
         const uploadResult = await s3.upload(uploadParams).promise();
     
-        // 📌 Obtener ID del archivo original
-        console.log('file.Key',file.Key)
-       
 
         if (!file.Key.endsWith("/")) {
           const originalKey = file.Key.split("/").pop();
@@ -943,7 +913,7 @@ const duplicateUserFolderController = async (req, res) => {
     });
     
     const resultsRaw = await Promise.all(copyPromises);
-    const results = resultsRaw.filter(Boolean); // elimina null/undefined
+    const results = resultsRaw.filter(Boolean); 
     
     return res.status(200).send(results);
     
@@ -971,7 +941,7 @@ const duplicateFileController = async (req, res) => {
     const bucketName = "factura-gpt";
 
     const parts = sourceKey.split("/");
-    const originalFilename = parts.pop(); // ej: FILE-uuid_hola (1).pdf
+    const originalFilename = parts.pop(); 
     const basePath = parts.join("/");
 
     const dotIndex = originalFilename.lastIndexOf(".");
@@ -983,43 +953,14 @@ const duplicateFileController = async (req, res) => {
       extension = originalFilename.slice(dotIndex);
     }
 
-    // 🧠 Extraer afterUuid → parte luego de primer "_" (puede contener espacios y (1))
     const afterUuid = baseName.split("_").slice(1).join("_");
-    const cleanedAfterUuid = afterUuid.replace(/\s\(\d+\)$/, ""); // limpia cualquier (n)
+    const cleanedAfterUuid = afterUuid.replace(/\s\(\d+\)$/, "");
 
     const newUuid = uuidv4();
-    const baseNameWithUuid = `FILE-${newUuid}_${cleanedAfterUuid}`; // base limpio
+    const baseNameWithUuid = `FILE-${newUuid}_${cleanedAfterUuid}`; 
 
     const targetPath = location?.trim() ? location.replace(/\/+$/, "") : basePath;
-    // const listParams = {
-    //   Bucket: bucketName,
-    //   Prefix: `${targetPath}/${baseNameWithUuid}`,
-    // };
-
-    // const listResult = await s3.listObjectsV2(listParams).promise();
-
-    // let maxCopyNumber = 0;
-    // const extensionEscaped = extension.replace(".", "\\.");
-    // const copyRegex = new RegExp(`^${baseNameWithUuid}(?: \\((\\d+)\\))?${extensionEscaped}$`);
-
-    // listResult.Contents.forEach((obj) => {
-    //   const filename = path.basename(obj.Key);
-    //   const match = filename.match(copyRegex);
-    //   if (match) {
-    //     const num = parseInt(match[1], 10);
-    //     if (!isNaN(num)) {
-    //       maxCopyNumber = Math.max(maxCopyNumber, num);
-    //     } else {
-    //       maxCopyNumber = Math.max(maxCopyNumber, 0);
-    //     }
-    //   }
-    // });
-
-    // const newCopyNumber = maxCopyNumber + 1;
-    // const newFilename =
-    //   newCopyNumber === 1
-    //     ? `${baseNameWithUuid}${extension}`
-    //     : `${baseNameWithUuid} (${newCopyNumber})${extension}`;
+   
     const newFilename = `${baseNameWithUuid}${extension}`
 
 
@@ -1056,13 +997,11 @@ const duplicateFileController = async (req, res) => {
 
 
 const duplicateDocDB = async (docId, s3File, id, nameDoc) => {
-  console.log("duplicando este archivo:", s3File);
   const ETag = s3File.ETag.replace(/^"|"$/g, "");
 
   const db = await connectDB(`db_${id}_docs`);
 
-  // ✅ Extraer el ID después de FILE- y antes del primer "_"
-  const key = s3File.Key.split("/").pop(); // ejemplo: FILE-UUID_nombre.ext
+  const key = s3File.Key.split("/").pop();
   const match = key.match(/^FILE-([a-f0-9\-]+)/i);
 
   if (!match || !match[1]) {
@@ -1070,9 +1009,8 @@ const duplicateDocDB = async (docId, s3File, id, nameDoc) => {
     return;
   }
 
-  const extractedId = match[1]; // ← Este será el nuevo _id del doc
+  const extractedId = match[1]; 
 
-  // 1. Obtener el documento original con attachments
   let originalDoc;
   try {
     originalDoc = await db.get(docId, { attachments: true });
@@ -1082,13 +1020,12 @@ const duplicateDocDB = async (docId, s3File, id, nameDoc) => {
   }
 
   const {
-    _id,        // ← lo descartamos
-    _rev,       // ← lo descartamos
-    _attachments, // ← lo descartamos
+    _id,        
+    _rev,       
+    _attachments, 
     ...docCopy
   } = originalDoc;
 
-  // 2. Crear nuevo documento (sin attachments)
   const newDoc = {
     ...docCopy,
     _id: extractedId,
@@ -1100,17 +1037,15 @@ const duplicateDocDB = async (docId, s3File, id, nameDoc) => {
   try {
     const insertResponse = await db.insert(newDoc);
 
-    // 3. Obtener nombre del primer attachment
     const attachmentNames = Object.keys(originalDoc._attachments || {});
     if (attachmentNames.length === 0) {
       console.warn("No se encontró ningún attachment en el documento original");
       return;
     }
 
-    const attachmentName = attachmentNames[0]; // asumimos solo 1
+    const attachmentName = attachmentNames[0]; 
     const attachmentData = originalDoc._attachments[attachmentName];
 
-    // 4. Insertar el mismo attachment al nuevo documento
     await db.attachment.insert(
       extractedId,
       attachmentName,
@@ -1119,7 +1054,6 @@ const duplicateDocDB = async (docId, s3File, id, nameDoc) => {
       { rev: insertResponse.rev }
     );
 
-    console.log("Documento duplicado con attachment exitosamente:", extractedId);
   } catch (err) {
     console.error("Error al duplicar el documento:", err);
   }
@@ -1130,7 +1064,6 @@ module.exports = {
   createFolder,
   putFile,
 
-  //
   uploadUserFileController: catchedAsync(uploadUserFileController),
   deleteObjectController: catchedAsync(deleteObjectController),
   moveObjectController: catchedAsync(moveObjectController),

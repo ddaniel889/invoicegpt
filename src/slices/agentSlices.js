@@ -33,7 +33,6 @@ const agentsSlice = createSlice({
         state.error = null;
       })
       .addCase(getAgents.fulfilled, (state, action) => {
-        console.log('action.payload',action.payload)
         state.loading = false;
         state.agents = action.payload; 
       })

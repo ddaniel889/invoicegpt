@@ -1,12 +1,11 @@
 self.addEventListener('install', (event) => {
-  self.skipWaiting(); // Instala inmediatamente sin esperar
+  self.skipWaiting(); 
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(clients.claim()); // Toma control de las páginas abiertas
+  event.waitUntil(clients.claim()); 
 });
 
-// Manejo de notificaciones push
 self.addEventListener('push', (event) => {
   console.log('[Service Worker] Push recibido');
 
@@ -39,23 +38,18 @@ self.addEventListener('push', (event) => {
 });
 
 
-// Clic en notificación
 self.addEventListener('notificationclick', (event) => {
-  console.log('[Service Worker] Notificación clickeada');
   event.notification.close();
 
-  // Puedes redirigir a una URL específica si lo deseas
   const urlToOpen = event.notification.data?.url;
   if (urlToOpen) {
     event.waitUntil(
       clients.matchAll({ type: 'window', includeUncontrolled: true }).then(windowClients => {
-        // Si ya hay una ventana abierta con esa URL, enfócala
         for (const client of windowClients) {
           if (client.url === urlToOpen && 'focus' in client) {
             return client.focus();
           }
         }
-        // Si no, abre una nueva ventana
         if (clients.openWindow) {
           return clients.openWindow(urlToOpen);
         }
@@ -64,7 +58,6 @@ self.addEventListener('notificationclick', (event) => {
   }
 });
 
-// Mensajes desde la app
 self.addEventListener('message', (event) => {
   console.warn('[Service Worker] Mensaje recibido', event.data);
 });

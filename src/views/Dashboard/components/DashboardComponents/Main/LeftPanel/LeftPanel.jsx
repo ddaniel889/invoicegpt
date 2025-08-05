@@ -85,7 +85,7 @@ import { updateAsset } from "../../../../../../actions/assets.js";
 import { deleteObject, duplicateFolderFiles, getUserFiles, moveObject, updateNameFolderS3 } from "../../../../../../actions/scaleway.js";
 import { setCurrentPath, setFromHome, setUserFiles } from "../../../../../../slices/scalewaySlices.js";
 import { selectDocument } from "../../../../../../slices/userSlices.js";
-import { fetchMetadataPDF, handleFileUpdate } from "../../../../../../utils/pdfUtils.js";
+import { fetchMetadataPDF, handleFileUpdate,deletePDF, deleteManyPDF, weighFolder, moveManyFileLocally } from "../../../../../../utils/pdfUtils.js";
 
 const NavigationTabs = ({ tabs, activeTab, onTabChange, totalPagination, limit, page, setPage, setLimit,tabEffect }) => {
 
@@ -144,17 +144,12 @@ const SearchBar = ({ searchQuery, onSearchChange, setSelectedOption, selectedOpt
           K
         </span>
       </div>
-      {/* <button className={style.filterButton}>
-                <IconFilter />
-            </button> */}
     </div>
   );
 };
 
 
 const IncomeSection = ({ incomes, t , incomeRef}) => {
-  // const [t] = useTranslation("Contacts");
-
   const [selected, setSelected] = useState(1)
 
 
@@ -213,10 +208,11 @@ const IncomeSection = ({ incomes, t , incomeRef}) => {
 
 
 
-const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleDownload }) => {
+const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleDownload,
+  userFiles
+ }) => {
 
-   const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading } =
-  useSelector((state) => state.scaleway);
+
   const { id } = useParams();
   const dispatch = useDispatch()
   const breadCrumbsRef = useRef(null);
@@ -224,9 +220,9 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
   const [filteredAssetIds, setFilteredAssetIds] = useState([]);
   const [selectedFileS3, setSelectedFileS3] = useState(null);
   const [tempFileNames, setTempFileNames] = useState({});
+  const [currentPath, setCurrentPath] = useState("")
   const draggedItemRef = useRef(null);
 
-  console.log('esto es userFiles',userFiles)
 
   const hasActiveFilters =
   userFilters &&
@@ -294,7 +290,6 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
           {index < pathSegments.length - 1 && (
             <span className={style.firstSpan}>
               {" "} {`>`}
-              {/* <ArrowRightText />{" "} */}
             </span>
           )}
         </span>
@@ -316,18 +311,28 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
     );
   };
   const handleBreadcrumbClick = (path) => {
-    dispatch(setCurrentPath(path));
+    setCurrentPath(path)
     dispatch(setFromHome(true))
   };
+
+  useEffect(() => {
+    const getFilesS3 = async () => {
+      const userLocalStorage = localStorage.getItem("user");
+      const parsedUser = userLocalStorage ? JSON.parse(userLocalStorage) : null;
+      dispatch(setFromHome(true))
+     await dispatch(
+        getUserFiles({ userId: user?.id, token: parsedUser?.accessToken,filters: userFilters,currentPath })
+      );
+      dispatch(setFromHome(false))
+    }
+
+    getFilesS3()
+  }, [currentPath])
 
 
 
   return (
     <div className={style.contentSection} ref={documentsRef} name={'documents'}>
-      {/* <div className={style.sectionHeader}>
-        <span className={style.sectionTitle}>Documento</span>
-        <span className={style.sectionTitle}>Importe</span>
-      </div> */}
       <div className={style.documentsRoutes}>
       {currentPath?.split("/").filter(Boolean).length >= 2 && (
             <div
@@ -341,14 +346,15 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
               <div
                 className={style.houseContainer}
                 onClick={() => {
-                  // navigate("/admin/panel/");
-                  dispatch(setCurrentPath(user.id + "/"));
+                  setCurrentPath(user.id + "/")
+                  dispatch(setFromHome(true))
+
                 }}
               >
                 <HouseIcon
                   onClick={() => {
-                    // navigate("/admin/panel/");
-                    dispatch(setCurrentPath(user.id + "/"));
+                    setCurrentPath(user.id + "/")
+                    dispatch(setFromHome(true))
                   }}
                   className={`${style.icon} ${style.house}`}
                 />
@@ -357,27 +363,19 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
               {renderBreadcrumbs()}
             </div>
           )}
-       {/* <HouseIcon/> <span className={style.firstSpan}> {`Home`}</span> <span className={style.firstSpan}> {`>`}</span> <span>{`Q1`}</span> */}
       </div>
       <div className={style.filesContainer}>
           <div className={style.fileListt}>
-            {/* {getFilesLoading && ( */}
               {true && (
               ((userFiles?.length === 0 || !userFiles) &&
                 (hasActiveFilters || searchQuery !== "") && (
                   <div className={style.noFilesContainerMessage}>
-                    {/* <h4>{t("noResultsFound")}</h4>
-                    <h4>{t("toAddDocumentDragHere")}</h4> */}
                   </div>
                 )) ||
               (userFiles?.length === 0 && (
                 <div 
-                // onClick={() => setShowLocationModal(true)}
-                  // style={{ background: dragingOverContainer && "var(--f0-border)" }}
                   className={style.noFilesContainer}
                 >
-                  {/* <h3>{t("dragYourFilesHereToUpload")}</h3>
-                  <DownloadIcon /> */}
                 </div>
 
               )) ||
@@ -403,7 +401,8 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
                   const tempFileName = tempFileNames[item.Key] || fileName;
                   return (<DocumentItem t={t} searchQuery={searchQuery} user={user} setSelectedFileS3={setSelectedFileS3}
                     tempFileNames={tempFileNames} setTempFileNames={setTempFileNames} item={item} index={index} isFolder={isFolder}
-                    fileName={fileName} uuid={uuid} draggedItemRef={draggedItemRef} id={id} handleDownload={handleDownload} />)})
+                    fileName={fileName} uuid={uuid} draggedItemRef={draggedItemRef} id={id} handleDownload={handleDownload} 
+                    setCurrentPath={setCurrentPath} currentPath={currentPath} userFiles={userFiles}/>)})
                 )}
                 
                   </div>
@@ -411,10 +410,6 @@ const DocumentsSection = ({ documents, t, documentsRef,searchQuery,user ,handleD
     </div>
   );
 };
-
-// {documents?.length > 0 ? documents?.slice(0,1).map((doc) => (
-//   <DocumentItem t={t} key={doc.id} document={doc} searchQuery={searchQuery} user={user} />
-// )) : null }
 
 
 
@@ -477,12 +472,10 @@ const IncomeItem = ({ income }) => {
 
 const DocumentItem = ({t, key, document,searchQuery,user,
   setSelectedFileS3,setTempFileNames,tempFileNames,item,
-  index,isFolder,fileName,uuid,draggedItemRef, id,handleDownload }) => {
+  index,isFolder,fileName,uuid,draggedItemRef, id,handleDownload,
+  setCurrentPath,currentPath,userFiles}) => {
 
 
-  const { currentPath, userFiles, getFilesLoading, uploadingFilesLoading } =
-  useSelector((state) => state.scaleway);
-  
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
@@ -503,10 +496,15 @@ const DocumentItem = ({t, key, document,searchQuery,user,
       const fn = async () => {
         const metadata = await fetchMetadataPDF(item.ETag.replace(/^"|"$/g, ''));
         setMetadataFiles(metadata)
-        setOptionSelected(metadata.stateStripe)
+        setOptionSelected(metadata?.stateStripe === "undefined" ? "Seleccione estado" : metadata?.stateStripe ? metadata?.stateStripe : "Seleccione estado")
+        setSelectedColor(colors[options.findIndex(option => option == metadata?.stateStripe)])
       }
-      !metadataFiles && fn()
-    },[])
+      !metadataFiles && !isFolder &&  fn()
+      if(isFolder){ setMetadataFiles(false)
+        setOptionSelected("")
+        setSelectedColor("")
+      }
+    },[currentPath, isFolder])
 
     
 
@@ -518,6 +516,11 @@ const inputRefs = useRef({});
       inputRefs.current[renameFolder].focus();
     }
   }, [renameFolder]);
+
+  const userLocalStorage = localStorage.getItem("user");
+    const parsedUser = userLocalStorage
+      ? JSON.parse(userLocalStorage)
+      : null;
 
   const handleDuplicateFolder = async (e, item) => {
     const coincidencias = userFiles.filter(
@@ -561,10 +564,9 @@ const inputRefs = useRef({});
       })
     );
 
-    const userLocalStorage = localStorage.getItem("user");
-    const parsedUser = userLocalStorage
-      ? JSON.parse(userLocalStorage)
-      : null;
+      dispatch(setFromHome(true))
+    await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+    dispatch(setFromHome(false))
     await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
   };
 
@@ -580,7 +582,7 @@ const inputRefs = useRef({});
       dropTargetRef.current = item;
     };
     
-    const handleDrop = (e, targetItem) => {
+    const handleDrop = async (e, targetItem) => {
       if (e?.preventDefault) {
         e.preventDefault();
       }
@@ -599,13 +601,20 @@ const inputRefs = useRef({});
     
       dispatchLocalMove(sourceKey, destinationKey, isFolder);
     
-      dispatch(
+      await dispatch(
         moveObject({
           sourceKey,
           destinationKey,
           isFolder,
         })
       );
+
+      if(!isFolder) handleFileUpdate({destinationKey, eTag:draggedItem.ETag.replace(/^"|"$/g, '')})
+
+      await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+                              dispatch(setFromHome(true))
+                              await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+                              dispatch(setFromHome(false))
     
       draggedItemRef.current = null;
       dropTargetRef.current = null;
@@ -622,8 +631,8 @@ const inputRefs = useRef({});
         );
       } else {
         updatedFiles = moveFolderLocally(userFiles, sourceKey, destinationKey);
+        console.log('esto es updatedFiles',updatedFiles)
       }
-  
       dispatch(setUserFiles(updatedFiles));
     };
 
@@ -651,6 +660,9 @@ const inputRefs = useRef({});
       const folderSegments = sourceKey.split("/").filter(Boolean);
       const folderName = folderSegments[folderSegments.length - 1];
       const targetFolderKey = `${destinationKey}${folderName}/`;
+
+
+      moveManyFileLocally({initialPath: sourceKey,destinationPath: destinationKey})
   
       const updated = userFiles.map((item) => {
         if (item.Key.startsWith(sourceKey)) {
@@ -673,39 +685,27 @@ const inputRefs = useRef({});
     const iconToUserFiles = (key) => {
       return (<>
         <div
-          // style={iconSkeleton ? { opacity: "0" } : { opacity: "1" }}
           className={style.loadingImage}
         />
-        {/* {JSON.stringify(key)} */}
         {getFileIcon(key)}
-        {/* <img
-          src={getFileIcon(key)}
-          className={`${style.iconImages} ${key.split('/').pop() == "" ? style.iconClosed : ""}`}
-          // onLoad={() => setIconSkeleton(true)}
-          alt="file-icon"
-        /> */}
+
       </>)
     };
 
     const getFileIcon = (key) => {
       if (key.endsWith("/")) {
-        // return folderIcon;
        return  <Folder/>
       }
 
-     // {document.type == "folder" ? <Folder/> : document.termination == ".jpg"? <ImageIcon/> : 
-        //      ( document.termination == ".pdf" || document.termination == ".txt") ? <DocumentIcon/> :<></>}
   
       const extension = key.split(".").pop().toLowerCase();
   
       if (["svg", "gif"].includes(extension)) {
         return <ImageIcon/>
-        // return imageIcon2;
       }
   
       if (["jpg", "jpeg", "JPG", "JPEG"].includes(extension)) {
         return <ImageIcon/>
-        // return imageIcon2;
       }
   
       if (["js", "css", "java"].includes(extension)) {
@@ -714,7 +714,6 @@ const inputRefs = useRef({});
   
       if (["pdf", "PDF"].includes(extension)) {
         return <DocumentIcon/>
-        // return pdfIcon2;
       }
   
       if (["xml", "XML"].includes(extension)) {
@@ -731,12 +730,10 @@ const inputRefs = useRef({});
   
       if (["png", "PNG"].includes(extension)) {
         return  <ImageIcon/>
-        // return imageIcon2;
       }
 
       return <DocumentIcon/>
   
-      // return fileIcon;
     };
 
     const handleDragEnd = (e) => {
@@ -772,10 +769,12 @@ const inputRefs = useRef({});
     };
 
     const handleDelete = (item) => {
-    console.log("→ item for delete", item)
     const oldUserFiles = userFiles;
     const newUserFiles = removeItemLocally(oldUserFiles, item);
 
+     dispatch(setFromHome(true))
+    dispatch(setUserFiles(newUserFiles));
+    dispatch(setFromHome(false))
     dispatch(setUserFiles(newUserFiles));
 
     dispatch(deleteObject({ key: item.Key, isFolder: item.Key.endsWith("/") }))
@@ -785,12 +784,13 @@ const inputRefs = useRef({});
         dispatch(setUserFiles(oldUserFiles));
       });
 
+      if(item.Key.endsWith("/"))  deleteManyPDF(item.Key)
+      else deletePDF(metadataFiles?._id)
+
 
     if (id === item.ETag) {
       dispatch(selectDocument(null));
       setSelectedFileS3(null)
-      // navigate("/admin/panel");
-
     }
 
   };
@@ -848,18 +848,26 @@ const inputRefs = useRef({});
   const match = item?.Key?.match(/^account_([^_]+@[^_]+)\_/);
 
 const userName = match ? match[1] : null;
+const [folderSize, setFolderSize] = useState(null) // Inicializar con null para que el useEffect se ejecute
+
+useEffect(() => {
+  if (isFolder && item.Key) {
+    const getFolderSize = async () => {
+      try {
+        const response = await weighFolder(item.Key);
+        setFolderSize(response.totalSize); // Asegúrate de que response.totalSize es el valor correcto
+      } catch (error) {
+        console.error("Error al obtener el peso de la carpeta:", error);
+        setFolderSize(0); 
+      }
+    };
+    getFolderSize();
+  }
+
+}, [isFolder, item.Key, item]); 
 
 
   const options =[t('Paid'), t('pending'),t('defaulted'),t('due'),t('voided'),t('draft')]
-
-  const customOptions =[
-    {key:"paid", name: t('Paid'),label: <span style={{color:"#009F7A", fontWeight: "bold"}}>{t('Paid')}</span>},
-    {key:"pending", name: t('pending') ,label: <span style={{color:"#FF9D00", fontWeight: "bold"}}>{t('pending')}</span>},
-     {key:"fail", name: t('defaulted') ,label: <span style={{color:"#FF5500", fontWeight: "bold"}}>{t('defaulted')}</span>},
-      {key:"defeated", name: t('due') ,label: <span style={{color:"#C5221F", fontWeight: "bold"}}>{t('due')}</span>},
-       {key:"canceled", name: t('voided') ,label: <span style={{color:"#8A0300", fontWeight: "bold"}}>{t('voided')}</span>},
-        {key:"draft", name: t('draft') ,label: <span style={{color:"#4F5660", fontWeight: "bold"}}>{t('draft')}</span>},
-    ]
 
     const colors = ["#009F7A",
     "#FF9D00",
@@ -868,19 +876,16 @@ const userName = match ? match[1] : null;
       "#8A0300",
        "#4F5660",]
 
-      let indexColor = null
-      indexColor = customOptions.findIndex(option => option.key == document?.statusColor)
-
-  const [optionSelected, setOptionSelected] = useState(metadataFiles.stateStripe)
-  const [customOption, setCustomOption] = useState(document?.statusColor ? customOptions.find(option => option.key == document.statusColor)?.label : "")
-  const [selectedColor, setSelectedColor] = useState(colors[indexColor])
+  const [optionSelected, setOptionSelected] = useState(() => {
+    const value = metadataFiles?.stateStripe;
+    return (!value || value === "undefined") ? "Seleccione estado" : value;
+  });
+  const [selectedColor, setSelectedColor] = useState("")
   const [currentIcon, setCurrentIcon] = useState(null)
   useEffect(()=> {
     if(optionSelected?.type == "span") return
     else setCurrentIcon(optionSelected)
   },[optionSelected])
-
-  console.log('esto es optionSelected', optionSelected)
 
   return (
                     <div
@@ -896,14 +901,13 @@ const userName = match ? match[1] : null;
                       className={style.documentItem}
                     >
                       <div 
-                      // onMouseEnter={() => setTruncateActive(index)}
-                      //   onMouseLeave={() => setTruncateActive(false)}
                         className={style.left}
                         onClick={(e) => {
                           e.stopPropagation();
                           if (isFolder) {
-                            dispatch(setCurrentPath(item.Key));
+                            setCurrentPath(item.Key)
                             dispatch(setFromHome(true))
+
                           }
 
                           if (isFolder) {
@@ -955,12 +959,16 @@ const userName = match ? match[1] : null;
                                     newFolder,
                                   })
                                 );
+                                await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+                                dispatch(setFromHome(true))
+                                await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+                                dispatch(setFromHome(false))
                               }
                             }}
                             onClick={(e) => {
                               e.stopPropagation();
                             }}
-                            onBlur={() => {
+                            onBlur={async (e) => {
                               const keyParts = item.Key.split("/");
                               const userId = keyParts[0];
                               const oldFolder = keyParts[1];
@@ -968,33 +976,49 @@ const userName = match ? match[1] : null;
 
                               setRenameFolder(null);
 
-                              dispatch(
+                              await dispatch(
                                 updateNameFolderS3({
                                   userId,
                                   oldFolder,
                                   newFolder,
                                 })
                               );
+                              await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+                              dispatch(setFromHome(true))
+                              await dispatch(getUserFiles({ userId: user.id,token: parsedUser.accessToken, })).unwrap();
+                              dispatch(setFromHome(false))
                             }}
                           />
-                        ) : (
-                          <span className={style.itemText}>
+                        ) : (isFolder ?
+                          (<span className={style.itemText} style={{fontSize:"14px"}}>
                            {  (tempFileNames[item.Key] || fileName)}
-                          </span>
+                          </span>):
+                              <div className={style.notFolderContainer} style={{display:"flex:", flexDirection:"columns"}}>
+                                <div style={{display: "flex", alignItems: "center", gap: "5px"}}>
+                             <span>{(tempFileNames[item.Key] || fileName)}</span> 
+                             <div style={{background:"#0000ff", height:"2px", width:"2px", padding:"3px", borderRadius:"100%", border: "2px solid #22222233"}}></div>
+                             <div style={{background:"#b07974", height:"2px", width:"2px", padding:"3px", borderRadius:"100%", border: "2px solid #22222233"}}></div>
+                                </div>
+                            <div>
+                            <span className={style.firstSpan}>{"Factura"}</span> <span className={style.secondSpan}>{"Gastos Operativos"}</span>
+                            </div>
+                            </div>
                         )}
                       </div>
 
                       <div className={style.right}>
          <div className={style.firstPart}>
            <div className={style.textContainer}>
-            {  item?.LastModified ? <span>{`${t('modifiedLastTimeFor')} ${userName ? userName : ""} ${item?.LastModified ? formatAgoDate({ dateString: item.LastModified, t }): t("just_now")}`}</span> 
-            : <span className={style.clear}>{`${t('createdBy')} ${userName ? userName : ""}  ${item?.LastModified ? formatAgoDate({ dateString: item.LastModified, t }): t("just_now")}`}</span>}
+              <span>{`${t('modifiedLastTimeFor')} ${userName ? userName : ""} ${item?.LastModified ? formatAgoDate({ dateString: item.LastModified, t }): t("just_now")}`}</span> 
+             <span className={style.clear}>{`${t('createdBy')} ${userName ? userName : ""}  ${metadataFiles?.createdAt ? formatAgoDate({ dateString: metadataFiles.createdAt, t }): item?.LastModified ? formatAgoDate({ dateString: item.LastModified, t }): t("just_now")}`}</span>
            </div>
          <div className={ document?.separation == "point" && style.pointSeparator} style={{marginLeft:"5px"}}></div>
-          <span style={{ whiteSpace: "nowrap",borderRight: document?.type == "folder" && "none", paddingRight: document?.type == "folder" &&"10px" }} className={ document?.separation == "bar" ? style.barSeparator : document?.separation == "point" ? style.pointsSeparator : style.lessSeparator }>{item?.Size ? formatBytes(item.Size,0) : null}</span>
+          <span style={{ whiteSpace: "nowrap" }} 
+          className={ true ? style.barSeparator : document?.separation == "point" ? style.pointsSeparator : style.lessSeparator }>
+            {isFolder ? (folderSize !== null ? formatBytes(folderSize,0) : 'Cargando...') : (item?.Size ? formatBytes(item.Size,0) : (metadataFiles?._attachments?.[metadataFiles?.documentTitle]?.length ? formatBytes(metadataFiles?._attachments?.[metadataFiles?.documentTitle]?.length,0) : null))}</span>
           {document?.type != "folder" &&  <div className={document?.separation == "point" && style.pointSeparator} style={{marginRight:"10px"}}></div>}
          </div>
-       {document?.type != "folder" &&   
+       {!isFolder &&   
       
       <div className={style.secondPart} style={{display: "flex",    alignItems: "center",    gap: "5px", marginRight:"20px"}}>
             {currentIcon == null ? (document?.statusColor == "paid"? <Paid/> : document?.statusColor == "fail"? <Fail/> :document?.statusColor == "canceled"? <Canceled/> :
@@ -1009,9 +1033,7 @@ const userName = match ? match[1] : null;
                     selectedOption={optionSelected}
                     setSelectedOption={(options) => setOptionSelected(options)}
                     father={"docHome"}
-                    // type={'pagination'}
                     generalStyleFilterSort={{background: "transparent",flexDirection: "row-reverse", minWidth: "10px"}}
-                    // arrowColorCustom={index != null  && colors[index]}
                     arrowSizeCustom={12}
                     stateStripe={true}
                     generalDropdownHeader={{fontWeight: "bold"}}
@@ -1043,6 +1065,7 @@ const userName = match ? match[1] : null;
                                 ...prev,
                                 [item.Key]: tempFileNames[item.Key] || fileName,
                               }));
+
                             }}
                             onDuplicate={(e) => handleDuplicateFolder(e, item)}
                             onDelete={() => {
@@ -1050,7 +1073,6 @@ const userName = match ? match[1] : null;
                               setSTypeDeleteChatsAgents("folder");
                               setVarianteDeleteChatsAgent('simple')
                               setSelectedOptionToDelete(item)
-                              // handleDelete(item)
                             }}
                             style={{
                               position: "fixed",
@@ -1077,12 +1099,8 @@ const userName = match ? match[1] : null;
                               }
                               setFileNameS3(item.Key.split("/").pop());
                               dispatch(selectDocument({ item }));
-                              navigate("/admin/panel/" + uuid);
+                              navigate("/admin/panel/" + (uuid || item.ETag.replace(/"/g, "")));
 
-                              // navigate(`/admin/panel/${item.ETag.replace(/^"|"$/g, "")}`);
-                              // setSelectedFileS3(item);
-                              // dispatch(selectDocument({ item }));
-                              // setFileNameS3(item.Key.split("/").pop());
                             }}
                             onClose={() => setActivePopup(null)}
                             style={{
@@ -1099,20 +1117,18 @@ const userName = match ? match[1] : null;
             user={user}
             setDeleteChats={setShowDeleteChatsAgents}
             type={typeDeleteChatsAgents}
-            // selectedOption={selectedOptionToDelete}
             deleteFileS3={() => {
               const key = selectedOptionToDelete.Key.split("/").pop(); // obtiene "FILE-uuid_nombre.ext"
               const match = key.match(/^FILE-([a-f0-9\-]+)/i);
 
               if (match && match[1]) {
                 const cleanId = match[1];
-                deletePDF(cleanId); // ← aquí lo pasas limpio
+                deletePDF(cleanId); 
               } else {
                 console.error("No se pudo extraer el ID desde el key:", selectedOptionToDelete.Key);
               }
 
               handleDelete(selectedOptionToDelete);
-              // navigate("/admin/panel");
             }}
             deleteFolder={() => {
               handleDelete(selectedOptionToDelete)
@@ -1128,64 +1144,6 @@ const userName = match ? match[1] : null;
       
 
 
-    // <div className={style.documentItem}>
-    //   <div className={style.left}>
-    //       {document.type == "folder" ? <Folder/> : document.termination == ".jpg"? <ImageIcon/> : 
-    //      ( document.termination == ".pdf" || document.termination == ".txt") ? <DocumentIcon/> :<></>}
-    //     {document.type == "folder" && <span>{document.title}</span>}
-    //     {document.type != "folder" && <div className={style.textContainer}>
-    //       <span>{document.termination}</span>
-    //       <div>
-    //         <span className={style.firstSpan}>{document.category}</span> <span className={style.secondSpan}>{document.concept}</span>
-    //       </div>
-    //       </div>}
-    //   </div>
-    //   <div className={style.right}>
-    //     <div className={style.firstPart}>
-    //       <div className={style.textContainer}>
-    //         <span>{`${t('modifiedLastTimeFor')} [${document.username}] ${t('does')}`}</span> 
-    //         <span className={style.clear}>{`${t('createdBy')} [${document.username}] ${t('does')} [${document.date}]`}</span>
-    //       </div>
-    //       <div className={ document.separation == "point" && style.pointSeparator} style={{marginLeft:"5px"}}></div>
-    //       <span style={{borderRight: document.type == "folder" && "none", paddingRight: document.type == "folder" &&"10px" }} className={ document.separation == "bar" ? style.barSeparator : document.separation == "point" ? style.pointsSeparator : style.lessSeparator }>{document.capacity}</span>
-    //      {document.type != "folder" &&  <div className={document.separation == "point" && style.pointSeparator} style={{marginRight:"10px"}}></div>}
-    //     </div>
-    //   {document.type != "folder" &&   
-      
-    //   <div className={style.secondPart} style={{display: "flex",    alignItems: "center",    gap: "5px", marginRight:"20px"}}>
-    //         {currentIcon == null ? (document.statusColor == "paid"? <Paid/> : document.statusColor == "fail"? <Fail/> :document.statusColor == "canceled"? <Canceled/> :
-    //         document.statusColor == "draft"? <Draft/> :document.statusColor == "defeated"? <Defeated/> :document.statusColor == "pending"? <IconPending/>  :<></>):
-    //         (currentIcon == t('Paid')? <Paid/> : currentIcon == t('defaulted')? <Fail/> :currentIcon == t('voided')? <Canceled/> :
-    //         currentIcon == t('draft')? <Draft/> :currentIcon == t('due')? <Defeated/> :currentIcon == t('pending')? <IconPending/>  :<></>)
-    //         }
-    //       <div>
-    //          <CustomDropdown
-    //                 height="25px"
-    //                 options={options}
-    //                 selectedOption={optionSelected}
-    //                 setSelectedOption={(options) => setOptionSelected(options)}
-    //                 father={"docHome"}
-    //                 // type={'pagination'}
-    //                 generalStyleFilterSort={{background: "transparent",flexDirection: "row-reverse", minWidth: "10px"}}
-    //                 // arrowColorCustom={index != null  && colors[index]}
-    //                 arrowSizeCustom={12}
-    //                 stateStripe={true}
-    //                 generalDropdownHeader={{fontWeight: "bold"}}
-    //                 selectedColor={selectedColor}
-    //                 setSelectedColor={setSelectedColor}
-    //               />
-    //       </div>
-    //       <CheckGreen/>
-    //       <span></span>
-    //       <Button headerStyle={{padding:"6px 12px"}}> <Padlock  width={9} height={9}/> {t('approve')} </Button>
-    //     </div>
-        
-    //     }
-    //     <div className={style.thirdPart} style={{width:"10px"}}>
-    //       <ThreeVerticalPoints/>
-    //     </div>
-    //   </div>
-    // </div>
   
 };
 
@@ -1194,10 +1152,7 @@ const ContactsSection = ({ contacts,  t, handleSelectCard, result, contactsRef  
 
   return (
     <div className={style.contentSection} ref={contactsRef} name={'contacts'}>
-      {/* <div className={style.sectionHeader}>
-                <span className={style.sectionTitle}>Contacto</span>
-                <span className={style.sectionTitle}>Importe</span>
-            </div> */}
+   
       {result?.contacts?.length > 0 ? result.contacts.map((contact, index) => (
         <ContactItem key={index} contact={contact} t={t} handleSelectCard={handleSelectCard}
         />
@@ -1262,7 +1217,6 @@ const ContactItem = ({ contact, t, handleSelectCard }) => {
 
   return (
     <div className={style.contactItem}
-    //  onClick={() => handleSelectCard(contact, "contact")}
     >
       <div className={style.contactAvatar}>
         <img onError={(e) => {
@@ -1438,7 +1392,6 @@ const AssetItem = ({ asset, t, handleSelectCard }) => {
 
   return (
     <div className={style.contactItem}
-    //  onClick={() => handleSelectCard(asset, "asset")}
     >
       <div className={style.contactAvatar} style={{ borderRadius: "4px" }}>
         <img style={{ borderRadius: "0px" }} onError={(e) => {
@@ -1480,7 +1433,6 @@ const AssetItem = ({ asset, t, handleSelectCard }) => {
                             e.stopPropagation()
                             setShowAddTags(true);
                           }}
-                            // className={showAddTagsContact && style.activeBtn}
                           />
                       </div>
                           <div className={style.contactAmount} >
@@ -1564,7 +1516,6 @@ const TeamItem = ({team, key, t, handleSelectCard }) => {
 
   return (
     <div className={style.teamItem}
-    //  onClick={() => handleSelectCard(contact, "contact")}
     >
       <div className={style.teamLeftColumn}>
       <div className={style.contactAvatar} style={{position:"relative"}}>
@@ -1676,6 +1627,9 @@ const LeftPanel = ( {incomeRef,
     error,
     selectedAgentSlice,
   } = useSelector((state) => state.agents);
+
+     const {  homeUserFiles } =
+  useSelector((state) => state.scaleway);
  
 
   const { chatList, searchTerm: searchTermState } = useSelector(
@@ -1699,8 +1653,6 @@ const LeftPanel = ( {incomeRef,
 
 
   const handleVisible = (nombre) => {
-    // console.log(`${nombre} llegó al tope (con margen)`);
-    // // Llamá a tu función acá
     setTabEffect(nombre)
   };
 
@@ -1711,7 +1663,6 @@ useEffect(() => {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            // console.log("Elemento visible:", entry.target);
             const nombre = entry.target.getAttribute("name");
             handleVisible(nombre);
           }
@@ -1818,14 +1769,12 @@ useEffect(() => {
 
   const handleSelectCard = (team, type) => {
     if (type === 'asset') {
-      // sessionStorage.setItem("internalNavigation", "true");
       dispatch(setFatherNewAsset('home'))
       dispatch(setAsset(team));
       dispatch(setTab(t('assets')))
       navigate(`/admin/assets/${team._id}`, { state: { backgroundLocation: location } })
 
     } else if (type === 'contact') {
-      // sessionStorage.setItem("internalNavigation", "true");
       dispatch(setContact(team));
       dispatch(setTab(t('contacts')))
       dispatch(setFatherNewContact('home'))
@@ -1837,6 +1786,7 @@ useEffect(() => {
       navigate(`/admin/chat/${agentId}/${team.id}`)
     }
   };
+
 
 
   useEffect(() => {
@@ -1902,183 +1852,72 @@ useEffect(() => {
       ...filteredChats.map(chat => ({ ...chat, type: 'chat' })).slice(0, 1)
     ];
   }, [agents, chatList]);
-
-
+ 
+  
   const filteredDocuments = useMemo(() => {
-    if (searchQuery.length === 0) {
+    let processedDocuments = homeUserFiles || []; 
 
-      // return userFiles.map(file => {
+    const dateOrder = selectedOption.dateOrder
+    const sortAlpha = selectedOption["Orden Alfabético"]
+    const sortDate = selectedOption.dateFilter
+  
+    if(searchQuery){
+      processedDocuments = processedDocuments.filter(file => {
+        const isFolder = file?.Key?.endsWith("/");
+        const fileName = isFolder
+          ? file.Key.split("/").slice(-2, -1)[0]
+          : file.Key.split("/").pop();
+        return fileName?.toLowerCase().includes(searchQuery?.toLowerCase());
+      });
+    } 
 
-      //   let termination = file.key.split("/")
-      //   let type
-      //   let title
-      //   if(termination.length == 2) {
-      //     let secondpart = [...termination]
-      //    title = secondpart.pop().split("_").slice(1,-1).join("")
-      //    termination =  termination.pop().split(".").pop()
-      //   } else  if(termination.length > 2) {
-      //     type = "folder"
-      //     title = termination.at(-2)
-      //   }
-
-      //   return {id : file.key,
-      //     capacity: formatBytes(file.Size),
-      //     termination: termination,
-      //     type: type,
-      //     title: title
-      //   }
-      // }) 
-      
-    return  [
-        {
-          id: 'T001',
-          status: 'Aprobado',
-          statusColor: 'approved',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'folder',
-          category: 'Gastos Operativos',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: false,
-          title:"Facturas",
-          separation:"bar",
-          username:"username",
-          capacity:"32GB",
-          date:"date",
-          
-        },
-        {
-          id: 'T002',
-          status: 'Aprobado',
-          statusColor: 'approved',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'folder',
-          category: 'Gastos Operativos',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: true,
-          title:"Recibos",
-          separation:"point",
-          username:"username",
-          date:"date",
-          capacity:"32GB",
-        },
-         {
-          id: 'T003',
-          status: 'Aprobado',
-          statusColor: 'fail',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'Factura',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: false,
-          username:"username",
-           capacity:"32GB",
-          date:"date",
-          separation:"bar",
-          termination:".txt",
-          concept:"Concepto",
-          category:"Categoría"
-          
-        },
-        {
-          id: 'T004',
-          status: 'Aprobado',
-          statusColor: 'pending',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'Presupuesto',
-          concept: 'Gastos Operativos',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: true,
-          username:"username",
-           capacity:"32GB",
-          date:"date",
-          separation:"point",
-          termination:".jpg",
-          category:"Factura",
-        },
-        {
-          id: 'T005',
-          status: 'Aprobado',
-          statusColor: 'defeated',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'Presupuesto',
-          concept: 'Gastos Operativos',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: true,
-          username:"username",
-           capacity:"32GB",
-          date:"date",
-          separation:"bar",
-          termination:".pdf",
-          category:"Factura",
-        },
-         {
-          id: 'T006',
-          status: 'Aprobado',
-          statusColor: 'paid',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'Presupuesto',
-          concept: 'Gastos Operativos',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: true,
-          username:"username",
-           capacity:"32GB",
-          date:"date",
-          separation:"bar",
-          termination:".pdf",
-          category:"Factura",
-        },
-         {
-          id: 'T007',
-          status: 'Aprobado',
-          statusColor: 'canceled',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'Presupuesto',
-          concept: 'Gastos Operativos',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: true,
-          username:"username",
-           capacity:"32GB",
-          date:"date",
-          separation:"bar",
-          termination:".pdf",
-          category:"Factura",
-        },
-         {
-          id: 'T008',
-          status: 'Aprobado',
-          statusColor: 'draft',
-          pendingStatus: 'Pendiente',
-          dueDate: '25 Dic 2025',
-          type: 'Presupuesto',
-          concept: 'Gastos Operativos',
-          time: 'Hace una hora',
-          amount: '0,00€',
-          isOverdue: true,
-          username:"username",
-           capacity:"32GB",
-          date:"date",
-          separation:"bar",
-          termination:".pdf",
-          category:"Factura",
-        },
-      ];
-    } else {
-      return [];
+    if (sortDate) {
+      const now = new Date();
+      let limitDate = new Date();
+      switch (sortDate) {
+        case "1month": limitDate.setMonth(now.getMonth() - 1); break;
+        case "3month": limitDate.setMonth(now.getMonth() - 3); break;
+        case "6month": limitDate.setMonth(now.getMonth() - 6); break;
+        case "1year": limitDate.setFullYear(now.getFullYear() - 1); break;
+        default: limitDate = null;
+      }
+      if (limitDate) {
+        processedDocuments = processedDocuments.filter(item => {
+          return item.LastModified && new Date(item.LastModified) >= limitDate;
+        });
+      }
     }
-  }, [searchQuery]);
+
+    if (dateOrder) {
+      processedDocuments = [...processedDocuments].sort((a, b) => {
+        const aDate = a.LastModified ? new Date(a.LastModified) : new Date(0);
+        const bDate = b.LastModified ? new Date(b.LastModified) : new Date(0);
+
+        return dateOrder === "falling" 
+          ? bDate.getTime() - aDate.getTime()
+          : aDate.getTime() - bDate.getTime();
+      });
+    }
+
+    if (sortAlpha) {
+      processedDocuments = [...processedDocuments].sort((a, b) => {
+        const getFileName = (item) => {
+          const isFolder = item?.Key?.endsWith("/");
+          return isFolder ? item.Key.split("/").slice(-2, -1)[0] : item.Key.split("/").pop();
+        };
+        const aName = getFileName(a)?.toLowerCase() || "";
+        const bName = getFileName(b)?.toLowerCase() || "";
+
+        return sortAlpha === "A-Z"
+          ? aName.localeCompare(bName)
+          : bName.localeCompare(aName);
+      });
+    }
+
+
+    return processedDocuments; 
+  }, [searchQuery, homeUserFiles, selectedOption]); 
+  
 
     const filteredTeam = useMemo(() => {
     if (searchQuery.length === 0) {
@@ -2111,7 +1950,7 @@ useEffect(() => {
     } else {
       return [];
     }
-  }, [searchQuery]);
+  }, [searchQuery,selectedOption]);
 
 
   const filteredIncomes = useMemo(() => {
@@ -2197,30 +2036,7 @@ useEffect(() => {
           type: "pay",
           category: "expense"
         },
-        // {
-        //   title: t('productSales'),
-        //   amount: "0,00€",
-        //   percentage: "0%",
-        //   subCategory: "product_sales",
-        //   type: "pay",
-        //   category: "expense"
-        // },
-        // {
-        //   title: t('incomeFromServices'),
-        //   amount: "0,00€",
-        //   percentage: "0%",
-        //   subCategory: "service_income",
-        //   type: "pay",
-        //   category: "expense"
-        // },
-        // {
-        //   title: t('bankInterest'),
-        //   amount: "0,00€",
-        //   percentage: "0%",
-        //   subCategory: "bank_interest",
-        //   type: "pay",
-        //   category: "expense"
-        // },
+       
       ];
     } else {
       return [];
@@ -2230,7 +2046,7 @@ useEffect(() => {
   const getTabsWithData = () => {
     const tabsWithData = [];
 
-    if (filteredDocuments.length > 0) {
+    if (true) {
       tabsWithData.push({
         title: t('documents'),
         value: 'documents'
@@ -2244,7 +2060,7 @@ useEffect(() => {
       });
     }
 
-    if (filteredDocuments.length > 0) {
+    if (filteredDocuments?.length > 0) {
       tabsWithData.push({
         title: 'Transacciones',
         value: 'transactions'
@@ -2265,11 +2081,7 @@ useEffect(() => {
       });
     }
 
-    // if (agentsChats.length > 0) {
-    //     tabsWithData.push({
-    //         title: 'Chats',
-    //         value: 'chat'
-    //     });
+
     if (agentsChats.length > 0) {
       tabsWithData.push({
         title: t('team'),
@@ -2291,8 +2103,6 @@ useEffect(() => {
     else if(activeTab == "assets") setTotalPagination(resultAssets.total)
   }, [tabs, activeTab]);
 
-  // console.log('esto es activetab', activeTab)
-  // console.log('esto es filteredDocuments', filteredDocuments)
 
   const handleDownload = (item) => {
     const location = `https://s3.fr-par.scw.cloud/factura-gpt/${item.Key}`;
@@ -2305,13 +2115,12 @@ useEffect(() => {
     document.body.removeChild(link);
   };
 
-
   const getOrderedSections = () => {
     const sections = [
 
       { id: 'income', component: <IncomeSection incomes={filteredIncomes} t={t} incomeRef={incomeRef} />, hasData: filteredIncomes.length > 0 },
       { id: 'documents', component: <DocumentsSection handleDownload={handleDownload} user={user} searchQuery={searchQuery}  documents={filteredDocuments} t={t} 
-      documentsRef={documentsRef}/>, hasData: filteredDocuments.length > 0 },
+      documentsRef={documentsRef} userFiles={filteredDocuments}/>, hasData: true },
 
       {
         id: 'contacts', component: <ContactsSection  contactsRef={contactsRef}
@@ -2323,7 +2132,6 @@ useEffect(() => {
           assets={filteredAssets} t={t} handleSelectCard={handleSelectCard} /> , hasData: filteredAssets.length > 0 
       },
        { id: 'team', component: <TeamSection t={t} handleSelectCard={handleSelectCard} teams={filteredTeam} teamRef={teamRef} />, hasData: filteredTeam.length > 0 },
-      // { id: 'chat', component: <ChatSection t={t} handleSelectCard={handleSelectCard} agentsChats={agentsChats} />, hasData: agentsChats.length > 0 }
     ];
 
 
@@ -2385,16 +2193,9 @@ useEffect(() => {
           <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} options={options} selectedOption={selectedOption} setSelectedOption={setSelectedOption} />
         </div>
       </div>
-        {/* <div>
-                <NavigationTabs tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} totalPagination={totalPagination[activeTab]}
-                limit={limit} setLimit={setLimit} page={page} setPage={setPage}    />
-                <div className={style.searchContainer}>
-                <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
-                </div>
-                </div> */}
+    
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
-        //  ref={contenedorRef}
          >
           {getOrderedSections()}
         </div>
@@ -2402,11 +2203,7 @@ useEffect(() => {
       <ActionButtons />
 
       {!hasAnyData() && (
-        // <div className={style.messageDafault}>
-        //   <NoData />
-        //   <p className={style.titleMessage}>{t('noDataInTheSelectedRange')}</p>
-        //   <p className={style.descriptionMessage} >{t('NoResultsHaveBeenFoundWithTheseSpecifications')}</p>
-        // </div>
+
         <div className={style.documentsDontFound}>
         <DocumentsDontFound/>
         <span>{t('NoResultsHaveBeenFoundWithTheseSpecifications')}</span>

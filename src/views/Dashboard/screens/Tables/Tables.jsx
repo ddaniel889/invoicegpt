@@ -17,9 +17,6 @@ import SelectAgentModal from "../ChatView/SelectAgentModal/SelectAgentModal";
 import { useParams } from "react-router-dom";
 
 import {
-  // setContactsTableLength,
-  // setFirstTimeContacts,
-  // setFatherNewBill,
   setCurrentTableNew,
 } from "../../../../slices/userSlices";
 
@@ -163,7 +160,6 @@ const Tables = () => {
   }, [id]);
 
   
-  // Effect: closes dropdown when clicking outside
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -178,7 +174,6 @@ const Tables = () => {
     };
   }, []);
 
-  // Effect: closes popup on wheel scroll
   useEffect(() => {
     if (!selectedRowIndex) return;
 
@@ -203,33 +198,28 @@ const Tables = () => {
       });
   }, [selectedRowIndex]);
 
-  // Effect: navigates to chat when agent is selected
   useEffect(() => {
     if (selectedAgent?._id) {
       navigate(`/admin/chat/${selectedAgent._id}`, {
         state: {
           rowId:
             "Necesito más información sobre el asset @" + talkToAIAssetInfo._id,
-          // rowId: 'necesito que me des mas informacion acerda de este asset: ' + talkToAIAssetInfo._id,
           selectedAgentState: selectedAgent,
         },
       });
     }
   }, [selectedAgent._id]);
 
-  // Effect: resets new table state on unmount
   useEffect(() => {
     return () => {
       dispatch(setCurrentTableNew([]));
     };
   }, []);
 
-  // Effect: loads table view config if missing
   useEffect(() => {
     if (!tableView || tableView.length === 0) fnTableView();
   }, []);
 
-  // Effect: disables body scroll when popup is open
   useEffect(() => {
     document.body.style.overflow = "hidden";
     return () => {
@@ -237,7 +227,6 @@ const Tables = () => {
     };
   }, []);
 
-  // Effect: refetches table data when filters/pagination change
   useEffect(() => {
     const fn = async () => {
       for (let table of tables) {
@@ -319,14 +308,12 @@ const Tables = () => {
       className={`${styles.mainContainer} ${showPopupNewTransaction ? styles.sectionTableMoreBill : showPopup ? styles.sectionTableMore : ""}`}
     >
       <div className={`${styles.tablesContainer}`}>
-        {/* stats */}
         {!id && (
           <div className={styles.headerInfoAccount}>
             <TableStatsComponent stats={stats} styles={styles} />
           </div>
         )}
 
-        {/* filters */}
         <div className={styles.headerFilter}>
           <ClientsHeader
             father={"contacts"}
@@ -339,7 +326,6 @@ const Tables = () => {
           />
         </div>
 
-        {/* tables */}
 
         <div className={styles.tablesContent}>
           <TablesContainer
@@ -426,15 +412,12 @@ const Tables = () => {
 
         </div>
 
-        {/* modals for new contacts - assets - bills */}
 
         {showNewContact && (
           <>
             <NewContact
               setShowNewContact={setShowNewContact}
               newContactProp={true}
-              //   selectedContact={selectedContact}
-              //   setShowNewBill={setShowNewBill}
               isGlobalTables={true}
               createData={createData}
               tableType={activeTable.type}
@@ -478,7 +461,6 @@ const Tables = () => {
 
       </div>
 
-      {/* right sidebar */}
       <div style={{ position: "relative", }}>
         <div
           className={`${styles.popupContainer} ${showPopupNewContact ? styles.popupContainerVisible : ""}`}
@@ -532,9 +514,6 @@ const Tables = () => {
               setShowPopup(boolean);
               setShowPopupNewContact(boolean);
             }}
-            // newContactProp={newContactProp}
-            // selectedContact={selectedContact}
-            // setShowNewBill={setShowNewBill}
             setShowPopupNewContact={(boolean) => {
               setShowPopup(boolean);
               setShowPopupNewContact(boolean);
@@ -557,7 +536,6 @@ const Tables = () => {
               height: "100%",
               width: "100%",
             }}
-            // customStyleNewContactContainer={{ height: "100%", width: "100%" }}
             customStylePopupNewContaier={{
               flexDirection: "column",
               alignItems: "center",
@@ -640,7 +618,6 @@ const Tables = () => {
               setShowPopup(boolean);
               setShowPopupNewTransaction(boolean);
             }}
-            // getDocuments={getDocuments}
             tableId={currentTableId}
             tableType={currentTableType}
           />

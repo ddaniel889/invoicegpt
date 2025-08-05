@@ -22,8 +22,6 @@ const SearchIconWithIcon = memo(
         onFocusP,
         onBlurP,
         selectedAgent,
-        // handleSendMessage,
-        // setNewChat,
         father,
         count,
         customShadowContainer
@@ -80,9 +78,6 @@ useEffect(() => {
 
 
       const onClicNewChat = (e) => {       
-        //const handleSendMessage = async (text = false, agent, agentId, file) => {
-          // setNewChat(true)
-        // handleSendMessage("","", selectedAgent.name,agentId,"",true )
         const new_id = uuidv4();
         localStorage.setItem("selectedChatId", "");
        navigate(`/admin/chat/${agentId}/${new_id}`);

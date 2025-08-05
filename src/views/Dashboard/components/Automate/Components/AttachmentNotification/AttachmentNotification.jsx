@@ -1,11 +1,5 @@
 import React, { useEffect, useState } from "react";
 import styles from "./AttachmentNotification.module.css";
-// import { ReactComponent as FileIcon } from "../../../../assets/fileIcon.svg";
-// import { ReactComponent as PdfIcon } from "../../../../assets/PdfCircle.svg";
-// import { ReactComponent as XmlIcon } from "../../../../assets/XmlsCircle.svg";
-// import { ReactComponent as ImageIcon } from "../../../../assets/image-icon.svg";
-// import { ReactComponent as JsonIcon } from "../../../../assets/jsonIcon.svg";
-// import { ReactComponent as HtmlIcon } from "../../../../assets/htmlIcon.svg";
 import { ReactComponent as PdfIcon2 } from "../../../../assets/pdfIcon2.svg";
 import { ReactComponent as ImageIcon2 } from "../../../../assets/imageIcon2.svg";
 import { ReactComponent as CodeIcon } from "../../../../assets/S3/codeIcon.svg";

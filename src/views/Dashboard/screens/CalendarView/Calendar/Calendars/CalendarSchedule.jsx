@@ -14,11 +14,9 @@ import useFocusShortcut from "../../../../../../utils/useFocusShortcut";
 import { getAllNotifications } from '@src/actions/user'
 import { updateNotificationDB } from '../../../../../../utils/notification'
 import { deleteNotification } from '../../../../../../actions/user'
-// import { seenNotification } from '../../../../../../actions/user'
 
 
 import Button from "../../../../components/Button/Button"
-// ---------------------------------
 import ClientsHeader from "../../../../components/ClientsHeader/ClientsHeader"
 import FiltersDropdownContainer from "../../../../components/FiltersDropdownContainer/FiltersDropdownContainer"
 import NotificationComponent from "../../../../components/NotificationComponent/NotificationComponent"
@@ -26,9 +24,6 @@ import PaginationTables from "../../../../components/PaginationTables/Pagination
 import SkeletonScreen from "../../../../components/SkeletonScreen/SkeletonScreen"
 
 
-
-
-// --
 
 
 
@@ -138,15 +133,8 @@ const CalendarSchedule = () => {
 
 
 
-
-
-
-	// ------------------------------
-
-
 	const { t } = useTranslation("ArticlesTransactions");
 
-	// const dispatch = useDispatch();
 	const searchInputRef = useRef(null);
 	useFocusShortcut(searchInputRef, "k");
 
@@ -211,7 +199,6 @@ const CalendarSchedule = () => {
 		}));
 		await updateNotificationDB(notification?._id);
 
-		// dispatch(seenNotification({ idNotification: id }))
 
 	};
 
@@ -251,34 +238,7 @@ const CalendarSchedule = () => {
 
 
 
-	// <div className={styles.scheduleWrapper}>
-	// 	<div
-	// 		ref={topDropRef}
-	// 		className={styles.topDropContainer}
-	// 		style={{ height: '50px' }}
-	// 	></div>
-	// 	<div className={styles.scheduleEventsContainer}>
-	// 		{/* {Object.keys(groupedEvents)
-	// 			.sort((a, b) => {
-	// 				const [dayA, monthA, yearA] = a.split('/').map(Number)
-	// 				const [dayB, monthB, yearB] = b.split('/').map(Number)
-
-	// 				const dateA = new Date(yearA, monthA - 1, dayA)
-	// 				const dateB = new Date(yearB, monthB - 1, dayB)
-
-	// 				return dateA - dateB
-	// 			})
-	// 			.map((date, index) => {
-	// 				return <EventCard date={date} events={groupedEvents[date]} />
-	// 			})} */}
-	// 	</div>
-	// </div>
-	// <div
-	// 	ref={bottomDropRef}
-	// 	className={styles.bottomDropContainer}
-	// 	style={{ height: '50px' }}
-	// />
-
+	
 
 	return (
 		<DndProvider backend={HTML5Backend}>
@@ -315,7 +275,6 @@ const CalendarSchedule = () => {
 						<>
 							<Button
 								headerStyle={{
-									// all: "unset",
 									background: "var(--ececf1-background);",
 									color: "#666",
 									padding: "1.5px 4.5px",
@@ -325,13 +284,7 @@ const CalendarSchedule = () => {
 								action={async (e) => {
 									e.stopPropagation();
 
-									// const nonPayNotifications = notificationsState.filter(noti => noti.type !== "pay");
-
-									// for (const noti of nonPayNotifications) {
-									// }
 									await dispatch(deleteNotification({}));
-
-									// getAllNotificationsFn();
 								}}
 
 							>

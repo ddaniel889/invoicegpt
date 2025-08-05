@@ -201,11 +201,13 @@ const downloadBackup = async (req, res) => {
 
     for (const account of accounts.docs) {
       const id = account._id.split('_').pop();
+      const selectedWorkspace = account?.selectedWorkspace || 'defaultworkspace'
+
       acc[id] = account
 
 
       const dbAutomations = await connectDB(`db_automations`);
-      const dbAuths = await connectDB(`db_${id}_auth`);
+      const dbAuths = await connectDB(`db_${selectedWorkspace }_auth`);
 
 
       const automations = await dbAutomations.find({
@@ -438,10 +440,9 @@ const processBackupImport = async (req, res) => {
 const createAccountController = async (req, res) => {
   try {
     const clientData = req.body;
-    console.log('clientData',clientData)
     try {
       const dbAccounts = await connectDB("db_accounts");
-      
+
       const account = await dbAccounts.find({
         selector: {
           email: clientData.email,
@@ -451,8 +452,7 @@ const createAccountController = async (req, res) => {
       if (account.docs.length > 0) {
         return { success: false, message: "Account already exists." };
       }
-      sendWelcomeEmail(clientData.nombre,clientData.email,clientData.language)
-      console.log('cuenta creada exitosamente')
+      sendWelcomeEmail(clientData.nombre, clientData.email, clientData.language)
 
       const accountId = uuidv4();
 
@@ -508,7 +508,6 @@ const updateAccountController = async (req, res) => {
   try {
     const { data } = req.body;
     const db = await connectDB("db_accounts");
-    console.log('data', data)
     let updatedDoc;
 
     if (data?.id) {
@@ -564,11 +563,53 @@ const updateAccountController = async (req, res) => {
       .json({ success: false, message: "Failed to update/create account" });
   }
 };
+const selectedWorkspace = async (req, res) => {
+  try {
+    const { workspaceId } = req.body;
+
+    const user = req.user;
+    if (!user || !user._id) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+
+    const db = await connectDB("db_accounts");
+
+    const userId = user._id;
+    let existingDoc;
+
+    try {
+      existingDoc = await db.get(userId);
+    } catch (error) {
+      console.error(`No user found with ID: ${userId}`);
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found." });
+    }
+
+    const updatedDoc = {
+      ...existingDoc,
+      selectedWorkspace: workspaceId,
+      _rev: existingDoc._rev,
+    };
+
+    await db.insert(updatedDoc);
+
+    const { _id, _rev, ...sanitizedDoc } = updatedDoc;
+
+    return res.status(200).send(sanitizedDoc);
+  } catch (error) {
+    console.error("Error updating selected workspace:", error);
+    return res
+      .status(500)
+      .json({ success: false, message: "Failed to update selected workspace" });
+  }
+};
+
 const updateTokensController = async (req, res) => {
   try {
-    const { data,id } = req.body;
+    const { data, id } = req.body;
+
     const db = await connectDB(`db_${id}_auth`);
-    console.log('data', data)
     let updatedDoc;
 
     if (data?.id) {
@@ -585,17 +626,15 @@ const updateTokensController = async (req, res) => {
           .status(404)
           .json({ success: false, message: "User not found." });
       }
-    }  else {
-        const accountId = uuidv4();
-        // const docId = `account_${data.email}_${accountId}`;
+    } else {
+      const accountId = uuidv4();
 
-        updatedDoc = {
-          ...data,
-          _id: accountId,
-          id: accountId,
-          // role: data.email === "info@aythen.com" ? "superadmin" : "user",
-          bucketCreated: false,
-        
+      updatedDoc = {
+        ...data,
+        _id: accountId,
+        id: accountId,
+        bucketCreated: false,
+
       }
     }
 
@@ -611,8 +650,7 @@ const updateTokensController = async (req, res) => {
   }
 };
 
-// Función utilitaria para obtener los tokens por id
-const getTokensById =  async  (id) => {
+const getTokensById = async (id) => {
   const db = await connectDB(`db_${id}_auth`);
   const result = await db.find({
     selector: {},
@@ -636,11 +674,8 @@ const getTokensController = async (req, res) => {
 
 const setFinishTutorialTrueController = async (req, res) => {
   try {
-    const user  = req.user
-    // const { data } = req.body;
-    // const id = data?.id
+    const user = req.user
 
-    // console.log('user', user)
     const id = user?.id
 
     if (!id) {
@@ -652,9 +687,9 @@ const setFinishTutorialTrueController = async (req, res) => {
     const existingDoc = await db.get(id);
 
     let updatedDoc
-    
-    if(existingDoc.finishTutorial === true){
-       updatedDoc = {
+
+    if (existingDoc.finishTutorial === true) {
+      updatedDoc = {
         ...existingDoc,
         finishTutorial: false,
         _rev: existingDoc._rev,
@@ -662,7 +697,7 @@ const setFinishTutorialTrueController = async (req, res) => {
 
     } else {
 
-       updatedDoc = {
+      updatedDoc = {
         ...existingDoc,
         finishTutorial: true,
         _rev: existingDoc._rev,
@@ -812,7 +847,6 @@ const updateAccountPasswordController = async (req, res) => {
       const userDoc = queryResponse.docs[0];
       const hashedPassword = Buffer.from(newPassword).toString("base64");
 
-      console.log('hashedPassword!!!!', newPassword, hashedPassword)
       const updatedDoc = {
         ...userDoc,
         password: hashedPassword,
@@ -875,7 +909,6 @@ const loginToManagerController = async (req, res) => {
           selector: { email },
         });
 
-        console.log('queryResponse', queryResponse)
 
         if (queryResponse.docs.length === 0) {
           return res.status(402).send("Invalid email or password.");
@@ -884,7 +917,6 @@ const loginToManagerController = async (req, res) => {
         account = queryResponse.docs[0];
         const hashedPassword = Buffer.from(password).toString("base64");
 
-        console.log('account', password, hashedPassword, '-',  account.password)
         if (
           account.password !== hashedPassword
         ) {
@@ -1014,7 +1046,7 @@ const getAllAccountsController = async (req, res) => {
       lastSelectedOption
     } = req.body;
 
-    
+
     try {
       const dbAccounts = await connectDB("db_accounts");
 
@@ -1036,7 +1068,6 @@ const getAllAccountsController = async (req, res) => {
           ],
         };
       }
-             // Aplicar filtro por statusLastInvoice solo si no es "all"
       if (
         sortStatusLastInvoice !== undefined &&
         sortStatusLastInvoice !== null &&
@@ -1062,14 +1093,15 @@ const getAllAccountsController = async (req, res) => {
       const allAccounts = accountsResponse.docs;
       const totalDocs = totalResponse.docs;
 
-      const filteredAccounts = [];
+      const filteredAccounts = [];    
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
       for (const account of allAccounts) {
         try {
           const id = account._id.split("_").pop();
-          const dbContacts = await connectDB(`db_${id}_contacts`);
-          const dbAssets = await connectDB(`db_${id}_assets`);
-          const dbDocs = await connectDB(`db_${id}_docs`);
+          const dbContacts = await connectDB(`db_${selectedWorkspace}_contacts`);
+          const dbAssets = await connectDB(`db_${selectedWorkspace}_assets`);
+          const dbDocs = await connectDB(`db_${selectedWorkspace}_docs`);
 
           const [contactsResponse, assetsResponse, docsResponse] =
             await Promise.all([
@@ -1098,32 +1130,29 @@ const getAllAccountsController = async (req, res) => {
         }
       }
 
-   
-      // Aplicar ordenamiento según lastSelectedOption
-if (lastSelectedOption === "Orden Alfabético" && sortAlpha) {
-  // Ordenar alfabéticamente por email
-  filteredAccounts.sort((a, b) => {
-    const fieldA = a.email?.toLowerCase() || "";
-    const fieldB = b.email?.toLowerCase() || "";
-    return sortAlpha === "A-Z"
-      ? fieldA.localeCompare(fieldB)
-      : fieldB.localeCompare(fieldA);
-  });
-}
 
-if (lastSelectedOption === "tokenPaid" && sortTokenPaid) {
-  // Ordenar por tokenTotal según el valor de sortTokenPaid
-  filteredAccounts.sort((a, b) => {
-    const tokenA = a.tokenTotal || 0;
-    const tokenB = b.tokenTotal || 0;
+      if (lastSelectedOption === "Orden Alfabético" && sortAlpha) {
+        filteredAccounts.sort((a, b) => {
+          const fieldA = a.email?.toLowerCase() || "";
+          const fieldB = b.email?.toLowerCase() || "";
+          return sortAlpha === "A-Z"
+            ? fieldA.localeCompare(fieldB)
+            : fieldB.localeCompare(fieldA);
+        });
+      }
 
-    if (sortTokenPaid === "Mayor a menor") {
-      return tokenB - tokenA; // Descendente
-    } else {
-      return tokenA - tokenB; // Ascendente
-    }
-  });
-}
+      if (lastSelectedOption === "tokenPaid" && sortTokenPaid) {
+        filteredAccounts.sort((a, b) => {
+          const tokenA = a.tokenTotal || 0;
+          const tokenB = b.tokenTotal || 0;
+
+          if (sortTokenPaid === "Mayor a menor") {
+            return tokenB - tokenA;
+          } else {
+            return tokenA - tokenB;
+          }
+        });
+      }
 
       const totalTokenValue = totalDocs.reduce(
         (acc, doc) => acc + (doc.tokenMonth || 0),
@@ -1411,7 +1440,9 @@ const addNotificationController = async (req, res) => {
 
     const notification = req.body;
 
-    const dbNotifications = await connectDB(`db_${id}_notifications`);
+    //  const user  = req.user
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const dbNotifications = await connectDB(`db_${selectedWorkspace}_notifications`);
 
     await dbNotifications.createIndex({
       index: {
@@ -1496,7 +1527,9 @@ const getAllNotificationsController = async (req, res) => {
     };
 
     const extractedId = user._id.split("_").pop();
-    const dbNotifications = await connectDB(`db_${extractedId}_notifications`);
+    //  const user  = req.user
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const dbNotifications = await connectDB(`db_${selectedWorkspace}_notifications`);
 
     let selector = {};
 
@@ -1644,8 +1677,9 @@ const deleteNotificationController = async (req, res) => {
     const { type } = req.body;
     const user = req.user;
     const id = user._id.split("_").pop();
-
-    const dbNotifications = await connectDB(`db_${id}_notifications`);
+//  const user  = req.user
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const dbNotifications = await connectDB(`db_${selectedWorkspace}_notifications`);
 
     if (type === 'pay') {
       return res.status(200).send({
@@ -1753,7 +1787,9 @@ const getResumeAccount = async (req, res) => {
     const user = req.user;
     const id = user._id.split("_").pop();
     const { userId } = req.params
-    const dbNotifications = await connectDB(`db_${id}_notifications`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbNotifications = await connectDB(`db_${selectedWorkspace}_notifications`);
     const operationDate = getTruncatedTime();
 
     const notificationResume = await dbNotifications.find({
@@ -1771,7 +1807,6 @@ const getResumeAccount = async (req, res) => {
       const prefix = `${userId}/`;
       const totalBytes = await getTotalS3Usage(bucket, prefix);
 
-      console.log("totalBytes", totalBytes);
 
       const totalGigabytes = totalBytes / (1024 ** 3);
       s3_usage_gb = parseFloat(totalGigabytes.toFixed(2));
@@ -1865,8 +1900,9 @@ const deleteResumeAccount = async (req, res) => {
   try {
     const user = req.user;
     const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const dbNotifications = await connectDB(`db_${id}_notifications`);
+    const dbNotifications = await connectDB(`db_${selectedWorkspace}_notifications`);
 
     const result = await dbNotifications.find({
       selector: {
@@ -1893,13 +1929,11 @@ const uploadFileController = async (req, res) => {
     const { user } = req;
     const id = user._id.split("_").pop();
 
-    const { location, nameDoc, contactId,type,infoBill } = req.body;
-console.log('este es el location:',location)
+    const { location, nameDoc, contactId, type, infoBill, currentPath } = req.body;
 
     const docId = uuidv4();
 
     const file = req.file;
-    console.log('este es el file:',file)
     const path = `${user._id}/`;
     const bucketName = "factura-gpt";
     const newPath = location == '/Inicio/' ? path : location
@@ -1912,11 +1946,11 @@ console.log('este es el location:',location)
 
     };
 
+
     const response = await s3.upload(params).promise();
 
     const ETag = response.ETag;
 
-    console.log( 'esto es  response.ETag', ETag)
     if (!ETag) {
       return res
         .status(400)
@@ -1926,18 +1960,22 @@ console.log('este es el location:',location)
     const cleanETag = ETag.replace(/^"|"$/g, "");
 
     const modifiedFilename = `${cleanETag}-${req.file?.originalname || ''}`;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const db = await connectDB(`db_${id}_docs`);
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
     let parsedInfoBill = {};
-    if(infoBill && infoBill !== "undefined"){
-    try {
-      parsedInfoBill = (infoBill && typeof infoBill === "string")
-        ? JSON.parse(infoBill)
-        : infoBill;
-    } catch (error) {
-      console.error("Error al parsear infoBill:", error);
-    }}
-    
+    if (infoBill && infoBill !== "undefined") {
+      try {
+        parsedInfoBill = (infoBill && typeof infoBill === "string")
+          ? JSON.parse(infoBill)
+          : infoBill;
+      } catch (error) {
+        console.error("Error al parsear infoBill:", error);
+      }
+    }
+
+    const createdAt = new Date();
+
     const doc = {
       _id: docId,
       type: "pdf",
@@ -1945,16 +1983,18 @@ console.log('este es el location:',location)
       documentTitle: nameDoc && nameDoc !== 'undefined' ? nameDoc : modifiedFilename,
       content_type: req?.file?.mimetype,
       ETag: cleanETag,
+      createdAt,
+      path: currentPath,
+
       ...(contactId && { contactId })
     };
-    
-    // Añadir solo las claves de infoBill que no existan ya en doc
+
     Object.entries(parsedInfoBill || {}).forEach(([key, value]) => {
       if (!(key in doc)) {
         doc[key] = value;
       }
     });
-    
+
     const docResponse = await db.insert(doc);
     const revision = docResponse.rev;
 
@@ -1963,12 +2003,6 @@ console.log('este es el location:',location)
     const attachmentType = req?.file?.mimetype;
 
 
-    // Verificar si los parámetros de adjunto son válidos
-    // if (!attachmentBuffer || !attachmentName || !attachmentType) {
-    //   return res
-    //     .status(400)
-    //     .json({ message: "Error: Datos del adjunto inválidos" });
-    // }
 
 
     if (req?.file) {
@@ -1999,9 +2033,12 @@ const updateFileController = async (req, res) => {
     const { user } = req;
     const id = user._id.split("_").pop();
 
-    const { stateStripe, eTag} = req.body;
+    const { stateStripe, eTag, destinationKey } = req.body;
 
-    const db = await connectDB(`db_${id}_docs`);
+    const decodedDestinationKey = destinationKey ? decodeURIComponent(destinationKey) : destinationKey;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
 
     const doc = await db.find({
       selector: {
@@ -2016,13 +2053,12 @@ const updateFileController = async (req, res) => {
     if (!fileDoc) {
       return res.status(404).json({ error: "Documento no encontrado" });
     }
-    
-    // Actualizás el campo
-    fileDoc.stateStripe = stateStripe;
-    
-    // Guardás el documento actualizado
+
+    if (stateStripe) fileDoc.stateStripe = stateStripe;
+    if (decodedDestinationKey) fileDoc.path = decodedDestinationKey;
+
     const result = await db.insert(fileDoc);
-    
+
     res.status(200).json({ success: true, result });
   } catch (err) {
     console.error("Error al subir el archivo:", err);
@@ -2038,8 +2074,9 @@ const getPdfAsBase64Controller = async (req, res) => {
     const { user } = req;
     const id = user._id.split("_").pop();
     const { pdfId } = req.params;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const db = await connectDB(`db_${id}_docs`);
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
 
     let doc;
     try {
@@ -2055,7 +2092,6 @@ const getPdfAsBase64Controller = async (req, res) => {
       throw err;
     }
 
-    console.log('esto es doc',doc)
 
     if (!doc._attachments || Object.keys(doc._attachments).length === 0) {
       return res.status(404).json({ message: "El documento no tiene adjuntos" });
@@ -2088,11 +2124,11 @@ const getUniqueFileWithPDFBase64Controller = async (req, res) => {
   try {
     const { etag } = req.params;
     const { user } = req;
-    console.log('esto es user',user._id)
-    console.log('esto es etag',etag)
 
     const id = user._id.split("_").pop();
-    const db = await connectDB(`db_${id}_docs`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
 
 
     const doc = await db.find({
@@ -2102,21 +2138,16 @@ const getUniqueFileWithPDFBase64Controller = async (req, res) => {
       },
     });
 
-    // console.log('esto es doc',doc)
-
-
     if (doc.docs.length === 0) {
       return res.status(404).json({ message: "Archivo no encontrado" });
     }
     const docId = doc.docs[0]._id;
 
-// Paso 2: Obtener el documento completo con los adjuntos
-const fullDoc = await db.get(docId, { attachments: true });
+    const fullDoc = await db.get(docId, { attachments: true });
 
 
     const fileDoc = doc.docs[0];
 
-    console.log('esto es fullDoc',fullDoc)
 
     if (!fullDoc._attachments || Object.keys(fullDoc._attachments).length === 0) {
       return res.status(404).json({ message: "El documento no tiene adjuntos" });
@@ -2125,8 +2156,6 @@ const fullDoc = await db.get(docId, { attachments: true });
     const attachmentName = Object.keys(fullDoc._attachments)[0];
     const attachment = fullDoc._attachments[attachmentName];
 
-    console.log('esto es attachmentName',attachmentName)
-    console.log('esto es attachment',attachment)
 
 
     if (!attachment || !attachment.data) {
@@ -2135,7 +2164,6 @@ const fullDoc = await db.get(docId, { attachments: true });
 
     const base64 = `data:${attachment.content_type};base64,${attachment.data}`;
 
-    console.log('esto es base64',base64)
 
     return res.status(200).json({
       filename: attachmentName,
@@ -2160,7 +2188,9 @@ const getUniqueFileController = async (req, res) => {
     const { user } = req;
 
     const id = user._id.split("_").pop();
-    const db = await connectDB(`db_${id}_docs`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
 
 
     const doc = await db.find({
@@ -2177,7 +2207,7 @@ const getUniqueFileController = async (req, res) => {
     const fileDoc = doc.docs[0];
 
 
-    const attachment = await db.attachment.get(fileDoc._id,  fileDoc.filename || fileDoc.documentTitle);
+    const attachment = await db.attachment.get(fileDoc._id, fileDoc.filename || fileDoc.documentTitle);
 
     if (!attachment) {
       return res.status(404).json({ message: "Adjunto no encontrado" });
@@ -2197,7 +2227,9 @@ const getFileMetadataController = async (req, res) => {
     const { etag } = req.params;
     const { user } = req;
     const id = user._id.split("_").pop();
-    const db = await connectDB(`db_${id}_docs`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
 
     const doc = await db.find({
       selector: {
@@ -2211,7 +2243,6 @@ const getFileMetadataController = async (req, res) => {
     }
 
     const fileDoc = doc.docs[0];
-    console.log('esto es fileDoc',fileDoc)
 
     res.json(fileDoc);
   } catch (err) {
@@ -2225,8 +2256,11 @@ const deleteFileController = async (req, res) => {
     const { key } = req.params;
     const { user } = req;
     const id = user._id.split("_").pop();
-    const db = await connectDB(`db_${id}_docs`);
-    // const cleanETag = key.replace(/^"|"$/g, "");
+
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
+
 
     const doc = await db.find({
       selector: {
@@ -2275,6 +2309,169 @@ const deleteFileController = async (req, res) => {
   } catch (err) {
     console.error("Error al eliminar archivo:", err);
     res.status(500).json({ message: "Error al eliminar el archivo" });
+  }
+};
+
+const weighFolderController = async (req, res) => {
+  try {
+    const { currentPath } = req.params;
+    const { user } = req;
+    const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
+
+
+    const docsToDelete = await db.find({
+      selector: {
+        path: {
+          $regex: `^${currentPath}.*`
+        },
+        type: "pdf",
+      },
+    });
+
+
+    if (docsToDelete.docs.length === 0) {
+      return res.status(404).json({ message: "No se encontraron archivos para eliminar en esta ruta." });
+    }
+
+    let totalSize = 0;
+
+    for (const fileDoc of docsToDelete.docs) {
+      if (fileDoc._attachments && fileDoc.documentTitle && fileDoc._attachments[fileDoc.documentTitle]) {
+        totalSize += fileDoc._attachments[fileDoc.documentTitle].length;
+      }
+    }
+    res.status(200).json({ message: "Peso de la carpeta calculado correctamente", totalSize: totalSize });
+  } catch (err) {
+    console.error("Error al calcular el peso de la carpeta:", err);
+    res.status(500).json({ message: "Error al calcular el peso de la carpeta" });
+  }
+};
+
+const moveManyFileLocallyController = async (req, res) => {
+  try {
+    const { initialPath, destinationPath } = req.body;
+    const { user } = req;
+    const id = user._id.split("_").pop();
+    const db = await connectDB(`db_${id}_docs`);
+
+    console.log('Backend: Valor de initialPath recibido:', initialPath);
+    console.log('Backend: Valor de destinationPath recibido:', destinationPath);
+
+    // Buscar todos los documentos cuyo path comienza con initialPath
+    const docsToMove = await db.find({
+      selector: {
+        path: {
+          $regex: `^${initialPath}.*`
+        },
+        type: "pdf",
+      },
+    });
+
+    console.log('Backend: Documentos encontrados para mover:', docsToMove.docs.length);
+
+    if (docsToMove.docs.length === 0) {
+      return res.status(404).json({ message: "No se encontraron archivos para mover en esta ruta." });
+    }
+
+    const bulkUpdateDocs = [];
+
+    for (const fileDoc of docsToMove.docs) {
+      const originalPath = fileDoc.path;
+      
+      // Extraer el nombre de la carpeta que se está moviendo de initialPath
+      const folderName = initialPath.split('/').filter(Boolean).pop();
+      console.log('esto es folderName',folderName)
+      // Construir la nueva ruta
+      let newPath;
+      console.log('esto es originalPath.startsWith(initialPath)',originalPath.startsWith(initialPath))
+      if (originalPath.startsWith(initialPath)) {
+       
+        // Obtener la parte de la ruta que va después de initialPath
+        const remainingPath = originalPath.substring(initialPath.length);
+        console.log('esto es remainingPath',remainingPath)
+        // Concatenar la destinationPath, el nombre de la carpeta movida y la parte restante
+        newPath = destinationPath + folderName + '/' + remainingPath;
+        console.log('esto es newPath',newPath)
+      } else {
+        // Esto no debería ocurrir si la consulta $regex funciona correctamente, 
+        // pero es una salvaguarda. Si ocurre, la ruta no se modifica.
+        console.warn(`Original path does not start with initialPath: ${originalPath} vs ${initialPath}`);
+        newPath = originalPath;
+        console.log('esto es newPath en else ',newPath)
+      }
+
+      bulkUpdateDocs.push({
+        ...fileDoc,
+        _id: fileDoc._id,
+        _rev: fileDoc._rev,
+        path: newPath,
+      });
+    }
+
+    // Realizar la actualización masiva
+    await db.bulk({ docs: bulkUpdateDocs });
+
+    res.status(200).json({ message: "Archivos movidos correctamente" });
+  } catch (err) {
+    console.error("Error al mover archivos:", err);
+    res.status(500).json({ message: "Error al mover los archivos", error: err.message });
+  }
+};
+
+const deleteManyFilePDFController = async (req, res) => {
+  try {
+    const { currentPath } = req.params;
+    const { user } = req;
+    const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
+
+
+    const deleteFileDocument = async (db, fileDoc) => {
+      const latestDoc = await db.get(fileDoc._id);
+
+      if (latestDoc._attachments && latestDoc._attachments[fileDoc.filename]) {
+        await db.attachment.destroy(fileDoc._id, fileDoc.filename, {
+          rev: latestDoc._rev,
+        });
+        const updatedDoc = await db.get(fileDoc._id);
+        const deleteResponse = await db.destroy(fileDoc._id, updatedDoc._rev);
+        if (!deleteResponse.ok) {
+          throw new Error("Error al eliminar el archivo adjunto y el documento.");
+        }
+      } else {
+        const deleteResponse = await db.destroy(fileDoc._id, latestDoc._rev);
+        if (!deleteResponse.ok) {
+          throw new Error("Error al eliminar el documento.");
+        }
+      }
+    };
+
+    const docsToDelete = await db.find({
+      selector: {
+        path: {
+          $regex: `^${currentPath}.*`
+        },
+        type: "pdf",
+      },
+    });
+
+    if (docsToDelete.docs.length === 0) {
+      return res.status(404).json({ message: "No se encontraron archivos para eliminar en esta ruta." });
+    }
+
+    for (const fileDoc of docsToDelete.docs) {
+      await deleteFileDocument(db, fileDoc);
+    }
+
+    res.status(200).json({ message: "Archivos eliminados correctamente" });
+  } catch (err) {
+    console.error("Error al eliminar archivos:", err);
+    res.status(500).json({ message: "Error al eliminar los archivos" });
   }
 };
 
@@ -2342,7 +2539,9 @@ const createVariable = async (req, res) => {
       return res.status(400).json({ error: "El título y el tipo son obligatorios." });
     }
     const id = user._id.split("_").pop();
-    const dbVariables = await connectDB(`db_${id}_variables`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbVariables = await connectDB(`db_${selectedWorkspace}_variables`);
 
 
     const existing = await dbVariables.find({
@@ -2363,7 +2562,7 @@ const createVariable = async (req, res) => {
 
       const updatedVariable = {
         ...existingDoc,
-        ...variableData, // sobrescribe con los nuevos campos
+        ...variableData,
       };
 
       result = await dbVariables.insert(updatedVariable);
@@ -2389,7 +2588,7 @@ const createVariable = async (req, res) => {
 
 const getVariablesByType = async (req, res) => {
   try {
-    const { type} = req.params;
+    const { type } = req.params;
     const { search = '' } = req.body;
     const user = req.user;
 
@@ -2398,12 +2597,12 @@ const getVariablesByType = async (req, res) => {
     }
 
     const id = user._id.split("_").pop();
-    const dbVariables = await connectDB(`db_${id}_variables`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    // Construimos el selector dinámico
-    const selector = {category: type };
+    const dbVariables = await connectDB(`db_${selectedWorkspace}_variables`);
 
-    // ✅ Condición mejorada para evitar ejecutar búsqueda innecesaria
+    const selector = { category: type };
+
     if (search && typeof search === 'string' && search.trim() !== "" && search !== 'undefined') {
       const searchTerm = search.trim().toLowerCase();
 
@@ -2441,7 +2640,9 @@ const updateVariableSelected = async (req, res) => {
     }
 
     const id = user._id.split("_").pop();
-    const dbVariables = await connectDB(`db_${id}_variables`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbVariables = await connectDB(`db_${selectedWorkspace}_variables`);
 
 
     const existingVariable = await dbVariables.get(variableId);
@@ -2470,7 +2671,9 @@ const deleteVariable = async (req, res) => {
     const user = req.user;
 
     const id = user._id.split("_").pop();
-    const dbVariables = await connectDB(`db_${id}_variables`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbVariables = await connectDB(`db_${selectedWorkspace}_variables`);
 
 
     const existingVariable = await dbVariables.get(variableId);
@@ -2770,7 +2973,9 @@ const seenNotification = async (req, res) => {
     }
 
     const id = user._id.split("_").pop();
-    const dbNotifications = await connectDB(`db_${id}_notifications`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbNotifications = await connectDB(`db_${selectedWorkspace}_notifications`);
 
     const notification = await dbNotifications.get(idNotification);
     if (!notification || !notification._id) {
@@ -2819,8 +3024,6 @@ const upgradeNote = async (req, res) => {
       "普通话",
     ]
 
-    console.log('data', data)
-    // const { category, ...rest } = data;
 
     let dataToInsert = {
       ...data,
@@ -2838,19 +3041,13 @@ const upgradeNote = async (req, res) => {
     }
 
 
-    console.log('categoryToInsert', category)
     let categoryOriginal = {};
     let dataOriginal = "";
 
     for (const language of languages) {
-      console.log(`Cargando el idioma ${language}`)
-      const lanCategory = await languageToLan({ text:category, language: language, token: token });
+      const lanCategory = await languageToLan({ text: category, language: language, token: token });
       const lanData = await languageToLan({ text: data.data, language: language, token: token });
 
-      console.log('lanCategory', lanCategory)
-      console.log('lanData', lanData)
-      
-      console.log('data.lan', lan, language)
       if (language === lan) {
         dataOriginal = data.data;
         categoryOriginal = category;
@@ -2859,9 +3056,6 @@ const upgradeNote = async (req, res) => {
       dataToInsert.lan = language;
       dataToInsert.type = "data";
       dataToInsert.data = lanData;
-      
-      // dataToInsert.description = lanData;
-      // dataToInsert.category = lanCategory;
 
       await db.insert(dataToInsert);
 
@@ -2875,9 +3069,7 @@ const upgradeNote = async (req, res) => {
 
       if (categoryToInsert.docs.length === 0) {
         const jsonLanCategory = JSON.parse(lanCategory);
-        console.log('categoryToInsert', jsonLanCategory, jsonLanCategory.name)
         await db.insert({
-          // _id: `category_${language}`,
           ref: category.ref,
           type: "category",
           lan: language,
@@ -2887,7 +3079,7 @@ const upgradeNote = async (req, res) => {
       }
 
     }
-    
+
 
     dataToInsert.lan = lan;
     dataToInsert.data = dataOriginal;
@@ -2895,8 +3087,6 @@ const upgradeNote = async (req, res) => {
     categoryToInsert.lan = lan;
     categoryToInsert.name = categoryOriginal.name;
     categoryToInsert.description = categoryOriginal.description;
-    // console.log('categoryOriginal', categoryOriginal)
-    // console.log('categoryToInsert', categoryToInsert)
 
     return res.status(200).json({
       success: true,
@@ -2917,16 +3107,9 @@ const upgradeNote = async (req, res) => {
 
 const getUpgradeNotes = async (req, res) => {
   try {
-    console.log('wefriki')
-    // const user = req.user;
-    // const id = user._id.split("_").pop();
     const db = await connectDB(`db_upgrade_notes`);
 
     const { lan, category, search } = req.query;
-
-    // console.log('id', id, lan, category);
-
-    console.log('category', category)
 
     let selector = {
       lan: lan,
@@ -2934,11 +3117,11 @@ const getUpgradeNotes = async (req, res) => {
         $ne: "category"
       },
     }
-    if(category){
+    if (category) {
       selector.$or = [{ ref: category }, { _id: category }];
     }
 
-    if(search){
+    if (search) {
       selector.$or = [
         { title: { $regex: `(?i)${search}` } },
         { data: { $regex: `(?i)${search}` } },
@@ -2955,7 +3138,6 @@ const getUpgradeNotes = async (req, res) => {
     const responseCategory = await db.find({
       selector: {
         lan: lan,
-        // ref: category,
         type: "category",
       },
       limit: 100000,
@@ -2982,14 +3164,11 @@ const deleteUpgradeNote = async (req, res) => {
   try {
     const { id, lan = null } = req.body;
 
-    console.log('id', id, lan);
     const db = await connectDB(`db_upgrade_notes`);
 
-    // if (id === 'all' && lan !== null) {
-      if (id === 'all') {
+    if (id === 'all') {
       const list = await db.find({
         selector: {
-          // lan: lan,
         },
         limit: 100000,
       });
@@ -3014,7 +3193,6 @@ const deleteUpgradeNote = async (req, res) => {
           type: { $ne: "category" }
         },
       })
-      // const doc = await db.get(id);
       if (!doc.docs.length) {
         return res.status(404).json({
           success: false,
@@ -3022,7 +3200,6 @@ const deleteUpgradeNote = async (req, res) => {
         });
       }
 
-      console.log('deleteeee')
       const response = await db.destroy(doc.docs[0]._id, doc.docs[0]._rev);
 
       return res.status(200).json({
@@ -3042,14 +3219,12 @@ const deleteUpgradeNote = async (req, res) => {
 
 const deleteCategoryNote = async (req, res) => {
   try {
-    console.log('deleteCategoryNote')
     const { id, lan } = req.body;
 
     const db = await connectDB(`db_upgrade_notes`);
-    console.log('doteee', id, lan)
 
-    const result = await db.find({  
-      selector: { 
+    const result = await db.find({
+      selector: {
         $or: [
           { ref: id },
           { _id: id }
@@ -3059,14 +3234,14 @@ const deleteCategoryNote = async (req, res) => {
       },
     })
 
-    if(result.docs.length === 0) {
+    if (result.docs.length === 0) {
       return res.status(404).json({
         success: false,
         message: "Category not found",
       });
-    } else { 
+    } else {
       const response = await db.destroy(result.docs[0]._id, result.docs[0]._rev);
-      
+
       return res.status(200).json({
         success: true,
         message: "Category deleted successfully",
@@ -3093,7 +3268,9 @@ const getAllInvoices = async (req, res) => {
     }
 
     const id = req.user._id.split("_").pop();
-    const db = await connectDB(`db_${id}_invoice`);
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_invoice`);
 
     const response = await db.find({
       selector: {},
@@ -3120,7 +3297,9 @@ const getAllInvoicesById = async (req, res) => {
       return res.status(400).json({ error: "ID de usuario no proporcionado en los parámetros" });
     }
 
-    const db = await connectDB(`db_${idFormated}_invoice`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    
+    const db = await connectDB(`db_${selectedWorkspace}_invoice`);
 
     const response = await db.find({
       selector: {},
@@ -3144,7 +3323,9 @@ const getInvoicePdf = async (req, res) => {
   try {
     const { invoiceId } = req.params;
     const idFormated = req.user._id.split("_").pop();
-    const dbName = `db_${idFormated}_invoice`;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbName = `db_${selectedWorkspace}_invoice`;
     const db = await connectDB(dbName);
 
     let invoice;
@@ -3161,7 +3342,6 @@ const getInvoicePdf = async (req, res) => {
       throw err;
     }
 
-    console.log('invoice', invoice)
     if (!invoice._attachments || !invoice._attachments["invoice.pdf"]) {
       return res.status(404).json({ message: "El PDF no está adjunto a esta factura." });
     }
@@ -3199,15 +3379,15 @@ const createTableController = async (req, res) => {
 
     const isValid = headers.every(item =>
       typeof item === 'object' &&
-      // typeof item.label === 'string' &&
       typeof item.key === 'string'
     );
 
     if (!isValid) {
       return res.status(400).json({ error: 'Cada elemento debe tener un label y un key como strings' });
     }
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 
-    const db = await connectDB(`db_${idFormated}_table`);
+    const db = await connectDB(`db_${selectedWorkspace}_table`);
 
     const newTable = {
       _id: uuidv4(),
@@ -3233,28 +3413,26 @@ const reorderedTableController = async (req, res) => {
     if (!Array.isArray(table) || table.length === 0) {
       return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos' });
     }
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const db = await connectDB(`db_${idFormated}_table`);
+    const db = await connectDB(`db_${selectedWorkspace}_table`);
 
-  // Obtenemos todos los documentos actuales desde la base, según el orden del array recibido
-  const ids = table.map(item => item._id);
-  const existingDocsResponse = await db.fetch({ keys: ids });
+    const ids = table.map(item => item._id);
+    const existingDocsResponse = await db.fetch({ keys: ids });
 
-  // Armamos los docs reordenados desde los que vinieron de la DB
-  const reorderedDocs = ids.map((id, index) => {
-    const doc = existingDocsResponse.rows.find(row => row.id === id)?.doc;
-    if (!doc) return null;
-    return {
-      ...doc,
-      order: index  // o cualquier campo que uses
-    };
-  }).filter(Boolean);
+    const reorderedDocs = ids.map((id, index) => {
+      const doc = existingDocsResponse.rows.find(row => row.id === id)?.doc;
+      if (!doc) return null;
+      return {
+        ...doc,
+        order: index
+      };
+    }).filter(Boolean);
 
-  // Guardamos todos con bulk (aunque el contenido no cambie, se puede usar para actualizar orden interno si hiciera falta)
-  await db.bulk({ docs: reorderedDocs });
+    await db.bulk({ docs: reorderedDocs });
 
 
-    return res.status(201).json({ message: 'Tabla reordenada con exito'});
+    return res.status(201).json({ message: 'Tabla reordenada con exito' });
 
   } catch (error) {
     console.error('Error creando tabla:', error);
@@ -3266,13 +3444,14 @@ const updateTableNameController = async (req, res) => {
   try {
     const { tableId, newName } = req.body;
     const idFormated = req.user._id.split("_").pop();
-    console.log('tableId', tableId)
-    console.log('newName', newName)
+
     if (!tableId || typeof newName !== 'string' || newName.trim() === "") {
       return res.status(400).json({ error: 'Se requiere un tableId y un nuevo nombre válido' });
     }
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const db = await connectDB(`db_${idFormated}_table`);
+
+    const db = await connectDB(`db_${selectedWorkspace}_table`);
 
     const existingDoc = await db.get(tableId);
 
@@ -3280,7 +3459,6 @@ const updateTableNameController = async (req, res) => {
       return res.status(404).json({ error: 'Tabla no encontrada' });
     }
 
-    // Actualizar solo el campo `name`
     existingDoc.name = newName.trim();
 
     await db.insert(existingDoc);
@@ -3296,22 +3474,24 @@ const deleteRowTableController = async (req, res) => {
   try {
     const { tableId, rowId } = req.body;
     const idFormated = req.user._id.split("_").pop();
-    console.log('tableId', tableId)
-    console.log('rowId', rowId)
-    if (!tableId || !rowId ) {
+
+    if (!tableId || !rowId) {
       return res.status(400).json({ error: 'Se requiere un tableId y un rowId válido' });
     }
 
-    const db = await connectDB(`db_${idFormated}_table_${tableId}`);
-    console.log('esto es db',db)
+
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
+
 
     const doc = await db.get(rowId);
 
-    
+
     if (!doc) {
       return res.status(404).json({ error: 'Tabla no encontrada' });
     }
-    
+
     await db.destroy(doc._id, doc._rev);
 
     return res.status(200).json({ message: 'Nombre de la tabla actualizado con éxito' });
@@ -3326,7 +3506,9 @@ const getTablesController = async (req, res) => {
   try {
     const idFormated = req.user._id.split("_").pop();
 
-    const db = await connectDB(`db_${idFormated}_table`);
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_table`);
 
     const result = await db.find({
       selector: {}
@@ -3344,14 +3526,15 @@ const getTablesController = async (req, res) => {
 
 const getTableByIdController = async (req, res) => {
   try {
-    const { tableId } = req.params; // También podrías usar req.body.tableId
+    const { tableId } = req.params;
     const idFormated = req.user._id.split("_").pop();
 
     if (!tableId) {
       return res.status(400).json({ error: "Se requiere el ID de la tabla" });
     }
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const db = await connectDB(`db_${idFormated}_table`);
+    const db = await connectDB(`db_${selectedWorkspace}_table`);
 
     let table;
     try {
@@ -3376,20 +3559,17 @@ const createTableDataController = async (req, res) => {
     const { tableId, headers, data, type } = req.body;
     const idFormated = req.user._id.split('_').pop();
 
-    // Validación básica
     if (!Array.isArray(headers) || headers.length === 0 || !tableId) {
       return res.status(400).json({ error: 'Faltan datos requeridos: tableId o headers' });
     }
 
-    // Crear el objeto vacío basado en los keys de los headers
     const emptyData = headers.reduce((acc, header) => {
       if (header.key) {
-        acc[header.key] = ''; // puedes usar null si prefieres
+        acc[header.key] = '';
       }
       return acc;
     }, {});
 
-    // Datos finales del documento
     const newData = {
       _id: uuidv4(),
       tableId,
@@ -3399,13 +3579,13 @@ const createTableDataController = async (req, res) => {
       type: type || 'blank'
     };
 
-    // Nombre de la base de datos
-    const dbName = `db_${idFormated}_table_${tableId}`;
+    const selectedWorkspace = req?.user?.selectedWorkspace || 'defaultworkspace'
 
-    // Conexión a la base de datos específica de esa tabla
-    const db = await connectDB(dbName); // Esto debe devolver una conexión a la DB
+    const dbName = `db_${selectedWorkspace}_table_${tableId}`;
 
-    // OPCIÓN 1: Si `connectDB` ya maneja que la DB exista, simplemente usa:
+
+    const db = await connectDB(dbName);
+
     await db.insert(newData);
 
     return res.status(201).json({ message: 'Fila creada exitosamente', data: newData });
@@ -3422,7 +3602,9 @@ const getTableData = async (req, res) => {
     const { tableId } = req.params;
     const idFormated = req.user._id.split("_").pop();
 
-    const db = await connectDB(`db_${idFormated}_table_${tableId}`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
     const result = await db.find({
       selector: {},
     });
@@ -3438,10 +3620,11 @@ const getTableDataById = async (req, res) => {
   try {
     const { tableId, rowId } = req.params;
     const idFormated = req.user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const db = await connectDB(`db_${idFormated}_table_${tableId}`);
+    const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
     const result = await db.find({
-      selector: {_id: rowId},
+      selector: { _id: rowId },
     });
 
     return res.status(200).json({ rows: result.docs });
@@ -3455,14 +3638,13 @@ const getTableDataById = async (req, res) => {
 
 const getTableDataFiltered = async (req, res) => {
   try {
-    const { limit , skip, search } = req.query;
-    const { sortAlpha, statusFilter,sortDate,dateOrder,tableId,sortQuantity } = req.body;
-    // const { tableId } = req.params;
+    const { limit, skip, search } = req.query;
+    const { sortAlpha, statusFilter, sortDate, dateOrder, tableId, sortQuantity } = req.body;
     const idFormated = req.user._id.split("_").pop();
 
-    const db = await connectDB(`db_${idFormated}_table_${tableId}`);
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 
-    console.log('esto es tableId',tableId)
+    const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
 
     let selector = {};
 
@@ -3492,8 +3674,8 @@ const getTableDataFiltered = async (req, res) => {
       orConditions.push(
         { name: { $regex: `(?i)${search}` } },
         { description: { $regex: `(?i)${search}` } },
-        {contactName : { $regex: `(?i)${search}` } },
-        {documentTitle :{ $regex: `(?i)${search}`  } }
+        { contactName: { $regex: `(?i)${search}` } },
+        { documentTitle: { $regex: `(?i)${search}` } }
       );
     }
 
@@ -3511,7 +3693,7 @@ const getTableDataFiltered = async (req, res) => {
     if (statusFilter && statusFilter !== "Todos") {
       selector.status = statusFilter;
     }
- 
+
     let assets
     let totalAssets
     if (search || sortDate) {
@@ -3558,11 +3740,11 @@ const getTableDataFiltered = async (req, res) => {
         const fieldB = b.name?.toLowerCase() || "";
 
         if (sortAlpha === "A-Z") {
-          return fieldA.localeCompare(fieldB); 
+          return fieldA.localeCompare(fieldB);
         } else if (sortAlpha === "Z-A") {
-          return fieldB.localeCompare(fieldA); 
+          return fieldB.localeCompare(fieldA);
         }
-        return 0; 
+        return 0;
       });
 
       filteredAssets.sort((a, b) => {
@@ -3570,11 +3752,11 @@ const getTableDataFiltered = async (req, res) => {
         const fieldB = b.contactName?.toLowerCase() || "";
 
         if (sortAlpha === "A-Z") {
-          return fieldA.localeCompare(fieldB); 
+          return fieldA.localeCompare(fieldB);
         } else if (sortAlpha === "Z-A") {
-          return fieldB.localeCompare(fieldA); 
+          return fieldB.localeCompare(fieldA);
         }
-        return 0; 
+        return 0;
       });
 
       filteredAssets.sort((a, b) => {
@@ -3582,11 +3764,11 @@ const getTableDataFiltered = async (req, res) => {
         const fieldB = b.documentTitle?.toLowerCase() || "";
 
         if (sortAlpha === "A-Z") {
-          return fieldA.localeCompare(fieldB); 
+          return fieldA.localeCompare(fieldB);
         } else if (sortAlpha === "Z-A") {
-          return fieldB.localeCompare(fieldA); 
+          return fieldB.localeCompare(fieldA);
         }
-        return 0; 
+        return 0;
       });
     }
 
@@ -3596,11 +3778,11 @@ const getTableDataFiltered = async (req, res) => {
         const fieldB = b.createdAt?.toLowerCase() || "";
 
         if (dateOrder === "falling") {
-          return fieldA.localeCompare(fieldB); 
+          return fieldA.localeCompare(fieldB);
         } else if (dateOrder === "ascendant") {
-          return fieldB.localeCompare(fieldA); 
+          return fieldB.localeCompare(fieldA);
         }
-        return 0; 
+        return 0;
       });
     }
 
@@ -3610,18 +3792,18 @@ const getTableDataFiltered = async (req, res) => {
         const valueB = b.quantity || 0;
 
         if (sortQuantity === "Menor a Mayor") {
-          return valueA - valueB; 
+          return valueA - valueB;
         } else if (sortQuantity === "Mayor a Menos") {
-          return valueB - valueA; 
+          return valueB - valueA;
         }
-        return 0; 
+        return 0;
       });
     }
 
 
     const total = await db.find({
       selector: {},
-      fields: ['_id'],  
+      fields: ['_id'],
       limit: 999999
     });
 
@@ -3653,24 +3835,13 @@ const getTableDataFiltered = async (req, res) => {
     return res.status(500).send("Error on getAllAssets");
   }
 
-    
-  //   const result = await db.find({
-  //     selector: {},
-  //   });
-
-  //   return res.status(200).json({ rows: result.docs });
-  // } catch (err) {
-  //   console.error("Error al obtener datos de la tabla:", err);
-  //   return res.status(500).json({ error: "Error interno del servidor" });
-  // }
 };
 
 const createTableWithInitialDataController = async (req, res) => {
   try {
     const { headers, name, type, initialData } = req.body;
     const idFormated = req.user._id.split("_").pop();
-console.log('creando tabla con informacion')
-    // Validación de headers
+
     if (!Array.isArray(headers) || headers.length === 0) {
       return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos con label y key' });
     }
@@ -3686,14 +3857,14 @@ console.log('creando tabla con informacion')
       return res.status(400).json({ error: 'Cada elemento debe tener un label y un key como strings' });
     }
 
-    // Validación de initialData (opcional pero requerido si se envía)
     if (initialData && !Array.isArray(initialData)) {
       return res.status(400).json({ error: 'initialData debe ser un arreglo de objetos' });
     }
 
-    // --- PASO 1: Crear la tabla ---
 
-    const tableDbName = `db_${idFormated}_table`;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const tableDbName = `db_${selectedWorkspace}_table`;
     const tableDb = await connectDB(tableDbName);
 
     const newTable = {
@@ -3706,12 +3877,11 @@ console.log('creando tabla con informacion')
 
     await tableDb.insert(newTable);
 
-    // --- PASO 2: Crear la base de datos específica para esta tabla ---
 
-    const dataDbName = `db_${idFormated}_table_${newTable._id}`;
+    const dataDbName = `db_${selectedWorkspace}_table_${newTable._id}`;
+
     const dataDb = await connectDB(dataDbName);
 
-    // Si no hay initialData, solo creamos la tabla sin filas
     if (!initialData || initialData.length === 0) {
       return res.status(201).json({
         message: 'Tabla creada exitosamente, sin datos iniciales',
@@ -3719,9 +3889,6 @@ console.log('creando tabla con informacion')
       });
     }
 
-    // --- PASO 3: Insertar todos los elementos de initialData ---
-
-    // Creamos un array de promesas para insertar todas las filas
     const inserts = initialData.map(async (dataItem) => {
       const emptyData = headers.reduce((acc, header) => {
         if (header.key) {
@@ -3745,7 +3912,6 @@ console.log('creando tabla con informacion')
 
     const insertedRows = await Promise.all(inserts);
 
-    // Responder con éxito
     return res.status(201).json({
       message: 'Tabla y datos iniciales creados exitosamente',
       tableId: newTable._id,
@@ -3761,16 +3927,18 @@ const updateTableTypeController = async (req, res) => {
   try {
     const { tableId, newType, newHeaders, color } = req.body;
     const idFormated = req.user._id.split("_").pop();
-    const db = await connectDB(`db_${idFormated}_table`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_table`);
 
     const table = await db.get(tableId);
     table.type = newType;
 
     if (Array.isArray(newHeaders)) {
-      table.headers = newHeaders; // ← agrega esta línea para actualizar headers si vienen en la request
+      table.headers = newHeaders;
     }
 
-    if(color) table.color = color
+    if (color) table.color = color
 
     const result = await db.insert(table);
     return res.status(200).json({ success: true, result });
@@ -3783,9 +3951,10 @@ const updateTableTypeController = async (req, res) => {
 const getTablesWithCountsController = async (req, res) => {
   try {
     const idFormated = req.user._id.split("_").pop();
-    const dbTables = await connectDB(`db_${idFormated}_table`);
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 
-    // Obtener todas las tablas (documentos de la DB principal)
+    const dbTables = await connectDB(`db_${selectedWorkspace}_table`);
+
     const allTables = await dbTables.list({ include_docs: true });
 
     const results = await Promise.all(
@@ -3794,9 +3963,9 @@ const getTablesWithCountsController = async (req, res) => {
 
         let rowCount = 0;
         try {
-          const dbTableData = await connectDB(`db_${idFormated}_table_${table._id}`);
+          const dbTableData = await connectDB(`db_${selectedWorkspace}_table_${table._id}`);
 
-          const info = await dbTableData.info(); // más eficiente que list si solo quieres contar
+          const info = await dbTableData.info();
           rowCount = info.doc_count;
         } catch (err) {
           console.warn(`No se pudo acceder a la base de datos de la tabla ${table._id}:`, err.message);
@@ -3829,14 +3998,15 @@ const refreshTableInfoController = async (req, res) => {
     if (!tableId) {
       return res.status(400).json({ error: "Se requiere el ID de la tabla" });
     }
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 
-    const dbTables = await connectDB(`db_${idFormated}_table`);
+    const dbTables = await connectDB(`db_${selectedWorkspace}_table`);
 
-    // Obtener la tabla (documento individual)
     const tableDoc = await dbTables.get(tableId);
 
-    // Obtener la cantidad de filas de su base de datos
-    const dbTableData = await connectDB(`db_${idFormated}_table_${tableId}`);
+
+    const dbTableData = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
+
     const info = await dbTableData.info();
 
     return res.status(200).json({
@@ -3864,24 +4034,24 @@ const deleteTableController = async (req, res) => {
       return res.status(400).json({ error: "Se requiere el ID de la tabla" });
     }
 
-    // Conexión a la DB de definiciones
-    const db = await connectDB(`db_${idFormated}_table`);
+
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const db = await connectDB(`db_${selectedWorkspace}_table`);
+
     const tableDoc = await db.get(tableId);
 
     if (!tableDoc) {
       return res.status(404).json({ error: "Tabla no encontrada" });
     }
 
-    // Eliminar el documento
     await db.destroy(tableDoc._id, tableDoc._rev);
 
-    // Intentar eliminar la base de datos específica
-    const dbNameToDelete = `db_${idFormated}_table_${tableId}`;
+    const dbNameToDelete = `db_${selectedWorkspace}_table_${tableId}`;
+
     try {
       await nano.db.destroy(dbNameToDelete);
     } catch (err) {
       console.warn(`⚠️ No se pudo eliminar la base '${dbNameToDelete}':`, err.message);
-      // En caso de error, eliminar manualmente todos los documentos dentro
       const tableDataDb = await connectDB(dbNameToDelete);
       const docs = await tableDataDb.list({ include_docs: true });
       const bulkDelete = docs.rows.map(row => ({
@@ -3910,10 +4080,8 @@ const deleteAllTablesAndTableDataController = async (req, res) => {
   const user = req.user;
 
   try {
-    // Extraer el ID del usuario
     const id = user._id.split("_").pop();
 
-    // Función auxiliar para eliminar todos los documentos de una base
     const deleteAllDocs = async (db) => {
       const { rows } = await db.list({ include_docs: true });
       if (!rows.length) return;
@@ -3923,21 +4091,20 @@ const deleteAllTablesAndTableDataController = async (req, res) => {
       );
     };
 
-    // Conectar a la base de metadatos de tablas
-    const dbTable = await connectDB(`db_${id}_table`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const dbTable = await connectDB(`db_${selectedWorkspace}_table`);
+
     const { rows: tableRows } = await dbTable.list({ include_docs: true });
 
-    // Si hay tablas, eliminar el contenido de cada db_${id}_table_${idTabla}
     if (tableRows.length > 0) {
       for (const { doc } of tableRows) {
         const tableId = doc._id;
-        const dbTableData = await connectDB(`db_${id}_table_${tableId}`);
+        const dbTableData = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
         await deleteAllDocs(dbTableData);
-        
+
       }
     }
 
-    // Ahora eliminar todos los metadatos de tablas en db_${id}_table
     await deleteAllDocs(dbTable);
 
     res.status(200).json({
@@ -3955,7 +4122,6 @@ const deleteAllTablesAndTableDataController = async (req, res) => {
 
 const getAccountLastPaymentController = async (req, res) => {
   try {
-    // Obtener el ID de la cuenta (puede venir por params o por body)
     const id = req.user._id.split("_").pop();
     if (!id) {
       return res.status(400).send({
@@ -3966,7 +4132,6 @@ const getAccountLastPaymentController = async (req, res) => {
 
     const dbAccounts = await connectDB("db_accounts");
 
-    // Buscar la cuenta por su _id
     const account = await dbAccounts.get(req.user._id);
 
     if (!account) {
@@ -3976,7 +4141,6 @@ const getAccountLastPaymentController = async (req, res) => {
       });
     }
 
-    // Retornar solo el campo lastPayment
     return res.status(200).send({
       success: true,
       lastPayment: account.lastPayment || null,
@@ -3991,6 +4155,25 @@ const getAccountLastPaymentController = async (req, res) => {
   }
 };
 
+const reorderParametersTable = (table, parametersTable) => {
+  if (!table || !parametersTable) {
+    return [];
+  }
+
+  const parametersMap = new Map();
+  parametersTable.forEach(param => {
+    parametersMap.set(param.name, param);
+  });
+
+  const reorderedTable = [];
+  table.forEach(item => {
+    if (parametersMap.has(item.label)) {
+      reorderedTable.push(parametersMap.get(item.label));
+    }
+  });
+
+  return reorderedTable;
+};
 
 module.exports = {
 
@@ -4017,7 +4200,7 @@ module.exports = {
 
   createAccountController: catchedAsync(createAccountController),
   updateAccountController: catchedAsync(updateAccountController),
-  updateTokensController : catchedAsync(updateTokensController),
+  updateTokensController: catchedAsync(updateTokensController),
   getTokensController: catchedAsync(getTokensController),
   setFinishTutorialTrueController: catchedAsync(setFinishTutorialTrueController),
   getAllAccountsController: catchedAsync(getAllAccountsController),
@@ -4045,7 +4228,9 @@ module.exports = {
   getUniqueFileController: catchedAsync(getUniqueFileController),
   getFileMetadataController: catchedAsync(getFileMetadataController),
   deleteFileController: catchedAsync(deleteFileController),
-
+  weighFolderController: catchedAsync(weighFolderController),
+  deleteManyFilePDFController: catchedAsync(deleteManyFilePDFController),
+  moveManyFileLocallyController: catchedAsync(moveManyFileLocallyController),
   createVariable: catchedAsync(createVariable),
   getVariablesByType: catchedAsync(getVariablesByType),
   updateVariableSelected: catchedAsync(updateVariableSelected),
@@ -4081,6 +4266,8 @@ module.exports = {
   getTableByIdController: catchedAsync(getTableByIdController),
   getAccountLastPaymentController: catchedAsync(getAccountLastPaymentController),
   createTableWithInitialDataController: catchedAsync(createTableWithInitialDataController),
-  getTokensById, // Exportar la función utilitaria
+  getTokensById, 
+  selectedWorkspace: catchedAsync(selectedWorkspace),
+  reorderParametersTable, // Exportar la nueva función
 
 };

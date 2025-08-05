@@ -2,11 +2,9 @@ const path = require('path');
 const fs = require('fs')
 const { PDFDocument } = require("pdf-lib");
 const { fromPath } = require('pdf2pic');
-// const { connectDB } = require("../../controllers/utils");
 const { v4: uuidv4 } = require("uuid");
 const sharp = require('sharp');
 const axios = require('axios');
-// const path = require('path');
 const { sendTextData, sendRealTime } = require('../processChat');
 
 const nano = require("nano")("http://admin:1234@127.0.0.1:5984");
@@ -493,7 +491,6 @@ const validateToken = async (token) => {
 
 
 
-// ---------------------------------------------------------
 
 const assistantAgent = async ({
   res,
@@ -511,7 +508,6 @@ const assistantAgent = async ({
   data = null,
 }) => {
 
-  // Helper function to determine which ID to use
   const getCurrentId = () => {
     if (threadId) return { id: threadId, type: 'threadId' };
     if (docId) return { id: docId, type: 'docId' };
@@ -520,7 +516,6 @@ const assistantAgent = async ({
     return { id: uuidv4(), type: 'threadId' };
   };
 
-  // Helper function to build conf object
   const buildConf = (currentIdInfo) => {
     return {
       userId: userId,
@@ -533,11 +528,9 @@ const assistantAgent = async ({
     };
   };
 
-  console.log('appId - assistantAgent', appId)
   const fnAgent = async ({
     res,
     token,
-    // data,
     prompt,
     userId,
     agentId,
@@ -657,7 +650,6 @@ entienda un joven de 7 años.
 `
       }]
 
-      console.log('Calling sendRealTime from fnAgent...')
       await sendRealTime({
         res,
         token,
@@ -670,7 +662,6 @@ entienda un joven de 7 años.
         appId,
         scrapId
       })
-      console.log('fnAgent completed successfully')
     } catch (error) {
       console.error('Error in fnAgent:', error);
     }
@@ -741,7 +732,6 @@ entienda un joven de 7 años.
           `
         }
 
-        console.log('anserprompt1')
 
         chat.action = action || []
 
@@ -784,7 +774,6 @@ entienda un joven de 7 años.
 
         const key = Object.keys(chat.data.info || {}).find(key => chat.data.info[key].timestamp === info)
 
-        console.log('key', key, prompt)
         const assistantSystemPrompt = [{
           role: 'user',
           content: `
@@ -854,7 +843,6 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
 
         const value_response = extractCodeBlocks(assistantResponse.data.choices[0].message.content)
 
-        console.log('value_response', value_response)
 
         let json_response
         try {
@@ -1337,7 +1325,6 @@ const generateGuidedQuestion = async ({
   appId = null
 }) => {
 
-  // Helper function to determine which ID to use
   const getCurrentId = () => {
     if (threadId) return { id: threadId, type: 'threadId' };
     if (docId) return { id: docId, type: 'docId' };
@@ -1345,7 +1332,6 @@ const generateGuidedQuestion = async ({
     return { id: uuidv4(), type: 'threadId' };
   };
 
-  // Helper function to build conf object
   const buildConf = (currentIdInfo) => {
     return {
       userId: userId,
@@ -1360,8 +1346,6 @@ const generateGuidedQuestion = async ({
 
   const currentIdInfo = getCurrentId();
   try {
-    console.log('generateGuidedQuestion called with:', { key, accuracy: json_response.accuracy, confidence: json_response.confidence })
-
     const currentAttempts = chat.data.info[key]?.attempts || 0
     const accuracy = json_response.accuracy || 0
     const confidence = json_response.confidence || 0
@@ -1381,7 +1365,6 @@ const generateGuidedQuestion = async ({
       toneLevel = "directo"
     }
 
-    console.log('Generating guided question with:', { guidanceLevel, toneLevel, currentAttempts })
 
     const systemPrompt = [{
       role: 'user',
@@ -1418,7 +1401,6 @@ La pregunta debe ser:
 Devuelve ÚNICAMENTE la pregunta, sin texto adicional.`
     }]
 
-    console.log('Calling OpenAI for guided question...')
     const response = await axios.post("https://api.openai.com/v1/chat/completions", {
       model: "gpt-4o-mini",
       temperature: 0.7,
@@ -1432,9 +1414,7 @@ Devuelve ÚNICAMENTE la pregunta, sin texto adicional.`
     });
 
     const guidedQuestion = response.data.choices[0].message.content
-    console.log('Generated guided question:', guidedQuestion)
 
-    console.log('Sending guided question to frontend...')
     await sendTextData({
       res,
       text: guidedQuestion,
@@ -1442,12 +1422,9 @@ Devuelve ÚNICAMENTE la pregunta, sin texto adicional.`
       conf: buildConf(currentIdInfo)
     })
 
-    console.log('Guided question sent successfully')
 
   } catch (error) {
     console.error('Error in generateGuidedQuestion:', error);
-    // Fallback a pregunta simple
-    console.log('Using fallback question...')
     await sendTextData({
       res,
       text: `Por favor, intenta responder de nuevo: ${chat.data.info[key].description}`,
@@ -1460,7 +1437,6 @@ Devuelve ÚNICAMENTE la pregunta, sin texto adicional.`
 const moveToNextQuestion = async ({
   res,
   token,
-  // chat,
   userId,
   agentId,
   chatId,
@@ -1470,7 +1446,6 @@ const moveToNextQuestion = async ({
   scrapId = null
 }) => {
 
-  // Helper function to determine which ID to use
   const getCurrentId = () => {
     if (threadId) return { id: threadId, type: 'threadId' };
     if (docId) return { id: docId, type: 'docId' };
@@ -1479,7 +1454,6 @@ const moveToNextQuestion = async ({
     return { id: uuidv4(), type: 'threadId' };
   };
 
-  // Helper function to build conf object
   const buildConf = (currentIdInfo) => {
     return {
       userId: userId,
@@ -1499,7 +1473,6 @@ const moveToNextQuestion = async ({
 
     let chat = await dbChat.get(chatId)
 
-    // Marcar la pregunta actual como saltada
     const currentKey = Object.keys(chat.data.info || {}).find(key =>
       chat.data.info[key].timestamp && !chat.data.info[key].verified
     )
@@ -1516,7 +1489,6 @@ const moveToNextQuestion = async ({
 
     await dbChat.insert(chat)
 
-    // Buscar la siguiente pregunta disponible
     const getAvailableKeysForNext = (info, currentData = {}) => {
       return Object.keys(info || {}).filter((key) => {
         const field = info[key];
@@ -1525,7 +1497,6 @@ const moveToNextQuestion = async ({
           return false;
         }
 
-        // Si el campo tiene .end = true, no está disponible (proceso terminado)
         if (field.end === true) {
           return false;
         }
@@ -1546,10 +1517,7 @@ const moveToNextQuestion = async ({
 
     const availableKeys = getAvailableKeysForNext(chat.data.info, chat.data);
 
-    // Si no hay claves disponibles, finalizar el proceso
     if (availableKeys.length === 0) {
-      console.log('No more available keys in moveToNextQuestion, finishing automation process');
-
       await sendTextData({
         res,
         data: {
@@ -1568,18 +1536,15 @@ const moveToNextQuestion = async ({
       return
     }
 
-    // Priorizar campos con dependencias has que se acaban de contestar
     const hasDependentKeys = availableKeys.filter(key => {
       const field = chat.data.info[key];
       if (!field.has) return false;
 
       const dependencies = field.has.split('|');
       return dependencies.some(dep => {
-        // Verificar si alguna dependencia se acaba de contestar (tiene timestamp reciente)
         const depField = chat.data.info[dep];
         if (!depField) return false;
 
-        // Si la dependencia se contestó en los últimos 5 segundos, priorizar este campo
         if (depField.timestamp) {
           const depTime = new Date(depField.timestamp);
           const now = new Date();
@@ -1590,10 +1555,8 @@ const moveToNextQuestion = async ({
       });
     });
 
-    // Si hay campos dependientes recién contestados, usarlos primero
     const keysToUse = hasDependentKeys.length > 0 ? hasDependentKeys : availableKeys;
 
-    // Filtrar por requeridos primero, luego no requeridos
     const requiredKeys = keysToUse.filter(key => chat.data.info[key].required === true);
     const nonRequiredKeys = keysToUse.filter(key => !chat.data.info[key].required);
 
@@ -1602,10 +1565,7 @@ const moveToNextQuestion = async ({
     if (finalKeysToUse.length > 0) {
       const nextKey = finalKeysToUse[Math.floor(Math.random() * finalKeysToUse.length)]
 
-      // Verificar que nextKey existe antes de usarlo
       if (!nextKey) {
-        console.log('No valid nextKey found in moveToNextQuestion, finishing process');
-
         await sendTextData({
           res,
           data: {
@@ -1642,7 +1602,6 @@ const moveToNextQuestion = async ({
         return ` - "${nextKey}" (${fieldInfo.type || 'text'}): ${fieldInfo.description || 'Sin descripción'}`
       }
 
-      console.log('anserprompt2')
 
       await fnAgent({
         res,
@@ -1657,7 +1616,6 @@ const moveToNextQuestion = async ({
         scrapId: currentIdInfo.type === 'scrapId' ? currentIdInfo.id : null
       })
     } else {
-      // No hay más preguntas, finalizar
       await sendTextData({
         res,
         data: {
