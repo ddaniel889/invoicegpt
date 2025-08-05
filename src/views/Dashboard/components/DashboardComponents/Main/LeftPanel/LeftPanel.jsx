@@ -121,6 +121,8 @@ const NavigationTabs = ({ tabs, activeTab, onTabChange, totalPagination, limit, 
 
 const SearchBar = ({ searchQuery, onSearchChange, setSelectedOption, selectedOption, options }) => {
 
+ const {isAppleOS} = useSelector(state => state.user)
+
   const searchInputRef = useRef(null)
   return (
     <div className={style.searchSection}>
@@ -139,7 +141,7 @@ const SearchBar = ({ searchQuery, onSearchChange, setSelectedOption, selectedOpt
           options={options}
           father={"home"}
         />
-        <FilterIcon1InExplore style={{ width: "28px", height: "28px" }} />
+       {isAppleOS &&  <FilterIcon1InExplore style={{ width: "28px", height: "28px" }} />}
         <span onClick={() => searchInputRef.current.focus()} className={style.searchIcon} >
           K
         </span>

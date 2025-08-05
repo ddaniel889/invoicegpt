@@ -64,6 +64,7 @@ import PanelTemplateWrapper from "./views/Dashboard/components/PanelTemplate/Pan
 import ExploreCommuniti from "./views/Dashboard/screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
 
 import InvoicePDF from "./views/Dashboard/screens/InvoicePDF/InvoicePDF.jsx";
+import { setIsAppleOS } from "./slices/userSlices.js";
 
 
 const Layout = () => {
@@ -205,9 +206,22 @@ const Layout = () => {
     }, [user?.language]);
 
     useEffect(() => {
+      if (typeof window !== "undefined") {
+        const isApple = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+        dispatch(setIsAppleOS(isApple))
+      }
+    }, []);
+
+    useEffect(() => {
+     // if (theme === "custom" && colorCustom) {
+     //   const colors = generarColoresDesdeBase(colorCustom);
+     //   Object.entries(colors).forEach(([key, value]) => { document.documentElement.style.setProperty(key, value); });
+     // }
+
       // get theme color and update it
       const colors = generateColorsFromBase(themeColor);
       Object.entries(colors).forEach(([key, value]) => { document.documentElement.style.setProperty(key, value); });
+
 
       // set theme in html tag
       document.documentElement.setAttribute("data-theme", theme);

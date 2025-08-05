@@ -302,6 +302,8 @@ const Tables = () => {
 
   };
 
+  console.log('esto es tables', tables)
+
   
   return (
     <div
@@ -328,6 +330,10 @@ const Tables = () => {
 
 
         <div className={styles.tablesContent}>
+          {/*#676767*/}
+        { tables.length == 0 &&   <div className={styles.defaultMessage}> <span style={{fontWeight:"500"}}>{t("NoItemsAssociatedWithThisTableWereFound")}</span>
+          <span>{t("AllYouritemsRelatedToThisTableWillBeListedHere")}</span>
+           </div>}
           <TablesContainer
             tables={tables}
             styles={styles}

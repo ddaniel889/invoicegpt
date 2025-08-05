@@ -784,25 +784,80 @@ const getAgentsController = async (req, res) => {
   const user = req.user;
   const id = user._id.split("_").pop();
 
-  const { limit = 999999, skip, search } = req.query;
+  const { limit = 999999, skip, search, sortDate,dateOrder,orderByType,sortAlpha } = req.query;
+
+  console.log('esto es sortDate',sortDate)
+  console.log('esto es dateOrder',dateOrder)
+  console.log('esto es orderByType',orderByType)
+  console.log('esto es sortAlpha',sortAlpha)
 
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
     const dbAgent = await connectDB(`db_${selectedWorkspace}_agents`);
     
+    // Crear índices si no existen
+    await dbAgent.createIndex({
+      index: { fields: ['name'] }
+    });
+    await dbAgent.createIndex({
+      index: { fields: ['type'] }
+    });
+    await dbAgent.createIndex({
+      index: { fields: ['updatedAt'] }
+    });
+
     let selector = {};
 
-    if (search !== "undefined") {
-      selector = {
-        name: {
-          $regex: `(?i)${search}`,
-        },
+    if (search && search !== "undefined") {
+      selector.name = {
+        $regex: `(?i)${search}`,
       };
     }
 
-    const result = await dbAgent.find({ selector });
+    if (orderByType && orderByType !== "all" && orderByType !== "undefined" ) {
+      selector.type = orderByType;
+    }
+
+
+    if (sortDate) {
+      const now = new Date();
+      let limitDate = new Date();
+      switch (sortDate) {
+        case "1month": limitDate.setMonth(now.getMonth() - 1); break;
+        case "3month": limitDate.setMonth(now.getMonth() - 3); break;
+        case "6month": limitDate.setMonth(now.getMonth() - 6); break;
+        case "1year": limitDate.setFullYear(now.getFullYear() - 1); break;
+        default: limitDate = null;
+      }
+
+      if (limitDate) {
+        selector.$or = [
+          { createdAt: { $gt: limitDate.toISOString() } },
+          { updatedAt: { $gt: limitDate.toISOString() } },
+        ];
+      }
+    }
+
+    let sort = [];
+
+    if (sortAlpha  && sortAlpha !== "undefined") {
+      if (sortAlpha === "A-Z") {
+        sort.push({ name: "asc" });
+      } else if (sortAlpha === "Z-A") {
+        sort.push({ name: "desc" });
+      }
+    } else if (dateOrder) {
+      sort.push({ updatedAt: dateOrder === "ascendant" ? "asc" : "desc" });
+    }
+
+    console.log('Selector final:', selector);
+    console.log('Sort final:', sort);
+
+    const result = await dbAgent.find({ selector, sort, limit: parseInt(limit), skip: parseInt(skip) || 0 });
 
     const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
+
+    // console.log('esto es result', result)
 
     const agentsWithMetadata = await Promise.all(
       result.docs.map(async (agent) => {

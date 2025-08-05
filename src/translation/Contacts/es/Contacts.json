@@ -247,5 +247,7 @@
   "double":"Duplicar",
   "private":"Privado",
   "public":"Público",
-  "less":"Menos"
+  "less":"Menos",
+  "NoItemsAssociatedWithThisTableWereFound":"No se han encontrado elementos asociadas a esta tabla",
+  "AllYouritemsRelatedToThisTableWillBeListedHere":"Todas tus elementos relacionadas con esta tabla estarán listadas aquí."
 }

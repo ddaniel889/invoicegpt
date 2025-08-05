@@ -99,6 +99,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [currentSetting, setCurrentSetting] = useState(null);
   const [showWorkspace, setShowWorkspace] = useState(false);
 const [newWorkspace,setNewWorkspace] = useState(true)
+const [modalOpen, setModalOpen] = useState(false)
 const [workspaceData, setWorkspaceData] = useState({
   type: "private",
   typePay: "free",
@@ -431,6 +432,7 @@ const [workspaceData, setWorkspaceData] = useState({
   };
 
   const handleClickRole = (e) => {
+    console.log('esto es handleClickRole',handleClickRole)
     e.stopPropagation();
 
     if (user.role == "superadmin" || user.role == "admin") {
@@ -906,7 +908,10 @@ const [workspaceData, setWorkspaceData] = useState({
   useEffect(() => {
     const handleKeyPress = (e) => {
       if (e.key === 'Alt') {
-        dispatch(setShowModal('profileSetting'))
+
+        e.preventDefault(); // Prevenir el comportamiento predeterminado del navegador
+        dispatch(setShowModal('profileSetting'));
+
         return;
       }
 
@@ -942,7 +947,9 @@ const [workspaceData, setWorkspaceData] = useState({
           case 'j':
             e.preventDefault();
             menuItems.find(item => item.shortCut === "Alt + J")?.action();
-            dispatch(setShowModal(false))
+            // setIsMenuOpen(false);
+            // dispatch(setShowModal(false))
+
 
             break;
         }
@@ -951,7 +958,10 @@ const [workspaceData, setWorkspaceData] = useState({
 
     const handleKeyUp = (e) => {
       if (e.key === 'Alt') {
-        dispatch(setShowModal(false))
+
+        // setIsMenuOpen(false);
+       if( showModal == "profileSetting") dispatch(setShowModal(false))
+
 
       }
     };
@@ -963,20 +973,52 @@ const [workspaceData, setWorkspaceData] = useState({
       document.removeEventListener('keydown', handleKeyPress);
       document.removeEventListener('keyup', handleKeyUp);
     };
-  }, []);
+  }, [showModal, dispatch]);
 
   useEffect(() => {
     const handleKeyPress = (e) => {
       if (e.key === 'Control') {
-        setIsOpen(true);
+        console.log('Control')
+        // setIsOpen(true);
+        dispatch(setShowModal('floatingMenu'))
+        // dispatch(setShowModal('marketplace'))
         return;
+      }
+
+      if(e.ctrlKey){
+        switch (e.key.toLowerCase()) {
+          case 'a':
+            e.preventDefault();
+            console.log('entra aca al control + c')
+            setModalOpen(true)
+
+            break;
+          case 'c':
+            e.preventDefault();
+            console.log('entra aca al control + c')
+            setModalOpen(true)
+
+            break;
+          case 'd':
+            e.preventDefault();
+            console.log('entra aca al control + c')
+            setModalOpen(true)
+
+            break;
+        }
+        
       }
     };
 
+    
     const handleKeyUp = (e) => {
-      if (e.key === 'Control') {
-        setIsOpen(false);
-      }
+
+      if (e.key === 'Control' ) {
+        if(showModal == "floatingMenu"){
+            // setIsOpen(false);
+             dispatch(setShowModal(false))}
+          }
+      
     };
 
     document.addEventListener('keydown', handleKeyPress);
@@ -986,7 +1028,7 @@ const [workspaceData, setWorkspaceData] = useState({
       document.removeEventListener('keydown', handleKeyPress);
       document.removeEventListener('keyup', handleKeyUp);
     };
-  }, []);
+  }, [modalOpen, showModal, dispatch]);
 
 
   const [isOpenNews, setIsOpenNews] = useState(false);
@@ -1414,7 +1456,7 @@ const [workspaceData, setWorkspaceData] = useState({
             <div
               ref={profileIconRef}
               onClick={(e) => {
-                e.stopPropagation();
+                console.log('Div clicked', e.target);
                 if(showModal !=='profileSetting' ) dispatch(setShowModal('profileSetting'));
                 else dispatch(setShowModal(false));
               }}
@@ -1427,7 +1469,11 @@ const [workspaceData, setWorkspaceData] = useState({
                 {user?.nombre?.length >= 23 && <a style={{width: "auto",fontSize:"15px" }} className={styles.pWithTooltip} data-tooltip={user?.nombre} onClick={(e) => e.preventDefault()}>{`${user?.nombre.slice(0, 22)}..`}</a>}
 
                 {user?.nombre?.length <= 22 && <a className={styles.pWithTooltip} data-tooltip={user?.nombre} onClick={(e) => e.preventDefault()}>{user?.nombre || t("noFound")}</a>}
-                <span onClick={(e) => handleClickRole(e)} style={{marginTop: "-8px", marginBottom: "8px"}}>
+                <div onClick={(e) => {
+                    console.log('Span clicked');
+                    e.preventDefault();
+                  e.stopPropagation()
+                  handleClickRole(e)}} style={{marginTop: "-8px", marginBottom: "8px", fontSize:"12px"}}>
                   {(user?.role === "superadmin" && isWorkBackend) && (
                     <>
                       👑
@@ -1435,7 +1481,7 @@ const [workspaceData, setWorkspaceData] = useState({
                   )}
 
                   {user?.role || t("noFound")}
-                </span>
+                </div>
               </div>
 
               <div className={`${styles.profileImageOff} ${true ? styles.active : ''}`}>

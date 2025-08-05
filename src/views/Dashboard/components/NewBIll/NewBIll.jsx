@@ -85,6 +85,7 @@ const NewBIll = ({ setShowNewBill,
   const [showVariableListModal, setShowVariableListModal] = useState(false);
   const [beforeApproveDocument,setBeforeApproveDocument] = useState(false)
   const [seeBill, setSeeBill] = useState(false);
+  const [isClosing , setIsClosing ] = useState(false)
 
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
@@ -162,7 +163,22 @@ const NewBIll = ({ setShowNewBill,
   const [showLocationModal, setShowLocationModal] = useState(false);
 
 
-  useCloseOnEsc(setShowNewBill, `/admin/tables`);
+  const handleCloseAnimation = () => {
+    setIsClosing(true);
+    setTimeout(() => {
+      if (setShowNewBill) {
+        setShowNewBill(false);
+      } else {
+        fatherNewBill == "tables"
+          ? navigate(`/admin/tables`)
+          : navigate(`/admin/docs/${contactId}`);
+      }
+    }, 300); // Duración de la animación en CSS
+  };
+
+  // useCloseOnEsc(setShowNewBill, `/admin/docs/${contactId}`);
+  useCloseOnEsc(handleCloseAnimation, `/admin/tables`);
+
 
 
   const [infoBill, setInfoBill] = useState(fatherDoc ? {...fatherDoc} : {
@@ -505,7 +521,9 @@ const NewBIll = ({ setShowNewBill,
     
    if(isGlobalTables){
     createData(tableId, headers,infoBill,'docs');
-    setShowNewBill(false);
+    
+    handleCloseAnimation()
+    // setShowNewBill(false);
    }else{
 
      if (!infoBill.documentTitle ) {
@@ -584,11 +602,14 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
         if(getDocuments) {
           getDocuments();
         }
-         setShowNewBill(false);
+        handleCloseAnimation()
+        //  setShowNewBill(false);
        } else {
-        fatherNewBill == "tables"?
-        navigate(`/admin/tables`):
-         navigate(`/admin/docs/${contactId}`);
+        handleCloseAnimation()
+
+        // fatherNewBill == "tables"?
+        // navigate(`/admin/tables`):
+        //  navigate(`/admin/docs/${contactId}`);
        }
      }
    }
@@ -693,29 +714,12 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
     <div style={customStyleOverlay}>
       <div
         className={typeContainer !== "popup" && styles.bg}
-        onClick={() => { if(typeContainer !== "popup"){
-          if (setShowNewBill) {
-            setShowNewBill(false);
-          } else {
-            fatherNewBill == "tables"?
-        navigate(`/admin/tables`):
-            navigate(`/admin/docs/${contactId}`);
-          }
-        }
-        }}
+        onClick={() => { if(typeContainer !== "popup"){ handleCloseAnimation() }}}
       ></div>
-      <div className={typeContainer !== "popup" && styles.newContactContainer} style={ customStyleNewContactContainer}>
+      <div className={`${typeContainer !== "popup" && styles.newContactContainer} ${isClosing ? styles.closing : ''}`} style={ customStyleNewContactContainer}>
         <ModalTemplate
           actionSave={handleCreateBill}
-          onClick={() => {
-            if (setShowNewBill) {
-              setShowNewBill(false);
-            } else {
-              fatherNewBill == "tables"?
-        navigate(`/admin/tables`):
-              navigate(`/admin/docs/${contactId}`);
-            }
-          }}
+          onClick={() => { handleCloseAnimation() }}
           typeTextHeader={t("new")}
           text={t("bill")}
           isAnimating={isAnimating}

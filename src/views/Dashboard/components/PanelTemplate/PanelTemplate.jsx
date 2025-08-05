@@ -313,6 +313,7 @@ const PanelTemplate = ({
             }}
           />
         )}
+        { isOpen &&
 
         <FileExplorer
           isOpen={activeFileExplore}
@@ -327,6 +328,7 @@ const PanelTemplate = ({
           setSelectedFileS3={setSelectedFileS3}
           setFileNameS3={setFileNameS3}
         />
+        }
 
  
         <ChatExplorer
