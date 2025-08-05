@@ -77,7 +77,7 @@
   padding: 16px;
   border-radius: 6px;
   align-items: center;
-  background: var(--_0000000a-background);
+  background: var( --f5-background );
   gap: 10px;
   cursor: pointer;
   width: 240px;

@@ -106,6 +106,7 @@
 			width: max-content;
 			font-size: 18px;
 			text-align: left;
+			color: var(--black);
 		}
 
 		.actualToday {
@@ -211,6 +212,7 @@
 			display: inline-flex;
 			align-items: center;
 			justify-content: center;
+			color: var(--black);
 
 			&.active {
 				border-color: var(--_10a37f-background);

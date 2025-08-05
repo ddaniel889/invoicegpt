@@ -601,7 +601,7 @@ const [newWorkspace,setNewWorkspace] = useState(false)
 
   const { 
     presetColors,
-    setPresetColors,
+    updatePresetColors: setPresetColors,
     secondaryColor,
   } = useColors();
 

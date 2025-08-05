@@ -27,7 +27,7 @@
   /* overflow: hidden; */
   margin-top: 0px;
   background-color: var(--f5-background);
-  color: var(--black-color);
+  color: var(--black);
 }
 .contentTemplate {
   box-sizing: border-box;

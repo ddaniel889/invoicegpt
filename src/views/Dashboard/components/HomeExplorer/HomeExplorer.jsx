@@ -267,7 +267,7 @@ const HomeExplorer = ({
         }
     }, {
         name: t('newWorkflow'),
-        icon: <IconAddWorkflow />,
+        icon: <IconAddWorkflow  className={styles.noFill} />,
         disabled: true,
         action: () => {
             console.log("Tables");
@@ -297,7 +297,7 @@ const HomeExplorer = ({
     const [more, setMore] = useState([
     {
         name: t('more'),
-        icon: <IconMore />,
+        icon: <IconMore  />,
         action: () => {
             setMenuTable((prev) => prev +1 )
         }
@@ -305,7 +305,7 @@ const HomeExplorer = ({
 
     const [menuTables, setMenuTables] = useState([{
         name: t('tables'),
-        icon: <TableIconColor />,
+        icon: <TableIconColor className={styles.iconTable} />,
         // icon: <IconTables />,
         action: () => {
             console.log("Tables");
@@ -665,7 +665,7 @@ const HomeExplorer = ({
                          onMouseEnter={(e) => isHover(e, item.name)}
                          onMouseLeave={(e) => isHover(null)}
                      >
-                         <div className={[styles.menuItemIcon,styles.iconTable]}>
+                         <div className={[styles.menuItemIcon]}>
                              {/* {item.icon} */} <p style={{fontSize:"40px"}}>-</p> 
                          </div>
                          <span>{item.name}</span>

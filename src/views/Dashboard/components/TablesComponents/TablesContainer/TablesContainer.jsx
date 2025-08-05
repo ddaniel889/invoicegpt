@@ -71,7 +71,7 @@ export default function TablesContainer ({
             generalStyleFilterSort={{
               background: "transparent",
               minWidth: "10px",
-              color: "black",
+              color: "var(--black)",
             }}
             // arrowColorCustom={index != null  && colors[index]}
             arrowSizeCustom={12}

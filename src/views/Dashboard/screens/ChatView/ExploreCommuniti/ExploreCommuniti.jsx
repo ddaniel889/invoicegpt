@@ -254,7 +254,7 @@ const ExploreCommuniti = ({
             <Button type='white'  headerStyle={{borderRadius:"40px", zIndex:"1",fontWeight: "bold",
     fontSize: "12px", padding:"5px"}} action={() => console.log()}>
                         {" "}
-                       <CircleInternetIcon fill={"#030303"}/> {t('published')} 
+                       <CircleInternetIcon fill={"var(--_030303-color)"}/> {t('published')} 
                       </Button>
                       <Button type='white'  headerStyle={{borderRadius:"40px", zIndex:"1",fontWeight: "bold",
     fontSize: "12px", background:"#4F5660",padding:"5px"}} action={() => console.log()}>

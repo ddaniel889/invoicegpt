@@ -250,7 +250,7 @@ const SortableItem = ({ parameter,
                             onMouseEnter={(e) => isHover(e, parameter.name)}
                             onMouseLeave={(e) => isHover(null)}
                         >
-                            <div className={`${styles.menuItemIcon} ${styles.tablesIcon}`} style={{color:parameter.color}}>
+                            <div className={`${styles.menuItemIcon} ${styles.iconTable}`} style={{color:parameter.color}}>
                                 {typeIcons[parameter.type] || typeIcons['contacts']}
                                  {parameter.rowCount > 0 && isOpen &&  (
                                 <label>{parameter.rowCount}</label>

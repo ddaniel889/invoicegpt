@@ -12,7 +12,8 @@
   font-family: "Inter", sans-serif;
   font-size: 12px;
   font-weight: 400;
-  color: var(--black-color);
+  color: var(--black);
+  fill: var(--black);
   height: 35px;
   min-width: 100px;
   background: var(--f5-background);

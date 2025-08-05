@@ -113,10 +113,10 @@ const GeneralSettings = ({
      label: t("speech"),
    },
     // { id: "team", icon: <TeamSettingIcon />, label: t("team") },
-    { id: "getPlus", icon: <SubscriptionIcon />, label: t("getPlus") },
+    { id: "getPlus", icon: <SubscriptionIcon className={styles.themed} />, label: t("getPlus") },
     {
       id: "workspace",
-      icon: <WorkspaceIcon />,
+      icon: <WorkspaceIcon className={styles.noFill} />,
       label: t("Workspace"),
     },
    

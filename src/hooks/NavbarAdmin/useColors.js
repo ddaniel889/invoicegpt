@@ -94,22 +94,27 @@ export default function useColors() {
     setSecondaryColor(updatedSecondaryColor);
   }, [themeColor]);
 
-  // Keep the presetColors array clean and updated
-  useEffect(() => {
-    if (loading) return;
-    setPresetColors((prevColors) => {
-      let newPresetColors = [...prevColors];
-      newPresetColors = [...new Set(newPresetColors)]; // remove duplicates
-      newPresetColors = newPresetColors.filter(color => color !== secondaryColor); // remove secondaryColor if exists
-      newPresetColors.push(secondaryColor);
-      return newPresetColors;
-    });
-  }, [secondaryColor]);
 
+  const updatePresetColors = (newColors) => {
+    console.log("jjj updating presetColors with newColors", newColors);
+    
+    setPresetColors((prevColors) => {
+      const newColor = newColors[newColors.length - 1];
+      if (prevColors.includes(newColor)) return prevColors;
+      
+      let updatedColors = [...prevColors, newColor];
+      // Limit to last 21 colors
+      if (updatedColors.length > 21) {
+        updatedColors = updatedColors.slice(-21);
+      }
+      
+      return updatedColors;
+    });
+  };
 
   return {
     presetColors,
-    setPresetColors,
+    updatePresetColors,
     secondaryColor,
     setSecondaryColor,
     loading,

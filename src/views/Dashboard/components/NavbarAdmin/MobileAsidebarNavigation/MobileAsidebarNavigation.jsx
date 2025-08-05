@@ -448,7 +448,7 @@ const handleCapture = () => {
                             //     display: item.disabled ? "none" : "flex"
                             // }}
                         >
-                            <div className={`${styles.menuItemIcon} ${styles.tablesIcon}`} style={{color:item.color}}>
+                            <div className={`${styles.menuItemIcon} ${styles.iconTable}`} style={{color:item.color}}>
                                 {/* {console.log('esto es item', item)} */}
                                 <div className={`${styles.svgContainer} ${styles[item.type] || ''}`}>
   {typeIcons[item.type] || typeIcons['contacts']}
