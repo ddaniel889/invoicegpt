@@ -117,6 +117,7 @@ const [workspaceData, setWorkspaceData] = useState({
     mergePlanChecked: false,
   });
   const [showMergePlan, setShowMergePlan] = useState(false);
+  const globalSearchRef = useRef(null)
   const [hideAutomate, setHideAutomate] = useState(false);
   const [variant, setVariant] = useState('')
   const [roleAutomate, setRoleAutomate] = useState('input')
@@ -1003,6 +1004,15 @@ console.log('lastSegment',lastSegment)
         return;
       }
 
+      if(e.shiftKey){
+        if(e.key.toLowerCase() == "/") {
+          e.preventDefault(); // Prevenir el comportamiento predeterminado del navegador
+          e.stopPropagation(); // Detener la propagación del evento
+          globalSearchRef.current.focus()
+          setIsFocus(true)
+
+      }}
+
       if (e.altKey) {
         switch (e.key.toLowerCase()) {
           case 's':
@@ -1213,7 +1223,7 @@ console.log('lastSegment',lastSegment)
         <div className={styles.NavarSearchExpand}>
           <div className={`${styles.NavarSearchExpandInput} ${isFocus ? styles.isFocus : ''}`}>
             <IconSearch />
-            <input
+            <input ref={globalSearchRef}
               type="text"
               value={globalSearch}
               onChange={(e) => {
@@ -1552,7 +1562,8 @@ console.log('lastSegment',lastSegment)
               ref={profileIconRef}
               onClick={(e) => {
                 e.stopPropagation();
-                dispatch(setShowModal('profileSetting'));
+                if(showModal !=='profileSetting' ) dispatch(setShowModal('profileSetting'));
+                else dispatch(setShowModal(false));
               }}
 
               className={styles.profileContainer}
@@ -1560,10 +1571,10 @@ console.log('lastSegment',lastSegment)
             >
               <div className={styles.profileText}>
 
-                {user?.nombre?.length >= 23 && <p className={styles.pWithTooltip} data-tooltip={user?.nombre}>{`${user?.nombre.slice(0, 22)}..`}</p>}
+                {user?.nombre?.length >= 23 && <a style={{width: "auto",fontSize:"15px" }} className={styles.pWithTooltip} data-tooltip={user?.nombre} onClick={(e) => e.preventDefault()}>{`${user?.nombre.slice(0, 22)}..`}</a>}
 
-                {user?.nombre?.length <= 22 && <p>{user?.nombre || t("noFound")}</p>}
-                <span onClick={(e) => handleClickRole(e)}>
+                {user?.nombre?.length <= 22 && <a className={styles.pWithTooltip} data-tooltip={user?.nombre} onClick={(e) => e.preventDefault()}>{user?.nombre || t("noFound")}</a>}
+                <span onClick={(e) => handleClickRole(e)} style={{marginTop: "-8px", marginBottom: "8px"}}>
                   {(user?.role === "superadmin" && isWorkBackend) && (
                     <>
                       👑

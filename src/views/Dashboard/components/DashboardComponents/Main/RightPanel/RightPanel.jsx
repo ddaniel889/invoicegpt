@@ -9,6 +9,8 @@ import { ReactComponent as IconPlay } from '../assets/icon-play.svg';
 import { ReactComponent as IconPause } from '../assets/icon-pause.svg';
 import { ReactComponent as IconStop } from '../assets/icon-stop.svg';
 import { ReactComponent as HomeClock } from '../../../../assets/homeClock.svg';
+import { InputCalendar } from '../../../../screens/CalendarView/Calendar/components/InputCalendar';
+import { CalendarContext, CalendarContextProvider } from '../../../../screens/CalendarView/CalendarContext';
 
 
 const ChartCard = () => {
@@ -21,6 +23,10 @@ const ChartCard = () => {
     const incomeData = [60, 80, 40, 90, 70, 85, 55, 75, 95, 65, 85];
     const expenseData = [50, 70, 30, 80, 60, 75, 45, 65, 85, 55, 75];
     const labels = ['May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic', 'Ene', 'Feb', 'Mar'];
+
+    const handleDateTask=()=>{
+
+    }
 
     return (
         <div className={styles.chartCard}>
@@ -52,7 +58,19 @@ const ChartCard = () => {
                     </div>
                 </div>
                 <div className={styles.chartControls}>
-                     <CustomDropdown
+
+                <CalendarContextProvider>
+                    <InputCalendar
+						// taskDate={task?.date}
+						handleDateTask={handleDateTask}
+						fromKanban={false}
+                        father={"rightPanel"}
+                        customInput={{color: "#6e6e80",fontWeight: "550",	background: "#f4f4f4", fontSize:"13px"}}
+                        customInputWrapper={{background: "#f4f4f4"}}
+            
+            />
+                </CalendarContextProvider>
+                     {/* <CustomDropdown
         height="25px"
         options={[1,2]}
         selectedOption={<><HomeClock/><span >{typeYear}</span></>}
@@ -61,12 +79,8 @@ const ChartCard = () => {
         generalStyleFilterSort={{whiteSpace: "nowrap", padding:"0px 6px 0px 0px"}}
         arrowColorCustom={"#6E6E80"}
         arrowSizeCustom={12}
-        
-        
-        // father={father}
-        // type={'pagination'}
-      />
-       <CustomDropdown
+      /> */}
+       {/* <CustomDropdown
         height="25px"
         options={[1,2]}
         selectedOption={year}
@@ -78,7 +92,7 @@ const ChartCard = () => {
         arrowSizeCustom={12}
         // father={father}
         type={'pagination'}
-      />
+      /> */}
                     {/* 🗓 Año completo ▼ 2025 ▼ */}
                 </div>
             </div>
