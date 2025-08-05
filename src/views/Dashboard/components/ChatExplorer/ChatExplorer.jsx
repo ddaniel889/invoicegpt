@@ -41,6 +41,7 @@ import { ReactComponent as NotPinned } from "../../assets/NotPinned.svg";
 import horizontalDots from "../../assets/S3/horizontalDots.svg";
 
 
+
 import { setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
 import { getAgentById } from "../../../../actions/chat";
 import { set } from 'date-fns';
@@ -64,6 +65,10 @@ const ChatExplorer = ({
     (state) => state.chat
   );
 
+
+  const { workspaceSelected } = useSelector(
+    (state) => state.workspace
+  );
 
 
   const { user, globalSearch } = useSelector((state) => state.user);
@@ -231,15 +236,15 @@ const ChatExplorer = ({
     if (token) {
       dispatch(getAgents({ token }));
     }
-  }, [dispatch, token]);
+  }, [dispatch, token,workspaceSelected]);
 
 
 
   useEffect(() => {
     const filtered =
       searchTerm.trim() === ""
-        ? agents.agents
-        : agents.agents.filter((agent) =>
+        ? agents?.agents
+        : agents?.agents.filter((agent) =>
           agent.name.toLowerCase().includes(searchTerm.toLowerCase())
         );
 
@@ -269,7 +274,7 @@ const ChatExplorer = ({
     } else {
       setPrivateAgentsFiltered(filtered);
     }
-  }, [searchTerm, agents, dispatch]);
+  }, [searchTerm, agents, dispatch,workspaceSelected]);
 
   useEffect(() => {
     const searchPublicAgent = async () => {
@@ -286,7 +291,7 @@ const ChatExplorer = ({
     };
 
     searchPublicAgent();
-  }, [searchTerm]);
+  }, [searchTerm,workspaceSelected]);
 
   useEffect(() => {
     setFilteredAgents([
@@ -465,7 +470,7 @@ const ChatExplorer = ({
                         <img
                           src={horizontalDots}
                           alt="horizontalDots"
-                          className={`${styles.verticalDots} }`}
+                          className={`${styles.verticalDots}`}
                         />
                         <div className={styles.shadowContainer} ></div>
                       </div>

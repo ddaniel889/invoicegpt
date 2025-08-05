@@ -160,6 +160,11 @@
                 margin-left: auto;
 
                 img {
+                    transform: rotate(90deg);
+        -webkit-transform: rotate(90deg);
+        -moz-transform: rotate(90deg);
+        -ms-transform: rotate(90deg);
+        -o-transform: rotate(90deg);
                     width: 18px;
                     height: 18px;
                 }
@@ -334,6 +339,7 @@
     justify-content: center;
     transition: all 300ms;
     position: absolute;
+    border-radius: 4px;
     top: 50%;
     left: 50%;
     /* border-radius: 4px; */
@@ -551,8 +557,8 @@
     background-color: var(--_52525261-background);
     transition: all 300ms;
     margin-top: -1.2px;
-    width: 27px;
-    height: 12px;
+    width: 12px;
+    height: 27px;
     display: flex;
     align-items: center;
     justify-content: center;

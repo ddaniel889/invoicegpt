@@ -118,7 +118,8 @@ const HomeExplorer = ({
         icon: <IconWorkflows />,
         label: 200,
         action: () => {
-            dispatch(setShowModal('automate'));
+            // dispatch(setShowModal('automate'));
+            navigate("/admin/workflow");
         }
     }, {
         name: t('bots'),

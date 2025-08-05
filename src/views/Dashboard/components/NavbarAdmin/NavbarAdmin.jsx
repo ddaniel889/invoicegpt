@@ -78,6 +78,7 @@ import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCom
 import MessageDoc from "../MessageDoc/MessageDoc";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate.jsx";
 import { setSelectedWorkspaceId } from "../../../../slices/workspaces.js";
+import { createWorkspacesAction, getSelectedWorkspace, getWorkspacesByIdAction, updateWorkspaceAction } from "../../../../actions/workspaces.js";
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const dispatch = useDispatch();
@@ -95,7 +96,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [editingCurrency, setEditingCurrency] = useState(false);
   const [currentSetting, setCurrentSetting] = useState(null);
   const [showWorkspace, setShowWorkspace] = useState(false);
-const [newWorkspace,setNewWorkspace] = useState(false)
+const [newWorkspace,setNewWorkspace] = useState(true)
 const [workspaceData, setWorkspaceData] = useState({
   type: "private",
   typePay: "free",
@@ -105,6 +106,7 @@ const [workspaceData, setWorkspaceData] = useState({
     mergePlanChecked: false,
   });
   const [showMergePlan, setShowMergePlan] = useState(false);
+  const globalSearchRef = useRef(null)
   const [hideAutomate, setHideAutomate] = useState(false);
   const [variant, setVariant] = useState('')
   const [roleAutomate, setRoleAutomate] = useState('input')
@@ -120,6 +122,7 @@ const [workspaceData, setWorkspaceData] = useState({
     "dataControls",
     "connectedApps",
     "security",
+    'newWorkspace'
   ];
 
   const { unseenCount: unseenCountContact } = useSelector((state) => state.contacts);
@@ -130,8 +133,14 @@ const [workspaceData, setWorkspaceData] = useState({
   const [isPlaying, setIsPlaying] = useState(false);
 
 
-
-
+  const { workspaceSelected } = useSelector(
+    (state) => state.workspace
+  );
+  
+  useEffect(() => {
+    dispatch(getSelectedWorkspace())
+  }, [])
+  
 
   const getAllNotificationsFn = async () => {
     const response = await dispatch(
@@ -220,6 +229,7 @@ const [workspaceData, setWorkspaceData] = useState({
       const matchedOption = settingsOptions.find(
         (option) => option === lastSegment
       );
+
       setCurrentSetting(matchedOption || null);
     } else if (location.pathname.includes('news')) {
     } else {
@@ -307,7 +317,13 @@ const [workspaceData, setWorkspaceData] = useState({
   const { theme } = useSelector((state) => state.theme);
   const { t } = useTranslation("navbarAdmin");
 
-
+  useEffect(() => {
+    const getWorkspaces = async () => {
+      await dispatch(getWorkspacesByIdAction({ userId: user?.id,  }));
+    };
+  
+    getWorkspaces();
+  }, [user?.id,  dispatch]);
 
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -913,6 +929,15 @@ const [workspaceData, setWorkspaceData] = useState({
         return;
       }
 
+      if(e.shiftKey){
+        if(e.key.toLowerCase() == "/") {
+          e.preventDefault(); // Prevenir el comportamiento predeterminado del navegador
+          e.stopPropagation(); // Detener la propagación del evento
+          globalSearchRef.current.focus()
+          setIsFocus(true)
+
+      }}
+
       if (e.altKey) {
         switch (e.key.toLowerCase()) {
           case 's':
@@ -1093,7 +1118,7 @@ const [workspaceData, setWorkspaceData] = useState({
                   <IconWorkspace />
                 </div>
                 <b>
-                  Workspace 1
+                  {workspaceSelected?.title || 'FacturaGPT'}
                 </b>
                 <IconStar />
               </div>
@@ -1111,7 +1136,7 @@ const [workspaceData, setWorkspaceData] = useState({
         <div className={styles.NavarSearchExpand}>
           <div className={`${styles.NavarSearchExpandInput} ${isFocus ? styles.isFocus : ''}`}>
             <IconSearch />
-            <input
+            <input ref={globalSearchRef}
               type="text"
               value={globalSearch}
               onChange={(e) => {
@@ -1409,7 +1434,8 @@ const [workspaceData, setWorkspaceData] = useState({
               ref={profileIconRef}
               onClick={(e) => {
                 e.stopPropagation();
-                dispatch(setShowModal('profileSetting'));
+                if(showModal !=='profileSetting' ) dispatch(setShowModal('profileSetting'));
+                else dispatch(setShowModal(false));
               }}
 
               className={styles.profileContainer}
@@ -1417,10 +1443,10 @@ const [workspaceData, setWorkspaceData] = useState({
             >
               <div className={styles.profileText}>
 
-                {user?.nombre?.length >= 23 && <p className={styles.pWithTooltip} data-tooltip={user?.nombre}>{`${user?.nombre.slice(0, 22)}..`}</p>}
+                {user?.nombre?.length >= 23 && <a style={{width: "auto",fontSize:"15px" }} className={styles.pWithTooltip} data-tooltip={user?.nombre} onClick={(e) => e.preventDefault()}>{`${user?.nombre.slice(0, 22)}..`}</a>}
 
-                {user?.nombre?.length <= 22 && <p>{user?.nombre || t("noFound")}</p>}
-                <span onClick={(e) => handleClickRole(e)}>
+                {user?.nombre?.length <= 22 && <a className={styles.pWithTooltip} data-tooltip={user?.nombre} onClick={(e) => e.preventDefault()}>{user?.nombre || t("noFound")}</a>}
+                <span onClick={(e) => handleClickRole(e)} style={{marginTop: "-8px", marginBottom: "8px"}}>
                   {(user?.role === "superadmin" && isWorkBackend) && (
                     <>
                       👑
@@ -1505,13 +1531,15 @@ const [workspaceData, setWorkspaceData] = useState({
               configuration={configuration}
               setConfiguration={setConfiguration}
               setNewWorkspace={setNewWorkspace}
+              workspaceData={workspaceData}
               setWorkspaceData={setWorkspaceData}
+              newWorkspace={newWorkspace}
             />
           </div>
         </ModalBlackBgTemplate>
       )}
 
-      {showWorkspace && (
+      {/* {showWorkspace && (
         <NewWorkspace
           setShowWorkspace={setShowWorkspace}
           setShowInviteToWorkspace={setShowInviteToWorkspace}
@@ -1520,7 +1548,7 @@ const [workspaceData, setWorkspaceData] = useState({
           setWorkspaceData={setWorkspaceData}
           workspaceData={workspaceData}
         />
-      )}
+      )} */}
 
       {showInviteToWorkspace && (
         <InviteToWorkspace
@@ -1612,6 +1640,9 @@ const [workspaceData, setWorkspaceData] = useState({
           currentChat={paramModal.currentChat}
           agent={paramModal.agent}
           selectedOption={paramModal.selectedOption}
+
+          idWorkspace={paramModal.idWorkspace}
+
         />
       )}
 

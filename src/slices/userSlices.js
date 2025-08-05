@@ -88,6 +88,7 @@ const userSlices = createSlice({
           type: action.payload.type,
           variant: action.payload.variant,
           selectedOption: action.payload.selectedOption,
+          idWorkspace: action.payload.idWorkspace,
           currentChat: action.payload.currentChat,
           agent: action.payload.agent
         }

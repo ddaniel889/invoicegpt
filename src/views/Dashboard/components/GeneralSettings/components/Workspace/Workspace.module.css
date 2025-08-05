@@ -1,3 +1,6 @@
+.workspacesContainer{
+  height: 100%;
+}
 .searchFiltersWorkspace {
   display: flex;
   align-items: center;
@@ -192,4 +195,11 @@ padding-bottom: 20px ;
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.SkeletonScreenContainer{
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }

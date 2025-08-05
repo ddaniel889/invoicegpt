@@ -85,7 +85,7 @@ import { updateAsset } from "../../../../../../actions/assets.js";
 import { deleteObject, duplicateFolderFiles, getUserFiles, moveObject, updateNameFolderS3 } from "../../../../../../actions/scaleway.js";
 import { setCurrentPath, setFromHome, setUserFiles } from "../../../../../../slices/scalewaySlices.js";
 import { selectDocument } from "../../../../../../slices/userSlices.js";
-import { fetchMetadataPDF, handleFileUpdate,deletePDF, deleteManyPDF, weighFolder } from "../../../../../../utils/pdfUtils.js";
+import { fetchMetadataPDF, handleFileUpdate,deletePDF, deleteManyPDF, weighFolder, moveManyFileLocally } from "../../../../../../utils/pdfUtils.js";
 
 const NavigationTabs = ({ tabs, activeTab, onTabChange, totalPagination, limit, page, setPage, setLimit,tabEffect }) => {
 
@@ -631,6 +631,7 @@ const inputRefs = useRef({});
         );
       } else {
         updatedFiles = moveFolderLocally(userFiles, sourceKey, destinationKey);
+        console.log('esto es updatedFiles',updatedFiles)
       }
       dispatch(setUserFiles(updatedFiles));
     };
@@ -659,6 +660,9 @@ const inputRefs = useRef({});
       const folderSegments = sourceKey.split("/").filter(Boolean);
       const folderName = folderSegments[folderSegments.length - 1];
       const targetFolderKey = `${destinationKey}${folderName}/`;
+
+
+      moveManyFileLocally({initialPath: sourceKey,destinationPath: destinationKey})
   
       const updated = userFiles.map((item) => {
         if (item.Key.startsWith(sourceKey)) {
@@ -859,7 +863,9 @@ useEffect(() => {
     };
     getFolderSize();
   }
-}, [isFolder, item.Key]); 
+
+}, [isFolder, item.Key, item]); 
+
 
   const options =[t('Paid'), t('pending'),t('defaulted'),t('due'),t('voided'),t('draft')]
 

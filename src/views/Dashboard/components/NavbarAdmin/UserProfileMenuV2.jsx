@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { useDispatch, useSelector } from 'react-redux'
+import { shallowEqual, useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { ReactComponent as DashboardBlackIcon } from "../../assets/DashboardBlackIcon.svg";
 import { ReactComponent as SettingBlackIcon } from "../../assets/SettingBlackIcon.svg";
@@ -13,9 +13,13 @@ import { IconSettings, IconHelp } from "./icons";
 import { MdLightMode } from 'react-icons/md'
 import styles from './UserProfileMenuV2.module.css'
 import ProfileModalTemplate from '../ProfileModalTemplate/ProfileModalTemplate'
-import { updateAccount, createVariable } from '../../../../actions/user'
+import { updateAccount, createVariable, selectedWorkspaceUserId } from '../../../../actions/user'
 import { setShowModal } from '../../../../slices/userSlices'
 import { setTheme } from '../../../../slices/themeSlices'
+import ImageEmpty from "../../assets/ImageEmpty.svg";
+import { setSelectedWorkspaceId } from '../../../../slices/workspaces';
+import { getSelectedWorkspace, getWorkspacesByIdAction } from '../../../../actions/workspaces';
+import SkeletonScreen from '../SkeletonScreen/SkeletonScreen';
 
 const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
   const { t } = useTranslation()
@@ -117,6 +121,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
     ...allWorkspaces.filter(w => w.id === selectedWorkspace),
     ...allWorkspaces.filter(w => w.id !== selectedWorkspace)
   ]
+
 
   const allMenuOptions = [
     {
@@ -263,15 +268,44 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
     return () => document.removeEventListener('keydown', handleKeyPress)
   }, [isOpen, allMenuOptions])
 
+
+  const { workspaces, selectedWorkspaceId } = useSelector(
+    (state) => ({
+      workspaces: state.workspace.workspaces,
+      selectedWorkspaceId: state.workspace.selectedWorkspaceId,
+    }),
+    shallowEqual
+  );
+  console.log('workspacesworkspaces',workspaces)
+
+  const handleSaveUpgrade = async (workspace,workspaceId) => {
+    await dispatch(selectedWorkspaceUserId({ workspaceId: workspaceId }));
+    await dispatch(setSelectedWorkspaceId(workspaceId));
+    //await dispatch(setSelectWorkspace(workspace));
+    await dispatch(getSelectedWorkspace())
+  };
+
+  const newWorkspace = () => {
+    let basePath = location.pathname;
+
+    basePath = basePath.replace(/\/settings\/[^\/]+/, '');
+
+    basePath = basePath.replace(/\/$/, '');
+
+    const newPath = `${basePath}/settings/newWorkspace`;
+
+    navigate(newPath);
+  }
   if (!isOpen) {
     return null;
   }
 
+
   return (
     <div style={{
       position: 'fixed',
-      top: '70px',
-      right: '20px',
+      top: '0px',
+      right: '-9px',
       zIndex: 9999
     }}>
       <div ref={menuRef} className={styles.menuContainer} data-theme={theme}>
@@ -315,23 +349,42 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
         <div className={styles.workspaceSection}>
           <h4 className={styles.sectionTitle}>Switch Workspace</h4>
           <div className={styles.workspaceList}>
-            {workspaces.map((workspace) => (
-              <div
-                key={workspace.id}
-                className={`${styles.workspaceItem} ${selectedWorkspace === workspace.id ? styles.selected : ''}`}
-                onClick={() => setSelectedWorkspace(workspace.id)}
-              >
-                <div className={styles.workspaceIcon}>{workspace.icon}</div>
-                <div className={styles.workspaceInfo}>
-                  <span className={styles.workspaceName}>{workspace.name}</span>
-                  <span className={styles.workspaceRole}>{workspace.role}</span>
-                </div>
-                {selectedWorkspace === workspace.id && (
-                  <div className={styles.checkmark}>✓</div>
-                )}
-              </div>
-            ))}
-            <div className={styles.newWorkspaceItem}>
+
+          {workspaces && workspaces.length > 0 ?[...workspaces]
+              .sort((a, b) =>
+                a._id === selectedWorkspaceId
+                  ? -1
+                  : b._id === selectedWorkspaceId
+                    ? 1
+                    : 0
+              ).map((workspace) => (
+               <div
+                 className={`${styles.workspaceItem} ${selectedWorkspaceId === workspace._id ? styles.selected : ''}`}
+                 onClick={() =>  workspace?.currentMember.status !== "pending" &&
+                  handleSaveUpgrade(workspace,workspace._id)}
+               >
+                 <div className={styles.workspaceIcon}>
+                 <img src={workspace?.image || ImageEmpty} alt="" />
+                 </div>
+                 <div className={styles.workspaceInfo}>
+                   <span className={styles.workspaceName}>{workspace.title}</span>
+                   <span className={styles.workspaceRole}>{workspace.currentMember.role.title || workspace.currentMember.role.type}</span>
+                 </div>
+                 {selectedWorkspaceId === workspace._id && (
+                   <div className={styles.checkmark}>✓</div>
+                 )}
+               </div>
+             )): (
+              <div className={styles.SkeletonScreenContainer}>
+                <SkeletonScreen
+                  labelText={t("workspacesNotFound")}
+                  helperText={t("workspacesListedHere")}
+                  showInput={true}
+                  enableLabelClick={false}
+                />
+              </div>)}
+            <div className={styles.newWorkspaceItem} onClick={newWorkspace}>
+
               <div className={styles.workspaceIcon}>+</div>
               <span className={styles.workspaceName}>New Workspace</span>
             </div>

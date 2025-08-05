@@ -201,11 +201,13 @@ const downloadBackup = async (req, res) => {
 
     for (const account of accounts.docs) {
       const id = account._id.split('_').pop();
+      const selectedWorkspace = account?.selectedWorkspace || 'defaultworkspace'
+
       acc[id] = account
 
 
       const dbAutomations = await connectDB(`db_automations`);
-      const dbAuths = await connectDB(`db_${id}_auth`);
+      const dbAuths = await connectDB(`db_${selectedWorkspace }_auth`);
 
 
       const automations = await dbAutomations.find({
@@ -606,6 +608,7 @@ const selectedWorkspace = async (req, res) => {
 const updateTokensController = async (req, res) => {
   try {
     const { data, id } = req.body;
+
     const db = await connectDB(`db_${id}_auth`);
     let updatedDoc;
 
@@ -1090,14 +1093,15 @@ const getAllAccountsController = async (req, res) => {
       const allAccounts = accountsResponse.docs;
       const totalDocs = totalResponse.docs;
 
-      const filteredAccounts = [];
+      const filteredAccounts = [];    
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
       for (const account of allAccounts) {
         try {
           const id = account._id.split("_").pop();
-          const dbContacts = await connectDB(`db_${id}_contacts`);
-          const dbAssets = await connectDB(`db_${id}_assets`);
-          const dbDocs = await connectDB(`db_${id}_docs`);
+          const dbContacts = await connectDB(`db_${selectedWorkspace}_contacts`);
+          const dbAssets = await connectDB(`db_${selectedWorkspace}_assets`);
+          const dbDocs = await connectDB(`db_${selectedWorkspace}_docs`);
 
           const [contactsResponse, assetsResponse, docsResponse] =
             await Promise.all([
@@ -1436,7 +1440,9 @@ const addNotificationController = async (req, res) => {
 
     const notification = req.body;
 
-    const dbNotifications = await connectDB(`db_${id}_notifications`);
+    //  const user  = req.user
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const dbNotifications = await connectDB(`db_${selectedWorkspace}_notifications`);
 
     await dbNotifications.createIndex({
       index: {
@@ -1521,7 +1527,9 @@ const getAllNotificationsController = async (req, res) => {
     };
 
     const extractedId = user._id.split("_").pop();
-    const dbNotifications = await connectDB(`db_${extractedId}_notifications`);
+    //  const user  = req.user
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const dbNotifications = await connectDB(`db_${selectedWorkspace}_notifications`);
 
     let selector = {};
 
@@ -1669,8 +1677,9 @@ const deleteNotificationController = async (req, res) => {
     const { type } = req.body;
     const user = req.user;
     const id = user._id.split("_").pop();
-
-    const dbNotifications = await connectDB(`db_${id}_notifications`);
+//  const user  = req.user
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const dbNotifications = await connectDB(`db_${selectedWorkspace}_notifications`);
 
     if (type === 'pay') {
       return res.status(200).send({
@@ -1778,7 +1787,9 @@ const getResumeAccount = async (req, res) => {
     const user = req.user;
     const id = user._id.split("_").pop();
     const { userId } = req.params
-    const dbNotifications = await connectDB(`db_${id}_notifications`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbNotifications = await connectDB(`db_${selectedWorkspace}_notifications`);
     const operationDate = getTruncatedTime();
 
     const notificationResume = await dbNotifications.find({
@@ -1889,8 +1900,9 @@ const deleteResumeAccount = async (req, res) => {
   try {
     const user = req.user;
     const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const dbNotifications = await connectDB(`db_${id}_notifications`);
+    const dbNotifications = await connectDB(`db_${selectedWorkspace}_notifications`);
 
     const result = await dbNotifications.find({
       selector: {
@@ -1948,8 +1960,9 @@ const uploadFileController = async (req, res) => {
     const cleanETag = ETag.replace(/^"|"$/g, "");
 
     const modifiedFilename = `${cleanETag}-${req.file?.originalname || ''}`;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const db = await connectDB(`db_${id}_docs`);
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
     let parsedInfoBill = {};
     if (infoBill && infoBill !== "undefined") {
       try {
@@ -2023,8 +2036,9 @@ const updateFileController = async (req, res) => {
     const { stateStripe, eTag, destinationKey } = req.body;
 
     const decodedDestinationKey = destinationKey ? decodeURIComponent(destinationKey) : destinationKey;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const db = await connectDB(`db_${id}_docs`);
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
 
     const doc = await db.find({
       selector: {
@@ -2060,8 +2074,9 @@ const getPdfAsBase64Controller = async (req, res) => {
     const { user } = req;
     const id = user._id.split("_").pop();
     const { pdfId } = req.params;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const db = await connectDB(`db_${id}_docs`);
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
 
     let doc;
     try {
@@ -2111,7 +2126,9 @@ const getUniqueFileWithPDFBase64Controller = async (req, res) => {
     const { user } = req;
 
     const id = user._id.split("_").pop();
-    const db = await connectDB(`db_${id}_docs`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
 
 
     const doc = await db.find({
@@ -2171,7 +2188,9 @@ const getUniqueFileController = async (req, res) => {
     const { user } = req;
 
     const id = user._id.split("_").pop();
-    const db = await connectDB(`db_${id}_docs`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
 
 
     const doc = await db.find({
@@ -2208,7 +2227,9 @@ const getFileMetadataController = async (req, res) => {
     const { etag } = req.params;
     const { user } = req;
     const id = user._id.split("_").pop();
-    const db = await connectDB(`db_${id}_docs`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
 
     const doc = await db.find({
       selector: {
@@ -2235,7 +2256,11 @@ const deleteFileController = async (req, res) => {
     const { key } = req.params;
     const { user } = req;
     const id = user._id.split("_").pop();
-    const db = await connectDB(`db_${id}_docs`);
+
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
+
 
     const doc = await db.find({
       selector: {
@@ -2292,7 +2317,9 @@ const weighFolderController = async (req, res) => {
     const { currentPath } = req.params;
     const { user } = req;
     const id = user._id.split("_").pop();
-    const db = await connectDB(`db_${id}_docs`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
 
 
     const docsToDelete = await db.find({
@@ -2323,12 +2350,85 @@ const weighFolderController = async (req, res) => {
   }
 };
 
+const moveManyFileLocallyController = async (req, res) => {
+  try {
+    const { initialPath, destinationPath } = req.body;
+    const { user } = req;
+    const id = user._id.split("_").pop();
+    const db = await connectDB(`db_${id}_docs`);
+
+    console.log('Backend: Valor de initialPath recibido:', initialPath);
+    console.log('Backend: Valor de destinationPath recibido:', destinationPath);
+
+    // Buscar todos los documentos cuyo path comienza con initialPath
+    const docsToMove = await db.find({
+      selector: {
+        path: {
+          $regex: `^${initialPath}.*`
+        },
+        type: "pdf",
+      },
+    });
+
+    console.log('Backend: Documentos encontrados para mover:', docsToMove.docs.length);
+
+    if (docsToMove.docs.length === 0) {
+      return res.status(404).json({ message: "No se encontraron archivos para mover en esta ruta." });
+    }
+
+    const bulkUpdateDocs = [];
+
+    for (const fileDoc of docsToMove.docs) {
+      const originalPath = fileDoc.path;
+      
+      // Extraer el nombre de la carpeta que se está moviendo de initialPath
+      const folderName = initialPath.split('/').filter(Boolean).pop();
+      console.log('esto es folderName',folderName)
+      // Construir la nueva ruta
+      let newPath;
+      console.log('esto es originalPath.startsWith(initialPath)',originalPath.startsWith(initialPath))
+      if (originalPath.startsWith(initialPath)) {
+       
+        // Obtener la parte de la ruta que va después de initialPath
+        const remainingPath = originalPath.substring(initialPath.length);
+        console.log('esto es remainingPath',remainingPath)
+        // Concatenar la destinationPath, el nombre de la carpeta movida y la parte restante
+        newPath = destinationPath + folderName + '/' + remainingPath;
+        console.log('esto es newPath',newPath)
+      } else {
+        // Esto no debería ocurrir si la consulta $regex funciona correctamente, 
+        // pero es una salvaguarda. Si ocurre, la ruta no se modifica.
+        console.warn(`Original path does not start with initialPath: ${originalPath} vs ${initialPath}`);
+        newPath = originalPath;
+        console.log('esto es newPath en else ',newPath)
+      }
+
+      bulkUpdateDocs.push({
+        ...fileDoc,
+        _id: fileDoc._id,
+        _rev: fileDoc._rev,
+        path: newPath,
+      });
+    }
+
+    // Realizar la actualización masiva
+    await db.bulk({ docs: bulkUpdateDocs });
+
+    res.status(200).json({ message: "Archivos movidos correctamente" });
+  } catch (err) {
+    console.error("Error al mover archivos:", err);
+    res.status(500).json({ message: "Error al mover los archivos", error: err.message });
+  }
+};
+
 const deleteManyFilePDFController = async (req, res) => {
   try {
     const { currentPath } = req.params;
     const { user } = req;
     const id = user._id.split("_").pop();
-    const db = await connectDB(`db_${id}_docs`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
 
 
     const deleteFileDocument = async (db, fileDoc) => {
@@ -2439,7 +2539,9 @@ const createVariable = async (req, res) => {
       return res.status(400).json({ error: "El título y el tipo son obligatorios." });
     }
     const id = user._id.split("_").pop();
-    const dbVariables = await connectDB(`db_${id}_variables`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbVariables = await connectDB(`db_${selectedWorkspace}_variables`);
 
 
     const existing = await dbVariables.find({
@@ -2495,7 +2597,9 @@ const getVariablesByType = async (req, res) => {
     }
 
     const id = user._id.split("_").pop();
-    const dbVariables = await connectDB(`db_${id}_variables`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbVariables = await connectDB(`db_${selectedWorkspace}_variables`);
 
     const selector = { category: type };
 
@@ -2536,7 +2640,9 @@ const updateVariableSelected = async (req, res) => {
     }
 
     const id = user._id.split("_").pop();
-    const dbVariables = await connectDB(`db_${id}_variables`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbVariables = await connectDB(`db_${selectedWorkspace}_variables`);
 
 
     const existingVariable = await dbVariables.get(variableId);
@@ -2565,7 +2671,9 @@ const deleteVariable = async (req, res) => {
     const user = req.user;
 
     const id = user._id.split("_").pop();
-    const dbVariables = await connectDB(`db_${id}_variables`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbVariables = await connectDB(`db_${selectedWorkspace}_variables`);
 
 
     const existingVariable = await dbVariables.get(variableId);
@@ -2865,7 +2973,9 @@ const seenNotification = async (req, res) => {
     }
 
     const id = user._id.split("_").pop();
-    const dbNotifications = await connectDB(`db_${id}_notifications`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbNotifications = await connectDB(`db_${selectedWorkspace}_notifications`);
 
     const notification = await dbNotifications.get(idNotification);
     if (!notification || !notification._id) {
@@ -3158,7 +3268,9 @@ const getAllInvoices = async (req, res) => {
     }
 
     const id = req.user._id.split("_").pop();
-    const db = await connectDB(`db_${id}_invoice`);
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_invoice`);
 
     const response = await db.find({
       selector: {},
@@ -3185,7 +3297,9 @@ const getAllInvoicesById = async (req, res) => {
       return res.status(400).json({ error: "ID de usuario no proporcionado en los parámetros" });
     }
 
-    const db = await connectDB(`db_${idFormated}_invoice`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    
+    const db = await connectDB(`db_${selectedWorkspace}_invoice`);
 
     const response = await db.find({
       selector: {},
@@ -3209,7 +3323,9 @@ const getInvoicePdf = async (req, res) => {
   try {
     const { invoiceId } = req.params;
     const idFormated = req.user._id.split("_").pop();
-    const dbName = `db_${idFormated}_invoice`;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbName = `db_${selectedWorkspace}_invoice`;
     const db = await connectDB(dbName);
 
     let invoice;
@@ -3269,8 +3385,9 @@ const createTableController = async (req, res) => {
     if (!isValid) {
       return res.status(400).json({ error: 'Cada elemento debe tener un label y un key como strings' });
     }
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 
-    const db = await connectDB(`db_${idFormated}_table`);
+    const db = await connectDB(`db_${selectedWorkspace}_table`);
 
     const newTable = {
       _id: uuidv4(),
@@ -3296,8 +3413,9 @@ const reorderedTableController = async (req, res) => {
     if (!Array.isArray(table) || table.length === 0) {
       return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos' });
     }
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const db = await connectDB(`db_${idFormated}_table`);
+    const db = await connectDB(`db_${selectedWorkspace}_table`);
 
     const ids = table.map(item => item._id);
     const existingDocsResponse = await db.fetch({ keys: ids });
@@ -3330,8 +3448,10 @@ const updateTableNameController = async (req, res) => {
     if (!tableId || typeof newName !== 'string' || newName.trim() === "") {
       return res.status(400).json({ error: 'Se requiere un tableId y un nuevo nombre válido' });
     }
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const db = await connectDB(`db_${idFormated}_table`);
+
+    const db = await connectDB(`db_${selectedWorkspace}_table`);
 
     const existingDoc = await db.get(tableId);
 
@@ -3359,7 +3479,11 @@ const deleteRowTableController = async (req, res) => {
       return res.status(400).json({ error: 'Se requiere un tableId y un rowId válido' });
     }
 
-    const db = await connectDB(`db_${idFormated}_table_${tableId}`);
+
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
+
 
     const doc = await db.get(rowId);
 
@@ -3382,7 +3506,9 @@ const getTablesController = async (req, res) => {
   try {
     const idFormated = req.user._id.split("_").pop();
 
-    const db = await connectDB(`db_${idFormated}_table`);
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_table`);
 
     const result = await db.find({
       selector: {}
@@ -3406,8 +3532,9 @@ const getTableByIdController = async (req, res) => {
     if (!tableId) {
       return res.status(400).json({ error: "Se requiere el ID de la tabla" });
     }
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const db = await connectDB(`db_${idFormated}_table`);
+    const db = await connectDB(`db_${selectedWorkspace}_table`);
 
     let table;
     try {
@@ -3452,7 +3579,10 @@ const createTableDataController = async (req, res) => {
       type: type || 'blank'
     };
 
-    const dbName = `db_${idFormated}_table_${tableId}`;
+    const selectedWorkspace = req?.user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbName = `db_${selectedWorkspace}_table_${tableId}`;
+
 
     const db = await connectDB(dbName);
 
@@ -3472,7 +3602,9 @@ const getTableData = async (req, res) => {
     const { tableId } = req.params;
     const idFormated = req.user._id.split("_").pop();
 
-    const db = await connectDB(`db_${idFormated}_table_${tableId}`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
     const result = await db.find({
       selector: {},
     });
@@ -3488,8 +3620,9 @@ const getTableDataById = async (req, res) => {
   try {
     const { tableId, rowId } = req.params;
     const idFormated = req.user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const db = await connectDB(`db_${idFormated}_table_${tableId}`);
+    const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
     const result = await db.find({
       selector: { _id: rowId },
     });
@@ -3509,7 +3642,9 @@ const getTableDataFiltered = async (req, res) => {
     const { sortAlpha, statusFilter, sortDate, dateOrder, tableId, sortQuantity } = req.body;
     const idFormated = req.user._id.split("_").pop();
 
-    const db = await connectDB(`db_${idFormated}_table_${tableId}`);
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
 
     let selector = {};
 
@@ -3727,7 +3862,9 @@ const createTableWithInitialDataController = async (req, res) => {
     }
 
 
-    const tableDbName = `db_${idFormated}_table`;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const tableDbName = `db_${selectedWorkspace}_table`;
     const tableDb = await connectDB(tableDbName);
 
     const newTable = {
@@ -3740,7 +3877,9 @@ const createTableWithInitialDataController = async (req, res) => {
 
     await tableDb.insert(newTable);
 
-    const dataDbName = `db_${idFormated}_table_${newTable._id}`;
+
+    const dataDbName = `db_${selectedWorkspace}_table_${newTable._id}`;
+
     const dataDb = await connectDB(dataDbName);
 
     if (!initialData || initialData.length === 0) {
@@ -3788,7 +3927,9 @@ const updateTableTypeController = async (req, res) => {
   try {
     const { tableId, newType, newHeaders, color } = req.body;
     const idFormated = req.user._id.split("_").pop();
-    const db = await connectDB(`db_${idFormated}_table`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+
+    const db = await connectDB(`db_${selectedWorkspace}_table`);
 
     const table = await db.get(tableId);
     table.type = newType;
@@ -3810,7 +3951,9 @@ const updateTableTypeController = async (req, res) => {
 const getTablesWithCountsController = async (req, res) => {
   try {
     const idFormated = req.user._id.split("_").pop();
-    const dbTables = await connectDB(`db_${idFormated}_table`);
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbTables = await connectDB(`db_${selectedWorkspace}_table`);
 
     const allTables = await dbTables.list({ include_docs: true });
 
@@ -3820,7 +3963,7 @@ const getTablesWithCountsController = async (req, res) => {
 
         let rowCount = 0;
         try {
-          const dbTableData = await connectDB(`db_${idFormated}_table_${table._id}`);
+          const dbTableData = await connectDB(`db_${selectedWorkspace}_table_${table._id}`);
 
           const info = await dbTableData.info();
           rowCount = info.doc_count;
@@ -3855,12 +3998,15 @@ const refreshTableInfoController = async (req, res) => {
     if (!tableId) {
       return res.status(400).json({ error: "Se requiere el ID de la tabla" });
     }
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 
-    const dbTables = await connectDB(`db_${idFormated}_table`);
+    const dbTables = await connectDB(`db_${selectedWorkspace}_table`);
 
     const tableDoc = await dbTables.get(tableId);
 
-    const dbTableData = await connectDB(`db_${idFormated}_table_${tableId}`);
+
+    const dbTableData = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
+
     const info = await dbTableData.info();
 
     return res.status(200).json({
@@ -3888,7 +4034,10 @@ const deleteTableController = async (req, res) => {
       return res.status(400).json({ error: "Se requiere el ID de la tabla" });
     }
 
-    const db = await connectDB(`db_${idFormated}_table`);
+
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const db = await connectDB(`db_${selectedWorkspace}_table`);
+
     const tableDoc = await db.get(tableId);
 
     if (!tableDoc) {
@@ -3897,7 +4046,8 @@ const deleteTableController = async (req, res) => {
 
     await db.destroy(tableDoc._id, tableDoc._rev);
 
-    const dbNameToDelete = `db_${idFormated}_table_${tableId}`;
+    const dbNameToDelete = `db_${selectedWorkspace}_table_${tableId}`;
+
     try {
       await nano.db.destroy(dbNameToDelete);
     } catch (err) {
@@ -3941,13 +4091,15 @@ const deleteAllTablesAndTableDataController = async (req, res) => {
       );
     };
 
-    const dbTable = await connectDB(`db_${id}_table`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const dbTable = await connectDB(`db_${selectedWorkspace}_table`);
+
     const { rows: tableRows } = await dbTable.list({ include_docs: true });
 
     if (tableRows.length > 0) {
       for (const { doc } of tableRows) {
         const tableId = doc._id;
-        const dbTableData = await connectDB(`db_${id}_table_${tableId}`);
+        const dbTableData = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
         await deleteAllDocs(dbTableData);
 
       }
@@ -4003,6 +4155,25 @@ const getAccountLastPaymentController = async (req, res) => {
   }
 };
 
+const reorderParametersTable = (table, parametersTable) => {
+  if (!table || !parametersTable) {
+    return [];
+  }
+
+  const parametersMap = new Map();
+  parametersTable.forEach(param => {
+    parametersMap.set(param.name, param);
+  });
+
+  const reorderedTable = [];
+  table.forEach(item => {
+    if (parametersMap.has(item.label)) {
+      reorderedTable.push(parametersMap.get(item.label));
+    }
+  });
+
+  return reorderedTable;
+};
 
 module.exports = {
 
@@ -4059,6 +4230,7 @@ module.exports = {
   deleteFileController: catchedAsync(deleteFileController),
   weighFolderController: catchedAsync(weighFolderController),
   deleteManyFilePDFController: catchedAsync(deleteManyFilePDFController),
+  moveManyFileLocallyController: catchedAsync(moveManyFileLocallyController),
   createVariable: catchedAsync(createVariable),
   getVariablesByType: catchedAsync(getVariablesByType),
   updateVariableSelected: catchedAsync(updateVariableSelected),
@@ -4096,5 +4268,6 @@ module.exports = {
   createTableWithInitialDataController: catchedAsync(createTableWithInitialDataController),
   getTokensById, 
   selectedWorkspace: catchedAsync(selectedWorkspace),
+  reorderParametersTable, // Exportar la nueva función
 
 };

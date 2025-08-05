@@ -28,7 +28,7 @@ const OptionsPopup = ({ options, close, style }) => {
           <div
             key={index}
             onClick={option.onClick}
-            className={option.askAi && styles.askAi}
+            className={`${option.askAi && styles.askAi} ${option.key === "highlighted" && styles.highlighted}`}
           >
             {option.label}
           </div>

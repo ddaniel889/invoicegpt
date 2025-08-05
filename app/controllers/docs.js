@@ -14,6 +14,8 @@ const addDoc = async (req, res) => {
     const { doc } = req.body;
     const user = req.user;
     const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultWorkspace'
+    console.log('creando con este: selectedWorkspace')
     const files = req.files;
 
     const parsedDoc = JSON.parse(doc);
@@ -53,7 +55,7 @@ const addDoc = async (req, res) => {
       }
     }
 
-    const db = await connectDB(`db_${id}_docs`);
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
     const response = await db.insert(docWithDate);
 
     return res.status(200).json({
@@ -75,6 +77,7 @@ const getAllDocsByContactController = async (req, res) => {
     const user = req.user
     const { limit = 99999, skip, search } = req.query;
     const id = user._id.split('_').pop()
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultWorkspace'
 
     const { contactId, sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder } = req.body;
 
@@ -84,7 +87,7 @@ const getAllDocsByContactController = async (req, res) => {
         .json({ error: "Se requiere un id de cliente válido" });
     }
 
-    const db = await connectDB(`db_${id}_docs`)
+    const db = await connectDB(`db_${selectedWorkspace}_docs`)
     let selector = {};
 
 
@@ -225,21 +228,22 @@ const getAllDocsByContactController = async (req, res) => {
 const getDocByIdController = async (req, res) => {
   try {
     const { docId } = req.params;
-
+    
     if (!docId || typeof docId !== "string") {
       return res
-        .status(400)
-        .json({ error: "Se requiere un docId válido" });
+      .status(400)
+      .json({ error: "Se requiere un docId válido" });
     }
-
-
+    
+    
     try {
       const user = req.user
+      const selectedWorkspace = user?.selectedWorkspace || 'defaultWorkspace'
       const id = user._id.split('_').pop()
 
-      const db_doc = await connectDB(`db_${id}_docs`)
-      const db_contact = await connectDB(`db_${id}_contacts`)
-      const db_asset = await connectDB(`db_${id}_assets`)
+      const db_doc = await connectDB(`db_${selectedWorkspace}_docs`)
+      const db_contact = await connectDB(`db_${selectedWorkspace}_contacts`)
+      const db_asset = await connectDB(`db_${selectedWorkspace}_assets`)
 
       try {
         const dbDoc = await db_doc.find({
@@ -316,6 +320,7 @@ const deleteDocsController = async (req, res) => {
     let { docsIds } = req.body;
     const user = req.user
     const id = user._id.split('_').pop()
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultWorkspace'
 
     if (typeof docsIds === "string") {
       docsIds = [docsIds];
@@ -323,7 +328,7 @@ const deleteDocsController = async (req, res) => {
 
     try {
 
-      const db = await connectDB(`db_${id}_docs`)
+      const db = await connectDB(`db_${selectedWorkspace}_docs`)
 
       const docsToDelete = await Promise.all(
         docsIds.map(async (docId) => {
@@ -358,8 +363,9 @@ const deleteAssetFromDocsController = async (req, res) => {
 
       const user = req.user
       const id = user._id.split('_').pop()
+      const selectedWorkspace = user?.selectedWorkspace || 'defaultWorkspace'
 
-      const db = await connectDB(`db_${id}_docs`)
+      const db = await connectDB(`db_${selectedWorkspace}_docs`)
 
       try {
         const doc = await db.get(docId);
@@ -413,6 +419,8 @@ const updateContactId = async (req, res) => {
   try {
     const { docId, contactId } = req.body;
     const user = req.user;
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultWorkspace'
+
     const id = user._id.split("_").pop();
     if (!docId || !contactId) {
       return res.status(400).json({
@@ -421,7 +429,7 @@ const updateContactId = async (req, res) => {
       });
     }
 
-    const db = await connectDB(`db_${id}_docs`);
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
     const doc = await db.get(docId);
 
     const updatedDoc = {
@@ -451,6 +459,7 @@ const updateDoc = async (req, res) => {
     const { docId, updates } = req.body;  
     const user = req.user;
     const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultWorkspace'
 
     if (!docId || !updates || typeof updates !== 'object' || Object.keys(updates).length === 0) {
       return res.status(400).json({
@@ -458,7 +467,7 @@ const updateDoc = async (req, res) => {
         message: "Faltan datos necesarios: docId o updates (objeto con campos a actualizar)",
       });
     }
-    const db = await connectDB(`db_${id}_docs`);
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
 
     let doc; try {
       doc = await db.get(docId);
@@ -523,10 +532,13 @@ const saveAppFiles = async (req, res) => {
   try {
     const { files, appId } = req.body;
 
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultWorkspace'
+
+
     const user = req.user;
     const id = user._id.split('_').pop();
 
-    const db = await connectDB(`db_${id}_app`);
+    const db = await connectDB(`db_${selectedWorkspace}_app`);
 
 
 

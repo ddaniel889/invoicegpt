@@ -163,7 +163,7 @@ const Layout = () => {
             token: parsedUser.accessToken,
           })
         );
-        if(userFiles.length == 0){
+        if(userFiles?.length == 0){
         dispatch(
           getUserFiles({
             userId: user.id,

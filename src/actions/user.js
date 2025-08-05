@@ -253,7 +253,7 @@ export const updateAccount = createAsyncThunk(
     }
   }
 );
-export const selectedWorkspace = createAsyncThunk(
+export const selectedWorkspaceUserId = createAsyncThunk(
   "user/selectedWorkspace",
   async ({
     workspaceId
