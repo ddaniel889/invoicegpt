@@ -20,7 +20,7 @@ const PlanSelector = () => {
       value: "1-5",
       key: "Freelance",
       label: t('freelance'),
-      icon: <FreelancePeopleIcon />, // Puedes usar un componente o una imagen
+      icon: <FreelancePeopleIcon />, 
     },
     {
       value: "5-20",
@@ -207,7 +207,6 @@ const PlanSelector = () => {
 
   return (
     <div className={styles.containerPlanSelector}>
-      {/* Selector de tipo de plan */}
       <div className={styles.planTypeSelector}>
         {planTypes.map((type) => (
           <button
@@ -225,7 +224,6 @@ const PlanSelector = () => {
           </button>
         ))}
       </div>
-      {/* Selector mensual / anual */}
       {planType !== t('Partners') && (
         <div className={styles.planTypeSelector}>
           <button
@@ -244,7 +242,6 @@ const PlanSelector = () => {
         </div>
       )}
 
-      {/* Mostrar planes */}
       <div className={styles.cardsContainer}>
         {plansByType[planType]?.map((plan, index) => (
           <div key={index} className={styles.card}>
@@ -272,11 +269,7 @@ const PlanSelector = () => {
                 </li>
               ))}
             </ul>
-            {/* <div className={styles.extraInfo}>
-              {plan.info.map((text, idx) => (
-                  <p key={idx}>{text}</p>
-                ))}
-            </div> */}
+ 
             {plan.title !== t('personalized') && plan.title !== t('planReseller') ? (
               <>
                 <div className={styles.pricing}>

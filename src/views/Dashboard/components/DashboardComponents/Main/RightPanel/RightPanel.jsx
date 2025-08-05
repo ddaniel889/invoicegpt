@@ -34,13 +34,7 @@ const ChartCard = () => {
                         >
                             {t('incomeAndExpenses')}
                         </button>
-                        {/* y */}
-                        {/* <button
-                            className={!showIncome ? styles.active : ''}
-                            onClick={() => setShowIncome(false)}
-                        >
-                            Gastos
-                        </button> */}
+                 
                         <button
                             className={!showIncome ? styles.active : ''}
                             onClick={() => setShowIncome(false)}
@@ -61,10 +55,6 @@ const ChartCard = () => {
         generalStyleFilterSort={{whiteSpace: "nowrap", padding:"0px 6px 0px 0px"}}
         arrowColorCustom={"#6E6E80"}
         arrowSizeCustom={12}
-        
-        
-        // father={father}
-        // type={'pagination'}
       />
        <CustomDropdown
         height="25px"
@@ -76,10 +66,8 @@ const ChartCard = () => {
         generalStyleFilterSort={{justifyContent:"end"}}
         arrowColorCustom={"#6E6E80"}
         arrowSizeCustom={12}
-        // father={father}
         type={'pagination'}
       />
-                    {/* 🗓 Año completo ▼ 2025 ▼ */}
                 </div>
             </div>
             <div className={styles.chartValue}>0,00€</div>
@@ -304,9 +292,6 @@ const RightPanel = () => {
     return (
         <div className={styles.rightPanel}>
             <ChartCard />
-            {/* <PanelsSection />
-            <ChatPanel />
-            <MediaControls /> */}
         </div>
     );
 };

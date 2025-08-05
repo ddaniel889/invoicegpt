@@ -74,7 +74,6 @@ const NavHeader = ({}) => {
         }}
       >
         <Logo className={styles.logo}/>
-        {/* <img src={logo} alt="FacturaGPT Logo" className={styles.logo} /> */}
         <div className={styles.navHeaderSubtitle}>
         
         

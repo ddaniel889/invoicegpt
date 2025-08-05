@@ -173,7 +173,6 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
   };
 
   const [typeSelected, setTypeSelected] = useState(1)
-  console.log(typeSelected)
 
   const selectType = (e) => {
     setTypeSelected(e.target.id)
@@ -208,17 +207,7 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
     <div>
  {totalAutomations > 20 && (
       <div className={styles.headerConnectedApps}>
-        {/* <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <p>{t('tokens')}</p>
 
-          <Button
-            headerStyle={{ fontSize: "20px", padding: "0px 3px 1px 3px" }}
-            action={() => setShowTokenModal(true)}
-          >
-            +
-          </Button>
-        </div> */}
-       
 
           <div  >
             <PaginationTables totalData={totalAutomations}
@@ -292,51 +281,7 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
 
         }) :   <p style={{color:"#717171", fontSize:"12px"}}>{t('connectYourAccountWithYourLanguageModels')}</p>}
       
-        {/* <div className={styles.automatesConnectedApps} >
-              <div className={styles.automateConnectedApps}>
-                <div className={styles.container}>
-                  <TokenOpenAI/>
-                  <div className={styles.automateConnectedAppsInfo}>
-                    <div>
-                      <p style={{color:"#222222",fontSize:"12px"}}>Token OpenAI</p>
-                    </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                       <Button headerStyle={{all:"unset", color:"#71717a"}}>
-                        <span style={{display:"flex", justifyContent:"center", alignItems:"center", gap:"5px",fontSize:"12px"}}>
-                        {t('conected')}<CheckCircleToken/>
-                        </span>
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-                <div className={styles.inputTokenContainer} style={{width:"fitContent"}}>
-              <input  style={{width:"fitContent", color:"#757575", background:"#f4f4f4", border:"none"}} type="text" placeholder={"wn83yd7r894urjqnwh97"} />
-                </div>
-              </div>
-        </div>
-        <div className={styles.automatesConnectedApps} >
-              <div className={styles.automateConnectedApps}>
-                <div className={styles.container}>
-                  <TokenDeepSeek/>
-                  <div className={styles.automateConnectedAppsInfo}>
-                    <div>
-                      <p style={{color:"#222222"}}>Token Deek Seek</p>
-                    </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                       <Button headerStyle={{all:"unset", color:"#71717a"}}>
-                        <span style={{display:"flex", justifyContent:"center", alignItems:"center", gap:"5px",fontSize:"12px"}}>
-                        {t('conected')}<CheckCircleToken/>
-                        </span>
-                      </Button>
-
-                    </div>
-                  </div>
-                </div>
-                <div className={styles.inputTokenContainer} style={{width:"fitContent"}}>
-              <input  style={{width:"fitContent", color:"#757575", background:"#f4f4f4", border:"none"}} type="text" placeholder={"wn83yd7r894urjqnwh97"} />
-                </div>
-              </div>
-        </div> */}
+       
         </div>
       </div>
         
@@ -361,9 +306,7 @@ const ConnectedApps = ({ setShowTokenModal, openModalAutomate }) => {
                   <div className={styles.automateConnectedAppsInfo}>
                     <div>
                       <p style={{color:"#222222"}}>{filteredAutomation?.type}</p>
-                      {/* <Button headerStyle={{ fontSize: "9px", padding: "3px" }}>
-                        {t('conected')}
-                      </Button> */}
+                    
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
                       {copiado == index ? <button

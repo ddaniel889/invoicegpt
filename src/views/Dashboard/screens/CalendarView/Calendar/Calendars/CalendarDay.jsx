@@ -303,10 +303,8 @@ const CalendarDay = ({scrollX}) => {
 			</div>
 		)
 	}
-	console.log('esto es scrollX',scrollX)
 	
 	const HourContainer = ({ hour, children,scrollX }) => {
-		console.log('esto es scrollX',scrollX)
 		const [, drop] = useDrop({
 			accept: ITEM_TYPE,
 			drop: (item) => {
@@ -409,18 +407,7 @@ const CalendarDay = ({scrollX}) => {
 
 	return (
 		<DndProvider backend={HTML5Backend}>
-				{/* <div
-					className={styles.leftTimezone}
-					style={{
-						top: `${timezonePosition.top}px`,
-						left: `${timezonePosition.left}px`,
-						position: 'fixed',
-					}}
-				>
-					{selectedCalendarData.timezone
-						? selectedCalendarData.timezone.match(/\(([^)]+)\)/)[1]
-						: 'GMT+01:00'}
-				</div> */}
+	
 			<table ref={calendarDayRef} className={styles.calendarDay} border='1'>
 				<thead className={styles.calendarDayHeader}>
 					<tr>

@@ -8,12 +8,6 @@ import DeleteButton from "../DeleteButton/DeleteButton";
 import ModalTemplate from "../ModalTemplate/ModalTemplate";
 import { ParametersLabel } from "../ParametersLabel/ParametersLabel";
 import styles from "./NewContact.module.css";
-// import { ReactComponent as GreenMailIcon } from "../../assets/greenMailIcon.svg";
-// import { ReactComponent as GreenWebIcon } from "../../assets/greenWebIcon.svg";
-// import { ReactComponent as GreenPhoneIcon } from "../../assets/greenPhoneIcon.svg";
-// import { ReactComponent as GrayTagIcon } from "../../assets/grayTagIcon.svg";
-// import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg";
-// import { ReactComponent as FileIcon } from "../../assets/fileIcon.svg";
 import { useTranslation } from "react-i18next";
 import {
   createContact,
@@ -228,13 +222,9 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
     setTimeout(() => {
       setShowImportContacts(false);
       
-    
-        // fallback por si goTo es null
         setShowNewContact && setShowNewContact(false);
         setNewContact && setNewContact(false);
         setShowNewContact && setShowNewContact(false);
-        // navigate("/admin/tables");
-      
 
       dispatch(setFatherNewContact(""));
       dispatch(clearContact());
@@ -244,32 +234,6 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
 
 
 
-
-
-        // setIsAnimating(true);
-        // setNewContact && setNewContact(false);
-        // setTimeout(() => {
-          
-          // fatherNewContact === "home"
-          //   ? navigate("/admin/home")
-          //   : fatherNewContact === "contacts"
-          //   ? navigate("/admin/contacts")
-          //   : fatherNewContact === "panel"
-          //   ? setNewContact && setNewContact(false)
-          //   : fatherNewContact === "chat"
-          //   ? navigate("/admin/chat")
-          //   : fatherNewContact === "chatId"
-          //   ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
-          //   : fatherNewContact === "agentId"
-          //   ? navigate(`/admin/chat/${fatherIdNewcontact}`)
-          //   : fatherNewContact === "tables"
-          //   ? navigate(`/admin/tables`)
-          //   : setShowNewContact ? setShowNewContact(false)
-          //   : navigate("/admin/tables")
-        //   dispatch(setFatherNewContact(""));
-        //   dispatch(clearContact());
-        //   setIsAnimating(false);
-        // }, 300);
       }
     };
 
@@ -445,7 +409,6 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
     },
   ]
 
-// console.log('contactData',contactData)
 
   const formatCardNumber = (value) => {
     return value.replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
@@ -473,14 +436,9 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
     }, 100);
     setTimeout(() => {
       setShowImportContacts(false);
-      
-    
-        // fallback por si goTo es null
         setShowNewContact && setShowNewContact(false);
         setNewContact && setNewContact(false);
         setShowNewContact && setShowNewContact(false);
-        // navigate("/admin/tables");
-      
 
       dispatch(setFatherNewContact(""));
       dispatch(clearContact());
@@ -489,29 +447,6 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
 
 
   
-              // if (setNewContact) setNewContact(false);
-  
-              // if (fatherNewContact === "home") {
-              //   navigate("/admin/home");
-              // } else if (fatherNewContact === "contacts") {
-              //   navigate("/admin/contacts");
-              // } else if (fatherNewContact === "panel") {
-              //   setNewContact && setNewContact(false);
-              // } else if (fatherNewContact === "chat") {
-              //   navigate("/admin/chat");
-              //   } else if (fatherNewContact === "chatId") {
-              //   navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`);
-              //   } else if (fatherNewContact === "agentId") {
-              //   navigate(`/admin/chat/${fatherIdNewcontact}`);
-              //   } else if (fatherNewContact === "tables") {
-              //   navigate(`/admin/tables`);
-              // } else if(setShowNewContact){
-              //   setShowNewContact(false);
-              // } else{
-              //   navigate("/admin/tables");
-              // }
-  
-              // dispatch(setFatherNewContact(""));
             } else {
               console.error("Error actualizando el contacto:", result.error);
             }
@@ -575,22 +510,6 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
         fn()
 
 
-        // dispatch(
-        //   createContact({
-        //     data: {
-        //       ...contactData,
-        //       seen: true,
-        //     },
-        //   })
-        // )
-        
-        //   .then((result) => {
-        //     if (result.meta.requestStatus === "fulfilled") {
-
-
-
-
-
         setIsAnimating(true);
 
         setTimeout(() => {
@@ -598,52 +517,15 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
     }, 100);
     setTimeout(() => {
       setShowImportContacts(false);
-      
-    
-        // fallback por si goTo es null
         setShowNewContact && setShowNewContact(false);
         setNewContact && setNewContact(false);
         setShowNewContact && setShowNewContact(false);
-        // navigate("/admin/tables");
-      
-
       dispatch(setFatherNewContact(""));
       dispatch(clearContact());
       setIsAnimating(false);
     }, 300);
 
 
-
-
-
-        
-              // setNewContact && setNewContact(false);
-              // fatherNewContact === "home"
-              //   ? navigate("/admin/home")
-              //   : fatherNewContact === "contacts"
-              //   ? navigate("/admin/contacts")
-              //   : fatherNewContact === "panel"
-              //   ? setNewContact && setNewContact(false)
-              //   : fatherNewContact === "chat"
-              //   ? navigate("/admin/chat")
-              //   : fatherNewContact === "chatId"
-              //   ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
-              //   : fatherNewContact === "agentId"
-              //   ? navigate(`/admin/chat/${fatherIdNewcontact}`)
-              //   : fatherNewContact === "tables"
-              //    ? navigate(`/admin/tables`)
-              //   : setShowNewContact ? setShowNewContact(false)
-              //   : navigate("/admin/tables")
-              // dispatch(setFatherNewContact(""));
-  
-              // dispatch(setContact(null));
-            // } else {
-            //   console.error("Error creating contact:", result.error);
-            // }
-          // })
-          // .catch((error) => {
-          //   console.error("Unexpected error:", error);
-          // });
       }
     }
 
@@ -660,13 +542,9 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
     setTimeout(() => {
       setShowImportContacts(false);
       
-    
-        // fallback por si goTo es null
         setShowNewContact && setShowNewContact(false);
         setNewContact && setNewContact(false);
         setShowNewContact && setShowNewContact(false);
-        // navigate("/admin/tables");
-      
 
       dispatch(setFatherNewContact(""));
       dispatch(clearContact());
@@ -677,40 +555,8 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
 
 
 
-    // setIsAnimating(true);
-    // setNewContact && setNewContact(false);
-    // setTimeout(() => {
-     
-    //   setShowNewContact && setShowNewContact(false);
-    //   fatherNewContact === "home"
-    //     ? navigate("/admin/home")
-    //     : fatherNewContact === "contacts"
-    //       ? navigate("/admin/contacts")
-    //       : fatherNewContact === "panel"
-    //       ? setNewContact && setNewContact(false)
-    //       : fatherNewContact === "chat"
-    //        ? navigate("/admin/chat")
-    //         : fatherNewContact === "chatId"
-    //         ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
-    //         : fatherNewContact === "agentId"
-    //         ? navigate(`/admin/chat/${fatherIdNewcontact}`)
-    //         : fatherNewContact === "tables"
-    //         ? navigate(`/admin/tables`)
-    //         :  setShowNewContact ? setShowNewContact(false)
-    //         : navigate("/admin/tables")
-    //   dispatch(setFatherNewContact(""));
-    //   dispatch(clearContact());
-    //   setShowImportContacts(false);
-    //   setIsAnimating(false);
-    // }, 300);
   };
 
-  // useEffect(() => {
-  //   console.log('esto es location', location)
-
-  //     setIsAnimating(false); // o lo que controles
-    
-  // }, [location.pathname]);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -726,14 +572,9 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
     }, 100);
     setTimeout(() => {
       setShowImportContacts(false);
-      
-    
-        // fallback por si goTo es null
         setShowNewContact && setShowNewContact(false);
         setNewContact && setNewContact(false);
         setShowNewContact && setShowNewContact(false);
-        // navigate("/admin/tables");
-      
 
       dispatch(setFatherNewContact(""));
       dispatch(clearContact());
@@ -743,33 +584,6 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
 
 
 
-
-        // setIsAnimating(true);
-        // setNewContact && setNewContact(false);
-        // setTimeout(() => {
-        //   setShowNewContact && setShowNewContact(false);
-        //   setShowImportContacts(false);
-        //   fatherNewContact === "home"
-        //     ? navigate("/admin/home")
-        //     : fatherNewContact === "contacts"
-        //     ? navigate("/admin/contacts")
-        //     : fatherNewContact === "panel"
-        //     ? setNewContact && setNewContact(false)
-        //     : fatherNewContact === "chat"
-        //     ? navigate("/admin/chat")
-        //     : fatherNewContact === "chatId"
-        //     ? navigate(`/admin/chat/${fatherIdNewcontact.agentId}/${fatherIdNewcontact.chatId}`)
-        //     : fatherNewContact === "agentId"
-        //     ? navigate(`/admin/chat/${fatherIdNewcontact}`)
-        //     : fatherNewContact === "tables"
-        //     ? navigate(`/admin/tables`)
-        //     :  setShowNewContact ? setShowNewContact(false)
-        //     : navigate("/admin/tables")
-        //   dispatch(setFatherNewContact(""));
-        //    dispatch(clearContact());
-        //   setShowImportContacts(false);
-        //   setIsAnimating(false);
-        // }, 300);
       }
     };
 
@@ -867,8 +681,6 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
   };
 
   const handleSaveBillingDetail = () => {
-    console.log("selectedBillIndex (es un ID)", selectedBillIndex);
-    console.log("currentBill", currentBill);
   
     if (selectedBillIndex !== null) {
       setContactData((prev) => {
@@ -1138,7 +950,6 @@ scrollToEnd(contenedor);
    }
   fn()
   }
-// console.log('esto es contactData.',contactData)
 
   return (
     <div className={type !== "popup" && styles.overlay} style={customStyleOverlay}>
@@ -1592,7 +1403,6 @@ scrollToEnd(contenedor);
                                   }}
                                       customStyles={styles.FlagsDropdown}
                                       editing={inputsEditing.phone}
-                                      // hasObject={true}
                                       options={options}
                                       selectedOption={contactData?.companyPhoneNumber[index]?.code || t("selectCountry")}
                                     />
@@ -1603,7 +1413,7 @@ scrollToEnd(contenedor);
                                   placeholder={"000 000 000"}
                                   className={styles.inputPhonePopup}
                                   style={{padding:"3px 1px", margin:"0px",}}
-                                  value={phone.number || ""} // Asegura que no sea undefined
+                                  value={phone.number || ""}
                                   onChange={(e) =>
                                     handleChangePhoneNumbers(
                                       phone.id,
@@ -1611,7 +1421,6 @@ scrollToEnd(contenedor);
                                       e.target.value
                                     )
                                   }
-                                  //rgb(79, 86, 96);
                                 />
                                 <DeleteButton type={"grey"}
                                   action={() => removePhoneNumber(index)}
@@ -2062,8 +1871,6 @@ scrollToEnd(contenedor);
                               >
                                 <input
                                   type="checkbox"
-                                  // disabled={!inputsEditing.phone}
-                                  // checked={phone.default || false}
                                   onChange={(e) =>
                                     console.log("Checkbox clicked")
                                   }
@@ -2321,7 +2128,6 @@ scrollToEnd(contenedor);
                                 {selectedBillIndex === bill.id && (
                                   <>
                                     <DetailsBillInputs
-                                    // compressed={true}
                                     type="bill"
                                       address={currentBill.address || ""}
                                       population={currentBill.population || ""}

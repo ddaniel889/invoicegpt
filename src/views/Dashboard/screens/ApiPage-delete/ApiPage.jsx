@@ -23,32 +23,21 @@ import { ReactComponent as IconWarningRed } from "./assets/icon-warning-red.svg"
 const ApiPage = ({
 
 }) => {
-
     const dispatch = useDispatch();
 
-
     const [step, setStep] = useState(0)
-    // --------------------------------------------------------
     const [web, setWeb] = useState("");
     const [scrapingText, setScrapingText] = useState("");
     const [isScrapingActive, setIsScrapingActive] = useState(false);
     const [isWaitingForChunks, setIsWaitingForChunks] = useState(false);
 
-    // --------------------------------------------------------
     const [progress, setProgress] = useState(0);
 
-    // --------------------------------------------------------
-    // Ref para el contenedor de texto de scraping
     const scrapingTextRef = React.useRef(null);
 
-    // --------------------------------------------------------
     const [params, setParams] = useState({
         url: [],
     });
-
-
-
-
 
 
     let iniShow = {
@@ -82,16 +71,14 @@ const ApiPage = ({
             })
 
 
-            // Reset progress when starting scraping
             setProgress(0);
             setTimeout(() => {
                 setScrapingText(readmeData || 'hello worldd')
             }, 2000)
 
-            // Start progress animation for 10 seconds
             const startTime = Date.now();
             const seconds = 60;
-            const duration = seconds * 1000; // 10 seconds
+            const duration = seconds * 1000;
 
             const progressInterval = setInterval(() => {
                 const elapsed = Date.now() - startTime;
@@ -101,7 +88,7 @@ const ApiPage = ({
                 if (newProgress >= 100) {
                     clearInterval(progressInterval);
                 }
-            }, 100); // Update every 100ms for smooth animation
+            }, 100); 
 
             return () => clearInterval(progressInterval);
         } else if (step === 2) {
@@ -143,35 +130,27 @@ const ApiPage = ({
         }
     }, [tab])
 
-    // --------------------------------------------------------
-    // Efecto para hacer scroll automático continuo y suave
     useEffect(() => {
         let scrollInterval;
 
         if (scrapingTextRef.current && scrapingText) {
             const element = scrapingTextRef.current;
 
-            // Scroll automático rápido optimizado
             scrollInterval = setInterval(() => {
-                // Incrementar scroll en 100 píxeles cada 30ms (rápido pero sin lag)
                 element.scrollTop += 500;
 
-                // Si llegamos al final, volver al inicio
                 if (element.scrollTop >= element.scrollHeight - element.clientHeight) {
                     element.scrollTop = 0;
                 }
             }, 100);
         }
 
-        // Cleanup function - siempre se ejecuta
         return () => {
             if (scrollInterval) {
                 clearInterval(scrollInterval);
             }
         };
     }, [scrapingText]);
-
-    // --------------------------------------------------------
 
 
     const handleScrap = async () => {
@@ -195,7 +174,7 @@ const ApiPage = ({
 
             if (!response.ok) {
                 console.error("Error en la respuesta:", response.status, response.statusText);
-                setStep(0); // Volver al paso inicial en caso de error
+                setStep(0);
                 return;
             }
 
@@ -207,14 +186,12 @@ const ApiPage = ({
             let hasReceivedChunks = false;
             let scrollCheckInterval;
 
-            // Función para verificar si el scroll ha llegado al final
             const checkScrollEnd = () => {
                 if (scrapingTextRef.current) {
                     const element = scrapingTextRef.current;
-                    const isAtBottom = element.scrollTop >= element.scrollHeight - element.clientHeight - 10; // 10px de margen
+                    const isAtBottom = element.scrollTop >= element.scrollHeight - element.clientHeight - 10; 
 
                     if (isAtBottom && hasReceivedChunks) {
-                        console.log("Scroll llegó al final, finalizando stream");
                         clearTimeout(generalTimeout);
                         clearInterval(scrollCheckInterval);
                         setIsWaitingForChunks(false);
@@ -226,16 +203,13 @@ const ApiPage = ({
                 }
             };
 
-            // Verificar cada 500ms si el scroll llegó al final
             scrollCheckInterval = setInterval(checkScrollEnd, 500);
 
-            // Timeout general como respaldo (2 minutos)
             const generalTimeout = setTimeout(() => {
-                console.log("Timeout general alcanzado, cancelando stream");
                 clearInterval(scrollCheckInterval);
                 readerMessageRef.cancel();
                 setStep(2);
-            }, 120000); // 2 minutos de timeout
+            }, 120000); 
 
             const processStream = async () => {
                 try {
@@ -252,7 +226,6 @@ const ApiPage = ({
                             break;
                         }
 
-                        // Actualizar el tiempo del último chunk recibido
                         lastChunkTime = Date.now();
                         hasReceivedChunks = true;
                         setIsWaitingForChunks(false);
@@ -260,19 +233,15 @@ const ApiPage = ({
                         const chunk = decoder.decode(value, { stream: true });
                         accumulatedChunks += chunk;
 
-                        // Process accumulated chunks by lines (JSON objects are separated by newlines)
                         const lines = accumulatedChunks.split('\n');
 
-                        // Keep the last line (which might be incomplete) in accumulatedChunks
                         accumulatedChunks = lines.pop() || '';
 
-                        // Process complete lines
                         for (const line of lines) {
                             if (line.trim()) {
                                 try {
                                     const parsedChunk = JSON.parse(line);
                                     const { text, daa } = parsedChunk.data;
-                                    console.log("parsed chunk text:", text)
 
                                     setScrapingText(prev => prev + text)
 
@@ -295,7 +264,6 @@ const ApiPage = ({
 
             processStream()
                 .then(() => {
-                    console.log("ProcessStream completado");
                 })
                 .catch((error) => {
                     console.error("Error en processStream:", error);
@@ -332,12 +300,6 @@ const ApiPage = ({
                     </div>
                 )}
 
-                {/*
-                Aqui se mostrara el proceso de scraping
-                y se mostrara el estado de cada proceso
-                y se mostrara el estado de cada proceso
-            */}
-
                 {show.scrapping && (
                     <div className={styles.scrapping}>
                         <p className={styles.scrapping_text}>
@@ -369,14 +331,6 @@ const ApiPage = ({
                         </div>
                     </div>
                 )}
-
-                {/* 
-                Lo que hará scraping es sacar el texto y te mostrara que esta extrayendo 
-                entonces aqui faltariia el de processing mientras carga y sale un texto en tiempo real..
-                Luego saldran unos botones e ira a info
-            */}
-
-
 
                 {show.info && (
                     <div className={styles.info}>
@@ -430,16 +384,6 @@ const ApiPage = ({
                         </div>
                     </div>
                 )}
-
-
-                {/*
-                Una vez que se haya scrapeado, se mostrara la info
-                y se mostrara el nombre de la automatizacion, el url, y el ultimo resultado
-                y el ultimo resultado sera el de la ultima ejecucion
-                y el ultimo resultado sera el de la ultima ejecucion
-            */}
-
-
 
                 {show.endpoints && (
                     <div className={styles.endpoints}>
@@ -520,12 +464,6 @@ const ApiPage = ({
                         </div>
                     </div>
                 )}
-
-                {/*
-                Aqui se mostrara los endpoints que se han seleccionado
-                y se mostrara el estado de cada endpoint
-                y se mostrara el estado de cada endpoint
-            */}
 
                 {show.test && (
                     <div className={styles.test}>
@@ -611,17 +549,8 @@ const ApiPage = ({
                             ))}
                         </>
 
-                        {/* <div className={styles.test_logs}>
-                        <input type="text" className={styles.test_logs_input} />
-                    </div> */}
                     </div>
                 )}
-
-                {/*
-                Aqui se mostraran los tests 
-                y se mostrara el estado de cada test
-                y se mostrara el estado de cada test
-            */}
 
                 {show.logs && (
                     <div className={styles.logs}>
@@ -652,11 +581,6 @@ const ApiPage = ({
                     </div>
                 )}
 
-                {/*
-                Aqui se mostraran los logs
-                y se mostrara el estado de cada log
-                y se mostrara el estado de cada log
-            */}
 
             </div>
         </div>

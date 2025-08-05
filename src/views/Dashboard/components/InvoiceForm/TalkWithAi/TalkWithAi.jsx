@@ -80,7 +80,6 @@ const TalkWithAi = ({ stateDoc }) => {
     }
   }, []);
 
-  // const [seçarchStatus, setSearchStatus] = useState(null);
 
   useEffect(() => {
     if (stateDoc._id) {
@@ -97,7 +96,6 @@ const TalkWithAi = ({ stateDoc }) => {
   const [tokenOutput, setTokenOutput] = useState(0)
   const [timeToFinishResponse, setTimeToFinishResponse] = useState(0)
   const [showInfoMessage, setShowInfoMessage] = useState(false)
-  // const [itemsSelected, setItemsSelected] = useState([])
   const [messages, setMessages] = useState([]);
 
   const [isPaused, setIsPaused] = useState(false);
@@ -176,7 +174,6 @@ const TalkWithAi = ({ stateDoc }) => {
       } else {
         const startTime = Date.now();
         const frontendTime = Date.now();
-        // `${apiUrl}/api/chat/${selectedAgent._id}/${selectedChat}/messages
         await fetch(`${apiUrl}/api/chat/${agentName}/${selectedChat}/messages`, {
           method: "POST",
           body: JSON.stringify({

@@ -87,7 +87,6 @@ const Workspace = ({
   const { workspaces, selectedWorkspaceId } = useSelector(
     (state) => state.workspace
   );
-  console.log("workspaces", workspaces);
   useEffect(() => {
     const getWorkspaces = async () => {
       await dispatch(getWorkspacesByIdAction({ userId: user?.id, searchTerm }));
@@ -115,7 +114,6 @@ const Workspace = ({
     setWorkspaceData(workspace);
     setShowWorkspace(true);
     setNewWorkspace(false);
-    // setActiveMenuId(null);
   };
 
   const handleSaveUpgrade = async (workspaceId) => {

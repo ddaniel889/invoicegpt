@@ -91,7 +91,7 @@ const meetDeleteItem = async ({
         })
         return falses    
     } catch (error) {
-        console.log(error)
+        console.error(error)
     }
 }
 

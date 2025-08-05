@@ -15,17 +15,13 @@ const oauth2Client = new google.auth.OAuth2(
 );
 
 const driveAuthController = async (req, res) => {
-  // const { id } = req.params;
-  
   const { id, from } = req.query;
 
   const userId = id.split("_").pop();
-  // req.session.userId = userId;
   const dbAuth = await connectDB(`db_${userId}_auth`);
   const insertResult = await dbAuth.insert({ userId, type: "Google Drive" });
   const authId = insertResult.id;
 
-  // Creamos un state seguro que contiene userId y authId
   const state = encodeURIComponent(
     JSON.stringify({
       userId,
@@ -48,7 +44,6 @@ const driveAuthController = async (req, res) => {
 
 const driveRedirectController = async (req, res) => {
   const { code, error, state } = req.query;
-console.log('redirect')
   if (error) {
     console.error("Error en callback de Google:", error);
     return res
@@ -75,21 +70,17 @@ console.log('redirect')
   }
 
   try {
-    // Obtenemos los tokens
     const { tokens } = await oauth2Client.getToken(code);
     oauth2Client.setCredentials(tokens);
 
-    // Obtenemos info del usuario
     const oauth2 = google.oauth2({ version: "v2", auth: oauth2Client });
     const { data } = await oauth2.userinfo.get();
     const userEmail = data.email;
     const userName = data.name;
     const userPicture = data.picture;
 
-    // Conectamos a la base de datos del usuario
     const dbAuth = await connectDB(`db_${userId}_auth`);
 
-    // Buscamos el documento por authId
     const result = await dbAuth.find({
       selector: {
         userId,
@@ -117,7 +108,6 @@ console.log('redirect')
       });
     }
 
-    // Redirigir al frontend
     res.redirect("https://facturagpt.com/admin");
 
   } catch (err) {
@@ -149,8 +139,8 @@ const getFolderIdByName = async (folderPath, id, connectionId) => {
   oauth2Client.setCredentials(tokens);
   const drive = google.drive({ version: "v3", auth: oauth2Client });
 
-  const parts = folderPath.split("/").filter(Boolean); // Divide el path por "/", y elimina vacíos
-  let parentId = null; // null busca en la raíz
+  const parts = folderPath.split("/").filter(Boolean); 
+  let parentId = null; 
 
   for (const part of parts) {
     const qParts = [
@@ -169,13 +159,13 @@ const getFolderIdByName = async (folderPath, id, connectionId) => {
 
     const folder = res.data.files[0];
     if (!folder) {
-      return null; // No se encontró la subcarpeta
+      return null; 
     }
 
-    parentId = folder.id; // Avanza al siguiente nivel
+    parentId = folder.id; 
   }
 
-  return parentId; // ID de la carpeta al final del path
+  return parentId; 
 };
 
 
@@ -202,7 +192,6 @@ const driveFiles = async (req, res) => {
 
   const doc = result.docs[0];
   const tokens = doc.accessToken;
-  console.log('este es el doc',doc)
   if (!tokens) {
     return res.status(401).send("No autenticado");
   }
@@ -211,10 +200,8 @@ const driveFiles = async (req, res) => {
   const drive = google.drive({ version: "v3", auth: oauth2Client });
   
   const selectedFileTypes = automation.docs[0].selectedFileTypes;
-  console.log('buscando archivos de onedrive',automation.docs[0]);
 
   try {
-    // Construir la parte del filtro por MIME type
     const mimeTypeFilters = selectedFileTypes?.length
       ? selectedFileTypes.map((item) => {
           const type = item.toLowerCase();
@@ -237,14 +224,12 @@ const driveFiles = async (req, res) => {
       ? validFolderIds.map(id => `'${id}' in parents`).join(" or ")
       : "";
     
-    // Unir ambas condiciones
     const qParts = [];
     if (mimeTypeFilters) qParts.push(`(${mimeTypeFilters})`);
     if (folderFilters) qParts.push(`(${folderFilters})`);
     const fileNameKeywords = automation.docs[0].filesArrayKeyWords || [];
     const exactMatch = automation.docs[0].filesExactMatch;
     
-    // MIME types para el match de extensión
     const knownExtensions = selectedFileTypes?.length
       ? selectedFileTypes.map(type => {
           const ext = type.toLowerCase();
@@ -283,11 +268,8 @@ const driveFiles = async (req, res) => {
 let createdTimeFilter = "";
 
 if (!filterByPeriod) {
-  // Ej: "1Day", "2Days"...
   const daysStr = automation.docs[0].date;
-  console.log('daysStr',daysStr)
   const days = parseInt(daysStr?.replace("Day", "").replace("Days", ""));
-console.log('days',days)
   if (!isNaN(days)) {
     const now = new Date();
     const pastDate = new Date(now);
@@ -305,7 +287,6 @@ console.log('days',days)
     const start = new Date(startDate);
     const end = new Date(endDate);
     
-    // Asegurar que el final cubre todo el día
     end.setHours(23, 59, 59, 999);
 
     const isoStart = start.toISOString();
@@ -315,7 +296,6 @@ console.log('days',days)
   }
 }
 
-// Agrega filtro de fecha si existe
 if (createdTimeFilter) {
   qParts.push(`(${createdTimeFilter})`);
 }

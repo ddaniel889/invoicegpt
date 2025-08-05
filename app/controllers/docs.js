@@ -448,7 +448,7 @@ const updateContactId = async (req, res) => {
 
 const updateDoc = async (req, res) => {
   try {
-    const { docId, updates } = req.body;  // Recibe un objeto con múltiples campos
+    const { docId, updates } = req.body;  
     const user = req.user;
     const id = user._id.split("_").pop();
 
@@ -521,9 +521,7 @@ const updateDoc = async (req, res) => {
 
 const saveAppFiles = async (req, res) => {
   try {
-    console.log('save app files')
     const { files, appId } = req.body;
-    // console.log('files', files);
 
     const user = req.user;
     const id = user._id.split('_').pop();
@@ -531,7 +529,6 @@ const saveAppFiles = async (req, res) => {
     const db = await connectDB(`db_${id}_app`);
 
 
-    console.log('appId', appId)
 
     if (!appId) {
       return res.status(400).json({
@@ -546,9 +543,7 @@ const saveAppFiles = async (req, res) => {
       }
     })
 
-    console.log('app', app.docs[0])
 
-    // return false
 
     if (app.docs.length > 0) {
       const updatedFiles = Object.keys(files).reduce((acc, key) => {
@@ -566,7 +561,6 @@ const saveAppFiles = async (req, res) => {
 
       const response = await db.insert(data);
 
-      console.log('response', response)
       return res.status(200).json({
         success: true,
         message: "Archivos guardados correctamente",

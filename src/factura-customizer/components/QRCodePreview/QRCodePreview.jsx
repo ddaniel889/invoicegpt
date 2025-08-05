@@ -125,7 +125,6 @@ const QRCodePreview = ({ config, qrCodeRef, onConfigChange }) => {
   };
 
   const handleStyleDelete = (styleId) => {
-    // console.log('Delete style:', styleId);
   };
 
   const currentEcLevelName = findEcLevelDisplayName(ecLevel);

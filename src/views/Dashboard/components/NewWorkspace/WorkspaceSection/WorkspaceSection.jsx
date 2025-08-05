@@ -61,7 +61,6 @@ const WorkspaceSection = ({
             padding: "2px",
           }}
         />
-        {/* {workspaceData?.workspace} */}
 
         <div className={styles.workspaceDataInfo}>
           <div className={styles.workspaceNameContainer}>
@@ -89,15 +88,7 @@ const WorkspaceSection = ({
           <span>50 {t("access")}</span>
           </div>
         </div>
-        {/* <EditableInput
-          placeholder={t("unknow")}
-          // label={t("workspace")}
-          value={workspaceData?.name}
-          name="name"
-          onSave={handleChange}
-          oneRow={true}
-          customStyles={styles.noPadding}
-        /> */}
+
       </div>
 
       <div className={styles.workspaceSectionLabel}>
@@ -118,20 +109,7 @@ const WorkspaceSection = ({
         </div>
       </div>
 
-      {/* <div className={styles.workspaceSectionLabel}>
-        <div>
-          <p>{t("team")}</p>
-          <span className={styles.descSection}>50 {t("access")}</span>
-        </div>
-
-        <Button
-          type="white"
-          headerStyle={{ borderRadius: "999px" }}
-          action={() => setSelectedOption(1)}
-        >
-          {t("manage")}
-        </Button>
-      </div> */}
+     
 
       <div className={styles.workspaceSectionLabel}>
         <p>{t("creationDate")}</p>
@@ -181,16 +159,15 @@ const WorkspaceSection = ({
                 {t("public")}
               </>
             )}
-            {/* {workspaceData?.notificationSound ? <NotificationSoundActive/> : <NotificationSoundDisabled/>} */}
             <OptionsSwitchComponent
               border="none"
               marginLeft="auto"
-              isChecked={workspaceData.type === "public"} // true si es 'public', false si es 'private'
+              isChecked={workspaceData.type === "public"}
               blackBg={true}
               setIsChecked={(isChecked) =>
                 setWorkspaceData((prev) => ({
                   ...prev,
-                  type: isChecked ? "public" : "private", // Convertir booleano a string
+                  type: isChecked ? "public" : "private", 
                 }))
               }
             />
@@ -220,7 +197,6 @@ const WorkspaceSection = ({
                 }))
               }
             />
-            {/* {workspaceData.type === "private" && ( */}
             {false && (
               <div>
                 <div className={styles.activateKeyContainer}>
@@ -239,7 +215,6 @@ const WorkspaceSection = ({
                   <p>{t("key")}</p>
                   <span>{t("peopleKnowKey")}</span>
                 </div>
-                {/* {workspaceData.activateKey && ( */}
                 {true && (
                   <InputWithTitle
                     bgColor="var(--f4-background)"
@@ -310,19 +285,7 @@ const WorkspaceSection = ({
             </div>
             {workspaceData.typePay != "free" && (
               <div className={styles.customLabel}>
-                {/* <Button
-                            type="transparent"
-                            action={() => setDiscountState(true)}
-                            headerStyle={{
-                              borderRadius: "3.2px",
-                              border: " 1px solid #CED4DA",
-                              background: "#FAFAFA",
-                              width: "100%",
-                              justifyContent: "start",
-                            }}
-                          >
-                            {t("addPricing")}
-                          </Button> */}
+           
                 <div className={styles.infoCustomLabel}>
                   <InputWithTitle
                     bgColor="var(--f4-background)"
@@ -346,14 +309,7 @@ const WorkspaceSection = ({
                     }
                     value={workspaceData.price}
                   />
-                  {/* <div className={styles.btnContainer}>
-                              <Button
-                                type="button"
-                                action={() => setRetention((prev) => !prev)}
-                              >
-                                <Pencil />
-                              </Button>
-                            </div> */}
+           
                 </div>
               </div>
             )}
@@ -450,11 +406,11 @@ const WorkspaceSection = ({
             border="none"
             marginLeft="auto"
             blackBg={true}
-            isChecked={workspaceData?.restrictThirdPartyBots} // true si es 'public', false si es 'private'
+            isChecked={workspaceData?.restrictThirdPartyBots} 
             setIsChecked={(isChecked) => {
               setWorkspaceData((prev) => ({
                 ...prev,
-                restrictThirdPartyBots: isChecked, // Convertir booleano a string
+                restrictThirdPartyBots: isChecked,
               }));
             }}
           />

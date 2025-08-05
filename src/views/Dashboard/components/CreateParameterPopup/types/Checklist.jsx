@@ -17,7 +17,7 @@ import LabelParameters from "../LabelParameters";
 import Button from "../../Button/Button";
 import { v4 as uuidv4 } from "uuid";
 import { useTranslation } from "react-i18next";
-import styles from "../CreateParameterPopup.module.css"; // ajusta el path a tu CSS
+import styles from "../CreateParameterPopup.module.css"; 
 import DeleteButton from "../../DeleteButton/DeleteButton";
 import {ReactComponent as GrabIcon} from '../../../assets/grabIcon.svg'
 import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";

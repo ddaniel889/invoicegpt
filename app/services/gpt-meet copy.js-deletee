@@ -7,7 +7,6 @@ const { connectDB } = require("../controllers/utils");
 
 
 const { sendTextData } = require('./processChat.js');
-// const { fn } = require("jquery");
 
 
 
@@ -246,26 +245,9 @@ const meetGPT = async ({
 
 
       if (docId || json_response?.type === 'add-docs') {
-        // const thread = await connectDB(`db_${id}_thread`).get(threadId)
-        // if(thread.data.info.end) {
-        //   resolve({
-        //     success: true,
-        //     text: response.text
-        //   })
-        // }
-
-        // if (json_response?.type === 'add-docs') {
         if (true) {
           console.log('add_docs - Generating HTML document')
 
-          /*
-          Esto se va a llamar plantillas
-          isDoc = @id de la plantilla
-          si la plantilla existe y el status no es 200 el asistente esta actualizandose
-          si la plantilla no existe se cra la plantilal con 202
-          si ocurre un error pasa al error 500
-          si la plantilla existe y el status es 200 el asistente esta actualizado
-          */
 
           console.log('threadIdthreadId', threadId)
           try {

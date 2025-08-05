@@ -12,7 +12,6 @@ const CreateNote = ({ configuration, handleConfigurationChange,showCirclesColor=
   const editorContent = configuration?.noteText || "";
   const [hasNote, setHasNote] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
-  // const [isEditing, setIsEditing] = useState(false);
 
   const handleCheckboxChange = (e) => {
     handleConfigurationChange('noteEnabled', e.target.checked);

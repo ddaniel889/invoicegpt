@@ -374,12 +374,10 @@ const automationsSlices = createSlice({
       .addCase(whatsappFiles.fulfilled, (state, action) => {
         state.loadingTryConnectionAutomate = false;
         state.whatsappFiles = action.payload;
-        console.log('obteniendo mensajes de whatsapp',action.payload)
         const data = [];
         try {
           action.payload.results?.forEach((userOrGroupChats) => {
             userOrGroupChats.messages.forEach((message) => {
-              console.log('mensaje unitario:',message)
               data.push({
                 attachments: [
                   {
@@ -449,7 +447,6 @@ const automationsSlices = createSlice({
       })
       .addCase(tryConnectionAutomate.fulfilled, (state, action) => {
         state.loadingTryConnectionAutomate = false;
-        console.log('obteniendo los correos de gmail',action)
         state.tryConnectionAutomate = action.payload;
       })
       .addCase(tryConnectionAutomate.rejected, (state, action) => {

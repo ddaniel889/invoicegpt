@@ -28,14 +28,12 @@ import CalendarEventJoin from './components/CalendarEventJoin.jsx'
 import CustomToast from './components/CustomToast.jsx'
 import WatchCalendar from './components/WatchCalendar/WatchCalendar.jsx'
 import AcceptEvent from './components/AcceptEvent.jsx'
-// import CalendarKanban from './components/index.jsx'
 import NavArrowButtons from './components/NavArrowButtons.jsx'
 import CalendarWeek from './Calendars/CalendarWeek.jsx'
 import CalendarMonth from './Calendars/CalendarMonth.jsx'
 import CalendarDay from './Calendars/CalendarDay.jsx'
 import CalendarSchedule from './Calendars/CalendarSchedule.jsx'
 import CalendarTimeline from './Calendars/CalendarTimeline.jsx'
-// import { addKanban, deleteKanban, fetchKanban } from '@src/actions/kanban'
 import { setModal } from '@src/slices/calendarSlices'
 
 const Calendar = () => {
@@ -189,40 +187,6 @@ const Calendar = () => {
 	}
 
 
-	// const handleNewKanban = () => {
-	// 	dispatch(
-	// 		addKanban({
-	// 			workspaceId: user?.id,
-	// 			kanbanId: v4(),
-	// 			data: stateNewKanban,
-	// 		})
-	// 	)
-	// 	setStateNewKanban((prev) => ({ ...prev, title: '' }))
-	// 	setCreateNewKanban(false)
-	// 	setKanbanTitle('')
-	// }
-
-	// const handleChangeNewKanban = (e) => {
-	// 	const { name, value } = e.target
-
-	// 	setStateNewKanban((prevState) => ({
-	// 		...prevState,
-	// 		[name]: value,
-	// 	}))
-
-	// 	if (e.key === 'Enter') {
-	// 		handleNewKanban()
-	// 		return false
-	// 	}
-	// }
-
-
-	// useEffect(() => {
-	// 	if (kanbanInputRef && kanbanInputRef.current) {
-	// 		kanbanInputRef.current.focus()
-	// 	}
-	// }, [createNewKanban])
-
 
 	useEffect(() => {
 		document.addEventListener('mousedown', handleClickOutside)
@@ -265,11 +229,9 @@ const Calendar = () => {
 
     const contenedor = tableCalendarRef.current;
     if (contenedor) {
-		console.log('esto es contenedor',contenedor)
       contenedor.addEventListener("scroll", handleScroll);
     }
 
-    // Limpieza
     return () => {
       if (contenedor) {
         contenedor.removeEventListener("scroll", handleScroll);
@@ -278,7 +240,6 @@ const Calendar = () => {
   }, [tableCalendarRef.current]);
 
   
-  console.log('esto es scrollX',scrollX)
 
   const [timezonePosition, setTimezonePosition] = useState({ top: 0, left: 0 })
 
@@ -305,8 +266,6 @@ const Calendar = () => {
 				{(tag === 'day'|| tag === 'week') && <div
 					className={styles.leftTimezone}
 					style={{
-						// top: `${timezonePosition.top}px`,
-						// left: `${timezonePosition.left}px`,
 						top:"0", left:"0",
 						position: 'absolute',
 					}}
@@ -334,10 +293,7 @@ const Calendar = () => {
 						className={`${styles.tableCalendar} ${tag === 'calendaly' ? styles.notScrollableTableCalendar : ''}`}
 						ref={tableCalendarRef}
 					>
-						{/* {tag === 'kanban' ? (
-						<CalendarKanban creatingKanban={createNewKanban} />
-					) :  */}
-
+			
 
 
 
@@ -533,77 +489,8 @@ const Calendar = () => {
 							>
 								Agenda
 							</button>
-							{/*
-					{kanbans.map((k, i) => (
-						<div
-							className={`${styles.kanbanButton} ${kanban?._id === k?._id && tag === 'kanban' && !createNewKanban ? styles.active : ''}`}
-							key={i}
-							onClick={() => {
-								dispatch(
-									fetchKanban({
-										workspaceId: user.id,
-										kanbanId: k?._id,
-									})
-								)
-								navigate(`/admin/calendar/kanban/${k?._id}`)
-							}}
-						>
-							<div>{k?.title || 'Sin título'}</div>
-							<div
-								onClick={(e) => {
-									e.stopPropagation()
-									
-									dispatch(
-										setModal(
-											<CustomAlertPopup
-												title='Eliminar kanban'
-												message='Seguro que desea eliminar este kanban?'
-												onAccept={() => {
-													dispatch(
-														deleteKanban({
-															workspaceId: user?.id,
-															data: k,
-														})
-													)
-													dispatch(setModal())
-												}}
-												onCancel={() => dispatch(setModal())}
-											/>
-										)
-									)
-								}}
-								className={styles.closeWrapper}
-							>
-								-
-							</div>
-						</div>
-					))}
-					{createNewKanban && (
-						<button className={`${tag === 'kanban' ? styles.active : ''}`}>
-							<input
-								type='text'
-								name='title'
-								ref={kanbanInputRef}
-								onFocus={handleFocus}
-								onBlur={handleBlur}
-								onKeyDown={(e) => handleChangeNewKanban(e)}
-								className={styles.newKanbanInput}
-								onChange={(e) => setKanbanTitle(e.target.value)}
-								value={kanbanTitle}
-							/>
-						</button>
-					)}
-					 */}
-							{/* <button
-								className={`${''}`}
-								onClick={() => {
-									setCreateNewKanban(true)
-									handleFocus()
-									handleKanban()
-								}}
-							>
-								<PlusIcon />
-							</button> */}
+					
+						
 							<button
 								className={`${tag === 'options' ? styles.active : ''}`}
 								onClick={() => handleCalendar('options')}

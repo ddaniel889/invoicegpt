@@ -15,7 +15,7 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel,setParameterData }, ref
   const [recording, setRecording] = useState(false);
   const [audioUrl, setAudioUrl] = useState(null);
   const [audioBlob, setAudioBlob] = useState(null);
-  const [samples, setSamples] = useState([]); // Array de amplitudes cada 0.25s
+  const [samples, setSamples] = useState([]); 
   const [mediaRecorder, setMediaRecorder] = useState(null);
   const [audioChunks, setAudioChunks] = useState([]);
   const [playing, setPlaying] = useState(false);
@@ -25,14 +25,13 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel,setParameterData }, ref
   const analyserRef = useRef(null);
   const dataArrayRef = useRef([]);
   const animationRef = useRef(null);
-  const [visualSamples, setVisualSamples] = useState([]); // Para visualización en tiempo real
+  const [visualSamples, setVisualSamples] = useState([]); 
   const [recordingTime, setRecordingTime] = useState(0);
-  const [hoverBar, setHoverBar] = useState(null); // <-- Nuevo estado para hover
+  const [hoverBar, setHoverBar] = useState(null);
   const recordingRef = useRef(recording);
   const playingRef = useRef(playing);
   const audioUrlRef = useRef(audioUrl);
 
-  // Iniciar grabación
   const startRecording = async () => {
     setSamples([]);
     setVisualSamples([]);
@@ -55,9 +54,8 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel,setParameterData }, ref
         const blob = new Blob(localChunks, { type: "audio/webm" });
         setAudioBlob(blob);
         setAudioUrl(URL.createObjectURL(blob));
-        setDuration(blob.duration); // Se actualizará al cargar el audio
+        setDuration(blob.duration);
       };
-      // Web Audio API para analizar amplitud
       const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const source = audioCtx.createMediaStreamSource(stream);
       const analyser = audioCtx.createAnalyser();
@@ -69,19 +67,15 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel,setParameterData }, ref
       let tempSamples = [];
       let tempMax = 0;
       let startTimestamp = Date.now();
-      // Animación para capturar amplitud cada 0.25s
       const capture = () => {
         analyser.getByteTimeDomainData(dataArrayRef.current);
-        // Calcular amplitud máxima en la ventana
         const max = Math.max(
           ...dataArrayRef.current.map((v) => Math.abs(v - 128))
         );
-        // Escalar la amplitud para que sea más visible (tipo WhatsApp)
-        const scaled = Math.min(1, max / 64); // 0-1, 64 es un valor empírico para "exagerar"
+        const scaled = Math.min(1, max / 64); 
         tempMax = Math.max(tempMax, scaled);
         const now = Date.now();
         if (now - lastSampleTime >= 250) {
-          // 0.25s
           tempSamples.push(tempMax);
           setVisualSamples([...tempSamples]);
           tempMax = 0;
@@ -115,14 +109,12 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel,setParameterData }, ref
     }
   };
 
-  // Detener grabación
   const stopRecording = () => {
     if (mediaRecorder && mediaRecorder.state === "recording") {
       mediaRecorder.stop();
     }
   };
 
-  // Borrar grabación
   const handleCancel = () => {
     setAudioUrl(null);
     setAudioBlob(null);
@@ -136,7 +128,6 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel,setParameterData }, ref
     if (onCancel) onCancel();
   };
 
-  // Reproducir audio
   const handlePlay = () => {
     if (!audioUrl) return;
     setPlaying(true);
@@ -163,13 +154,12 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel,setParameterData }, ref
       setCurrentTime(audio.currentTime);
     };
     const onLoadedMetadata = () => {
-      // Fix para blobs: si la duración es Infinity o 0, forzar seek para obtener la duración real
       if (!isFinite(audio.duration) || audio.duration === 0) {
         const fixDuration = () => {
           if (isFinite(audio.duration) && audio.duration > 0) {
             setDuration(audio.duration);
             audio.removeEventListener("timeupdate", fixDuration);
-            audio.currentTime = 0; // Opcional: volver al inicio
+            audio.currentTime = 0; 
           }
         };
         audio.addEventListener("timeupdate", fixDuration);
@@ -188,9 +178,7 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel,setParameterData }, ref
     };
   }, [audioUrl]);
 
-  // Visualización de barras
   const bars = audioUrl ? samples : visualSamples;
-  // Barra activa: calcula el índice de barra según currentTime y duración
   let currentBar = 0;
   if (audioUrl && duration > 0 && bars.length > 0) {
     currentBar = Math.floor((currentTime / duration) * bars.length);
@@ -198,7 +186,6 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel,setParameterData }, ref
     if (currentBar > bars.length - 1) currentBar = bars.length - 1;
   }
 
-  // Fuerza re-render en cada frame de reproducción para animar la onda
   useEffect(() => {
     let raf;
     if (playing) {
@@ -211,13 +198,11 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel,setParameterData }, ref
     return () => raf && cancelAnimationFrame(raf);
   }, [playing]);
 
-  // Click en barra (scrubbing)
   const handleBarClick = (i) => {
     if (!audioRef.current || !duration || !audioUrl) return;
     const newTime = (i / bars.length) * duration;
     audioRef.current.currentTime = newTime;
     setCurrentTime(newTime);
-    // Si está en pausa, fuerza un re-render para actualizar la onda
     if (!playing) {
       setTimeout(() => setCurrentTime(audioRef.current.currentTime), 10);
     } else {
@@ -226,7 +211,6 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel,setParameterData }, ref
     }
   };
 
-  // Formatear segundos a mm:ss
   const formatTime = (s) => {
     if (!isFinite(s) || isNaN(s) || s < 0) return "00:00";
     const m = Math.floor(s / 60);
@@ -264,7 +248,6 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel,setParameterData }, ref
   useEffect(() => {
     audioUrlRef.current = audioUrl;
   }, [audioUrl]);
-  // Exponer métodos con useImperativeHandle
   useImperativeHandle(ref, () => ({
     startRecording,
     stopRecording,
@@ -272,7 +255,6 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel,setParameterData }, ref
     handlePause,
     handleCancel,
     sendRecording: async () => {
-      // Si ya existe el blob, enviarlo de inmediato
       if (audioBlobRef.current) {
         onSend &&
           onSend({
@@ -282,7 +264,6 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel,setParameterData }, ref
         return;
       }
 
-      // Si no, esperar a que se genere
       await new Promise((resolve) => {
         audioBlobReadyRef.current = resolve;
       });
@@ -301,52 +282,17 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel,setParameterData }, ref
   return (
     <div className={styles.chatRecorder}>
       <div className={styles.chatRecorderPlay}>
-        {/* Play/Pause */}
-        {/* {audioUrl && (
-            playing ? (
-              <button onClick={handlePause} title="Pausar">⏸️</button>
-            ) : (
-              <button onClick={handlePlay} title="Reproducir">▶️</button>
-            )
-          )}
-          
-          {!audioUrl && !recording && (
-            <button onClick={startRecording} title="Grabar">🎤</button>
-          )}
-          {recording && (
-            <button onClick={stopRecording} title="Detener">⏹️</button>
-          )}
-          {(audioUrl || recording) && (
-            <button onClick={handleCancel} title="Borrar">🗑️</button>
-          )}
-          {audioUrl && (
-            <button
-              onClick={() =>{
-                onSend && onSend({ audioBlob, samples })
-              }}
-              title="Enviar"
-              className={styles.chatRecorderPlayButton}
-            >
-              📤
-            </button>
-          )} */}
-        {/* Duración */}
-        {/* {audioUrl && (
-            <span style={{ fontSize: 12, color: "#888" }}>
-              {formatTime(duration)}
-            </span>
-          )} */}
+        
+      
         <audio
           ref={audioRef}
           src={audioUrl || undefined}
           style={{ display: "none" }}
         />
       </div>
-      {/* Barras de onda */}
       <div className={styles.chatRecorderBars}>
         {bars.map((amp, i) => {
           let color = "#bbb";
-          // Marcar de verde desde el inicio hasta la barra actual (incluida)
           if (audioUrl && duration > 0 && i <= currentBar)
             color = "rgb(16 163 127)";
           if (hoverBar === i) color = "#81c784";
@@ -367,14 +313,9 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel,setParameterData }, ref
           );
         })}
       </div>
-      {/* Mostrar segundos grabados o duración total */}
       <div className={styles.chatRecorderBarsBar}>
         {recording && !audioUrl && <span>{formatTime(recordingTime)}</span>}
-        {/* {!recording && audioUrl && (
-            <span>
-              Duración: {formatTime(isFinite(duration) && !isNaN(duration) && duration > 0 ? duration : (audioRef.current && !isNaN(audioRef.current.duration) && isFinite(audioRef.current.duration) && audioRef.current.duration > 0 ? audioRef.current.duration : 0))}
-            </span>
-          )} */}
+     
         {audioUrl && (
           <span style={{ marginLeft: 8 }}>
             {formatTime(currentTime)} /{" "}
@@ -397,12 +338,8 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel,setParameterData }, ref
 
 
 const handleSendVoice = ({ audioBlob, samples }) => {
-    // setShowVoiceRecorder(false);
-
-    // Convertir Blob a base64 correctamente
     const reader = new FileReader();
     reader.onload = () => {
-      // Obtener solo la parte base64 del data URL (remover "data:audio/webm;base64,")
       const base64String = reader.result.split(',')[1];
 
       if (!base64String) {
@@ -415,7 +352,6 @@ const handleSendVoice = ({ audioBlob, samples }) => {
     reader.onerror = (error) => {
       console.error('Error converting audio to base64:', error);
     };
-    // Leer el Blob como data URL (que incluye base64)
     reader.readAsDataURL(audioBlob);
   };
 
@@ -441,7 +377,7 @@ const VoiceRecorder = ({
       setHasStoppedRecording(!recorderRef.current.isRecording());
       setIsPlaying(recorderRef.current.isPlaying());
       setIsRecording(recorderRef.current.isRecording());
-    }, 200); // cada 200ms o el intervalo que te parezca bien
+    }, 200);
 
     return () => clearInterval(interval);
   }, []);
@@ -509,23 +445,7 @@ const VoiceRecorder = ({
               🗑️{" "}
             </button>
 
-            {/* {hasStoppedRecording && (
-              <button
-                onClick={async () => {
-                  const recorder = recorderRef.current;
-                  if (!recorder) return;
-
-                  if (isRecording) {
-                    recorder.stopRecording();
-                  }
-
-                  await recorder.sendRecording();
-                }}
-                data-tooltip={t("send")}
-              >
-                📤
-              </button>
-            )} */}
+          
           </>
         )}
 

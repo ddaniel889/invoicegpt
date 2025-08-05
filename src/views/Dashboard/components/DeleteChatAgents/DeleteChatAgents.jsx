@@ -33,8 +33,6 @@ const DeleteChatAgents = ({
   user,
   setDeleteChats,
   selectedOption,
-  // setChats,
-  // chats,
   deleteCategory,
   handleDeleteCategory,
   variant = "confirm",
@@ -72,16 +70,12 @@ const DeleteChatAgents = ({
       } else if (type == "chats") {
         await dispatch(setEmptyChat(selectedOption.id));
         const res = await dispatch(deleteChat({ chatId: selectedOption.id }));
-        // console.log('selectedOption',selectedOption)
         if (res?.payload?.success) {
           dispatch(
             setChatList(
               chatList.filter((chat) => chat.id !== selectedOption.id)
             )
           );
-          // setChats((prevChats) =>
-          //   prevChats.filter((chat) => chat.id !== selectedOption.id)
-          // );
         }
       } else if (type == "contacts") {
         const res = await dispatch(deleteAllContacts({}));
@@ -136,11 +130,9 @@ const DeleteChatAgents = ({
 
       dispatch(setShowModal(false));
       if(type == "folder" || type == "fileS3")  setDeleteChats(false);
-      // setDeleteChats(false);
     } else {
       setPasswordError(true);
     }
-    // setVariant('confirm')
   };
   const close = () => {
     dispatch(setShowModal(false));

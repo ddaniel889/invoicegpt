@@ -4,7 +4,6 @@ import { ReactComponent as AddPlus } from "../../assets/addPlus.svg";
 import { ReactComponent as FacturaGPTSVG } from "../../assets/facturaGPTBlackIcon.svg";
 import { ReactComponent as Star } from "../../assets/starPlus.svg";
 import styles from "./NavbarAdmin.module.css";
-// import { ReactComponent as AddPlusWhite } from "../../assets/addPlusWhite.svg";
 import { ReactComponent as ChatIcon } from "../../assets/chatIcon.svg";
 import { ReactComponent as DashboardBlackIcon } from "../../assets/DashboardBlackIcon.svg";
 import { ReactComponent as DotsNotification } from "../../assets/dotsNotification.svg";
@@ -12,10 +11,8 @@ import { ReactComponent as GptsBlackIcon } from "../../assets/GptsBlackIcon.svg"
 import { ReactComponent as LogoutBlackIcon } from "../../assets/LogoutBlackIcon.svg";
 import { ReactComponent as SettingBlackIcon } from "../../assets/SettingBlackIcon.svg";
 import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
-// import { ReactComponent as PaperMicrophone } from "../../assets/paperMicrophone.svg";
 import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
 import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg";
-// import { ReactComponent as VoiceIcon } from "../../assets/voiceIcon.svg";
 import { ReactComponent as IconStar } from "../../assets/icon-star.svg";
 import { ReactComponent as IconWorkspace } from "../../assets/icon-workspace.svg";
 import { ReactComponent as IconNews } from "../../assets/icon-news.svg";
@@ -46,7 +43,6 @@ import NewBIll from "../NewBIll/NewBIll";
 import NewContact from "../NewContact/NewContact";
 import NewTag from "../NewTag/NewTag";
 import Notification from "../Notification/Notification";
-// import PopUpNews from "../PopUpNews/PopUpNews";
 import SeeBill from "../Preview/SeeBill/SeeBill";
 import SeeHistory from "../SeeHistory/SeeHistory";
 import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
@@ -57,8 +53,6 @@ import { deleteAutomation } from "../../../../actions/automate";
 import { setTheme } from "../../../../slices/themeSlices";
 import ConfirmationPopup from "../ConfirmationPopup/ConfirmationPopup";
 import DeleteChatAgents from "../DeleteChatAgents/DeleteChatAgents";
-// import ChatVoice from "./ChatVoice/ChatVoice";
-// import VariableListModal from "../VariableListModal/VariableListModal";
 import SelectAgentModal from "../../screens/ChatView/SelectAgentModal/SelectAgentModal";
 import NewUserInformation from "../NewUserInformation/NewUserInformation";
 import VariableModal from "../VariableModal/VariableModal";
@@ -68,11 +62,9 @@ import NavbarNews from "./NavbarNews";
 
 import AddPaymethodPopup from "../AddPaymethodPopup/AddPaymethodPopup";
 import TokenModal from "../GeneralSettings/components/ConnectedApps/tokenModal/tokenModal";
-// import { reinitI18n } from "../../../../i18";
 import ConfirmationWithPasswordPopup from "../ConfirmationWithPasswordPopup/ConfirmationWithPasswordPopup";
 import InviteToWorkspace from "../NewWorkspace/InviteToWorkspace/InviteToWorkspace";
 import NewWorkspace from "../NewWorkspace/NewWorkspace";
-// import { apiUrl } from "../../../../apiBackend";
 import { getAssetsStatusViewed } from "../../../../actions/assets";
 import { getAgentById } from "../../../../actions/chat";
 import { getContactsStatusViewed } from "../../../../actions/contacts";
@@ -86,8 +78,6 @@ import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCom
 import MessageDoc from "../MessageDoc/MessageDoc";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate.jsx";
 import { setSelectedWorkspaceId } from "../../../../slices/workspaces.js";
-
-// import { setShowModal } from "../../../../slices/userSlices";
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const dispatch = useDispatch();
@@ -111,7 +101,6 @@ const [workspaceData, setWorkspaceData] = useState({
   typePay: "free",
 });
   const [showInviteToWorkspace, setShowInviteToWorkspace] = useState(false);
-  // const [question,setQuestion] = useState('')
   const [userToInvite, setUserToInvite] = useState({
     mergePlanChecked: false,
   });
@@ -136,7 +125,6 @@ const [workspaceData, setWorkspaceData] = useState({
   const { unseenCount: unseenCountContact } = useSelector((state) => state.contacts);
   const { unseenCount: unseenCountAsset } = useSelector((state) => state.assets);
 
-  // const { unseenCount } = useSelector((state) => state.notifications)
 
   const [elapsedTime, setElapsedTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -229,23 +217,16 @@ const [workspaceData, setWorkspaceData] = useState({
 
     if (currentPath.includes("settings")) {
       const lastSegment = currentPath.split("/").filter(Boolean).pop();
-console.log('lastSegment',lastSegment)
       const matchedOption = settingsOptions.find(
         (option) => option === lastSegment
       );
-      console.log('matchedOption',matchedOption)
       setCurrentSetting(matchedOption || null);
-      // setShowSidebar(true); // This line was removed as per the new_code
     } else if (location.pathname.includes('news')) {
-      // setCurrentSetting(null); // This line was removed as per the new_code
     } else {
       setCurrentSetting(null);
     }
 
 
-    // if(location.pathname.includes('news')){
-    //   // dispatch(setShowModal('news'))
-    // }
   }, [location]);
 
 
@@ -278,7 +259,6 @@ console.log('lastSegment',lastSegment)
         setSearchAutomate(valorOriginal);
         setTimeout(() => {
           dispatch(setShowModal('automate'))
-          // addFilterPath(valorOriginal);
         }, 0);
       }
     }
@@ -286,32 +266,13 @@ console.log('lastSegment',lastSegment)
 
   useEffect(() => {
     let path = location.pathname.split("/");
-    console.log('pa667777!', path)
-
-
     if (path[3] == 'settings' || (path[3] == 'accept-invite' && path[5] == 'settings')) {
       dispatch(setShowModal('settings'))
-      // switch(path[4]){
-      //   case 'general':
-      //     dispatch(setShowModal('settings'))
-      //     break;
-      //   case 'account':
-      //     dispatch(setShowModal('account'))
-      //     break;
-      // }
+
     }
 
 
-    // if (path?.length == 3) {
-    //   console.log('path!!!!!!!1!', path)
-    //   dispatch(setShowModal('marketplace'))
-    //   // dispatch(setFatherNewAgent(path[2]));
-    // } else if (path?.length == 4) {
-    //   console.log('ppppppp!!!!!!!1!', path)
-    //   dispatch(setShowModal('marketplace'))
-    //   // dispatch(setFatherNewAgent(path[2]));
-    //   path[3] !== "undefined" && dispatch(setIdFatherNewAgent(path[3]));
-    // }
+
   }, [location.pathname]);
 
   useEffect(() => {
@@ -390,10 +351,8 @@ console.log('lastSegment',lastSegment)
 
 
   useEffect(() => {
-    // alert('edrefuj')
     if (showAutomation) {
       openModalAutomate(true)
-      // dispatch(setShowModal('automate'))
     }
   }, [showAutomation])
 
@@ -411,7 +370,6 @@ console.log('lastSegment',lastSegment)
   }, [selectedAutomateToDeleteSlice])
 
   useLayoutEffect(() => {
-    // if (isOpen && buttonRef.current) {
     if (showModal == 'floatingMenu' && buttonRef.current) {
 
       const rect = buttonRef.current.getBoundingClientRect();
@@ -421,7 +379,6 @@ console.log('lastSegment',lastSegment)
 
   const handleCloseNewClient = () => {
     setHideAutomate(false);
-    console.log('cerrando')
     window.history.pushState({}, "", `${window.location.pathname}`);
 
     setTimeout(() => {
@@ -436,7 +393,6 @@ console.log('lastSegment',lastSegment)
   const handleCloseSetting = () => {
     setIsAnimating(true);
     setTimeout(() => {
-      // setShowSidebar(false); // This line was removed as per the new_code
       setIsAnimating(false);
     }, 300);
   };
@@ -474,18 +430,13 @@ console.log('lastSegment',lastSegment)
 
 
   const openModalAutomate = () => {
-    // setIsModalAutomate(true);
-    // setIsOpen(false);
     navigate('/admin/workflow')
     dispatch(setShowModal('automate'))
   };
 
   const closeModalAutomate = () => {
-    console.log("closeModalAutomate");
-
     setTypeContentAutomate("");
     setIsModalAutomate(false);
-    // dispatch(setShowModal(false))
   };
   const [configuration, setConfiguration] = useState({
     type: "Gmail",
@@ -565,9 +516,6 @@ console.log('lastSegment',lastSegment)
 
   })
   useEffect(() => {
-
-
-    // Actualizar el estado
     setConfiguration((prev) => ({
       ...prev,
       type: typeContentAutomate,
@@ -581,14 +529,10 @@ console.log('lastSegment',lastSegment)
     automationData,
     fromSelectedAutomation
   ) => {
-    console.log('este es el type a actualizar', type);
-
-
-    // Usa el `type` directamente en lugar de depender de que se haya actualizado en `configuration`
     if (fromSelectedAutomation) {
       setTypeContentAutomate("");
       setTimeout(() => {
-        setTypeContentAutomate(type); // ← Usa el `type` recibido como parámetro
+        setTypeContentAutomate(type); 
         setSelectedAutomationData(automationData);
       }, 300);
     } else {
@@ -605,9 +549,6 @@ console.log('lastSegment',lastSegment)
 
   const [isLoading, setIsLoading] = useState(false);
 
-  // const close = () => {
-  //   setDeleteChats(false);
-  // };
 
   const [colors, setColors] = useState({
     color1: user?.colorPrimary || "#000000",
@@ -623,7 +564,6 @@ console.log('lastSegment',lastSegment)
       [key]: newColor,
     }));
   };
-  // const [showCorporativeModal, setShowCorporativeModal] = useState(false);
   const [corporativeTitle, setCorporativeTitle] = useState("");
   const [corporativeMessage, setCorporativeMessage] = useState("");
   const [logout, setLogout] = useState(false);
@@ -637,8 +577,6 @@ console.log('lastSegment',lastSegment)
   }, [logout]);
 
   const handleLogOut = () => {
-
-    // setShowCorporativeModal(true);
     dispatch(setShowModal('logout'))
     setCorporativeTitle(t("logout"));
     setCorporativeMessage(t("areYouSureLogout"));
@@ -667,7 +605,6 @@ console.log('lastSegment',lastSegment)
   const [voiceChat, setVoiceChat] = useState(false);
   const [finalTranscript, setFinalTranscript] = useState("");
   const [countdownNumber, setCountdownNumber] = useState(null);
-  // const [shouldSendTranscript, setShouldSendTranscript] = useState(false);
   const finalTranscriptRef = useRef("");
   const countdownNumberRef = useRef(5);
 
@@ -819,14 +756,12 @@ console.log('lastSegment',lastSegment)
   };
 
   const handleDelete = async () => {
-    console.log("handleDelete", selectedAutomateToDelete);
     const res = await dispatch(
       deleteAutomation({
         automationId: selectedAutomateToDelete._id,
         userId: selectedAutomateToDelete.userId,
       })
     );
-    console.log("res", res);
     return res;
   };
 
@@ -839,7 +774,7 @@ console.log('lastSegment',lastSegment)
       localStorage.setItem('theme', theme);
       const data = await dispatch(createVariable({ variableData: { type: "theme", title: "theme", description: theme } }));
     } catch (e) {
-      console.log("Error setting theme:", e);
+      console.error("Error setting theme:", e);
     }
   }
 
@@ -848,7 +783,7 @@ console.log('lastSegment',lastSegment)
       const colorPrimary = await dispatch(getVariable({ type: "theme" }));
       dispatch(setTheme(colorPrimary?.payload?.data?.[0]?.description || "light"));
     } catch (e) {
-      console.log("Error getting theme:", e);
+      console.error("Error getting theme:", e);
     }
   }
 
@@ -897,7 +832,6 @@ console.log('lastSegment',lastSegment)
 
 
 
-  // Sincronizar showModal con isMenuOpen
   useEffect(() => {
     if (showModal === 'profileSetting') {
       setIsMenuOpen(true);
@@ -912,7 +846,6 @@ console.log('lastSegment',lastSegment)
       text: t("dashboard"),
       action: () => {
         navigate("/admin/home");
-        // setShowOptions(false); // This line was removed as per the new_code
       },
       shortCut: "Alt + H",
 
@@ -922,8 +855,6 @@ console.log('lastSegment',lastSegment)
       text: t("setting"),
       action: () => {
         dispatch(setShowModal('settings'))
-        // setShowOptions(false); // This line was removed as per the new_code
-        // setShowSidebar(true); // This line was removed as per the new_code
 
         let basePath = location.pathname;
         basePath = basePath.replace(/\/settings\/[^\/]+/, "");
@@ -936,13 +867,11 @@ console.log('lastSegment',lastSegment)
 
     {
       icon: <GptsBlackIcon />,
-      // text: t("bots"),
       text: 'Modo Avión',
       action: () => {
         navigate(`/admin/s`, {
           state: { backgroundLocation: location },
         })
-        // setShowOptions(false) // This line was removed as per the new_code
       },
       shortCut: "Alt + B",
     },
@@ -950,9 +879,7 @@ console.log('lastSegment',lastSegment)
       icon: <StarPlus />,
       text: t("upgradePlan"),
       action: () => {
-        // setShowOptions(false); // This line was removed as per the new_code
         dispatch(setShowModal('plus'))
-        // setShowPlusModal(true);
       },
       className: styles.upgradePlan,
     },
@@ -974,7 +901,6 @@ console.log('lastSegment',lastSegment)
       text: t("LogOut"),
       action: () => {
         handleLogOut()
-        // setShowOptions(false) // This line was removed as per the new_code
       },
     },
   ];
@@ -984,7 +910,6 @@ console.log('lastSegment',lastSegment)
     const handleKeyPress = (e) => {
       if (e.key === 'Alt') {
         dispatch(setShowModal('profileSetting'))
-        // setIsMenuOpen(true);
         return;
       }
 
@@ -993,28 +918,24 @@ console.log('lastSegment',lastSegment)
           case 's':
             e.preventDefault();
             menuItems.find(item => item.shortCut === "Alt + S")?.action();
-            // setIsMenuOpen(false);
             dispatch(setShowModal(false))
 
             break;
           case 'h':
             e.preventDefault();
             menuItems.find(item => item.shortCut === "Alt + H")?.action();
-            // setIsMenuOpen(false);
             dispatch(setShowModal(false))
 
             break;
           case 'o':
             e.preventDefault();
             menuItems.find(item => item.shortCut === "Alt + B")?.action();
-            // setIsMenuOpen(false);
             dispatch(setShowModal(false))
 
             break;
           case 'j':
             e.preventDefault();
             menuItems.find(item => item.shortCut === "Alt + J")?.action();
-            // setIsMenuOpen(false);
             dispatch(setShowModal(false))
 
             break;
@@ -1024,7 +945,6 @@ console.log('lastSegment',lastSegment)
 
     const handleKeyUp = (e) => {
       if (e.key === 'Alt') {
-        // setIsMenuOpen(false);
         dispatch(setShowModal(false))
 
       }
@@ -1042,9 +962,7 @@ console.log('lastSegment',lastSegment)
   useEffect(() => {
     const handleKeyPress = (e) => {
       if (e.key === 'Control') {
-        console.log('Control')
         setIsOpen(true);
-        // dispatch(setShowModal('marketplace'))
         return;
       }
     };
@@ -1052,7 +970,6 @@ console.log('lastSegment',lastSegment)
     const handleKeyUp = (e) => {
       if (e.key === 'Control') {
         setIsOpen(false);
-        // dispatch(setShowModal(false))
       }
     };
 
@@ -1068,10 +985,8 @@ console.log('lastSegment',lastSegment)
 
   const [isOpenNews, setIsOpenNews] = useState(false);
 
-  // Add search state
   const [searchTerm, setSearchTerm] = useState("");
   const [isFocus, setIsFocus] = useState(false);
-  // Create filtered menu options based on search term
   const filteredMenuOptions = menuOptions.filter((item) => {
     if (!searchTerm.trim()) return true;
 
@@ -1144,8 +1059,6 @@ console.log('lastSegment',lastSegment)
   }, [globalSearch])
 
   const clickTimeout = useRef(null);
-  
-  console.log('NavbarAdmin main render, showModal:', showModal); // Debug
   
   return (
     <>
@@ -1227,7 +1140,6 @@ console.log('lastSegment',lastSegment)
                       className={`${styles.categoryButton} ${selected == 1 && styles.selected}`}
                       onClick={() => {
                         setSelected(1)
-                        // setSelectedType(t('all'))
                       }}
                       type="button"
                     >
@@ -1240,7 +1152,6 @@ console.log('lastSegment',lastSegment)
                       className={`${styles.categoryButton} ${selected == 2 && styles.selected}`}
                       onClick={() => {
                         setSelected(2)
-                        // setSelectedType(t('assets'))
                       }}
                       type="button"
                     >
@@ -1253,7 +1164,6 @@ console.log('lastSegment',lastSegment)
                       className={`${styles.categoryButton} ${selected == 3 && styles.selected}`}
                       onClick={() => {
                         setSelected(3)
-                        // setSelectedType(t('contacts'))
                       }}
                       type="button"
                     >
@@ -1266,7 +1176,6 @@ console.log('lastSegment',lastSegment)
                       className={`${styles.categoryButton} ${selected == 4 && styles.selected}`}
                       onClick={() => {
                         setSelected(4)
-                        // setSelectedType(t('otherTables'))
                       }}
                       type="button"
                     >
@@ -1365,9 +1274,6 @@ console.log('lastSegment',lastSegment)
                           <b className={styles.NavarSearchExpandItemContentTextTitle}>
                             {item.documentTitle}
                           </b>
-                          {/* <p className={styles.NavarSearchExpandItemContentTextDescription}>
-                            {item.description}
-                          </p> */}
                         </div>
                       </div>
                     </li>
@@ -1436,7 +1342,6 @@ console.log('lastSegment',lastSegment)
             <a
               ref={buttonRef}
               data-tooltip={t("deployOptions")}
-              // onClick={() => setIsOpen((prev) => !prev)}
               onClick={() => dispatch(setShowModal('floatingMenu'))}
               className={`${styles.addIcon} ${isOpen ? styles.active : ""}`}
               style={{ marginBottom: "3px" }}
@@ -1481,38 +1386,7 @@ console.log('lastSegment',lastSegment)
               <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
               {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
             </a>
-            {/* <a
-              data-tooltip={t("contacts")}
-              onClick={() => {
-                navigate({
-      pathname: location.pathname,
-      search: "",
-    }, { replace: true }); 
-                setFromPath("contacts");
-                
-
-              }}
-              className={fromPath?.startsWith("contacts") ? styles.active : ""}
-            >
-              {unseenCountContact > 0 && <span className={styles.notificationTotal}>{unseenCountContact >= 100 ? '+99' : unseenCountContact}</span>}
-              <ClientIcon />
-            </a> */}
-            {/* <a
-              data-tooltip={t("assets")}
-              onClick={() => {
-                navigate({
-      pathname: location.pathname,
-      search: "",
-    }, { replace: true }); 
-
-                setFromPath("assets");
-                
-              }}
-              className={fromPath == "assets" ? styles.active : ""}
-              >
-              {unseenCountAsset > 0 && <span className={styles.notificationTotal}>{unseenCountAsset >= 100 ? '+99' : unseenCountAsset}</span>}
-              <BoxIcon />
-            </a> */}
+            
             <a
               data-tooltip={t("notifications")}
               className={`${styles.number} 
@@ -1522,13 +1396,11 @@ console.log('lastSegment',lastSegment)
                   pathname: location.pathname,
                   search: "",
                 }, { replace: true });
-                // setFromPath("notification");
                 setFromPath("calendar/schedule");
               }}
 
             >
               <DotsNotification />
-              {/* <CalendarIcon /> */}
               {numNotification !== 0 && <span>{numNotification}</span>}
               {unseenCount > 0 && <span className={styles.notificationTotal}>{unseenCount >= 100 ? '+99' : unseenCount}</span>}
             </a>
@@ -1590,11 +1462,9 @@ console.log('lastSegment',lastSegment)
         </div>
       </div>
 
-      {/* {showSidebar && ( */}
       {showModal == 'settings' && (
         <ModalBlackBgTemplate
           close={() => {
-            // setShowSidebar(false);
             dispatch(setShowModal(false))
             const path = location.pathname;
 
@@ -1611,13 +1481,10 @@ console.log('lastSegment',lastSegment)
         >
           <div className={`${styles.sidebar}`}>
             <GeneralSettings
-              // showSidebar={showSidebar}
-              // setShowSidebar={setShowSidebar}
               setShowSidebar={() => dispatch(setShowModal(false))}
               setDeleteChats={setDeleteChats}
               setShowColorPicker={setShowColorPicker}
               colors={colors}
-              // openModalAutomate={openModalAutomate}
               setSeeBill={setSeeBill}
               setTypeDelete={setTypeDelete}
               setShowTokenModal={setShowTokenModal}
@@ -1710,7 +1577,6 @@ console.log('lastSegment',lastSegment)
         setShowSidebar={setShowSidebar}
       />
 
-      {/* {showPlusModal && ( */}
       {showModal == 'plus' && (
         <UpgradePlanWrapper
           onClose={() => dispatch(setShowModal(false))}
@@ -1726,12 +1592,10 @@ console.log('lastSegment',lastSegment)
 
       <NewUserInformation />
 
-      {/* {showCorporativeModal && ( */}
       {showModal == 'logout' && (
         <CorporativeModalText
           title={corporativeTitle}
           message={corporativeMessage}
-          // setState={setShowCorporativeModal}
           setState={() => dispatch(setShowModal(false))}
           action={true}
           setAction={setLogout}
@@ -1739,24 +1603,18 @@ console.log('lastSegment',lastSegment)
         />
       )}
 
-      {/* {deleteChats && ( */}
       {showModal == 'deleteChats' && (
         <DeleteChatAgents
           user={user}
           variant={paramModal.variant}
-          // setDeleteChats={setDeleteChats}
           type={paramModal.type}
           paramModal={paramModal}
           currentChat={paramModal.currentChat}
           agent={paramModal.agent}
           selectedOption={paramModal.selectedOption}
-        // chats={paramModal.chats}
-        // variant={paramModal.type}
-        // setVariant={paramModal.variant}
         />
       )}
 
-      {/* {showColorPicker && ( */}
       {showModal == 'colorPicker' && (
         <ColorPicker
           setShowColorPicker={() => {
@@ -1770,7 +1628,6 @@ console.log('lastSegment',lastSegment)
         />
       )}
 
-      {/* {seeHistory && ( */}
       {showModal == 'seeHistory' && (
         <div className={styles.seeHistoryContainer}>
           <SeeHistory
@@ -1782,7 +1639,6 @@ console.log('lastSegment',lastSegment)
         </div>
       )}
 
-      {/* {showChangeCurrencyPopup && ( */}
       {showModal == 'changeCurrency' && (
         <SelectCurrencyPopup
           setShowSelectCurrencyPopup={() => dispatch(setShowModal(false))}
@@ -1791,7 +1647,6 @@ console.log('lastSegment',lastSegment)
         />
       )}
 
-      {/* {editingCurrency && ( */}
       {showModal == 'changeCurrency' && (
         <>
           <div
@@ -1833,7 +1688,6 @@ console.log('lastSegment',lastSegment)
         </>
       )}
 
-      {/* {isOpen && ( */}
       {(showModal == 'floatingMenu') && (
         <FloatingMenu
           customStyle={{
@@ -1843,13 +1697,11 @@ console.log('lastSegment',lastSegment)
             transform: 'translateX(-50%)'
           }}
           ref={popupRef}
-          // isOpen={isOpen}
           setIsOpen={() => {
             setIsOpen(false)
             dispatch(setShowModal(false))
           }}
           openModalAutomate={openModalAutomate}
-          // closeModalAutomate={closeModalAutomate}
           showCreateFolder={showCreateFolder}
           setShowCreateFolder={setShowCreateFolder}
           showNewTagModal={showNewTagModal}
@@ -1865,7 +1717,6 @@ console.log('lastSegment',lastSegment)
       )}
 
 
-      {/* {showDeletePopup && ( */}
       {showModal == 'deleteAutomate' && (
         <ConfirmationPopup
           onClose={() => setShowDeletePopup(false)}
@@ -1883,15 +1734,12 @@ console.log('lastSegment',lastSegment)
         />
       )}
 
-      {/* {showNewTagModal && ( */}
       {showModal == 'newTag' && (
         <NewTag setShowNewTagModal={setShowNewTagModal} />
       )}
 
-      {/* {showCreateFolder && ( */}
       {showModal == 'createFolder' && (
         <CreateFolderModal
-          // onClose={() => setShowCreateFolder(false)}
           onClose={() => dispatch(setShowModal(false))}
           location={selectedLocationNew}
           setShowLocationModal={setShowLocationModal}
@@ -1901,10 +1749,8 @@ console.log('lastSegment',lastSegment)
         />
       )}
 
-      {/* {showLocationModal && ( */}
       {showModal == 'location' && (
         <SelectLocation
-          // onClose={() => setShowLocationModal(false)}
           onClose={() => dispatch(setShowModal(false))}
           setSelectedLocationNew={setSelectedLocationNew}
           selectedLocationNew={selectedLocationNew}
@@ -1917,30 +1763,7 @@ console.log('lastSegment',lastSegment)
       )}
 
 
-      {/* {isModalAutomate && ( */}
-      {/* {showModal == 'automate' && (
-        <Automate
-          typeContent={handleShowContentAutomate}
-          // close={closeModalAutomate}
-          close={() => dispatch(setShowModal(false))}
-          isModalAutomate={isModalAutomate}
-          setIsModalAutomate={setIsModalAutomate}
-          isAnimating={isAnimating}
-          setIsAnimating={setIsAnimating}
-          type={typeContentAutomate}
-          // showDeletePopup={showDeletePopup}
-          showDeletePopup={() => dispatch(setShowModal('deleteAutomate'))}
-          setShowDeletePopup={setShowDeletePopup}
-          setSelectedAutomateToDelete={setSelectedAutomateToDelete}
-          search={searchAutomate}
-          setHideAutomate={setHideAutomate}
-          hideAutomate={hideAutomate}
-          setRoleAutomate={setRoleAutomate}
-        />
-      )} */}
-
-
-      {/* {showModal == 'automate' && ( */}
+   
       {typeContentAutomate && (
         <PanelAutomate
           automationData={selectedAutomationData}
@@ -1968,31 +1791,24 @@ console.log('lastSegment',lastSegment)
 
           setTypeContentAutomate={setTypeContentAutomate}
           setIsAnimating={setIsAnimating}
-        // setQuestion={setQuestion}
-        // question={question}
         />
       )}
 
-      {/* {seeBill && ( */}
       {showModal == 'seeBill' && (
         <SeeBill
           setSeeBill={() => dispatch(setShowModal(false))}
         />
       )}
 
-      {/* {showNewContact && ( */}
       {showModal == 'newContact' && (
         <NewContact
-          // setShowNewContact={setShowNewContact}
           setShowNewContact={() => dispatch(setShowModal(false))}
           newContactProp={showNewContact}
         />
       )}
 
-      {/* {showNewProduct && ( */}
       {showModal == 'newAsset' && (
         <NewAsset
-          // setShowNewAsset={setShowNewProduct}
           setShowNewAsset={() => dispatch(setShowModal(false))}
           showNewProduct={showNewProduct}
           setShowNewContact={setShowNewContact}
@@ -2000,25 +1816,19 @@ console.log('lastSegment',lastSegment)
         />
       )}
 
-      {/* {showNewBill && ( */}
       {showModal == 'newBill' && (
         <NewBIll
-          // setShowNewBill={setShowNewBill} 
           setShowNewBill={() => dispatch(setShowModal(false))}
         />
       )}
 
-      {/* {showSelectAgent && ( */}
       {showModal == 'selectAgent' && (
         <SelectAgentModal
           close={() => dispatch(setShowModal(false))}
           setState={() => dispatch(setShowModal(false))}
-        // setSelectedAgent={setSelectedAgent}
-        // question={question}
         />
       )}
 
-      {/* {showVariableModal && ( */}
       {showVariableModal && (
         <VariableModal
           setShowVariableModal={setShowVariableModal}

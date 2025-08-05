@@ -317,455 +317,448 @@ const Pricing = () => {
       enterprise: t("enterprise_warehouse_management"),
     },
   ];
-  // { label: t(""), key: "" },
-  // { label: t("free"), key: "free" },
-  // { label: t("basic"), key: "basic" },
-  // { label: t("autonomous"), key: "autonomous" },
-  // { label: t("professional"), key: "professional" },
-  // { label: t("business"), key: "business" },
-  // { label: t("company"), key: "company" },
-  // { label: t("corporation"), key: "corporation" },
-const dataAcessTeamCommunity =[
-  {
-    name: t("workspace"),
-    free: 1,
-    basic: 1,
-    autonomous: 1,
-    professional:2,
-    business:6,
-    company:6,
-    corporation:10,
-  },
-  {
-    name: t("users(access)"),
-    free: 1,
-    basic: 1,
-    autonomous: 3,
-    professional:5,
-    business:10,
-    company:20,
-    corporation:25,
-  },
-  {
-    name: t("customizeBrandColor"),
-    free: 'not include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("accessOnAnyDevice"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("accessCustodyInvoices"),
-    free: t('3month'),
-    basic: t('legalPeriod'),
-    autonomous: t('legalPeriod'),
-    professional:t('legalPeriod'),
-    business:t('legalPeriod'),
-    company:t('legalPeriod'),
-    corporation:t('legalPeriod'),
-  },
-]
 
-const dynamicDatabases = [
-  {
-    name: t("automatedProcesses"),
-    free: 1,
-    basic: 5,
-    autonomous: 10,
-    professional:15,
-    business:20,
-    company:50,
-    corporation:120,
-  },
-  {
-    name: t("dynamicInformationTables"),
-    free: 2,
-    basic: 5,
-    autonomous: 10,
-    professional:30,
-    business:50,
-    company:120,
-    corporation:250,
-  }, {
-    name: t("massUploadInformation"),
-    free: 'not include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("automaticDataExtraction"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("variablesInAllParameters"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("allIntegrations"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("scenarioSimulation"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("customAgents"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("contextualMemory"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("conditionalRules"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("intelligentSemanticQueries"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("comparativeAnalysis"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("graphGeneration"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("reportGeneration"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("voiceAndTextInteraction"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("privateInformationEnviroment"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("differentLlmsAvailable"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-]
-const documentManagementBilling = [
-  {
-    name: t("anyTypeDocumentation"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("exportMultipleFormats"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("printingSendingInvoice"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("documentPreview"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("documentVersioning"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("identificationQR"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("documentationGeneration"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("billingRecord"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("documentEditor"),
-    free: 'not include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("verifactuSystem"),
-    free: 'not include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-  },
-  {
-    name: t("silSystem"),
-    free: 'not include',
-    basic: 'not include',
-    autonomous: 'not include',
-    professional:'not include',
-    business:'include',
-    company:'not include',
-    corporation:'include',
-  },
-]
+  const dataAcessTeamCommunity = [
+    {
+      name: t("workspace"),
+      free: 1,
+      basic: 1,
+      autonomous: 1,
+      professional: 2,
+      business: 6,
+      company: 6,
+      corporation: 10,
+    },
+    {
+      name: t("users(access)"),
+      free: 1,
+      basic: 1,
+      autonomous: 3,
+      professional: 5,
+      business: 10,
+      company: 20,
+      corporation: 25,
+    },
+    {
+      name: t("customizeBrandColor"),
+      free: 'not include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("accessOnAnyDevice"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("accessCustodyInvoices"),
+      free: t('3month'),
+      basic: t('legalPeriod'),
+      autonomous: t('legalPeriod'),
+      professional: t('legalPeriod'),
+      business: t('legalPeriod'),
+      company: t('legalPeriod'),
+      corporation: t('legalPeriod'),
+    },
+  ]
 
-const alertsAndNotification =[ 
-  {
-    name: t("managingInconsitencies"),
-    free: 'not include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-},
-  {
-    name: t("automatedAlerts"),
-    free: 'not include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-},
-  {
-    name: t("internalNotifications"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-},
-  {
-    name: t("calendarEntries"),
-    free: 'include',
-    basic: 'include',
-    autonomous: 'include',
-    professional:'include',
-    business:'include',
-    company:'include',
-    corporation:'include',
-},
-  {
-    name: t("tasks"),
-    free: t('3Cards'),
-    basic: t('unlimited'),
-    autonomous: t('unlimited'),
-    professional:t('unlimited'),
-    business:t('unlimited'),
-    company:t('unlimited'),
-    corporation:t('unlimited'),
-},
-]
-const infrastructureAndSecurity = [ 
-  {
-    name: t("storageIncluded"),
-    free: '500 MB',
-    basic: '1 GB',
-    autonomous: '5 GB',
-    professional:'15 GB',
-    business:'50 GB',
-    company:'150 GB',
-    corporation:'300 GB',
-},
-{
-  name: t("dailyBackups"),
-  free: 'not include',
-  basic: 'include',
-  autonomous: 'include',
-  professional:'include',
-  business:'include',
-  company:'include',
-  corporation:'include',
-},
-{
-  name: 'ISO 27001/9001',
-  free: 'include',
-  basic: 'include',
-  autonomous: 'include',
-  professional:'include',
-  business:'include',
-  company:'include',
-  corporation:'include',
-},
-{
-  name: 'GDPR',
-  free: 'include',
-  basic: 'include',
-  autonomous: 'include',
-  professional:'include',
-  business:'include',
-  company:'include',
-  corporation:'include',
-},
-{
-  name: 'SOC2 Compilant-Ready',
-  free: 'include',
-  basic: 'include',
-  autonomous: 'include',
-  professional:'include',
-  business:'include',
-  company:'include',
-  corporation:'include',
-},
-]
+  const dynamicDatabases = [
+    {
+      name: t("automatedProcesses"),
+      free: 1,
+      basic: 5,
+      autonomous: 10,
+      professional: 15,
+      business: 20,
+      company: 50,
+      corporation: 120,
+    },
+    {
+      name: t("dynamicInformationTables"),
+      free: 2,
+      basic: 5,
+      autonomous: 10,
+      professional: 30,
+      business: 50,
+      company: 120,
+      corporation: 250,
+    }, {
+      name: t("massUploadInformation"),
+      free: 'not include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("automaticDataExtraction"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("variablesInAllParameters"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("allIntegrations"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("scenarioSimulation"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("customAgents"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("contextualMemory"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("conditionalRules"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("intelligentSemanticQueries"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("comparativeAnalysis"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("graphGeneration"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("reportGeneration"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("voiceAndTextInteraction"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("privateInformationEnviroment"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("differentLlmsAvailable"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+  ]
+  const documentManagementBilling = [
+    {
+      name: t("anyTypeDocumentation"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("exportMultipleFormats"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("printingSendingInvoice"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("documentPreview"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("documentVersioning"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("identificationQR"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("documentationGeneration"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("billingRecord"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("documentEditor"),
+      free: 'not include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("verifactuSystem"),
+      free: 'not include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("silSystem"),
+      free: 'not include',
+      basic: 'not include',
+      autonomous: 'not include',
+      professional: 'not include',
+      business: 'include',
+      company: 'not include',
+      corporation: 'include',
+    },
+  ]
+
+  const alertsAndNotification = [
+    {
+      name: t("managingInconsitencies"),
+      free: 'not include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("automatedAlerts"),
+      free: 'not include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("internalNotifications"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("calendarEntries"),
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: t("tasks"),
+      free: t('3Cards'),
+      basic: t('unlimited'),
+      autonomous: t('unlimited'),
+      professional: t('unlimited'),
+      business: t('unlimited'),
+      company: t('unlimited'),
+      corporation: t('unlimited'),
+    },
+  ]
+  const infrastructureAndSecurity = [
+    {
+      name: t("storageIncluded"),
+      free: '500 MB',
+      basic: '1 GB',
+      autonomous: '5 GB',
+      professional: '15 GB',
+      business: '50 GB',
+      company: '150 GB',
+      corporation: '300 GB',
+    },
+    {
+      name: t("dailyBackups"),
+      free: 'not include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: 'ISO 27001/9001',
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: 'GDPR',
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+    {
+      name: 'SOC2 Compilant-Ready',
+      free: 'include',
+      basic: 'include',
+      autonomous: 'include',
+      professional: 'include',
+      business: 'include',
+      company: 'include',
+      corporation: 'include',
+    },
+  ]
   const cardsData = [
     {
       title: t("until20Pages"),
@@ -809,41 +802,7 @@ const infrastructureAndSecurity = [
       max: 96599,
       sliding: 50000,
     },
-    // {
-    //   title: t("title7"),
-    //   price: t("price7"),
-    //   min: 60000,
-    //   max: 68599,
-    //   sliding: 60000,
-    // },
-    // {
-    //   title: t("title8"),
-    //   price: t("price8"),
-    //   min: 68600,
-    //   max: 77999,
-    //   sliding: 68600,
-    // },
-    // {
-    //   title: t("title9"),
-    //   price: t("price9"),
-    //   min: 78000,
-    //   max: 86999,
-    //   sliding: 78000,
-    // },
-    // {
-    //   title: t("title10"),
-    //   price: t("price10"),
-    //   min: 87000,
-    //   max: 96599,
-    //   sliding: 87000,
-    // },
-    // {
-    //   title: t("title11"),
-    //   price: t("price11"),
-    //   min: 96600,
-    //   max: 100000,
-    //   sliding: 96600,
-    // },
+
   ];
 
   const getSelectedPlanIndex = () => {
@@ -858,7 +817,6 @@ const infrastructureAndSecurity = [
   const selectedPlan = plansData[selectedPlanIndex];
 
   const tableHeaders = [
-    // { label: "" },
     { label: t(""), key: "" },
     { label: t("free"), key: "free" },
     { label: t("basic"), key: "basic" },
@@ -867,10 +825,7 @@ const infrastructureAndSecurity = [
     { label: t("business"), key: "business" },
     { label: t("company"), key: "company" },
     { label: t("corporation"), key: "corporation" },
-    // { label: "Free" },
-    // { label: "Plus" },
-    // { label: "Pro" },
-    // { label: "Enterprise" },
+
   ];
 
   const cardsAutomatePricing = [
@@ -932,9 +887,9 @@ const infrastructureAndSecurity = [
       </td>
       <td>
         {row.free == "include" ? (
-          <Included height="15px"/>
+          <Included height="15px" />
         ) : row.free == "not include" ? (
-          <NotIncluded height="15px"/>
+          <NotIncluded height="15px" />
         ) : (
           row.free
         )}
@@ -942,9 +897,9 @@ const infrastructureAndSecurity = [
       <td>
         {" "}
         {row.basic == "include" ? (
-          <Included height="15px"/>
+          <Included height="15px" />
         ) : row.basic == "not include" ? (
-          <NotIncluded height="15px"/>
+          <NotIncluded height="15px" />
         ) : (
           row.basic
         )}
@@ -952,9 +907,9 @@ const infrastructureAndSecurity = [
       <td>
         {" "}
         {row.autonomous == "include" ? (
-          <Included height="15px"/>
+          <Included height="15px" />
         ) : row.autonomous == "not include" ? (
-          <NotIncluded height="15px"/>
+          <NotIncluded height="15px" />
         ) : (
           row.autonomous
         )}
@@ -962,9 +917,9 @@ const infrastructureAndSecurity = [
       <td>
         {" "}
         {row.professional == "include" ? (
-          <Included height="15px"/>
+          <Included height="15px" />
         ) : row.professional == "not include" ? (
-          <NotIncluded height="15px"/>
+          <NotIncluded height="15px" />
         ) : (
           row.professional
         )}
@@ -972,9 +927,9 @@ const infrastructureAndSecurity = [
       <td>
         {" "}
         {row.business == "include" ? (
-          <Included height="15px"/>
+          <Included height="15px" />
         ) : row.business == "not include" ? (
-          <NotIncluded height="15px"/>
+          <NotIncluded height="15px" />
         ) : (
           row.business
         )}
@@ -982,9 +937,9 @@ const infrastructureAndSecurity = [
       <td>
         {" "}
         {row.company == "include" ? (
-          <Included height="15px"/>
+          <Included height="15px" />
         ) : row.company == "not include" ? (
-          <NotIncluded height="15px"/>
+          <NotIncluded height="15px" />
         ) : (
           row.company
         )}
@@ -992,9 +947,9 @@ const infrastructureAndSecurity = [
       <td>
         {" "}
         {row.corporation == "include" ? (
-          <Included height="15px"/>
+          <Included height="15px" />
         ) : row.corporation == "not include" ? (
-          <NotIncluded height="15px"/>
+          <NotIncluded height="15px" />
         ) : (
           row.corporation
         )}
@@ -1017,8 +972,7 @@ const infrastructureAndSecurity = [
   }, [sliderValue]);
   React.useEffect(() => {
     const translationId = localStorage.getItem("translationId");
-    document.title = `${
-      translationId
+    document.title = `${translationId
         ?.replace(
           translationId?.slice(
             translationId?.length - 3,
@@ -1027,7 +981,7 @@ const infrastructureAndSecurity = [
           "GPT"
         )
         ?.toUpperCase() || t("facturaGPT")
-    } - ${t("Landing:pricing")}`;
+      } - ${t("Landing:pricing")}`;
   }, []);
 
   return (
@@ -1035,7 +989,7 @@ const infrastructureAndSecurity = [
       <Navbar />
       <div className={styles.containerP}>
         <div className={styles.plansHeader}>
-          <h1 className={styles.plansTitle} style={{width:"100%"}}>{t("plansTitle")}</h1>
+          <h1 className={styles.plansTitle} style={{ width: "100%" }}>{t("plansTitle")}</h1>
           <SubtitleTemplate
             text={
               <>
@@ -1043,47 +997,19 @@ const infrastructureAndSecurity = [
                 <p>{t("subtitle2")}</p>
               </>
             }
-            
+
           />
           <PlanSelector />
           <div className={styles.cardsPlansContainer}>
             <div className={styles.cardsContainer}>
-              {/* {plansData.slice(0, 2).map((plan, index) => (
-                <div key={index} className={styles.card}>
-                  <h3>
-                    {t('plan')} <strong>{plan.title}</strong>
-                  </h3>
-                  <div className={styles.featuresContainer}>
-                    {plan.features.map((feat) => (
-                      <p>
-                        <CheckCircleFeatures /> {feat}
-                      </p>
-                    ))}
-                  </div>
-                  <button
-                    className={plan.buttonType && styles.customButton}
-                    onClick={() =>
-                      navigate(plan.buttonType ? "/contact" : "/freetrial")
-                    }
-                  >
-                    {plan.pricing}
-                    {plan.buttonType ? (
-                      <ArrowDiagonalWhite />
-                    ) : (
-                      <ArrowDiagonalGreen />
-                    )}
-                  </button>
-                </div>
-              ))} */}
+
             </div>
             <div>
               <SubtitleTemplate
                 text={
                   <>
                     <p>{t("taxNotIncluded")}</p>
-                    {/* <p>
-                    {t("cancelAnyTime")}
-                    </p> */}
+
                   </>
                 }
               />
@@ -1108,51 +1034,25 @@ const infrastructureAndSecurity = [
                 </div>
               ))}
 
-              {/* {plansData.slice(2, 5).map((plan, index) => (
-                <div key={index} className={styles.card}>
-                  <h3>
-                    {t('plan')} <strong>{plan.title}</strong>
-                  </h3>
-                  <div className={styles.featuresContainer}>
-                    {plan.features.map((feat) => (
-                      <p>
-                        <CheckCircleFeatures /> {feat}
-                      </p>
-                    ))}
-                  </div>
-                  <button
-                    className={plan.buttonType && styles.customButton}
-                    onClick={() =>
-                      navigate(plan.buttonType ? "/contact" : "/freetrial")
-                    }
-                  >
-                    {plan.pricing}
-                    {plan.buttonType ? (
-                      <ArrowDiagonalWhite />
-                    ) : (
-                      <ArrowDiagonalGreen />
-                    )}
-                  </button>
-                </div>
-              ))} */}
+
             </div>
           </div>
         </div>
 
-<div className={styles.infoCardsData}>
-  <h3 className={styles.extractionAndStructuring}><strong className={styles.black}>{t('extractionAnd')}</strong> {' '} <strong className={styles.green}>{t('structuring')}</strong> {' '} {t('ofTheInformation')}</h3>
-  <p>{t('recognizeAllParameters')}</p>
-</div>
+        <div className={styles.infoCardsData}>
+          <h3 className={styles.extractionAndStructuring}><strong className={styles.black}>{t('extractionAnd')}</strong> {' '} <strong className={styles.green}>{t('structuring')}</strong> {' '} {t('ofTheInformation')}</h3>
+          <p>{t('recognizeAllParameters')}</p>
+        </div>
 
         <div className={styles.infoContainer}>
-        <h3>
-          {displayValue} {displayValue !== t('evenMore') && <span>/ {t('month')}</span>}
-        </h3>
-        
-        {additionalInfo == t('contactSales') ? (
-          <Button headerStyle={{width:'100%',borderRadius:"99px",padding:"8px 12px",height:'47px'}}>{t('contactWithSales')} <img src={diagonalArrow} /></Button>
-        ) :<p>{additionalInfo}</p> }
-      </div>
+          <h3>
+            {displayValue} {displayValue !== t('evenMore') && <span>/ {t('month')}</span>}
+          </h3>
+
+          {additionalInfo == t('contactSales') ? (
+            <Button headerStyle={{ width: '100%', borderRadius: "99px", padding: "8px 12px", height: '47px' }}>{t('contactWithSales')} <img src={diagonalArrow} /></Button>
+          ) : <p>{additionalInfo}</p>}
+        </div>
         <div className={styles.parent}>
           {cardsData.map((card, index) => (
             <div className={styles.pricingCardContainer}>
@@ -1189,19 +1089,18 @@ const infrastructureAndSecurity = [
           text={
             <>
               <p>“{t("companiesLost8minutes")}</p>
-              {/* <p>{t("doItInSeconds")}</p> */}
             </>
           }
         />
-          <h2 className={styles.plansTitle}>{t('with')} {' '} <strong>FacturaGPT</strong> {' '} <strong className={styles.green}>{t('youSave')}</strong>  {' '} {t('moreThan')} <strong>[xxx€] {t('perYear')}</strong> {' '} — <strong className={styles.green}>{t('equivalentToRecovering')}</strong> <strong>[YYY€] {t('perHour')}</strong>”</h2>
-          <SubtitleTemplate
-            text={
-              <>
-                <p className={styles.whatInclude}><span>{t("whatInclude")}</span> {' '} {t('everyPlan')}</p>
-                <p>{t("easilyViewFeaturesLevel")}</p>
-              </>
-            }
-            />
+        <h2 className={styles.plansTitle}>{t('with')} {' '} <strong>FacturaGPT</strong> {' '} <strong className={styles.green}>{t('youSave')}</strong>  {' '} {t('moreThan')} <strong>[xxx€] {t('perYear')}</strong> {' '} — <strong className={styles.green}>{t('equivalentToRecovering')}</strong> <strong>[YYY€] {t('perHour')}</strong>”</h2>
+        <SubtitleTemplate
+          text={
+            <>
+              <p className={styles.whatInclude}><span>{t("whatInclude")}</span> {' '} {t('everyPlan')}</p>
+              <p>{t("easilyViewFeaturesLevel")}</p>
+            </>
+          }
+        />
         <div className={styles.benefitsTable}>
           <h3 className={styles.tablesTitle}>{t('accesTeamCommunity')}</h3>
           <DynamicTable
@@ -1245,7 +1144,7 @@ const infrastructureAndSecurity = [
           />
         </div>
       </div>
-      <FAQ father={'pricing'} showContactButton={true}/>
+      <FAQ father={'pricing'} showContactButton={true} />
 
       <h1 className={styles.reviewsTitle}>{t("JoinUsToday")}</h1>
       <SubtitleTemplate
@@ -1314,10 +1213,6 @@ const infrastructureAndSecurity = [
           </div>
         </div>
       </div>
-      {/* <SubtitleTemplate
-        stylesProp={{ maxWidth: "800px" }}
-        text={t("oneStepCloser")}
-      /> */}
 
       <a href="/freetrial" className={styles.startButton}>
         {t("freeTrial")} <img src={diagonalArrow} />

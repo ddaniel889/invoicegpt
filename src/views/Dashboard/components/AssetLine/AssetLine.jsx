@@ -1,14 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
 import styles from "./AssetLine.module.css";
-// import minus from "../../assets/minus.svg";
-// import Tags from "../Tags/Tags";
-// import tagIcon from "../../assets/tagIcon.svg";
 import { ReactComponent as GrabIcon } from "../../assets/grabIcon.svg";
 import { ReactComponent as UpdateIcon } from "../../assets/updateIcon.svg";
 import { ReactComponent as CheckedAssetLine } from "../../assets/checkedAssetLine.svg";
 import { ReactComponent as TitleFileIcon } from "../../assets/titleFileIcon.svg";
 import { ReactComponent as ClipIcon } from "../../assets/clipIcon.svg";
-// import { ReactComponent as GreenCopyIcon } from "../../assets/greenCopyIcon.svg";
 import { ReactComponent as TitleFileThirdIcon } from "../../assets/titleFileThirdIcon.svg";
 import { ReactComponent as PencilFileIcon } from "../../assets/pencilFileIcon.svg";
 import { useSortable } from "@dnd-kit/sortable";
@@ -18,36 +14,19 @@ import { resizeImage } from "../../../../utils/resizeImage";
 import ChangeImage from "../ChangeImage/ChangeImage";
 import { setAsset, setFatherNewAsset, setIdFatherNewAsset } from "@src/slices/assetsSlices";
 import { createAsset, updateAsset } from "../../../../actions/assets";
-// import { ReactComponent as Pencil } from "../../assets/pencilEdit.svg";
 import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useLocation, useParams } from "react-router-dom";
-// import jsxRuntime from "react/jsx-runtime";
 import NewTag from "../NewTag/NewTag";
 
 const AssetLine = ({
   article,
   id,
-  // articlesEditing,
-  // editBaseImport,
-  // editQuantity,
-  // editTotal,
-  // toggleArticleEditing,
-  // handleDeleteActivo,
-  // setShowTaxModal,
-  // setShowDiscountModal,
-  // handleEditBaseImport,
-  // handleEditQuantity,
-  // handleEditTotal,
   handleInputChange,
-  // handleDeleteAsset,
-  // setNewAsset,
   taxQuantity,
   editingTax,
-  // handleInputChangeDiscount,
   editingDiscount,
   discountQuantity,
-  // setSelectedAssetLine,
   expanded,
   toggleExpanded,
   index,
@@ -73,7 +52,6 @@ const AssetLine = ({
   };
 
   const [imageAsset, setImageAsset] = useState(null);
-  // const [editing, setEditing] = useState(false)
   const placeholder = "0,00"
   const [copyClipboard, setCopyclipboard] = useState(false)
   const [editingFileTitle, setEditingFileTitle] = useState(false)

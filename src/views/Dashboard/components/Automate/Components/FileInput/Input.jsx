@@ -70,14 +70,11 @@ const EditableInput = ({
     setEditable(!editable);
   };
 
-  // const label = "Nombre de la Automatización";
-  // const placeholder = `${t('automation')} 1`;
   const options = true;
   const readOnly = false;
   const labelOptions = false;
   const type = "text";
   const initialValue = configuration?.inputValue || "";
-  // const isTextarea = false;
   const typeclient = false;
   const verify = false;
   const name = t('automation');

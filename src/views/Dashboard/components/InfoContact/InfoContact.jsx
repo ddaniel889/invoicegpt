@@ -11,7 +11,6 @@ import EditableInput from "../../screens/Contacts/EditableInput/EditableInput";
 import FlagPhoneDropdown from "../FlagPhoneDropdown/FlagPhoneDropdown";
 import { useTranslation } from "react-i18next";
 const InfoContact = ({ 
-  // idFile, 
   stateContact, 
   setStateContact 
 }) => {

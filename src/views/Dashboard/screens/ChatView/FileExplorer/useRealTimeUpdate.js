@@ -8,35 +8,29 @@ export const useRealTimeUpdate = (filePath, content, onUpdate) => {
   const lastContentRef = useRef('');
 
   const debouncedUpdate = useCallback((newContent) => {
-    // Limpiar el timeout anterior
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
     }
 
-    // Solo actualizar si el contenido realmente cambió
     if (newContent !== lastContentRef.current) {
       lastContentRef.current = newContent;
       
-      // Actualizar Redux inmediatamente para tiempo real
       dispatch(setAppFileContent({ path: filePath, content: newContent }));
       
-      // Llamar al callback de actualización con debounce
       timeoutRef.current = setTimeout(() => {
         if (onUpdate) {
           onUpdate(newContent);
         }
-      }, 1000); // 1 segundo de debounce para el backend
+      }, 1000); 
     }
   }, [filePath, dispatch, onUpdate]);
 
-  // Efecto para actualizar cuando cambie el contenido
   useEffect(() => {
     if (content !== undefined && filePath) {
       debouncedUpdate(content);
     }
-  }, [content, filePath]); // Removido debouncedUpdate de las dependencias
+  }, [content, filePath]); 
 
-  // Limpiar timeout al desmontar
   useEffect(() => {
     return () => {
       if (timeoutRef.current) {

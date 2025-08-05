@@ -84,7 +84,6 @@ const AccountsDashboard = () => {
   const [localAccounts, setLocalAccounts] = useState([]);
   const [localTotalAccounts, setLocalTotalAccounts] = useState();
   const [showPopupCharge, setShowPopupCharge] = useState(false)
-  // console.log('filteredAccounts', filteredAccounts)
 
   useEffect(() => {
     setLocalTotalAccounts(totalAccounts);
@@ -98,7 +97,6 @@ const AccountsDashboard = () => {
   });
 
   const [lastSelectedOption, setLastSelectedOption] = useState(null)
-  // console.log('lastSelectedOption', lastSelectedOption)
 
   const options = [
     {
@@ -348,13 +346,8 @@ const AccountsDashboard = () => {
   const tableHeaders = [
     { label: t("tableCol1"), key: "tableCol1" },
     { label: t("pin"), key: "pin" },
-    // { label: t("tableCol4"), key: "monthly" },
-    // { label: t("referenceCode"), key: "referenceCode" },
     { label: t("paymethod"), key: "paymethod" },
     { label: t("statusLastInvoice"), key: "statusLastInvoice" },
-    // { label: t("documents"), key: "documents" },
-    // { label: t("contacts"), key: "contacts" },
-    // { label: t("assets"), key: "assets" },
     { label: t("monthly"), key: "monthly" },
     { label: t("total"), key: "total" },
   ];
@@ -412,10 +405,6 @@ const AccountsDashboard = () => {
     const formattedData = accountsInfoSelecteds.map(acc => ({
       Nombre: acc.email,
       tokenGPT: acc.tokenGPT,
-      // referralCode: acc.referralCode,
-      // documents: acc.docs.length,
-      // contacts: acc.contacts.length,
-      // assets: acc.assets.length,
       tokenMonth: acc.tokenMonth,
       tokenTotal: acc.tokenTotal,
 
@@ -435,13 +424,9 @@ const AccountsDashboard = () => {
   const paymentMethodIcons = {
     visa: <div className={styles.paymentMethodIconsContainer}>
       <img src={visa} alt="Visa" />
-      {/* <img src={mastercard} alt="Mastercard" /> */}
-      {/* <img src={americanexpress} alt="American Express" /> */}
     </div>,
     creditCard: <div className={styles.paymentMethodIconsContainer}>
-      {/* <img src={visa} alt="Visa" /> */}
       <img src={mastercard} alt="Mastercard" />
-      {/* <img src={americanexpress} alt="American Express" /> */}
     </div>,
     paypal: <div className={styles.paymentMethodIconsContainer}><img src={paypal} alt="Paypal" /></div>,
     gPay: <div className={styles.paymentMethodIconsContainer}><img src={gpay} alt="GPay" /></div>,
@@ -449,7 +434,6 @@ const AccountsDashboard = () => {
       <img src={metamask} alt="Metamask" />
       <img src={coinbase} alt="Coinbase" />
     </div>,
-    // Agrega más según necesites
   };
 
   const renderRow = (row, index, onSelect) => (
@@ -537,21 +521,8 @@ const AccountsDashboard = () => {
           </div>
         </div>
       </td>
-      {/* <td>
-        {row?.PIN}
-      </td> */}
-      {/* <td>
-        <div className={styles.gapDiv}>
-          <img src={openEmail} alt="Email" className={styles.icon} />
-          {row.tokenEmail}
-        </div>
-        <div className={styles.gapDiv}>
-          <img src={circuit} alt="circuit" className={styles.icon} />
-          {row.tokenGPT}
-        </div>
-      </td> */}
+   
 
-      {/* <td onClick={() => resetProcessedEmails(row)}> */}
       <td >
         {" 1234"}
         {row?.referralCode || ""}
@@ -565,16 +536,13 @@ const AccountsDashboard = () => {
 
           if (!methodToUse) return null;
 
-          // Selecciona el icono basado en el tipo de tarjeta
           const Icon =
-            // paymentMethodIcons[methodToUse.type] || <DefaultCardIcon />;
             paymentMethodIcons[methodToUse.type] || null;
 
           return (
             <div className={styles.paymentMethodInfo}>
               <div className={styles.iconAndType}>
                 <span className={styles.icon}>{Icon}</span>
-                {/* <span className={styles.type}>{methodToUse.type}</span> */}
               </div>
 
               <div className={styles.cardInfo}>
@@ -591,18 +559,7 @@ const AccountsDashboard = () => {
       <td>
         <span className={`${styles[row?.statusLastInvoice]} ${styles.statusLastInvoice}`}>{t(row?.statusLastInvoice)}</span>
       </td>
-      {/* <td onClick={() => resetProcessedEmails(row)}>
-        {" "}
-        {row?.docs?.length || "0"}
-      </td>
-      <td onClick={() => resetProcessedEmails(row)}>
-        {" "}
-        {row?.assets?.length || "0"}
-      </td>
-      <td onClick={() => resetProcessedEmails(row)}>
-        {" "}
-        {row?.contacts?.length || "0"}
-      </td> */}
+
       <td>{parseFloat(row?.tokenTotal || 0).toFixed(2)}€</td>
       <td>{parseFloat(row?.tokenMonth || 0).toFixed(2)}€</td>
 

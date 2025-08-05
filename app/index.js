@@ -1,7 +1,6 @@
 const VERSION = 1;
 const http = require("http");
 const express = require("express");
-// const session = require('express-session')
 
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
@@ -23,16 +22,6 @@ const fs = require("fs");
 
 require("dotenv").config();
 
-// app.use(session({
-//   secret: 'super_secret_key_change_in_production',
-//   resave: true,
-//   saveUninitialized: false,
-//   cookie: {
-//     secure: false, 
-//     httpOnly: true,
-//     maxAge: 24 * 60 * 60 * 1000 
-//   }
-// }))
 
 app.use(cors());
 app.use((req, res, next) => {
@@ -92,15 +81,6 @@ app.get('/api/viewer/:userId/:chatId/:appId?', async (req, res) => {
     const { userId, chatId, appId } = req.params;
 
 
-    // console.log('template', template);
-    // return false
-    // const appId = 'new-app';
-    console.log('appid', {
-      userId,
-      chatId,
-      appId
-    })
-
     if (userId == 'undefined' || chatId == 'undefined' || appId == 'undefined') {
       return res.status(404).send('Chat not found');
     }
@@ -113,26 +93,15 @@ app.get('/api/viewer/:userId/:chatId/:appId?', async (req, res) => {
       }
     })
 
-    console.log('chat', chat.docs.length)
-    // return false
+
 
     let files = {}
 
-    // for (const doc of chat.docs) {
-    //   try {
-    //     console.log('delete', doc._id, doc._rev)
-    //     await dbChat.destroy(doc._id, doc._rev);
-    //   } catch (err) {
-    //     console.error('Error deleting doc:', err);
-    //   }
-    // }
-    // return false
+
 
     if (chat.docs.length > 1) {
-      // Get all docs except the first one
       const docsToDelete = chat.docs.slice(1);
       
-      // Delete each doc
       for (const doc of docsToDelete) {
         try {
           await dbChat.destroy(doc._id, doc._rev);
@@ -141,23 +110,17 @@ app.get('/api/viewer/:userId/:chatId/:appId?', async (req, res) => {
         }
       }
 
-      // Use files from the first doc
       files = chat.docs[0].files;
     }
 
     if (chat.docs.length === 0) {
-      console.log('Crer la app');
 
-      // Create new app based on react-app template from projects.json
       const projectsPath = path.join(__dirname, '../public/examples/projects.json');
       const projectsData = JSON.parse(fs.readFileSync(projectsPath, 'utf8'));
       
       const reactAppTemplate = projectsData.projects.find(p => p.id === appId);
 
-      console.log('reactAppTemplate', reactAppTemplate);
-
     
-      // return false
       
       if (!reactAppTemplate) {
         return res.status(500).send('Template not found');
@@ -171,28 +134,21 @@ app.get('/api/viewer/:userId/:chatId/:appId?', async (req, res) => {
         updatedAt: new Date().toISOString(),
       };
 
-      // Load template files
       for (const filePath of reactAppTemplate.files) {
         const templateFilePath = path.join(__dirname, `../public/examples/${appId}`, filePath);
         if (fs.existsSync(templateFilePath)) {
           const content = fs.readFileSync(templateFilePath, 'utf8');
-          // newApp.files[filePath] = content;
           files[filePath] = content;
         }
       }
 
       
       newApp.files = files;
-      // console.log('newApp', newApp);
-      // return false
 
       await dbChat.insert(newApp);
-      // return res.status(404).send('Chat not found');
     } else { 
       files = chat.docs[0].files;
     }
-
-    console.log('files', files)
 
 
     const jsxFiles = {};
@@ -260,7 +216,7 @@ app.get('/api/viewer/:userId/:chatId/:appId?', async (req, res) => {
       const cleanCodeFromString = (codeString) => {
         return codeString
           .replace(/import\s+(?:(?:\{[^}]*\}|\*\s+as\s+\w+|\w+)\s*,?\s*)*\s*from\s+['"][^'"]+['"];?\s*/g, '')
-          .replace(/import\s+['"][^'"]+['"];?\s*/g, '') // Imports sin from
+          .replace(/import\s+['"][^'"]+['"];?\s*/g, '') 
           .replace(/export\s+(?:default\s+)?(?:class|const|let|var|interface|type)\s+[^{]+(?!\s*=\s*(?:function|\([^)]*\)\s*=>))/g, '')
           .replace(/export\s+function\s+(\w+)/g, (match, funcName) => {
             return match.replace(/export\s+/, '');
@@ -360,7 +316,6 @@ app.get('/api/viewer/:userId/:chatId/:appId?', async (req, res) => {
 
     let fullCode = cleanCode(combineCode());
 
-    console.log('fullCode', fullCode)
     const serverTransformed = babel.transformSync(fullCode, {
       presets: [
         ['@babel/preset-env', {
@@ -434,7 +389,6 @@ app.get('/api/viewer/:userId/:chatId/:appId?', async (req, res) => {
             ${clientCode}
             document.addEventListener('DOMContentLoaded', () => {
               setTimeout(() => {
-                console.log('renderizando en cliente');
                 const root = ReactDOM.createRoot(document.getElementById('root'));
                 root.render(React.createElement(App));
               }, 100);
@@ -445,7 +399,7 @@ app.get('/api/viewer/:userId/:chatId/:appId?', async (req, res) => {
       `);
 
   } catch (error) {
-    console.log('error', error);
+    console.error('error', error);
   }
 });
 
@@ -456,35 +410,12 @@ app.get('/api/viewer/:userId/:chatId/:appId?', async (req, res) => {
 const PORT = 3006;
 server.listen(PORT, () => {
 
-  console.log("Server is running on port 3006");
   const isProduction = process.argv.includes('-pro');
 
 
 
-  // if (isProduction) {
   if (true) {
-    // const { exec } = require('child_process');
-
-    // validAutomate();
-
-    // exec('pm2 start backend -f', (error, stdout, stderr) => {
-    //   if (error) {
-    //     console.error(`Error starting frontend: ${error}`);
-    //   }
-    // });
-
-    // exec('pm2 list | grep monitor', (error, stdout, stderr) => {
-    //   if (stdout.includes('online')) {
-    //     return;
-    //   }
-
-    //   exec('pm2 start monitor.js -f --name monitor', (error, stdout, stderr) => {
-    //     if (error) {
-    //       console.error(`Error starting monitor: ${error}`);
-    //       return;
-    //     }
-    //   });
-    // });
+    
   }
 });
 

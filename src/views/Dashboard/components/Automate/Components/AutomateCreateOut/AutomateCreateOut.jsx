@@ -272,7 +272,6 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
   });
 
   const [lastSelectedOption, setLastSelectedOption] = useState(null)
-  // console.log('lastSelectedOption', lastSelectedOption)
 
   const options = [
     {
@@ -460,127 +459,7 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
   return <Component {...sharedProps} {...extraProps} />;
 })()}
 
-      {/* {showAddConnection &&
-        (() => {
-          switch (type) {
-            case "esPúblico Gestiona":
-              return (
-                <OutDefaultModalAddConnection
-                  close={() => setShowAddConnection(false)}
-                  addConnection={addConnection}
-                  type={type}
-                  iconType={iconType}
-                  setQuestion={setQuestion}
-                  selectedAgent={selectedAgent}
-                />
-              );
-            case "Google Sheets":
-              return (
-                <ModalAddConnection
-                  close={() => setShowAddConnection(false)}
-                  addConnection={addConnection}
-                  type={type}
-                  IconLogin={GmailEnG}
-                  textLogin={t("signinWithGoogle")}
-                  iconType={iconType}
-                  IconHeader={IconHeaderModAddConnection}
-                  setQuestion={setQuestion}
-                  selectedAgent={selectedAgent}
-                />
-              );
-            case "XML":
-              return (
-                <OutDefaultModalAddConnection
-                  close={() => setShowAddConnection(false)}
-                  addConnection={addConnection}
-                  type={type}
-                  iconType={iconType}
-                  setQuestion={setQuestion}
-                  selectedAgent={selectedAgent}
-                />
-              );
-            case "Odoo":
-              return (
-                <OutDefaultModalAddConnection
-                  close={() => setShowAddConnection(false)}
-                  addConnection={addConnection}
-                  type={type}
-                  iconType={iconType}
-                  setQuestion={setQuestion}
-                  selectedAgent={selectedAgent}
-                />
-              );
-            case "Wolters":
-              return (
-                <OutDefaultModalAddConnection
-                  close={() => setShowAddConnection(false)}
-                  addConnection={addConnection}
-                  type={type}
-                  iconType={iconType}
-                  setQuestion={setQuestion}
-                  selectedAgent={selectedAgent}
-                />
-              );
-            case "Agencia Tributaria":
-              return (
-                <LeyAntifraudeModalAddConnection
-                  close={() => setShowAddConnection(false)}
-                  addConnection={addConnection}
-                  type={type}
-                  iconType={iconType}
-                  IconHeader={IconHeaderModAddConnection}
-                  setQuestion={setQuestion}
-                  selectedAgent={selectedAgent}
-                />
-              );
-            case "Notificaciones Whatsapp":
-              return (
-                <OutDefaultModalAddConnection
-                  close={() => setShowAddConnection(false)}
-                  addConnection={addConnection}
-                  type={type}
-                  iconType={iconType}
-                  setQuestion={setQuestion}
-                  selectedAgent={selectedAgent}
-                />
-              );
-            case "Holded":
-              return (
-                <OutDefaultModalAddConnection
-                  close={() => setShowAddConnection(false)}
-                  addConnection={addConnection}
-                  type={type}
-                  iconType={iconType}
-                  setQuestion={setQuestion}
-                  selectedAgent={selectedAgent}
-                />
-              );
-            case "FTP":
-              return (
-                <FTPModalAddConnection
-                  close={() => setShowAddConnection(false)}
-                  addConnection={addConnection}
-                  type={type}
-                  IconType={iconType}
-                  setQuestion={setQuestion}
-                  selectedAgent={selectedAgent}
-                />
-              );
-            case "Telematel":
-              return (
-                <ModalAddConnection
-                  type={type}
-                  IconHeader={IconHeaderModAddConnection}
-                  close={() => setShowAddConnection(false)}
-                  setQuestion={setQuestion}
-                  selectedAgent={selectedAgent}
-                />
-              );
-            default:
-              return null;
-          }
-        })()} */}
-   
+     
 {showEndPointVariables && (
   <AddConnectionModal
     close={() => dispatch(setShowEndPointVariables(false))}
@@ -615,21 +494,10 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
                   >
                     <img src={KIcon} alt="kIcon" />
                   </div>
-                  {/* <FiltersDropdownContainer
-                    setSelectedFilters={setSelectedOption}
-                    selectedFilters={selectedOption}
-                    options={options}
-                    setLastSelectedOption={setLastSelectedOption}
-                  /> */}
+                 
                 </>
               </SearchIconWithIcon>
-      {/* <input
-        type="text"
-        placeholder={t("searchVariable")}
-        value={searchEndpoint}
-        onChange={(e) => setSearchEndpoint(e.target.value)}
-        className={styles.searchEndpointInput}
-      /> */}
+     
 
       {filteredVariables.length === 0 ? (
         <div className={styles.variableContainer}>
@@ -658,19 +526,6 @@ const filteredVariables = allVariablesFromEnPoint.filter((variable) =>
   </AddConnectionModal>
 )}
 
-{/* {showVariableModal && (
-        <VariableModal
-          setShowVariableModal={setShowVariableModal}
-          VariableModal={showVariableModal}
-          type={typeVariableModal}
-          fromAutomateOut={"SelectCategoryAndConcept"}
-          bgCustom={{
-            transform: 'translate(-21%, -14%)',
-            height:'102vh',
-            width: '102vw'
-          }}
-          />
-      )} */}
 
       {showGmailModalAddConnection && (
         <ModalAddConnection

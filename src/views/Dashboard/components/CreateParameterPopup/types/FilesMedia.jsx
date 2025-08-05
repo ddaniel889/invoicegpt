@@ -66,7 +66,6 @@ const FilesMedia = ({
       files: prev.files.filter((file) => file.id !== idToRemove),
     }));
   };
-  console.log("parameterData.files", parameterData.files);
 
   const fileIcons = {
     image: ["jpg", "jpeg", "png", "gif", "webp"],

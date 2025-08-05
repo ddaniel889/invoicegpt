@@ -206,7 +206,6 @@ export default function InvoicePanel() {
   }, [selectedFileS3]);
   const { userFiles } = useSelector((state) => state.scaleway);
   const [selectedFile, setSelectedFile] = useState(null);
-  console.log('userFiles',userFiles)
   useEffect(() => {
     if (userFiles && id) {
       let found = userFiles.find(file => file.Key.includes(id));

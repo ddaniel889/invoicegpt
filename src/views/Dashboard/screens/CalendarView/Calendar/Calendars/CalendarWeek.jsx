@@ -267,18 +267,7 @@ const CalendarWeek = ( {scrollX}) => {
 
 	return (
 		<table ref={calendarDayRef} className={styles.calendarWeek} border='1'>
-			{/* <div
-				className={styles.leftTimezone}
-				style={{
-					top: `${timezonePosition.top}px`,
-					left: `${timezonePosition.left}px`,
-					position: 'fixed',
-				}}
-			>
-				{selectedCalendarData.timezone
-					? selectedCalendarData.timezone.match(/\(([^)]+)\)/)[1]
-					: 'GMT+01:00'}
-			</div> */}
+
 			<thead>
 				<tr>
 					<th className={styles.firstTh}>

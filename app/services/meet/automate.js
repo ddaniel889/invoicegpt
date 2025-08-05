@@ -10,7 +10,6 @@ const meetAutomate = async ({
     conf
 }) => {
     try {
-        console.log('automate')
 
         await assistantAgent({
             res,
@@ -20,7 +19,6 @@ const meetAutomate = async ({
             userId: id,
             agentId,
             chatId,
-            // threadId,
             action: {
                 text: `Gracias por proporcionar la información. Ahora puedes crear o actualizar la automatización.`,
                 automate: [{
@@ -101,7 +99,7 @@ const meetAutomate = async ({
         })
         return false
     } catch (error) {
-        console.log(error)
+        console.error(error)
     }
 }
 

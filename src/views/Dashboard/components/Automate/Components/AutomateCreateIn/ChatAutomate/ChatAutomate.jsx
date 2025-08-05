@@ -40,7 +40,6 @@ const ChatAutomate = ({stateDoc,type,configuration}) => {
   
   
     useEffect(() => {
-    //   stateDoc?._id ? setLocalAgentId(stateDoc?._id) : setLocalAgentId(id);
       if (!agents.length > 0) {
         const fn = async () => {
           let agents = await dispatch(getAgents({}));
@@ -97,7 +96,6 @@ const ChatAutomate = ({stateDoc,type,configuration}) => {
     const [tokenOutput, setTokenOutput] = useState(0)
     const [timeToFinishResponse, setTimeToFinishResponse] = useState(0)
     const [showInfoMessage, setShowInfoMessage] = useState(false)
-    // const [itemsSelected, setItemsSelected] = useState([])
     const [messages, setMessages] = useState([]);
   
     const [isPaused, setIsPaused] = useState(false);

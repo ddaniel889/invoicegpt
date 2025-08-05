@@ -177,7 +177,7 @@ const [symbolSelected, setSymbolSelected] = useState("$");
     Português: "pt",
   };
   
-  const langCode = languageMap[i18n.language] || "es"; // por defecto en inglés
+  const langCode = languageMap[i18n.language] || "es";
 
   useEffect(() => {
  const getLastPay = async () => {
@@ -202,12 +202,11 @@ const [symbolSelected, setSymbolSelected] = useState("$");
     useEffect(() => {
       const fetchInvoices = async () => {
         const res = await dispatch(getAllInvoices());
-        console.log('test',res)
         setInvoices(res?.payload?.invoices)
       };
     
       fetchInvoices();
-    }, []); // opcional incluir 'dispatch' en dependencias
+    }, []); 
 
     const handleConfigurationChange = (field, value, index = null, filterIndex = null) => {
       setConfiguration(prev => {
@@ -220,7 +219,6 @@ const [symbolSelected, setSymbolSelected] = useState("$");
             const updatedFilters = [...label.filters];
             const filter = { ...updatedFilters[filterIndex] };
     
-            // ✅ Soporte toggle para 'variables' en filtros
             if (field === "variables") {
               const currentArray = Array.isArray(filter.variables) ? [...filter.variables] : [];
               const exists = currentArray.some(v => v._id === value._id);
@@ -229,14 +227,12 @@ const [symbolSelected, setSymbolSelected] = useState("$");
                 ? currentArray.filter(v => v._id !== value._id)
                 : [...currentArray, value];
             } else {
-              // Resto de campos normales en filtros
               filter[field] = value;
             }
     
             updatedFilters[filterIndex] = filter;
             label.filters = updatedFilters;
           }
-          // ✅ Soporte original para campos directos en label
           else if (["plainTextLabels", "labels", "variables"].includes(field)) {
             label[field] = value;
           }
@@ -249,7 +245,6 @@ const [symbolSelected, setSymbolSelected] = useState("$");
           };
         }
     
-        // ✅ Fallback global
         return {
           ...prev,
           [field]: value
@@ -259,9 +254,6 @@ const [symbolSelected, setSymbolSelected] = useState("$");
 
     const handleActiveHelp = async () => {
       await dispatch(finishTutorial())
-      // await dispatch(loginToManager({
-      //   accessToken: userData?.accessToken,
-      // }))
       dispatch(setTutorialAgain(true))
     }
     
@@ -335,16 +327,7 @@ const [symbolSelected, setSymbolSelected] = useState("$");
       </div>
 
       <div className={styles.labelGeneral}>
-        {/* <div className={`${styles.row} ${styles.editButton}`}>
-          <Button
-            type="button"
-            action={() =>
-              setEditingLabel((prev) => ({ ...prev, language: !prev.language }))
-            }
-          >
-            {editingLabel.language ? t('save') : t('edit')}
-          </Button>
-        </div> */}
+   
         <div className={styles.row}>
           <p>{t('language')}</p>
           <DropdownFlags
@@ -392,18 +375,7 @@ const [symbolSelected, setSymbolSelected] = useState("$");
         </div>
       </div>
       <div className={styles.labelGeneral}>
-       {/* <div className={`${styles.row} ${styles.editButton}`}>
-          <Button
-            type="button"
-              action={() =>
-            {
-              setEditingCurrency((prev) => !prev)
-            }
-            }
-          >
-            {editingCurrency ? t('save') : t('edit')}
-          </Button>
-        </div>*/}
+ 
         <div className={styles.row}>
           <p>{t('badge')}</p>
           <div

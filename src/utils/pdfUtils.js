@@ -3,7 +3,6 @@ import apiBackend from "../apiBackend";
 
 export const handleFileUpload = async (file, location,nameDoc,id,type,infoBill,currentPath) => {
 
-  console.log('entra aca handleFileUpload')
 
   const formData = new FormData();
   formData.append("pdf", file);
@@ -139,7 +138,6 @@ export const fetchMetadataPDF = async (currentId) => {
 
 export const weighFolder = async (currentPath) => {
   if (!currentPath) return false;
-  console.log('esto es currentPath', currentPath)
   try {
     const user = localStorage.getItem("user");
     if (!user) return false;
@@ -189,7 +187,6 @@ export const deletePDF = async (Key) => {
 
 export const deleteManyPDF = async (currentPath) => {
   if (!currentPath) return false;
-  console.log('esto es currentPath', currentPath)
   try {
     const user = localStorage.getItem("user");
     if (!user) return false;

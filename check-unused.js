@@ -26,7 +26,7 @@ const listAllFiles = (dir, allFiles = []) => {
     includeNpm: false,
     fileExtensions: EXTENSIONS.map(ext => ext.replace('.', '')),
     alias: {
-      '@': SRC_DIR, // si usas @ como alias
+      '@': SRC_DIR, 
     },
   });
 

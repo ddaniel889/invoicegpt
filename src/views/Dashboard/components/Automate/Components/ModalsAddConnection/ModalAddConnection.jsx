@@ -31,7 +31,6 @@ const ModalAddConnection = ({
   TextLogin2,
   customCss,
   addType,
-  // setQuestion,
   selectedAgent
 }) => {
   const dispatch = useDispatch();
@@ -74,13 +73,11 @@ const ModalAddConnection = ({
     const isAppPasswordProvided = appPassword.trim() !== "";
     if (type === "Gmail" || type === "Outlook") {
       if (!isEmailValid) {
-        // setErrorPopup(t("invalidEmailAddress"));
         dispatch(setAddConnectionAutomationsByGmail());
         return;
       }
 
       if (!isAppPasswordProvided) {
-        // setErrorPopup(t("appPasswordRequired"));
         dispatch(setAddConnectionAutomationsByGmail());
         return;
       }
@@ -94,7 +91,6 @@ const ModalAddConnection = ({
       dispatch(setAddConnectionAutomationsByGmail(connection));
       const resp = await dispatch(addAuth(connection));
     } else if (type === "Telematel") {
-      console.log(' telematel 123455')
       if (!isAppPasswordProvided) {
         setErrorPopup(t("appPasswordRequired"));
         return;
@@ -112,7 +108,6 @@ const ModalAddConnection = ({
       dispatch(setAddConnectionAutomationsByGmail(connection));
       const resp = await dispatch(getTelematelToken(connection)).unwrap();
 
-      console.log(' resp for telematel', resp)
       if (resp && resp.success) {
         setLoaderTelematel(false);
         setCheckTelematel(true);
@@ -131,10 +126,8 @@ const ModalAddConnection = ({
 
   const handleAuth = async () => {
     const currentHost = window.location.origin;
-    console.log('este es el type:',type)
     if (type === "Outlook") {
       window.location.href = `${apiUrl}/api/automate/outlookAuth?id=${userId}&from=${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
-      // window.location.href = `${currentHost === "http://localhost:3005" ? "http://localhost:3006" : "https://facturagpt.com"}/api/automate/outlookAuth/${userId}/${currentHost === "http://localhost:3005" ? "dev" : "prod"}`;
     } else if (type === "Google Drive") {
       window.location.href = `${apiUrl}/api/automate/driveAuth?id=${userId}`;
     } else if (type === "One Drive") {
@@ -188,30 +181,14 @@ const ModalAddConnection = ({
               childrenLeft={
                 <Button headerStyle={{ all: "unset" }}
                   action={() => {
-                    console.log('type1234', type)
                     dispatch(setQuestion({
                       type: 'automationQuestion',
                       typeAutomate: type,
                     }))
 
-                    
-                    // if (selectedAgent._id) {
-                    console.log('qqqq', type)
-                    // navigate(`/admin/chat/${selectedAgent._id}/${uuidv4()}`, {
-                    // navigate(`/admin/chat/undefined`, {
-                    //   state: {
-                    //     // rowId: `${t('automationQuestion', { type })}`,
-                    //     typeAutomate: type,
-                    //     // selectedAgentState: selectedAgent
-                    //   },
-                    // });
 
                     dispatch(setShowModal('selectAgent'))
-                    // }else{
-                    //   dispatch(setShowModal('selectAgent'))
-                    // }
-                    // setShowSelectAgent(true)
-
+           
                   }}>
 
                   <MoreInfoIcon className={styles.moreInfoContainer} />
@@ -387,7 +364,6 @@ const ModalAddConnection = ({
                 {(type !== "Telematel" && type !== "SMTP" && type !== "Outlook") && (
                   <Button
                     action={handleAddConnection}
-                  // headerStyle={{ marginTop: "20px" }}
                   >
                     {!globalState.loading &&
                       !globalState.addConnectionAutomationsByGmail?.email ? (
@@ -402,7 +378,6 @@ const ModalAddConnection = ({
                 {(type === "Telematel") && (
                   <Button
                     action={handleAddConnection}
-                    // headerStyle={{ marginTop: "20px" }}
                     disabledOption={loaderTelematel || checkTelematel}
                   >
                     {!loaderTelematel && !checkTelematel ? (

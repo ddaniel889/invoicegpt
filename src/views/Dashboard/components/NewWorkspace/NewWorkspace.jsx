@@ -26,10 +26,6 @@ const NewWorkspace = ({
   const { user } = useSelector((state) => state.user);
   const dispatch = useDispatch();
   const [errorMessage,setErrorMessage] = useState(null)
-  // const [workspaceData, setWorkspaceData] = useState({
-  //   type: "private",
-  //   typePay: "free",
-  // });
 
   const close = () => {
     setShowWorkspace(false);
@@ -42,7 +38,6 @@ const NewWorkspace = ({
     const res = await dispatch(
       createWorkspacesAction({ workspace: workspaceData, createdBy: user.id,owner:user })
     );
-    console.log("respuesta de crear workspace", res);
     if (res?.meta?.requestStatus == "fulfilled") {
       close();
       dispatch(getWorkspacesByIdAction({ userId: user.id }));
@@ -53,7 +48,6 @@ const NewWorkspace = ({
     const res = await dispatch(
       updateWorkspaceAction({ workspace: workspaceToSend, workspaceId: workspaceData._id })
     );
-    console.log("respuesta de actualizar workspace", res);
     if (res?.meta?.requestStatus == "fulfilled") {
       close();
       dispatch(getWorkspacesByIdAction({ userId: user.id }));

@@ -88,7 +88,6 @@ const UpgradePlanModal = ({
       }
     });
 
-    console.log('paymentMethod', paymentMethod)
 
     if (paymentMethod) {
 
@@ -734,17 +733,6 @@ const UpgradePlan = ({
     try {
       setIsProcessing(true);
 
-      // const { paymentMethod } = await stripe.createPaymentMethod({
-      //   type: "card",
-      //   card: elements.getElement(CardNumberElement),
-      //   billing_details: {
-      //     email: billingDetails.email,
-      //     address: {
-      //       country: billingDetails.country,
-      //       postal_code: billingDetails.zipCode,
-      //     },
-      //   },
-      // });
 
       const dataAccount = {
         email,

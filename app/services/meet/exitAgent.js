@@ -9,16 +9,13 @@ const meetExitAgent = async ({
     conf
 }) => {
     try {
-        console.log('User requested to exit agent')
 
         const { userId, agentId, chatId } = conf;
-        // Limpiar el chat de automatización
         if (chatId) {
           try {
             const dbChat = await connectDB(`db_${userId}_chat`)
             const chat = await dbChat.get(chatId)
 
-            // Limpiar datos de automatización
             chat.data = {}
             chat.action = {}
             chat.state = {}
@@ -28,14 +25,11 @@ const meetExitAgent = async ({
             chat.scrapId = null
 
             await dbChat.insert(chat)
-            console.log('Chat automation data cleared')
           } catch (error) {
             console.error('Error clearing chat automation data:', error)
           }
         }
 
-        console.log('json_response mdriejcvuieh')
-        // Mensajes variados para salir de automatización
         const exitMessages = [
           '¡Perfecto! He salido del modo asistente. ¿En qué más puedo ayudarte?',
           'Entendido, he terminado el proceso. ¿Hay algo más en lo que pueda asistirte?',
@@ -65,7 +59,7 @@ const meetExitAgent = async ({
           text: 'Automation exited successfully'
         }
     } catch (error) {
-        console.log(error)
+        console.error(error)
     }
 }
 

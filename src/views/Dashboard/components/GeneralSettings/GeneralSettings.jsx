@@ -26,9 +26,7 @@ import GetPlus from "./components/GetPlus/GetPlus";
 import { useLocation, useNavigate } from "react-router-dom";
 import { defaultPaymentIntent, deletePaymentIntent } from "../../../../actions/stripe";
 import Workspace from "./components/Workspace/Workspace";
-// import Device from "./components/Device/Device";
 import Device from "./components/Device/Device.jsx";
-// import { ReactComponent as DeviceIcon } from "../../assets/DeviceIcon.svg";
 
 
 const GeneralSettings = ({
@@ -76,7 +74,6 @@ const GeneralSettings = ({
 
 
   const handleClick = useCallback((id) => {
-    console.log('id', id)
     let basePath = location.pathname;
 
     basePath = basePath.replace(/\/settings\/[^\/]+/, '');
@@ -122,7 +119,6 @@ const GeneralSettings = ({
      icon: <SpeechIcon />,
      label: t("speech"),
    },
-    // { id: "team", icon: <TeamSettingIcon />, label: t("team") },
     { id: "getPlus", icon: <SubscriptionIcon />, label: t("getPlus") },
     {
       id: "workspace",
@@ -203,25 +199,12 @@ const GeneralSettings = ({
   );
 
 
-  // let SelectedComponent = null;
-  // // const [SelectedComponent, setSelectedComponent] = useState(null);
-
-  // useEffect(() => {
-  //   if(selectedOption){
-  //     SelectedComponent = settingsComponents[selectedOption]
-  //   } else {
-  //     SelectedComponent = null
-  //   }
-  // }, [selectedOption]);
-
-
   const SelectedComponent = selectedOption
     ? settingsComponents[selectedOption]
     : null;
 
 
   const handleSave = async () => {
-    console.log('esto es userData',userData)
     const userDataToSave = {
       ...userData,
 
@@ -229,7 +212,6 @@ const GeneralSettings = ({
     };
     i18n.changeLanguage(userData?.language);
     localStorage.setItem("language", userData?.language);
-    console.log('esto es userDataToSave',userDataToSave)
     dispatch(updateAccount({ data: userDataToSave }));
     setInitialUserData(userData); 
     setHasChanges(false);

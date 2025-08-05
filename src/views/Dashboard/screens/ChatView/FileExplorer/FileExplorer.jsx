@@ -20,14 +20,12 @@ const createFileMap = async (projectId = 'react-basic') => {
   const map = new Map();
 
   try {
-    // Cargar el proyecto desde el servidor
     const response = await fetch(`/examples/projects.json`);
     const projectsData = await response.json();
     const project = projectsData.projects.find(p => p.id === projectId);
 
     if (project) {
 
-      // Cargar cada archivo del proyecto
       for (const filePath of project.files) {
         try {
           const fileResponse = await fetch(`/examples/${projectId}/${filePath}`);
@@ -47,7 +45,6 @@ const createFileMap = async (projectId = 'react-basic') => {
     }
   } catch (error) {
     console.error('❌ Error loading project:', error);
-    // Fallback a contenido básico si hay error
     map.set('src/App.jsx', `import React from 'react';
 
 function App() {
@@ -187,7 +184,7 @@ function objectToMap(obj) {
 function encodeMapToBase64(map) {
   const obj = mapToObject(map);
   const json = JSON.stringify(obj, null, 2);
-  return btoa(unescape(encodeURIComponent(json))); // compatible UTF-8
+  return btoa(unescape(encodeURIComponent(json))); 
 }
 
 function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFolderSelect = null, onAppSelect = null, messageTimestamp = null }) {
@@ -214,7 +211,6 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
   const textareaRef = useRef(null);
   const titleInputRef = useRef(null);
 
-  // Cargar proyectos disponibles
   useEffect(() => {
     const loadProjects = async () => {
       try {
@@ -228,38 +224,24 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
     loadProjects();
   }, []);
 
-  // Cargar datos iniciales cuando el componente se monta
   useEffect(() => {
-    console.log('🔄 Initial loading effect triggered');
-    console.log('📊 Initial state:', { 
-      appData: !!appData, 
-      appFilesCount: Object.keys(appFiles || {}).length,
-      currentProject 
-    });
 
-    // Solo cargar datos de ejemplo si no hay datos y no hay archivos en Redux
+
     if (!appData && (!appFiles || Object.keys(appFiles).length === 0)) {
-      console.log('📁 Loading initial data...');
 
       const loadInitialData = async () => {
         try {
           const newFileMap = await createFileMap(currentProject);
           const filesObject = mapToObject(newFileMap);
 
-          console.log('✅ Files loaded:', Object.keys(filesObject));
-          console.log('📄 App.jsx content length:', filesObject['src/App.jsx']?.length || 0);
-
           setFileMap(newFileMap);
 
-          console.log('filesObject', filesObject);
           dispatch(setAppFiles(filesObject));
 
-          // Seleccionar el primer archivo como predeterminado
           const firstFile = Array.from(newFileMap.keys())[0];
           if (firstFile) {
             setSelectedPath(firstFile);
             dispatch(setAppSelectedFile(firstFile));
-            // Limpiar las líneas seleccionadas al establecer el archivo inicial
             dispatch(setAppSelectedLines(null));
           }
 
@@ -272,14 +254,12 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
     } else {
       console.log('📁 Skipping initial load - files already exist or appData provided');
     }
-  }, [appData, appFiles, currentProject, dispatch]); // Agregar dependencias para que se ejecute cuando cambien
+  }, [appData, appFiles, currentProject, dispatch]);
 
-  // Manejar cambio de proyecto
   useEffect(() => {
     const handleProjectChange = async () => {
       try {
         if (currentProject === 'react-advanced' && appData && appData.files) {
-          // Para react-advanced, usar datos del backend si están disponibles
           const newFileMap = objectToMap(appData.files);
           setFileMap(newFileMap);
 
@@ -292,22 +272,17 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
             dispatch(setAppSelectedFile(firstFile));
           }
         } else {
-          // Para todos los demás proyectos, cargar desde el servidor
           const newFileMap = await createFileMap(currentProject);
           const filesObject = mapToObject(newFileMap);
 
           setFileMap(newFileMap);
-          // console.log('2', filesObject);
           dispatch(setAppFiles(filesObject));
-          console.log('12355')
           dispatch(saveAppFiles(filesObject))
 
-          // Seleccionar el primer archivo como predeterminado
           const firstFile = Array.from(newFileMap.keys())[0];
           if (firstFile) {
             setSelectedPath(firstFile);
             dispatch(setAppSelectedFile(firstFile));
-            // Limpiar las líneas seleccionadas al establecer el archivo inicial
             dispatch(setAppSelectedLines(null));
           }
         }
@@ -319,10 +294,7 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
     handleProjectChange();
   }, [currentProject, appData, dispatch]);
 
-  // Sincronizar fileMap con Redux (solo cuando es necesario)
   useEffect(() => {
-    // Solo sincronizar si hay archivos en Redux y el fileMap está vacío
-    // o si hay diferencias significativas en la estructura de archivos
     if (Object.keys(appFiles).length > 0 && fileMap.size === 0) {
       const newFileMap = new Map();
       Object.entries(appFiles).forEach(([path, content]) => {
@@ -331,47 +303,40 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
 
       setFileMap(newFileMap);
 
-      // Si no hay archivo seleccionado, seleccionar el primero
       if (!selectedPath && newFileMap.size > 0) {
         const firstFile = Array.from(newFileMap.keys())[0];
         setSelectedPath(firstFile);
         dispatch(setAppSelectedFile(firstFile));
-        // Limpiar las líneas seleccionadas al establecer el archivo inicial
         dispatch(setAppSelectedLines(null));
       }
     }
   }, [appFiles, selectedPath, dispatch, fileMap]);
 
-  // Sincronizar selectedPath con Redux (solo cuando cambia selectedFile)
   useEffect(() => {
     if (selectedFile && selectedFile !== selectedPath) {
       setSelectedPath(selectedFile);
 
-      // Si estamos editando, cancelar la edición
       if (isEditing) {
         setIsEditing(false);
         setEditContent('');
         dispatch(setAppStatus('minimized'));
       }
     }
-  }, [appFiles, fileMap.size, selectedPath, dispatch]); // Dependencias específicas para evitar ejecuciones innecesarias
+  }, [appFiles, fileMap.size, selectedPath, dispatch]);
 
  
-  // Efecto para manejar eventos de teclado globales
   useEffect(() => {
     const handleGlobalKeyDown = (e) => {
       if (e.key === 'Escape') {
         if (isEditing) {
           cancelEdit();
         } else if (isEditorExpanded) {
-          // Si no está editando pero está expandido, contraer el editor
           setIsEditorExpanded(false);
           setWasExpandedByEdit(false);
         }
       }
     };
 
-    // Agregar listener global para ESC
     document.addEventListener('keydown', handleGlobalKeyDown);
 
     return () => {
@@ -383,10 +348,8 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
   const selectedContent = typeof rawSelectedContent === 'string' ? rawSelectedContent : String(rawSelectedContent || '');
 
 
-  // Función para obtener el contenido a mostrar
   const getDisplayContent = () => {
 
-    // Función auxiliar para asegurar que el contenido sea un string
     const ensureString = (content) => {
       if (typeof content === 'string') {
         return content;
@@ -401,13 +364,11 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
       return String(content);
     };
 
-    // Si el archivo seleccionado es una entrada de carpeta vacía, mostrar mensaje
     if (selectedPath && selectedPath.startsWith('__EMPTY_FOLDER__')) {
       return '📁 Esta es una carpeta vacía. Puedes crear archivos aquí.';
     }
 
     if (isEditing) {
-      // Si estamos editando, usar editContent si existe, sino selectedContent
       const content = editContent !== undefined ? editContent : selectedContent;
       const safeContent = ensureString(content);
       return safeContent;
@@ -415,7 +376,6 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
     if (showFullCode) {
       return ensureString(selectedContent);
     }
-    // Mostrar solo las primeras 500 líneas o caracteres
     const content = ensureString(selectedContent);
     const lines = content.split('\n');
     if (lines.length > 500) {
@@ -427,46 +387,36 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
     return content;
   };
 
-  // Función para sincronizar cambios con el backend
   const syncWithBackend = useCallback(async (operation, path, content = null) => {
     if (!onFileUpdate) return;
 
     try {
       setIsLoading(true);
-      // Usar el timestamp del mensaje para identificar el mensaje correcto
       const timestamp = messageTimestamp || Date.now();
       await onFileUpdate(operation, path, content, appId, timestamp);
     } catch (error) {
-      console.error('❌ Error syncing with local state:', error);
-      // No propagar el error para evitar que se borre el archivo local
     } finally {
       setIsLoading(false);
     }
   }, [onFileUpdate, appId, messageTimestamp]);
 
   const updateFile = useCallback((newContent) => {
-    // No permitir actualizar entradas de carpetas vacías
     if (selectedPath && selectedPath.startsWith('__EMPTY_FOLDER__')) {
       console.log('⚠️ No se puede actualizar una entrada de carpeta vacía');
       return;
     }
 
-    // Asegurar que el contenido sea un string
     const safeContent = typeof newContent === 'string' ? newContent : String(newContent || '');
 
-    // Crear una copia del fileMap actual
     const newMap = new Map(fileMap);
     newMap.set(selectedPath, safeContent);
 
-    // Actualizar el estado local primero
     setFileMap(newMap);
 
-    // Actualizar Redux con el contenido actualizado
     const currentAppFiles = { ...appFiles };
     currentAppFiles[selectedPath] = safeContent;
     dispatch(setAppFiles(currentAppFiles));
 
-    // Sincronizar con el backend (pero no bloquear la UI)
     try {
       syncWithBackend('editFile', selectedPath, safeContent);
     } catch (error) {
@@ -475,19 +425,14 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
   }, [fileMap, selectedPath, appFiles, syncWithBackend, dispatch]);
 
   const createFile = useCallback((path, content = '') => {
-    // Asegurar que el contenido sea un string
     const safeContent = typeof content === 'string' ? content : String(content || '');
 
-    // Crear una copia del fileMap actual
     const newMap = new Map(fileMap);
     newMap.set(path, safeContent);
 
-    // Si estamos creando un archivo real (no una entrada de carpeta vacía),
-    // verificar si necesitamos eliminar entradas de carpetas vacías
     if (!path.startsWith('__EMPTY_FOLDER__')) {
       const parentPath = path.substring(0, path.lastIndexOf('/'));
       if (parentPath) {
-        // Eliminar la entrada de carpeta vacía si existe
         const emptyFolderKey = `__EMPTY_FOLDER__${parentPath}`;
         if (newMap.has(emptyFolderKey)) {
           newMap.delete(emptyFolderKey);
@@ -496,20 +441,15 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
       }
     }
 
-    // Actualizar el estado local primero
     setFileMap(newMap);
     setSelectedPath(path);
 
-    // Actualizar Redux con el nuevo archivo
     const currentAppFiles = { ...appFiles };
     currentAppFiles[path] = safeContent;
-    console.log('currentAppFiles', currentAppFiles);
     dispatch(setAppFiles(currentAppFiles));
     dispatch(setAppSelectedFile(path));
-    // Limpiar las líneas seleccionadas al crear un nuevo archivo
     dispatch(setAppSelectedLines(null));
 
-    // Sincronizar con el backend (pero no bloquear la UI)
     try {
       syncWithBackend('createFile', path, safeContent);
     } catch (error) {
@@ -521,13 +461,10 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
     const newMap = new Map(fileMap);
     newMap.delete(path);
     
-    // Verificar si la carpeta padre quedó vacía y mantenerla en el fileMap
     const parentPath = path.substring(0, path.lastIndexOf('/'));
     if (parentPath) {
-      // Verificar si la carpeta padre quedó vacía
       let isParentEmpty = true;
       for (const filePath of newMap.keys()) {
-        // Saltar las entradas de carpetas vacías marcadas
         if (filePath.startsWith('__EMPTY_FOLDER__')) {
           continue;
         }
@@ -538,17 +475,14 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
         }
       }
       
-      // Si la carpeta padre quedó vacía, agregar una entrada especial
       if (isParentEmpty) {
         const emptyFolderKey = `__EMPTY_FOLDER__${parentPath}`;
-        newMap.set(emptyFolderKey, ''); // Entrada vacía para mantener la carpeta
-        console.log(`📁 Carpeta ${parentPath} quedó vacía, manteniendo en fileMap`);
+        newMap.set(emptyFolderKey, ''); 
       }
     }
     
     setFileMap(newMap);
 
-    // Si el archivo eliminado era el seleccionado, seleccionar otro
     if (selectedPath === path) {
       const remainingFiles = Array.from(newMap.keys()).filter(filePath => 
         !filePath.startsWith('__EMPTY_FOLDER__')
@@ -556,12 +490,10 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
       if (remainingFiles.length > 0) {
         setSelectedPath(remainingFiles[0]);
         dispatch(setAppSelectedFile(remainingFiles[0]));
-        // Limpiar las líneas seleccionadas al cambiar de archivo
         dispatch(setAppSelectedLines(null));
       }
     }
 
-    // Sincronizar con el backend
     syncWithBackend('deleteFile', path);
   }, [fileMap, selectedPath, syncWithBackend, dispatch]);
 
@@ -576,29 +508,24 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
       if (selectedPath === oldPath) {
         setSelectedPath(newPath);
         dispatch(setAppSelectedFile(newPath));
-        // Limpiar las líneas seleccionadas al renombrar archivo
         dispatch(setAppSelectedLines(null));
       }
 
-      // Sincronizar con el backend
       syncWithBackend('renameFile', oldPath, { newPath, content });
     }
   }, [fileMap, selectedPath, syncWithBackend, dispatch]);
 
   const startEditing = () => {
-    // Evitar iniciar edición si ya está editando
     if (isEditing) {
       console.log('⚠️ Already in edit mode');
       return;
     }
 
-    // No permitir editar entradas de carpetas vacías
     if (selectedPath && selectedPath.startsWith('__EMPTY_FOLDER__')) {
       console.log('⚠️ No se puede editar una entrada de carpeta vacía');
       return;
     }
 
-    // Establecer el contenido de edición inmediatamente
     const contentToEdit = selectedContent || '';
     setEditContent(contentToEdit);
     setIsEditing(true);
@@ -606,13 +533,11 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
     dispatch(setAppStatus('expanded'));
 
 
-    // Expandir automáticamente cuando se entra en modo editar
-    // Solo si no está ya expandido
     if (!isEditorExpanded) {
       setIsEditorExpanded(true);
-      setWasExpandedByEdit(true); // Marcar que fue expandido por la edición
+      setWasExpandedByEdit(true); 
     } else {
-      setWasExpandedByEdit(false); // Si ya estaba expandido, no fue por la edición
+      setWasExpandedByEdit(false);
     }
   };
 
@@ -626,8 +551,6 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
 
     dispatch(setAppStatus('minimized'));
 
-    // Mantener el editor expandido después de guardar
-    // El usuario puede contraerlo manualmente si quiere
   };
 
   const cancelEdit = () => {
@@ -637,12 +560,10 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
     setEditContent('');
     setShowFullCode(false);
 
-    // Contraer el editor cuando se cancela la edición
-    // Solo si estaba expandido automáticamente por la edición
     if (isEditorExpanded && wasExpandedByEdit) {
       setIsEditorExpanded(false);
     }
-    setWasExpandedByEdit(false); // Resetear el flag
+    setWasExpandedByEdit(false); 
   };
 
   const handleKeyDown = (e) => {
@@ -650,7 +571,6 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
       if (isEditing) {
         cancelEdit();
       } else if (isEditorExpanded) {
-        // Si no está editando pero está expandido, contraer el editor
         setIsEditorExpanded(false);
         setWasExpandedByEdit(false);
       }
@@ -659,17 +579,15 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
 
   const toggleEditorExpansion = () => {
     setIsEditorExpanded(!isEditorExpanded);
-    setWasExpandedByEdit(false); // Marcar como expansión manual
+    setWasExpandedByEdit(false); 
   };
 
   const handleTextareaChange = (e) => {
     setEditContent(e.target.value);
-    // Auto-resize
     e.target.style.height = 'auto';
     e.target.style.height = e.target.scrollHeight + 'px';
   };
 
-  // Funciones para editar el título del archivo
   const startEditingTitle = () => {
     setIsEditingTitle(true);
     setEditTitle(getFileName(selectedPath));
@@ -703,30 +621,24 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
 
   const generatePreview = () => {
 
-    // Debug: mostrar contenido de fileMap
     for (const [path, content] of fileMap.entries()) {
       console.log(`  - ${path}: ${content?.length || 0} chars`);
     }
 
-    // Debug: mostrar contenido de appFiles
     for (const [path, content] of Object.entries(appFiles)) {
       console.log(`  - ${path}: ${content?.length || 0} chars`);
     }
 
-    // Buscar App.jsx primero para el preview
     let previewContent = '';
 
-    // Buscar App.jsx específicamente (primero en fileMap, luego en Redux)
     const appJsxContent = fileMap.get('src/App.jsx') || appFiles['src/App.jsx'];
     if (appJsxContent) {
       previewContent = appJsxContent;
     } else {
-      // Si no hay App.jsx, buscar App.tsx
       const appTsxContent = fileMap.get('src/App.tsx') || appFiles['src/App.tsx'];
       if (appTsxContent) {
         previewContent = appTsxContent;
       } else {
-        // Si no hay App.jsx ni App.tsx, buscar cualquier archivo React principal
         const appFilesList = ['src/App.jsx', 'src/App.tsx', 'src/components/ExampleComponent.jsx'];
 
         for (const file of appFilesList) {
@@ -737,7 +649,6 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
           }
         }
 
-        // Si aún no hay contenido, buscar cualquier archivo React en el proyecto
         if (!previewContent) {
           const allFiles = new Map([...fileMap.entries(), ...Object.entries(appFiles)]);
           for (const [path, content] of allFiles.entries()) {
@@ -749,7 +660,6 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
           }
         }
 
-        // Si aún no hay contenido, usar el archivo seleccionado actualmente si es JSX/TSX
         if (!previewContent && selectedPath) {
           const ext = selectedPath.split('.').pop().toLowerCase();
           if (['jsx', 'tsx'].includes(ext)) {
@@ -764,7 +674,6 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
       setShowPreview(true);
       setIsPreviewFullscreen(false);
 
-      // Forzar un re-render del preview
       setTimeout(() => {
         setShowPreview(false);
         setTimeout(() => {
@@ -772,7 +681,6 @@ function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFo
         }, 100);
       }, 100);
     } else {
-      // Si no encuentra código React, crear un App.jsx por defecto
       console.warn('❌ No React code found for preview, creating default App.jsx');
 
       const defaultAppJsx = `import React from 'react';
@@ -891,10 +799,8 @@ function App() {
 
 export default App;`;
 
-      console.log('✅ Created default App.jsx, length:', defaultAppJsx.length);
       previewContent = defaultAppJsx;
 
-      // Crear el archivo en el fileMap y Redux
       setFileMap(prev => {
         const newMap = new Map(prev);
         newMap.set('src/App.jsx', defaultAppJsx);
@@ -932,11 +838,8 @@ export default App;`;
 
   const copyToClipboard = async () => {
     try {
-      // Copiar el contenido que se está mostrando en el editor
       const contentToCopy = getDisplayContent();
       await navigator.clipboard.writeText(contentToCopy);
-      // Aquí podrías mostrar una notificación de éxito
-      console.log('Contenido del editor copiado al portapapeles');
     } catch (err) {
       console.error('Error al copiar:', err);
     }
@@ -947,12 +850,10 @@ export default App;`;
       setIsLoading(true);
       const zip = new JSZip();
 
-      // Crear estructura de carpetas y archivos
       for (const [filePath, content] of fileMap.entries()) {
         zip.file(filePath, content);
       }
 
-      // Generar el archivo ZIP
       const blob = await zip.generateAsync({ type: 'blob' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -970,7 +871,6 @@ export default App;`;
   };
 
   const getFileIcon = (path) => {
-    // Si es una entrada de carpeta vacía, mostrar icono de carpeta vacía
     if (path && path.startsWith('__EMPTY_FOLDER__')) {
       return '📁';
     }
@@ -998,7 +898,6 @@ export default App;`;
   };
 
   const getFileLanguage = (path) => {
-    // Si es una entrada de carpeta vacía, no tiene lenguaje específico
     if (path && path.startsWith('__EMPTY_FOLDER__')) {
       return 'plaintext';
     }
@@ -1006,9 +905,9 @@ export default App;`;
     const ext = path.split('.').pop().toLowerCase();
     switch (ext) {
       case 'jsx':
-        return 'jsx'; // Usar la extensión original para que Monaco la mapee correctamente
+        return 'jsx'; 
       case 'tsx':
-        return 'tsx'; // Usar la extensión original para que Monaco la mapee correctamente
+        return 'tsx'; 
       case 'js':
         return 'js';
       case 'ts':
@@ -1074,11 +973,9 @@ export default App;`;
     }
   };
 
-  // Función para obtener solo el nombre del archivo
   const getFileName = (path) => {
     if (!path) return '';
     
-    // Si es una entrada de carpeta vacía, extraer el nombre de la carpeta
     if (path.startsWith('__EMPTY_FOLDER__')) {
       const folderPath = path.replace('__EMPTY_FOLDER__', '');
       return folderPath.split('/').pop() || '';
@@ -1087,11 +984,9 @@ export default App;`;
     return path.split('/').pop();
   };
 
-  // Función para verificar si el path es un archivo (tiene extensión)
   const isFilePath = (path) => {
     if (!path) return false;
     
-    // Las entradas de carpetas vacías no son archivos
     if (path.startsWith('__EMPTY_FOLDER__')) {
       return false;
     }
@@ -1100,11 +995,9 @@ export default App;`;
     return fileName.includes('.');
   };
 
-  // Función para verificar si el path es una carpeta
   const isFolderPath = (path) => {
     if (!path) return false;
     
-    // Las entradas de carpetas vacías son carpetas
     if (path.startsWith('__EMPTY_FOLDER__')) {
       return true;
     }
@@ -1191,13 +1084,11 @@ export function capitalize(str) {
   };
 
   const handleFileSelect = (path) => {
-    // No permitir seleccionar entradas de carpetas vacías
     if (path.startsWith('__EMPTY_FOLDER__')) {
       console.log('⚠️ No se puede seleccionar una entrada de carpeta vacía');
       return;
     }
 
-    // Si estamos editando, cancelar la edición antes de cambiar de archivo
     if (isEditing) {
       console.log('⚠️ Canceling edit before file change');
       setIsEditing(false);
@@ -1206,19 +1097,14 @@ export function capitalize(str) {
 
     setSelectedPath(path);
     
-    // Actualizar inmediatamente el archivo seleccionado en Redux
     dispatch(setAppSelectedFile(path));
     
-    // Limpiar las líneas seleccionadas al cambiar de archivo
     dispatch(setAppSelectedLines(null));
     
-    // NO llamar a onFolderSelect cuando se selecciona un archivo
-    // Esto evita que se reinicialice el fileMap y se pierda el estado
     console.log('📁 FileExplorer: File selected:', path);
   };
 
   const handleFolderSelect = (folderPath) => {
-    // Actualizar el archivo seleccionado en Redux para mostrar el folder indicator
     dispatch(setAppSelectedFile(folderPath));
     
     console.log('📁 FileExplorer: Folder selected:', folderPath);
@@ -1273,19 +1159,10 @@ export function capitalize(str) {
                 </button>
                 <button
                   onClick={() => {
-                    console.log('🔍 Debug: Current state');
-                    console.log('📁 fileMap size:', fileMap.size);
-                    console.log('📁 appFiles keys:', Object.keys(appFiles));
-                    console.log('📁 selectedPath:', selectedPath);
-                    console.log('📁 currentProject:', currentProject);
-                    
-                    // Mostrar contenido de fileMap
-                    console.log('📄 fileMap contents:');
                     for (const [path, content] of fileMap.entries()) {
                       console.log(`  - ${path}: ${content?.length || 0} chars`);
                     }
                     
-                    // Mostrar contenido de appFiles
                     console.log('📄 appFiles contents:');
                     for (const [path, content] of Object.entries(appFiles)) {
                       console.log(`  - ${path}: ${content?.length || 0} chars`);
@@ -1313,7 +1190,6 @@ export function capitalize(str) {
                       setFileMap(newFileMap);
                       dispatch(setAppFiles(filesObject));
                       
-                      // Seleccionar el primer archivo como predeterminado
                       const firstFile = Array.from(newFileMap.keys())[0];
                       if (firstFile) {
                         setSelectedPath(firstFile);
@@ -1359,7 +1235,7 @@ export function capitalize(str) {
             isVisible={showPreview}
             onClose={handlePreviewClose}
             onFullscreen={handlePreviewFullscreen}
-            autoUpdate={true} // Habilitar actualización automática
+            autoUpdate={true}
             currentProject={currentProject}
           />
         </div>
@@ -1470,19 +1346,14 @@ export function capitalize(str) {
           <div className={styles.editorContainer}>
             <MonacoEditor
               currentProject={currentProject}
-              key={`${selectedPath}-${isEditing ? 'edit' : 'view'}`} // Solo cambiar key cuando cambie el archivo o modo, no el contenido
+              key={`${selectedPath}-${isEditing ? 'edit' : 'view'}`}
               value={getDisplayContent()}
               onChange={(newContent) => {
-                // Asegurar que el contenido sea un string
                 const safeContent = typeof newContent === 'string' ? newContent : String(newContent || '');
 
-                console.log('📝 FileExplorer onChange:', selectedPath, 'Length:', safeContent.length, 'isEditing:', isEditing);
-
                 if (isEditing) {
-                  // Si estamos editando, actualizar el estado local de edición
                   setEditContent(safeContent);
                 } else {
-                  // Si no estamos editando, actualizar directamente el archivo
                   updateFile(safeContent);
                 }
               }}
@@ -1494,9 +1365,8 @@ export function capitalize(str) {
               height={isEditorExpanded ? 'calc(100vh - 120px)' : editorHeight}
               onDoubleClick={startEditing}
               autoHeight={!isEditing && !isEditorExpanded}
-              filePath={selectedPath} // Pasar el filePath para actualizaciones en tiempo real
+              filePath={selectedPath} 
               onFileUpdate={(newContent) => {
-                // Callback para actualizar el backend cuando cambie el contenido
                 if (onFileUpdate) {
                   const safeContent = typeof newContent === 'string' ? newContent : String(newContent || '');
                   onFileUpdate('editFile', selectedPath, safeContent, appId);

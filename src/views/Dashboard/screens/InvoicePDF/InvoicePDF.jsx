@@ -12,8 +12,6 @@ const InvoicePDF = () => {
   useEffect(() => {
     const fetchInvoicePdf = async () => {
       const response = await dispatch(getInvoicePdf({ invoiceId: id }))
-      console.log(response)
-      // response.payload contiene los datos devueltos por createAsyncThunk
       if (response.payload && response.payload) {
         setPdfUrl(response.payload.pdfBase64)
       }

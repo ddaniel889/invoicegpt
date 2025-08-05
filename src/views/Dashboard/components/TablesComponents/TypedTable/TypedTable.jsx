@@ -22,7 +22,6 @@ export default function TypedTable ({
 }) {
   const { t } = useTranslation(["Contacts", "Assets"]);
   
-  // Common props for all DynamicTable instances
   const commonProps = {
     columns: table.headers,
     ref: dynamicTableRef,
@@ -41,18 +40,15 @@ export default function TypedTable ({
     tableType: table.type
   };
 
-  // Render row functions by table type
   const renderRowMap = {
     contacts: contactRenderRow,
     assets: assetRenderRow,
     docs: documentRenderRow,
-    skeleton: true // Indicador para mostrar skeleton
+    skeleton: true
   };
 
   const renderRow = renderRowMap[table.type];
 
-  // Si renderRow es true y el tipo es skeleton, mostrar el skeleton
-  // if (renderRow && table.type === 'skeleton') {
   if (!renderRow) {
     const config = skeletonConfig || mixedTablesSkeletonConfig;
     return (

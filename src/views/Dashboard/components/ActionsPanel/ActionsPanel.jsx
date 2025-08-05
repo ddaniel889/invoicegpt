@@ -18,8 +18,6 @@ import CardAutomate from "../Automate/Components/CardAutomate/CardAutomate";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import {
   deleteObject,
-  // duplicateFiles, 
-  // getUserFiles 
 } from "../../../../actions/scaleway";
 import { setUserFiles } from "../../../../slices/scalewaySlices";
 import { selectDocument } from "../../../../slices/userSlices";
@@ -39,7 +37,6 @@ const ButtonActionsWithText = ({
 
 const ActionsPanel = ({ selectedFile, setShowSelectLocation }) => {
   const { id } = useParams();
-  // const [showSelectLocation, setShowSelectLocation] = useState(false);
   const [pdfUrl, setPdfUrl] = useState(null);
   const [currentId, setCurrentId] = useState(id?.replace(/^"|"$/g, ""));
   const dispatch = useDispatch()
@@ -184,8 +181,6 @@ const ActionsPanel = ({ selectedFile, setShowSelectLocation }) => {
       icon: DoubleIcon,
       click: async () => {
         setShowSelectLocation(true);
-        // const res = await dispatch(duplicateFiles({sourceKey:selectedFile?.Key}))
-        // await dispatch(getUserFiles({ userId: user.id })).unwrap();
       },
     },
     {
@@ -297,7 +292,6 @@ const ActionsPanel = ({ selectedFile, setShowSelectLocation }) => {
             return (
               <a href={pdfUrl && documentoPDF} download="Factura" key={action.text} className={!pdfUrl && styles.linkDisabled}>
                 <action.icon />
-                {/* <img src={action.icon} alt="icon" /> */}
                 {action.text}
               </a>
             );
@@ -325,24 +319,7 @@ const ActionsPanel = ({ selectedFile, setShowSelectLocation }) => {
                         ? "15px"
                         : undefined,
                 }} />
-                {/* <img
-                  src={action.icon}
-                  alt="icon"
-                  style={{
-                    width:
-                      action.type === "small"
-                        ? "25px"
-                        : action.type !== "default"
-                          ? "15px"
-                          : undefined,
-                    height:
-                      action.type === "small"
-                        ? "25px"
-                        : action.type !== "default"
-                          ? "15px"
-                          : undefined,
-                  }}
-                /> */}
+                
                 {action.text}
               </ButtonActionsWithText>
             );
@@ -373,8 +350,7 @@ const ActionsPanel = ({ selectedFile, setShowSelectLocation }) => {
         </SearchIconWithIcon>
       </div>
 
-      {/* {JSON.stringify(dataFilter)} */}
-
+     
       {dataFilter
         .sort((a, b) => b.available - a.available)
         .filter((card) => card.role === "output")

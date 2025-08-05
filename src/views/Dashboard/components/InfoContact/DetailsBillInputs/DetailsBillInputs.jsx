@@ -2,7 +2,6 @@ import React from "react";
 import styles from "./DetailsBillInputs.module.css";
 import { useTranslation } from "react-i18next";
 import {ReactComponent as LocationParamIcon} from '../../../assets/LocationParamIcon.svg'
-// import getApplicator from "ajv/dist/vocabularies/applicator";
 const DetailsBillInputs = ({
   email,
   address,
@@ -21,7 +20,6 @@ const DetailsBillInputs = ({
   setType,
   typeContainer
 }) => {
-  console.log('compressed',compressed)
   const [t] = useTranslation("InfoContact");
   return (
     <div className={styles.DetailsBillInputs}>

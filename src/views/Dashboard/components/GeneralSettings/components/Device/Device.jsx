@@ -5,8 +5,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { updateSubscription, deleteSubscription, addSubscription } from '../../../../../../actions/user';
 
 
-// import { setUser } from '../../../../../../slices/userSlices';
-
 import { ReactComponent as IconArrowDown } from './assets/icon-arrow-down.svg';
 import { ReactComponent as IconDesktop } from './assets/icon-desktop.svg';
 import { ReactComponent as IconLaptop } from './assets/icon-laptop.svg';
@@ -95,9 +93,6 @@ const Device = ({
 
 
                 const subscription = await registration.pushManager.getSubscription();
-                console.log('\n\nconvertedVapidKey', subscription)
-
-
                 const isVapidKeyMatch = (sub, currentKey) => {
                     if (!sub?.options?.applicationServerKey) return false;
                     const existingKey = new Uint8Array(sub.options.applicationServerKey);
@@ -116,7 +111,6 @@ const Device = ({
                 }
 
 
-                // 4. Recoger info del dispositivo
                 const userAgent = navigator.userAgent;
                 const deviceInfo = {
                     type: /Mobi|Android|iPhone|iPad/i.test(userAgent) ? 'Mobile' : 'Desktop',
@@ -143,102 +137,20 @@ const Device = ({
                     deviceInfo
                 }));
 
-                console.log('\n\nresponse', response)
-
                 if (response.payload?.success) {
                     setDevices([...devices, { keys: subscription, deviceInfo }]);
                 }
 
-                console.log('\n\nresponse', response);
-
-
-                // if (subscription) {
-                //     // Get device info
-                //     const userAgent = navigator.userAgent;
-                //     const deviceInfo = {
-                //         type: (() => {
-                //             if (/Mobi|Android|iPhone|iPad|iPod/i.test(userAgent)) {
-                //                 return 'Mobile';
-                //             } else if (/Tablet|iPad/i.test(userAgent)) {
-                //                 return 'Tablet';
-                //             } else {
-                //                 return 'Desktop';
-                //             }
-                //         })(),
-                //         brand: (() => {
-                //             if (/iPhone/i.test(userAgent)) return 'Apple';
-                //             if (/iPad/i.test(userAgent)) return 'Apple';
-                //             if (/Android/i.test(userAgent)) {
-                //                 const match = userAgent.match(/\(.*?\)/);
-                //                 return match ? match[0].split(';')[1]?.trim() || 'Unknown Android' : 'Unknown Android';
-                //             }
-                //             if (/Windows/i.test(userAgent)) return 'Windows PC';
-                //             if (/Macintosh/i.test(userAgent)) return 'Mac';
-                //             if (/Linux/i.test(userAgent)) return 'Linux';
-                //             return 'Unknown';
-                //         })(),
-                //         browser: (() => {
-                //             if (/Chrome/i.test(userAgent)) return 'Chrome';
-                //             if (/Firefox/i.test(userAgent)) return 'Firefox';
-                //             if (/Safari/i.test(userAgent)) return 'Safari';
-                //             if (/Edge/i.test(userAgent)) return 'Edge';
-                //             if (/Opera|OPR/i.test(userAgent)) return 'Opera';
-                //             if (/MSIE|Trident/i.test(userAgent)) return 'Internet Explorer';
-                //             return 'Unknown';
-                //         })()
-                //     };
-
-                //     // subscription.deviceInfo = await deviceInfo;
-                //     // console.log('\n\nsubscription', subscription)
-
-                //     const response = await dispatch(updateSubscription({
-                //         subscription,
-                //         deviceInfo
-                //     }))
-
-
-                //     if (response.payload.success) {
-                //         setDevices([...devices, {
-                //             keys: subscription,
-                //             deviceInfo
-                //         }])
-                //     }
-
-                //     console.log('\n\nresponse', response)
-                // } else {
-                //     const response = await fetch('/api/notifications/vapidPublicKey');
-                //     const vapidPublicKey = await response.text();
-
-                //     const convertedVapidKey = urlBase64ToUint8Array(vapidPublicKey);
-
-                //     await registration.pushManager.subscribe({
-                //         userVisibleOnly: true,
-                //         applicationServerKey: convertedVapidKey
-                //     });
-                // }
             }
         } catch (error) {
             console.error('Error registrando SW:', error);
         }
     };
 
-    //   useEffect(() => {
-    //     handleAddSubscription();
-    //   }, []);
+
 
     const showNotification = async (notification) => {
         try {
-            // if (!swRegistration) {
-            //     throw new Error('Service Worker no registrado');
-            // }
-
-            // const permission = await Notification.requestPermission();
-            // console.log('\n\npermission', permission)
-            // if (permission !== 'granted') {
-            //     throw new Error('Permiso denegado');
-            // }
-
-
             const testData = {
                 title: 'Test Notification',
                 body: 'Esta es una notificación de prueba',
@@ -246,25 +158,8 @@ const Device = ({
                 id: Math.random().toString(36).substr(2, 9)
             };
 
-            console.log('\n\ntestData', testData)
-
 
             const response = await dispatch(addSubscription(testData))
-            console.log('\n\nresponse', response)
-
-            //   swRegistration.active.postMessage({
-            //     type: 'NOTIFICATION_SENT',
-            //     data: testData
-            //   });
-
-
-            //   await swRegistration.showNotification(testData.title, {
-            //     body: testData.body,
-            //     data: testData,
-            //     requireInteraction: true
-            //   });
-
-
         } catch (error) {
             alert('Error: ' + error.message);
         }
@@ -278,7 +173,6 @@ const Device = ({
 
     const handleDeleteSubscription = async (endpoint) => {
         const response = await dispatch(deleteSubscription(endpoint))
-        console.log('\n\nresponse', response)
 
         if (response.payload.success) {
             setDevices(devices.filter(device => device.keys.endpoint !== endpoint))
@@ -387,26 +281,8 @@ const Device = ({
 
             <h2>Demo de Notificaciones</h2>
             {permission} ||| permission?·?$
-            {/* {permission !== 'granted' && (
-                <div className={styles.permissionSection}>
-                    <p>Para ver las demos, necesitamos tu permiso para mostrar notificaciones</p>
-                    <button
-                        onClick={() => showNotification({
-                            title: 'Prueba de Notificación',
-                            body: 'Esta es una notificación de prueba',
-                            icon: '/logo192.png'
-                        })}
-                        disabled={permission === 'denied'}
-                        className={styles.permissionButton}
-                    >
-                        {permission === 'denied'
-                            ? 'Notificaciones bloqueadas'
-                            : 'Permitir Notificaciones'}
-                    </button>
-                </div>
-            )} */}
+            
 
-            {/* {permission === 'granted' && ( */}
             {true && (
                 <div className={styles.demoSection}>
                     <p>!!Haz clic en cualquier ejemplo para ver la notificación:</p>

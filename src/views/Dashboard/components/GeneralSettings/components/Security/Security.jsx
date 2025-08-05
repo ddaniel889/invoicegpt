@@ -44,10 +44,10 @@ const Security = () => {
   const toggleInput = (key) => {
     setEnabledInputs((prev) => ({
       ...prev,
-      [key]: !prev[key], 
+      [key]: !prev[key],
     }));
   };
-  
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setNewUser((prev) => ({
@@ -66,7 +66,7 @@ const Security = () => {
             name,
           })
         )
-        
+
           .unwrap();
 
         setOtp(response?.otp);
@@ -213,7 +213,7 @@ const Security = () => {
             setMessage(t("succesfullyPasswordChanged"));
             setShowAlert('password')
           }
-         
+
         }
         setIsLoading(false);
       } else {
@@ -252,7 +252,7 @@ const Security = () => {
 
       }, 10000);
 
-      return () => clearTimeout(timer); 
+      return () => clearTimeout(timer);
     }
   }, [message, passwordChanged, codeSent]);
 
@@ -431,7 +431,6 @@ const Security = () => {
           <p>{t("help")}</p>
           <Button
             action={() => window.open(`/help`, '_blank', 'noopener,noreferrer')
-              // navigate("/help")
             }
             type="white"
             headerStyle={{ borderRadius: "50px" }}
@@ -448,8 +447,7 @@ const Security = () => {
           <p>{t("termsAndConditions")}</p>
           <Button
             action={() => window.open(`/terms`, '_blank', 'noopener,noreferrer')
-//  navigate("/terms")
-}
+            }
             type="white"
             headerStyle={{ borderRadius: "50px" }}
           >

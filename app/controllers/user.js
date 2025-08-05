@@ -438,10 +438,9 @@ const processBackupImport = async (req, res) => {
 const createAccountController = async (req, res) => {
   try {
     const clientData = req.body;
-    console.log('clientData',clientData)
     try {
       const dbAccounts = await connectDB("db_accounts");
-      
+
       const account = await dbAccounts.find({
         selector: {
           email: clientData.email,
@@ -451,8 +450,7 @@ const createAccountController = async (req, res) => {
       if (account.docs.length > 0) {
         return { success: false, message: "Account already exists." };
       }
-      sendWelcomeEmail(clientData.nombre,clientData.email,clientData.language)
-      console.log('cuenta creada exitosamente')
+      sendWelcomeEmail(clientData.nombre, clientData.email, clientData.language)
 
       const accountId = uuidv4();
 
@@ -508,7 +506,6 @@ const updateAccountController = async (req, res) => {
   try {
     const { data } = req.body;
     const db = await connectDB("db_accounts");
-    console.log('data', data)
     let updatedDoc;
 
     if (data?.id) {
@@ -568,7 +565,6 @@ const selectedWorkspace = async (req, res) => {
   try {
     const { workspaceId } = req.body;
 
-    // Asegúrate de que estás autenticando al usuario correctamente
     const user = req.user;
     if (!user || !user._id) {
       return res.status(401).json({ success: false, message: "Unauthorized" });
@@ -576,7 +572,6 @@ const selectedWorkspace = async (req, res) => {
 
     const db = await connectDB("db_accounts");
 
-    // Obtener el documento del usuario
     const userId = user._id;
     let existingDoc;
 
@@ -589,7 +584,6 @@ const selectedWorkspace = async (req, res) => {
         .json({ success: false, message: "User not found." });
     }
 
-    // Actualizar el workspace seleccionado
     const updatedDoc = {
       ...existingDoc,
       selectedWorkspace: workspaceId,
@@ -611,9 +605,8 @@ const selectedWorkspace = async (req, res) => {
 
 const updateTokensController = async (req, res) => {
   try {
-    const { data,id } = req.body;
+    const { data, id } = req.body;
     const db = await connectDB(`db_${id}_auth`);
-    console.log('data', data)
     let updatedDoc;
 
     if (data?.id) {
@@ -630,17 +623,15 @@ const updateTokensController = async (req, res) => {
           .status(404)
           .json({ success: false, message: "User not found." });
       }
-    }  else {
-        const accountId = uuidv4();
-        // const docId = `account_${data.email}_${accountId}`;
+    } else {
+      const accountId = uuidv4();
 
-        updatedDoc = {
-          ...data,
-          _id: accountId,
-          id: accountId,
-          // role: data.email === "info@aythen.com" ? "superadmin" : "user",
-          bucketCreated: false,
-        
+      updatedDoc = {
+        ...data,
+        _id: accountId,
+        id: accountId,
+        bucketCreated: false,
+
       }
     }
 
@@ -656,8 +647,7 @@ const updateTokensController = async (req, res) => {
   }
 };
 
-// Función utilitaria para obtener los tokens por id
-const getTokensById =  async  (id) => {
+const getTokensById = async (id) => {
   const db = await connectDB(`db_${id}_auth`);
   const result = await db.find({
     selector: {},
@@ -681,11 +671,8 @@ const getTokensController = async (req, res) => {
 
 const setFinishTutorialTrueController = async (req, res) => {
   try {
-    const user  = req.user
-    // const { data } = req.body;
-    // const id = data?.id
+    const user = req.user
 
-    // console.log('user', user)
     const id = user?.id
 
     if (!id) {
@@ -697,9 +684,9 @@ const setFinishTutorialTrueController = async (req, res) => {
     const existingDoc = await db.get(id);
 
     let updatedDoc
-    
-    if(existingDoc.finishTutorial === true){
-       updatedDoc = {
+
+    if (existingDoc.finishTutorial === true) {
+      updatedDoc = {
         ...existingDoc,
         finishTutorial: false,
         _rev: existingDoc._rev,
@@ -707,7 +694,7 @@ const setFinishTutorialTrueController = async (req, res) => {
 
     } else {
 
-       updatedDoc = {
+      updatedDoc = {
         ...existingDoc,
         finishTutorial: true,
         _rev: existingDoc._rev,
@@ -857,7 +844,6 @@ const updateAccountPasswordController = async (req, res) => {
       const userDoc = queryResponse.docs[0];
       const hashedPassword = Buffer.from(newPassword).toString("base64");
 
-      console.log('hashedPassword!!!!', newPassword, hashedPassword)
       const updatedDoc = {
         ...userDoc,
         password: hashedPassword,
@@ -920,7 +906,6 @@ const loginToManagerController = async (req, res) => {
           selector: { email },
         });
 
-        console.log('queryResponse', queryResponse)
 
         if (queryResponse.docs.length === 0) {
           return res.status(402).send("Invalid email or password.");
@@ -929,7 +914,6 @@ const loginToManagerController = async (req, res) => {
         account = queryResponse.docs[0];
         const hashedPassword = Buffer.from(password).toString("base64");
 
-        console.log('account', password, hashedPassword, '-',  account.password)
         if (
           account.password !== hashedPassword
         ) {
@@ -1059,7 +1043,7 @@ const getAllAccountsController = async (req, res) => {
       lastSelectedOption
     } = req.body;
 
-    
+
     try {
       const dbAccounts = await connectDB("db_accounts");
 
@@ -1081,7 +1065,6 @@ const getAllAccountsController = async (req, res) => {
           ],
         };
       }
-             // Aplicar filtro por statusLastInvoice solo si no es "all"
       if (
         sortStatusLastInvoice !== undefined &&
         sortStatusLastInvoice !== null &&
@@ -1143,32 +1126,29 @@ const getAllAccountsController = async (req, res) => {
         }
       }
 
-   
-      // Aplicar ordenamiento según lastSelectedOption
-if (lastSelectedOption === "Orden Alfabético" && sortAlpha) {
-  // Ordenar alfabéticamente por email
-  filteredAccounts.sort((a, b) => {
-    const fieldA = a.email?.toLowerCase() || "";
-    const fieldB = b.email?.toLowerCase() || "";
-    return sortAlpha === "A-Z"
-      ? fieldA.localeCompare(fieldB)
-      : fieldB.localeCompare(fieldA);
-  });
-}
 
-if (lastSelectedOption === "tokenPaid" && sortTokenPaid) {
-  // Ordenar por tokenTotal según el valor de sortTokenPaid
-  filteredAccounts.sort((a, b) => {
-    const tokenA = a.tokenTotal || 0;
-    const tokenB = b.tokenTotal || 0;
+      if (lastSelectedOption === "Orden Alfabético" && sortAlpha) {
+        filteredAccounts.sort((a, b) => {
+          const fieldA = a.email?.toLowerCase() || "";
+          const fieldB = b.email?.toLowerCase() || "";
+          return sortAlpha === "A-Z"
+            ? fieldA.localeCompare(fieldB)
+            : fieldB.localeCompare(fieldA);
+        });
+      }
 
-    if (sortTokenPaid === "Mayor a menor") {
-      return tokenB - tokenA; // Descendente
-    } else {
-      return tokenA - tokenB; // Ascendente
-    }
-  });
-}
+      if (lastSelectedOption === "tokenPaid" && sortTokenPaid) {
+        filteredAccounts.sort((a, b) => {
+          const tokenA = a.tokenTotal || 0;
+          const tokenB = b.tokenTotal || 0;
+
+          if (sortTokenPaid === "Mayor a menor") {
+            return tokenB - tokenA;
+          } else {
+            return tokenA - tokenB;
+          }
+        });
+      }
 
       const totalTokenValue = totalDocs.reduce(
         (acc, doc) => acc + (doc.tokenMonth || 0),
@@ -1816,7 +1796,6 @@ const getResumeAccount = async (req, res) => {
       const prefix = `${userId}/`;
       const totalBytes = await getTotalS3Usage(bucket, prefix);
 
-      console.log("totalBytes", totalBytes);
 
       const totalGigabytes = totalBytes / (1024 ** 3);
       s3_usage_gb = parseFloat(totalGigabytes.toFixed(2));
@@ -1938,7 +1917,7 @@ const uploadFileController = async (req, res) => {
     const { user } = req;
     const id = user._id.split("_").pop();
 
-    const { location, nameDoc, contactId,type,infoBill,currentPath } = req.body;
+    const { location, nameDoc, contactId, type, infoBill, currentPath } = req.body;
 
     const docId = uuidv4();
 
@@ -1972,17 +1951,18 @@ const uploadFileController = async (req, res) => {
 
     const db = await connectDB(`db_${id}_docs`);
     let parsedInfoBill = {};
-    if(infoBill && infoBill !== "undefined"){
-    try {
-      parsedInfoBill = (infoBill && typeof infoBill === "string")
-        ? JSON.parse(infoBill)
-        : infoBill;
-    } catch (error) {
-      console.error("Error al parsear infoBill:", error);
-    }}
+    if (infoBill && infoBill !== "undefined") {
+      try {
+        parsedInfoBill = (infoBill && typeof infoBill === "string")
+          ? JSON.parse(infoBill)
+          : infoBill;
+      } catch (error) {
+        console.error("Error al parsear infoBill:", error);
+      }
+    }
 
     const createdAt = new Date();
-    
+
     const doc = {
       _id: docId,
       type: "pdf",
@@ -1995,14 +1975,13 @@ const uploadFileController = async (req, res) => {
 
       ...(contactId && { contactId })
     };
-    
-    // Añadir solo las claves de infoBill que no existan ya en doc
+
     Object.entries(parsedInfoBill || {}).forEach(([key, value]) => {
       if (!(key in doc)) {
         doc[key] = value;
       }
     });
-    
+
     const docResponse = await db.insert(doc);
     const revision = docResponse.rev;
 
@@ -2011,12 +1990,6 @@ const uploadFileController = async (req, res) => {
     const attachmentType = req?.file?.mimetype;
 
 
-    // Verificar si los parámetros de adjunto son válidos
-    // if (!attachmentBuffer || !attachmentName || !attachmentType) {
-    //   return res
-    //     .status(400)
-    //     .json({ message: "Error: Datos del adjunto inválidos" });
-    // }
 
 
     if (req?.file) {
@@ -2047,15 +2020,11 @@ const updateFileController = async (req, res) => {
     const { user } = req;
     const id = user._id.split("_").pop();
 
-    const { stateStripe, eTag, destinationKey} = req.body;
+    const { stateStripe, eTag, destinationKey } = req.body;
 
     const decodedDestinationKey = destinationKey ? decodeURIComponent(destinationKey) : destinationKey;
 
     const db = await connectDB(`db_${id}_docs`);
-
-    console.log('esto es stateStripe',stateStripe)
-    console.log('esto es eTag',eTag)
-    console.log('esto es destinationKey (decodificado):',decodedDestinationKey)
 
     const doc = await db.find({
       selector: {
@@ -2066,20 +2035,16 @@ const updateFileController = async (req, res) => {
 
     const fileDoc = doc.docs[0];
 
-    console.log('esto es fileDoc',fileDoc)
 
     if (!fileDoc) {
       return res.status(404).json({ error: "Documento no encontrado" });
     }
-    
-    console.log('esto es fileDoc',fileDoc)
-    // Actualizás el campo
-    if(stateStripe) fileDoc.stateStripe = stateStripe;
-    if(decodedDestinationKey) fileDoc.path = decodedDestinationKey;
-    
-    // Guardás el documento actualizado
+
+    if (stateStripe) fileDoc.stateStripe = stateStripe;
+    if (decodedDestinationKey) fileDoc.path = decodedDestinationKey;
+
     const result = await db.insert(fileDoc);
-    
+
     res.status(200).json({ success: true, result });
   } catch (err) {
     console.error("Error al subir el archivo:", err);
@@ -2112,7 +2077,6 @@ const getPdfAsBase64Controller = async (req, res) => {
       throw err;
     }
 
-    console.log('esto es doc',doc)
 
     if (!doc._attachments || Object.keys(doc._attachments).length === 0) {
       return res.status(404).json({ message: "El documento no tiene adjuntos" });
@@ -2145,8 +2109,6 @@ const getUniqueFileWithPDFBase64Controller = async (req, res) => {
   try {
     const { etag } = req.params;
     const { user } = req;
-    console.log('esto es user',user._id)
-    console.log('esto es etag',etag)
 
     const id = user._id.split("_").pop();
     const db = await connectDB(`db_${id}_docs`);
@@ -2159,21 +2121,16 @@ const getUniqueFileWithPDFBase64Controller = async (req, res) => {
       },
     });
 
-    // console.log('esto es doc',doc)
-
-
     if (doc.docs.length === 0) {
       return res.status(404).json({ message: "Archivo no encontrado" });
     }
     const docId = doc.docs[0]._id;
 
-// Paso 2: Obtener el documento completo con los adjuntos
-const fullDoc = await db.get(docId, { attachments: true });
+    const fullDoc = await db.get(docId, { attachments: true });
 
 
     const fileDoc = doc.docs[0];
 
-    console.log('esto es fullDoc',fullDoc)
 
     if (!fullDoc._attachments || Object.keys(fullDoc._attachments).length === 0) {
       return res.status(404).json({ message: "El documento no tiene adjuntos" });
@@ -2182,8 +2139,6 @@ const fullDoc = await db.get(docId, { attachments: true });
     const attachmentName = Object.keys(fullDoc._attachments)[0];
     const attachment = fullDoc._attachments[attachmentName];
 
-    console.log('esto es attachmentName',attachmentName)
-    console.log('esto es attachment',attachment)
 
 
     if (!attachment || !attachment.data) {
@@ -2192,7 +2147,6 @@ const fullDoc = await db.get(docId, { attachments: true });
 
     const base64 = `data:${attachment.content_type};base64,${attachment.data}`;
 
-    console.log('esto es base64',base64)
 
     return res.status(200).json({
       filename: attachmentName,
@@ -2234,7 +2188,7 @@ const getUniqueFileController = async (req, res) => {
     const fileDoc = doc.docs[0];
 
 
-    const attachment = await db.attachment.get(fileDoc._id,  fileDoc.filename || fileDoc.documentTitle);
+    const attachment = await db.attachment.get(fileDoc._id, fileDoc.filename || fileDoc.documentTitle);
 
     if (!attachment) {
       return res.status(404).json({ message: "Adjunto no encontrado" });
@@ -2268,7 +2222,6 @@ const getFileMetadataController = async (req, res) => {
     }
 
     const fileDoc = doc.docs[0];
-    console.log('esto es fileDoc',fileDoc)
 
     res.json(fileDoc);
   } catch (err) {
@@ -2283,7 +2236,6 @@ const deleteFileController = async (req, res) => {
     const { user } = req;
     const id = user._id.split("_").pop();
     const db = await connectDB(`db_${id}_docs`);
-    // const cleanETag = key.replace(/^"|"$/g, "");
 
     const doc = await db.find({
       selector: {
@@ -2342,34 +2294,28 @@ const weighFolderController = async (req, res) => {
     const id = user._id.split("_").pop();
     const db = await connectDB(`db_${id}_docs`);
 
-    console.log('Backend: Valor de currentPath recibido:', currentPath);
 
-    // Buscar todos los documentos cuyo path comienza con currentPath
     const docsToDelete = await db.find({
       selector: {
         path: {
-          $regex: `^${currentPath}.*` // Esto coincidirá con currentPath y cualquier subdirectorio/archivo
+          $regex: `^${currentPath}.*`
         },
         type: "pdf",
       },
     });
 
-    console.log('Backend: Documentos encontrados para pesar:', docsToDelete.docs.length);
-    console.log('Backend: Primer documento encontrado (si existe):', docsToDelete.docs[0]);
 
     if (docsToDelete.docs.length === 0) {
       return res.status(404).json({ message: "No se encontraron archivos para eliminar en esta ruta." });
     }
 
-    let totalSize = 0; // Inicializar la suma total
+    let totalSize = 0;
 
-    // Sumar el tamaño de cada documento encontrado
     for (const fileDoc of docsToDelete.docs) {
       if (fileDoc._attachments && fileDoc.documentTitle && fileDoc._attachments[fileDoc.documentTitle]) {
         totalSize += fileDoc._attachments[fileDoc.documentTitle].length;
       }
     }
-    console.log('Backend: Peso total calculado:',totalSize);
     res.status(200).json({ message: "Peso de la carpeta calculado correctamente", totalSize: totalSize });
   } catch (err) {
     console.error("Error al calcular el peso de la carpeta:", err);
@@ -2384,9 +2330,7 @@ const deleteManyFilePDFController = async (req, res) => {
     const id = user._id.split("_").pop();
     const db = await connectDB(`db_${id}_docs`);
 
-    console.log('Valor de currentPath recibido en el controlador:', currentPath);
 
-    // Función auxiliar para eliminar un documento de archivo individual y su adjunto
     const deleteFileDocument = async (db, fileDoc) => {
       const latestDoc = await db.get(fileDoc._id);
 
@@ -2394,8 +2338,6 @@ const deleteManyFilePDFController = async (req, res) => {
         await db.attachment.destroy(fileDoc._id, fileDoc.filename, {
           rev: latestDoc._rev,
         });
-        // Después de eliminar el adjunto, obtener la revisión más reciente del documento
-        // para asegurar que el documento se elimina correctamente.
         const updatedDoc = await db.get(fileDoc._id);
         const deleteResponse = await db.destroy(fileDoc._id, updatedDoc._rev);
         if (!deleteResponse.ok) {
@@ -2409,11 +2351,10 @@ const deleteManyFilePDFController = async (req, res) => {
       }
     };
 
-    // Buscar todos los documentos cuyo path comienza con currentPath
     const docsToDelete = await db.find({
       selector: {
         path: {
-          $regex: `^${currentPath}.*` // Esto coincidirá con currentPath y cualquier subdirectorio/archivo
+          $regex: `^${currentPath}.*`
         },
         type: "pdf",
       },
@@ -2423,7 +2364,6 @@ const deleteManyFilePDFController = async (req, res) => {
       return res.status(404).json({ message: "No se encontraron archivos para eliminar en esta ruta." });
     }
 
-    // Eliminar cada documento encontrado
     for (const fileDoc of docsToDelete.docs) {
       await deleteFileDocument(db, fileDoc);
     }
@@ -2520,7 +2460,7 @@ const createVariable = async (req, res) => {
 
       const updatedVariable = {
         ...existingDoc,
-        ...variableData, // sobrescribe con los nuevos campos
+        ...variableData,
       };
 
       result = await dbVariables.insert(updatedVariable);
@@ -2546,7 +2486,7 @@ const createVariable = async (req, res) => {
 
 const getVariablesByType = async (req, res) => {
   try {
-    const { type} = req.params;
+    const { type } = req.params;
     const { search = '' } = req.body;
     const user = req.user;
 
@@ -2557,10 +2497,8 @@ const getVariablesByType = async (req, res) => {
     const id = user._id.split("_").pop();
     const dbVariables = await connectDB(`db_${id}_variables`);
 
-    // Construimos el selector dinámico
-    const selector = {category: type };
+    const selector = { category: type };
 
-    // ✅ Condición mejorada para evitar ejecutar búsqueda innecesaria
     if (search && typeof search === 'string' && search.trim() !== "" && search !== 'undefined') {
       const searchTerm = search.trim().toLowerCase();
 
@@ -2976,8 +2914,6 @@ const upgradeNote = async (req, res) => {
       "普通话",
     ]
 
-    console.log('data', data)
-    // const { category, ...rest } = data;
 
     let dataToInsert = {
       ...data,
@@ -2995,19 +2931,13 @@ const upgradeNote = async (req, res) => {
     }
 
 
-    console.log('categoryToInsert', category)
     let categoryOriginal = {};
     let dataOriginal = "";
 
     for (const language of languages) {
-      console.log(`Cargando el idioma ${language}`)
-      const lanCategory = await languageToLan({ text:category, language: language, token: token });
+      const lanCategory = await languageToLan({ text: category, language: language, token: token });
       const lanData = await languageToLan({ text: data.data, language: language, token: token });
 
-      console.log('lanCategory', lanCategory)
-      console.log('lanData', lanData)
-      
-      console.log('data.lan', lan, language)
       if (language === lan) {
         dataOriginal = data.data;
         categoryOriginal = category;
@@ -3016,9 +2946,6 @@ const upgradeNote = async (req, res) => {
       dataToInsert.lan = language;
       dataToInsert.type = "data";
       dataToInsert.data = lanData;
-      
-      // dataToInsert.description = lanData;
-      // dataToInsert.category = lanCategory;
 
       await db.insert(dataToInsert);
 
@@ -3032,9 +2959,7 @@ const upgradeNote = async (req, res) => {
 
       if (categoryToInsert.docs.length === 0) {
         const jsonLanCategory = JSON.parse(lanCategory);
-        console.log('categoryToInsert', jsonLanCategory, jsonLanCategory.name)
         await db.insert({
-          // _id: `category_${language}`,
           ref: category.ref,
           type: "category",
           lan: language,
@@ -3044,7 +2969,7 @@ const upgradeNote = async (req, res) => {
       }
 
     }
-    
+
 
     dataToInsert.lan = lan;
     dataToInsert.data = dataOriginal;
@@ -3052,8 +2977,6 @@ const upgradeNote = async (req, res) => {
     categoryToInsert.lan = lan;
     categoryToInsert.name = categoryOriginal.name;
     categoryToInsert.description = categoryOriginal.description;
-    // console.log('categoryOriginal', categoryOriginal)
-    // console.log('categoryToInsert', categoryToInsert)
 
     return res.status(200).json({
       success: true,
@@ -3074,16 +2997,9 @@ const upgradeNote = async (req, res) => {
 
 const getUpgradeNotes = async (req, res) => {
   try {
-    console.log('wefriki')
-    // const user = req.user;
-    // const id = user._id.split("_").pop();
     const db = await connectDB(`db_upgrade_notes`);
 
     const { lan, category, search } = req.query;
-
-    // console.log('id', id, lan, category);
-
-    console.log('category', category)
 
     let selector = {
       lan: lan,
@@ -3091,11 +3007,11 @@ const getUpgradeNotes = async (req, res) => {
         $ne: "category"
       },
     }
-    if(category){
+    if (category) {
       selector.$or = [{ ref: category }, { _id: category }];
     }
 
-    if(search){
+    if (search) {
       selector.$or = [
         { title: { $regex: `(?i)${search}` } },
         { data: { $regex: `(?i)${search}` } },
@@ -3112,7 +3028,6 @@ const getUpgradeNotes = async (req, res) => {
     const responseCategory = await db.find({
       selector: {
         lan: lan,
-        // ref: category,
         type: "category",
       },
       limit: 100000,
@@ -3139,14 +3054,11 @@ const deleteUpgradeNote = async (req, res) => {
   try {
     const { id, lan = null } = req.body;
 
-    console.log('id', id, lan);
     const db = await connectDB(`db_upgrade_notes`);
 
-    // if (id === 'all' && lan !== null) {
-      if (id === 'all') {
+    if (id === 'all') {
       const list = await db.find({
         selector: {
-          // lan: lan,
         },
         limit: 100000,
       });
@@ -3171,7 +3083,6 @@ const deleteUpgradeNote = async (req, res) => {
           type: { $ne: "category" }
         },
       })
-      // const doc = await db.get(id);
       if (!doc.docs.length) {
         return res.status(404).json({
           success: false,
@@ -3179,7 +3090,6 @@ const deleteUpgradeNote = async (req, res) => {
         });
       }
 
-      console.log('deleteeee')
       const response = await db.destroy(doc.docs[0]._id, doc.docs[0]._rev);
 
       return res.status(200).json({
@@ -3199,14 +3109,12 @@ const deleteUpgradeNote = async (req, res) => {
 
 const deleteCategoryNote = async (req, res) => {
   try {
-    console.log('deleteCategoryNote')
     const { id, lan } = req.body;
 
     const db = await connectDB(`db_upgrade_notes`);
-    console.log('doteee', id, lan)
 
-    const result = await db.find({  
-      selector: { 
+    const result = await db.find({
+      selector: {
         $or: [
           { ref: id },
           { _id: id }
@@ -3216,14 +3124,14 @@ const deleteCategoryNote = async (req, res) => {
       },
     })
 
-    if(result.docs.length === 0) {
+    if (result.docs.length === 0) {
       return res.status(404).json({
         success: false,
         message: "Category not found",
       });
-    } else { 
+    } else {
       const response = await db.destroy(result.docs[0]._id, result.docs[0]._rev);
-      
+
       return res.status(200).json({
         success: true,
         message: "Category deleted successfully",
@@ -3318,7 +3226,6 @@ const getInvoicePdf = async (req, res) => {
       throw err;
     }
 
-    console.log('invoice', invoice)
     if (!invoice._attachments || !invoice._attachments["invoice.pdf"]) {
       return res.status(404).json({ message: "El PDF no está adjunto a esta factura." });
     }
@@ -3356,7 +3263,6 @@ const createTableController = async (req, res) => {
 
     const isValid = headers.every(item =>
       typeof item === 'object' &&
-      // typeof item.label === 'string' &&
       typeof item.key === 'string'
     );
 
@@ -3393,25 +3299,22 @@ const reorderedTableController = async (req, res) => {
 
     const db = await connectDB(`db_${idFormated}_table`);
 
-  // Obtenemos todos los documentos actuales desde la base, según el orden del array recibido
-  const ids = table.map(item => item._id);
-  const existingDocsResponse = await db.fetch({ keys: ids });
+    const ids = table.map(item => item._id);
+    const existingDocsResponse = await db.fetch({ keys: ids });
 
-  // Armamos los docs reordenados desde los que vinieron de la DB
-  const reorderedDocs = ids.map((id, index) => {
-    const doc = existingDocsResponse.rows.find(row => row.id === id)?.doc;
-    if (!doc) return null;
-    return {
-      ...doc,
-      order: index  // o cualquier campo que uses
-    };
-  }).filter(Boolean);
+    const reorderedDocs = ids.map((id, index) => {
+      const doc = existingDocsResponse.rows.find(row => row.id === id)?.doc;
+      if (!doc) return null;
+      return {
+        ...doc,
+        order: index
+      };
+    }).filter(Boolean);
 
-  // Guardamos todos con bulk (aunque el contenido no cambie, se puede usar para actualizar orden interno si hiciera falta)
-  await db.bulk({ docs: reorderedDocs });
+    await db.bulk({ docs: reorderedDocs });
 
 
-    return res.status(201).json({ message: 'Tabla reordenada con exito'});
+    return res.status(201).json({ message: 'Tabla reordenada con exito' });
 
   } catch (error) {
     console.error('Error creando tabla:', error);
@@ -3423,8 +3326,7 @@ const updateTableNameController = async (req, res) => {
   try {
     const { tableId, newName } = req.body;
     const idFormated = req.user._id.split("_").pop();
-    console.log('tableId', tableId)
-    console.log('newName', newName)
+
     if (!tableId || typeof newName !== 'string' || newName.trim() === "") {
       return res.status(400).json({ error: 'Se requiere un tableId y un nuevo nombre válido' });
     }
@@ -3437,7 +3339,6 @@ const updateTableNameController = async (req, res) => {
       return res.status(404).json({ error: 'Tabla no encontrada' });
     }
 
-    // Actualizar solo el campo `name`
     existingDoc.name = newName.trim();
 
     await db.insert(existingDoc);
@@ -3453,22 +3354,20 @@ const deleteRowTableController = async (req, res) => {
   try {
     const { tableId, rowId } = req.body;
     const idFormated = req.user._id.split("_").pop();
-    console.log('tableId', tableId)
-    console.log('rowId', rowId)
-    if (!tableId || !rowId ) {
+
+    if (!tableId || !rowId) {
       return res.status(400).json({ error: 'Se requiere un tableId y un rowId válido' });
     }
 
     const db = await connectDB(`db_${idFormated}_table_${tableId}`);
-    console.log('esto es db',db)
 
     const doc = await db.get(rowId);
 
-    
+
     if (!doc) {
       return res.status(404).json({ error: 'Tabla no encontrada' });
     }
-    
+
     await db.destroy(doc._id, doc._rev);
 
     return res.status(200).json({ message: 'Nombre de la tabla actualizado con éxito' });
@@ -3501,7 +3400,7 @@ const getTablesController = async (req, res) => {
 
 const getTableByIdController = async (req, res) => {
   try {
-    const { tableId } = req.params; // También podrías usar req.body.tableId
+    const { tableId } = req.params;
     const idFormated = req.user._id.split("_").pop();
 
     if (!tableId) {
@@ -3533,20 +3432,17 @@ const createTableDataController = async (req, res) => {
     const { tableId, headers, data, type } = req.body;
     const idFormated = req.user._id.split('_').pop();
 
-    // Validación básica
     if (!Array.isArray(headers) || headers.length === 0 || !tableId) {
       return res.status(400).json({ error: 'Faltan datos requeridos: tableId o headers' });
     }
 
-    // Crear el objeto vacío basado en los keys de los headers
     const emptyData = headers.reduce((acc, header) => {
       if (header.key) {
-        acc[header.key] = ''; // puedes usar null si prefieres
+        acc[header.key] = '';
       }
       return acc;
     }, {});
 
-    // Datos finales del documento
     const newData = {
       _id: uuidv4(),
       tableId,
@@ -3556,13 +3452,10 @@ const createTableDataController = async (req, res) => {
       type: type || 'blank'
     };
 
-    // Nombre de la base de datos
     const dbName = `db_${idFormated}_table_${tableId}`;
 
-    // Conexión a la base de datos específica de esa tabla
-    const db = await connectDB(dbName); // Esto debe devolver una conexión a la DB
+    const db = await connectDB(dbName);
 
-    // OPCIÓN 1: Si `connectDB` ya maneja que la DB exista, simplemente usa:
     await db.insert(newData);
 
     return res.status(201).json({ message: 'Fila creada exitosamente', data: newData });
@@ -3598,7 +3491,7 @@ const getTableDataById = async (req, res) => {
 
     const db = await connectDB(`db_${idFormated}_table_${tableId}`);
     const result = await db.find({
-      selector: {_id: rowId},
+      selector: { _id: rowId },
     });
 
     return res.status(200).json({ rows: result.docs });
@@ -3612,14 +3505,11 @@ const getTableDataById = async (req, res) => {
 
 const getTableDataFiltered = async (req, res) => {
   try {
-    const { limit , skip, search } = req.query;
-    const { sortAlpha, statusFilter,sortDate,dateOrder,tableId,sortQuantity } = req.body;
-    // const { tableId } = req.params;
+    const { limit, skip, search } = req.query;
+    const { sortAlpha, statusFilter, sortDate, dateOrder, tableId, sortQuantity } = req.body;
     const idFormated = req.user._id.split("_").pop();
 
     const db = await connectDB(`db_${idFormated}_table_${tableId}`);
-
-    console.log('esto es tableId',tableId)
 
     let selector = {};
 
@@ -3649,8 +3539,8 @@ const getTableDataFiltered = async (req, res) => {
       orConditions.push(
         { name: { $regex: `(?i)${search}` } },
         { description: { $regex: `(?i)${search}` } },
-        {contactName : { $regex: `(?i)${search}` } },
-        {documentTitle :{ $regex: `(?i)${search}`  } }
+        { contactName: { $regex: `(?i)${search}` } },
+        { documentTitle: { $regex: `(?i)${search}` } }
       );
     }
 
@@ -3668,7 +3558,7 @@ const getTableDataFiltered = async (req, res) => {
     if (statusFilter && statusFilter !== "Todos") {
       selector.status = statusFilter;
     }
- 
+
     let assets
     let totalAssets
     if (search || sortDate) {
@@ -3715,11 +3605,11 @@ const getTableDataFiltered = async (req, res) => {
         const fieldB = b.name?.toLowerCase() || "";
 
         if (sortAlpha === "A-Z") {
-          return fieldA.localeCompare(fieldB); 
+          return fieldA.localeCompare(fieldB);
         } else if (sortAlpha === "Z-A") {
-          return fieldB.localeCompare(fieldA); 
+          return fieldB.localeCompare(fieldA);
         }
-        return 0; 
+        return 0;
       });
 
       filteredAssets.sort((a, b) => {
@@ -3727,11 +3617,11 @@ const getTableDataFiltered = async (req, res) => {
         const fieldB = b.contactName?.toLowerCase() || "";
 
         if (sortAlpha === "A-Z") {
-          return fieldA.localeCompare(fieldB); 
+          return fieldA.localeCompare(fieldB);
         } else if (sortAlpha === "Z-A") {
-          return fieldB.localeCompare(fieldA); 
+          return fieldB.localeCompare(fieldA);
         }
-        return 0; 
+        return 0;
       });
 
       filteredAssets.sort((a, b) => {
@@ -3739,11 +3629,11 @@ const getTableDataFiltered = async (req, res) => {
         const fieldB = b.documentTitle?.toLowerCase() || "";
 
         if (sortAlpha === "A-Z") {
-          return fieldA.localeCompare(fieldB); 
+          return fieldA.localeCompare(fieldB);
         } else if (sortAlpha === "Z-A") {
-          return fieldB.localeCompare(fieldA); 
+          return fieldB.localeCompare(fieldA);
         }
-        return 0; 
+        return 0;
       });
     }
 
@@ -3753,11 +3643,11 @@ const getTableDataFiltered = async (req, res) => {
         const fieldB = b.createdAt?.toLowerCase() || "";
 
         if (dateOrder === "falling") {
-          return fieldA.localeCompare(fieldB); 
+          return fieldA.localeCompare(fieldB);
         } else if (dateOrder === "ascendant") {
-          return fieldB.localeCompare(fieldA); 
+          return fieldB.localeCompare(fieldA);
         }
-        return 0; 
+        return 0;
       });
     }
 
@@ -3767,18 +3657,18 @@ const getTableDataFiltered = async (req, res) => {
         const valueB = b.quantity || 0;
 
         if (sortQuantity === "Menor a Mayor") {
-          return valueA - valueB; 
+          return valueA - valueB;
         } else if (sortQuantity === "Mayor a Menos") {
-          return valueB - valueA; 
+          return valueB - valueA;
         }
-        return 0; 
+        return 0;
       });
     }
 
 
     const total = await db.find({
       selector: {},
-      fields: ['_id'],  
+      fields: ['_id'],
       limit: 999999
     });
 
@@ -3810,24 +3700,13 @@ const getTableDataFiltered = async (req, res) => {
     return res.status(500).send("Error on getAllAssets");
   }
 
-    
-  //   const result = await db.find({
-  //     selector: {},
-  //   });
-
-  //   return res.status(200).json({ rows: result.docs });
-  // } catch (err) {
-  //   console.error("Error al obtener datos de la tabla:", err);
-  //   return res.status(500).json({ error: "Error interno del servidor" });
-  // }
 };
 
 const createTableWithInitialDataController = async (req, res) => {
   try {
     const { headers, name, type, initialData } = req.body;
     const idFormated = req.user._id.split("_").pop();
-console.log('creando tabla con informacion')
-    // Validación de headers
+
     if (!Array.isArray(headers) || headers.length === 0) {
       return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos con label y key' });
     }
@@ -3843,12 +3722,10 @@ console.log('creando tabla con informacion')
       return res.status(400).json({ error: 'Cada elemento debe tener un label y un key como strings' });
     }
 
-    // Validación de initialData (opcional pero requerido si se envía)
     if (initialData && !Array.isArray(initialData)) {
       return res.status(400).json({ error: 'initialData debe ser un arreglo de objetos' });
     }
 
-    // --- PASO 1: Crear la tabla ---
 
     const tableDbName = `db_${idFormated}_table`;
     const tableDb = await connectDB(tableDbName);
@@ -3863,12 +3740,9 @@ console.log('creando tabla con informacion')
 
     await tableDb.insert(newTable);
 
-    // --- PASO 2: Crear la base de datos específica para esta tabla ---
-
     const dataDbName = `db_${idFormated}_table_${newTable._id}`;
     const dataDb = await connectDB(dataDbName);
 
-    // Si no hay initialData, solo creamos la tabla sin filas
     if (!initialData || initialData.length === 0) {
       return res.status(201).json({
         message: 'Tabla creada exitosamente, sin datos iniciales',
@@ -3876,9 +3750,6 @@ console.log('creando tabla con informacion')
       });
     }
 
-    // --- PASO 3: Insertar todos los elementos de initialData ---
-
-    // Creamos un array de promesas para insertar todas las filas
     const inserts = initialData.map(async (dataItem) => {
       const emptyData = headers.reduce((acc, header) => {
         if (header.key) {
@@ -3902,7 +3773,6 @@ console.log('creando tabla con informacion')
 
     const insertedRows = await Promise.all(inserts);
 
-    // Responder con éxito
     return res.status(201).json({
       message: 'Tabla y datos iniciales creados exitosamente',
       tableId: newTable._id,
@@ -3924,10 +3794,10 @@ const updateTableTypeController = async (req, res) => {
     table.type = newType;
 
     if (Array.isArray(newHeaders)) {
-      table.headers = newHeaders; // ← agrega esta línea para actualizar headers si vienen en la request
+      table.headers = newHeaders;
     }
 
-    if(color) table.color = color
+    if (color) table.color = color
 
     const result = await db.insert(table);
     return res.status(200).json({ success: true, result });
@@ -3942,7 +3812,6 @@ const getTablesWithCountsController = async (req, res) => {
     const idFormated = req.user._id.split("_").pop();
     const dbTables = await connectDB(`db_${idFormated}_table`);
 
-    // Obtener todas las tablas (documentos de la DB principal)
     const allTables = await dbTables.list({ include_docs: true });
 
     const results = await Promise.all(
@@ -3953,7 +3822,7 @@ const getTablesWithCountsController = async (req, res) => {
         try {
           const dbTableData = await connectDB(`db_${idFormated}_table_${table._id}`);
 
-          const info = await dbTableData.info(); // más eficiente que list si solo quieres contar
+          const info = await dbTableData.info();
           rowCount = info.doc_count;
         } catch (err) {
           console.warn(`No se pudo acceder a la base de datos de la tabla ${table._id}:`, err.message);
@@ -3989,10 +3858,8 @@ const refreshTableInfoController = async (req, res) => {
 
     const dbTables = await connectDB(`db_${idFormated}_table`);
 
-    // Obtener la tabla (documento individual)
     const tableDoc = await dbTables.get(tableId);
 
-    // Obtener la cantidad de filas de su base de datos
     const dbTableData = await connectDB(`db_${idFormated}_table_${tableId}`);
     const info = await dbTableData.info();
 
@@ -4021,7 +3888,6 @@ const deleteTableController = async (req, res) => {
       return res.status(400).json({ error: "Se requiere el ID de la tabla" });
     }
 
-    // Conexión a la DB de definiciones
     const db = await connectDB(`db_${idFormated}_table`);
     const tableDoc = await db.get(tableId);
 
@@ -4029,16 +3895,13 @@ const deleteTableController = async (req, res) => {
       return res.status(404).json({ error: "Tabla no encontrada" });
     }
 
-    // Eliminar el documento
     await db.destroy(tableDoc._id, tableDoc._rev);
 
-    // Intentar eliminar la base de datos específica
     const dbNameToDelete = `db_${idFormated}_table_${tableId}`;
     try {
       await nano.db.destroy(dbNameToDelete);
     } catch (err) {
       console.warn(`⚠️ No se pudo eliminar la base '${dbNameToDelete}':`, err.message);
-      // En caso de error, eliminar manualmente todos los documentos dentro
       const tableDataDb = await connectDB(dbNameToDelete);
       const docs = await tableDataDb.list({ include_docs: true });
       const bulkDelete = docs.rows.map(row => ({
@@ -4067,10 +3930,8 @@ const deleteAllTablesAndTableDataController = async (req, res) => {
   const user = req.user;
 
   try {
-    // Extraer el ID del usuario
     const id = user._id.split("_").pop();
 
-    // Función auxiliar para eliminar todos los documentos de una base
     const deleteAllDocs = async (db) => {
       const { rows } = await db.list({ include_docs: true });
       if (!rows.length) return;
@@ -4080,21 +3941,18 @@ const deleteAllTablesAndTableDataController = async (req, res) => {
       );
     };
 
-    // Conectar a la base de metadatos de tablas
     const dbTable = await connectDB(`db_${id}_table`);
     const { rows: tableRows } = await dbTable.list({ include_docs: true });
 
-    // Si hay tablas, eliminar el contenido de cada db_${id}_table_${idTabla}
     if (tableRows.length > 0) {
       for (const { doc } of tableRows) {
         const tableId = doc._id;
         const dbTableData = await connectDB(`db_${id}_table_${tableId}`);
         await deleteAllDocs(dbTableData);
-        
+
       }
     }
 
-    // Ahora eliminar todos los metadatos de tablas en db_${id}_table
     await deleteAllDocs(dbTable);
 
     res.status(200).json({
@@ -4112,7 +3970,6 @@ const deleteAllTablesAndTableDataController = async (req, res) => {
 
 const getAccountLastPaymentController = async (req, res) => {
   try {
-    // Obtener el ID de la cuenta (puede venir por params o por body)
     const id = req.user._id.split("_").pop();
     if (!id) {
       return res.status(400).send({
@@ -4123,7 +3980,6 @@ const getAccountLastPaymentController = async (req, res) => {
 
     const dbAccounts = await connectDB("db_accounts");
 
-    // Buscar la cuenta por su _id
     const account = await dbAccounts.get(req.user._id);
 
     if (!account) {
@@ -4133,7 +3989,6 @@ const getAccountLastPaymentController = async (req, res) => {
       });
     }
 
-    // Retornar solo el campo lastPayment
     return res.status(200).send({
       success: true,
       lastPayment: account.lastPayment || null,
@@ -4174,7 +4029,7 @@ module.exports = {
 
   createAccountController: catchedAsync(createAccountController),
   updateAccountController: catchedAsync(updateAccountController),
-  updateTokensController : catchedAsync(updateTokensController),
+  updateTokensController: catchedAsync(updateTokensController),
   getTokensController: catchedAsync(getTokensController),
   setFinishTutorialTrueController: catchedAsync(setFinishTutorialTrueController),
   getAllAccountsController: catchedAsync(getAllAccountsController),
@@ -4239,7 +4094,7 @@ module.exports = {
   getTableByIdController: catchedAsync(getTableByIdController),
   getAccountLastPaymentController: catchedAsync(getAccountLastPaymentController),
   createTableWithInitialDataController: catchedAsync(createTableWithInitialDataController),
-  getTokensById, // Exportar la función utilitaria
+  getTokensById, 
   selectedWorkspace: catchedAsync(selectedWorkspace),
 
 };

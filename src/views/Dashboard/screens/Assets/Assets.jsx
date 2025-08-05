@@ -397,7 +397,6 @@ const Assets = () => {
       navigate(`/admin/chat/${selectedAgent._id}`, {
         state: {
           rowId: 'Necesito más información sobre el asset @' + talkToAIAssetInfo._id,
-          // rowId: 'necesito que me des mas informacion acerda de este asset: ' + talkToAIAssetInfo._id,
           selectedAgentState: selectedAgent,
         },
       });
@@ -439,7 +438,6 @@ const Assets = () => {
     dispatch(setAsset(row));
     dispatch(setPaginationSlice({ limitSlice: limit, pageSlice: page }));
     dispatch(setFatherNewAsset('assets'))
-    //  sessionStorage.setItem("internalNavigation", "true");
     navigate(`/admin/assets/${row._id}`, { state: { backgroundLocation: location } });
   }
 
@@ -686,7 +684,6 @@ const Assets = () => {
 
   return (
     <div className={`${styles.mainContainer} ${showPopupNewAsset ? styles.sectionTableMore : ""}`}
-    // className={[showPopupNewAsset ? styles.sectionTableMore : styles.mainContainer]} 
     >
       <div className={styles.container}>
         <ClientsHeader father={'assets'}
@@ -852,7 +849,6 @@ const Assets = () => {
             typeContainer='popup'
             customStyleOverlay={{ width: "100%", height: "100%" }}
             customStyleNewContactContainer={{ position: "relative", height: "100%", width: "100%" }}
-            // customStyleNewContactContainer={{ height: "100%", width: "100%" }}
             customStylePopupNewContaier={{ flexDirection: "column", alignItems: "center" }}
             customStyleContactinfo={{ flexDirection: "column", alignItems: "center" }}
             customStyleColumnRightContactInfo={{ alignItems: "center" }}
@@ -892,7 +888,6 @@ const Assets = () => {
       {showSelectAgent && (
         <SelectAgentModal
           setState={setShowSelectAgent}
-          // setSelectedAgent={setSelectedAgent}
         />
       )}
       {showNewContact && (

@@ -71,18 +71,6 @@ const Team = () => {
     },
   ];
 
-  // const getAccessClass = (access) => {
-  //   switch (access) {
-  //     case t("restrictedAccess"):
-  //       return styles.restricted;
-  //     case t("fullAccess"):
-  //       return styles.full;
-  //     case t("noAccess"):
-  //       return styles.noAccess;
-  //     default:
-  //       return "";
-  //   }
-  // };
 
   const [image, setImage] = useState(null);
 

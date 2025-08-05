@@ -26,7 +26,6 @@ const StatCard = ({ id, title, value, subtitle, color, border, container,end,min
 
 
 const StatsHeader = ({ statistics }) => {
-    console.log("statistics 11235", statistics);
     const stats = [
         {
             id: 'storage',

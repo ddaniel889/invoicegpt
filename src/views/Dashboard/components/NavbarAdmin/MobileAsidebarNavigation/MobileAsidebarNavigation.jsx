@@ -70,7 +70,7 @@ const MobileAsidebarNavigation = ({
 
   const [showMoreOptions, setShowMoreOptions] = useState(false);
   const [showTables, setShowTables] = useState(false);
-  const { user,tablesSidebar } = useSelector((state) => state.user);
+  const { user, tablesSidebar } = useSelector((state) => state.user);
   const [clickCount, setClickCount] = useState(0);
   const [clickTimer, setClickTimer] = useState(null);
   const [imageError, setImageError] = useState(false);
@@ -106,7 +106,7 @@ const MobileAsidebarNavigation = ({
         })
       );
     } catch (e) {
-      console.log("Error setting theme:", e);
+      console.error("Error setting theme:", e);
     }
   };
   const typeIcons = {
@@ -114,40 +114,36 @@ const MobileAsidebarNavigation = ({
     docs: <IconDocument />,
     assets: <IconAsset />,
     blank: <IconTables />,
-//     contacts: <ContactIconColor/>,
-// docs: <DocIconColor />,
-// assets: <AssetIconColor />,
-// blank: <TableIconColor />,
-};
+  };
 
-const videoRef = useRef(null);
-const canvasRef = useRef(null);
-const [isCameraActive, setIsCameraActive] = useState(false);
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
+  const [isCameraActive, setIsCameraActive] = useState(false);
 
-const handleCameraAccess = async () => {
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-    videoRef.current.srcObject = stream;
-    setIsCameraActive(true);
-  } catch (error) {
-    console.error("❌ Acceso a la cámara denegado o error:", error);
-    alert("No se pudo acceder a la cámara. Por favor, revisa los permisos.");
-  }
-};
+  const handleCameraAccess = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      videoRef.current.srcObject = stream;
+      setIsCameraActive(true);
+    } catch (error) {
+      console.error("❌ Acceso a la cámara denegado o error:", error);
+      alert("No se pudo acceder a la cámara. Por favor, revisa los permisos.");
+    }
+  };
 
-const handleCapture = () => {
-  if (canvasRef.current && videoRef.current) {
-    const context = canvasRef.current.getContext("2d");
-    context.drawImage(
-      videoRef.current,
-      0,
-      0,
-      canvasRef.current.width,
-      canvasRef.current.height
-    );
-    const imageData = canvasRef.current.toDataURL("image/png");
-  }
-};
+  const handleCapture = () => {
+    if (canvasRef.current && videoRef.current) {
+      const context = canvasRef.current.getContext("2d");
+      context.drawImage(
+        videoRef.current,
+        0,
+        0,
+        canvasRef.current.width,
+        canvasRef.current.height
+      );
+      const imageData = canvasRef.current.toDataURL("image/png");
+    }
+  };
   return (
     <>
       <div
@@ -180,15 +176,6 @@ const handleCapture = () => {
         ) : (
           <></>
         )}
-        {/* <div
-                className={styles.moreGreen}
-                onClick={() => {
-                  setMenuOpen(false);
-                  setIsOpen(true);
-                }}
-                >
-                <Plusgreen />
-                </div> */}
 
         <ul>
           <li>
@@ -280,10 +267,10 @@ const handleCapture = () => {
           </li>
           <li>
             <a
-            onClick={() => {
-        dispatch(setShowModal('location'))
-        
-            }}
+              onClick={() => {
+                dispatch(setShowModal('location'))
+
+              }}
             >
               <div className={styles.svgContainer}>
                 <PaperClipWhite />
@@ -315,7 +302,6 @@ const handleCapture = () => {
             <div className={styles.moreOptionsContainer}>
               <li>
                 <a
-                // setMenuOpen
                   onClick={() => {
                     dispatch(setShowModal('newBill'))
                     setMenuOpen(false)
@@ -342,7 +328,7 @@ const handleCapture = () => {
               </li>
               <li>
                 <a
-                  onClick={() =>  {
+                  onClick={() => {
                     dispatch(setShowModal('createFolder'))
                     setMenuOpen(false)
                   }}
@@ -368,7 +354,7 @@ const handleCapture = () => {
               </li>
               <li>
                 <a
-                  onClick={() =>  {
+                  onClick={() => {
                     dispatch(setShowModal('newAsset'))
                     setMenuOpen(false)
                   }}
@@ -407,7 +393,7 @@ const handleCapture = () => {
               </li>
               <li>
                 <a
-                
+
                   onClick={() => {
                     navigate('/admin/workflow')
                     setMenuOpen(false)
@@ -421,7 +407,6 @@ const handleCapture = () => {
               </li>
               <li>
                 <a
-                  // onClick={() => setShowMoreOptions(true)}
                 >
                   <div className={styles.svgContainer}>
                     <NewEventIcon />
@@ -443,47 +428,32 @@ const handleCapture = () => {
           </li>
           {showTables && (
             <div className={styles.moreOptionsContainer}>
-               {tablesSidebar.map((item) => (
-                        <li
-                            key={item._id}
-                            className={styles.menuItem}
-                            onClick={() => {navigate(`/admin/tables/${item._id}`)
-                        }}
-                            // style={{
-                            //     display: item.disabled ? "none" : "flex"
-                            // }}
-                        >
-                            <div className={`${styles.menuItemIcon} ${styles.tablesIcon}`} style={{color:item.color}}>
-                                {/* {console.log('esto es item', item)} */}
-                                <div className={`${styles.svgContainer} ${styles[item.type] || ''}`}>
-  {typeIcons[item.type] || typeIcons['contacts']}
-</div>
-
-                                 
-                                {/* {item.icon} */}
-                            </div>
-                           {  <TruncatedText style={{ width: "100%" }} text={item.name || t(item.type)} />}
-                       
-                        </li>
-                    ))}
-              {/* <li>
-                <a
-                  className={fromPath == "panel" ? styles.active : ""}
-                  onClick={() => setShowTables(true)}
+              {tablesSidebar.map((item) => (
+                <li
+                  key={item._id}
+                  className={styles.menuItem}
+                  onClick={() => {
+                    navigate(`/admin/tables/${item._id}`)
+                  }}
                 >
-                  <div className={styles.svgContainer}>
-                    <PanelMobileIcon />
+                  <div className={`${styles.menuItemIcon} ${styles.tablesIcon}`} style={{ color: item.color }}>
+                    <div className={`${styles.svgContainer} ${styles[item.type] || ''}`}>
+                      {typeIcons[item.type] || typeIcons['contacts']}
+                    </div>
+
+
                   </div>
-                  {t("documents")}
-                </a>
-              </li> */}
+                  {<TruncatedText style={{ width: "100%" }} text={item.name || t(item.type)} />}
+
+                </li>
+              ))}
+
             </div>
           )}
           <li>
             <a
-            href="/admin/marketplace"
+              href="/admin/marketplace"
               className={fromPath == "marketplace" ? styles.active : ""}
-              // onClick={() => setShowMoreOptions(true)}
             >
               <div className={styles.svgContainer}>
                 <ExploreCommunitiIcon />
@@ -493,7 +463,7 @@ const handleCapture = () => {
           </li>
           <li>
             <a
-              onClick={() =>{
+              onClick={() => {
                 dispatch(setShowModal('settings'))
                 let basePath = location.pathname;
                 basePath = basePath.replace(/\/settings\/[^\/]+/, "");
@@ -511,7 +481,6 @@ const handleCapture = () => {
           </li>
           <li>
             <a
-              // onClick={() => setShowMoreOptions(true)}
               href="/help"
             >
               <div className={styles.svgContainer}>
@@ -522,7 +491,6 @@ const handleCapture = () => {
           </li>
           <li>
             <a
-              // onClick={() => setShowMoreOptions(true)}
             >
               <div className={styles.svgContainer}>
                 <SendSuggestionIcon />
@@ -530,41 +498,9 @@ const handleCapture = () => {
               {t("sendSuggestions")}
             </a>
           </li>
-          {/* <li>
-            <a
-              href="/admin/contacts"
-              className={`${fromPath == "contacts" ? styles.active : ""} ${styles.bigger}`}
-            >
-              <div className={styles.svgContainer}>
-                <ClientIcon />
-              </div>
-              {t('contacts')}
-            </a>
-          </li> */}{" "}
-          {/* <li>
-            <a
-              href="/admin/assets"
-              className={`${fromPath == "assets" ? styles.active : ""} ${styles.bigger}`}
-            >
-              <div className={styles.svgContainer}>
-                <BoxIcon />
-              </div>
-              {t('assets ')}
-            </a>
-          </li> */}{" "}
-          {/* <li>
-            <a
-              href="/admin/notification"
-              className={`${styles.number} 
-          ${fromPath == "notification" ? styles.active : ""} ${styles.bigger}`}
-            >
-              <div className={styles.svgContainer}>
-                <DotsNotification />
-              </div>
-              {t('notifications')}
-              {numNotification !== 0 && <span>{numNotification}</span>}
-            </a>
-          </li> */}
+
+
+
         </ul>
         {showSetting && (
           <div className={styles.options}>

@@ -258,7 +258,7 @@ export const getPublicAgents = createAsyncThunk(
 );
 
 export const updateAgent = createAsyncThunk(
-  "/chat/updateAgent", // Acción única
+  "/chat/updateAgent",
   async ({ agentId, agentData }, { rejectWithValue }) => {
     const user = localStorage.getItem("user");
     const userJson = JSON.parse(user);
@@ -357,7 +357,6 @@ export const deleteMessage = createAsyncThunk(
 
 export const getAgentById = createAsyncThunk(
   "chat/searchAgent",
-  // async ({ idSelectedAgent, setUserData, setlanguage }) => {
   async ({ idSelectedAgent }) => {
     try {
       const user = localStorage.getItem("user");
@@ -375,7 +374,6 @@ export const getAgentById = createAsyncThunk(
         }
       );
 
-      // setlanguage(res.data.agent.selectedLanguage);
       return res.data;
     } catch (error) {
       console.error("Error fetching user automations:", error);

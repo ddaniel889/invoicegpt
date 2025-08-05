@@ -1,4 +1,3 @@
-// slices/workspaceSlice.js
 import { createSlice } from "@reduxjs/toolkit";
 import { getMembersSelectedWorkspacesAction, getWorkspacesByIdAction } from "../actions/workspaces";
 
@@ -29,7 +28,6 @@ const workspaceSlice = createSlice({
       .addCase(getWorkspacesByIdAction.fulfilled, (state, action) => {
         state.loading = false;
         state.workspaces = action.payload?.workspaces || [];
-        console.log('obteniendo workspace slice',action)
       })
       .addCase(getWorkspacesByIdAction.rejected, (state, action) => {
         state.loading = false;

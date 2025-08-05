@@ -81,7 +81,6 @@ const DroppableCell = ({
 			handleEvent()
 		}, 200)
 		
-				// dispatch(setModal(<EventCreationPopUp fromMonth={true} />))
 			}}
 		>
 			<div

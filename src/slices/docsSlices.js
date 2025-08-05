@@ -15,15 +15,14 @@ const docsSlices = createSlice({
     loading: false,
     error: false,
     products: [],
-    // MessageDocs properties dentro de doc
     doc: {
       show: false,
       data: "",
-      docId: null, // Agregar docId para sincronización
-      status: "minimized", // "expanded" | "minimized" | "fullscreen"
+      docId: null, 
+      status: "minimized", 
       createdAt: null,
       updatedAt: null,
-      selectedSectionId: null, // Nueva propiedad para la sección seleccionada
+      selectedSectionId: null, 
       position: {
         x: window.innerWidth - 320,
         y: 20
@@ -34,13 +33,12 @@ const docsSlices = createSlice({
       }
     },
 
-    // 🆕 app: gestión de archivos (tipo IDE)
     app: {
       loading: false,
-      files: {},               // {"src/App.jsx": "..."}
-      selectedFile: null,      // ruta seleccionada
-      selectedLines: null,     // { startLine: number, endLine: number } o null
-      status: "minimized",     // expanded | minimized | fullscreen
+      files: {},               
+      selectedFile: null,      
+      selectedLines: null,     
+      status: "minimized",     
       position: {
         x: window.innerWidth - 500,
         y: 20
@@ -58,7 +56,6 @@ const docsSlices = createSlice({
     clearDoc: (state) => {
       state.docByContact = {};
     },
-    // MessageDocs actions dentro de doc
     setMessageDocsShow: (state, action) => {
       state.doc.show = action.payload;
     },
@@ -111,10 +108,8 @@ const docsSlices = createSlice({
 
 
 
-    // 🆕 APP Actions
     setAppFiles: (state, action) => {
-      console.log('🆕 setAppFiles action.payload:', action.payload);
-      state.app.files = action.payload; // recibe un objeto plano { path: content }
+      state.app.files = action.payload; 
     
     },
     setAppFileContent: (state, action) => {
@@ -243,7 +238,7 @@ export const {
   clearMessageDocs,
 
 
-   // 🆕 app actions
+
    setAppFiles,
    setAppFileContent,
    renameAppFile,

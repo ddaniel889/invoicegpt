@@ -2,8 +2,6 @@ import React, { useEffect, useState } from "react";
 import styles from "./FooterLanding.module.css";
 import { ReactComponent as BlackInstagramIcon } from "../../assets/BlackInstagramIcon.svg";
 import { ReactComponent as BlackLinkedinIcon } from "../../assets/BlackLinkedinIcon.svg";
-// import { ReactComponent as English_flag } from "../../assets/english_flag.svg";
-// import { ReactComponent as Spain_flag } from "../../assets/spain_flag.svg";
 import { ReactComponent as ArrowGray } from "../../assets/arrowDownGray.svg";
 import { languageFlags } from "../../../../utils/flags";
 

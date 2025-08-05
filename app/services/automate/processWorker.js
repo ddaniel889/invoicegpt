@@ -83,9 +83,6 @@ parentPort.on('message', async (message) => {
           if (task.type === 'AUTOMATION') {
             const { result,tokenGPT, userId, db, auth, pageCost = 0.20 } = task.data;
             
-            // const id = userId?.split("_").pop();
-            // const db_doc = await connectDB(`db_${userId}_docs`);
-
             const file = {
               buffer: result.buffer,
               originalname: result.name,
@@ -98,15 +95,10 @@ parentPort.on('message', async (message) => {
             let telematel = null;
 
 
-            // console.log('\n\neeeeeeeeeeeeeeeeeeee', tokenGPT)
             processedData = await getGPTDataTelematel({
               attach: file,
               token: tokenGPT
             });
-
-            console.log('\n\nprocessedData', processedData)
-
-
 
             if(processedData.error) {
               return parentPort.postMessage({
@@ -119,48 +111,6 @@ parentPort.on('message', async (message) => {
               })
             }
 
-            // if (processedData.documentType !== 'factura' && processedData.documentType !== 'albarán') {
-            //   await db_doc.insert({
-            //     _id: db._id,
-            //     _rev: db._rev,
-            //     status: 'processed',
-            //     statusAt: new Date().toISOString(),
-            //     name: result.name,
-            //     size: result.size,
-            //     cost: processedData.pages * pageCost,
-            //     mimeType: result.contentType
-            //   })
-              
-            //   processedData = await getGPTData({
-            //     attach: file,
-            //     token: tokenGPT
-            //   });
-
-           
-              
-            //   const spreadsheetId = "18ObbzTc5g-SzvFjw78PjOtwmZKdayqJcVr7_rwd4z5Q"
-
-            //   let { sheetName = 'spam', ...sheetData } = processedData;
-            //   const processedSheetData = Object.entries(sheetData).reduce((acc, [key, value]) => {
-            //     acc[key] = typeof value === 'object' && value !== null ? JSON.stringify(value) : value;
-            //     return acc;
-            //   }, {});
-
-            //   const result_sheet = await filterGoogleSheet(spreadsheetId, sheetName, [{
-            //     processedData: processedSheetData
-            //   }])
-
-            //   console.log('❌ Document skipped - Invalid invoice date or total amount');
-
-            //   return parentPort.postMessage({
-            //     type: 'TASK_COMPLETED',
-            //     taskId: task.id,
-            //     metrics: {
-            //       cost: processedData.pages * pageCost,
-            //       googleSheets: result_sheet
-            //     }
-            //   });
-            // }
 
             console.log('\n\nprocess', processedData)
             telematel = await telematelFilter({
@@ -173,20 +123,6 @@ parentPort.on('message', async (message) => {
               }
             });
 
-            console.log("\n\nTELEMATEL", telematel)
-
-
-            // save
-            console.log('\n\nguardando datos en el S3')
-
-            // const params = {
-            //   Bucket: "factura-gpt",
-            //   Key: `FILE-${uuidv4()}_${file_xml}`,
-            //   Body: xmlFile.buffer,
-            //   ContentType: 'application/xml',
-            // };
-        
-            // await s3.upload(params).promise();
 
             const today = new Date();
             const dateFolder = `${String(today.getDate()).padStart(2, '0')}-${String(today.getMonth() + 1).padStart(2, '0')}-${today.getFullYear()}`;
@@ -197,20 +133,16 @@ parentPort.on('message', async (message) => {
               'factura-gpt',
               folderPath
             )
-            // const responseFolder = await createFolder('factura-gpt')
 
             console.log('\n\nresponseFolder', folderPath, responseFolder)
 
             const responseFile = await putFile(
               'factura-gpt', 
-              // `${folderPath}FILE-${uuidv4()}_${result.name}`, 
               `${userId}/FILE-${uuidv4()}_${result.name}`, 
               result.buffer, 
               result.contentType
             )
 
-            console.log('\n\nresponseFile', responseFile)
-            //
 
             await saveNotificationData({
               userId: userId
@@ -339,7 +271,6 @@ const telematelFilter = async ({
       throw new Error(`Error getting supplier: ${error.message}`);
     });
 
-    console.log('\n\nsupplier', supplier)
 
     if (!supplier.success) {
       supplier = await getSupplier({
@@ -474,10 +405,8 @@ const telematelFilter = async ({
           'Authorization': `OECP ${tokenResponse.data.access_token}`
         }
       }).catch(error => {
-        console.log("\n\nERROR INVOICE", error);
-        // throw new Error(error);
+        console.error("\n\nERROR INVOICE", error);
       });
-      console.log('\n\napi_factura', api_factura)
 
 
       return {
@@ -514,7 +443,6 @@ const telematelFilter = async ({
       }
       objFlatten.delivery.lines = products
 
-      // console.log("\n\nobjFlatten.delivery", objFlatten.delivery)
       const api_albaran = await axios.post(`http://${host}:${port}/gomanage/web/data/apitmt-purchases-deliverynotifications/`, {
         ...objFlatten.delivery
       }, {
@@ -523,12 +451,9 @@ const telematelFilter = async ({
           'Authorization': `OECP ${tokenResponse.data.access_token}`
         }
       }).catch(error => {
-        console.log("\n\nERROR ALBARAN", error);
-        // throw new Error(error);
-        // throw new Error(`Error posting delivery: ${error}`);
+        console.error("\n\nERROR ALBARAN", error);
       });
 
-      console.log('\n\napi_albaran', api_albaran)
 
       return {
         success: true,
@@ -536,7 +461,7 @@ const telematelFilter = async ({
       }
     }
   } catch (error) {
-    console.log("\n\nERROR ON XML FILTER", error);
+    console.error("\n\nERROR ON XML FILTER", error);
     return {
       success: false,
       error: error.message
@@ -592,7 +517,7 @@ const getSupplier = async ({
     }
 
   } catch (error) {
-    console.log('\nERROR ON GET SUPPLIER', error)
+    console.error('\nERROR ON GET SUPPLIER', error)
   }
 }
 
@@ -637,6 +562,6 @@ const getProduct = async ({
       product: product
     }
   } catch (error) {
-    console.log('\nERROR ON GET PRODUCT', error.response.data)
+    console.error('\nERROR ON GET PRODUCT', error.response.data)
   }
 }

@@ -1,4 +1,3 @@
-// Utilidades JavaScript
 export function formatDate(date) {
   return new Intl.DateTimeFormat('es-ES', {
     year: 'numeric',

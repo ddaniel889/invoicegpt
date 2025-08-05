@@ -69,9 +69,9 @@ const NotificationComponent = ({ data, handleHeaderClick, isActive, type, getAll
   };
 
   const handleReply = (item) => {
-    const destinatario = "ejemplo@correo.com"; // dirección fija
+    const destinatario = "ejemplo@correo.com";
     const subject = encodeURIComponent("Respuesta");
-    const body = encodeURIComponent(JSON.stringify(item, null, 2)); // conviertes el objeto a texto legible
+    const body = encodeURIComponent(JSON.stringify(item, null, 2));
 
     window.location.href = `mailto:${destinatario}?subject=${subject}&body=${body}`;
   };
@@ -102,9 +102,7 @@ const NotificationComponent = ({ data, handleHeaderClick, isActive, type, getAll
         <div className={styles.activity} onClick={handleHeaderClick} onMouseEnter={() => dispatch(seenNotification({ idNotification: data._id }))}>
           <div className={styles.activityTime}>
             <div className={styles.activityTimeLeft}>
-              {/* <b>
-                4
-              </b> */}
+      
               <span>
                 {data.date}
               </span>
@@ -112,7 +110,6 @@ const NotificationComponent = ({ data, handleHeaderClick, isActive, type, getAll
             <div className={styles.activityTimeRight}>
               <div className={styles.dot} />
               <p>
-                {/* 09:00 - 10:00 */}
                 {data.time}
               </p>
             </div>
@@ -160,13 +157,7 @@ const NotificationComponent = ({ data, handleHeaderClick, isActive, type, getAll
                 </p>
               ))}
             </div>
-            {/* <div className={styles.documentDate}>
-              <p>{data.date}</p>
-              <p>{data.time}</p>
-              <p>
-                {data.value || "0,00"} {"EUR"}
-              </p>
-            </div> */}
+   
           </div>
         </div>
       ) : data.title && (
@@ -210,20 +201,12 @@ const NotificationComponent = ({ data, handleHeaderClick, isActive, type, getAll
                 textDecoration: "underline"
               }}
               onClick={(e) => {
-                // handleShare(e);
               }}
             >
               {t('seeEmail')}
             </p>
 
-            {/* <p
-                className={styles.delete}
-                onClick={(e) => {
-                  e.stopPropagation(alert("Opcion seleccionada Eliminar"));
-                }}
-              >
-                {t('delete')}
-              </p> */}
+
           </div>
           <div className={styles.info}>
             <img src={data.icon} alt="Icon" />
@@ -232,22 +215,9 @@ const NotificationComponent = ({ data, handleHeaderClick, isActive, type, getAll
               <strong>{data.title}</strong> {t('in')} <strong>{data.folder}</strong>
             </p>
           </div>
-          {/* <div className={styles.date}>
-            <p>{data.date}</p>
-            <p>{data.time}</p>
-          </div> */}
         </div>
       )}
 
-      {/* {showSendEmailPopup && (
-        <SendEmailModal
-          setMailModal={setShowSendEmailPopup}
-          mailModal={showSendEmailPopup}
-          isAnimating={isAnimating}
-          setIsAnimating={setIsAnimating}
-          emailSubject={data.title}
-        />
-      )} */}
     </>
   );
 };

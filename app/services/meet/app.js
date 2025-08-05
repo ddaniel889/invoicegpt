@@ -7,10 +7,6 @@ const path = require('path');
 const meetApp = async ({ res, prompt, type, conf }) => {
 
   try {
-    console.log('meetApp - app', prompt, type, conf);
-
-    console.log('appId - 1234', appId)
-    console.log('appId - prompt', prompt)
     const assistantResult = await assistantAgent({
       res,
       prompt: `Vamos a crear una aplicación React. Necesito que me ayudes a definir los detalles.`,
@@ -19,8 +15,6 @@ const meetApp = async ({ res, prompt, type, conf }) => {
       userId: id,
       agentId: agentId,
       chatId: chatId,
-      // threadId: null,
-      // docId: null,
       appId: appId || 'new-app',
       action: {
         text: 'Aplicación React creada exitosamente',
@@ -60,10 +54,7 @@ const meetApp = async ({ res, prompt, type, conf }) => {
       }
     });
 
-    console.log('assistantResult', assistantResult)
-
     if (assistantResult.success && assistantResult.data?.type === 'end-process') {
-      // Generar el código React basado en los datos obtenidos
       await generateReactApp({
         res,
         token,
@@ -83,118 +74,6 @@ const meetApp = async ({ res, prompt, type, conf }) => {
   }
 }
 
-// const meetApp = async ({ res, prompt, type, conf }) => {
-//   try {
-//     console.log('meetApp - app', prompt, type, conf);
-
-
-//     const { userId, agentId, chatId } = conf;
-//     // const extractedId = `${userId}::${agentId}::${chatId}`;
-//     const dbApp = await connectDB(`db_${userId}_app`);
-
-//     const docId = 'demo-123'; // usaremos "app" como ID estático para los archivos de este proyecto
-
-//     let doc;
-//     try {
-//       doc = await dbApp.get(docId);
-//     } catch (err) {
-//       if (err.statusCode === 404) {
-//         doc = { _id: docId, files: {} };
-//       } else {
-//         throw err;
-//       }
-//     }
-
-//     const files = { ...doc.files };
-
-//     switch (type) {
-//       case 'createFile':
-//         if (files[prompt.path]) throw new Error('El archivo ya existe');
-//         files[prompt.path] = prompt.content || '';
-//         break;
-
-//       case 'editFile':
-//         if (!files[prompt.path]) throw new Error('El archivo no existe');
-//         files[prompt.path] = prompt.content;
-//         break;
-
-//       case 'deleteFile':
-//         if (!files[prompt.path]) throw new Error('No se puede eliminar. El archivo no existe');
-//         delete files[prompt.path];
-//         break;
-
-//       case 'renameFile':
-//         if (!files[prompt.oldPath]) throw new Error('Archivo original no encontrado');
-//         if (files[prompt.newPath]) throw new Error('Archivo destino ya existe');
-//         files[prompt.newPath] = files[prompt.oldPath];
-//         delete files[prompt.oldPath];
-//         break;
-
-//       case 'writeToFileSystem':
-//         // Crear el directorio ./code/ si no existe
-//         const codeDir = path.join(__dirname, '../../../code');
-//         if (!fs.existsSync(codeDir)) {
-//           fs.mkdirSync(codeDir, { recursive: true });
-//         }
-
-//         // Crear el archivo en el sistema de archivos
-//         const filePath = path.join(codeDir, prompt.path);
-//         const fileDir = path.dirname(filePath);
-
-//         // Crear directorios intermedios si no existen
-//         if (!fs.existsSync(fileDir)) {
-//           fs.mkdirSync(fileDir, { recursive: true });
-//         }
-
-//         // Escribir el contenido al archivo
-//         fs.writeFileSync(filePath, prompt.content || '', 'utf8');
-
-//         console.log(`✅ Archivo escrito exitosamente: ${filePath}`);
-//         break;
-
-//       case 'getAll':
-//         return res.json({ files });
-
-//       default:
-//         throw new Error('Tipo de operación no soportado');
-//     }
-
-//     // Guardar el documento actualizado (excepto para writeToFileSystem)
-//     if (type !== 'writeToFileSystem') {
-//       const updated = await dbApp.insert({ ...doc, files });
-//     }
-
-//     // await sendText();
-//     const data = {
-//       files
-//     }
-
-//     console.log('data - app', data);
-
-//     await sendTextData({
-//       res,
-//       data: data,
-//       type: 'app',
-//       conf: {
-//         userId: userId,
-//         agentId: agentId,
-//         chatId: chatId,
-//         appId: docId
-//       }
-//     })
-
-//     return {
-//       success: true,
-//       data: {
-//         files
-//       }
-//     }
-
-//   } catch (error) {
-//     console.error(error);
-//     res.status(500).json({ error: error.message || 'Error inesperado' });
-//   }
-// };
 
 module.exports = { meetApp };
 
@@ -211,7 +90,6 @@ const generateReactApp = async ({
   try {
     const { userId, agentId, chatId, appId } = conf;
 
-    // Extraer los datos de la aplicación
     const appName = appData.appName || 'ReactApp';
     const appDescription = appData.appDescription || 'Una aplicación React moderna';
     const appType = appData.appType || 'web';
@@ -219,7 +97,6 @@ const generateReactApp = async ({
     const styling = appData.styling || 'moderno';
     const components = appData.components || '';
 
-    // Crear el prompt para generar el código React
     const reactPrompt = `
 Genera una aplicación React completa basada en los siguientes requisitos:
 
@@ -271,23 +148,7 @@ Genera el código completo para cada archivo en formato JSON con la siguiente es
 }
 `;
 
-    // Llamar a OpenAI para generar el código
-    // const response = await axios.post("https://api.openai.com/v1/chat/completions", {
-    //   model: "gpt-4o-mini",
-    //   temperature: 0.7,
-    //   max_tokens: 4000,
-    //   messages: [{
-    //     role: 'user',
-    //     content: reactPrompt
-    //   }]
-    // }, {
-    //   headers: {
-    //     'Content-Type': 'application/json',
-    //     Authorization: `Bearer ${token}`,
-    //     stream: true
-    //   },
-    //   responseType: 'stream'
-    // });
+   
 
     const response = await axios({
       method: 'post',
@@ -323,7 +184,6 @@ Genera el código completo para cada archivo en formato JSON con la siguiente es
         if (line.startsWith('data: ')) {
           const jsonStr = line.replace('data: ', '');
           if (jsonStr === '[DONE]') {
-            // Send any remaining buffer content
             if (buffer.length > 0) {
               await sendTextData({
                 res,
@@ -333,8 +193,6 @@ Genera el código completo para cada archivo en formato JSON con la siguiente es
                 },
                 type: 'app',
                 conf: {
-                  // threadId: threadId,
-                  // docId: docId
                   appId: appId
                 }
               })
@@ -351,9 +209,7 @@ Genera el código completo para cada archivo en formato JSON con la siguiente es
             if (content) {
               buffer += content
 
-              // Send chunk when it reaches minimum size
               if (buffer.length >= MIN_CHUNK_SIZE) {
-                // sconsole.log('buffer', buffer)
                 await sendTextData({
                   res,
                   data: {
@@ -362,8 +218,6 @@ Genera el código completo para cada archivo en formato JSON con la siguiente es
                   },
                   type: 'app',
                   conf: {
-                    // threadId: threadId,
-                    // docId: docId
                     appId: appId
                   }
                 })
@@ -380,9 +234,6 @@ Genera el código completo para cada archivo en formato JSON con la siguiente es
 
     response.data.on('end', async () => {
 
-      // console.log('step6 generateReactApp', text)
-
-
       if (userId && agentId && chatId) {
         await sendTextData({
           res,
@@ -395,8 +246,6 @@ Genera el código completo para cada archivo en formato JSON con la siguiente es
             userId: userId,
             agentId: agentId,
             chatId: chatId,
-            // threadId: threadId,
-            // docId: docId,
             appId: appId
           }
         })
@@ -417,53 +266,6 @@ Genera el código completo para cada archivo en formato JSON con la siguiente es
       }
     });
 
-    // const generatedCode = response.data.choices[0].message.content;
-    // console.log('generatedCode', generatedCode)
-    // // Extraer el JSON del código generado
-    // const codeMatch = generatedCode.match(/\{[\s\S]*\}/);
-    // if (!codeMatch) {
-    //   throw new Error('No se pudo extraer el código JSON');
-    // }
-
-    // const filesData = JSON.parse(codeMatch[0]);
-
-    // console.log('filesData', filesData)
-    // // Guardar los archivos en la base de datos
-    // const dbApp = await connectDB(`db_${userId}_app`);
-
-    // let doc;
-    // try {
-    //   doc = await dbApp.get(appId);
-    // } catch (err) {
-    //   if (err.statusCode === 404) {
-    //     doc = { _id: appId, files: {} };
-    //   } else {
-    //     throw err;
-    //   }
-    // }
-
-    // // Actualizar los archivos
-    // doc.files = { ...doc.files, ...filesData.files };
-
-    // await dbApp.insert(doc);
-
-    // // Enviar la respuesta al frontend
-    // await sendTextData({
-    //   res,
-    //   data: {
-    //     files: doc.files,
-    //     appName,
-    //     appDescription,
-    //     appType
-    //   },
-    //   type: 'app',
-    //   conf: {
-    //     userId,
-    //     agentId,
-    //     chatId,
-    //     appId
-    //   }
-    // });
 
   } catch (error) {
     console.error('Error generating React app:', error);

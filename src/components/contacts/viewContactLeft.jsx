@@ -577,7 +577,6 @@ const ViewContactLeft = (
                     parameters: response.payload.parameters || [],
                     image: response.payload.image, 
                 });
-      console.log('getOneContactFn',response)
 
                 setTags(response.payload.tags || []);
                 setSelectedTags(response.payload.selectedtags || []);
