@@ -1,5 +1,5 @@
 import styles from "./HomeExplorer.module.css";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
     DndContext,
     closestCenter,
@@ -58,6 +58,9 @@ import TruncatedText from "../FileExplorer/TruncatedText/TruncatedText";
 import { setShowModal } from "../../../../slices/userSlices";
 import { getTablesWithCounts, reorderedTable } from "../../../../actions/user";
 import { useTranslation } from "react-i18next";
+
+
+
 
 const HomeExplorer = ({
     isOpen,
@@ -238,7 +241,7 @@ const HomeExplorer = ({
         }
     }, {
         name: t('newWorkflow'),
-        icon: <IconAddWorkflow  className={styles.noFill} />,
+        icon: <IconAddWorkflow className={styles.noFill} />,
         disabled: true,
         action: () => {
             dispatch(setShowModal('automate'));
@@ -321,7 +324,13 @@ const HomeExplorer = ({
     ]);
 
 
+    const timeoutRef = useRef(null)
+
+
     const [isHoverPoint, setIsHoverPoint] = useState(null);
+
+
+
     const isHover = (e, name) => {
         if (!e) return setIsHoverPoint(null);
 
@@ -538,11 +547,29 @@ const HomeExplorer = ({
                                 )}
                             </div>
                         )))}
-                    <div>
-
-                        imposible
+                    <div
+                        onMouseEnter={(e) => {
+                            clearTimeout(timeoutRef.current)
+                            dispatch(setShowModal({
+                                name: "add",
+                                x: 40 + e.target.getBoundingClientRect().x,
+                                y: e.target.getBoundingClientRect().y - 400
+                            }))
+                            // setIsHoverMixedTable()
+                        }}
+                        onMouseLeave={() => {
+                            // setIsHoverMixedTable(null)
+                            timeoutRef.current = setTimeout(() => {
+                                dispatch(setShowModal(null))
+                            }, 3000)
+                            // dispatch(setShowModal(null))
+                        }}
+                    >
+                        Il
                     </div>
                 </div>
+
+                
                 <div className={styles.menuSections}>
                     {menuMore.map((item) => (
                         <div

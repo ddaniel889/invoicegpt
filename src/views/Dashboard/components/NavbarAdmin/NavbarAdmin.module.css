@@ -46,9 +46,11 @@
   padding: 10px 8px;
   box-sizing: border-box;
   height: 50px;
+
   @media (width<=600px) {
     flex-direction: row-reverse;
   }
+
   .name {
     display: flex;
     align-items: center;
@@ -391,8 +393,8 @@
   0%,
   100% {
     /* 0.5 */
-    box-shadow: 0 0 5px var(--_10a37f-background-5) ; 
-    
+    box-shadow: 0 0 5px var(--_10a37f-background-5);
+
   }
 
   50% {
@@ -472,7 +474,8 @@
   display: flex;
   flex-direction: column;
   text-align: end;
-  /* pointer-events: none; */ /* Eliminado para permitir eventos de puntero en los hijos */
+  /* pointer-events: none; */
+  /* Eliminado para permitir eventos de puntero en los hijos */
 
   p {
     font-size: 15px;
@@ -843,11 +846,13 @@
     }
   }
 }
-.pWithTooltip{
+
+.pWithTooltip {
 
   text-decoration: none;
   position: relative;
-  pointer-events: auto; /* Permitir eventos de puntero en este elemento específico */
+  pointer-events: auto;
+  /* Permitir eventos de puntero en este elemento específico */
 
 
   &:last-child {
@@ -869,7 +874,8 @@
     opacity: 0;
     visibility: hidden;
     transition: all 0.3s ease;
-    z-index: 9999; /* Asegurar que el tooltip esté por encima de otros elementos */
+    z-index: 9999;
+    /* Asegurar que el tooltip esté por encima de otros elementos */
   }
 
   &::after {
@@ -883,7 +889,8 @@
     opacity: 0;
     visibility: hidden;
     transition: all 0.3s ease;
-    z-index: 9999; /* Asegurar que el puntero del tooltip también esté por encima */
+    z-index: 9999;
+    /* Asegurar que el puntero del tooltip también esté por encima */
   }
 
   &:hover::before,
@@ -892,9 +899,10 @@
     visibility: visible;
   }
 }
-.pWithTooltip:hover{
+
+.pWithTooltip:hover {
   background-color: transparent !important;
-  background: transparent!important;
+  background: transparent !important;
   border-radius: 0 !important;
 }
 
@@ -940,9 +948,11 @@
   justify-content: flex-start;
   gap: 8px;
   width: 100%;
-@media (width<=800px) {
-  display: none;
-}
+
+  @media (width<=800px) {
+    display: none;
+  }
+
   /* padding: 10px; */
   /* border-bottom: 1px solid #e0e0e0; */
   >div {
@@ -1081,7 +1091,7 @@
     gap: 10px;
     max-height: 80%;
     overflow-y: scroll;
-    
+
 
     >ul {
       padding: 0px;
@@ -1096,7 +1106,8 @@
       &::-webkit-scrollbar {
         display: none;
       }
-      h4{
+
+      h4 {
         color: var(--white-color);
         margin: 2px;
       }
@@ -1120,11 +1131,11 @@
         /* background: var(--fa-background); */
         background-color: #181818;
         cursor: pointer;
-        
+
 
         &:hover {
           /* background: var(--white-color); */
-          background-color:#555555;
+          background-color: #555555;
         }
 
         .NavarSearchExpandItemIcon {
@@ -1138,7 +1149,8 @@
           /* background-color: #181818; */
           border-radius: 10px;
         }
-        .darkColor{
+
+        .darkColor {
           border-radius: 100%;
         }
 
@@ -1188,7 +1200,7 @@
   }
 }
 
-.headerPopup{
+.headerPopup {
   background: red;
   position: sticky;
   top: 0px;
@@ -1197,7 +1209,7 @@
 .typeContact {
   display: flex;
   /* background-color: var(--white-background); */
-   background-color: #181818;
+  background-color: #181818;
   border-radius: 6px;
   -webkit-border-radius: 6px;
   -moz-border-radius: 6px;
@@ -1238,30 +1250,106 @@
     outline: none;
     gap: 10px;
 
-    span{
+    span {
       /* background-color: var(--white-background); */
       background-color: var(--ed-background);
       color: #181818;
-                  height: 16px;
-            width: 16px;
-            display: flex
-;
-            padding: 2px;
-            border-radius: 4px;
-            justify-content: center;
-            align-items: center;
+      height: 16px;
+      width: 16px;
+      display: flex;
+      padding: 2px;
+      border-radius: 4px;
+      justify-content: center;
+      align-items: center;
     }
-}
+  }
 
- .selected {
+  .selected {
     /* background-color: var(--ececf1-background); */
     background-color: #656565;
     /* color: var(--_0d-color); */
     border-radius: 8px;
-    border:none !important;
+    border: none !important;
     box-shadow:
       0px 0px 2px 0px var(--_00000008-shadow),
       0px 0px 0px 0px var(--_00000000-shadow),
       0px 0px 0px 0px var(--_00000000-shadow);
+  }
+}
+
+
+
+
+
+.mixedTable {
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  width: 100%;
+  height: 100%;
+  max-width: 500px;
+  max-height: 400px;
+  background: var(--white-background);
+  border-radius: 8px;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  box-shadow: 0px 2px 12px -10px black;
+  display: flex;
+  flex-direction: column;
+  z-index: 99;
+
+  .mixedTableSkeleton {
+    width: 100%;
+    height: 100%;
+  }
+
+  .mixedTableContent {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    background: var(--_10a37f-background);
+
+    .mixedTableContentButtons {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+
+      button {
+        background: var(--_10a37f-background);
+        color: var(--white);
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 12px;
+
+        &.mixedTableContentButtonAi {
+          background: var(--_10a37f-background);
+          color: var(--white);
+          padding: 4px 8px;
+          border-radius: 6px;
+          font-size: 12px;
+        }
+      }
+    }
+
+    p {
+      font-size: 12px;
+      color: var(--black);
+      margin: 0px;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+
+    small {
+      font-size: 10px;
+      color: var(--black);
+      margin: 0px;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
   }
 }

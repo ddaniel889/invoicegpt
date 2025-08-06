@@ -83,10 +83,10 @@ const userSlices = createSlice({
   },
   reducers: {
     setShowModal: (state, action) => {
-      if (typeof action.payload === 'object') {
-        state.showModal = action.payload.modal;
-        state.paramModal = {
-          type: action.payload.type,
+        if (typeof action.payload === 'object' && action.payload?.modal) {
+          state.showModal = action.payload.modal;
+          state.paramModal = {
+            type: action.payload.type,
           variant: action.payload.variant,
           selectedOption: action.payload.selectedOption,
           idWorkspace: action.payload.idWorkspace,
