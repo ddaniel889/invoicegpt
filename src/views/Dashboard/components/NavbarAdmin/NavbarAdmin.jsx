@@ -334,29 +334,29 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   }, [showModal])
 
-//   useEffect(() => {
+  //   useEffect(() => {
 
-//     dispatch(setSelectedWorkspaceId(user?.selectedWorkspace));
-//   }, [user])
+  //     dispatch(setSelectedWorkspaceId(user?.selectedWorkspace));
+  //   }, [user])
 
 
   const { theme } = useSelector((state) => state.theme);
   const { t } = useTranslation("navbarAdmin");
 
+  // useEffect(() => {
+  //   const getWorkspaces = async () => {
+  //     await dispatch(getWorkspacesByIdAction({ userId: user?.id, }));
+
+
+  // const { theme } = useSelector((state) => state.theme);
+  // const { t } = useTranslation("navbarAdmin");
+  console.log('viendo los datos del user', user)
   useEffect(() => {
     const getWorkspaces = async () => {
       await dispatch(getWorkspacesByIdAction({ userId: user?.id, }));
-
-    
-    const { theme } = useSelector((state) => state.theme);
-    const { t } = useTranslation("navbarAdmin");
-    console.log('viendo los datos del user',user)
-    useEffect(() => {
-      const getWorkspaces = async () => {
-        await dispatch(getWorkspacesByIdAction({ userId: user?.id,  }));
-        await dispatch(setSelectedWorkspaceId(user?.selectedWorkspace));
-        // dispatch(selectedWorkspaceUserId({ workspaceId: user?.selectedworkspace }));
-        await dispatch(getSelectedWorkspace())
+      await dispatch(setSelectedWorkspaceId(user?.selectedWorkspace));
+      // dispatch(selectedWorkspaceUserId({ workspaceId: user?.selectedworkspace }));
+      await dispatch(getSelectedWorkspace())
 
     };
 
@@ -2027,6 +2027,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
     </>
   );
 };
+
 
 export default NavbarAdmin;
 
