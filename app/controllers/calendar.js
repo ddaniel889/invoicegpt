@@ -28,9 +28,9 @@ const { catchedAsync } = require('../utils/err')
 const createCalendarController = async (req, res) => {
 	try {
 		const { calendarData, def } = req.body
-		const userId = req.user._id.split('_').pop()
+		const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 
-		const resp = await createCalendar({ userId, calendarData, def })
+		const resp = await createCalendar({ selectedWorkspace, calendarData, def })
 
 		return res.status(200).send(resp)
 	} catch (err) {
@@ -41,8 +41,8 @@ const createCalendarController = async (req, res) => {
 
 const getUserCalendarsController = async (req, res) => {
 	try {
-		const userId = req.user._id.split('_').pop()
-		const resp = await getUserCalendars({ userId })
+		const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+		const resp = await getUserCalendars({ selectedWorkspace })
 
 		return res.status(200).send(resp)
 	} catch (err) {
@@ -53,8 +53,8 @@ const getUserCalendarsController = async (req, res) => {
 
 const getUserWorkShiftsController = async (req, res) => {
 	try {	
-		const userId = req.user._id.split('_').pop()
-		const resp = await getUserWorkShifts({ userId })
+		const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+		const resp = await getUserWorkShifts({ userId: selectedWorkspace })
 
 		return res.status(200).send(resp)
 	} catch (err) {
@@ -65,9 +65,9 @@ const getUserWorkShiftsController = async (req, res) => {
 const addUserWorkShiftController = async (req, res) => {
 	try {
 		const { date, shift, lastActivityTime } = req.body
-		const userId = req.user._id.split('_').pop()
+		const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 		const resp = await addUserWorkShift({
-			userId,
+			userId: selectedWorkspace,
 			date,
 			shift,
 			lastActivityTime,
@@ -83,9 +83,9 @@ const addUserWorkShiftController = async (req, res) => {
 const updateWorkShiftActivityController = async (req, res) => {
 	try {
 		const { date, shift, lastActivityTime } = req.body
-		const userId = req.user._id.split('_').pop()
+		const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 		const resp = await updateWorkShiftActivity({
-			userId,
+			selectedWorkspace,
 			date,
 			shift,
 			lastActivityTime,
@@ -100,8 +100,8 @@ const updateWorkShiftActivityController = async (req, res) => {
 const addTaskToWorkShiftController = async (req, res) => {
 	try {
 		const { date, task, hour } = req.body
-		const userId = req.user._id.split('_').pop()
-		const resp = await addTaskToWorkShift({ userId, date, task, hour })
+		const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+		const resp = await addTaskToWorkShift({ selectedWorkspace, date, task, hour })
 
 		return res.status(200).send(resp)
 	} catch (err) {
@@ -112,8 +112,8 @@ const addTaskToWorkShiftController = async (req, res) => {
 const removeTaskFromWorkShiftController = async (req, res) => {
 	try {
 		const { date, taskId } = req.body
-		const userId = req.user._id.split('_').pop()
-		const resp = await removeTaskFromWorkShift({ userId, date, taskId })
+		const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+		const resp = await removeTaskFromWorkShift({ selectedWorkspace, date, taskId })
 
 		return res.status(200).send(resp)
 	} catch (err) {
@@ -137,8 +137,8 @@ const deleteCalendarController = async (req, res) => {
 const updateCalendarController = async (req, res) => {
 	try {
 		const { calendarId, toUpdate } = req.body
-		const userId = req.user._id.split('_').pop()
-		const resp = await updateCalendar({ userId, calendarId, toUpdate })
+		const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+		const resp = await updateCalendar({ selectedWorkspace, calendarId, toUpdate })
 
 		return res.status(200).send(resp)
 	} catch (err) {
@@ -162,8 +162,8 @@ const updateEventController = async (req, res) => {
 const createEventController = async (req, res) => {
 	try {
 		const { calendarId, eventData } = req.body
-		const userId = req.user._id.split('_').pop()
-		const resp = await createEvent({ userId, calendarId, eventData })
+		const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+		const resp = await createEvent({ selectedWorkspace, calendarId, eventData })
 
 		return res.status(200).send(resp)
 	} catch (err) {
@@ -175,8 +175,8 @@ const createEventController = async (req, res) => {
 const createSharedEventController = async (req, res) => {
 	try {
 		const { calendarsIds, eventData } = req.body
-		const userId = req.user._id.split('_').pop()
-		const resp = await createSharedEvent({ userId, calendarsIds, eventData })
+		const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+		const resp = await createSharedEvent({ selectedWorkspace, calendarsIds, eventData })
 
 		return res.status(200).send(resp)
 	} catch (err) {
@@ -188,8 +188,8 @@ const createSharedEventController = async (req, res) => {
 const getCalendarEventsController = async (req, res) => {
 	try {
 		const { calendarId } = req.body
-		const userId = req.user._id.split('_').pop()
-		const resp = await getCalendarEvents({ userId, calendarId })
+		const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+		const resp = await getCalendarEvents({ selectedWorkspace, calendarId })
 
 		return res.status(200).send(resp)
 	} catch (err) {
@@ -199,8 +199,8 @@ const getCalendarEventsController = async (req, res) => {
 }
 const getUserSharedEventsController = async (req, res) => {
 	try {
-		const userId = req.user._id.split('_').pop()
-		const resp = await getUserSharedEvents({ userId })
+		const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+		const resp = await getUserSharedEvents({ selectedWorkspace })
 
 		return res.status(200).send(resp)
 	} catch (err) {
@@ -212,8 +212,8 @@ const getUserSharedEventsController = async (req, res) => {
 const deleteEventController = async (req, res) => {
 	try {
 		const { calendarId, eventId } = req.body
-		const userId = req.user._id.split('_').pop()
-		const resp = await deleteEvent({ userId, calendarId, eventId })
+		const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+		const resp = await deleteEvent({ selectedWorkspace, calendarId, eventId })
 
 		return res.status(200).send(resp)
 	} catch (err) {
@@ -225,8 +225,8 @@ const deleteEventController = async (req, res) => {
 const checkForCalendarDBController = async (req, res) => {
 	try {
 		const { userEmail } = req.body
-		const userId = req.user._id.split('_').pop()
-		const resp = await checkForCalendarDB({ userId, userEmail })
+		const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+		const resp = await checkForCalendarDB({ selectedWorkspace, userEmail })
 
 		return res.status(200).send(resp)
 	} catch (err) {
@@ -237,8 +237,8 @@ const checkForCalendarDBController = async (req, res) => {
 
 const getAllUserPendingInvitationsController = async (req, res) => {
 	try {
-		const userId = req.user._id.split('_').pop()
-		const resp = await getAllUserPendingInvitations({ userId })
+		const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+		const resp = await getAllUserPendingInvitations({ selectedWorkspace })
 
 		return res.status(200).send(resp)
 	} catch (err) {
@@ -276,8 +276,8 @@ const getCalendarByShareIdController = async (req, res) => {
 const acceptInvitationController = async (req, res) => {
 	try {
 		const { eventId } = req.body
-		const userId = req.user._id.split('_').pop()
-		const resp = await acceptInvitation({ userId, eventId })
+		const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+		const resp = await acceptInvitation({ selectedWorkspace, eventId })
 
 		return res.status(200).send(resp)
 	} catch (err) {
@@ -289,8 +289,8 @@ const acceptInvitationController = async (req, res) => {
 const cancelInvitationController = async (req, res) => {
 	try {
 		const { eventId } = req.body
-		const userId = req.user._id.split('_').pop()
-		const resp = await cancelInvitation({ userId, eventId })
+		const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+		const resp = await cancelInvitation({ selectedWorkspace, eventId })
 
 		return res.status(200).send(resp)
 	} catch (err) {
@@ -312,8 +312,8 @@ const sendInvitationEmailController = async (req, res) => {
 
 const getAcceptedInvitationsEventsController = async (req, res) => {
 	try {
-		const userId = req.user._id.split('_').pop()
-		const resp = await getAcceptedInvitationsEvents({ userId })
+		const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+		const resp = await getAcceptedInvitationsEvents({ selectedWorkspace })
 
 		return res.status(200).send(resp)
 	} catch (err) {

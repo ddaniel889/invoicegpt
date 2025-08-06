@@ -13,8 +13,7 @@ const addDoc = async (req, res) => {
   try {
     const { doc } = req.body;
     const user = req.user;
-    const id = user._id.split("_").pop();
-    const selectedWorkspace = user?.selectedWorkspace || 'defaultWorkspace'
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     console.log('creando con este: selectedWorkspace')
     const files = req.files;
 
@@ -76,8 +75,7 @@ const getAllDocsByContactController = async (req, res) => {
   try {
     const user = req.user
     const { limit = 99999, skip, search } = req.query;
-    const id = user._id.split('_').pop()
-    const selectedWorkspace = user?.selectedWorkspace || 'defaultWorkspace'
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const { contactId, sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder } = req.body;
 
@@ -238,8 +236,7 @@ const getDocByIdController = async (req, res) => {
     
     try {
       const user = req.user
-      const selectedWorkspace = user?.selectedWorkspace || 'defaultWorkspace'
-      const id = user._id.split('_').pop()
+      const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
       const db_doc = await connectDB(`db_${selectedWorkspace}_docs`)
       const db_contact = await connectDB(`db_${selectedWorkspace}_contacts`)
@@ -319,8 +316,7 @@ const deleteDocsController = async (req, res) => {
   try {
     let { docsIds } = req.body;
     const user = req.user
-    const id = user._id.split('_').pop()
-    const selectedWorkspace = user?.selectedWorkspace || 'defaultWorkspace'
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     if (typeof docsIds === "string") {
       docsIds = [docsIds];
@@ -362,8 +358,7 @@ const deleteAssetFromDocsController = async (req, res) => {
     try {
 
       const user = req.user
-      const id = user._id.split('_').pop()
-      const selectedWorkspace = user?.selectedWorkspace || 'defaultWorkspace'
+      const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
       const db = await connectDB(`db_${selectedWorkspace}_docs`)
 
@@ -419,9 +414,7 @@ const updateContactId = async (req, res) => {
   try {
     const { docId, contactId } = req.body;
     const user = req.user;
-    const selectedWorkspace = user?.selectedWorkspace || 'defaultWorkspace'
-
-    const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     if (!docId || !contactId) {
       return res.status(400).json({
         success: false,
@@ -458,8 +451,7 @@ const updateDoc = async (req, res) => {
   try {
     const { docId, updates } = req.body;  
     const user = req.user;
-    const id = user._id.split("_").pop();
-    const selectedWorkspace = user?.selectedWorkspace || 'defaultWorkspace'
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     if (!docId || !updates || typeof updates !== 'object' || Object.keys(updates).length === 0) {
       return res.status(400).json({
@@ -532,11 +524,8 @@ const saveAppFiles = async (req, res) => {
   try {
     const { files, appId } = req.body;
 
-    const selectedWorkspace = user?.selectedWorkspace || 'defaultWorkspace'
-
-
     const user = req.user;
-    const id = user._id.split('_').pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const db = await connectDB(`db_${selectedWorkspace}_app`);
 

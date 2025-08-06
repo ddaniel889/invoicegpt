@@ -11,10 +11,9 @@ const getAllAssets = async (req, res) => {
     const { limit = 99999, skip, search } = req.query;
     const { sortAlpha, statusFilter, sortQuantity, sortDate, dateOrder } = req.body;
 
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const extractedId = user._id.split('_').pop();
-
-    const dbAssets = await connectDB(`db_${extractedId}_assets`);
+    const dbAssets = await connectDB(`db_${selectedWorkspace}_assets`);
 
     let selector = {};
 
@@ -187,10 +186,9 @@ const getAsset = async (req, res) => {
     const { assetId } = req.body;
     const user = req.user;
 
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const id = user._id.split("_").pop();
-
-    const dbAssets = await connectDB(`db_${id}_assets`);
+    const dbAssets = await connectDB(`db_${selectedWorkspace}_assets`);
 
     const asset = await dbAssets.get(assetId);
 
@@ -208,10 +206,9 @@ const updateAsset = async (req, res) => {
     const assetData = req.body; 
     const user = req.user;
 
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const id = user._id.split("_").pop();
-
-    const dbAssets = await connectDB(`db_${id}_assets`);
+    const dbAssets = await connectDB(`db_${selectedWorkspace}_assets`);
 
     const assetDoc = await dbAssets.get(assetId);
 
@@ -235,9 +232,9 @@ const setDocIdInAsset = async (req, res) => {
     const { docId } = req.body;
     const user = req.user;
 
-    const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const dbAssets = await connectDB(`db_${id}_assets`);
+    const dbAssets = await connectDB(`db_${selectedWorkspace}_assets`);
 
     const assetDoc = await dbAssets.get(assetId);
 
@@ -261,10 +258,9 @@ const createAsset = async (req, res) => {
     const assetData = req.body;
     const user = req.user;
 
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const id = user._id.split("_").pop();
-
-    const dbAssets = await connectDB(`db_${id}_assets`);
+    const dbAssets = await connectDB(`db_${selectedWorkspace}_assets`);
 
     const newAssetId = uuidv4();  
 
@@ -290,9 +286,9 @@ const getAssetsByTags = async (req, res) => {
   try {
     const { tags } = req.body;
     const user = req.user;
-    const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const dbAssets = await connectDB(`db_${id}_assets`);
+    const dbAssets = await connectDB(`db_${selectedWorkspace}_assets`);
 
     if (!Array.isArray(tags) || tags.length === 0) {
       return res.status(400).json({ message: "Se requiere un arreglo de tags válido." });
@@ -339,9 +335,9 @@ const deleteAsset = async (req, res) => {
       return res.status(400).json({ message: "clientSelected debe ser un array o un string" });
     }
 
-    const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const dbAssets = await connectDB(`db_${id}_assets`);
+    const dbAssets = await connectDB(`db_${selectedWorkspace}_assets`);
 
     const assetsToDelete = await Promise.all(
       clientSelected.map(async (assetId) => {
@@ -363,9 +359,9 @@ const deleteAllAssets = async (req, res) => {
 
   try {
     const user = req.user;
-    const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const dbAssets = await connectDB(`db_${id}_assets`);
+    const dbAssets = await connectDB(`db_${selectedWorkspace}_assets`);
 
     const result = await dbAssets.find({
       selector: {}, 
@@ -399,8 +395,8 @@ const deleteAllAssets = async (req, res) => {
 const getAssetsStatusViewed = async (req, res) => {
   try {
     const { user } = req;
-    const extractedId = user._id.split("_").pop();
-    const dbAsset = await connectDB(`db_${extractedId}_assets`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const dbAsset = await connectDB(`db_${selectedWorkspace}_assets`);
     const result = await dbAsset.find({
       selector: {
         $or: [
@@ -427,8 +423,8 @@ const markAssetAsSeen = async (req, res) => {
     const { user } = req;
     const { _id } = req.params;
 
-    const extractedId = user._id.split("_").pop();
-    const dbAssets = await connectDB(`db_${extractedId}_assets`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const dbAssets = await connectDB(`db_${selectedWorkspace}_assets`);
 
     const assetDoc = await dbAssets.get(_id);
 

@@ -442,7 +442,9 @@ const createAccountController = async (req, res) => {
     const clientData = req.body;
     try {
       const dbAccounts = await connectDB("db_accounts");
+      const dbWorkspaces = await connectDB("db_workspaces");
 
+      // Verificar si la cuenta ya existe
       const account = await dbAccounts.find({
         selector: {
           email: clientData.email,
@@ -468,10 +470,30 @@ const createAccountController = async (req, res) => {
         clientData?.password || "123456"
       ).toString("base64");
 
+      // Crear workspace inicial
+      const workspaceId = uuidv4();
+      const workspaceDoc = {
+        _id: workspaceId,
+        createdBy: docId,
+        title:`workspace de ${clientData.nombre}`,
+        type:'default',
+        members: [
+          {
+            _id: docId,
+            role: { type: "owner" },
+            email: clientData.email,
+            name: clientData.nombre,
+            profileImage: clientData.profileImage || null,
+            memberSince: new Date().toISOString(),
+          },
+        ],
+        createdAt: new Date().toISOString(),
+      };
+
+      await dbWorkspaces.insert(workspaceDoc);
+
+      // Crear la cuenta con el workspace seleccionado
       const newAccount = {
-
-
-        ...account,
         _id: docId,
         id: docId,
         nombre: clientData.nombre,
@@ -482,23 +504,26 @@ const createAccountController = async (req, res) => {
         role,
         bucketCreated: false,
         secondFactorAuth: false,
+        selectedWorkspace: workspaceId,
       };
 
-      const response = await dbAccounts.insert(newAccount);
+      await dbAccounts.insert(newAccount);
 
       return res.status(200).send({
         success: true,
-        message: "Account created successfully.",
-        account: { ...account },
+        message: "Cuenta creada exitosamente.",
+        account: { ...newAccount },
       });
     } catch (error) {
-      console.error("Error creating account:", error);
-      throw new Error("Failed to create account");
+      console.error("Error al crear la cuenta:", error);
+      return res.status(500).send({
+        success: false,
+        message: "Error al crear la cuenta.",
+      });
     }
-
   } catch (err) {
     console.error("err", err);
-    return res.status(500).send("Error on createAccountController");
+    return res.status(500).send("Error en createAccountController");
   }
 };
 
@@ -2354,8 +2379,8 @@ const moveManyFileLocallyController = async (req, res) => {
   try {
     const { initialPath, destinationPath } = req.body;
     const { user } = req;
-    const id = user._id.split("_").pop();
-    const db = await connectDB(`db_${id}_docs`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const db = await connectDB(`db_${selectedWorkspace}_docs`);
 
     console.log('Backend: Valor de initialPath recibido:', initialPath);
     console.log('Backend: Valor de destinationPath recibido:', destinationPath);

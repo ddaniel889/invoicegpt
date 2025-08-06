@@ -254,5 +254,6 @@
   "voided": "Anulado",
   "allSingular":"Todo",
   "otherTables":"Otras tablas",
-  "quickAccess":"Accesos rapidos"
+  "quickAccess":"Accesos rapidos",
+  "workspaceCreatedBy": "Workspace creado por: {{name}}"
 }

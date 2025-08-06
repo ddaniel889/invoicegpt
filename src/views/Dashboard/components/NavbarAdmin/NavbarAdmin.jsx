@@ -67,7 +67,7 @@ import NewWorkspace from "../NewWorkspace/NewWorkspace";
 import { getAssetsStatusViewed } from "../../../../actions/assets";
 import { getAgentById } from "../../../../actions/chat";
 import { getContactsStatusViewed } from "../../../../actions/contacts";
-import { createVariable, getAllNotifications, getTableDataFiltered, getTables, getVariable, updateAccount } from "../../../../actions/user";
+import { createVariable, getAllNotifications, getTableDataFiltered, getTables, getVariable, selectedWorkspaceUserId, updateAccount } from "../../../../actions/user";
 import AudioWaves from "../AudioWaves/AudioWaves";
 
 import { setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
@@ -80,12 +80,12 @@ import { setSelectedWorkspaceId } from "../../../../slices/workspaces.js";
 import { createWorkspacesAction, getSelectedWorkspace, getWorkspacesByIdAction, updateWorkspaceAction } from "../../../../actions/workspaces.js";
 import useColors from "../../../../hooks/NavbarAdmin/useColors.js";
 
+
 import { setTheme, setThemeColor } from "../../../../slices/themeSlices";
 
 
 import TableSkeleton from "../TablesComponents/TypedTable/TableSkeleton";
-
-
+import NewTable from "../NewTable/NewTable.jsx";
 
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
@@ -143,7 +143,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [elapsedTime, setElapsedTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
 
-
+  const { workspaces, selectedWorkspaceId } = useSelector(
+    (state) => ({
+      workspaces: state.workspace.workspaces,
+      selectedWorkspaceId: state.workspace.selectedWorkspaceId,
+    }),
+    shallowEqual
+  );
 
 
 
@@ -328,10 +334,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   }, [showModal])
 
-  useEffect(() => {
+//   useEffect(() => {
 
-    dispatch(setSelectedWorkspaceId(user?.selectedWorkspace));
-  }, [user])
+//     dispatch(setSelectedWorkspaceId(user?.selectedWorkspace));
+//   }, [user])
 
 
   const { theme } = useSelector((state) => state.theme);
@@ -340,10 +346,23 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   useEffect(() => {
     const getWorkspaces = async () => {
       await dispatch(getWorkspacesByIdAction({ userId: user?.id, }));
+
+    
+    const { theme } = useSelector((state) => state.theme);
+    const { t } = useTranslation("navbarAdmin");
+    console.log('viendo los datos del user',user)
+    useEffect(() => {
+      const getWorkspaces = async () => {
+        await dispatch(getWorkspacesByIdAction({ userId: user?.id,  }));
+        await dispatch(setSelectedWorkspaceId(user?.selectedWorkspace));
+        // dispatch(selectedWorkspaceUserId({ workspaceId: user?.selectedworkspace }));
+        await dispatch(getSelectedWorkspace())
+
     };
 
     getWorkspaces();
   }, [user?.id, dispatch]);
+
 
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -666,7 +685,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   useEffect(() => {
     if (!("webkitSpeechRecognition" in window) && !("SpeechRecognition" in window)) {
-      alert("Tu navegador no soporta reconocimiento de voz");
+      // alert("Tu navegador no soporta reconocimiento de voz");
       return;
     }
 
@@ -1722,6 +1741,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           isAnimating={isAnimating}
           setIsAnimating={setIsAnimating}
         />
+      )}
+
+      {showModal == 'newTable' && (
+        <NewTable />
       )}
 
       <NewUserInformation />

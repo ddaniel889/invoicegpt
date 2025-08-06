@@ -42,8 +42,8 @@ const updateViewNotification = async (req, res) => {
   try {
     const { user } = req;
     const { notificationId } = req.body;
-    const id = user._id.split("_").pop();
-    const dbNotifications = await connectDB(`db_${id}_notifications`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const dbNotifications = await connectDB(`db_${selectedWorkspace}_notifications`);
     const docNotifications = await dbNotifications.get(notificationId);
 
     if (docNotifications?.status === 'viewed') {
@@ -67,8 +67,8 @@ const updateViewNotification = async (req, res) => {
 const getNotificationsStatusNotViewed = async (req, res) => {
   try {
     const { user } = req;
-    const id = user._id.split("_").pop();
-    const dbNotifications = await connectDB(`db_${id}_notifications`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const dbNotifications = await connectDB(`db_${selectedWorkspace}_notifications`);
     const notifications = await dbNotifications.find({
       selector: {
         $or: [

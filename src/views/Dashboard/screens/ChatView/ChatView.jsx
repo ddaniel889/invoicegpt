@@ -1803,7 +1803,7 @@ export const ChatBody = ({
 
   useEffect(() => {
     if (!("webkitSpeechRecognition" in window) && !("SpeechRecognition" in window)) {
-      alert("Tu navegador no soporta reconocimiento de voz");
+      // alert("Tu navegador no soporta reconocimiento de voz");
       return;
     }
 

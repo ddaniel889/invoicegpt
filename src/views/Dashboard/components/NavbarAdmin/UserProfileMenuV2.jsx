@@ -373,7 +373,7 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
                  <img src={workspace?.image || ImageEmpty} alt="" />
                  </div>
                  <div className={styles.workspaceInfo}>
-                   <span className={styles.workspaceName}>{workspace.title}</span>
+                   <span className={styles.workspaceNamece}>{workspace.title || t('workspaceName')}</span>
                    <span className={styles.workspaceRole}>{workspace.currentMember.role.title || workspace.currentMember.role.type}</span>
                  </div>
                  {selectedWorkspaceId === workspace._id && (
