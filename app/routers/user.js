@@ -80,6 +80,7 @@ getTokensController,
   reorderedTableController,
   getTablesController,
   createTableDataController,
+  updateTableDataController,
   getTableData,
   getTableDataById,
   getTableDataFiltered,
@@ -202,8 +203,9 @@ userManagerRouter
   .get("/get-tables", authenticateToken, getTablesController)
   .get("/get-table-by-id/:tableId", authenticateToken, getTableByIdController)
   .post("/create-table-data", authenticateToken, createTableDataController)
-  .get("/get-table-data/:tableId", authenticateToken, getTableData )
+  .put("/update-table-data", authenticateToken, updateTableDataController)
   .get("/get-table-data/:tableId/:rowId", authenticateToken, getTableDataById )
+  .get("/get-table-data/:tableId", authenticateToken, getTableData )
   .post("/get-table-data-filtered", authenticateToken, getTableDataFiltered )
   
   .post("/create-table-with-initial-data", authenticateToken, createTableWithInitialDataController )

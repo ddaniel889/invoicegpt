@@ -179,6 +179,7 @@ type !== "popup" &&
            <OptionsPopup
                          style={{position: "fixed",width: "fit-content"}}
                          close={() => setShowOptionsPopup(false) }
+                         father={type}
                          options={[    
                            {
                              label: t("edit"),
@@ -229,7 +230,7 @@ type !== "popup" &&
         <div>
         </div>
         <div ref={scrollRef} style={customStyleContentContainer}
-          className={`${styles.contentContainer} ${reverseMobile && styles.reverseMobile} ${profileImageCenter && styles.profileImageCenter}`}
+          className={`${styles.contentContainer} ${reverseMobile && styles.reverseMobile} ${profileImageCenter && styles.profileImageCenter} ${type === "popup" && styles.popupContentContainer}`}
           >
           {children}
           </div>

@@ -1,3 +1,4 @@
+import { updateTableType } from "../../../../../actions/user";
 import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
 import { ReactComponent as HorizontalDots } from "../../../assets/S3/horizontalDots.svg";
 
@@ -44,7 +45,8 @@ export default function TablesContainer ({
   setEditedTableName,
   typedTableProps,
   selectRef,
-  t
+  t,
+  handleTableAccessPermitTypeUpdate
 }) {
   if (!tables || tables.length === 0) return null;
   const dropdownOptions = [
@@ -55,6 +57,8 @@ export default function TablesContainer ({
     { value: "blank", label: "undefined" },
   ]
   const {editingTableId,setEditingTableId} = toggleEditTableProps;
+
+  console.log('estas son tables en tablescontainer', tables)
 
   
   return tables.map((table, index) => (
@@ -135,26 +139,20 @@ export default function TablesContainer ({
 
           <div className={styles.privatePublicButton}>
             <div>
-              {isChecked ? <TableLockOpen /> : <TableLockClose />}
+              { table.accessPermitType === "private" ? <TableLockOpen /> : <TableLockClose />}
               <span>{t("private")}</span>
               <OptionsSwitchComponent
                 blackBg={true}
-                isChecked={isChecked}
-                setIsChecked={(check) => {
-                  setIsChecked2(!isChecked2);
-                  setIsChecked(!isChecked);
-                } } />
+                isChecked={table.accessPermitType === "private"}
+                setIsChecked={ () => handleTableAccessPermitTypeUpdate(table, "private") } />
             </div>
             <div>
-              {isChecked2 ? <TableLockOpen /> : <TableLockClose />}
+              { table.accessPermitType === "public" ? <TableLockOpen /> : <TableLockClose />}
               <span>{t("public")}</span>
               <OptionsSwitchComponent
                 blackBg={true}
-                isChecked={isChecked2}
-                setIsChecked={(check) => {
-                  setIsChecked2(!isChecked2);
-                  setIsChecked(!isChecked);
-                } } />
+                isChecked={table.accessPermitType === "public"}
+                setIsChecked={ () =>  handleTableAccessPermitTypeUpdate(table, "public") } />
             </div>
           </div>
           <Button

@@ -149,7 +149,9 @@ const Tables = () => {
     contactFn,
     talkToAIAssetInfo,
     setTalkToAIAssetInfo,
-    talkToAi
+    talkToAi,
+    setState,
+    handleTableAccessPermitTypeUpdate
   } = useTables({ id, styles });
 
   
@@ -303,6 +305,7 @@ const Tables = () => {
   };
 
   console.log('esto es tables', tables)
+  console.log('newAsset', newAsset)
 
   
   return (
@@ -344,6 +347,7 @@ const Tables = () => {
             tableSelectedColor={tableSelectedColor}
             setTableSelectedColor={setTableSelectedColor}
             inputRefs={inputRefs}
+            handleTableAccessPermitTypeUpdate={handleTableAccessPermitTypeUpdate}
 
             toggleEditTable={toggleEditTable}
             toggleEditTableProps={{
@@ -635,7 +639,7 @@ const Tables = () => {
         <CreateParameterPopup
           saveParameter={saveParameter}
           setShowCreateParameter={setShowCreateParameterFromPopup}
-          setState={setContactData}
+          setState={setState}
           tableId={currentTableId}
         />
       )}

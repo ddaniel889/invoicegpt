@@ -1317,14 +1317,14 @@ export const reorderedTable = createAsyncThunk(
 );
 export const createTable = createAsyncThunk(
   "user/create-table",
-  async ({ headers, name, type }, { rejectWithValue }) => {
+  async ({ headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const response = await apiBackend.post(`/user/create-table`, {
-        headers, name, type
+        headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags
       }, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -1362,6 +1362,32 @@ export const createTableData = createAsyncThunk(
     }
   }
 );
+
+export const updateTableData = createAsyncThunk(
+  "user/update-table-data",
+  async ({ tableId, data }, { rejectWithValue }) => {
+    try {
+      const user = localStorage.getItem("user");
+      const userJson = JSON.parse(user);
+      const token = userJson.accessToken;
+
+      const response = await apiBackend.put(`/user/update-table-data`, {
+        tableId, data
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response.data;
+
+    } catch (error) {
+      console.error("Error getAllInvoices:", error);
+    }
+  }
+);
+
+
 export const createTableWithInitialData = createAsyncThunk(
   "user/create-table-with-initial-data",
   async ({ headers, name, type, initialData }, { rejectWithValue }) => {
@@ -1572,14 +1598,14 @@ export const getTableDataFiltered = createAsyncThunk(
 
 export const updateTableType = createAsyncThunk(
   "user/update-table-type",
-  async ({ tableId, newType, newHeaders, color }, { rejectWithValue }) => {
+  async ({ tableId, newType, newHeaders, color, accessPermitType }, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
       const response = await apiBackend.post(`/user/update-table-type`, {
-        tableId, newType, newHeaders, color
+        tableId, newType, newHeaders, color, accessPermitType
       }, {
         headers: {
           Authorization: `Bearer ${token}`,

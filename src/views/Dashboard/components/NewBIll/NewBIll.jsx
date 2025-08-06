@@ -122,7 +122,9 @@ const NewBIll = ({ setShowNewBill,
                   const tables = res?.payload?.tables
         
                    if (tables.length > 0) {
+                    console.log('tables', tables)
               for (let table of tables) {
+
                 row =  await dispatch(getTableDataById({tableId:table._id, rowId:docsId}))
                  if (row.payload?.data?.length > 0) {
                   response = {payload:{doc:{...row.payload?.data[0]}}}
