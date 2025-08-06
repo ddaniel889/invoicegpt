@@ -6,7 +6,7 @@ const saveQRConfiguration = async (req, res) => {
   try {
     const { config } = req.body;
     const user = req.user;
-    const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     if (!config || !config.id) {
       return res.status(400).json({
@@ -15,7 +15,7 @@ const saveQRConfiguration = async (req, res) => {
       });
     }
 
-    const db = await connectDB(`db_${id}_qr`);
+    const db = await connectDB(`db_${selectedWorkspace}_qr`);
     
     const docId = `qr-${config.id}`;
     
@@ -58,9 +58,9 @@ const saveQRConfiguration = async (req, res) => {
 const getAllQRConfigurations = async (req, res) => {
   try {
     const user = req.user;
-    const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     
-    const db = await connectDB(`db_${id}_qr`);
+    const db = await connectDB(`db_${selectedWorkspace}_qr`);
     
     const result = await db.find({
       selector: {
@@ -96,7 +96,7 @@ const deleteQRConfiguration = async (req, res) => {
   try {
     const { configId } = req.params;
     const user = req.user;
-    const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     if (!configId) {
       return res.status(400).json({
@@ -105,7 +105,7 @@ const deleteQRConfiguration = async (req, res) => {
       });
     }
     
-    const db = await connectDB(`db_${id}_qr`);
+    const db = await connectDB(`db_${selectedWorkspace}_qr`);
     
     let docToDelete;
     try {

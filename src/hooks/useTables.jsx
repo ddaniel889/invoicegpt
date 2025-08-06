@@ -27,7 +27,7 @@ import {
 } from "../slices/contactsSlices";
 import { setPaginationSlice } from "../slices/paginationSlices";
 import { setAsset, setFatherNewAsset } from "../slices/assetsSlices";
-import { setFatherNewBill } from "../slices/userSlices";
+import { setFatherNewBill, setShowModal } from "../slices/userSlices";
 import { useLocation, useNavigate } from "react-router-dom";
 import OptionsPopup from "../views/Dashboard/components/OptionsPopup/OptionsPopup";
 import { ReactComponent as IconContact } from "../views/Dashboard/components/HomeExplorer/assets/icon-contact.svg";
@@ -86,9 +86,10 @@ export default function useTables({ id, styles }) {
   const [isChecked2, setIsChecked2] = useState(true);
 
   const createNewTable = async () => {
-    await dispatch(
-      createTable({ headers: headersTable, name: "", type: "blank" })
-    );
+    // await dispatch(
+    //   createTable({ headers: headersTable, name: "", type: "blank" })
+    // );
+    dispatch(setShowModal('newTable'))
     getAllTables();
     const res = await dispatch(getTablesWithCounts());
     if (id) {
@@ -1229,7 +1230,7 @@ export default function useTables({ id, styles }) {
               >
 
                 &bull;
-              </span> */}
+              </span> 
 
               <div
                 style={{

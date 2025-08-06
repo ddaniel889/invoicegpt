@@ -39,12 +39,12 @@ const { searchGmail } = require("./gmail");
 const importDataController = async (req, res) => {
   try {
     const user = req.user;
-    const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const { data } = req.body;
 
-    const resp1 = await saveNotificationData({ userId: id, data })
-    const resp2 = await saveAttachmentData({ userId: id, data })
+    const resp1 = await saveNotificationData({ selectedWorkspace: selectedWorkspace, data })
+    const resp2 = await saveAttachmentData({ selectedWorkspace: selectedWorkspace, data })
 
     return res.status(200).send({
       success: true,
@@ -65,9 +65,9 @@ const importDataController = async (req, res) => {
 const addAuthController = async (req, res) => {
   try {
     const user = req.user;
-    const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const dbAuth = await connectDB(`db_${id}_auth`);
+    const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
 
     const auth = req.body;
 
@@ -195,9 +195,9 @@ const getAuthController = async (req, res) => {
     const user = req.user;
     const { type } = req.params;
 
-    const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const dbAutomations = await connectDB(`db_${id}_auth`);
+    const dbAutomations = await connectDB(`db_${selectedWorkspace}_auth`);
 
     const automations = await dbAutomations.find({
       selector: {
@@ -230,8 +230,8 @@ const deleteAuthController = async (req, res) => {
       return res.status(401).json({ error: "Usuario no autenticado" });
     }
 
-    const id = user._id.split("_").pop();
-    const dbAutomations = await connectDB(`db_${id}_auth`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const dbAutomations = await connectDB(`db_${selectedWorkspace}_auth`);
 
 
     const auth = await dbAutomations.get(authId).catch(() => null);
@@ -456,7 +456,7 @@ const deleteAutomationController = async (req, res) => {
 const getAutomatesByIdsController = async (req, res) => {
   try {
     const user = req.user;
-    const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     const { ids } = req.body;
 
     const dbAutomations = await connectDB(`db_automations`);
@@ -546,11 +546,11 @@ const importConnectionAttachmentController = async (req, res) => {
   try {
     const { attachmentId, automationId, emailId, name } = req.body;
     const user = req.user;
-    const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const dbDocs = await connectDB(`db_${id}_docs`);
+    const dbDocs = await connectDB(`db_${selectedWorkspace}_docs`);
     const dbAutomations = await connectDB("db_automations");
-    const dbAuth = await connectDB(`db_${id}_auth`);
+    const dbAuth = await connectDB(`db_${selectedWorkspace}_auth`);
 
     const automation = await dbAutomations.find({
       selector: { id: automationId },
@@ -595,14 +595,14 @@ const importConnectionAttachmentController = async (req, res) => {
       buffer,
       originalName,
       mimeType,
-      user._id,
+      selectedWorkspace,
       automationBody.folderLocation
     );
 
     const importedAttachment = {
       attachmentId,
       emailId,
-      userId: id,
+      selectedWorkspace,
       renameFile: automationBody.renameFile + "." + name.split(".")[1],
       folderLocation: uploadToS3.Key,
       dataFromS3: uploadToS3,
@@ -634,7 +634,7 @@ const promptAutomateController = async (req, res) => {
   try {
     const { prompt } = req.body;
     const user = req.user;
-    const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     
 
 

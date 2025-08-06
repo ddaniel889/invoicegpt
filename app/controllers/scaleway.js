@@ -931,7 +931,7 @@ const duplicateUserFolderController = async (req, res) => {
 const duplicateFileController = async (req, res) => {
   try {
     const { user } = req;
-    const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
     const { sourceKey, location, docId } = req.body;
 
     if (!sourceKey) {
@@ -982,7 +982,7 @@ const duplicateFileController = async (req, res) => {
       })
       .promise();
 
-    await duplicateDocDB(docId, uploadResult, id, baseNameWithUuid);
+    await duplicateDocDB(docId, uploadResult, selectedWorkspace, baseNameWithUuid);
 
     return res.status(200).send({
       message: "File duplicated successfully",

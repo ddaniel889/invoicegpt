@@ -313,7 +313,7 @@ const attachCustomPaymentMethodController = async (req, res) => {
     const { payMethod } = req.body
 
     const user = req.user
-    const id = user._id.split('_').pop()
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const dbAccounts = await connectDB("db_accounts");
     let account = await dbAccounts.get(user._id);
@@ -336,7 +336,7 @@ const attachCustomPaymentMethodController = async (req, res) => {
     if (!stripeCustomerId) {
       const customer = await stripe.customers.create({
         email: account.email,
-        metadata: { userId: id },
+        metadata: { userId: selectedWorkspace },
         description: `Customer for ${account.email}`,
       });
 
@@ -393,7 +393,7 @@ const createCustomPaymentIntentController = async (req, res) => {
     const { amount, currency = "eur" } = req.body;
 
     const user = req.user
-    const id = user._id.split('_').pop()
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     if (!user._id || !amount) {
       return res

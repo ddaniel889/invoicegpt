@@ -14,8 +14,8 @@ const createContactController = async (req, res) => {
 
     const dataToProcess = Array.isArray(dataWithDate) ? dataWithDate : [dataWithDate];
 
-    const extractedId = user._id.split("_").pop();
-    const dbClients = await connectDB(`db_${extractedId}_contacts`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const dbClients = await connectDB(`db_${selectedWorkspace}_contacts`);
 
     try {
       const clientDocs = [];
@@ -84,8 +84,8 @@ const getAllContactsController = async (req, res) => {
     const { limit = 999999, skip, search } = req.query;
     const { sortAlpha, statusFilter,sortDate,dateOrder } = req.body;
 
-    const extractedId = user._id.split("_").pop();
-    const dbClients = await connectDB(`db_${extractedId}_contacts`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const dbClients = await connectDB(`db_${selectedWorkspace}_contacts`);
     let selector = {};
 
 
@@ -225,8 +225,8 @@ const updateContactController = async (req, res) => {
     const clientData = req.body;
     const user = req.user;
 
-    const id = user._id.split("_").pop();
-    const dbClients = await connectDB(`db_${id}_contacts`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const dbClients = await connectDB(`db_${selectedWorkspace}_contacts`);
 
     const clientDoc = await dbClients.get(contactId);
 
@@ -309,9 +309,8 @@ const getOneContactController = async (req, res) => {
     const { clientId, userId } = req.params;
     const user = req.user
 
-
-    const extractedId =  user._id.split("_").pop();
-    const dbClients = await connectDB(`db_${extractedId}_contacts`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const dbClients = await connectDB(`db_${selectedWorkspace}_contacts`);
 
     const clientDoc = await dbClients.get(clientId);
 
@@ -326,13 +325,13 @@ const deleteContactController = async (req, res) => {
   try {
     let { contactsSelected } = req.body;
     const user = req.user;
-    const id = user._id.split("_").pop(); 
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     if (typeof contactsSelected === "string") {
       contactsSelected = [contactsSelected];
     }
 
-    const dbClients = await connectDB(`db_${id}_contacts`);
+    const dbClients = await connectDB(`db_${selectedWorkspace}_contacts`);
 
     try {
       const contactsToDelete = await Promise.all(
@@ -358,9 +357,9 @@ const deleteContactController = async (req, res) => {
 const deleteAllContactsController = async (req, res) => {
   try {
     const user = req.user;
-    const id = user._id.split("_").pop();
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-    const dbClients = await connectDB(`db_${id}_contacts`);
+    const dbClients = await connectDB(`db_${selectedWorkspace}_contacts`);
 
     const result = await dbClients.find({
       selector: {},
@@ -395,8 +394,8 @@ const getContactImageController = async (req, res) => {
     const { user } = req;
     const { contactId } = req.params;
 
-    const extractedId = user._id.split("_").pop();
-    const dbClients = await connectDB(`db_${extractedId}_contacts`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const dbClients = await connectDB(`db_${selectedWorkspace}_contacts`);
 
     const clientDoc = await dbClients.get(contactId);
 
@@ -416,8 +415,8 @@ const getContactImageController = async (req, res) => {
 const getContactsStatusViewed = async (req, res) => {
   try {
     const { user } = req;
-    const extractedId = user._id.split("_").pop();
-    const dbClients = await connectDB(`db_${extractedId}_contacts`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const dbClients = await connectDB(`db_${selectedWorkspace}_contacts`);
 
     const result = await dbClients.find({
       selector: {
@@ -444,8 +443,8 @@ const markContactAsSeen = async (req, res) => {
     const { user } = req;
     const { _id } = req.params;
 
-    const extractedId = user._id.split("_").pop();
-    const dbClients = await connectDB(`db_${extractedId}_contacts`);
+    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const dbClients = await connectDB(`db_${selectedWorkspace}_contacts`);
 
     const contactDoc = await dbClients.get(_id);
 

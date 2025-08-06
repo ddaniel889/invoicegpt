@@ -318,7 +318,7 @@ const userSlices = createSlice({
       })
 
       .addCase(getTableById.fulfilled, (state, action) => {
-        const table = action.payload.table;
+        const table = action.payload?.table;
         if (table) {
           state.tables = [{
             ...table,

@@ -251,10 +251,10 @@ const extractCodeBlocks = (fullCode) => {
 
 
 
-const saveNotificationData = async ({ userId }) => {
+const saveNotificationData = async ({ selectedWorkspace }) => {
   try {
-    const id = userId?.split("_").pop();
-    const dbNotifications = await connectDB(`db_${id}_notifications`);
+    // const id = userId?.split("_").pop();
+    const dbNotifications = await connectDB(`db_${selectedWorkspace}_notifications`);
 
     let price = 0
     let dataCategory = []
@@ -371,13 +371,13 @@ const saveNotificationData = async ({ userId }) => {
   }
 }
 
-const saveAttachmentData = async ({ userId, docId, dovRev, data }) => {
+const saveAttachmentData = async ({ selectedWorkspace, docId, dovRev, data }) => {
   try {
-    const id = userId?.split("_").pop();
+    // const id = userId?.split("_").pop();
 
-    const dbDocs = await connectDB(`db_${id}_docs`);
-    const dbContacts = await connectDB(`db_${id}_contacts`);
-    const dbAssets = await connectDB(`db_${id}_assets`);
+    const dbDocs = await connectDB(`db_${selectedWorkspace}_docs`);
+    const dbContacts = await connectDB(`db_${selectedWorkspace}_contacts`);
+    const dbAssets = await connectDB(`db_${selectedWorkspace}_assets`);
 
 
 
