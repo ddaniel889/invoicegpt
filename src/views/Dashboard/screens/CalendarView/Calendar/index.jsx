@@ -363,8 +363,9 @@ const Calendar = () => {
 									Hoy
 								</button>
 							)}
-							{tag === 'week' && <NavArrowButtons tag={tag} />}
-							{tag === 'month' && <NavArrowButtons tag={tag} />}
+							
+						
+							{/* {tag === 'month' && <NavArrowButtons tag={tag} />} */}
 							<div style={{ position: 'relative' }}>
 								<button
 									ref={inputRef}
@@ -436,8 +437,11 @@ const Calendar = () => {
 									</div>
 								)}
 							</div>
-							{tag !== 'week' && tag !== 'month' && <NavArrowButtons tag={tag} />}
-							{tag !== 'week' && tag !== 'month' && <InputCalendar />}
+							{/* {tag === 'week' && <NavArrowButtons tag={tag} />} */}
+							{/* {tag !== 'week' && tag !== 'month' && <NavArrowButtons tag={tag} />} */}
+							{/* {tag !== 'week' && tag !== 'month' && <InputCalendar />} */}
+
+							{true && <NavArrowButtons tag={tag} />}
 						</div>
 
 						<div className={styles.buttonsCalendars}>

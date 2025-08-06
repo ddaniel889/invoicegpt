@@ -647,3 +647,13 @@
 
 
 }
+
+
+
+/* Inicialización de indicadores de ayuda */
+[data-help] {
+  position: relative;
+}
+
+/* Importar estilos del componente HelpPopup */
+@import url('./components/HelpPopup/HelpPopup.css');
