@@ -7,11 +7,11 @@
 		display: inline-flex;
 		justify-content: center;
 		align-items: center;
-		width: 32px;
-		height: 32px;
-		border-radius: 4px;
+		width: 30px;
+		height: 30px;
+		border-radius: 8px;
 		border: none;
-		background: transparent;
+		background: var(--white-background);
 		color: var(--_16c098-background);
 		cursor: pointer;
 

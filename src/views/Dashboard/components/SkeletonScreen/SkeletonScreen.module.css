@@ -8,7 +8,7 @@
 }
 
 .inputContainer label {
-  height: 100%;
+  height: 70%;
   width: 100%;
   color: var(--_646e8a-color);
   display: flex;
@@ -19,8 +19,11 @@
   flex-direction: column;
   background: var(--white-background);
   border-radius: 20px;
+  gap: 12px;
+
   p {
     margin: 0;
+    font-size: 18px;
     font-weight: 600;
     color: var(--black-color);
   }

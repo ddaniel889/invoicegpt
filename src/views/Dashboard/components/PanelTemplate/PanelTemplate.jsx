@@ -157,8 +157,8 @@ const PanelTemplate = ({
     const handleScroll = () => {
       const { scrollTop, scrollHeight, clientHeight } = contentElement;
       const currentScrollPercentage = (scrollTop / (scrollHeight - clientHeight)) * 100;
-      const isBottom = scrollTop + clientHeight >= scrollHeight - 10; 
-      const isTop = scrollTop <= 10; 
+      const isBottom = scrollTop + clientHeight >= scrollHeight - 10;
+      const isTop = scrollTop <= 10;
 
       setIsAtBottom(isBottom);
       setIsAtTop(isTop);
@@ -225,6 +225,10 @@ const PanelTemplate = ({
   const isMobile = windowWidth <= 768;
 
   const [isOpen, setIsOpen] = useState(() => {
+    if (window.location.pathname.includes('admin/calendar')) {
+      return true;
+    }
+
     const isOpen = localStorage.getItem("isOpen") || "false";
     return isOpen === "true";
   });
@@ -313,24 +317,23 @@ const PanelTemplate = ({
             }}
           />
         )}
-        { isOpen &&
-
-        <FileExplorer
-          isOpen={activeFileExplore}
-          toggleMenu={toggleMenu}
-          setMobileSelectedDocument={setMobileSelectedDocument}
-          mobileSelectedDocument={mobileSelectedDocument}
-          pagePath={pagePath}
-          setSwiped={setSwiped}
-          swiped={swiped}
-          setSelectedPdf={setSelectedPdf}
-          leftWidth={leftWidth}
-          setSelectedFileS3={setSelectedFileS3}
-          setFileNameS3={setFileNameS3}
-        />
+        {isOpen &&
+          <FileExplorer
+            isOpen={activeFileExplore}
+            toggleMenu={toggleMenu}
+            setMobileSelectedDocument={setMobileSelectedDocument}
+            mobileSelectedDocument={mobileSelectedDocument}
+            pagePath={pagePath}
+            setSwiped={setSwiped}
+            swiped={swiped}
+            setSelectedPdf={setSelectedPdf}
+            leftWidth={leftWidth}
+            setSelectedFileS3={setSelectedFileS3}
+            setFileNameS3={setFileNameS3}
+          />
         }
 
- 
+
         <ChatExplorer
           isOpen={(isOpen && !activeFileExplore && activeChatExplorer.includes(path))}
           leftWidth={leftWidth}
@@ -357,7 +360,7 @@ const PanelTemplate = ({
               setMenuOpen(false);
             }}
           />
-    
+
         </>
 
 

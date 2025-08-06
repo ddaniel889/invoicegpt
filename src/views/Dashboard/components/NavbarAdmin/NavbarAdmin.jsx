@@ -73,7 +73,7 @@ import AudioWaves from "../AudioWaves/AudioWaves";
 import { setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
 import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
 
-
+import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
 import MessageDoc from "../MessageDoc/MessageDoc";
 import ProfileModalTemplate from "../ProfileModalTemplate/ProfileModalTemplate.jsx";
 import { setSelectedWorkspaceId } from "../../../../slices/workspaces.js";
@@ -1259,23 +1259,25 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         </div>
 
         <div className={styles.NavarSearchExpand}>
-          <div className={`${styles.NavarSearchExpandInput} ${isFocus ? styles.isFocus : ''}`}>
-            <IconSearch />
-            <input ref={globalSearchRef}
-              type="text"
-              value={globalSearch}
-              onChange={(e) => {
-                setSearchTerm(e.target.value)
-                dispatch(setGlobalSearch(e.target.value))
-              }}
-              placeholder={`Buscar documentos, contactos, activos y otras tablas`}
-              onFocus={() => setIsFocus(true)}
-              onBlur={() => setIsFocus(false)}
-            />
-            <div>
-              /
+          <HelpPopup helpId="1-4">
+            <div className={`${styles.NavarSearchExpandInput} ${isFocus ? styles.isFocus : ''}`}>
+              <IconSearch />
+              <input ref={globalSearchRef}
+                type="text"
+                value={globalSearch}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value)
+                  dispatch(setGlobalSearch(e.target.value))
+                }}
+                placeholder={`Buscar documentos, contactos, activos y otras tablas`}
+                onFocus={() => setIsFocus(true)}
+                onBlur={() => setIsFocus(false)}
+              />
+              <div>
+                /
+              </div>
             </div>
-          </div>
+          </HelpPopup>
           {globalSearch.length > 0 && (
             <div className={styles.NavarSearchExpandList}>
               <div className={styles.headerPopup}>
@@ -1489,78 +1491,89 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         <div className={styles.hiddenMobile}>
           <div className={styles.profile}>
 
-            <a
-              ref={buttonRef}
-              data-tooltip={t("deployOptions")}
-              onClick={() => dispatch(setShowModal('floatingMenu'))}
-              className={`${styles.addIcon} ${isOpen ? styles.active : ""}`}
-              style={{ marginBottom: "3px" }}
-            >
-              <AddPlus />
-            </a>
+            <HelpPopup helpId="1-5">
+              <a
+                ref={buttonRef}
+                data-tooltip={t("deployOptions")}
+                onClick={() => dispatch(setShowModal('floatingMenu'))}
+                className={`${styles.addIcon} ${isOpen ? styles.active : ""}`}
+                style={{ marginBottom: "3px" }}
+              >
+                <AddPlus />
+              </a>
+            </HelpPopup>
 
-            <a
-              onClick={() => {
-                setFromPath("news");
-                setIsOpenNews(true);
-              }}
-              className={fromPath.includes("news") ? styles.active : ""}
-              data-tooltip={t("news")}
-            >
-              <IconNews />
-            </a>
-            <a
-              onClick={() => {
-                setFromPath("chat");
-                navigate({
-                  pathname: location.pathname,
-                  search: "?open=true"
-                });
-              }}
-              className={fromPath.includes("chat") ? styles.active : ""}
-              data-tooltip={t("chat")}
-            >
-              <ChatIcon />
-            </a>
-            <a
-              href="#!"
-              onClick={handleClick}
+            <HelpPopup helpId="1-6">
+              <a
+                onClick={() => {
+                  setFromPath("news");
+                  setIsOpenNews(true);
+                }}
+                className={fromPath.includes("news") ? styles.active : ""}
+                data-tooltip={t("news")}
+              >
+                <IconNews />
+              </a>
+            </HelpPopup>
+            <HelpPopup helpId="1-1">
+              <a
+                onClick={() => {
+                  setFromPath("chat");
+                  navigate({
+                    pathname: location.pathname,
+                    search: "?open=true"
+                  });
+                }}
+                className={fromPath.includes("chat") ? styles.active : ""}
+                data-tooltip={t("chat")}
+              >
+                <ChatIcon />
+              </a>
+            </HelpPopup>
+            <HelpPopup helpId="1-7">
+              <a
+                href="#!"
+                onClick={handleClick}
 
-              onMouseLeave={() => {
-                if (voiceChat) startCountdown();
-              }}
-              onMouseEnter={cancelCountdown}
-              className={voiceChat ? "active" : ""}
-              data-tooltip="Voice Chat"
-              style={{ cursor: "pointer" }}
-            >
-              <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
-              {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
-            </a>
+                onMouseLeave={() => {
+                  if (voiceChat) startCountdown();
+                }}
+                onMouseEnter={cancelCountdown}
+                className={voiceChat ? "active" : ""}
+                data-tooltip="Voice Chat"
+                style={{ cursor: "pointer" }}
+              >
+                <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
+                {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
+              </a>
+            </HelpPopup>
 
-            <a
-              data-tooltip={t("notifications")}
-              className={`${styles.number} 
-                ${fromPath == "notification" ? styles.active : ""}`}
-              onClick={() => {
-                navigate({
-                  pathname: location.pathname,
-                  search: "",
-                }, { replace: true });
-                setFromPath("calendar/schedule");
-              }}
+            <HelpPopup helpId="1-2">
+              <a
+                data-tooltip={t("notifications")}
+                className={`${styles.number} 
+                  ${fromPath == "notification" ? styles.active : ""}`}
+                onClick={() => {
+                  navigate({
+                    pathname: location.pathname,
+                    search: "",
+                  }, { replace: true });
+                  setFromPath("calendar/schedule");
+                }}
 
-            >
-              <DotsNotification />
-              {numNotification !== 0 && <span>{numNotification}</span>}
-              {unseenCount > 0 && <span className={styles.notificationTotal}>{unseenCount >= 100 ? '+99' : unseenCount}</span>}
-            </a>
+              >
+                <DotsNotification />
+                {numNotification !== 0 && <span>{numNotification}</span>}
+                {unseenCount > 0 && <span className={styles.notificationTotal}>{unseenCount >= 100 ? '+99' : unseenCount}</span>}
+              </a>
+            </HelpPopup>
 
-            <div
-              ref={profileIconRef}
-              onClick={handleProfileClick}
-              className={styles.profileContainer}
-            >
+            <HelpPopup helpId="1-8">
+              <div
+                ref={profileIconRef}
+                onClick={handleProfileClick}
+                className={styles.profileContainer}
+              >
               <div className={styles.profileText}>
                 {user?.nombre?.length >= 23 && <a style={{ width: "auto", fontSize: "15px" }} className={styles.pWithTooltip} data-tooltip={user?.nombre} onClick={(e) => e.preventDefault()}>{`${user?.nombre.slice(0, 22)}..`}</a>}
                 {user?.nombre?.length <= 22 && <a className={styles.pWithTooltip} data-tooltip={user?.nombre} onClick={(e) => e.preventDefault()}>{user?.nombre || t("noFound")}</a>}
@@ -1602,6 +1615,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                 )}
               </div>
             </div>
+            </HelpPopup>
           </div>
 
 

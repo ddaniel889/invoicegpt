@@ -53,6 +53,8 @@ import { ReactComponent as ContactIconColor } from "../../assets/contactIconColo
 import { ReactComponent as AssetIconColor } from "../../assets/assetIconColor.svg";
 import { ReactComponent as DocIconColor } from "../../assets/docIconColor.svg";
 import { ReactComponent as TableIconColor } from "../../assets/tableIconColor.svg";
+import { ReactComponent as TableIconDefault } from "../../assets/tableIconDefault.svg";
+import { ReactComponent as TableIconAdd } from "../../assets/tableIconDefault.svg";
 import { ReactComponent as FolderIconColor } from "../../assets/folderIconColor.svg";
 import TruncatedText from "../FileExplorer/TruncatedText/TruncatedText";
 import { setShowModal } from "../../../../slices/userSlices";
@@ -274,7 +276,7 @@ const HomeExplorer = ({
 
     const [menuTables, setMenuTables] = useState([{
         name: t('tables'),
-        icon: <TableIconColor className={styles.iconTable} />,
+        icon: <TableIconDefault className={styles.iconTable} />,
         // icon: <IconTables />,
         action: () => {
             navigate("/admin/tables");
@@ -471,8 +473,6 @@ const HomeExplorer = ({
                         </div>
                     ))}
 
-
-
                     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
                         <SortableContext items={tables?.length > 0 ? tables?.slice(0, (menuTable + 1) * tablePagination).map(p => p._id) : []} strategy={verticalListSortingStrategy}>
                             <ul>
@@ -548,6 +548,7 @@ const HomeExplorer = ({
                             </div>
                         )))}
                     <div
+                    className={styles.menuItem}
                         onMouseEnter={(e) => {
                             clearTimeout(timeoutRef.current)
                             dispatch(setShowModal({
@@ -565,7 +566,15 @@ const HomeExplorer = ({
                             // dispatch(setShowModal(null))
                         }}
                     >
-                        Il
+                        <div className={styles.menuItemIcon}>
+                            <TableIconAdd />
+                        </div>
+                        <span>
+                            Nueva tabla
+                        </span>
+                        <label>
+                            AI ASK
+                        </label>
                     </div>
                 </div>
 
