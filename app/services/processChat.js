@@ -23,7 +23,8 @@ const sendTextData = async ({
       scrapId,
       replyId,
       record,
-      typeChat
+      typeChat,
+      selectedWorkspace
     } = conf
 
     let prompt = ""
@@ -36,9 +37,12 @@ const sendTextData = async ({
     const tokensOutput = Array.from(tokenOutput1);
 
     const timestamp = new Date().toISOString()
+    console.log("selectedWorkspace desde chat", selectedWorkspace)
+    console.log("userId desde chat", userId)
+console.log(userId, chatId)
 
-    if (userId && chatId) {
-      const dbChat = await connectDB(`db_${userId}_chat`);
+    if (selectedWorkspace && chatId) {
+      const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
       let chat;
 
       try {
