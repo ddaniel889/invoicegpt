@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from "react";
 import styles from "./OptionsPopup.module.css";
-const OptionsPopup = ({ options, close, style }) => {
+import { ReactComponent as PencilEdit } from "../../assets/pencilEdit.svg";
+import { ReactComponent as DraftIcon } from "../../assets/draffIcon.svg";
+const OptionsPopup = ({ options, close, style, father }) => {
   const popupRef = useRef(null);
 
   useEffect(() => {
@@ -26,11 +28,12 @@ const OptionsPopup = ({ options, close, style }) => {
       <div ref={popupRef} className={styles.OptionsPopupContainer} style={style}>
         {options.map((option, index) => (
           <div
+            style={{color: father === "popup" && index === 0 ? "#71717A" : "#E7000B"}}
             key={index}
             onClick={option.onClick}
-            className={`${option.askAi && styles.askAi} ${option.key === "highlighted" && styles.highlighted}`}
+            className={`${option.askAi && styles.askAi} ${option.key === "highlighted" && styles.highlighted} ${father === "popup" && styles.popupOptions}`}
           >
-            {option.label}
+           {father === "popup" && index === 0 ? <PencilEdit width={14} height={14} /> : father === "popup" && index === 1 ? <DraftIcon width={14} height={14} />:""} {option.label}
           </div>
         ))}
       </div>

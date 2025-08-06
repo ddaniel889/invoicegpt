@@ -20,6 +20,7 @@ import DeleteButton from "../DeleteButton/DeleteButton";
 import Columns from "./Columns";
 import AccessPermit from "./AccessPermit";
 import OptionsSwitchComponent from "../OptionsSwichComponent/OptionsSwitchComponent";
+import { createTable, getTableDataFiltered, getTables } from "../../../../actions/user";
 
 
 const NewTable = () => {
@@ -31,20 +32,35 @@ const NewTable = () => {
   const [tags, setTags] = useState([]);
   const [tableData, setTableData] = useState({
     name: "",
-    type: t("contact"),
+    type: "contacts",
     columns: "",
     AccessPermitType: "private",
   });
 
   // Objeto con todos los iconos
   const iconMap = {
-    [t("contact")]: <IconContact />,
-    [t("asset")]: <IconAsset />,
-    [t("docs")]: <IconDocs />,
+    contacts: <IconContact />,
+    assets: <IconAsset />,
+    docs: <IconDocs />,
   };
 
-  // Opciones para los dropdowns
-  const typeOptions = [t("contact"), t("asset"), t("docs")];
+
+  // Mapeo entre traducciones y valores en inglés
+  const typeTranslationMap = {
+    [t("contacts")]: "contacts",
+    [t("assets")]: "assets",
+    [t("docs")]: "docs",
+  };
+
+  // Mapeo inverso para mostrar la traducción
+  const typeValueMap = {
+    "contacts": t("contacts"),
+    "assets": t("assets"),
+    "docs": t("docs"),
+  };
+
+  // Opciones para los dropdowns (traducidas para mostrar al usuario)
+  const typeOptions = [t("contacts"), t("assets"), t("docs")];
   const columnsOptions = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
 
   const close = () => {
@@ -58,10 +74,14 @@ const NewTable = () => {
     });
   };
 
+  // console.log("tableData", tableData);
+
   const handleTypeChange = (selectedType) => {
+    // Convertir la traducción seleccionada a su valor en inglés
+    const englishValue = typeTranslationMap[selectedType];
     setTableData({
       ...tableData,
-      type: selectedType,
+      type: englishValue,
     });
   };
 
@@ -87,6 +107,41 @@ const NewTable = () => {
       tags: tags,
     }));
   }, [selectedTags, tags]);
+
+  const handleSave = async () => {
+    console.log("tableData", tableData);
+      await dispatch(
+        createTable({ headers: tableData.columns,
+           name: tableData.name,
+            type: tableData.type, 
+            color: tableData.color, 
+            selectedTags: tableData.selectedTags,
+             userEmail: tableData.userEmail, 
+             activateAlerts: tableData.activateAlerts,
+             accessPermitType: tableData.AccessPermitType,
+             selectedColumnOption: tableData.selectedColumnOption,
+             tags: tableData.tags })
+      );
+      let tables = [];
+      const res = await dispatch(getTables());
+      if (res.payload?.tables) {
+        tables = res.payload.tables;
+      }
+      console.log("tables", tables);
+
+    if (tables.length > 0) {
+      for (let table of tables) {
+        await dispatch(
+          getTableDataFiltered({
+            tableId: table._id,
+          })
+        );
+      }
+    }
+      close();
+  };
+
+
   return (
     <>
       <ModalBlackBgTemplate
@@ -101,8 +156,8 @@ const NewTable = () => {
         close={close}
       >
         <HeaderCard title={t("newTable")} setState={close}>
-          <Button type="white">{t("cancel")}</Button>
-          <Button>{t("save")}</Button>
+          <Button action={close} type="white">{t("cancel")}</Button>
+          <Button action={handleSave}>{t("save")}</Button>
         </HeaderCard>
 
         <div className={styles.newTableContainer}>
@@ -127,12 +182,12 @@ const NewTable = () => {
                 <div className={styles.typeContainer}>
                   <div className={styles.dropdownTypeContainer}>
                     {getSelectedIcon()}
-                    <CustomDropdown
-                      options={typeOptions}
-                      selectedOption={tableData.type}
-                      setSelectedOption={handleTypeChange}
-                      placeholder="Seleccione el tipo"
-                    />
+                                         <CustomDropdown
+                       options={typeOptions}
+                       selectedOption={typeValueMap[tableData.type] || t("contacts")}
+                       setSelectedOption={handleTypeChange}
+                       placeholder="Seleccione el tipo"
+                     />
                   </div>
                   <div>
                     <div
@@ -247,13 +302,14 @@ const NewTable = () => {
                 <TwoPeopleGreen />
                 <input
                   type="text"
+                  name="userEmail"
                   placeholder="example@gmail.com"
                   value={tableData?.userEmail}
-                  onChange={(e) =>
-                    handleChange({
-                      name: "userEmail",
-                      newValue: e.target.value,
-                    })
+                  onChange={handleChange
+                    // handleChange({
+                    //   name: "userEmail",
+                    //   newValue: e.target.value,
+                    // })
                   }
                 />
               </div>

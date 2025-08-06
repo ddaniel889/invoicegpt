@@ -38,6 +38,8 @@ const Columns = ({tableData,setTableData,columnsOptions}) => {
         // Creamos un nuevo objeto columna
         const nuevaColumna = {
           title: `${t('parameter')} ${tableData.columns.length + 1}` || "",
+          key: `${t('parameter')} ${tableData.columns.length + 1}` || "",
+          label: `${t('parameter')} ${tableData.columns.length + 1}` || "",
           type: "", // Puedes cambiar el tipo según lo que necesites
           selected: false,
         };
@@ -81,7 +83,7 @@ const Columns = ({tableData,setTableData,columnsOptions}) => {
                 autoFocus
                 onChange={e => {
                   const nuevasColumnas = tableData.columns.map((c, i) =>
-                    i === idx ? { ...c, title: e.target.value } : c
+                    i === idx ? { ...c, title: e.target.value, key: e.target.value, label: e.target.value } : c
                   );
                   setTableData({
                     ...tableData,

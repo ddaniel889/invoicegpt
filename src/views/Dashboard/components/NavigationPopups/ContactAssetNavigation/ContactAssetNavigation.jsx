@@ -429,7 +429,7 @@ const ContactAssetNavigation = ({
     if (location?.pathname?.split("/")?.find(path => path === "assets") || tableType == "assets") {
       if (tableView.title === "tableView") {
         if (tableView?.parametersTables?.[assetTableId]?.length == 0 || tableView?.parametersTables?.[assetTableId] === undefined) {
-          const defaultParameters =  tableView.tables?.[assetTableId].map(column => {return {
+          const defaultParameters =  tableView.tables?.[assetTableId]?.map(column => {return {
             name: column.label, delete: false, noDelete: true, hidden: false, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type:column.type
             }})
           const fnContacts = async () => {
@@ -476,7 +476,7 @@ const ContactAssetNavigation = ({
     } else if (location?.pathname?.split("/")?.find(path => path === "contacts") || tableType == "contacts") {
       if (tableView.title === "tableView") {
         if (tableView?.parametersTables?.[contactTableId]?.length == 0 || tableView?.parametersTables?.[contactTableId] === undefined) {
-         const defaultParameters =  tableView.tables?.[contactTableId].map(column => {return {
+         const defaultParameters =  tableView.tables?.[contactTableId]?.map(column => {return {
           name: column.label, delete: false, noDelete: true, hidden: false, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type:column.type
           }})
 
@@ -1130,6 +1130,8 @@ const ContactAssetNavigation = ({
 
   }
 
+  console.log('esto es data', data) 
+
   return (
     <div className={styles.ContactAssetNavigation}>
       <ProfileModalTemplate
@@ -1154,6 +1156,11 @@ const ContactAssetNavigation = ({
         <span>
           {type === "contact" ? data.type || t("contactType") : data.type || t("assetType")}
         </span>
+
+        {data?.selectedtags?.length > 0 && <div className={styles.tagsContainer2}>
+         { data.selectedtags.map(tag => <span style={{backgroundColor: tag.color + '20', color:tag.color}}
+          key={tag} className={styles.tag2}>{tag.name}  <span style={{color:tag.color}} onClick={() => console.log("")}  className={styles.x}>x</span></span>
+         )}</div>}
 
       </div>
       {type === 'contact' ? (

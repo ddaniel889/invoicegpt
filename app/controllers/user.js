@@ -3396,7 +3396,8 @@ const getInvoicePdf = async (req, res) => {
 
 const createTableController = async (req, res) => {
   try {
-    const { headers, name, type } = req.body;
+    console.log("req.body", req.body);
+    const { headers, name, type, color, selectedTags, userEmail, activateAlerts, accessPermitType, selectedColumnOption, tags } = req.body;
     const idFormated = req.user._id.split("_").pop();
     if (!Array.isArray(headers) || headers.length === 0) {
       return res.status(400).json({ error: 'El cuerpo debe ser un arreglo de objetos con label y key' });
@@ -3410,17 +3411,32 @@ const createTableController = async (req, res) => {
     if (!isValid) {
       return res.status(400).json({ error: 'Cada elemento debe tener un label y un key como strings' });
     }
+
+    // console.log("req.user", req.user);
     const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
+    console.log("selectedWorkspace", selectedWorkspace);
+
 
     const db = await connectDB(`db_${selectedWorkspace}_table`);
+    // const db = await connectDB(`db_${idFormated}_table`);
+
 
     const newTable = {
       _id: uuidv4(),
       createdAt: new Date().toISOString(),
       name,
       headers: headers,
-      type: type || 'contacts'
+      type: type || 'contacts',
+      color,
+      selectedTags,
+      userEmail,
+      activateAlerts,
+      accessPermitType,
+      selectedColumnOption,
+      tags
     };
+
+    console.log("newTable", newTable);
 
     await db.insert(newTable);
 
@@ -3622,6 +3638,36 @@ const createTableDataController = async (req, res) => {
   }
 };
 
+const updateTableDataController = async (req, res) => {
+  try {
+    const { tableId, data } = req.body;
+    const idFormated = req.user._id.split('_').pop();
+
+    if (!tableId) {
+      return res.status(400).json({ error: 'Faltan datos requeridos: tableId' });
+    }
+
+    const selectedWorkspace = req?.user?.selectedWorkspace || 'defaultworkspace'
+
+    const dbName = `db_${selectedWorkspace}_table_${tableId}`;
+
+    const db = await connectDB(dbName);
+    const doc = await db.get(data._id);
+    
+    // Preservar el _rev del documento original y combinar con los nuevos datos
+    const { _rev, ...dataWithoutRev } = data; // Remover _rev de data si existe
+    const updatedDoc = { ...doc, ...dataWithoutRev };
+    
+    await db.insert(updatedDoc);
+
+    return res.status(201).json({ message: 'Fila actualizada exitosamente', data: updatedDoc });
+
+  } catch (error) {
+    console.error('Error al actualizar fila de tabla:', error);
+    return res.status(500).json({ error: 'Error interno del servidor' });
+  }
+};
+
 
 const getTableData = async (req, res) => {
   try {
@@ -3646,7 +3692,7 @@ const getTableDataById = async (req, res) => {
   try {
     const { tableId, rowId } = req.params;
     const idFormated = req.user._id.split("_").pop();
-    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 
     const db = await connectDB(`db_${selectedWorkspace}_table_${tableId}`);
     const result = await db.find({
@@ -3952,20 +3998,22 @@ const createTableWithInitialDataController = async (req, res) => {
 const updateTableTypeController = async (req, res) => {
   try {
     const { user } = req
-    const { tableId, newType, newHeaders, color } = req.body;
+    const { tableId, newType, newHeaders, color, accessPermitType } = req.body;
     const idFormated = user._id.split("_").pop();
     const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
     const db = await connectDB(`db_${selectedWorkspace}_table`);
 
     const table = await db.get(tableId);
-    table.type = newType;
+    if (newType) table.type = newType;
 
     if (Array.isArray(newHeaders)) {
-      table.headers = newHeaders;
+      if (newHeaders.length > 0) table.headers = newHeaders;
     }
 
-    if (color) table.color = color
+    if (color) table.color = color;
+
+    if (accessPermitType) table.accessPermitType = accessPermitType
 
     const result = await db.insert(table);
     return res.status(200).json({ success: true, result });
@@ -4056,16 +4104,22 @@ const deleteTableController = async (req, res) => {
   try {
     const { tableId } = req.body;
     const idFormated = req.user._id.split("_").pop();
+    
+    console.log('tableId', tableId)
 
     if (!tableId) {
       return res.status(400).json({ error: "Se requiere el ID de la tabla" });
     }
 
 
-    const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
+    const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
     const db = await connectDB(`db_${selectedWorkspace}_table`);
 
+    console.log('db', db)
+
     const tableDoc = await db.get(tableId);
+
+    console.log('tableDoc', tableDoc)
 
     if (!tableDoc) {
       return res.status(404).json({ error: "Tabla no encontrada" });
@@ -4074,6 +4128,8 @@ const deleteTableController = async (req, res) => {
     await db.destroy(tableDoc._id, tableDoc._rev);
 
     const dbNameToDelete = `db_${selectedWorkspace}_table_${tableId}`;
+
+    console.log('dbNameToDelete', dbNameToDelete)
 
     try {
       await nano.db.destroy(dbNameToDelete);
@@ -4282,6 +4338,7 @@ module.exports = {
   deleteRowTableController: catchedAsync(deleteRowTableController),
   getTablesController: catchedAsync(getTablesController),
   createTableDataController: catchedAsync(createTableDataController),
+  updateTableDataController: catchedAsync(updateTableDataController),
   getTableData: catchedAsync(getTableData),
   getTableDataById: catchedAsync(getTableDataById),
   getTableDataFiltered: catchedAsync(getTableDataFiltered),

@@ -84,6 +84,9 @@ export default function useTables({ id, styles }) {
   const searchInputRef = useRef(null);
   const [isChecked, setIsChecked] = useState(false);
   const [isChecked2, setIsChecked2] = useState(true);
+  const [state, setState] = useState({
+    parameters: [],
+  })
 
   const createNewTable = async () => {
     // await dispatch(
@@ -281,6 +284,20 @@ export default function useTables({ id, styles }) {
    * @param {Function} getAllTables - Function to refresh all tables after update.
    * @returns {Function} An async event handler function that processes the table type change.
    */
+
+
+  const handleTableAccessPermitTypeUpdate = async (
+   table, accessPermitType
+  ) => {
+    const resUpdate = await dispatch(updateTableType({
+      tableId: table._id,
+      accessPermitType: accessPermitType
+    }))
+
+    if (resUpdate?.payload?.success) {
+      await getAllTables();
+    }
+  }
   const handleTableTypedUpdate = async (
     e,
     headersByType,
@@ -341,6 +358,7 @@ export default function useTables({ id, styles }) {
       hide(table);
 
     } else if (table.type === "assets") {
+      console.log('table', table)
       dispatch(setAsset(null));
       setShowNewAsset(true);
       hide(table);
@@ -381,7 +399,7 @@ export default function useTables({ id, styles }) {
               acc[id] = data;
               return acc;
             }, {}),
-          widthTables: Object.entries(
+          widthTables:  tableView.widthTables &&  Object.entries(
             tableView.widthTables
           )
             .filter(([id, _]) => id !== table._id)
@@ -1930,5 +1948,7 @@ export default function useTables({ id, styles }) {
     talkToAIAssetInfo,
     setTalkToAIAssetInfo,
     talkToAi,
+    setState,
+    handleTableAccessPermitTypeUpdate
   };
 }

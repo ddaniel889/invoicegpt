@@ -203,3 +203,7 @@
   position: relative;
   cursor: pointer;
 }
+
+.popupContentContainer{
+  background-color: var(--f6-background);
+}
