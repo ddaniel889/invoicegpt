@@ -12,7 +12,7 @@
   background: var(--white-background);
   border-radius: 12px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-  width: 300px;
+  width: 260px;
   max-height: calc(100vh - 80px);
   overflow-y: auto;
   animation: slideIn 0.2s ease-out;
@@ -26,8 +26,8 @@
   /* position: relative; */
 
   overflow-x: hidden;
-  
-  &::-webkit-scrollbar{
+
+  &::-webkit-scrollbar {
     display: none;
   }
 
@@ -73,7 +73,7 @@
 
 /* Header del usuario */
 .userHeader {
-  padding: 20px 20px 10px;
+  padding: 15px 15px 10px;
   border-bottom: 1px solid rgba(173, 155, 176, 0.3);
   display: flex;
   flex-direction: column;
@@ -87,8 +87,9 @@
   width: 88px;
   height: 88px;
   flex-shrink: 0;
+
   >div {
-    > div {
+    >div {
       width: 88px !important;
       height: 88px !important;
     }
@@ -140,6 +141,7 @@
   flex-direction: column;
   gap: 4px;
   align-items: center;
+  width: 100%;
 }
 
 .userName {
@@ -180,7 +182,7 @@
 
 /* Sección de Workspace */
 .workspaceSection {
-  padding: 4px 10px 10px;
+  padding: 4px 6px 6px;
   border-bottom: 1px solid rgba(173, 155, 176, 0.3);
 }
 
@@ -202,8 +204,8 @@
 .workspaceItem {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
+  gap: 8px;
+  padding: 4px 10px 0px 4px;
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -215,11 +217,11 @@
 }
 
 .workspaceItem.selected {
-  background: var(--gray-200);
-  border: 1px solid #0ea5e9;
+  background: var(--f0-border);
 }
 
 .workspaceIcon {
+
   /* width: 24px;
   height: 24px;
   display: flex;
@@ -227,9 +229,9 @@
   justify-content: center;
   font-size: 16px;
   flex-shrink: 0; */
-  img{
-    width: 50px;
-    height: 50px;
+  img {
+    width: 40px;
+    height: 40px;
     border-radius: 6px;
     object-fit: cover;
   }
@@ -299,7 +301,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 20px;
+  padding: 8px 10px;
   border: none;
   background: none;
   cursor: pointer;
@@ -311,7 +313,7 @@
 }
 
 .menuItem:hover {
-  background: var(--gray-300);
+  background:  var(--fa-background);
 }
 
 .menuItem.highlighted {
@@ -447,12 +449,14 @@
   background: var(--gray-100);
 }
 
-.menuContainer[data-theme="dark"] .menuIcon, .menuIcon path {
-  color: var(--gray-700);
-  fill: var(--gray-700);
+.menuContainer[data-theme="dark"] .menuIcon,
+.menuIcon path {
+  /* color: var(--gray-700);
+  fill: var(--gray-700); */
 }
+
 .noFill path:nth-child(1) {
-  fill: none ;
+  fill: none;
 }
 
 .plusStar path {

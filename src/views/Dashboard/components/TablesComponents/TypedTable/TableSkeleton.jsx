@@ -18,9 +18,9 @@ const TableSkeleton = ({
   const [showOperationPopup, setShowOperationPopup] = useState(false);
 
   const [columnMapping, setColumnMapping] = useState({
-    sourceA: 'A', 
-    sourceB: 'B', 
-    target: 'C'  
+    sourceA: 'A',
+    sourceB: 'B',
+    target: 'C'
   });
   const [showColumnInputs, setShowColumnInputs] = useState(false);
 
@@ -29,7 +29,7 @@ const TableSkeleton = ({
   };
 
   const indexToColumnLetter = (index) => {
-    return String.fromCharCode(65 + index); 
+    return String.fromCharCode(65 + index);
   };
 
   const isValidColumnLetter = (letter) => {
@@ -349,7 +349,7 @@ const TableSkeleton = ({
           const [toRow, toCol] = connection.to.split(',').map(Number);
 
           const cellWidth = 100 / config.columns;
-          const cellHeight = 100 / (config.rows + 1); 
+          const cellHeight = 100 / (config.rows + 1);
 
           const fromX = (fromCol * cellWidth) + (cellWidth / 2);
           const fromY = ((fromRow + 1) * cellHeight) + (cellHeight / 2);
@@ -359,8 +359,8 @@ const TableSkeleton = ({
           const midX = (fromX + toX) / 2;
           const midY = (fromY + toY) / 2;
 
-          const imageX = toX + (cellWidth / 2) - 2; 
-          const imageY = toY + (cellHeight / 2) - 2; 
+          const imageX = toX + (cellWidth / 2) - 2;
+          const imageY = toY + (cellHeight / 2) - 2;
 
           const isAverageCell = connection.to === '7,4';
           const finalImageX = isAverageCell ? toX + (cellWidth / 2) + 5 : imageX;
@@ -412,7 +412,7 @@ const TableSkeleton = ({
                 />
               </circle>
 
-            
+
 
               {connection.type === 'average' && connection.to === '7,4' && (
                 <g transform={`translate(${finalImageX}%, ${finalImageY}%)`} className="union-image">
@@ -437,7 +437,7 @@ const TableSkeleton = ({
                     filter="drop-shadow(0 2px 4px rgba(0,0,0,0.3))"
                   />
 
-           
+
 
                   <animate
                     attributeName="r"
@@ -543,12 +543,12 @@ const TableSkeleton = ({
 
   const getSimulatedData = (rowIndex, colIndex) => {
     const allColumnData = [
-      [150, 230, 180, 320, 190, 280, 210, 350], 
-      [120, 200, 160, 280, 170, 250, 190, 310], 
-      [80, 150, 120, 200, 140, 180, 160, 220],  
-      [200, 300, 250, 400, 280, 350, 320, 450], 
-      [90, 180, 140, 250, 160, 220, 190, 280], 
-      [110, 220, 170, 290, 200, 270, 240, 330] 
+      [150, 230, 180, 320, 190, 280, 210, 350],
+      [120, 200, 160, 280, 170, 250, 190, 310],
+      [80, 150, 120, 200, 140, 180, 160, 220],
+      [200, 300, 250, 400, 280, 350, 320, 450],
+      [90, 180, 140, 250, 160, 220, 190, 280],
+      [110, 220, 170, 290, 200, 270, 240, 330]
     ];
 
     const columnIndices = getCurrentColumnIndices();
@@ -603,7 +603,7 @@ const TableSkeleton = ({
     };
 
     switch (colIndex) {
-      case 0: 
+      case 0:
         return loadingState === 'loading' ? null : (
           <div className="cell-data-container">
             <div className="cell-column-name">
@@ -612,7 +612,7 @@ const TableSkeleton = ({
             <div className="cell-value sourceA">${sourceAData[rowIndex]}</div>
           </div>
         );
-      case 1: 
+      case 1:
         return loadingState === 'loading' ? null : (
           <div className="cell-data-container">
             <div className="cell-column-name">
@@ -621,7 +621,7 @@ const TableSkeleton = ({
             <div className="cell-value sourceB">${sourceBData[rowIndex]}</div>
           </div>
         );
-      case 2: 
+      case 2:
         return loadingState === 'loading' ? null : (
           <div className="cell-data-container">
             <div className="cell-operation-formula">
@@ -632,7 +632,7 @@ const TableSkeleton = ({
             </div>
           </div>
         );
-      case 3: 
+      case 3:
         return loadingState === 'loading' ? null : (
           <div className="cell-data-container">
             <div className="cell-result-target">
@@ -643,14 +643,14 @@ const TableSkeleton = ({
             </div>
           </div>
         );
-      default: 
+      default:
         return null;
     }
   };
 
   const renderSkeletonContent = (rowIndex, colIndex) => {
     if (loadingState === 'loading') {
-      const skeletonCount = colIndex >= 3 ? Math.floor(Math.random() * 3) + 2 : 1; 
+      const skeletonCount = colIndex >= 3 ? Math.floor(Math.random() * 3) + 2 : 1;
       return (
         <div className="skeleton-content">
           {Array.from({ length: skeletonCount }, (_, i) => (
@@ -712,77 +712,84 @@ const TableSkeleton = ({
   return (
     <div className="table-skeleton-container">
       <div className="table-skeleton-header">
-    
+
         <div className="header-controls">
-          <div style={{ marginBottom: '10px' }}>
+          <div
+            style={{
+              marginBottom: '10px',
+              display: "none"
+            }}
+          >
             <button
               onClick={() => setShowColumnInputs(!showColumnInputs)}
               className={`column-config-btn ${showColumnInputs ? 'showing' : 'hidden'}`}
             >
               {showColumnInputs ? '✕ Ocultar' : '⚙️ Configurar Columnas'}
             </button>
-          </div>
+            {showColumnInputs && (
+              <div className="column-mapping-controls-container">
+                <div className="column-mapping-controls">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <label className="column-mapping-label">
+                      Columnas:
+                    </label>
+                    <div className="column-mapping-inputs">
+                      <input
+                        type="text"
+                        value={columnMapping.sourceA}
+                        onChange={(e) => updateColumnMapping('sourceA', e.target.value)}
+                        className={`column-mapping-input sourceA ${!isValidColumnLetter(columnMapping.sourceA) ? 'invalid' : ''}`}
+                        maxLength={1}
+                        placeholder="A"
+                      />
+                      <span className="column-mapping-separator">:</span>
+                      <input
+                        type="text"
+                        value={columnMapping.sourceB}
+                        onChange={(e) => updateColumnMapping('sourceB', e.target.value)}
+                        className={`column-mapping-input sourceB ${!isValidColumnLetter(columnMapping.sourceB) ? 'invalid' : ''}`}
+                        maxLength={1}
+                        placeholder="B"
+                      />
+                      <span className="column-mapping-target">
+                        → {columnMapping.target}
+                      </span>
+                    </div>
+                  </div>
 
-          {showColumnInputs && (
-            <div className="column-mapping-controls-container">
-              <div className="column-mapping-controls">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <label className="column-mapping-label">
-                    Columnas:
-                  </label>
-                  <div className="column-mapping-inputs">
-                    <input
-                      type="text"
-                      value={columnMapping.sourceA}
-                      onChange={(e) => updateColumnMapping('sourceA', e.target.value)}
-                      className={`column-mapping-input sourceA ${!isValidColumnLetter(columnMapping.sourceA) ? 'invalid' : ''}`}
-                      maxLength={1}
-                      placeholder="A"
-                    />
-                    <span className="column-mapping-separator">:</span>
-                    <input
-                      type="text"
-                      value={columnMapping.sourceB}
-                      onChange={(e) => updateColumnMapping('sourceB', e.target.value)}
-                      className={`column-mapping-input sourceB ${!isValidColumnLetter(columnMapping.sourceB) ? 'invalid' : ''}`}
-                      maxLength={1}
-                      placeholder="B"
-                    />
-                    <span className="column-mapping-target">
-                      → {columnMapping.target}
-                    </span>
+                  <div className="column-mapping-examples">
+                    <span className="column-mapping-examples-label">Ejemplos:</span>
+                    <button
+                      onClick={() => setColumnMapping({ sourceA: 'A', sourceB: 'B', target: 'C' })}
+                      className="column-mapping-example-btn blue"
+                    >
+                      A:B
+                    </button>
+                    <button
+                      onClick={() => setColumnMapping({ sourceA: 'D', sourceB: 'C', target: 'E' })}
+                      className="column-mapping-example-btn green"
+                    >
+                      D:C
+                    </button>
+                    <button
+                      onClick={() => setColumnMapping({ sourceA: 'A', sourceB: 'F', target: 'D' })}
+                      className="column-mapping-example-btn orange"
+                    >
+                      A:F
+                    </button>
                   </div>
                 </div>
-
-                <div className="column-mapping-examples">
-                  <span className="column-mapping-examples-label">Ejemplos:</span>
-                  <button
-                    onClick={() => setColumnMapping({ sourceA: 'A', sourceB: 'B', target: 'C' })}
-                    className="column-mapping-example-btn blue"
-                  >
-                    A:B
-                  </button>
-                  <button
-                    onClick={() => setColumnMapping({ sourceA: 'D', sourceB: 'C', target: 'E' })}
-                    className="column-mapping-example-btn green"
-                  >
-                    D:C
-                  </button>
-                  <button
-                    onClick={() => setColumnMapping({ sourceA: 'A', sourceB: 'F', target: 'D' })}
-                    className="column-mapping-example-btn orange"
-                  >
-                    A:F
-                  </button>
+                <div className="column-mapping-info">
+                  Columnas disponibles: A (Productos), B (Servicios), C (Gastos), D (Ingresos), E (Costos), F (Utilidades)
                 </div>
               </div>
-              <div className="column-mapping-info">
-                Columnas disponibles: A (Productos), B (Servicios), C (Gastos), D (Ingresos), E (Costos), F (Utilidades)
-              </div>
-            </div>
-          )}
+            )}
+          </div>
 
-          <div className="operation-selector">
+
+          <div
+            style={{ display: "none" }}
+            className="operation-selector">
             <button
               onClick={() => setSelectedOperation('sum')}
               className={`operation-btn ${selectedOperation === 'sum' ? 'active' : ''} operation-sum`}
@@ -882,9 +889,9 @@ const TableSkeleton = ({
       </div>
 
       <div>
-Crear una nueva columna nueva
+        Crear una nueva columna nueva
 
-Crar una nueva tabla
+        Crar una nueva tabla
       </div>
 
       <div className="table-wrapper">
@@ -924,10 +931,9 @@ Crar una nueva tabla
                           <div className="skeleton-line" style={{ width: '80%', height: '16px' }}></div>
                         ) : (
                           <div className={`dynamic-header ${headerClass}`}>
-                            <div className={`header-column-badge ${headerClass} ${
-                              (index === 0 && !isValidColumnLetter(columnMapping.sourceA)) ||
+                            <div className={`header-column-badge ${headerClass} ${(index === 0 && !isValidColumnLetter(columnMapping.sourceA)) ||
                               (index === 1 && !isValidColumnLetter(columnMapping.sourceB)) ? 'invalid' : ''
-                            }`}>
+                              }`}>
                               {index === 0 ? columnMapping.sourceA :
                                 index === 1 ? columnMapping.sourceB :
                                   index === 2 ? 'OP' :

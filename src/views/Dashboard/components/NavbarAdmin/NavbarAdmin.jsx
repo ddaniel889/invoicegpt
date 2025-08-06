@@ -80,7 +80,13 @@ import { setSelectedWorkspaceId } from "../../../../slices/workspaces.js";
 import { createWorkspacesAction, getSelectedWorkspace, getWorkspacesByIdAction, updateWorkspaceAction } from "../../../../actions/workspaces.js";
 import useColors from "../../../../hooks/NavbarAdmin/useColors.js";
 
-import { setTheme, setThemeColor  } from "../../../../slices/themeSlices";
+import { setTheme, setThemeColor } from "../../../../slices/themeSlices";
+
+
+import TableSkeleton from "../TablesComponents/TypedTable/TableSkeleton";
+
+
+
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const dispatch = useDispatch();
@@ -100,12 +106,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   const [editingCurrency, setEditingCurrency] = useState(false);
   const [currentSetting, setCurrentSetting] = useState(null);
   const [showWorkspace, setShowWorkspace] = useState(false);
-const [newWorkspace,setNewWorkspace] = useState(true)
-const [modalOpen, setModalOpen] = useState(false)
-const [workspaceData, setWorkspaceData] = useState({
-  type: "private",
-  typePay: "free",
-});
+  const [newWorkspace, setNewWorkspace] = useState(true)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [workspaceData, setWorkspaceData] = useState({
+    type: "private",
+    typePay: "free",
+  });
   const [showInviteToWorkspace, setShowInviteToWorkspace] = useState(false);
   const [userToInvite, setUserToInvite] = useState({
     mergePlanChecked: false,
@@ -300,6 +306,9 @@ const [workspaceData, setWorkspaceData] = useState({
 
 
   const showModal = useSelector((state) => state.user.showModal);
+
+
+
   const { paramModal, user, showNotification, showAutomation, isWorkBackend,
     typeContentAutomateSlice, selectedAutomationDataSlice, roleAutomateSlice, selectedAutomateToDeleteSlice,
     globalSearch, tables, tableDataMap, assetsTable, contactsTable, docsTable } = useSelector(
@@ -307,22 +316,34 @@ const [workspaceData, setWorkspaceData] = useState({
       shallowEqual
     );
 
-    useEffect(() => {
-      
-      dispatch(setSelectedWorkspaceId(user?.selectedWorkspace));
-    }, [user])
-    
+
+  const [isHoverMixedTable, setIsHoverMixedTable] = useState(false);
+
+  useEffect(() => {
+    if (showModal?.name == "add") {
+      setIsHoverMixedTable(showModal)
+    } else {
+      setIsHoverMixedTable(false)
+    }
+
+  }, [showModal])
+
+  useEffect(() => {
+
+    dispatch(setSelectedWorkspaceId(user?.selectedWorkspace));
+  }, [user])
+
 
   const { theme } = useSelector((state) => state.theme);
   const { t } = useTranslation("navbarAdmin");
 
   useEffect(() => {
     const getWorkspaces = async () => {
-      await dispatch(getWorkspacesByIdAction({ userId: user?.id,  }));
+      await dispatch(getWorkspacesByIdAction({ userId: user?.id, }));
     };
-  
+
     getWorkspaces();
-  }, [user?.id,  dispatch]);
+  }, [user?.id, dispatch]);
 
   const [isModalAutomate, setIsModalAutomate] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -423,8 +444,14 @@ const [workspaceData, setWorkspaceData] = useState({
 
     const timer = setTimeout(() => {
       if (clickCount === 0) {
-        setShowOptions(true);
+        // Single click - open profile settings
+        if (showModal !== 'profileSetting') {
+          dispatch(setShowModal('profileSetting'));
+        } else {
+          dispatch(setShowModal(false));
+        }
       } else {
+        // Double click - navigate to /admin/home
         navigate("/admin/home");
       }
       setClickCount(0);
@@ -434,7 +461,7 @@ const [workspaceData, setWorkspaceData] = useState({
   };
 
   const handleClickRole = (e) => {
-    console.log('esto es handleClickRole',handleClickRole)
+    console.log('esto es handleClickRole', handleClickRole)
     e.stopPropagation();
 
     if (user.role == "superadmin" || user.role == "admin") {
@@ -548,7 +575,7 @@ const [workspaceData, setWorkspaceData] = useState({
     if (fromSelectedAutomation) {
       setTypeContentAutomate("");
       setTimeout(() => {
-        setTypeContentAutomate(type); 
+        setTypeContentAutomate(type);
         setSelectedAutomationData(automationData);
       }, 300);
     } else {
@@ -566,7 +593,7 @@ const [workspaceData, setWorkspaceData] = useState({
   const [isLoading, setIsLoading] = useState(false);
 
 
-  const { 
+  const {
     presetColors,
     updatePresetColors: setPresetColors,
     secondaryColor,
@@ -917,14 +944,15 @@ const [workspaceData, setWorkspaceData] = useState({
         return;
       }
 
-      if(e.shiftKey){
-        if(e.key.toLowerCase() == "/") {
+      if (e.shiftKey) {
+        if (e.key.toLowerCase() == "/") {
           e.preventDefault(); // Prevenir el comportamiento predeterminado del navegador
           e.stopPropagation(); // Detener la propagación del evento
           globalSearchRef.current.focus()
           setIsFocus(true)
 
-      }}
+        }
+      }
 
       if (e.altKey) {
         switch (e.key.toLowerCase()) {
@@ -962,7 +990,7 @@ const [workspaceData, setWorkspaceData] = useState({
       if (e.key === 'Alt') {
 
         // setIsMenuOpen(false);
-       if( showModal == "profileSetting") dispatch(setShowModal(false))
+        if (showModal == "profileSetting") dispatch(setShowModal(false))
 
 
       }
@@ -987,7 +1015,7 @@ const [workspaceData, setWorkspaceData] = useState({
         return;
       }
 
-      if(e.ctrlKey){
+      if (e.ctrlKey) {
         switch (e.key.toLowerCase()) {
           case 'a':
             e.preventDefault();
@@ -1008,19 +1036,20 @@ const [workspaceData, setWorkspaceData] = useState({
 
             break;
         }
-        
+
       }
     };
 
-    
+
     const handleKeyUp = (e) => {
 
-      if (e.key === 'Control' ) {
-        if(showModal == "floatingMenu"){
-            // setIsOpen(false);
-             dispatch(setShowModal(false))}
-          }
-      
+      if (e.key === 'Control') {
+        if (showModal == "floatingMenu") {
+          // setIsOpen(false);
+          dispatch(setShowModal(false))
+        }
+      }
+
     };
 
     document.addEventListener('keydown', handleKeyPress);
@@ -1062,6 +1091,22 @@ const [workspaceData, setWorkspaceData] = useState({
       }));
     }
   }, [selectedCurrency])
+
+
+  useEffect(() => {
+    console.log('isOpenNews', isOpenNews)
+    const localStorageNews = localStorage.getItem('isOpenNews')
+
+    if (localStorageNews == "true" || isOpenNews == true) {
+      setIsOpenNews(true)
+      // dispatch(setShowModal('news'))
+      localStorage.setItem('isOpenNews', "true")
+    } else if (localStorageNews == "false") {
+      // dispatch(setShowModal(false))
+      setIsOpenNews(false)
+      localStorage.setItem('isOpenNews', "false")
+    }
+  }, [isOpenNews])
 
 
   const [selected, setSelected] = useState(1)
@@ -1109,7 +1154,7 @@ const [workspaceData, setWorkspaceData] = useState({
   }, [globalSearch])
 
   const clickTimeout = useRef(null);
-  
+
   return (
     <>
       {isOpenNews && (
@@ -1120,6 +1165,42 @@ const [workspaceData, setWorkspaceData] = useState({
             onClick={() => setIsOpenNews(false)}
           >
             <IconClose />
+          </div>
+        </div>
+      )}
+
+      {(isHoverMixedTable && isHoverMixedTable?.name == "add") && (
+        <div
+          className={styles.mixedTable}
+          style={{
+            display: isHoverMixedTable?.name == "add" ? "flex" : "none",
+            top: isHoverMixedTable?.y || 100,
+            left: isHoverMixedTable?.x || 100,
+          }}
+        >
+          <div className={styles.mixedTableSkeleton}>
+            <TableSkeleton
+              skeletonConfig={''}
+              onCellClick={() => { }}
+              onFormulaApply={() => { }}
+              isAnimating={true}
+            />
+          </div>
+          <div className={styles.mixedTableContent}>
+            <div className={styles.mixedTableContentButtons}>
+              <button>
+                Cancelar
+              </button>
+              <button className={styles.mixedTableContentButtonAi}>
+                Button Ai
+              </button>
+            </div>
+            <p>
+              lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quos.
+            </p>
+            <small>
+              Creado el 22 de julio de 2025
+            </small>
           </div>
         </div>
       )}
@@ -1402,6 +1483,7 @@ const [workspaceData, setWorkspaceData] = useState({
             <a
               onClick={() => {
                 setFromPath("news");
+                setIsOpenNews(true);
               }}
               className={fromPath.includes("news") ? styles.active : ""}
               data-tooltip={t("news")}
@@ -1436,7 +1518,7 @@ const [workspaceData, setWorkspaceData] = useState({
               <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
               {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
             </a>
-            
+
             <a
               data-tooltip={t("notifications")}
               className={`${styles.number} 
@@ -1457,25 +1539,20 @@ const [workspaceData, setWorkspaceData] = useState({
 
             <div
               ref={profileIconRef}
-              onClick={(e) => {
-                console.log('Div clicked', e.target);
-                if(showModal !=='profileSetting' ) dispatch(setShowModal('profileSetting'));
-                else dispatch(setShowModal(false));
-              }}
-
+              onClick={handleProfileClick}
               className={styles.profileContainer}
-
             >
               <div className={styles.profileText}>
-
-                {user?.nombre?.length >= 23 && <a style={{width: "auto",fontSize:"15px" }} className={styles.pWithTooltip} data-tooltip={user?.nombre} onClick={(e) => e.preventDefault()}>{`${user?.nombre.slice(0, 22)}..`}</a>}
-
+                {user?.nombre?.length >= 23 && <a style={{ width: "auto", fontSize: "15px" }} className={styles.pWithTooltip} data-tooltip={user?.nombre} onClick={(e) => e.preventDefault()}>{`${user?.nombre.slice(0, 22)}..`}</a>}
                 {user?.nombre?.length <= 22 && <a className={styles.pWithTooltip} data-tooltip={user?.nombre} onClick={(e) => e.preventDefault()}>{user?.nombre || t("noFound")}</a>}
                 <div onClick={(e) => {
-                    console.log('Span clicked');
-                    e.preventDefault();
+                  console.log('Span clicked');
+                  e.preventDefault();
                   e.stopPropagation()
-                  handleClickRole(e)}} style={{marginTop: "-8px", marginBottom: "8px", fontSize:"12px"}}>
+                  handleClickRole(e)
+                }}
+                  style={{ marginTop: "-8px", marginBottom: "8px", fontSize: "12px" }}
+                >
                   {(user?.role === "superadmin" && isWorkBackend) && (
                     <>
                       👑
@@ -1682,7 +1759,7 @@ const [workspaceData, setWorkspaceData] = useState({
             (tempColor) => {
               console.log("jjj Color selected:", tempColor);
               dispatch(setThemeColor(tempColor))
-              if(!presetColors.includes(tempColor)){
+              if (!presetColors.includes(tempColor)) {
                 setPresetColors([...presetColors, tempColor]);
                 dispatch(setShowModal('settings'))
                 setShowColorPicker(null);
@@ -1691,7 +1768,7 @@ const [workspaceData, setWorkspaceData] = useState({
           }
           presetColors={presetColors}
           setPresetColors={setPresetColors}
-          setShowColorPicker={()=>{
+          setShowColorPicker={() => {
             dispatch(setShowModal(false))
             dispatch(setShowModal('settings'))
           }}
@@ -1833,7 +1910,7 @@ const [workspaceData, setWorkspaceData] = useState({
       )}
 
 
-   
+
       {typeContentAutomate && (
         <PanelAutomate
           automationData={selectedAutomationData}

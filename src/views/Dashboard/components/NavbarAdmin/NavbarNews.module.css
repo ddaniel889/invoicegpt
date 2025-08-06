@@ -11,9 +11,9 @@
   -webkit-mask-image: linear-gradient(to right, transparent, var(--27272a-color) 20%, var(--27272a-color) 30%, transparent);
   mask-image: linear-gradient(to right, transparent, var(--27272a-color) 20%, var(--27272a-color) 30%, transparent);
 
-  @media (width<=950px) {
+  /* @media (width<=950px) {
     display: none;
-  }
+  } */
 
   @media (1000px<=width) {
     flex: 2;

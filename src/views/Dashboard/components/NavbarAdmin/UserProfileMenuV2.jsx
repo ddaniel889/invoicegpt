@@ -7,6 +7,10 @@ import { ReactComponent as SettingBlackIcon } from "../../assets/SettingBlackIco
 import { ReactComponent as LogoutBlackIcon } from "../../assets/LogoutBlackIcon.svg";
 import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
 import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
+
+
+import { ReactComponent as IconVerify } from "../../assets/iconVerify.svg";
+
 import { ReactComponent as IconBots } from "../HomeExplorer/assets/icon-bots.svg";
 import { ReactComponent as IconExploreCommunity } from "../HomeExplorer/assets/icon-explore-community.svg";
 import { IconSettings, IconHelp } from "./icons";
@@ -279,7 +283,6 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
     }),
     shallowEqual
   );
-  console.log('workspacesworkspaces',workspaces)
 
   const handleSaveUpgrade = async (workspace,workspaceId) => {
     await dispatch(selectedWorkspaceUserId({ workspaceId: workspaceId }));
@@ -374,7 +377,9 @@ const UserProfileMenuV2 = ({ isOpen, onClose, triggerRef }) => {
                    <span className={styles.workspaceRole}>{workspace.currentMember.role.title || workspace.currentMember.role.type}</span>
                  </div>
                  {selectedWorkspaceId === workspace._id && (
-                   <div className={styles.checkmark}>✓</div>
+                   <div className={styles.checkmark}>
+                    <IconVerify />
+                   </div>
                  )}
                </div>
              )): (
