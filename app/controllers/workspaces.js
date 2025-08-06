@@ -455,6 +455,16 @@ const deleteWorkspaceController = async (req, res) => {
 
     const db = await connectDB("db_workspaces");
 
+    // Contar la cantidad de workspaces existentes
+    const allWorkspaces = await db.list({ include_docs: false });
+    const totalWorkspaces = allWorkspaces.rows.length;
+
+    if (totalWorkspaces <= 1) {
+      return res.status(400).json({
+        message: "No se puede eliminar el último workspace. Debe haber al menos uno."
+      });
+    }
+
     const doc = await db.get(workspaceId).catch((err) => {
       if (err.statusCode === 404) {
         return null;
@@ -463,15 +473,15 @@ const deleteWorkspaceController = async (req, res) => {
     });
 
     if (!doc) {
-      return res.status(404).json({ message: "Workspace not found." });
+      return res.status(404).json({ message: "Workspace no encontrado." });
     }
 
     await db.destroy(workspaceId, doc._rev);
 
-    return res.status(200).json({ message: "Workspace deleted successfully." });
+    return res.status(200).json({ message: "Workspace eliminado exitosamente." });
   } catch (error) {
-    console.error("Error deleting workspace:", error);
-    return res.status(500).json({ message: "Internal server error." });
+    console.error("Error al eliminar el workspace:", error);
+    return res.status(500).json({ message: "Error interno del servidor." });
   }
 };
 const getSelectedWorkspaceController = async (req, res) => {

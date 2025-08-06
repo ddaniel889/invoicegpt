@@ -20,7 +20,7 @@ const generateInvitationId = () => {
 	return id
 }
 
-const createCalendar = async ({ userId, calendarData, def }) => {
+const createCalendar = async ({ selectedWorkspace, calendarData, def }) => {
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
@@ -33,7 +33,7 @@ const createCalendar = async ({ userId, calendarData, def }) => {
 		const calendarsDb = nano.use(dbName)
 		const finalId = def ? 'default' : uuidv4()
 
-		const calendarId = `calendar_${userId}_${finalId}`
+		const calendarId = `calendar_${selectedWorkspace}_${finalId}`
 		const calendarDoc = {
 			_id: calendarId,
 			id: calendarId,
@@ -52,9 +52,9 @@ const createCalendar = async ({ userId, calendarData, def }) => {
 	}
 }
 
-const getTasksByIds = async ({ userId, taskIds }) => {
+const getTasksByIds = async ({ selectedWorkspace, taskIds }) => {
 	try {
-		const dbName = `db_calendar_kanban_${userId}`
+		const dbName = `db_calendar_kanban_${selectedWorkspace}`
 		const db = nano.db
 
 		const dbList = await db.list()
@@ -88,7 +88,7 @@ const getTasksByIds = async ({ userId, taskIds }) => {
 	}
 }
 
-const getUserCalendars = async ({ userId }) => {
+const getUserCalendars = async ({ selectedWorkspace }) => {
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
@@ -104,14 +104,14 @@ const getUserCalendars = async ({ userId }) => {
 		const allEvents = docs.rows
 			.filter((r) => r.id.split('_')[0] !== 'shared')
 			.filter((r) => r.id.split('_')[0] !== 'invitations')
-			.filter((r) => r.id.split('_')[1] === userId)
+			.filter((r) => r.id.split('_')[1] === selectedWorkspace)
 			.flatMap((row) => row.doc.events || [])
 
 		const calendars = await Promise.all(
 			docs.rows
 				.filter((r) => r.id.split('_')[0] !== 'shared')
 				.filter((r) => r.id.split('_')[0] !== 'invitations')
-				.filter((r) => r.id.split('_')[1] === userId)
+				.filter((r) => r.id.split('_')[1] === selectedWorkspace)
 				.map(async (row) => {
 					const { _id, _rev, ...calendarData } = row.doc
 
@@ -130,7 +130,7 @@ const getUserCalendars = async ({ userId }) => {
 							: []),
 					]
 					const attachedTasksData = await getTasksByIds({
-						userId,
+						selectedWorkspace,
 						taskIds: calendarData.attachedTasks || [],
 					})
 
@@ -149,7 +149,7 @@ const getUserCalendars = async ({ userId }) => {
 	}
 }
 
-const deleteCalendar = async ({ userId, calendarId }) => {
+const deleteCalendar = async ({ selectedWorkspace, calendarId }) => {
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
@@ -172,7 +172,7 @@ const deleteCalendar = async ({ userId, calendarId }) => {
 	}
 }
 
-const updateCalendar = async ({ userId, calendarId, toUpdate }) => {
+const updateCalendar = async ({ selectedWorkspace, calendarId, toUpdate }) => {
 
 	const dbName = 'db_calendars'
 	const db = nano.db
@@ -199,7 +199,7 @@ const updateCalendar = async ({ userId, calendarId, toUpdate }) => {
 				const { _id, _rev, ...filteredResponse } = updatedCalendarDoc
 
 				const attachedTasksData = await getTasksByIds({
-					userId,
+					selectedWorkspace,
 					taskIds: updatedCalendarDoc.attachedTasks || [],
 				})
 
@@ -226,7 +226,7 @@ const updateCalendar = async ({ userId, calendarId, toUpdate }) => {
 }
 
 const createEvent = async (
-	{ userId, calendarId, eventData },
+	{ selectedWorkspace, calendarId, eventData },
 	maxRetries = 7,
 	retryDelay = 300
 ) => {
@@ -307,7 +307,7 @@ const updateEvent = async ({ eventId, eventData }) => {
 	}
 }
 
-const createSharedEvent = async ({ userId, eventData }) => {
+const createSharedEvent = async ({ selectedWorkspace, eventData }) => {
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
@@ -318,7 +318,7 @@ const createSharedEvent = async ({ userId, eventData }) => {
 		}
 
 		const calendarsDb = nano.use(dbName)
-		const sharedDocId = `shared_${userId}`
+		const sharedDocId = `shared_${selectedWorkspace}`
 
 		let sharedDoc
 		try {
@@ -327,7 +327,7 @@ const createSharedEvent = async ({ userId, eventData }) => {
 			if (error.statusCode === 404) {
 				sharedDoc = {
 					_id: sharedDocId,
-					userId,
+					selectedWorkspace,
 					events: [], 
 				}
 			} else {
@@ -356,7 +356,7 @@ const createSharedEvent = async ({ userId, eventData }) => {
 	}
 }
 
-const getCalendarEvents = async ({ userId, calendarId }) => {
+const getCalendarEvents = async ({ selectedWorkspace, calendarId }) => {
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
@@ -392,7 +392,7 @@ const getCalendarEvents = async ({ userId, calendarId }) => {
 	}
 }
 
-const getUserSharedEvents = async ({ userId }) => {
+const getUserSharedEvents = async ({ selectedWorkspace }) => {
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
@@ -403,7 +403,7 @@ const getUserSharedEvents = async ({ userId }) => {
 		}
 
 		const calendarsDb = nano.use(dbName)
-		const sharedDocId = `shared_${userId}`
+		const sharedDocId = `shared_${selectedWorkspace}`
 
 		try {
 			const sharedDoc = await calendarsDb.get(sharedDocId)
@@ -438,7 +438,7 @@ const retryOperation = async (operation, maxRetries = 5, delay = 300) => {
 	}
 }
 
-const getUserWorkShifts = async ({ userId }) => {
+const getUserWorkShifts = async ({ selectedWorkspace }) => {
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
@@ -449,7 +449,7 @@ const getUserWorkShifts = async ({ userId }) => {
 		}
 
 		const calendarsDb = nano.use(dbName)
-		const workShiftsDocId = `workShifts_${userId}`
+		const workShiftsDocId = `workShifts_${selectedWorkspace}`
 
 		try {
 			const workShiftsDoc = await retryOperation(() =>
@@ -462,7 +462,7 @@ const getUserWorkShifts = async ({ userId }) => {
 			if (error.statusCode === 404) {
 				const newDoc = {
 					_id: workShiftsDocId,
-					id: userId,
+					id: selectedWorkspace,
 					workShifts: [],
 				}
 
@@ -480,7 +480,7 @@ const getUserWorkShifts = async ({ userId }) => {
 	}
 }
 
-const addUserWorkShift = async ({ userId, date, shift, lastActivityTime }) => {
+const addUserWorkShift = async ({ selectedWorkspace, date, shift, lastActivityTime }) => {
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
@@ -491,7 +491,7 @@ const addUserWorkShift = async ({ userId, date, shift, lastActivityTime }) => {
 		}
 
 		const calendarsDb = nano.use(dbName)
-		const workShiftsDocId = `workShifts_${userId}`
+		const workShiftsDocId = `workShifts_${selectedWorkspace}`
 
 		let workShiftsDoc
 		try {
@@ -502,7 +502,7 @@ const addUserWorkShift = async ({ userId, date, shift, lastActivityTime }) => {
 			if (error.statusCode === 404) {
 				workShiftsDoc = {
 					_id: workShiftsDocId,
-					id: userId,
+					id: selectedWorkspace,
 					workShifts: [],
 				}
 
@@ -555,7 +555,7 @@ const addUserWorkShift = async ({ userId, date, shift, lastActivityTime }) => {
 	}
 }
 
-const updateWorkShiftActivity = async ({ userId, date, lastActivityTime }) => {
+const updateWorkShiftActivity = async ({ selectedWorkspace, date, lastActivityTime }) => {
 	const dbName = 'db_calendars'
 	const db = nano.db
 
@@ -565,7 +565,7 @@ const updateWorkShiftActivity = async ({ userId, date, lastActivityTime }) => {
 	}
 
 	const calendarsDb = nano.use(dbName)
-	const workShiftsDocId = `workShifts_${userId}`
+	const workShiftsDocId = `workShifts_${selectedWorkspace}`
 
 	let workShiftsDoc = await retryOperation(() =>
 		calendarsDb.get(workShiftsDocId)
@@ -585,7 +585,7 @@ const updateWorkShiftActivity = async ({ userId, date, lastActivityTime }) => {
 	return docContent
 }
 
-const addTaskToWorkShift = async ({ userId, date, task, hour }) => {
+const addTaskToWorkShift = async ({ selectedWorkspace, date, task, hour }) => {
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
@@ -596,7 +596,7 @@ const addTaskToWorkShift = async ({ userId, date, task, hour }) => {
 		}
 
 		const calendarsDb = nano.use(dbName)
-		const workShiftsDocId = `workShifts_${userId}`
+		const workShiftsDocId = `workShifts_${selectedWorkspace}`
 
 		let workShiftsDoc = await retryOperation(() =>
 			calendarsDb.get(workShiftsDocId)
@@ -623,7 +623,7 @@ const addTaskToWorkShift = async ({ userId, date, task, hour }) => {
 	}
 }
 
-const removeTaskFromWorkShift = async ({ userId, date, taskId }) => {
+const removeTaskFromWorkShift = async ({ selectedWorkspace, date, taskId }) => {
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
@@ -634,7 +634,7 @@ const removeTaskFromWorkShift = async ({ userId, date, taskId }) => {
 		}
 
 		const calendarsDb = nano.use(dbName)
-		const workShiftsDocId = `workShifts_${userId}`
+		const workShiftsDocId = `workShifts_${selectedWorkspace}`
 
 		let workShiftsDoc = await retryOperation(() =>
 			calendarsDb.get(workShiftsDocId)
@@ -667,7 +667,7 @@ const removeTaskFromWorkShift = async ({ userId, date, taskId }) => {
 	}
 }
 
-const deleteEvent = async ({ userId, calendarId, eventId }) => {
+const deleteEvent = async ({ selectedWorkspace, calendarId, eventId }) => {
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
@@ -708,7 +708,7 @@ const getRandomColor = () => {
 	return color
 }
 
-const checkForCalendarDB = async ({ userId, userEmail }) => {
+const checkForCalendarDB = async ({ selectedWorkspace, userEmail }) => {
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
@@ -723,11 +723,11 @@ const checkForCalendarDB = async ({ userId, userEmail }) => {
 		const docs = await calendarsDb.list({ include_docs: true })
 
 		if (
-			docs.rows.filter((cal) => cal.id.split('_')[1] === userId).length === 0
+			docs.rows.filter((cal) => cal.id.split('_')[1] === selectedWorkspace).length === 0
 		) {
 
 			const newCalendar = await createCalendar({
-				userId,
+				selectedWorkspace,
 				calendarData: {
 					owner: userEmail,
 					calendarName: userEmail,
@@ -796,7 +796,7 @@ const checkForCalendarDB = async ({ userId, userEmail }) => {
 			return [calendarData]
 		} else {
 			const calendars = docs.rows
-				.filter((cal) => cal.id.split('_')[1] === userId)
+				.filter((cal) => cal.id.split('_')[1] === selectedWorkspace)
 				.map((row) => {
 					const { _id, _rev, ...calendarData } = row.doc
 					return calendarData
@@ -865,7 +865,7 @@ const getCalendarByShareId = async ({ shareId }) => {
 	}
 }
 
-const getAllUserPendingInvitations = async ({ userId }) => {
+const getAllUserPendingInvitations = async ({ selectedWorkspace }) => {
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
@@ -890,7 +890,7 @@ const getAllUserPendingInvitations = async ({ userId }) => {
 						event.invitedUsers &&
 						event.invitedUsers.some(
 							(invitedUser) =>
-								invitedUser.id === userId && invitedUser.status === 'pending'
+								invitedUser.id === selectedWorkspace && invitedUser.status === 'pending'
 						)
 				)
 
@@ -905,7 +905,7 @@ const getAllUserPendingInvitations = async ({ userId }) => {
 	}
 }
 
-const acceptInvitation = async ({ userId, eventId }) => {
+const acceptInvitation = async ({ selectedWorkspace, eventId }) => {
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
@@ -924,14 +924,14 @@ const acceptInvitation = async ({ userId, eventId }) => {
 
 			if (event) {
 				const invitedUser = event.invitedUsers.find(
-					(user) => user.id === userId
+					(user) => user.id === selectedWorkspace
 				)
 
 				if (invitedUser) {
 					invitedUser.status = 'accepted'
 
 					const participantExists = event.participants.some(
-						(participant) => participant.id === userId
+						(participant) => participant.id === selectedWorkspace
 					)
 					if (!participantExists) {
 						event.participants.push(invitedUser)
@@ -939,7 +939,7 @@ const acceptInvitation = async ({ userId, eventId }) => {
 
 					await calendarsDb.insert(calendar)
 
-					const invitationsDocId = `invitations_${userId}`
+					const invitationsDocId = `invitations_${selectedWorkspace}`
 					let invitationsDoc
 
 					try {
@@ -948,7 +948,7 @@ const acceptInvitation = async ({ userId, eventId }) => {
 						if (error.statusCode === 404) {
 							invitationsDoc = {
 								_id: invitationsDocId,
-								userId,
+								selectedWorkspace,
 								eventsInvitations: [],
 							}
 						} else {
@@ -982,7 +982,7 @@ const acceptInvitation = async ({ userId, eventId }) => {
 	}
 }
 
-const cancelInvitation = async ({ userId, eventId }) => {
+const cancelInvitation = async ({ selectedWorkspace, eventId }) => {
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
@@ -1001,7 +1001,7 @@ const cancelInvitation = async ({ userId, eventId }) => {
 
 			if (event) {
 				const invitedUser = event.invitedUsers.find(
-					(user) => user.id === userId
+					(user) => user.id === selectedWorkspace
 				)
 
 				if (invitedUser) {
@@ -1009,7 +1009,7 @@ const cancelInvitation = async ({ userId, eventId }) => {
 
 					await calendarsDb.insert(calendar)
 
-					const invitationsDocId = `invitations_${userId}`
+					const invitationsDocId = `invitations_${selectedWorkspace}`
 					let invitationsDoc
 
 					try {
@@ -1018,7 +1018,7 @@ const cancelInvitation = async ({ userId, eventId }) => {
 						if (error.statusCode === 404) {	
 							invitationsDoc = {
 								_id: invitationsDocId,
-								userId,
+								selectedWorkspace,
 								eventsInvitations: [],
 							}
 						} else {
@@ -1052,7 +1052,7 @@ const cancelInvitation = async ({ userId, eventId }) => {
 	}
 }
 
-const getAcceptedInvitationsEvents = async ({ userId }) => {
+const getAcceptedInvitationsEvents = async ({ selectedWorkspace }) => {
 	try {
 		const dbName = 'db_calendars'
 		const db = nano.db
@@ -1063,7 +1063,7 @@ const getAcceptedInvitationsEvents = async ({ userId }) => {
 		}
 
 		const calendarsDb = nano.use(dbName)
-		const invitationsDocId = `invitations_${userId}`
+		const invitationsDocId = `invitations_${selectedWorkspace}`
 
 		let invitationsDoc
 		try {

@@ -320,7 +320,7 @@ const navigate= useNavigate()
                           }}>
                             {t("editWorkspace")}
                           </div>
-                          {workspace?.createdBy == user?.id && (
+                          {workspace?.createdBy == user?.id && workspaces.length > 1 && (
                             <div
                               onClick={(e) => {
                                 e.stopPropagation();

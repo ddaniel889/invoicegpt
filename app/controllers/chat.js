@@ -15,7 +15,6 @@ const getChatListController = async (req, res) => {
   const search = req.query.search || "";
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
-  const id = user._id.split("_").pop();
   try {
     const dbName = `db_${selectedWorkspace}_chat`;
     const db = await connectDB(dbName);
@@ -75,8 +74,6 @@ const getChatMessagesController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params;
 
-  const id = user._id.split("_").pop();
-
   try {
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
 
@@ -117,7 +114,6 @@ const getChatMessagesController = async (req, res) => {
 const getChatAgentsController = async (req, res) => {
   const user = req.user;
   const { agentName, type = "agentConfiguration" } = req.params;
-  const id = user._id.split("_").pop();
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
     const dbName = `db_${selectedWorkspace}_chat`;
@@ -149,8 +145,6 @@ const getChatAgentsController = async (req, res) => {
 const deleteChatController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params;
-
-  const id = user._id.split("_").pop();
 
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
@@ -190,8 +184,6 @@ const deleteChatController = async (req, res) => {
 const emptyChatController = async (req, res) => {
   const user = req.user;
   const { chatId } = req.params;
-
-  const id = user._id.split("_").pop();
 
   const selectedWorkspace = user?.selectedWorkspace || 'defaultworkspace'
   try {
