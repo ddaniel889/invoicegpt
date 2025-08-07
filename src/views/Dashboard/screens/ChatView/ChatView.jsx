@@ -120,6 +120,7 @@ import { getAgents } from "../../../../actions/agents.js";
 import DynamicTable from "../../components/DynamicTable/DynamicTable.jsx";
 
 import mermaid from "mermaid";
+import { setFatherNewBill, setFatherIdNewBill } from "../../../../slices/userSlices.js";
 mermaid.initialize({
   startOnLoad: true,
   theme: "default",
@@ -178,7 +179,7 @@ export const ChatBody = ({
   chatList,
 }) => {
 
-  console.log('messages desde chatbody', agentId)
+  // console.log('messages desde chatbody', agentId)
   const [t] = useTranslation(["ChatView", "Preview"]);
 
   const navigate = useNavigate();
@@ -446,11 +447,20 @@ export const ChatBody = ({
   };
 
   const parseText = (text) => {
-    const regex = /(@\w+)/g;
+    const regex = /(@\w*)/g;
     const parts = text.split(regex);
 
     return parts.map((part, index) => {
-      if (part.startsWith('@')) {
+      // Verificar que empiece con @ Y que tenga espacio antes o sea el primer carácter
+      // console.log('part', part)
+      // console.log('index', index)
+      // console.log('part.startsWith(@)', part?.startsWith('@'))
+      // console.log('parts[index - 1].endsWith()', parts[index - 1]?.endsWith(' '))
+      // console.log('parts[index - 1] === " "', parts[index - 1] === ' ')
+      // console.log('text.startsWith(part)', text?.startsWith(part))
+      // console.log('index === 0', index === 0)
+      if (part.startsWith('@') && (index === 0 || (index > 0 && (parts[index - 1].endsWith(' ') || parts[index - 1] === ' ')) || text.startsWith(part))) {
+        // console.log('part', part)
         return (
           <span
             onMouseEnter={() => { if (part != "@not" && !containsArroba) setShowMiniProfileModal(((index + 1) / 2) - 1) }}
@@ -463,20 +473,26 @@ export const ChatBody = ({
               className={styles.arrobaText}
               onClick={() => {
                 if (part != "@not" && !containsArroba) {
-                  if ("name" in itemsSelected[((index + 1) / 2) - 1]) {
+                  if ("substitute" in itemsSelected[((index + 1) / 2) - 1]) {
                     dispatch(setAsset(itemsSelected[((index + 1) / 2) - 1]));
                     dispatch(setFatherNewAsset(chatId ? 'chatId' : agentId ? 'agentId' : 'chat'))
                     dispatch(setIdFatherNewAsset(chatId ? { agentId, chatId } : agentId))
                     navigate(`/admin/assets/${itemsSelected[((index + 1) / 2) - 1]._id}`, { state: { backgroundLocation: location } });
                   } else if ("contactName" in itemsSelected[((index + 1) / 2) - 1]) {
-                    dispatch(setContact(itemsSelected[((index + 1) / 2) - 1]));
+                    // dispatch(setContact(itemsSelected[((index + 1) / 2) - 1]));
                     dispatch(setFatherNewContact(chatId ? 'chatId' : agentId ? 'agentId' : 'chat'));
                     dispatch(setFatherIdNewContact(chatId ? { agentId, chatId } : agentId))
                     navigate(`/admin/contacts/${itemsSelected[((index + 1) / 2) - 1]._id}`, { state: { backgroundLocation: location } });
+                  }else if ("stateStripe" in itemsSelected[((index + 1) / 2) - 1]) {
+                    dispatch(setFatherIdNewBill(chatId ? { agentId, chatId } : agentId))
+                    dispatch(setFatherNewBill(chatId ? 'chatId' : agentId ? 'agentId' : 'chat'));
+      navigate(`/admin/docs/${undefined}/${itemsSelected[((index + 1) / 2) - 1]._id}`);
+                  }else if ("accessPermitType" in itemsSelected[((index + 1) / 2) - 1]) {
+                    navigate(`/admin/tables/${itemsSelected[((index + 1) / 2) - 1]._id}`);
                   }
                 }
               }}
-            >
+            > 
               {part}
             </span>
             {showMiniProfileModal === ((index + 1) / 2) - 1 && (
@@ -485,8 +501,25 @@ export const ChatBody = ({
                 item={itemsSelected[((index + 1) / 2) - 1]}
                 showMiniProfileModal={showMiniProfileModal}
                 index={((index + 1) / 2) - 1}
-                name={itemsSelected[((index + 1) / 2) - 1]?.name ? itemsSelected[((index + 1) / 2) - 1].name : itemsSelected[((index + 1) / 2) - 1].contactName ? itemsSelected[((index + 1) / 2) - 1].contactName : ""}
-                email={itemsSelected[((index + 1) / 2) - 1]?.companyEmail ? itemsSelected[((index + 1) / 2) - 1].companyEmail : itemsSelected[((index + 1) / 2) - 1].description ? itemsSelected[((index + 1) / 2) - 1].description : ""}
+                name={itemsSelected[((index + 1) / 2) - 1]?.name ? itemsSelected[((index + 1) / 2) - 1].name : 
+                  itemsSelected[((index + 1) / 2) - 1].contactName ? itemsSelected[((index + 1) / 2) - 1].contactName :
+                  itemsSelected[((index + 1) / 2) - 1].documentTitle ? itemsSelected[((index + 1) / 2) - 1].documentTitle :
+                  "stateStripe" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre del documento" :
+                  "accessPermitType" in itemsSelected[((index + 1) / 2) - 1] ? "Elemento" :
+                  "hidden" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre de variable" :
+                  "substitute" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre del Activo" :
+                  "contactName" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre de la Cuenta" :
+                  ""}
+                email={itemsSelected[((index + 1) / 2) - 1]?.companyEmail ? itemsSelected[((index + 1) / 2) - 1].companyEmail : 
+                  itemsSelected[((index + 1) / 2) - 1].description ? itemsSelected[((index + 1) / 2) - 1].description :
+                  "substitute" in itemsSelected[((index + 1) / 2) - 1] ? "Descripción" :
+                  itemsSelected[((index + 1) / 2) - 1].category ? itemsSelected[((index + 1) / 2) - 1].category :
+                 "stateStripe" in itemsSelected[((index + 1) / 2) - 1] ? "Categoria" :
+                 itemsSelected[((index + 1) / 2) - 1].headers?.length ? itemsSelected[((index + 1) / 2) - 1].headers?.length :
+                 "accessPermitType" in itemsSelected[((index + 1) / 2) - 1] ? "Numero de parámetros" :
+                 "hidden" in itemsSelected[((index + 1) / 2) - 1] ? "Descripción" :
+                 "contactName" in itemsSelected[((index + 1) / 2) - 1] ? "Email address" :
+                   ""}
                 imageUrl={itemsSelected[((index + 1) / 2) - 1]?.image ? itemsSelected[((index + 1) / 2) - 1].image : emptyImage}
               />
             )
@@ -506,6 +539,7 @@ export const ChatBody = ({
 
   const handleClickFocus = () => {
     textareaRef.current?.focus();
+   
   };
 
 
@@ -3126,6 +3160,7 @@ export const ChatBody = ({
                   }
                 }}
               >
+                {console.log('containsArroba', containsArroba)}
                 {containsArroba && (
                   <ContactsPopup
                     ref={contactsRef}
@@ -3135,9 +3170,9 @@ export const ChatBody = ({
                     customStyle={{
                       top: "initial",
                       bottom: "100%",
-                      width: "55%",
+                      width: "auto",
                       padding: "4px",
-                      maxWidth: "270px",
+                      maxWidth: "500px",
                       background: "#fafafa",
                       boxShadow: "0 2px 10px #0000001a",
                       gap: "0px",
@@ -3783,6 +3818,7 @@ const ChatView = ({ }) => {
     location.state?.showAgent || false
   );
   const [idSelectedAgent, setIdSelectedAgent] = useState(null);
+  const [selectedItemActive, setSelectedItemActive] = useState(false)
   const [userData, setUserData] = useState({
     Capabilities: [],
     pinned: false,
@@ -3791,10 +3827,20 @@ const ChatView = ({ }) => {
   });
 
   const handleSelectItem = (item) => {
+    setSelectedItemActive(true)
+    setContainsArroba(false)
     const prev = inputValue.split("@").slice(0, -1).join("@")
-    setInputValue(`${prev}@${item.name ? item.name : item.contactName ? item.contactName : "not found"}`)
+    setInputValue(`${prev}@${item.name ? item.name : item.contactName ? item.contactName : 
+       item.documentTitle ? item.documentTitle : "not found"}`)
     setSelectItemCount(selectItemCount + 1)
     setItemsSelected([...itemsSelected, item])
+
+    // <p>{item.name ? item.name : "category" in item ? "Nombre del Activo": "accessPermitType" in item ? "Elemento" :
+    //   item.contactName ? item.contactName : "contactName" in item ? "Nombre de la Cuenta" : 
+    //   item.documentTitle ? item.documentTitle : "stateStripe" in item ? "Nombre del documento" :
+    //   "hidden" in item ? "Nombre de variable" : ""}</p>
+
+    console.log('item', item)
   }
 
   const [isPaused, setIsPaused] = useState(false);
@@ -4343,13 +4389,85 @@ const ChatView = ({ }) => {
     setMenuOpenChat(!menuOpenChat);
   };
 
+console.log('arrobaCount',arrobaCount)
 
+  // Función para restar uno al arrobaCount cuando se borra un @
+  const decrementArrobaCount = () => {
+    if (arrobaCount > 0) {
+      setArrobaCount(arrobaCount - 1)
+    }
+  }
+
+  // Estado para mantener el backup del inputValue anterior
+  const [inputValueBackup, setInputValueBackup] = useState("")
+
+  // useEffect para detectar cuando se borra un @ específicamente
+  useEffect(() => {
+    // Si el backup tiene más caracteres que el input actual, significa que se borró algo
+    if (inputValueBackup.length > inputValue.length) {
+      // Encontrar qué caracteres se eliminaron
+      const deletedChars = []
+      let i = 0
+      let j = 0
+      
+      while (i < inputValueBackup.length && j < inputValue.length) {
+        if (inputValueBackup[i] === inputValue[j]) {
+          i++
+          j++
+        } else {
+          // Se encontró un carácter eliminado
+          deletedChars.push(inputValueBackup[i])
+          i++
+        }
+      }
+      
+      // Agregar los caracteres restantes del backup (si los hay)
+      while (i < inputValueBackup.length) {
+        deletedChars.push(inputValueBackup[i])
+        i++
+      }
+      
+      // Verificar si entre los caracteres eliminados hay un @
+      if (deletedChars.includes('@')) {
+        console.log('Se detectó eliminación de @, decrementando arrobaCount')
+        decrementArrobaCount()
+      }
+    }
+    
+    // Actualizar el backup con el valor actual para la próxima comparación
+    setInputValueBackup(inputValue)
+  }, [inputValue])
 
   useEffect(() => {
+    if (selectedItemActive) {
+      setSelectedItemActive(false)
+      return
+    }
     if (inputValue.includes("@")) {
-      const countArroba = (text) => text.split('@').length - 1;
+      // Verificar que empiece con @ Y que tenga espacio antes o sea el primer carácter
+      const countArroba = (text) => {
+        const parts = text.split(/(@\w*)/);
+        let count = 0;
+        console.log("comienza una nueva iteracion")
+        for (let i = 0; i < parts.length; i++) {
+          const part = parts[i];
+          console.log('part', part)
+          console.log('part.startsWith("@")', part.startsWith('@'))
+          console.log('i === 0', i === 0)
+          console.log('i === 1 && parts[i - 1] === ""', i === 1 && parts[i - 1] === "")
+          console.log('i > 0 && parts[i - 1].endsWith(" ")', i > 0 && parts[i - 1].endsWith(' '))
+          if (part.startsWith('@') && (i === 0 || (i === 1 && parts[i - 1] === "") || (i > 0 && parts[i - 1].endsWith(' ')))) {
+            count++;
+          }
+        }
+        return count;
+      };
       const currentCount = countArroba(inputValue)
+      console.log('currentCount', currentCount)
+      console.log('arrobaCount', arrobaCount)
       if (currentCount < arrobaCount) {
+        // Se detectó que se eliminó un @, llamar a la función para decrementar
+        // decrementArrobaCount()
         setSelectItemCount(selectItemCount - 1)
         setArrobaCount(arrobaCount)
         let newItemsSelected = [...itemsSelected]
@@ -4358,8 +4476,12 @@ const ChatView = ({ }) => {
       }
       setArrobaCount(currentCount)
       if (currentCount > selectItemCount) {
+        console.log('entra en el if')
         setContainsArroba(true)
-      } else setContainsArroba(false)
+      } else {
+        console.log('entra en el else')
+        setContainsArroba(false)
+      }
     } else {
       setSelectItemCount(0)
       setItemsSelected([])

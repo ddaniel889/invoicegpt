@@ -28,7 +28,7 @@ const OptionsPopup = ({ options, close, style, father }) => {
       <div ref={popupRef} className={styles.OptionsPopupContainer} style={style}>
         {options.map((option, index) => (
           <div
-            style={{color: father === "popup" && index === 0 ? "#71717A" : "#E7000B"}}
+            style={{color: father === "popup" && index === 0 ? "#71717A" : father === "popup" && index === 1 ? "#E7000B" : ""}}
             key={index}
             onClick={option.onClick}
             className={`${option.askAi && styles.askAi} ${option.key === "highlighted" && styles.highlighted} ${father === "popup" && styles.popupOptions}`}

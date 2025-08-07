@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { setAsset } from "@src/slices/assetsSlices";
 import { clearContact, setFatherNewContact } from "../../../../slices/contactsSlices";
 import { setFatherNewAsset } from "../../../../slices/assetsSlices";
+import { getTableDataFiltered, getTables, getVariable } from "../../../../actions/user";
 
 
 const ContactsPopup = forwardRef(
@@ -30,6 +31,106 @@ const ContactsPopup = forwardRef(
     const [contactImages, setContactImages] = useState({});
     const [contactsAssetsContainer, setContactsAssetsContainer ] = useState([])
     const [falloCarga, setFalloCarga] = useState(false)
+    const { tables, contactsTable, assetsTable, docsTable, tablesFiltered} = useSelector((state) => state.user)
+    const {tableView} = useSelector(state => state.user)
+    const [parametersTables, setParametersTables] = useState([])
+    const [parametersTablesBackup, setParametersTablesBackup] = useState([])
+    const [tablesFilteredCurrent, setTablesFilteredCurrent] = useState([])
+
+    // console.log('tables', tables)
+    // console.log('contactsTable', contactsTable)
+    // console.log('assetsTable', assetsTable)
+    // console.log('docsTable', docsTable)
+    // console.log('tableView.parametersTables', tableView.parametersTables)
+
+    // useEffect(() => {
+    //   if (tablesFilteredCurrent.length === 0 && tables.length > 0){
+    //     setTablesFilteredCurrent(tables)}
+    // }, [tables])
+    useEffect(() => {
+      if(inputValue.length > 0){ 
+        setTablesFilteredCurrent(tablesFiltered)
+      } 
+    }, [tablesFiltered])
+
+
+    useEffect(() => {
+      // console.log('entra en el useEffect de parametersTables')
+      // console.log('tableView', tableView?.parametersTables)
+      const processedData = (() => {
+        if (!tableView?.parametersTables) {
+          dispatch(getVariable({ type: 'tableView' }))
+          return [];}
+        
+        // Extraer todos los objetos de todas las propiedades del objeto
+        const allObjects = Object.values(tableView.parametersTables).flat();
+        
+        // Filtrar objetos únicos basándose en la propiedad 'name'
+        const uniqueObjects = allObjects.filter((obj, index, self) => {
+          // Si el objeto no tiene propiedad 'name', lo incluimos
+          if (!obj.name) return true;
+          
+          // Buscar si ya existe un objeto con el mismo 'name' en una posición anterior
+          const firstIndex = self.findIndex(item => item.name === obj.name);
+          return firstIndex === index;
+        });
+        
+        return uniqueObjects;
+      })()
+      // console.log('processedData', processedData)
+      // Guardar solo el backup, el filtrado se maneja en otro useEffect
+      setParametersTablesBackup(processedData)
+     
+    }, [tableView])
+
+    // console.log('parametersTables',parametersTables)
+    // console.log('tablesFilteredCurrent',tablesFilteredCurrent)
+    // console.log('tablesFiltered',tablesFiltered)
+    // console.log("inputValue", inputValue?.length)
+
+
+    useEffect(() => {
+      let res;
+      let tables = [];
+  
+
+      // console.log('inputValue', inputValue)
+      const fn = async () => {
+        res = await dispatch(getTables())
+  
+        // console.log('res', res)
+        if (res.payload?.tables) {
+          tables = res.payload.tables;
+        }
+        if (tables.length > 0) {
+          for (let table of tables) {
+            await dispatch(getTableDataFiltered({ tableId: table._id, search: inputValue, }));
+          }
+        }
+        if(inputValue.length > 0 ){
+          // console.log('entra en el if de inputValue')
+        await dispatch(getTables({search: inputValue}))}
+      }
+  
+      fn()
+    }, [inputValue, parametersTablesBackup])
+
+    // useEffect separado para el filtrado de parametersTables
+    useEffect(() => {
+      if (parametersTablesBackup.length > 0) {
+        if (inputValue.length > 0) {
+          setParametersTables(parametersTablesBackup.filter(item => 
+            item.name.toLowerCase().includes(inputValue.toLowerCase())
+          ))
+        } else {
+          setParametersTables(parametersTablesBackup)
+        }
+      }
+    }, [inputValue, parametersTablesBackup])
+
+    useEffect(() => {
+      if (inputValue.length === 0){setTablesFilteredCurrent(tables)}
+    }, [inputValue])
 
     function ordenarAlfabeticamente(array) {
   return array.sort((a, b) => {
@@ -39,44 +140,48 @@ const ContactsPopup = forwardRef(
   });
 }
 
+
+
     useEffect(()=> {
-      let contactsAndAssetsArray = [...assets.slice(0,2),...contacts.slice(0,2)]
-      setContactsAssetsContainer(ordenarAlfabeticamente(contactsAndAssetsArray))
+      let contactsAndAssetsArray = [...docsTable.slice(0,2),...assetsTable.slice(0,2),
+        ...contactsTable.slice(0,2),...tablesFilteredCurrent.slice(0,2), ...parametersTables?.slice(0,2)]
 
-    },[contacts,assets])
+      setContactsAssetsContainer(contactsAndAssetsArray)
 
-    useEffect(() => {
-      dispatch(getAllAssets({
-        search: inputValue,
-        limit: 3,
-      }));
+    },[docsTable,assetsTable,contactsTable, tablesFilteredCurrent,parametersTables])
 
-      dispatch(
-        getAllContacts({
-          search: inputValue,
-          limit: 3,
-        })
-      );
-    }, [dispatch, inputValue]);
+    // useEffect(() => {
+    //   dispatch(getAllAssets({
+    //     search: inputValue,
+    //     limit: 3,
+    //   }));
 
-    useEffect(() => {
-      const fetchImages = async () => {
-        const imageMap = {};
-        for (const contact of contacts) {
-          try {
-            const response = await dispatch(getContactImage({ contactId: contact._id }));
-            imageMap[contact._id] = response.payload.image; 
-          } catch (err) {
-            console.error(`Error al cargar imagen del contacto ${contact._id}:`, err);
-          }
-        }
-        setContactImages(imageMap);
-      };
+    //   dispatch(
+    //     getAllContacts({
+    //       search: inputValue,
+    //       limit: 3,
+    //     })
+    //   );
+    // }, [dispatch, inputValue]);
 
-      if (contacts.length > 0) {
-        fetchImages();
-      }
-    }, [contacts]);
+    // useEffect(() => {
+    //   const fetchImages = async () => {
+    //     const imageMap = {};
+    //     for (const contact of contacts) {
+    //       try {
+    //         const response = await dispatch(getContactImage({ contactId: contact._id }));
+    //         imageMap[contact._id] = response.payload.image; 
+    //       } catch (err) {
+    //         console.error(`Error al cargar imagen del contacto ${contact._id}:`, err);
+    //       }
+    //     }
+    //     setContactImages(imageMap);
+    //   };
+
+    //   if (contacts.length > 0) {
+    //     fetchImages();
+    //   }
+    // }, [contacts]);
 
     return (
       <div className={styles.contacts} ref={ref} style={{...customStyle}}>
@@ -145,8 +250,15 @@ const ContactsPopup = forwardRef(
                   }}
               />
               <div>
-                <p>{item.name ? item.name : item.contactName ? item.contactName : "category" in item ? "Nombre del Activo": "contactName" in item ? "Nombre de la cuenta": ""}</p>
-                <span>{item.description ? item.description : item.companyEmail? item.companyEmail: "category" in item ? 'Descripción' : "contactName" in item ? 'Email adress, dirección' : ""}</span>
+                <p>{item.name ? item.name : "substitute" in item ? "Nombre del Activo": "accessPermitType" in item ? "Elemento" :
+                item.contactName ? item.contactName : "contactName" in item ? "Nombre de la Cuenta" : 
+                item.documentTitle ? item.documentTitle : "stateStripe" in item ? "Nombre del documento" :
+                "hidden" in item ? "Nombre de variable" : ""}</p>
+
+                <span>{item.description ? item.description : "substitute" in item ? 'Descripción'  :
+                 item.companyEmail ? item.companyEmail :  "contactName" in item ? 'Email adress, Dirección, Población, Provincia, Código Postal, País' : 
+                 item.category ? item.category : "stateStripe" in item ? "Categoria" : item.headers?.length ? item.headers?.length :
+                 "accessPermitType" in item ? "Numero de parámetros" :""}</span>
               </div>
             </div>
           ))
