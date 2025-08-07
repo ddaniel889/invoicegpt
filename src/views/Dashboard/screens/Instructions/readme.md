@@ -1,174 +1,201 @@
-🧠 Visión General del Asistente de Automatización de Flujos
-El sistema permitirá a los usuarios crear flujos conversacionales mediante una interfaz drag & drop de bloques, cada uno representando una pregunta, una respuesta, o una operación lógica. Estos bloques se pueden unir para simular decisiones y condiciones como "si esto, entonces aquello", permitiendo desarrollar bots o procesos inteligentes de automatización.
+# Sistema de Testing de Flujos de Automatización
 
-🎯 Objetivo
-Construir un sistema visual e interactivo donde el usuario:
+Este sistema permite crear y probar flujos de automatización complejos usando un chat interactivo que sigue el flujo de nodos paso a paso.
 
-- Pueda buscar y seleccionar operaciones por categoría.
-- Arrastrar operaciones desde un panel lateral al área de trabajo.
-- Conectar estas operaciones formando flujos lógicos que el sistema pueda interpretar y ejecutar.
-- Use operadores existentes para comparar, verificar o transformar datos (texto, números, fechas, booleanos, etc).
+## 🚀 Características Principales
 
-📁 Estructura de Componentes
+### Chat de Testing Interactivo
+- **Seguimiento de Flujo**: El chat sigue automáticamente el flujo de nodos según las condiciones
+- **Respuestas Contextuales**: Cada nodo genera respuestas específicas basadas en su tipo y resultado
+- **Log de Ejecución**: Registro detallado de cada paso del flujo
+- **Controles de Testing**: Botones para iniciar, detener y reiniciar el test
 
-MenuLeft.jsx – Panel Lateral
+### Nuevas Categorías de Respuestas
 
-Funciones:
+#### 📝 Respuestas de Texto
+- **Texto Fijo**: Respuestas predefinidas
+- **Texto de IA**: Respuestas generadas por IA
+- **Contexto**: Usar información del contexto actual
+- **Recoger Nuevos Datos**: Solicitar información adicional
 
-🔍 Buscador: Input para filtrar categorías/operaciones por nombre.
+#### 🧮 Operaciones Matemáticas
+- **Suma, Resta, Multiplicación, División**
+- **Módulo, Potencia, Raíz Cuadrada**
+- **Redondeo** con decimales específicos
 
-📂 Categorías Expandibles:
+#### ⏰ Control de Tiempo
+- **Esperar**: Pausar por tiempo específico
+- **Esperar N Días**: Pausar por días específicos
+- **Esperar Hasta**: Pausar hasta fecha específica
+- **Retraso Exponencial**: Pausar con retraso exponencial
 
-Texto, Números, Booleanos, Fechas, Listas, Avanzado, etc.
+#### 🔄 Bucles
+- **Bucle For**: Repetir número específico de veces
+- **Bucle While**: Repetir mientras se cumpla condición
+- **Bucle For Each**: Iterar sobre lista
+- **Bucle Do While**: Ejecutar al menos una vez
 
-📦 Cajas de Operación:
+#### 🔍 Comparaciones Avanzadas
+- **Comparar Texto**: Con opciones de case-sensitive y partial match
+- **Comparar Fechas**: Con diferentes precisiones
+- **Comparar Arrays**: Con opciones de orden y duplicados
+- **Comparar Objetos**: Comparación profunda de JSON
 
-Cada caja representa una operación (como "Mayor que", "Es nulo", etc.).
+#### 🎯 Lógica Condicional
+- **IF**: Condición simple
+- **IF-ELSE**: Condición con rama alternativa
+- **SWITCH**: Múltiples condiciones
+- **TRY-CATCH**: Manejo de errores
 
-Se pueden arrastrar al Panel.jsx.
+## 🛠️ Cómo Usar el Sistema
 
-UX:
+### 1. Crear un Flujo
+1. Arrastra operadores y respuestas desde el menú izquierdo
+2. Conecta los nodos para crear el flujo lógico
+3. Configura cada nodo según tus necesidades
 
-Las cajas deben mostrar:
+### 2. Probar el Flujo
+1. Haz clic en el botón **Play** (▶️) para iniciar el test
+2. El chat te pedirá los datos de entrada
+3. Proporciona los datos y observa cómo el flujo se ejecuta paso a paso
+4. Cada respuesta del bot muestra:
+   - El nodo actual
+   - El resultado de la operación
+   - El siguiente paso en el flujo
+   - Log de ejecución detallado
 
-📘 Nombre del operador
+### 3. Controles de Testing
+- **▶️ Iniciar**: Comienza el test del flujo
+- **⏹️ Detener**: Interrumpe el test actual
+- **🔄 Reiniciar**: Limpia el estado y permite un nuevo test
 
-🔢 Tipo soportado (number, text, etc.)
+## 📊 Motor de Ejecución
 
-🔗 Estado (conectado / no conectado)
+El sistema incluye un motor de ejecución robusto que:
 
-Panel.jsx – Lienzo de Flujo
-Funciones:
+### Ejecuta Diferentes Tipos de Nodos
+- **Operadores**: Comparaciones, validaciones
+- **Respuestas**: Generación de texto, IA, contexto
+- **Operaciones**: Cálculos matemáticos
+- **Controles**: Tiempo, bucles, condiciones
+- **Comparaciones**: Validaciones avanzadas
 
-Área central donde se diseñan los flujos.
+### Maneja el Contexto
+- Mantiene variables durante la ejecución
+- Permite referencias entre nodos usando `$variable`
+- Persiste datos entre pasos del flujo
 
-Permite conectar operaciones para definir una lógica conversacional o de verificación.
+### Genera Logs Detallados
+- Timestamp de cada operación
+- Tipo de nodo ejecutado
+- Datos de entrada y salida
+- Resultado (SUCCESS/FAILED/ERROR)
 
-Cada flujo tiene:
+## 🎨 Interfaz de Usuario
 
-- Nodo de inicio (pregunta o entrada)
-- Condiciones y operadores
-- Salida o acción
+### Menú Izquierdo con Pestañas
+- **🔧 Operadores**: Comparaciones y validaciones
+- **💬 Respuestas**: Generación de contenido y operaciones
 
-Chat.jsx un panel izquierdo donde el usuairo va a poder crear con un prompt los arboles para poder crear este flow mejor. Va a ser un chat y el chat respondera esta logica todavia no la desarrolles pero si la ux del chat.
+### Chat Mejorado
+- **Controles de Testing**: Botones para controlar la ejecución
+- **Mensajes Contextuales**: Información específica de cada nodo
+- **Log de Ejecución**: Detalles técnicos de cada paso
+- **Estados Visuales**: Colores diferentes para éxito, error, etc.
 
-Tecnologías sugeridas:
+### Tarjetas de Operaciones
+- **Símbolos Visuales**: Cada operación tiene su símbolo
+- **Colores por Categoría**: Diferenciación visual por tipo
+- **Información Detallada**: Descripción y tipos soportados
 
-🧩 Biblioteca para nodos como react-flow para facilitar drag, conexión, y nodos personalizados.
+## 🔧 Configuración de Nodos
 
-🧠 Soporte visual para mostrar errores de lógica, valores esperados, o flujos inválidos.
+### Operadores
+```javascript
+{
+  title: "Validar Email",
+  type: "text",
+  category: "text",
+  symbol: "⊃",
+  compareValue: "@"
+}
+```
 
-🧱 Operadores Disponibles (Organizados)
-A continuación, se listan todos los operadores que el asistente podrá usar, divididos por categoría, tipo de datos, y descripción.
+### Respuestas
+```javascript
+{
+  title: "Email Válido",
+  type: "response",
+  category: "text_response",
+  config: {
+    text: "✅ Email válido",
+    isEditable: true
+  }
+}
+```
 
-🧮 Comparación Numérica y Lógica
-Operador	Descripción	Tipos Soportados
-Igual a	Valor igual	text, number, date, boolean
-Exactamente igual	Igual valor y tipo	text, number, boolean
-Distinto de	Valor diferente	text, number, date, boolean
-Mayor que	Valor mayor	number, date
-Menor que	Valor menor	number, date
-≥ Mayor o igual	Igual o mayor	number, date
-≤ Menor o igual	Igual o menor	number, date
-T - Es verdadero	Booleano true	boolean
-F - Es falso	Booleano false	boolean
+### Operaciones
+```javascript
+{
+  title: "Sumar Valores",
+  type: "operation",
+  category: "math",
+  symbol: "+",
+  config: {
+    operands: ["$valor1", "$valor2"],
+    resultVariable: "suma"
+  }
+}
+```
 
-🔢 Rango y Listas
-Operador	Descripción	Tipos
-Entre	Dentro de un rango (inclusive)	number, date
-Fuera de rango	No está dentro del rango	number, date
-En lista	Valor dentro de una lista	text, number
-No en lista	Valor no en la lista	text, number
-Coincide con alguno	Al menos uno coincide	text, number
-Coincide con todos	Todos deben coincidir	text, number
+## 📝 Ejemplos de Uso
 
-✍️ Texto (Tt)
-Operador	Descripción	Tipos
-Contiene	Contiene el texto	text
-No contiene	No contiene texto	text
-Empieza con	Comienza con texto	text
-Termina con	Termina en texto	text
-Expresión regular	Coincide con regex	text
-= n	Longitud exacta	text
-> n	Longitud mayor que	text
-< n	Longitud menor que	text
-[a…b]	Longitud entre a y b	text
-A→A	Todo en mayúsculas	text
-a→a	Todo en minúsculas	text
+### Validación de Email
+1. Nodo "Contiene @" → Verifica si el email tiene @
+2. Si es verdadero → Nodo "Termina con .com"
+3. Si es verdadero → Respuesta "Email válido"
+4. Si es falso → Respuesta "Email inválido"
 
-📆 Fecha y Tiempo
-Operador	Descripción	Tipos
-En fecha específica	Igual a una fecha	date
-Antes de	Fecha anterior	date
-Después de	Fecha posterior	date
-Entre fechas	En un intervalo	date
-Día de la semana	Lunes, Martes, etc.	date
-Es hoy / ayer / mañana	Comparación relativa	date
-Esta semana / mes / año	Rango relativo	date
+### Cálculo Matemático
+1. Nodo "Sumar" → Suma dos valores
+2. Nodo "Mayor que 10" → Verifica el resultado
+3. Si es verdadero → Respuesta "Suma alta"
+4. Si es falso → Respuesta "Suma baja"
 
-🚫 Nulos y Existencia
-Operador	Descripción	Tipos
-Es nulo	No tiene valor	text, number, date, boolean
-No es nulo	Tiene valor	text, number, date, boolean
-Está vacío	Longitud 0	text
-No está vacío	Tiene contenido	text
+### Control de Tiempo
+1. Nodo "Esperar 2s" → Pausa la ejecución
+2. Respuesta "Tiempo transcurrido" → Confirma la pausa
 
-⚙️ Avanzados / Técnicos
-Operador	Descripción	Tipos
-Igual ignorando mayúsculas (A=a)	Case insensitive	text
-Comparación numérica como texto	Convierte texto a número	text
-Parsear fecha de texto	Convierte texto a fecha	text
-Redondeo igual a (≈)	Igual después de redondear	text
-Truncado igual a (⌊x⌋)	Igual sin decimales	text
+## 🚀 Próximas Mejoras
 
-🧑‍💻 Lógica de Funcionamiento del Sistema
-El usuario abre el MenuLeft.jsx.
+- [ ] Integración con servicios de IA reales
+- [ ] Exportación de logs en diferentes formatos
+- [ ] Métricas de rendimiento del flujo
+- [ ] Debugging visual paso a paso
+- [ ] Plantillas de flujos predefinidos
+- [ ] Colaboración en tiempo real
+- [ ] Versionado de flujos
+- [ ] API para integración externa
 
-- Usa el buscador para filtrar operaciones por nombre o categoría.
-- Arrastra una operación al Panel.jsx.
-- Conecta nodos para definir condiciones lógicas.
+## 🐛 Solución de Problemas
 
-Configura cada nodo con:
+### El flujo no inicia
+- Verifica que haya un nodo sin conexiones entrantes
+- Asegúrate de que los nodos estén correctamente conectados
 
-- Tipo de dato
-- Valor de comparación
-- Operador
+### Error en la ejecución
+- Revisa el log de ejecución en el chat
+- Verifica la configuración de cada nodo
+- Asegúrate de que los tipos de datos sean compatibles
 
-El sistema analiza y valida las conexiones:
+### El chat no responde
+- Verifica que el flujo esté en estado "running"
+- Intenta reiniciar el test
+- Revisa la consola del navegador para errores
 
-- Validación de tipos (no puedes comparar un date con un text)
-- Validación de conexiones (al menos un nodo de entrada y salida)
+## 📚 Recursos Adicionales
 
-🔄 Ciclo de Vida del Flujo
-
-
-[Entrada del Usuario]
-     ↓
-[Condiciones / Comparaciones]
-     ↓
-[Respuestas programadas / Acciones]
-     ↓
-[Siguiente pregunta o fin del flujo]
-
-🧰 Siguientes Pasos Técnicos
-Diseñar componentes base:
-
-CategoryAccordion.jsx
-
-OperationCard.jsx
-
-SearchInput.jsx
-
-Integrar biblioteca de flujo (react-flow):
-
-Personalizar nodos según tipo de operador.
-
-Conexiones validables y visuales.
-
-Estructurar JSON de cada flujo:
-
-Guardar y cargar flujos en JSON.
-
-Simulación del flujo:
-
-Previsualizar cómo interactuaría el bot con el flujo creado.
+- [Documentación de React Flow](https://reactflow.dev/)
+- [Guía de Operadores](operatorsData.js)
+- [Guía de Respuestas](responsesData.js)
+- [Ejemplos de Flujos](exampleFlow.js) 
