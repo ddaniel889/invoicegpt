@@ -1,6 +1,5 @@
 node_modules
 build/
-data/
 app/data
 src/apiBackend.js
 .env
