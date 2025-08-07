@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import styles from './DemoTable.module.css';
+import styles from './TableSkeleton2.module.css';
 
-const DemoTable = () => {
+const TableSkeleton = () => {
     const [isLoading, setIsLoading] = useState(true);
     const [showTable, setShowTable] = useState(false);
     const [radialExpanded, setRadialExpanded] = useState(false);
@@ -38,12 +38,17 @@ const DemoTable = () => {
 
     return (
         <div className={styles.container}>
+            {/* Efecto de difusión desde arriba */}
+            <div className={styles.diffusionOverlay}></div>
+            
+            {/* Efecto de ondas de difusión */}
+            <div className={styles.waveEffect}></div>
+            
             {/* Fondo radial que se expande */}
             <div className={`${styles.radialBackground} ${radialExpanded ? styles.expanded : ''}`}></div>
             
             {/* Contenido principal */}
             <div className={styles.content}>
-                <h1 className={styles.title}>Tabla de Usuarios</h1>
                 
                 {isLoading ? (
                     // Skeletons de carga
@@ -106,4 +111,4 @@ const DemoTable = () => {
     );
 };
 
-export default DemoTable;
+export default TableSkeleton;
