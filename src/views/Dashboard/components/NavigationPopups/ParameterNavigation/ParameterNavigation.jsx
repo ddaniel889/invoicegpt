@@ -36,10 +36,14 @@ const ParameterNavigation = ({setParameterType}) => {
         { id: "number", label: t('number'),Icon:NumberIcon },
         { id: "unitOfMeasurement", label: t('unitOfMeasurement'),Icon:UnitOfMeasurementIcon },
         { id: "amount", label: t('amount'),Icon:AmountIcon },
-        { id: "discount", label: t('discount'),Icon:DiscountIcon },
+        // { id: "discount", label: t('discount'),Icon:DiscountIcon },
         { id: "percentage", label: t('percentage'),Icon:PercentageIcon },
+        { id: "email", label: t('emailInboxes'),Icon:EmailIcon },
+        { id: "url", label: t('Url'),Icon:UrlIcon },
+        { id: "phone", label: t('phone'),Icon:PhoneIcon },
         { id: "date", label: t('date'),Icon:DateIcon },
-        { id: "dateRanges", label: t('dateRanges'),Icon:DateRangesIcon },
+        { id: "hour", label: t('hour'),Icon:DateIcon },
+        // { id: "dateRanges", label: t('dateRanges'),Icon:DateRangesIcon },
         { id: "location", label: t('location'),Icon:LocationIcon },
         { id: "filesMedia", label: t('filesMedia'),Icon:FilesMediaIcon },
         { id: "list", label: t('list'),Icon:listIcon },
@@ -48,11 +52,8 @@ const ParameterNavigation = ({setParameterType}) => {
         { id: "tag", label: t('tag'),Icon:TagIcon },
         { id: "status", label: t('status'),Icon:StatusIcon },
         { id: "checklist", label: t('checklist'),Icon:ChecklistIcon },
-        { id: "email", label: t('email'),Icon:EmailIcon },
-        { id: "phone", label: t('phone'),Icon:PhoneIcon },
         { id: "contact", label: t('contact'),Icon:ContactIcon },
         { id: "asset", label: t('asset'),Icon:AssetIcon },
-        { id: "url", label: t('Url'),Icon:UrlIcon },
         { id: "chronometer", label: t('chronometer'),Icon:ChronometerIcon },
         { id: "voiceRecorder", label: t('voiceRecorder'),Icon:VoiceRecorderIcon },
         { id: "language", label: t('language'),Icon:LanguageIcon },
@@ -60,7 +61,7 @@ const ParameterNavigation = ({setParameterType}) => {
         { id: "assessment", label: t('assessment'),Icon:AssessmentIcon },
       ];
   return (
- <ItemNavigation items={agentItems} setTypeState={setParameterType}/>
+ <ItemNavigation items={agentItems} setTypeState={setParameterType} father="parameter"/>
 
   )
 }

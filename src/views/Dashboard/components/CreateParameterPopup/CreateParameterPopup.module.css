@@ -62,7 +62,7 @@
       border-radius: 14px;
       -webkit-border-radius: 14px;
       /* height: calc(100vh - 140px); */
-      height: 100%;
+      height: calc(100% - 40px);
       overflow-y: scroll;
 
       .textContent {
@@ -591,4 +591,230 @@ background-color: var(--_10a37f-background);
     align-items: center;
     gap: 15px;
   }
+}
+
+.parameterInfoContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+
+  .parameterInfoHeader{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .parameterInfoContent{
+    /* display: flex; */
+    p{
+      color: #8C8C8C;
+
+    }
+  }
+
+  .parameterInfoType{
+    display: flex;
+    gap: 10px;
+    span{
+      background-color: #10a37e39;
+      color: #5C5B5B;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    h4{
+      font-weight: 500;
+      margin: 0;
+    }
+  }
+
+  .parameterInfoIcon{
+    background-color: #10A37F;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border-radius: 6px;
+    width: fit-content;
+    svg{
+      height: 15px;
+      width: 15px;
+      color: #fff;
+      fill: #fff;
+    }
+  }
+}
+
+.titleDisplay {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.titleText {
+  color: #717171;
+  font-size: 12px;
+}
+
+.editIcon {
+  cursor: pointer;
+}
+
+.advancedModeTextbox{
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  >div{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    >div{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      input{
+        min-width: 40px !important;
+      }
+    }
+  }
+  >div:last-child{
+    flex: 2;
+  }
+
+}
+.regexText{
+  font-size: 13px;
+  color: #717171;
+}
+
+.addCurrencyContainer{
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+  .addCurrencyDropdown{
+    background-color: #F4F4F4;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding-right: 6px;
+    border-radius: 6px;
+    >div{
+      width: 100% !important;
+      flex: auto !important;
+    }
+    button{
+      background-color: #fff;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 6px;
+    }
+  }
+  
+}
+.currencyItem{
+  display: flex;
+  background-color: #fff;
+  border: 1px solid #00000039;
+  border-radius: 999px;
+  padding: 6px 10px;
+  width: fit-content;
+  align-items: center;
+  gap: 10px;
+}
+
+.percentageContainer{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.addPercentContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  input{
+    width: 100% !important;
+  }
+  input[type="checkbox"]{
+    width: fit-content !important;
+  }
+}
+
+.addEmailContainer{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 10px 0;
+}
+
+.corporateEmailContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  p{
+    margin: 0;
+  }
+}
+
+.selectedCountriesContainer{
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+
+.dateFormatContainer{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  .dateFormatOption{
+    width: fit-content;
+    display: flex;
+    gap: 10px;
+    input{
+      min-width: 20px !important;
+      height: 20px !important;
+      border-radius: 999px !important;
+      max-width: 20px;
+      margin: 0;
+      padding: 0 !important;
+      border: 1px solid var(--B3B3B3-border) !important;
+      border-radius: 50% !important;
+      background-color: var(--f9-background) !important;
+    &:checked{
+        background-color: var(--white-background) !important;
+        border: 4px solid var(--black-color) !important;
+      }
+    }
+  }
+}
+
+.availablesDaysContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  >div{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    span{
+      color: #0D0D0D;
+      font-weight: 300;
+    }
+  }
+}
+
+.availablesHoursInput{
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 10px;
 }

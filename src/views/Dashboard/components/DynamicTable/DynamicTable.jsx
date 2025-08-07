@@ -141,7 +141,7 @@ useEffect(() => {
   }
 
   if(Object.keys(columnWidths).length === 0){
-    const candidate1 = tableView[fatherWidth];
+    const candidate1 = tableView?.[fatherWidth];
 
 
   const candidate2 = tableView?.widthTables?.[fatherWidth];
