@@ -5,6 +5,7 @@ const { meetAutomate } = require("./automate");
 const { meetDoc } = require("./doc");
 const { meetGraph } = require("./graph");
 const { meetGym } = require("./gym");
+const { meetUbi } = require("./ubi");
 const { meetImage } = require("./image");
 const { meetOnline } = require("./online");
 const { meetOther } = require("./other");

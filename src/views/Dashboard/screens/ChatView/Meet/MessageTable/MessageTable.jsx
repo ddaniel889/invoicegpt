@@ -1,0 +1,74 @@
+import React from 'react';
+
+const MessageTable = () => {
+    return (
+        <div className={styles.isTable}>
+            <p>
+                {message.text.text}
+            </p>
+            <DynamicTable
+                columns={[
+                    {
+                        label: "Nombre",
+                        key: "name",
+                    },
+                    {
+                        label: "Email",
+                        key: "email",
+                    },
+                    {
+                        label: "Phone",
+                        key: "phone",
+                    },
+                ]}
+                ref={dynamicTableRef}
+                data={[
+                    {
+                        name: "FacturaGPT",
+                        email: "FacturaGPT@example.com",
+                        phone: "123-123-123",
+                    },
+                    {
+                        name: "John Doe",
+                        email: "john.doe@example.com",
+                        phone: "123-456-7890",
+                    },
+                    {
+                        name: "facturagpt",
+                        email: "facturagpt@example.com",
+                        phone: "666-666-666",
+                    },
+
+                ]}
+                renderRow={(item) => {
+                    return (
+                        <tr>
+                            <td style={{ position: "static", }} >
+                                <div className={styles.inputWrapperHover} >
+                                    <input
+                                        type="checkbox"
+                                        name="accountSelected"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                        }}
+                                    />
+                                    <div className={styles.inputContainer} ></div>
+                                </div>
+                            </td>
+                            <td>{item.name}</td>
+                            <td>{item.email}</td>
+                            <td>{item.phone}</td>
+                        </tr>
+                    );
+                }}
+                selectedIds={[]}
+                onSelectAll={() => { }}
+                onSelect={() => { }}
+                typeTable={'contacts'}
+                saveTable={true}
+            />
+        </div>
+    )
+}
+
+export default MessageTable;

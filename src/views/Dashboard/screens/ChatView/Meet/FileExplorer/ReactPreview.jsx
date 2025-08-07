@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { setAppFiles } from '../../../../../slices/docsSlices';
+import { setAppFiles } from '../../../../../../slices/docsSlices';
 import styles from './ReactPreview.module.css';
 import { useParams } from 'react-router-dom';
-import axiosInstance from '../../../../../apiBackend';
+import axiosInstance from '../../../../../../apiBackend';
 
 const ReactPreview = ({
   code, isVisible = false,

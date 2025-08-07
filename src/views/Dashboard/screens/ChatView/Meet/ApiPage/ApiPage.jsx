@@ -7,7 +7,7 @@ import { useDispatch } from "react-redux";
 import readmeData from './read.js';
 
 
-import { apiUrl } from "../../../../../apiBackend";
+import { apiUrl } from "../../../../../../apiBackend";
 
 import { ReactComponent as IconEdit } from "./assets/icon-edit.svg";
 import { ReactComponent as IconInfo } from "./assets/icon-info.svg";
