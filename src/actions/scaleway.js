@@ -1,5 +1,6 @@
 import apiBackend from "@src/apiBackend.js";
 import { createAsyncThunk } from "@reduxjs/toolkit";
+import { logout } from "./user.js";
 
 export const checkOrCreateUserBucket = createAsyncThunk(
   "scaleway/checkOrCreateUserBucket",
@@ -41,6 +42,7 @@ export const getUserFiles = createAsyncThunk(
       return res.data;
     } catch (error) {
       console.error("Error getting user files:", error);
+      if (error.response?.status === 501 || error.response?.status === 502) logout();
     }
   }
 );

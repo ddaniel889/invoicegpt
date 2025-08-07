@@ -64,6 +64,9 @@ import PanelTemplateWrapper from "./views/Dashboard/components/PanelTemplate/Pan
 
 import ExploreCommuniti from "./views/Dashboard/screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
 
+
+// import DemoTable from "./views/Dashboard/screens/DemoTable/DemoTable.jsx";
+
 import InvoicePDF from "./views/Dashboard/screens/InvoicePDF/InvoicePDF.jsx";
 import { setIsAppleOS } from "./slices/userSlices.js";
 
@@ -104,7 +107,6 @@ const Layout = () => {
 
         '--10b981-background': base.toHexString(), //used in stats bars
         '--_0b745a-background': baseDarken, //used in hover of btns
-
 
         '--_10a37f-background-2': color2, //used in the bg of btns with alpha 0.2
         '--_10a37f-background-4': color2_4, //used in the bg of btns with alpha 0.4
@@ -244,6 +246,7 @@ const Layout = () => {
           <Route path="/tables/:id" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
 
           <Route path="/instructions" element={<PanelTemplateWrapper isOpenChat={true}><Instructions /></PanelTemplateWrapper>} />
+          {/* <Route path="/demo" element={<PanelTemplateWrapper isOpenChat={true}><TableSkeleton2 /></PanelTemplateWrapper>} /> */}
 
           <Route path="/news" element={<PanelTemplateWrapper><NewsView /></PanelTemplateWrapper>}></Route>
           <Route path="/news/*" element={<PanelTemplateWrapper><NewsView /></PanelTemplateWrapper>}></Route>

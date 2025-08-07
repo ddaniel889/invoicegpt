@@ -1,6 +1,6 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import apiBackend from "@src/apiBackend.js";
-
+import { logout } from "./user.js";
 
 export const updateChatsAgents = createAsyncThunk(
   "/chat/updateChatsAgents",
@@ -77,7 +77,7 @@ export const getAgents = createAsyncThunk(
       return res.data; 
     } catch (error) {
       console.error("Error fetching agents:", error);
-
+      if (error.response?.status === 501 || error.response?.status === 502) logout();
     }
   }
 );

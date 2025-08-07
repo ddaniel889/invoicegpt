@@ -84,7 +84,7 @@ import useColors from "../../../../hooks/NavbarAdmin/useColors.js";
 import { setTheme, setThemeColor } from "../../../../slices/themeSlices";
 
 
-import TableSkeleton from "../TablesComponents/TypedTable/TableSkeleton";
+import TableSkeleton from "../TablesComponents/TypedTable/TableSkeleton2";
 import NewTable from "../NewTable/NewTable.jsx";
 
 
@@ -1190,7 +1190,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
       {(isHoverMixedTable && isHoverMixedTable?.name == "add") && (
         <div
-          className={styles.mixedTable}
+          className={`${styles.mixedTable} ${!document.querySelector('[class*="activeTab"]') ? styles.expanded : ""}`}
           style={{
             display: isHoverMixedTable?.name == "add" ? "flex" : "none",
             top: isHoverMixedTable?.y || 100,
@@ -1208,10 +1208,10 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           <div className={styles.mixedTableContent}>
             <div className={styles.mixedTableContentButtons}>
               <button>
-                Cancelar
+                Button Ai
               </button>
               <button className={styles.mixedTableContentButtonAi}>
-                Button Ai
+                Cancelar
               </button>
             </div>
             <p>

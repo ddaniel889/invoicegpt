@@ -553,8 +553,9 @@ const HomeExplorer = ({
                             clearTimeout(timeoutRef.current)
                             dispatch(setShowModal({
                                 name: "add",
-                                x: 40 + e.target.getBoundingClientRect().x,
-                                y: e.target.getBoundingClientRect().y - 400
+                                // x: 40 + e.target.getBoundingClientRect().x,
+                                x: 52,
+                                y: e.target.getBoundingClientRect().y - 360
                             }))
                             // setIsHoverMixedTable()
                         }}

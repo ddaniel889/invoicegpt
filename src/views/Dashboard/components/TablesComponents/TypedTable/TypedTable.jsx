@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 import emptyImage from "../../../assets/ImageEmpty.svg"; 
 import DynamicTable from "../../DynamicTable/DynamicTable";
-import TableSkeleton from "./TableSkeleton";
+// import TableSkeleton from "./TableSkeleton";
+import TableSkeleton from "./TableSkeleton2";
 import { basicSkeletonConfig, advancedSkeletonConfig, financialSkeletonConfig, modernSkeletonConfig, mixedTablesSkeletonConfig } from "./skeletonConfigs";
 export default function TypedTable ({ 
   table, 
