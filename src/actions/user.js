@@ -609,7 +609,7 @@ export const sendEmailNewsletter = createAsyncThunk(
 
 export const logout = async (_) => {
   try {
-    return { success: true };
+    // return { success: true };
 
     localStorage.removeItem("user");
     localStorage.removeItem("lastPath");
@@ -1478,7 +1478,7 @@ export const getTables = createAsyncThunk(
 
     } catch (error) {
       console.error("Error getAllInvoices:", error);
-
+      if (error.response?.status === 501 || error.response?.status === 502) logout();
     }
   }
 );

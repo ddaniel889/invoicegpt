@@ -64,6 +64,9 @@ import PanelTemplateWrapper from "./views/Dashboard/components/PanelTemplate/Pan
 
 import ExploreCommuniti from "./views/Dashboard/screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
 
+
+import DemoTable from "./views/Dashboard/screens/DemoTable/DemoTable.jsx";
+
 import InvoicePDF from "./views/Dashboard/screens/InvoicePDF/InvoicePDF.jsx";
 import { setIsAppleOS } from "./slices/userSlices.js";
 
@@ -244,6 +247,7 @@ const Layout = () => {
           <Route path="/tables/:id" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
 
           <Route path="/instructions" element={<PanelTemplateWrapper isOpenChat={true}><Instructions /></PanelTemplateWrapper>} />
+          <Route path="/demo" element={<PanelTemplateWrapper isOpenChat={true}><DemoTable /></PanelTemplateWrapper>} />
 
           <Route path="/news" element={<PanelTemplateWrapper><NewsView /></PanelTemplateWrapper>}></Route>
           <Route path="/news/*" element={<PanelTemplateWrapper><NewsView /></PanelTemplateWrapper>}></Route>
