@@ -1,6 +1,7 @@
 import React from 'react';
+import styles from './MessageBluetooth.module.css';
 
-const MessageBluetooth = () => {
+const MessageBluetooth = ({ message }) => {
     return (
         <div>
             <div>

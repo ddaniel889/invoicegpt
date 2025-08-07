@@ -2859,11 +2859,13 @@ export const ChatBody = ({
                               {message.docId ? (
                                 <Meet
                                   type="doc"
+                                  message={message}
                                 />
                               ) : message.appId ? (
                                 <>
                                   <Meet
                                     type="app"
+                                    message={message}
                                   />
                                   {/* <div className={styles.isApp}>
                                   <p className={styles.appHint}>
@@ -2895,6 +2897,7 @@ export const ChatBody = ({
                                 <>
                                   <Meet
                                     type="scraping"
+                                    message={message}
                                   />
                                   {/* <div className={styles.isScraping}>
                                   <ScrapingContainer />
@@ -2903,6 +2906,7 @@ export const ChatBody = ({
                               ) : message.isGraph ? (
                                 <Meet
                                   type="graph"
+                                  message={message}
                                 />
                               ) : message.isApiDelete ? (
                                 <div className={styles.isApi}>
@@ -2916,19 +2920,23 @@ export const ChatBody = ({
                               ) : message.isUbi ? (
                                 <Meet
                                   type="location"
+                                  message={message}
                                 />
-                              ) : messsage.isWatch ? (
+                              ) : message.isWatch ? (
                                 <Meet
                                   type="watch"
-                                />
+                                  message={message}
+                                />  
                               ) : message.isBluetooth ? (
                                 <Meet
                                   type="bluetooth"
+                                  message={message}
                                 />
                               ) : message.isApi ? (
                                 <>
                                   <Meet
                                     type="api"
+                                    message={message}
                                   />
                                   {/* <MessageApi
                                     web={message.text.url}
@@ -2939,31 +2947,38 @@ export const ChatBody = ({
                               ) : message.isAutomate ? (
                                 <Meet
                                   type="automate"
+                                  message={message}
                                 />
                               ) : message.isAutomate1 ? (
                                 <Meet
                                   type="automate1"
+                                  message={message}
                                 />
                               ) : message.isAction ? (
                                 <Meet
                                   type="action"
+                                  message={message}
                                 />
                               ) : message.isTable ? (
                                 <Meet
                                   type="table"
+                                  message={message}
                                 />
                               ) : message.isImage ? (
                                 <Meet
                                   type="image"
+                                  message={message}
                                 />
                               ) : message.isAudio ? (
                                 <Meet
                                   type="audio"
+                                  message={message}
                                 />
                               ) : message.isOnline ? (
                                 <>
                                   <Meet
                                     type="online"
+                                    message={message}
                                   />
                                   {/* <HighlightedText
   text={message.text?.text}
@@ -2974,6 +2989,7 @@ export const ChatBody = ({
                                 <>
                                   <Meet
                                     type="viewer"
+                                    message={message}
                                   />
                                   {/* <ViewerContainer message={message} /> */}
                                 </>

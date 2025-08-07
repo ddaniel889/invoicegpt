@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import styles from './HighlightedText.module.css';
+
 const HighlightedText = ({ text, annotations }) => {
     const [hoveredAnnotation, setHoveredAnnotation] = useState(null);
     const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });

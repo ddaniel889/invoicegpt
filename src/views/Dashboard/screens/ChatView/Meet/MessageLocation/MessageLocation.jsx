@@ -1,76 +1,105 @@
 import React from 'react';
+import styles from './MessageLocation.module.css';
 
 const MessageLocation = () => {
     return (
         <div className={styles.isUbi}>
             Categorias
 
-            Restaurantes
-            Cafeterias
-            Parking
-            Gasolineras
-            Transporte público
-            Estaciones de tren
-            Hospitales
-            Farmacias
-            Centro comerciales
-            Bancos
-            Tallares
-            Escuelas
-            Museos
-            Atracciones turísticas
-            Parques
-            Hoteles
-            Aeropuertos
-            Empresas
-            Embajadaass
+            <div>
 
-            mapa ubi
+                Restaurantes
+                Cafeterias
+                Parking
+                Gasolineras
+                Transporte público
+                Estaciones de tren
+                Hospitales
+                Farmacias
+                Centro comerciales
+                Bancos
+                Tallares
+                Escuelas
+                Museos
+                Atracciones turísticas
+                Parques
+                Hoteles
+                Aeropuertos
+                Empresas
+                Embajadaass
+            </div>
 
+            <div>
+                mapa ubi
+            </div>
 
-            icon ubi
-            Indicaciones y rutas
+            <div>
+                icon ubi
+                Indicaciones y rutas
+            </div>
 
-            Origen
-            Dirección de origen (opcional)
-            icono ubi
+            <div>
+                Origen
+                Dirección de origen (opcional)
+                icono ubi
+            </div>
 
-            Destino
-            Direcció  de destino
+            <div>
+                Destino
+                Direcció  de destino
+            </div>
 
-            Medio de transporte
-            En coche
+            <div>
+                Medio de transporte
+                En coche
+            </div>
 
+            <div>
+                Coche
+                Moto
+                Tren
+                Caminante
+            </div>
 
-            Coche
-            Moto
-            Tren
-            Caminante
+            <div>
 
+                Calcular ruta
+            </div>
 
-            Calcular ruta
+            <div>
+                icon medir
+                Medir distancia
+            </div>
 
-            icon medir
-            Medir distancia
+            <div>
+                Punto A
+                Dirección de origen
+                icon lugar
+            </div>
 
-            Punto A
-            Dirección de origen
-            icon lugar
+            <div>
+                Punto B
+                Dirección de origen
+                icono lugar
+            </div>
 
-            Punto B
-            Dirección de origen
-            icono lugar
+            <div>
+                Medir distancia
+            </div>
 
-            Medir distancia
+            <div>
+                icon gasolinera
+                Calcular gasolina
+            </div>
 
+            <div>
+                Precio de la gasolina (L)
+                Precio/litro EUR
+            </div>
 
-            icon gasolinera
-            Calcular gasolina
-
-            Precio de la gasolina (L)
-            Precio/litro EUR
-
-            Medir distancia
+            <div>
+                Medir distancia
+            </div>
         </div>
     )
 }

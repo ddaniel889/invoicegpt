@@ -1,6 +1,7 @@
 import React from 'react';
+import styles from './MessageAutomate.module.css';
 
-const MessageAutomate = () => {
+const MessageAutomate = ({ message }) => {
     return (
         <div className={styles.isAutomate}>
 

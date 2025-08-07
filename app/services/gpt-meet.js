@@ -239,6 +239,8 @@ const meetGPT = async ({
       }
 
 
+      console.log('json_response: ', json_response)
+
       if (json_response?.type === 'exit-agent') {
         await meetExitAgent({
           res,

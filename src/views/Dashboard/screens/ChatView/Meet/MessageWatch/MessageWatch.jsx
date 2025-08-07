@@ -1,6 +1,7 @@
 import React from 'react';
+import styles from './MessageWatch.module.css';
 
-const MessageWatch = () => {
+const MessageWatch = ({ message }) => {
   return (
     <div>
     icono chat

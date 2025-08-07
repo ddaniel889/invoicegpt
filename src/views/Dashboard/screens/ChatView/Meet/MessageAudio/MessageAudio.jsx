@@ -1,6 +1,7 @@
 import React from 'react';
+import styles from './MessageAudio.module.css';
 
-const MessageAudio = () => {
+const MessageAudio = ({ message }) => {
     return (
         <div className={styles.isAudio}>
             <audio
