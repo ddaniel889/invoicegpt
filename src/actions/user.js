@@ -1462,13 +1462,20 @@ export const deleteRowTable = createAsyncThunk(
 );
 export const getTables = createAsyncThunk(
   "user/get-tables",
-  async (_, { rejectWithValue }) => {
+  async (params = {}, { rejectWithValue }) => {
     try {
       const user = localStorage.getItem("user");
       const userJson = JSON.parse(user);
       const token = userJson.accessToken;
 
+      const requestParams = {};
+      if (params.search) {
+        console.log('entra en el if de search', params.search)
+        requestParams.search = params.search;
+      }
+
       const response = await apiBackend.get(`/user/get-tables`, {
+        params: requestParams,
         headers: {
           Authorization: `Bearer ${token}`,
         },

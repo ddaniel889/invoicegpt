@@ -65,6 +65,7 @@ const userSlices = createSlice({
     lastPayment: '',
     question: '',
     fatherNewBill:"",
+    fatherIdNewBill:"",
     totalPaginationTables:0,
     notes: [],
     typeContentAutomateSlice:"",
@@ -73,6 +74,7 @@ const userSlices = createSlice({
     selectedAutomateToDeleteSlice:"",
     tutorialAgain:false,
     currentTableNew:[],
+    tablesFiltered:[],
     globalSearch:'',
     isAppleOS:false,
     categories: [{
@@ -146,6 +148,9 @@ const userSlices = createSlice({
     },
     setFatherNewBill: (state, action) => {
       state.fatherNewBill = action.payload;
+    },
+    setFatherIdNewBill: (state, action) => {
+      state.fatherIdNewBill = action.payload;
     },
     setTypeContentAutomateSlice: (state, action) => {
       state.typeContentAutomateSlice = action.payload;
@@ -304,14 +309,18 @@ const userSlices = createSlice({
       })
 
       .addCase(getTables.fulfilled, (state, action) => {
-        state.assetsTable= []
-        state.contactsTable=[]
-        state.docsTable=[]
+        console.log('action.payload', action.payload)
+        if (action.payload?.search) state.tablesFiltered = action.payload?.tables
+        else{
+          console.log('entra en el else')
+          state.assetsTable= []
+          state.contactsTable=[]
+          state.docsTable=[]
         const rawTables = action.payload?.tables || [];
         state.tables = rawTables.map((t) => ({
           ...t,
           headers: [...t.headers], 
-        }));
+        }))}
       })
       .addCase(getTables.rejected, (state, action) => {
         state.error = action.payload?.error || "Error al eliminar tabla";
@@ -404,6 +413,7 @@ export const { setuser,
   setShowModal,
   setQuestion,
   setFatherNewBill,
+  setFatherIdNewBill,
   setTypeContentAutomateSlice,
   setSelectedAutomationDataSlice,
   setRoleAutomateSlice,

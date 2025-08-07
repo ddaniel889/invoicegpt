@@ -132,7 +132,9 @@ if(tableView?.parametersContacts?.length > 0 )  await dispatch(createVariable({v
 const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSelector((state) => state.contacts);
 
 
-
+  console.log('contactId', contactId)
+  console.log('contact', contact)
+  console.log('showNewContact', showNewContact)
   useEffect(() => {
     if (!showNewContact && contactId && !contact) {
       const fn = async () => {
@@ -154,7 +156,7 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
                 }
               }
 
-
+        console.log('response', response)
         setContactData({
           contactName: response.payload.contactName,
           companyEmail: response.payload.companyEmail,

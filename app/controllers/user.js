@@ -3546,19 +3546,26 @@ const deleteRowTableController = async (req, res) => {
 
 const getTablesController = async (req, res) => {
   try {
+    const { search } = req.query || {};
     const idFormated = req.user._id.split("_").pop();
 
     const selectedWorkspace = req.user?.selectedWorkspace || 'defaultworkspace'
 
     const db = await connectDB(`db_${selectedWorkspace}_table`);
 
+    let selector = {};  
+    if (search) {
+      selector.name = { $regex: `(?i)${search}` };
+    }
     const result = await db.find({
-      selector: {}
+      selector: selector
     });
-
+    console.log('search', search)
+    console.log('result', result.docs)
 
     return res.status(200).json({
-      tables: result.docs
+      tables: result.docs,
+      search: search
     });
   } catch (error) {
     console.error('Error obteniendo tablas:', error);

@@ -76,7 +76,7 @@ const NewBIll = ({ setShowNewBill,
 
   const { contact } = useSelector((state) => state.contacts);
   const navigate = useNavigate();
-  const { user, fatherNewBill } = useSelector((state) => state.user);
+  const { user, fatherNewBill, fatherIdNewBill } = useSelector((state) => state.user);
   const [hasNote, setHasNote] = useState(false);
   const [noteText, setNoteText] = useState("");
   const [isEditingNote, setIsEditingNote] = useState(false);
@@ -173,6 +173,12 @@ const NewBIll = ({ setShowNewBill,
       } else {
         fatherNewBill == "tables"
           ? navigate(`/admin/tables`)
+          :fatherNewBill == "chat"
+          ? navigate(`/admin/chat`)
+            : fatherNewBill === "chatId"
+    ? navigate(`/admin/chat/${fatherIdNewBill.agentId}/${fatherIdNewBill.chatId}`)
+    : fatherNewBill === "agentId"
+    ? navigate(`/admin/chat/${fatherIdNewBill}`)
           : navigate(`/admin/docs/${contactId}`);
       }
     }, 300); // Duración de la animación en CSS

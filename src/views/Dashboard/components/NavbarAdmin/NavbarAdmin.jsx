@@ -350,7 +350,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   // const { theme } = useSelector((state) => state.theme);
   // const { t } = useTranslation("navbarAdmin");
-  console.log('viendo los datos del user', user)
+  // console.log('viendo los datos del user', user)
   useEffect(() => {
     const getWorkspaces = async () => {
       await dispatch(getWorkspacesByIdAction({ userId: user?.id, }));
