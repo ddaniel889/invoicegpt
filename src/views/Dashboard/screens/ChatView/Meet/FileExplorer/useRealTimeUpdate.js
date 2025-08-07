@@ -1,6 +1,6 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
-import { setAppFileContent } from '../../../../../slices/docsSlices';
+import { setAppFileContent } from '../../../../../../slices/docsSlices';
 
 export const useRealTimeUpdate = (filePath, content, onUpdate) => {
   const dispatch = useDispatch();

@@ -1,10 +1,10 @@
 import React, { useRef, useEffect, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRealTimeUpdate } from './useRealTimeUpdate';
-import { saveAppFiles } from '../../../../../actions/docs';
+import { saveAppFiles } from '../../../../../../actions/docs';
 import Editor from '@monaco-editor/react';
 import styles from './MonacoEditor.module.css';
-import { setAppFileContent, setAppSelectedLines } from '../../../../../slices/docsSlices';
+import { setAppFileContent, setAppSelectedLines } from '../../../../../../slices/docsSlices';
 
 const activateMonacoJSXHighlighter = async (monacoEditor, monaco, language) => {
   try {

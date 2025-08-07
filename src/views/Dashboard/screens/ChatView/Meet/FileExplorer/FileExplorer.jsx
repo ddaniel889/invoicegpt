@@ -12,9 +12,9 @@ import {
   setAppSelectedFile, 
   setAppSelectedLines,
   setAppStatus,
-} from '../../../../../slices/docsSlices';
+} from '../../../../../../slices/docsSlices';
 
-import { saveAppFiles } from '../../../../../actions/docs';
+import { saveAppFiles } from '../../../../../../actions/docs';
 
 const createFileMap = async (projectId = 'react-basic') => {
   const map = new Map();

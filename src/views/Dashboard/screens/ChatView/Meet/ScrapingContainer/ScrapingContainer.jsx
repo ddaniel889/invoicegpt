@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import styles from "./ScrapingContainer.module.css";
-import { apiUrl } from '../../../../../apiBackend';
 
-import { templateSave } from '../../../../../actions/chat';
+import { apiUrl } from '../../../../../../apiBackend';
+import { templateSave } from '../../../../../../actions/chat';
+
 const IconPlus = () => <span>+</span>;
 const IconTrash = () => <span>🗑️</span>;
 const IconEdit = () => <span>✏️</span>;

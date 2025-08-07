@@ -26,6 +26,7 @@ const {
   meetDoc,
   meetGraph,
   meetGym,
+  meetUbi,
   meetImage,
   meetOnline,
   meetScraping,
@@ -36,6 +37,7 @@ const {
   meetEditItem,
   meetSearchItem,
 } = require("./meet");
+
 const { Token } = require("aws-sdk");
 
 
@@ -174,23 +176,29 @@ const meetGPT = async ({
       - online: Si el usuario te pide una conexión online o buscar cualquier cosa en internet
       - scraping: Si el usuario te pide un scraping de una página web o catalogo
       - other: Si no está buscando nada en especifico o no se puede determinar el tipo
+      
       Ordenes:
       - exit-agent: Si el usuario quiere salir de una automatización, documento, scraping, etc.. diciendo cualquier tipo como "salir", "parar", "desconectar", "terminar", "cancelar", "stop", "exit", "quit", "end", "finish", "no más", "basta", "ya no", "detener", "interrumpir"
-      Especiales:
+      
       - add-app: Si el usuario te pide crear una aplicación, web, app, sitio web, etc..
       - add-docs: Si el usuario te pide crear un documento, html, diseño, pdf, excel
+      - add-assets: Si el usuario te pide agregar un activo
+      - add-agents: Si el usuario te pide agregar un agente
+      - add-contacts: Si el usuario te pide agregar un contacto
+     
       - edit-docs: Si el usuario te pide editar un documento o parametro de él
       - edit-assets: Si el usuario te pife editar un activo o parametro de él
       - edit-contacts: Si el usuario te pide editar un contacto o parametro de él
       - edit-agents: Si el usuario te pide editar un agente o parametro de él
-      - add-assets: Si el usuario te pide agregar un activo
-      - add-contacts: Si el usuario te pide agregar un contacto
-      - add-agents: Si el usuario te pide agregar un agente
+      
       - search-docs: Si el usuario te pide un documento o quiere buscarlo
       - search-assets: Si el usuario te pide un activo, producto, servicio o quiere buscarlo
       - search-contacts: Si el usuario te pide un contacto o quiere buscarlo
       - search-agents: Si el usuario te pide un agente o quiere buscarlo
-      - gym: Cuando hable del gimnasio
+      
+      Especiales:
+      - gym: Cuando hable del 
+      - ubi: Dame una ubicación
       
       ${promptRAG}
       
@@ -310,7 +318,18 @@ const meetGPT = async ({
             chatId: chatId
           }
         })
-      } 
+      } else if (json_response?.type === 'ubi') {
+        await meetUbi({
+          res,
+          text: prompt,
+          type: 'ubi',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+      }
      
 
       else if (json_response?.type == 'api') {

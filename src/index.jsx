@@ -30,6 +30,7 @@ import Terms from "./views/Dashboard/screens/Terms/TermsAndConditions.jsx";
 import ContactForm from "./views/Dashboard/components/ContactForm/ContactForm.jsx";
 import FreeTrial from "./views/Dashboard/screens/FreeTrial/FreeTrial.jsx";
 import DashboardLogin from "./views/Dashboard/screens/DashboardLogin/DashboardLogin.jsx";
+import Instructions from "./views/Dashboard/screens/Instructions/Instructions.jsx";
 
 import Transactions from "./views/Dashboard/screens/Transactions/Transactions.jsx";
 import ArticlesTransactions from "./views/Dashboard/screens/ArticlesTransactions/ArticlesTransactions.jsx";
@@ -242,6 +243,7 @@ const Layout = () => {
           <Route path="/tables/:id/settings/*" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
           <Route path="/tables/:id" element={<PanelTemplateWrapper><Tables /></PanelTemplateWrapper>}></Route>
 
+          <Route path="/instructions" element={<PanelTemplateWrapper isOpenChat={true}><Instructions /></PanelTemplateWrapper>} />
 
           <Route path="/news" element={<PanelTemplateWrapper><NewsView /></PanelTemplateWrapper>}></Route>
           <Route path="/news/*" element={<PanelTemplateWrapper><NewsView /></PanelTemplateWrapper>}></Route>
