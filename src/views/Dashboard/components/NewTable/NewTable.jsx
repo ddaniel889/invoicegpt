@@ -123,8 +123,10 @@ const NewTable = () => {
              tags: tableData.tags })
       );
       let tables = [];
+
       const res = await dispatch(getTables());
       if (res.payload?.tables) {
+        console.log("res.payload.tables", res.payload.tables)
         tables = res.payload.tables;
       }
       console.log("tables", tables);

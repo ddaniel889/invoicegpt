@@ -75,17 +75,33 @@ const ItemNavigation = ({ items, typeContainer, father,setTypeState }) => {
         >
           <button onClick={() => {ref && handleScroll(ref) } } type="button"> 
           {Icon && (
-        <Icon
-          className={
-            activeId === id && father !== "asset"
-              ? id === "parameters"
+            father === "parameter" ? (
+              <div className={styles.iconContainer}>
+                 <Icon
+                className={
+                  activeId === id && father !== "asset"
+                    ? id === "parameters"
+                      ? styles.activeIconStoke
+                      : styles.activeIcon
+                    : id === "parameters"
+                      ? styles.iconStoke
+                      : styles.icon
+                }
+              />
+              </div>
+            ) : (
+              <Icon
+              className={
+                activeId === id && father !== "asset"
+                ? id === "parameters"
                 ? styles.activeIconStoke
                 : styles.activeIcon
-              : id === "parameters"
-              ? styles.iconStoke
-              : styles.icon
-          }
-        />
+                : id === "parameters"
+                ? styles.iconStoke
+                : styles.icon
+              }
+              />
+            )
       )}
             {label}
           </button>

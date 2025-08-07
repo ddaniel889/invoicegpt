@@ -74,6 +74,18 @@
         fill: #0D0D0D;
        
       }
+      .iconContainer{
+        background-color: #10A37F;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px;
+        border-radius: 6px;
+        svg{
+          color: #fff;
+          fill: #fff;
+        }
+      }
       .iconStoke{
         color: #0D0D0D;
          stroke:#0D0D0D

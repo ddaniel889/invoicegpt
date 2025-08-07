@@ -20,6 +20,7 @@ import { ReactComponent as Flag_of_China } from "../views/Dashboard/assets/Flag_
 export const countryFlags = [
   {
     value: "+34",
+    country: "España",
     label: (
       <>
         <Flag_of_Spain /> España
@@ -28,6 +29,7 @@ export const countryFlags = [
   },
   {
     value: "+58",
+    country: "Venezuela",
     label: (
       <>
         <Flag_of_Venezuela /> Venezuela
@@ -36,6 +38,7 @@ export const countryFlags = [
   },
   {
     value: "+54",
+    country: "Argentina",
     label: (
       <>
         <Flag_of_Argentina /> Argentina
@@ -44,6 +47,7 @@ export const countryFlags = [
   },
   {
     value: "+1",
+    country: "Estados Unidos",
     label: (
       <>
         <Flag_of_UnitedStates /> EE.UU.
@@ -52,6 +56,7 @@ export const countryFlags = [
   },
   {
     value: "+591",
+    country: "Bolivia",
     label: (
       <>
         <Flag_of_Bolivia /> Bolivia
@@ -60,6 +65,7 @@ export const countryFlags = [
   },
   {
     value: "+55",
+    country: "Brasil",
     label: (
       <>
         <Flag_of_Brasil /> Brasil
@@ -68,6 +74,7 @@ export const countryFlags = [
   },
   {
     value: "+56",
+    country: "Chile",
     label: (
       <>
         <Flag_of_Chile /> Chile
@@ -76,6 +83,7 @@ export const countryFlags = [
   },
   {
     value: "+593",
+    country: "Ecuador",
     label: (
       <>
         <Flag_of_Ecuador /> Ecuador
@@ -84,6 +92,7 @@ export const countryFlags = [
   },
   {
     value: "+592",
+    country: "Guyana",
     label: (
       <>
         <Flag_of_Guyana /> Guyana
@@ -92,6 +101,7 @@ export const countryFlags = [
   },
   {
     value: "+51",
+    country: "Perú",
     label: (
       <>
         <Flag_of_Peru /> Perú
@@ -100,6 +110,7 @@ export const countryFlags = [
   },
   {
     value: "+597",
+    country: "Surinam",
     label: (
       <>
         <Flag_of_Suriname /> Surinam
@@ -108,6 +119,7 @@ export const countryFlags = [
   },
   {
     value: "+598",
+    country: "Uruguay",
     label: (
       <>
         <Flag_of_Uruguay /> Uruguay
