@@ -18,26 +18,67 @@ import MessageTable from './MessageTable/MessageTable';
 import MessageImage from './MessageImage/MessageImage';
 import MessageAudio from './MessageAudio/MessageAudio';
 
-const Meet = ({ type }) => {
+const Meet = ({ type, message, messageContainerRef }) => {
   return (
     <>
-      {type === 'api' && <ApiPage />}
-      {type === 'scraping' && <ScrapingContainer />}
-      {type === 'app' && <FileExplorer />}
-      {type === 'online' && <HighlightedText />}
-      {type === 'viewer' && <ViewerContainer />}
+      {type === 'api' && <ApiPage
+        web={message.text}
+        timestamp={message.timestamp}
+        messageContainerRef={''}
+      />}
+      {type === 'scraping' && <ScrapingContainer
+        message={message}
+        messageContainerRef={''}
+      />}
+      {type === 'app' && <FileExplorer
+        appData={message.text}
+        onFileUpdate={() => { }}
+        appId={''}
+        onFolderSelect={() => { }}
+        onAppSelect={() => { }}
+        messageTimestamp={message.timestamp}
+      />}
+      {type === 'online' && <HighlightedText
+        text={message.text}
+        annotations={message.annotations}
+      />}
+      {type === 'viewer' && <ViewerContainer
+        message={message}
+      />}
 
-      {type === 'action' && <MessageAction />}
-      {type === 'automate' && <MessageAutomate />}
-      {type === 'automate1' && <MessageAutomate1 />}
-      {type === 'doc' && <MessageDoc />}
-      {type === 'bluetooth' && <MessageBluetooth />}
-      {type === 'watch' && <MessageWatch />}
-      {type === 'location' && <MessageLocation />}
-      {type === 'graph' && <MessageGraph />}
-      {type === 'table' && <MessageTable />}
-      {type === 'image' && <MessageImage />}    
-      {type === 'audio' && <MessageAudio />}
+      {type === 'action' && <MessageAction
+        message={message}
+      />}
+      {type === 'automate' && <MessageAutomate
+        message={message}
+      />}
+      {type === 'automate1' && <MessageAutomate1
+        message={message}
+      />}
+      {type === 'doc' && <MessageDoc
+        message={message}
+      />}
+      {type === 'bluetooth' && <MessageBluetooth
+        message={message}
+      />}
+      {type === 'watch' && <MessageWatch
+        message={message}
+      />}
+      {type === 'location' && <MessageLocation
+        message={message}
+      />}
+      {type === 'graph' && <MessageGraph
+        message={message}
+      />}
+      {type === 'table' && <MessageTable
+        message={message}
+      />}
+      {type === 'image' && <MessageImage
+        message={message}
+      />}
+      {type === 'audio' && <MessageAudio
+        message={message}
+      />}
     </>
   )
 };

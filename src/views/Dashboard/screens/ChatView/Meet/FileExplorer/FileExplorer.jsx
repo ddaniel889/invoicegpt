@@ -187,7 +187,14 @@ function encodeMapToBase64(map) {
   return btoa(unescape(encodeURIComponent(json))); 
 }
 
-function FileEditorApp({ appData = null, onFileUpdate = null, appId = null, onFolderSelect = null, onAppSelect = null, messageTimestamp = null }) {
+const FileEditorApp = ({ 
+  appData = null, 
+  onFileUpdate = null, 
+  appId = null, 
+  onFolderSelect = null, 
+  onAppSelect = null, 
+  messageTimestamp = null 
+}) => {
   const dispatch = useDispatch();
   const appFiles = useSelector(state => state.docs.app.files);
   const selectedFile = useSelector(state => state.docs.app.selectedFile);

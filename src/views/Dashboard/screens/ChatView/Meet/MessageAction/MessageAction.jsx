@@ -1,6 +1,6 @@
 import React from 'react';
 
-const MessageAction = () => {
+const MessageAction = ({ message }) => {
     return (
         <div className={`${styles.isAction} ${message.text.length >= 4 ? styles.big : ""}`} >
             {message.text.map((item, index) => (

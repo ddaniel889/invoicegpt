@@ -1,6 +1,7 @@
 import React from 'react';
+import styles from './MessageTable.module.css';
 
-const MessageTable = () => {
+const MessageTable = ({ message }) => {
     return (
         <div className={styles.isTable}>
             <p>

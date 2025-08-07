@@ -1,6 +1,7 @@
 import React from 'react';
+import styles from './MessageDoc.module.css';
 
-const MessageDoc = () => {
+const MessageDoc = ({ message }) => {
     return (
         <div className={styles.isDoc}>
             <div className={styles.isDocContainer}>

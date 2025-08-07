@@ -1,6 +1,7 @@
 import React from 'react';
+// import styles from './MessageGraph.module.css';
 
-const MessageGraph = () => {
+const MessageGraph = ({ message }) => {
     return (
         <div
             dangerouslySetInnerHTML={{
