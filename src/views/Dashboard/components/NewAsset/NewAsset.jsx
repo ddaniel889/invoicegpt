@@ -505,7 +505,9 @@ const {  contactTableId } = useSelector((state) => state.contacts);
     ? `/admin/chat/${idFatherNewAsset.agentId}/${idFatherNewAsset.chatId}`
     : fatherNewAsset === "agentId"
     ? `/admin/chat/${idFatherNewAsset}`
-    : null;
+    : fatherNewAsset !== null
+    ? `/admin/${fatherNewAsset}`
+    : `/admin/tables`;
 
   const handleCloseNewClient = () => {
 

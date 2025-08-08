@@ -70,7 +70,7 @@ import { getContactsStatusViewed } from "../../../../actions/contacts";
 import { createVariable, getAllNotifications, getTableDataFiltered, getTables, getVariable, selectedWorkspaceUserId, updateAccount } from "../../../../actions/user";
 import AudioWaves from "../AudioWaves/AudioWaves";
 
-import { setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
+import { setFatherNewBill, setGlobalSearch, setShowModal } from "../../../../slices/userSlices";
 import ExploreCommuniti from "../../screens/ChatView/ExploreCommuniti/ExploreCommuniti.jsx";
 
 import HelpPopup from "../../../../components/HelpPopup/HelpPopup";
@@ -86,6 +86,8 @@ import { setTheme, setThemeColor } from "../../../../slices/themeSlices";
 
 import TableSkeleton from "../TablesComponents/TypedTable/TableSkeleton2";
 import NewTable from "../NewTable/NewTable.jsx";
+import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices.js";
+import { setFatherNewContact } from "../../../../slices/contactsSlices.js";
 
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
@@ -317,11 +319,14 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const { paramModal, user, showNotification, showAutomation, isWorkBackend,
     typeContentAutomateSlice, selectedAutomationDataSlice, roleAutomateSlice, selectedAutomateToDeleteSlice,
-    globalSearch, tables, tableDataMap, assetsTable, contactsTable, docsTable } = useSelector(
+    globalSearch, tables, tableDataMap, assetsTable, contactsTable, docsTable,tablesFiltered } = useSelector(
       (state) => state.user,
       shallowEqual
     );
 
+  useEffect(() => {
+    dispatch(getTables({search: globalSearch}))
+  }, [globalSearch])
 
   const [isHoverMixedTable, setIsHoverMixedTable] = useState(false);
 
@@ -1174,6 +1179,18 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
   const clickTimeout = useRef(null);
 
+  // Función para extraer el nombre después de /admin/ en la URL
+  const getCurrentSection = () => {
+    const pathSegments = location.pathname.split('/');
+    const adminIndex = pathSegments.findIndex(segment => segment === 'admin');
+    
+    if (adminIndex !== -1 && adminIndex + 1 < pathSegments.length) {
+      return pathSegments[adminIndex + 1];
+    }
+    
+    return null; // Retorna null si no hay nada después de /admin/
+  };
+
   return (
     <>
       {isOpenNews && (
@@ -1296,7 +1313,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                       type="button"
                     >
                       {t('allSingular')}
-                      {selected == 1 && <span>{(assetsTable.length + contactsTable.length + docsTable.length + filteredMenuOptions.length) || 0}</span>}
+                      {selected == 1 && <span>{(assetsTable.length + contactsTable.length + docsTable.length + filteredMenuOptions.length + tablesFiltered.length) || 0}</span>}
                     </button>
                   </React.Fragment>
                   <React.Fragment >
@@ -1332,7 +1349,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                       type="button"
                     >
                       {t('otherTables')}
-                      {selected == 4 && <span>{docsTable.length || 0}</span>}
+                      {selected == 4 && <span>{tablesFiltered.length || 0}</span>}
                     </button>
                   </React.Fragment>
                 </div>
@@ -1345,7 +1362,13 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                       key={index}
                       className={styles.NavarSearchExpandItem}
                     >
-                      <div className={styles.NavarSearchExpandItemContent}>
+                      <div className={styles.NavarSearchExpandItemContent} onClick={() => {
+                            // dispatch(setAsset(item));
+                            console.log('getCurrentSection', getCurrentSection())
+                            dispatch(setFatherNewAsset(getCurrentSection()))
+                            navigate(`/admin/assets/${item._id}`, { state: { backgroundLocation: location } });
+                            dispatch(setGlobalSearch(""))
+                      }}>
                         <div className={`${styles.NavarSearchExpandItemIcon}`} >
                           <ProfileModalTemplate
                             type={'navbarAdmin'}
@@ -1381,7 +1404,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                       key={index}
                       className={styles.NavarSearchExpandItem}
                     >
-                      <div className={styles.NavarSearchExpandItemContent}>
+                      <div className={styles.NavarSearchExpandItemContent} onClick={() => {
+                            // dispatch(setContact(item));
+                            dispatch(setFatherNewContact(getCurrentSection()))
+                            navigate(`/admin/contacts/${item._id}`, { state: { backgroundLocation: location } });
+                            dispatch(setGlobalSearch(""))
+                      }}>
                         <div className={`${styles.NavarSearchExpandItemIcon} ${styles.darkColor}`}>
                           <ProfileModalTemplate
                             type={'navbarAdmin'}
@@ -1410,21 +1438,50 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
                   ))}
                 </ul>
               )}
-              {docsTable.length > 0 && (selected == 1 || selected == 4) && (
+              {docsTable.length > 0 && (selected == 1) && (
                 <ul>
-                  <h4>{t('otherTables')}</h4>
+                  <h4>{t('documents')}</h4>
                   {docsTable.map((item, index) => (
                     <li
                       key={index}
                       className={styles.NavarSearchExpandItem}
                     >
-                      <div className={styles.NavarSearchExpandItemContent}>
+                      <div className={styles.NavarSearchExpandItemContent} onClick={() => {
+                            dispatch(setFatherNewBill(getCurrentSection()))
+                            navigate(`/admin/docs/${undefined}/${item._id}`);
+                            dispatch(setGlobalSearch(""))
+                      }}>
                         <div className={styles.NavarSearchExpandItemIcon}>
                           {item.icon}
                         </div>
                         <div className={styles.NavarSearchExpandItemContentText}>
                           <b className={styles.NavarSearchExpandItemContentTextTitle}>
                             {item.documentTitle}
+                          </b>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+               {tablesFiltered.length > 0 && (selected == 1 || selected == 4) && (
+                <ul>
+                  <h4>{t('otherTables')}</h4>
+                  {tablesFiltered.map((item, index) => (
+                    <li
+                      key={index}
+                      className={styles.NavarSearchExpandItem}
+                    >
+                      <div className={styles.NavarSearchExpandItemContent} onClick={() => {
+                        navigate(`/admin/tables/${item._id}`);
+                        dispatch(setGlobalSearch(""))
+                      }}>
+                        <div className={styles.NavarSearchExpandItemIcon}>
+                          {item.icon}
+                        </div>
+                        <div className={styles.NavarSearchExpandItemContentText}>
+                          <b className={styles.NavarSearchExpandItemContentTextTitle}>
+                            {item.name}
                           </b>
                         </div>
                       </div>

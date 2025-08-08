@@ -446,20 +446,55 @@ export const ChatBody = ({
     return formattedText || '';
   };
 
-  const parseText = (text) => {
-    const regex = /(@\w*)/g;
-    const parts = text.split(regex);
+  // Función para calcular la posición del popup
+  const calculatePopupPosition = () => {
+    const containerWidth = 300; // Ancho del contenedor
+    const popupWidth = 200; // Ancho mínimo del popup
+    const windowWidth = window.innerWidth;
+    const element = contactsRef.current;
 
+    console.log('windowWidth', windowWidth)
+    console.log('containerWidth', containerWidth)
+    console.log('element', element)
+
+    if (element) {
+      const rect = element.getBoundingClientRect();
+      const spaceToRight = windowWidth - rect.right;
+      console.log('rect', rect)
+      console.log('spaceToRight', spaceToRight)
+
+      // Si hay menos de 300px al borde derecho, posicionar a la derecha
+      if (spaceToRight < containerWidth) {
+        return {
+          // left: "auto",
+          // right: "0",
+          // transform: "translateX(100%)"
+        };
+      }
+    }
+
+    return {
+      left: "0",
+      right: "auto",
+      transform: "none"
+    };
+  };
+
+  const parseText = (text) => {
+    const regex = /(?:^|\s)(@\w*)/g;
+    const parts = text.split(regex);
+    console.log('parts', parts)
     return parts.map((part, index) => {
       // Verificar que empiece con @ Y que tenga espacio antes o sea el primer carácter
       // console.log('part', part)
       // console.log('index', index)
+      // console.log('(index + 1) / 2) - 1', ((index + 1) / 2) - 1)
       // console.log('part.startsWith(@)', part?.startsWith('@'))
       // console.log('parts[index - 1].endsWith()', parts[index - 1]?.endsWith(' '))
       // console.log('parts[index - 1] === " "', parts[index - 1] === ' ')
       // console.log('text.startsWith(part)', text?.startsWith(part))
       // console.log('index === 0', index === 0)
-      if (part.startsWith('@') && (index === 0 || (index > 0 && (parts[index - 1].endsWith(' ') || parts[index - 1] === ' ')) || text.startsWith(part))) {
+      if (part.startsWith('@')) {
         // console.log('part', part)
         return (
           <span
@@ -492,7 +527,7 @@ export const ChatBody = ({
                   }
                 }
               }}
-            > 
+            >
               {part}
             </span>
             {showMiniProfileModal === ((index + 1) / 2) - 1 && (
@@ -501,16 +536,18 @@ export const ChatBody = ({
                 item={itemsSelected[((index + 1) / 2) - 1]}
                 showMiniProfileModal={showMiniProfileModal}
                 index={((index + 1) / 2) - 1}
-                name={itemsSelected[((index + 1) / 2) - 1]?.name ? itemsSelected[((index + 1) / 2) - 1].name : 
-                  itemsSelected[((index + 1) / 2) - 1].contactName ? itemsSelected[((index + 1) / 2) - 1].contactName :
-                  itemsSelected[((index + 1) / 2) - 1].documentTitle ? itemsSelected[((index + 1) / 2) - 1].documentTitle :
+                name={itemsSelected[((index + 1) / 2) - 1] &&
+                  (itemsSelected[((index + 1) / 2) - 1]?.name ? itemsSelected[((index + 1) / 2) - 1].name :
+                  itemsSelected[((index + 1) / 2) - 1]?.contactName ? itemsSelected[((index + 1) / 2) - 1].contactName :
+                  itemsSelected[((index + 1) / 2) - 1]?.documentTitle ? itemsSelected[((index + 1) / 2) - 1].documentTitle :
                   "stateStripe" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre del documento" :
                   "accessPermitType" in itemsSelected[((index + 1) / 2) - 1] ? "Elemento" :
                   "hidden" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre de variable" :
                   "substitute" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre del Activo" :
                   "contactName" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre de la Cuenta" :
-                  ""}
-                email={itemsSelected[((index + 1) / 2) - 1]?.companyEmail ? itemsSelected[((index + 1) / 2) - 1].companyEmail : 
+                  "")}
+                email={itemsSelected[((index + 1) / 2) - 1] &&
+                  (itemsSelected[((index + 1) / 2) - 1]?.companyEmail ? itemsSelected[((index + 1) / 2) - 1].companyEmail :
                   itemsSelected[((index + 1) / 2) - 1].description ? itemsSelected[((index + 1) / 2) - 1].description :
                   "substitute" in itemsSelected[((index + 1) / 2) - 1] ? "Descripción" :
                   itemsSelected[((index + 1) / 2) - 1].category ? itemsSelected[((index + 1) / 2) - 1].category :
@@ -519,11 +556,34 @@ export const ChatBody = ({
                  "accessPermitType" in itemsSelected[((index + 1) / 2) - 1] ? "Numero de parámetros" :
                  "hidden" in itemsSelected[((index + 1) / 2) - 1] ? "Descripción" :
                  "contactName" in itemsSelected[((index + 1) / 2) - 1] ? "Email address" :
-                   ""}
+                   "")}
                 imageUrl={itemsSelected[((index + 1) / 2) - 1]?.image ? itemsSelected[((index + 1) / 2) - 1].image : emptyImage}
               />
             )
             }
+
+{containsArroba && index == parts.length -2 && (
+                  <ContactsPopup
+                    ref={contactsRef}
+                    handleSelectItem={handleSelectItem}
+                    type={"chat"}
+                    inputValue={inputValue.split("@").pop()}
+                    customStyle={{
+                      top: "initial",
+                      bottom: "100%",
+                      width: "auto",
+                      padding: "4px",
+                      maxWidth: "500px",
+                      background: "#fafafa",
+                      boxShadow: "0 2px 10px #0000001a",
+                      gap: "0px",
+                      pointerEvents: 'auto',
+                      minWidth: "200px",
+                      ...calculatePopupPosition()
+                    }}
+                    handleClickFocus={handleClickFocus}
+                  />
+                )}
           </span>
         );
       }
@@ -539,7 +599,7 @@ export const ChatBody = ({
 
   const handleClickFocus = () => {
     textareaRef.current?.focus();
-   
+
   };
 
 
@@ -2960,7 +3020,7 @@ export const ChatBody = ({
                                 <Meet
                                   type="watch"
                                   message={message}
-                                />  
+                                />
                               ) : message.isBluetooth ? (
                                 <Meet
                                   type="bluetooth"
@@ -3160,8 +3220,8 @@ export const ChatBody = ({
                   }
                 }}
               >
-                {console.log('containsArroba', containsArroba)}
-                {containsArroba && (
+                {/* {console.log('containsArroba', containsArroba)} */}
+                {/* {containsArroba && (
                   <ContactsPopup
                     ref={contactsRef}
                     handleSelectItem={handleSelectItem}
@@ -3179,7 +3239,7 @@ export const ChatBody = ({
                     }}
                     handleClickFocus={handleClickFocus}
                   />
-                )}
+                )} */}
                 {inputValue && (
                   <div
                     style={{
@@ -3830,13 +3890,13 @@ const ChatView = ({ }) => {
     setSelectedItemActive(true)
     setContainsArroba(false)
     const prev = inputValue.split("@").slice(0, -1).join("@")
-    setInputValue(`${prev}@${item.name ? item.name : item.contactName ? item.contactName : 
+    setInputValue(`${prev}@${item.name ? item.name : item.contactName ? item.contactName :
        item.documentTitle ? item.documentTitle : "not found"}`)
     setSelectItemCount(selectItemCount + 1)
     setItemsSelected([...itemsSelected, item])
 
     // <p>{item.name ? item.name : "category" in item ? "Nombre del Activo": "accessPermitType" in item ? "Elemento" :
-    //   item.contactName ? item.contactName : "contactName" in item ? "Nombre de la Cuenta" : 
+    //   item.contactName ? item.contactName : "contactName" in item ? "Nombre de la Cuenta" :
     //   item.documentTitle ? item.documentTitle : "stateStripe" in item ? "Nombre del documento" :
     //   "hidden" in item ? "Nombre de variable" : ""}</p>
 
@@ -4389,7 +4449,7 @@ const ChatView = ({ }) => {
     setMenuOpenChat(!menuOpenChat);
   };
 
-console.log('arrobaCount',arrobaCount)
+
 
   // Función para restar uno al arrobaCount cuando se borra un @
   const decrementArrobaCount = () => {
@@ -4403,13 +4463,17 @@ console.log('arrobaCount',arrobaCount)
 
   // useEffect para detectar cuando se borra un @ específicamente
   useEffect(() => {
+    // console.log('arrobaCount',arrobaCount)
+    // console.log('selectItemCount', selectItemCount)
+    // console.log('itemsSelected', itemsSelected)
+
     // Si el backup tiene más caracteres que el input actual, significa que se borró algo
     if (inputValueBackup.length > inputValue.length) {
       // Encontrar qué caracteres se eliminaron
       const deletedChars = []
       let i = 0
       let j = 0
-      
+
       while (i < inputValueBackup.length && j < inputValue.length) {
         if (inputValueBackup[i] === inputValue[j]) {
           i++
@@ -4420,20 +4484,20 @@ console.log('arrobaCount',arrobaCount)
           i++
         }
       }
-      
+
       // Agregar los caracteres restantes del backup (si los hay)
       while (i < inputValueBackup.length) {
         deletedChars.push(inputValueBackup[i])
         i++
       }
-      
+
       // Verificar si entre los caracteres eliminados hay un @
       if (deletedChars.includes('@')) {
         console.log('Se detectó eliminación de @, decrementando arrobaCount')
-        decrementArrobaCount()
+        // decrementArrobaCount()
       }
     }
-    
+
     // Actualizar el backup con el valor actual para la próxima comparación
     setInputValueBackup(inputValue)
   }, [inputValue])
@@ -4448,14 +4512,15 @@ console.log('arrobaCount',arrobaCount)
       const countArroba = (text) => {
         const parts = text.split(/(@\w*)/);
         let count = 0;
-        console.log("comienza una nueva iteracion")
+        // console.log("comienza una nueva iteracion")
         for (let i = 0; i < parts.length; i++) {
           const part = parts[i];
-          console.log('part', part)
-          console.log('part.startsWith("@")', part.startsWith('@'))
-          console.log('i === 0', i === 0)
-          console.log('i === 1 && parts[i - 1] === ""', i === 1 && parts[i - 1] === "")
-          console.log('i > 0 && parts[i - 1].endsWith(" ")', i > 0 && parts[i - 1].endsWith(' '))
+          // console.log('part', part)
+          // console.log('part.startsWith("@")', part.startsWith('@'))
+          // console.log('i === 0', i === 0)
+          // console.log('i === 1 && parts[i - 1] === ""', i === 1 && parts[i - 1] === "")
+          // console.log('i > 0 && parts[i - 1].endsWith(" ")', i > 0 && parts[i - 1].endsWith(' '))
+          // console.log("itemsSelected",itemsSelected)
           if (part.startsWith('@') && (i === 0 || (i === 1 && parts[i - 1] === "") || (i > 0 && parts[i - 1].endsWith(' ')))) {
             count++;
           }
@@ -4463,23 +4528,30 @@ console.log('arrobaCount',arrobaCount)
         return count;
       };
       const currentCount = countArroba(inputValue)
-      console.log('currentCount', currentCount)
-      console.log('arrobaCount', arrobaCount)
+      // console.log('selectItemCount', selectItemCount)
+      // console.log('itemsSelected', itemsSelected.length)
       if (currentCount < arrobaCount) {
         // Se detectó que se eliminó un @, llamar a la función para decrementar
         // decrementArrobaCount()
-        setSelectItemCount(selectItemCount - 1)
         setArrobaCount(arrobaCount)
+    //     console.log('currentCount', currentCount)
+    //     console.log('arrobaCount', arrobaCount)
+    //      console.log('selectItemCount', selectItemCount)
+    // console.log('itemsSelected', itemsSelected)
+        if(currentCount < selectItemCount){
+
+          setSelectItemCount(selectItemCount - 1)
         let newItemsSelected = [...itemsSelected]
         newItemsSelected = newItemsSelected.slice(0, -1)
         setItemsSelected([...newItemsSelected])
       }
+    }
       setArrobaCount(currentCount)
       if (currentCount > selectItemCount) {
-        console.log('entra en el if')
+        // console.log('entra en el if')
         setContainsArroba(true)
       } else {
-        console.log('entra en el else')
+        // console.log('entra en el else')
         setContainsArroba(false)
       }
     } else {

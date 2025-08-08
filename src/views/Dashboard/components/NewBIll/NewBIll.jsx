@@ -176,10 +176,15 @@ const NewBIll = ({ setShowNewBill,
           :fatherNewBill == "chat"
           ? navigate(`/admin/chat`)
             : fatherNewBill === "chatId"
-    ? navigate(`/admin/chat/${fatherIdNewBill.agentId}/${fatherIdNewBill.chatId}`)
-    : fatherNewBill === "agentId"
-    ? navigate(`/admin/chat/${fatherIdNewBill}`)
-          : navigate(`/admin/docs/${contactId}`);
+            ? navigate(`/admin/chat/${fatherIdNewBill.agentId}/${fatherIdNewBill.chatId}`)
+              : fatherNewBill === "agentId"
+              ? navigate(`/admin/chat/${fatherIdNewBill}`)
+              : fatherNewBill === "home"
+                 ? navigate(`/admin/home`)
+                 : fatherNewBill !== null
+                 ? navigate(`/admin/${fatherNewBill}`)
+                        : navigate(`/admin/tables`)
+          // : navigate(`/admin/docs/${contactId}`);
       }
     }, 300); // Duración de la animación en CSS
   };
