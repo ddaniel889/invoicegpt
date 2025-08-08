@@ -1,12 +1,23 @@
 import React from 'react';
 import styles from './MessageTable.module.css';
+import { useRef } from 'react';
+
+import DynamicTable from '../../../../components/DynamicTable/DynamicTable';
+
+import TableSkeleton from '../../../../components/TablesComponents/TypedTable/TableSkeleton2';
 
 const MessageTable = ({ message }) => {
+
+    const dynamicTableRef = useRef(null);
+
     return (
         <div className={styles.isTable}>
             <p>
                 {message.text.text}
             </p>
+            {true ? (
+                <TableSkeleton />
+            ) : (
             <DynamicTable
                 columns={[
                     {
@@ -68,6 +79,7 @@ const MessageTable = ({ message }) => {
                 typeTable={'contacts'}
                 saveTable={true}
             />
+            )}
         </div>
     )
 }

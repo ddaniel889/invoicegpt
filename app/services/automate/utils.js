@@ -668,7 +668,16 @@ entienda un joven de 7 años.
   }
 
   const dbChat = await connectDB(`db_${userId}_chat`)
-  let chat = await dbChat.get(chatId)
+  
+  console.log('chatId', chatId)
+  let chat = await dbChat.find({
+    selector: {
+      _id: chatId
+    }
+  })
+
+
+  console.log('chat', chat)
 
   if (!chat) {
     return false

@@ -1,11 +1,67 @@
 import React from 'react';
 import styles from './MessageLocation.module.css';
 
-const MessageLocation = () => {
-    return (
-        <div className={styles.isUbi}>
-            Categorias
+const MessageLocation = ({ message }) => {
 
+    const LocationCategories = () => {
+
+        // const categories = [{
+        //     name: "Restaurantes",
+        //     icon: <IconRestaurant />,
+        // }, {
+        //     name: "Cafeterias",
+        //     icon: <IconCafeteria />,
+        // }, {
+        //     name: "Parking",
+        //     icon: <IconParking />,
+        // }, {
+        //     name: "Gasolineras",
+        //     icon: <IconGasolinera />,
+        // }, {
+        //     name: "Transporte público",
+        //     icon: <IconTransportePublico />,
+        // }, {
+        //     name: "Estaciones de tren",
+        //     icon: <IconTren />,
+        // }, {
+        //     name: "Hospitales",
+        //     icon: <IconHospital />,
+        // }, {
+        //     name: "Farmacias",
+        //     icon: <IconFarmacia />,
+        // }, {
+        //     name: "Centro comerciales",
+        //     icon: <IconCentroComercial />,
+        // }, {
+        //     name: "Bancos",
+        //     icon: <IconBanco />,
+        // }, {
+        //     name: "Tallares",
+        //     icon: <IconTallare />,
+        // }, {
+        //     name: "Escuelas",
+        //     icon: <IconEscuela />,
+        // }, {
+        //     name: "Museos",
+        //     icon: <IconMuseo />,
+        // }, {
+        //     name: "Atracciones turísticas",
+        //     icon: <IconAtraccionesTuristicas />,
+        // }, {
+        //     name: "Parques",
+        //     icon: <IconParque />,
+        // }, {
+        //     name: "Hoteles",
+        //     icon: <IconHotel />,
+        // }, {
+        //     name: "Aeropuertos",
+        //     icon: <IconAeropuerto />,
+        // }, {
+        //     name: "Empresas",
+        // }]
+
+
+        return (
             <div>
 
                 Restaurantes
@@ -28,6 +84,17 @@ const MessageLocation = () => {
                 Empresas
                 Embajadaass
             </div>
+        )
+    }
+
+
+    return (
+        <div className={styles.isLocation}>
+            Categorias
+
+            {true ? (
+                <LocationCategories />
+            ) : null}
 
             <div>
                 mapa ubi

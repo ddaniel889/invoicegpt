@@ -1,3 +1,25 @@
+import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+// import { IconDelete, IconSearch, IconView, IconLock, IconAutomate, IconEdit, IconPlus, IconClock, IconStar, IconField, IconChat, IconShare, IconPhone, IconEmail, IconAttach, IconLocation, IconAgent } from "@tabler/icons-react";
+import styles from "./ViewerContainer.module.css";
+
+import { ReactComponent as IconDelete } from "../../assets/icon-delete.svg"
+import { ReactComponent as IconSearch } from "../../assets/icon-search.svg"
+import { ReactComponent as IconView } from "../../assets/icon-view.svg"
+import { ReactComponent as IconLock } from "../../assets/icon-lock.svg"
+import { ReactComponent as IconAutomate } from "../../assets/icon-automate.svg"
+import { ReactComponent as IconEdit } from "../../assets/icon-edit.svg"
+import { ReactComponent as IconPlus } from "../../assets/icon-plus.svg"
+
+import { ReactComponent as IconTag } from "../../assets/icon-tag.svg"
+import { ReactComponent as IconSend } from "../../assets/icon-tag.svg"
+import { ReactComponent as IconEmail } from "../../assets/icon-tag.svg"
+import { ReactComponent as IconPrint } from "../../assets/icon-tag.svg"
+import { ReactComponent as IconCopy } from "../../assets/icon-tag.svg"
+import { ReactComponent as IconDownload } from "../../assets/icon-tag.svg"
+import { ReactComponent as IconShare } from "../../assets/icon-tag.svg"
+import { ReactComponent as IconAttach } from "../../assets/icon-attach.svg"
+import { ReactComponent as IconLocation } from "../../assets/icon-location.svg"
 
 const ViewerContainer = ({ message }) => {
     const navigate = useNavigate()
@@ -67,6 +89,7 @@ const ViewerContainer = ({ message }) => {
 
     return (
         <div className={styles.viewerSection}>
+            Tipo: |{type}|
             <div className={styles.viewerContainerSearch}>
                 <p>
                     {title}

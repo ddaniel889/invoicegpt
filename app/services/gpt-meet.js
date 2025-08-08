@@ -1,12 +1,12 @@
 const axios = require("axios");
 const { v4: uuidv4 } = require('uuid');
 
-const { 
-  extractCodeBlocks, 
+const {
+  extractCodeBlocks,
 } = require("./automate/utils");
 
 
-const { sendTextData, sendRealTime,getTokensById,getUserById,updateAccount,updateTokens } = require('./processChat.js');
+const { sendTextData, sendRealTime, getTokensById, getUserById, updateAccount, updateTokens } = require('./processChat.js');
 const {
   createApiScraping,
   cancelApiScraping,
@@ -26,7 +26,8 @@ const {
   meetDoc,
   meetGraph,
   meetGym,
-  meetUbi,
+  meetDeliver,
+  meetLocation,
   meetImage,
   meetOnline,
   meetScraping,
@@ -36,6 +37,8 @@ const {
   meetDeleteItem,
   meetEditItem,
   meetSearchItem,
+  meetTimer,
+meetChronometer
 } = require("./meet");
 
 const { Token } = require("aws-sdk");
@@ -63,54 +66,72 @@ const meetGPT = async ({
 
       const skProjRegex = /^sk-proj-[A-Za-z0-9-_]{100,}$/;
       const skClaudeRegex = /^sk-ant-api\d{2}-[A-Za-z0-9_-]{60,}$/;
+      const skGeminiRegex = /^sk-gemini-[A-Za-z0-9_-]{60,}$/;
 
-      if (skProjRegex.test(prompt) || skClaudeRegex.test(prompt)) {
+
+      if (skProjRegex.test(prompt) || skClaudeRegex.test(prompt) || skGeminiRegex.test(prompt)) {
 
         let tokenObject = {}
-        skProjRegex.test(prompt) ? tokenObject = {token: prompt, type:"gpt"} 
-        : tokenObject = {token: prompt, type:"claudeAnthropic"}
+        skProjRegex.test(prompt) ? tokenObject = { token: prompt, type: "gpt" }
+          : tokenObject = { token: prompt, type: "claudeAnthropic" }
         let text
-        
+
         const tokens = await getTokensById(id)
-        
-        if(!tokens.tokens.find(tok => tok.token == tokenObject.token)){
 
-        const userData = await getUserById(id)
-        
-        const updated =  await updateAccount({
+        console.log('tokens', tokens)
+
+        if (!tokens?.tokens?.find(tok => tok.token == tokenObject.token)) {
+
+          await updateTokens({
+            data: {
+              ...tokens,
+              tokens: [{ token: tokenObject.token, active: true, type: tokenObject.type }, ...(tokens?.tokens?.map(tok => { return { token: tok.token, active: false, type: tok.type } }) || [])],
+            },
+            id
+          })
+
+
+          console.log('tokens 1234', id)
+          const userData = await getUserById(id)
+
+          console.log('userData', userData)
+
+          const updated = await updateAccount({
+            data: {
+              ...userData,
+              tokenGPT: tokenObject.token
+            },
+          })
+
+
+
+
+          text = `El token ha sido ingresado correctamente. ¡Acceso autorizado! 🎉`
+
+        } else {
+          text = `El token ya ha sido introducido`
+        }
+
+
+
+        await sendTextData({
+          res,
+          // text,
           data: {
-            ...userData,
-            tokenGPT: tokenObject.token
+            text,
+            status: 200
           },
-        })
-        
-        await updateTokens({
-          data: {
-            ...tokens,
-            tokens: [{ token: tokenObject.token, active: true, type: tokenObject.type }, ...(tokens?.tokens?.map(tok => { return { token: tok.token, active: false, type:tok.type } }) || [])],
-          },
-          id
+          type: 'token'
         })
 
-         text = `El token ha sido ingresado correctamente. ¡Acceso autorizado! 🎉`
-        
-      } else {
-         text = `El token ya ha sido introducido`
-      }
-      await sendTextData({
-        res,
-        text,
-        type: 'text'
-      })
+        resolve({
+          success: false,
+          text: text
+        });
 
-      resolve({
-        success: false,
-        text: text
-      });
-
-      return false
+        return false
       }
-      
+
 
 
       if (typeof prompt === 'string' && prompt?.startsWith('fn-')) {
@@ -123,8 +144,12 @@ const meetGPT = async ({
 
         sendTextData({
           res,
-          text,
-          type: 'text'
+          // text,
+          data: {
+            text,
+            status: 401
+          },
+          type: 'token'
         })
 
         resolve({
@@ -197,9 +222,13 @@ const meetGPT = async ({
       - search-agents: Si el usuario te pide un agente o quiere buscarlo
       
       Especiales:
+      - food: Cuando hable del food, comida, etc..
       - gym: Cuando hable del 
-      - ubi: Dame una ubicación
-      
+      - location:  Si el usuario quiere una ubicación, quiere ver un mapa, o la ubicación de algo.
+      - deliver: Si el usuario quiere pedir un delivery o un pedido, o en un restaurante.
+      - news: Si el usuario quiere saber las noticias de algo.
+      - timer: Si el usuario quiere saber el tiempo, o la temperatura de una ciudad.
+      - chronometer: Si el usuario quiere un cronometro, temporizador, alarma o cuenta atrás.
       ${promptRAG}
       
       Devuelveme el JSON completo, no me devuelvas nada más.
@@ -292,12 +321,16 @@ const meetGPT = async ({
           conf: {
             userId: id,
             agentId: agentId,
-            chatId: chatId
+            chatId: chatId,
+            docId: docId,
+            token: token,
+            agent: agent,
+            // prompt: prompt
           }
         })
       } else if (appId || json_response?.type === 'add-app') {
 
-        await meetApp({ 
+        await meetApp({
           res,
           prompt,
           type: 'add-app',
@@ -309,7 +342,20 @@ const meetGPT = async ({
           }
         })
 
-      } else if (json_response?.type === 'gym') {
+      }  else if (json_response?.type === 'deliver') {
+
+        await meetDeliver({
+          res,
+          prompt,
+          type: 'deliver',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId,
+          }
+        })
+
+      }  else if (json_response?.type === 'gym') {
         await meetGym({
           res,
           text: prompt,
@@ -320,8 +366,30 @@ const meetGPT = async ({
             chatId: chatId
           }
         })
-      } else if (json_response?.type === 'ubi') {
-        await meetUbi({
+      } else if (json_response?.type === 'location') {
+        await meetLocation({
+          res,
+          text: prompt,
+          type: 'location',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+      }  else if (json_response?.type === 'timer') {
+        await meetTimer({
+          res,
+          text: prompt,
+          type: 'ubi',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId
+          }
+        })
+      }  else if (json_response?.type === 'chronometer') {
+        await meetChronometer({
           res,
           text: prompt,
           type: 'ubi',
@@ -332,7 +400,10 @@ const meetGPT = async ({
           }
         })
       }
-     
+
+      
+
+
 
       else if (json_response?.type == 'api') {
         await meetApi({
@@ -368,7 +439,7 @@ const meetGPT = async ({
           prompt,
           type: 'scraping',
           conf: {
-            userId: id, 
+            userId: id,
             agentId: agentId,
             chatId: chatId,
             scrapId: scrapId
@@ -388,7 +459,7 @@ const meetGPT = async ({
             chatId: chatId
           }
         })
-      
+
       } else if (json_response?.type === 'audio') {
 
 
@@ -455,7 +526,7 @@ const meetGPT = async ({
         })
       } else if (json_response?.type === 'other') {
 
-     
+
 
         await meetOther({
           res,
@@ -486,7 +557,8 @@ const meetGPT = async ({
           res,
           prompt,
           data: json_response,
-          type: 'search-assets',
+          // type: 'search-assets',
+          type: json_response?.type,
           conf: {
             userId: id,
             agentId: agentId,
@@ -582,7 +654,7 @@ const fnPrompt = async ({
       case 'cancelDoc':
         cancelDoc({ res, userId: id, chatId, timestamp, })
         break
-      
+
     }
 
     resolve({
