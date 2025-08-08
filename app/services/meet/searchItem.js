@@ -1,5 +1,4 @@
-const axios = require("axios");
-const { extractCodeBlocks, connectDB } = require("../automate/utils");
+const { connectDB } = require("../automate/utils");
 const { sendTextData } = require("../processChat.js");
 
 
@@ -19,6 +18,8 @@ const meetSearchItem = async ({
 
         const typeItem = type.split('-')[1]
 
+        console.log('typeItem', typeItem)
+
         const db = await connectDB(`db_${userId}_${typeItem}`)
         const result = await db.find({
           selector: {
@@ -36,7 +37,7 @@ const meetSearchItem = async ({
           res,
           data: {
             id: doc?._id,
-            type: type,
+            type: typeItem,
             data: doc
           },
           type: 'viewer',

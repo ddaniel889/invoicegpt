@@ -2951,7 +2951,7 @@ export const ChatBody = ({
                                   </div>
                                   {renderApi(message.text)}
                                 </div>
-                              ) : message.isUbi ? (
+                              ) : message.isLocation ? (
                                 <Meet
                                   type="location"
                                   message={message}
@@ -2993,6 +2993,11 @@ export const ChatBody = ({
                                   type="action"
                                   message={message}
                                 />
+                              )  : message.isToken ? (
+                                <Meet
+                                  type="token"
+                                  message={message}
+                                />
                               ) : message.isTable ? (
                                 <Meet
                                   type="table"
@@ -3023,6 +3028,22 @@ export const ChatBody = ({
                                 <>
                                   <Meet
                                     type="viewer"
+                                    message={message}
+                                  />
+                                  {/* <ViewerContainer message={message} /> */}
+                                </>
+                              ) : message.isDeliver ? (
+                                <>
+                                  <Meet
+                                    type="deliver"
+                                    message={message}
+                                  />
+                                  {/* <ViewerContainer message={message} /> */}
+                                </>
+                              ) : message.isGym ? (
+                                <>
+                                  <Meet
+                                    type="gym"
                                     message={message}
                                   />
                                   {/* <ViewerContainer message={message} /> */}
@@ -3160,7 +3181,6 @@ export const ChatBody = ({
                   }
                 }}
               >
-                {console.log('containsArroba', containsArroba)}
                 {containsArroba && (
                   <ContactsPopup
                     ref={contactsRef}
@@ -4020,6 +4040,9 @@ const ChatView = ({ }) => {
             isAudio,
             isOnline,
             isViewer,
+            isDeliver,
+            isGym,
+            isLocation
           }) => {
             setMessages((prevMessages) => {
               const newMessages = [...prevMessages];
@@ -4052,6 +4075,7 @@ const ChatView = ({ }) => {
                 docId && (newMessages[newMessages.length - 1].docId = docId);
                 appId && (newMessages[newMessages.length - 1].appId = appId);
                 scrapId && (newMessages[newMessages.length - 1].scrapId = scrapId);
+                isLocation && (newMessages[newMessages.length - 1].isLocation = isLocation);
               } else {
                 newMessages.push({
                   text: accumulatedText,
@@ -4074,6 +4098,7 @@ const ChatView = ({ }) => {
                   ...(appId && { appId: appId }),
                   ...(scrapId && { scrapId: scrapId }),
                   ...(replyId && { replyId: replyId }),
+                  ...(isLocation && { isLocation: isLocation }),
                 });
               }
               return newMessages;
@@ -4119,6 +4144,7 @@ const ChatView = ({ }) => {
 
                     setTimeToFinishResponse(timeDiffMs);
 
+                    console.log('text prompt:', text, type, threadId, docId, appId, scrapId, timestamp)
                     if (type === "graph") {
                       let mermaidCode = '';
 
@@ -4211,6 +4237,8 @@ const ChatView = ({ }) => {
                       window.speechSynthesis.speak(texto);
                     } else if (type == "action") {
                       insertMessage({ text, isAction: true, threadId, timestamp });
+                    } else if (type == "token") {
+                      insertMessage({ text, isToken: true, timestamp });
                     } else if (type == "pause") {
                       setMessages((prevMessages) => {
                         const newMessages = [...prevMessages];
@@ -4284,6 +4312,12 @@ const ChatView = ({ }) => {
                       }
                     } else if (type == "scraping") {
                       insertMessage({ text, scrapId, timestamp });
+                    }  else if (type == "deliver") {
+                      insertMessage({ text, isDeliver: true, timestamp });
+                    }  else if (type == "gym") {
+                      insertMessage({ text, isGym: true, timestamp });
+                    } else if (type == "location") {
+                      insertMessage({ text, isLocation: true, timestamp });
                     } else {
                       insertMessage({ text, threadId, docId, appId, scrapId, timestamp });
                     }
@@ -4389,7 +4423,6 @@ const ChatView = ({ }) => {
     setMenuOpenChat(!menuOpenChat);
   };
 
-console.log('arrobaCount',arrobaCount)
 
   // Función para restar uno al arrobaCount cuando se borra un @
   const decrementArrobaCount = () => {

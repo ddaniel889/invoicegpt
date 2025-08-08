@@ -39,7 +39,7 @@ const sendTextData = async ({
     const timestamp = new Date().toISOString()
     console.log("selectedWorkspace desde chat", selectedWorkspace)
     console.log("userId desde chat", userId)
-console.log(userId, chatId)
+    console.log(userId, chatId)
 
     if (selectedWorkspace && chatId) {
       const dbChat = await connectDB(`db_${selectedWorkspace}_chat`);
@@ -63,7 +63,7 @@ console.log(userId, chatId)
           chat._rev = newChat.rev;
         } else {
           console.error("Error inesperado al buscar el chat:", err);
-          throw err; 
+          throw err;
         }
       }
 
@@ -90,6 +90,7 @@ console.log(userId, chatId)
         ...((type == "image") ? { isImage: true } : {}),
         ...((type == "audio") ? { isAudio: true } : {}),
         ...((type == "viewer") ? { isViewer: true } : {}),
+        ...((type == "location") ? { isLocation: true } : {}),
       };
 
       chat.messages.push(message)
@@ -105,22 +106,25 @@ console.log(userId, chatId)
     let textChunk = ''
     if (type === 'me' || type === 'bot-end') {
       return false
-    } else if (type === 'automate') {
-      textChunk = data
-    } else if (
-      (!text && data) ||
-      type === 'app' ||
-      type === 'scraping' ||
-      type === 'fn' ||
-      type === 'doc' ||
-      type === 'api' ||
-      type === 'action' ||
-      type === 'table' ||
-      type === 'graph' ||
-      type === 'image' ||
-      type === 'audio' ||
-      type === 'online' ||
-      type === 'viewer'
+    }
+    // else if (type === 'automate') {
+    //   textChunk = data
+    // } 
+    else if (
+      (!text && data)
+      // ||
+      // type === 'app' ||
+      // type === 'scraping' ||
+      // type === 'fn' ||
+      // type === 'doc' ||
+      // type === 'api' ||
+      // type === 'action' ||
+      // type === 'table' ||
+      // type === 'graph' ||
+      // type === 'image' ||
+      // type === 'audio' ||
+      // type === 'online' ||
+      // type === 'viewer'
     ) {
       textChunk = data
     } else {
@@ -130,23 +134,29 @@ console.log(userId, chatId)
     let n = 1
 
     if (
-      type == "app" ||
-      type == "doc" ||
-      type == "fn" ||
-      type == "api" ||
-      type == "viewer" ||
-      type == "stream" ||
-      type == "table" ||
-      type == "graph" ||
-      type == "action" ||
-      type == "automate" ||
-      type == "asset" ||
-      type == "image" ||
-      type == "audio" ||
-      type == "online"
+      data
+      // type == "app" ||
+      // type == "doc" ||
+      // type == "fn" ||
+      // type == "api" ||
+      // type == "viewer" ||
+      // type == "stream" ||
+      // type == "table" ||
+      // type == "graph" ||
+      // type == "action" ||
+      // type == "automate" ||
+      // type == "asset" ||
+      // type == "image" ||
+      // type == "audio" ||
+      // type == "online"
     ) {
       n = 2
     }
+
+
+
+
+
 
     for (let i = 0; i < n; i++) {
       res.write(
@@ -314,7 +324,7 @@ const sendRealTime = async ({
   })
 }
 
-const getTokensById =  async  (id) => {
+const getTokensById = async (id) => {
   const db = await connectDB(`db_${id}_auth`);
   const result = await db.find({
     selector: {},
@@ -323,59 +333,62 @@ const getTokensById =  async  (id) => {
   return result.docs[0];
 }
 
-const getUserById =  async  (id) => {
+const getUserById = async (id) => {
   const db = await connectDB("db_accounts");
   const result = await db.find({
     selector: {
-      _id: { $regex: `${id}$` } 
+      _id: { $regex: `${id}$` }
     },
     limit: 1,
   });
   return result.docs[0];
 }
 
-const updateAccount = async ({data}) => {
-    const db = await connectDB("db_accounts");
-    const existingDoc = await db.get(data.id);
+const updateAccount = async ({ data }) => {
+  const db = await connectDB("db_accounts");
+  const existingDoc = await db.get(data.id);
 
-      const updatedDoc = {
-        ...existingDoc,
-        ...data,
-        _rev: existingDoc._rev,
-      };
-    
-    const resp = await db.insert(updatedDoc);
-    return resp
+  const updatedDoc = {
+    ...existingDoc,
+    ...data,
+    _rev: existingDoc._rev,
+  };
+
+  const resp = await db.insert(updatedDoc);
+  return resp
 };
 
-const updateTokens = async ({data,id}) => {
+const updateTokens = async ({ data, id }) => {
 
-    const db = await connectDB(`db_${id}_auth`);
-    let updatedDoc;
+  console.log('12345')
+  console.log('data', data)
+  console.log('id', id)
+  const db = await connectDB(`db_${id}_auth`);
+  let updatedDoc;
 
-    if (data?.id) {
-        const existingDoc = await db.get(data.id);
-        updatedDoc = {
-          ...existingDoc,
-          ...data,
-          _rev: existingDoc._rev,
-        };
+  if (data?._id) {
+    const existingDoc = await db.get(data._id);
+    updatedDoc = {
+      ...existingDoc,
+      ...data,
+      _rev: existingDoc._rev,
+    };
 
-    }  else {
-        const accountId = uuidv4();
+  } else {
+    const accountId = uuidv4();
 
-        updatedDoc = {
-          ...data,
-          _id: accountId,
-          id: accountId,
-          bucketCreated: false,
-        
-      }
+    updatedDoc = {
+      ...data,
+      _id: accountId,
+      id: accountId,
+      bucketCreated: false,
+
     }
+  }
 
-    const resp = await db.insert(updatedDoc);
+  const resp = await db.insert(updatedDoc);
 
-    return resp
+  return resp
 };
 
 

@@ -609,7 +609,7 @@ export const sendEmailNewsletter = createAsyncThunk(
 
 export const logout = async (_) => {
   try {
-    // return { success: true };
+    return { success: true };
 
     localStorage.removeItem("user");
     localStorage.removeItem("lastPath");

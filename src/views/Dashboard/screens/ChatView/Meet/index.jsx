@@ -17,6 +17,12 @@ import MessageAction from './MessageAction/MessageAction';
 import MessageTable from './MessageTable/MessageTable';
 import MessageImage from './MessageImage/MessageImage';
 import MessageAudio from './MessageAudio/MessageAudio';
+import MessageDeliver from './MessageDeliver/MessageDeliver';
+import MessageGym from './MessageGym/MessageGym';
+import MessageTimer from './MessageTimer/MessageTimer';
+import MessageChronometer from './MessageChronometer/MessageChronometer';
+
+import MessageToken from './MessageToken/MessageToken';
 
 const Meet = ({ type, message, messageContainerRef }) => {
   return (
@@ -77,6 +83,21 @@ const Meet = ({ type, message, messageContainerRef }) => {
         message={message}
       />}
       {type === 'audio' && <MessageAudio
+        message={message}
+      />}
+      {type === 'token' && <MessageToken
+        message={message}
+      />}
+      {type === 'deliver' && <MessageDeliver
+        message={message}
+      />}
+      {type === 'gym' && <MessageGym
+        message={message}
+      />}
+      {type === 'timer' && <MessageTimer
+        message={message}
+      />}
+      {type === 'chronometer' && <MessageChronometer
         message={message}
       />}
     </>
