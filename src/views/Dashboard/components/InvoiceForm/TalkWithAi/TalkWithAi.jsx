@@ -170,7 +170,7 @@ const TalkWithAi = ({ stateDoc }) => {
 
       if (newChat) {
         setIsLoadBot(false);
-        setMessages("");
+        // setMessages("");
       } else {
         const startTime = Date.now();
         const frontendTime = Date.now();

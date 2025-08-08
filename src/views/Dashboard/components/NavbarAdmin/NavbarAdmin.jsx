@@ -738,22 +738,32 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   }, [selectedAgent]);
 
   const sendTranscriptIfReady = () => {
+    console.log('sendTranscriptIfReady')
     const transcript = finalTranscriptRef.current.trim();
+    console.log('transcript', transcript)
+    console.log('selectedAgent', selectedAgent)
     if (!transcript) {
       return
     }
 
     if (selectedAgent?._id) {
-      navigate(`/admin/chat/${selectedAgent._id}`, {
-        state: {
-          rowId: transcript,
-          selectedAgentState: selectedAgent,
-        },
-      });
+      console.log('si hay agenteeee')
+      const navigationState = {
+        rowId: transcript,
+        selectedAgentState: selectedAgent,
+      };
+      console.log('🎤 Enviando navegación con estado:', navigationState);
+      console.log('🎤 URL de destino:', `/admin/chat/${selectedAgent._id}`);
+      
+      // navigate(`/admin/chat/${selectedAgent._id}`, {
+      //   state: navigationState,
+      // });
       setFinalTranscript("");
       finalTranscriptRef.current = "";
     } else {
-      setShowSelectAgent(true);
+      console.log('no hay agenteeee')
+      // setShowSelectAgent(true);
+      dispatch(setShowModal('selectAgent'))
     }
   };
 
@@ -2010,6 +2020,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
         <SelectAgentModal
           close={() => dispatch(setShowModal(false))}
           setState={() => dispatch(setShowModal(false))}
+          finalTranscript={finalTranscript}
         />
       )}
 

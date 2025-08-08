@@ -20,7 +20,7 @@ import KIcon from "../../../assets/KIcon.svg";
 
 import { v4 as uuidv4 } from 'uuid';
 
-const SelectAgentModal = ({ close, setState  }) => {
+const SelectAgentModal = ({ close, setState, finalTranscript }) => {
   const {
     agents,
     loading: loadingAgent,
@@ -180,6 +180,7 @@ const SelectAgentModal = ({ close, setState  }) => {
             <div
               className={styles.agentInfo}
               onClick={() => {
+                console.log('finalTranscript', finalTranscript)
                 dispatch(setSelectedAgent({
                   _id: agent._id,
                   ImageEmpty: agent.image,
@@ -190,6 +191,7 @@ const SelectAgentModal = ({ close, setState  }) => {
                 navigate(`/admin/chat/${agent._id}/${uuidv4()}`, {
                   state: {
                     typeAutomate: true,
+                    rowId: finalTranscript,
                   },
                 });
                 setState(false);

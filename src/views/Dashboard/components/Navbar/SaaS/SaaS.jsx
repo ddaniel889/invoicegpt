@@ -2,78 +2,167 @@ import React from 'react'
 import styles from './SaaS.module.css'
 
 
-import { ReactComponent as Automation } from "../../../assets/AutomateGreenIcon.svg";
-import { ReactComponent as ChatIcon } from "../../../assets/ChatGreenIcon.svg";
-import { ReactComponent as Orchestrators } from "../../../assets/OrchestratorsIcon.svg";
-import { ReactComponent as ConectionsWithAppsGreenIcon } from "../../../assets/ConectionsWithAppsGreenIcon.svg";
-import { ReactComponent as PencilLinesGreen } from "../../../assets/PencilLinesGreen.svg";
+import { ReactComponent as Automation } from "../../../assets/AutomationProductSectionIcon.svg";
+import { ReactComponent as YourLibrary } from "../../../assets/YourLibraryProductSectionIcon.svg";
+import { ReactComponent as DynamicTables } from "../../../assets/DynamicTableProductSectionIcon.svg";
+import { ReactComponent as YourData } from "../../../assets/YourDataProductSectionIcon.svg";
+import { ReactComponent as PrivateEnviroment } from "../../../assets/PrivateEnviromentProductSectionIcon.svg";
+import { ReactComponent as Variables } from "../../../assets/VariablesProductSectionIcon.svg";
+import { ReactComponent as Synchronization } from "../../../assets/DynamicTablesProductSectionIcon.svg";
+import { ReactComponent as GenerativeAnalysis } from "../../../assets/GenerativeAnalysisProductSectionIcon.svg";
+import { ReactComponent as HumanInteraction } from "../../../assets/HumanInteractionProductSectionIcon.svg";
 import { ReactComponent as GreenFolderIcon } from "../../../assets/DocumentManagementIcon.svg";
-import { ReactComponent as AssetsGreenIcon } from "../../../assets/AssetsGreenIcon.svg";
-import { ReactComponent as ContactsGreenIcon } from "../../../assets/ContactsGreenIcon.svg";
-import { ReactComponent as CloudSecurityGreenIcon } from "../../../assets/SecurityCloudIcon.svg";
+import { ReactComponent as MultiAgent } from "../../../assets/MultiAgentProductSectionIcon.svg";
+import { ReactComponent as Documents } from "../../../assets/DocumentsProductSectionIcon.svg";
+import { ReactComponent as Scraping } from "../../../assets/ScrapingProductSectionIcon.svg";
+import { ReactComponent as Apps } from "../../../assets/AppsProductSectionIcon.svg";
+import { ReactComponent as Connection } from "../../../assets/ConnectionProductSectionIcon.svg";
+import { ReactComponent as Activity } from "../../../assets/ActiviryProductSectionIcon.svg";
+import { ReactComponent as InternalRegistration } from "../../../assets/InternalRegistrationProductSectionIcon.svg";
+import { ReactComponent as Calendar } from "../../../assets/CalendarProductSectionIcon.svg";
+import { ReactComponent as Task } from "../../../assets/TasksProductSectionIcon.svg";
+import { ReactComponent as Notifications } from "../../../assets/NotificationsProductSectionIcon.svg";
+import { ReactComponent as DataSecurity } from "../../../assets/DataSecurityProductSectionIcon.svg";
+import { ReactComponent as HelpcenterCircleIcon } from "../../../assets/HelpcenterCircleIcon.svg";
 import { ReactComponent as HelpCenter } from "../../../assets/HelpCenter.svg";
 import { useTranslation } from 'react-i18next';
 import HeaderCard from '../../HeaderCard/HeaderCard';
+import { useNavigate } from 'react-router-dom';
 const SaaS = ({showSaas,setShowSaas,isMobile}) => {
     const [t] = useTranslation("Landing");
-
+    const navigate = useNavigate(); 
     const solutionsPlatform1 = [
         {
           name: t("automateTitle"),
-          desc: t("automateDesc"),
+          desc: t("connectYourSystems"),
           icon: <Automation />,
         },
         {
-          name: t("generativeAnalysis"),
-          desc: t("generativeDesc"),
-          icon: <ChatIcon />,
+          name: t("yourLibrary"),
+          desc: t("yourLibraryDesc"),
+          icon: <YourLibrary />,
         },
         {
-          name: t("Orchestrators"),
-          desc: t("gptAssistantDesc"),
-          icon: <Orchestrators />,
+          name: t("generativeAnalysis2"),
+          desc: t("generativeAnalysisDesc2"),
+          icon: <GenerativeAnalysis />,
         },
         {
-          name: t("connectionsWithApps"),
-          desc: t("connectionsWithAppsDesc"),
-          icon: <ConectionsWithAppsGreenIcon />,
+          name: t("humanInteraction"),
+          desc: t("humanInteractionDesc"),
+          icon: <HumanInteraction />,
         },
      
       ];
+    // Corrección: la estructura del array estaba incorrecta, se debe usar un array de objetos.
     const solutionsPlatform2 = [
-        {
-          name: t("transactionsTitle"),
-          desc: t("transactionsDesc"),
-          icon: <PencilLinesGreen />,
-        },
-        {
-          name: t("documentManagementTitle"),
-          desc: t("documentManagementDesc"),
-          icon: <GreenFolderIcon />,
-        },
-        {
-          name: t("assetsManagement"),
-          desc: t("assetsManagementDesc"),
-          icon: <AssetsGreenIcon />,
-        },
-        {
-          name: t("contactManagement"),
-          desc: t("financialCRMTitle"),
-          icon: <ContactsGreenIcon />,
-        },
-
-      ];
+      {
+        name: t("dynamicTables"),
+        desc: t("dynamicTablesDesc"),
+        icon: <DynamicTables />,
+        subOptions: [
+          {
+            name: t("yourData"),
+            desc: t("yourDataDesc"),
+            icon: <Variables />,
+          },
+          {
+            name: t("privateEnvironment"),
+            desc: t("privateEnvironmentDesc"),
+            icon: <PrivateEnviroment />,
+          },
+          {
+            name: t("variables"),
+            desc: t("variablesDesc"),
+            icon: <YourData />,
+          },
+          {
+            name: t("synchronization"),
+            desc: t("synchronizationDesc"),
+            icon: <Synchronization />,
+          }
+        ],
+      },
+      {
+        name: t("multiAgentSystem"),
+        desc: t("multiAgentSystemDesc"),
+        icon: <MultiAgent />,
+        subOptions: [
+          {
+            name: t("documents"),
+            desc: t("documentsDesc"),
+            icon: <Documents />,
+          },
+          {
+            name: t("scraping"),
+            desc: t("scrapingDesc"),
+            icon: <Scraping />,
+          },
+          {
+            name: t("apps"),
+            desc: t("appsDesc"),
+            icon: <Apps />,
+          },
+          
+          {
+            name: t("connection"),
+            desc: t("connectionDesc"),
+            icon: <Connection />,
+          },
+          
+        ],
+      },
+      {
+        name: t("activity"),
+        desc: t("activityDesc"),
+        icon: <Activity />,
+        subOptions: [
+          {
+            name: t("internalRegistrarion"),
+            desc: t("internalRegistrarionDesc"),
+            icon: <InternalRegistration />,
+          },
+          {
+            name: t("calendar"),
+            desc: t("calendarDesc"),
+            icon: <Calendar />,
+          },
+          {
+            name: t("task"),
+            desc: t("taskDesc"),
+            icon: <Task />,
+          },
+          
+          {
+            name: t("notifications"),
+            desc: t("notificationsDesc"),
+            icon: <Notifications />,
+          },
+          
+        ],
+      }
+    ];
     const solutionsPlatform3 = [
         {
-          name: t("cloudSecurity"),
-          desc: t("cloudInfrastructureDesc"),
-          icon: <CloudSecurityGreenIcon />,
+          name: t("configuration"),
+          desc: t("configurationDesc"),
+          icon: <YourData />,
+        },
+        {
+          name: t("technicalSupport"),
+          desc: t("technicalSupportDesc"),
+          icon: <HelpCenter />,
+        },
+        {
+          name: t("dataSecurity"),
+          desc: t("dataSecurityDesc"),
+          icon: <DataSecurity />,
         },
         {
           name: t("helpCenter"),
           desc: t("helpCenterDesc"),
-          icon: <HelpCenter />,
-        },
+          icon: <HelpcenterCircleIcon />,
+        }
    
       ];
     
@@ -107,14 +196,14 @@ const SaaS = ({showSaas,setShowSaas,isMobile}) => {
         <div className={styles.content}>
        
         <div className={styles.headerSolution}>
-           <p>{t("smartCore")}</p>
-          <span>{t("intelligenceToOptimizeOperations")}</span>
+           <p>{t("ourSolutionsOffers")}</p>
+          <span>{t("ourSolutionsOffersDesc")}</span>
         </div>
        
           <div 
           className={`${styles.solutionsList} ${styles.bottom}`}
           onClick={() => {
-            setShowSolutions(false)
+            setShowSaas(false)
             navigate('/help')
           }}
           >
@@ -143,7 +232,7 @@ const SaaS = ({showSaas,setShowSaas,isMobile}) => {
         </div>
        
           <div 
-          className={`${styles.solutionsList} ${styles.bottom}`}
+          className={`${styles.dailyOperationContainer}`}
           onClick={() => {
             setShowSolutions(false)
             navigate('/help')
@@ -156,6 +245,19 @@ const SaaS = ({showSaas,setShowSaas,isMobile}) => {
                   <h3>{solution.name}</h3>
                 </div>
                 <p>{solution.desc}</p>
+                <div className={styles.subOptionsContainer}>
+                {solution?.subOptions?.map((subOption, index) => (
+                    <div key={index} className={styles.subOption}>
+                      <div className={styles.subOptionHeader}>
+                      <div className={styles.icon}>{subOption.icon}</div>
+                      <h3>{subOption.name} {subOption.name == 'task' && <span className={styles.soon}>({t("soon")})</span>}</h3>
+                      </div>
+                      <p>{subOption.desc}</p>
+                
+                    </div>
+                  ))}
+                </div>
+               
               </div>
             ))}
           </div>
@@ -176,7 +278,7 @@ const SaaS = ({showSaas,setShowSaas,isMobile}) => {
           <div 
           className={`${styles.solutionsList} ${styles.bottom}`}
           onClick={() => {
-            setShowSolutions(false)
+            setShowSaas(false)
             navigate('/help')
           }}
           >

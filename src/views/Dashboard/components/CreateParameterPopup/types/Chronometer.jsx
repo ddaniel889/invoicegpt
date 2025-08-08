@@ -3,6 +3,9 @@ import styles from '../../DashboardComponents/Main/RightPanel/RightPanel.module.
 import { ReactComponent as IconPlay } from '../../DashboardComponents/Main/assets/icon-play.svg';
 import { ReactComponent as IconPause } from '../../DashboardComponents/Main/assets/icon-pause.svg';
 import { ReactComponent as IconStop } from '../../DashboardComponents/Main/assets/icon-stop.svg';
+import BasicAdvancedSelector from '../components/BasicAdvancedSelector';
+import OptionsSwitchComponent from '../../OptionsSwichComponent/OptionsSwitchComponent';
+import { useTranslation } from 'react-i18next';
 
 const Chronometer = ({
     parameterData,
@@ -18,6 +21,7 @@ const Chronometer = ({
        <MediaControls
         parameterData={parameterData}
         setParameterData={setParameterData}
+        handleChange={handleChange}
       />
     </div>
   )
@@ -26,7 +30,8 @@ const Chronometer = ({
 export default Chronometer
 
 
-const MediaControls = ({ parameterData, setParameterData }) => {
+const MediaControls = ({ parameterData, setParameterData, handleChange }) => {
+  const [t] = useTranslation("");
   const [isPlaying, setIsPlaying] = useState(false);
   const [intervalId, setIntervalId] = useState(null);
   const [isStopped, setIsStopped] = useState(false);
@@ -139,7 +144,18 @@ const MediaControls = ({ parameterData, setParameterData }) => {
     };
   }, []);
 
+  const handleModeChange = (mode) => {
+    handleChange({ name: "mode", newValue: mode });
+  };
   return (
+    <div>
+        <BasicAdvancedSelector
+        selectedMode={parameterData.mode}
+        onModeChange={handleModeChange}
+      />
+              <p className={styles.textContent}>{t("chronometer")}</p>
+
+{parameterData.mode === "basic" ? (
     <div className={styles.mediaControls}>
       <button
         className={`${styles.mediaBtn} ${styles.play}`}
@@ -175,6 +191,57 @@ const MediaControls = ({ parameterData, setParameterData }) => {
         </span>
       </div>
     </div>
+) : (
+  <div>
+          <div className={styles.chronometersOptions}>
+         <OptionsSwitchComponent
+                border={"none"}
+                marginLeft={"0"}
+                isChecked={parameterData?.chronometerHours || false}
+                setIsChecked={(value) =>{
+                  console.log("value", value);
+                  handleChange({name: "chronometerHours", newValue: value})
+                }
+                }
+              />
+              <p>{t("chronometerHours")}</p>
+      </div>
+          <div className={styles.chronometersOptions}>
+         <OptionsSwitchComponent
+                border={"none"}
+                marginLeft={"0"}
+                isChecked={parameterData?.chronometerMinutes || false}
+                setIsChecked={(value) =>
+                  handleChange({name: "chronometerMinutes", newValue: value})
+                }
+              />
+              <p>{t("chronometerMinutes")}</p>
+      </div>
+          <div className={styles.chronometersOptions}>
+         <OptionsSwitchComponent
+                border={"none"}
+                marginLeft={"0"}
+                isChecked={parameterData?.chronometerSeconds || false}
+                setIsChecked={(value) =>
+                  handleChange({name: "chronometerSeconds", newValue: value})
+                }
+              />
+              <p>{t("chronometerSeconds")}</p>
+      </div>
+          <div className={styles.chronometersOptions}>
+         <OptionsSwitchComponent
+                border={"none"}
+                marginLeft={"0"}
+                isChecked={parameterData?.chronometerMilliseconds || false}
+                setIsChecked={(value) =>
+                  handleChange({name: "chronometerMilliseconds", newValue: value})
+                }
+              />
+              <p>{t("chronometerMilliseconds")}</p>
+      </div>
+    </div>
+)}
+</div>
   );
 };
 

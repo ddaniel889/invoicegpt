@@ -818,3 +818,31 @@ background-color: var(--_10a37f-background);
   flex: 1;
   gap: 10px;
 }
+
+.dateAndHourContainer{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: fit-content;
+}
+.dateAndHourRangeContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.richTextEditorControls{
+  width: 100%;
+  display: flex;
+  justify-content: end;
+  background-color: #f4f4f4;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+.tagsContainerHeader{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

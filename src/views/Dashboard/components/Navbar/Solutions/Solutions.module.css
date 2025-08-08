@@ -70,25 +70,25 @@
     align-items: flex-start;
     gap: 2px;
 
-    &:hover{
+    /* &:hover{
       .infoSolution{
         h3{
           text-transform: capitalize;
         }
       }
-    }
+    } */
 
           button{
             background-color: #E7E7E7;
             color: var(--_71717a-color);
           }
-
+/* 
           &:hover{
             button{
               background-color: var(--_10a37f-background);
               color: var(--white-background);
             }
-          }
+          } */
 
     .infoSolution {
       display: flex;
@@ -104,7 +104,7 @@
         color: #09090b;
         font-weight: 400;
         font-size: 16px;
-        text-transform: lowercase;
+        text-transform: capitalize;
       }
       .textSolutions{
         text-transform: capitalize;
@@ -116,7 +116,31 @@
       margin: 0px 0px 4px;
     }
   }
+.configurationCard{
+  background-color: #10a37e2e;
 
+
+  &:hover{
+    background-color: #10A37F;
+    p{
+      color: var(--white-background);
+    }
+    h3{
+      color: var(--white-background);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .starPlusIcon{
+      fill: var(--white-background);
+      color: var(--white-background);
+    }
+  }
+  .starPlusIcon{
+    fill: #10A37F;
+    color: #10A37F;
+  }
+}
   .solutionsList {
     display: grid;
     gap: 10px;

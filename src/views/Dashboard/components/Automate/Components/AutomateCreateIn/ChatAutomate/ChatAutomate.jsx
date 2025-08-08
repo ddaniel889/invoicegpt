@@ -169,7 +169,7 @@ const ChatAutomate = ({stateDoc,type,configuration}) => {
   
         if (newChat) {
           setIsLoadBot(false);
-          setMessages("");
+          // setMessages("");
         } else {
           const startTime = Date.now();
           const frontendTime = Date.now();

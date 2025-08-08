@@ -346,7 +346,7 @@ const NewAgentComponent = ({
       let scrapId = null;
 
       if (newChat) {
-        setMessages("");
+        // setMessages("");
       } else {
         const lastMessage = messages[messages.length - 1];
         threadId = lastMessage?.threadId || null;
