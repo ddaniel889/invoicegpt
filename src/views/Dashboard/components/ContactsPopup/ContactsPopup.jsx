@@ -184,7 +184,11 @@ const ContactsPopup = forwardRef(
     // }, [contacts]);
 
     return (
-      <div className={styles.contacts} ref={ref} style={{...customStyle}}>
+      <div 
+        className={styles.contacts} 
+        ref={ref} 
+        style={customStyle}
+      >
         {type === "contact" ? (
           contacts.map((contact) => (
             <div
@@ -249,13 +253,13 @@ const ContactsPopup = forwardRef(
                   e.target.src = emptyImage;
                   }}
               />
-              <div>
+              <div >
                 <p>{item.name ? item.name : "substitute" in item ? "Nombre del Activo": "accessPermitType" in item ? "Elemento" :
                 item.contactName ? item.contactName : "contactName" in item ? "Nombre de la Cuenta" : 
                 item.documentTitle ? item.documentTitle : "stateStripe" in item ? "Nombre del documento" :
                 "hidden" in item ? "Nombre de variable" : ""}</p>
 
-                <span>{item.description ? item.description : "substitute" in item ? 'Descripción'  :
+                <span style={{whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"}}>{item.description ? item.description : "substitute" in item ? 'Descripción'  :
                  item.companyEmail ? item.companyEmail :  "contactName" in item ? 'Email adress, Dirección, Población, Provincia, Código Postal, País' : 
                  item.category ? item.category : "stateStripe" in item ? "Categoria" : item.headers?.length ? item.headers?.length :
                  "accessPermitType" in item ? "Numero de parámetros" :""}</span>
