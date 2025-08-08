@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import styles from "../CreateParameterPopup.module.css";
 import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
 import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
@@ -17,6 +17,7 @@ const Tag = ({
   setShowAddTags,
 }) => {
   const [t] = useTranslation("Contacts");
+  const [tempSelectedTag, setTempSelectedTag] = useState(null);
   
   function lightenHexColor(hex, percent) {
     hex = hex.replace(/^#/, "");
@@ -40,18 +41,56 @@ const Tag = ({
   
     return `rgb(${r}, ${g}, ${b})`;
   }
-  
 
-  
+  const handleAddTag = () => {
+    if (tempSelectedTag) {
+      // Buscar el tag completo en parameterData.tags
+      const selectedTagData = parameterData.tags.find(tag => tag.name === tempSelectedTag);
+      
+      if (selectedTagData) {
+        // Verificar si el tag ya existe en selectedtags
+        const tagExists = parameterData.selectedtags?.some(tag => tag.id === selectedTagData.id);
+        
+        if (!tagExists) {
+          // Agregar el tag a selectedtags
+          const updatedSelectedTags = [...(parameterData.selectedtags || []), selectedTagData];
+          handleChange({ name: "selectedtags", newValue: updatedSelectedTags });
+        }
+      }
+      
+      // Limpiar el estado temporal
+      setTempSelectedTag(null);
+    }
+  };
+
+  const handleRemoveTag = (tagId) => {
+    const updatedSelectedTags = parameterData.selectedtags?.filter((tag) => tag.id !== tagId) || [];
+    handleChange({ name: "selectedtags", newValue: updatedSelectedTags });
+  };
 
   return (
     <div>
-      <LabelParameters
-        text="colors"
-        editingInput={editingInput}
-        setEditingInput={setEditingInput}
-        checkEditingValidation={false}
-      >
+      <div className={styles.tagsContainerHeader}>
+        <div>
+          <CustomDropdown
+            editable={true}
+            editing={true}
+            options={
+              parameterData?.tags?.map(tag => tag.name) || []
+            }              
+            selectedOption={tempSelectedTag}
+            setSelectedOption={(option) => setTempSelectedTag(option)}
+            placeholder={t('selectATag')}
+          />
+        </div>
+        <Button 
+          action={handleAddTag}
+          disabled={!tempSelectedTag}
+          type="gray"
+          headerStyle={{borderRadius: "999px"}}
+        >
+          {t('add')}
+        </Button>
         <Button
           action={() => {
             setShowAddTags(true);
@@ -61,51 +100,33 @@ const Tag = ({
         >
           {t("addTag")}
         </Button>
-      </LabelParameters>
-  <div className={styles.dropdownContainer}>
-<div>
-<CustomDropdown
-            editable={true}
-            editing={true}
-            options={
-                parameterData?.selectedtags?.map(tag => tag.name) || []
-              }              
-            selectedOption={parameterData?.selectedOptionTag}
-            setSelectedOption={(option) =>
-              handleChange({ name: "selectedOptionTag", newValue: option })
-            }
-          />
-</div>
-  </div>
+      </div>
+      <div className={styles.dropdownContainer}>
+      </div>
       <div className={styles.tagsContainer}>
         {parameterData?.selectedtags?.map((tag) => (
-          <div className={styles.tag}>
-          <div className={styles.taContent}>
-          <span style={{ backgroundColor: lightenHexColor(tag.color, 60) }}>
-                <div  style={{
-                background: tag.color,
-              }} className={styles.circle}></div>
-              {tag.name}
-            </span>
-          </div>
-        <div className={styles.actionsTag}>
-        <Button type="border"><PencilEdit/></Button>
-            <DeleteButton
-              action={() =>
-                setSelectedTags((prevSelected) =>
-                  prevSelected.filter((tags) => tags.id !== tag.id)
-                )
-              }
-              type={"black"}
-              CustonIcon={WhiteXCloseIcon}
-              customIconStyles={{
-                height: "30px",
-                minWidth: "30px",
-                background: "#6E6E80",
-              }}
-            />
-
-        </div>
+          <div key={tag.id} className={styles.tag}>
+            <div className={styles.taContent}>
+              <span style={{ backgroundColor: lightenHexColor(tag.color, 80),color: tag.color }}>
+                {/* <div style={{
+                  background: tag.color,
+                }} className={styles.circle}></div> */}
+                {tag.name}
+              </span>
+            </div>
+            <div className={styles.actionsTag}>
+              <Button type="border"><PencilEdit/></Button>
+              <DeleteButton
+                action={() => handleRemoveTag(tag.id)}
+                type={"black"}
+                CustonIcon={WhiteXCloseIcon}
+                customIconStyles={{
+                  height: "30px",
+                  minWidth: "30px",
+                  background: "#6E6E80",
+                }}
+              />
+            </div>
           </div>
         ))}
       </div>

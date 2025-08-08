@@ -66,6 +66,9 @@ import LanguageType from "./types/LanguageType";
 import Assessment from "./types/Assessment";
 import Formula from "./types/Formula";
 import Hour from "./types/Hour";
+import DateAndHour from "./types/DateAndHour";
+import RichTextEditor from "./types/RichTextEditor";
+import Html from "./types/Html";
 
 const CreateParameterPopup = ({
   setState,
@@ -94,6 +97,7 @@ const CreateParameterPopup = ({
   });
 
   const handleChange = (eOrObj) => {
+    console.log("eOrObj", eOrObj);
     if (eOrObj?.target) {
       const { name, value } = eOrObj.target;
       setParameterData((prev) => ({ ...prev, [name]: value }));
@@ -177,7 +181,7 @@ const CreateParameterPopup = ({
   useEffect(() => {
     setParameterData((prev) => ({
       ...prev,
-      selectedtags: selectedTags,
+      // selectedtags: selectedTags,
       tags: tags,
     }));
   }, [selectedTags, tags]);
@@ -236,6 +240,24 @@ const CreateParameterPopup = ({
       description: t("hourDescription"),
       icon: <DateIcon />,
       type: t("hourType"),
+    },
+    dateAndHour: {
+      title: t("dateAndHourTitle"),
+      description: t("dateAndHourDescription"),
+      icon: <DateIcon />,
+      type: t("dateAndHourType"),
+    },
+    richTextEditor: {
+      title: t("richTextEditorTitle"),
+      description: t("richTextEditorDescription"),
+      icon: <DateIcon />,
+      type: t("richTextEditorType"),
+    },
+    html: {
+      title: t("htmlTitle"),
+      description: t("htmlDescription"),
+      icon: <DateIcon />,
+      type: t("htmlType"),
     },
     location: {
       title: t("locationTitle"),
@@ -446,6 +468,33 @@ const CreateParameterPopup = ({
       case "hour":
         return (
           <Hour
+            parameterData={parameterData}
+            handleChange={handleChange}
+            editingInput={editingInput}
+            setEditingInput={setEditingInput}
+          />
+        );
+      case "dateAndHour":
+        return (
+          <DateAndHour
+            parameterData={parameterData}
+            handleChange={handleChange}
+            editingInput={editingInput}
+            setEditingInput={setEditingInput}
+          />
+        );
+      case "richTextEditor":
+        return (
+          <RichTextEditor
+            parameterData={parameterData}
+            handleChange={handleChange}
+            editingInput={editingInput}
+            setEditingInput={setEditingInput}
+          />
+        );
+      case "html":
+        return (
+          <Html
             parameterData={parameterData}
             handleChange={handleChange}
             editingInput={editingInput}

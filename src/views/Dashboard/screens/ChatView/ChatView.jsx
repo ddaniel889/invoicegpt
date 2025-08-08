@@ -3808,6 +3808,9 @@ const ChatView = ({ }) => {
 
 
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+  
+  // Ref para rastrear si ya procesamos el transcript
+  const processedTranscriptRef = useRef(false);
 
 
   const [leftWidth, setLeftWidth] = useState(200);
@@ -3872,6 +3875,8 @@ const ChatView = ({ }) => {
     }
   }, [selectedAgent, pendingMessage]);
 
+console.log('messages', messages)
+
   const handleSendMessage = async ({
     text = false,
     type,
@@ -3884,6 +3889,18 @@ const ChatView = ({ }) => {
     newChat,
   }) => {
 
+    console.log('🎤 handleSendMessage llamado con:', {
+      text,
+      type,
+      timestamp,
+      agentName,
+      agentId,
+      record,
+      isRAG,
+      file,
+      newChat,
+    });
+
     if (readerMessageRef.current) {
       readerMessageRef.current.cancel();
       readerMessageRef.current = null;
@@ -3891,6 +3908,7 @@ const ChatView = ({ }) => {
 
 
     if (agentName == "" || agentName == undefined) {
+      console.log('🎤 agentName está vacío o undefined, mostrando modal de selección de agente');
       setPendingMessage({
         text,
         type,
@@ -3910,8 +3928,8 @@ const ChatView = ({ }) => {
       setShowReply({})
       setIsLoadBot(true);
       setFinishedResponseBot(false)
-
-      if (autoClear && type !== 'fn') {
+console.log('typetypetype',type)
+      if (autoClear && type && type !== 'fn') {
         setMessages([])
       }
 
@@ -3932,7 +3950,7 @@ const ChatView = ({ }) => {
               ...(record && { isRecord: record }),
             },
           ];
-
+console.log('newMessages', newMessages)
           return newMessages;
         });
 
@@ -3958,7 +3976,7 @@ const ChatView = ({ }) => {
       let scrapId = null
 
       if (newChat) {
-        setMessages("");
+        // setMessages("");
       } else {
         const lastMessage = messages[messages.length - 1]
         threadId = lastMessage?.threadId || null
@@ -3974,6 +3992,7 @@ const ChatView = ({ }) => {
       const startTime = Date.now();
 
       await fetch(`${apiUrl}/api/chat/${selectedAgent._id}/${selectedChat}/messages`, {
+      // await fetch(`${apiUrl}/api/chat/${agentId}/${selectedChat}/messages`, {
         method: "POST",
         body: JSON.stringify({
           text: text,
@@ -4076,6 +4095,7 @@ const ChatView = ({ }) => {
                   ...(replyId && { replyId: replyId }),
                 });
               }
+              console.log('newMessages222', newMessages)
               return newMessages;
             });
           }
@@ -4561,6 +4581,54 @@ console.log('arrobaCount',arrobaCount)
       navigate(location.pathname, { replace: true });
     }
   }, [location?.state?.initialMessage, selectedAgent?._id]);
+
+  // Manejar el transcript enviado desde NavbarAdmin
+   useEffect(() => {
+    console.log('🎤 Enviando transcript desde NavbarAdmin:', location?.state);
+    console.log('🎤 Location state completo:', location);
+    console.log('🎤 selectedAgent:', selectedAgent);
+    console.log('🎤 agentId de URL:', selectedAgent?._id);
+    console.log('🎤 rowId disponible:', location?.state?.rowId);
+    console.log('🎤 Ya procesado:', processedTranscriptRef.current);
+    
+    if (location?.state?.rowId && selectedAgent?._id && !processedTranscriptRef.current) {
+      // Marcar como procesado
+      processedTranscriptRef.current = true;
+      
+      // Usar el nombre del agente del estado si está disponible, o un valor por defecto
+      const agentName = location?.state?.selectedAgentState?.name || selectedAgent?.name || 'Agente';
+      
+      console.log('🎤 Ejecutando handleSendMessage con:', {
+        text: location.state.rowId,
+        agentName: agentName,
+        agentId: selectedAgent?._id,
+        newChat: true
+      });
+      
+      handleSendMessage({
+        text: location.state.rowId,
+        agentName: agentName,
+        agentId: selectedAgent?._id,
+        newChat: true
+      });
+
+      // Limpiar el estado sin navegar
+      window.history.replaceState({}, document.title, location.pathname);
+    } else {
+      console.log('🎤 No se ejecutó handleSendMessage porque:', {
+        tieneRowId: !!location?.state?.rowId,
+        tieneAgentId: !!selectedAgent?._id,
+        yaProcesado: processedTranscriptRef.current,
+        rowId: location?.state?.rowId,
+        agentId: selectedAgent?._id
+      });
+    }
+  }, [location?.state?.rowId, selectedAgent?._id]);
+
+  // Resetear el ref cuando cambie el agentId
+  useEffect(() => {
+    processedTranscriptRef.current = false;
+  }, [selectedAgent?._id]);
 
 
   useEffect(() => {

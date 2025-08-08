@@ -1,26 +1,28 @@
 import React from "react";
 import styles from "./Solutions.module.css";
 import { useTranslation } from "react-i18next";
-import { ReactComponent as DocGptIcon } from "../../../assets/DocGptIcon.svg";
-import { ReactComponent as ContaGptIcon } from "../../../assets/ContaGptIcon.svg";
-import { ReactComponent as VitaeGptIcon } from "../../../assets/VitaeGptIcon.svg";
-import { ReactComponent as ClinicGptIcon } from "../../../assets/ClinicGptIcon.svg";
-import { ReactComponent as LegalGptIcon } from "../../../assets/LegalGptIcon.svg";
-import { ReactComponent as IndustriaGptIcon } from "../../../assets/IndustriaGptIcon.svg";
-import { ReactComponent as AutoGptIcon } from "../../../assets/AutoGptIcon.svg";
-import { ReactComponent as TalkGptIcon } from "../../../assets/TalkGptIcon.svg";
-import { ReactComponent as DeliverGptIcon } from "../../../assets/DeliverGptIcon.svg";
-import { ReactComponent as EduGptIcon } from "../../../assets/EduGptIcon.svg";
-import { ReactComponent as FoundGptIcon } from "../../../assets/FoundGptIcon.svg";
-import { ReactComponent as RealtyGptIcon } from "../../../assets/RealtyGptIcon.svg";
-import { ReactComponent as TicketGptIcon } from "../../../assets/TicketGptIcon.svg";
-import { ReactComponent as ObraGptIcon } from "../../../assets/ObraGptIcon.svg";
-import { ReactComponent as AuditGptIcon } from "../../../assets/AuditGptIcon.svg";
-import { ReactComponent as FlowGptIcon } from "../../../assets/FlowGptIcon.svg";
-import { ReactComponent as SignGptIcon } from "../../../assets/SignGptIcon.svg";
-import { ReactComponent as EnergiaGptIcon } from "../../../assets/EnergiaGptIcon.svg";
-import { ReactComponent as MediaGptIcon } from "../../../assets/MediaGptIcon.svg";
-import { ReactComponent as TokenGptIcon } from "../../../assets/TokenGptIcon.svg";
+import { ReactComponent as LegalGptIcon } from "../../../assets/LegalGPT.svg";
+import { ReactComponent as IndustriaGptIcon } from "../../../assets/IndustriaGPT.svg";
+import { ReactComponent as AutoGptIcon } from "../../../assets/AutoGPT.svg";
+import { ReactComponent as EduGptIcon } from "../../../assets/EduGPT.svg";
+import { ReactComponent as ObraGptIcon } from "../../../assets/ObraGPT.svg";
+// Importaciones temporales para los nuevos GPTs (usando iconos existentes como placeholders)
+import { ReactComponent as AgroGptIcon } from "../../../assets/AgroGPT.svg";
+import { ReactComponent as TiendaGptIcon } from "../../../assets/TIendaGPT.svg";
+import { ReactComponent as SaludGptIcon } from "../../../assets/SaludGPT.svg";
+import { ReactComponent as DeporteGptIcon } from "../../../assets/DeporteGPT.svg";
+import { ReactComponent as TalentoGptIcon } from "../../../assets/TalentoGPT.svg";
+import { ReactComponent as ImmoGptIcon } from "../../../assets/ImmoGPT.svg";
+import { ReactComponent as LogisticaGptIcon } from "../../../assets/LogisticaGPT.svg";
+import { ReactComponent as StartupGptIcon } from "../../../assets/StartupGPT.svg";
+import { ReactComponent as HorecaGptIcon } from "../../../assets/HorecaGPT.svg";
+import { ReactComponent as EventosGptIcon } from "../../../assets/EventosGPT.svg";
+import { ReactComponent as TurismoGptIcon } from "../../../assets/TurismoGPT.svg";
+import { ReactComponent as ReciboGptIcon } from "../../../assets/ReciboGPT.svg";
+import { ReactComponent as HogarGptIcon } from "../../../assets/HogarGPT.svg";
+import { ReactComponent as FinanzasGptIcon } from "../../../assets/FinanzasGPT.svg";
+import { ReactComponent as ConfigurationIcon } from "../../../assets/ConfigurationSolutionsIcon.svg";
+import { ReactComponent as StarPlusIcon } from "../../../assets/starPlus.svg";
 
 import { ReactComponent as SolutionsDevelopmentIcon } from "../../../assets/SolutionsDevelopmentIcon.svg";
 import { ReactComponent as TechnicalSupport } from "../../../assets/TechnicalSupport.svg";
@@ -48,95 +50,46 @@ const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
 
   const solutions = [
     {
-      name: "DocGPT",
-      desc: t("docgptDesc"),
-      btnText: t("docgptBtnText"),
-      icon: <DocGptIcon />,
-      url: "/go/docgpt",
+      name: "AgroGPT",
+      desc: t("agrogptDesc"),
+      btnText: t("agrogptBtnText"),
+      icon: <AgroGptIcon />,
+      url: "/go/agrogpt",
     },
     {
-      name: "ContaGPT",
-      desc: t("contagptDesc"),
-      btnText: t("contagptBtnText"),
-      icon: <ContaGptIcon />,
-      url: "/go/contagpt",
+      name: "TiendaGPT",
+      desc: t("tiendagptDesc"),
+      btnText: t("tiendagptBtnText"),
+      icon: <TiendaGptIcon />,
+      url: "/go/tiendagpt",
     },
     {
-      name: "VitaeGPT",
-      desc: t("vitaegptDesc"),
-      btnText: t("vitaegptBtnText"),
-      icon: <VitaeGptIcon />,
-      url: "/go/vitaegpt",
+      name: "SaludGPT",
+      desc: t("saludgptDesc"),
+      btnText: t("saludgptBtnText"),
+      icon: <SaludGptIcon />,
+      url: "/go/saludgpt",
     },
     {
-      name: "ClinicGPT",
-      desc: t("clinicgptDesc"),
-      btnText: t("clinicgptBtnText"),
-      icon: <ClinicGptIcon />,
-      url: "/go/clinicgpt",
+      name: "DeporteGPT",
+      desc: t("deportegptDesc"),
+      btnText: t("deportegptBtnText"),
+      icon: <DeporteGptIcon />,
+      url: "/go/deportegpt",
     },
     {
-      name: "LegalGPT",
-      desc: t("legalgptDesc"),
-      btnText: t("legalgptBtnText"),
-      icon: <LegalGptIcon />,
-      url: "/go/legalgpt",
+      name: "TalentoGPT",
+      desc: t("talentogptDesc"),
+      btnText: t("talentogptBtnText"),
+      icon: <TalentoGptIcon />,
+      url: "/go/talentogpt",
     },
     {
-      name: "IndustriaGPT",
-      desc: t("industriagptDesc"),
-      btnText: t("industriagptBtnText"),
-      icon: <IndustriaGptIcon />,
-      url: "/go/industriagpt",
-    },
-    {
-      name: "AutoGPT",
-      desc: t("autogptDesc"),
-      btnText: t("autogptBtnText"),
-      icon: <AutoGptIcon />,
-      url: "/go/autogpt",
-    },
-    {
-      name: "TalkGPT",
-      desc: t("talkgptDesc"),
-      btnText: t("talkgptBtnText"),
-      icon: <TalkGptIcon />,
-      url: "/go/talkgpt",
-    },
-    {
-      name: "DeliverGPT",
-      desc: t("delivergptDesc"),
-      btnText: t("delivergptBtnText"),
-      icon: <DeliverGptIcon />,
-      url: "/go/delivergpt",
-    },
-    {
-      name: "EduGPT",
-      desc: t("edugptDesc"),
-      btnText: t("edugptBtnText"),
-      icon: <EduGptIcon />,
-      url: "/go/edugpt",
-    },
-    {
-      name: "FoundGPT",
-      desc: t("foundgptDesc"),
-      btnText: t("foundgptBtnText"),
-      icon: <FoundGptIcon />,
-      url: "/go/foundgpt",
-    },
-    {
-      name: "RealtyGPT",
-      desc: t("realtygptDesc"),
-      btnText: t("realtygptBtnText"),
-      icon: <RealtyGptIcon />,
-      url: "/go/realtygpt",
-    },
-    {
-      name: "TicketGPT",
-      desc: t("ticketgptDesc"),
-      btnText: t("ticketgptBtnText"),
-      icon: <TicketGptIcon />,
-      url: "/go/ticketgpt",
+      name: "ImmoGPT",
+      desc: t("immogptDesc"),
+      btnText: t("immogptBtnText"),
+      icon: <ImmoGptIcon />,
+      url: "/go/immogpt",
     },
     {
       name: "ObraGPT",
@@ -146,47 +99,97 @@ const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
       url: "/go/obragpt",
     },
     {
-      name: "AuditGPT",
-      desc: t("auditgptDesc"),
-      btnText: t("auditgptBtnText"),
-      icon: <AuditGptIcon />,
-      url: "/go/auditgpt",
+      name: "LogísticaGPT",
+      desc: t("logisticagptDesc"),
+      btnText: t("logisticagptBtnText"),
+      icon: <LogisticaGptIcon />,
+      url: "/go/logisticagpt",
     },
     {
-      name: "FlowGPT",
-      desc: t("flowgptDesc"),
-      btnText: t("flowgptBtnText"),
-      icon: <FlowGptIcon />,
-      url: "/go/flowgpt",
+      name: "StartupGPT",
+      desc: t("startupgptDesc"),
+      btnText: t("startupgptBtnText"),
+      icon: <StartupGptIcon />,
+      url: "/go/startupgpt",
     },
     {
-      name: "SignGPT",
-      desc: t("signgptDesc"),
-      btnText: t("signgptBtnText"),
-      icon: <SignGptIcon />,
-      url: "/go/signgpt",
+      name: "IndustriaGPT",
+      desc: t("industriagptDesc"),
+      btnText: t("industriagptBtnText"),
+      icon: <IndustriaGptIcon />,
+      url: "/go/industriagpt",
     },
     {
-      name: "EnergiaGPT",
-      desc: t("energiagptDesc"),
-      btnText: t("energiagptBtnText"),
-      icon: <EnergiaGptIcon />,
-      url: "/go/energiagpt",
+      name: "HorecaGPT",
+      desc: t("horecagptDesc"),
+      btnText: t("horecagptBtnText"),
+      icon: <HorecaGptIcon />,
+      url: "/go/horecagpt",
     },
     {
-      name: "MediaGPT",
-      desc: t("mediagptDesc"),
-      btnText: t("mediagptBtnText"),
-      icon: <MediaGptIcon />,
-      url: "/go/mediagpt",
+      name: "EventosGPT",
+      desc: t("eventosgptDesc"),
+      btnText: t("eventosgptBtnText"),
+      icon: <EventosGptIcon />,
+      url: "/go/eventosgpt",
     },
     {
-      name: "TokenGPT",
-      desc: t("tokengptDesc"),
-      btnText: t("tokengptBtnText"),
-      icon: <TokenGptIcon />,
-      url: "/go/tokengpt",
+      name: "TurismoGPT",
+      desc: t("turismogptDesc"),
+      btnText: t("turismogptBtnText"),
+      icon: <TurismoGptIcon />,
+      url: "/go/turismogpt",
     },
+    {
+      name: "ReciboGPT",
+      desc: t("recibogptDesc"),
+      btnText: t("recibogptBtnText"),
+      icon: <ReciboGptIcon />,
+      url: "/go/recibogpt",
+    },
+    {
+      name: "AutoGPT",
+      desc: t("autogptDesc"),
+      btnText: t("autogptBtnText"),
+      icon: <AutoGptIcon />,
+      url: "/go/autogpt",
+    },
+    {
+      name: "EduGPT",
+      desc: t("edugptDesc"),
+      btnText: t("edugptBtnText"),
+      icon: <EduGptIcon />,
+      url: "/go/edugpt",
+    },
+    {
+      name: "HogarGPT",
+      desc: t("hogargptDesc"),
+      btnText: t("hogargptBtnText"),
+      icon: <HogarGptIcon />,
+      url: "/go/hogargpt",
+    },
+    {
+      name: "LegalGPT",
+      desc: t("legalgptDesc"),
+      btnText: t("legalgptBtnText"),
+      icon: <LegalGptIcon />,
+      url: "/go/legalgpt",
+    },
+    {
+      name: "FinanzasGPT",
+      desc: t("finanzasgptDesc"),
+      btnText: t("finanzasgptBtnText"),
+      icon: <FinanzasGptIcon />,
+      url: "/go/finanzasgpt",
+    },
+    {
+      name: t('configuration'),
+      desc: t("configurationDesc"),
+      btnText: t("configurationBtnText"),
+      icon: <ConfigurationIcon />,
+      url: "/go/configuration",
+    },
+   
   ];
   const navigate = useNavigate()
 
@@ -219,7 +222,7 @@ const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
           {solutions.map((solution, index) => (
             <div 
             key={index} 
-            className={styles.solutionCard}
+            className={`${styles.solutionCard} ${solution.name === t('configuration') && styles.configurationCard}`}
              onClick={(e) => {
               e.stopPropagation()
                setShowSolutions(false)
@@ -228,22 +231,23 @@ const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
              >
               <div className={styles.infoSolution}>
                 <div className={styles.icon}>{solution.icon}</div>
-                <h3>{solution.name}</h3>
+                <h3>{solution.name} {solution.name === t('configuration') && <StarPlusIcon  className={styles.starPlusIcon}/>}</h3>
               </div>
               <p>{solution.desc}</p>
-            
+            {solution.name !== t('configuration') && (
               <Button headerStyle={{
                 padding:"5px",
                 fontSize:"13px"
               }}>
                 {solution.btnText}
               </Button>
+            )}
             </div>
           ))}
         </div>
       </div>
 
-      <div className={styles.content}>
+      {/* <div className={styles.content}>
      
       <div className={styles.headerSolution}>
          <p>{t("infrastructureAndSupport")}</p>
@@ -267,7 +271,7 @@ const Solutions = ({showSolutions, setShowSolutions,isMobile}) => {
             </div>
           ))}
         </div>
-      </div>
+      </div> */}
     </div>
     </div>
   );
