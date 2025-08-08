@@ -12,12 +12,14 @@ import HeaderCard from "../HeaderCard/HeaderCard";
 import Solutions from "./Solutions/Solutions";
 import LanguagesPopup from "../LanguagesPopup/LanguagesPopup";
 import SaaS from "./SaaS/SaaS";
+import AboutUs from "./AboutUs/AboutUs";
 const Navbar = ({variant}) => {
   const [t] = useTranslation("Landing");
 
   const [imageError, setImageError] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showSolutions, setShowSolutions] = useState(false);
+  const [showAboutUs, setShowAboutUs] = useState(false);
   const [showSaas,setShowSaas] = useState(false)
   const [isMobile, setIsMobile] = useState(false);
 
@@ -131,12 +133,12 @@ const [width, setWidth] = useState(window.innerWidth);
       >
         <div className={styles.navFlex}>
           <div className={styles.nav}>
-            {["product","SaaS","solutions", "pricing",  "language"].map(
+            {["home","product","solutions","aboutUs", "demo","rates"  ].map(
               (link, index) => (
                 <div
                   key={index}
                   {...(link !== "solutions"
-                    ? { onClick: () => navigate(`/${link == 'product'? 'home' :link}`) }
+                    ? { onClick: () => navigate(`/${link == 'home'? 'home' :link}`) }
                     : {})}
                   className={`${location.pathname.slice(1) !== link
                       ? styles.disabledBtn
@@ -165,7 +167,7 @@ const [width, setWidth] = useState(window.innerWidth);
                         isMobile={isMobile}
                       />
                     </div>
-                  ) :link === "SaaS" ? (
+                  ) :link === "product" ? (
                     <>
                        <div
                       className={styles.solucionesWrapper}
@@ -185,6 +187,26 @@ const [width, setWidth] = useState(window.innerWidth);
                     <SaaS setShowSaas={setShowSaas} showSaas={showSaas} isMobile={isMobile}/>
                    
                     </div></>
+                  ):link === 'aboutUs' ? (
+                    <>
+                    <div
+                   className={styles.solucionesWrapper}
+            
+                 >
+                   <span
+                    className={styles.solucionesHover}
+                    onClick={(e) => {
+                     e.stopPropagation()
+                      isMobile && setShowAboutUs(true)
+                     setMenuOpen(false)
+                    }}
+                    >
+                     {t(`${link}`)}
+                     <ArrowGray className={styles.icon} />
+                   </span>
+                 <AboutUs setShowAboutUs={setShowAboutUs} showAboutUs={showAboutUs} isMobile={isMobile}/>
+                
+                 </div></>
                   ): link === "language" ? (
                     <div
                       className={`${styles.language} ${styles.languagecontainer}`}

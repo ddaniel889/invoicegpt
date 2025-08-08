@@ -208,7 +208,9 @@ const { contact, fatherNewContact,fatherIdNewcontact, contactTableId } = useSele
     ? `/admin/chat/${fatherIdNewcontact}`
     : fatherNewContact === "tables"
     ? `/admin/tables`
-    : null;
+    : fatherNewContact !== null
+    ? `/admin/${fatherNewContact}`
+    : `/admin/tables`;
 
   useEffect(() => {
 

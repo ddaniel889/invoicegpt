@@ -24,7 +24,7 @@
 }
 
 .asideBar {
-  height: calc(100vh - 50px);
+  height: calc(100vh - 30px);
   box-sizing: border-box;
   top: 0;
   z-index: 4;
@@ -58,7 +58,7 @@
   flex-direction: column;
   padding: 4px;
   box-sizing: border-box;
-  height: calc(100vh - 78px);
+  height: calc(100vh - 60px);
   justify-content: space-between;
   .fileListt {
     position: relative;
@@ -436,6 +436,29 @@
     color: var(--_67-color);
     margin: 0;
   }
+}
+.bottomMenuContainer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  left: 50px;
+  width: 100%;
+  z-index: 10;
+  background-color: var(--f5-background);
+  max-width: 41%;
+  @media (width <=768px) {
+    position: absolute;
+}
+@media (width >=950px) {
+  max-width: 41.5%;
+}
+     @media (width >=1100px) {
+        max-width: 42%;
+    }
+    @media (width >=1650px) {
+        max-width: 42.5%;
+    }
+
 }
 .bottomMenu {
   display: flex;

@@ -13,6 +13,7 @@
   left: -55px;
   pointer-events: auto;
   cursor: pointer;
+  z-index: 100;
 
   >div {
     display: inline-flex;

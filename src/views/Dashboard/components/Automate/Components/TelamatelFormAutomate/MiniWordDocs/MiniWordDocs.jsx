@@ -23,7 +23,8 @@ function MiniWordDocs({
   icon,
   whatsappConfiguration,
   initialContent,
-  autoResize
+  autoResize,
+  customStyles
 }) {
   const [formatState, setFormatState] = useState({
     bold: false,
@@ -275,7 +276,7 @@ function MiniWordDocs({
   }, [initialContent, oneClickToStopReRender]);
   
   return (
-    <div className={styles.wordApp} style={{ position: "relative", height:autoResize && 'fit-content' }}>
+    <div className={styles.wordApp} style={{ position: "relative", height:autoResize && 'fit-content', ...customStyles }}>
       <div className={styles.toolbar}>
         <div
           className={styles.toolGroup}

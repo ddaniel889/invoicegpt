@@ -1194,6 +1194,10 @@ export default function FileExplorer({
             )}
           </div>
           {currentPath?.split("/").filter(Boolean).length >= 2 && (
+            <div className={styles.bottomMenuContainer}  style={{
+              width: `${leftWidth}px`,
+              display: isOpen ? "block" : "none",
+            }}>
             <div
               onMouseDown={handleMouseDown}
               onMouseMove={handleMouseMove}
@@ -1221,6 +1225,7 @@ export default function FileExplorer({
               </div>
 
               {renderBreadcrumbs()}
+            </div>
             </div>
           )}
         </div>

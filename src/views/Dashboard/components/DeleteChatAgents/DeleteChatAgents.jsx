@@ -78,6 +78,10 @@ const DeleteChatAgents = ({
               chatList.filter((chat) => chat.id !== selectedOption.id)
             )
           );
+
+          if (user?.token) {
+            dispatch(getAgents({ token: user?.token }));
+          }
         }
       } else if (type == "contacts") {
         const res = await dispatch(deleteAllContacts({}));
@@ -122,6 +126,9 @@ const DeleteChatAgents = ({
           if (chat.agent == agent._id)
             dispatch(deleteChat({ chatId: chat.id }));
         });
+        if (user?.token) {
+          dispatch(getAgents({ token: user?.token }));
+        }
       } else if (type == "emptyChat") {
                await dispatch(emptyChat({chatId: currentChat.id}))
                  await dispatch(setEmptyChat(currentChat.id))

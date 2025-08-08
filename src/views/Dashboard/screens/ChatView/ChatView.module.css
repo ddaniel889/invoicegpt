@@ -1910,6 +1910,8 @@
   top: -1px;
   z-index: 99;
   position: relative;
+  /* letter-spacing: 0.3px; */
+  margin-left: 4px;
 }
 
 .mentionWrapper {

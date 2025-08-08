@@ -873,7 +873,14 @@ const ChatExplorer = ({
             )}
           </ul>
         )}
-        
+          <div 
+            className={styles.newChatContainer}
+            style={{
+              // maxWidth: `${leftWidth || 0}px`,
+              // maxWidth: "42%",
+              width: isMobile ? "0px" : `${leftWidth ? leftWidth-28 : 0}px`,
+            }}
+          >  
          <div className={styles.imageHover} onClick={(e) => { e.stopPropagation()
           selectedAgent? onClicNewChat(e) : addMessage()
             }}>
@@ -894,6 +901,8 @@ const ChatExplorer = ({
             <ExploreCommunitiIcon /> {t("exploreCommunity")}
           </button>
         </div>
+        </div>
+
       </div>
     </div>
   );
