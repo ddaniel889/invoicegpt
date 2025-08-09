@@ -3774,3 +3774,32 @@
 .appIndicatorContainer {
   margin-bottom: 8px;
 }
+
+
+.advancedModeTextbox{
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  >div{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    >div{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      input{
+        min-width: 40px !important;
+      }
+    }
+  }
+  >div:last-child{
+    flex: 2;
+  }
+
+}
+
+.maxMBFilesContainer{
+  width: fit-content;
+}

@@ -9,6 +9,7 @@ import DynamicTable from '../../DynamicTable/DynamicTable'
 const Percentage = ({parameterData, handleChange,editingInput,setEditingInput}) => {
   const [t] = useTranslation("");
   const [percentages, setPercentages] = useState([]);
+  const [currentRateName, setCurrentRateName] = useState('');
   const [currentPercentage, setCurrentPercentage] = useState('');
   const [currentCompound, setCurrentCompound] = useState(false);
   const [toggleCollapse, setToggleCollapse] = useState(false);
@@ -23,13 +24,14 @@ const Percentage = ({parameterData, handleChange,editingInput,setEditingInput}) 
   const handleAcceptClick = () => {
     if (currentPercentage) {
       const newPercentage = {
-        title: '',
+        title: currentRateName,
         value: currentPercentage,
         rateCompound: currentCompound
       };
       
       setPercentages([...percentages, newPercentage]);
       setCurrentPercentage('');
+      setCurrentRateName('');
       setCurrentCompound(false);
     }
   };
@@ -56,19 +58,24 @@ const Percentage = ({parameterData, handleChange,editingInput,setEditingInput}) 
       <Button type='white' headerStyle={{borderRadius:"999px", marginLeft:"auto"}} action={() => setToggleCollapse(!toggleCollapse)}>{t('addPercent')}</Button>
       {toggleCollapse && (
     <div className={styles.addPercentContainer}>
-    <EditableField  
+      <input type="text" placeholder={t('rateName')} value={currentRateName} onChange={(e) => setCurrentRateName(e.target.value)}/>
+      <input type="number" placeholder={t('value')} value={currentPercentage} onChange={(e) => setCurrentPercentage(e.target.value)}/>
+    {/* <EditableField  
         title={'%'}
         type="number"
         name="percentage"
         value={currentPercentage}
         onChange={(e) => setCurrentPercentage(e.target.value)}
         placeholder='00.00'
-      />
+      /> */}
+      <label style={{flexDirection:"row", display:"flex", alignItems:"center", gap:"5px"}}>
       <input
         type="checkbox"
         checked={currentCompound}
         onChange={(e) => setCurrentCompound(e.target.checked)}
       />
+      <span className={styles.compoundRateText}>{t('compoundRate')}</span>
+      </label>
       <Button action={handleAcceptClick} headerStyle={{borderRadius:"999px"}}>{t('accept')}</Button>
     </div>
   )}

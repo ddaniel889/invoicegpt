@@ -26,6 +26,7 @@
     "lucide-react": "^0.525.0",
     "mailparser": "^3.7.4",
     "mermaid": "^11.8.1",
+    "monaco-editor": "^0.52.2",
     "monaco-jsx-highlighter": "^2.77.77",
     "multer": "^2.0.1",
     "nano": "^10.1.4",

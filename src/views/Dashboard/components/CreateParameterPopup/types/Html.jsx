@@ -3,6 +3,7 @@ import BasicAdvancedSelector from '../components/BasicAdvancedSelector'
 import { useTranslation } from 'react-i18next'
 import styles from '../CreateParameterPopup.module.css'
 import Button from '../../Button/Button'
+import CodeEditor from '../../CodeEditor/CodeEditor'
 
 const Html = ({parameterData, handleChange, editingInput, setEditingInput}) => {
     const [t] = useTranslation("");
@@ -29,7 +30,6 @@ const Html = ({parameterData, handleChange, editingInput, setEditingInput}) => {
         selectedMode={parameterData.mode}
         onModeChange={handleModeChange}
       />
-      <p className={styles.textContent}>{t("richTextEditor")}</p>
       {parameterData.mode === "basic" ? (
         <div>
           <input
@@ -44,9 +44,9 @@ const Html = ({parameterData, handleChange, editingInput, setEditingInput}) => {
           </Button>
         </div>
         ) : (
-        <div>
-           
-        </div>
+      <CodeEditor
+      
+      />
       )}
     </div>
   )

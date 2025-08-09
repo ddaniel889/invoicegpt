@@ -27,6 +27,7 @@
   overflow: hidden;
   @media (width<=768px) {
     height: 100vh !important;
+    width: 100vw !important;
   }
 }
 
