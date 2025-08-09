@@ -12,7 +12,8 @@ const EditableField = ({
   placeholder = '',
   className = '',
   defaultValue = '',
-  options = []
+  options = [],
+  rightSection
 }) => {
   const [isEditing, setIsEditing] = useState(false);
 
@@ -59,7 +60,10 @@ if(type === 'customDropdown'){
 
   return (
     <div style={{width: isEditing && "100%"}}>
+      <div className={styles.titleContainer}>
       {title && <p>{title}</p>}
+      {rightSection && rightSection}
+      </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
         {isEditing ? (
           renderInput()

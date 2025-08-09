@@ -103,7 +103,8 @@ const Checklist = ({
         </Button>
       </LabelParameters>
 
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+    <div className={styles.checklistContainer}>
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={checklist.map((item) => item.id)} strategy={verticalListSortingStrategy}>
           {checklist.map((item,index) => (
             <SortableChecklistItem
@@ -117,6 +118,7 @@ const Checklist = ({
           ))}
         </SortableContext>
       </DndContext>
+    </div>
     </div>
   );
 };

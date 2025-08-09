@@ -296,3 +296,139 @@
     align-items: center;
     gap: 10px;
   }
+
+
+  .playButton{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    border-radius: 6px;
+    height: 30px;
+    width: 30px;
+    cursor: pointer;
+    svg{
+        height: 90%;
+        width: 90%;
+    }
+  }
+
+  .playButton.pause{
+    background-color: #A7A7A7;
+  }
+
+  .playButton.play{
+    background-color: #10A37F;
+  }
+  .timeDisplayContainer{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+
+    .chronometerControls{
+        display: flex;
+        align-items: center;
+        gap: 30px;
+    }
+  }
+
+
+  .timeDisplay{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 4px solid #10A37F;
+    font-size: 1.5rem;
+    background: #fff;
+
+    span{
+        color: #4A5565;
+        font-size: 12px;
+    }
+  }
+
+  .chronometerContainer{
+    display: flex;
+    align-items: start;
+    margin-left: 20px;
+  }
+
+  .infoChronometer{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+width: 60%;
+    .section{
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+
+        .sectionTitle{
+            color: #6A7282;
+            font-size: 13px;
+        }
+
+        .activityContainer{
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 10px;
+            .activity{
+                border: 1px solid #E5E7EB;
+                color: #4A5565;
+                padding:8px 24px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 12px;
+            }
+        }
+.sessionHeader{
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    span{
+
+    }
+}
+        .lap{
+            border: 1px solid #F3F4F6;
+            background-color: #f9fafb54;
+            padding: 12px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            >div{
+                display: flex;
+                align-items: center;
+                gap: 10px;
+
+                span{
+                    font-size: 14px;
+                    color: #0A0A0A;
+                }
+
+                span:nth-child(2){
+                    color: #6A7282;
+                    font-size: 12px;
+                }
+            }
+        }
+
+        .bestLap{
+            border:1px solid #B9F8CF;
+            background-color: #f0fdf4b3;
+            span{
+                color: #016630;
+            }
+        }
+    }
+  }

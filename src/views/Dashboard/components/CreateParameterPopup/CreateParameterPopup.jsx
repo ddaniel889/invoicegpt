@@ -69,6 +69,10 @@ import Hour from "./types/Hour";
 import DateAndHour from "./types/DateAndHour";
 import RichTextEditor from "./types/RichTextEditor";
 import Html from "./types/Html";
+import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
+import Array from "./types/Array";
+import Object from "./types/Object";
+import Json from "./types/Json";
 
 const CreateParameterPopup = ({
   setState,
@@ -84,6 +88,7 @@ const CreateParameterPopup = ({
   const [editingInput, setEditingInput] = useState(false);
   const [editingTitle, setEditingTitle] = useState(false);
   const [showSelectCurrencyPopup, setShowSelectCurrencyPopup] = useState(false);
+  const [selectedCurrency, setSelectedCurrency] = useState(null);
   const [parameterType, setParameterType] = useState("textBox");
   const [showAddTags, setShowAddTags] = useState(false);
   const [selectedTags, setSelectedTags] = useState([]);
@@ -94,6 +99,13 @@ const CreateParameterPopup = ({
     value: "",
     value2: "",
     mode: "basic",
+    maxMBFiles: 1000000,
+    maxMBAudio: 1000000,
+    currency:{
+      name:"Euro",
+      code:"EUR",
+      symbol:"€"
+    }
   });
 
   const handleChange = (eOrObj) => {
@@ -259,6 +271,18 @@ const CreateParameterPopup = ({
       icon: <DateIcon />,
       type: t("htmlType"),
     },
+    array: {
+      title: t("arrayTitle"),
+      description: t("arrayDescription"),
+      icon: <DateIcon />,
+      type: t("arrayType"),
+    },
+    object: {
+      title: t("objectTitle"),
+      description: t("objectDescription"),
+      icon: <DateIcon />,
+      type: t("objectType"),
+    },
     location: {
       title: t("locationTitle"),
       description: t("locationDescription"),
@@ -306,6 +330,12 @@ const CreateParameterPopup = ({
       description: t("checklistDescription"),
       icon: <ChecklistIcon />,
       type: t("checklistType"),
+    },
+    json: {
+      title: t("jsonTitle"),
+      description: t("jsonDescription"),
+      icon: <ChecklistIcon />,
+      type: t("jsonType"),
     },
     email: {
       title: t("emailTitle"),
@@ -436,6 +466,8 @@ const CreateParameterPopup = ({
             setEditingInput={setEditingInput}
             showSelectCurrencyPopup={showSelectCurrencyPopup}
             setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+            setSelectedCurrency={setSelectedCurrency}
+            selectedCurrency={selectedCurrency}
           />
         );
       // case "discount":
@@ -495,6 +527,24 @@ const CreateParameterPopup = ({
       case "html":
         return (
           <Html
+            parameterData={parameterData}
+            handleChange={handleChange}
+            editingInput={editingInput}
+            setEditingInput={setEditingInput}
+          />
+        );
+      case "array":
+        return (
+          <Array
+            parameterData={parameterData}
+            handleChange={handleChange}
+            editingInput={editingInput}
+            setEditingInput={setEditingInput}
+          />
+        );  
+      case "object":
+        return (
+          <Object
             parameterData={parameterData}
             handleChange={handleChange}
             editingInput={editingInput}
@@ -614,6 +664,14 @@ const CreateParameterPopup = ({
             setLocationState={setLocationState}
             locationParameter={locationParameter}
             setShowAddTags={setShowAddTags}
+          />
+        );
+      case "json":
+        return (
+          <Json
+            parameterData={parameterData}
+            setParameterData={setParameterData}
+            handleChange={handleChange}
           />
         );
       case "email":
@@ -858,12 +916,12 @@ const CreateParameterPopup = ({
                   key={subIndex}
                   className={styles.dropdownOption}
                   onClick={async () => {
-                    const newCurrency = currency.code;
+                    const newCurrency = currency;
+                    console.log("newCurrency", newCurrency);
 
                     setParameterData((prev) => ({
                       ...prev,
-                      code: currency.code,
-                      currency: currency.currency,
+                      currency: currency,
                     }));
                   }}
                 >
@@ -878,6 +936,13 @@ const CreateParameterPopup = ({
         </>
       )}
 
+      {/* {showSelectCurrencyPopup && ( <SelectCurrencyPopup
+          setShowSelectCurrencyPopup={() => setShowSelectCurrencyPopup(false)}
+          setSelectedCurrency={setSelectedCurrency}
+          selectedCurrency={selectedCurrency}
+          father="general"
+        />
+      )} */}
       {showAddTags && (
         <NewTag
           setShowNewTagModal={setShowAddTags}

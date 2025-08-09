@@ -9,7 +9,7 @@ import Button from '../../Button/Button';
 import CustomDropdown from '../../CustomDropdown/CustomDropdown';
 import DeleteButton from '../../DeleteButton/DeleteButton';
 import {ReactComponent as CloseXIcon} from '../../../assets/CloseXIcon.svg'
-const Amount = ({parameterData, handleChange,editingInput,setEditingInput,showSelectCurrencyPopup,setShowSelectCurrencyPopup}) => {
+const Amount = ({parameterData, handleChange,editingInput,setEditingInput,showSelectCurrencyPopup,setShowSelectCurrencyPopup,selectedCurrency,setSelectedCurrency}) => {
   const [t] = useTranslation("Contacts");
   
   // Estado local para mostrar/ocultar el selector
@@ -80,7 +80,13 @@ const Amount = ({parameterData, handleChange,editingInput,setEditingInput,showSe
           name="amount"
           value={parameterData?.amount}
           onChange={handleChange}
-          placeholder='00.00'
+          placeholder={t('amount')}
+          rightSection={<div>
+            <div className={styles.currencyContainer} onClick={() => setShowSelectCurrencyPopup(true)}>
+              {parameterData?.currency?.name} {parameterData?.currency?.symbol} {parameterData?.currency?.code}
+            </div>
+          </div>}
+
         />
       ) : (
       <>

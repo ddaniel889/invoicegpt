@@ -846,3 +846,94 @@ background-color: var(--_10a37f-background);
   align-items: center;
   gap: 10px;
 }
+
+.titleContainer{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.currencyContainer{
+  color: #264F88;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: underline;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.unitOfMeasurementHeader{
+  display: flex;
+  width: 100%;
+  justify-content: end;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.compoundRateText{
+  color: #71717A;
+  font-size:  13px;
+}
+.expandedObject{
+  &:before{
+    content: "";
+    position: absolute;
+    top: 20px;
+    left: 13px;
+    width: 2px;
+    background-color: #F4F4F4;
+    height: 70%;
+    z-index: 3;
+    /* transform: rotate(90deg); */
+  }
+}
+.objectItem{
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.objectTitleContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.objectTitle{
+  cursor: pointer;
+}
+
+.arrayValues{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-left: 30px;
+}
+
+.arrayValueItem{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+
+.switchContainer{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.maxMBFilesContainer{
+  width: fit-content;
+}
+.checklistContainer{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0;
+}

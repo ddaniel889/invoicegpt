@@ -82,12 +82,14 @@ const SelectCurrencyPopup = ({
 
     { father == "general" ? <ModalBlackBgTemplate
         close={close}
-        customStyle={{minHeight: "85%",
+        customStyle={{minHeight: "fit-content",
     height: "0%",
-    width: "70%"}}
+    width: "70%",
+    maxHeight:"fit-content"
+  }}
       >
 
-      <div className={styles.ShowSelectCurrencyPopup} style={{padding:" 0px 0px 8px", position: "relative",marginTop: "50%", top: 0}}>
+      <div className={styles.ShowSelectCurrencyPopup} style={{padding:" 0px 0px 8px", position: "relative",}}>
         <HeaderCard
           title={t('selectCurrency')}
           setState={setShowSelectCurrencyPopup}
