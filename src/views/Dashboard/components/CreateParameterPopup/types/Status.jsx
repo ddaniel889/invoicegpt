@@ -2,12 +2,13 @@ import React, { useEffect, useRef, useState } from "react";
 import styles from "../CreateParameterPopup.module.css";
 import { ReactComponent as WhiteXCloseIcon } from "../../../assets/WhiteXCloseIcon.svg";
 import { ReactComponent as PencilEdit } from "../../../assets/pencilEdit.svg";
+import { ReactComponent as GrabIcon } from "../../../assets/grabIcon.svg";
 import LabelParameters from "../LabelParameters";
 import Button from "../../Button/Button";
 import { useTranslation } from "react-i18next";
 import DeleteButton from "../../DeleteButton/DeleteButton";
 
-const statusOptions = ["paid", "pending", "defaulted", "expired", "cancelled"];
+const statusOptions = ["paid", "pending", "defaulted", "cancelled"];
 
 const Status = ({
   parameterData,
@@ -19,6 +20,9 @@ const Status = ({
 }) => {
   const [editing, setEditing] = useState(false);
   const [activePopupId, setActivePopupId] = useState(null);
+  const [defaultStatusId, setDefaultStatusId] = useState(
+    parameterData.defaultStatusId || null
+  );
   const [t] = useTranslation("Contacts");
   const popupRef = useRef(null);
 
@@ -61,6 +65,14 @@ const Status = ({
     setActivePopupId(null); 
   };
 
+  const handleDefaultStatusChange = (statusId) => {
+    setDefaultStatusId(statusId);
+    setParameterData((prev) => ({
+      ...prev,
+      defaultStatusId: statusId,
+    }));
+  };
+
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (popupRef.current && !popupRef.current.contains(event.target)) {
@@ -94,7 +106,7 @@ const Status = ({
         </Button>
       </LabelParameters>
 
-      <div>
+      <div className={styles.statusContainer}>
         {(parameterData.statuses || []).map((statusItem) => (
           <div
             key={statusItem.id}
@@ -102,6 +114,15 @@ const Status = ({
             style={{ position: "relative" }}
           >
             <div className={styles.infoStatus}>
+              <div className={styles.dateFormatOption}>
+                <input
+                  type="radio"
+                  name="defaultStatus"
+                  value={statusItem.id}
+                  checked={defaultStatusId === statusItem.id}
+                  onChange={() => handleDefaultStatusChange(statusItem.id)}
+                />
+              </div>
               <div
                 className={`${styles.circle} ${styles[statusItem.status]}`}
                 onClick={() =>

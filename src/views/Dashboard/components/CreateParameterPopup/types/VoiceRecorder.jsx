@@ -10,6 +10,7 @@ import styles from "../../../screens/ChatView/ChatView.module.css";
 import Button from "../../Button/Button";
 import {ReactComponent as PlayIcon} from "../../../assets/PlayIcon.svg";
 import {ReactComponent as PauseIcon} from "../../../assets/PauseIcon.svg";
+import {ReactComponent as TrashIcon} from "../../../assets/trashGrayIcon.svg";
 import { useTranslation } from "react-i18next";
 import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
 
@@ -293,7 +294,7 @@ const VoiceRecorderWave = forwardRef(({ onSend, onCancel, setParameterData, onSt
     hasAudio: () => !!audioUrlRef.current,
   }));
   return (
-    <div className={styles.chatRecorder} style={{width: "100%",overflow: "scroll"}}>
+    <div className={`${styles.chatRecorder} ${styles.chatRecorderParameter}`} style={{width: "100%",padding: "0px",margin: "0px"}}>
       <div className={styles.chatRecorderPlay}>
         
       
@@ -608,7 +609,9 @@ const VoiceRecorder = ({
  {parameterData.mode === "basic" ? (
      <div className={styles.voiceRecorderContainer}>
              {!showVoiceRecorder ? (
-            <div onClick={() => {
+            <div
+            className={styles.voiceRecorderButton}
+            onClick={() => {
               setShowVoiceRecorder(true);
               setTranscribedText("");
               setTranscriptionError("");
@@ -637,6 +640,7 @@ const VoiceRecorder = ({
         ): (
           <>
           <div
+            className={styles.voiceRecorderButton}
           onClick={() => {
             recorderRef.current?.stopRecording();
             stopLiveTranscription(); // Detener transcripción en vivo
@@ -693,7 +697,7 @@ const VoiceRecorder = ({
                 </button>
               ))} */}
 
-            <button
+            <div
               onClick={() => {
                 // Reiniciar completamente el componente
                 recorderRef.current?.handleCancel();
@@ -731,8 +735,8 @@ const VoiceRecorder = ({
               }}
               data-tooltip={t("delete")}
             >
-              🗑️{" "}
-            </button>
+              <TrashIcon style={{fill:"black",height: "20px",width: "20px",cursor: "pointer"}}/>
+            </div>
 
           
           </>
