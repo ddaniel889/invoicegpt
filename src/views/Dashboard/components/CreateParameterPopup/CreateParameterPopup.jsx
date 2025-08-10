@@ -73,6 +73,14 @@ import SelectCurrencyPopup from "../SelectCurrencyPopup/SelectCurrencyPopup";
 import Array from "./types/Array";
 import Object from "./types/Object";
 import Json from "./types/Json";
+import Xml from "./types/Xml";
+import Currency from "./types/Currency";
+import Uuid from "./types/Uuid";
+import Qr from "./types/Qr";
+import BarCode from "./types/BarCode";
+import DigitalSignature from "./types/DigitalSignature";
+import Coordinates from "./types/Coordinates";
+import Audio from "./types/Audio";
 
 const CreateParameterPopup = ({
   setState,
@@ -336,6 +344,48 @@ const CreateParameterPopup = ({
       description: t("jsonDescription"),
       icon: <ChecklistIcon />,
       type: t("jsonType"),
+    },
+    xml: {
+      title: t("xmlTitle"),
+      description: t("xmlDescription"),
+      icon: <ChecklistIcon />,
+      type: t("xmlType"),
+    },
+    uuid: {
+      title: t("uuidTitle"),
+      description: t("uuidDescription"),
+      icon: <ChecklistIcon />,
+      type: t("uuidType"),
+    },
+    qr: {
+      title: t("qrTitle"),
+      description: t("qrDescription"),
+      icon: <ChecklistIcon />,
+      type: t("qrType"),
+    },
+    barCode: {
+      title: t("barCodeTitle"),
+      description: t("barCodeDescription"),
+      icon: <ChecklistIcon />,
+      type: t("barCodeType"),
+    },
+    digitalSignature: {
+      title: t("digitalSignatureTitle"),
+      description: t("digitalSignatureDescription"),
+      icon: <ChecklistIcon />,
+      type: t("digitalSignatureType"),
+    },
+    coordinates: {
+      title: t("coordinatesTitle"),
+      description: t("coordinatesDescription"),
+      icon: <ChecklistIcon />,
+      type: t("coordinatesType"),
+    },
+    audio: {
+      title: t("audioTitle"),
+      description: t("audioDescription"),
+      icon: <LanguageIcon />,
+      type: t("audioType"),
     },
     email: {
       title: t("emailTitle"),
@@ -674,6 +724,62 @@ const CreateParameterPopup = ({
             handleChange={handleChange}
           />
         );
+      case "xml":
+        return (
+          <Xml
+            parameterData={parameterData}
+            setParameterData={setParameterData}
+            handleChange={handleChange}
+          />
+        );
+      case "currency":
+        return (
+          <Currency
+            parameterData={parameterData}
+            setParameterData={setParameterData}
+            handleChange={handleChange}
+          />
+        );
+      case "uuid":
+        return (
+          <Uuid
+            parameterData={parameterData}
+            setParameterData={setParameterData}
+            handleChange={handleChange}
+          />
+        );
+      case "qr":
+        return (
+          <Qr
+            parameterData={parameterData}
+            setParameterData={setParameterData}
+            handleChange={handleChange}
+          />
+        );
+      case "barCode":
+        return (
+          <BarCode
+            parameterData={parameterData}
+            setParameterData={setParameterData}
+            handleChange={handleChange}
+          />
+        );
+      case "digitalSignature":
+        return (
+          <DigitalSignature
+            parameterData={parameterData}
+            setParameterData={setParameterData}
+            handleChange={handleChange}
+          />
+        );
+      case "coordinates":
+        return (
+          <Coordinates
+            parameterData={parameterData}
+            setParameterData={setParameterData}
+            handleChange={handleChange}
+          />
+        );
       case "email":
         return (
           <Email
@@ -784,6 +890,14 @@ const CreateParameterPopup = ({
             setLocationState={setLocationState}
             locationParameter={locationParameter}
             setShowAddTags={setShowAddTags}
+          />
+        );
+      case "audio":
+        return (
+          <Audio
+            parameterData={parameterData}
+            setParameterData={setParameterData}
+            handleChange={handleChange}
           />
         );
       case "assessment":
