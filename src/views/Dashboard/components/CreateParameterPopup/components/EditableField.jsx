@@ -13,7 +13,9 @@ const EditableField = ({
   className = '',
   defaultValue = '',
   options = [],
-  rightSection
+  rightSection,
+  description,
+  toggleEdit = true
 }) => {
   const [isEditing, setIsEditing] = useState(false);
 
@@ -65,15 +67,16 @@ if(type === 'customDropdown'){
       {rightSection && rightSection}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-        {isEditing ? (
+        {isEditing || !toggleEdit? (
           renderInput()
         ) : (
           <span className={styles.regexText}>
             {value || defaultValue || placeholder}
           </span>
         )}
-        <PencilIcon onClick={toggleEditing} />
+        {toggleEdit && <PencilIcon onClick={toggleEditing} />}
       </div>
+      {description && <p className={styles.descriptionEditableField}>{description}</p>}
     </div>
   );
 };

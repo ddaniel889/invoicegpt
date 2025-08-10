@@ -3131,6 +3131,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: 70px;
 }
 
 
@@ -3802,4 +3803,24 @@
 
 .maxMBFilesContainer{
   width: fit-content;
+}
+
+.voiceRecorderButton{
+  background-color: #ECECF1;
+  padding: 8px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  width: 20px;
+  height: 20px;
+  svg{
+    height: 15px;
+    width: 15px;
+  }
+}
+
+.chatRecorderParameter{
+  background-color: transparent;
 }
