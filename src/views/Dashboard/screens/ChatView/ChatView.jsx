@@ -518,11 +518,11 @@ export const ChatBody = ({
                     dispatch(setFatherNewContact(chatId ? 'chatId' : agentId ? 'agentId' : 'chat'));
                     dispatch(setFatherIdNewContact(chatId ? { agentId, chatId } : agentId))
                     navigate(`/admin/contacts/${itemsSelected[((index + 1) / 2) - 1]._id}`, { state: { backgroundLocation: location } });
-                  }else if ("stateStripe" in itemsSelected[((index + 1) / 2) - 1]) {
+                  } else if ("stateStripe" in itemsSelected[((index + 1) / 2) - 1]) {
                     dispatch(setFatherIdNewBill(chatId ? { agentId, chatId } : agentId))
                     dispatch(setFatherNewBill(chatId ? 'chatId' : agentId ? 'agentId' : 'chat'));
-      navigate(`/admin/docs/${undefined}/${itemsSelected[((index + 1) / 2) - 1]._id}`);
-                  }else if ("accessPermitType" in itemsSelected[((index + 1) / 2) - 1]) {
+                    navigate(`/admin/docs/${undefined}/${itemsSelected[((index + 1) / 2) - 1]._id}`);
+                  } else if ("accessPermitType" in itemsSelected[((index + 1) / 2) - 1]) {
                     navigate(`/admin/tables/${itemsSelected[((index + 1) / 2) - 1]._id}`);
                   }
                 }
@@ -538,52 +538,52 @@ export const ChatBody = ({
                 index={((index + 1) / 2) - 1}
                 name={itemsSelected[((index + 1) / 2) - 1] &&
                   (itemsSelected[((index + 1) / 2) - 1]?.name ? itemsSelected[((index + 1) / 2) - 1].name :
-                  itemsSelected[((index + 1) / 2) - 1]?.contactName ? itemsSelected[((index + 1) / 2) - 1].contactName :
-                  itemsSelected[((index + 1) / 2) - 1]?.documentTitle ? itemsSelected[((index + 1) / 2) - 1].documentTitle :
-                  "stateStripe" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre del documento" :
-                  "accessPermitType" in itemsSelected[((index + 1) / 2) - 1] ? "Elemento" :
-                  "hidden" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre de variable" :
-                  "substitute" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre del Activo" :
-                  "contactName" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre de la Cuenta" :
-                  "")}
+                    itemsSelected[((index + 1) / 2) - 1]?.contactName ? itemsSelected[((index + 1) / 2) - 1].contactName :
+                      itemsSelected[((index + 1) / 2) - 1]?.documentTitle ? itemsSelected[((index + 1) / 2) - 1].documentTitle :
+                        "stateStripe" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre del documento" :
+                          "accessPermitType" in itemsSelected[((index + 1) / 2) - 1] ? "Elemento" :
+                            "hidden" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre de variable" :
+                              "substitute" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre del Activo" :
+                                "contactName" in itemsSelected[((index + 1) / 2) - 1] ? "Nombre de la Cuenta" :
+                                  "")}
                 email={itemsSelected[((index + 1) / 2) - 1] &&
                   (itemsSelected[((index + 1) / 2) - 1]?.companyEmail ? itemsSelected[((index + 1) / 2) - 1].companyEmail :
-                  itemsSelected[((index + 1) / 2) - 1].description ? itemsSelected[((index + 1) / 2) - 1].description :
-                  "substitute" in itemsSelected[((index + 1) / 2) - 1] ? "Descripción" :
-                  itemsSelected[((index + 1) / 2) - 1].category ? itemsSelected[((index + 1) / 2) - 1].category :
-                 "stateStripe" in itemsSelected[((index + 1) / 2) - 1] ? "Categoria" :
-                 itemsSelected[((index + 1) / 2) - 1].headers?.length ? itemsSelected[((index + 1) / 2) - 1].headers?.length :
-                 "accessPermitType" in itemsSelected[((index + 1) / 2) - 1] ? "Numero de parámetros" :
-                 "hidden" in itemsSelected[((index + 1) / 2) - 1] ? "Descripción" :
-                 "contactName" in itemsSelected[((index + 1) / 2) - 1] ? "Email address" :
-                   "")}
+                    itemsSelected[((index + 1) / 2) - 1].description ? itemsSelected[((index + 1) / 2) - 1].description :
+                      "substitute" in itemsSelected[((index + 1) / 2) - 1] ? "Descripción" :
+                        itemsSelected[((index + 1) / 2) - 1].category ? itemsSelected[((index + 1) / 2) - 1].category :
+                          "stateStripe" in itemsSelected[((index + 1) / 2) - 1] ? "Categoria" :
+                            itemsSelected[((index + 1) / 2) - 1].headers?.length ? itemsSelected[((index + 1) / 2) - 1].headers?.length :
+                              "accessPermitType" in itemsSelected[((index + 1) / 2) - 1] ? "Numero de parámetros" :
+                                "hidden" in itemsSelected[((index + 1) / 2) - 1] ? "Descripción" :
+                                  "contactName" in itemsSelected[((index + 1) / 2) - 1] ? "Email address" :
+                                    "")}
                 imageUrl={itemsSelected[((index + 1) / 2) - 1]?.image ? itemsSelected[((index + 1) / 2) - 1].image : emptyImage}
               />
             )
             }
 
-{containsArroba && index == parts.length -2 && (
-                  <ContactsPopup
-                    ref={contactsRef}
-                    handleSelectItem={handleSelectItem}
-                    type={"chat"}
-                    inputValue={inputValue.split("@").pop()}
-                    customStyle={{
-                      top: "initial",
-                      bottom: "100%",
-                      width: "auto",
-                      padding: "4px",
-                      maxWidth: "500px",
-                      background: "#fafafa",
-                      boxShadow: "0 2px 10px #0000001a",
-                      gap: "0px",
-                      pointerEvents: 'auto',
-                      minWidth: "200px",
-                      ...calculatePopupPosition()
-                    }}
-                    handleClickFocus={handleClickFocus}
-                  />
-                )}
+            {containsArroba && index == parts.length - 2 && (
+              <ContactsPopup
+                ref={contactsRef}
+                handleSelectItem={handleSelectItem}
+                type={"chat"}
+                inputValue={inputValue.split("@").pop()}
+                customStyle={{
+                  top: "initial",
+                  bottom: "100%",
+                  width: "auto",
+                  padding: "4px",
+                  maxWidth: "500px",
+                  background: "#fafafa",
+                  boxShadow: "0 2px 10px #0000001a",
+                  gap: "0px",
+                  pointerEvents: 'auto',
+                  minWidth: "200px",
+                  ...calculatePopupPosition()
+                }}
+                handleClickFocus={handleClickFocus}
+              />
+            )}
           </span>
         );
       }
@@ -1766,7 +1766,7 @@ export const ChatBody = ({
   useEffect(() => {
     const fn = async () => {
       const response = await dispatch(validateTokenGPT());
-      if (response.payload.success) {
+      if (response && response.payload && response.payload.success) {
         setIsTokenValid("auth");
       } else {
         setIsTokenValid("not-auth");
@@ -1793,9 +1793,9 @@ export const ChatBody = ({
       }
 
       if (messageContainerRef.current) {
-        setTimeout(() => {
-          messageContainerRef.current.scrollTop = messageContainerRef.current?.scrollHeight;
-        }, 100);
+        // setTimeout(() => {
+        //   messageContainerRef.current.scrollTop = messageContainerRef.current?.scrollHeight;
+        // }, 100);
       }
     }
   }, [messages])
@@ -2955,6 +2955,11 @@ export const ChatBody = ({
                                   type="doc"
                                   message={message}
                                 />
+                              ) : message.apiId ? (
+                                <Meet
+                                  type="api"
+                                  message={message}
+                                />
                               ) : message.appId ? (
                                 <>
                                   <Meet
@@ -3026,11 +3031,12 @@ export const ChatBody = ({
                                   type="bluetooth"
                                   message={message}
                                 />
-                              ) : message.isApi ? (
+                              ) : message.isScript ? (
                                 <>
                                   <Meet
-                                    type="api"
+                                    type="script"
                                     message={message}
+                                    messageContainerRef={messageContainerRef}
                                   />
                                   {/* <MessageApi
                                     web={message.text.url}
@@ -3053,11 +3059,14 @@ export const ChatBody = ({
                                   type="action"
                                   message={message}
                                 />
-                              )  : message.isToken ? (
-                                <Meet
-                                  type="token"
-                                  message={message}
-                                />
+                              ) : message.isToken ? (
+                                <>
+                                  isotken
+                                  <Meet
+                                    type="token"
+                                    message={message}
+                                  />
+                                </>
                               ) : message.isTable ? (
                                 <Meet
                                   type="table"
@@ -3108,6 +3117,21 @@ export const ChatBody = ({
                                   />
                                   {/* <ViewerContainer message={message} /> */}
                                 </>
+                              ) : message.isTimer ? (
+                                <Meet
+                                  type="timer"
+                                  message={message}
+                                />
+                              ) : message.isClock ? (
+                                <Meet
+                                  type="clock"
+                                  message={message}
+                                />
+                              ) : message.isExitAgent ? (
+                                <Meet
+                                  type="exit-agent"
+                                  message={message}
+                                />
                               ) : (
                                 <div
                                   dangerouslySetInnerHTML={{
@@ -3891,7 +3915,7 @@ const ChatView = ({ }) => {
 
 
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
-  
+
   // Ref para rastrear si ya procesamos el transcript
   const processedTranscriptRef = useRef(false);
 
@@ -3917,7 +3941,7 @@ const ChatView = ({ }) => {
     setContainsArroba(false)
     const prev = inputValue.split("@").slice(0, -1).join("@")
     setInputValue(`${prev}@${item.name ? item.name : item.contactName ? item.contactName :
-       item.documentTitle ? item.documentTitle : "not found"}`)
+      item.documentTitle ? item.documentTitle : "not found"}`)
     setSelectItemCount(selectItemCount + 1)
     setItemsSelected([...itemsSelected, item])
 
@@ -3958,7 +3982,6 @@ const ChatView = ({ }) => {
     }
   }, [selectedAgent, pendingMessage]);
 
-console.log('messages', messages)
 
   const handleSendMessage = async ({
     text = false,
@@ -4011,7 +4034,7 @@ console.log('messages', messages)
       setShowReply({})
       setIsLoadBot(true);
       setFinishedResponseBot(false)
-console.log('typetypetype',type)
+      console.log('typetypetype', type)
       if (autoClear && type && type !== 'fn') {
         setMessages([])
       }
@@ -4033,7 +4056,7 @@ console.log('typetypetype',type)
               ...(record && { isRecord: record }),
             },
           ];
-console.log('newMessages', newMessages)
+          console.log('newMessages', newMessages)
           return newMessages;
         });
 
@@ -4054,6 +4077,7 @@ console.log('newMessages', newMessages)
       navigate(`/admin/chat/${agentId}/${selectedChat}`);
 
       let threadId = null
+      let apiId = null
       let docId = null
       let appId = null
       let scrapId = null
@@ -4063,6 +4087,7 @@ console.log('newMessages', newMessages)
       } else {
         const lastMessage = messages[messages.length - 1]
         threadId = lastMessage?.threadId || null
+        apiId = lastMessage?.apiId || null
         docId = lastMessage?.docId || null
         appId = lastMessage?.appId || null
         scrapId = lastMessage?.scrapId || null
@@ -4075,7 +4100,7 @@ console.log('newMessages', newMessages)
       const startTime = Date.now();
 
       await fetch(`${apiUrl}/api/chat/${selectedAgent._id}/${selectedChat}/messages`, {
-      // await fetch(`${apiUrl}/api/chat/${agentId}/${selectedChat}/messages`, {
+        // await fetch(`${apiUrl}/api/chat/${agentId}/${selectedChat}/messages`, {
         method: "POST",
         body: JSON.stringify({
           text: text,
@@ -4086,6 +4111,7 @@ console.log('newMessages', newMessages)
           ...(isRAG && { isRAG: isRAG }),
           ...(showReply.timestamp && { replyId: showReply }),
           ...(threadId && { threadId: threadId }),
+          ...(apiId && { apiId: apiId }),
           ...(docId && { docId: docId }),
           ...(appId && { appId: appId }),
           ...(scrapId && { scrapId: scrapId }),
@@ -4107,6 +4133,7 @@ console.log('newMessages', newMessages)
             text,
             timestamp,
             threadId,
+            apiId,
             docId,
             appId,
             scrapId,
@@ -4114,6 +4141,7 @@ console.log('newMessages', newMessages)
             isRecord,
             isGraph,
             isApi,
+            isScript,
             isAction,
             isTable,
             isAutomate,
@@ -4124,12 +4152,15 @@ console.log('newMessages', newMessages)
             isViewer,
             isDeliver,
             isGym,
-            isLocation
+            isLocation,
+            isTimer,
+            isClock,
+            isToken
           }) => {
             setMessages((prevMessages) => {
               const newMessages = [...prevMessages];
 
-              if (scrapId || appId || docId || isRAG || isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer) {
+              if (scrapId || apiId || appId || docId || isRAG || isAction || isTable || isAutomate || isAsset || isImage || isAudio || isOnline || isGraph || isApi || isViewer || isScript) {
                 accumulatedText = text;
               } else {
                 accumulatedText += text;
@@ -4153,11 +4184,16 @@ console.log('newMessages', newMessages)
                 isViewer && (newMessages[newMessages.length - 1].isViewer = isViewer);
                 isRAG && (newMessages[newMessages.length - 1].isRAG = isRAG);
                 threadId && (newMessages[newMessages.length - 1].threadId = threadId);
+                apiId && (newMessages[newMessages.length - 1].apiId = apiId);
                 replyId && (newMessages[newMessages.length - 1].replyId = replyId);
                 docId && (newMessages[newMessages.length - 1].docId = docId);
                 appId && (newMessages[newMessages.length - 1].appId = appId);
                 scrapId && (newMessages[newMessages.length - 1].scrapId = scrapId);
                 isLocation && (newMessages[newMessages.length - 1].isLocation = isLocation);
+                isTimer && (newMessages[newMessages.length - 1].isTimer = isTimer);
+                isClock && (newMessages[newMessages.length - 1].isClock = isClock);
+                isScript && (newMessages[newMessages.length - 1].isScript = isScript);
+                isToken && (newMessages[newMessages.length - 1].isToken = isToken);
               } else {
                 newMessages.push({
                   text: accumulatedText,
@@ -4176,11 +4212,16 @@ console.log('newMessages', newMessages)
                   ...(isViewer && { isViewer: isViewer }),
                   ...(isRAG && { isRAG: isRAG }),
                   ...(threadId && { threadId: threadId }),
+                  ...(apiId && { apiId: apiId }),
                   ...(docId && { docId: docId }),
                   ...(appId && { appId: appId }),
                   ...(scrapId && { scrapId: scrapId }),
                   ...(replyId && { replyId: replyId }),
                   ...(isLocation && { isLocation: isLocation }),
+                  ...(isTimer && { isTimer: isTimer }),
+                  ...(isClock && { isClock: isClock }),
+                  ...(isScript && { isScript: isScript }),
+                  ...(isToken && { isToken: isToken }),
                 });
               }
               console.log('newMessages222', newMessages)
@@ -4217,7 +4258,7 @@ console.log('newMessages', newMessages)
                 if (line.trim()) {
                   try {
                     const chunk = JSON.parse(line);
-                    const { text, type, threadId, docId, appId, scrapId, timestamp } = chunk.data;
+                    const { text, type, threadId, docId, appId, scrapId, apiId, timestamp } = chunk.data;
                     setTokenOutput((prev) => Number(prev || 0) + Number(chunk?.data?.output.token));
 
                     setShowInfoMessage(true)
@@ -4231,6 +4272,7 @@ console.log('newMessages', newMessages)
                     if (type === "graph") {
                       let mermaidCode = '';
 
+                      
                       const corporateColors = {
                         primary: 'green',
                         secondary: 'teal',
@@ -4311,16 +4353,22 @@ console.log('newMessages', newMessages)
                       insertMessage({ text, isTable: true, threadId, timestamp });
                     } else if (type === "automate") {
                       insertMessage({ text, isAutomate: true, threadId, timestamp });
+                    } else if (type === "connect-api") {
+                      insertMessage({ text, isConnectApi: true, threadId, timestamp, url: text.url });
                     } else if (type === "api") {
-                      insertMessage({ text, isApi: true, threadId, timestamp, url: text.url });
+                      // insertMessage({ text, isApi: true, apiId, timestamp, url: text.url });
+                      insertMessage({ text, isApi: true, apiId, timestamp });
+                    } else if (type === "script") {
+                      insertMessage({ text, isScript: true, threadId, timestamp });
                     } else if (type == "voice") {
                       insertMessage({ text, isVoice: true, threadId, timestamp });
                       const texto = new SpeechSynthesisUtterance(text);
                       texto.lang = "es-ES";
                       window.speechSynthesis.speak(texto);
                     } else if (type == "action") {
-                      insertMessage({ text, isAction: true, threadId, timestamp });
+                      insertMessage({ text, isAction: true, timestamp });
                     } else if (type == "token") {
+                      console.log('23eju4hgr7u47hu')
                       insertMessage({ text, isToken: true, timestamp });
                     } else if (type == "pause") {
                       setMessages((prevMessages) => {
@@ -4329,15 +4377,15 @@ console.log('newMessages', newMessages)
                         return newMessages;
                       });
                     } else if (type == "image") {
-                      insertMessage({ text, isImage: true, threadId, timestamp });
+                      insertMessage({ text, isImage: true, timestamp });
                     } else if (type == "audio") {
-                      insertMessage({ text, isAudio: true, threadId, timestamp });
+                      insertMessage({ text, isAudio: true, timestamp });
                     } else if (type == "online") {
-                      insertMessage({ text, isOnline: true, threadId, timestamp });
+                      insertMessage({ text, isOnline: true, timestamp });
                     } else if (type == "asset") {
-                      insertMessage({ text, isAsset: true, threadId, timestamp });
+                      insertMessage({ text, isAsset: true, timestamp });
                     } else if (type == "viewer") {
-                      insertMessage({ text, isViewer: true, threadId, timestamp });
+                      insertMessage({ text, isViewer: true, timestamp });
                     } else if (type == "doc") {
                       let html = ''
                       if (text.status == 200) {
@@ -4395,12 +4443,18 @@ console.log('newMessages', newMessages)
                       }
                     } else if (type == "scraping") {
                       insertMessage({ text, scrapId, timestamp });
-                    }  else if (type == "deliver") {
+                    } else if (type == "deliver") {
                       insertMessage({ text, isDeliver: true, timestamp });
-                    }  else if (type == "gym") {
+                    } else if (type == "gym") {
                       insertMessage({ text, isGym: true, timestamp });
                     } else if (type == "location") {
                       insertMessage({ text, isLocation: true, timestamp });
+                    } else if (type == "timer") {
+                      insertMessage({ text, isTimer: true, threadId, timestamp });
+                    } else if (type == "clock") {
+                      insertMessage({ text, isClock: true, threadId, timestamp });
+                    } else if (type == "exit-agent") {
+                      insertMessage({ text, isExitAgent: true, threadId, timestamp });
                     } else {
                       insertMessage({ text, threadId, docId, appId, scrapId, timestamp });
                     }
@@ -4591,18 +4645,18 @@ console.log('newMessages', newMessages)
         // Se detectó que se eliminó un @, llamar a la función para decrementar
         // decrementArrobaCount()
         setArrobaCount(arrobaCount)
-    //     console.log('currentCount', currentCount)
-    //     console.log('arrobaCount', arrobaCount)
-    //      console.log('selectItemCount', selectItemCount)
-    // console.log('itemsSelected', itemsSelected)
-        if(currentCount < selectItemCount){
+        //     console.log('currentCount', currentCount)
+        //     console.log('arrobaCount', arrobaCount)
+        //      console.log('selectItemCount', selectItemCount)
+        // console.log('itemsSelected', itemsSelected)
+        if (currentCount < selectItemCount) {
 
           setSelectItemCount(selectItemCount - 1)
-        let newItemsSelected = [...itemsSelected]
-        newItemsSelected = newItemsSelected.slice(0, -1)
-        setItemsSelected([...newItemsSelected])
+          let newItemsSelected = [...itemsSelected]
+          newItemsSelected = newItemsSelected.slice(0, -1)
+          setItemsSelected([...newItemsSelected])
+        }
       }
-    }
       setArrobaCount(currentCount)
       if (currentCount > selectItemCount) {
         // console.log('entra en el if')
@@ -4692,28 +4746,28 @@ console.log('newMessages', newMessages)
   }, [location?.state?.initialMessage, selectedAgent?._id]);
 
   // Manejar el transcript enviado desde NavbarAdmin
-   useEffect(() => {
+  useEffect(() => {
     console.log('🎤 Enviando transcript desde NavbarAdmin:', location?.state);
     console.log('🎤 Location state completo:', location);
     console.log('🎤 selectedAgent:', selectedAgent);
     console.log('🎤 agentId de URL:', selectedAgent?._id);
     console.log('🎤 rowId disponible:', location?.state?.rowId);
     console.log('🎤 Ya procesado:', processedTranscriptRef.current);
-    
+
     if (location?.state?.rowId && selectedAgent?._id && !processedTranscriptRef.current) {
       // Marcar como procesado
       processedTranscriptRef.current = true;
-      
+
       // Usar el nombre del agente del estado si está disponible, o un valor por defecto
       const agentName = location?.state?.selectedAgentState?.name || selectedAgent?.name || 'Agente';
-      
+
       console.log('🎤 Ejecutando handleSendMessage con:', {
         text: location.state.rowId,
         agentName: agentName,
         agentId: selectedAgent?._id,
         newChat: true
       });
-      
+
       handleSendMessage({
         text: location.state.rowId,
         agentName: agentName,

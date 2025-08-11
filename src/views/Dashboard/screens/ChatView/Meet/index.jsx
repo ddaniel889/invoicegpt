@@ -20,17 +20,24 @@ import MessageAudio from './MessageAudio/MessageAudio';
 import MessageDeliver from './MessageDeliver/MessageDeliver';
 import MessageGym from './MessageGym/MessageGym';
 import MessageTimer from './MessageTimer/MessageTimer';
-import MessageChronometer from './MessageChronometer/MessageChronometer';
+import MessageClock from './MessageClock/MessageClock';
 
 import MessageToken from './MessageToken/MessageToken';
+import MessageExitAgent from './MessageExitAgent/MessageExitAgent';
+import MessageScript from './MessageScript/MessageScript';
+
 
 const Meet = ({ type, message, messageContainerRef }) => {
   return (
     <>
-      {type === 'api' && <ApiPage
+      {/* {type === 'api' && <ApiPage
         web={message.text}
         timestamp={message.timestamp}
         messageContainerRef={''}
+      />} */}
+      {type === 'script' && <MessageScript
+        message={message}
+        messageContainerRef={messageContainerRef}
       />}
       {type === 'scraping' && <ScrapingContainer
         message={message}
@@ -45,13 +52,12 @@ const Meet = ({ type, message, messageContainerRef }) => {
         messageTimestamp={message.timestamp}
       />}
       {type === 'online' && <HighlightedText
-        text={message.text}
-        annotations={message.annotations}
+        text={message.text?.text}
+        annotations={message.text?.annotations}
       />}
       {type === 'viewer' && <ViewerContainer
         message={message}
       />}
-
       {type === 'action' && <MessageAction
         message={message}
       />}
@@ -97,9 +103,16 @@ const Meet = ({ type, message, messageContainerRef }) => {
       {type === 'timer' && <MessageTimer
         message={message}
       />}
-      {type === 'chronometer' && <MessageChronometer
+     
+      {type === 'clock' && <MessageClock
         message={message}
       />}
+      {type === 'exit-agent' && <MessageExitAgent
+        message={message}
+      />}
+      
+
+
     </>
   )
 };

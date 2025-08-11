@@ -11,6 +11,35 @@ const meetApi = async ({
     conf
 }) => {
     try {
+
+      const {
+        userId,
+        agentId,
+        chatId,
+        agent
+      } = conf
+
+      // console.log('conf: ', conf)
+
+
+
+      await sendTextData({
+        res,
+        token,
+        data: {
+          text: '¡Perfecto! He configurado los parámetros para tu API de scraping. Ahora puedes definir todos los detalles necesarios para extraer los datos que necesitas.',
+        },
+        // type: 'connect-api',
+        type: 'api',
+        conf: {
+          userId,
+          agentId,
+          chatId,
+          apiId: 'jeidkj'
+        }
+      })
+
+      return false
         await assistantAgent({
             res,
             token,
