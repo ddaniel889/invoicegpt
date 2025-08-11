@@ -149,3 +149,15 @@
 }.recomendQuestions::-webkit-scrollbar {
   display: none; 
 }
+.selectedCategoryContainer {
+  display: flex;
+  gap: 32px;
+  margin-top: 20px;
+}
+.categoryArticles{
+  width: 70%;
+}
+.articleIcon svg {
+  width: 25px;
+  height: 25px;
+}

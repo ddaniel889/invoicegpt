@@ -14,6 +14,16 @@ import { ReactComponent as AssetsGreenIcon } from "../../assets/AssetsGreenIcon.
 import { ReactComponent as TransactionsGreenIcon } from "../../assets/TransactionsGreenIcon.svg";
 import { ReactComponent as ControlPanelGreenIcon } from "../../assets/ControlPanelGreenIcon.svg";
 import { ReactComponent as SecurityGreenIcon } from "../../assets/SecurityGreenIcon.svg";
+import { ReactComponent as Rocket } from "../../assets/Rocket.svg";
+import { ReactComponent as Account } from "../../assets/account.svg";
+import { ReactComponent as Bd } from "../../assets/bd.svg";
+import { ReactComponent as Workflows } from "../../assets/code-pull-req.svg";
+import { ReactComponent as Agent } from "../../assets/Frame.svg";
+import { ReactComponent as ClipPath } from "../../assets/Clippathgroup.svg";
+import { ReactComponent as ButtonIcon } from "../../assets/buttonicon.svg";
+import { ReactComponent as Vector } from "../../assets/Vector.svg";
+import { ReactComponent as SecurityIcon } from "../../assets/Security.svg";
+import { ReactComponent as Star } from "../../assets/star-alt.svg";
 import useFocusShortcut from "../../../../utils/useFocusShortcut";
 import SearchIconWithIcon from "../../components/SearchIconWithIcon/SearchIconWithIcon";
 import TemplateArticleHelp from "./TemplateArticleHelp/TemplateArticleHelp";
@@ -28,6 +38,9 @@ import ControlPanel from "./ControlPanel/ControlPanel";
 import Security from "./Security/Security";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
+import HelpCategory from "./HelpCategory/HelpCategory";
+import { Frame, Subscript } from "lucide-react";
+import FirstSteeps from "./FirstSteeps/FirstSteeps";
 
 const HelpPage = () => {
   const { t } = useTranslation(["helpPage", "ChatView"]);
@@ -38,12 +51,25 @@ const HelpPage = () => {
   const navigate = useNavigate();
   useFocusShortcut(searchInputRef, "k");
   const [isFocused, setIsFocused] = useState(false);
-
+  const UpdateHelpCategory = (category) => {
+    setSelectedCategory(category);
+    navigate(`/help/${category}`);
+  }
   const articles = [
+    
     {
       icon: (
         <>
-          <SettingGreenIcon />
+          <Rocket />
+        </>
+      ),
+      title: t("firstSteeps"),
+      quantity: 3,
+    },
+    {
+      icon: (
+        <>
+          <Account />
         </>
       ),
       title: t("yourAccount"),
@@ -52,16 +78,7 @@ const HelpPage = () => {
     {
       icon: (
         <>
-          <TeamWithHearthGreenIcon />
-        </>
-      ),
-      title: t("team"),
-      quantity: 3,
-    },
-    {
-      icon: (
-        <>
-          <GreenDotsAppIcon />
+          <Bd />
         </>
       ),
       title: t("Apps"),
@@ -70,7 +87,7 @@ const HelpPage = () => {
     {
       icon: (
         <>
-          <GreenFolderIcon />
+          <Workflows />
         </>
       ),
       title: t("documentManagement"),
@@ -79,7 +96,7 @@ const HelpPage = () => {
     {
       icon: (
         <>
-          <ContactsGreenIcon />
+          <Agent />
         </>
       ),
       title: t("contactManagement"),
@@ -88,7 +105,7 @@ const HelpPage = () => {
     {
       icon: (
         <>
-          <AssetsGreenIcon />
+          <ClipPath />
         </>
       ),
       title: t("assetManagement"),
@@ -97,7 +114,7 @@ const HelpPage = () => {
     {
       icon: (
         <>
-          <TransactionsGreenIcon />
+          <ButtonIcon />
         </>
       ),
       title: t("transactions"),
@@ -106,7 +123,7 @@ const HelpPage = () => {
     {
       icon: (
         <>
-          <ControlPanelGreenIcon />
+          <Vector />
         </>
       ),
       title: t("controlPanel"),
@@ -115,10 +132,19 @@ const HelpPage = () => {
     {
       icon: (
         <>
-          <SecurityGreenIcon />
+          <SecurityIcon />
         </>
       ),
       title: t("security"),
+      quantity: 3,
+    },
+    {
+      icon: (
+        <>
+          <Star />
+        </>
+      ),
+      title: t("subscription"),
       quantity: 3,
     },
   ];
@@ -136,8 +162,8 @@ const HelpPage = () => {
       ],
     },
     {
-      id: "team",
-      name: t("team"),
+      id: "firstSteeps",
+      name: t("firstSteeps"),
       articles: [
         { title: t("accessPermissions") },
         { title: t("timeTrackingDigitalSignConfig") },
@@ -215,6 +241,15 @@ const HelpPage = () => {
         { title: t("passwordRecovery") },
       ],
     },
+    {
+      id: "subscription",
+      name: t("subscription"),
+      articles: [
+        { title: t("documentCustody") },
+        { title: t("deleteAccount") },
+        { title: t("passwordRecovery") },
+      ],
+    },
   ];
 
   const filteredCategories = categories
@@ -238,21 +273,22 @@ const HelpPage = () => {
     .filter(Boolean); 
 
   const categoryComponents = {
+    firstSteeps: <FirstSteeps setSelectedCategory={setSelectedCategory} />,
     yourAccount: <YourAccount setSelectedCategory={setSelectedCategory} />,
-    team: <Team setSelectedCategory={setSelectedCategory} />,
-    Apps: <App setSelectedCategory={setSelectedCategory} />,
-    documentManagement: (
+    tables: <App setSelectedCategory={setSelectedCategory} />,
+    workflows: (
       <DocumentManagement setSelectedCategory={setSelectedCategory} />
     ),
-    contactManagement: (
+    agents: (
       <ContactManagement setSelectedCategory={setSelectedCategory} />
     ),
-    assetManagement: (
+    docs: (
       <AssetManagement setSelectedCategory={setSelectedCategory} />
     ),
-    transactions: <Transactions setSelectedCategory={setSelectedCategory} />,
-    controlPanel: <ControlPanel setSelectedCategory={setSelectedCategory} />,
+    activity: <Transactions setSelectedCategory={setSelectedCategory} />,
+    comunity: <ControlPanel setSelectedCategory={setSelectedCategory} />,
     security: <Security setSelectedCategory={setSelectedCategory} />,
+    subscription: <Security setSelectedCategory={setSelectedCategory} />,
   };
 
   useEffect(() => {
@@ -354,7 +390,12 @@ const HelpPage = () => {
             })}
           </div>
         ) : (
-          categoryComponents[selectedCategory] || <p>{t("categoryNotFound")}</p>
+          <div className={styles.selectedCategoryContainer}>
+            <HelpCategory category={selectedCategory} updateCategory={UpdateHelpCategory}/>
+            <div className={styles.categoryArticles}>
+              {categoryComponents[selectedCategory] || <p>{t("categoryNotFound")}</p>}
+            </div>
+          </div>
         )}
       </div>
       <FooterLanding />
