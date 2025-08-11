@@ -419,9 +419,18 @@ useEffect(() => {
            
           }}>
         <thead className={showThead ? styles.theadShowThead : styles.theadHideThead}>
-          <tr>
+          <tr style={{
+            // width: orderedColumns.length == 2 ?  "300%" : orderedColumns.length == 1 ? "200%" : "1px",
+            // display: (orderedColumns.length == 2 || orderedColumns.length == 1 ) && "flex"
+            }}>
             {!hideCheckbox && (
-              <th style={{ minWidth: "20px", padding:"4px 0px 4px 18px", width:"40px" }}>
+              <th style={{ 
+                // minWidth: orderedColumns.length <= 2 ? "30px" : "1px", 
+                minWidth: "20px",
+                padding: "4px 0px 4px 18px", 
+                // width: orderedColumns.length <= 2 ? "30px" : "1px" 
+                width: "20px"
+              }}>
                 <div className={styles.inputWrapperHover}>
                   <input
                     ref={inputRef}

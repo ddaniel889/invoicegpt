@@ -249,5 +249,6 @@
   "public":"Público",
   "less":"Menos",
   "NoItemsAssociatedWithThisTableWereFound":"No se han encontrado elementos asociadas a esta tabla",
-  "AllYouritemsRelatedToThisTableWillBeListedHere":"Todas tus elementos relacionadas con esta tabla estarán listadas aquí."
+  "AllYouritemsRelatedToThisTableWillBeListedHere":"Todas tus elementos relacionadas con esta tabla estarán listadas aquí.",
+  "addCategory":"Añadir categoría"
 }
