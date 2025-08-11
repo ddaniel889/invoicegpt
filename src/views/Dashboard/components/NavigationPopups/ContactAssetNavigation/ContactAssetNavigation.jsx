@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import styles from "./ContactAssetNavigation.module.css";
 import Button from "../../Button/Button";
 import {
@@ -27,16 +27,46 @@ import { ReactComponent as GreenWebIcon } from "../../../assets/greenWebIcon.svg
 import { ReactComponent as GreenPhoneIcon } from "../../../assets/greenPhoneIcon.svg";
 import { ReactComponent as GrayTagIcon } from "../../../assets/tagNewIcon.svg";
 import { ReactComponent as GreenCopyIcon } from "../../../assets/greenCopyIcon.svg";
-import { ReactComponent as LocationParamIcon } from "../../../assets/LocationParamIcon.svg";
 import { ReactComponent as ArrowDown } from "../../../assets/arrowDownGray.svg";
 import ItemNavigation from "../ItemNavigation/ItemNavigation";
-import { ReactComponent as ContactIdentification } from "../../../assets/contactIdentificationIcon.svg";
 import { ReactComponent as BillingDetailIcon } from "../../../assets/billingDetailIcon.svg";
 import { ReactComponent as ParametersIcon } from "../../../assets/parametersIcon.svg";
 import { ReactComponent as IconForSee } from "../../../assets/iconForSee.svg";
 import { ReactComponent as FilterIcon1InExplore } from "../../../assets/filterIcon1InExplore.svg"
 import k from "../../../assets/k.svg";
 import { ReactComponent as ComplementaryAndSubstitute } from "../../../assets/complementaryAndSubstituteIcon.svg";
+import { ReactComponent as CharacterParamIcon } from "../../../assets/CharacterParamIcon.svg";
+import { ReactComponent as TextBoxParamIcon } from "../../../assets/TextBoxParamIcon.svg";
+import { ReactComponent as UnitMeasureParamIcon } from "../../../assets/UnitMeasureParamIcon.svg";
+import { ReactComponent as DateParamIcon } from "../../../assets/DateParamIcon.svg";
+import { ReactComponent as LocationParamIcon } from "../../../assets/LocationParamIcon.svg";
+import { ReactComponent as ContactIdentification } from "../../../assets/contactIdentificationIcon.svg";
+import { ReactComponent as TextBoxIcon } from "../../../assets/TextBoxIcon.svg";
+import { ReactComponent as NumberIcon } from "../../../assets/NumberIcon.svg";
+import { ReactComponent as UnitOfMeasurementIcon } from "../../../assets/UnitOfMeasurementIcon.svg";
+import { ReactComponent as AmountIcon } from "../../../assets/AmountIcon.svg";
+import { ReactComponent as DiscountIcon } from "../../../assets/DiscountIcon.svg";
+import { ReactComponent as PercentageIcon } from "../../../assets/PercentageIcon.svg";
+import { ReactComponent as DateIcon } from "../../../assets/DateIcon.svg";
+import { ReactComponent as DateRangesIcon } from "../../../assets/DateRangesIcon.svg";
+import { ReactComponent as LocationIcon } from "../../../assets/LocationIcon.svg";
+import { ReactComponent as FilesMediaIcon } from "../../../assets/FilesMediaIcon.svg";
+import { ReactComponent as listIcon } from "../../../assets/ListIconNew.svg";
+import { ReactComponent as CategoryIcon } from "../../../assets/CategoryIcon.svg";
+import { ReactComponent as TagIcon } from "../../../assets/TagIconNew.svg";
+import { ReactComponent as StatusIcon } from "../../../assets/StatusIcon.svg";
+import { ReactComponent as ChecklistIcon } from "../../../assets/ChecklistIcon.svg";
+import { ReactComponent as EmailIcon } from "../../../assets/EmailIconNew.svg";
+import { ReactComponent as PhoneIcon } from "../../../assets/phoneIcon.svg";
+import { ReactComponent as ContactIcon } from "../../../assets/ContactIcon.svg";
+import { ReactComponent as AssetIcon } from "../../../assets/AssetIcon.svg";
+import { ReactComponent as UrlIcon } from "../../../assets/UrlIcon.svg";
+import { ReactComponent as ChronometerIcon } from "../../../assets/ChronometerIcon.svg";
+import { ReactComponent as VoiceRecorderIcon } from "../../../assets/VoiceRecorderIcon.svg";
+import { ReactComponent as LanguageIcon } from "../../../assets/LanguageIcon.svg";
+import { ReactComponent as FormulaIcon } from "../../../assets/FormulaIcon.svg";
+import { ReactComponent as AssessmentIcon } from "../../../assets/AssessmentIcon.svg";
+import { ReactComponent as PencilEditIcon } from "../../../assets/pencilEdit.svg";
 import SortableItem from './SortableItem.jsx'
 import QRCodeGenerator from "../../QRCodeGenerator/QRCodeGenerator";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -77,11 +107,15 @@ const ContactAssetNavigation = ({
   setShowCreateParameterFromPopup,
   tableType,
   contactTableId,
-  assetTableId
+  assetTableId,
+  saveParameter
 }) => {
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParameterVisible] = useState(true);
   const [activeId, setActiveId] = useState(null);
+  const [draggingGroupId, setDraggingGroupId] = useState(null);
+  const [showSubtitlesOnly, setShowSubtitlesOnly] = useState(false);
+  const dragGroupRef = useRef(null);
 
   const location = useLocation()
   const navigate = useNavigate()
@@ -91,6 +125,57 @@ const ContactAssetNavigation = ({
   const [showEyes, setShowEyes] = useState(false)
 
   const dispatch = useDispatch()
+
+  // Limpiar el estado de arrastre grupal cuando termine el drag
+  useEffect(() => {
+    if (!activeId) {
+      // Agregar un pequeño delay para que se vea la reorganización
+      const timer = setTimeout(() => {
+        setDraggingGroupId(null);
+      }, 300);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [activeId]);
+
+  // Manejador para el inicio del arrastre
+  const handleDragStart = (event) => {
+    const { active } = event;
+    setActiveId(active.id);
+    
+    // Solo procesar si ya estamos en modo subtítulos
+    if (showSubtitlesOnly) {
+      const activeObject = parameters.find((p) => p.id === active.id);
+      if (activeObject && activeObject.code) {
+        console.log('🔄 Iniciando arrastre grupal para:', activeObject.code);
+      }
+    }
+  };
+
+  // Manejador para el primer click en un subtítulo
+  const handleSubtitleClick = (code) => {
+    if (!showSubtitlesOnly) {
+      setShowSubtitlesOnly(true);
+      setDraggingGroupId(code);
+      
+      // Posicionar scroll en el grupo del subtítulo
+      setTimeout(() => {
+        if (dragGroupRef.current) {
+          dragGroupRef.current.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center'
+          });
+        }
+      }, 100);
+    }
+  };
+
+  // Manejador para cancelar el modo subtítulos
+  const handleCancelSubtitleMode = () => {
+    setShowSubtitlesOnly(false);
+    setDraggingGroupId(null);
+    setActiveId(null);
+  };
 
   const addParameterColumn = async (parameter, id, type) => {
 
@@ -123,18 +208,6 @@ const ContactAssetNavigation = ({
                 i === index ? { ...item, hidden: false } : item
               )
             }
-          }
-        }))
-      }
-      else if (!(tableView?.assets?.find(param => param.key == parameter))) {
-        const index = tableView?.parametersAssets?.findIndex(param => param.id == id)
-
-        await dispatch(createVariable({
-          variableData: {
-            category: "tableView", title: "tableView", type: "tableView", assets: [{ label: parameter, key: parameter, createdAt: now, hidden: false }, ...tableView.assets],
-            parametersAssets: tableView.parametersAssets.map((item, i) =>
-              i === index ? { ...item, hidden: false } : item)
-
           }
         }))
       }
@@ -323,96 +396,104 @@ const ContactAssetNavigation = ({
     if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
 
       if (assetTableId) {
-
-
         let newParameters = []
         tableView?.parametersTables?.[assetTableId]?.forEach(parameter => {
           newParameters = [...newParameters, parameter]
         })
 
-        const ordenado = newParameters.sort((a, b) => {
-          const getPriority = (item) => {
-            if (item.hasOwnProperty("hidden")) {
-              return item.hidden ? 1 : 0;
+        // Separar objetos con code (subtítulos) y parámetros
+        const codeObjects = newParameters.filter(item => item.code)
+        const parameterObjects = newParameters.filter(item => !item.code)
+
+        // Agrupar parámetros por category
+        const groupedByCategory = {}
+        parameterObjects.forEach(parameter => {
+          if (parameter.category) {
+            if (!groupedByCategory[parameter.category]) {
+              groupedByCategory[parameter.category] = []
             }
-            return 2;
-          };
-
-          return getPriority(a) - getPriority(b);
-        });
-        setParameters((prev) => ({
-          ...prev,
-          parameters: ordenado
-        }));
-      } else {
-
-        let newParameters = []
-        tableView?.parametersAssets?.forEach(parameter => {
-          newParameters = [...newParameters, parameter]
+            groupedByCategory[parameter.category].push(parameter)
+          }
         })
 
-        const ordenado = newParameters.sort((a, b) => {
-          const getPriority = (item) => {
-            if (item.hasOwnProperty("hidden")) {
-              return item.hidden ? 1 : 0;
-            }
-            return 2;
-          };
-
-          return getPriority(a) - getPriority(b);
+        // Ordenar cada grupo por la regla de hidden
+        Object.keys(groupedByCategory).forEach(category => {
+          groupedByCategory[category].sort((a, b) => {
+            const getPriority = (item) => {
+              if (item.hasOwnProperty("hidden")) {
+                return item.hidden ? 1 : 0;
+              }
+              return 2;
+            };
+            return getPriority(a) - getPriority(b);
+          });
         });
+
+        // Construir el arreglo final: primero los objetos code, luego sus parámetros agrupados
+        const finalArray = []
+        codeObjects.forEach(codeObj => {
+          finalArray.push(codeObj) // Agregar el objeto code
+          if (groupedByCategory[codeObj.code]) {
+            finalArray.push(...groupedByCategory[codeObj.code]) // Agregar sus parámetros
+          }
+        })
 
         setParameters((prev) => ({
           ...prev,
-          parameters: ordenado
+          parameters: finalArray
         }));
-
-      }
+      } 
 
     }
     else if (location?.pathname?.split("/")?.find(path => path == "contacts") || tableType == "contacts") {
       if (contactTableId) {
-
         let newParameters = []
         tableView?.parametersTables?.[contactTableId]?.forEach(parameter => {
           newParameters = [...newParameters, parameter]
         })
 
-        const ordenado = newParameters.sort((a, b) => {
-          const getPriority = (item) => {
-            if (item.hasOwnProperty("hidden")) {
-              return item.hidden ? 1 : 0;
-            }
-            return 2;
-          };
+        // Separar objetos con code (subtítulos) y parámetros
+        const codeObjects = newParameters.filter(item => item.code)
+        const parameterObjects = newParameters.filter(item => !item.code)
 
-          return getPriority(a) - getPriority(b);
-        });
-        setParameters((prev) => ({
-          ...prev,
-          parameters: ordenado
-        }));
-      } else {
-        let newParameters = []
-        tableView?.parametersContacts?.forEach(parameter => {
-          newParameters = [...newParameters, parameter]
+        // Agrupar parámetros por category
+        const groupedByCategory = {}
+        parameterObjects.forEach(parameter => {
+          if (parameter.category) {
+            if (!groupedByCategory[parameter.category]) {
+              groupedByCategory[parameter.category] = []
+            }
+            groupedByCategory[parameter.category].push(parameter)
+          }
         })
 
-        const ordenado = newParameters.sort((a, b) => {
-          const getPriority = (item) => {
-            if (item.hasOwnProperty("hidden")) {
-              return item.hidden ? 1 : 0;
-            }
-            return 2;
-          };
-
-          return getPriority(a) - getPriority(b);
+        // Ordenar cada grupo por la regla de hidden
+        Object.keys(groupedByCategory).forEach(category => {
+          groupedByCategory[category].sort((a, b) => {
+            const getPriority = (item) => {
+              if (item.hasOwnProperty("hidden")) {
+                return item.hidden ? 1 : 0;
+              }
+              return 2;
+            };
+            return getPriority(a) - getPriority(b);
+          });
         });
+
+        // Construir el arreglo final: primero los objetos code, luego sus parámetros agrupados
+        const finalArray = []
+        codeObjects.forEach(codeObj => {
+          finalArray.push(codeObj) // Agregar el objeto code
+          if (groupedByCategory[codeObj.code]) {
+            finalArray.push(...groupedByCategory[codeObj.code]) // Agregar sus parámetros
+          }
+        })
+
         setParameters((prev) => ({
           ...prev,
-          parameters: ordenado
+          parameters: finalArray
         }));
-      }
+      } 
     }
 
   },
@@ -425,25 +506,311 @@ const ContactAssetNavigation = ({
       location.pathname
     ]);
 
+    const parameterInfo = {
+    textBox: {
+      title: t("textBoxTitle"),
+      description: t("textBoxDescription"),
+      icon: <TextBoxIcon />,
+      type: t("textBoxType"),
+    },
+    number: {
+      title: t("numberTitle"),
+      description: t("numberDescription"),
+      icon: <NumberIcon />,
+      type: t("numberType"),
+    },
+    unitOfMeasurement: {
+      title: t("unitOfMeasurementTitle"),
+      description: t("unitOfMeasurementDescription"),
+      icon: <UnitOfMeasurementIcon />,
+      type: t("unitOfMeasurementType"),
+    },
+    amount: {
+      title: t("amountTitle"),
+      description: t("amountDescription"),
+      icon: <AmountIcon />,
+      type: t("amountType"),
+    },
+    // discount: {
+    //   title: t("discountTitle"),
+    //   description: t("discountDescription"),
+    //   icon: <DiscountIcon />,
+    //   type: t("discountType"),
+    // },
+    percentage: {
+      title: t("percentageTitle"),
+      description: t("percentageDescription"),
+      icon: <PercentageIcon />,
+      type: t("percentageType"),
+    },
+    date: {
+      title: t("dateTitle"),
+      description: t("dateDescription"),
+      icon: <DateIcon />,
+      type: t("dateType"),
+    },
+    dateRanges: {
+      title: t("dateRangesTitle"),
+      description: t("dateRangesDescription"),
+      icon: <DateRangesIcon />,
+      type: t("dateRangesType"),
+    },
+    hour: {
+      title: t("hourTitle"),
+      description: t("hourDescription"),
+      icon: <DateIcon />,
+      type: t("hourType"),
+    },
+    dateAndHour: {
+      title: t("dateAndHourTitle"),
+      description: t("dateAndHourDescription"),
+      icon: <DateIcon />,
+      type: t("dateAndHourType"),
+    },
+    richTextEditor: {
+      title: t("richTextEditorTitle"),
+      description: t("richTextEditorDescription"),
+      icon: <DateIcon />,
+      type: t("richTextEditorType"),
+    },
+    html: {
+      title: t("htmlTitle"),
+      description: t("htmlDescription"),
+      icon: <DateIcon />,
+      type: t("htmlType"),
+    },
+    array: {
+      title: t("arrayTitle"),
+      description: t("arrayDescription"),
+      icon: <DateIcon />,
+      type: t("arrayType"),
+    },
+    object: {
+      title: t("objectTitle"),
+      description: t("objectDescription"),
+      icon: <DateIcon />,
+      type: t("objectType"),
+    },
+    location: {
+      title: t("locationTitle"),
+      description: t("locationDescription"),
+      icon: <LocationIcon />,
+      type: t("locationType"),
+    },
+    filesMedia: {
+      title: t("filesMediaTitle"),
+      description: t("filesMediaDescription"),
+      icon: <FilesMediaIcon />,
+      type: t("filesMediaType"),
+    },
+    List: {
+      title: t("listTitle"),
+      description: t("listDescription"),
+      icon: <listIcon />,
+      type: t("listType"),
+    },
+    category: {
+      title: t("categoryTitle"),
+      description: t("categoryDescription"),
+      icon: <CategoryIcon />,
+      type: t("categoryType"),
+    },
+    colorList: {
+      title: t("colorListTitle"),
+      description: t("colorListDescription"),
+      icon: <CharacterParamIcon />,
+      type: t("colorListType"),
+    },
+    tag: {
+      title: t("tagTitle"),
+      description: t("tagDescription"),
+      icon: <TagIcon />,
+      type: t("tagType"),
+    },
+    status: {
+      title: t("statusTitle"),
+      description: t("statusDescription"),
+      icon: <StatusIcon />,
+      type: t("statusType"),
+    },
+    checklist: {
+      title: t("checklistTitle"),
+      description: t("checklistDescription"),
+      icon: <ChecklistIcon />,
+      type: t("checklistType"),
+    },
+    json: {
+      title: t("jsonTitle"),
+      description: t("jsonDescription"),
+      icon: <ChecklistIcon />,
+      type: t("jsonType"),
+    },
+    xml: {
+      title: t("xmlTitle"),
+      description: t("xmlDescription"),
+      icon: <ChecklistIcon />,
+      type: t("xmlType"),
+    },
+    uuid: {
+      title: t("uuidTitle"),
+      description: t("uuidDescription"),
+      icon: <ChecklistIcon />,
+      type: t("uuidType"),
+    },
+    qr: {
+      title: t("qrTitle"),
+      description: t("qrDescription"),
+      icon: <ChecklistIcon />,
+      type: t("qrType"),
+    },
+    barCode: {
+      title: t("barCodeTitle"),
+      description: t("barCodeDescription"),
+      icon: <ChecklistIcon />,
+      type: t("barCodeType"),
+    },
+    digitalSignature: {
+      title: t("digitalSignatureTitle"),
+      description: t("digitalSignatureDescription"),
+      icon: <ChecklistIcon />,
+      type: t("digitalSignatureType"),
+    },
+    coordinates: {
+      title: t("coordinatesTitle"),
+      description: t("coordinatesDescription"),
+      icon: <ChecklistIcon />,
+      type: t("coordinatesType"),
+    },
+    audio: {
+      title: t("audioTitle"),
+      description: t("audioDescription"),
+      icon: <LanguageIcon />,
+      type: t("audioType"),
+    },
+    email: {
+      title: t("emailTitle"),
+      description: t("emailDescription"),
+      icon: <EmailIcon />,
+      type: t("emailType"),
+    },
+    phone: {
+      title: t("phoneTitle"),
+      description: t("phoneDescription"),
+      icon: <PhoneIcon />,
+      type: t("phoneType"),
+    },
+    contact: {
+      title: t("contactTitle"),
+      description: t("contactDescription"),
+      icon: <ContactIcon />,
+      type: t("contactType"),
+    },
+    asset: {
+      title: t("assetTitle"),
+      description: t("assetDescription"),
+      icon: <AssetIcon />,
+      type: t("assetType"),
+    },
+    url: {
+      title: t("urlTitle"),
+      description: t("urlDescription"),
+      icon: <UrlIcon />,
+      type: t("urlType"),
+    },
+    chronometer: {
+      title: t("chronometerTitle"),
+      description: t("chronometerDescription"),
+      icon: <ChronometerIcon />,
+      type: t("chronometerType"),
+    },
+    voiceRecorder: {
+      title: t("voiceRecorderTitle"),
+      description: t("voiceRecorderDescription"),
+      icon: <VoiceRecorderIcon />,
+      type: t("voiceRecorderType"),
+    },
+    language: {
+      title: t("languageTitle"),
+      description: t("languageDescription"),
+      icon: <LanguageIcon />,
+      type: t("languageType"),
+    },
+    assessment: {
+      title: t("assessmentTitle"),
+      description: t("assessmentDescription"),
+      icon: <AssessmentIcon />,
+      type: t("assessmentType"),
+    },
+    formula: {
+      title: t("formulaTitle"),
+      description: t("formulaDescription"),
+      icon: <FormulaIcon />,
+      type: t("formulaType"),
+    },
+  };
+
   useEffect(() => {
     if (location?.pathname?.split("/")?.find(path => path === "assets") || tableType == "assets") {
       if (tableView.title === "tableView") {
         if (tableView?.parametersTables?.[assetTableId]?.length == 0 || tableView?.parametersTables?.[assetTableId] === undefined) {
-          const defaultParameters =  tableView.tables?.[assetTableId]?.map(column => {return {
-            name: column.label, delete: false, noDelete: true, hidden: false, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type:column.type
-            }})
+
+          console.log('entra en useEffect de assets')
+          // const defaultParameters =  tableView.tables?.[assetTableId]?.map(column => {return {
+          //   name: column.label, delete: false, noDelete: true, hidden: false, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type:column.type
+          //   }})
           const fnContacts = async () => {
             await dispatch(createVariable({
               variableData: {
                 category: "tableView", title: "tableView", type: "tableView", parametersTables:
                 {
-                  ...tableView.parametersTables, [assetTableId]:defaultParameters
-                    // [
-                    //   { name: "Precio Maximo", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                    //   { name: "Precio Minimo", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                    //   { name: "Precio Medio", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                    //   { name: "Categoria", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                    // ]
+                  ...tableView.parametersTables, [assetTableId]:
+                  [
+                    { name: "Identificación del activo", code: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36)},
+
+                    { name: "AssetName",subName:"Nombre", category: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                    { name: "Category",subName:"Categoría", category: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                    { name: "Lorem Ipsum...",subName:"Descripción", category: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
+                    { name: "5f4sa95df1ae9f1a9d1sf",subName:"#Código de referencia", category: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "textBox" },
+                    { name: "ContactName",subName:"Provedor", category: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                    { name: "location",subName:"Ubicación", category: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                    { name: "Contactos",subName:"Tabla", category: "assetIdentificate", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+
+
+                    { name: "Información financiera", code: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+
+                    { name: "Compra", subName: "Tipo", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                    { name: "Tipo de gasto", subName: "Categoría", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                    { name: "00,00 EUR", subName: "Base de importe", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                    { name: "Impuesto", subName: "Impuesto", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
+                    { name: "Retención", subName: "Retención", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "percentage" },
+                    { name: "00,00 EUR", subName: "Costo de producción/adquisición", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                    { name: "00,00 EUR", subName: "Recomended retail price (RRP)", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+                    { name: "00,00 EUR", subName: "Suplemento", category: "financialInformation", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "amount" },
+
+
+                    { name: "Insumo", code: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), },
+                    { name: "Texto", subName: "Valor", category: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+                    { name: "Texto", subName: "valor", category: "input", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+
+
+                    { name: "Suplentes y sustitutos", code: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36)},
+                    { name: "Texto", subName: "Valor", category: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+                    { name: "Texto", subName: "valor", category: "substitutes", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+
+                    { name: "Variantes", code: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                    { name: "Texto", subName: "Valor", category: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+                    { name: "Texto", subName: "valor", category: "variants", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "asset" },
+
+                    { name: "Nueva categoría", code: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                    { name: "Texto", subName: "Valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "phone" },
+                    { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "url" },
+                    { name: "Texto", subName: "Valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "chronometer" },
+                    { name: "Texto", subName: "valor", category: "newCategory", delete: false, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type: "location" },
+
+
+
+
+                  ]
                 }
               }
             }))
@@ -451,24 +818,6 @@ const ContactAssetNavigation = ({
             await dispatch(getVariable({ type: 'tableView' }))
           }
           fnContacts()
-
-        }
-        else if (tableView?.parametersAssets?.length == 0 || tableView?.parametersAssets === undefined) {
-          const fnAssets = async () => {
-            await dispatch(createVariable({
-              variableData: {
-                category: "tableView", title: "tableView", type: "tableView", parametersAssets: [
-                  { name: "Precio Maximo", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                  { name: "Precio Minimo", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                  { name: "Precio Medio", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                  { name: "Categoria", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                ]
-              }
-            }))
-
-            await dispatch(getVariable({ type: 'tableView' }))
-          }
-          fnAssets()
 
         }
       }
@@ -476,23 +825,23 @@ const ContactAssetNavigation = ({
     } else if (location?.pathname?.split("/")?.find(path => path === "contacts") || tableType == "contacts") {
       if (tableView.title === "tableView") {
         if (tableView?.parametersTables?.[contactTableId]?.length == 0 || tableView?.parametersTables?.[contactTableId] === undefined) {
-         const defaultParameters =  tableView.tables?.[contactTableId]?.map(column => {return {
-          name: column.label, delete: false, noDelete: true, hidden: false, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type:column.type
-          }})
+        //  const defaultParameters =  tableView.tables?.[cont actTableId]?.map(column => {return {
+        //   name: column.label, delete: false, noDelete: true, hidden: false, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type:column.type
+        //   }})
 
-
+          console.log('entra en useEffect de contacts')
           const fnContacts = async () => {
             await dispatch(createVariable({
               variableData: {
                 category: "tableView", title: "tableView", type: "tableView", parametersTables:
                 {
-                  ...tableView.parametersTables, [contactTableId]: defaultParameters
-                    // [
-                    //   { name: "Dirección", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                    //   { name: "Teléfono", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                    //   { name: "Localidad", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                    //   { name: "País", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                    // ]
+                  ...tableView.parametersTables, [contactTableId]: 
+                    [
+                      { name: "Dirección", category: true, delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                      { name: "Teléfono", category: true, delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                      { name: "Localidad", category: true, delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                      { name: "País", category: true, delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
+                    ]
                 }
               }
             }))
@@ -502,25 +851,6 @@ const ContactAssetNavigation = ({
           fnContacts()
 
         }
-        else if (tableView?.parametersContacts?.length == 0 || tableView?.parametersContacts === undefined) {
-          const fnContacts = async () => {
-            await dispatch(createVariable({
-              variableData: {
-                category: "tableView", title: "tableView", type: "tableView", parametersContacts: [
-                  { name: "Dirección", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                  { name: "Teléfono", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                  { name: "Localidad", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                  { name: "País", delete: true, noDelete: true, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36) },
-                ]
-              }
-            }))
-
-            await dispatch(getVariable({ type: 'tableView' }))
-          }
-          fnContacts()
-
-        }
-
       }
     }
   }, [tableView]);
@@ -656,60 +986,80 @@ const ContactAssetNavigation = ({
   const sensors = useSensors(useSensor(PointerSensor));
 
   const filteredParameters = parameters?.filter((item) =>
-    item.name.toLowerCase().includes(searchTerm.toLowerCase())
+    item.name.toLowerCase().includes(searchTerm.toLowerCase()) && item.delete == false
   );
 
-  const handleDragEnd = (event) => {
+      const handleDragEnd = (event) => {
     const { active, over } = event;
-    if (!over) return;
-
-    if (active.id !== over.id) {
-      const oldIndex = parameters.findIndex((p) => p.id === active.id);
-      const newIndex = parameters.findIndex((p) => p.id === over.id);
-
-      const reordered = arrayMove(parameters, oldIndex, newIndex);
+    if (!over) { setActiveId(null); return; }
+    
+    const activeObject = parameters.find((p) => p.id === active.id)
+    const overObject = parameters.find((p) => p.id === over.id)
+    
+    if (!activeObject) return;
+    
+    const oldIndex = parameters.findIndex((p) => p.id === active.id);
+    const newIndex = parameters.findIndex((p) => p.id === over.id);
+    
+    if (oldIndex === newIndex) return;
+    
+    // Caso 1: Drag de un parámetro normal (sin code)
+    if (!activeObject.code) {
+      const newParameters = arrayMove(parameters, oldIndex, newIndex);
+      
       setParameters((prev) => ({
         ...prev,
-        parameters: reordered
+        parameters: newParameters
       }));
-
+      
+      // Actualizar en la base de datos
       if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
         if (assetTableId) {
-
-
           const reorderedTableColumns = [];
           const tableColumnsMap = new Map();
           tableView.tables[assetTableId].forEach(col => {
             tableColumnsMap.set(col.label, col);
           });
 
-          reordered.forEach(param => {
+          newParameters.forEach(param => {
             if (tableColumnsMap.has(param.name)) {
               reorderedTableColumns.push(tableColumnsMap.get(param.name));
             }
           });
-
 
           const fn = async () => {
             await dispatch(createVariable({
               variableData: {
                 category: "tableView", title: "tableView",
                 type: "tableView",
-                parametersTables: { ...tableView.parametersTables, [assetTableId]: reordered },
-                // tables:{...tableView.tables, [assetTableId],}
+                parametersTables: { ...tableView.parametersTables, [assetTableId]: newParameters },
               }
             }));
             dispatch(getVariable({ type: 'tableView' }))
           }
           fn()
         }
-        else {
+      } else if (location?.pathname?.split("/")?.find(path => path == "contacts") || tableType == "contacts") {
+        if (contactTableId) {
+          const reorderedTableColumns = [];
+          const tableColumnsMap = new Map();
+          tableView.tables[contactTableId].forEach(col => {
+            tableColumnsMap.set(col.label, col);
+          });
+
+          newParameters.forEach(param => {
+            if (tableColumnsMap.has(param.name)) {
+              reorderedTableColumns.push(tableColumnsMap.get(param.name));
+            }
+          });
+
           const fn = async () => {
             await dispatch(createVariable({
               variableData: {
                 category: "tableView", title: "tableView",
                 type: "tableView",
-                parametersAssets: reordered
+                parametersTables: { ...tableView.parametersTables, [contactTableId]: newParameters },
+                tables:{...tableView.tables, [contactTableId]:reorderedTableColumns}
               }
             }));
             dispatch(getVariable({ type: 'tableView' }))
@@ -717,17 +1067,50 @@ const ContactAssetNavigation = ({
           fn()
         }
       }
-      else if (location?.pathname?.split("/")?.find(path => path == "contacts") || tableType == "contacts") {
-
-        if (contactTableId) {
-
+      return;
+    }
+    
+    // Caso 2: Drag de un subtítulo (con code) - lógica especial para agrupación
+    if (activeObject.code) {
+      // Usar arrayMove para el reordenamiento básico
+      const reorderedArray = arrayMove(parameters, oldIndex, newIndex);
+      
+      // Ahora reorganizar para mantener los parámetros agrupados con su subtítulo
+      const finalArray = [];
+      const processedSubtitles = new Set();
+      
+      for (let i = 0; i < reorderedArray.length; i++) {
+        const item = reorderedArray[i];
+        
+        if (item.code && !processedSubtitles.has(item.code)) {
+          // Agregar el subtítulo
+          finalArray.push(item);
+          processedSubtitles.add(item.code);
+          
+          // Agregar todos los parámetros asociados
+          const associatedParameters = reorderedArray.filter(p => p.category === item.code);
+          finalArray.push(...associatedParameters);
+        } else if (!item.code && !item.category) {
+          // Elementos sin categoría van al final
+          finalArray.push(item);
+        }
+      }
+      
+      setParameters((prev) => ({
+        ...prev,
+        parameters: finalArray
+      }))
+      
+      // Actualizar en la base de datos
+      if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
+        if (assetTableId) {
           const reorderedTableColumns = [];
           const tableColumnsMap = new Map();
-          tableView.tables[contactTableId].forEach(col => {
+          tableView.tables[assetTableId].forEach(col => {
             tableColumnsMap.set(col.label, col);
           });
 
-          reordered.forEach(param => {
+          finalArray.forEach(param => {
             if (tableColumnsMap.has(param.name)) {
               reorderedTableColumns.push(tableColumnsMap.get(param.name));
             }
@@ -738,21 +1121,34 @@ const ContactAssetNavigation = ({
               variableData: {
                 category: "tableView", title: "tableView",
                 type: "tableView",
-                parametersTables: { ...tableView.parametersTables, [contactTableId]: reordered },
-                tables:{...tableView.tables, [contactTableId]:reorderedTableColumns}
+                parametersTables: { ...tableView.parametersTables, [assetTableId]: finalArray },
               }
             }));
             dispatch(getVariable({ type: 'tableView' }))
           }
           fn()
-        } else {
+        }
+      } else if (location?.pathname?.split("/")?.find(path => path == "contacts") || tableType == "contacts") {
+        if (contactTableId) {
+          const reorderedTableColumns = [];
+          const tableColumnsMap = new Map();
+          tableView.tables[contactTableId].forEach(col => {
+            tableColumnsMap.set(col.label, col);
+          });
+
+          finalArray.forEach(param => {
+            if (tableColumnsMap.has(param.name)) {
+              reorderedTableColumns.push(tableColumnsMap.get(param.name));
+            }
+          });
 
           const fn = async () => {
             await dispatch(createVariable({
               variableData: {
                 category: "tableView", title: "tableView",
                 type: "tableView",
-                parametersContacts: reordered
+                parametersTables: { ...tableView.parametersTables, [contactTableId]: finalArray },
+                tables:{...tableView.tables, [contactTableId]:reorderedTableColumns}
               }
             }));
             dispatch(getVariable({ type: 'tableView' }))
@@ -761,6 +1157,78 @@ const ContactAssetNavigation = ({
         }
       }
     }
+     else {
+      // Comportamiento normal para parámetros individuales
+      if (active.id !== over.id) {
+        const oldIndex = parameters.findIndex((p) => p.id === active.id);
+        const newIndex = parameters.findIndex((p) => p.id === over.id);
+
+        const reordered = arrayMove(parameters, oldIndex, newIndex);
+        setParameters((prev) => ({
+          ...prev,
+          parameters: reordered
+        }));
+
+        // Lógica existente para actualizar en la base de datos...
+        if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
+          if (assetTableId) {
+            const reorderedTableColumns = [];
+            const tableColumnsMap = new Map();
+            tableView.tables[assetTableId].forEach(col => {
+              tableColumnsMap.set(col.label, col);
+            });
+
+            reordered.forEach(param => {
+              if (tableColumnsMap.has(param.name)) {
+                reorderedTableColumns.push(tableColumnsMap.get(param.name));
+              }
+            });
+
+            const fn = async () => {
+              await dispatch(createVariable({
+                variableData: {
+                  category: "tableView", title: "tableView",
+                  type: "tableView",
+                  parametersTables: { ...tableView.parametersTables, [assetTableId]: reordered },
+                }
+              }));
+              dispatch(getVariable({ type: 'tableView' }))
+            }
+            fn()
+          }
+        } else if (location?.pathname?.split("/")?.find(path => path == "contacts") || tableType == "contacts") {
+          if (contactTableId) {
+            const reorderedTableColumns = [];
+            const tableColumnsMap = new Map();
+            tableView.tables[contactTableId].forEach(col => {
+              tableColumnsMap.set(col.label, col);
+            });
+
+            reordered.forEach(param => {
+              if (tableColumnsMap.has(param.name)) {
+                reorderedTableColumns.push(tableColumnsMap.get(param.name));
+              }
+            });
+
+            const fn = async () => {
+              await dispatch(createVariable({
+                variableData: {
+                  category: "tableView", title: "tableView",
+                  type: "tableView",
+                  parametersTables: { ...tableView.parametersTables, [contactTableId]: reordered },
+                  tables:{...tableView.tables, [contactTableId]:reorderedTableColumns}
+                }
+              }));
+              dispatch(getVariable({ type: 'tableView' }))
+            }
+            fn()
+          }
+        }
+      }
+    }
+
+    // Finalizar drag
+    setActiveId(null);
   };
 
   const [arrayText, setArrayText] = useState(
@@ -780,7 +1248,7 @@ const ContactAssetNavigation = ({
     }
   };
 
-  console.log('esto es contactTableId',contactTableId)
+  // console.log('esto es contactTableId',contactTableId)
 
 
   const deleteParameter = async (parameter) => {
@@ -1130,7 +1598,31 @@ const ContactAssetNavigation = ({
 
   }
 
-  console.log('esto es data', data) 
+  // console.log('esto es data', data) 
+
+  const addCategory = () => {
+    console.log('addCategory')
+
+    const newCategory = {
+      name: "",
+      code: "",
+      delete: false,
+      noDelete: false,
+      id: Date.now().toString(36) + Math.random().toString(36),
+    };
+
+    setParameters((prev) => ({
+      ...prev,
+      parameters: [
+        ...prev.parameters,
+        newCategory
+      ],
+    }));
+
+
+
+    saveParameter(newCategory, contactTableId || assetTableId);
+  }
 
   return (
     <div className={styles.ContactAssetNavigation}>
@@ -1287,19 +1779,7 @@ const ContactAssetNavigation = ({
 
         </div>
       }
-      <div style={{ pointerEvents: "auto" }}>
-
-        <Button
-          action={addParameter}
-          type="white"
-          headerStyle={{
-            borderRadius: "999px",
-            width: "100%",
-          }}
-        >
-          {t("newParameterLinkeram")}
-        </Button>
-      </div>
+      
 
 
       <div style={{ pointerEvents: "auto" }}>
@@ -1328,6 +1808,32 @@ const ContactAssetNavigation = ({
           </>
         </SearchIconWithIcon>
       </div>
+
+      <div style={{ pointerEvents: "auto", display:"flex", gap:"10px" }}>
+      <Button
+          action={addCategory}
+          type="white"
+          headerStyle={{
+            borderRadius: "999px",
+            width: "100%",
+            fontSize:"12px"
+          }}
+        >
+          {t("addCategory")}
+        </Button>
+
+        <Button
+          action={addParameter}
+          type="white"
+          headerStyle={{
+            borderRadius: "999px",
+            width: "100%",
+            fontSize:"12px"
+          }}
+        >
+          {t("newParameterLinkeram")}
+        </Button>
+      </div>
       <div className={`${styles.expandableContainer} ${searchTerm.length > 0 && styles.searchOpen}`}>
         <ul>
           {filteredParameters?.map((parameter, index) => {
@@ -1348,7 +1854,7 @@ const ContactAssetNavigation = ({
   
 
 
-      <div
+      {/* <div
         className={styles.parameters}
         onClick={() => {
           setIsParameterVisible((prev) => !prev);
@@ -1369,7 +1875,7 @@ const ContactAssetNavigation = ({
 
             })`}
         </span>
-      </div>
+      </div> */}
 
 
       <div
@@ -1379,12 +1885,54 @@ const ContactAssetNavigation = ({
           overflow: "hidden",
         }}
       >
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={filteredParameters?.length > 0 ? filteredParameters.map(p => p.id) : []} strategy={verticalListSortingStrategy}>
+        {/* Indicador de modo subtítulos */}
+        {showSubtitlesOnly && (
+          <div 
+            ref={dragGroupRef}
+            style={{
+              backgroundColor: 'rgba(0, 123, 255, 0.1)',
+              border: '1px solid rgba(0, 123, 255, 0.3)',
+              borderRadius: '6px',
+              padding: '12px',
+              margin: '8px 0',
+              textAlign: 'center',
+              position: 'relative'
+            }}
+          >
+            <span style={{
+              fontSize: '14px',
+              color: 'rgba(0, 123, 255, 0.8)',
+              fontWeight: 500
+            }}>
+              🎯 Modo Subtítulos - Haz click en un subtítulo para arrastrarlo
+            </span>
+            <button
+              onClick={handleCancelSubtitleMode}
+              style={{
+                position: 'absolute',
+                right: '8px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                background: 'rgba(255, 0, 0, 0.1)',
+                border: '1px solid rgba(255, 0, 0, 0.3)',
+                borderRadius: '4px',
+                padding: '4px 8px',
+                fontSize: '12px',
+                color: 'rgba(255, 0, 0, 0.8)',
+                cursor: 'pointer'
+              }}
+            >
+              ✕ Cancelar
+            </button>
+          </div>
+        )}
+        
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+          <SortableContext items={parameters?.filter(item => item.delete == false).map(p => p.id) || []} strategy={verticalListSortingStrategy}>
             <ul>
            
               {parameters?.filter((item) =>
-                item.name.toLowerCase().includes(searchTerm.toLowerCase()) && item.delete == false
+                item.delete == false
               ).map((parameter, index) => (
                 <SortableItem
                   key={parameter.id}
@@ -1399,6 +1947,11 @@ const ContactAssetNavigation = ({
                   handleHidden={handleHidden}
                   addParameterColumn={addParameterColumn}
                   deleteParameter={deleteParameter}
+                  isGroupDragging={draggingGroupId !== null}
+                  groupId={draggingGroupId}
+                  showSubtitlesOnly={showSubtitlesOnly}
+                  onSubtitleClick={handleSubtitleClick}
+                  searchTerm={searchTerm}
                 />
               ))}
             </ul>

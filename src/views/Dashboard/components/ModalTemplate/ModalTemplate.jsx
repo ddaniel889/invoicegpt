@@ -67,8 +67,10 @@ const ModalTemplate = ({
   }, []);
 
   const handleCloseNewClient = (e) => {
-    onClick()
-    e.stopPropagation()
+    // if(type !== "popup") setShowPopupNewAsset(false)
+      onClick()
+      e.stopPropagation()
+    
 
   };
 

@@ -76,6 +76,7 @@
         .infoParameterItem{
           display: flex;
           align-items: center;
+          max-width: 80%;
         }
       }
     }
@@ -298,6 +299,10 @@ display: flex;
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
 }
 
 .menuItem {
@@ -451,4 +456,30 @@ display: flex;
             justify-content: center;
             gap: 5px;
             font-size: 12px;
+      }
+
+      .textParameterContainer{
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+
+        span{
+          font-size: 10px;
+          overflow: hidden;
+          line-height: 1; /* Fuerza line-height a 1 */
+          margin: 0; /* Elimina márgenes */
+          padding: 0; /* Elimina padding */
+        }
+
+        .nameParameter{
+          color: var(--black-color);
+        
+
+        }
+
+        .subNameParameter{
+          color: var(--_71-color);
+       
+        
+        }
       }

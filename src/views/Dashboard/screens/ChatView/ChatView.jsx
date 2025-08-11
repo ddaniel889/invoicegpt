@@ -460,19 +460,32 @@ export const ChatBody = ({
     if (element) {
       const rect = element.getBoundingClientRect();
       const spaceToRight = windowWidth - rect.right;
+      const spaceToLeft = rect.left;
+      
       console.log('rect', rect)
       console.log('spaceToRight', spaceToRight)
+      console.log('spaceToLeft', spaceToLeft)
 
-      // Si hay menos de 300px al borde derecho, posicionar a la derecha
-      if (spaceToRight < containerWidth) {
+      // Si hay menos espacio a la derecha que el ancho del popup, posicionar a la derecha
+      if (spaceToRight < popupWidth) {
         return {
-          // left: "auto",
-          // right: "0",
-          // transform: "translateX(100%)"
+          left: "auto",
+          right: "0",
+          transform: "translateX(0%)"
+        };
+      }
+      
+      // Si hay menos espacio a la izquierda que el ancho del popup, posicionar a la izquierda
+      if (spaceToLeft < popupWidth) {
+        return {
+          left: "0",
+          right: "auto",
+          transform: "none"
         };
       }
     }
 
+    // Por defecto, posicionar a la izquierda
     return {
       left: "0",
       right: "auto",
