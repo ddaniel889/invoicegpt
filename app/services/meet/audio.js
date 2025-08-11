@@ -15,34 +15,44 @@ const meetAudio = async ({
             chatId
         } = conf
 
-        const scriptPrompt = `
-        Eres un guionista experto. Basándote en este prompt:
-        "${prompt}"
+        console.log('prompt', prompt)
+
+        // const scriptPrompt = `
+        // Eres un extractor de contenido de audio. El usuario ha enviado el siguiente mensaje:
+        // "${prompt}"
         
-        Genera un guion natural y conversacional que capture la esencia del mensaje. 
-        El guion debe ser claro, conciso y sonar natural al ser leído en voz alta.
-        No incluyas acotaciones ni indicaciones de guion, solo el texto a ser narrado.
-        Limita la respuesta a 2-3 oraciones.`
+        // Tu tarea es extraer ÚNICAMENTE el texto que el usuario quiere que se convierta en audio.
+        // Ignora completamente:
+        // - Instrucciones como "dime este texto", "lee esto", "haz la voz de", "convierte a audio"
+        // - Comandos o peticiones del usuario
+        // - Cualquier texto que no sea el contenido a reproducir
+        
+        // Extrae solo el texto que debe ser narrado/reproducido en audio.
+        // Si el usuario menciona un estilo de voz específico, mantenlo pero elimina la instrucción.
+        // Responde únicamente con el texto limpio a ser convertido en audio, sin explicaciones adicionales.`
 
-        const scriptResponse = await axios.post("https://api.openai.com/v1/chat/completions", {
-          model: "gpt-4o-mini",
-          temperature: 0.7,
-          max_tokens: 256,
-          messages: [{
-            role: 'user',
-            content: scriptPrompt
-          }]
-        }, {
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          }
-        });
+        // const scriptResponse = await axios.post("https://api.openai.com/v1/chat/completions", {
+        //   model: "gpt-4o-mini",
+        //   temperature: 0.7,
+        //   max_tokens: 4096,
+        //   messages: [{
+        //     role: 'user',
+        //     content: scriptPrompt
+        //   }]
+        // }, {
+        //   headers: {
+        //     'Content-Type': 'application/json',
+        //     Authorization: `Bearer ${token}`,
+        //   }
+        // });
 
-        const script = scriptResponse.data.choices[0].message.content;
+        // const script = scriptResponse.data.choices[0].message.content;
+
+        console.log('script!!w', prompt)
 
         const audio = await axios.post(`https://api.openai.com/v1/audio/speech`, {
-          input: script,
+          // input: script,
+          input: prompt.lyrics || '',
           model: "tts-1",
           voice: "alloy",
           response_format: "mp3",
@@ -60,7 +70,11 @@ const meetAudio = async ({
 
         await sendTextData({
           res,
-          data: audioBase64,
+          data: {
+            audio:audioBase64,
+            timestamp: new Date().toISOString(),
+            text: prompt.lyrics || '',
+          },
           type: 'audio',
           conf: {
             userId: userId,

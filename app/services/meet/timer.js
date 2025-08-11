@@ -12,12 +12,23 @@ const meetTimer = async ({
 
     try {
 
+        const { 
+            userId, 
+            agentId, 
+            chatId 
+        } = conf;
+
         await sendTextData({
             res,
             data: {
                 text: 'hello world'
             },
-            type: 'deliver'
+            type: 'timer',
+            conf: {
+                userId: userId,
+                agentId: agentId,
+                chatId: chatId
+            }
         })
     } catch (error) {
         console.error(error)

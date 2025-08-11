@@ -1,5 +1,6 @@
 const { meetAction } = require("./action");
 const { meetApi } = require("./api");
+const { meetScript } = require("./script.js");
 const { meetAudio } = require("./audio");
 const { meetAutomate } = require("./automate");
 const { meetDoc } = require("./doc");
@@ -11,6 +12,7 @@ const { meetOnline } = require("./online");
 const { meetOther } = require("./other");
 const { meetTable } = require("./table");
 const { meetExitAgent } = require("./exitAgent");
+const { meetToken } = require("./token");
 
 const { meetAddItem } = require("./addItem");
 const { meetDeleteItem } = require("./deleteItem");
@@ -20,11 +22,12 @@ const { meetApp } = require("./app");
 const { meetScraping } = require("./scraping");
 const { meetDeliver } = require("./deliver");
 const { meetTimer } = require("./timer");
-const { meetChronometer } = require("./chronometer");
+const { meetClock } = require("./clock");
 
 module.exports = {
     meetAction,
     meetApi,
+    meetScript,
     meetApp,
     meetExitAgent,
     meetAudio,
@@ -34,7 +37,6 @@ module.exports = {
     meetGym,
     meetDeliver,
     meetTimer,
-    meetChronometer,
     meetImage,
     meetOnline,
     meetScraping,
@@ -45,5 +47,7 @@ module.exports = {
     meetEditItem,
     meetSearchItem,
     meetApp,
-    meetLocation
+    meetLocation,
+    meetClock,
+    meetToken
 }

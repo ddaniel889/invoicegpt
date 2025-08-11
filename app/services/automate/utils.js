@@ -490,6 +490,108 @@ const validateToken = async (token) => {
 
 
 
+const assistantPrompt = async ({
+  res,
+  prompt,
+  token,
+  conf
+}) => {
+  try {
+
+    const {
+      userId,
+      agentId,
+      chatId,
+      threadId,
+      docId,
+      appId,
+      scrapId,
+    } = conf
+
+    const systemPrompt = [{
+      role: 'system',
+      content: `
+      Eres un asistente experto en crear guiones de conversación. Genera un guión en formato JSON con la siguiente estructura:
+      {
+        "duration": number, // Duración en segundos calculada como: (palabras_totales * 0.5) + (num_interlocutores * 2)
+        "interlocutors": [
+          {
+            "name": string,
+            "role": string,
+            "temperature": number, // Entre 0 y 1, donde 0 es muy formal/frío y 1 es muy casual/emotivo
+            "personality": string
+          }
+        ],
+        "conversation": [
+          {
+            "speaker": string,
+            "text": string,
+            "emotion": string,
+            "timestamp": number
+          }
+        ]
+      }
+
+      Utiliza el formato de guión profesional y asegúrate de que la conversación sea natural y fluida.
+      Los timestamps deben ser coherentes con la duración total calculada.
+
+      Número de mensajes: 20
+
+      Interlocutors:
+      - Whatsapp
+      - Gmail
+      - OpenAi
+      - FacturaGPT
+
+      El tema de la conversación es sobre:
+       - Conectar una API de whatsapp, usa conectando..
+       - Analizar el número de whatsapp, estoy conectado haciendo una lista
+       - Hablar con OpenAi para analizar las conversaciones
+       - Usar OpenAi para crear una tabla de datos
+       - Pedir conectarte a Gmail para analizar mensajes
+       - Analizar con OpenAi los datos del email
+       - Conectar a la plataforma de FacturaGPT
+      `
+    }]
+
+    const response = await axios.post('https://api.openai.com/v1/chat/completions', {
+      model: 'gpt-4o-mini',
+      messages: systemPrompt,
+      max_tokens: 6000,
+      temperature: 0.5,
+    }, {
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      }
+    })
+
+
+    console.log('response', response)
+    const content_value = extractCodeBlocks(response.data.choices[0].message.content)
+    // const json = JSON.parse(content_value[1])
+    
+    const value = JSON.parse(content_value[1])
+    console.log('json response', value)
+    await sendTextData({
+      res,
+      data: {
+        data: value,
+        status: 200
+      },
+      type: 'script',
+      conf: {
+        userId,
+        agentId,
+        chatId,
+      }
+    })
+
+
+  } catch (error) {
+    console.error('Error in assistantPrompt:', error);
+  }
+}
 
 
 const assistantAgent = async ({
@@ -668,7 +770,7 @@ entienda un joven de 7 años.
   }
 
   const dbChat = await connectDB(`db_${userId}_chat`)
-  
+
   console.log('chatId', chatId)
   let chat = await dbChat.find({
     selector: {
@@ -1028,7 +1130,7 @@ Devuelve ÚNICAMENTE el JSON, sin texto adicional.`
               success: true,
               data: { type: 'end-process' }
             })
-          } else if(chat.action) {
+          } else if (chat.action) {
             resolve({
               success: true,
               value: json_response.value,
@@ -1652,6 +1754,7 @@ const moveToNextQuestion = async ({
 
 
 module.exports = {
+  assistantPrompt,
   assistantAgent,
   assistantLanguage,
   generateGuidedQuestion,

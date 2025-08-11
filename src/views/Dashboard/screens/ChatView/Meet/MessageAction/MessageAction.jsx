@@ -1,4 +1,5 @@
 import React from 'react';
+import styles from './MessageAction.module.css';
 
 const MessageAction = ({ message }) => {
     return (

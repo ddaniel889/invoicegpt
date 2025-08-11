@@ -1,43 +1,48 @@
 const axios = require("axios");
 const { extractCodeBlocks } = require("../automate/utils");
-const { sendTextData } = require("../processChat.js");
+const { sendTextData, sendRealTime } = require("../processChat.js");
 
 
 const meetAction = async ({
     res,
     text,
+    token,
     type,
     conf
 }) => {
     try {
+        const {
+            userId,
+            agentId,
+            chatId,
+        } = conf
+
+
         const systemPrompt1 = [{
             role: 'user',
             content: `Dame un texto de 20 palabras como respuesta a la siguiente pregunta:`
         }, {
             role: 'user',
-            content: prompt
+            content: text
         }]
 
         const realtimeResult = await sendRealTime({
             res,
             token,
             systemPrompt: systemPrompt1,
-            userId: id,
+            userId,
             agentId,
             chatId
         })
 
+
         if (!realtimeResult.success) {
-            resolve({
-                success: false,
-                text: 'Error al procesar la solicitud'
-            })
             return false
         }
 
         const systemPrompt2 = `
   Eres un agente y vas a devolverme una lista como sobre este
-  tema: ${prompt}
+  tema: ${text}
 
   Basándote en esta respuesta previa: "${realtimeResult.text}"
 
@@ -51,11 +56,12 @@ const meetAction = async ({
   }, ..]
   `
 
-        sendTextData({
+        await sendTextData({
             res,
             text: 'e',
             type: 'pause'
         })
+
 
         const actionResult = await axios.post("https://api.openai.com/v1/chat/completions",
             {
@@ -76,32 +82,27 @@ const meetAction = async ({
             },
         });
 
+
         if (!actionResult.data.choices[0].message.content) {
-            resolve({
-                success: false,
-                text: 'Error al procesar la solicitud'
-            })
             return false
         }
 
         const value_response = extractCodeBlocks(actionResult.data.choices[0].message.content)
         const json_response_data = JSON.parse(value_response[1])
 
+
         await sendTextData({
             res,
             data: json_response_data,
             type: 'action',
             conf: {
-                userId: id,
-                agentId: agentId,
-                chatId: chatId
+                userId,
+                agentId,
+                chatId
             }
         })
 
-        resolve({
-            success: true,
-            text: 'Mira tu nueva automatizacion'
-        })
+        
         return false
     } catch (error) {
         console.error(error)
