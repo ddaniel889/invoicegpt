@@ -82,7 +82,7 @@ const ColumnHeader = ({ column,
           return true
         }
       })
-      setOrderedTable && setOrderedTable(newOrderedColumns, column.key,tableId);
+      setOrderedTable && setOrderedTable(newOrderedColumns, column.key,tableId,column.id);
       hasLogged.current = true;
 
       setWait(true)

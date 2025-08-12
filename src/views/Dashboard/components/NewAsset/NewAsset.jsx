@@ -248,7 +248,8 @@ const NewProduct = ({
   createData, tableId, headers,
   setShowPopupNewAsset,
   setShowCreateParameterFromPopup,
-  tableType
+  tableType,
+  showPopupNewAsset
 
 }) => {
   const [showVariableModal, setShowVariableModal] = useState(false);
@@ -286,7 +287,7 @@ const {  contactTableId } = useSelector((state) => state.contacts);
   const parameterAssetRef = useRef(null)
 
 
-
+console.log("tableId", tableId)
 
   const handleAssetInsumoClick = (asset) => {
     setUserData((prev) => ({
@@ -1101,11 +1102,13 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
   };
 
   useEffect(() => {
+    // console.log('esto es userData dentro del effect de actualizar userData.type', userData)
     setType(userData?.type);
   }, [userData?.type]);
 
 
   useEffect(() => {
+    // console.log('esto es userData dentro del effect de actualizar tags', userData)
     setUserData((prev) => ({
       ...prev,
       selectedtags: selectedTags,
@@ -1114,10 +1117,10 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
   }, [selectedTags, tags]);
 
   useEffect(() => {
-    console.log('esto es userData dentro del effect de actualizar', userData)
+    // console.log('esto es userData dentro del effect de actualizar userData.selectedtags,', userData)
     if(tableId || contactTableId){
       if(userData._id){
-        console.log('esto es userData dentro del effect de actualizar dentro del if')
+        // console.log('esto es userData dentro del effect de actualizar dentro del if')
         const fn = async () => {
         await dispatch(updateTableData({tableId: tableId || contactTableId, data: userData}))
         await dispatch(getTableDataFiltered({tableId: tableId || contactTableId}))
@@ -1356,6 +1359,7 @@ if(tableView?.parametersTables?.[id]?.length > 0 )  await dispatch(createVariabl
                 tableType={tableType ? tableType : userData.type ?userData.type: null }
                assetTableId={contactTableId ? contactTableId : userData.tableId ? userData.tableId : tableId }
                saveParameter={saveParameter}
+               showPopupNewAsset={showPopupNewAsset}
                 
               />
             </div>

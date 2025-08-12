@@ -188,6 +188,7 @@ const SortableItem = ({ parameter,
           setShowButtonAdd(null);
         }}
       >
+        <div className={styles.contentParameterItemContainer}>
         <div
           className={`${styles.infoParameterItem} ${parameter.id === "cat1" ? styles.lessCategoryContainer : type === "popup" ? styles.textAndDragContainer : ""}`}
         >
@@ -206,7 +207,10 @@ const SortableItem = ({ parameter,
 
            <div className={styles.textParameter}>
               {itemSelected && itemSelected?.Icon && (
-                <itemSelected.Icon fill={'black'} color={'black'} className={styles.iconParameter} />)}
+                <div className={styles.iconParameterContainer}>
+                <itemSelected.Icon fill={'black'} color={'black'} className={styles.iconParameter} />
+                </div>
+                )}
              {/* {parameter.name} */}
              <div className={styles.textParameterContainer}>
               <span className={styles.nameParameter} style={{fontSize: !(parameter.hasOwnProperty("type") ) && "14px"}}>
@@ -255,6 +259,7 @@ const SortableItem = ({ parameter,
           action={() => deleteParameter(parameter)}
 
         />
+        </div>
         </div>
       </li>
     );}

@@ -108,7 +108,8 @@ const ContactAssetNavigation = ({
   tableType,
   contactTableId,
   assetTableId,
-  saveParameter
+  saveParameter,
+  showPopupNewAsset
 }) => {
   const [t] = useTranslation("Contacts");
   const [isParametersVisible, setIsParameterVisible] = useState(true);
@@ -128,6 +129,7 @@ const ContactAssetNavigation = ({
 
   // Limpiar el estado de arrastre grupal cuando termine el drag
   useEffect(() => {
+    // console.log('entra en useEffect de activeId')
     if (!activeId) {
       // Agregar un pequeño delay para que se vea la reorganización
       const timer = setTimeout(() => {
@@ -185,6 +187,74 @@ const ContactAssetNavigation = ({
       if (!(tableView?.tables?.[assetTableId]?.find(param => param.key == parameter))) {
         const index = tableView?.parametersTables?.[assetTableId]?.findIndex(param => param.id == id)
         dispatch(setCurrentTableNew([...currentTableNew, assetTableId]))
+
+        const newParametersTables = tableView?.parametersTables?.[assetTableId]?.map((item, i) =>
+          i === index ? { ...item, hidden: false } : item
+        )
+        // console.log('newParametersTables', newParametersTables)
+
+        let newParameters = []
+        newParametersTables?.forEach(parameter => {
+          newParameters = [...newParameters, parameter]
+        })
+
+        // Separar objetos con code (subtítulos) y parámetros
+        const codeObjects = newParameters.filter(item => item.code)
+        const parameterObjects = newParameters.filter(item => !item.code)
+
+        // Agrupar parámetros por category
+        const groupedByCategory = {}
+        parameterObjects.forEach(parameter => {
+          if (parameter.category) {
+            if (!groupedByCategory[parameter.category]) {
+              groupedByCategory[parameter.category] = []
+            }
+            groupedByCategory[parameter.category].push(parameter)
+          }
+        })
+        // console.log('useEffect de asset que se actualiza por parametros')
+        // console.log('groupedByCategory', groupedByCategory)
+
+        // Ordenar cada grupo por la regla de hidden
+        Object.keys(groupedByCategory).forEach(category => {
+          groupedByCategory[category].sort((a, b) => {
+            const getPriority = (item) => {
+              if (item.hasOwnProperty("hidden")) {
+                return item.hidden ? 1 : 0;
+              }
+              return 2;
+            };
+            return getPriority(a) - getPriority(b);
+          });
+        });
+
+        // console.log('groupedByCategory', groupedByCategory)
+        // Construir el arreglo final: primero los objetos code, luego sus parámetros agrupados
+        const finalArray = []
+        codeObjects.forEach(codeObj => {
+          finalArray.push(codeObj) // Agregar el objeto code
+          if (groupedByCategory[codeObj.code]) {
+            finalArray.push(...groupedByCategory[codeObj.code]) // Agregar sus parámetros
+          }
+        })
+
+        // console.log('finalArray', finalArray)
+
+
+
+        const reorderedColumns = reorderTableViewColumns(finalArray, [{
+          label: parameter,
+          key: parameter,
+          createdAt: now,
+          hidden: false,
+          type: type,
+          id: id
+        },
+        ...tableView?.tables?.[assetTableId]
+        ]);
+
+        // console.log('reorderedColumns', reorderedColumns)
+        //aca
         await dispatch(createVariable({
           variableData: {
             category: "tableView",
@@ -192,21 +262,11 @@ const ContactAssetNavigation = ({
             type: "tableView",
             tables: {
               ...tableView?.tables,
-              [assetTableId]: [{
-                label: parameter,
-                key: parameter,
-                createdAt: now,
-                hidden: false,
-                type: type
-              },
-              ...tableView?.tables?.[assetTableId]
-              ]
+              [assetTableId]: reorderedColumns
             },
             parametersTables: {
               ...tableView?.parametersTables,
-              [assetTableId]: tableView.parametersTables[assetTableId].map((item, i) =>
-                i === index ? { ...item, hidden: false } : item
-              )
+              [assetTableId]: finalArray
             }
           }
         }))
@@ -390,8 +450,11 @@ const ContactAssetNavigation = ({
     }
   };
 
+  // console.log('parameters', parameters)
+  // console.log('assetTableId', assetTableId)
 
   useEffect(() => {
+    // console.log('entra en el useEffect de assets que abre por showPopupNewAsset', parameters)
 
     if (location?.pathname?.split("/")?.find(path => path == "assets") || tableType == "assets") {
 
@@ -415,6 +478,9 @@ const ContactAssetNavigation = ({
             groupedByCategory[parameter.category].push(parameter)
           }
         })
+        // console.log('entra en el useEffect de assets que abre por showPopupNewAsset')
+        // console.log('showPopupNewAsset', showPopupNewAsset)
+        // console.log('groupedByCategory', groupedByCategory)
 
         // Ordenar cada grupo por la regla de hidden
         Object.keys(groupedByCategory).forEach(category => {
@@ -429,6 +495,7 @@ const ContactAssetNavigation = ({
           });
         });
 
+        // console.log('groupedByCategory', groupedByCategory)
         // Construir el arreglo final: primero los objetos code, luego sus parámetros agrupados
         const finalArray = []
         codeObjects.forEach(codeObj => {
@@ -437,6 +504,8 @@ const ContactAssetNavigation = ({
             finalArray.push(...groupedByCategory[codeObj.code]) // Agregar sus parámetros
           }
         })
+
+        // console.log('finalArray', finalArray)
 
         setParameters((prev) => ({
           ...prev,
@@ -502,8 +571,10 @@ const ContactAssetNavigation = ({
       tableView?.parametersAssets,
       tableView?.parametersTables, 
       contactTableId,
+      assetTableId,
       tableType,
-      location.pathname
+      location.pathname,
+      showPopupNewAsset
     ]);
 
     const parameterInfo = {
@@ -750,15 +821,17 @@ const ContactAssetNavigation = ({
   };
 
   useEffect(() => {
+     console.log('entra en useEffect de assets tableView',parameters)
     if (location?.pathname?.split("/")?.find(path => path === "assets") || tableType == "assets") {
       if (tableView.title === "tableView") {
         if (tableView?.parametersTables?.[assetTableId]?.length == 0 || tableView?.parametersTables?.[assetTableId] === undefined) {
 
-          console.log('entra en useEffect de assets')
+          // console.log('entra en useEffect de assets cuando no hay parametros')
           // const defaultParameters =  tableView.tables?.[assetTableId]?.map(column => {return {
           //   name: column.label, delete: false, noDelete: true, hidden: false, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type:column.type
           //   }})
           const fnContacts = async () => {
+            console.log('entra en fnContacts')
             await dispatch(createVariable({
               variableData: {
                 category: "tableView", title: "tableView", type: "tableView", parametersTables:
@@ -829,7 +902,7 @@ const ContactAssetNavigation = ({
         //   name: column.label, delete: false, noDelete: true, hidden: false, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type:column.type
         //   }})
 
-          console.log('entra en useEffect de contacts')
+          // console.log('entra en useEffect de contacts')
           const fnContacts = async () => {
             await dispatch(createVariable({
               variableData: {
@@ -856,60 +929,91 @@ const ContactAssetNavigation = ({
   }, [tableView]);
 
 
+  const validateParametersOrder = (localParameters, dbParameters) => {
+    if (!localParameters || !dbParameters || localParameters.length !== dbParameters.length) {
+      return false;
+    }
+    
+    for (let i = 0; i < localParameters.length; i++) {
+      if (localParameters[i]?.id !== dbParameters[i]?.id) {
+        return false;
+      }
+    }
+    
+    return true;
+  };
+
   useEffect(() => {
+    // console.log('entra en el useEffect de assets que se actualiza por parametros',parameters)
+    // No ejecutar este useEffect si estamos en modo subtítulos para evitar que sobrescriba el estado local
+    if (showSubtitlesOnly) {
+      return;
+    }
 
     if (location?.pathname?.split("/")?.find(path => path === "assets") || tableType == "assets") {
       if (assetTableId) {
-        if (tableView?.parametersTables?.[assetTableId]?.length > 0 && parameters?.length !== tableView?.parametersTables?.[assetTableId]?.length) {
+
+        // console.log('esto es tableView?.parametersTables?.[assetTableId]', tableView?.parametersTables?.[assetTableId])
+        // console.log('esto es parameters', parameters)
+
+        const isOrderValid = validateParametersOrder(parameters, tableView?.parametersTables?.[assetTableId]);
+        // console.log('isOrderValid', isOrderValid)
+        if ((tableView?.parametersTables?.[assetTableId]?.length > 0 && parameters?.length !== tableView?.parametersTables?.[assetTableId]?.length)
+           || (tableView?.parametersTables?.[assetTableId]?.length > 0 && !isOrderValid)) {
+
+
+
           let newParameters = []
           tableView?.parametersTables?.[assetTableId]?.forEach(parameter => {
             newParameters = [...newParameters, parameter]
           })
-
-          const ordenado = newParameters.sort((a, b) => {
-            const getPriority = (item) => {
-              if (item.hasOwnProperty("hidden")) {
-                return item.hidden ? 1 : 0;
+  
+          // Separar objetos con code (subtítulos) y parámetros
+          const codeObjects = newParameters.filter(item => item.code)
+          const parameterObjects = newParameters.filter(item => !item.code)
+  
+          // Agrupar parámetros por category
+          const groupedByCategory = {}
+          parameterObjects.forEach(parameter => {
+            if (parameter.category) {
+              if (!groupedByCategory[parameter.category]) {
+                groupedByCategory[parameter.category] = []
               }
-              return 2;
-            };
-
-
-            return getPriority(a) - getPriority(b);
-          });
-
-          setParameters((prev) => ({
-            ...prev,
-            parameters: ordenado
-          }));
-
-        }
-      } else {
-
-        if (parameters?.length !== tableView?.parametersAssets?.length) {
-
-          let newParameters = []
-          tableView?.parametersAssets?.forEach(parameter => {
-            newParameters = [...newParameters, parameter]
+              groupedByCategory[parameter.category].push(parameter)
+            }
           })
-
-          const ordenado = newParameters.sort((a, b) => {
-            const getPriority = (item) => {
-              if (item.hasOwnProperty("hidden")) {
-                return item.hidden ? 1 : 0;
-              }
-              return 2;
-            };
-
-            return getPriority(a) - getPriority(b);
+          // console.log('useEffect de asset que se actualiza por parametros')
+          // console.log('groupedByCategory', groupedByCategory)
+  
+          // Ordenar cada grupo por la regla de hidden
+          Object.keys(groupedByCategory).forEach(category => {
+            groupedByCategory[category].sort((a, b) => {
+              const getPriority = (item) => {
+                if (item.hasOwnProperty("hidden")) {
+                  return item.hidden ? 1 : 0;
+                }
+                return 2;
+              };
+              return getPriority(a) - getPriority(b);
+            });
           });
-
+  
+          // console.log('groupedByCategory', groupedByCategory)
+          // Construir el arreglo final: primero los objetos code, luego sus parámetros agrupados
+          const finalArray = []
+          codeObjects.forEach(codeObj => {
+            finalArray.push(codeObj) // Agregar el objeto code
+            if (groupedByCategory[codeObj.code]) {
+              finalArray.push(...groupedByCategory[codeObj.code]) // Agregar sus parámetros
+            }
+          })
+  
+          // console.log('finalArray', finalArray)
+  
           setParameters((prev) => ({
             ...prev,
-            parameters: ordenado
+            parameters: finalArray
           }));
-
-
 
         }
       }
@@ -942,38 +1046,9 @@ const ContactAssetNavigation = ({
 
         }
       }
-
-      else {
-        if (parameters?.length !== tableView?.parametersContacts?.length) {
-
-          let newParameters = []
-          tableView?.parametersContacts?.forEach(parameter => {
-            newParameters = [...newParameters, parameter]
-          })
-
-          const ordenado = newParameters.sort((a, b) => {
-            const getPriority = (item) => {
-              if (item.hasOwnProperty("hidden")) {
-                return item.hidden ? 1 : 0;
-              }
-              return 2;
-            };
-
-
-            return getPriority(a) - getPriority(b);
-          });
-
-          setParameters((prev) => ({
-            ...prev,
-            parameters: ordenado
-          }));
-
-
-        }
-      }
     }
 
-  }, [parameters]);
+  }, [parameters, showSubtitlesOnly]);
 
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -988,15 +1063,60 @@ const ContactAssetNavigation = ({
   const filteredParameters = parameters?.filter((item) =>
     item.name.toLowerCase().includes(searchTerm.toLowerCase()) && item.delete == false
   );
+//aca
+const reorderTableViewColumns = (newParameters, tableViewTables) => {
+  if (!newParameters || !tableViewTables) return [];
+  
+  // Filtrar solo los parámetros que no están ocultos
+  const visibleParameters = newParameters.filter(param => !param.hidden);
+  // console.log('visibleParameters', visibleParameters)
+  // Crear un Map para acceso rápido por nombre
+  const tableViewMap = new Map();
+  tableViewTables.forEach(col => {
+    tableViewMap.set(col.id, col);
+  });
+  
+  // Array para los elementos reordenados
+  const reorderedColumns = [];
+  
+  // Primero agregar los parámetros visibles en el orden que aparecen en newParameters
+  visibleParameters.forEach(param => {
+    if (tableViewMap.has(param.id)) {
+      reorderedColumns.push(tableViewMap.get(param.id));
+      tableViewMap.delete(param.id); // Remover para no duplicar
+    }
+  });
+  
+  // Luego agregar al final todos los que no estaban en newParameters
+  tableViewMap.forEach(col => {
+    reorderedColumns.push(col);
+  });
+  
+  return reorderedColumns;
+};
 
       const handleDragEnd = (event) => {
     const { active, over } = event;
     if (!over) { setActiveId(null); return; }
-    
-    const activeObject = parameters.find((p) => p.id === active.id)
+
+
+    let newCategory = null
+    let activeObject = parameters.find((p) => p.id === active.id)
     const overObject = parameters.find((p) => p.id === over.id)
     
     if (!activeObject) return;
+
+    if (activeObject.hasOwnProperty("category") && overObject.hasOwnProperty("category")) {
+      newCategory = overObject.category
+    } else if (activeObject.hasOwnProperty("category") && overObject.hasOwnProperty("code")) {
+      newCategory = overObject.code
+    }
+
+    if (newCategory) {
+      // Cambiar la categoría del objeto activo para que coincida con la nueva posición
+      activeObject = {...activeObject, category: newCategory};
+    }
+
     
     const oldIndex = parameters.findIndex((p) => p.id === active.id);
     const newIndex = parameters.findIndex((p) => p.id === over.id);
@@ -1005,7 +1125,19 @@ const ContactAssetNavigation = ({
     
     // Caso 1: Drag de un parámetro normal (sin code)
     if (!activeObject.code) {
-      const newParameters = arrayMove(parameters, oldIndex, newIndex);
+      // Crear una copia del objeto activo con la nueva categoría si se cambió
+      let updatedActiveObject = { ...activeObject };
+      if (newCategory) {
+        updatedActiveObject = { ...activeObject, category: newCategory };
+      }
+      
+      // Crear un nuevo array con el objeto actualizado
+      const updatedParameters = parameters.map(param => 
+        param.id === activeObject.id ? updatedActiveObject : param
+      );
+      
+      // Aplicar el reordenamiento
+      const newParameters = arrayMove(updatedParameters, oldIndex, newIndex);
       
       setParameters((prev) => ({
         ...prev,
@@ -1020,12 +1152,15 @@ const ContactAssetNavigation = ({
           tableView.tables[assetTableId].forEach(col => {
             tableColumnsMap.set(col.label, col);
           });
-
+          //aca
           newParameters.forEach(param => {
             if (tableColumnsMap.has(param.name)) {
               reorderedTableColumns.push(tableColumnsMap.get(param.name));
             }
           });
+
+          const reorderedColumns = reorderTableViewColumns(newParameters, tableView.tables[assetTableId]);
+
 
           const fn = async () => {
             await dispatch(createVariable({
@@ -1033,6 +1168,7 @@ const ContactAssetNavigation = ({
                 category: "tableView", title: "tableView",
                 type: "tableView",
                 parametersTables: { ...tableView.parametersTables, [assetTableId]: newParameters },
+                tables:{...tableView.tables, [assetTableId]:reorderedColumns}
               }
             }));
             dispatch(getVariable({ type: 'tableView' }))
@@ -1066,6 +1202,10 @@ const ContactAssetNavigation = ({
           }
           fn()
         }
+      }
+      // Si la vista de subtítulos está activa, cerrarla después de reordenar
+      if (showSubtitlesOnly) {
+        handleCancelSubtitleMode();
       }
       return;
     }
@@ -1116,12 +1256,15 @@ const ContactAssetNavigation = ({
             }
           });
 
+          const reorderedColumns = reorderTableViewColumns(finalArray, tableView.tables[assetTableId]);
+
           const fn = async () => {
             await dispatch(createVariable({
               variableData: {
                 category: "tableView", title: "tableView",
                 type: "tableView",
                 parametersTables: { ...tableView.parametersTables, [assetTableId]: finalArray },
+                tables:{...tableView.tables, [assetTableId]:reorderedColumns}
               }
             }));
             dispatch(getVariable({ type: 'tableView' }))
@@ -1225,6 +1368,11 @@ const ContactAssetNavigation = ({
           }
         }
       }
+    }
+
+    // Cerrar vista de subtítulos si estaba activa
+    if (showSubtitlesOnly) {
+      handleCancelSubtitleMode();
     }
 
     // Finalizar drag
@@ -1890,22 +2038,22 @@ const ContactAssetNavigation = ({
           <div 
             ref={dragGroupRef}
             style={{
-              backgroundColor: 'rgba(0, 123, 255, 0.1)',
-              border: '1px solid rgba(0, 123, 255, 0.3)',
-              borderRadius: '6px',
+              // backgroundColor: 'rgba(0, 123, 255, 0.1)',
+              // border: '1px solid rgba(0, 123, 255, 0.3)',
+              // borderRadius: '6px',
               padding: '12px',
               margin: '8px 0',
-              textAlign: 'center',
+              // textAlign: 'center',
               position: 'relative'
             }}
           >
-            <span style={{
+            {/* <span style={{
               fontSize: '14px',
               color: 'rgba(0, 123, 255, 0.8)',
               fontWeight: 500
             }}>
               🎯 Modo Subtítulos - Haz click en un subtítulo para arrastrarlo
-            </span>
+            </span> */}
             <button
               onClick={handleCancelSubtitleMode}
               style={{
@@ -1922,7 +2070,7 @@ const ContactAssetNavigation = ({
                 cursor: 'pointer'
               }}
             >
-              ✕ Cancelar
+              ✕ Cerrar modo categorias
             </button>
           </div>
         )}
