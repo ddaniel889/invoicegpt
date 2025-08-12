@@ -293,7 +293,7 @@ const sendRealTime = async ({
             }
           })
         }
-
+// el res.end es para que el stream se cierre, lo dejo comentado por si acaso ya que estaba asi
         // res.end();
         resolve({
           success: true,

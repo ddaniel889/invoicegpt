@@ -21,8 +21,22 @@ import styles from "./RelationshipsFormulas.module.css";
 import CustomDropdown from "../../../CustomDropdown/CustomDropdown";
 import { ReactComponent as IconClock } from "../../../../assets/ClockTimerIcon.svg";
 import { ReactComponent as IconPlus } from "../../../../assets/addPlus.svg";
+import { ReactComponent as WhiteXCloseIcon } from "../../../../assets/WhiteXCloseIcon.svg";
 import { ReactComponent as IconGrab } from "../../../../assets/grabIcon.svg";
 import { useTranslation } from "react-i18next";
+import DeleteButton from "../../../DeleteButton/DeleteButton";
+
+/**
+ * Componente RelationshipsFormulas
+ * 
+ * Props:
+ * - parameterData: Datos del parámetro
+ * - handleChange: Función para manejar cambios
+ * - maxLevels: Número máximo de niveles permitidos para las relaciones (por defecto: 2)
+ *   - maxLevels = 1: Solo permite relaciones de nivel 1
+ *   - maxLevels = 2: Permite relaciones de nivel 1 y 2
+ *   - maxLevels > 2: Permite relaciones de nivel 1, 2, 3, etc.
+ */
 
 // Componente SortableRelationship que maneja el drag and drop
 const SortableRelationship = React.memo(({ 
@@ -31,7 +45,8 @@ const SortableRelationship = React.memo(({
   data, 
   onDataChange, 
   isFirstLevel = false,
-  onMoveRelationship
+  onMoveRelationship,
+  maxLevels = 2
 }) => {
   const [isOver, setIsOver] = useState(false);
   const { t } = useTranslation();
@@ -60,6 +75,11 @@ const SortableRelationship = React.memo(({
   }, [data]);
 
   const handleAddChild = useCallback(() => {
+    // Verificar si se puede agregar un nivel adicional
+    if (level >= maxLevels) {
+      return; // No permitir agregar más niveles
+    }
+    
     const newChild = {
       id: `relationship-${Date.now()}-${Math.random()}`,
       level: level + 1,
@@ -74,7 +94,7 @@ const SortableRelationship = React.memo(({
     
     setLocalData(updatedData);
     onDataChange(updatedData);
-  }, [level, localData, onDataChange]);
+  }, [level, localData, onDataChange, maxLevels]);
 
   const handleRemove = useCallback(() => {
     if (!isFirstLevel) {
@@ -127,12 +147,12 @@ const SortableRelationship = React.memo(({
   return (
     <div 
       ref={setNodeRef} 
-      style={style}
       className={`${styles.relationship} ${styles[`relationshipLevel${level}`]}`}
       data-dragging={isDragging}
       data-over={isOver}
       onDragEnter={() => setIsOver(true)}
       onDragLeave={() => setIsOver(false)}
+      style={{ marginLeft: `${(level - 1) * 30}px`, ...style }}
     >
       <div className={styles.relationshipHeader}>
         {!isFirstLevel && (
@@ -145,45 +165,91 @@ const SortableRelationship = React.memo(({
             <IconGrab />
           </div>
         )}
-        <div className={styles.relationshipDropdownContainer}>
-          <div className={styles.relationshipDropdownIcon}>
-            <IconClock />
+            {!isFirstLevel && level < maxLevels && (
+      <>
+          <div className={styles.openCloseOperation}>
+           (
           </div>
-          <CustomDropdown
-            editable={true}
-            editing={true}
-            options={[
-              t("length"),
-              t("weight"),
-              t("volumen"),
-              t("time"),
-              t("speed"),
-            ]}
-            selectedOption={localData?.selectedOption}
-            setSelectedOption={handleOptionChange}
-            father={"automate"}
-            placeholder={t("table/Variable")}
-          />
-        </div>
-        
-        {/* Botón para agregar relación de siguiente nivel */}
-        <div 
-          className={styles.addRelationshipContainer}
-          onClick={handleAddChild}
-          title={`Agregar relación de nivel ${level + 1}`}
-        >
-          <IconPlus />
-        </div>
+     
+      </>
+        )}
+            {!isFirstLevel  && (
+     <div className={styles.operationDropdownContainer}>
+     <CustomDropdown
+          editable={true}
+          editing={true}
+          placeholder={'+'}
+          options={[
+            "+",
+            '-',
+            '*',
+            '/',
+          ]}
+          generalStyleFilterSort={{width: "fit-content",minWidth: "fit-content"}}
+        />
+     </div>
+        )}
+         <div className={styles.relationshipDropdownContainer}>
+              <div className={styles.relationshipDropdownIcon}>
+                <IconClock />
+              </div>
+              <CustomDropdown
+                editable={true}
+                editing={true}
+                options={[
+                  t("length"),
+                  t("weight"),
+                  t("volumen"),
+                  t("time"),
+                  t("speed"),
+                ]}
+                selectedOption={localData?.oneToOneSelectedOption}
+                setSelectedOption={handleOptionChange}
+                father={"automate"}
+                placeholder={t("table/Variable")}
+              />
+            </div>
+
+            {!isFirstLevel && level < maxLevels && (
+          <div className={styles.openCloseOperation}>
+           )
+          </div>
+        )}
         
         {/* Botón para eliminar (solo si no es el primer nivel) */}
         {!isFirstLevel && (
-          <div 
-            className={styles.removeRelationshipContainer}
-            onClick={handleRemove}
-            title="Eliminar relación"
-          >
-            ×
-          </div>
+          <DeleteButton
+          action={() => handleRemove()}
+          type={"black"}
+          CustonIcon={WhiteXCloseIcon}
+          customIconStyles={{
+            height: "20px",
+            minWidth: "20px",
+            maxWidth:"20px",
+            background: "#6E6E80",
+          }}
+          />
+          // <div 
+          //   className={styles.removeRelationshipContainer}
+          //   onClick={handleRemove}
+          //   title="Eliminar relación"
+          // >
+          //   ×
+          // </div>
+        )}
+        {/* Botón para agregar relación de siguiente nivel */}
+        {level < maxLevels && (
+        <div 
+          className={`${styles.addRelationshipContainer} ${level >= maxLevels ? styles.disabled : ''}`}
+          onClick={level >= maxLevels ? undefined : handleAddChild}
+          title={level >= maxLevels ? `No se pueden agregar más niveles (máximo: ${maxLevels})` : `Agregar relación de nivel ${level + 1}`}
+          style={{ 
+            opacity: level >= maxLevels ? 0.5 : 1,
+            cursor: level >= maxLevels ? 'not-allowed' : 'pointer'
+          }}
+        >
+          <IconPlus />
+        </div>
         )}
       </div>
       
@@ -198,6 +264,7 @@ const SortableRelationship = React.memo(({
               data={child}
               onDataChange={(change) => handleChildDataChange(change, index)}
               onMoveRelationship={onMoveRelationship}
+              maxLevels={maxLevels}
             />
           ))}
         </div>
@@ -209,6 +276,13 @@ const SortableRelationship = React.memo(({
           <div className={styles.dropZone}>
             <span>📥 Soltar aquí</span>
           </div>
+        </div>
+      )}
+      
+      {/* Paréntesis de cierre si tiene children */}
+      {localData.children && localData.children.length > 0 && (
+        <div className={`${styles.openCloseOperation} ${styles.openCloseOperationChildren}`}>
+          )
         </div>
       )}
     </div>
@@ -223,7 +297,8 @@ const Relationship = React.memo(({
   data, 
   onDataChange, 
   isFirstLevel = false,
-  onMoveRelationship
+  onMoveRelationship,
+  maxLevels = 2
 }) => {
   const { t } = useTranslation();
   
@@ -236,6 +311,11 @@ const Relationship = React.memo(({
   }, [data]);
 
   const handleAddChild = useCallback(() => {
+    // Verificar si se puede agregar un nivel adicional
+    if (level >= maxLevels) {
+      return; // No permitir agregar más niveles
+    }
+    
     const newChild = {
       id: `relationship-${Date.now()}-${Math.random()}`,
       level: level + 1,
@@ -250,7 +330,7 @@ const Relationship = React.memo(({
     
     setLocalData(updatedData);
     onDataChange(updatedData);
-  }, [level, localData, onDataChange]);
+  }, [level, localData, onDataChange, maxLevels]);
 
   const handleRemove = useCallback(() => {
     if (!isFirstLevel) {
@@ -295,11 +375,22 @@ const Relationship = React.memo(({
   }, [localData, onDataChange]);
 
   return (
-    <div className={`${styles.relationship} ${styles[`relationshipLevel${level}`]}`}>
+    <div className={`${styles.relationship} ${styles[`relationshipLevel${level}`]} ${styles.relationshipMain}`}>
+
       <div className={styles.relationshipHeader}>
+        {isFirstLevel && localData.children && localData.children.length > 0 && maxLevels !== 2 && (
+          <div className={styles.openCloseOperation}>
+           (
+          </div>
+        )}
         {!isFirstLevel && (
           <div className={styles.grabHandle}>
             <IconGrab />
+          </div>
+        )}
+           {!isFirstLevel &&  (
+          <div className={styles.openCloseOperation}>
+           (
           </div>
         )}
         <div className={styles.relationshipDropdownContainer}>
@@ -322,26 +413,42 @@ const Relationship = React.memo(({
             placeholder={t("table/Variable")}
           />
         </div>
-        
+      
+        {/* Botón para eliminar (solo si no es el primer nivel) */}
+        {!isFirstLevel && (
+
+<DeleteButton
+action={() => handleRemove()}
+type={"black"}
+CustonIcon={WhiteXCloseIcon}
+customIconStyles={{
+  height: "20px",
+  minWidth: "20px",
+  maxWidth:"20px",
+  background: "#6E6E80",
+}}
+/>
+          // <div 
+          //   className={styles.removeRelationshipContainer}
+          //   onClick={handleRemove}
+          //   title="Eliminar relación"
+          // >
+          //   ×
+          // </div>
+        )}
         {/* Botón para agregar relación de siguiente nivel */}
         <div 
-          className={styles.addRelationshipContainer}
-          onClick={handleAddChild}
-          title={`Agregar relación de nivel ${level + 1}`}
+          className={`${styles.addRelationshipContainer} ${level >= maxLevels ? styles.disabled : ''}`}
+          onClick={level >= maxLevels ? undefined : handleAddChild}
+          title={level >= maxLevels ? `No se pueden agregar más niveles (máximo: ${maxLevels})` : `Agregar relación de nivel ${level + 1}`}
+          style={{ 
+            opacity: level >= maxLevels ? 0.5 : 1,
+            cursor: level >= maxLevels ? 'not-allowed' : 'pointer'
+          }}
         >
           <IconPlus />
         </div>
         
-        {/* Botón para eliminar (solo si no es el primer nivel) */}
-        {!isFirstLevel && (
-          <div 
-            className={styles.removeRelationshipContainer}
-            onClick={handleRemove}
-            title="Eliminar relación"
-          >
-            ×
-          </div>
-        )}
       </div>
       
       {/* Contenedor para relaciones hijas */}
@@ -355,8 +462,16 @@ const Relationship = React.memo(({
               data={child}
               onDataChange={(change) => handleChildDataChange(change, index)}
               onMoveRelationship={onMoveRelationship}
+              maxLevels={maxLevels}
             />
           ))}
+        </div>
+      )}
+      
+      {/* Paréntesis de cierre si tiene children */}
+      {localData.children && localData.children.length > 0 && maxLevels !== 2 && (
+        <div className={styles.openCloseOperation}>
+          )
         </div>
       )}
     </div>
@@ -365,7 +480,7 @@ const Relationship = React.memo(({
 
 Relationship.displayName = 'Relationship';
 
-const RelationshipsFormulas = ({ parameterData, handleChange }) => {
+const RelationshipsFormulas = ({ parameterData, handleChange, maxLevels = 2 }) => {
   const { t } = useTranslation();
   console.log(parameterData);
   
@@ -467,6 +582,11 @@ const RelationshipsFormulas = ({ parameterData, handleChange }) => {
 
   // Función para agregar una nueva relación de primer nivel
   const addFirstLevelRelationship = useCallback(() => {
+    // Verificar si se puede agregar una relación de primer nivel
+    if (maxLevels < 1) {
+      return; // No permitir agregar relaciones de primer nivel
+    }
+    
     const newRelationship = {
       id: `relationship-${Date.now()}-${Math.random()}`,
       level: 1,
@@ -478,7 +598,7 @@ const RelationshipsFormulas = ({ parameterData, handleChange }) => {
       ...prev,
       children: [...(prev.children || []), newRelationship]
     }));
-  }, []);
+  }, [maxLevels]);
 
   // Función para actualizar los datos de la relación principal
   const updateMainRelationship = useCallback((newData) => {
@@ -534,6 +654,8 @@ const RelationshipsFormulas = ({ parameterData, handleChange }) => {
       }}
     >
       <div className={styles.relationshipsFormulasContainer}>
+      
+        
         {/* Relación principal (primer nivel) */}
         <Relationship
           level={1}
@@ -541,16 +663,17 @@ const RelationshipsFormulas = ({ parameterData, handleChange }) => {
           onDataChange={updateMainRelationship}
           isFirstLevel={true}
           onMoveRelationship={moveRelationship}
+          maxLevels={maxLevels}
         />
         
         {/* Botón para agregar más relaciones de primer nivel */}
-        <div 
+        {/* <div 
           className={styles.addFirstLevelRelationship}
           onClick={addFirstLevelRelationship}
           style={{ marginTop: '10px', cursor: 'pointer' }}
         >
           <IconPlus /> {t("Agregar relación de primer nivel")}
-        </div>
+        </div> */}
       </div>
     </DndContext>
   );

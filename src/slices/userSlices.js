@@ -93,7 +93,9 @@ const userSlices = createSlice({
           selectedOption: action.payload.selectedOption,
           idWorkspace: action.payload.idWorkspace,
           currentChat: action.payload.currentChat,
-          agent: action.payload.agent
+          agent: action.payload.agent,
+          selectedOptionCommunity: action.payload.selectedOptionCommunity
+
         }
       } else {
         state.showModal = action.payload;

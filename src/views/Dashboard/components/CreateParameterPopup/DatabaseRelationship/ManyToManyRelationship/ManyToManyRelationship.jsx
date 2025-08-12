@@ -7,7 +7,7 @@ const ManyToManyRelationship = ({parameterData, handleChange}) => {
   return (
     <div>
         <p className={styles.textContent}>{t("manyToMany")}</p>
-        <RelationshipsFormulas parameterData={parameterData} handleChange={handleChange} />
+        <RelationshipsFormulas parameterData={parameterData} handleChange={handleChange} maxLevels={99} />
     </div>
   )
 }

@@ -1,4 +1,4 @@
-.relationshipsFormulasContainer {
+/* .relationshipsFormulasContainer {
   width: 100%;
   padding: 20px;
 }
@@ -10,18 +10,14 @@
   background: white;
   transition: all 0.2s ease;
   position: relative;
-}
-
+} */
+/* 
 .relationship:hover {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
+} */
 
-.relationshipLevel1 {
-  border-left: 4px solid #4CAF50;
-  margin-left: 0;
-}
 
-.relationshipLevel2 {
+/* .relationshipLevel2 {
   border-left: 4px solid #2196F3;
   margin-left: 20px;
 }
@@ -39,16 +35,94 @@
 .relationshipLevel5 {
   border-left: 4px solid #F44336;
   margin-left: 80px;
+} */
+
+.relationshipDropdownContainer {
+  background-color: #f4f4f4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 6px;
+
+  .relationshipDropdownIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #10a37f;
+    height: 30px;
+    min-width: 30px;
+    border-radius: 6px;
+    svg {
+      fill: #fff;
+      color: #fff;
+      height: 20px;
+      width: 20px;
+    }
+  }
+}
+.relationshipMain {
+  position: relative;
+}
+.relationshipMain::before {
+  content: "";
+  position: absolute;
+  top: 45px;
+  left: 20px; /* Menor que el de .relationship */
+  width: 3px;
+  height: calc(100% - 45px);
+  background-color: #7575752a;
+}
+.relationship {
+  display: flex;
+  /* align-items: center; */
+  gap: 10px;
+  flex-direction: column;
+  margin-left: 30px;
+  position: relative;
+}
+.relationship:not(.relationshipMain)::before {
+  content: "";
+  position: absolute;
+  top: 45px;
+  left: 45px;
+  width: 3px;
+  height: calc(100% - 45px);
+  background-color: #7575752a;
+}
+.relationshipHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  height: 45px;
+  /* justify-content: space-between; */
+  /* width: 100%; */
 }
 
-.relationshipHeader {
+.addRelationshipContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #10a37f;
+  height: 30px;
+  min-width: 30px;
+  width: fit-content;
+  border-radius: 999px;
+  cursor: pointer;
+  svg {
+    fill: #fff;
+  }
+}
+/* .relationshipHeader {
   display: flex;
   align-items: center;
   padding: 15px;
   gap: 10px;
   background: #fafafa;
   border-radius: 8px 8px 0 0;
-}
+} */
 
 .grabHandle {
   cursor: grab;
@@ -81,7 +155,7 @@
   font-size: 18px;
 }
 
-.addRelationshipContainer {
+/* .addRelationshipContainer {
   cursor: pointer;
   padding: 8px;
   border-radius: 4px;
@@ -94,7 +168,7 @@
 .addRelationshipContainer:hover {
   background-color: #e8f5e8;
   color: #4CAF50;
-}
+} */
 
 .removeRelationshipContainer {
   cursor: pointer;
@@ -115,6 +189,9 @@
 
 .relationshipChildren {
   padding: 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .addFirstLevelRelationship {
@@ -135,8 +212,8 @@
 
 .addFirstLevelRelationship:hover {
   background-color: #e8f5e8;
-  border-color: #4CAF50;
-  color: #4CAF50;
+  border-color: #4caf50;
+  color: #4caf50;
 }
 
 /* Estilos para el drag and drop */
@@ -146,14 +223,14 @@
 }
 
 .relationship[data-over="true"] {
-  border-color: #4CAF50;
+  border-color: #4caf50;
   box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.3);
 }
 
 /* Estilos para indicar que se puede soltar */
 .relationship[data-droppable="true"] {
   background-color: #f0f8f0;
-  border-color: #4CAF50;
+  border-color: #4caf50;
 }
 
 /* Animaciones para el drag and drop */
@@ -190,12 +267,12 @@
 }
 
 .dropZone {
-  border: 2px dashed #4CAF50;
+  border: 2px dashed #4caf50;
   border-radius: 8px;
   background-color: #f0f8f0;
   padding: 15px;
   text-align: center;
-  color: #4CAF50;
+  color: #4caf50;
   font-weight: 500;
   transition: all 0.2s ease;
   animation: pulse 1.5s infinite;
@@ -227,15 +304,44 @@
     align-items: stretch;
     gap: 15px;
   }
-  
+
   .relationshipLevel2,
   .relationshipLevel3,
   .relationshipLevel4,
   .relationshipLevel5 {
     margin-left: 10px;
   }
-  
+
   .grabHandle {
     align-self: flex-start;
   }
+}
+
+
+
+.relationshipLevel1 {
+  /* border-left: 4px solid #4CAF50; */
+  margin-left: 0;
+}
+
+.openCloseOperation{
+  background-color: #F4F4F4;
+  height: 45px;
+  width: 40px;
+  color: #757575;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 20px;
+  z-index: 2;
+}
+
+.openCloseOperationChildren{
+  margin-left: 25px;
+}
+
+.operationDropdownContainer{
+  width: fit-content;
 }

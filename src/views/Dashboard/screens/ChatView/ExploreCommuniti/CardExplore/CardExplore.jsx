@@ -13,6 +13,8 @@ import { ReactComponent as AssetsIconMarketplace } from "../../../../assets/asse
 import { ReactComponent as DocsIconMarketplace } from "../../../../assets/docsIconMarketplace.svg"
 
 import { useTranslation } from "react-i18next";
+import { useDispatch } from 'react-redux';
+import { setShowModal } from '../../../../../../slices/userSlices';
 
 export default function CardExplore({
   imageUrl,
@@ -28,11 +30,21 @@ export default function CardExplore({
   shield,
   father,
   name,
-  creator
+  creator,
+  data
 }) {
   const [t] = useTranslation("ChatView");
+  const dispatch = useDispatch();
   return (
-    <div className={styles.card}>
+    <div className={styles.card}  onClick={() => {
+      dispatch(
+        setShowModal({
+          modal: "infoExploreCommunity",
+          type: father == 'workspace' ? 'workspace' : 'agent',
+          selectedOptionCommunity: data,
+        })
+      );
+    }}>
       <div className={styles.row1}>
         <div className={styles.left}>
           {imageUrl ? (
