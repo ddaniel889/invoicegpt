@@ -285,10 +285,10 @@ display: flex;
 }
 
 .iconParameter{
-  width: 20px;
-  height: 20px;
-  fill: var(--_3-color);
-  color: var(--_3-color);
+  width: 12px;
+  height: 12px;
+  fill: var(--white);
+  color: var(--white);
 }
 
 .textParameter{
@@ -483,3 +483,17 @@ display: flex;
         
         }
       }
+
+.iconParameterContainer{
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background-color: #666666;
+}
+
+.contentParameterItemContainer{
+  background-color: #f5f5f5;
+}

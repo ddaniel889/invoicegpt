@@ -1327,9 +1327,111 @@ export default function useTables({ id, styles }) {
     await dispatch(getVariable({ type: "tableView" }));
   };
 
+  const reorderParametersFromTableView = (newParameters, tableViewTables, activeId, overId) => {
+    if (!newParameters || !tableViewTables) return newParameters;
+    
+    // console.log('🔄 Reordenando parámetros...');
+    // console.log('�� activeId (name):', activeId);
+    // console.log('🎯 overId (name):', overId);
+    // console.log('newParameters', newParameters)
+    
+    // Crear un Map de tableViewTables por label para acceso rápido
+    const tableViewMap = new Map();
+    tableViewTables.forEach((col, index) => {
+      if (col.label) {
+        tableViewMap.set(col.label, { ...col, tableIndex: index });
+      }
+    });
+    
+    // Crear un Map de newParameters por name para acceso rápido
+    const parametersMap = new Map();
+    newParameters.forEach((param, index) => {
+      parametersMap.set(param.name, { ...param, paramIndex: index });
+    });
+    
+    // Encontrar el objeto activo y el objeto destino
+    const activeObject = parametersMap.get(activeId);
+    const overObject = parametersMap.get(overId);
+    
+    if (!activeObject || !overObject) {
+      // console.log('❌ No se encontraron los objetos');
+      return newParameters;
+    }
+    
+    // console.log('📋 activeObject:', activeObject);
+    // console.log('�� overObject:', overObject);
+    
+    // Solo cambiar categoría si active tiene category (no si tiene code)
+    let updatedActiveObject = { ...activeObject };
+    if (activeObject.category && !activeObject.code) {
+      let newCategory = null;
+      
+      if (overObject.code) {
+        newCategory = overObject.code; // Si over es un subtítulo, usar su code
+      } else if (overObject.category) {
+        newCategory = overObject.category; // Si over es un parámetro, usar su category
+      }
+      
+      if (newCategory) {
+        updatedActiveObject = { ...activeObject, category: newCategory };
+        // console.log('🔄 Nueva categoría para active:', newCategory);
+      }
+    }
+    
+    // Crear una copia del array para no mutar el original
+    const reorderedParameters = [...newParameters];
+    
+    // Encontrar las posiciones en tableViewTables
+    const activeTableIndex = tableViewMap.get(activeId)?.tableIndex;
+    const overTableIndex = tableViewMap.get(overId)?.tableIndex;
+    
+    if (activeTableIndex !== undefined && overTableIndex !== undefined) {
+      console.log('📊 Posiciones en tableViewTables - active:', activeTableIndex, 'over:', overTableIndex);
+      
+      // Determinar si active estaba delante o detrás de over
+      const wasActiveBeforeOver = activeTableIndex < overTableIndex;
+      
+      // Remover active de su posición actual
+      const currentActiveIndex = reorderedParameters.findIndex(p => p.name === activeId);
+      if (currentActiveIndex !== -1) {
+        reorderedParameters.splice(currentActiveIndex, 1);
+      }
+      
+      // Encontrar la nueva posición para active
+      const overParamIndex = reorderedParameters.findIndex(p => p.name === overId);
+      
+      if (overParamIndex !== -1) {
+        let newActiveIndex;
+        
+        if (wasActiveBeforeOver) {
+          // Si active estaba delante, ponerlo delante de over
+          newActiveIndex = overParamIndex;
+        } else {
+          // Si active estaba detrás, ponerlo detrás de over
+          newActiveIndex = overParamIndex + 1;
+        }
+        
+        // Insertar active en la nueva posición
+        reorderedParameters.splice(newActiveIndex, 0, updatedActiveObject);
+        
+        console.log('✅ active movido a posición:', newActiveIndex);
+      }
+    }
+    
+    // console.log('�� Parámetros reordenados:', reorderedParameters.map(p => ({ name: p.name, category: p.category })));
+    // console.log('reorderedParameters', reorderedParameters)
+    
+    return reorderedParameters;
+  };
+
  
-  const setOrderedTable = async (orderedColumns, key, id) => {
+  const setOrderedTable = async (orderedColumns, key, id, activeId, overId) => {
+    // console.log('orderedColumns', orderedColumns)
+    // console.log('id', id)
+    // console.log('activeId', activeId)
+    // console.log('overId', overId)
     if (key) {
+ 
       await dispatch(
         createVariable({
           variableData: {
@@ -1353,6 +1455,11 @@ export default function useTables({ id, styles }) {
       );
       fnTableView();
     } else {
+
+
+      const reorderedColumns = reorderParametersFromTableView(tableView.parametersTables[id], orderedColumns, activeId, overId );
+      // console.log('reorderedColumns', reorderedColumns)
+    
       await dispatch(
         createVariable({
           variableData: {
@@ -1360,6 +1467,10 @@ export default function useTables({ id, styles }) {
             title: "tableView",
             type: "tableView",
             tables: { ...tableView.tables, [id]: orderedColumns },
+            parametersTables: {
+              ...tableView.parametersTables,
+              [id]: reorderedColumns,
+            },
           },
         })
       );
