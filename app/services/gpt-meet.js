@@ -39,6 +39,7 @@ const {
   meetDeleteItem,
   meetEditItem,
   meetSearchItem,
+  meetHelper,
   meetTimer,
   meetClock
 } = require("./meet");
@@ -202,13 +203,13 @@ const meetGPT = async ({
       - audio: Si el usuario te pide un audio o voz
       - image: Si el usuario te pide una imagen
       - scraping: Si el usuario te pide un scraping de una página web o catalogo
-      - other: Si no está buscando nada en especifico o no se puede determinar el tipo
       - token: Si el usuario te pide configurar o añadir un token o quiere cambiarlo
+      - other: Si no está buscando nada en especifico o no se puede determinar el tipo
       
       Ordenes:
       - exit-agent: Si el usuario quiere salir de una automatización, documento, scraping, etc.. diciendo cualquier tipo como "salir", "parar", "desconectar", "terminar", "cancelar", "stop", "exit", "quit", "end", "finish", "no más", "basta", "ya no", "detener", "interrumpir"
       
-      s- add-app: Si el usuario te pide crear una aplicación, web, app, sitio web, etc..
+      - add-app: Si el usuario te pide crear una aplicación, web, app, sitio web, etc..
       - add-docs: Si el usuario te pide crear un documento, html, diseño, pdf, excel
       - add-assets: Si el usuario te pide agregar un activo
       - add-agents: Si el usuario te pide agregar un agente
@@ -232,6 +233,7 @@ const meetGPT = async ({
       - search-tables: Si el usuario te pide una tabla o quiere buscarla
       
       Especiales:
+      - help: Si el usuario te pide ayuda, o quiere saber más sobre algo de la plataforma.
       - location:  Si el usuario quiere una ubicación, quiere ver un mapa, o la ubicación de algo.
       - clock: Si el usuario quiere saber la hora, o la hora de una ciudad.
       - timer: Si el usuario quiere saber el tiempo, o la temperatura de una ciudad, cronometro, temporizador, alarma o cuenta atrás.
@@ -387,6 +389,18 @@ const meetGPT = async ({
             userId: id,
             agentId: agentId,
             chatId: chatId
+          }
+        })
+      } else if (json_response?.type === 'helper') {
+        await meetHelper({
+          res,
+          text: prompt,
+          type: 'helper',
+          conf: {
+            userId: id,
+            agentId: agentId,
+            chatId: chatId,
+            token: token
           }
         })
       } else if (json_response?.type === 'timer') {

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
 import Navbar from "../../components/Navbar/Navbar";
 import FooterLanding from "../../components/FooterLanding/FooterLanding";
 import styles from "./HelpPage.module.css";
@@ -52,10 +52,22 @@ const HelpPage = () => {
   const navigate = useNavigate();
   useFocusShortcut(searchInputRef, "k");
   const [isFocused, setIsFocused] = useState(false);
+
+  const pageAdmin = useMemo(() => {
+    if(location.pathname.includes('/admin')){
+      return true;
+    }
+    return false;
+  })
+  
+  const baseHelpPath = pageAdmin ? "/admin/help" : "/help";
+  
   const UpdateHelpCategory = (category) => {
     setSelectedCategory(category);
     navigate(`/help/${category}`);
   }
+
+  
   const articles = [
     
     {
@@ -347,7 +359,7 @@ const [selectedSubCategory, setSelectedSubCategory] = useState(null);
   
   return (
     <div className={styles.HelpPage}>
-      <Navbar />
+      {!pageAdmin && <Navbar />}
       <div className={styles.HelpPageContent}>
         <h2>
           <HelpIcon /> {t("helpCenter")}
@@ -379,7 +391,7 @@ const [selectedSubCategory, setSelectedSubCategory] = useState(null);
                       <div
                         key={articleIndex}
                         onMouseDown={() => {
-                          navigate(`/help/${category.id}`);
+                          navigate(`${baseHelpPath}/${category.id}`);
                           setSelectedCategory(category.id);
                         }}
                         className={styles.articleItem}
@@ -410,7 +422,7 @@ const [selectedSubCategory, setSelectedSubCategory] = useState(null);
                   key={index}
                   className={styles.articleCard}
                   onMouseDown={() => {
-                    navigate(`/help/${category.id}`);
+                    navigate(`${baseHelpPath}/${category.id}`);
                     setSelectedCategory(category.id);
                   }}
                 >
@@ -442,7 +454,7 @@ const [selectedSubCategory, setSelectedSubCategory] = useState(null);
           </div>
         )}
       </div>
-      <FooterLanding />
+      {!pageAdmin && <FooterLanding />}
     </div>
   );
 };

@@ -201,8 +201,8 @@
 
 .tooltip {
     display: none;
-    background:var(--white);
-    color: var(--black);
+    background:var(--black);
+    color: var(--white);
     font-size: 12px;
     padding: 2px 5px;
     border-radius: 6px;

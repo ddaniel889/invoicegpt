@@ -1097,7 +1097,12 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   }, [modalOpen, showModal, dispatch]);
 
 
-  const [isOpenNews, setIsOpenNews] = useState(false);
+  const [isOpenNews, setIsOpenNews] = useState(() => {
+    const stored = localStorage.getItem('isOpenNews');
+    if (stored === 'true') return true;
+    if (stored === 'false') return false;
+    return window.location.pathname.includes('/news');
+  });
 
   const [searchTerm, setSearchTerm] = useState("");
   const [isFocus, setIsFocus] = useState(false);
@@ -1129,19 +1134,21 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
 
 
   useEffect(() => {
-    console.log('isOpenNews', isOpenNews)
-    const localStorageNews = localStorage.getItem('isOpenNews')
-
-    if (localStorageNews == "true" || isOpenNews == true) {
-      setIsOpenNews(true)
-      // dispatch(setShowModal('news'))
-      localStorage.setItem('isOpenNews', "true")
-    } else if (localStorageNews == "false") {
-      // dispatch(setShowModal(false))
-      setIsOpenNews(false)
-      localStorage.setItem('isOpenNews', "false")
+    if (isOpenNews) {
+      localStorage.setItem('isOpenNews', 'true');
+      if (!location.pathname.includes('/news')) {
+        navigate('/news');
+      }
+    } else {
+      localStorage.setItem('isOpenNews', 'false');
     }
-  }, [isOpenNews])
+  }, [isOpenNews]);
+
+  useEffect(() => {
+    if (location.pathname.includes('/news')) {
+      if (!isOpenNews) setIsOpenNews(true);
+    }
+  }, [location.pathname]);
 
 
   const [selected, setSelected] = useState(1)
@@ -1572,18 +1579,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               </a>
             </HelpPopup>
 
-            <HelpPopup helpId="1-6">
-              <a
-                onClick={() => {
-                  setFromPath("news");
-                  setIsOpenNews(true);
-                }}
-                className={fromPath.includes("news") ? styles.active : ""}
-                data-tooltip={t("news")}
-              >
-                <IconNews />
-              </a>
-            </HelpPopup>
+         
             <HelpPopup helpId="1-1">
               <a
                 onClick={() => {
@@ -1614,6 +1610,18 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               >
                 <AudioWaves isRecording={voiceChat} setIsRecording={setVoiceChat} />
                 {countdownNumber && <span className={styles.notificationTotal}>{countdownNumber}</span>}
+              </a>
+            </HelpPopup>
+            <HelpPopup helpId="1-6">
+              <a
+                onClick={() => {
+                  setFromPath("news");
+                  setIsOpenNews(true);
+                }}
+                className={fromPath.includes("news") ? styles.active : ""}
+                data-tooltip={t("news")}
+              >
+                <IconNews />
               </a>
             </HelpPopup>
 

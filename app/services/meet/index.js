@@ -23,6 +23,7 @@ const { meetScraping } = require("./scraping");
 const { meetDeliver } = require("./deliver");
 const { meetTimer } = require("./timer");
 const { meetClock } = require("./clock");
+const { meetHelper } = require("./helper");
 
 module.exports = {
     meetAction,
@@ -49,5 +50,6 @@ module.exports = {
     meetApp,
     meetLocation,
     meetClock,
-    meetToken
+    meetToken,
+    meetHelper
 }

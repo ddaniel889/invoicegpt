@@ -878,7 +878,7 @@ const ChatExplorer = ({
             style={{
               // maxWidth: `${leftWidth || 0}px`,
               // maxWidth: "42%",
-              width: isMobile ? "0px" : `${leftWidth ? leftWidth-28 : 0}px`,
+              width: isMobile ? "0px" : `${leftWidth ? leftWidth - 10 : 0}px`,
             }}
           >  
          <div className={styles.imageHover} onClick={(e) => { e.stopPropagation()
