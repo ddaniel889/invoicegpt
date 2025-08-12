@@ -236,7 +236,24 @@
   "stepsToRecoveryPasswordList4":"Introduce el código en FacturaGPT.",
   "stepsToRecoveryPasswordList5":"Crea una nueva contraseña y confírmala.",
   "stepsToRecoveryPasswordList6":"Inicia sesión nuevamente con tu nueva contraseña.",
-  "codeRecoveryPassword":"Si no recibes el código, revisa la carpeta de spam o espera unos minutos antes de intentarlo nuevamente."
-
+  "codeRecoveryPassword":"Si no recibes el código, revisa la carpeta de spam o espera unos minutos antes de intentarlo nuevamente.",
+  "activeYourFirstIAgent": "Activar tu primer agente de IA.",
+  "tourWorkspace": "Tour por el Workspace.",
+  "createAccountAndActivateFirstToken": "Crear tu cuenta y activar el primer token.",
+  "whatIsFacturaGPT": "¿Qué es FacturaGPT?.",
+  "CreateFirstDocument": "Crear tu primer documento.",
+  "automatizeWorkflow": "Automatizar tu primer flujo (workflow)",
+  "useCasesBusiness": "Casos de uso por perfil: business, enterprise, corporation, partners",
+  "GlosarioBasic": "Glosario básico y términos clave",
+  "shortcuts": "Atajos de teclado (shortcuts)",
+  "nowwhat": "¿Y ahora qué?",
+  "firstSteeps": "Primeros pasos",
+  "tables": "Tablas",
+  "workflows": "Workflows",
+  "agents": "Agentes",
+  "docs": "Documentos",
+  "activity": "Actividad",
+  "comunity": "Comunidad",
+  "suscription": "Suscripción"
 
 }

@@ -1014,6 +1014,7 @@ scrollToEnd(contenedor);
                 setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
                 tableType={tableType}
                 contactTableId={contactTableId ? contactTableId : contactData.tableId ? contactData.tableId : tableId}
+                saveParameter={saveParameter}
 
               />
             </div>

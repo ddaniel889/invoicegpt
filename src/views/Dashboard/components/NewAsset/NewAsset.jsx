@@ -511,7 +511,19 @@ const {  contactTableId } = useSelector((state) => state.contacts);
 
   const handleCloseNewClient = () => {
 
-  if (goTo) {
+    if(setNewAsset|| setShowNewClient || setShowNewAsset){
+      setIsAnimating(true);
+      setTimeout(() => {
+        setNewAsset && setNewAsset(false);
+        setShowNewClient && setShowNewClient(false);
+        setShowNewAsset && setShowNewAsset(false)
+        dispatch(setFatherNewAsset(""));
+    dispatch(setAsset(""));
+        setIsAnimating(false);
+      }, 250);
+    }
+
+  else if (goTo) {
     setIsAnimating(true);
     setTimeout(() => {
       navigate(goTo);
@@ -521,17 +533,7 @@ const {  contactTableId } = useSelector((state) => state.contacts);
       dispatch(setAsset(""));
       setIsAnimating(false);
     }, 300);
-  } else{
-    setIsAnimating(true);
-    setTimeout(() => {
-      setNewAsset && setNewAsset(false);
-      setShowNewClient && setShowNewClient(false);
-      setShowNewAsset && setShowNewAsset(false)
-      dispatch(setFatherNewAsset(""));
-  dispatch(setAsset(""));
-      setIsAnimating(false);
-    }, 250);
-  }
+  } 
 
     // setIsAnimating(true);
     // setNewAsset && setNewAsset(false);
@@ -1353,6 +1355,7 @@ if(tableView?.parametersTables?.[id]?.length > 0 )  await dispatch(createVariabl
                 setShowCreateParameterFromPopup={setShowCreateParameterFromPopup}
                 tableType={tableType ? tableType : userData.type ?userData.type: null }
                assetTableId={contactTableId ? contactTableId : userData.tableId ? userData.tableId : tableId }
+               saveParameter={saveParameter}
                 
               />
             </div>

@@ -111,6 +111,7 @@ const CreateParameterPopup = ({
     maxMBFiles: 1000000,
     maxMBAudio: 1000000,
     databaseRelationship: t('oneToOne'),
+    modeRelationship: "basic",
     currency:{
       name:"Euro",
       code:"EUR",

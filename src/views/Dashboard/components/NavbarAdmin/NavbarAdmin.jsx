@@ -14,7 +14,7 @@ import { ReactComponent as StarPlus } from "../../assets/starPlus.svg";
 import { ReactComponent as LunaDarkMode } from "../../assets/lunaDarkMode.svg";
 import { ReactComponent as MenuMobileIcon } from "../../assets/menuIconBlack.svg";
 import { ReactComponent as IconStar } from "../../assets/icon-star.svg";
-import { ReactComponent as IconWorkspace } from "../../assets/icon-workspace.svg";
+import  IconWorkspace from "../../assets/icon-workspace.svg";
 import { ReactComponent as IconNews } from "../../assets/icon-news.svg";
 
 import { ReactComponent as IconClose } from "../../assets/icon-close.svg";
@@ -88,6 +88,7 @@ import TableSkeleton from "../TablesComponents/TypedTable/TableSkeleton2";
 import NewTable from "../NewTable/NewTable.jsx";
 import { setAsset, setFatherNewAsset } from "../../../../slices/assetsSlices.js";
 import { setFatherNewContact } from "../../../../slices/contactsSlices.js";
+import InfoExploreCommunity from "../../screens/ChatView/ExploreCommuniti/InfoExploreCommunity/InfoExploreCommunity.jsx";
 
 
 const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
@@ -1273,8 +1274,9 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
               </div>
             ) : (
               <div className={styles.workspaceContainer}>
-                <div>
-                  <IconWorkspace />
+                <div className={styles.workspaceImage}>
+                  <img src={workspaceSelected?.image || IconWorkspace} alt="" />
+                  {/* <IconWorkspace /> */}
                 </div>
                 <b>
                   {workspaceSelected?.title || 'FacturaGPT'}
@@ -1846,6 +1848,11 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
           action={true}
           setAction={setLogout}
           father={"logout"}
+        />
+      )}
+      {showModal == 'infoExploreCommunity' && (
+        <InfoExploreCommunity
+          close={() => dispatch(setShowModal(false))}
         />
       )}
 

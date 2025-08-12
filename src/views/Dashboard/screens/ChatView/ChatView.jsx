@@ -460,19 +460,32 @@ export const ChatBody = ({
     if (element) {
       const rect = element.getBoundingClientRect();
       const spaceToRight = windowWidth - rect.right;
+      const spaceToLeft = rect.left;
+      
       console.log('rect', rect)
       console.log('spaceToRight', spaceToRight)
+      console.log('spaceToLeft', spaceToLeft)
 
-      // Si hay menos de 300px al borde derecho, posicionar a la derecha
-      if (spaceToRight < containerWidth) {
+      // Si hay menos espacio a la derecha que el ancho del popup, posicionar a la derecha
+      if (spaceToRight < popupWidth) {
         return {
-          // left: "auto",
-          // right: "0",
-          // transform: "translateX(100%)"
+          left: "auto",
+          right: "0",
+          transform: "translateX(0%)"
+        };
+      }
+      
+      // Si hay menos espacio a la izquierda que el ancho del popup, posicionar a la izquierda
+      if (spaceToLeft < popupWidth) {
+        return {
+          left: "0",
+          right: "auto",
+          transform: "none"
         };
       }
     }
 
+    // Por defecto, posicionar a la izquierda
     return {
       left: "0",
       right: "auto",
@@ -483,7 +496,7 @@ export const ChatBody = ({
   const parseText = (text) => {
     const regex = /(?:^|\s)(@\w*)/g;
     const parts = text.split(regex);
-    console.log('parts', parts)
+    // console.log('parts', parts)
     return parts.map((part, index) => {
       // Verificar que empiece con @ Y que tenga espacio antes o sea el primer carácter
       // console.log('part', part)
@@ -2499,6 +2512,7 @@ export const ChatBody = ({
     if (messages.length === 0 && inputValue.length == 0 && bottomNext) setBottomNext(false)
   }, [messages, inputValue])
 
+  console.log('messages', messages)
 
   return (
     <>
@@ -2735,6 +2749,20 @@ export const ChatBody = ({
                 ) : inputValue.length >= 1 ? (
                   <div className={styles.initialMessageContainer}>
                     <div>
+                      {/* <b>
+                        Obtén <strong>respuestas</strong>.
+                        Encuentra <strong>inspiración</strong>.
+                        Aumente su <strong>productividad</strong>.
+                      </b> */}
+                      <b>
+                        ¿En qué puedo ayudarte?
+                      </b>
+                    </div>
+                    {/* <h2>{t("howCanHelpYou")}</h2> */}
+                  </div>
+                ) : (
+                     <div className={styles.initialMessageContainer}>
+                    <div>
                       <b>
                         Obtén <strong>respuestas</strong>.
                         Encuentra <strong>inspiración</strong>.
@@ -2746,28 +2774,6 @@ export const ChatBody = ({
                     </div>
                     {/* <h2>{t("howCanHelpYou")}</h2> */}
                   </div>
-                ) : (
-                  <>
-                    <div className={styles.facturaGPTLogo}>
-                      <IconFacturaGPT />
-                    </div>
-                    {/* <h2 className={styles.singleLine}>
-                      {t("getAnswersAndIncreaseYourProductivity")}
-                    </h2> */}
-                    <h2 className={styles.lineBreak}>{t("getAnswers")}</h2>
-                    <h2
-                      className={styles.lineBreak}
-                      style={{ marginTop: "0px" }}
-                    >
-                      {t("increaseYourProductivity")}
-                    </h2>
-                    <div className={styles.messageSettings}>
-                      <p>{t("beforeSpeakingWithFactura")}</p>
-                      <span>{t("allNecessaryDataIsPresent")}</span>
-                    </div>
-
-
-                  </>
                 )}
               </div>
             ) : !chatId ? (
@@ -2778,7 +2784,10 @@ export const ChatBody = ({
                 {/*  */}
               </div>
             ) : (
+              console.log('messages', messages),
+             messages.length > 0 ? (
               Object.entries(messages).map((messagesForDay) => {
+
                 let dateObj;
                 try {
                   dateObj = new Date(messagesForDay[1].timestamp);
@@ -3156,6 +3165,41 @@ export const ChatBody = ({
                 );
               }
               )
+             ) : (
+              inputValue.length >= 1 ? (
+                <div className={styles.initialMessage}>
+
+                <div className={styles.initialMessageContainer}>
+                  <div>
+                    {/* <b>
+                      Obtén <strong>respuestas</strong>.
+                      Encuentra <strong>inspiración</strong>.
+                      Aumente su <strong>productividad</strong>.
+                    </b> */}
+                    <b>
+                      ¿En qué puedo ayudarte?
+                    </b>
+                  </div>
+                  {/* <h2>{t("howCanHelpYou")}</h2> */}
+                </div>
+                </div>
+              ) : (
+               <div className={styles.initialMessage}>
+                 <div className={styles.initialMessageContainer}>
+                    <div>
+                      <b>
+                        Obtén <strong>respuestas</strong>.
+                        Encuentra <strong>inspiración</strong>.
+                        Aumente su <strong>productividad</strong>.
+                      </b>
+                      <b>
+                        ¿En qué puedo ayudarte?
+                      </b>
+                    </div>
+                    {/* <h2>{t("howCanHelpYou")}</h2> */}
+                  </div>
+              </div>
+             ))
             )}
             {chatAutomate && messages.length == 0 && (
               <CreateApiConnection selectedAutomate={selectedAutomateChat} />
@@ -3918,6 +3962,8 @@ const ChatView = ({ }) => {
 
   // Ref para rastrear si ya procesamos el transcript
   const processedTranscriptRef = useRef(false);
+  // Ref para controlar la sincronización de mensajes
+  const isUpdatingMessagesRef = useRef(false);
 
 
   const [leftWidth, setLeftWidth] = useState(200);
@@ -3950,7 +3996,7 @@ const ChatView = ({ }) => {
     //   item.documentTitle ? item.documentTitle : "stateStripe" in item ? "Nombre del documento" :
     //   "hidden" in item ? "Nombre de variable" : ""}</p>
 
-    console.log('item', item)
+    // console.log('item', item)
   }
 
   const [isPaused, setIsPaused] = useState(false);
@@ -3995,17 +4041,17 @@ const ChatView = ({ }) => {
     newChat,
   }) => {
 
-    console.log('🎤 handleSendMessage llamado con:', {
-      text,
-      type,
-      timestamp,
-      agentName,
-      agentId,
-      record,
-      isRAG,
-      file,
-      newChat,
-    });
+    // console.log('🎤 handleSendMessage llamado con:', {
+    //   text,
+    //   type,
+    //   timestamp,
+    //   agentName,
+    //   agentId,
+    //   record,
+    //   isRAG,
+    //   file,
+    //   newChat,
+    // });
 
     if (readerMessageRef.current) {
       readerMessageRef.current.cancel();
@@ -4034,13 +4080,16 @@ const ChatView = ({ }) => {
       setShowReply({})
       setIsLoadBot(true);
       setFinishedResponseBot(false)
-      console.log('typetypetype', type)
+      // console.log('typetypetype', type)
       if (autoClear && type && type !== 'fn') {
         setMessages([])
       }
 
 
       if (type !== 'fn' && (text || showReply?.timestamp || record)) {
+        // Marcar que estamos actualizando mensajes para evitar que el useEffect interfiera
+        isUpdatingMessagesRef.current = true;
+        
         setMessages((prevMessages) => {
           const newMessages = [
             ...prevMessages,
@@ -4061,6 +4110,11 @@ const ChatView = ({ }) => {
         });
 
         setInputValue("");
+        
+        // Resetear la bandera después de un breve delay para permitir que el estado se actualice
+        setTimeout(() => {
+          isUpdatingMessagesRef.current = false;
+        }, 100);
       }
 
 
@@ -4224,7 +4278,7 @@ const ChatView = ({ }) => {
                   ...(isToken && { isToken: isToken }),
                 });
               }
-              console.log('newMessages222', newMessages)
+              // console.log('newMessages222', newMessages)
               return newMessages;
             });
           }
@@ -4240,6 +4294,10 @@ const ChatView = ({ }) => {
 
               const { done, value } = await readerMessageRef.current.read();
               if (done) {
+                const userToken = localStorage.getItem("user");
+                const userJson = JSON.parse(userToken);
+                const token = userJson?.accessToken;
+                console.log('donedonedone')
                 setFinishedResponseBot(true)
                 setIsLoadBot(false);
                 dispatch(fetchByMenu({ query: searchTermState }));
@@ -4259,7 +4317,7 @@ const ChatView = ({ }) => {
                   try {
                     const chunk = JSON.parse(line);
                     const { text, type, threadId, docId, appId, scrapId, apiId, timestamp } = chunk.data;
-                    setTokenOutput((prev) => Number(prev || 0) + Number(chunk?.data?.output.token));
+                    setTokenOutput((prev) => Number(prev || 0) + Number(chunk?.data?.output?.token));
 
                     setShowInfoMessage(true)
 
@@ -4684,8 +4742,19 @@ const ChatView = ({ }) => {
 
 
   useEffect(() => {
-    setMessages(currentChat.messages);
-  }, [currentChat]);
+    // Solo actualizar mensajes si:
+    // 1. No estamos en proceso de actualización manual
+    // 2. Es el mismo chat
+    // 3. No hay mensajes locales o los mensajes locales están desactualizados
+    console.log('si se actualiza desde el useeffect', currentChat.messages)
+    if (currentChat?.messages && 
+      
+        !isUpdatingMessagesRef.current && 
+        // currentChat.id === chatId && en
+        (messages.length === 0 || JSON.stringify(messages) !== JSON.stringify(currentChat.messages))) {
+      setMessages(currentChat.messages);
+    }
+  }, [currentChat, chatId]);
 
   useEffect(() => {
     const uuidV4Regex =
