@@ -95,75 +95,8 @@ const Textbox = ({
               </Button>
             </div>
           </div>
-          <div>
-            <p>{t("minValue")}</p>
-            <div>
-              <Button 
-                type="white" 
-                action={() => handleDecrement("minValue")}
-              >
-                -
-              </Button>
-              <input
-                type="number"
-                name="minValue"
-                value={parameterData.minValue || 0}
-                onChange={handleChange}
-              />
-              <Button 
-                type="white" 
-                action={() => handleIncrement("minValue")}
-              >
-                +
-              </Button>
-            </div>
-          </div>
-          <div>
-            <p>{t("maxValue")}</p>
-            <div>
-              <Button 
-                type="white" 
-                action={() => handleDecrement("maxValue")}
-              >
-                -
-              </Button>
-              <input
-                type="number"
-                name="maxValue"
-                value={parameterData.maxValue || 0}
-                onChange={handleChange}
-              />
-              <Button 
-                type="white" 
-                action={() => handleIncrement("maxValue")}
-              >
-                +
-              </Button>
-            </div>
-          </div>
-          <div>
-            <p>{t("increment")}</p>
-            <div>
-              <Button 
-                type="white" 
-                action={() => handleDecrement("increment")}
-              >
-                -
-              </Button>
-              <input
-                type="number"
-                name="increment"
-                value={parameterData.increment || 0}
-                onChange={handleChange}
-              />
-              <Button 
-                type="white" 
-                action={() => handleIncrement("increment")}
-              >
-                +
-              </Button>
-            </div>
-          </div>
+      
+        
           <EditableField
             title={t("regex")}
             type="text"

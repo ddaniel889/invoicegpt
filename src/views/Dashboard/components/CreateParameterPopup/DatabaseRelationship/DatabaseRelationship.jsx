@@ -8,10 +8,12 @@ import { ReactComponent as IconAdvertency } from "../../../assets/GreenExclamati
 import { ReactComponent as IconGmailCircle } from "../../../assets/gmailwithoutbg.svg";
 import { ReactComponent as IconOutlookCircle } from "../../../assets/outlook-icon.svg";
 import { ReactComponent as IconWhatsappCircle } from "../../../assets/whatsapp-icon-green.svg";
+import { ReactComponent as IconRelationFieldToField } from "../../../assets/RelationFieldToFieldIcon.svg";
 import { ReactComponent as IconClock } from "../../../assets/ClockTimerIcon.svg";
 import BasicAdvancedSelector from "../components/BasicAdvancedSelector";
 import CustomDropdown from "../../CustomDropdown/CustomDropdown";
 import ManyToManyRelationship from "./ManyToManyRelationship/ManyToManyRelationship";
+import OneToMany from "./OneToMany/OneToMany";
 
 const DatabaseRelationship = ({ parameterData, handleChange }) => {
   const databaseRelationship = [
@@ -86,12 +88,12 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
       </div>
 
       <BasicAdvancedSelector
-        selectedMode={parameterData.mode || "basic"}
+        selectedMode={parameterData.modeRelationship || "basic"}
         onModeChange={(mode) =>
-          handleChange({ target: { name: "mode", value: mode } })
+          handleChange({ target: { name: "modeRelationship", value: mode } })
         }
       />
-      {parameterData.mode === "basic" ? (
+      {parameterData.modeRelationship === "basic" ? (
         <div>
           {parameterData.databaseRelationship === t("oneToOne") && (
             <EditableField
@@ -178,11 +180,23 @@ const DatabaseRelationship = ({ parameterData, handleChange }) => {
           </>
           )}
 
-          {parameterData.databaseRelationship === t("oneToMany") && <div></div>}
+          {parameterData.databaseRelationship === t("oneToMany") && <OneToMany handleChange={handleChange} parameterData={parameterData}/>}
 
           {parameterData.databaseRelationship === t("manyToMany") && (
             <ManyToManyRelationship handleChange={handleChange} parameterData={parameterData}/>
           )}
+
+          <div className={styles.relationFieldToField}>
+<p>
+              <IconRelationFieldToField />
+  {t("relationFieldToField")}</p>
+<ul>
+  <li>{t("relationFieldToField1")}</li>
+  <li>{t("relationFieldToField2")}</li>
+  <li>{t("relationFieldToField3")}</li>
+  <li>{t("relationFieldToField4")}</li>
+</ul>
+          </div>
         </div>
       )}
     </div>
