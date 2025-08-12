@@ -37,7 +37,7 @@ import { ReactComponent as IconExploreCommunity } from "./assets/icon-explore-co
 import { ReactComponent as IconAsset } from "./assets/icon-asset.svg";
 import { ReactComponent as IconHelp } from "./assets/icon-help.svg";
 import { ReactComponent as IconMore } from "./assets/icon-more.svg";
-import { ReactComponent as IconPanel } from "./assets/icon-panel.svg";
+// import { ReactComponent as IconPanel } from "./assets/icon-panel.svg";
 import { ReactComponent as IconStar } from "./assets/icon-star.svg";
 import { ReactComponent as IconSuggestion } from "./assets/icon-suggestion.svg";
 import { ReactComponent as IconTable } from "./assets/icon-table.svg";
@@ -113,12 +113,24 @@ const HomeExplorer = ({
             }
         }
     }, {
-        name: t('Panel'),
-        icon: <IconPanel />,
+        name: t('conversations'),
+        label: "Conversations",
+        icon: <IconChats />,
+        label: 200,
         action: () => {
-            navigate("/admin/home");
+            setIsOpen(true);
+            setActiveFileExplore(false);
+            navigate("/admin/chats");
         }
-    }, {
+    }
+    // , {
+    //     name: t('Panel'),
+    //     icon: <IconPanel />,
+    //     action: () => {
+    //         navigate("/admin/home");
+    //     }
+    // }
+    , {
         name: t('Workflows'),
         icon: <IconWorkflows />,
         label: 200,
@@ -133,16 +145,6 @@ const HomeExplorer = ({
             dispatch(setShowModal('selectAgent'));
         }
     }, {
-        name: t('conversations'),
-        label: "Conversations",
-        icon: <IconChats />,
-        label: 200,
-        action: () => {
-            setIsOpen(true);
-            setActiveFileExplore(false);
-            navigate("/admin/chats");
-        }
-    }, {
         name: t('docs'),
         label: "Documentos",
         icon: <IconDoc />,
@@ -152,15 +154,17 @@ const HomeExplorer = ({
 
             setActiveFileExplore(prev => !prev);
         }
-    }, {
-        name: t('calendar'),
-        label: "Calendar",
-        icon: <IconCalendar />,
-        label: 2,
-        action: () => {
-            navigate("/admin/calendar");
-        }
-    }])
+    }
+    // , {
+    //     name: t('calendar'),
+    //     label: "Calendar",
+    //     icon: <IconCalendar />,
+    //     label: 2,
+    //     action: () => {
+    //         navigate("/admin/calendar");
+    //     }
+    // }
+])
 
     const [menuPoints, setMenuPoints] = useState([{
         name: t('newDocument'),
@@ -248,14 +252,16 @@ const HomeExplorer = ({
         action: () => {
             dispatch(setShowModal('automate'));
         }
-    }, {
-        name: t('newEvent'),
-        icon: <IconAddEvent />,
-        disabled: true,
-        action: () => {
-            navigate("/admin/calendar/week");
-        }
-    }])
+    }
+    // , {
+    //     name: t('newEvent'),
+    //     icon: <IconAddEvent />,
+    //     disabled: true,
+    //     action: () => {
+    //         navigate("/admin/calendar/week");
+    //     }
+    // }
+])
     const tablePagination = 5
     const [menuTable, setMenuTable] = useState(0)
     const [less, setLess] = useState([{

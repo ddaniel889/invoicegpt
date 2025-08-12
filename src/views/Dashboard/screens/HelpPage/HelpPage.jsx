@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
 import Navbar from "../../components/Navbar/Navbar";
 import FooterLanding from "../../components/FooterLanding/FooterLanding";
 import styles from "./HelpPage.module.css";
@@ -39,6 +39,15 @@ const HelpPage = () => {
   useFocusShortcut(searchInputRef, "k");
   const [isFocused, setIsFocused] = useState(false);
 
+  const pageAdmin = useMemo(() => {
+    if(location.pathname.includes('/admin')){
+      return true;
+    }
+    return false;
+  })
+  
+  const baseHelpPath = pageAdmin ? "/admin/help" : "/help";
+  
   const articles = [
     {
       icon: (
@@ -277,7 +286,7 @@ const HelpPage = () => {
 
   return (
     <div className={styles.HelpPage}>
-      <Navbar />
+      {!pageAdmin && <Navbar />}
       <div className={styles.HelpPageContent}>
         <h2>
           <HelpIcon /> {t("helpCenter")}
@@ -309,7 +318,7 @@ const HelpPage = () => {
                       <div
                         key={articleIndex}
                         onMouseDown={() => {
-                          navigate(`/help/${category.id}`);
+                          navigate(`${baseHelpPath}/${category.id}`);
                           setSelectedCategory(category.id);
                         }}
                         className={styles.articleItem}
@@ -340,7 +349,7 @@ const HelpPage = () => {
                   key={index}
                   className={styles.articleCard}
                   onMouseDown={() => {
-                    navigate(`/help/${category.id}`);
+                    navigate(`${baseHelpPath}/${category.id}`);
                     setSelectedCategory(category.id);
                   }}
                 >
@@ -357,7 +366,7 @@ const HelpPage = () => {
           categoryComponents[selectedCategory] || <p>{t("categoryNotFound")}</p>
         )}
       </div>
-      <FooterLanding />
+      {!pageAdmin && <FooterLanding />}
     </div>
   );
 };
