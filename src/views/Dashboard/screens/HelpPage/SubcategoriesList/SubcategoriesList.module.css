@@ -1,0 +1,50 @@
+/* components/SubcategoriesList/SubcategoriesList.module.css */
+.subcategoriesContainer {
+  width: 30%;
+  max-width: 300px;
+  background-color: transparent;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+  height: fit-content;
+  position: sticky;
+  top: 55px;
+}
+.title{
+  background-color: #ECECEC;;
+  padding: 10px;
+  border-radius: 10px;
+  margin: 0 0 5px 0;
+  font-size: 14px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.subcategoriesList {
+  padding-left: 22px;
+  transform: scale(0.9);
+  transform-origin: top left;
+}
+
+.subcategoryItem {
+  text-align: left;
+  padding: 10px 5px;
+  cursor: pointer;
+  border-bottom: 1px solid #eee;
+  transition: background-color 0.2s;
+  border-radius: 5px;
+}
+.subcategoryItem:hover {
+  background-color: #ECECEC;
+}
+.activeSubcategory {
+  background-color: #f0f8f5;
+  border-left: 3px solid #00a651;
+  font-weight: 600;
+  
+}
+.active {
+  background-color: #ECECEC;
+  padding-left: 15px;
+}

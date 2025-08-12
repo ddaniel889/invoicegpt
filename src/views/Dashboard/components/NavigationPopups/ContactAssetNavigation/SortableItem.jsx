@@ -56,7 +56,12 @@ const SortableItem = ({ parameter,
   type, father,
   action,TruncatedText,
   typeIcons,
-  isOpen,isHover
+  isOpen,isHover,
+  isGroupDragging = false,
+  groupId = null,
+  showSubtitlesOnly = false,
+  onSubtitleClick = null,
+  searchTerm = ""
 }) => {
     const {
       attributes,
@@ -72,8 +77,66 @@ const SortableItem = ({ parameter,
   
     const style = {
       transform: CSS.Transform.toString(transform),
-      transition,
+      transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+      // Ocultar parámetros cuando se está arrastrando un subtítulo
+      ...(isGroupDragging && parameter.category && !parameter.code && {
+        opacity: 0,
+        transform: CSS.Transform.toString(transform) + ' scale(0.95)',
+        maxHeight: 0,
+        overflow: 'hidden',
+        margin: 0,
+        padding: 0,
+        transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)'
+      }),
+      // Efecto visual para el subtítulo que se está arrastrando
+      ...(isGroupDragging && parameter.code && groupId === parameter.code && {
+        transform: CSS.Transform.toString(transform) + ' scale(1.05)',
+        boxShadow: '0 8px 25px rgba(0, 123, 255, 0.3)',
+        backgroundColor: 'rgba(0, 123, 255, 0.1)',
+        border: '2px solid rgba(0, 123, 255, 0.5)',
+        borderRadius: '8px',
+        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+        zIndex: 1000
+      }),
+      // Efecto visual para otros subtítulos durante el arrastre grupal
+      ...(isGroupDragging && parameter.code && groupId !== parameter.code && {
+        transform: CSS.Transform.toString(transform) + ' scale(1.02)',
+        backgroundColor: 'rgba(200, 200, 200, 0.1)',
+        border: '1px solid rgba(200, 200, 200, 0.3)',
+        borderRadius: '6px',
+        transition: 'all 0.2s ease'
+      }),
+      // Solo mostrar subtítulos en modo subtítulos - pero mantener el espacio para el drag
+      ...(showSubtitlesOnly && parameter.category && !parameter.code && {
+        opacity: 0.3,
+        maxHeight: '20px',
+        overflow: 'hidden',
+        margin: '2px 0',
+        padding: '2px 0',
+        transition: 'all 0.2s ease'
+      }),
+      // Efecto visual para subtítulos en modo subtítulos
+      ...(showSubtitlesOnly && parameter.code && {
+        cursor: 'grab',
+        backgroundColor: 'rgba(0, 123, 255, 0.05)',
+        border: '1px solid rgba(0, 123, 255, 0.2)',
+        borderRadius: '6px',
+        transform: CSS.Transform.toString(transform) + ' scale(1.02)',
+        transition: 'all 0.2s ease'
+      })
     };
+
+    const handleClick = () => {
+      console.log('esto es el handle click')
+      if (parameter.code && !showSubtitlesOnly) {
+        onSubtitleClick(parameter.code);
+      }
+    };
+
+    // Filtrar por search term
+    if (searchTerm && !parameter.name.toLowerCase().includes(searchTerm.toLowerCase())) {
+      return null;
+    }
 
     const agentItems = [
               { id: "textBox", label: t('textBox'),Icon:TextBoxIcon },
@@ -106,6 +169,8 @@ const SortableItem = ({ parameter,
 
         const itemSelected = agentItems.find(item => item.id === parameter.type);
 
+      
+
   if(father !== "homeExplorerTable"){
     return (
 
@@ -113,6 +178,7 @@ const SortableItem = ({ parameter,
         className={type === "popup" && styles.displayList}
         ref={setNodeRef}
         style={style}
+        onClick={handleClick}
         onMouseEnter={() => {
           setShowEyes(index);
           setShowButtonAdd(index);
@@ -126,17 +192,31 @@ const SortableItem = ({ parameter,
           className={`${styles.infoParameterItem} ${parameter.id === "cat1" ? styles.lessCategoryContainer : type === "popup" ? styles.textAndDragContainer : ""}`}
         >
           <GrabIcon
-            ref={setActivatorNodeRef}
-            {...listeners}
-            {...attributes}
-            style={{ cursor: "grab", margin: "0 10px", outline: "none" }}
+            ref={(showSubtitlesOnly && parameter.code) ? setActivatorNodeRef : parameter.hasOwnProperty("category") ? setActivatorNodeRef : null}
+            {...((showSubtitlesOnly && parameter.code) ? listeners :  parameter.hasOwnProperty("category") ? listeners : {} )}
+            {...((showSubtitlesOnly && parameter.code )? attributes : parameter.hasOwnProperty("category") ? attributes : {})}
+            onClick={!showSubtitlesOnly && parameter.code ? handleClick : undefined}
+            style={{ 
+              cursor: showSubtitlesOnly ? "grab" : "pointer", 
+              margin: "0 10px", 
+              outline: "none" 
+            }}
           />
          
 
            <div className={styles.textParameter}>
               {itemSelected && itemSelected?.Icon && (
                 <itemSelected.Icon fill={'black'} color={'black'} className={styles.iconParameter} />)}
-             {parameter.name}
+             {/* {parameter.name} */}
+             <div className={styles.textParameterContainer}>
+              <span className={styles.nameParameter} style={{fontSize: !(parameter.hasOwnProperty("type") ) && "14px"}}>
+             {parameter.hasOwnProperty("type") && parameter?.name?.length >= 15 ? parameter.name.slice(0,14) + "..." :
+             !(parameter.hasOwnProperty("type")) && parameter?.name?.length >= 23 ? parameter.name.slice(0,22) + "..." : parameter?.name} 
+             </span>
+             {parameter.hasOwnProperty("subName") &&
+             <span className={styles.subNameParameter}>{ parameter?.subName?.length >= 15 ? parameter.subName.slice(0,14) + "..." : parameter?.subName}</span>}
+            </div>
+       
             </div>
         </div>  
         <div style={{display: "flex", gap: "5px", alignItems: "center"}}>
@@ -160,8 +240,9 @@ const SortableItem = ({ parameter,
             ))}
         </span>
 
-        {parameter.id !== "cat1" &&
-          showButtonAdd === index &&
+        {parameter.id !== "cat1" && 
+          // showButtonAdd === index &&
+          parameter.hasOwnProperty("type") &&
           !parameter.hasOwnProperty("hidden") && (
             <div
               className={styles.addParameterColumn}

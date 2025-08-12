@@ -51,7 +51,10 @@ const meetOnline = async ({
         const onlineText = online.data.choices[0].message.content
         const onlineAnnotations = online.data.choices[0].message.annotations
 
-        sendTextData({
+        console.log('onlineText', onlineText)
+        console.log('onlineAnnotations', onlineAnnotations)
+
+        await sendTextData({
           res,
           data: {
             text: onlineText,
@@ -59,9 +62,9 @@ const meetOnline = async ({
           },
           type: 'online',
           conf: {
-            userId: userId,
-            agentId: agentId,
-            chatId: chatId
+            userId,
+            agentId,
+            chatId
           }
         })
     } catch (error) {

@@ -81,6 +81,7 @@ import BarCode from "./types/BarCode";
 import DigitalSignature from "./types/DigitalSignature";
 import Coordinates from "./types/Coordinates";
 import Audio from "./types/Audio";
+import DatabaseRelationship from "./DatabaseRelationship/DatabaseRelationship";
 
 const CreateParameterPopup = ({
   setState,
@@ -109,6 +110,7 @@ const CreateParameterPopup = ({
     mode: "basic",
     maxMBFiles: 1000000,
     maxMBAudio: 1000000,
+    databaseRelationship: t('oneToOne'),
     currency:{
       name:"Euro",
       code:"EUR",
@@ -1010,6 +1012,8 @@ const CreateParameterPopup = ({
                <p>{t('parameterCanBeBlocked')}</p>
                 </div>
             </div> */}
+
+            <DatabaseRelationship parameterData={parameterData} handleChange={handleChange}/>
 
               <div>{renderParameterInput()}</div>
             </div>

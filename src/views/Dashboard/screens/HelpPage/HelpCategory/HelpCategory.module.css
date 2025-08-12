@@ -3,4 +3,7 @@
     flex-direction: column;
     gap: 20px;
     justify-content: left;
+    height: fit-content;
+    position: sticky;
+    top: 55px;
 }

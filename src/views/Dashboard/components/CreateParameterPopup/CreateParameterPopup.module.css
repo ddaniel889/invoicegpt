@@ -783,7 +783,7 @@ background-color: var(--_10a37f-background);
   flex-direction: column;
   gap: 10px;
 }
-.dateFormatOption{
+.dateFormatOption,.databaseRelationshipOption{
   width: fit-content;
   display: flex;
   gap: 10px;
@@ -792,6 +792,7 @@ background-color: var(--_10a37f-background);
     height: 20px !important;
     border-radius: 999px !important;
     max-width: 20px;
+    min-height: 20px !important;
     margin: 0;
     padding: 0 !important;
     border: 1px solid var(--B3B3B3-border) !important;
@@ -1081,4 +1082,148 @@ input[type="checkbox"]{
   height: 0;
   background: transparent;
   border: none;
+}
+
+
+.identifierContainer{
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  width: 100%;
+  >div{
+    width: 100%;
+  }
+}
+
+.databaseRelationshipContainer{
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 10px;
+  .databaseRelationshipItem{
+    border: 1px solid #0000003b;
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    span{
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #717182;
+      svg{
+        color: #717182;
+        fill: #717182;
+      }
+    }
+
+    .databaseRelationshipItemHeader{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+  }
+}
+.databaseRelationshipItem.active {
+  background-color: #ECECF0;
+}
+
+.wantCreateWorkspace{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #ecfdf581;
+  border: 1px solid #10b98128;
+  padding: 18px;
+  border-radius: 8px;
+  margin: 10px 0;
+
+  .wantCreateWorkspaceContent{
+    p,span{
+      color: #064E3B;
+    }
+  }
+  .wantCreateWorkspaceIcons{
+    display: flex;
+    align-items: center;
+    .wantCreateWorkspaceIcon{
+      background-color: #fff;
+      border: 1px solid #ECECF1;
+      border-radius: 40%;
+      min-width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wantCreateWorkspaceIcon:not(:first-child) {
+      margin-left: -7px;
+    }
+    svg {
+      height: 15px;
+      width: 15px;
+    }
+ svg:nth-child(3){
+  height: 10px;
+  width: 10px;
+  }
+  }
+}
+
+.relationshipDropdownContainer{
+  background-color: #F4F4F4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 6px;
+  
+
+  .relationshipDropdownIcon{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #10A37F;
+    height: 30px;
+    min-width: 30px;
+    border-radius: 6px;
+    svg{
+      fill: #fff;
+      color: #fff;
+      height: 20px;
+      width: 20px;
+    }
+  }
+}
+
+.relationship{
+  display: flex;
+  /* align-items: center; */
+  gap: 10px;
+  flex-direction: column;
+  margin-left: 30px;
+}
+.relationshipHeader{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* justify-content: space-between; */
+  /* width: 100%; */
+}
+
+.addRelationshipContainer{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #10A37F;
+  height: 30px;
+  min-width: 30px;
+  width: fit-content;
+  border-radius: 999px;
+  svg{
+    fill: #fff;
+  }
 }
