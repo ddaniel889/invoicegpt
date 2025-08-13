@@ -36,7 +36,7 @@ const ContactsPopup = forwardRef(
     const [parametersTables, setParametersTables] = useState([])
     const [parametersTablesBackup, setParametersTablesBackup] = useState([])
     const [tablesFilteredCurrent, setTablesFilteredCurrent] = useState([])
-
+console.log('contacts', contacts)
     // console.log('tables', tables)
     // console.log('contactsTable', contactsTable)
     // console.log('assetsTable', assetsTable)
@@ -211,21 +211,40 @@ const ContactsPopup = forwardRef(
             </div>
           ))
         ) : type === "asset" ? (
-          assets.map((asset) => (
-            <div
+          // assets.map((asset) => (
+            assetsTable.map((asset) => (
+              <div
               key={asset._id}
-              className={styles.asset}
-              onMouseDown={() => handleAssetClick(asset)}
+              className={`${styles.asset} ${styles.chatCard}`}
+              onMouseDown={() => {
+                handleSelectItem(asset)
+                setTimeout(() => {
+                handleClickFocus();
+              }, 0);
+              }
+              }
             >
-              <img
+              <img style={{borderRadius: falloCarga ? "0px": asset.image ? "999px":"0px"}}
                 src={asset.image || emptyImage}
                 width={30}
                 height={30}
                 alt=""
+                  onError={(e) => {
+                    setFalloCarga(true)
+                   e.target.onerror = null;
+                  e.target.src = emptyImage;
+                  }}
               />
-              <div>
-                <p>{asset.name}</p>
-                <span>{asset.description}</span>
+              <div >
+                <p>{asset.name ? asset.name : "substitute" in asset ? "Nombre del Activo": "accessPermitType" in asset ? "Elemento" :
+                asset.contactName ? asset.contactName : "contactName" in asset ? "Nombre de la Cuenta" : 
+                asset.documentTitle ? asset.documentTitle : "stateStripe" in asset ? "Nombre del documento" :
+                "hidden" in asset ? "Nombre de variable" : ""}</p>
+
+                <span style={{whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"}}>{asset.description ? asset.description : "substitute" in asset ? 'Descripción'  :
+                 asset.companyEmail ? asset.companyEmail :  "contactName" in asset ? 'Email adress, Dirección, Población, Provincia, Código Postal, País' : 
+                 asset.category ? asset.category : "stateStripe" in asset ? "Categoria" : asset.headers?.length ? asset.headers?.length :
+                 "accessPermitType" in asset ? "Numero de parámetros" :""}</span>
               </div>
             </div>
           ))

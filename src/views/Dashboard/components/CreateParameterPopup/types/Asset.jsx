@@ -25,12 +25,30 @@ const Asset = ({
     const [inputValue, setInputValue] = useState("");
   
     const assetRef = useRef(null);
+
+    // Función para manejar la selección/deselección de assets
+    const handleAssetSelection = (assetId) => {
+      setParameterData(prev => ({
+        ...prev,
+        asset: prev.asset?.map(asset => 
+          asset._id === assetId 
+            ? { ...asset, selected: !asset.selected }
+            : asset
+        ) || []
+      }));
+    };
+
+    // Función para verificar si un asset está seleccionado
+    const isAssetSelected = (asset) => {
+      return asset.selected === true;
+    };
   
     const handleContactClick = (asset) => {
       setInputValue('')
+      // Agregar el asset con selected: false por defecto
       setParameterData((prev) => ({
         ...prev,
-        asset: [...(prev.asset || []), asset],
+        asset: [...(prev.asset || []), { ...asset, selected: false }],
       }));
     };
   
@@ -44,6 +62,7 @@ const Asset = ({
         }
       }, 100);
     };
+    
     const handleDeleteContact = (idToRemove) => {
       setParameterData((prev) => ({
         ...prev,
@@ -51,14 +70,23 @@ const Asset = ({
       }));
     };
     
+    const handleSelectItem = (item) => {
+      setInputValue('')
+      // Agregar el item con selected: false por defecto
+      setParameterData((prev) => ({
+        ...prev,
+        asset: [...(prev.asset || []), { ...item, selected: false }],
+      }));
+    };
+  
   return (
     <div>
-    <LabelParameters
+    {/* <LabelParameters
       value={parameterData.asset}
       text={"asset"}
       editingInput={editingInput}
       setEditingInput={setEditingInput}
-    >
+    > */}
       <div className={styles.inputContainer}>
           <SearchGray/>
         <input
@@ -85,32 +113,65 @@ const Asset = ({
             inputValue={inputValue}
             setNewContact={setNewContact}
             setNewAsset={setNewAsset}
-          />
+            handleSelectItem={handleSelectItem}
+              handleClickFocus={() => {}}
+              />
         )}
       </div>
-    </LabelParameters>
+    {/* </LabelParameters> */}
 
     {parameterData?.asset?.map((asset) => (
-      <div className={styles.contactContent}>
+       <div key={asset._id} className={styles.contactContent}>
        <div>
+        <input 
+          type="checkbox" 
+          checked={isAssetSelected(asset)}
+          onChange={() => handleAssetSelection(asset._id)}
+          className={styles.contactCheckbox}
+        />
        <img src={asset.image || imageEmpty} alt="" />
         <div className={styles.contactInfo}>
-          <p>{asset?.name}</p>
-          <span>{asset.description}</span>
-      
+          <p>{asset.name ? asset.name : "substitute" in asset ? "Nombre del Activo": "accessPermitType" in asset ? "Elemento" :
+              asset.contactName ? asset.contactName : "contactName" in asset ? "Nombre de la Cuenta" : 
+              asset.documentTitle ? asset.documentTitle : "stateStripe" in asset ? "Nombre del documento" :
+              "hidden" in asset ? "Nombre de variable" : ""}</p>
+            <span style={{whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"}}>{asset?.description ? asset.description : "substitute" in asset ? 'Descripción'  :
+               asset.companyEmail ? asset.companyEmail :  "contactName" in asset ? 'Email adress, Dirección, Población, Provincia, Código Postal, País' : 
+               asset.category ? asset.category : "stateStripe" in asset ? "Categoria" : asset.headers?.length ? asset.headers?.length :
+               "accessPermitType" in asset ? "Numero de parámetros" :""}</span>
+          {/* {(() => {
+            const bills = asset?.infoBill || [];
+            const selectedBill = bills.find((b) => b.default) || bills[0];
+
+            if (!selectedBill) return null;
+
+            return (
+              <div>
+                <span>{selectedBill.address || t('address')}</span>
+                <span>{selectedBill.population || t('population')}</span>
+                <span>{selectedBill.province || t('province')}</span>
+                <span>{selectedBill.zipCode || t('zipCode')}</span>
+                <span>{selectedBill.country || t('country')}</span>
+              </div>
+            );
+          })()} */}
         </div>
        </div>
-        <DeleteButton
-      action={() => handleDeleteContact(asset._id)}
-      type="black"
-      CustonIcon={WhiteXCloseIcon}
-      customIconStyles={{
-          height: "20px",
-          minWidth: "20px",
-          maxWidth: "20px",
-          background: "#6E6E80",
-        }}
-    />
+       <div className={styles.rightSectionAsset}>
+       <p>10.00$</p>
+
+<DeleteButton
+action={() => handleDeleteContact(asset._id)}
+type="black"
+CustonIcon={WhiteXCloseIcon}
+customIconStyles={{
+  height: "20px",
+  minWidth: "20px",
+  maxWidth: "20px",
+  background: "#6E6E80",
+}}
+/>
+       </div>
       </div>
     ))}
   </div>

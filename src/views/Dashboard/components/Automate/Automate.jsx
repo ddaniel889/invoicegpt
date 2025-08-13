@@ -432,7 +432,7 @@ const Automate = ({
               <Button
                 action={() => {
                   typeContent ?(
-                  typeContent("Gmail", {
+                  typeContent("workflow", {
                     labels: [
                       {
                         name: "",
@@ -490,12 +490,12 @@ const Automate = ({
                       },
                     ],
                   })
-                  setRoleAutomate ? setRoleAutomate("input"):
-                  dispatch(setRoleAutomateSlice("input"))
+                  setRoleAutomate && setRoleAutomate("workflow")
+                  dispatch(setRoleAutomateSlice("workflow"))
                 }}
               >
                 {" "}
-                {t("newAutomate")}
+                {t("newWorkflow")}
               </Button>
             </div>
             </div>
