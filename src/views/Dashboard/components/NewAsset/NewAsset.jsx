@@ -1284,17 +1284,27 @@ await dispatch(getTableDataFiltered({tableId:filteredTable._id,
  if(contactTableId || tableId){
   let id 
   contactTableId ? id = contactTableId : tableId ? id = tableId :""
-if(tableView?.parametersTables?.[id]?.length > 0 )  await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables, [id]:[parameter,...tableView.parametersTables[id] ]}}}))
+  if(parameter.hasOwnProperty("code")){
+    if(tableView?.parametersTables?.[id]?.length > 0 )  await dispatch(createVariable(
+      {variableData:{category: "tableView", title:"tableView", 
+        type:"tableView",
+        parametersTables:{...tableView.parametersTables, [id]:[parameter,...tableView.parametersTables[id] ]}}}))
         else await dispatch(createVariable({variableData:{category: "tableView", title:"tableView", type:"tableView", parametersTables:{...tableView.parametersTables,[id]:[parameter ]}}}))
+      }else{
+        const newParameter = {
+          ...parameter,
+          category: tableView?.parametersTables?.[id]?.length > 0 ? tableView?.parametersTables?.[id][0]?.code : "",
+        }
+if(tableView?.parametersTables?.[id]?.length > 0 )  await dispatch(createVariable(
+  {variableData:{category: "tableView", title:"tableView", 
+    type:"tableView",
+    parametersTables:{...tableView.parametersTables, [id]:[tableView.parametersTables[id][0], newParameter, ...tableView.parametersTables[id].slice(1)]}}}))
+        else await dispatch(createVariable
+          ({variableData:{category: "tableView", title:"tableView", 
+            type:"tableView", parametersTables:{...tableView.parametersTables,[id]:[newParameter ]}}}))
+      }
       await dispatch(getVariable({type:'tableView'}))
-    }else{
-
-
-    if (tableView?.parametersAssets?.length > 0) await dispatch(createVariable({ variableData: { category: "tableView", title: "tableView", type: "tableView", parametersAssets: [parameter, ...tableView.parametersAssets] } }))
-    else await dispatch(createVariable({ variableData: { category: "tableView", title: "tableView", type: "tableView", parametersAssets: [parameter] } }))
-    await dispatch(getVariable({ type: 'tableView' }))
     }
-
   }
 
 

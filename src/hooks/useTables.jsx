@@ -1457,7 +1457,7 @@ export default function useTables({ id, styles }) {
     } else {
 
 
-      const reorderedColumns = reorderParametersFromTableView(tableView.parametersTables[id], orderedColumns, activeId, overId );
+      const reorderedColumns = reorderParametersFromTableView(tableView?.parametersTables?.[id], orderedColumns, activeId, overId );
       // console.log('reorderedColumns', reorderedColumns)
     
       await dispatch(
