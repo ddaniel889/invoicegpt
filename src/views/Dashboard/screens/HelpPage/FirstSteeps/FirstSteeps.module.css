@@ -5,8 +5,9 @@
     font-size: 18px;
     font-weight: 600;
     color: #10A37F;
+    margin: 16px 0;
 }
-h4, h3{
+.SteepCategory h4, h3{
     font-size: 16px;
     font-weight: 600;
 }
@@ -27,55 +28,64 @@ h4, h3{
     padding: 0;
     margin: 0;
 }
-.card p{
-    color: #10A37F;
-    margin: 0;
-}
-.card a{
-    color: #10A37F;
-    text-decoration: none;
-}
-ol {
+
+.SteepCategory .olstyle {
   list-style: none;
   counter-reset: item;
   padding-left: 0;
+  position: relative; /* Necesario para posicionar la línea */
 }
 
-ol > li {
+/* Línea vertical central - ahora en #f5f5f5 */
+.SteepCategory .olstyle::before {
+  content: '';
+  position: absolute;
+  left: 14px; /* Centrado con el círculo de 28px */
+  top: 14px; /* Comienza justo debajo del primer círculo */
+  bottom: 10px; /* Termina antes del final para no llegar al fondo */
+  width: 2px;
+  background: #f5f5f5; /* ✅ Mismo color gris claro que el fondo del círculo */
+  z-index: 0; /* Detrás de los elementos */
+}
+
+.SteepCategory .olstyle > li {
   counter-increment: item;
   position: relative;
   padding-left: 3rem;
   margin-bottom: 2rem;
+  z-index: 1; /* Mantiene el contenido del li por encima de la línea */
 }
 
-ol > li::before {
+.SteepCategory .olstyle > li::before {
   content: counter(item);
   position: absolute;
   left: 0;
   top: 0;
   width: 28px;
   height: 28px;
-  background: #f5f5f5; /* Gris claro */
-  border-radius: 50%; /* Hace que sea un círculo */
+  background: #f5f5f5; /* Fondo gris claro */
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: bold;
   color: #000;
   font-size: 14px;
+  z-index: 2; /* El círculo y número encima de la línea */
+  border: 1px solid #e0e0e0; /* Bordes sutiles para definir el círculo */
 }
-ul {
+.SteepCategory  ul {
   list-style: none;
-  padding-left: 0; /* Opcional: ajusta si es necesario */
+  padding-left: 0;
 }
-ul li {
+.SteepCategory  ul li {
   position: relative;
   padding-left: 1.2em;
   color: black;
-  margin: 5px;
+  margin: 6px;
 }
 
-ul li::before {
+.SteepCategory ul li::before {
   content: "•";
   position: absolute;
   left: 0;
@@ -84,16 +94,85 @@ ul li::before {
   font-size: 1.2em;
   line-height: 1;
 }
-a{  
+.SteepCategory a{  
     color: #000;
     text-decoration: underline;
 }
 
-.secondarySubTitle{
+.SteepCategory .secondarySubTitle{
     color: #71717A;
     font-weight: bold;
 }
-.inline{
-    display: flex;
-    white-space: nowrap
+.cardContent p{
+    color: #064E3B;
+    margin: 0;
+}
+.cardContent a{
+    color: #10A37F;
+    text-decoration: none;
+}
+.padUl{
+  padding-bottom: 22px;
+}
+.gptVideo{
+  text-align: center;
+  width: 100%;
+  height: 483px;
+}
+.SteepCategory p{
+  padding: 0;
+  margin: 5px;
+}
+
+.countClass ol {
+ margin: 5px;
+ padding: 10px; 
+}
+.countClass li {
+ padding: 6px; 
+}
+.shortcutsContainer {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  width: 100%;
+}
+
+.shortcutsCard {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shortcuts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #ECECF1;
+  border: 1px solid #e0e0e0;
+  border-radius: 7px;
+  padding: 10px 16px;
+  color: #6E6E80;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.shortcuts svg {
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.action {
+  white-space: nowrap;
+  font-weight: 500;
+  color: #1a1a1a;
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Responsive: 1 columna en móviles */
+@media (max-width: 768px) {
+  .shortcutsContainer {
+    grid-template-columns: 1fr;
+  }
 }

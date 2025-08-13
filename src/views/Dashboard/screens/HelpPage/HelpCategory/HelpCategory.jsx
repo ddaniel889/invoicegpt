@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import styles from './HelpCategory.module.css';
 import { ReactComponent as Rocket } from "../../../assets/Rocket.svg";
 import { ReactComponent as Account } from "../../../assets/account.svg";
@@ -11,19 +11,22 @@ import { ReactComponent as Vector } from "../../../assets/Vector.svg";
 import { ReactComponent as Security } from "../../../assets/Security.svg";
 import { ReactComponent as Star } from "../../../assets/star-alt.svg";
 import SearchIconWithIcon from '../../../components/SearchIconWithIcon/SearchIconWithIcon';
+import lIcon from "../../../assets/lIcon.svg";
 import { useTranslation } from 'react-i18next';
 import Category from './Category';
+import useFocusShortcut from '../../../../../utils/useFocusShortcut';
 
 export default function HelpCategory({ category, updateCategory }) {
   const { t } = useTranslation("helpPage");
-  
+  const [searchTerm, setSearchTerm] = useState('')
+
 
   const categories = [
     {
       id: "firstSteeps",
-      name:t('firstSteeps'),
+      name: t('firstSteeps'),
       icon: <Rocket />,
-      subcategories:[
+      subcategories: [
         t('whatIsFacturaGPT'),
         t('createAccountAndActivateFirstToken'),
         t('tourWorkspace'),
@@ -35,11 +38,11 @@ export default function HelpCategory({ category, updateCategory }) {
         t('shortcuts'),
         t('nowwhat'),
       ]
-    },{
+    }, {
       id: "yourAccount",
-      name:t('yourAccount'),
+      name: t('yourAccount'),
       icon: <Account />,
-      subcategories:[
+      subcategories: [
         t('generalSettings'),
         t('profileSettings'),
         t('device'),
@@ -53,74 +56,74 @@ export default function HelpCategory({ category, updateCategory }) {
         t('controlPanel'),
         t('nowwhat'),
       ]
-    },{
+    }, {
       id: "tables",
-      name:t('tables'),
+      name: t('tables'),
       icon: <Bd />,
-      subcategories:[
+      subcategories: [
         t('whatIsFacturaGPT'),
         t('createAccountAndActivateFirstToken'),
         t('tourWorkspace'),
       ]
-    },{
+    }, {
       id: "workflows",
-      name:t('workflows'),
+      name: t('workflows'),
       icon: <Workflows />,
-      subcategories:[
+      subcategories: [
         t('whatIsFacturaGPT'),
         t('createAccountAndActivateFirstToken'),
         t('tourWorkspace'),
       ]
-    },{
+    }, {
       id: "agents",
-      name:t('agents'),
+      name: t('agents'),
       icon: <Agent />,
-      subcategories:[
+      subcategories: [
         t('whatIsFacturaGPT'),
         t('createAccountAndActivateFirstToken'),
         t('tourWorkspace'),
       ]
-    },{
+    }, {
       id: "docs",
-      name:t('docs'),
+      name: t('docs'),
       icon: <ClipPath />,
-      subcategories:[
+      subcategories: [
         t('whatIsFacturaGPT'),
         t('createAccountAndActivateFirstToken'),
         t('tourWorkspace'),
       ]
-    },{
+    }, {
       id: "activity",
-      name:t('activity'),
+      name: t('activity'),
       icon: <ButtonIcon />,
-      subcategories:[
+      subcategories: [
         t('whatIsFacturaGPT'),
         t('createAccountAndActivateFirstToken'),
         t('tourWorkspace'),
       ]
-    },{
+    }, {
       id: "comunity",
-      name:t('comunity'),
+      name: t('comunity'),
       icon: <Vector />,
-      subcategories:[
+      subcategories: [
         t('whatIsFacturaGPT'),
         t('createAccountAndActivateFirstToken'),
         t('tourWorkspace'),
       ]
-    },{
+    }, {
       id: "security",
-      name:t('security'),
+      name: t('security'),
       icon: <Security />,
-      subcategories:[
+      subcategories: [
         t('whatIsFacturaGPT'),
         t('createAccountAndActivateFirstToken'),
         t('tourWorkspace'),
       ]
-    },{
+    }, {
       id: "subscription",
-      name:t('suscription'),
+      name: t('suscription'),
       icon: <Star />,
-      subcategories:[
+      subcategories: [
         t('whatIsFacturaGPT'),
         t('createAccountAndActivateFirstToken'),
         t('tourWorkspace'),
@@ -128,15 +131,31 @@ export default function HelpCategory({ category, updateCategory }) {
     }
   ]
   const handleCategory = (selected) => {
-    updateCategory(selected);   
+    updateCategory(selected);
   };
+  const searchInputRef = useRef(null);
+
+  useFocusShortcut(searchInputRef, "/");
+
 
 
   return (
     <div className={styles.helpCategoryContainer}>
-      <SearchIconWithIcon />
+      <SearchIconWithIcon
+        ref={searchInputRef}
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
 
-      {categories.map((cat) => (
+        classNameIconRight={styles.searchContainerL}
+      >
+        <img
+          src={lIcon}
+          alt="filterIcon"
+          className={styles.searchContainerIcon}
+        />
+      </SearchIconWithIcon>
+
+      {categories.filter((cat) => cat.name.toLowerCase().includes(searchTerm.toLowerCase())).map((cat) => (
 
         <Category
           id={cat.id}
@@ -145,9 +164,9 @@ export default function HelpCategory({ category, updateCategory }) {
           subcategories={cat.subcategories}
           selectedCategory={category}
           updateCategory={handleCategory}
-          
-          />
-      ) )}
+
+        />
+      ))}
     </div>
   );
 }

@@ -383,32 +383,36 @@ const [selectedSubCategory, setSelectedSubCategory] = useState(null);
                 className={styles.searchContainerIcon}
               />
             </SearchIconWithIcon>
-            {searchTerm && isFocused && filteredCategories.length > 0 && (
-              <div className={styles.recomendQuestions}>
-                {filteredCategories.map((category, index) => (
-                  <div key={index} className={styles.recommendationItem}>
-                    {category.articles.map((article, articleIndex) => (
-                      <div
-                        key={articleIndex}
-                        onMouseDown={() => {
-                          navigate(`${baseHelpPath}/${category.id}`);
-                          setSelectedCategory(category.id);
-                        }}
-                        className={styles.articleItem}
-                      >
-                        <div>
-                          <p>
-                            <strong>{category.name}</strong>
-                          </p>
-                          <span>{article.title}</span>
-                        </div>
-                        <Arrow />
+          {searchTerm && isFocused && filteredCategories.length > 0 && (
+            <div className={styles.recomendQuestions}>
+              {filteredCategories.map((category, index) => (
+                <div key={index} className={styles.recommendationItem}>
+                  {category.articles.map((article, articleIndex) => (
+                    <div
+                      key={articleIndex}
+                      onMouseDown={() => {
+                        navigate(`${baseHelpPath}/${category.id}`);
+                        setSelectedCategory(category.id);
+                        // 👇 Aquí va el setTimeout con handleScrollTo
+                        setTimeout(() => {
+                          handleScrollTo(article.id);
+                        }, 100);
+                      }}
+                      className={styles.articleItem}
+                    >
+                      <div>
+                        <p>
+                          <strong>{category.name}</strong>
+                        </p>
+                        <span>{article.title}</span>
                       </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            )}
+                      <Arrow />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
           </div>
         </div>
         {!selectedCategory ? (

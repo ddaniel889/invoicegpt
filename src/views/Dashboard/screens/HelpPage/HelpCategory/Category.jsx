@@ -6,13 +6,16 @@ const Category = ({ id, category, icon, subcategories, selectedCategory, updateC
   const isSelected = selectedCategory === id;
 
   const handleCategoryUpdate = () => {
+    console.log(id);
+    console.log(selectedCategory);
+    
     updateCategory(id);
   };
 
   return (
-    <div>
-      <button
-        className={`${styles.button} ${isSelected ? styles.activeButton : ''}`}
+    <div className={styles.categoryClass}>
+      <button 
+        className={`${styles.buttonClass} ${isSelected ? styles.activeButton : ''}`}
         onClick={handleCategoryUpdate}
         aria-pressed={isSelected}
       >
