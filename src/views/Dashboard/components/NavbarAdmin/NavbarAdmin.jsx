@@ -423,6 +423,7 @@ const NavbarAdmin = ({ fromPath, setFromPath = () => { } }) => {
   }, [typeContentAutomateSlice, selectedAutomationDataSlice,])
 
   useEffect(() => {
+    console.log('roleAutomateSlice', roleAutomateSlice)
     roleAutomateSlice && setRoleAutomate(roleAutomateSlice)
   }, [roleAutomateSlice])
 

@@ -823,7 +823,7 @@ const ContactAssetNavigation = ({
   useEffect(() => {
      console.log('entra en useEffect de assets tableView',parameters)
     if (location?.pathname?.split("/")?.find(path => path === "assets") || tableType == "assets") {
-      if (tableView.title === "tableView") {
+      if (tableView?.title === "tableView") {
         if (tableView?.parametersTables?.[assetTableId]?.length == 0 || tableView?.parametersTables?.[assetTableId] === undefined) {
 
           // console.log('entra en useEffect de assets cuando no hay parametros')
@@ -896,7 +896,7 @@ const ContactAssetNavigation = ({
       }
 
     } else if (location?.pathname?.split("/")?.find(path => path === "contacts") || tableType == "contacts") {
-      if (tableView.title === "tableView") {
+      if (tableView?.title === "tableView") {
         if (tableView?.parametersTables?.[contactTableId]?.length == 0 || tableView?.parametersTables?.[contactTableId] === undefined) {
         //  const defaultParameters =  tableView.tables?.[cont actTableId]?.map(column => {return {
         //   name: column.label, delete: false, noDelete: true, hidden: false, value: "", title: "", id: Date.now().toString(36) + Math.random().toString(36), type:column.type

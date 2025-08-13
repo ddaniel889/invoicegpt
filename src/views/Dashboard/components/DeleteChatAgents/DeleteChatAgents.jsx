@@ -222,10 +222,10 @@ const DeleteChatAgents = ({
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key.toLowerCase() === "y") {
+      if (e?.key?.toLowerCase() === "y") {
         verifyPassword();
       }
-      if (e.key.toLowerCase() === "n") {
+      if (e?.key?.toLowerCase() === "n") {
         close();
       }
     };

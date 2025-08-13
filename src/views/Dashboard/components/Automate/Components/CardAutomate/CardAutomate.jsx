@@ -256,9 +256,8 @@ const CardAutomate = ({
             return
           }
 
-
-          if (setRoleAutomate) setRoleAutomate(rol)
-          else dispatch(setRoleAutomateSlice(rol))
+          setRoleAutomate(rol)
+          dispatch(setRoleAutomateSlice(rol))
 
           onCardClick && onCardClick(id)
           if (fromPanel) {

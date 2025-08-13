@@ -29,6 +29,7 @@ import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import i18next from "i18next";
 import FiltersDropdownContainer from "../../FiltersDropdownContainer/FiltersDropdownContainer";
+import WorkflowComponent from "../Components/WorkflowComponent/WorkflowComponent";
 
 
 const PanelAutomate = ({
@@ -752,7 +753,7 @@ const PanelAutomate = ({
                   toggleChatSettings={toggleChatSettings}
                   setToggleChatSettings={setToggleChatSettings}
                 />
-              ) : (
+              ) : roleAutomate == 'output' ? (
                 <AutomatesComponentOut
                   type={type}
                   typeContent={typeContent}
@@ -780,7 +781,33 @@ const PanelAutomate = ({
                   setToggleChatSettings={setToggleChatSettings}
                   setRoleAutomate={setRoleAutomate}
                 />
-              )}
+              ): roleAutomate == 'workflow' ? (
+                <WorkflowComponent   type={type}
+                typeContent={typeContent}
+                isAnimating={isAnimating}
+                automationData={automationData}
+                formAutomateContainerRef={formAutomateContainerRef}
+                saveConfiguration={saveConfiguration}
+                setShowSelectCurrencyPopup={setShowSelectCurrencyPopup}
+                setSelectedCurrency={setSelectedCurrency}
+                selectedCurrency={selectedCurrency}
+                close={close}
+                setIsModalAutomate={setIsModalAutomate}
+                setHideAutomate={setHideAutomate}
+                cardSelected={cardSelected}
+                selectedAgent={selectedAgent}
+                typeVariableModal={typeVariableModal}
+                setTypeVariableModal={setTypeVariableModal}
+                showVariableListModal={showVariableListModal}
+                setShowVariableListModal={setShowVariableListModal}
+                showVariableModal={showVariableModal}
+                setShowVariableModal={setShowVariableModal}
+                configuration={configuration} 
+                setConfiguration={setConfiguration}
+                toggleChatSettings={toggleChatSettings}
+                setToggleChatSettings={setToggleChatSettings}
+                setRoleAutomate={setRoleAutomate}/>
+              ): null}
               
               <div className={styles.footer}>
                 <IconLock />

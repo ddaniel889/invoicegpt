@@ -3,7 +3,9 @@ import styles from "./AutomateCreateIn.module.css";
 import HeaderFormsComponent from "../../../HeadersFormsComponent/HeaderFormsComponent";
 import SelectLocation from "../../../SelectLocation/SelectLocation";
 import { useDispatch, useSelector } from "react-redux";
-
+import { ReactComponent as GrayChevron } from "../../../../assets/grayChevron.svg";
+import { ReactComponent as SearchWhite } from "../../../../assets/searchWhite.svg";
+import { ReactComponent as SearchGreen } from "../../../../assets/SearchIconGreen.svg";
 import EditableInput from "../FileInput/Input";
 
 import FileInputNotification from "../FileInput/Notification";
@@ -40,6 +42,7 @@ import { useTranslation } from "react-i18next";
 import FilterInfoDateKey from "../FilterInfoDateKey/FilterInfoDateKey";
 import StatsAutomate from "../StatsAutomate/StatsAutomate";
 import ChatAutomate from "./ChatAutomate/ChatAutomate";
+import CustomAutomationsWrapper from "../../../CustomAutomationsWrapper/CustomAutomationsWrapper";
 
 const AutomateCreateIn = ({
   type,
@@ -78,6 +81,9 @@ const AutomateCreateIn = ({
     "Sharepoint": <SharepointIcon/>,
     "One Drive": <OneDriveIcon/>,
   };
+  const [showContent, setShowContent] = useState({
+    info1: false,
+  });
   
 
   const [showSelectOutputLocation, setShowSelectOutputLocation] =
@@ -375,12 +381,12 @@ const AutomateCreateIn = ({
 
 
 
-        <FilterInfoDateKey
+        {/* <FilterInfoDateKey
           configuration={configuration}
           handleConfigurationChange={handleConfigurationChange}
           formAutomateContainerRef={formAutomateContainerRef}
           type={type}
-        />
+        /> */}
 
         <SelectInfoToProcess
           configuration={configuration}
@@ -407,13 +413,57 @@ const AutomateCreateIn = ({
 
         />
 
-        <FileInputNotification
+  <CustomAutomationsWrapper
+        Icon={<SearchWhite />}
+        showContent={showContent.info1}
+      >
+        <div
+          className={styles.infoContainerWrapper}
+          onClick={() => setShowContent({...showContent, info1: !showContent.info1})}
+        >
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+            }}
+          >
+            {showContent.info1 && <SearchGreen />}
+            <div className={styles.infoContainer}>
+              <div>{t("configureKeyData")}</div>
+              <span>{t("configureFiltersToExtractKey")}</span>
+            </div>
+          </div>
+          <GrayChevron
+            style={{
+              transform: showContent.info1 ? "rotate(180deg)" : "",
+              transition: "transform 0.3s ease-in-out",
+              fill:'#71717A'
+            }}
+          />
+        </div>
+        <div
+          className={` ${styles.contentContainer} ${showContent.info1 ? styles.active : styles.disabled}`}
+          style={{
+            display: showContent.info1 ? "flex" : "none",
+            flexDirection: "column",
+          }}
+          >
+            
+        <FilterInfoDateKey
+          configuration={configuration}
+          handleConfigurationChange={handleConfigurationChange}
+          formAutomateContainerRef={formAutomateContainerRef}
+          type={type}
+        />
+          </div>
+          </CustomAutomationsWrapper>
+        {/* <FileInputNotification
           configuration={configuration}
           handleConfigurationChange={handleConfigurationChange}
           formAutomateContainerRef={formAutomateContainerRef}
           setShowCategory={setShowCategory}
           setShowGmailModalAddConnection={handleModalAddConnection}
-        />
+        /> */}
       </div>
       ) : (
         <ChatAutomate type={type} configuration={configuration}/>

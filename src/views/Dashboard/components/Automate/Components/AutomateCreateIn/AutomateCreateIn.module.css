@@ -65,11 +65,12 @@
 }
 
 .infoContainerWrapper {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  padding: 0;
-  height: 45px;
+  display: flex
+  ;
+      align-items: center;
+      gap: 22px;
+      padding: 0;
+      justify-content: space-between;
 }
 
 .infoContainer {

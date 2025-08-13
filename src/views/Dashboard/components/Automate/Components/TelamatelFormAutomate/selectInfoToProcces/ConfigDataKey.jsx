@@ -309,7 +309,7 @@ const ConfigDataKey = ({
 
   return (
     <div>
-      <CustomAutomationsWrapper
+      {/* <CustomAutomationsWrapper
         Icon={<SearchWhite />}
         showContent={showContent.info1}
       >
@@ -625,7 +625,7 @@ const ConfigDataKey = ({
             </div>
           </CustomAutomationsWrapper>
         </div>
-      </CustomAutomationsWrapper>
+      </CustomAutomationsWrapper> */}
       <CustomAutomationsWrapper
         Icon={<CircuitryIcon />}
         showContent={showContent.info9}
