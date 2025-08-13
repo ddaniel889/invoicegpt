@@ -1,11 +1,13 @@
-.HelpPage{
-  background:linear-gradient(180deg, #ffffff 0%, #f5f5f5 100%);
+.HelpPage {
+  background: linear-gradient(180deg, #ffffff 0%, #f5f5f5 100%);
   width: 100%;
 }
+
 .HelpPageContent {
   min-height: 100vh;
   width: 90%;
   margin: 70px auto;
+
   h2 {
     display: flex;
     align-items: center;
@@ -15,6 +17,7 @@
   svg {
     fill: var(--_2-color);
   }
+
   .searchArticleContainer {
     width: 50%;
     margin: 0 auto;
@@ -22,17 +25,21 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+
     @media (width<=768px) {
       width: 100%;
     }
+
     h3 {
       margin: 0;
       color: #1F1F1F;
     }
-    p{
-        color: #676767;
+
+    p {
+      color: #676767;
 
     }
+
     .inputContainer {
       width: 70%;
       position: relative;
@@ -55,16 +62,19 @@
     -moz-border-radius: 8px;
     -ms-border-radius: 8px;
     -o-border-radius: 8px;
-    h4{
-        font-weight: 500;
+
+    h4 {
+      font-weight: 500;
     }
-    p{
-        color: #737373;
+
+    p {
+      color: #737373;
     }
-    &:hover{
+
+    &:hover {
       background-color: var(--ececf1-background);
     }
-}
+  }
 
 
 
@@ -92,6 +102,7 @@
   }
 
 }
+
 .searchContainerIcon {
   background-color: var(--ececf1-background);
   padding: 4px;
@@ -104,7 +115,8 @@
   -o-border-radius: 4px;
   cursor: pointer;
 }
-.recomendQuestions{
+
+.recomendQuestions {
   cursor: pointer;
   position: absolute;
   background-color: var(--white-color);
@@ -121,14 +133,15 @@
   -ms-border-radius: 12px;
   -o-border-radius: 12px;
   scrollbar-width: none;
+  z-index: 5;
 
-  >div
-{
+  >div {
     display: flex;
     flex-direction: column;
     gap: 10px;
   }
-  .articleItem{
+
+  .articleItem {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -136,31 +149,40 @@
     border-bottom: 1px solid #D9D9E3;
     padding: 10px;
     box-sizing: border-box;
-    svg{
+
+    svg {
       fill: var(--_2-color);
+
     }
-    >div{
+
+    >div {
       text-align: start;
       display: flex;
       flex-direction: column;
     }
-    p{
+
+    p {
       margin: 0;
       width: fit-content;
 
     }
   }
-}.recomendQuestions::-webkit-scrollbar {
-  display: none; 
 }
+
+.recomendQuestions::-webkit-scrollbar {
+  display: none;
+}
+
 .selectedCategoryContainer {
   display: flex;
   gap: 32px;
   margin-top: 20px;
 }
-.categoryArticles{
+
+.categoryArticles {
   width: 70%;
 }
+
 .articleIcon svg {
   width: 25px;
   height: 25px;

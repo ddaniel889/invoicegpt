@@ -4,7 +4,7 @@
     gap: 20px;
     justify-content: left;
 }
-button{
+.categoryClass .buttonClass{
     background-color:transparent;
     width: 100%;
     border: none;
@@ -15,7 +15,7 @@ button{
     cursor: pointer;
 }
 .activeButton {
-  background-color: #ECECEC;
+  background-color: #ECECEC !important;
   border-radius: 8px;
   padding: 10px;
 }
@@ -37,13 +37,3 @@ button{
     margin-left: 20px;
 }
 
-.subCategoryItem button{
-  width: 200px;       
-  white-space: nowrap;
-  overflow: hidden;   
-  text-overflow: ellipsis;
-  border-radius: 8px;
-   &:hover{
-    background-color: #ECECEC;
-  }
-}
