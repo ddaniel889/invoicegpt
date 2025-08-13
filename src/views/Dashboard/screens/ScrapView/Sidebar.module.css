@@ -26,6 +26,22 @@
     font-size: 12px;
 }
 
+.sidebarActions {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.addButton {
+    border: 1px solid var(--f0f2f8-background);
+    background: var(--white-background);
+    color: var(--_2-color);
+    border-radius: 6px;
+    padding: 6px 8px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
 .layerList {
     flex: 1;
     overflow-y: auto;

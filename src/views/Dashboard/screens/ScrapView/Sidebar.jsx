@@ -80,7 +80,9 @@ export const Sidebar = ({
   activeLayer,
   onLayerSelect,
   onLayerDelete,
-  onLayersReorder
+  onLayersReorder,
+  onAddUrl,
+  onAddDocument
 }) => {
   const moveLayer = (dragIndex, hoverIndex) => {
     const reorderedLayers = [...layers];
@@ -95,6 +97,10 @@ export const Sidebar = ({
         <div className={styles.sidebarHeader}>
           <h3>Capas de Scraping</h3>
           <div className={styles.layerCount}>{layers.length} capas</div>
+          <div className={styles.sidebarActions}>
+            <button className={styles.addButton} onClick={onAddUrl}>+ Añadir URL</button>
+            <button className={styles.addButton} onClick={onAddDocument}>+ Subir documento</button>
+          </div>
         </div>
         
         <div className={styles.layerList}>

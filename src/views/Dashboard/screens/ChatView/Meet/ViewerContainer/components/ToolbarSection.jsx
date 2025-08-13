@@ -1,3 +1,4 @@
+import { useState } from "react";
 import styles from "./ToolbarSection.module.css";
 
 
@@ -28,114 +29,164 @@ import { ReactComponent as IconFormula } from "../assets/icon-formula.svg";
 import { ReactComponent as IconStar } from "../assets/icon-star.svg";
 
 
+import {
+    ArrayTooltip,
+    AssetTooltip,
+    BaseTooltip,
+    ChecklistTooltip,
+    DataTooltip,
+    DateTimeTooltip,
+    EmailTooltip,
+    FileTooltip,
+    LocationTooltip,
+    MediaTooltip,
+    PhoneTooltip,
+    RatingTooltip,
+    TagTooltip,
+    WebTooltip,
+    WorkflowTooltip,
+    SpecialTooltip,
+    StatusTooltip,
+    TooltipShowcase,
+    UserTooltip,
+
+} from "./type";
+
 
 const ToolbarSection = () => {
-
-
-
     const params = [
         {
             icon: <IconPlus />,
             title: 'Plus',
-            description: 'Add a new item'
+            description: 'Add a new item',
+            tooltip: <BaseTooltip />
         }, {
             icon: <IconPhone />,
             title: 'Phone',
-            description: 'Add a new phone'
+            description: 'Add a new phone',
+            tooltip: <PhoneTooltip />
         }, {
             icon: <IconWeb />,
             title: 'Web',
-            description: 'Add a new web'
+            description: 'Add a new web',
+            tooltip: <WebTooltip />
         }, {
             icon: <IconEmail />,
             title: 'Email',
-            description: 'Add a new email'
+            description: 'Add a new email',
+            tooltip: <EmailTooltip />
         }, {
             icon: <IconLocation />,
             title: 'Location',
-            description: 'Add a new location'
+            description: 'Add a new location',
+            tooltip: <LocationTooltip />
         }, {
             icon: <IconText />,
             title: 'Text',
-            description: 'Add a new text'
+            description: 'Add a new text',
+            tooltip: <div>Text</div>
         }, {
             icon: <IconNumber />,
             title: 'Number',
-            description: 'Add a new number'
+            description: 'Add a new number',
+            tooltip: <div>number</div>
         }, {
             icon: <IconCurrency />,
             title: 'Currency',
-            description: 'Add a new currency'
+            description: 'Add a new currency',
+            tooltip: <div>currency</div>
         }, {
             icon: <IconCupon />,
             title: 'Cupon',
-            description: 'Add a new cupon'
+            description: 'Add a new cupon',
+            tooltip: <div>Text</div>
         }, {
             icon: <IconDiscount />,
             title: 'Discount',
-            description: 'Add a new discount'
+            description: 'Add a new discount',
+            tooltip: <div>Text</div>
         }, {
             icon: <IconCalendar1 />,
             title: 'Calendar',
-            description: 'Add a new calendar'
+            description: 'Add a new calendar',
+            tooltip: <div>Text</div>
         }, {
             icon: <IconCalendar2 />,
             title: 'Calendar',
-            description: 'Add a new calendar'
+            description: 'Add a new calendar',
+            tooltip: <div>Text</div>
         }, {
             icon: <IconImage />,
             title: 'Image',
-            description: 'Add a new image'
+            description: 'Add a new image',
+            tooltip: <MediaTooltip />
         }, {
             icon: <IconDoc />,
             title: 'Doc',
-            description: 'Add a new doc'
+            description: 'Add a new doc',
+            tooltip: <div>Text</div>
         }, {
             icon: <IconList />,
             title: 'List',
-            description: 'Add a new list'
+            description: 'Add a new list',
+            tooltip: <ArrayTooltip />
         }, {
             icon: <IconEtiqueta />,
             title: 'Etiqueta',
-            description: 'Add a new etiqueta'
+            description: 'Add a new etiqueta',
+            tooltip: <TagTooltip />
         }, {
             icon: <IconChecklist />,
             title: 'Checklist',
-            description: 'Add a new checklist'
+            description: 'Add a new checklist',
+            tooltip: <ChecklistTooltip />
         }, {
             icon: <IconLoad />,
             title: 'Load',
-            description: 'Add a new load'
+            description: 'Add a new load',
+            tooltip: <div>Text</div>
         }, {
             icon: <IconContact />,
             title: 'Contact',
-            description: 'Add a new contact'
+            description: 'Add a new contact',
+            tooltip: <div>Text</div>
         }, {
             icon: <IconAsset />,
             title: 'Asset',
-            description: 'Add a new asset'
+            description: 'Add a new asset',
+            tooltip: <AssetTooltip />
         }, {
             icon: <IconTimer />,
             title: 'Timer',
-            description: 'Add a new timer'
+            description: 'Add a new timer',
+            tooltip: <DateTimeTooltip />
         }, {
             icon: <IconVoice />,
             title: 'Voice',
-            description: 'Add a new voice'
+            description: 'Add a new voice',
+            tooltip: <SpecialTooltip />
         }, {
             icon: <IconLanguage />,
             title: 'Language',
-            description: 'Add a new language'
+            description: 'Add a new language',
+            tooltip: <div>Text</div>
         }, {
             icon: <IconFormula />,
             title: 'Formula',
             description: 'Add a new formula',
+            tooltip: <div>Text</div>
         }, {
             icon: <IconStar />,
             title: 'Star',
-            description: 'Add a new star'
+            description: 'Add a new star',
+            tooltip: <WorkflowTooltip />
         }
     ]
+
+
+    const [tooltip, setTooltip] = useState(null)
+
+
     return (
         <div className={styles.toolbarSection}>
             <div
@@ -148,20 +199,26 @@ const ToolbarSection = () => {
                     {/* Icon Toolbar */}
                     <div className={styles.iconToolbar}>
                         <div className={styles.iconRow}>
-
                             {params.map((param, index) => (
-                                    <div className={styles.iconContainer}>
-                                        {param.icon}
-                                    </div>
+                                <div
+                                    className={styles.iconContainer}
+                                    onClick={() => {
+                                        // console.log(param.tooltip)
+                                        setTooltip(param.tooltip)
+                                    }}
+                                >
+                                    {param.icon}
+                                </div>
                             ))}
-
-
-                           
-
                         </div>
-
-                       
                     </div>
+
+                    {/* Icon Toolbar */}
+
+                    <div className={styles.tooltipContainer}>
+                        {tooltip}
+                    </div>
+
                 </div>
             </div>
         </div>

@@ -111,39 +111,39 @@ export default function App() {
 
   return (
     <div className={styles.app}>
-      <Sidebar 
-        layers={layers}
-        activeLayer={activeLayer}
-        onLayerSelect={setActiveLayer}
-        onLayerDelete={deleteLayer}
-        onLayersReorder={setLayers}
-      />
-      
-      <div className={styles.mainContent}>
-        <div className={styles.topSection}>
-          <ChatInterface 
-            messages={chatMessages}
-            onSendMessage={addChatMessage}
-            onAddLayer={addLayer}
-            layers={layers}
-            onUpdateLayer={updateLayer}
-            isProcessing={isProcessing}
-            onFileUpload={handleFileUpload}
-            onSelectLayer={setActiveLayer}
-          />
-          
-          <ScrapingWorkspace 
-            activeLayer={activeLayer ? layers.find(l => l.id === activeLayer) : null}
-            onUpdateLayer={updateLayer}
-            onExecuteScraping={executeScrapingForLayer}
-            isProcessing={isProcessing}
-            uploadedFile={uploadedFile}
-            onClosePreview={handleClosePreview}
-          />
-        </div>
-        
-        <ResultsTable results={results} />
+      <div className={styles.leftContent}>
+        <ChatInterface 
+          messages={chatMessages}
+          onSendMessage={addChatMessage}
+          onAddLayer={addLayer}
+          layers={layers}
+          onUpdateLayer={updateLayer}
+          isProcessing={isProcessing}
+          onFileUpload={handleFileUpload}
+          onSelectLayer={setActiveLayer}
+        />
       </div>
+
+      <aside className={styles.rightPanel}>
+        <Sidebar 
+          layers={layers}
+          activeLayer={activeLayer}
+          onLayerSelect={setActiveLayer}
+          onLayerDelete={deleteLayer}
+          onLayersReorder={setLayers}
+        />
+
+        <ScrapingWorkspace 
+          activeLayer={activeLayer ? layers.find(l => l.id === activeLayer) : null}
+          onUpdateLayer={updateLayer}
+          onExecuteScraping={executeScrapingForLayer}
+          isProcessing={isProcessing}
+          uploadedFile={uploadedFile}
+          onClosePreview={handleClosePreview}
+        />
+
+        <ResultsTable results={results} />
+      </aside>
     </div>
   );
 }
