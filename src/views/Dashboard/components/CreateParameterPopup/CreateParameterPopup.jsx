@@ -152,6 +152,7 @@ const CreateParameterPopup = ({
 
     const newParam = {
       ...parameterData,
+      subName: "",
       delete: false,
       noDelete: false,
       type: parameterType,
