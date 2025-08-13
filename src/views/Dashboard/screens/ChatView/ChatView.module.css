@@ -56,6 +56,16 @@
   background: var(--f5-background);
 }
 
+.chatMainWithRightPanel {
+  display: flex;
+  width: calc(100% - 360px);
+}
+
+.chatMainFullWidth {
+  display: flex;
+  width: 100%;
+}
+
 .inputContainer {
   width: 100%;
 

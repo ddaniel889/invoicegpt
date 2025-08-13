@@ -10,6 +10,7 @@ import { v4 as uuidv4 } from "uuid";
 
 import { formatAgoDate } from "../../../../utils/agoDateUtil.js";
 import styles from "./ChatView.module.css";
+import ScrapingRightPanel from "./ScrapingRightPanel/ScrapingRightPanel.jsx";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import emptyImage from "../../assets/ImageEmpty.svg";
@@ -177,6 +178,7 @@ export const ChatBody = ({
   selectedAutomateChat,
   apiUrl,
   chatList,
+  scrapingPanelActive,
 }) => {
 
   // console.log('messages desde chatbody', agentId)
@@ -3002,15 +3004,14 @@ export const ChatBody = ({
                                 </div> */}
                                 </>
                               ) : message.scrapId ? (
-                                <>
+                                scrapingPanelActive ? (
+                                  <></>
+                                ) : (
                                   <Meet
                                     type="scraping"
                                     message={message}
                                   />
-                                  {/* <div className={styles.isScraping}>
-                                  <ScrapingContainer />
-                                </div> */}
-                                </>
+                                )
                               ) : message.isGraph ? (
                                 <Meet
                                   type="graph"
@@ -4879,9 +4880,13 @@ const ChatView = ({ }) => {
   }, [])
 
 
+  // Determinar si hay scraping activo por el último mensaje con scrapId
+  const lastMessageScrapId = messages?.length > 0 ? messages[messages.length - 1]?.scrapId : null;
+
   return (
     <div className={styles.chatSection}>
 
+      <div className={lastMessageScrapId ? styles.chatMainWithRightPanel : styles.chatMainFullWidth}>
       <ChatBody
         itemsSelected={itemsSelected}
         setItemsSelected={setItemsSelected}
@@ -4926,7 +4931,20 @@ const ChatView = ({ }) => {
         isPaused={isPaused}
         apiUrl={apiUrl}
         chatList={chatList}
+        scrapingPanelActive={!!lastMessageScrapId}
       />
+      </div>
+
+      {lastMessageScrapId && (
+        <ScrapingRightPanel
+          scrapId={lastMessageScrapId}
+          apiUrl={apiUrl}
+          onClose={() => {
+            // Cerrar: añadimos un mensaje tipo exit-agent para notificar backend y ocultar panel
+            handleSendMessage({ text: 'salir', type: 'exit-agent' });
+          }}
+        />
+      )}
       {showNewAgent && (
         <NewAgentComponent
           setShowNewAgent={setShowNewAgent}

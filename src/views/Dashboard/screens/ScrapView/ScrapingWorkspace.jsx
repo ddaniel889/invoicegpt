@@ -439,7 +439,13 @@ export const ScrapingWorkspace = ({
             <h4>Vista previa del documento</h4>
             <div className={styles.previewActions}>
               <div className={styles.fileInfo}>
-                <span>{uploadedFile?.fileName || (activeLayer.url ? new URL(activeLayer.url).pathname.split('/').pop() : 'Documento')}</span>
+                <span>{
+                  uploadedFile?.fileName
+                  || activeLayer?.name
+                  || (typeof activeLayer?.url === 'string' && /^(https?:\/\/|data:)/.test(activeLayer.url)
+                        ? (activeLayer.url.split('/').pop() || 'Documento')
+                        : 'Documento')
+                }</span>
                 <span>{uploadedFile?.fileSize ? `${(uploadedFile.fileSize / 1024 / 1024).toFixed(2)} MB` : 'PDF'}</span>
               </div>
               {uploadedFile && (

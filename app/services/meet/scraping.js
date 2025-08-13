@@ -608,13 +608,25 @@ const meetScraping = async ({
             scrapId: _scrapId
         } = conf;
 
+        console.log('conf scraping', conf);
+
 
         let scrapId = _scrapId
         const dbChat = await connectDB(`db_${userId}_chat`);
-        let chat = await dbChat.get(chatId);
+        // let chat = await dbChat.get(chatId);
 
-        if (!chat) {
-            return false;
+        let chat = await dbChat.find({
+            selector: {
+                _id: chatId
+            }
+        });
+
+        console.log('chat scraping', chat);
+
+        if (chat.docs.length > 0) {
+            chat = chat.docs[0];
+        } else {
+            chat = {}
         }
 
 
@@ -771,9 +783,15 @@ const meetScraping = async ({
     }
 };
 
+const ensureHttpProtocol = (rawUrl) => {
+    if (!rawUrl || typeof rawUrl !== 'string') return '';
+    return /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+};
+
 const getFavicon = async (url) => {
     try {
-        const urlObj = new URL(url);
+        const normalizedUrl = ensureHttpProtocol(url);
+        const urlObj = new URL(normalizedUrl);
         const baseUrl = `${urlObj.protocol}//${urlObj.hostname}`;
         
         const faviconUrls = [
@@ -795,7 +813,7 @@ const getFavicon = async (url) => {
         }
 
         try {
-            const response = await axios.get(url, { timeout: 10000 });
+            const response = await axios.get(normalizedUrl, { timeout: 10000 });
             const html = response.data;
             
             const faviconMatch = html.match(/<link[^>]*rel=["'](?:icon|shortcut icon|apple-touch-icon)["'][^>]*href=["']([^"']+)["']/i);
@@ -1179,7 +1197,8 @@ const performWebScraping = async ({
         await page.setViewportSize({ width: 1920, height: 1080 });
 
         const timeout = 15000;
-        await page.goto(websiteUrl, {
+        const normalizedWebsiteUrl = ensureHttpProtocol(websiteUrl);
+        await page.goto(normalizedWebsiteUrl, {
             waitUntil: 'networkidle',
             timeout: timeout
         });

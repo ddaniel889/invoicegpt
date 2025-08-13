@@ -62,9 +62,8 @@
     "xml-js": "^1.6.11"
   },
   "scripts": {
-    "start": "node server.js",
     "dev": "nodemon server.js",
-    "frontend": "craco start",
+    "start": "BROWSER=none PORT=3005 craco start --max-old-space-size=8046",
     "build": "webpack --mode production",
     "compile-react": "node scripts/compile-react-project.js",
     "create-react-project": "node scripts/create-react-project.js"
